@@ -1,4 +1,4 @@
-"""Strict schema, calendar-date, URL, HTML/XSS, landing-page, and referential validator."""
+"""Strict schema, calendar-date, URL, HTML/XSS, TODO(, length-cap, ID, and landing-page validator."""
 
 from __future__ import annotations
 
@@ -13,16 +13,28 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from scripts.schema_loader import is_landing_page_url, is_valid_https_url, is_valid_iso_date, load_schema
+from scripts.schema_loader import (
+    is_after_tomorrow,
+    is_landing_page_url,
+    is_valid_https_url,
+    is_valid_iso_date,
+    load_schema,
+)
 
 DATA_DIR = ROOT_DIR / "data"
 HTML_ANGLE_TAG_RE = re.compile(r"<[A-Za-z]")
+ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,100}$")
+VERIFIED_BY_RE = re.compile(r"^[A-Z]{2,4}$")
+PSEUDO_DOC_ID_RE = re.compile(r"^[A-Z]+-\d{8}$")
+TODO_RE = re.compile(r"TODO\(")
 
 
 def _check_text_fields(obj: Any, path: str, errors: list[str]) -> None:
     if isinstance(obj, str):
         if HTML_ANGLE_TAG_RE.search(obj):
             errors.append(f"{path}: contains forbidden '<tag' markup.")
+        if TODO_RE.search(obj):
+            errors.append(f"{path}: contains forbidden public 'TODO(' placeholder.")
     elif isinstance(obj, list):
         for idx, item in enumerate(obj):
             _check_text_fields(item, f"{path}[{idx}]", errors)
@@ -33,6 +45,31 @@ def _check_text_fields(obj: Any, path: str, errors: list[str]) -> None:
             _check_text_fields(v, f"{path}.{k}", errors)
 
 
+def _check_verified_fields(rec: dict[str, Any], label: str, errors: list[str]) -> None:
+    if rec.get("reviewStatus") == "verified":
+        vby = rec.get("verifiedBy")
+        vat = rec.get("verifiedAt")
+        if not isinstance(vby, str) or not VERIFIED_BY_RE.match(vby):
+            errors.append(f"{label}: verified record requires verifiedBy matching ^[A-Z]{{2,4}}$.")
+        if not is_valid_iso_date(vat):
+            errors.append(f"{label}: verified record requires valid ISO verifiedAt date.")
+
+
+def _check_document_id_warning(
+    doc_id: Any,
+    docket_num: str,
+    label: str,
+    warnings: list[str],
+) -> None:
+    if not isinstance(doc_id, str) or not doc_id.strip():
+        return
+    val = doc_id.strip()
+    if PSEUDO_DOC_ID_RE.match(val):
+        warnings.append(f"{label}: documentId '{val}' looks like an invented pseudo-ID.")
+    if docket_num and val.lower() in docket_num.lower() and not val.startswith("FR Doc "):
+        warnings.append(f"{label}: documentId '{val}' duplicates docketNumber '{docket_num}'.")
+
+
 def validate_single_event(
     ev: dict[str, Any],
     docket_ids: set[str],
@@ -40,18 +77,28 @@ def validate_single_event(
     prefix: str = "event",
     warnings: list[str] | None = None,
     strict: bool = False,
+    dockets_by_id: dict[str, dict[str, Any]] | None = None,
 ) -> list[str]:
     errors: list[str] = []
     warn_list = warnings if warnings is not None else []
     eid = ev.get("id")
-    if not isinstance(eid, str) or not eid.strip():
-        errors.append(f"{prefix}: missing non-empty 'id'.")
+    if not isinstance(eid, str) or not ID_RE.match(eid):
+        errors.append(f"{prefix}: id '{eid}' must match ^[a-z0-9][a-z0-9-]{{2,100}}$.")
 
-    for field in ("title", "agency", "jurisdiction", "eventType", "summary", "sourceName"):
+    for field in ("title", "agency", "jurisdiction", "eventType", "summary"):
         if not isinstance(ev.get(field), str) or not ev[field].strip():
             errors.append(f"{prefix} ({eid}): missing or empty '{field}'.")
 
+    # R1-5 length caps
+    if isinstance(ev.get("title"), str) and len(ev["title"]) > 300:
+        errors.append(f"{prefix} ({eid}): title exceeds 300 characters.")
+    if isinstance(ev.get("summary"), str) and len(ev["summary"]) > 1500:
+        errors.append(f"{prefix} ({eid}): summary exceeds 1500 characters.")
+    if isinstance(ev.get("whyItMatters"), str) and len(ev["whyItMatters"]) > 600:
+        errors.append(f"{prefix} ({eid}): whyItMatters exceeds 600 characters.")
+
     _check_text_fields(ev, f"{prefix}({eid})", errors)
+    _check_verified_fields(ev, f"{prefix} ({eid})", errors)
 
     if ev.get("agency") not in schema["agencies"]:
         errors.append(f"{prefix} ({eid}): invalid agency '{ev.get('agency')}'.")
@@ -72,13 +119,20 @@ def validate_single_event(
     if not isinstance(score, int) or isinstance(score, bool) or not (0 <= score <= 100):
         errors.append(f"{prefix} ({eid}): relevanceScore must be an int 0..100.")
 
-    if not is_valid_iso_date(ev.get("publishedDate")):
-        errors.append(f"{prefix} ({eid}): publishedDate '{ev.get('publishedDate')}' is not a valid YYYY-MM-DD date.")
+    pub_date = ev.get("publishedDate")
+    if not is_valid_iso_date(pub_date):
+        errors.append(f"{prefix} ({eid}): publishedDate '{pub_date}' is not a valid YYYY-MM-DD date.")
+    elif is_after_tomorrow(pub_date):
+        errors.append(f"{prefix} ({eid}): publishedDate '{pub_date}' cannot be in the future.")
+
     if ev.get("updatedAt") is not None and not is_valid_iso_date(ev.get("updatedAt")):
         errors.append(f"{prefix} ({eid}): updatedAt '{ev.get('updatedAt')}' is not a valid YYYY-MM-DD date.")
 
     source_url = ev.get("sourceUrl")
-    if not is_valid_https_url(source_url):
+    if source_url == "":
+        if ev.get("reviewStatus") != "needs_review":
+            errors.append(f"{prefix} ({eid}): empty sourceUrl is only allowed while reviewStatus is 'needs_review'.")
+    elif not is_valid_https_url(source_url):
         errors.append(f"{prefix} ({eid}): sourceUrl must be a valid https:// URL without spaces or angle brackets.")
     elif is_landing_page_url(source_url, schema):
         msg = f"{prefix} ({eid}): sourceUrl '{source_url}' looks like a landing page rather than a document link."
@@ -90,20 +144,29 @@ def validate_single_event(
     if ev.get("docketId") is not None and ev["docketId"] not in docket_ids:
         errors.append(f"{prefix} ({eid}): dangling docketId '{ev['docketId']}'.")
 
+    docket_num = ""
+    if dockets_by_id and ev.get("docketId") in dockets_by_id:
+        docket_num = str(dockets_by_id[ev["docketId"]].get("docketNumber") or "")
+    _check_document_id_warning(ev.get("documentId"), docket_num, f"{prefix} ({eid})", warn_list)
+
     if not isinstance(ev.get("keyTakeaways"), list) or not ev["keyTakeaways"]:
         errors.append(f"{prefix} ({eid}): keyTakeaways must be a non-empty list.")
-    elif any(not isinstance(x, str) or not x.strip() for x in ev["keyTakeaways"]):
-        errors.append(f"{prefix} ({eid}): keyTakeaways must contain non-empty strings.")
+    else:
+        for t_idx, item in enumerate(ev["keyTakeaways"]):
+            if not isinstance(item, str) or not item.strip():
+                errors.append(f"{prefix} ({eid}): keyTakeaways[{t_idx}] must be a non-empty string.")
+            elif len(item) > 400:
+                errors.append(f"{prefix} ({eid}): keyTakeaways[{t_idx}] exceeds 400 characters.")
 
-    if "sources" in ev:
-        if not isinstance(ev["sources"], list):
-            errors.append(f"{prefix} ({eid}): sources must be a list.")
-        else:
-            for s_idx, src in enumerate(ev["sources"]):
-                if not isinstance(src, dict) or not is_valid_https_url(src.get("url")):
-                    errors.append(f"{prefix} ({eid}).sources[{s_idx}]: invalid source url.")
+    for list_field in ("sources", "relatedPosts"):
+        if list_field in ev:
+            if not isinstance(ev[list_field], list):
+                errors.append(f"{prefix} ({eid}): {list_field} must be a list.")
+            else:
+                for s_idx, src in enumerate(ev[list_field]):
+                    if not isinstance(src, dict) or not is_valid_https_url(src.get("url")):
+                        errors.append(f"{prefix} ({eid}).{list_field}[{s_idx}]: invalid https URL.")
 
-    # P2-3: analystNote allowed ONLY on verified records, max 400 chars
     note = ev.get("analystNote")
     if note is not None and note != "":
         if not isinstance(note, str) or len(note) > 400:
@@ -125,15 +188,21 @@ def validate_single_deadline(
     errors: list[str] = []
     warn_list = warnings if warnings is not None else []
     dlid = dl.get("id")
-    if not isinstance(dlid, str) or not dlid.strip():
-        errors.append(f"{prefix}: missing non-empty 'id'.")
+    if not isinstance(dlid, str) or not ID_RE.match(dlid):
+        errors.append(f"{prefix}: id '{dlid}' must match ^[a-z0-9][a-z0-9-]{{2,100}}$.")
+
+    if isinstance(dl.get("title"), str) and len(dl["title"]) > 300:
+        errors.append(f"{prefix} ({dlid}): title exceeds 300 characters.")
 
     _check_text_fields(dl, f"{prefix}({dlid})", errors)
+    _check_verified_fields(dl, f"{prefix} ({dlid})", errors)
 
     if not is_valid_iso_date(dl.get("date")):
         errors.append(f"{prefix} ({dlid}): date '{dl.get('date')}' is not a valid YYYY-MM-DD date.")
     if dl.get("dateCertainty") not in schema["dateCertainties"]:
         errors.append(f"{prefix} ({dlid}): invalid dateCertainty '{dl.get('dateCertainty')}'.")
+    if dl.get("deadlineType") not in schema["deadlineTypes"]:
+        errors.append(f"{prefix} ({dlid}): invalid deadlineType '{dl.get('deadlineType')}'.")
     if dl.get("agency") not in schema["agencies"]:
         errors.append(f"{prefix} ({dlid}): invalid agency '{dl.get('agency')}'.")
     if dl.get("sector") not in schema["sectors"]:
@@ -144,7 +213,10 @@ def validate_single_deadline(
         errors.append(f"{prefix} ({dlid}): invalid reviewStatus '{dl.get('reviewStatus')}'.")
 
     source_url = dl.get("sourceUrl")
-    if not is_valid_https_url(source_url):
+    if source_url == "":
+        if dl.get("reviewStatus") != "needs_review":
+            errors.append(f"{prefix} ({dlid}): empty sourceUrl is only allowed on needs_review records.")
+    elif not is_valid_https_url(source_url):
         errors.append(f"{prefix} ({dlid}): sourceUrl must be a valid https:// URL.")
     elif is_landing_page_url(source_url, schema):
         msg = f"{prefix} ({dlid}): sourceUrl '{source_url}' looks like a landing page."
@@ -159,50 +231,49 @@ def validate_single_deadline(
     return errors
 
 
-def validate_data_dir(data_dir: Path = DATA_DIR, strict: bool = False) -> tuple[list[str], list[str]]:
+def validate_payloads_in_memory(
+    dockets_doc: dict[str, Any],
+    events_doc: dict[str, Any],
+    deadlines_doc: dict[str, Any],
+    matrix_doc: dict[str, Any],
+    state_doc: dict[str, Any],
+    schema: dict[str, Any],
+    strict: bool = False,
+    changelog_doc: dict[str, Any] | None = None,
+    meta_doc: dict[str, Any] | None = None,
+    status_doc: dict[str, Any] | None = None,
+) -> tuple[list[str], list[str]]:
+    """Validate all payloads strictly in memory before any atomic disk write (R1-2)."""
     errors: list[str] = []
     warnings: list[str] = []
 
-    schema_path = data_dir / "schema.json"
-    if not schema_path.exists():
-        return [f"Missing required schema file: {schema_path}"], []
-    schema = load_schema(schema_path)
-
-    required_files = ["dockets.json", "events.json", "deadlines.json", "matrix.json", "sources.json", "state.json"]
-    loaded: dict[str, dict[str, Any]] = {}
-    for fname in required_files:
-        fpath = data_dir / fname
-        if not fpath.exists():
-            errors.append(f"Missing required data file: {fname}")
-            continue
-        try:
-            loaded[fname] = json.loads(fpath.read_text(encoding="utf-8"))
-        except Exception as exc:
-            errors.append(f"Invalid JSON in {fname}: {exc}")
-
-    if errors:
-        return errors, warnings
-
     # 1. Dockets
-    dockets = loaded["dockets.json"].get("dockets")
+    dockets = dockets_doc.get("dockets")
     docket_ids: set[str] = set()
+    dockets_by_id: dict[str, dict[str, Any]] = {}
     if not isinstance(dockets, list) or not dockets:
         errors.append("dockets.json must contain a non-empty 'dockets' array.")
     else:
         for idx, d in enumerate(dockets):
             prefix = f"dockets[{idx}]"
             did = d.get("id")
-            if not isinstance(did, str) or not did.strip():
-                errors.append(f"{prefix}: missing non-empty 'id'.")
+            if not isinstance(did, str) or not ID_RE.match(did):
+                errors.append(f"{prefix}: id '{did}' must match ^[a-z0-9][a-z0-9-]{{2,100}}$.")
             elif did in docket_ids:
                 errors.append(f"{prefix}: duplicate docket id '{did}'.")
             else:
                 docket_ids.add(did)
+                dockets_by_id[did] = d
 
             _check_text_fields(d, f"{prefix}({did})", errors)
+            _check_verified_fields(d, f"{prefix} ({did})", errors)
             for field in ("title", "docketNumber", "agency", "jurisdiction", "status", "summary"):
                 if not isinstance(d.get(field), str) or not d[field].strip():
                     errors.append(f"{prefix} ({did}): missing or empty '{field}'.")
+            if isinstance(d.get("title"), str) and len(d["title"]) > 300:
+                errors.append(f"{prefix} ({did}): title exceeds 300 chars.")
+            if isinstance(d.get("summary"), str) and len(d["summary"]) > 1500:
+                errors.append(f"{prefix} ({did}): summary exceeds 1500 chars.")
             if d.get("agency") not in schema["agencies"]:
                 errors.append(f"{prefix} ({did}): invalid agency '{d.get('agency')}'.")
             if d.get("sector") not in schema["sectors"]:
@@ -227,6 +298,17 @@ def validate_data_dir(data_dir: Path = DATA_DIR, strict: bool = False) -> tuple[
                 else:
                     warnings.append(msg)
 
+            _check_document_id_warning(d.get("documentId"), str(d.get("docketNumber") or ""), f"{prefix} ({did})", warnings)
+
+            for list_field in ("sources", "relatedPosts"):
+                if list_field in d:
+                    if not isinstance(d[list_field], list):
+                        errors.append(f"{prefix} ({did}): {list_field} must be a list.")
+                    else:
+                        for s_idx, src in enumerate(d[list_field]):
+                            if not isinstance(src, dict) or not is_valid_https_url(src.get("url")):
+                                errors.append(f"{prefix} ({did}).{list_field}[{s_idx}]: invalid https URL.")
+
             note = d.get("analystNote")
             if note is not None and note != "":
                 if not isinstance(note, str) or len(note) > 400:
@@ -235,7 +317,7 @@ def validate_data_dir(data_dir: Path = DATA_DIR, strict: bool = False) -> tuple[
                     errors.append(f"{prefix} ({did}): analystNote is only permitted on verified records.")
 
     # 2. Events
-    events = loaded["events.json"].get("events")
+    events = events_doc.get("events")
     event_ids: set[str] = set()
     if not isinstance(events, list):
         errors.append("events.json must contain an 'events' array.")
@@ -246,10 +328,12 @@ def validate_data_dir(data_dir: Path = DATA_DIR, strict: bool = False) -> tuple[
                 errors.append(f"events[{idx}]: duplicate event id '{eid}'.")
             elif isinstance(eid, str):
                 event_ids.add(eid)
-            errors.extend(validate_single_event(ev, docket_ids, schema, f"events[{idx}]", warnings, strict=strict))
+            errors.extend(
+                validate_single_event(ev, docket_ids, schema, f"events[{idx}]", warnings, strict=strict, dockets_by_id=dockets_by_id)
+            )
 
     # 3. Deadlines
-    deadlines = loaded["deadlines.json"].get("deadlines")
+    deadlines = deadlines_doc.get("deadlines")
     dl_ids: set[str] = set()
     if not isinstance(deadlines, list):
         errors.append("deadlines.json must contain a 'deadlines' array.")
@@ -263,18 +347,22 @@ def validate_data_dir(data_dir: Path = DATA_DIR, strict: bool = False) -> tuple[
             errors.extend(validate_single_deadline(dl, docket_ids, schema, f"deadlines[{idx}]", warnings, strict=strict))
 
     # 4. Matrix
-    matrix = loaded["matrix.json"]
-    if "lastReviewed" in matrix:
-        errors.append("matrix.json: deprecated field 'lastReviewed' must be removed (use 'lastManualReview').")
-    _check_text_fields(matrix, "matrix", errors)
+    if "lastReviewed" in matrix_doc:
+        errors.append("matrix.json: deprecated field 'lastReviewed' must be removed.")
+    _check_text_fields(matrix_doc, "matrix", errors)
     for key in ("computeDerivativesMatrix", "powerTariffsMatrix"):
-        rows = matrix.get(key)
+        rows = matrix_doc.get(key)
         if not isinstance(rows, list) or not rows:
             errors.append(f"matrix.json: '{key}' must be a non-empty list.")
             continue
         for idx, row in enumerate(rows):
             if row.get("reviewStatus") not in schema["reviewStatuses"]:
                 errors.append(f"matrix.{key}[{idx}]: invalid reviewStatus '{row.get('reviewStatus')}'.")
+            if row.get("regulator") not in schema["agencies"]:
+                errors.append(f"matrix.{key}[{idx}]: invalid regulator '{row.get('regulator')}'.")
+            if row.get("statusCategory") not in schema["matrixStatusCategories"]:
+                errors.append(f"matrix.{key}[{idx}]: invalid statusCategory '{row.get('statusCategory')}'.")
+            _check_verified_fields(row, f"matrix.{key}[{idx}]", errors)
             surl = row.get("sourceUrl")
             if not is_valid_https_url(surl):
                 errors.append(f"matrix.{key}[{idx}]: invalid sourceUrl.")
@@ -287,26 +375,90 @@ def validate_data_dir(data_dir: Path = DATA_DIR, strict: bool = False) -> tuple[
             if row.get("docketId") is not None and row["docketId"] not in docket_ids:
                 errors.append(f"matrix.{key}[{idx}]: dangling docketId '{row['docketId']}'.")
 
-    # 5. State & optional Meta
-    state = loaded["state.json"]
-    if not isinstance(state.get("seenUrls"), dict):
+    # 5. State, Status, Meta, Changelog
+    if not isinstance(state_doc.get("seenUrls"), dict):
         errors.append("state.json: 'seenUrls' must be an object mapping URL -> YYYY-MM-DD.")
-    if not isinstance(state.get("collectorHealth"), dict):
+    if not isinstance(state_doc.get("collectorHealth"), dict):
         errors.append("state.json: 'collectorHealth' must be an object.")
-    meta_path = data_dir / "meta.json"
-    if meta_path.exists():
+    if status_doc is not None and not isinstance(status_doc.get("collectorHealth"), dict):
+        errors.append("status.json: 'collectorHealth' must be an object.")
+    if meta_doc is not None and not isinstance(meta_doc.get("counts"), dict):
+        errors.append("meta.json: missing 'counts' object.")
+    if changelog_doc is not None:
+        _check_text_fields(changelog_doc, "changelog", errors)
+
+    return errors, warnings
+
+
+def validate_data_dir(
+    data_dir: Path = DATA_DIR,
+    strict: bool = False,
+    index_path: Path | None = None,
+) -> tuple[list[str], list[str]]:
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    schema_path = data_dir / "schema.json"
+    if not schema_path.exists():
+        return [f"Missing required schema file: {schema_path}"], []
+    schema = load_schema(schema_path)
+
+    required = ["dockets.json", "events.json", "deadlines.json", "matrix.json", "sources.json", "state.json"]
+    loaded: dict[str, dict[str, Any]] = {}
+    for fname in required:
+        fpath = data_dir / fname
+        if not fpath.exists():
+            errors.append(f"Missing required data file: {fname}")
+            continue
         try:
-            meta = json.loads(meta_path.read_text(encoding="utf-8"))
-            if not isinstance(meta.get("counts"), dict):
-                errors.append("meta.json: missing 'counts' object.")
+            loaded[fname] = json.loads(fpath.read_text(encoding="utf-8"))
         except Exception as exc:
-            errors.append(f"Invalid JSON in meta.json: {exc}")
+            errors.append(f"Invalid JSON in {fname}: {exc}")
+
+    if errors:
+        return errors, warnings
+
+    def _opt(name: str) -> dict[str, Any] | None:
+        p = data_dir / name
+        if not p.exists():
+            return None
+        try:
+            return json.loads(p.read_text(encoding="utf-8"))
+        except Exception as exc:
+            errors.append(f"Invalid JSON in {name}: {exc}")
+            return None
+
+    changelog_doc = _opt("changelog.json")
+    meta_doc = _opt("meta.json")
+    status_doc = _opt("status.json")
+
+    mem_errors, mem_warnings = validate_payloads_in_memory(
+        loaded["dockets.json"],
+        loaded["events.json"],
+        loaded["deadlines.json"],
+        loaded["matrix.json"],
+        loaded["state.json"],
+        schema,
+        strict=strict,
+        changelog_doc=changelog_doc,
+        meta_doc=meta_doc,
+        status_doc=status_doc,
+    )
+    errors.extend(mem_errors)
+    warnings.extend(mem_warnings)
+
+    # R0-8: Fail if TODO( appears in index.html
+    target_index = index_path if index_path is not None else (data_dir.parent / "index.html")
+    if target_index.exists():
+        idx_text = target_index.read_text(encoding="utf-8")
+        if TODO_RE.search(idx_text):
+            errors.append(f"{target_index.name}: contains forbidden public 'TODO(' placeholder.")
 
     return errors, warnings
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate RegWatch data/*.json files.")
+    parser = argparse.ArgumentParser(description="Validate RegWatch data/*.json files and index.html.")
     parser.add_argument("--strict", action="store_true", help="Fail if any verified record uses a landing-page URL.")
     parser.add_argument("--data-dir", type=Path, default=DATA_DIR)
     args = parser.parse_args()
@@ -319,7 +471,7 @@ def main() -> int:
         for err in errors:
             print(f"  - {err}", file=sys.stderr)
         return 1
-    print(f"Validation PASSED ({len(warnings)} landing-page warning(s) on unverified records).")
+    print(f"Validation PASSED ({len(warnings)} warning(s) on unverified records).")
     return 0
 
 

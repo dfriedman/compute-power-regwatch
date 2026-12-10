@@ -1,4 +1,4 @@
-"""Shared collector primitives, HTTP helpers, RSS/Atom parsing, and word-boundary keyword pre-scoring."""
+"""Shared collector primitives, HTTP helpers, RSS/Atom parsing, and schema-driven keyword pre-scoring."""
 
 from __future__ import annotations
 
@@ -15,22 +15,9 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 from typing import Any
 
-USER_AGENT = "ComputePowerRegWatch/2.0 (+https://github.com/dfriedman/compute-power-regwatch)"
+from ..schema_loader import is_after_tomorrow, load_schema
 
-AGENCY_SELF_TOKENS: dict[str, set[str]] = {
-    "CFTC": {"cftc"},
-    "FERC": {"ferc"},
-    "ERCOT": {"ercot"},
-    "PJM": {"pjm"},
-    "SPP": {"spp"},
-    "NERC": {"nerc"},
-    "PUCT": {"puct"},
-    "VA SCC": {"va scc", "scc"},
-    "PUCO": {"puco"},
-    "GA PSC": {"ga psc", "psc"},
-    "PA PUC": {"pa puc", "puc"},
-    "IURC": {"iurc"},
-}
+USER_AGENT = "ComputePowerRegWatch/2.0 (+https://github.com/dfriedman/compute-power-regwatch)"
 
 
 @dataclass
@@ -45,11 +32,11 @@ class RawCandidate:
     jurisdiction: str
     raw_text: str
     source_name: str
-    hint_sector: str = "power"  # "compute" | "power"
+    hint_sector: str = "power"
     document_type: str = "Notice"
     docket_hint: str = ""
     document_id: str = ""
-    comment_deadline: str = ""  # YYYY-MM-DD if explicitly provided by API
+    comment_deadline: str = ""
     is_secondary_news: bool = False
     extra: dict[str, Any] = field(default_factory=dict)
 
@@ -110,24 +97,42 @@ def normalize_date(value: str | None) -> str:
     return ""
 
 
-def extract_date_from_text(text: str) -> str:
-    """Extract the first valid calendar date found in free text or URLs; returns '' if none found."""
+def extract_published_date(text: str, time_attr: str = "") -> str:
+    """Prefer <time datetime>, then date adjacent to Posted/Issued/Published, then first valid non-future date."""
+    if time_attr:
+        dt = normalize_date(time_attr)
+        if dt and not is_after_tomorrow(dt):
+            return dt
+
     if not text:
         return ""
-    patterns = [
-        r"\b(\d{4}-\d{2}-\d{2})\b",
-        r"\b((?:January|February|March|April|May|June|July|August|September|October|November|December|Jan\.?|Feb\.?|Mar\.?|Apr\.?|Jun\.?|Jul\.?|Aug\.?|Sep\.?|Sept\.?|Oct\.?|Nov\.?|Dec\.?)\s+\d{1,2},\s+\d{4})\b",
-        r"\b(\d{1,2}/\d{1,2}/\d{4})\b",
-    ]
-    for pat in patterns:
-        m = re.search(pat, text, re.IGNORECASE)
-        if m:
-            parsed = normalize_date(m.group(1))
-            if parsed:
-                return parsed
+
+    date_pat = (
+        r"(\d{4}-\d{2}-\d{2}"
+        r"|(?:January|February|March|April|May|June|July|August|September|October|November|December"
+        r"|Jan\.?|Feb\.?|Mar\.?|Apr\.?|Jun\.?|Jul\.?|Aug\.?|Sep\.?|Sept\.?|Oct\.?|Nov\.?|Dec\.?)\s+\d{1,2},\s+\d{4}"
+        r"|\d{1,2}/\d{1,2}/\d{4})"
+    )
+
+    # 1. Prefer date right next to Posted / Issued / Published
+    labeled = re.search(rf"\b(?:Posted|Issued|Published|Released)\b[:\s-]{{0,12}}{date_pat}", text, re.IGNORECASE)
+    if labeled:
+        dt = normalize_date(labeled.group(1))
+        if dt and not is_after_tomorrow(dt):
+            return dt
+
+    # 2. Fall back to first valid non-future date in text
+    for m in re.finditer(date_pat, text, re.IGNORECASE):
+        dt = normalize_date(m.group(1))
+        if dt and not is_after_tomorrow(dt):
+            return dt
+
+    # 3. Compact YYYYMMDD token (e.g. in filing filenames)
     compact = re.search(r"(?<!\d)(202\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?!\d)", text)
     if compact:
-        return normalize_date(f"{compact.group(1)}-{compact.group(2)}-{compact.group(3)}")
+        dt = normalize_date(f"{compact.group(1)}-{compact.group(2)}-{compact.group(3)}")
+        if dt and not is_after_tomorrow(dt):
+            return dt
     return ""
 
 
@@ -221,15 +226,20 @@ def _word_boundary_match(keyword: str, haystack: str) -> bool:
     return bool(re.search(r"(?<![a-z0-9])" + re.escape(kw) + r"(?![a-z0-9])", haystack))
 
 
-def pre_score_candidate(candidate: RawCandidate, keywords_cfg: dict[str, Any]) -> tuple[bool, int, list[str]]:
-    """Word-boundary deterministic keyword pre-filter (ignores agency's own name on its own feed)."""
+def pre_score_candidate(
+    candidate: RawCandidate,
+    keywords_cfg: dict[str, Any],
+    schema: dict[str, Any] | None = None,
+) -> tuple[bool, int, list[str]]:
+    """Word-boundary deterministic keyword pre-filter reading agencySelfTokens from schema.json."""
     haystack = f"{candidate.title} {candidate.raw_text} {candidate.docket_hint}".lower()
 
     for excluded in keywords_cfg.get("excludePatterns", []):
         if _word_boundary_match(excluded, haystack):
             return False, 0, [f"excluded:{excluded}"]
 
-    self_tokens = AGENCY_SELF_TOKENS.get(candidate.agency, set())
+    cfg = schema or load_schema()
+    self_tokens = {t.lower() for t in (cfg.get("agencySelfTokens") or {}).get(candidate.agency, [])}
 
     compute_hits = [
         kw

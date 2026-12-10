@@ -1,4 +1,5 @@
-"""Collectors for RSS/Atom feeds, container-scoped HTML scrapers (FERC/ERCOT), docket watches, and News Monitor."""
+"""Collectors for RSS/Atom feeds, resilient HTML parsers (with implicit li/tr/td closing),
+Federal Register docket search, and secondary News Monitor."""
 
 from __future__ import annotations
 
@@ -9,15 +10,20 @@ from html.parser import HTMLParser
 from typing import Any
 
 from ..schema_loader import load_schema, resolve_agency_from_url
-from . import RawCandidate, extract_date_from_text, http_get_json, http_get_text, normalize_date, parse_rss_or_atom
+from . import RawCandidate, extract_published_date, http_get_json, http_get_text, normalize_date, parse_rss_or_atom
 from .federal_register import BASE_URL as FR_BASE_URL
 from .federal_register import parse_federal_register_payload
 
 
-class _StructuredListParser(HTMLParser):
-    """Extract links plus surrounding container text (for real date extraction) inside list items/rows/articles."""
+class EmptyParseError(RuntimeError):
+    """Raised when a non-empty HTML page parses to zero items (R1-3: empty_parse)."""
 
-    BLOCK_TAGS = {"article", "li", "tr", "div", "section"}
+
+class _ResilientListParser(HTMLParser):
+    """HTML list parser that implicitly closes unclosed <li>, <tr>, <td> tags and propagates parent dates."""
+
+    BLOCK_TAGS = {"article", "li", "tr", "td", "div", "section"}
+    AUTO_CLOSE_SIBLINGS = {"li", "tr", "td"}
 
     def __init__(self) -> None:
         super().__init__()
@@ -25,11 +31,35 @@ class _StructuredListParser(HTMLParser):
         self._in_a: dict[str, Any] | None = None
         self.records: list[dict[str, Any]] = []
 
+    def _close_top_block(self) -> None:
+        if not self._stack:
+            return
+        block = self._stack.pop()
+        block_text = re.sub(r"\s+", " ", " ".join(block["text"])).strip()
+        parent_text = re.sub(r"\s+", " ", " ".join(self._stack[-1]["text"])).strip() if self._stack else ""
+        parent_time = self._stack[-1]["time"] if self._stack else ""
+        if block["links"] and len(block["links"]) <= 6:
+            self.records.append(
+                {
+                    "tag": block["tag"],
+                    "text": block_text,
+                    "time": block["time"] or parent_time,
+                    "parent_text": parent_text,
+                    "links": block["links"],
+                }
+            )
+        if self._stack and block_text:
+            self._stack[-1]["text"].append(block_text)
+        if self._stack and block["time"] and not self._stack[-1]["time"]:
+            self._stack[-1]["time"] = block["time"]
+
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         t = tag.lower()
         amap = dict(attrs)
+        if t in self.AUTO_CLOSE_SIBLINGS and self._stack and self._stack[-1]["tag"] == t:
+            self._close_top_block()
         if t in self.BLOCK_TAGS:
-            self._stack.append({"tag": t, "class": (amap.get("class") or ""), "text": [], "links": [], "time": ""})
+            self._stack.append({"tag": t, "text": [], "links": [], "time": ""})
         elif t == "time" and self._stack:
             dt_attr = (amap.get("datetime") or "").strip()
             if dt_attr:
@@ -52,20 +82,18 @@ class _StructuredListParser(HTMLParser):
             if link_text and self._stack:
                 self._stack[-1]["links"].append((self._in_a["href"], link_text))
             self._in_a = None
-        elif t in self.BLOCK_TAGS and self._stack:
-            block = self._stack.pop()
-            block_text = re.sub(r"\s+", " ", " ".join(block["text"])).strip()
-            if block["links"] and len(block["links"]) <= 4:
-                self.records.append(
-                    {
-                        "class": block["class"],
-                        "text": block_text,
-                        "time": block["time"],
-                        "links": block["links"],
-                    }
-                )
-            elif self._stack and block_text:
-                self._stack[-1]["text"].append(block_text)
+        elif t in self.BLOCK_TAGS:
+            # Close down to matching tag if present
+            if any(b["tag"] == t for b in self._stack):
+                while self._stack:
+                    top_tag = self._stack[-1]["tag"]
+                    self._close_top_block()
+                    if top_tag == t:
+                        break
+
+    def finalize(self) -> None:
+        while self._stack:
+            self._close_top_block()
 
 
 def _is_recent(date_str: str, since_days: int) -> bool:
@@ -80,14 +108,15 @@ def _is_recent(date_str: str, since_days: int) -> bool:
 
 
 def parse_ferc_news_html(html: str, base_url: str = "https://www.ferc.gov") -> list[RawCandidate]:
-    """Parse only /news-events/news/ items with an explicit published date; skip undated links."""
-    parser = _StructuredListParser()
+    """Parse /news-events/news/ items with real published dates (handles Drupal divs & parent dates)."""
+    parser = _ResilientListParser()
     parser.feed(html)
+    parser.finalize()
     seen: set[str] = set()
     results: list[RawCandidate] = []
 
     for rec in parser.records:
-        date_val = normalize_date(rec["time"]) or extract_date_from_text(rec["text"])
+        date_val = extract_published_date(rec["text"], rec["time"]) or extract_published_date(rec["parent_text"])
         if not date_val:
             continue
         for href, title in rec["links"]:
@@ -116,64 +145,32 @@ def parse_ferc_news_html(html: str, base_url: str = "https://www.ferc.gov") -> l
                     document_type="Press Release",
                 )
             )
-    return results
-
-
-def parse_ercot_list_html(html: str, base_url: str = "https://lists.ercot.com") -> list[RawCandidate]:
-    """Parse ERCOT mailing-list archive notice links containing A2= and an explicit published date."""
-    parser = _StructuredListParser()
-    parser.feed(html)
-    seen: set[str] = set()
-    results: list[RawCandidate] = []
-
-    for rec in parser.records:
-        date_val = normalize_date(rec["time"]) or extract_date_from_text(rec["text"])
-        if not date_val:
-            continue
-        for href, title in rec["links"]:
-            if "A2=" not in href or len(title) < 10:
-                continue
-            full_url = urllib.parse.urljoin(base_url, href)
-            if not full_url.startswith("https://") or full_url in seen:
-                continue
-            seen.add(full_url)
-            results.append(
-                RawCandidate(
-                    source_id=f"ercot-list:{full_url}",
-                    title=title,
-                    url=full_url,
-                    published_date=date_val,
-                    agency="ERCOT",
-                    jurisdiction="Texas / ERCOT",
-                    raw_text=rec["text"][:1000] or title,
-                    source_name="ERCOT Legal Notifications",
-                    hint_sector="power",
-                    document_type="Agency Notice",
-                )
-            )
+    if html.strip() and not results:
+        raise EmptyParseError("empty_parse: non-empty FERC news HTML yielded 0 items")
     return results
 
 
 def parse_scoped_html_list(html: str, source_cfg: dict[str, Any]) -> list[RawCandidate]:
     """Parse structured HTML items matching linkPattern that carry an explicit published date."""
-    parser = _StructuredListParser()
+    parser = _ResilientListParser()
     parser.feed(html)
+    parser.finalize()
     base_url = source_cfg.get("baseUrl") or source_cfg["url"]
     link_pattern = source_cfg.get("linkPattern") or ""
     seen: set[str] = set()
     results: list[RawCandidate] = []
 
     for rec in parser.records:
-        block_date = normalize_date(rec["time"]) or extract_date_from_text(rec["text"])
+        block_date = extract_published_date(rec["text"], rec["time"]) or extract_published_date(rec["parent_text"])
         for href, title in rec["links"]:
-            if len(title) < 12:
+            if len(title) < 10:
                 continue
             full_url = urllib.parse.urljoin(base_url, href)
             if not full_url.startswith("https://") or full_url in seen:
                 continue
             if link_pattern and not re.search(link_pattern, full_url, re.IGNORECASE):
                 continue
-            item_date = block_date or extract_date_from_text(full_url)
+            item_date = block_date or extract_published_date(full_url)
             if not item_date:
                 continue
             seen.add(full_url)
@@ -193,6 +190,8 @@ def parse_scoped_html_list(html: str, source_cfg: dict[str, Any]) -> list[RawCan
             )
             if len(results) >= 40:
                 return results
+    if html.strip() and not results:
+        raise EmptyParseError(f"empty_parse: non-empty HTML for {source_cfg['id']} yielded 0 items")
     return results
 
 
@@ -226,20 +225,14 @@ def collect_ferc_news(source_cfg: dict[str, Any], since_days: int = 7) -> list[R
     return [item for item in all_items if _is_recent(item.published_date, since_days)]
 
 
-def collect_ercot_list(source_cfg: dict[str, Any], since_days: int = 7) -> list[RawCandidate]:
-    html = http_get_text(source_cfg["url"])
-    all_items = parse_ercot_list_html(html, base_url=source_cfg.get("baseUrl", "https://lists.ercot.com"))
-    return [item for item in all_items if _is_recent(item.published_date, since_days)]
-
-
 def collect_html_list(source_cfg: dict[str, Any], since_days: int = 7) -> list[RawCandidate]:
     html = http_get_text(source_cfg["url"])
     all_items = parse_scoped_html_list(html, source_cfg)
     return [item for item in all_items if _is_recent(item.published_date, since_days)]
 
 
-def collect_ferc_docket_watch(source_cfg: dict[str, Any], since_days: int = 7) -> list[RawCandidate]:
-    """Query Federal Register API for recent FERC documents referencing watched dockets."""
+def collect_ferc_fr_docket_search(source_cfg: dict[str, Any], since_days: int = 7) -> list[RawCandidate]:
+    """Federal Register docket search for watched FERC dockets (R1-3 honest naming)."""
     dockets = source_cfg.get("watchedDockets") or []
     if not dockets:
         return []
@@ -268,7 +261,7 @@ def collect_ferc_docket_watch(source_cfg: dict[str, Any], since_days: int = 7) -
 
 
 def collect_news_monitor(source_cfg: dict[str, Any], since_days: int = 7) -> tuple[list[RawCandidate], list[str]]:
-    """Secondary news monitor (labelled News Coverage, agency=Other unless link domain is an agency domain)."""
+    """Secondary news search (labelled News Coverage, agency=Other unless link domain is an agency domain)."""
     schema = load_schema()
     all_results: list[RawCandidate] = []
     query_errors: list[str] = []

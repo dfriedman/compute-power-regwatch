@@ -1,5 +1,5 @@
-"""Generate static RSS 2.0 feeds (all/compute/power/bridge + per-docket), RFC-5545 ICS calendars,
-yearly event shards, changelog, meta.json, and static HTML snapshot inside index.html."""
+"""Generate static RSS 2.0 feeds (all/compute/power/bridge + per-docket), RFC-5545 CRLF ICS calendars,
+changelog, meta.json, and static HTML snapshot inside index.html."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import email.utils
 import hashlib
 import html
 import json
+import re
 import sys
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -17,11 +18,13 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from scripts.schema_loader import is_landing_page_url, load_schema
+from scripts.schema_loader import is_landing_page_url, is_primary_domain, is_valid_https_url, load_schema
 
 DATA_DIR = ROOT_DIR / "data"
 FEEDS_DIR = ROOT_DIR / "feeds"
 DEFAULT_SITE_URL = "https://dfriedman.github.io/compute-power-regwatch/"
+SUBSTACK_URL = "https://davefriedman.substack.com"
+LAUNCH_DATE = "2026-12-10"
 
 
 def _rfc2822(date_str: str) -> str:
@@ -44,14 +47,12 @@ def fold_ics_line(line: str, limit: int = 75) -> str:
         return line
     out: list[str] = []
     cur = bytearray()
-    cur_limit = limit
     for ch in line:
         ch_bytes = ch.encode("utf-8")
-        if len(cur) + len(ch_bytes) > cur_limit:
+        if len(cur) + len(ch_bytes) > limit:
             out.append(cur.decode("utf-8"))
             cur = bytearray(b" ")
             cur.extend(ch_bytes)
-            cur_limit = limit
         else:
             cur.extend(ch_bytes)
     if cur:
@@ -94,7 +95,8 @@ def build_ics_calendar(
         cert = dl.get("dateCertainty", "hard")
         prefix = "~" if cert in ("target", "estimated") else ""
         summary = f"[{dl['agency']}] {prefix}{dl['title']}"
-        desc = f"Certainty: {cert}. {dl.get('notes', '')} Source: {dl.get('sourceUrl', '')}"
+        src_note = f" Source: {dl['sourceUrl']}" if dl.get("sourceUrl") else ""
+        desc = f"Certainty: {cert}. {dl.get('notes', '')}{src_note}"
         lines.extend(
             [
                 "BEGIN:VEVENT",
@@ -104,10 +106,11 @@ def build_ics_calendar(
                 f"DTEND;VALUE=DATE:{dt_end.strftime('%Y%m%d')}",
                 f"SUMMARY:{_escape_ics(summary)}",
                 f"DESCRIPTION:{_escape_ics(desc)}",
-                f"URL:{dl.get('sourceUrl', '')}",
-                "END:VEVENT",
             ]
         )
+        if is_valid_https_url(dl.get("sourceUrl")):
+            lines.append(f"URL:{dl['sourceUrl']}")
+        lines.append("END:VEVENT")
 
     lines.append("END:VCALENDAR")
     folded = [fold_ics_line(ln, limit=75) for ln in lines]
@@ -121,6 +124,7 @@ def build_rss_xml(
     self_path: str,
     events: list[dict[str, Any]],
     last_build_rfc2822: str,
+    schema: dict[str, Any],
 ) -> str:
     rss = ET.Element("rss", {"version": "2.0", "xmlns:atom": "http://www.w3.org/2005/Atom"})
     channel = ET.SubElement(rss, "channel")
@@ -139,11 +143,11 @@ def build_rss_xml(
     for ev in sorted_events[:50]:
         item = ET.SubElement(channel, "item")
         ET.SubElement(item, "title").text = f"[{ev['agency']}] {ev['title']}"
-        # P2 polish: RSS link points to site deep link; source URL appears in description
+        # R1-6: Events with docket link to #dockets/<id>, events without docket link to #feed/<id>
         if ev.get("docketId"):
             deep_link = f"{site_url.rstrip('/')}/#dockets/{ev['docketId']}"
         else:
-            deep_link = f"{site_url.rstrip('/')}/#feed?q={ev['id']}"
+            deep_link = f"{site_url.rstrip('/')}/#feed/{ev['id']}"
         ET.SubElement(item, "link").text = deep_link
         guid = ET.SubElement(item, "guid", {"isPermaLink": "false"})
         guid.text = ev["id"]
@@ -152,79 +156,29 @@ def build_rss_xml(
 
         bullets = "\n".join(f"- {b}" for b in ev.get("keyTakeaways", []))
         prov = ev.get("reviewStatus", "needs_review")
+        prov_label = "Verified" if prov == "verified" else "AI summary (unreviewed)" if prov == "ai_generated" else "Unverified"
         desc = f"{ev.get('summary', '')}\n\nKey Takeaways:\n{bullets}"
         if ev.get("whyItMatters"):
             desc += f"\n\nWhy It Matters: {ev['whyItMatters']}"
-        desc += f"\n\nProvenance: {prov}"
-        desc += f"\nSource ({ev.get('sourceName', 'Official')}): {ev['sourceUrl']}"
-        desc += f"\n\nSubscribe for weekly credit & regulatory notes: {site_url}"
+        desc += f"\n\nStatus: {prov_label}"
+
+        surl = ev.get("sourceUrl") or ""
+        sname = ev.get("sourceName") or "Source"
+        if is_valid_https_url(surl):
+            sec_tag = "" if is_primary_domain(surl, schema) else " [Secondary]"
+            desc += f"\nSource ({sname}{sec_tag}): {surl}"
+
+        extras = [s for s in (ev.get("sources") or []) if isinstance(s, dict) and s.get("url") and s.get("url") != surl]
+        if extras:
+            also = "; ".join(f"{s.get('label') or 'Source'}: {s['url']}" for s in extras)
+            desc += f"\nAlso reported by: {also}"
+
+        # R0-8: Honest RSS footer without "weekly" promise
+        desc += f"\n\nMore analysis: Buy the Rumor; Sell the News — {SUBSTACK_URL}"
         ET.SubElement(item, "description").text = desc
 
     ET.indent(rss, space="  ")
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(rss, encoding="unicode") + "\n"
-
-
-def _write_yearly_event_shards(data_dir: Path, events: list[dict[str, Any]]) -> None:
-    """P2-6 scaling prep: split events into data/events/YYYY.json with an index file."""
-    shards_dir = data_dir / "events"
-    shards_dir.mkdir(parents=True, exist_ok=True)
-    by_year: dict[str, list[dict[str, Any]]] = {}
-    for ev in events:
-        yr = str(ev.get("publishedDate") or "unknown")[:4]
-        by_year.setdefault(yr, []).append(ev)
-
-    years_sorted = sorted(by_year.keys(), reverse=True)
-    index_entries = []
-    for yr in years_sorted:
-        yr_events = sorted(by_year[yr], key=lambda e: (e.get("publishedDate", ""), e.get("id", "")), reverse=True)
-        (shards_dir / f"{yr}.json").write_text(
-            json.dumps({"year": yr, "count": len(yr_events), "events": yr_events}, indent=2) + "\n",
-            encoding="utf-8",
-        )
-        index_entries.append({"year": yr, "path": f"data/events/{yr}.json", "count": len(yr_events)})
-
-    (shards_dir / "index.json").write_text(
-        json.dumps({"schemaVersion": "2.0", "totalEvents": len(events), "shards": index_entries}, indent=2) + "\n",
-        encoding="utf-8",
-    )
-
-
-def _update_changelog(data_dir: Path, events: list[dict[str, Any]], dockets: list[dict[str, Any]], today: str) -> list[dict[str, Any]]:
-    """Maintain data/changelog.json tracking added, corrected, and retracted records."""
-    cl_path = data_dir / "changelog.json"
-    if cl_path.exists():
-        cl_doc = json.loads(cl_path.read_text(encoding="utf-8"))
-        entries = cl_doc.get("entries", [])
-    else:
-        entries = [
-            {
-                "date": today,
-                "recordId": "regwatch-v2-baseline",
-                "changeType": "corrected",
-                "description": "P0 audit: corrected NYMEX Reg. 40.3 review deadline to Jan 8, 2027, split FERC EL25-49 / VA Rider T-1 timelines, added 11 missing 2026 proceedings, and demoted all unchecked records to Needs review.",
-                "previousWording": "Initial MVP seed data marked 'Verified' with estimated Dec 2026 / early 2027 target dates.",
-            }
-        ]
-
-    recorded_ids = {(e.get("recordId"), e.get("changeType")) for e in entries}
-    for ev in sorted(events, key=lambda x: x.get("publishedDate", ""), reverse=True):
-        ev_status = ev.get("status", "active")
-        if ev_status in ("corrected", "retracted") and (ev["id"], ev_status) not in recorded_ids:
-            entries.insert(
-                0,
-                {
-                    "date": ev.get("updatedAt") or today,
-                    "recordId": ev["id"],
-                    "changeType": ev_status,
-                    "description": f"[{ev['agency']}] {ev['title']}",
-                    "previousWording": ev.get("previousSummary") or "",
-                },
-            )
-            recorded_ids.add((ev["id"], ev_status))
-
-    entries.sort(key=lambda x: (x.get("date", ""), x.get("recordId", "")), reverse=True)
-    cl_path.write_text(json.dumps({"schemaVersion": "2.0", "entries": entries[:200]}, indent=2) + "\n", encoding="utf-8")
-    return entries
 
 
 def _render_static_snapshot_html(
@@ -232,15 +186,14 @@ def _render_static_snapshot_html(
     deadlines: list[dict[str, Any]],
     schema: dict[str, Any],
 ) -> str:
-    """Build plain HTML snapshot of 10 newest events + upcoming deadlines for non-JS fetchers (P1-19)."""
+    """Plain HTML snapshot of 10 newest events + upcoming deadlines for non-JS fetchers (R0-6, R0-8, R1-5)."""
     e = html.escape
     newest = sorted(events, key=lambda x: (x.get("publishedDate", ""), x.get("id", "")), reverse=True)[:10]
-    upcoming = [d for d in deadlines if d.get("status") == "upcoming"]
-    upcoming.sort(key=lambda d: d.get("date", ""))
+    upcoming = sorted([d for d in deadlines if d.get("status") == "upcoming"], key=lambda d: d.get("date", ""))
 
     parts = [
         '<div class="static-snapshot" data-snapshot="true">',
-        '<h2 class="section-heading">Latest Regulatory Developments (Static Snapshot)</h2>',
+        '<h2 class="section-heading">Latest Regulatory Developments</h2>',
         '<div class="card-list">',
     ]
     for ev in newest:
@@ -250,21 +203,26 @@ def _render_static_snapshot_html(
             if prov == "verified"
             else "AI summary · unreviewed"
             if prov == "ai_generated"
-            else "Needs review"
+            else "Unverified"
         )
-        link_label = (
-            "Agency site ↗ (document link pending)"
-            if is_landing_page_url(ev.get("sourceUrl", ""), schema)
-            else f"Primary Source ({ev.get('sourceName', 'Source')}) ↗"
-        )
+        surl = ev.get("sourceUrl") or ""
+        sname = ev.get("sourceName") or "Source"
+        if is_valid_https_url(surl):
+            link_label = "Agency site ↗ (document link pending)" if is_landing_page_url(surl, schema) else f"{sname} ↗"
+            sec_badge = "" if is_primary_domain(surl, schema) else '<span class="badge badge-secondary">Secondary</span> '
+            link_html = f'{sec_badge}<a href="{e(surl)}" rel="noopener noreferrer">{e(link_label)}</a>'
+        else:
+            link_html = '<span class="date-stamp">Source link pending</span>'
+
+        impact_cls = " impact-high" if ev.get("impact") == "high" else ""
         parts.append(
-            f'<article class="card impact-{e(ev.get("impact", "medium"))}">'
-            f'<div class="card-meta-row"><span class="badge badge-agency">{e(ev["agency"])}</span> '
+            f'<article class="card{impact_cls}">'
+            f'<div class="card-top-line"><span class="badge badge-agency">{e(ev["agency"])}</span> '
             f'<span class="date-stamp">{e(ev["publishedDate"])} · {e(ev.get("eventType", ""))}</span></div>'
             f'<h3 class="card-title">{e(ev["title"])}</h3>'
             f'<p class="card-summary">{e(ev["summary"])}</p>'
             f'<div class="card-footer"><span class="badge badge-{e(prov)}">{e(prov_label)}</span> '
-            f'<a href="{e(ev["sourceUrl"])}" rel="noopener noreferrer">{e(link_label)}</a></div>'
+            f'<div class="card-links">{link_html}</div></div>'
             f"</article>"
         )
     parts.append("</div>")
@@ -276,7 +234,7 @@ def _render_static_snapshot_html(
             prefix = "~" if cert in ("target", "estimated") else ""
             parts.append(
                 f'<article class="card">'
-                f'<div class="card-meta-row"><span class="badge badge-agency">{e(dl["agency"])}</span> '
+                f'<div class="card-top-line"><span class="badge badge-agency">{e(dl["agency"])}</span> '
                 f'<span class="date-stamp">{e(prefix + dl["date"])} · {e(cert)}</span></div>'
                 f'<h3 class="card-title">{e(dl["title"])}</h3>'
                 f'<p class="card-summary">{e(dl.get("notes", ""))}</p>'
@@ -288,11 +246,7 @@ def _render_static_snapshot_html(
     return "\n".join(parts)
 
 
-def _inject_snapshot_into_index(
-    index_path: Path,
-    snapshot_html: str,
-    meta: dict[str, Any],
-) -> None:
+def _inject_snapshot_into_index(index_path: Path, snapshot_html: str, meta: dict[str, Any]) -> None:
     if not index_path.exists():
         return
     src = index_path.read_text(encoding="utf-8")
@@ -303,26 +257,21 @@ def _inject_snapshot_into_index(
         _, after = rest.split(end_marker, 1)
         src = f"{before}{start_marker}\n{snapshot_html}\n{end_marker}{after}"
 
-    # Pre-fill static KPI values inside index.html markers
     counts = meta["counts"]
     replacements = {
         "stat-dockets": str(counts["dockets"]),
         "stat-events": str(counts["events"]),
         "stat-bridge": f"{counts['crossMarketEvents']} of {counts['events']}",
+        "stat-verified": f"{counts['verifiedEvents']} of {counts['events']}",
         "stat-deadlines": str(counts["upcomingDeadlines"]),
         "stat-latest": meta.get("latestDevelopmentDate") or "—",
     }
     for elem_id, val in replacements.items():
-        import re
-
         src = re.sub(
             rf'(<strong[^>]*id="{re.escape(elem_id)}"[^>]*>)[^<]*(</strong>)',
             rf"\g<1>{html.escape(val)}\g<2>",
             src,
         )
-
-    # Update JSON-LD dateModified
-    import re
 
     src = re.sub(
         r'("dateModified"\s*:\s*")[^"]*(")',
@@ -343,9 +292,7 @@ def generate_all(
     events = json.loads((data_dir / "events.json").read_text(encoding="utf-8")).get("events", [])
     deadlines = json.loads((data_dir / "deadlines.json").read_text(encoding="utf-8")).get("deadlines", [])
     sources = json.loads((data_dir / "sources.json").read_text(encoding="utf-8"))
-    state = json.loads((data_dir / "state.json").read_text(encoding="utf-8"))
 
-    # Preserve timestamps when item list content has not changed (P1-6 no-op protection)
     meta_path = data_dir / "meta.json"
     prev_meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
     content_fp = _content_fingerprint({"dockets": dockets, "events": events, "deadlines": deadlines})
@@ -362,7 +309,6 @@ def generate_all(
     docket_feeds_dir = feeds_dir / "dockets"
     docket_feeds_dir.mkdir(parents=True, exist_ok=True)
 
-    # P1-16: compute.xml and power.xml filtered strictly by sector; separate bridge.xml
     feed_specs = [
         (
             "all.xml",
@@ -391,16 +337,21 @@ def generate_all(
     ]
 
     for filename, title, desc, subset in feed_specs:
-        xml_out = build_rss_xml(title, desc, site_url, f"feeds/{filename}", subset, last_build_rfc)
+        xml_out = build_rss_xml(title, desc, site_url, f"feeds/{filename}", subset, last_build_rfc, schema)
         (feeds_dir / filename).write_text(xml_out, encoding="utf-8")
 
-    # P1-18: subscribable deadlines.ics calendar
     upcoming_deadlines = [d for d in deadlines if d.get("status") == "upcoming"]
     (feeds_dir / "deadlines.ics").write_bytes(
         build_ics_calendar("Compute & Power RegWatch — Upcoming Deadlines", upcoming_deadlines, generated_at)
     )
 
-    # P2-2: per-docket RSS and ICS feeds
+    # P2-2 & R0-9: per-docket RSS feeds, and per-docket .ics ONLY when the docket has deadlines!
+    active_docket_ids = {d["id"] for d in dockets}
+    for old_file in list(docket_feeds_dir.iterdir()):
+        if old_file.stem not in active_docket_ids:
+            old_file.unlink()
+
+    docket_ics_ids: list[str] = []
     for docket in dockets:
         did = docket["id"]
         d_events = [e for e in events if e.get("docketId") == did]
@@ -412,15 +363,15 @@ def generate_all(
             f"feeds/dockets/{did}.xml",
             d_events,
             last_build_rfc,
+            schema,
         )
         (docket_feeds_dir / f"{did}.xml").write_text(d_xml, encoding="utf-8")
-        (docket_feeds_dir / f"{did}.ics").write_bytes(
-            build_ics_calendar(f"RegWatch — {docket['docketNumber']}", d_deadlines, generated_at)
-        )
-
-    # P2-6 & P1-15
-    _write_yearly_event_shards(data_dir, events)
-    _update_changelog(data_dir, events, dockets, generated_at[:10])
+        ics_path = docket_feeds_dir / f"{did}.ics"
+        if d_deadlines:
+            ics_path.write_bytes(build_ics_calendar(f"RegWatch — {docket['docketNumber']}", d_deadlines, generated_at))
+            docket_ics_ids.append(did)
+        elif ics_path.exists():
+            ics_path.unlink()
 
     latest_dev_date = max((e.get("publishedDate", "") for e in events), default="")
     agencies = sorted(
@@ -430,14 +381,16 @@ def generate_all(
     meta = {
         "schemaVersion": "2.0",
         "siteTitle": "Compute & Power RegWatch",
+        "launchDate": LAUNCH_DATE,
         "contentFingerprint": content_fp,
         "generatedAt": generated_at,
         "lastBuildDateRfc2822": last_build_rfc,
-        "lastPipelineRun": state.get("lastRunAt"),
         "latestDevelopmentDate": latest_dev_date,
+        "docketIcsIds": sorted(docket_ics_ids),
         "counts": {
             "dockets": len(dockets),
             "events": len(events),
+            "verifiedEvents": sum(1 for e in events if e.get("reviewStatus") == "verified"),
             "computeEvents": sum(1 for e in events if e.get("sector") == "compute"),
             "powerEvents": sum(1 for e in events if e.get("sector") == "power"),
             "crossMarketEvents": sum(1 for e in events if e.get("crossMarket") is True),
@@ -445,11 +398,9 @@ def generate_all(
             "activeCollectors": sum(1 for c in sources.get("collectors", []) if c.get("enabled")),
         },
         "agencies": agencies,
-        "collectorHealth": state.get("collectorHealth", {}),
     }
     meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
 
-    # P1-19: inject static HTML snapshot into index.html
     target_index = index_path if index_path is not None else (data_dir.parent / "index.html")
     if target_index.exists():
         snapshot_html = _render_static_snapshot_html(events, deadlines, schema)
@@ -462,7 +413,7 @@ def main() -> int:
     meta = generate_all()
     print(
         f"Generated RSS feeds (all/compute/power/bridge + {meta['counts']['dockets']} per-docket), "
-        f"feeds/deadlines.ics, yearly shards, changelog.json, and meta.json ({meta['counts']['events']} events)."
+        f"deadlines.ics + {len(meta['docketIcsIds'])} docket ICS files, and meta.json ({meta['counts']['events']} events)."
     )
     return 0
 

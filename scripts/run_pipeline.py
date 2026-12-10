@@ -1,8 +1,10 @@
-"""Hardened daily pipeline: collect -> dedup -> pre-filter -> Gemini AI -> per-record quarantine -> atomic write."""
+"""Hardened daily pipeline: fail-fast LLM key check, outage-safe loop, primary promotion merge,
+in-memory validation before atomic writes, split state.json/status.json, and escaped PR summaries."""
 
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import os
 import re
@@ -17,12 +19,17 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from scripts.ai_processor import MalformedLLMOutputError, analyze_candidate
+from scripts.ai_processor import LLMServiceError, MalformedLLMOutputError, analyze_candidate, check_provider_key_ready
 from scripts.build_feeds import generate_all as build_feeds
 from scripts.collectors import RawCandidate, federal_register, pre_score_candidate, regulations_gov, rss_and_web
 from scripts.collectors.regulations_gov import CollectorSkipped
-from scripts.schema_loader import date_appears_in_text, load_schema
-from scripts.validate import validate_data_dir, validate_single_deadline, validate_single_event
+from scripts.schema_loader import (
+    date_appears_in_text,
+    is_primary_domain,
+    is_valid_https_url,
+    load_schema,
+)
+from scripts.validate import validate_payloads_in_memory, validate_single_deadline, validate_single_event
 
 DATA_DIR = ROOT_DIR / "data"
 SEEN_RETENTION_DAYS = 365
@@ -60,6 +67,11 @@ def _days_between(date_a: str, date_b: str) -> int:
         return 9999
 
 
+def _escape_mentions(text: str) -> str:
+    """R1-5: Escape @mentions in PR and issue bodies so scraped text cannot ping GitHub users."""
+    return re.sub(r"(?<![A-Za-z0-9`])@([A-Za-z0-9_-]+)", r"`@\1`", text or "")
+
+
 def _run_collector(cfg: dict[str, Any], since_days: int) -> tuple[list[RawCandidate], list[str]]:
     ctype = cfg.get("type")
     if ctype == "federal_register":
@@ -70,12 +82,10 @@ def _run_collector(cfg: dict[str, Any], since_days: int) -> tuple[list[RawCandid
         return rss_and_web.collect_rss(cfg, since_days=since_days), []
     if ctype == "ferc_news":
         return rss_and_web.collect_ferc_news(cfg, since_days=since_days), []
-    if ctype == "ercot_list":
-        return rss_and_web.collect_ercot_list(cfg, since_days=since_days), []
     if ctype == "html_list":
         return rss_and_web.collect_html_list(cfg, since_days=since_days), []
-    if ctype == "ferc_docket_watch":
-        return rss_and_web.collect_ferc_docket_watch(cfg, since_days=since_days), []
+    if ctype == "ferc_fr_docket_search":
+        return rss_and_web.collect_ferc_fr_docket_search(cfg, since_days=since_days), []
     if ctype == "news_monitor":
         return rss_and_web.collect_news_monitor(cfg, since_days=since_days)
     raise ValueError(f"Unknown collector type: {ctype}")
@@ -91,22 +101,29 @@ def format_run_summary_markdown(summary: dict[str, Any]) -> str:
         f"- **New Candidates After Dedup:** {summary['newCount']}",
         f"- **Passed Keyword Pre-Filter:** {summary['preFilteredCount']}",
         f"- **Events Added:** {len(summary['addedEvents'])} | **Merged Sources:** {summary['mergedSourcesCount']} | **Deadlines Added:** {len(summary['addedDeadlines'])} | **Quarantined:** {len(summary['quarantined'])}",
-        "",
-        "## Collector Health",
-        "",
-        "| Collector | Status | Items | Consecutive Failures | Detail |",
-        "| --- | --- | ---: | ---: | --- |",
     ]
+    if summary.get("llmFailure"):
+        lines.extend(["", f"> **LLM Outage / Failure:** {_escape_mentions(summary['llmFailure'])}"])
+
+    lines.extend(
+        [
+            "",
+            "## Collector Health",
+            "",
+            "| Collector | Status | Items | Consecutive Failures | Detail |",
+            "| --- | --- | ---: | ---: | --- |",
+        ]
+    )
     for cid, info in summary["collectorHealth"].items():
         lines.append(
-            f"| `{cid}` | {info['status']} | {info.get('itemsLastRun', 0)} | {info.get('consecutiveFailures', 0)} | {info.get('lastError', '')} |"
+            f"| `{cid}` | {info['status']} | {info.get('itemsLastRun', 0)} | {info.get('consecutiveFailures', 0)} | {_escape_mentions(info.get('lastError', ''))} |"
         )
 
     if summary["addedEvents"]:
         lines.extend(["", "## Newly Added Developments", ""])
         for ev in summary["addedEvents"]:
             lines.append(
-                f"- **[{ev['agency']}] {ev['title']}** (`{ev['publishedDate']}`, score `{ev['relevanceScore']}`, `{ev['reviewStatus']}`) — [Source]({ev['sourceUrl']})"
+                f"- **[{ev['agency']}] {_escape_mentions(ev['title'])}** (`{ev['publishedDate']}`, score `{ev['relevanceScore']}`, `{ev['reviewStatus']}`) — [Source]({ev['sourceUrl']})"
             )
     else:
         lines.extend(["", "_No new developments crossed the relevance threshold in this run._"])
@@ -114,7 +131,7 @@ def format_run_summary_markdown(summary: dict[str, Any]) -> str:
     if summary["quarantined"]:
         lines.extend(["", "## Quarantined Items (`data/rejected.json`)", ""])
         for q in summary["quarantined"]:
-            lines.append(f"- `{q['url']}` — {q['reason']}")
+            lines.append(f"- `{q['url']}` — {_escape_mentions(q['reason'])}")
 
     return "\n".join(lines) + "\n"
 
@@ -128,20 +145,26 @@ def run_pipeline(
     llm_delay_seconds: float = 4.0,
     data_dir: Path = DATA_DIR,
     injected_candidates: list[RawCandidate] | None = None,
+    allow_mock_write_for_test: bool = False,
 ) -> dict[str, Any]:
-    # P1-10: Refuse mock/offline flags without --dry-run (unless explicitly injecting test fixtures into temp dir)
-    if (mock_llm or skip_network) and not dry_run and injected_candidates is None:
+    # P1-10: Refuse mock/offline flags without --dry-run (even via Python API unless explicit test opt-in)
+    if (mock_llm or skip_network) and not dry_run and not allow_mock_write_for_test:
         raise RuntimeError("Refusing to run with --mock-llm or --skip-network without --dry-run.")
+
+    # R0-2: Fail fast before collecting if selected provider key is missing (when not mock_llm)
+    if not mock_llm:
+        check_provider_key_ready()
 
     schema = load_schema(data_dir / "schema.json")
     sources_cfg = json.loads((data_dir / "sources.json").read_text(encoding="utf-8"))
-    dockets_doc = json.loads((data_dir / "dockets.json").read_text(encoding="utf-8"))
-    events_doc = json.loads((data_dir / "events.json").read_text(encoding="utf-8"))
-    deadlines_doc = json.loads((data_dir / "deadlines.json").read_text(encoding="utf-8"))
-    state_doc = json.loads((data_dir / "state.json").read_text(encoding="utf-8"))
+    dockets_doc = copy.deepcopy(json.loads((data_dir / "dockets.json").read_text(encoding="utf-8")))
+    events_doc = copy.deepcopy(json.loads((data_dir / "events.json").read_text(encoding="utf-8")))
+    deadlines_doc = copy.deepcopy(json.loads((data_dir / "deadlines.json").read_text(encoding="utf-8")))
+    matrix_doc = json.loads((data_dir / "matrix.json").read_text(encoding="utf-8"))
+    state_doc = copy.deepcopy(json.loads((data_dir / "state.json").read_text(encoding="utf-8")))
     rejected_path = data_dir / "rejected.json"
     rejected_doc = (
-        json.loads(rejected_path.read_text(encoding="utf-8"))
+        copy.deepcopy(json.loads(rejected_path.read_text(encoding="utf-8")))
         if rejected_path.exists()
         else {"schemaVersion": "2.0", "rejected": []}
     )
@@ -153,20 +176,11 @@ def run_pipeline(
     threshold = int(sources_cfg.get("relevanceThreshold", 65))
     keywords_cfg = sources_cfg.get("keywords", {})
 
-    # P1-5: seenUrls is a dict {url: first_seen_YYYY-MM-DD}, pruned by 365-day age
     raw_seen_urls = state_doc.get("seenUrls") or {}
-    if isinstance(raw_seen_urls, list):
-        seen_urls = {u: today_iso for u in raw_seen_urls}
-    else:
-        seen_urls = _prune_seen_map(dict(raw_seen_urls), now_dt)
-
+    seen_urls = _prune_seen_map(dict(raw_seen_urls), now_dt) if isinstance(raw_seen_urls, dict) else {}
     raw_seen_hashes = state_doc.get("seenHashes") or {}
-    if isinstance(raw_seen_hashes, list):
-        seen_hashes = {h: today_iso for h in raw_seen_hashes}
-    else:
-        seen_hashes = _prune_seen_map(dict(raw_seen_hashes), now_dt)
+    seen_hashes = _prune_seen_map(dict(raw_seen_hashes), now_dt) if isinstance(raw_seen_hashes, dict) else {}
 
-    # Also collect every URL already present on existing events (sourceUrl + sources[])
     existing_event_urls: set[str] = set()
     for ev in events_doc["events"]:
         if ev.get("sourceUrl"):
@@ -175,7 +189,14 @@ def run_pipeline(
             if isinstance(s, dict) and s.get("url"):
                 existing_event_urls.add(s["url"])
 
-    prev_health = state_doc.get("collectorHealth") or {}
+    # Read previous collector health from status.json if present, else state.json
+    status_path = data_dir / "status.json"
+    prev_health = (
+        json.loads(status_path.read_text(encoding="utf-8")).get("collectorHealth")
+        if status_path.exists()
+        else state_doc.get("collectorHealth")
+    ) or {}
+
     collector_health: dict[str, dict[str, Any]] = {}
     raw_candidates: list[RawCandidate] = []
     enabled_count = 0
@@ -201,12 +222,12 @@ def run_pipeline(
         raw_candidates.append(
             RawCandidate(
                 source_id="offline:smoke-1",
-                title="CFTC Staff Advisory on Compute Futures Benchmark Integrity and Core Principle 3",
+                title="CFTC Staff Advisory on Compute Futures Benchmark Oversight",
                 url="https://www.cftc.gov/PressRoom/PressReleases/example-smoke-test",
                 published_date=today_iso,
                 agency="CFTC",
                 jurisdiction="Federal (US)",
-                raw_text="Staff guidance addressing GPU rental index futures benchmarks, power market constraints, and CEA Core Principle 3.",
+                raw_text="Staff guidance addressing GPU rental index futures benchmarks and exchange surveillance.",
                 source_name="CFTC Press Room (Offline Smoke Test)",
                 hint_sector="compute",
                 document_type="Staff Advisory",
@@ -256,15 +277,17 @@ def run_pipeline(
                 }
             except Exception as exc:
                 failed_count += 1
+                err_str = str(exc)[:220]
+                status_tag = "empty_parse" if "empty_parse" in err_str else "error"
                 collector_health[cid] = {
-                    "status": "error",
+                    "status": status_tag,
                     "lastSuccess": prev.get("lastSuccess"),
-                    "lastError": str(exc)[:220],
+                    "lastError": err_str,
                     "consecutiveFailures": int(prev.get("consecutiveFailures", 0)) + 1,
                     "itemsLastRun": 0,
                 }
 
-    # Deduplicate (skip URLs already in seenUrls, existing events, or current batch)
+    # Deduplicate & handle undated items cleanly (mark seen so rejected.json stays idempotent!)
     fresh_candidates: list[RawCandidate] = []
     batch_urls: set[str] = set()
     batch_hashes: set[str] = set()
@@ -280,18 +303,17 @@ def run_pipeline(
             or chash in batch_hashes
         ):
             continue
-        # P1-10: Skip undated candidates
         if not cand.published_date:
             quarantined.append({"url": cand.url, "title": cand.title, "reason": "Missing/unparseable published_date", "timestamp": now_iso})
+            seen_urls[cand.url] = today_iso
             continue
         batch_urls.add(cand.url)
         batch_hashes.add(chash)
         fresh_candidates.append(cand)
 
-    # Word-boundary keyword pre-filter
     pre_filtered: list[tuple[int, RawCandidate]] = []
     for cand in fresh_candidates:
-        keep, kscore, _hits = pre_score_candidate(cand, keywords_cfg)
+        keep, kscore, _hits = pre_score_candidate(cand, keywords_cfg, schema=schema)
         if keep:
             pre_filtered.append((kscore, cand))
     pre_filtered.sort(key=lambda pair: pair[0], reverse=True)
@@ -299,25 +321,34 @@ def run_pipeline(
     docket_ids = {d["id"] for d in dockets_doc["dockets"]}
     dockets_by_id = {d["id"]: d for d in dockets_doc["dockets"]}
     existing_event_ids = {e["id"] for e in events_doc["events"]}
-    existing_dl_keys = {(d.get("docketId"), d.get("date"), d.get("deadlineType")) for d in deadlines_doc["deadlines"]}
+    existing_dl_keys = {
+        (d.get("docketId") or d.get("sourceUrl"), d.get("date"), d.get("deadlineType"))
+        for d in deadlines_doc["deadlines"]
+    }
     existing_dl_ids = {d["id"] for d in deadlines_doc["deadlines"]}
 
     added_events: list[dict[str, Any]] = []
     added_deadlines: list[dict[str, Any]] = []
     merged_sources_count = 0
     discarded_deadlines: list[dict[str, str]] = []
+    llm_failure: str | None = None
 
     for idx, (_kscore, cand) in enumerate(pre_filtered[:max_ai_calls]):
         if idx > 0 and not mock_llm and llm_delay_seconds > 0:
             time.sleep(llm_delay_seconds)
 
+        # R0-2: Distinguish per-item parse/validation failures from provider outages
         try:
             analysis = analyze_candidate(cand, dockets_doc["dockets"], mock_llm=mock_llm, schema=schema)
-        except (MalformedLLMOutputError, Exception) as exc:
-            quarantined.append({"url": cand.url, "title": cand.title, "reason": f"AI error: {exc}", "timestamp": now_iso})
+        except (MalformedLLMOutputError, ValueError, OverflowError) as exc:
+            quarantined.append({"url": cand.url, "title": cand.title, "reason": f"Malformed AI output: {exc}", "timestamp": now_iso})
             seen_urls[cand.url] = today_iso
             seen_hashes[cand.content_hash()] = today_iso
             continue
+        except LLMServiceError as exc:
+            # Stop loop immediately; DO NOT mark this item or remaining items seen!
+            llm_failure = str(exc)
+            break
 
         seen_urls[cand.url] = today_iso
         seen_hashes[cand.content_hash()] = today_iso
@@ -325,14 +356,48 @@ def run_pipeline(
         if analysis.get("droppedReason") or analysis["relevanceScore"] < threshold:
             continue
 
-        # P1-5: If candidate shares a docket with an existing event within 3 days, merge into sources[]
+        # Validate URL before merging or creating event (R1-1)
+        if not is_valid_https_url(cand.url):
+            quarantined.append({"url": cand.url, "title": cand.title, "reason": "Invalid non-https sourceUrl", "timestamp": now_iso})
+            continue
+
         matched_docket = analysis["matchedDocketId"]
+        cand_is_primary = (not cand.is_secondary_news) and is_primary_domain(cand.url, schema)
+
+        # R1-1: Merge ONLY when candidate is secondary news OR shares documentId with an existing event.
+        # Promote primary if existing event is secondary and candidate is primary!
         merged = False
         if matched_docket:
             for existing_ev in events_doc["events"] + added_events:
-                if existing_ev.get("docketId") == matched_docket and _days_between(existing_ev["publishedDate"], cand.published_date) <= 3:
+                if existing_ev.get("docketId") != matched_docket:
+                    continue
+                same_doc = bool(cand.document_id and existing_ev.get("documentId") == cand.document_id)
+                near_window = _days_between(existing_ev["publishedDate"], cand.published_date) <= 3
+                existing_is_primary = is_primary_domain(existing_ev.get("sourceUrl", ""), schema)
+
+                if same_doc or (cand.is_secondary_news and near_window) or (cand_is_primary and not existing_is_primary and near_window):
                     src_list = existing_ev.setdefault("sources", [])
-                    if not any(s.get("url") == cand.url for s in src_list):
+                    if cand_is_primary and not existing_is_primary:
+                        # Promote primary source over secondary news!
+                        old_url = existing_ev.get("sourceUrl")
+                        if old_url and is_valid_https_url(old_url) and not any(s.get("url") == old_url for s in src_list):
+                            src_list.append(
+                                {
+                                    "url": old_url,
+                                    "label": existing_ev.get("sourceName") or "Secondary",
+                                    "documentId": existing_ev.get("documentId") or "",
+                                }
+                            )
+                        existing_ev["sourceUrl"] = cand.url
+                        existing_ev["sourceName"] = cand.source_name
+                        existing_ev["eventType"] = analysis["eventType"]
+                        existing_ev["agency"] = analysis["agency"]
+                        existing_ev["documentId"] = cand.document_id
+                        if not any(s.get("url") == cand.url for s in src_list):
+                            src_list.insert(0, {"url": cand.url, "label": cand.source_name, "documentId": cand.document_id})
+                        existing_ev["updatedAt"] = today_iso
+                        merged_sources_count += 1
+                    elif not any(s.get("url") == cand.url for s in src_list):
                         src_list.append({"url": cand.url, "label": cand.source_name, "documentId": cand.document_id})
                         existing_ev["updatedAt"] = today_iso
                         merged_sources_count += 1
@@ -350,7 +415,7 @@ def run_pipeline(
             event_record = {
                 "id": eid,
                 "docketId": matched_docket,
-                "title": cand.title,
+                "title": cand.title[:300],
                 "publishedDate": cand.published_date,
                 "updatedAt": today_iso,
                 "firstSeen": now_iso,
@@ -376,17 +441,9 @@ def run_pipeline(
                 "tags": analysis["tags"],
             }
 
-            # P1-1: Per-record validation & quarantine (poison pill cannot block the run)
-            ev_errors = validate_single_event(event_record, docket_ids, schema, prefix="candidate_event")
+            ev_errors = validate_single_event(event_record, docket_ids, schema, prefix="candidate_event", dockets_by_id=dockets_by_id)
             if ev_errors:
-                quarantined.append(
-                    {
-                        "url": cand.url,
-                        "title": cand.title,
-                        "reason": "; ".join(ev_errors),
-                        "timestamp": now_iso,
-                    }
-                )
+                quarantined.append({"url": cand.url, "title": cand.title, "reason": "; ".join(ev_errors), "timestamp": now_iso})
                 continue
 
             existing_event_ids.add(eid)
@@ -398,7 +455,7 @@ def run_pipeline(
                 if cand.published_date > parent.get("lastUpdated", ""):
                     parent["lastUpdated"] = cand.published_date
 
-        # P0-6: Grounded deadlines — API comment_deadline created directly in code
+        # P0-6 & R1-4: Grounded deadlines
         candidate_deadlines: list[dict[str, str]] = []
         if cand.comment_deadline:
             candidate_deadlines.append(
@@ -407,20 +464,25 @@ def run_pipeline(
                     "date": cand.comment_deadline,
                     "dateCertainty": "hard",
                     "deadlineType": "Comment Deadline",
-                    "notes": f"Comment close date extracted directly from {cand.source_name}.",
+                    "notes": f"Comment close date from {cand.source_name}.",
                 }
             )
 
-        # P0-6: Accept LLM-extracted deadline ONLY if the exact date appears verbatim in source text
         source_text_blob = f"{cand.title} {cand.raw_text}"
         for dl in analysis.get("extractedDeadlines", []):
+            # R1-4: Skip LLM deadlines that are in the past or equal to publication date
+            if dl["date"] < today_iso or dl["date"] == cand.published_date:
+                discarded_deadlines.append({"url": cand.url, "date": dl["date"], "title": dl["title"]})
+                continue
             if date_appears_in_text(dl["date"], source_text_blob):
-                candidate_deadlines.append(dl)
+                dl_copy = dict(dl)
+                dl_copy["dateCertainty"] = "estimated"
+                candidate_deadlines.append(dl_copy)
             else:
                 discarded_deadlines.append({"url": cand.url, "date": dl["date"], "title": dl["title"]})
 
         for dl in candidate_deadlines:
-            dedup_key = (matched_docket, dl["date"], dl["deadlineType"])
+            dedup_key = (matched_docket or cand.url, dl["date"], dl["deadlineType"])
             if dedup_key in existing_dl_keys:
                 continue
             dl_id = f"dl-{dl['date']}-{_slugify(analysis['agency'])}-{_slugify(dl['title'], 32)}"
@@ -429,9 +491,10 @@ def run_pipeline(
             dl_record = {
                 "id": dl_id,
                 "docketId": matched_docket,
-                "title": dl["title"],
+                "title": dl["title"][:300],
                 "date": dl["date"],
-                "dateCertainty": dl.get("dateCertainty", "hard"),
+                "firstSeen": now_iso,
+                "dateCertainty": dl.get("dateCertainty", "estimated"),
                 "deadlineType": dl["deadlineType"],
                 "agency": analysis["agency"],
                 "sector": analysis["sector"],
@@ -440,22 +503,22 @@ def run_pipeline(
                 "verifiedBy": None,
                 "verifiedAt": None,
                 "notes": dl.get("notes", ""),
+                "sourceName": "News (secondary)" if cand.is_secondary_news else cand.source_name,
                 "sourceUrl": cand.url,
                 "documentId": cand.document_id,
             }
             dl_errors = validate_single_deadline(dl_record, docket_ids, schema, prefix="candidate_deadline")
             if dl_errors:
-                quarantined.append(
-                    {"url": cand.url, "title": dl_record["title"], "reason": "; ".join(dl_errors), "timestamp": now_iso}
-                )
+                quarantined.append({"url": cand.url, "title": dl_record["title"], "reason": "; ".join(dl_errors), "timestamp": now_iso})
                 continue
             existing_dl_keys.add(dedup_key)
             existing_dl_ids.add(dl_id)
             added_deadlines.append(dl_record)
 
-    # Alert flag per P1-7 (>50% enabled collectors failed or any collector has >=3 consecutive failures)
-    alert_needed = (enabled_count > 0 and failed_count > enabled_count / 2) or any(
-        int(h.get("consecutiveFailures", 0)) >= 3 for h in collector_health.values()
+    alert_needed = (
+        bool(llm_failure)
+        or (enabled_count > 0 and failed_count > enabled_count / 2)
+        or any(int(h.get("consecutiveFailures", 0)) >= 3 for h in collector_health.values())
     )
 
     content_changed = bool(added_events or added_deadlines or merged_sources_count)
@@ -475,11 +538,11 @@ def run_pipeline(
         "discardedDeadlines": discarded_deadlines,
         "collectorHealth": collector_health,
         "contentChanged": content_changed,
+        "llmFailure": llm_failure,
         "alertNeeded": alert_needed,
     }
 
     if not dry_run:
-        # Refresh passed status on existing deadlines
         status_flipped = False
         for dl in deadlines_doc["deadlines"]:
             if dl.get("status") == "upcoming" and dl.get("date", "") < today_iso:
@@ -503,21 +566,37 @@ def run_pipeline(
         state_doc["seenHashes"] = seen_hashes
         state_doc["collectorHealth"] = collector_health
 
+        status_doc = {
+            "schemaVersion": "2.0",
+            "lastPipelineRun": now_iso,
+            "collectorHealth": collector_health,
+        }
+
+        # R1-2: Validate ALL modified documents strictly IN MEMORY before writing anything to disk!
+        mem_errors, _mem_warnings = validate_payloads_in_memory(
+            dockets_doc,
+            events_doc,
+            deadlines_doc,
+            matrix_doc,
+            state_doc,
+            schema,
+            strict=True,
+            status_doc=status_doc,
+        )
+        if mem_errors:
+            raise RuntimeError(f"Pre-write in-memory validation failed (no files modified): {mem_errors}")
+
         if quarantined:
             rejected_doc["rejected"] = (quarantined + rejected_doc.get("rejected", []))[:500]
             _atomic_write_json(rejected_path, rejected_doc)
 
-        # Atomic writes (P1-1) — write content files only if content changed (P1-6)
         if content_changed:
             _atomic_write_json(data_dir / "dockets.json", dockets_doc)
             _atomic_write_json(data_dir / "events.json", events_doc)
             _atomic_write_json(data_dir / "deadlines.json", deadlines_doc)
 
         _atomic_write_json(data_dir / "state.json", state_doc)
-
-        errors, _warnings = validate_data_dir(data_dir, strict=True)
-        if errors:
-            raise RuntimeError(f"Post-pipeline validation failed: {errors}")
+        _atomic_write_json(status_path, status_doc)
 
         if content_changed:
             target_feeds = ROOT_DIR / "feeds" if data_dir.resolve() == DATA_DIR.resolve() else data_dir / "feeds"
@@ -535,8 +614,8 @@ def main() -> int:
     parser.add_argument("--skip-network", action="store_true")
     parser.add_argument("--max-ai-calls", type=int, default=25)
     parser.add_argument("--llm-delay", type=float, default=4.0)
-    parser.add_argument("--summary-file", type=Path, default=None, help="Write Markdown run summary to this path.")
-    parser.add_argument("--alert-file", type=Path, default=None, help="Write alert JSON flag when collector health degrades.")
+    parser.add_argument("--summary-file", type=Path, default=None)
+    parser.add_argument("--alert-file", type=Path, default=None)
     args = parser.parse_args()
 
     try:
@@ -548,6 +627,13 @@ def main() -> int:
             max_ai_calls=args.max_ai_calls,
             llm_delay_seconds=args.llm_delay,
         )
+    except LLMServiceError as exc:
+        print(f"LLM ERROR: {exc}", file=sys.stderr)
+        if args.alert_file:
+            args.alert_file.write_text(json.dumps({"llmFailure": str(exc)}, indent=2), encoding="utf-8")
+        if args.summary_file:
+            args.summary_file.write_text(f"# Pipeline Failed (LLM Error)\n\n`{exc}`\n", encoding="utf-8")
+        return 3
     except RuntimeError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
@@ -560,7 +646,10 @@ def main() -> int:
         with open(step_summary, "a", encoding="utf-8") as fh:
             fh.write(md)
     if args.alert_file and result.get("alertNeeded"):
-        args.alert_file.write_text(json.dumps(result["collectorHealth"], indent=2), encoding="utf-8")
+        args.alert_file.write_text(
+            json.dumps({"llmFailure": result.get("llmFailure"), "collectorHealth": result["collectorHealth"]}, indent=2),
+            encoding="utf-8",
+        )
 
     print(
         f"Pipeline finished ({'DRY RUN' if args.dry_run else 'SAVED'}): "
@@ -569,6 +658,9 @@ def main() -> int:
         f"merged_sources={result['mergedSourcesCount']}, added_deadlines={len(result['addedDeadlines'])}, "
         f"quarantined={len(result['quarantined'])}."
     )
+    if result.get("llmFailure"):
+        print(f"LLM outage stopped run early: {result['llmFailure']}", file=sys.stderr)
+        return 3
     return 0
 
 

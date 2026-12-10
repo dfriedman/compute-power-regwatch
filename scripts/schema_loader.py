@@ -1,11 +1,11 @@
-"""Shared loader for data/schema.json, URL checks, domain-to-agency mapping, and date grounding."""
+"""Shared loader for data/schema.json, URL checks, primary-domain checks, and date grounding."""
 
 from __future__ import annotations
 
 import json
 import re
 import urllib.parse
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -43,6 +43,13 @@ def is_valid_iso_date(value: Any) -> bool:
         return False
 
 
+def is_after_tomorrow(iso_date: str) -> bool:
+    if not is_valid_iso_date(iso_date):
+        return False
+    tomorrow = (datetime.now(timezone.utc) + timedelta(days=1)).strftime("%Y-%m-%d")
+    return iso_date > tomorrow
+
+
 def is_valid_https_url(value: Any) -> bool:
     if not isinstance(value, str) or not value:
         return False
@@ -52,9 +59,21 @@ def is_valid_https_url(value: Any) -> bool:
     return parsed.scheme == "https" and bool(parsed.netloc) and "." in parsed.netloc
 
 
+def is_primary_domain(url: str, schema: dict[str, Any] | None = None) -> bool:
+    if not is_valid_https_url(url):
+        return False
+    cfg = schema or load_schema()
+    host = (urllib.parse.urlparse(url).hostname or "").lower()
+    for dom in cfg.get("primaryDomains", []):
+        dom_l = dom.lower()
+        if host == dom_l or host.endswith(f".{dom_l}"):
+            return True
+    return False
+
+
 def is_landing_page_url(url: str, schema: dict[str, Any] | None = None) -> bool:
     if not isinstance(url, str) or not url:
-        return True
+        return False
     parsed = urllib.parse.urlparse(url)
     path = parsed.path or ""
     if path in ("", "/"):
