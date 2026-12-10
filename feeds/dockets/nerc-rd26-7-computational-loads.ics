@@ -5,7 +5,7 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:RegWatch — FERC Docket No. RD26-7 / NERC Level 3 Alert
 BEGIN:VEVENT
 UID:dl-2026-12-31-nerc-registry-criteria-filing@compute-power-regwatch
-DTSTAMP:20261210T152345Z
+DTSTAMP:20261210T152936Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:[NERC] NERC registry criteria and initial standards filing due (FER

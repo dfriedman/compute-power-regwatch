@@ -44,49 +44,6 @@
       ]
     },
     {
-      "id": "evt-2026-12-09-pjm-america-can-t-delay-its-way-out-of-a",
-      "docketId": null,
-      "title": "America Can\u2019t Delay Its Way Out of an Electricity Shortage",
-      "publishedDate": "2026-12-09",
-      "updatedAt": "2026-12-10",
-      "firstSeen": "2026-12-10T15:11:42Z",
-      "ingestedAt": "2026-12-10T15:11:42Z",
-      "status": "active",
-      "agency": "PJM",
-      "jurisdiction": "PJM Interconnection",
-      "sector": "power",
-      "crossMarket": false,
-      "eventType": "Press Release",
-      "impact": "low",
-      "summary": "PJM Inside Lines published a press release on December 9, 2026, stating that a single artificial intelligence data center campus can require a gigawatt of power. Operating continuously at full capacity, such a facility consumes annual electricity comparable to Washington, D.C., and can be constructed in less than two years.",
-      "keyTakeaways": [
-        "A single AI data center campus can require up to a gigawatt of power.",
-        "Operating around the clock, one campus can consume as much annual electricity as Washington, D.C.",
-        "An AI data center campus can be built in less than two years."
-      ],
-      "whyItMatters": "It illustrates the rapid deployment timeline and extreme electricity consumption of gigawatt-scale AI data center campuses.",
-      "sourceName": "PJM Inside Lines",
-      "sourceUrl": "https://insidelines.pjm.com/america-cant-delay-its-way-out-of-an-electricity-shortage/",
-      "documentId": "",
-      "sources": [
-        {
-          "url": "https://insidelines.pjm.com/america-cant-delay-its-way-out-of-an-electricity-shortage/",
-          "label": "PJM Inside Lines",
-          "documentId": ""
-        }
-      ],
-      "reviewStatus": "ai_generated",
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "relevanceScore": 85,
-      "tags": [
-        "pjm",
-        "ai-data-center",
-        "electricity-demand",
-        "infrastructure"
-      ]
-    },
-    {
       "id": "evt-2026-12-09-pjm-2029-30-bra-opens",
       "docketId": "pjm-capacity-auctions-bra",
       "title": "PJM 2029/30 Base Residual Auction Window Opens",

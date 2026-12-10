@@ -4,8 +4,20 @@ PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
 CALSCALE:GREGORIAN
 X-WR-CALNAME:Compute & Power RegWatch — Upcoming Deadlines
 BEGIN:VEVENT
+UID:dl-2026-12-15-pjm-2029-30-bra-closes@compute-power-regwatch
+DTSTAMP:20261210T152936Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:[PJM] PJM 2029/30 Base Residual Auction bidding window closes
+DESCRIPTION:Certainty: hard. Bidding window for the June 2029 to May 2030 D
+ elivery Year Base Residual Auction closes Dec 15\, 2026. Source: https://i
+ nsidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/
+URL:https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery
+ -year-opens/
+END:VEVENT
+BEGIN:VEVENT
 UID:dl-2026-12-16-ferc-el26-67-pjm-answers@compute-power-regwatch
-DTSTAMP:20261210T152345Z
+DTSTAMP:20261210T152936Z
 DTSTART;VALUE=DATE:20261216
 DTEND;VALUE=DATE:20261217
 SUMMARY:[FERC] PJM answers due\, EL26-67
@@ -17,7 +29,7 @@ URL:https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-17-puct-open-meeting-audit@compute-power-regwatch
-DTSTAMP:20261210T152345Z
+DTSTAMP:20261210T152936Z
 DTSTART;VALUE=DATE:20261217
 DTEND;VALUE=DATE:20261218
 SUMMARY:[PUCT] PUCT open meeting: discussion of ERCOT large-load audit find
@@ -26,8 +38,21 @@ DESCRIPTION:Certainty: hard. Scheduled PUCT open-meeting discussion of ERCO
  T large-load audit reports (agenda source link pending).
 END:VEVENT
 BEGIN:VEVENT
+UID:dl-2026-12-22-pjm-2029-30-bra-results@compute-power-regwatch
+DTSTAMP:20261210T152936Z
+DTSTART;VALUE=DATE:20261222
+DTEND;VALUE=DATE:20261223
+SUMMARY:[PJM] PJM 2029/30 Base Residual Auction results reported
+DESCRIPTION:Certainty: hard. PJM scheduled to report clearing prices and ca
+ pacity procurement results for the 2029/30 Delivery Year BRA on Dec 22\, 2
+ 026. Source: https://insidelines.pjm.com/pjm-capacity-auction-for-2029-203
+ 0-delivery-year-opens/
+URL:https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery
+ -year-opens/
+END:VEVENT
+BEGIN:VEVENT
 UID:dl-2026-12-31-nerc-registry-criteria-filing@compute-power-regwatch
-DTSTAMP:20261210T152345Z
+DTSTAMP:20261210T152936Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:[NERC] NERC registry criteria and initial standards filing due (FER
@@ -41,7 +66,7 @@ URL:https://www.dwt.com/blogs/energy--environmental-law-blog/2026/11/nerc-d
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-01-va-gs5-effective@compute-power-regwatch
-DTSTAMP:20261210T152345Z
+DTSTAMP:20261210T152936Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:[VA SCC] Dominion GS-5 large-load rate class takes effect
@@ -52,7 +77,7 @@ URL:https://scc.virginia.gov/pages/Case-Information
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-07-puco-curtailment-stakeholder@compute-power-regwatch
-DTSTAMP:20261210T152345Z
+DTSTAMP:20261210T152936Z
 DTSTART;VALUE=DATE:20270107
 DTEND;VALUE=DATE:20270108
 SUMMARY:[PUCO] PUCO stakeholder meeting: data-center curtailment inquiry
@@ -63,7 +88,7 @@ URL:https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-08-cftc-nymex-review-ends@compute-power-regwatch
-DTSTAMP:20261210T152345Z
+DTSTAMP:20261210T152936Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
 SUMMARY:[CFTC] CFTC review of NYMEX GPU futures ends (earlier if a comparab
@@ -77,7 +102,7 @@ URL:https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.p
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-02-28-pjm-backstop-effective@compute-power-regwatch
-DTSTAMP:20261210T152345Z
+DTSTAMP:20261210T152936Z
 DTSTART;VALUE=DATE:20270228
 DTEND;VALUE=DATE:20270301
 SUMMARY:[FERC] PJM Reliability Backstop Procurement effective date
@@ -90,7 +115,7 @@ URL:https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2029-06-01-pjm-colocation-impl@compute-power-regwatch
-DTSTAMP:20261210T152345Z
+DTSTAMP:20261210T152936Z
 DTSTART;VALUE=DATE:20290601
 DTEND;VALUE=DATE:20290602
 SUMMARY:[FERC] ~PJM proposed implementation of co-location services

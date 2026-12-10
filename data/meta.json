@@ -2,9 +2,9 @@
   "schemaVersion": "2.0",
   "siteTitle": "Compute & Power RegWatch",
   "launchDate": "2026-12-10",
-  "contentFingerprint": "39f1c0a7badce993",
-  "generatedAt": "2026-12-10T15:23:45Z",
-  "lastBuildDateRfc2822": "Thu, 10 Dec 2026 15:23:45 +0000",
+  "contentFingerprint": "c58a521a2a90fd9d",
+  "generatedAt": "2026-12-10T15:29:36Z",
+  "lastBuildDateRfc2822": "Thu, 10 Dec 2026 15:29:36 +0000",
   "latestDevelopmentDate": "2026-12-10",
   "docketIcsIds": [
     "cftc-2026-compute-derivatives-rfc",
@@ -14,17 +14,18 @@
     "ferc-er26-3380-pjm-backstop",
     "nerc-rd26-7-computational-loads",
     "oh-puco-26-1227-curtailment-coi",
+    "pjm-capacity-auctions-bra",
     "tx-exec-data-center-audit-tceq",
     "va-scc-pur-2025-00058-dominion-gs5"
   ],
   "counts": {
     "dockets": 22,
-    "events": 36,
+    "events": 35,
     "verifiedEvents": 0,
     "computeEvents": 7,
-    "powerEvents": 29,
+    "powerEvents": 28,
     "crossMarketEvents": 5,
-    "upcomingDeadlines": 8,
+    "upcomingDeadlines": 10,
     "activeCollectors": 7
   },
   "agencies": [

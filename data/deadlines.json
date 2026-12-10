@@ -21,6 +21,25 @@
       "documentId": "FR Doc 2026-17163"
     },
     {
+      "id": "dl-2026-12-15-pjm-2029-30-bra-closes",
+      "docketId": "pjm-capacity-auctions-bra",
+      "title": "PJM 2029/30 Base Residual Auction bidding window closes",
+      "date": "2026-12-15",
+      "firstSeen": "2026-12-10T15:11:42Z",
+      "dateCertainty": "hard",
+      "deadlineType": "Regulatory Milestone",
+      "agency": "PJM",
+      "sector": "power",
+      "status": "upcoming",
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "notes": "Bidding window for the June 2029 to May 2030 Delivery Year Base Residual Auction closes Dec 15, 2026.",
+      "sourceName": "PJM Inside Lines",
+      "sourceUrl": "https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/",
+      "documentId": ""
+    },
+    {
       "id": "dl-2026-12-16-ferc-el26-67-pjm-answers",
       "docketId": "ferc-el26-67-six-rto-large-load-show-cause",
       "title": "PJM answers due, EL26-67",
@@ -56,6 +75,25 @@
       "notes": "Scheduled PUCT open-meeting discussion of ERCOT large-load audit reports (agenda source link pending).",
       "sourceName": "",
       "sourceUrl": "",
+      "documentId": ""
+    },
+    {
+      "id": "dl-2026-12-22-pjm-2029-30-bra-results",
+      "docketId": "pjm-capacity-auctions-bra",
+      "title": "PJM 2029/30 Base Residual Auction results reported",
+      "date": "2026-12-22",
+      "firstSeen": "2026-12-10T15:11:42Z",
+      "dateCertainty": "hard",
+      "deadlineType": "Regulatory Milestone",
+      "agency": "PJM",
+      "sector": "power",
+      "status": "upcoming",
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "notes": "PJM scheduled to report clearing prices and capacity procurement results for the 2029/30 Delivery Year BRA on Dec 22, 2026.",
+      "sourceName": "PJM Inside Lines",
+      "sourceUrl": "https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/",
       "documentId": ""
     },
     {

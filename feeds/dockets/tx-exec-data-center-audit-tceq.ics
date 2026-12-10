@@ -6,7 +6,7 @@ X-WR-CALNAME:RegWatch — Texas Executive Directive / PUCT-ERCOT Audit & TC
  EQ
 BEGIN:VEVENT
 UID:dl-2026-12-17-puct-open-meeting-audit@compute-power-regwatch
-DTSTAMP:20261210T152345Z
+DTSTAMP:20261210T152936Z
 DTSTART;VALUE=DATE:20261217
 DTEND;VALUE=DATE:20261218
 SUMMARY:[PUCT] PUCT open meeting: discussion of ERCOT large-load audit find

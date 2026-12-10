@@ -1,0 +1,32 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:RegWatch — PJM RPM Base Residual Auctions (2028/29 & 2029/30
+ )
+BEGIN:VEVENT
+UID:dl-2026-12-15-pjm-2029-30-bra-closes@compute-power-regwatch
+DTSTAMP:20261210T152936Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:[PJM] PJM 2029/30 Base Residual Auction bidding window closes
+DESCRIPTION:Certainty: hard. Bidding window for the June 2029 to May 2030 D
+ elivery Year Base Residual Auction closes Dec 15\, 2026. Source: https://i
+ nsidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/
+URL:https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery
+ -year-opens/
+END:VEVENT
+BEGIN:VEVENT
+UID:dl-2026-12-22-pjm-2029-30-bra-results@compute-power-regwatch
+DTSTAMP:20261210T152936Z
+DTSTART;VALUE=DATE:20261222
+DTEND;VALUE=DATE:20261223
+SUMMARY:[PJM] PJM 2029/30 Base Residual Auction results reported
+DESCRIPTION:Certainty: hard. PJM scheduled to report clearing prices and ca
+ pacity procurement results for the 2029/30 Delivery Year BRA on Dec 22\, 2
+ 026. Source: https://insidelines.pjm.com/pjm-capacity-auction-for-2029-203
+ 0-delivery-year-opens/
+URL:https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery
+ -year-opens/
+END:VEVENT
+END:VCALENDAR

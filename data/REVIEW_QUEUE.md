@@ -5,7 +5,6 @@ All baseline records start as `reviewStatus: "needs_review"` (displayed publicly
 ## Pending Primary Source Links & Confirmations (`TODO(source)`)
 
 - **Texas Dec 10, 2026 audit filing (`evt-2026-12-10-tx-ercot-audit-scheduled`) & Dec 17 PUCT open meeting (`dl-2026-12-17-puct-open-meeting-audit`)** — `TODO(source)`: Confirm ERCOT filed its two audit reports and attach the PUCT Interchange / open-meeting agenda link.
-- **PJM 2029/30 BRA Deadlines (`2026-12-15` window closes; `2026-12-22` results posted)** — `TODO(source)`: Held off `data/deadlines.json` until dates are confirmed directly against PJM's official BRA schedule.
 - **ICE Futures U.S. / Ornn OCPI Clearing Venue (`matrix.json` ICE row)** — `TODO(source)`: The Sep 29, 2026 notice references "ICEU"; confirm whether clearing is ICE Clear Europe or ICE Clear U.S. before flipping to `verified`.
 - **Architect Financial Technologies (AIX)** — `TODO(source)`: Removed from the Compute Venue Status Board until a direct Architect / AIX / IMX Health CFTC filing URL is supplied.
 - **Kalshi GPU rental-price contracts** — `TODO(source)`: Held off the Compute Venue Status Board until a primary-source filing URL is supplied (note: Kalshi's Jul 14 post did not name Ornn). Also confirm whether prediction-market-adjacent venues (Polymarket US and Kalshi) belong on the board.
