@@ -1,0 +1,24 @@
+name: Monthly Keepalive
+
+on:
+  schedule:
+    - cron: "0 6 1 * *" # 1st of each month at 06:00 UTC to prevent GitHub 60-day schedule disablement
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Touch heartbeat file
+        run: |
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > .github/heartbeat
+          git config user.name "regwatch-bot[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main
+          git add .github/heartbeat
+          git commit -m "chore(keepalive): monthly schedule heartbeat"
+          git push origin HEAD:main

@@ -2,7 +2,7 @@ name: Daily Regulatory Update
 
 on:
   schedule:
-    - cron: "0 12 * * *" # Daily at 12:00 UTC (7:00 AM ET / 8:00 AM EDT)
+    - cron: "0 12 * * *" # Daily at 12:00 UTC (7:00 AM EST / 8:00 AM EDT)
   workflow_dispatch:
     inputs:
       since_days:
@@ -15,9 +15,14 @@ on:
         type: boolean
         default: false
 
+concurrency:
+  group: regwatch-daily
+  cancel-in-progress: false
+
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 jobs:
   update:
@@ -36,50 +41,84 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-4o-mini' }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL || 'claude-3-5-haiku-latest' }}
           LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'gemini' }}
           REGULATIONS_GOV_API_KEY: ${{ secrets.REGULATIONS_GOV_API_KEY }}
+          INPUT_SINCE_DAYS: ${{ inputs.since_days || '3' }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run || false }}
         run: |
-          SINCE_DAYS="${{ inputs.since_days || '3' }}"
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
-            python scripts/run_pipeline.py --since-days "$SINCE_DAYS" --dry-run
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            python scripts/run_pipeline.py --since-days "$INPUT_SINCE_DAYS" --dry-run --summary-file /tmp/regwatch-summary.md
           else
-            python scripts/run_pipeline.py --since-days "$SINCE_DAYS"
+            python scripts/run_pipeline.py --since-days "$INPUT_SINCE_DAYS" --summary-file /tmp/regwatch-summary.md --alert-file /tmp/regwatch-alert.json
           fi
 
-      - name: Validate data integrity and rebuild feeds
-        if: ${{ inputs.dry_run != true }}
-        run: |
-          python scripts/validate.py
-          python scripts/build_feeds.py
-
-      - name: Commit or open Pull Request when data changed
+      - name: Open pipeline alert issue on repeated collector failures
         if: ${{ inputs.dry_run != true }}
         env:
           GH_TOKEN: ${{ github.token }}
-          PUBLISH_MODE: ${{ vars.PUBLISH_MODE || 'auto_commit' }}
         run: |
-          if git diff --quiet data/ feeds/ UPDATE_REPORT.md; then
-            echo "No changes to publish."
+          if [ -f /tmp/regwatch-alert.json ]; then
+            gh issue create \
+              --title "Pipeline alert: collector failures detected ($(date -u +%Y-%m-%d))" \
+              --label "pipeline-alert" \
+              --body-file /tmp/regwatch-summary.md || true
+          fi
+
+      - name: Build weekly Substack digest draft (Mondays only)
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          if [ "$(date -u +%u)" = "1" ]; then
+            python scripts/build_digest.py
+          fi
+
+      - name: Strict validation before publish
+        if: ${{ inputs.dry_run != true }}
+        run: python scripts/validate.py --strict
+
+      - name: Publish via Pull Request (default) or opt-in auto_commit
+        if: ${{ inputs.dry_run != true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH_MODE: ${{ vars.PUBLISH_MODE || 'pull_request' }}
+        run: |
+          # P1-6: Only commit/update PR when content files (not just state.json lastPipelineRun) changed
+          if git diff --quiet data/dockets.json data/events.json data/deadlines.json data/matrix.json data/rejected.json digests/; then
+            echo "No content changes to publish."
             exit 0
           fi
+
+          python scripts/build_feeds.py
+          python scripts/validate.py --strict
 
           git config user.name "regwatch-bot[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          if [ "$PUBLISH_MODE" = "pull_request" ]; then
-            BRANCH="auto/regwatch-$(date -u +%Y%m%d-%H%M%S)"
-            git checkout -b "$BRANCH"
-            git add data/ feeds/ UPDATE_REPORT.md
-            git commit -m "chore(data): daily regulatory update ($(date -u +%Y-%m-%d))"
-            git push origin "$BRANCH"
-            gh pr create \
-              --title "Daily Regulatory Update ($(date -u +%Y-%m-%d))" \
-              --body-file UPDATE_REPORT.md \
-              --base main \
-              --head "$BRANCH"
-          else
-            git add data/ feeds/ UPDATE_REPORT.md
+          if [ "$PUBLISH_MODE" = "auto_commit" ]; then
+            git pull --rebase origin main
+            git add data/ feeds/ digests/ index.html
             git commit -m "chore(data): daily regulatory update ($(date -u +%Y-%m-%d))"
             git push origin HEAD:main
+          else
+            # P0-5: Reuse one long-lived pending branch & single open PR
+            BRANCH="auto/regwatch-pending"
+            git checkout -B "$BRANCH"
+            git add data/ feeds/ digests/ index.html
+            git commit -m "chore(data): pending regulatory update ($(date -u +%Y-%m-%d))"
+            git push --force-with-lease origin "$BRANCH"
+
+            EXISTING_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+            if [ -n "$EXISTING_PR" ]; then
+              gh pr edit "$EXISTING_PR" \
+                --title "Pending Regulatory Update ($(date -u +%Y-%m-%d))" \
+                --body-file /tmp/regwatch-summary.md
+            else
+              gh pr create \
+                --title "Pending Regulatory Update ($(date -u +%Y-%m-%d))" \
+                --body-file /tmp/regwatch-summary.md \
+                --base main \
+                --head "$BRANCH"
+            fi
           fi

@@ -1,4 +1,4 @@
-"""Collectors for RSS/Atom feeds (CFTC, PJM, scoped PUC news) and lightweight HTML listings (FERC, ERCOT)."""
+"""Collectors for RSS/Atom feeds, container-scoped HTML scrapers (FERC/ERCOT), docket watches, and News Monitor."""
 
 from __future__ import annotations
 
@@ -8,44 +8,192 @@ from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 from typing import Any
 
-from . import RawCandidate, http_get_text, normalize_date, parse_rss_or_atom
+from ..schema_loader import load_schema, resolve_agency_from_url
+from . import RawCandidate, extract_date_from_text, http_get_json, http_get_text, normalize_date, parse_rss_or_atom
+from .federal_register import BASE_URL as FR_BASE_URL
+from .federal_register import parse_federal_register_payload
 
 
-class _AnchorExtractor(HTMLParser):
+class _StructuredListParser(HTMLParser):
+    """Extract links plus surrounding container text (for real date extraction) inside list items/rows/articles."""
+
+    BLOCK_TAGS = {"article", "li", "tr", "div", "section"}
+
     def __init__(self) -> None:
         super().__init__()
-        self.links: list[tuple[str, str]] = []
-        self._href: str | None = None
-        self._buf: list[str] = []
+        self._stack: list[dict[str, Any]] = []
+        self._in_a: dict[str, Any] | None = None
+        self.records: list[dict[str, Any]] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag.lower() == "a":
-            attr_map = dict(attrs)
-            href = (attr_map.get("href") or "").strip()
+        t = tag.lower()
+        amap = dict(attrs)
+        if t in self.BLOCK_TAGS:
+            self._stack.append({"tag": t, "class": (amap.get("class") or ""), "text": [], "links": [], "time": ""})
+        elif t == "time" and self._stack:
+            dt_attr = (amap.get("datetime") or "").strip()
+            if dt_attr:
+                self._stack[-1]["time"] = dt_attr
+        elif t == "a":
+            href = (amap.get("href") or "").strip()
             if href:
-                self._href = href
-                self._buf = []
+                self._in_a = {"href": href, "text": []}
 
     def handle_data(self, data: str) -> None:
-        if self._href is not None:
-            self._buf.append(data)
+        if self._in_a is not None:
+            self._in_a["text"].append(data)
+        if self._stack:
+            self._stack[-1]["text"].append(data)
 
     def handle_endtag(self, tag: str) -> None:
-        if tag.lower() == "a" and self._href is not None:
-            text = re.sub(r"\s+", " ", "".join(self._buf)).strip()
-            if text and len(text) >= 18:
-                self.links.append((self._href, text))
-            self._href = None
-            self._buf = []
+        t = tag.lower()
+        if t == "a" and self._in_a is not None:
+            link_text = re.sub(r"\s+", " ", "".join(self._in_a["text"])).strip()
+            if link_text and self._stack:
+                self._stack[-1]["links"].append((self._in_a["href"], link_text))
+            self._in_a = None
+        elif t in self.BLOCK_TAGS and self._stack:
+            block = self._stack.pop()
+            block_text = re.sub(r"\s+", " ", " ".join(block["text"])).strip()
+            if block["links"] and len(block["links"]) <= 4:
+                self.records.append(
+                    {
+                        "class": block["class"],
+                        "text": block_text,
+                        "time": block["time"],
+                        "links": block["links"],
+                    }
+                )
+            elif self._stack and block_text:
+                self._stack[-1]["text"].append(block_text)
 
 
 def _is_recent(date_str: str, since_days: int) -> bool:
+    if not date_str:
+        return False
     try:
         dt = datetime.strptime(date_str, "%Y-%m-%d").replace(tzinfo=timezone.utc)
         cutoff = datetime.now(timezone.utc) - timedelta(days=since_days + 1)
         return dt >= cutoff
     except ValueError:
-        return True
+        return False
+
+
+def parse_ferc_news_html(html: str, base_url: str = "https://www.ferc.gov") -> list[RawCandidate]:
+    """Parse only /news-events/news/ items with an explicit published date; skip undated links."""
+    parser = _StructuredListParser()
+    parser.feed(html)
+    seen: set[str] = set()
+    results: list[RawCandidate] = []
+
+    for rec in parser.records:
+        date_val = normalize_date(rec["time"]) or extract_date_from_text(rec["text"])
+        if not date_val:
+            continue
+        for href, title in rec["links"]:
+            if len(title) < 12:
+                continue
+            full_url = urllib.parse.urljoin(base_url, href)
+            parsed = urllib.parse.urlparse(full_url)
+            if parsed.scheme != "https" or "/news-events/news/" not in parsed.path:
+                continue
+            if parsed.path.rstrip("/") == "/news-events/news":
+                continue
+            if full_url in seen:
+                continue
+            seen.add(full_url)
+            results.append(
+                RawCandidate(
+                    source_id=f"ferc-news:{full_url}",
+                    title=title,
+                    url=full_url,
+                    published_date=date_val,
+                    agency="FERC",
+                    jurisdiction="Federal (US)",
+                    raw_text=rec["text"][:1000] or title,
+                    source_name="FERC News Releases",
+                    hint_sector="power",
+                    document_type="Press Release",
+                )
+            )
+    return results
+
+
+def parse_ercot_list_html(html: str, base_url: str = "https://lists.ercot.com") -> list[RawCandidate]:
+    """Parse ERCOT mailing-list archive notice links containing A2= and an explicit published date."""
+    parser = _StructuredListParser()
+    parser.feed(html)
+    seen: set[str] = set()
+    results: list[RawCandidate] = []
+
+    for rec in parser.records:
+        date_val = normalize_date(rec["time"]) or extract_date_from_text(rec["text"])
+        if not date_val:
+            continue
+        for href, title in rec["links"]:
+            if "A2=" not in href or len(title) < 10:
+                continue
+            full_url = urllib.parse.urljoin(base_url, href)
+            if not full_url.startswith("https://") or full_url in seen:
+                continue
+            seen.add(full_url)
+            results.append(
+                RawCandidate(
+                    source_id=f"ercot-list:{full_url}",
+                    title=title,
+                    url=full_url,
+                    published_date=date_val,
+                    agency="ERCOT",
+                    jurisdiction="Texas / ERCOT",
+                    raw_text=rec["text"][:1000] or title,
+                    source_name="ERCOT Legal Notifications",
+                    hint_sector="power",
+                    document_type="Agency Notice",
+                )
+            )
+    return results
+
+
+def parse_scoped_html_list(html: str, source_cfg: dict[str, Any]) -> list[RawCandidate]:
+    """Parse structured HTML items matching linkPattern that carry an explicit published date."""
+    parser = _StructuredListParser()
+    parser.feed(html)
+    base_url = source_cfg.get("baseUrl") or source_cfg["url"]
+    link_pattern = source_cfg.get("linkPattern") or ""
+    seen: set[str] = set()
+    results: list[RawCandidate] = []
+
+    for rec in parser.records:
+        block_date = normalize_date(rec["time"]) or extract_date_from_text(rec["text"])
+        for href, title in rec["links"]:
+            if len(title) < 12:
+                continue
+            full_url = urllib.parse.urljoin(base_url, href)
+            if not full_url.startswith("https://") or full_url in seen:
+                continue
+            if link_pattern and not re.search(link_pattern, full_url, re.IGNORECASE):
+                continue
+            item_date = block_date or extract_date_from_text(full_url)
+            if not item_date:
+                continue
+            seen.add(full_url)
+            results.append(
+                RawCandidate(
+                    source_id=f"html:{source_cfg['id']}:{full_url}",
+                    title=title,
+                    url=full_url,
+                    published_date=item_date,
+                    agency=source_cfg["agency"],
+                    jurisdiction=source_cfg.get("jurisdiction", "Federal (US)"),
+                    raw_text=rec["text"][:1000] or title,
+                    source_name=source_cfg.get("sourceName", source_cfg["id"]),
+                    hint_sector=source_cfg.get("hintSector", "power"),
+                    document_type="Agency Notice",
+                )
+            )
+            if len(results) >= 40:
+                return results
+    return results
 
 
 def collect_rss(source_cfg: dict[str, Any], since_days: int = 7) -> list[RawCandidate]:
@@ -53,7 +201,7 @@ def collect_rss(source_cfg: dict[str, Any], since_days: int = 7) -> list[RawCand
     entries = parse_rss_or_atom(xml_text)
     results: list[RawCandidate] = []
     for item in entries:
-        if not _is_recent(item["published_date"], since_days):
+        if not item["published_date"] or not _is_recent(item["published_date"], since_days):
             continue
         results.append(
             RawCandidate(
@@ -66,76 +214,93 @@ def collect_rss(source_cfg: dict[str, Any], since_days: int = 7) -> list[RawCand
                 raw_text=item["description"] or item["title"],
                 source_name=source_cfg.get("sourceName", source_cfg["id"]),
                 hint_sector=source_cfg.get("hintSector", "power"),
-                document_type="Press Release / Notice",
+                document_type="Press Release",
             )
         )
     return results
+
+
+def collect_ferc_news(source_cfg: dict[str, Any], since_days: int = 7) -> list[RawCandidate]:
+    html = http_get_text(source_cfg["url"])
+    all_items = parse_ferc_news_html(html, base_url=source_cfg.get("baseUrl", "https://www.ferc.gov"))
+    return [item for item in all_items if _is_recent(item.published_date, since_days)]
+
+
+def collect_ercot_list(source_cfg: dict[str, Any], since_days: int = 7) -> list[RawCandidate]:
+    html = http_get_text(source_cfg["url"])
+    all_items = parse_ercot_list_html(html, base_url=source_cfg.get("baseUrl", "https://lists.ercot.com"))
+    return [item for item in all_items if _is_recent(item.published_date, since_days)]
 
 
 def collect_html_list(source_cfg: dict[str, Any], since_days: int = 7) -> list[RawCandidate]:
-    """Extract news/notice anchor links from agency HTML index pages (e.g. FERC News, ERCOT Lists)."""
     html = http_get_text(source_cfg["url"])
-    parser = _AnchorExtractor()
-    parser.feed(html)
-
-    base_url = source_cfg.get("baseUrl") or source_cfg["url"]
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    seen: set[str] = set()
-    results: list[RawCandidate] = []
-
-    for href, title in parser.links:
-        full_url = urllib.parse.urljoin(base_url, href)
-        if not full_url.startswith("https://") or full_url in seen:
-            continue
-        # Skip generic nav anchors
-        lower_url = full_url.lower()
-        if any(skip in lower_url for skip in ("#main", "javascript:", "/contact", "/about", "/careers")):
-            continue
-        seen.add(full_url)
-        results.append(
-            RawCandidate(
-                source_id=f"html:{source_cfg['id']}:{full_url}",
-                title=title,
-                url=full_url,
-                published_date=today,
-                agency=source_cfg["agency"],
-                jurisdiction=source_cfg.get("jurisdiction", "Federal (US)"),
-                raw_text=title,
-                source_name=source_cfg.get("sourceName", source_cfg["id"]),
-                hint_sector=source_cfg.get("hintSector", "power"),
-                document_type="Agency Notice",
-            )
-        )
-        if len(results) >= 40:
-            break
-    return results
+    all_items = parse_scoped_html_list(html, source_cfg)
+    return [item for item in all_items if _is_recent(item.published_date, since_days)]
 
 
-def collect_google_news_rss(source_cfg: dict[str, Any], since_days: int = 7) -> list[RawCandidate]:
-    """Query Google News RSS scoped to specific agencies/dockets (captures state PUC & niche filings)."""
+def collect_ferc_docket_watch(source_cfg: dict[str, Any], since_days: int = 7) -> list[RawCandidate]:
+    """Query Federal Register API for recent FERC documents referencing watched dockets."""
+    dockets = source_cfg.get("watchedDockets") or []
+    if not dockets:
+        return []
+    since_date = (datetime.now(timezone.utc) - timedelta(days=since_days)).strftime("%Y-%m-%d")
+    term = " OR ".join(f'"{d}"' for d in dockets)
+    params = [
+        ("conditions[agencies][]", "federal-energy-regulatory-commission"),
+        ("conditions[publication_date][gte]", since_date),
+        ("conditions[term]", term),
+        ("per_page", "50"),
+        ("order", "newest"),
+        ("fields[]", "document_number"),
+        ("fields[]", "title"),
+        ("fields[]", "abstract"),
+        ("fields[]", "action"),
+        ("fields[]", "dates"),
+        ("fields[]", "type"),
+        ("fields[]", "publication_date"),
+        ("fields[]", "comments_close_on"),
+        ("fields[]", "html_url"),
+        ("fields[]", "docket_ids"),
+    ]
+    url = f"{FR_BASE_URL}?{urllib.parse.urlencode(params)}"
+    payload = http_get_json(url)
+    return parse_federal_register_payload(payload, agency="FERC", jurisdiction="Federal (US)", hint_sector="power")
+
+
+def collect_news_monitor(source_cfg: dict[str, Any], since_days: int = 7) -> tuple[list[RawCandidate], list[str]]:
+    """Secondary news monitor (labelled News Coverage, agency=Other unless link domain is an agency domain)."""
+    schema = load_schema()
     all_results: list[RawCandidate] = []
+    query_errors: list[str] = []
     when_clause = f"when:{max(1, min(since_days, 30))}d"
+
     for q_cfg in source_cfg.get("queries", []):
         encoded_q = urllib.parse.quote_plus(f"{q_cfg['query']} {when_clause}")
         feed_url = f"https://news.google.com/rss/search?q={encoded_q}&hl=en-US&gl=US&ceid=US:en"
         try:
             xml_text = http_get_text(feed_url)
             entries = parse_rss_or_atom(xml_text)
-        except Exception:
+        except Exception as exc:
+            query_errors.append(f"{q_cfg['id']}: {exc}")
             continue
+
         for item in entries[:15]:
+            if not item["published_date"]:
+                continue
+            resolved_agency = resolve_agency_from_url(item["url"], schema)
             all_results.append(
                 RawCandidate(
-                    source_id=f"gnews:{q_cfg['id']}:{item['id']}",
+                    source_id=f"news:{q_cfg['id']}:{item['id']}",
                     title=item["title"],
                     url=item["url"],
-                    published_date=normalize_date(item["published_date"]),
-                    agency=q_cfg["agency"],
+                    published_date=item["published_date"],
+                    agency=resolved_agency,
                     jurisdiction=q_cfg.get("jurisdiction", "US"),
                     raw_text=item["description"] or item["title"],
-                    source_name="Regulatory News Monitor",
+                    source_name="News (secondary)",
                     hint_sector=q_cfg.get("hintSector", "power"),
-                    document_type="Regulatory Development",
+                    document_type="News Coverage",
+                    is_secondary_news=True,
                 )
             )
-    return all_results
+    return all_results, query_errors

@@ -1,4 +1,4 @@
-"""Shared collector primitives, HTTP helpers, RSS/Atom parsing, and keyword pre-scoring."""
+"""Shared collector primitives, HTTP helpers, RSS/Atom parsing, and word-boundary keyword pre-scoring."""
 
 from __future__ import annotations
 
@@ -15,7 +15,22 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 from typing import Any
 
-USER_AGENT = "ComputePowerRegWatch/1.0 (+https://github.com/compute-power-regwatch)"
+USER_AGENT = "ComputePowerRegWatch/2.0 (+https://github.com/dfriedman/compute-power-regwatch)"
+
+AGENCY_SELF_TOKENS: dict[str, set[str]] = {
+    "CFTC": {"cftc"},
+    "FERC": {"ferc"},
+    "ERCOT": {"ercot"},
+    "PJM": {"pjm"},
+    "SPP": {"spp"},
+    "NERC": {"nerc"},
+    "PUCT": {"puct"},
+    "VA SCC": {"va scc", "scc"},
+    "PUCO": {"puco"},
+    "GA PSC": {"ga psc", "psc"},
+    "PA PUC": {"pa puc", "puc"},
+    "IURC": {"iurc"},
+}
 
 
 @dataclass
@@ -25,7 +40,7 @@ class RawCandidate:
     source_id: str
     title: str
     url: str
-    published_date: str  # YYYY-MM-DD
+    published_date: str  # YYYY-MM-DD (empty string if unparseable)
     agency: str
     jurisdiction: str
     raw_text: str
@@ -33,7 +48,9 @@ class RawCandidate:
     hint_sector: str = "power"  # "compute" | "power"
     document_type: str = "Notice"
     docket_hint: str = ""
+    document_id: str = ""
     comment_deadline: str = ""  # YYYY-MM-DD if explicitly provided by API
+    is_secondary_news: bool = False
     extra: dict[str, Any] = field(default_factory=dict)
 
     def content_hash(self) -> str:
@@ -62,26 +79,56 @@ def strip_html(raw_html: str) -> str:
 
 
 def normalize_date(value: str | None) -> str:
-    """Parse common ISO-8601 or RFC-2822 dates into YYYY-MM-DD."""
+    """Parse common ISO-8601, RFC-2822, or US dates into YYYY-MM-DD. Returns '' on failure (never today)."""
     if not value:
-        return datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    text = value.strip()
+        return ""
+    text = re.sub(r"\s+", " ", value.strip())
     iso_match = re.match(r"^(\d{4}-\d{2}-\d{2})", text)
     if iso_match:
-        return iso_match.group(1)
+        cand = iso_match.group(1)
+        try:
+            datetime.strptime(cand, "%Y-%m-%d")
+            return cand
+        except ValueError:
+            return ""
     try:
         dt = email.utils.parsedate_to_datetime(text)
-        if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
-        return dt.astimezone(timezone.utc).strftime("%Y-%m-%d")
+        if dt is not None:
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt.astimezone(timezone.utc).strftime("%Y-%m-%d")
     except (TypeError, ValueError):
         pass
-    for fmt in ("%m/%d/%Y", "%B %d, %Y", "%b %d, %Y", "%Y/%m/%d"):
+
+    cleaned = re.sub(r"\b(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.", r"\1", text)
+    cleaned = cleaned.replace("Sept ", "Sep ")
+    for fmt in ("%m/%d/%Y", "%B %d, %Y", "%b %d, %Y", "%Y/%m/%d", "%d %B %Y", "%d %b %Y"):
         try:
-            return datetime.strptime(text, fmt).strftime("%Y-%m-%d")
+            return datetime.strptime(cleaned, fmt).strftime("%Y-%m-%d")
         except ValueError:
             continue
-    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    return ""
+
+
+def extract_date_from_text(text: str) -> str:
+    """Extract the first valid calendar date found in free text or URLs; returns '' if none found."""
+    if not text:
+        return ""
+    patterns = [
+        r"\b(\d{4}-\d{2}-\d{2})\b",
+        r"\b((?:January|February|March|April|May|June|July|August|September|October|November|December|Jan\.?|Feb\.?|Mar\.?|Apr\.?|Jun\.?|Jul\.?|Aug\.?|Sep\.?|Sept\.?|Oct\.?|Nov\.?|Dec\.?)\s+\d{1,2},\s+\d{4})\b",
+        r"\b(\d{1,2}/\d{1,2}/\d{4})\b",
+    ]
+    for pat in patterns:
+        m = re.search(pat, text, re.IGNORECASE)
+        if m:
+            parsed = normalize_date(m.group(1))
+            if parsed:
+                return parsed
+    compact = re.search(r"(?<!\d)(202\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?!\d)", text)
+    if compact:
+        return normalize_date(f"{compact.group(1)}-{compact.group(2)}-{compact.group(3)}")
+    return ""
 
 
 def http_get_text(
@@ -167,16 +214,33 @@ def parse_rss_or_atom(xml_text: str) -> list[dict[str, str]]:
     return items
 
 
+def _word_boundary_match(keyword: str, haystack: str) -> bool:
+    kw = keyword.strip().lower()
+    if not kw:
+        return False
+    return bool(re.search(r"(?<![a-z0-9])" + re.escape(kw) + r"(?![a-z0-9])", haystack))
+
+
 def pre_score_candidate(candidate: RawCandidate, keywords_cfg: dict[str, Any]) -> tuple[bool, int, list[str]]:
-    """Fast deterministic keyword pre-filter before sending candidates to the LLM."""
+    """Word-boundary deterministic keyword pre-filter (ignores agency's own name on its own feed)."""
     haystack = f"{candidate.title} {candidate.raw_text} {candidate.docket_hint}".lower()
 
     for excluded in keywords_cfg.get("excludePatterns", []):
-        if excluded.lower() in haystack:
+        if _word_boundary_match(excluded, haystack):
             return False, 0, [f"excluded:{excluded}"]
 
-    compute_hits = [kw for kw in keywords_cfg.get("compute", []) if kw.lower() in haystack]
-    power_hits = [kw for kw in keywords_cfg.get("power", []) if kw.lower() in haystack]
+    self_tokens = AGENCY_SELF_TOKENS.get(candidate.agency, set())
+
+    compute_hits = [
+        kw
+        for kw in keywords_cfg.get("compute", [])
+        if kw.lower() not in self_tokens and _word_boundary_match(kw, haystack)
+    ]
+    power_hits = [
+        kw
+        for kw in keywords_cfg.get("power", [])
+        if kw.lower() not in self_tokens and _word_boundary_match(kw, haystack)
+    ]
 
     hits = sorted(set(compute_hits + power_hits))
     if not hits:
