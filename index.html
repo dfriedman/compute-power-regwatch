@@ -3,15 +3,98 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Compute &amp; Power RegWatch — US Regulatory Tracker</title>
+  <title>Compute &amp; Power RegWatch | CFTC Compute Derivatives &amp; Data-Center Power Regulation Tracker</title>
   <meta
     name="description"
-    content="Automated US regulatory tracker covering compute derivatives (CFTC) and related power markets (FERC, ERCOT, PJM, and key state PUCs)."
+    content="Tracker of US compute-derivatives (CFTC) and data-center power regulation (FERC, PJM, ERCOT, state PUCs), with dockets, deadlines and source links."
   />
+  <link rel="canonical" href="https://dfriedman.github.io/compute-power-regwatch/" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f172a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='system-ui,sans-serif' font-weight='800' font-size='28'%3ERW%3C/text%3E%3C/svg%3E"
+  />
+
+  <!-- Open Graph & Twitter -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Compute &amp; Power RegWatch — CFTC compute derivatives &amp; power-market regulation" />
+  <meta
+    property="og:description"
+    content="Tracker of US compute-derivatives (CFTC) and data-center power regulation (FERC, PJM, ERCOT, state PUCs), with dockets, deadlines and source links."
+  />
+  <meta property="og:url" content="https://dfriedman.github.io/compute-power-regwatch/" />
+  <meta property="og:image" content="https://dfriedman.github.io/compute-power-regwatch/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Compute &amp; Power RegWatch — CFTC compute derivatives &amp; power-market regulation" />
+  <meta
+    name="twitter:description"
+    content="Tracker of US compute-derivatives (CFTC) and data-center power regulation (FERC, PJM, ERCOT, state PUCs), with dockets, deadlines and source links."
+  />
+  <meta name="twitter:image" content="https://dfriedman.github.io/compute-power-regwatch/assets/og.png" />
+
+  <!-- Feeds & Preloads -->
   <link rel="alternate" type="application/rss+xml" title="Compute & Power RegWatch (All)" href="feeds/all.xml" />
   <link rel="alternate" type="application/rss+xml" title="Compute Derivatives Feed" href="feeds/compute.xml" />
   <link rel="alternate" type="application/rss+xml" title="Power Markets Feed" href="feeds/power.xml" />
+  <link rel="alternate" type="application/rss+xml" title="Cross-Market Bridge Feed" href="feeds/bridge.xml" />
+  <link rel="preload" href="data/events.json" as="fetch" crossorigin="anonymous" />
+  <link rel="modulepreload" href="js/app.js" />
+  <link rel="modulepreload" href="js/render.js" />
+  <link rel="modulepreload" href="js/filters.js" />
+  <link rel="modulepreload" href="js/ics.js" />
   <link rel="stylesheet" href="styles.css" />
+
+  <!-- Prevent dark-mode flash before first paint -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("cprw-theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "Compute & Power RegWatch",
+        "url": "https://dfriedman.github.io/compute-power-regwatch/",
+        "description": "Tracker of US compute-derivatives (CFTC) and data-center power regulation (FERC, PJM, ERCOT, state PUCs), with dockets, deadlines and source links.",
+        "author": {
+          "@type": "Person",
+          "name": "Dave Friedman"
+        }
+      },
+      {
+        "@type": "Dataset",
+        "name": "Compute & Power RegWatch Regulatory Dataset",
+        "description": "Structured JSON and RSS dataset of US compute derivatives (CFTC) and data-center power market proceedings, events, deadlines, and tariff matrices.",
+        "url": "https://dfriedman.github.io/compute-power-regwatch/",
+        "dateModified": "2026-12-10",
+        "creator": {
+          "@type": "Person",
+          "name": "Dave Friedman"
+        },
+        "distribution": [
+          { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/data/dockets.json" },
+          { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/data/events.json" },
+          { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/data/deadlines.json" },
+          { "@type": "DataDownload", "encodingFormat": "application/rss+xml", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/feeds/all.xml" },
+          { "@type": "DataDownload", "encodingFormat": "text/calendar", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/feeds/deadlines.ics" }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -19,77 +102,157 @@
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">CP</div>
+        <div class="brand-mark" aria-hidden="true">RW</div>
         <div>
           <h1 class="brand-title">Compute &amp; Power RegWatch</h1>
-          <p class="brand-subtitle">US Regulatory Intelligence: Compute Derivatives (CFTC) &amp; Power Markets (FERC, ERCOT, PJM, PUCs)</p>
+          <p class="brand-byline">
+            By Dave Friedman · <a href="{{SUBSTACK_URL}}" target="_blank" rel="noopener noreferrer">Buy the Rumor; Sell the News</a>
+          </p>
+          <p class="brand-subtitle">US Regulatory Tracker: Compute Derivatives (CFTC) &amp; Power Markets (FERC, NERC, PJM, ERCOT, PUCs)</p>
         </div>
       </div>
 
       <div class="header-actions">
-        <div class="rss-group" aria-label="RSS Feeds">
-          <a class="btn btn-subtle" href="feeds/all.xml" target="_blank" rel="noopener noreferrer" title="Subscribe to all developments RSS">RSS: All</a>
-          <a class="btn btn-subtle" href="feeds/compute.xml" target="_blank" rel="noopener noreferrer" title="Subscribe to compute derivatives RSS">Compute</a>
-          <a class="btn btn-subtle" href="feeds/power.xml" target="_blank" rel="noopener noreferrer" title="Subscribe to power markets RSS">Power</a>
+        <div class="popover-anchor">
+          <button
+            id="updates-btn"
+            class="btn btn-primary"
+            type="button"
+            aria-expanded="false"
+            aria-controls="updates-popover"
+          >
+            Get updates
+          </button>
+          <div id="updates-popover" class="popover hidden" role="dialog" aria-label="Subscribe and download options">
+            <div class="popover-section">
+              <div class="popover-heading">Weekly Credit &amp; Reg Analysis</div>
+              <a class="popover-link popover-link-strong" href="{{SUBSTACK_URL}}/subscribe" target="_blank" rel="noopener noreferrer">
+                Subscribe on Substack ↗
+              </a>
+            </div>
+            <div class="popover-section">
+              <div class="popover-heading">RSS Feeds</div>
+              <div class="popover-grid">
+                <a class="popover-link" href="feeds/all.xml" target="_blank" rel="noopener noreferrer">All</a>
+                <a class="popover-link" href="feeds/compute.xml" target="_blank" rel="noopener noreferrer">Compute</a>
+                <a class="popover-link" href="feeds/power.xml" target="_blank" rel="noopener noreferrer">Power</a>
+                <a class="popover-link" href="feeds/bridge.xml" target="_blank" rel="noopener noreferrer">Bridge</a>
+              </div>
+            </div>
+            <div class="popover-section">
+              <div class="popover-heading">Deadlines Calendar</div>
+              <a class="popover-link" href="webcal://dfriedman.github.io/compute-power-regwatch/feeds/deadlines.ics">
+                Subscribe via Calendar (.ics)
+              </a>
+            </div>
+            <div class="popover-section">
+              <div class="popover-heading">Download Data</div>
+              <div class="popover-grid">
+                <button id="export-json-btn" class="btn btn-outline btn-sm" type="button">JSON</button>
+                <button id="export-csv-btn" class="btn btn-outline btn-sm" type="button">CSV</button>
+              </div>
+            </div>
+          </div>
         </div>
-        <button id="export-json-btn" class="btn btn-subtle" type="button" title="Download current filtered data as JSON">Export JSON</button>
-        <button id="theme-toggle" class="btn btn-outline" type="button" aria-label="Toggle dark mode">Dark Mode</button>
+
+        <button id="theme-toggle" class="btn btn-outline desktop-only" type="button" aria-pressed="false">☾ Dark</button>
+
+        <div class="popover-anchor mobile-only">
+          <button
+            id="mobile-menu-btn"
+            class="btn btn-outline"
+            type="button"
+            aria-label="More options"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+          >
+            ⋯
+          </button>
+          <div id="mobile-menu" class="popover hidden" role="menu">
+            <button id="mobile-theme-toggle" class="btn btn-subtle btn-block" type="button" role="menuitem">Toggle Theme</button>
+            <button id="mobile-export-json" class="btn btn-subtle btn-block" type="button" role="menuitem">Download JSON</button>
+            <button id="mobile-export-csv" class="btn btn-subtle btn-block" type="button" role="menuitem">Download CSV</button>
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="kpi-strip">
       <div class="container kpi-grid" id="kpi-grid">
-        <div class="kpi-card">
-          <span class="kpi-label">Tracked Proceedings</span>
-          <strong class="kpi-value" id="stat-dockets">—</strong>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">Regulatory Events</span>
-          <strong class="kpi-value" id="stat-events">—</strong>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">Cross-Market Bridge</span>
-          <strong class="kpi-value" id="stat-bridge">—</strong>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">Upcoming Deadlines</span>
-          <strong class="kpi-value" id="stat-deadlines">—</strong>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">Last Updated (UTC)</span>
-          <strong class="kpi-value kpi-date" id="stat-updated">—</strong>
-        </div>
+        <a class="kpi-card" href="#dockets">
+          <span class="kpi-label">Proceedings</span>
+          <strong class="kpi-value" id="stat-dockets">21</strong>
+        </a>
+        <a class="kpi-card" href="#feed">
+          <span class="kpi-label">Events</span>
+          <strong class="kpi-value" id="stat-events">33</strong>
+        </a>
+        <a class="kpi-card" href="#feed?sector=bridge">
+          <span class="kpi-label">Bridge items</span>
+          <strong class="kpi-value" id="stat-bridge">5 of 33</strong>
+        </a>
+        <a class="kpi-card" href="#deadlines">
+          <span class="kpi-label">Upcoming deadlines</span>
+          <strong class="kpi-value" id="stat-deadlines">6</strong>
+        </a>
+        <a class="kpi-card" href="#about">
+          <span class="kpi-label">Latest development</span>
+          <strong class="kpi-value kpi-date" id="stat-latest">2026-12-10</strong>
+        </a>
+        <a class="kpi-card" href="#about">
+          <span class="kpi-label">Last checked (UTC)</span>
+          <strong class="kpi-value kpi-date" id="stat-checked">Not yet run</strong>
+        </a>
       </div>
     </div>
-
-    <nav class="primary-nav" aria-label="Primary Views">
-      <div class="container nav-tabs" role="tablist">
-        <a href="#feed" class="nav-tab active" data-view="feed" role="tab" aria-selected="true">Regulatory Feed</a>
-        <a href="#dockets" class="nav-tab" data-view="dockets" role="tab" aria-selected="false">Proceedings &amp; Dockets</a>
-        <a href="#deadlines" class="nav-tab" data-view="deadlines" role="tab" aria-selected="false">Deadlines Calendar</a>
-        <a href="#matrix" class="nav-tab" data-view="matrix" role="tab" aria-selected="false">Market &amp; Tariff Matrix</a>
-      </div>
-    </nav>
   </header>
 
+  <nav class="primary-nav" aria-label="Primary Views">
+    <div class="container nav-tabs-wrap">
+      <div class="nav-tabs">
+        <a href="#feed" class="nav-tab active" data-view="feed" aria-current="page">Regulatory Feed</a>
+        <a href="#dockets" class="nav-tab" data-view="dockets">Proceedings &amp; Dockets</a>
+        <a href="#deadlines" class="nav-tab" data-view="deadlines">Deadlines</a>
+        <a href="#matrix" class="nav-tab" data-view="matrix">Venue &amp; Tariff Board</a>
+        <a href="#about" class="nav-tab" data-view="about">About &amp; Changelog</a>
+      </div>
+    </div>
+  </nav>
+
   <main id="main-content" class="container main-content">
+    <div id="stale-banner" class="banner banner-amber hidden" role="status"></div>
+    <div id="new-since-banner" class="banner banner-info hidden" role="status"></div>
+
     <section id="filter-bar" class="filter-bar" aria-label="Filters">
-      <div class="search-wrap">
-        <label for="search-input" class="sr-only">Search regulatory developments</label>
-        <input
-          id="search-input"
-          type="search"
-          placeholder="Search dockets, filings, agencies, tags (e.g. CFTC, EL25-49, H100, SB 6, GS-5)..."
-          autocomplete="off"
-        />
+      <div class="search-row">
+        <div class="search-wrap">
+          <label for="search-input" class="sr-only">Search regulatory developments</label>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Search dockets, agencies, tags…"
+            aria-describedby="search-hint"
+            autocomplete="off"
+          />
+          <span id="search-hint" class="search-hint">All terms must match</span>
+        </div>
+        <button
+          id="mobile-filters-toggle"
+          class="btn btn-outline mobile-only"
+          type="button"
+          aria-expanded="false"
+          aria-controls="filter-controls-panel"
+        >
+          Filters
+        </button>
       </div>
 
-      <div class="filter-controls">
+      <div id="filter-controls-panel" class="filter-controls">
         <div class="chip-group" role="group" aria-label="Sector Filter">
-          <button type="button" class="chip active" data-sector="all">All Markets</button>
-          <button type="button" class="chip" data-sector="compute">Compute Derivatives</button>
-          <button type="button" class="chip" data-sector="power">Power Markets</button>
-          <button type="button" class="chip" data-sector="bridge">Cross-Market Bridge</button>
+          <button type="button" class="chip active" data-sector="all" aria-pressed="true">All Markets</button>
+          <button type="button" class="chip" data-sector="compute" aria-pressed="false">Compute Derivatives</button>
+          <button type="button" class="chip" data-sector="power" aria-pressed="false">Power Markets</button>
+          <button type="button" class="chip" data-sector="bridge" aria-pressed="false">Cross-Market Bridge</button>
         </div>
 
         <div class="select-group">
@@ -110,28 +273,51 @@
         </div>
       </div>
 
-      <div class="results-meta" id="results-meta">Loading regulatory data...</div>
+      <div class="results-meta" id="results-meta" aria-live="polite" aria-atomic="true"></div>
     </section>
 
-    <div id="view-container" aria-live="polite"></div>
+    <noscript>
+      <div class="banner banner-info">Enable JavaScript for search and filters.</div>
+    </noscript>
+
+    <div id="view-container">
+      <!-- SNAPSHOT:START -->
+<div class="static-snapshot" data-snapshot="true">
+<h2 class="section-heading">Latest Regulatory Developments (Static Snapshot)</h2>
+<div class="card-list">
+<article class="card impact-high"><div class="card-meta-row"><span class="badge badge-agency">TX Gov / TCEQ</span> <span class="date-stamp">2026-12-10 · Agency Notice</span></div><h3 class="card-title">ERCOT/PUCT Large-Load Audit Findings Presented to PUCT</h3><p class="card-summary">Findings from the Governor-directed PUCT/ERCOT audit of Texas large-load interconnection requests were presented to the PUCT ahead of formal open-meeting discussion on Dec 17, 2026.</p><div class="card-footer"><span class="badge badge-needs_review">Needs review</span> <a href="https://www.texastribune.org/2026/11/17/tceq-environmental-data-center-permits-resume/" rel="noopener noreferrer">Primary Source (Texas Tribune) ↗</a></div></article>
+<article class="card impact-high"><div class="card-meta-row"><span class="badge badge-agency">PJM</span> <span class="date-stamp">2026-12-09 · Auction Result</span></div><h3 class="card-title">PJM 2029/30 Base Residual Auction Window Opens</h3><p class="card-summary">PJM opened the 2029/30 Base Residual Auction (BRA) window on Dec 9, 2026 after the PJM Board declined consumer advocate requests to postpone the auction.</p><div class="card-footer"><span class="badge badge-needs_review">Needs review</span> <a href="https://www.pjm.com/-/media/DotCom/about-pjm/who-we-are/public-disclosures/2026/20261125-board-response-to-the-consumer-advocates-letter-urging-postponement-of-upcoming-bra.pdf" rel="noopener noreferrer">Primary Source (PJM Board Disclosure) ↗</a></div></article>
+<article class="card impact-medium"><div class="card-meta-row"><span class="badge badge-agency">PUCO</span> <span class="date-stamp">2026-12-02 · Commission Order</span></div><h3 class="card-title">Ohio PUCO Opens Data-Center Curtailment Investigation (26-1227-EL-COI)</h3><p class="card-summary">The Public Utilities Commission of Ohio opened Commission-Ordered Investigation 26-1227-EL-COI on Dec 2, 2026 examining data-center curtailment rules, with a stakeholder meeting set for Jan 7, 2027.</p><div class="card-footer"><span class="badge badge-needs_review">Needs review</span> <a href="https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c" rel="noopener noreferrer">Primary Source (PUCO Bulletin) ↗</a></div></article>
+<article class="card impact-high"><div class="card-meta-row"><span class="badge badge-agency">CFTC</span> <span class="date-stamp">2026-11-25 · Exchange Filing</span></div><h3 class="card-title">Polymarket US (QCX LLC) Launches Live Ornn H100/B200/B300 Compute Forward Curve Markets</h3><p class="card-summary">Following Aug 2026 self-certification on Ornn compute indexes, Polymarket US (QCX LLC) went live with H100, B200, and B300 forward curve contracts on Nov 25, 2026.</p><div class="card-footer"><span class="badge badge-needs_review">Needs review</span> <a href="https://financemagnates.com/fintech/polymarket-turns-gpu-price-bets-into-a-compute-forward-curve" rel="noopener noreferrer">Primary Source (Finance Magnates) ↗</a></div></article>
+<article class="card impact-high"><div class="card-meta-row"><span class="badge badge-agency">CFTC</span> <span class="date-stamp">2026-11-04 · Extension Notice</span></div><h3 class="card-title">NYMEX Agrees to Extend CFTC Review of GPU Futures to Jan 8, 2027</h3><p class="card-summary">On Nov 4, 2026, NYMEX consented to extend CFTC Regulation 40.3 review of Submission 26-370 (Silicon Data H100 and B200 GPU rental index futures) to Jan 8, 2027, following CFTC&#x27;s Sep 21 extension. The originally targeted Oct 5 launch remains postponed.</p><div class="card-footer"><span class="badge badge-needs_review">Needs review</span> <a href="https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf" rel="noopener noreferrer">Primary Source (CFTC Filings) ↗</a></div></article>
+<article class="card impact-high"><div class="card-meta-row"><span class="badge badge-agency">NERC</span> <span class="date-stamp">2026-10-21 · Petition</span></div><h3 class="card-title">NERC Petitions FERC (RD26-7) to Register 50 MW+ Computational Loads at 100 kV+</h3><p class="card-summary">NERC filed Petition RD26-7 at FERC on Oct 21, 2026 proposing new Computational Load Owner and Computational Load Operator registration categories for facilities of 50 MW or more connected at 100 kV or higher. Comments closed Nov 20, 2026.</p><div class="card-footer"><span class="badge badge-needs_review">Needs review</span> <a href="https://www.dwt.com/blogs/energy--environmental-law-blog/2026/11/nerc-data-center-registration-ferc-petition" rel="noopener noreferrer">Primary Source (Davis Wright Tremaine) ↗</a></div></article>
+<article class="card impact-high"><div class="card-meta-row"><span class="badge badge-agency">CFTC</span> <span class="date-stamp">2026-10-20 · Comment Filing</span></div><h3 class="card-title">Public Comment Window Closes on CFTC Compute Derivatives RFC (91 FR 54259)</h3><p class="card-summary">The 60-day public comment window closed Oct 20, 2026 for CFTC Docket No. CFTC-2026-1850, with market participants and trade associations weighing in on spot GPU transparency, benchmark governance, and manipulation safeguards.</p><div class="card-footer"><span class="badge badge-needs_review">Needs review</span> <a href="https://www.regulations.gov/docket/CFTC-2026-1850" rel="noopener noreferrer">Primary Source (Regulations.gov) ↗</a></div></article>
+<article class="card impact-high"><div class="card-meta-row"><span class="badge badge-agency">FERC</span> <span class="date-stamp">2026-10-09 · Commission Order</span></div><h3 class="card-title">FERC Rejects PJM IRAS &amp; BYONC Proposals, Accepts 50 MW Large Load Registry (ER26-3515)</h3><p class="card-summary">On Oct 9, 2026, FERC issued an order in ER26-3515 rejecting PJM&#x27;s proposed IRAS and BYONC frameworks while accepting PJM&#x27;s 50 MW Large Load definition and registry.</p><div class="card-footer"><span class="badge badge-needs_review">Needs review</span> <a href="https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9207/20261009-er26-3515-000.pdf" rel="noopener noreferrer">Primary Source (FERC Order (PJM)) ↗</a></div></article>
+<article class="card impact-high"><div class="card-meta-row"><span class="badge badge-agency">CFTC</span> <span class="date-stamp">2026-09-29 · Exchange Filing</span></div><h3 class="card-title">ICE Futures U.S. Publishes Exchange Notice on Ornn OCPI H100 (HPR) &amp; B200 (BKL) Futures</h3><p class="card-summary">ICE Futures U.S. issued an exchange notice detailing monthly cash-settled Ornn OCPI H100 (HPR) and B200 (BKL) futures to be cleared at ICE Clear U.S., initiating hypothetical settlement publication on Oct 5, 2026 while awaiting the CFTC RFC process.</p><div class="card-footer"><span class="badge badge-needs_review">Needs review</span> <a href="https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf" rel="noopener noreferrer">Primary Source (ICE Futures U.S.) ↗</a></div></article>
+<article class="card impact-high"><div class="card-meta-row"><span class="badge badge-agency">FERC</span> <span class="date-stamp">2026-09-29 · Commission Order</span></div><h3 class="card-title">FERC Accepts &amp; Suspends PJM Reliability Backstop Procurement (ER26-3380 / EL26-108)</h3><p class="card-summary">FERC accepted and suspended PJM&#x27;s Reliability Backstop Procurement mechanism on Sep 29, 2026 (effective Feb 28, 2027) and initiated companion Section 206 proceeding EL26-108.</p><div class="card-footer"><span class="badge badge-needs_review">Needs review</span> <a href="https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929-er26-3380-000.pdf" rel="noopener noreferrer">Primary Source (FERC Order (PJM)) ↗</a></div></article>
+</div>
+<h2 class="section-heading" style="margin-top:1.75rem">Upcoming Deadlines</h2><div class="card-list">
+<article class="card"><div class="card-meta-row"><span class="badge badge-agency">PUCT</span> <span class="date-stamp">2026-12-17 · hard</span></div><h3 class="card-title">PUCT open meeting: discussion of ERCOT large-load audit findings</h3><p class="card-summary">Follows the Dec 10, 2026 presentation of Governor-directed ERCOT large-load audit findings.</p></article>
+<article class="card"><div class="card-meta-row"><span class="badge badge-agency">VA SCC</span> <span class="date-stamp">2027-01-01 · hard</span></div><h3 class="card-title">Dominion GS-5 large-load rate class takes effect</h3><p class="card-summary">Rate Schedule GS-5 (25 MW+, 85% T&amp;D / 60% generation minimums, 14-year contracts) enters into effect under Case No. PUR-2025-00058.</p></article>
+<article class="card"><div class="card-meta-row"><span class="badge badge-agency">PUCO</span> <span class="date-stamp">2027-01-07 · hard</span></div><h3 class="card-title">PUCO stakeholder meeting: data-center curtailment inquiry</h3><p class="card-summary">Stakeholder meeting in PUCO Commission-Ordered Investigation 26-1227-EL-COI.</p></article>
+<article class="card"><div class="card-meta-row"><span class="badge badge-agency">CFTC</span> <span class="date-stamp">2027-01-08 · hard</span></div><h3 class="card-title">CFTC review of NYMEX GPU futures ends (earlier if a comparable contract lists)</h3><p class="card-summary">Voluntary Regulation 40.3 review extension for NYMEX Submission 26-370 (Silicon Data H100 &amp; B200 GPU rental index futures); terminates early if a comparable contract lists elsewhere.</p></article>
+<article class="card"><div class="card-meta-row"><span class="badge badge-agency">FERC</span> <span class="date-stamp">2027-02-28 · hard</span></div><h3 class="card-title">PJM Reliability Backstop Procurement effective date</h3><p class="card-summary">Effective date set by FERC&#x27;s Sep 29, 2026 order accepting and suspending ER26-3380 alongside EL26-108.</p></article>
+<article class="card"><div class="card-meta-row"><span class="badge badge-agency">FERC</span> <span class="date-stamp">~2029-06-01 · target</span></div><h3 class="card-title">PJM proposed implementation of co-location services</h3><p class="card-summary">PJM proposed implementation date under FERC Docket No. EL25-49 compliance filings.</p></article>
+</div>
+</div>
+<!-- SNAPSHOT:END -->
+    </div>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div>
-        <strong>Methodology &amp; Provenance:</strong> Compute &amp; Power RegWatch monitors official U.S. regulatory feeds
-        (Federal Register API, Regulations.gov, CFTC, FERC, ERCOT, PJM, and key state PUCs) via a daily automated pipeline.
-        Items badged <span class="inline-badge badge-ai">AI Summary</span> are generated by Google Gemini strictly grounded
-        in retrieved primary notices; items badged <span class="inline-badge badge-verified">Verified</span> have been
-        manually checked. Every entry links directly to its primary source for verification. Not legal or investment advice.
-      </div>
-      <div class="footer-links">
-        <a href="data/dockets.json" target="_blank" rel="noopener noreferrer">dockets.json</a>
-        <a href="data/events.json" target="_blank" rel="noopener noreferrer">events.json</a>
-        <a href="data/deadlines.json" target="_blank" rel="noopener noreferrer">deadlines.json</a>
-        <a href="data/matrix.json" target="_blank" rel="noopener noreferrer">matrix.json</a>
-        <a href="feeds/all.xml" target="_blank" rel="noopener noreferrer">RSS</a>
-      </div>
+      <p class="footer-copy">
+        Items are collected daily from agency APIs, RSS feeds and news searches. Summaries are generated by Google Gemini
+        from the linked document and labelled &ldquo;AI summary&rdquo; until a human checks them against the source;
+        &ldquo;Verified&rdquo; items show who checked them and when. News-sourced items are secondary coverage, not agency
+        actions. Not legal or investment advice. No completeness guarantee. Corrections: see
+        <a href="#about">the changelog</a>.
+      </p>
     </div>
   </footer>
 

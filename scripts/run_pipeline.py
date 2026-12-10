@@ -520,7 +520,9 @@ def run_pipeline(
             raise RuntimeError(f"Post-pipeline validation failed: {errors}")
 
         if content_changed:
-            build_feeds(data_dir=data_dir)
+            target_feeds = ROOT_DIR / "feeds" if data_dir.resolve() == DATA_DIR.resolve() else data_dir / "feeds"
+            target_index = ROOT_DIR / "index.html" if data_dir.resolve() == DATA_DIR.resolve() else data_dir / "index.html"
+            build_feeds(data_dir=data_dir, feeds_dir=target_feeds, index_path=target_index)
 
     return summary
 

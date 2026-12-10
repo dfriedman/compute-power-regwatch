@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — PA PUC Docket No. M-2025-3054271</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/</link>
+    <description>Pennsylvania PUC Final Order on Large-Load Model Tariff Framework</description>
+    <language>en-us</language>
+    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/pa-puc-large-load-model-tariff.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[PA PUC] Pennsylvania PUC Releases Final Order on Large-Load Model Tariff Framework (M-2025-3054271)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/pa-puc-large-load-model-tariff</link>
+      <guid isPermaLink="false">evt-2026-05-13-pa-puc-model-tariff-final-order</guid>
+      <pubDate>Wed, 13 May 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On May 13, 2026, the Pennsylvania PUC released its final order in Docket M-2025-3054271 establishing model tariff guidance for large loads exceeding 50 MW individually or 100 MW in aggregate.
+
+Key Takeaways:
+- Sets standardized model tariff guidance for Pennsylvania electric distribution utilities.
+- Applies to individual loads &gt;50 MW or aggregate projects &gt;100 MW.
+
+Why It Matters: Provides a statewide template for hyperscale data-center interconnection and cost-protection tariffs in Pennsylvania's PJM zone.
+
+Provenance: needs_review
+Source (PA PUC Press Release): https://www.puc.pa.gov/press-release/2026/puc-releases-final-order-establishing-first-of-its-kind-large-load-model-tariff-framework-05132026
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+  </channel>
+</rss>

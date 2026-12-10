@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — NYMEX Submission 26-370 (CFTC Reg. 40.3)</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/</link>
+    <description>CME Group (NYMEX) Silicon Data H100 &amp; B200 GPU Rental Index Futures</description>
+    <language>en-us</language>
+    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/cftc-nymex-silicon-data-gpu-futures.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[CFTC] NYMEX Agrees to Extend CFTC Review of GPU Futures to Jan 8, 2027</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-nymex-silicon-data-gpu-futures</link>
+      <guid isPermaLink="false">evt-2026-11-04-nymex-gpu-futures-review-extended</guid>
+      <pubDate>Wed, 04 Nov 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>On Nov 4, 2026, NYMEX consented to extend CFTC Regulation 40.3 review of Submission 26-370 (Silicon Data H100 and B200 GPU rental index futures) to Jan 8, 2027, following CFTC's Sep 21 extension. The originally targeted Oct 5 launch remains postponed.
+
+Key Takeaways:
+- Voluntary extension runs through Jan 8, 2027 unless terminated earlier by listing of a comparable contract on another venue.
+- Follows CFTC's Sep 21, 2026 extension order citing novel benchmark and manipulation review under Core Principle 3.
+
+Why It Matters: Jan 8, 2027 is the defining near-term federal catalyst for institutional exchange-traded compute derivatives in the United States.
+
+Provenance: needs_review
+Source (CFTC Filings): https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[CFTC] CME/NYMEX File Silicon Data GPU Rental Futures for Oct 5 Launch</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-nymex-silicon-data-gpu-futures</link>
+      <guid isPermaLink="false">evt-2026-08-11-nymex-silicon-data-futures-filed</guid>
+      <pubDate>Tue, 11 Aug 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>CME Group announced and NYMEX filed Submission 26-370 under CFTC Regulation 40.3 on Aug 11, 2026 to list cash-settled Silicon Data H100 and B200 GPU rental index futures (730 GPU-hours per contract), targeting an Oct 5, 2026 launch.
+
+Key Takeaways:
+- Contracts are sized at 730 GPU-hours and cash-settled against Silicon Data's H100 and B200 rental indexes.
+- Original Oct 5 target launch was subsequently postponed via Sep 21 and Nov 4 CFTC review extensions.
+
+Why It Matters: First major US futures exchange filing for GPU rental index derivatives, housed on NYMEX alongside energy and power strips.
+
+Provenance: needs_review
+Source (CME Group Press Release): https://www.cmegroup.com/media-room/press-releases/2026/8/11/cme_group_and_silicondatatolaunchcomputefuturesonoctober5tounloc.html
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+  </channel>
+</rss>

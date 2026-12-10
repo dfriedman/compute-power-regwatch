@@ -5,160 +5,140 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US regulatory filings, RFCs, and DCM actions affecting compute derivatives, GPU indices, and market structure.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 10 Dec 2026 12:11:58 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/compute.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>[CFTC] Public Comment Window Closes on CFTC Compute Derivatives RFC (FIA &amp; Industry Submissions)</title>
-      <link>https://www.regulations.gov/docket/CFTC-2026-1850</link>
+      <title>[CFTC] Polymarket US (QCX LLC) Launches Live Ornn H100/B200/B300 Compute Forward Curve Markets</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-compute-index-venues-oversight</link>
+      <guid isPermaLink="false">evt-2026-11-25-polymarket-ornn-curve-live</guid>
+      <pubDate>Wed, 25 Nov 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>Following Aug 2026 self-certification on Ornn compute indexes, Polymarket US (QCX LLC) went live with H100, B200, and B300 forward curve contracts on Nov 25, 2026.
+
+Key Takeaways:
+- Contracts reference Ornn compute price indexes across H100, B200, and B300 GPU tiers.
+- Establishes live US trading referencing GPU rental curves ahead of NYMEX and ICE futures launches.
+
+Why It Matters: Tests live market demand and regulatory boundaries for US-listed GPU price contracts—and could interact with NYMEX's early-termination clause if deemed comparable.
+
+Provenance: needs_review
+Source (Finance Magnates): https://financemagnates.com/fintech/polymarket-turns-gpu-price-bets-into-a-compute-forward-curve
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[CFTC] NYMEX Agrees to Extend CFTC Review of GPU Futures to Jan 8, 2027</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-nymex-silicon-data-gpu-futures</link>
+      <guid isPermaLink="false">evt-2026-11-04-nymex-gpu-futures-review-extended</guid>
+      <pubDate>Wed, 04 Nov 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>On Nov 4, 2026, NYMEX consented to extend CFTC Regulation 40.3 review of Submission 26-370 (Silicon Data H100 and B200 GPU rental index futures) to Jan 8, 2027, following CFTC's Sep 21 extension. The originally targeted Oct 5 launch remains postponed.
+
+Key Takeaways:
+- Voluntary extension runs through Jan 8, 2027 unless terminated earlier by listing of a comparable contract on another venue.
+- Follows CFTC's Sep 21, 2026 extension order citing novel benchmark and manipulation review under Core Principle 3.
+
+Why It Matters: Jan 8, 2027 is the defining near-term federal catalyst for institutional exchange-traded compute derivatives in the United States.
+
+Provenance: needs_review
+Source (CFTC Filings): https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[CFTC] Public Comment Window Closes on CFTC Compute Derivatives RFC (91 FR 54259)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-2026-compute-derivatives-rfc</link>
       <guid isPermaLink="false">evt-2026-10-20-cftc-compute-rfc-comments-close</guid>
       <pubDate>Tue, 20 Oct 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
-      <description>Industry trade associations including the Futures Industry Association (FIA), derivatives exchanges, and compute index providers filed formal responses to the CFTC's 23-question Request for Comment on compute derivatives.
+      <description>The 60-day public comment window closed Oct 20, 2026 for CFTC Docket No. CFTC-2026-1850, with market participants and trade associations weighing in on spot GPU transparency, benchmark governance, and manipulation safeguards.
 
 Key Takeaways:
-- Commenters flagged non-fungibility across GPU cluster architectures, networking interconnects, and data-center regions as key hurdles for cash settlement.
-- Respondents emphasized transparent, auditable third-party benchmarks (e.g., telemetry-backed GPU rental indices) to meet CEA Core Principle 3 anti-manipulation standards.
-- Multiple submissions drew parallels to electricity markets, noting compute capacity is perishable and cannot be stored.
+- Submissions highlighted GPU hardware heterogeneity, bilateral contract opacity, and benchmark auditability under CEA Core Principle 3.
+- CFTC evaluation of the record is ongoing into 2027.
 
-Why It Matters: Shapes the CFTC's upcoming policy framework and staff guidance for approving or scrutinizing Part 40 compute futures certifications.
+Why It Matters: Comment feedback directly informs the Commission's posture on pending NYMEX, ICE, Nodal, and AIX compute futures applications.
 
-Primary Source (Regulations.gov (CFTC-2026-1850)): https://www.regulations.gov/docket/CFTC-2026-1850</description>
+Provenance: needs_review
+Source (Regulations.gov): https://www.regulations.gov/docket/CFTC-2026-1850
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
     </item>
     <item>
-      <title>[PUCT] PUCT Adopts Final Large-Load Interconnection Rules Under Texas SB 6 (Project 58481)</title>
-      <link>https://interchange.puc.texas.gov/search/filings/?ControlNumber=58481</link>
-      <guid isPermaLink="false">evt-2026-09-18-puct-58481-sb6-final-rule</guid>
-      <pubDate>Fri, 18 Sep 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>The Public Utility Commission of Texas finalized interconnection standards under PURA §37.0561 for ERCOT loads of 75 MW or greater, establishing a flat $100,000 study fee, Standard Large Load Interconnection Agreements (SLLIAs), and a 24-month reporting grace period.
+      <title>[CFTC] ICE Futures U.S. Publishes Exchange Notice on Ornn OCPI H100 (HPR) &amp; B200 (BKL) Futures</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-compute-index-venues-oversight</link>
+      <guid isPermaLink="false">evt-2026-09-29-ice-ornn-compute-futures-notice</guid>
+      <pubDate>Tue, 29 Sep 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>ICE Futures U.S. issued an exchange notice detailing monthly cash-settled Ornn OCPI H100 (HPR) and B200 (BKL) futures to be cleared at ICE Clear U.S., initiating hypothetical settlement publication on Oct 5, 2026 while awaiting the CFTC RFC process.
 
 Key Takeaways:
-- Replaced earlier proposals for a $50,000/MW non-refundable fee with a flat $100,000 study fee plus milestone-based financial security.
-- Extended the grace period to 24 months before utilities must report unutilized capacity to ERCOT, accommodating phased data center expansions.
-- Codified emergency curtailment and financial security obligations inside SLLIAs.
+- Contracts clear at ICE Clear U.S. against Ornn Compute Price Index (OCPI) benchmarks.
+- Hypothetical settlements began publishing Oct 5, 2026; live listing awaits CFTC regulatory review.
 
-Why It Matters: Provides concrete siting, fee, and curtailment rules for Texas AI mega-campuses—one of the largest sources of US compute capacity growth.
+Why It Matters: Signals major clearinghouse competition alongside NYMEX and Nodal for institutional compute futures liquidity.
 
-Primary Source (PUCT Interchange): https://interchange.puc.texas.gov/search/filings/?ControlNumber=58481</description>
+Provenance: needs_review
+Source (ICE Futures U.S.): https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
     </item>
     <item>
-      <title>[VA SCC] Virginia SCC Directs 'But-For' Transmission Cost Assignment for Data Centers Alongside GS-5 Rate Class</title>
-      <link>https://scc.virginia.gov/pages/Case-Information</link>
-      <guid isPermaLink="false">evt-2026-08-28-va-scc-rider-t1-transmission</guid>
-      <pubDate>Fri, 28 Aug 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>Building on the creation of Rate Schedule GS-5 for 25 MW+ high-load-factor customers in Case No. PUR-2025-00058, Virginia regulators tightened transmission cost allocation via Rider T-1 so data centers directly pay for transmission upgrades built exclusively to serve them.
+      <title>[CFTC] Nodal Exchange &amp; Compute Desk Announce Hopper and Blackwell Compute Futures</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-compute-index-venues-oversight</link>
+      <guid isPermaLink="false">evt-2026-09-03-nodal-compute-desk-futures</guid>
+      <pubDate>Thu, 03 Sep 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>Nodal Exchange announced plans on Sep 3, 2026 to launch Hopper and Blackwell GPU compute futures cleared through Nodal Clear referencing Compute Desk benchmarks, subject to CFTC regulatory compliance.
 
 Key Takeaways:
-- Isolates residential and small business ratepayers from multi-billion-dollar transmission build-outs driven by Northern Virginia data center clusters.
-- Pairs GS-5 minimum-billing and contract-term commitments with 'but-for' transmission cost causation.
-- Signals escalating delivered power costs in Data Center Alley.
+- Pairs an established US power derivatives exchange (Nodal Exchange / Nodal Clear) with Compute Desk indexes.
+- Adds a third major US clearinghouse pursuing regulated GPU futures alongside NYMEX and ICE.
 
-Why It Matters: Directly impacts marginal power costs in PJM's Dominion zone, influencing where hyperscalers site new GPU clusters and hedge regional compute capacity.
+Why It Matters: Brings power-market clearing infrastructure directly into compute futures, lowering cross-margining barriers between electricity and GPU exposure.
 
-Primary Source (Virginia SCC Case Portal): https://scc.virginia.gov/pages/Case-Information</description>
+Provenance: needs_review
+Source (Nodal Exchange): https://www.nodalexchange.com/wp-content/uploads/Nodal-Exchange-and-Compute-Desk-to-launch-Compute-Futures-Contracts-Sep-3-2026.pdf
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
     </item>
     <item>
       <title>[CFTC] CFTC Publishes Request for Comment on Listing of Compute Derivatives Contracts (91 FR 54259)</title>
-      <link>https://www.federalregister.gov/d/2026-17163</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-2026-compute-derivatives-rfc</link>
       <guid isPermaLink="false">evt-2026-08-21-cftc-compute-rfc-published</guid>
       <pubDate>Fri, 21 Aug 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
-      <description>Following Chairman Michael S. Selig's August 19 announcement, the CFTC formally published its Request for Comment (Doc. No. 2026-17163, RIN 3038-AF77) soliciting market feedback on exchange-listed compute futures, perpetual contracts, and benchmark integrity.
+      <description>The CFTC published its formal Request for Comment (91 FR 54259, Doc. No. 2026-17163, RIN 3038-AF77) soliciting public feedback across 23 questions on compute derivatives, benchmark integrity, and CEA Core Principles 3 and 4, with comments due Oct 20, 2026.
 
 Key Takeaways:
-- Poses 23 questions spanning spot GPU rental market opacity, standardization of H100/H200/B200 benchmarks, and manipulation safeguards.
-- Signals CFTC willingness to treat AI compute as a regulated commodity asset class alongside energy.
-- Set a 60-day public comment period closing October 20, 2026.
+- Examines spot GPU rental liquidity, benchmark standardization, and manipulation susceptibility.
+- Sets the federal policy inquiry governing cash-settled and perpetual compute derivatives.
 
-Why It Matters: First formal federal rulemaking inquiry focused specifically on financialized AI compute derivatives.
+Why It Matters: First federal rulemaking inquiry establishing how US derivatives regulation will govern AI compute as a traded commodity.
 
-Primary Source (Federal Register): https://www.federalregister.gov/d/2026-17163</description>
+Provenance: needs_review
+Source (Federal Register): https://www.federalregister.gov/d/2026-17163
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
     </item>
     <item>
-      <title>[CFTC] CME Group (NYMEX) Announces Plans to List Silicon Data H100 &amp; B200 GPU Rental Index Futures</title>
-      <link>https://www.cftc.gov/IndustryOversight/IndustryFilings/index.htm</link>
-      <guid isPermaLink="false">evt-2026-08-20-cme-nymex-silicon-data-futures</guid>
-      <pubDate>Thu, 20 Aug 2026 00:00:00 +0000</pubDate>
+      <title>[CFTC] CME/NYMEX File Silicon Data GPU Rental Futures for Oct 5 Launch</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-nymex-silicon-data-gpu-futures</link>
+      <guid isPermaLink="false">evt-2026-08-11-nymex-silicon-data-futures-filed</guid>
+      <pubDate>Tue, 11 Aug 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
-      <description>CME Group announced plans via NYMEX to list cash-settled GPU rental index futures tied to Silicon Data's H100 and Blackwell B200 hourly pricing benchmarks, subject to CFTC regulatory review.
+      <description>CME Group announced and NYMEX filed Submission 26-370 under CFTC Regulation 40.3 on Aug 11, 2026 to list cash-settled Silicon Data H100 and B200 GPU rental index futures (730 GPU-hours per contract), targeting an Oct 5, 2026 launch.
 
 Key Takeaways:
-- Contracts settle financially against monthly aggregated GPU rental benchmark rates rather than physical cluster delivery.
-- Housed under NYMEX—the same exchange hosting benchmark US energy and power futures.
-- Targets late-2026 launch pending CFTC Part 40 review and market readiness.
+- Contracts are sized at 730 GPU-hours and cash-settled against Silicon Data's H100 and B200 rental indexes.
+- Original Oct 5 target launch was subsequently postponed via Sep 21 and Nov 4 CFTC review extensions.
 
-Why It Matters: Bringing GPU futures onto NYMEX creates a regulated institutional venue for hedging compute capex alongside energy inputs.
+Why It Matters: First major US futures exchange filing for GPU rental index derivatives, housed on NYMEX alongside energy and power strips.
 
-Primary Source (CFTC Industry Filings / CME): https://www.cftc.gov/IndustryOversight/IndustryFilings/index.htm</description>
-    </item>
-    <item>
-      <title>[FERC] FERC Rules on PJM Co-Location Compliance Filings Under Docket EL25-49</title>
-      <link>https://elibrary.ferc.gov/eLibrary/docketsheet?docket_number=EL25-49</link>
-      <guid isPermaLink="false">evt-2026-06-30-ferc-el25-49-compliance-order</guid>
-      <pubDate>Tue, 30 Jun 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>FERC evaluated PJM's compliance tariff filings implementing the Commission's December 2025 co-location order, accepting core interconnection pathway provisions while rejecting deviations around the formal definition of co-located load.
+Provenance: needs_review
+Source (CME Group Press Release): https://www.cmegroup.com/media-room/press-releases/2026/8/11/cme_group_and_silicondatatolaunchcomputefuturesonoctober5tounloc.html
 
-Key Takeaways:
-- Reinforces FERC's insistence on clear, non-discriminatory tariff rules for generators serving adjacent AI data centers.
-- Requires strict alignment on how co-located loads are metered, charged for ancillary/transmission services, and modeled in resource adequacy.
-- Leaves further compliance refinements active in PJM through late 2026.
-
-Why It Matters: Governs whether gigawatt-scale nuclear and gas plants in PJM can directly power co-located AI clusters without triggering full network transmission charges.
-
-Primary Source (FERC eLibrary): https://elibrary.ferc.gov/eLibrary/docketsheet?docket_number=EL25-49</description>
-    </item>
-    <item>
-      <title>[FERC] FERC Orders PJM to Overhaul Tariff Rules for Behind-the-Meter Co-Located Data Centers</title>
-      <link>https://elibrary.ferc.gov/eLibrary/docketsheet?docket_number=EL25-49</link>
-      <guid isPermaLink="false">evt-2025-12-18-ferc-el25-49-show-cause-order</guid>
-      <pubDate>Thu, 18 Dec 2025 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>In its landmark Order on Show Cause in EL25-49, FERC found PJM's Open Access Transmission Tariff lacked adequate terms for behind-the-meter co-location and directed PJM to create new transmission service options and reduced-capacity interconnection pathways.
-
-Key Takeaways:
-- Found existing PJM tariff rules unjust and unreasonable regarding generator-data center co-location.
-- Directed PJM to file explicit tariff mechanisms balancing rapid load additions against grid reliability and fair cost allocation.
-- Set the federal precedent watched closely by MISO, SPP, and state PUCs.
-
-Why It Matters: Established the foundational federal regulatory framework for co-located AI power supply across the nation's largest wholesale grid.
-
-Primary Source (FERC eLibrary): https://elibrary.ferc.gov/eLibrary/docketsheet?docket_number=EL25-49</description>
-    </item>
-    <item>
-      <title>[PUCO] Ohio PUCO Approves AEP Ohio 85% Minimum-Demand Data Center Tariff (24-0508-EL-ATA)</title>
-      <link>https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA</link>
-      <guid isPermaLink="false">evt-2025-07-09-puco-aep-ohio-tariff-order</guid>
-      <pubDate>Wed, 09 Jul 2025 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>PUCO adopted a settlement establishing AEP Ohio's Data Center Tariff, requiring new facilities of 25 MW or greater to pay for at least 85% of contracted power capacity for up to 12 years and lifting AEP's connection moratorium.
-
-Key Takeaways:
-- Imposes 85% minimum monthly demand charges, exit fees, and collateral requirements to deter speculative 'ghost load' requests.
-- Lifted the utility's temporary data center moratorium in Central Ohio.
-- Tech coalitions appealed elements of the order to the Ohio Supreme Court while PUCO opened follow-on curtailment reviews.
-
-Why It Matters: Became the national blueprint for utility take-or-pay data center tariffs, converting variable power costs into multi-year fixed commitments.
-
-Primary Source (PUCO Docketing Information System): https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA</description>
-    </item>
-    <item>
-      <title>[GA PSC] Georgia PSC Unanimously Approves 15-Year Large-Load Rule for 100 MW+ Data Centers</title>
-      <link>https://psc.ga.gov/</link>
-      <guid isPermaLink="false">evt-2025-01-23-ga-psc-large-load-rule</guid>
-      <pubDate>Thu, 23 Jan 2025 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>The Georgia Public Service Commission adopted rules for new Georgia Power customers exceeding 100 MW, extending minimum contract terms up to 15 years and requiring PSC review of individual contracts 30 days before execution.
-
-Key Takeaways:
-- Protects retail ratepayers from stranded generation and transmission costs if large compute loads depart early.
-- Requires semiannual large-load portfolio reporting to confirm revenue offsets residential rate pressure.
-- Paired with multi-gigawatt generation expansion approvals under Georgia Power's IRP.
-
-Why It Matters: Demonstrates how regulated Southeast states structure long-term take-or-pay power contracts for hyperscale AI campuses.
-
-Primary Source (Georgia PSC): https://psc.ga.gov/</description>
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
     </item>
   </channel>
 </rss>

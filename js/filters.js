@@ -1,6 +1,22 @@
 /**
- * Pure filtering & search functions for events, dockets, and deadlines.
+ * Pure filtering, search, and schema-backed landing-page checks.
  */
+
+export function isLandingPageUrl(url, schema) {
+  if (typeof url !== "string" || !url) return true;
+  try {
+    const parsed = new URL(url);
+    const path = parsed.pathname || "";
+    if (path === "" || path === "/") return true;
+    const patterns = (schema && schema.landingPagePatterns) || [];
+    return patterns.some((pat) => {
+      const re = new RegExp(pat, "i");
+      return re.test(url) || re.test(path);
+    });
+  } catch {
+    return true;
+  }
+}
 
 export function matchesSearch(haystackParts, query) {
   const q = (query || "").trim().toLowerCase();
@@ -11,6 +27,9 @@ export function matchesSearch(haystackParts, query) {
 
 export function filterEvents(events, docketsById, filters) {
   return events.filter((ev) => {
+    if (filters.onlyNew && filters.lastVisitIso && (!ev.firstSeen || ev.firstSeen <= filters.lastVisitIso)) {
+      return false;
+    }
     if (filters.sector === "compute" && ev.sector !== "compute") return false;
     if (filters.sector === "power" && ev.sector !== "power") return false;
     if (filters.sector === "bridge" && !ev.crossMarket) return false;
@@ -27,6 +46,7 @@ export function filterEvents(events, docketsById, filters) {
         ev.jurisdiction,
         ev.eventType,
         ev.sourceName,
+        ev.documentId,
         ...(ev.keyTakeaways || []),
         ...(ev.tags || []),
         docket ? docket.docketNumber : "",
@@ -49,6 +69,7 @@ export function filterDockets(dockets, filters) {
       [
         d.title,
         d.docketNumber,
+        d.documentId,
         d.summary,
         d.crossMarketNote,
         d.agency,
@@ -67,6 +88,6 @@ export function filterDeadlines(deadlines, filters) {
     if (filters.sector === "power" && dl.sector !== "power") return false;
     if (filters.agency !== "all" && dl.agency !== filters.agency) return false;
 
-    return matchesSearch([dl.title, dl.agency, dl.deadlineType, dl.notes, dl.date], filters.query);
+    return matchesSearch([dl.title, dl.agency, dl.deadlineType, dl.notes, dl.date, dl.documentId], filters.query);
   });
 }

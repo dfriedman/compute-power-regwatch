@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:RegWatch — ER26-3380 / EL26-108
+BEGIN:VEVENT
+UID:dl-2027-02-28-pjm-backstop-effective@compute-power-regwatch
+DTSTAMP:20261210T132246Z
+DTSTART;VALUE=DATE:20270228
+DTEND;VALUE=DATE:20270301
+SUMMARY:[FERC] PJM Reliability Backstop Procurement effective date
+DESCRIPTION:Certainty: hard. Effective date set by FERC's Sep 29\, 2026 ord
+ er accepting and suspending ER26-3380 alongside EL26-108. Source: https://
+ www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929-er26-3380-
+ 000.pdf
+URL:https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929
+ -er26-3380-000.pdf
+END:VEVENT
+END:VCALENDAR

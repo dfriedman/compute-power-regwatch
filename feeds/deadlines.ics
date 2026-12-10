@@ -1,0 +1,80 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Compute & Power RegWatch — Upcoming Deadlines
+BEGIN:VEVENT
+UID:dl-2026-12-17-puct-open-meeting-audit@compute-power-regwatch
+DTSTAMP:20261210T132246Z
+DTSTART;VALUE=DATE:20261217
+DTEND;VALUE=DATE:20261218
+SUMMARY:[PUCT] PUCT open meeting: discussion of ERCOT large-load audit find
+ ings
+DESCRIPTION:Certainty: hard. Follows the Dec 10\, 2026 presentation of Gove
+ rnor-directed ERCOT large-load audit findings. Source: https://www.texastr
+ ibune.org/2026/11/17/tceq-environmental-data-center-permits-resume/
+URL:https://www.texastribune.org/2026/11/17/tceq-environmental-data-center-
+ permits-resume/
+END:VEVENT
+BEGIN:VEVENT
+UID:dl-2027-01-01-va-gs5-effective@compute-power-regwatch
+DTSTAMP:20261210T132246Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:[VA SCC] Dominion GS-5 large-load rate class takes effect
+DESCRIPTION:Certainty: hard. Rate Schedule GS-5 (25 MW+\, 85% T&D / 60% gen
+ eration minimums\, 14-year contracts) enters into effect under Case No. PU
+ R-2025-00058. Source: https://scc.virginia.gov/pages/Case-Information
+URL:https://scc.virginia.gov/pages/Case-Information
+END:VEVENT
+BEGIN:VEVENT
+UID:dl-2027-01-07-puco-curtailment-stakeholder@compute-power-regwatch
+DTSTAMP:20261210T132246Z
+DTSTART;VALUE=DATE:20270107
+DTEND;VALUE=DATE:20270108
+SUMMARY:[PUCO] PUCO stakeholder meeting: data-center curtailment inquiry
+DESCRIPTION:Certainty: hard. Stakeholder meeting in PUCO Commission-Ordered
+  Investigation 26-1227-EL-COI. Source: https://content.govdelivery.com/acc
+ ounts/OHPUC/bulletins/434e01c
+URL:https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c
+END:VEVENT
+BEGIN:VEVENT
+UID:dl-2027-01-08-cftc-nymex-review-ends@compute-power-regwatch
+DTSTAMP:20261210T132246Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:[CFTC] CFTC review of NYMEX GPU futures ends (earlier if a comparab
+ le contract lists)
+DESCRIPTION:Certainty: hard. Voluntary Regulation 40.3 review extension for
+  NYMEX Submission 26-370 (Silicon Data H100 & B200 GPU rental index future
+ s)\; terminates early if a comparable contract lists elsewhere. Source: ht
+ tps://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf
+URL:https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.p
+ df
+END:VEVENT
+BEGIN:VEVENT
+UID:dl-2027-02-28-pjm-backstop-effective@compute-power-regwatch
+DTSTAMP:20261210T132246Z
+DTSTART;VALUE=DATE:20270228
+DTEND;VALUE=DATE:20270301
+SUMMARY:[FERC] PJM Reliability Backstop Procurement effective date
+DESCRIPTION:Certainty: hard. Effective date set by FERC's Sep 29\, 2026 ord
+ er accepting and suspending ER26-3380 alongside EL26-108. Source: https://
+ www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929-er26-3380-
+ 000.pdf
+URL:https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929
+ -er26-3380-000.pdf
+END:VEVENT
+BEGIN:VEVENT
+UID:dl-2029-06-01-pjm-colocation-impl@compute-power-regwatch
+DTSTAMP:20261210T132246Z
+DTSTART;VALUE=DATE:20290601
+DTEND;VALUE=DATE:20290602
+SUMMARY:[FERC] ~PJM proposed implementation of co-location services
+DESCRIPTION:Certainty: target. PJM proposed implementation date under FERC 
+ Docket No. EL25-49 compliance filings. Source: https://www.pjm.com/-/media
+ /DotCom/documents/ferc/orders/2026/20260814-el25-49-002-et-al.pdf
+URL:https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260814-
+ el25-49-002-et-al.pdf
+END:VEVENT
+END:VCALENDAR

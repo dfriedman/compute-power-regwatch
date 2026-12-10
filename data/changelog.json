@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "2.0",
+  "entries": [
+    {
+      "date": "2026-12-10",
+      "recordId": "regwatch-v2-baseline",
+      "changeType": "corrected",
+      "description": "P0 audit: corrected NYMEX Reg. 40.3 review deadline to Jan 8, 2027, split FERC EL25-49 / VA Rider T-1 timelines, added 11 missing 2026 proceedings, and demoted all unchecked records to Needs review.",
+      "previousWording": "Initial MVP seed data marked 'Verified' with estimated Dec 2026 / early 2027 target dates."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — VA SCC Dominion Rider T-1 / CIAC Order</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/</link>
+    <description>Virginia SCC Order Directing Dominion Direct-Connect Transmission CIAC Policy (Rider T-1)</description>
+    <language>en-us</language>
+    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/va-scc-dominion-rider-t1-ciac.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[VA SCC] Virginia SCC Directs Dominion to File Direct-Connect Transmission CIAC Policy (Rider T-1)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/va-scc-dominion-rider-t1-ciac</link>
+      <guid isPermaLink="false">evt-2026-07-31-va-scc-rider-t1-ciac-order</guid>
+      <pubDate>Fri, 31 Jul 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>In the Rider T-1 proceeding on Jul 31, 2026, the Virginia SCC directed Dominion Energy Virginia to file, in a new docket within 90 days, a line-extension policy requiring contribution in aid of construction (CIAC) for direct-connect transmission serving large loads.
+
+Key Takeaways:
+- Separate proceeding from Dominion's biennial GS-5 rate class case (PUR-2025-00058).
+- Shifts direct-connect transmission construction costs upfront onto large-load customers via CIAC.
+
+Why It Matters: Raises upfront transmission capex for new Northern Virginia AI campuses, reinforcing cost-causation trends in Data Center Alley.
+
+Provenance: needs_review
+Source (Virginia Mercury): https://virginiamercury.com/2026/08/05/scc-orders-dominion-to-develop-tariff-to-assign-more-transmission-costs-to-data-centers/
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+  </channel>
+</rss>

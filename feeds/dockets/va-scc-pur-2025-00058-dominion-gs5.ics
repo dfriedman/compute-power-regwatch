@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:RegWatch — VA SCC Case No. PUR-2025-00058
+BEGIN:VEVENT
+UID:dl-2027-01-01-va-gs5-effective@compute-power-regwatch
+DTSTAMP:20261210T132246Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:[VA SCC] Dominion GS-5 large-load rate class takes effect
+DESCRIPTION:Certainty: hard. Rate Schedule GS-5 (25 MW+\, 85% T&D / 60% gen
+ eration minimums\, 14-year contracts) enters into effect under Case No. PU
+ R-2025-00058. Source: https://scc.virginia.gov/pages/Case-Information
+URL:https://scc.virginia.gov/pages/Case-Information
+END:VEVENT
+END:VCALENDAR

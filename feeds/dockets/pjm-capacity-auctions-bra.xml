@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — PJM RPM Base Residual Auctions (2028/29 &amp; 2029/30)</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/</link>
+    <description>PJM Capacity Auctions (2028/29 BRA Shortfall &amp; 2029/30 BRA)</description>
+    <language>en-us</language>
+    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/pjm-capacity-auctions-bra.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[PJM] PJM 2029/30 Base Residual Auction Window Opens</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/pjm-capacity-auctions-bra</link>
+      <guid isPermaLink="false">evt-2026-12-09-pjm-2029-30-bra-opens</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>PJM opened the 2029/30 Base Residual Auction (BRA) window on Dec 9, 2026 after the PJM Board declined consumer advocate requests to postpone the auction.
+
+Key Takeaways:
+- Follows the Jul 2026 2028/29 BRA that cleared at the $325/MW-day cap and finished 6,831 MW short of reliability requirements.
+- Board response cited the urgency of sending timely forward capacity price signals amid accelerating data-center demand.
+
+Why It Matters: Clearing prices in the 2029/30 BRA will set forward capacity costs across Northern Virginia, Ohio, and Pennsylvania data-center markets.
+
+Provenance: needs_review
+Source (PJM Board Disclosure): https://www.pjm.com/-/media/DotCom/about-pjm/who-we-are/public-disclosures/2026/20261125-board-response-to-the-consumer-advocates-letter-urging-postponement-of-upcoming-bra.pdf
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[PJM] PJM 2028/29 Capacity Auction Clears at $325/MW-Day Cap, 6,831 MW Short</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/pjm-capacity-auctions-bra</link>
+      <guid isPermaLink="false">evt-2026-07-22-pjm-2028-29-bra-cap-shortfall</guid>
+      <pubDate>Wed, 22 Jul 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>PJM's 2028/29 Base Residual Auction procured 138,318 MW, hitting the $325/MW-day price cap while falling 6,831 MW short of the reliability requirement amid rapid data-center load growth.
+
+Key Takeaways:
+- Cleared at the $325/MW-day price cap across the RTO.
+- Left a 6,831 MW reliability shortfall, accelerating PJM's Reliability Backstop Procurement filing.
+
+Why It Matters: Confirms structural capacity scarcity in PJM, elevating fixed power costs and tightening grid access for Mid-Atlantic AI compute deployments.
+
+Provenance: needs_review
+Source (PJM Inside Lines): https://insidelines.pjm.com/pjm-capacity-auction-procures-138318-mw-of-generation-resources-as-work-continues-to-address-growing-electricity-demand/
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+  </channel>
+</rss>

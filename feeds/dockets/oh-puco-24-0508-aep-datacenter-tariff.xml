@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — PUCO Case No. 24-0508-EL-ATA</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/</link>
+    <description>Ohio PUCO AEP Data Center Tariff &amp; SSO Return Conditions</description>
+    <language>en-us</language>
+    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/oh-puco-24-0508-aep-datacenter-tariff.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[PUCO] Ohio PUCO Requires 180 Days' Notice &amp; Direct Cost Assignment for Data-Center SSO Return</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/oh-puco-24-0508-aep-datacenter-tariff</link>
+      <guid isPermaLink="false">evt-2026-08-05-puco-sso-180-day-return-order</guid>
+      <pubDate>Wed, 05 Aug 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>PUCO issued an order on Aug 5, 2026 requiring large data centers in Ohio to provide 180 days' advance notice and bear direct cost assignment before returning to utility Standard Service Offer (SSO) supply.
+
+Key Takeaways:
+- Closes arbitrage where large retail loads switch back onto default SSO supply during high wholesale capacity prices.
+- Complements the 85% minimum-demand tariff under appeal by the OMA Energy Group at the Ohio Supreme Court.
+
+Why It Matters: Tightens retail power-supply switching flexibility for Ohio GPU campuses during PJM capacity tightness.
+
+Provenance: needs_review
+Source (PUCO Case Record): https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[PUCO] Ohio PUCO Approves AEP Ohio 85% Minimum-Demand Data Center Tariff (24-0508-EL-ATA)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/oh-puco-24-0508-aep-datacenter-tariff</link>
+      <guid isPermaLink="false">evt-2025-07-09-puco-aep-ohio-tariff-order</guid>
+      <pubDate>Wed, 09 Jul 2025 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>PUCO approved AEP Ohio's data-center tariff settlement on Jul 9, 2025 requiring new 25 MW+ facilities to pay minimum monthly demand charges covering at least 85% of contracted capacity for up to 12 years. The OMA Energy Group appealed to the Ohio Supreme Court.
+
+Key Takeaways:
+- Imposes 85% minimum monthly demand charges, exit fees, and collateral requirements for 25 MW+ data centers.
+- The OMA Energy Group appealed the order to the Supreme Court of Ohio.
+
+Why It Matters: Established the early utility blueprint converting data-center power access into multi-year take-or-pay fixed obligations.
+
+Provenance: needs_review
+Source (PUCO Case Record): https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+  </channel>
+</rss>

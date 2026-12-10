@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — FERC Docket No. ER26-247</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/</link>
+    <description>SPP High Impact Large Load (HILL) Interconnection Process</description>
+    <language>en-us</language>
+    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ferc-er26-247-spp-hill.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[SPP] FERC Accepts SPP High Impact Large Load (HILL) Interconnection Process (ER26-247)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er26-247-spp-hill</link>
+      <guid isPermaLink="false">evt-2026-01-14-ferc-er26-247-spp-hill-accepted</guid>
+      <pubDate>Wed, 14 Jan 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>FERC accepted Southwest Power Pool's High Impact Large Load (HILL) tariff revisions in ER26-247 on Jan 14, 2026, creating a dedicated interconnection pathway for large data centers.
+
+Key Takeaways:
+- Establishes structured study and integration milestones for large loads in SPP.
+- Serves as an early FERC-approved regional model ahead of the Jun 2026 six-RTO show cause orders.
+
+Why It Matters: Provides an approved large-load interconnection template for central-US AI data-center siting outside PJM and ERCOT.
+
+Provenance: needs_review
+Source (Troutman Energy Report): https://www.troutmanenergyreport.com/2026/01/ferc-accepts-spps-large-load-interconnection-process/
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+  </channel>
+</rss>

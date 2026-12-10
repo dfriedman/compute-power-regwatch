@@ -1,0 +1,301 @@
+{
+  "year": "2025",
+  "count": 7,
+  "events": [
+    {
+      "id": "evt-2025-12-19-ga-psc-georgia-power-capacity",
+      "docketId": "ga-psc-large-load-rule-irp",
+      "title": "Georgia PSC Approves Georgia Power Data-Center Generation Expansion",
+      "publishedDate": "2025-12-19",
+      "updatedAt": "2026-12-10",
+      "firstSeen": "2026-12-10T00:00:00Z",
+      "ingestedAt": "2026-12-10T00:00:00Z",
+      "status": "active",
+      "agency": "GA PSC",
+      "jurisdiction": "Georgia (SERC)",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "Commission Order",
+      "impact": "medium",
+      "summary": "On Dec 19, 2025, the Georgia PSC certified Georgia Power's multi-billion-dollar power-plant expansion tailored to serving surging large-load data-center demand.",
+      "keyTakeaways": [
+        "Approves major generation additions backed by Georgia's 2025 large-load contract rules (Docket 55378).",
+        "Illustrates vertically integrated Southeast utility capacity build-out for AI campuses."
+      ],
+      "whyItMatters": "Shows regulated utilities committing long-lived generation capex directly against long-term data-center power commitments.",
+      "sourceName": "Atlanta Journal-Constitution",
+      "sourceUrl": "https://www.ajc.com/business/2025/12/georgia-power-gets-pscs-go-ahead-on-16b-data-center-power-plant-expansion/",
+      "documentId": "55378",
+      "sources": [
+        {
+          "url": "https://www.ajc.com/business/2025/12/georgia-power-gets-pscs-go-ahead-on-16b-data-center-power-plant-expansion/",
+          "label": "AJC (Dec 19, 2025)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "georgia",
+        "irp",
+        "large-load-tariff"
+      ]
+    },
+    {
+      "id": "evt-2025-12-18-ferc-el25-49-show-cause-order",
+      "docketId": "ferc-el25-49-pjm-colocation",
+      "title": "FERC Order on PJM Co-Location Show Cause Proceeding",
+      "publishedDate": "2025-12-18",
+      "updatedAt": "2026-12-10",
+      "firstSeen": "2026-12-10T00:00:00Z",
+      "ingestedAt": "2026-12-10T00:00:00Z",
+      "status": "active",
+      "agency": "FERC",
+      "jurisdiction": "Federal / PJM",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "Commission Order",
+      "impact": "high",
+      "summary": "In its Dec 18, 2025 order on the EL25-49 show cause proceeding, FERC found PJM's existing tariff inadequate for behind-the-meter co-located loads and directed PJM to establish new transmission service and interconnection pathways.",
+      "keyTakeaways": [
+        "Directed PJM to file explicit tariff rules governing generators serving co-located large loads.",
+        "Set the framework later refined in Apr 16 (ER26-1088) and Jun 18, 2026 (EL25-49-002) orders."
+      ],
+      "whyItMatters": "Landmark federal ruling requiring transparent transmission pricing and interconnection rules for co-located AI data centers in PJM.",
+      "sourceName": "Morgan Lewis",
+      "sourceUrl": "https://www.morganlewis.com/pubs/2025/12/ferc-directs-co-location-reforms-in-pjm",
+      "documentId": "EL25-49",
+      "sources": [
+        {
+          "url": "https://www.morganlewis.com/pubs/2025/12/ferc-directs-co-location-reforms-in-pjm",
+          "label": "Morgan Lewis Analysis (Dec 2025)",
+          "documentId": "EL25-49"
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 97,
+      "tags": [
+        "co-location",
+        "pjm",
+        "el25-49",
+        "behind-the-meter"
+      ]
+    },
+    {
+      "id": "evt-2025-11-25-va-scc-gs5-final-order",
+      "docketId": "va-scc-pur-2025-00058-dominion-gs5",
+      "title": "Virginia SCC Approves Dominion Rate Schedule GS-5 for 25 MW+ Large Loads (PUR-2025-00058)",
+      "publishedDate": "2025-11-25",
+      "updatedAt": "2026-12-10",
+      "firstSeen": "2026-12-10T00:00:00Z",
+      "ingestedAt": "2026-12-10T00:00:00Z",
+      "status": "active",
+      "agency": "VA SCC",
+      "jurisdiction": "Virginia (PJM)",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "Commission Order",
+      "impact": "high",
+      "summary": "On Nov 25, 2025, the Virginia SCC approved Rate Schedule GS-5 for Dominion Energy Virginia customers of 25 MW or more, imposing 85% minimum T&D demand and 60% minimum generation demand billing over 14-year contract terms, effective Jan 1, 2027.",
+      "keyTakeaways": [
+        "Establishes dedicated 25 MW+ large-load class with 14-year contracts and 85% T&D / 60% generation minimum billing.",
+        "Takes effect Jan 1, 2027 in Dominion's Northern Virginia service territory."
+      ],
+      "whyItMatters": "Locks in multi-year take-or-pay power commitments across the largest US data-center cluster starting Jan 1, 2027.",
+      "sourceName": "Virginia SCC Case Portal",
+      "sourceUrl": "https://scc.virginia.gov/pages/Case-Information",
+      "documentId": "PUR-2025-00058",
+      "sources": [
+        {
+          "url": "https://scc.virginia.gov/pages/Case-Information",
+          "label": "Virginia SCC Case Information Portal",
+          "documentId": "PUR-2025-00058"
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 94,
+      "tags": [
+        "virginia",
+        "gs-5",
+        "large-load-tariff",
+        "minimum-demand"
+      ]
+    },
+    {
+      "id": "evt-2025-07-09-puco-aep-ohio-tariff-order",
+      "docketId": "oh-puco-24-0508-aep-datacenter-tariff",
+      "title": "Ohio PUCO Approves AEP Ohio 85% Minimum-Demand Data Center Tariff (24-0508-EL-ATA)",
+      "publishedDate": "2025-07-09",
+      "updatedAt": "2026-12-10",
+      "firstSeen": "2026-12-10T00:00:00Z",
+      "ingestedAt": "2026-12-10T00:00:00Z",
+      "status": "active",
+      "agency": "PUCO",
+      "jurisdiction": "Ohio (PJM)",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "Commission Order",
+      "impact": "high",
+      "summary": "PUCO approved AEP Ohio's data-center tariff settlement on Jul 9, 2025 requiring new 25 MW+ facilities to pay minimum monthly demand charges covering at least 85% of contracted capacity for up to 12 years. The OMA Energy Group appealed to the Ohio Supreme Court.",
+      "keyTakeaways": [
+        "Imposes 85% minimum monthly demand charges, exit fees, and collateral requirements for 25 MW+ data centers.",
+        "The OMA Energy Group appealed the order to the Supreme Court of Ohio."
+      ],
+      "whyItMatters": "Established the early utility blueprint converting data-center power access into multi-year take-or-pay fixed obligations.",
+      "sourceName": "PUCO Case Record",
+      "sourceUrl": "https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA",
+      "documentId": "24-0508-EL-ATA",
+      "sources": [
+        {
+          "url": "https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA",
+          "label": "PUCO Case Record (24-0508-EL-ATA)",
+          "documentId": "24-0508-EL-ATA"
+        },
+        {
+          "url": "https://www.ohiomfg.com/our-communities/oma-energy-group-to-appeal-discriminatory-puco-decision-to-ohio-supreme-court/",
+          "label": "OMA Energy Group Appeal Notice",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 94,
+      "tags": [
+        "ohio",
+        "large-load-tariff",
+        "minimum-demand"
+      ]
+    },
+    {
+      "id": "evt-2025-02-20-ferc-el25-49-initial-show-cause",
+      "docketId": "ferc-el25-49-pjm-colocation",
+      "title": "FERC Initiates Section 206 Show Cause Proceeding on PJM Co-Location (EL25-49)",
+      "publishedDate": "2025-02-20",
+      "updatedAt": "2026-12-10",
+      "firstSeen": "2026-12-10T00:00:00Z",
+      "ingestedAt": "2026-12-10T00:00:00Z",
+      "status": "active",
+      "agency": "FERC",
+      "jurisdiction": "Federal / PJM",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "Show Cause Order",
+      "impact": "high",
+      "summary": "On Feb 20, 2025, FERC opened FPA Section 206 Docket No. EL25-49 ordering PJM and transmission owners to show cause why PJM's tariff remained just and reasonable regarding behind-the-meter co-location of large loads.",
+      "keyTakeaways": [
+        "Launched the formal Section 206 investigation into co-located data-center arrangements in PJM.",
+        "Initiated the multi-year proceeding culminating in the Dec 2025 and Jun 2026 FERC orders."
+      ],
+      "whyItMatters": "Put federal regulatory oversight squarely over generator-to-data-center co-location structures in PJM.",
+      "sourceName": "Morgan Lewis",
+      "sourceUrl": "https://www.morganlewis.com/pubs/2025/12/ferc-directs-co-location-reforms-in-pjm",
+      "documentId": "EL25-49",
+      "sources": [
+        {
+          "url": "https://www.morganlewis.com/pubs/2025/12/ferc-directs-co-location-reforms-in-pjm",
+          "label": "Morgan Lewis Summary (Dec 2025)",
+          "documentId": "EL25-49"
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 92,
+      "tags": [
+        "co-location",
+        "pjm",
+        "el25-49",
+        "show-cause"
+      ]
+    },
+    {
+      "id": "evt-2025-02-19-iurc-46097-indiana-im-settlement",
+      "docketId": "in-iurc-46097-im-large-load",
+      "title": "Indiana IURC Approves I&M Large-Load Tariff Settlement (Cause No. 46097)",
+      "publishedDate": "2025-02-19",
+      "updatedAt": "2026-12-10",
+      "firstSeen": "2026-12-10T00:00:00Z",
+      "ingestedAt": "2026-12-10T00:00:00Z",
+      "status": "active",
+      "agency": "IURC",
+      "jurisdiction": "Indiana (PJM)",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "Commission Order",
+      "impact": "medium",
+      "summary": "On Feb 19, 2025, the Indiana Utility Regulatory Commission approved Indiana Michigan Power's large-load tariff settlement in Cause No. 46097 applying to loads of 70 MW individually or 150 MW aggregate.",
+      "keyTakeaways": [
+        "Sets 70 MW single-site / 150 MW aggregate thresholds for hyperscale power commitments in Indiana.",
+        "Negotiated with major hyperscalers to allocate incremental grid investment costs."
+      ],
+      "whyItMatters": "One of the earliest state-approved hyperscale tariff settlements negotiated directly between utilities and cloud operators.",
+      "sourceName": "Utility Dive",
+      "sourceUrl": "https://utilitydive.com/news/indiana-iurc-large-load-interconnection-data-center-aep-amazon-google/740452",
+      "documentId": "Cause 46097",
+      "sources": [
+        {
+          "url": "https://utilitydive.com/news/indiana-iurc-large-load-interconnection-data-center-aep-amazon-google/740452",
+          "label": "Utility Dive (Feb 2025)",
+          "documentId": "Cause 46097"
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 84,
+      "tags": [
+        "indiana",
+        "large-load-tariff",
+        "iurc"
+      ]
+    },
+    {
+      "id": "evt-2025-01-23-ga-psc-55378-large-load-rule",
+      "docketId": "ga-psc-large-load-rule-irp",
+      "title": "Georgia PSC Approves Large-Load Rule for 100 MW+ Customers (Docket 55378)",
+      "publishedDate": "2025-01-23",
+      "updatedAt": "2026-12-10",
+      "firstSeen": "2026-12-10T00:00:00Z",
+      "ingestedAt": "2026-12-10T00:00:00Z",
+      "status": "active",
+      "agency": "GA PSC",
+      "jurisdiction": "Georgia (SERC)",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "Final Rule",
+      "impact": "medium",
+      "summary": "On Jan 23, 2025, the Georgia PSC unanimously approved a large-load rule in Docket No. 55378 governing new Georgia Power customers above 100 MW, extending contract terms up to 15 years with minimum billing protections.",
+      "keyTakeaways": [
+        "Applies to new customers exceeding 100 MW in Georgia Power territory.",
+        "Extends minimum contract commitments up to 15 years to insulate retail ratepayers from stranded grid costs."
+      ],
+      "whyItMatters": "Anchors long-term minimum billing obligations in a key Southeast AI data-center growth hub.",
+      "sourceName": "Georgia PSC Media Advisory",
+      "sourceUrl": "https://psc.ga.gov/site/assets/files/8617/media_advisory_data_centers_rule_1-23-2025.pdf",
+      "documentId": "Docket 55378",
+      "sources": [
+        {
+          "url": "https://psc.ga.gov/site/assets/files/8617/media_advisory_data_centers_rule_1-23-2025.pdf",
+          "label": "Georgia PSC Media Advisory PDF (Jan 23, 2025)",
+          "documentId": "Docket 55378"
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 88,
+      "tags": [
+        "georgia",
+        "large-load-tariff",
+        "minimum-billing"
+      ]
+    }
+  ]
+}

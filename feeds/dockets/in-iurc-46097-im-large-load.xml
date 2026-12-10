@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — IURC Cause No. 46097</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/</link>
+    <description>Indiana I&amp;M Large-Load Settlement (70 MW / 150 MW Aggregate)</description>
+    <language>en-us</language>
+    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/in-iurc-46097-im-large-load.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[IURC] Indiana IURC Approves I&amp;M Large-Load Tariff Settlement (Cause No. 46097)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/in-iurc-46097-im-large-load</link>
+      <guid isPermaLink="false">evt-2025-02-19-iurc-46097-indiana-im-settlement</guid>
+      <pubDate>Wed, 19 Feb 2025 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Feb 19, 2025, the Indiana Utility Regulatory Commission approved Indiana Michigan Power's large-load tariff settlement in Cause No. 46097 applying to loads of 70 MW individually or 150 MW aggregate.
+
+Key Takeaways:
+- Sets 70 MW single-site / 150 MW aggregate thresholds for hyperscale power commitments in Indiana.
+- Negotiated with major hyperscalers to allocate incremental grid investment costs.
+
+Why It Matters: One of the earliest state-approved hyperscale tariff settlements negotiated directly between utilities and cloud operators.
+
+Provenance: needs_review
+Source (Utility Dive): https://utilitydive.com/news/indiana-iurc-large-load-interconnection-data-center-aep-amazon-google/740452
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+  </channel>
+</rss>

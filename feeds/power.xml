@@ -3,162 +3,503 @@
   <channel>
     <title>Compute &amp; Power RegWatch — Power Markets &amp; Large-Load Tariffs</title>
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
-    <description>FERC, ERCOT, PJM, and state PUC proceedings on co-location, large-load interconnection, and data center tariffs.</description>
+    <description>FERC, NERC, ERCOT, PJM, SPP, and state PUC proceedings on co-location, large-load interconnection, and data center tariffs.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 10 Dec 2026 12:11:58 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/power.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>[CFTC] Public Comment Window Closes on CFTC Compute Derivatives RFC (FIA &amp; Industry Submissions)</title>
-      <link>https://www.regulations.gov/docket/CFTC-2026-1850</link>
-      <guid isPermaLink="false">evt-2026-10-20-cftc-compute-rfc-comments-close</guid>
-      <pubDate>Tue, 20 Oct 2026 00:00:00 +0000</pubDate>
-      <category>compute</category>
-      <description>Industry trade associations including the Futures Industry Association (FIA), derivatives exchanges, and compute index providers filed formal responses to the CFTC's 23-question Request for Comment on compute derivatives.
+      <title>[TX Gov / TCEQ] ERCOT/PUCT Large-Load Audit Findings Presented to PUCT</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/tx-exec-data-center-audit-tceq</link>
+      <guid isPermaLink="false">evt-2026-12-10-tx-ercot-audit-findings-puct</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Findings from the Governor-directed PUCT/ERCOT audit of Texas large-load interconnection requests were presented to the PUCT ahead of formal open-meeting discussion on Dec 17, 2026.
 
 Key Takeaways:
-- Commenters flagged non-fungibility across GPU cluster architectures, networking interconnects, and data-center regions as key hurdles for cash settlement.
-- Respondents emphasized transparent, auditable third-party benchmarks (e.g., telemetry-backed GPU rental indices) to meet CEA Core Principle 3 anti-manipulation standards.
-- Multiple submissions drew parallels to electricity markets, noting compute capacity is perishable and cannot be stored.
+- Follows Governor Abbott's Aug 3, 2026 directive auditing speculative data-center load requests in ERCOT.
+- PUCT commissioners are scheduled to discuss the audit findings at their Dec 17, 2026 open meeting.
 
-Why It Matters: Shapes the CFTC's upcoming policy framework and staff guidance for approving or scrutinizing Part 40 compute futures certifications.
+Why It Matters: Audit findings may reshape how ERCOT filters and prioritizes multi-gigawatt Texas data-center interconnection queues.
 
-Primary Source (Regulations.gov (CFTC-2026-1850)): https://www.regulations.gov/docket/CFTC-2026-1850</description>
+Provenance: needs_review
+Source (Texas Tribune): https://www.texastribune.org/2026/11/17/tceq-environmental-data-center-permits-resume/
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
     </item>
     <item>
-      <title>[PUCT] PUCT Adopts Final Large-Load Interconnection Rules Under Texas SB 6 (Project 58481)</title>
-      <link>https://interchange.puc.texas.gov/search/filings/?ControlNumber=58481</link>
+      <title>[PJM] PJM 2029/30 Base Residual Auction Window Opens</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/pjm-capacity-auctions-bra</link>
+      <guid isPermaLink="false">evt-2026-12-09-pjm-2029-30-bra-opens</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>PJM opened the 2029/30 Base Residual Auction (BRA) window on Dec 9, 2026 after the PJM Board declined consumer advocate requests to postpone the auction.
+
+Key Takeaways:
+- Follows the Jul 2026 2028/29 BRA that cleared at the $325/MW-day cap and finished 6,831 MW short of reliability requirements.
+- Board response cited the urgency of sending timely forward capacity price signals amid accelerating data-center demand.
+
+Why It Matters: Clearing prices in the 2029/30 BRA will set forward capacity costs across Northern Virginia, Ohio, and Pennsylvania data-center markets.
+
+Provenance: needs_review
+Source (PJM Board Disclosure): https://www.pjm.com/-/media/DotCom/about-pjm/who-we-are/public-disclosures/2026/20261125-board-response-to-the-consumer-advocates-letter-urging-postponement-of-upcoming-bra.pdf
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[PUCO] Ohio PUCO Opens Data-Center Curtailment Investigation (26-1227-EL-COI)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/oh-puco-26-1227-curtailment-coi</link>
+      <guid isPermaLink="false">evt-2026-12-02-puco-26-1227-curtailment-coi</guid>
+      <pubDate>Wed, 02 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Public Utilities Commission of Ohio opened Commission-Ordered Investigation 26-1227-EL-COI on Dec 2, 2026 examining data-center curtailment rules, with a stakeholder meeting set for Jan 7, 2027.
+
+Key Takeaways:
+- Examines emergency curtailment protocols for large data-center loads in Ohio.
+- Schedules a stakeholder meeting on Jan 7, 2027.
+
+Why It Matters: Mandatory curtailment terms directly affect uptime assumptions and backup generation capex for Central Ohio AI clusters.
+
+Provenance: needs_review
+Source (PUCO Bulletin): https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[NERC] NERC Petitions FERC (RD26-7) to Register 50 MW+ Computational Loads at 100 kV+</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/nerc-rd26-7-computational-loads</link>
+      <guid isPermaLink="false">evt-2026-10-21-nerc-rd26-7-petition</guid>
+      <pubDate>Wed, 21 Oct 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>NERC filed Petition RD26-7 at FERC on Oct 21, 2026 proposing new Computational Load Owner and Computational Load Operator registration categories for facilities of 50 MW or more connected at 100 kV or higher. Comments closed Nov 20, 2026.
+
+Key Takeaways:
+- Follows NERC's Apr 16, 2026 Level 3 Alert on bulk-system reliability risks from rapid large-load drop-offs.
+- Would bring hyperscale AI campuses directly inside mandatory NERC reliability compliance frameworks.
+
+Why It Matters: Direct NERC registration introduces federal reliability standards, telemetry, and compliance liabilities for operators of 50 MW+ GPU campuses.
+
+Provenance: needs_review
+Source (Davis Wright Tremaine): https://www.dwt.com/blogs/energy--environmental-law-blog/2026/11/nerc-data-center-registration-ferc-petition
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[FERC] FERC Rejects PJM IRAS &amp; BYONC Proposals, Accepts 50 MW Large Load Registry (ER26-3515)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er26-3515-pjm-iras-large-load-registry</link>
+      <guid isPermaLink="false">evt-2026-10-09-ferc-er26-3515-pjm-iras-registry</guid>
+      <pubDate>Fri, 09 Oct 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Oct 9, 2026, FERC issued an order in ER26-3515 rejecting PJM's proposed IRAS and BYONC frameworks while accepting PJM's 50 MW Large Load definition and registry.
+
+Key Takeaways:
+- Rejects PJM's proposed Interim Resource Adequacy Service (IRAS) and Bring Your Own New Capacity (BYONC) constructs.
+- Establishes a formal 50 MW threshold and Large Load Registry across the PJM footprint.
+
+Why It Matters: Formalizes large-load visibility in PJM while blocking PJM's interim bring-your-own-capacity shortcut for rapid data center hookups.
+
+Provenance: needs_review
+Source (FERC Order (PJM)): https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9207/20261009-er26-3515-000.pdf
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[FERC] FERC Accepts &amp; Suspends PJM Reliability Backstop Procurement (ER26-3380 / EL26-108)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er26-3380-pjm-backstop</link>
+      <guid isPermaLink="false">evt-2026-09-29-ferc-er26-3380-pjm-backstop</guid>
+      <pubDate>Tue, 29 Sep 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>FERC accepted and suspended PJM's Reliability Backstop Procurement mechanism on Sep 29, 2026 (effective Feb 28, 2027) and initiated companion Section 206 proceeding EL26-108.
+
+Key Takeaways:
+- Sets a Feb 28, 2027 effective date for PJM's backstop reliability procurement framework.
+- Opens EL26-108 under FPA Section 206 to resolve outstanding tariff design and cost-allocation issues.
+
+Why It Matters: Creates an out-of-market procurement backstop in PJM following the 6.8 GW 2028/29 capacity auction shortfall.
+
+Provenance: needs_review
+Source (FERC Order (PJM)): https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929-er26-3380-000.pdf
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[TX Gov / TCEQ] TCEQ Pauses Data-Center Environmental Permits (Resumed Mid-November 2026)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/tx-exec-data-center-audit-tceq</link>
+      <guid isPermaLink="false">evt-2026-09-21-tceq-permit-pause-resumption</guid>
+      <pubDate>Mon, 21 Sep 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Texas Commission on Environmental Quality paused data-center environmental permits on Sep 21, 2026 following state scrutiny of large-load grid impacts, before resuming permit processing in mid-November 2026.
+
+Key Takeaways:
+- Temporary permitting pause highlighted growing state-level bottlenecks beyond utility interconnection.
+- Permit processing resumed in mid-November 2026.
+
+Why It Matters: Demonstrates permitting and executive-branch timeline risk for Texas AI data-center deployments.
+
+Provenance: needs_review
+Source (Texas Tribune): https://www.texastribune.org/2026/11/17/tceq-environmental-data-center-permits-resume/
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[PUCT] PUCT Adopts Final Large-Load Financial Security &amp; Interconnection Rules (Project 58481)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/puct-58481-ercot-large-load-sb6</link>
       <guid isPermaLink="false">evt-2026-09-18-puct-58481-sb6-final-rule</guid>
       <pubDate>Fri, 18 Sep 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>The Public Utility Commission of Texas finalized interconnection standards under PURA §37.0561 for ERCOT loads of 75 MW or greater, establishing a flat $100,000 study fee, Standard Large Load Interconnection Agreements (SLLIAs), and a 24-month reporting grace period.
+      <description>The PUCT adopted final SB 6 large-load interconnection rules on Sep 18, 2026 for ERCOT loads of 75 MW or greater, setting a $100,000 flat study fee, $50,000/MW financial security on contracted peak demand, a 24-month energization trigger, and a two-step intermediate agreement leading to the SLLIA.
 
 Key Takeaways:
-- Replaced earlier proposals for a $50,000/MW non-refundable fee with a flat $100,000 study fee plus milestone-based financial security.
-- Extended the grace period to 24 months before utilities must report unutilized capacity to ERCOT, accommodating phased data center expansions.
-- Codified emergency curtailment and financial security obligations inside SLLIAs.
+- Requires $50,000/MW financial security on contracted peak load alongside a flat $100,000 study fee.
+- Establishes a 24-month energization trigger and intermediate agreement prior to executing the SLLIA.
 
-Why It Matters: Provides concrete siting, fee, and curtailment rules for Texas AI mega-campuses—one of the largest sources of US compute capacity growth.
+Why It Matters: Imposes substantial upfront collateral requirements ($5M per 100 MW) that screen speculative ERCOT data-center queue requests and raise capital intensity for developers.
 
-Primary Source (PUCT Interchange): https://interchange.puc.texas.gov/search/filings/?ControlNumber=58481</description>
+Provenance: needs_review
+Source (White &amp; Case): https://www.whitecase.com/insight-alert/puct-sets-financial-commitments-data-center-interconnection-governor-pauses-permit
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
     </item>
     <item>
-      <title>[VA SCC] Virginia SCC Directs 'But-For' Transmission Cost Assignment for Data Centers Alongside GS-5 Rate Class</title>
-      <link>https://scc.virginia.gov/pages/Case-Information</link>
-      <guid isPermaLink="false">evt-2026-08-28-va-scc-rider-t1-transmission</guid>
-      <pubDate>Fri, 28 Aug 2026 00:00:00 +0000</pubDate>
+      <title>[PUCO] Ohio PUCO Requires 180 Days' Notice &amp; Direct Cost Assignment for Data-Center SSO Return</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/oh-puco-24-0508-aep-datacenter-tariff</link>
+      <guid isPermaLink="false">evt-2026-08-05-puco-sso-180-day-return-order</guid>
+      <pubDate>Wed, 05 Aug 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>Building on the creation of Rate Schedule GS-5 for 25 MW+ high-load-factor customers in Case No. PUR-2025-00058, Virginia regulators tightened transmission cost allocation via Rider T-1 so data centers directly pay for transmission upgrades built exclusively to serve them.
+      <description>PUCO issued an order on Aug 5, 2026 requiring large data centers in Ohio to provide 180 days' advance notice and bear direct cost assignment before returning to utility Standard Service Offer (SSO) supply.
 
 Key Takeaways:
-- Isolates residential and small business ratepayers from multi-billion-dollar transmission build-outs driven by Northern Virginia data center clusters.
-- Pairs GS-5 minimum-billing and contract-term commitments with 'but-for' transmission cost causation.
-- Signals escalating delivered power costs in Data Center Alley.
+- Closes arbitrage where large retail loads switch back onto default SSO supply during high wholesale capacity prices.
+- Complements the 85% minimum-demand tariff under appeal by the OMA Energy Group at the Ohio Supreme Court.
 
-Why It Matters: Directly impacts marginal power costs in PJM's Dominion zone, influencing where hyperscalers site new GPU clusters and hedge regional compute capacity.
+Why It Matters: Tightens retail power-supply switching flexibility for Ohio GPU campuses during PJM capacity tightness.
 
-Primary Source (Virginia SCC Case Portal): https://scc.virginia.gov/pages/Case-Information</description>
+Provenance: needs_review
+Source (PUCO Case Record): https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
     </item>
     <item>
-      <title>[CFTC] CFTC Publishes Request for Comment on Listing of Compute Derivatives Contracts (91 FR 54259)</title>
-      <link>https://www.federalregister.gov/d/2026-17163</link>
-      <guid isPermaLink="false">evt-2026-08-21-cftc-compute-rfc-published</guid>
-      <pubDate>Fri, 21 Aug 2026 00:00:00 +0000</pubDate>
-      <category>compute</category>
-      <description>Following Chairman Michael S. Selig's August 19 announcement, the CFTC formally published its Request for Comment (Doc. No. 2026-17163, RIN 3038-AF77) soliciting market feedback on exchange-listed compute futures, perpetual contracts, and benchmark integrity.
-
-Key Takeaways:
-- Poses 23 questions spanning spot GPU rental market opacity, standardization of H100/H200/B200 benchmarks, and manipulation safeguards.
-- Signals CFTC willingness to treat AI compute as a regulated commodity asset class alongside energy.
-- Set a 60-day public comment period closing October 20, 2026.
-
-Why It Matters: First formal federal rulemaking inquiry focused specifically on financialized AI compute derivatives.
-
-Primary Source (Federal Register): https://www.federalregister.gov/d/2026-17163</description>
-    </item>
-    <item>
-      <title>[CFTC] CME Group (NYMEX) Announces Plans to List Silicon Data H100 &amp; B200 GPU Rental Index Futures</title>
-      <link>https://www.cftc.gov/IndustryOversight/IndustryFilings/index.htm</link>
-      <guid isPermaLink="false">evt-2026-08-20-cme-nymex-silicon-data-futures</guid>
-      <pubDate>Thu, 20 Aug 2026 00:00:00 +0000</pubDate>
-      <category>compute</category>
-      <description>CME Group announced plans via NYMEX to list cash-settled GPU rental index futures tied to Silicon Data's H100 and Blackwell B200 hourly pricing benchmarks, subject to CFTC regulatory review.
-
-Key Takeaways:
-- Contracts settle financially against monthly aggregated GPU rental benchmark rates rather than physical cluster delivery.
-- Housed under NYMEX—the same exchange hosting benchmark US energy and power futures.
-- Targets late-2026 launch pending CFTC Part 40 review and market readiness.
-
-Why It Matters: Bringing GPU futures onto NYMEX creates a regulated institutional venue for hedging compute capex alongside energy inputs.
-
-Primary Source (CFTC Industry Filings / CME): https://www.cftc.gov/IndustryOversight/IndustryFilings/index.htm</description>
-    </item>
-    <item>
-      <title>[FERC] FERC Rules on PJM Co-Location Compliance Filings Under Docket EL25-49</title>
-      <link>https://elibrary.ferc.gov/eLibrary/docketsheet?docket_number=EL25-49</link>
-      <guid isPermaLink="false">evt-2026-06-30-ferc-el25-49-compliance-order</guid>
-      <pubDate>Tue, 30 Jun 2026 00:00:00 +0000</pubDate>
+      <title>[TX Gov / TCEQ] Texas Governor Directs PUCT/ERCOT Audit of Large-Load Interconnection Requests</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/tx-exec-data-center-audit-tceq</link>
+      <guid isPermaLink="false">evt-2026-08-03-tx-gov-abbott-audit-directive</guid>
+      <pubDate>Mon, 03 Aug 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>FERC evaluated PJM's compliance tariff filings implementing the Commission's December 2025 co-location order, accepting core interconnection pathway provisions while rejecting deviations around the formal definition of co-located load.
+      <description>Governor Greg Abbott issued an Aug 3, 2026 directive ordering the PUCT and ERCOT to audit pending large-load interconnection requests to separate viable data-center projects from duplicate or speculative filings.
 
 Key Takeaways:
-- Reinforces FERC's insistence on clear, non-discriminatory tariff rules for generators serving adjacent AI data centers.
-- Requires strict alignment on how co-located loads are metered, charged for ancillary/transmission services, and modeled in resource adequacy.
-- Leaves further compliance refinements active in PJM through late 2026.
+- Initiated a formal state-level audit of ERCOT's rapidly expanding large-load queue.
+- Led to Dec 10 audit findings presented to the PUCT.
 
-Why It Matters: Governs whether gigawatt-scale nuclear and gas plants in PJM can directly power co-located AI clusters without triggering full network transmission charges.
+Why It Matters: Directly affects reliability forecasting and queue prioritization for gigawatt-scale Texas compute projects.
 
-Primary Source (FERC eLibrary): https://elibrary.ferc.gov/eLibrary/docketsheet?docket_number=EL25-49</description>
+Provenance: needs_review
+Source (Holland &amp; Knight): https://www.hklaw.com/en/insights/publications/2026/08/texas-gov-abbott-directs-data-center-audit
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
     </item>
     <item>
-      <title>[FERC] FERC Orders PJM to Overhaul Tariff Rules for Behind-the-Meter Co-Located Data Centers</title>
-      <link>https://elibrary.ferc.gov/eLibrary/docketsheet?docket_number=EL25-49</link>
+      <title>[VA SCC] Virginia SCC Directs Dominion to File Direct-Connect Transmission CIAC Policy (Rider T-1)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/va-scc-dominion-rider-t1-ciac</link>
+      <guid isPermaLink="false">evt-2026-07-31-va-scc-rider-t1-ciac-order</guid>
+      <pubDate>Fri, 31 Jul 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>In the Rider T-1 proceeding on Jul 31, 2026, the Virginia SCC directed Dominion Energy Virginia to file, in a new docket within 90 days, a line-extension policy requiring contribution in aid of construction (CIAC) for direct-connect transmission serving large loads.
+
+Key Takeaways:
+- Separate proceeding from Dominion's biennial GS-5 rate class case (PUR-2025-00058).
+- Shifts direct-connect transmission construction costs upfront onto large-load customers via CIAC.
+
+Why It Matters: Raises upfront transmission capex for new Northern Virginia AI campuses, reinforcing cost-causation trends in Data Center Alley.
+
+Provenance: needs_review
+Source (Virginia Mercury): https://virginiamercury.com/2026/08/05/scc-orders-dominion-to-develop-tariff-to-assign-more-transmission-costs-to-data-centers/
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[PJM] PJM 2028/29 Capacity Auction Clears at $325/MW-Day Cap, 6,831 MW Short</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/pjm-capacity-auctions-bra</link>
+      <guid isPermaLink="false">evt-2026-07-22-pjm-2028-29-bra-cap-shortfall</guid>
+      <pubDate>Wed, 22 Jul 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>PJM's 2028/29 Base Residual Auction procured 138,318 MW, hitting the $325/MW-day price cap while falling 6,831 MW short of the reliability requirement amid rapid data-center load growth.
+
+Key Takeaways:
+- Cleared at the $325/MW-day price cap across the RTO.
+- Left a 6,831 MW reliability shortfall, accelerating PJM's Reliability Backstop Procurement filing.
+
+Why It Matters: Confirms structural capacity scarcity in PJM, elevating fixed power costs and tightening grid access for Mid-Atlantic AI compute deployments.
+
+Provenance: needs_review
+Source (PJM Inside Lines): https://insidelines.pjm.com/pjm-capacity-auction-procures-138318-mw-of-generation-resources-as-work-continues-to-address-growing-electricity-demand/
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[FERC] FERC Issues FPA §206 Large-Load Show Cause Orders to All Six RTOs/ISOs (EL26-67 to EL26-72)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-el26-67-six-rto-large-load-show-cause</link>
+      <guid isPermaLink="false">evt-2026-06-18-ferc-six-rto-large-load-show-cause</guid>
+      <pubDate>Thu, 18 Jun 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>FERC issued Section 206 show cause orders on Jun 18, 2026 directing PJM (EL26-67), SPP (EL26-68), NYISO (EL26-69), MISO (EL26-70), CAISO (EL26-71), and ISO-NE (EL26-72) to justify or reform large-load integration tariffs, alongside DOE-directed docket RM26-4-000. Responses were due Aug 17, 2026.
+
+Key Takeaways:
+- Expands FERC's large-load scrutiny nationwide beyond PJM to every FERC-jurisdictional RTO/ISO.
+- Runs alongside RM26-4-000 stemming from DOE's Oct 2025 direction to FERC.
+
+Why It Matters: Single broadest federal power-market intervention of 2026, setting national interconnection and cost-allocation standards that constrain US AI compute build-out speed.
+
+Provenance: needs_review
+Source (McGuireWoods): https://www.mcguirewoods.com/client-resources/alerts/2026/6/ferc-issues-section-206-show-cause-orders-directing-all-six-rtos-isos-to-justify-or-reform-large-load-integration-rules/
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[FERC] FERC Issues Order on Rehearing and Compliance in PJM Co-Location Proceeding (EL25-49-002)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-el25-49-pjm-colocation</link>
+      <guid isPermaLink="false">evt-2026-06-18-ferc-el25-49-002-rehearing-compliance</guid>
+      <pubDate>Thu, 18 Jun 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Jun 18, 2026, FERC issued its order on rehearing and compliance in EL25-49-002, greenlighting elements of PJM's co-located load framework in part while directing further tariff updates (compliance remainder extended to Nov 16, 2026; PJM proposed implementation Jun 1, 2029).
+
+Key Takeaways:
+- Refines transmission and interconnection requirements for behind-the-meter co-located loads in PJM.
+- Extended remaining compliance filings to Nov 16, 2026 with proposed service implementation in Jun 2029.
+
+Why It Matters: Extends the multi-year compliance runway for nuclear and gas co-location deals in PJM through 2029.
+
+Provenance: needs_review
+Source (FERC Order (PJM)): https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260814-el25-49-002-et-al.pdf
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[PA PUC] Pennsylvania PUC Releases Final Order on Large-Load Model Tariff Framework (M-2025-3054271)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/pa-puc-large-load-model-tariff</link>
+      <guid isPermaLink="false">evt-2026-05-13-pa-puc-model-tariff-final-order</guid>
+      <pubDate>Wed, 13 May 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On May 13, 2026, the Pennsylvania PUC released its final order in Docket M-2025-3054271 establishing model tariff guidance for large loads exceeding 50 MW individually or 100 MW in aggregate.
+
+Key Takeaways:
+- Sets standardized model tariff guidance for Pennsylvania electric distribution utilities.
+- Applies to individual loads &gt;50 MW or aggregate projects &gt;100 MW.
+
+Why It Matters: Provides a statewide template for hyperscale data-center interconnection and cost-protection tariffs in Pennsylvania's PJM zone.
+
+Provenance: needs_review
+Source (PA PUC Press Release): https://www.puc.pa.gov/press-release/2026/puc-releases-final-order-establishing-first-of-its-kind-large-load-model-tariff-framework-05132026
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[NERC] NERC Board Approves Level 3 Alert on Large Computational Loads</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/nerc-rd26-7-computational-loads</link>
+      <guid isPermaLink="false">evt-2026-04-16-nerc-level-3-alert-large-loads</guid>
+      <pubDate>Thu, 16 Apr 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Apr 16, 2026, the NERC Board voted to issue a Level 3 Essential Actions Alert addressing grid reliability risks posed by voltage-sensitive large computational loads.
+
+Key Takeaways:
+- Highest NERC alert tier requiring formal responses from bulk-system entities.
+- Precursor to NERC's Oct 2026 FERC petition (RD26-7) for formal computational-load registration.
+
+Why It Matters: Elevated AI data-center load behavior to a top-tier North American grid reliability priority.
+
+Provenance: needs_review
+Source (Davis Wright Tremaine): https://www.dwt.com/blogs/energy--environmental-law-blog/2026/05/nerc-level-3-alert-large-loads-data-centers
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[FERC] FERC Issues Order in PJM Co-Location Tariff Docket ER26-1088</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-el25-49-pjm-colocation</link>
+      <guid isPermaLink="false">evt-2026-04-16-ferc-er26-1088-pjm-colocation</guid>
+      <pubDate>Thu, 16 Apr 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>FERC issued an order on Apr 16, 2026 in companion PJM co-location docket ER26-1088 addressing initial tariff mechanics following the Dec 2025 show cause order.
+
+Key Takeaways:
+- Interim milestone between the Dec 18, 2025 order on show cause and the Jun 18, 2026 rehearing/compliance order.
+- Part of PJM's multi-stage tariff overhaul for behind-the-meter co-located generation.
+
+Why It Matters: Key intermediate ruling shaping PJM's co-location interconnection and transmission service design.
+
+Provenance: needs_review
+Source (Willkie Analysis): https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[White House / Governors] White House and PJM Governors Issue Statement of Principles Calling for Emergency Procurement</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/wh-pjm-governors-statement-principles</link>
+      <guid isPermaLink="false">evt-2026-01-16-wh-pjm-governors-principles</guid>
+      <pubDate>Fri, 16 Jan 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Jan 16, 2026, the White House and PJM state governors released a joint Statement of Principles urging an emergency PJM reliability procurement auction and stronger ratepayer protections for data-center demand growth.
+
+Key Takeaways:
+- Catalyzed PJM's subsequent Reliability Backstop Procurement filing (ER26-3380).
+- Signaled rare federal-state political alignment on data-center power cost allocation.
+
+Why It Matters: Set the political mandate behind PJM's 2026 emergency capacity and backstop procurement reforms.
+
+Provenance: needs_review
+Source (Akin Gump): https://www.akingump.com/en/insights/blogs/speaking-energy/white-house-and-governors-call-for-pjm-emergency-procurement-auction
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[SPP] FERC Accepts SPP High Impact Large Load (HILL) Interconnection Process (ER26-247)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er26-247-spp-hill</link>
+      <guid isPermaLink="false">evt-2026-01-14-ferc-er26-247-spp-hill-accepted</guid>
+      <pubDate>Wed, 14 Jan 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>FERC accepted Southwest Power Pool's High Impact Large Load (HILL) tariff revisions in ER26-247 on Jan 14, 2026, creating a dedicated interconnection pathway for large data centers.
+
+Key Takeaways:
+- Establishes structured study and integration milestones for large loads in SPP.
+- Serves as an early FERC-approved regional model ahead of the Jun 2026 six-RTO show cause orders.
+
+Why It Matters: Provides an approved large-load interconnection template for central-US AI data-center siting outside PJM and ERCOT.
+
+Provenance: needs_review
+Source (Troutman Energy Report): https://www.troutmanenergyreport.com/2026/01/ferc-accepts-spps-large-load-interconnection-process/
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[GA PSC] Georgia PSC Approves Georgia Power Data-Center Generation Expansion</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ga-psc-large-load-rule-irp</link>
+      <guid isPermaLink="false">evt-2025-12-19-ga-psc-georgia-power-capacity</guid>
+      <pubDate>Fri, 19 Dec 2025 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Dec 19, 2025, the Georgia PSC certified Georgia Power's multi-billion-dollar power-plant expansion tailored to serving surging large-load data-center demand.
+
+Key Takeaways:
+- Approves major generation additions backed by Georgia's 2025 large-load contract rules (Docket 55378).
+- Illustrates vertically integrated Southeast utility capacity build-out for AI campuses.
+
+Why It Matters: Shows regulated utilities committing long-lived generation capex directly against long-term data-center power commitments.
+
+Provenance: needs_review
+Source (Atlanta Journal-Constitution): https://www.ajc.com/business/2025/12/georgia-power-gets-pscs-go-ahead-on-16b-data-center-power-plant-expansion/
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[FERC] FERC Order on PJM Co-Location Show Cause Proceeding</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-el25-49-pjm-colocation</link>
       <guid isPermaLink="false">evt-2025-12-18-ferc-el25-49-show-cause-order</guid>
       <pubDate>Thu, 18 Dec 2025 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>In its landmark Order on Show Cause in EL25-49, FERC found PJM's Open Access Transmission Tariff lacked adequate terms for behind-the-meter co-location and directed PJM to create new transmission service options and reduced-capacity interconnection pathways.
+      <description>In its Dec 18, 2025 order on the EL25-49 show cause proceeding, FERC found PJM's existing tariff inadequate for behind-the-meter co-located loads and directed PJM to establish new transmission service and interconnection pathways.
 
 Key Takeaways:
-- Found existing PJM tariff rules unjust and unreasonable regarding generator-data center co-location.
-- Directed PJM to file explicit tariff mechanisms balancing rapid load additions against grid reliability and fair cost allocation.
-- Set the federal precedent watched closely by MISO, SPP, and state PUCs.
+- Directed PJM to file explicit tariff rules governing generators serving co-located large loads.
+- Set the framework later refined in Apr 16 (ER26-1088) and Jun 18, 2026 (EL25-49-002) orders.
 
-Why It Matters: Established the foundational federal regulatory framework for co-located AI power supply across the nation's largest wholesale grid.
+Why It Matters: Landmark federal ruling requiring transparent transmission pricing and interconnection rules for co-located AI data centers in PJM.
 
-Primary Source (FERC eLibrary): https://elibrary.ferc.gov/eLibrary/docketsheet?docket_number=EL25-49</description>
+Provenance: needs_review
+Source (Morgan Lewis): https://www.morganlewis.com/pubs/2025/12/ferc-directs-co-location-reforms-in-pjm
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[VA SCC] Virginia SCC Approves Dominion Rate Schedule GS-5 for 25 MW+ Large Loads (PUR-2025-00058)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/va-scc-pur-2025-00058-dominion-gs5</link>
+      <guid isPermaLink="false">evt-2025-11-25-va-scc-gs5-final-order</guid>
+      <pubDate>Tue, 25 Nov 2025 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Nov 25, 2025, the Virginia SCC approved Rate Schedule GS-5 for Dominion Energy Virginia customers of 25 MW or more, imposing 85% minimum T&amp;D demand and 60% minimum generation demand billing over 14-year contract terms, effective Jan 1, 2027.
+
+Key Takeaways:
+- Establishes dedicated 25 MW+ large-load class with 14-year contracts and 85% T&amp;D / 60% generation minimum billing.
+- Takes effect Jan 1, 2027 in Dominion's Northern Virginia service territory.
+
+Why It Matters: Locks in multi-year take-or-pay power commitments across the largest US data-center cluster starting Jan 1, 2027.
+
+Provenance: needs_review
+Source (Virginia SCC Case Portal): https://scc.virginia.gov/pages/Case-Information
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
     </item>
     <item>
       <title>[PUCO] Ohio PUCO Approves AEP Ohio 85% Minimum-Demand Data Center Tariff (24-0508-EL-ATA)</title>
-      <link>https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/oh-puco-24-0508-aep-datacenter-tariff</link>
       <guid isPermaLink="false">evt-2025-07-09-puco-aep-ohio-tariff-order</guid>
       <pubDate>Wed, 09 Jul 2025 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>PUCO adopted a settlement establishing AEP Ohio's Data Center Tariff, requiring new facilities of 25 MW or greater to pay for at least 85% of contracted power capacity for up to 12 years and lifting AEP's connection moratorium.
+      <description>PUCO approved AEP Ohio's data-center tariff settlement on Jul 9, 2025 requiring new 25 MW+ facilities to pay minimum monthly demand charges covering at least 85% of contracted capacity for up to 12 years. The OMA Energy Group appealed to the Ohio Supreme Court.
 
 Key Takeaways:
-- Imposes 85% minimum monthly demand charges, exit fees, and collateral requirements to deter speculative 'ghost load' requests.
-- Lifted the utility's temporary data center moratorium in Central Ohio.
-- Tech coalitions appealed elements of the order to the Ohio Supreme Court while PUCO opened follow-on curtailment reviews.
+- Imposes 85% minimum monthly demand charges, exit fees, and collateral requirements for 25 MW+ data centers.
+- The OMA Energy Group appealed the order to the Supreme Court of Ohio.
 
-Why It Matters: Became the national blueprint for utility take-or-pay data center tariffs, converting variable power costs into multi-year fixed commitments.
+Why It Matters: Established the early utility blueprint converting data-center power access into multi-year take-or-pay fixed obligations.
 
-Primary Source (PUCO Docketing Information System): https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA</description>
+Provenance: needs_review
+Source (PUCO Case Record): https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
     </item>
     <item>
-      <title>[GA PSC] Georgia PSC Unanimously Approves 15-Year Large-Load Rule for 100 MW+ Data Centers</title>
-      <link>https://psc.ga.gov/</link>
-      <guid isPermaLink="false">evt-2025-01-23-ga-psc-large-load-rule</guid>
-      <pubDate>Thu, 23 Jan 2025 00:00:00 +0000</pubDate>
+      <title>[FERC] FERC Initiates Section 206 Show Cause Proceeding on PJM Co-Location (EL25-49)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-el25-49-pjm-colocation</link>
+      <guid isPermaLink="false">evt-2025-02-20-ferc-el25-49-initial-show-cause</guid>
+      <pubDate>Thu, 20 Feb 2025 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>The Georgia Public Service Commission adopted rules for new Georgia Power customers exceeding 100 MW, extending minimum contract terms up to 15 years and requiring PSC review of individual contracts 30 days before execution.
+      <description>On Feb 20, 2025, FERC opened FPA Section 206 Docket No. EL25-49 ordering PJM and transmission owners to show cause why PJM's tariff remained just and reasonable regarding behind-the-meter co-location of large loads.
 
 Key Takeaways:
-- Protects retail ratepayers from stranded generation and transmission costs if large compute loads depart early.
-- Requires semiannual large-load portfolio reporting to confirm revenue offsets residential rate pressure.
-- Paired with multi-gigawatt generation expansion approvals under Georgia Power's IRP.
+- Launched the formal Section 206 investigation into co-located data-center arrangements in PJM.
+- Initiated the multi-year proceeding culminating in the Dec 2025 and Jun 2026 FERC orders.
 
-Why It Matters: Demonstrates how regulated Southeast states structure long-term take-or-pay power contracts for hyperscale AI campuses.
+Why It Matters: Put federal regulatory oversight squarely over generator-to-data-center co-location structures in PJM.
 
-Primary Source (Georgia PSC): https://psc.ga.gov/</description>
+Provenance: needs_review
+Source (Morgan Lewis): https://www.morganlewis.com/pubs/2025/12/ferc-directs-co-location-reforms-in-pjm
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[IURC] Indiana IURC Approves I&amp;M Large-Load Tariff Settlement (Cause No. 46097)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/in-iurc-46097-im-large-load</link>
+      <guid isPermaLink="false">evt-2025-02-19-iurc-46097-indiana-im-settlement</guid>
+      <pubDate>Wed, 19 Feb 2025 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Feb 19, 2025, the Indiana Utility Regulatory Commission approved Indiana Michigan Power's large-load tariff settlement in Cause No. 46097 applying to loads of 70 MW individually or 150 MW aggregate.
+
+Key Takeaways:
+- Sets 70 MW single-site / 150 MW aggregate thresholds for hyperscale power commitments in Indiana.
+- Negotiated with major hyperscalers to allocate incremental grid investment costs.
+
+Why It Matters: One of the earliest state-approved hyperscale tariff settlements negotiated directly between utilities and cloud operators.
+
+Provenance: needs_review
+Source (Utility Dive): https://utilitydive.com/news/indiana-iurc-large-load-interconnection-data-center-aep-amazon-google/740452
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[GA PSC] Georgia PSC Approves Large-Load Rule for 100 MW+ Customers (Docket 55378)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ga-psc-large-load-rule-irp</link>
+      <guid isPermaLink="false">evt-2025-01-23-ga-psc-55378-large-load-rule</guid>
+      <pubDate>Thu, 23 Jan 2025 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Jan 23, 2025, the Georgia PSC unanimously approved a large-load rule in Docket No. 55378 governing new Georgia Power customers above 100 MW, extending contract terms up to 15 years with minimum billing protections.
+
+Key Takeaways:
+- Applies to new customers exceeding 100 MW in Georgia Power territory.
+- Extends minimum contract commitments up to 15 years to insulate retail ratepayers from stranded grid costs.
+
+Why It Matters: Anchors long-term minimum billing obligations in a key Southeast AI data-center growth hub.
+
+Provenance: needs_review
+Source (Georgia PSC Media Advisory): https://psc.ga.gov/site/assets/files/8617/media_advisory_data_centers_rule_1-23-2025.pdf
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
     </item>
   </channel>
 </rss>

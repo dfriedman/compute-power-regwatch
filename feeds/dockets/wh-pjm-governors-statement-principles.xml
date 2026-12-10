@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — White House / PJM Governors Statement (Jan 2026)</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/</link>
+    <description>White House and PJM Governors' Statement of Principles on Emergency Procurement</description>
+    <language>en-us</language>
+    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/wh-pjm-governors-statement-principles.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[White House / Governors] White House and PJM Governors Issue Statement of Principles Calling for Emergency Procurement</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/wh-pjm-governors-statement-principles</link>
+      <guid isPermaLink="false">evt-2026-01-16-wh-pjm-governors-principles</guid>
+      <pubDate>Fri, 16 Jan 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Jan 16, 2026, the White House and PJM state governors released a joint Statement of Principles urging an emergency PJM reliability procurement auction and stronger ratepayer protections for data-center demand growth.
+
+Key Takeaways:
+- Catalyzed PJM's subsequent Reliability Backstop Procurement filing (ER26-3380).
+- Signaled rare federal-state political alignment on data-center power cost allocation.
+
+Why It Matters: Set the political mandate behind PJM's 2026 emergency capacity and backstop procurement reforms.
+
+Provenance: needs_review
+Source (Akin Gump): https://www.akingump.com/en/insights/blogs/speaking-energy/white-house-and-governors-call-for-pjm-emergency-procurement-auction
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+  </channel>
+</rss>

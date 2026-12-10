@@ -1,27 +1,35 @@
 {
-  "schemaVersion": "1.0",
+  "schemaVersion": "2.0",
   "siteTitle": "Compute & Power RegWatch",
-  "generatedAt": "2026-12-10T12:11:58Z",
-  "lastPipelineRun": "2026-12-10T12:00:00Z",
+  "contentFingerprint": "d34656aae02cbfc0",
+  "generatedAt": "2026-12-10T13:22:46Z",
+  "lastBuildDateRfc2822": "Thu, 10 Dec 2026 13:22:46 +0000",
+  "lastPipelineRun": null,
+  "latestDevelopmentDate": "2026-12-10",
   "counts": {
-    "dockets": 11,
-    "events": 9,
-    "computeEvents": 3,
-    "powerEvents": 6,
-    "crossMarketEvents": 9,
-    "upcomingDeadlines": 4,
-    "activeCollectors": 8
+    "dockets": 21,
+    "events": 33,
+    "computeEvents": 7,
+    "powerEvents": 26,
+    "crossMarketEvents": 5,
+    "upcomingDeadlines": 6,
+    "activeCollectors": 14
   },
   "agencies": [
     "CFTC",
     "ERCOT",
     "FERC",
     "GA PSC",
+    "IURC",
+    "NERC",
     "PA PUC",
     "PJM",
     "PUCO",
     "PUCT",
-    "VA SCC"
+    "SPP",
+    "TX Gov / TCEQ",
+    "VA SCC",
+    "White House / Governors"
   ],
   "collectorHealth": {}
 }

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — EL26-67 to EL26-72 / RM26-4-000</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/</link>
+    <description>FERC Section 206 Large-Load Show Cause Orders to All Six RTOs/ISOs</description>
+    <language>en-us</language>
+    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ferc-el26-67-six-rto-large-load-show-cause.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[FERC] FERC Issues FPA §206 Large-Load Show Cause Orders to All Six RTOs/ISOs (EL26-67 to EL26-72)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-el26-67-six-rto-large-load-show-cause</link>
+      <guid isPermaLink="false">evt-2026-06-18-ferc-six-rto-large-load-show-cause</guid>
+      <pubDate>Thu, 18 Jun 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>FERC issued Section 206 show cause orders on Jun 18, 2026 directing PJM (EL26-67), SPP (EL26-68), NYISO (EL26-69), MISO (EL26-70), CAISO (EL26-71), and ISO-NE (EL26-72) to justify or reform large-load integration tariffs, alongside DOE-directed docket RM26-4-000. Responses were due Aug 17, 2026.
+
+Key Takeaways:
+- Expands FERC's large-load scrutiny nationwide beyond PJM to every FERC-jurisdictional RTO/ISO.
+- Runs alongside RM26-4-000 stemming from DOE's Oct 2025 direction to FERC.
+
+Why It Matters: Single broadest federal power-market intervention of 2026, setting national interconnection and cost-allocation standards that constrain US AI compute build-out speed.
+
+Provenance: needs_review
+Source (McGuireWoods): https://www.mcguirewoods.com/client-resources/alerts/2026/6/ferc-issues-section-206-show-cause-orders-directing-all-six-rtos-isos-to-justify-or-reform-large-load-integration-rules/
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — ER26-3380 / EL26-108</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/</link>
+    <description>PJM Reliability Backstop Procurement (ER26-3380 &amp; EL26-108)</description>
+    <language>en-us</language>
+    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ferc-er26-3380-pjm-backstop.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[FERC] FERC Accepts &amp; Suspends PJM Reliability Backstop Procurement (ER26-3380 / EL26-108)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er26-3380-pjm-backstop</link>
+      <guid isPermaLink="false">evt-2026-09-29-ferc-er26-3380-pjm-backstop</guid>
+      <pubDate>Tue, 29 Sep 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>FERC accepted and suspended PJM's Reliability Backstop Procurement mechanism on Sep 29, 2026 (effective Feb 28, 2027) and initiated companion Section 206 proceeding EL26-108.
+
+Key Takeaways:
+- Sets a Feb 28, 2027 effective date for PJM's backstop reliability procurement framework.
+- Opens EL26-108 under FPA Section 206 to resolve outstanding tariff design and cost-allocation issues.
+
+Why It Matters: Creates an out-of-market procurement backstop in PJM following the 6.8 GW 2028/29 capacity auction shortfall.
+
+Provenance: needs_review
+Source (FERC Order (PJM)): https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929-er26-3380-000.pdf
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+  </channel>
+</rss>

@@ -1,74 +1,77 @@
 # Compute & Power RegWatch
 
-A public U.S. regulatory intelligence tracker covering **compute markets & derivatives (CFTC)** and **related power markets (FERC, ERCOT, PJM, and key state PUCs)**—highlighting where grid tariffs, behind-the-meter co-location, and interconnection rules intersect with financialized compute contracts.
+A public U.S. regulatory tracker by **Dave Friedman** (*Buy the Rumor; Sell the News*) covering **compute markets & derivatives (CFTC)** and **related power markets (FERC, NERC, PJM, ERCOT, SPP, and key state PUCs)**—focused on dockets, grounded deadlines, venue status, and primary source documents.
 
-Built as a **zero-build static site on GitHub Pages** backed by a **daily GitHub Actions + Google Gemini AI ingestion pipeline** using Python 3.11 standard library only.
-
----
-
-## Features
-
-- **Regulatory Feed (`#feed`)**: Instant full-text search, multi-facet filtering (`Compute Derivatives`, `Power Markets`, `Cross-Market Bridge`, Agency, Impact Level), key takeaways, *"Why It Matters"* analysis, explicit `AI Summary` / `Verified` provenance badges, and direct primary-source links.
-- **Proceedings & Dockets (`#dockets`)**: Track multi-month regulatory arcs (e.g., CFTC Compute Derivatives RFC `91 FR 54259`, FERC `EL25-49`, PUCT `58481`, VA SCC `PUR-2025-00058`, OH PUCO `24-0508-EL-ATA`) with embedded event timelines and shareable deep links.
-- **Deadlines Calendar (`#deadlines`)**: Upcoming comment periods, launch targets, and compliance checkpoints with countdown indicators and one-click `.ics` calendar export.
-- **Market & Tariff Matrix (`#matrix`)**: Side-by-side comparison tables for US Compute Derivatives venues/benchmarks and key State PUC / ISO large-load tariffs.
-- **Static RSS 2.0 Feeds**: `feeds/all.xml`, `feeds/compute.xml`, and `feeds/power.xml` rebuilt automatically on every run, plus one-click JSON export.
+Built as a **zero-build static site on GitHub Pages** backed by a **Python 3.11 standard-library ingestion and Google Gemini summarization pipeline** with **pull-request review enabled by default**.
 
 ---
 
-## Local Preview & Testing
+## Architecture & Honesty About Sources
 
-No Node.js or build tools are required—only **Python 3.11+**.
+- **Direct official APIs & feeds:** Federal Register API (CFTC & filtered FERC Rule/Proposed Rule/Notice), Regulations.gov v4 API (CFTC when `REGULATIONS_GOV_API_KEY` is set), CFTC Press RSS, CFTC DCM product & organization rule filing pages, PJM Inside Lines RSS, FERC news releases (`/news-events/news/` with parsed dates), FERC docket watches, ERCOT news releases, and exchange notices (ICE Futures U.S., CME SER, Nodal Exchange).
+- **State PUC & trade coverage:** State utility commission coverage (TX PUCT, VA SCC, OH PUCO, GA PSC, PA PUC, IN IURC) is monitored via **secondary news search (`News Monitor`)**. News-sourced items are labelled `News (secondary)` / `News Coverage`, tagged `reviewStatus: "needs_review"`, and assigned `agency: "Other"` unless the link domain belongs to the regulator itself.
+- **Provenance & grounding:** Every record carries one of three explicit states: `Verified · {initials} · {date}`, `AI summary · unreviewed`, or `Needs review`. Collector scripts supply all URLs, titles, and published dates; LLM-extracted deadlines are discarded unless the exact date appears verbatim in the source text.
+- **Shared schema (`data/schema.json`):** Single source of truth for agencies, domains, sectors, impact levels, review statuses, event types, deadline certainties, and landing-page URL patterns—read by `ai_processor.py`, `validate.py`, and `js/*.js`.
+
+---
+
+## Event & Data Schema (`data/`)
+
+- `data/schema.json` — Shared enumerations and URL checks.
+- `data/agencies.json` — Agency lookup metadata.
+- `data/dockets.json` — Tracked regulatory proceedings.
+- `data/events.json` (+ yearly shards `data/events/YYYY.json` & `index.json`) — Regulatory events including `updatedAt`, `status` (`active`/`corrected`/`retracted`), `sources[]` (`{url, label, documentId}`), `documentId`, `verifiedBy`, `verifiedAt`, `firstSeen`, and optional verified-only `analystNote` (<=400 chars) & `relatedPosts[]`.
+- `data/deadlines.json` — Dated milestones with `dateCertainty` (`hard`/`target`/`estimated`).
+- `data/matrix.json` — Compute venue & benchmark status board + compute-relevant state/RTO tariffs (`trackForCompute: true`).
+- `data/changelog.json` — Public log of additions, corrections (with struck-through previous wording), and retractions.
+- `data/rejected.json` — Per-record quarantine log for malformed or ungrounded candidates.
+- `data/REVIEW_QUEUE.md` — Unverified records and `TODO(source)` items awaiting Dave's source verification.
+
+---
+
+## Local Preview & Verification
+
+Requires **Python 3.11+** only (no Node.js, no runtime pip packages).
 
 ```powershell
-# 1. Validate data schemas & primary-source URL integrity
-python scripts/validate.py
+# 1. Strict schema, calendar-date, URL, XSS, and verified landing-page validation
+python scripts/validate.py --strict
 
-# 2. Rebuild RSS feeds and data/meta.json
+# 2. Rebuild RSS feeds (all/compute/power/bridge + per-docket), deadlines.ics, shards, meta.json, and static HTML snapshot
 python scripts/build_feeds.py
 
-# 3. Run the unit test suite
+# 3. Run the unit test suite (collectors, fixtures, malformed LLM, grounding, quarantine, idempotency, ICS)
 python -m unittest discover -s tests -v
 
-# 4. Run an offline dry-run of the pipeline (does not modify data/*.json)
+# 4. Run an offline dry run (exits with error if --mock-llm or --skip-network is used without --dry-run)
 python scripts/run_pipeline.py --dry-run --mock-llm --skip-network
 
-# 5. Preview the site locally at http://localhost:8000
+# 5. Generate a Monday weekly Substack digest draft (leaves credit/pricing line blank for Dave)
+python scripts/build_digest.py
+
+# 6. Preview locally at http://localhost:8000
 python -m http.server 8000
 ```
 
 ---
 
-## Deploying to GitHub Pages & Enabling Daily AI Updates
+## GitHub Pages & Automated PR-Review Setup
 
-1. **Create a GitHub repository** (e.g., `compute-power-regwatch`) and push this directory to `main`.
-2. **Enable GitHub Pages**:
-   - Go to **Settings -> Pages -> Build and deployment**
-   - Source: **Deploy from a branch** -> Branch: `main` / `/ (root)` -> **Save**.
-3. **Add your Google Gemini API Key**:
-   - Go to **Settings -> Secrets and variables -> Actions -> Secrets -> New repository secret**
-   - Name: `GEMINI_API_KEY` (Value: your Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey))
-   - *(Optional)* Add `REGULATIONS_GOV_API_KEY` (free from `api.data.gov`) to activate direct Regulations.gov open-comment tracking.
-4. **Test the automated workflow**:
-   - Go to **Actions -> Daily Regulatory Update -> Run workflow**.
-   - By default, the workflow runs daily at **12:00 UTC** and auto-commits validated updates directly to `main`.
-
-### Switching to Human-in-the-Loop PR Review Later
-
-When you want to review AI summaries before they go live:
-- Go to **Settings -> Secrets and variables -> Actions -> Variables -> New repository variable**
-- Name: `PUBLISH_MODE`, Value: `pull_request`
-- The daily workflow will then open a Pull Request with a Markdown digest (`UPDATE_REPORT.md`) instead of pushing directly to `main`.
-
-### Customizing Tracked Sources
-
-All APIs, RSS feeds, keyword filters, and exclusion patterns live declaratively in [`data/sources.json`](data/sources.json). You can add agencies, watched dockets, or keywords without touching Python code.
-
----
-
-## Architecture & Future Migration Path
-
-- `data/dockets.json`, `data/events.json`, `data/deadlines.json`, `data/matrix.json` — Normalized relational JSON schema with stable IDs and foreign-key links (`docketId`). Ready for 1:1 import into Postgres / Supabase / Cloudflare D1 if you later add accounts, email digests, or gated B2B tiers.
-- `scripts/collectors/` — Official Federal Register API, Regulations.gov v4 API, CFTC RSS, FERC news, ERCOT notice lists, PJM RSS, and state PUC scoped monitors.
-- `scripts/ai_processor.py` — Provider-agnostic REST client (default `gemini-2.5-flash`; also supports `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`) with programmatic URL grounding so primary-source links are never hallucinated.
-- `scripts/validate.py` — Fail-closed schema, URL, date, XSS, and referential-integrity gatekeeper run in CI and before every automated commit.
+1. **Enable GitHub Pages:** **Settings -> Pages -> Build and deployment -> Deploy from a branch -> `main` / `/ (root)` -> Save**.
+2. **Allow GitHub Actions to open PRs (required for default PR review mode):**
+   - Go to **Settings -> Actions -> General -> Workflow permissions**
+   - Enable **"Allow GitHub Actions to create and approve pull requests"** -> **Save**.
+3. **Add API Secrets:**
+   - **Settings -> Secrets and variables -> Actions -> Secrets**:
+     - `GEMINI_API_KEY` (required for automated AI triage & summarization; sent via `x-goog-api-key` header)
+     - `REGULATIONS_GOV_API_KEY` (optional free key from `api.data.gov`)
+4. **Optional Repository Variables (`Settings -> Secrets and variables -> Actions -> Variables`):**
+   - `PUBLISH_MODE`: defaults to `pull_request` (reuses single branch `auto/regwatch-pending` and updates one open PR—never stacks duplicate PRs). Set to `auto_commit` only if you explicitly want hands-off publishing.
+   - `LLM_PROVIDER`: `gemini` (default), `openai`, or `anthropic`.
+   - `GEMINI_MODEL`: defaults to `gemini-2.5-flash`.
+5. **60-Day GitHub Schedule Keepalive:**
+   - GitHub automatically disables scheduled workflows on public repositories after 60 days with no commits to `main`. `.github/workflows/keepalive.yml` runs on the 1st of every month to touch `.github/heartbeat` so daily updates stay active.
+6. **Collector Failure Alerts:**
+   - If more than half of enabled collectors fail in a run, or any collector fails 3 runs in a row, the workflow automatically opens a `pipeline-alert` GitHub issue.
+7. **Fill in Placeholders Before Promoting:**
+   - Replace `{{SUBSTACK_URL}}`, `{{CONTACT_EMAIL}}`, and the `TODO(Dave)` bio in `index.html` and `js/render.js`, and work through `data/REVIEW_QUEUE.md`.

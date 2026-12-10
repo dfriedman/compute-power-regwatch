@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — FERC Docket No. RD26-7 / NERC Level 3 Alert</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/</link>
+    <description>NERC Large Computational Loads Level 3 Alert &amp; Registration Petition (RD26-7)</description>
+    <language>en-us</language>
+    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/nerc-rd26-7-computational-loads.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[NERC] NERC Petitions FERC (RD26-7) to Register 50 MW+ Computational Loads at 100 kV+</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/nerc-rd26-7-computational-loads</link>
+      <guid isPermaLink="false">evt-2026-10-21-nerc-rd26-7-petition</guid>
+      <pubDate>Wed, 21 Oct 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>NERC filed Petition RD26-7 at FERC on Oct 21, 2026 proposing new Computational Load Owner and Computational Load Operator registration categories for facilities of 50 MW or more connected at 100 kV or higher. Comments closed Nov 20, 2026.
+
+Key Takeaways:
+- Follows NERC's Apr 16, 2026 Level 3 Alert on bulk-system reliability risks from rapid large-load drop-offs.
+- Would bring hyperscale AI campuses directly inside mandatory NERC reliability compliance frameworks.
+
+Why It Matters: Direct NERC registration introduces federal reliability standards, telemetry, and compliance liabilities for operators of 50 MW+ GPU campuses.
+
+Provenance: needs_review
+Source (Davis Wright Tremaine): https://www.dwt.com/blogs/energy--environmental-law-blog/2026/11/nerc-data-center-registration-ferc-petition
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+    <item>
+      <title>[NERC] NERC Board Approves Level 3 Alert on Large Computational Loads</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/nerc-rd26-7-computational-loads</link>
+      <guid isPermaLink="false">evt-2026-04-16-nerc-level-3-alert-large-loads</guid>
+      <pubDate>Thu, 16 Apr 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Apr 16, 2026, the NERC Board voted to issue a Level 3 Essential Actions Alert addressing grid reliability risks posed by voltage-sensitive large computational loads.
+
+Key Takeaways:
+- Highest NERC alert tier requiring formal responses from bulk-system entities.
+- Precursor to NERC's Oct 2026 FERC petition (RD26-7) for formal computational-load registration.
+
+Why It Matters: Elevated AI data-center load behavior to a top-tier North American grid reliability priority.
+
+Provenance: needs_review
+Source (Davis Wright Tremaine): https://www.dwt.com/blogs/energy--environmental-law-blog/2026/05/nerc-level-3-alert-large-loads-data-centers
+
+Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+    </item>
+  </channel>
+</rss>
