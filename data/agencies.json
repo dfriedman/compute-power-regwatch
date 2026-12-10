@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "2.0",
+  "agencies": [
+    { "id": "CFTC", "name": "Commodity Futures Trading Commission", "level": "Federal", "sector": "compute", "url": "https://www.cftc.gov/" },
+    { "id": "FERC", "name": "Federal Energy Regulatory Commission", "level": "Federal", "sector": "power", "url": "https://www.ferc.gov/" },
+    { "id": "NERC", "name": "North American Electric Reliability Corporation", "level": "Federal / ERO", "sector": "power", "url": "https://www.nerc.com/" },
+    { "id": "PJM", "name": "PJM Interconnection", "level": "RTO/ISO", "sector": "power", "url": "https://www.pjm.com/" },
+    { "id": "ERCOT", "name": "Electric Reliability Council of Texas", "level": "RTO/ISO", "sector": "power", "url": "https://www.ercot.com/" },
+    { "id": "SPP", "name": "Southwest Power Pool", "level": "RTO/ISO", "sector": "power", "url": "https://www.spp.org/" },
+    { "id": "PUCT", "name": "Public Utility Commission of Texas", "level": "State PUC", "sector": "power", "url": "https://www.puc.texas.gov/" },
+    { "id": "VA SCC", "name": "Virginia State Corporation Commission", "level": "State PUC", "sector": "power", "url": "https://scc.virginia.gov/" },
+    { "id": "PUCO", "name": "Public Utilities Commission of Ohio", "level": "State PUC", "sector": "power", "url": "https://puco.ohio.gov/" },
+    { "id": "GA PSC", "name": "Georgia Public Service Commission", "level": "State PUC", "sector": "power", "url": "https://psc.ga.gov/" },
+    { "id": "PA PUC", "name": "Pennsylvania Public Utility Commission", "level": "State PUC", "sector": "power", "url": "https://www.puc.pa.gov/" },
+    { "id": "IURC", "name": "Indiana Utility Regulatory Commission", "level": "State PUC", "sector": "power", "url": "https://www.in.gov/iurc/" },
+    { "id": "TX Gov / TCEQ", "name": "Texas Governor / TCEQ", "level": "State Executive", "sector": "power", "url": "https://www.tceq.texas.gov/" },
+    { "id": "White House / Governors", "name": "White House & PJM State Governors", "level": "Executive / Multistate", "sector": "power", "url": "https://www.whitehouse.gov/" },
+    { "id": "DOE", "name": "U.S. Department of Energy", "level": "Federal", "sector": "power", "url": "https://www.energy.gov/" },
+    { "id": "BIS", "name": "Bureau of Industry and Security", "level": "Federal", "sector": "compute", "url": "https://www.bis.gov/" },
+    { "id": "SEC", "name": "Securities and Exchange Commission", "level": "Federal", "sector": "compute", "url": "https://www.sec.gov/" },
+    { "id": "Other", "name": "Secondary / Other Regulatory Source", "level": "Other", "sector": "power", "url": "https://www.federalregister.gov/" }
+  ]
+}

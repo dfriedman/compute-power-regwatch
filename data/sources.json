@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0",
+  "schemaVersion": "2.0",
   "relevanceThreshold": 65,
   "keywords": {
     "compute": [
@@ -8,22 +8,26 @@
       "h100",
       "h200",
       "b200",
+      "b300",
       "blackwell",
+      "hopper",
       "silicon data",
       "ornn",
+      "ocpi",
+      "compute desk",
+      "kalshi",
+      "polymarket",
+      "nodal",
       "compute derivatives",
       "compute futures",
       "data center",
       "ai infrastructure",
       "part 40",
+      "reg 40.3",
       "self-certification",
       "designated contract market",
       "perpetual futures",
-      "benchmark",
-      "cloud capacity",
-      "hashrate",
-      "hashprice",
-      "event contract"
+      "benchmark"
     ],
     "power": [
       "co-location",
@@ -31,36 +35,58 @@
       "co-located",
       "large load",
       "large-load",
+      "large load registry",
+      "computational load",
       "data center",
       "behind-the-meter",
-      "interconnection",
+      "iras",
+      "byonc",
+      "reliability backstop",
+      "batch zero",
+      "pgrr 145",
       "el25-49",
-      "ad24-11",
+      "el26-67",
+      "el26-68",
+      "el26-69",
+      "el26-70",
+      "el26-71",
+      "el26-72",
+      "rm26-4",
+      "er26-3380",
+      "el26-108",
+      "er26-3515",
+      "rd26-7",
+      "er26-247",
       "58481",
       "pur-2025-00058",
       "24-0508-el-ata",
+      "26-1227-el-coi",
+      "55378",
+      "m-2025-3054271",
+      "46097",
       "gs-5",
       "rider t-1",
+      "ciac",
       "sllia",
-      "lfltf",
-      "flexible load",
       "curtailment",
       "capacity auction",
       "base residual auction",
       "minimum demand",
       "resource adequacy",
-      "ercot",
-      "pjm",
       "sb 6",
-      "senate bill 6",
-      "tariff"
+      "senate bill 6"
     ],
     "excludePatterns": [
-      "hydroelectric license",
+      "combined notice of filings",
+      "hydroelectric",
       "fishway",
       "recreation plan",
-      "natural gas pipeline abandonment",
+      "lng",
+      "natural gas pipeline",
       "oil pipeline tariff",
+      "environmental assessment",
+      "sports event contract",
+      "election event contract",
       "live cattle",
       "lean hog",
       "soybean",
@@ -78,6 +104,7 @@
       "agencySlug": "commodity-futures-trading-commission",
       "jurisdiction": "Federal (US)",
       "hintSector": "compute",
+      "documentTypes": ["RULE", "PRORULE", "NOTICE"],
       "description": "Official Federal Register API notices, proposed rules, and final rules from CFTC."
     },
     {
@@ -88,14 +115,16 @@
       "agencySlug": "federal-energy-regulatory-commission",
       "jurisdiction": "Federal (US)",
       "hintSector": "power",
-      "description": "Official Federal Register API notices, orders, and rulemakings from FERC."
+      "documentTypes": ["RULE", "PRORULE", "NOTICE"],
+      "searchTerm": "\"large load\" OR \"co-location\" OR \"data center\" OR \"computational load\" OR \"reliability backstop\"",
+      "description": "Official Federal Register API FERC Rule, Proposed Rule, and Notice documents filtered to large-load/co-location topics."
     },
     {
-      "id": "regulations-gov-cftc-ferc",
+      "id": "regulations-gov-cftc",
       "type": "regulations_gov",
       "enabled": true,
-      "agencies": ["CFTC", "FERC"],
-      "description": "Regulations.gov API v4 open comment periods and dockets (auto-activates when REGULATIONS_GOV_API_KEY is set)."
+      "agencies": ["CFTC"],
+      "description": "Regulations.gov API v4 open comment periods and dockets for CFTC (auto-activates when REGULATIONS_GOV_API_KEY is set)."
     },
     {
       "id": "cftc-press-rss",
@@ -109,8 +138,73 @@
       "description": "Official CFTC Press Releases and Regulatory Announcements."
     },
     {
-      "id": "ferc-news-html",
+      "id": "cftc-dcm-product-filings",
       "type": "html_list",
+      "enabled": true,
+      "agency": "CFTC",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "compute",
+      "url": "https://www.cftc.gov/IndustryOversight/IndustryFilings/TradingOrganizationProducts",
+      "baseUrl": "https://www.cftc.gov",
+      "linkPattern": "/filings/|TradingOrganizationProducts",
+      "sourceName": "CFTC DCM Product Filings",
+      "description": "CFTC Designated Contract Market product filings and Reg. 40.3 / Part 40 submissions."
+    },
+    {
+      "id": "cftc-org-rules",
+      "type": "html_list",
+      "enabled": true,
+      "agency": "CFTC",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "compute",
+      "url": "https://www.cftc.gov/filings/orgrules",
+      "baseUrl": "https://www.cftc.gov",
+      "linkPattern": "/filings/",
+      "sourceName": "CFTC Organization Rule Filings",
+      "description": "CFTC registered-entity rule filings and review extensions."
+    },
+    {
+      "id": "ice-exchange-notices",
+      "type": "html_list",
+      "enabled": true,
+      "agency": "CFTC",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "compute",
+      "url": "https://www.ice.com/futures-us/notices",
+      "baseUrl": "https://www.ice.com",
+      "linkPattern": "exchange_notices|notices",
+      "sourceName": "ICE Futures U.S. Exchange Notices",
+      "description": "ICE Futures U.S. exchange notices (including Ornn OCPI compute futures)."
+    },
+    {
+      "id": "cme-ser-notices",
+      "type": "html_list",
+      "enabled": true,
+      "agency": "CFTC",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "compute",
+      "url": "https://www.cmegroup.com/notices/ser.html",
+      "baseUrl": "https://www.cmegroup.com",
+      "linkPattern": "/notices/ser/",
+      "sourceName": "CME Group SER Notices",
+      "description": "CME Group Special Executive Reports covering NYMEX product listings and filings."
+    },
+    {
+      "id": "nodal-exchange-news",
+      "type": "html_list",
+      "enabled": true,
+      "agency": "CFTC",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "compute",
+      "url": "https://www.nodalexchange.com/news/",
+      "baseUrl": "https://www.nodalexchange.com",
+      "linkPattern": "/wp-content/uploads/|/news/",
+      "sourceName": "Nodal Exchange News",
+      "description": "Nodal Exchange announcements covering power and Compute Desk futures."
+    },
+    {
+      "id": "ferc-news-html",
+      "type": "ferc_news",
       "enabled": true,
       "agency": "FERC",
       "jurisdiction": "Federal (US)",
@@ -118,18 +212,45 @@
       "url": "https://www.ferc.gov/news-events/news",
       "baseUrl": "https://www.ferc.gov",
       "sourceName": "FERC News Releases",
-      "description": "Official FERC news releases covering Commission orders and technical conferences."
+      "description": "Official FERC news releases parsed strictly from /news-events/news/ items with published dates."
     },
     {
-      "id": "ercot-legal-notices",
-      "type": "ercot_list",
+      "id": "ferc-elibrary-watches",
+      "type": "ferc_docket_watch",
+      "enabled": true,
+      "agency": "FERC",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "power",
+      "watchedDockets": [
+        "EL25-49",
+        "EL26-67",
+        "EL26-68",
+        "EL26-69",
+        "EL26-70",
+        "EL26-71",
+        "EL26-72",
+        "RM26-4",
+        "ER26-3380",
+        "EL26-108",
+        "ER26-3515",
+        "RD26-7",
+        "ER26-247"
+      ],
+      "sourceName": "FERC eLibrary Docket Watch",
+      "description": "FERC docket watchlist for co-location, six-RTO large-load show cause, PJM backstop/IRAS, NERC RD26-7, and SPP HILL."
+    },
+    {
+      "id": "ercot-news-releases",
+      "type": "html_list",
       "enabled": true,
       "agency": "ERCOT",
       "jurisdiction": "Texas / ERCOT",
       "hintSector": "power",
-      "url": "https://lists.ercot.com/scripts/wa-ercot.exe?A0=NOTICE_LEGAL_NOTIFICATIONS",
-      "sourceName": "ERCOT Legal Notifications",
-      "description": "ERCOT public mailing list archive for legal and PUCT regulatory notices."
+      "url": "https://www.ercot.com/news/release",
+      "baseUrl": "https://www.ercot.com",
+      "linkPattern": "/news/release/",
+      "sourceName": "ERCOT News Releases",
+      "description": "Official ERCOT news releases replacing the failing mailing-list endpoint."
     },
     {
       "id": "pjm-rss-news",
@@ -140,47 +261,44 @@
       "hintSector": "power",
       "url": "https://insidelines.pjm.com/feed/",
       "sourceName": "PJM Inside Lines",
-      "description": "Official PJM news and regulatory filing updates."
+      "description": "Official PJM news and capacity auction updates."
     },
     {
-      "id": "puc-scoped-feeds",
-      "type": "google_news_rss",
+      "id": "news-monitor",
+      "type": "news_monitor",
       "enabled": true,
+      "sourceName": "News (secondary)",
+      "description": "Secondary news search covering state PUCs, NERC, and compute-derivatives trade press (labelled News Coverage, agency=Other unless official domain).",
       "queries": [
         {
-          "id": "cftc-compute-derivatives-watch",
-          "agency": "CFTC",
+          "id": "compute-derivatives-news",
           "jurisdiction": "Federal (US)",
           "hintSector": "compute",
-          "query": "(CFTC OR NYMEX OR CME) (\"compute derivatives\" OR \"compute futures\" OR \"GPU futures\" OR \"Silicon Data\" OR \"Ornn\")"
+          "query": "(CFTC OR NYMEX OR ICE OR Nodal OR Kalshi OR Polymarket) (\"compute derivatives\" OR \"compute futures\" OR \"GPU futures\" OR \"Silicon Data\" OR \"Ornn\" OR \"OCPI\" OR \"Compute Desk\")"
         },
         {
-          "id": "puct-ercot-large-load",
-          "agency": "PUCT",
+          "id": "puct-ercot-news",
           "jurisdiction": "Texas / ERCOT",
           "hintSector": "power",
-          "query": "(PUCT OR ERCOT) (\"58481\" OR \"large load\" OR \"SB 6\" OR \"data center\" tariff OR interconnection)"
+          "query": "(PUCT OR ERCOT OR TCEQ) (\"58481\" OR \"large load\" OR \"SB 6\" OR \"Batch Zero\" OR \"PGRR 145\" OR \"data center\" audit)"
         },
         {
-          "id": "va-scc-large-load",
-          "agency": "VA SCC",
+          "id": "va-scc-news",
           "jurisdiction": "Virginia (PJM)",
           "hintSector": "power",
-          "query": "(\"Virginia SCC\" OR \"State Corporation Commission\") (\"data center\" OR \"GS-5\" OR \"PUR-2025-00058\" OR \"Rider T-1\")"
+          "query": "(\"Virginia SCC\" OR Dominion) (\"GS-5\" OR \"PUR-2025-00058\" OR \"Rider T-1\" OR \"CIAC\") \"data center\""
         },
         {
-          "id": "oh-puco-large-load",
-          "agency": "PUCO",
+          "id": "oh-puco-news",
           "jurisdiction": "Ohio (PJM)",
           "hintSector": "power",
-          "query": "(PUCO OR \"AEP Ohio\") (\"data center\" tariff OR \"24-0508\" OR \"large load\" curtailment)"
+          "query": "(PUCO OR \"AEP Ohio\") (\"24-0508\" OR \"26-1227\" OR \"curtailment\") \"data center\""
         },
         {
-          "id": "ga-psc-pa-puc-large-load",
-          "agency": "GA PSC",
-          "jurisdiction": "Georgia / Pennsylvania",
+          "id": "ga-pa-in-nerc-news",
+          "jurisdiction": "US State / NERC",
           "hintSector": "power",
-          "query": "(\"Georgia PSC\" OR \"Pennsylvania PUC\" OR \"PA PUC\") (\"data center\" OR \"large load\") (tariff OR rule OR order)"
+          "query": "(\"Georgia PSC\" OR \"PA PUC\" OR \"IURC\" OR \"NERC\") (\"computational load\" OR \"RD26-7\" OR \"55378\" OR \"3054271\" OR \"large load\")"
         }
       ]
     }
