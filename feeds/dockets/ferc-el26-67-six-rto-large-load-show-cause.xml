@@ -5,26 +5,45 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>FERC Section 206 Large-Load Show Cause Orders to All Six RTOs/ISOs</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 14:04:20 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ferc-el26-67-six-rto-large-load-show-cause.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[FERC] FERC Dismisses Rehearing in PJM Large-Load Show Cause (EL26-67-001); Answers Due Dec 16</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-el26-67-six-rto-large-load-show-cause</link>
+      <guid isPermaLink="false">evt-2026-09-21-ferc-el26-67-001-rehearing-dismissed</guid>
+      <pubDate>Mon, 21 Sep 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Sep 21, 2026, FERC issued order EL26-67-001 dismissing rehearing in the PJM large-load show cause proceeding; FERC moved PJM's responses to Nov 16, 2026 with answers due Dec 16, 2026.
+
+Key Takeaways:
+- Dismissed rehearing requests on the Jun 18, 2026 show cause order in EL26-67.
+- Moved PJM's responses to Nov 16, 2026 and set answers due Dec 16, 2026.
+
+Why It Matters: Sets the Dec 16, 2026 answer deadline in FERC's Section 206 PJM large-load proceeding.
+
+Status: Unverified
+Source (FERC Order EL26-67-001 (PJM)): https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-el26-67-001.pdf
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[FERC] FERC Issues FPA §206 Large-Load Show Cause Orders to All Six RTOs/ISOs (EL26-67 to EL26-72)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-el26-67-six-rto-large-load-show-cause</link>
       <guid isPermaLink="false">evt-2026-06-18-ferc-six-rto-large-load-show-cause</guid>
       <pubDate>Thu, 18 Jun 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>FERC issued Section 206 show cause orders on Jun 18, 2026 directing PJM (EL26-67), SPP (EL26-68), NYISO (EL26-69), MISO (EL26-70), CAISO (EL26-71), and ISO-NE (EL26-72) to justify or reform large-load integration tariffs, alongside DOE-directed docket RM26-4-000. Responses were due Aug 17, 2026.
+      <description>FERC issued Section 206 show cause orders on Jun 18, 2026 requiring PJM (EL26-67), SPP (EL26-68), NYISO (EL26-69), MISO (EL26-70), CAISO (EL26-71), and ISO-NE (EL26-72) to justify or reform their large-load rules, alongside DOE-directed docket RM26-4-000.
 
 Key Takeaways:
-- Expands FERC's large-load scrutiny nationwide beyond PJM to every FERC-jurisdictional RTO/ISO.
-- Runs alongside RM26-4-000 stemming from DOE's Oct 2025 direction to FERC.
+- Directs all six FERC-jurisdictional RTOs/ISOs to justify or reform large-load integration rules.
+- Runs alongside open docket RM26-4-000 stemming from DOE's Oct 2025 direction to FERC.
 
-Why It Matters: Single broadest federal power-market intervention of 2026, setting national interconnection and cost-allocation standards that constrain US AI compute build-out speed.
+Why It Matters: Requires every FERC-jurisdictional wholesale grid operator to justify or reform large-load rules.
 
-Provenance: needs_review
-Source (McGuireWoods): https://www.mcguirewoods.com/client-resources/alerts/2026/6/ferc-issues-section-206-show-cause-orders-directing-all-six-rtos-isos-to-justify-or-reform-large-load-integration-rules/
+Status: Unverified
+Source (McGuireWoods [Secondary]): https://www.mcguirewoods.com/client-resources/alerts/2026/6/ferc-issues-section-206-show-cause-orders-directing-all-six-rtos-isos-to-justify-or-reform-large-load-integration-rules/
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
   </channel>
 </rss>

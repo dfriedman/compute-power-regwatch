@@ -17,14 +17,14 @@
   --bridge-bg: #fffbeb;
   --high: #b91c1c;
   --high-bg: #fef2f2;
-  --medium: #c2410c;
-  --medium-bg: #fff7ed;
   --verified: #15803d;
   --verified-bg: #f0fdf4;
   --ai: #6d28d9;
   --ai-bg: #f5f3ff;
-  --review: #b45309;
-  --review-bg: #fffbeb;
+  --amber: #b45309;
+  --amber-bg: #fffbeb;
+  --corrected: #0369a1;
+  --corrected-bg: #e0f2fe;
   --compliance: #1d4ed8;
   --compliance-bg: #eff6ff;
   --mark-bg: #0f172a;
@@ -54,14 +54,14 @@
   --bridge-bg: rgba(245, 158, 11, 0.18);
   --high: #f87171;
   --high-bg: rgba(239, 68, 68, 0.2);
-  --medium: #fb923c;
-  --medium-bg: rgba(249, 115, 22, 0.18);
   --verified: #86efac;
   --verified-bg: rgba(34, 197, 94, 0.18);
   --ai: #d8b4fe;
   --ai-bg: rgba(168, 85, 247, 0.2);
-  --review: #fbbf24;
-  --review-bg: rgba(245, 158, 11, 0.18);
+  --amber: #fbbf24;
+  --amber-bg: rgba(245, 158, 11, 0.18);
+  --corrected: #7dd3fc;
+  --corrected-bg: rgba(56, 189, 248, 0.18);
   --compliance: #93c5fd;
   --compliance-bg: rgba(59, 130, 246, 0.18);
   --mark-bg: #f8fafc;
@@ -75,8 +75,8 @@
   box-sizing: border-box;
 }
 
-html,
-body {
+/* R0-7: Only html gets height: 100% so sticky nav stays pinned after scrolling */
+html {
   height: 100%;
 }
 
@@ -107,6 +107,16 @@ a:hover {
   text-decoration: underline;
 }
 
+/* R0-7: Underline all inline links inside text blocks (fixes axe link-in-text-block) */
+.footer-copy a,
+.matrix-intro a,
+.about-card p a,
+p a,
+.banner a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -135,8 +145,10 @@ a:hover {
   display: none !important;
 }
 
-.mobile-only {
-  display: none;
+/* R1-6: Hide interactive-only bars when JS is disabled */
+.no-js .filter-bar,
+.no-js .header-actions {
+  display: none !important;
 }
 
 .container {
@@ -263,6 +275,12 @@ a:hover {
   justify-content: flex-start;
 }
 
+/* R0-7: Declared AFTER .btn so .btn.mobile-only is hidden on desktop */
+.mobile-only,
+.btn.mobile-only {
+  display: none;
+}
+
 .popover-anchor {
   position: relative;
 }
@@ -333,14 +351,17 @@ a:hover {
 }
 
 .kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
   gap: 0.65rem;
   padding-top: 0.65rem;
   padding-bottom: 0.65rem;
+  flex-wrap: wrap;
 }
 
 .kpi-card {
+  flex: 1 1 130px;
   display: flex;
   flex-direction: column;
   gap: 0.08rem;
@@ -366,13 +387,14 @@ a:hover {
   font-size: 1rem;
   font-weight: 700;
   font-family: var(--font-mono);
+  white-space: nowrap;
 }
 
 .kpi-date {
   font-size: 0.85rem;
 }
 
-/* Navigation */
+/* Navigation (sticky!) */
 .primary-nav {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
@@ -427,7 +449,7 @@ a:hover {
 .banner {
   border-radius: 8px;
   padding: 0.65rem 0.95rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.9rem;
   font-size: 0.85rem;
   display: flex;
   align-items: center;
@@ -436,9 +458,15 @@ a:hover {
   flex-wrap: wrap;
 }
 
+.banner-neutral {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+}
+
 .banner-amber {
-  background: var(--review-bg);
-  border: 1px solid var(--review);
+  background: var(--amber-bg);
+  border: 1px solid var(--amber);
   color: var(--text);
 }
 
@@ -576,18 +604,12 @@ select:disabled {
   padding: 1.1rem 1.25rem;
   box-shadow: var(--shadow);
   transition: border-color 0.15s ease;
+  scroll-margin-top: 56px;
 }
 
+/* R2: Left border ONLY for high-impact items */
 .card.impact-high {
   border-left: 3px solid var(--high);
-}
-
-.card.impact-medium {
-  border-left: 3px solid var(--medium);
-}
-
-.card.impact-low {
-  border-left: 3px solid var(--border);
 }
 
 .card.highlight-target {
@@ -663,12 +685,19 @@ select:disabled {
   border: 1px solid #93c5fd;
 }
 
+/* R0-8: Corrected has its own blue-grey style */
 .badge-corrected {
-  background: var(--review-bg);
-  color: var(--review);
+  background: var(--corrected-bg);
+  color: var(--corrected);
 }
 
-/* P0-8: Three distinct provenance badges */
+.badge-secondary {
+  background: var(--surface-alt);
+  color: var(--text-soft);
+  border: 1px solid var(--border);
+}
+
+/* R0-8: Three provenance states — Unverified is neutral grey (amber reserved for stale banner) */
 .badge-verified {
   background: var(--verified-bg);
   color: var(--verified);
@@ -681,11 +710,12 @@ select:disabled {
 }
 
 .badge-needs_review {
-  background: var(--review-bg);
-  color: var(--review);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
 }
 
-/* Status category badges for matrix (P1-24) */
+/* Status category badges */
 .status-adopted {
   background: var(--verified-bg);
   color: var(--verified);
@@ -697,8 +727,8 @@ select:disabled {
 }
 
 .status-pending {
-  background: var(--review-bg);
-  color: var(--review);
+  background: var(--amber-bg);
+  color: var(--amber);
 }
 
 .status-exploratory {
@@ -716,6 +746,7 @@ select:disabled {
   font-family: var(--font-mono);
   font-size: 0.78rem;
   color: var(--text-soft);
+  white-space: nowrap;
 }
 
 .doc-id-pill {
@@ -725,6 +756,7 @@ select:disabled {
   background: var(--surface-alt);
   padding: 0.12rem 0.42rem;
   border-radius: 4px;
+  white-space: nowrap;
 }
 
 .card-title {
@@ -785,6 +817,16 @@ select:disabled {
   font-weight: 600;
 }
 
+.also-reported {
+  font-size: 0.8rem;
+  color: var(--text-soft);
+  margin-bottom: 0.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
 .card-footer {
   display: flex;
   align-items: center;
@@ -819,7 +861,7 @@ select:disabled {
 .card-links {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.55rem;
   flex-wrap: wrap;
 }
 
@@ -869,12 +911,12 @@ select:disabled {
 }
 
 .timeline-summary {
-  margin: 0.18rem 0 0.2rem;
+  margin: 0.18rem 0 0.25rem;
   font-size: 0.83rem;
   color: var(--text-muted);
 }
 
-/* Deadlines (P1-18) */
+/* Deadlines */
 .section-heading {
   margin: 0 0 0.75rem;
   font-size: 1.05rem;
@@ -893,6 +935,7 @@ select:disabled {
   font-weight: 700;
   padding: 0.2rem 0.52rem;
   border-radius: 6px;
+  white-space: nowrap;
 }
 
 .countdown-hard-soon {
@@ -916,7 +959,7 @@ select:disabled {
   color: var(--text-soft);
 }
 
-/* Matrix / Status Board (P1-24, P2-4, P2-5) */
+/* Matrix / Status Board */
 .matrix-section {
   margin-bottom: 2rem;
 }
@@ -1067,12 +1110,13 @@ table.matrix-table {
   margin: 0;
 }
 
-/* Mobile <= 640px (P1-24, P1-25) */
+/* Mobile <= 640px */
 @media (max-width: 640px) {
   .desktop-only {
     display: none !important;
   }
-  .mobile-only {
+  .mobile-only,
+  .btn.mobile-only {
     display: inline-flex;
   }
   .brand-subtitle {
@@ -1095,7 +1139,7 @@ table.matrix-table {
     font-size: 0.75rem;
   }
   .kpi-grid {
-    display: flex;
+    flex-wrap: nowrap;
     overflow-x: auto;
     gap: 0.85rem;
     padding-top: 0.45rem;
@@ -1158,7 +1202,6 @@ table.matrix-table {
   .deadline-card {
     grid-template-columns: 1fr;
   }
-  /* Stacked card tables on mobile (P1-24) */
   table.matrix-table,
   .matrix-table thead,
   .matrix-table tbody,

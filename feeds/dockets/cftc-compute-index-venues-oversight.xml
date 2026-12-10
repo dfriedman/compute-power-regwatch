@@ -5,26 +5,27 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Emerging DCM Listings &amp; Competing Compute Benchmark Venues</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 14:04:20 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/cftc-compute-index-venues-oversight.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>[CFTC] Polymarket US (QCX LLC) Launches Live Ornn H100/B200/B300 Compute Forward Curve Markets</title>
+      <title>[CFTC] Polymarket US (QCX LLC) Launches Live Ornn H100/B200/B300 Compute Curve Markets</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-compute-index-venues-oversight</link>
       <guid isPermaLink="false">evt-2026-11-25-polymarket-ornn-curve-live</guid>
       <pubDate>Wed, 25 Nov 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
-      <description>Following Aug 2026 self-certification on Ornn compute indexes, Polymarket US (QCX LLC) went live with H100, B200, and B300 forward curve contracts on Nov 25, 2026.
+      <description>Following Aug 2026 self-certification on Ornn compute indexes (CFTC filing ptc08202618957), Polymarket US (QCX LLC) went live with H100, B200, and B300 curve markets on Nov 25, 2026.
 
 Key Takeaways:
-- Contracts reference Ornn compute price indexes across H100, B200, and B300 GPU tiers.
-- Establishes live US trading referencing GPU rental curves ahead of NYMEX and ICE futures launches.
+- Contracts reference Ornn indexes across H100, B200, and B300 GPU tiers.
+- Self-certified under CFTC DCM rules in Aug 2026 and live since Nov 25, 2026.
 
-Why It Matters: Tests live market demand and regulatory boundaries for US-listed GPU price contracts—and could interact with NYMEX's early-termination clause if deemed comparable.
+Why It Matters: Represents live US DCM trading referencing GPU compute indexes while NYMEX and ICE futures await review.
 
-Provenance: needs_review
-Source (Finance Magnates): https://financemagnates.com/fintech/polymarket-turns-gpu-price-bets-into-a-compute-forward-curve
+Status: Unverified
+Source (CFTC Filing (ptc08202618957)): https://www.cftc.gov/filings/ptc/ptc08202618957.pdf
+Also reported by: Finance Magnates (Nov 2026): https://financemagnates.com/fintech/polymarket-turns-gpu-price-bets-into-a-compute-forward-curve
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[CFTC] ICE Futures U.S. Publishes Exchange Notice on Ornn OCPI H100 (HPR) &amp; B200 (BKL) Futures</title>
@@ -32,18 +33,18 @@ Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/
       <guid isPermaLink="false">evt-2026-09-29-ice-ornn-compute-futures-notice</guid>
       <pubDate>Tue, 29 Sep 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
-      <description>ICE Futures U.S. issued an exchange notice detailing monthly cash-settled Ornn OCPI H100 (HPR) and B200 (BKL) futures to be cleared at ICE Clear U.S., initiating hypothetical settlement publication on Oct 5, 2026 while awaiting the CFTC RFC process.
+      <description>ICE Futures U.S. issued an exchange notice detailing monthly cash-settled Ornn OCPI H100 (HPR) and B200 (BKL) futures, publishing hypothetical settlements starting Oct 5, 2026 while awaiting the CFTC RFC process.
 
 Key Takeaways:
-- Contracts clear at ICE Clear U.S. against Ornn Compute Price Index (OCPI) benchmarks.
-- Hypothetical settlements began publishing Oct 5, 2026; live listing awaits CFTC regulatory review.
+- Contracts reference Ornn Compute Price Index (OCPI) H100 (HPR) and B200 (BKL) benchmarks.
+- Hypothetical settlements began publishing Oct 5, 2026; contracts are not yet listed.
 
-Why It Matters: Signals major clearinghouse competition alongside NYMEX and Nodal for institutional compute futures liquidity.
+Why It Matters: Adds ICE Futures U.S. as a major exchange preparing regulated GPU index futures pending CFTC review.
 
-Provenance: needs_review
-Source (ICE Futures U.S.): https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf
+Status: Unverified
+Source (ICE Futures U.S. Exchange Notice): https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[CFTC] Nodal Exchange &amp; Compute Desk Announce Hopper and Blackwell Compute Futures</title>
@@ -51,18 +52,18 @@ Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/
       <guid isPermaLink="false">evt-2026-09-03-nodal-compute-desk-futures</guid>
       <pubDate>Thu, 03 Sep 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
-      <description>Nodal Exchange announced plans on Sep 3, 2026 to launch Hopper and Blackwell GPU compute futures cleared through Nodal Clear referencing Compute Desk benchmarks, subject to CFTC regulatory compliance.
+      <description>Nodal Exchange announced plans on Sep 3, 2026 to launch Hopper and Blackwell GPU compute futures cleared through Nodal Clear referencing Compute Desk benchmarks, subject to regulatory compliance.
 
 Key Takeaways:
-- Pairs an established US power derivatives exchange (Nodal Exchange / Nodal Clear) with Compute Desk indexes.
-- Adds a third major US clearinghouse pursuing regulated GPU futures alongside NYMEX and ICE.
+- Pairs Nodal Exchange and Nodal Clear with Compute Desk indexes for Hopper and Blackwell contracts.
+- Subject to CFTC regulatory compliance prior to launch.
 
-Why It Matters: Brings power-market clearing infrastructure directly into compute futures, lowering cross-margining barriers between electricity and GPU exposure.
+Why It Matters: Adds Nodal Exchange alongside NYMEX and ICE as a US exchange pursuing regulated GPU compute futures.
 
-Provenance: needs_review
-Source (Nodal Exchange): https://www.nodalexchange.com/wp-content/uploads/Nodal-Exchange-and-Compute-Desk-to-launch-Compute-Futures-Contracts-Sep-3-2026.pdf
+Status: Unverified
+Source (Nodal Exchange Press Release): https://www.nodalexchange.com/wp-content/uploads/Nodal-Exchange-and-Compute-Desk-to-launch-Compute-Futures-Contracts-Sep-3-2026.pdf
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
   </channel>
 </rss>

@@ -1,8 +1,8 @@
 /**
  * Compute & Power RegWatch — Main client application.
- * Implements hash-encoded filters, Promise.allSettled partial loading,
- * new-since-last-visit detection, staleness banners, CSV/JSON export,
- * mobile collapsible filters, and accessible focus management.
+ * Reads run health from data/status.json, full agency names from data/agencies.json,
+ * supports #feed/<id> & #dockets/<id> deep links, Launch Edition banner,
+ * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
 import { filterDeadlines, filterDockets, filterEvents } from "./filters.js";
@@ -19,8 +19,10 @@ import {
 const state = {
   view: "feed",
   focusDocketId: null,
+  focusEventId: null,
   page: 1,
   lastVisitIso: null,
+  showNewMarks: false,
   filters: {
     query: "",
     sector: "all",
@@ -37,18 +39,21 @@ const state = {
   errors: {},
   data: {
     schema: null,
+    agenciesById: new Map(),
     dockets: [],
     docketsById: new Map(),
     events: [],
     deadlines: [],
     matrix: {},
     meta: {},
+    status: {},
     changelog: [],
   },
 };
 
 let metaAnnounceTimer = null;
 let searchDebounceTimer = null;
+let activePopoverTrigger = null;
 
 function safeStorageGet(key) {
   try {
@@ -62,7 +67,7 @@ function safeStorageSet(key, val) {
   try {
     localStorage.setItem(key, val);
   } catch {
-    // ignore private browsing / storage quota errors
+    // ignore storage errors
   }
 }
 
@@ -74,15 +79,15 @@ function parseHash() {
   const validViews = new Set(["feed", "dockets", "deadlines", "matrix", "about"]);
   state.view = validViews.has(view) ? view : "feed";
   state.focusDocketId = state.view === "dockets" && segments[1] ? decodeURIComponent(segments[1]) : null;
+  state.focusEventId = state.view === "feed" && segments[1] ? decodeURIComponent(segments[1]) : null;
 
-  // P1-26: Deep link to specific docket clears filters so target is visible
-  if (state.focusDocketId) {
+  if (state.focusDocketId || state.focusEventId) {
     state.filters = { query: "", sector: "all", agency: "all", impact: "all", onlyNew: false };
     syncFilterInputsFromState();
     return;
   }
 
-  if (queryPart) {
+  if (queryPart !== undefined) {
     const params = new URLSearchParams(queryPart);
     state.filters.query = params.get("q") || "";
     state.filters.sector = params.get("sector") || "all";
@@ -94,7 +99,7 @@ function parseHash() {
 }
 
 function writeFiltersToHash() {
-  if (state.focusDocketId) return;
+  if (state.focusDocketId || state.focusEventId) return;
   const params = new URLSearchParams();
   if (state.filters.query.trim()) params.set("q", state.filters.query.trim());
   if (state.filters.sector !== "all") params.set("sector", state.filters.sector);
@@ -159,11 +164,11 @@ function initTheme() {
   document.getElementById("theme-toggle")?.addEventListener("click", toggle);
   document.getElementById("mobile-theme-toggle")?.addEventListener("click", () => {
     toggle();
-    closeAllPopovers();
+    closeAllPopovers(true);
   });
 }
 
-function closeAllPopovers() {
+function closeAllPopovers(restoreFocus = false) {
   for (const [btnId, popId] of [
     ["updates-btn", "updates-popover"],
     ["mobile-menu-btn", "mobile-menu"],
@@ -173,6 +178,10 @@ function closeAllPopovers() {
     if (pop) pop.classList.add("hidden");
     if (btn) btn.setAttribute("aria-expanded", "false");
   }
+  if (restoreFocus && activePopoverTrigger) {
+    activePopoverTrigger.focus();
+  }
+  activePopoverTrigger = null;
 }
 
 function wirePopovers() {
@@ -186,18 +195,19 @@ function wirePopovers() {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       const willOpen = pop.classList.contains("hidden");
-      closeAllPopovers();
+      closeAllPopovers(false);
       if (willOpen) {
         pop.classList.remove("hidden");
         btn.setAttribute("aria-expanded", "true");
+        activePopoverTrigger = btn;
       }
     });
   }
   document.addEventListener("click", (e) => {
-    if (!e.target.closest(".popover-anchor")) closeAllPopovers();
+    if (!e.target.closest(".popover-anchor")) closeAllPopovers(false);
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeAllPopovers();
+    if (e.key === "Escape" && activePopoverTrigger) closeAllPopovers(true);
   });
 }
 
@@ -211,17 +221,58 @@ function daysAgo(isoDate) {
 }
 
 function populateStatsAndAgencies() {
-  const { dockets, events, deadlines, meta } = state.data;
+  const { dockets, events, deadlines, meta, status } = state.data;
   const todayIso = new Date().toISOString().slice(0, 10);
-  const upcomingCount = deadlines.filter((d) => (d.status === "upcoming" || d.status === "extended") && d.date >= todayIso).length;
-  const bridgeCount = events.filter((e) => e.crossMarket === true).length;
 
-  document.getElementById("stat-dockets").textContent = String(dockets.length);
-  document.getElementById("stat-events").textContent = String(events.length);
-  document.getElementById("stat-bridge").textContent = `${bridgeCount} of ${events.length}`;
-  document.getElementById("stat-deadlines").textContent = String(upcomingCount);
+  // R1-6: Show "—" on failed loads instead of "0"
+  document.getElementById("stat-dockets").textContent = state.loaded.dockets ? String(dockets.length) : "—";
+  document.getElementById("stat-events").textContent = state.loaded.events ? String(events.length) : "—";
 
-  const latestDev = events.length ? events[0].publishedDate : meta.latestDevelopmentDate || "";
+  if (state.loaded.events) {
+    const verifiedCount = events.filter((e) => e.reviewStatus === "verified").length;
+    const bridgeCount = events.filter((e) => e.crossMarket === true).length;
+    document.getElementById("stat-verified").textContent = `${verifiedCount} of ${events.length}`;
+    document.getElementById("stat-bridge").textContent = `${bridgeCount} of ${events.length}`;
+
+    // R0-8: Launch edition banner while verified items < 25%
+    const launchBanner = document.getElementById("launch-banner");
+    const dismissed = safeStorageGet("cprw-launch-dismissed") === "1";
+    if (launchBanner && !dismissed && events.length > 0 && verifiedCount / events.length < 0.25) {
+      launchBanner.replaceChildren();
+      const msg = document.createElement("span");
+      msg.appendChild(
+        document.createTextNode(
+          `Launch edition: every item links to its source; Dave Friedman is verifying items line by line. Verified so far: ${verifiedCount} of ${events.length}. `
+        )
+      );
+      const howLink = document.createElement("a");
+      howLink.href = "#about";
+      howLink.textContent = "How provenance works →";
+      msg.appendChild(howLink);
+      const dismissBtn = document.createElement("button");
+      dismissBtn.type = "button";
+      dismissBtn.className = "btn btn-subtle btn-sm";
+      dismissBtn.textContent = "Dismiss";
+      dismissBtn.addEventListener("click", () => {
+        launchBanner.classList.add("hidden");
+        safeStorageSet("cprw-launch-dismissed", "1");
+      });
+      launchBanner.append(msg, dismissBtn);
+      launchBanner.classList.remove("hidden");
+    }
+  } else {
+    document.getElementById("stat-verified").textContent = "—";
+    document.getElementById("stat-bridge").textContent = "—";
+  }
+
+  if (state.loaded.deadlines) {
+    const upcomingCount = deadlines.filter((d) => (d.status === "upcoming" || d.status === "extended") && d.date >= todayIso).length;
+    document.getElementById("stat-deadlines").textContent = String(upcomingCount);
+  } else {
+    document.getElementById("stat-deadlines").textContent = "—";
+  }
+
+  const latestDev = state.loaded.events && events.length ? events[0].publishedDate : meta.latestDevelopmentDate || "";
   if (latestDev) {
     const ago = daysAgo(latestDev);
     document.getElementById("stat-latest").textContent = ago === 0 ? `${latestDev} (today)` : `${latestDev} (${ago}d ago)`;
@@ -229,22 +280,23 @@ function populateStatsAndAgencies() {
     document.getElementById("stat-latest").textContent = "—";
   }
 
-  const lastRun = meta.lastPipelineRun;
-  if (lastRun) {
+  // R0-1 & R0-8: Read lastPipelineRun from status.json; hide tile while null
+  const lastRun = status.lastPipelineRun || null;
+  const checkedCard = document.getElementById("kpi-checked-card");
+  if (lastRun && checkedCard) {
     const formatted = lastRun.replace("T", " ").slice(0, 16) + " UTC";
     document.getElementById("stat-checked").textContent = formatted;
-    // P1-17: Staleness banner if > 48 hours old
+    checkedCard.classList.remove("hidden");
     const ageHours = (Date.now() - Date.parse(lastRun)) / 3600000;
     const staleBanner = document.getElementById("stale-banner");
     if (ageHours > 48 && staleBanner) {
       staleBanner.textContent = `Data may be stale — last successful check ${formatted}.`;
       staleBanner.classList.remove("hidden");
     }
-  } else {
-    document.getElementById("stat-checked").textContent = "Not yet run";
+  } else if (checkedCard) {
+    checkedCard.classList.add("hidden");
   }
 
-  // P1-26: Build agency select from dockets, events, and deadlines
   const agencies = Array.from(
     new Set([...dockets.map((d) => d.agency), ...events.map((e) => e.agency), ...deadlines.map((dl) => dl.agency)])
   )
@@ -260,7 +312,8 @@ function populateStatsAndAgencies() {
   for (const agency of agencies) {
     const opt = document.createElement("option");
     opt.value = agency;
-    opt.textContent = agency;
+    const info = state.data.agenciesById.get(agency);
+    opt.textContent = info ? `${agency} — ${info.name}` : agency;
     select.appendChild(opt);
   }
   select.value = agencies.includes(curVal) ? curVal : "all";
@@ -271,18 +324,26 @@ function initNewSinceLastVisit() {
   const nowIso = new Date().toISOString();
   safeStorageSet("cprw-lastVisit", nowIso);
 
-  if (!prevVisit) return; // First visit: show no NEW marks (P1-17)
-  state.lastVisitIso = prevVisit;
+  if (!prevVisit || !state.loaded.events) return;
+
+  // R0-8: Suppress NEW marks when previous visit was before launchDate, or >80% of items would be marked NEW
+  const launchDate = (state.data.meta && state.data.meta.launchDate) || "2026-12-10";
+  if (prevVisit.slice(0, 10) < launchDate) return;
 
   const newEventsCount = state.data.events.filter((e) => e.firstSeen && e.firstSeen > prevVisit).length;
   const newDeadlinesCount = state.data.deadlines.filter((d) => d.firstSeen && d.firstSeen > prevVisit).length;
   if (newEventsCount === 0 && newDeadlinesCount === 0) return;
+  if (state.data.events.length > 0 && newEventsCount / state.data.events.length > 0.8) return;
+
+  state.lastVisitIso = prevVisit;
+  state.showNewMarks = true;
 
   const banner = document.getElementById("new-since-banner");
   if (!banner) return;
   banner.replaceChildren();
   const span = document.createElement("span");
-  span.textContent = `${newEventsCount} new developments and ${newDeadlinesCount} new deadlines since your last visit on ${prevVisit.slice(0, 10)}.`;
+  const dlPart = newDeadlinesCount > 0 ? ` and ${newDeadlinesCount} new deadline${newDeadlinesCount === 1 ? "" : "s"}` : "";
+  span.textContent = `${newEventsCount} new development${newEventsCount === 1 ? "" : "s"}${dlPart} since your last visit on ${prevVisit.slice(0, 10)}.`;
   banner.appendChild(span);
 
   const actions = document.createElement("div");
@@ -327,7 +388,6 @@ function syncNavAndDisabledControls() {
   const hideFilters = state.view === "matrix" || state.view === "about";
   filterBar.classList.toggle("hidden", hideFilters);
 
-  // P1-26: Disable inapplicable controls on Deadlines (impact and bridge)
   const isDeadlines = state.view === "deadlines";
   const impactSelect = document.getElementById("impact-select");
   const bridgeChip = document.querySelector('.chip[data-sector="bridge"]');
@@ -343,6 +403,21 @@ function syncNavAndDisabledControls() {
     if (isDeadlines && state.filters.sector === "bridge") {
       state.filters.sector = "all";
       syncFilterInputsFromState();
+    }
+  }
+}
+
+function scrollAndFocusTarget(elemId) {
+  const target = document.getElementById(elemId);
+  if (target) {
+    // R1-6: Use block: "start" + scroll-margin-top: 56px so title stays visible on mobile
+    target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+    target.focus({ preventScroll: true });
+  } else {
+    const alertBox = document.getElementById("not-found-alert");
+    if (alertBox) {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      alertBox.focus({ preventScroll: true });
     }
   }
 }
@@ -370,6 +445,9 @@ function render() {
       renderFeedView(filtered, state.data.docketsById, state.data.schema, {
         page: state.page,
         lastVisitIso: state.lastVisitIso,
+        showNewMarks: state.showNewMarks,
+        focusEventId: state.focusEventId,
+        agenciesById: state.data.agenciesById,
         onPageChange: (nextPage) => {
           state.page = nextPage;
           render();
@@ -377,6 +455,7 @@ function render() {
         },
       })
     );
+    if (state.focusEventId) scrollAndFocusTarget(`event-${state.focusEventId}`);
   } else if (state.view === "dockets") {
     if (!state.loaded.dockets) {
       document.getElementById("results-meta").textContent = "";
@@ -387,14 +466,10 @@ function render() {
     }
     const filtered = filterDockets(state.data.dockets, state.filters);
     announceMeta(`Showing ${filtered.length} of ${state.data.dockets.length} tracked proceedings`);
-    container.appendChild(renderDocketsView(filtered, state.data.events, state.data.schema, state.focusDocketId));
-    if (state.focusDocketId) {
-      const target = document.getElementById(`docket-${state.focusDocketId}`);
-      if (target) {
-        target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
-        target.focus({ preventScroll: true });
-      }
-    }
+    container.appendChild(
+      renderDocketsView(filtered, state.data.events, state.data.schema, state.data.meta, state.data.agenciesById, state.focusDocketId)
+    );
+    if (state.focusDocketId) scrollAndFocusTarget(`docket-${state.focusDocketId}`);
   } else if (state.view === "deadlines") {
     if (!state.loaded.deadlines) {
       document.getElementById("results-meta").textContent = "";
@@ -405,7 +480,7 @@ function render() {
     }
     const filtered = filterDeadlines(state.data.deadlines, state.filters);
     announceMeta(`Showing ${filtered.length} of ${state.data.deadlines.length} tracked deadlines`);
-    container.appendChild(renderDeadlinesView(filtered, state.data.docketsById, state.data.schema));
+    container.appendChild(renderDeadlinesView(filtered, state.data.docketsById, state.data.schema, state.data.agenciesById));
   } else if (state.view === "matrix") {
     if (!state.loaded.matrix) {
       container.appendChild(
@@ -415,7 +490,7 @@ function render() {
     }
     container.appendChild(renderMatrixView(state.data.matrix, state.data.docketsById, state.data.schema));
   } else if (state.view === "about") {
-    container.appendChild(renderAboutView(state.data.meta, state.data.changelog));
+    container.appendChild(renderAboutView(state.data.status, state.data.changelog));
   }
 }
 
@@ -437,7 +512,7 @@ function exportJson() {
     `compute-power-regwatch-${new Date().toISOString().slice(0, 10)}.json`,
     "application/json"
   );
-  closeAllPopovers();
+  closeAllPopovers(true);
 }
 
 function csvCell(v) {
@@ -445,19 +520,60 @@ function csvCell(v) {
   return `"${s}"`;
 }
 
+/**
+ * R2: CSV export includes both events and deadlines.
+ */
 function exportCsv() {
   const events = filterEvents(state.data.events, state.data.docketsById, state.filters);
-  const header = ["id", "publishedDate", "agency", "sector", "crossMarket", "eventType", "impact", "reviewStatus", "title", "whyItMatters", "sourceUrl"];
+  const deadlines = filterDeadlines(state.data.deadlines, state.filters);
+  const header = ["recordType", "id", "date", "agency", "sector", "crossMarket", "type", "impactOrCertainty", "reviewStatus", "title", "notesOrWhyItMatters", "sourceUrl"];
   const rows = [header.join(",")];
   for (const ev of events) {
-    rows.push(header.map((col) => csvCell(ev[col])).join(","));
+    rows.push(
+      [
+        "event",
+        ev.id,
+        ev.publishedDate,
+        ev.agency,
+        ev.sector,
+        ev.crossMarket,
+        ev.eventType,
+        ev.impact,
+        ev.reviewStatus,
+        ev.title,
+        ev.whyItMatters,
+        ev.sourceUrl,
+      ]
+        .map(csvCell)
+        .join(",")
+    );
+  }
+  for (const dl of deadlines) {
+    rows.push(
+      [
+        "deadline",
+        dl.id,
+        dl.date,
+        dl.agency,
+        dl.sector,
+        "",
+        dl.deadlineType,
+        dl.dateCertainty,
+        dl.reviewStatus,
+        dl.title,
+        dl.notes,
+        dl.sourceUrl,
+      ]
+        .map(csvCell)
+        .join(",")
+    );
   }
   triggerDownload(
     rows.join("\r\n") + "\r\n",
-    `compute-power-regwatch-events-${new Date().toISOString().slice(0, 10)}.csv`,
+    `compute-power-regwatch-${new Date().toISOString().slice(0, 10)}.csv`,
     "text/csv;charset=utf-8"
   );
-  closeAllPopovers();
+  closeAllPopovers(true);
 }
 
 function triggerDownload(content, filename, mime) {
@@ -480,14 +596,25 @@ function wireControls() {
   const mobileFilterBtn = document.getElementById("mobile-filters-toggle");
   const filterPanel = document.getElementById("filter-controls-panel");
 
-  // Default collapsed on mobile so first card appears in viewport (P1-25)
   if (filterPanel) filterPanel.classList.add("mobile-collapsed");
   mobileFilterBtn?.addEventListener("click", () => {
     const collapsed = filterPanel.classList.toggle("mobile-collapsed");
     mobileFilterBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
   });
 
-  // P2-6: 200ms search debounce
+  // R1-6: Switching tabs rewrites active filters into the URL hash so shared links reproduce the view
+  for (const tab of document.querySelectorAll(".nav-tab")) {
+    tab.addEventListener("click", (e) => {
+      e.preventDefault();
+      state.view = tab.dataset.view || "feed";
+      state.focusDocketId = null;
+      state.focusEventId = null;
+      state.page = 1;
+      writeFiltersToHash();
+      render();
+    });
+  }
+
   searchInput.addEventListener("input", () => {
     clearTimeout(searchDebounceTimer);
     searchDebounceTimer = setTimeout(() => {
@@ -541,6 +668,7 @@ function wireControls() {
   window.addEventListener("hashchange", () => {
     parseHash();
     state.page = 1;
+    writeFiltersToHash();
     render();
   });
 }
@@ -557,17 +685,23 @@ async function boot() {
 
   const results = await Promise.allSettled([
     fetchJson("data/schema.json"),
+    fetchJson("data/agencies.json"),
     fetchJson("data/dockets.json"),
     fetchJson("data/events.json"),
     fetchJson("data/deadlines.json"),
     fetchJson("data/matrix.json"),
     fetchJson("data/meta.json"),
+    fetchJson("data/status.json"),
     fetchJson("data/changelog.json"),
   ]);
 
-  const [schemaR, docketsR, eventsR, deadlinesR, matrixR, metaR, changelogR] = results;
+  const [schemaR, agenciesR, docketsR, eventsR, deadlinesR, matrixR, metaR, statusR, changelogR] = results;
 
   if (schemaR.status === "fulfilled") state.data.schema = schemaR.value;
+  if (agenciesR.status === "fulfilled") {
+    const list = agenciesR.value.agencies || [];
+    state.data.agenciesById = new Map(list.map((a) => [a.id, a]));
+  }
 
   if (docketsR.status === "fulfilled") {
     state.data.dockets = docketsR.value.dockets || [];
@@ -603,6 +737,7 @@ async function boot() {
   }
 
   if (metaR.status === "fulfilled") state.data.meta = metaR.value || {};
+  if (statusR.status === "fulfilled") state.data.status = statusR.value || {};
   if (changelogR.status === "fulfilled") state.data.changelog = changelogR.value.entries || [];
 
   populateStatsAndAgencies();

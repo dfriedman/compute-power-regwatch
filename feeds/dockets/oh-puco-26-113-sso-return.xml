@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — PUCO Case No. 26-113-EL-ATA</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/</link>
+    <description>Ohio PUCO Order on Data-Center Return to Standard Service Offer (SSO)</description>
+    <language>en-us</language>
+    <lastBuildDate>Thu, 10 Dec 2026 14:04:20 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/oh-puco-26-113-sso-return.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[PUCO] Ohio PUCO Requires 180 Days' Notice &amp; Direct Cost Assignment for Data-Center SSO Return (26-113-EL-ATA)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/oh-puco-26-113-sso-return</link>
+      <guid isPermaLink="false">evt-2026-08-05-puco-sso-180-day-return-order</guid>
+      <pubDate>Wed, 05 Aug 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>In Case No. 26-113-EL-ATA on Aug 5, 2026, PUCO issued an order requiring 180 days' advance notice and direct cost assignment before data centers return to the utility Standard Service Offer (SSO).
+
+Key Takeaways:
+- Applies a 180-day advance notice period before returning to SSO supply.
+- Requires direct cost assignment for returning data-center loads under Case No. 26-113-EL-ATA.
+
+Why It Matters: Adds advance notice and direct cost-assignment conditions for Ohio data centers seeking to return to default SSO power supply.
+
+Status: Unverified
+Source (PUCO Bulletin): https://content.govdelivery.com/accounts/OHPUC/bulletins/423b896
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

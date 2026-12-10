@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Ohio PUCO Data-Center Curtailment Commission-Ordered Investigation</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 14:04:20 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/oh-puco-26-1227-curtailment-coi.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[PUCO] Ohio PUCO Opens Data-Center Curtailment Investigation (26-1227-EL-COI)</title>
@@ -16,15 +16,15 @@
       <description>The Public Utilities Commission of Ohio opened Commission-Ordered Investigation 26-1227-EL-COI on Dec 2, 2026 examining data-center curtailment rules, with a stakeholder meeting set for Jan 7, 2027.
 
 Key Takeaways:
-- Examines emergency curtailment protocols for large data-center loads in Ohio.
+- Opens a formal Commission-Ordered Investigation into Ohio data-center curtailment.
 - Schedules a stakeholder meeting on Jan 7, 2027.
 
-Why It Matters: Mandatory curtailment terms directly affect uptime assumptions and backup generation capex for Central Ohio AI clusters.
+Why It Matters: Establishes a state regulatory inquiry into curtailment obligations for Ohio data centers.
 
-Provenance: needs_review
+Status: Unverified
 Source (PUCO Bulletin): https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
   </channel>
 </rss>

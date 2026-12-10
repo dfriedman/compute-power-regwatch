@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>RegWatch Docket — EL25-49 (ER26-1088, EL25-49-002)</title>
+    <title>RegWatch Docket — EL25-49 (consol. AD24-11-001, EL25-20-001, ER26-1479-000)</title>
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>FERC Section 206 Proceeding on Co-Location of Large Loads in PJM</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 14:04:20 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ferc-el25-49-pjm-colocation.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[FERC] FERC Issues Order on Rehearing and Compliance in PJM Co-Location Proceeding (EL25-49-002)</title>
@@ -13,18 +13,19 @@
       <guid isPermaLink="false">evt-2026-06-18-ferc-el25-49-002-rehearing-compliance</guid>
       <pubDate>Thu, 18 Jun 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>On Jun 18, 2026, FERC issued its order on rehearing and compliance in EL25-49-002, greenlighting elements of PJM's co-located load framework in part while directing further tariff updates (compliance remainder extended to Nov 16, 2026; PJM proposed implementation Jun 1, 2029).
+      <description>On Jun 18, 2026, FERC issued its order on rehearing and compliance in EL25-49-002, accepting parts of PJM's co-located load framework while directing further tariff updates (compliance remainder later extended to Nov 16, 2026; PJM proposed implementation Jun 1, 2029).
 
 Key Takeaways:
-- Refines transmission and interconnection requirements for behind-the-meter co-located loads in PJM.
-- Extended remaining compliance filings to Nov 16, 2026 with proposed service implementation in Jun 2029.
+- Accepted elements of PJM's co-located load framework while ordering further tariff updates.
+- FERC's Aug 14, 2026 notice extended remaining compliance filings to Nov 16, 2026.
 
-Why It Matters: Extends the multi-year compliance runway for nuclear and gas co-location deals in PJM through 2029.
+Why It Matters: Defines the ongoing tariff compliance requirements for behind-the-meter co-location in PJM.
 
-Provenance: needs_review
-Source (FERC Order (PJM)): https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260814-el25-49-002-et-al.pdf
+Status: Unverified
+Source (Willkie [Secondary]): https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates
+Also reported by: FERC notice of extension of time (Aug 14, 2026): https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260814-el25-49-002-et-al.pdf
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[FERC] FERC Issues Order in PJM Co-Location Tariff Docket ER26-1088</title>
@@ -32,18 +33,18 @@ Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/
       <guid isPermaLink="false">evt-2026-04-16-ferc-er26-1088-pjm-colocation</guid>
       <pubDate>Thu, 16 Apr 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>FERC issued an order on Apr 16, 2026 in companion PJM co-location docket ER26-1088 addressing initial tariff mechanics following the Dec 2025 show cause order.
+      <description>FERC issued an order on Apr 16, 2026 in companion PJM co-location docket ER26-1088.
 
 Key Takeaways:
-- Interim milestone between the Dec 18, 2025 order on show cause and the Jun 18, 2026 rehearing/compliance order.
-- Part of PJM's multi-stage tariff overhaul for behind-the-meter co-located generation.
+- Intermediate order between the Dec 18, 2025 show cause order and the Jun 18, 2026 order in EL25-49-002.
+- Addressed PJM's co-location tariff filings in ER26-1088.
 
-Why It Matters: Key intermediate ruling shaping PJM's co-location interconnection and transmission service design.
+Why It Matters: Intermediate FERC order in PJM's co-location compliance sequence.
 
-Provenance: needs_review
-Source (Willkie Analysis): https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates
+Status: Unverified
+Source (Willkie [Secondary]): https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[FERC] FERC Order on PJM Co-Location Show Cause Proceeding</title>
@@ -51,18 +52,18 @@ Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/
       <guid isPermaLink="false">evt-2025-12-18-ferc-el25-49-show-cause-order</guid>
       <pubDate>Thu, 18 Dec 2025 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>In its Dec 18, 2025 order on the EL25-49 show cause proceeding, FERC found PJM's existing tariff inadequate for behind-the-meter co-located loads and directed PJM to establish new transmission service and interconnection pathways.
+      <description>In its Dec 18, 2025 order on the EL25-49 show cause proceeding, FERC directed PJM to reform its tariff rules governing behind-the-meter co-located loads and establish new transmission and interconnection pathways.
 
 Key Takeaways:
 - Directed PJM to file explicit tariff rules governing generators serving co-located large loads.
-- Set the framework later refined in Apr 16 (ER26-1088) and Jun 18, 2026 (EL25-49-002) orders.
+- Followed by Apr 16 (ER26-1088) and Jun 18, 2026 (EL25-49-002) compliance orders.
 
-Why It Matters: Landmark federal ruling requiring transparent transmission pricing and interconnection rules for co-located AI data centers in PJM.
+Why It Matters: Directed PJM's overhaul of behind-the-meter co-location transmission and interconnection rules.
 
-Provenance: needs_review
-Source (Morgan Lewis): https://www.morganlewis.com/pubs/2025/12/ferc-directs-co-location-reforms-in-pjm
+Status: Unverified
+Source (Morgan Lewis [Secondary]): https://www.morganlewis.com/pubs/2025/12/ferc-directs-co-location-reforms-in-pjm
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[FERC] FERC Initiates Section 206 Show Cause Proceeding on PJM Co-Location (EL25-49)</title>
@@ -70,18 +71,18 @@ Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/
       <guid isPermaLink="false">evt-2025-02-20-ferc-el25-49-initial-show-cause</guid>
       <pubDate>Thu, 20 Feb 2025 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>On Feb 20, 2025, FERC opened FPA Section 206 Docket No. EL25-49 ordering PJM and transmission owners to show cause why PJM's tariff remained just and reasonable regarding behind-the-meter co-location of large loads.
+      <description>On Feb 20, 2025, FERC opened FPA Section 206 Docket No. EL25-49 ordering PJM and transmission owners to show cause regarding behind-the-meter co-location of large loads.
 
 Key Takeaways:
-- Launched the formal Section 206 investigation into co-located data-center arrangements in PJM.
-- Initiated the multi-year proceeding culminating in the Dec 2025 and Jun 2026 FERC orders.
+- Launched FERC's Section 206 investigation into co-located large loads in PJM.
+- Led to the Dec 18, 2025 order directing tariff reforms.
 
-Why It Matters: Put federal regulatory oversight squarely over generator-to-data-center co-location structures in PJM.
+Why It Matters: Opened the Section 206 proceeding governing generator co-location rules in PJM.
 
-Provenance: needs_review
-Source (Morgan Lewis): https://www.morganlewis.com/pubs/2025/12/ferc-directs-co-location-reforms-in-pjm
+Status: Unverified
+Source (Morgan Lewis [Secondary]): https://www.morganlewis.com/pubs/2025/12/ferc-directs-co-location-reforms-in-pjm
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
   </channel>
 </rss>

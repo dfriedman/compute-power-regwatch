@@ -5,45 +5,44 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Texas Governor Large-Load Audit Directive &amp; TCEQ Permitting Actions</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 14:04:20 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/tx-exec-data-center-audit-tceq.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>[TX Gov / TCEQ] ERCOT/PUCT Large-Load Audit Findings Presented to PUCT</title>
+      <title>[ERCOT/PUCT] ERCOT Scheduled to File Large-Load Audit Reports with PUCT</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/tx-exec-data-center-audit-tceq</link>
-      <guid isPermaLink="false">evt-2026-12-10-tx-ercot-audit-findings-puct</guid>
+      <guid isPermaLink="false">evt-2026-12-10-tx-ercot-audit-scheduled</guid>
       <pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>Findings from the Governor-directed PUCT/ERCOT audit of Texas large-load interconnection requests were presented to the PUCT ahead of formal open-meeting discussion on Dec 17, 2026.
+      <description>ERCOT was scheduled to file its large-load audit reports with the PUCT on Dec 10, 2026 ahead of a Dec 17 PUCT open meeting discussion.
 
 Key Takeaways:
-- Follows Governor Abbott's Aug 3, 2026 directive auditing speculative data-center load requests in ERCOT.
-- PUCT commissioners are scheduled to discuss the audit findings at their Dec 17, 2026 open meeting.
+- Follows Governor Abbott's Aug 3, 2026 directive ordering a PUCT/ERCOT audit of Texas large-load requests.
+- Confirmation of the Dec 10 filing and direct PUCT filing link remain pending verification.
 
-Why It Matters: Audit findings may reshape how ERCOT filters and prioritizes multi-gigawatt Texas data-center interconnection queues.
+Why It Matters: Audit findings are scheduled for review at the PUCT open meeting on Dec 17, 2026.
 
-Provenance: needs_review
-Source (Texas Tribune): https://www.texastribune.org/2026/11/17/tceq-environmental-data-center-permits-resume/
+Status: Unverified
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
-      <title>[TX Gov / TCEQ] TCEQ Pauses Data-Center Environmental Permits (Resumed Mid-November 2026)</title>
+      <title>[TX Gov / TCEQ] Governor Orders TCEQ Data-Center Permit Pause (Permits Resumed Mid-November 2026)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/tx-exec-data-center-audit-tceq</link>
       <guid isPermaLink="false">evt-2026-09-21-tceq-permit-pause-resumption</guid>
       <pubDate>Mon, 21 Sep 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>The Texas Commission on Environmental Quality paused data-center environmental permits on Sep 21, 2026 following state scrutiny of large-load grid impacts, before resuming permit processing in mid-November 2026.
+      <description>On Sep 21, 2026, Governor Abbott ordered TCEQ to pause environmental permits for data centers; permit processing resumed in mid-November 2026.
 
 Key Takeaways:
-- Temporary permitting pause highlighted growing state-level bottlenecks beyond utility interconnection.
-- Permit processing resumed in mid-November 2026.
+- Environmental permitting pause was ordered directly by the Texas governor on Sep 21, 2026.
+- TCEQ resumed processing data-center environmental permits in mid-November 2026.
 
-Why It Matters: Demonstrates permitting and executive-branch timeline risk for Texas AI data-center deployments.
+Why It Matters: Shows state environmental permitting can pause Texas data-center build schedules alongside ERCOT interconnection rules.
 
-Provenance: needs_review
-Source (Texas Tribune): https://www.texastribune.org/2026/11/17/tceq-environmental-data-center-permits-resume/
+Status: Unverified
+Source (Texas Tribune [Secondary]): https://www.texastribune.org/2026/11/17/tceq-environmental-data-center-permits-resume/
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[TX Gov / TCEQ] Texas Governor Directs PUCT/ERCOT Audit of Large-Load Interconnection Requests</title>
@@ -51,18 +50,18 @@ Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/
       <guid isPermaLink="false">evt-2026-08-03-tx-gov-abbott-audit-directive</guid>
       <pubDate>Mon, 03 Aug 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>Governor Greg Abbott issued an Aug 3, 2026 directive ordering the PUCT and ERCOT to audit pending large-load interconnection requests to separate viable data-center projects from duplicate or speculative filings.
+      <description>Governor Greg Abbott issued an Aug 3, 2026 directive ordering the PUCT and ERCOT to audit large-load interconnection requests.
 
 Key Takeaways:
-- Initiated a formal state-level audit of ERCOT's rapidly expanding large-load queue.
-- Led to Dec 10 audit findings presented to the PUCT.
+- Directed PUCT and ERCOT to conduct a formal audit of pending large-load interconnection requests.
+- Audit reports were scheduled for PUCT review in December 2026.
 
-Why It Matters: Directly affects reliability forecasting and queue prioritization for gigawatt-scale Texas compute projects.
+Why It Matters: Initiated executive-branch scrutiny of ERCOT's large-load interconnection queue.
 
-Provenance: needs_review
-Source (Holland &amp; Knight): https://www.hklaw.com/en/insights/publications/2026/08/texas-gov-abbott-directs-data-center-audit
+Status: Unverified
+Source (Holland &amp; Knight [Secondary]): https://www.hklaw.com/en/insights/publications/2026/08/texas-gov-abbott-directs-data-center-audit
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
   </channel>
 </rss>

@@ -5,26 +5,27 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US regulatory filings, RFCs, and DCM actions affecting compute derivatives, GPU indices, and market structure.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 14:04:20 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/compute.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>[CFTC] Polymarket US (QCX LLC) Launches Live Ornn H100/B200/B300 Compute Forward Curve Markets</title>
+      <title>[CFTC] Polymarket US (QCX LLC) Launches Live Ornn H100/B200/B300 Compute Curve Markets</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-compute-index-venues-oversight</link>
       <guid isPermaLink="false">evt-2026-11-25-polymarket-ornn-curve-live</guid>
       <pubDate>Wed, 25 Nov 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
-      <description>Following Aug 2026 self-certification on Ornn compute indexes, Polymarket US (QCX LLC) went live with H100, B200, and B300 forward curve contracts on Nov 25, 2026.
+      <description>Following Aug 2026 self-certification on Ornn compute indexes (CFTC filing ptc08202618957), Polymarket US (QCX LLC) went live with H100, B200, and B300 curve markets on Nov 25, 2026.
 
 Key Takeaways:
-- Contracts reference Ornn compute price indexes across H100, B200, and B300 GPU tiers.
-- Establishes live US trading referencing GPU rental curves ahead of NYMEX and ICE futures launches.
+- Contracts reference Ornn indexes across H100, B200, and B300 GPU tiers.
+- Self-certified under CFTC DCM rules in Aug 2026 and live since Nov 25, 2026.
 
-Why It Matters: Tests live market demand and regulatory boundaries for US-listed GPU price contracts—and could interact with NYMEX's early-termination clause if deemed comparable.
+Why It Matters: Represents live US DCM trading referencing GPU compute indexes while NYMEX and ICE futures await review.
 
-Provenance: needs_review
-Source (Finance Magnates): https://financemagnates.com/fintech/polymarket-turns-gpu-price-bets-into-a-compute-forward-curve
+Status: Unverified
+Source (CFTC Filing (ptc08202618957)): https://www.cftc.gov/filings/ptc/ptc08202618957.pdf
+Also reported by: Finance Magnates (Nov 2026): https://financemagnates.com/fintech/polymarket-turns-gpu-price-bets-into-a-compute-forward-curve
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[CFTC] NYMEX Agrees to Extend CFTC Review of GPU Futures to Jan 8, 2027</title>
@@ -32,18 +33,19 @@ Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/
       <guid isPermaLink="false">evt-2026-11-04-nymex-gpu-futures-review-extended</guid>
       <pubDate>Wed, 04 Nov 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
-      <description>On Nov 4, 2026, NYMEX consented to extend CFTC Regulation 40.3 review of Submission 26-370 (Silicon Data H100 and B200 GPU rental index futures) to Jan 8, 2027, following CFTC's Sep 21 extension. The originally targeted Oct 5 launch remains postponed.
+      <description>On Nov 4, 2026, NYMEX consented to extend CFTC Regulation 40.3 review of Submission 26-370 (Silicon Data H100 and B200 GPU rental index futures) to Jan 8, 2027, following CFTC's Sep 21 45-day extension to Nov 9 for novel or complex issues. The Oct 5 target launch remains postponed.
 
 Key Takeaways:
-- Voluntary extension runs through Jan 8, 2027 unless terminated earlier by listing of a comparable contract on another venue.
-- Follows CFTC's Sep 21, 2026 extension order citing novel benchmark and manipulation review under Core Principle 3.
+- Voluntary extension runs through Jan 8, 2027, ending earlier if a comparable contract is self-certified, approved, or listed elsewhere.
+- Follows CFTC's Sep 21, 2026 letter issuing a 45-day extension to Nov 9 for novel or complex issues.
 
-Why It Matters: Jan 8, 2027 is the defining near-term federal catalyst for institutional exchange-traded compute derivatives in the United States.
+Why It Matters: Sets Jan 8, 2027 as the CFTC Regulation 40.3 review deadline for NYMEX's proposed GPU rental index futures.
 
-Provenance: needs_review
-Source (CFTC Filings): https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf
+Status: Unverified
+Source (CFTC Voluntary Extension Letter): https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf
+Also reported by: CFTC 45-Day Extension Notice (Sep 21, 2026): https://www.cftc.gov/filings/documents/2026/orgdcmnymexcompcontr260921.pdf
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[CFTC] Public Comment Window Closes on CFTC Compute Derivatives RFC (91 FR 54259)</title>
@@ -51,18 +53,19 @@ Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/
       <guid isPermaLink="false">evt-2026-10-20-cftc-compute-rfc-comments-close</guid>
       <pubDate>Tue, 20 Oct 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
-      <description>The 60-day public comment window closed Oct 20, 2026 for CFTC Docket No. CFTC-2026-1850, with market participants and trade associations weighing in on spot GPU transparency, benchmark governance, and manipulation safeguards.
+      <description>The 60-day public comment period closed Oct 20, 2026 for CFTC Docket No. CFTC-2026-1850 (91 FR 54259, RIN 3038-AF77), moving the Commission's compute derivatives inquiry into post-comment evaluation.
 
 Key Takeaways:
-- Submissions highlighted GPU hardware heterogeneity, bilateral contract opacity, and benchmark auditability under CEA Core Principle 3.
-- CFTC evaluation of the record is ongoing into 2027.
+- Comment deadline set in Federal Register notice 91 FR 54259 closed Oct 20, 2026.
+- Docket remains under CFTC evaluation.
 
-Why It Matters: Comment feedback directly informs the Commission's posture on pending NYMEX, ICE, Nodal, and AIX compute futures applications.
+Why It Matters: Marks completion of the public comment phase for the CFTC's compute derivatives inquiry.
 
-Provenance: needs_review
+Status: Unverified
 Source (Regulations.gov): https://www.regulations.gov/docket/CFTC-2026-1850
+Also reported by: Federal Register (91 FR 54259): https://www.federalregister.gov/d/2026-17163
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[CFTC] ICE Futures U.S. Publishes Exchange Notice on Ornn OCPI H100 (HPR) &amp; B200 (BKL) Futures</title>
@@ -70,18 +73,18 @@ Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/
       <guid isPermaLink="false">evt-2026-09-29-ice-ornn-compute-futures-notice</guid>
       <pubDate>Tue, 29 Sep 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
-      <description>ICE Futures U.S. issued an exchange notice detailing monthly cash-settled Ornn OCPI H100 (HPR) and B200 (BKL) futures to be cleared at ICE Clear U.S., initiating hypothetical settlement publication on Oct 5, 2026 while awaiting the CFTC RFC process.
+      <description>ICE Futures U.S. issued an exchange notice detailing monthly cash-settled Ornn OCPI H100 (HPR) and B200 (BKL) futures, publishing hypothetical settlements starting Oct 5, 2026 while awaiting the CFTC RFC process.
 
 Key Takeaways:
-- Contracts clear at ICE Clear U.S. against Ornn Compute Price Index (OCPI) benchmarks.
-- Hypothetical settlements began publishing Oct 5, 2026; live listing awaits CFTC regulatory review.
+- Contracts reference Ornn Compute Price Index (OCPI) H100 (HPR) and B200 (BKL) benchmarks.
+- Hypothetical settlements began publishing Oct 5, 2026; contracts are not yet listed.
 
-Why It Matters: Signals major clearinghouse competition alongside NYMEX and Nodal for institutional compute futures liquidity.
+Why It Matters: Adds ICE Futures U.S. as a major exchange preparing regulated GPU index futures pending CFTC review.
 
-Provenance: needs_review
-Source (ICE Futures U.S.): https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf
+Status: Unverified
+Source (ICE Futures U.S. Exchange Notice): https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[CFTC] Nodal Exchange &amp; Compute Desk Announce Hopper and Blackwell Compute Futures</title>
@@ -89,18 +92,18 @@ Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/
       <guid isPermaLink="false">evt-2026-09-03-nodal-compute-desk-futures</guid>
       <pubDate>Thu, 03 Sep 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
-      <description>Nodal Exchange announced plans on Sep 3, 2026 to launch Hopper and Blackwell GPU compute futures cleared through Nodal Clear referencing Compute Desk benchmarks, subject to CFTC regulatory compliance.
+      <description>Nodal Exchange announced plans on Sep 3, 2026 to launch Hopper and Blackwell GPU compute futures cleared through Nodal Clear referencing Compute Desk benchmarks, subject to regulatory compliance.
 
 Key Takeaways:
-- Pairs an established US power derivatives exchange (Nodal Exchange / Nodal Clear) with Compute Desk indexes.
-- Adds a third major US clearinghouse pursuing regulated GPU futures alongside NYMEX and ICE.
+- Pairs Nodal Exchange and Nodal Clear with Compute Desk indexes for Hopper and Blackwell contracts.
+- Subject to CFTC regulatory compliance prior to launch.
 
-Why It Matters: Brings power-market clearing infrastructure directly into compute futures, lowering cross-margining barriers between electricity and GPU exposure.
+Why It Matters: Adds Nodal Exchange alongside NYMEX and ICE as a US exchange pursuing regulated GPU compute futures.
 
-Provenance: needs_review
-Source (Nodal Exchange): https://www.nodalexchange.com/wp-content/uploads/Nodal-Exchange-and-Compute-Desk-to-launch-Compute-Futures-Contracts-Sep-3-2026.pdf
+Status: Unverified
+Source (Nodal Exchange Press Release): https://www.nodalexchange.com/wp-content/uploads/Nodal-Exchange-and-Compute-Desk-to-launch-Compute-Futures-Contracts-Sep-3-2026.pdf
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[CFTC] CFTC Publishes Request for Comment on Listing of Compute Derivatives Contracts (91 FR 54259)</title>
@@ -108,18 +111,18 @@ Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/
       <guid isPermaLink="false">evt-2026-08-21-cftc-compute-rfc-published</guid>
       <pubDate>Fri, 21 Aug 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
-      <description>The CFTC published its formal Request for Comment (91 FR 54259, Doc. No. 2026-17163, RIN 3038-AF77) soliciting public feedback across 23 questions on compute derivatives, benchmark integrity, and CEA Core Principles 3 and 4, with comments due Oct 20, 2026.
+      <description>The CFTC published its formal Request for Comment (91 FR 54259, Doc. No. 2026-17163, RIN 3038-AF77) soliciting public feedback across 23 questions on compute derivatives, benchmark reliability, and Commodity Exchange Act core principles, with comments due Oct 20, 2026.
 
 Key Takeaways:
-- Examines spot GPU rental liquidity, benchmark standardization, and manipulation susceptibility.
-- Sets the federal policy inquiry governing cash-settled and perpetual compute derivatives.
+- Poses 23 questions on underlying GPU rental markets, cash-settlement benchmarks, and exchange surveillance.
+- Set a 60-day comment period closing Oct 20, 2026.
 
-Why It Matters: First federal rulemaking inquiry establishing how US derivatives regulation will govern AI compute as a traded commodity.
+Why It Matters: First federal public inquiry addressing how US derivatives regulation applies to exchange-listed compute contracts.
 
-Provenance: needs_review
+Status: Unverified
 Source (Federal Register): https://www.federalregister.gov/d/2026-17163
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[CFTC] CME/NYMEX File Silicon Data GPU Rental Futures for Oct 5 Launch</title>
@@ -131,14 +134,15 @@ Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/
 
 Key Takeaways:
 - Contracts are sized at 730 GPU-hours and cash-settled against Silicon Data's H100 and B200 rental indexes.
-- Original Oct 5 target launch was subsequently postponed via Sep 21 and Nov 4 CFTC review extensions.
+- Oct 5 target launch was later postponed via Sep 21 and Nov 4 CFTC review extensions.
 
-Why It Matters: First major US futures exchange filing for GPU rental index derivatives, housed on NYMEX alongside energy and power strips.
+Why It Matters: First major US futures exchange filing for GPU rental index derivatives.
 
-Provenance: needs_review
+Status: Unverified
 Source (CME Group Press Release): https://www.cmegroup.com/media-room/press-releases/2026/8/11/cme_group_and_silicondatatolaunchcomputefuturesonoctober5tounloc.html
+Also reported by: CFTC 45-Day Extension Notice (Sep 21, 2026): https://www.cftc.gov/filings/documents/2026/orgdcmnymexcompcontr260921.pdf
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
   </channel>
 </rss>

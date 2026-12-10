@@ -6,15 +6,12 @@ X-WR-CALNAME:RegWatch — Texas Executive Directive / PUCT-ERCOT Audit & TC
  EQ
 BEGIN:VEVENT
 UID:dl-2026-12-17-puct-open-meeting-audit@compute-power-regwatch
-DTSTAMP:20261210T132246Z
+DTSTAMP:20261210T140420Z
 DTSTART;VALUE=DATE:20261217
 DTEND;VALUE=DATE:20261218
 SUMMARY:[PUCT] PUCT open meeting: discussion of ERCOT large-load audit find
  ings
-DESCRIPTION:Certainty: hard. Follows the Dec 10\, 2026 presentation of Gove
- rnor-directed ERCOT large-load audit findings. Source: https://www.texastr
- ibune.org/2026/11/17/tceq-environmental-data-center-permits-resume/
-URL:https://www.texastribune.org/2026/11/17/tceq-environmental-data-center-
- permits-resume/
+DESCRIPTION:Certainty: hard. Scheduled PUCT open-meeting discussion of ERCO
+ T large-load audit reports (agenda source link pending).
 END:VEVENT
 END:VCALENDAR

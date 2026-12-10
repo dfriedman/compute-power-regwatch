@@ -2,17 +2,19 @@ BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
 CALSCALE:GREGORIAN
-X-WR-CALNAME:RegWatch — EL25-49 (ER26-1088\, EL25-49-002)
+X-WR-CALNAME:RegWatch — EL25-49 (consol. AD24-11-001\, EL25-20-001\, ER26
+ -1479-000)
 BEGIN:VEVENT
 UID:dl-2029-06-01-pjm-colocation-impl@compute-power-regwatch
-DTSTAMP:20261210T132246Z
+DTSTAMP:20261210T140420Z
 DTSTART;VALUE=DATE:20290601
 DTEND;VALUE=DATE:20290602
 SUMMARY:[FERC] ~PJM proposed implementation of co-location services
 DESCRIPTION:Certainty: target. PJM proposed implementation date under FERC 
- Docket No. EL25-49 compliance filings. Source: https://www.pjm.com/-/media
- /DotCom/documents/ferc/orders/2026/20260814-el25-49-002-et-al.pdf
-URL:https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260814-
- el25-49-002-et-al.pdf
+ Docket No. EL25-49. Source: https://www.willkie.com/publications/2026/07/f
+ erc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-ta
+ riff-updates
+URL:https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-lo
+ cated-load-framework-in-part-calls-for-further-tariff-updates
 END:VEVENT
 END:VCALENDAR

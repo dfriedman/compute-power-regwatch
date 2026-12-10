@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>CME Group (NYMEX) Silicon Data H100 &amp; B200 GPU Rental Index Futures</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 14:04:20 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/cftc-nymex-silicon-data-gpu-futures.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[CFTC] NYMEX Agrees to Extend CFTC Review of GPU Futures to Jan 8, 2027</title>
@@ -13,18 +13,19 @@
       <guid isPermaLink="false">evt-2026-11-04-nymex-gpu-futures-review-extended</guid>
       <pubDate>Wed, 04 Nov 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
-      <description>On Nov 4, 2026, NYMEX consented to extend CFTC Regulation 40.3 review of Submission 26-370 (Silicon Data H100 and B200 GPU rental index futures) to Jan 8, 2027, following CFTC's Sep 21 extension. The originally targeted Oct 5 launch remains postponed.
+      <description>On Nov 4, 2026, NYMEX consented to extend CFTC Regulation 40.3 review of Submission 26-370 (Silicon Data H100 and B200 GPU rental index futures) to Jan 8, 2027, following CFTC's Sep 21 45-day extension to Nov 9 for novel or complex issues. The Oct 5 target launch remains postponed.
 
 Key Takeaways:
-- Voluntary extension runs through Jan 8, 2027 unless terminated earlier by listing of a comparable contract on another venue.
-- Follows CFTC's Sep 21, 2026 extension order citing novel benchmark and manipulation review under Core Principle 3.
+- Voluntary extension runs through Jan 8, 2027, ending earlier if a comparable contract is self-certified, approved, or listed elsewhere.
+- Follows CFTC's Sep 21, 2026 letter issuing a 45-day extension to Nov 9 for novel or complex issues.
 
-Why It Matters: Jan 8, 2027 is the defining near-term federal catalyst for institutional exchange-traded compute derivatives in the United States.
+Why It Matters: Sets Jan 8, 2027 as the CFTC Regulation 40.3 review deadline for NYMEX's proposed GPU rental index futures.
 
-Provenance: needs_review
-Source (CFTC Filings): https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf
+Status: Unverified
+Source (CFTC Voluntary Extension Letter): https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf
+Also reported by: CFTC 45-Day Extension Notice (Sep 21, 2026): https://www.cftc.gov/filings/documents/2026/orgdcmnymexcompcontr260921.pdf
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[CFTC] CME/NYMEX File Silicon Data GPU Rental Futures for Oct 5 Launch</title>
@@ -36,14 +37,15 @@ Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/
 
 Key Takeaways:
 - Contracts are sized at 730 GPU-hours and cash-settled against Silicon Data's H100 and B200 rental indexes.
-- Original Oct 5 target launch was subsequently postponed via Sep 21 and Nov 4 CFTC review extensions.
+- Oct 5 target launch was later postponed via Sep 21 and Nov 4 CFTC review extensions.
 
-Why It Matters: First major US futures exchange filing for GPU rental index derivatives, housed on NYMEX alongside energy and power strips.
+Why It Matters: First major US futures exchange filing for GPU rental index derivatives.
 
-Provenance: needs_review
+Status: Unverified
 Source (CME Group Press Release): https://www.cmegroup.com/media-room/press-releases/2026/8/11/cme_group_and_silicondatatolaunchcomputefuturesonoctober5tounloc.html
+Also reported by: CFTC 45-Day Extension Notice (Sep 21, 2026): https://www.cftc.gov/filings/documents/2026/orgdcmnymexcompcontr260921.pdf
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
   </channel>
 </rss>

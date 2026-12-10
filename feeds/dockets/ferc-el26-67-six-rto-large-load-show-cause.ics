@@ -3,4 +3,16 @@ VERSION:2.0
 PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
 CALSCALE:GREGORIAN
 X-WR-CALNAME:RegWatch — EL26-67 to EL26-72 / RM26-4-000
+BEGIN:VEVENT
+UID:dl-2026-12-16-ferc-el26-67-pjm-answers@compute-power-regwatch
+DTSTAMP:20261210T140420Z
+DTSTART;VALUE=DATE:20261216
+DTEND;VALUE=DATE:20261217
+SUMMARY:[FERC] PJM answers due\, EL26-67
+DESCRIPTION:Certainty: hard. Answers due in FERC Docket No. EL26-67 followi
+ ng PJM's Nov 16\, 2026 responses. Source: https://www.pjm.com/-/media/DotC
+ om/documents/ferc/orders/2026/20260921-el26-67-001.pdf
+URL:https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-
+ el26-67-001.pdf
+END:VEVENT
 END:VCALENDAR

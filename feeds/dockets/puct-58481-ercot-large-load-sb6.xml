@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>PUCT Large-Load Interconnection &amp; Financial Security Rulemaking (ERCOT)</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 14:04:20 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/puct-58481-ercot-large-load-sb6.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[PUCT] PUCT Adopts Final Large-Load Financial Security &amp; Interconnection Rules (Project 58481)</title>
@@ -13,18 +13,19 @@
       <guid isPermaLink="false">evt-2026-09-18-puct-58481-sb6-final-rule</guid>
       <pubDate>Fri, 18 Sep 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>The PUCT adopted final SB 6 large-load interconnection rules on Sep 18, 2026 for ERCOT loads of 75 MW or greater, setting a $100,000 flat study fee, $50,000/MW financial security on contracted peak demand, a 24-month energization trigger, and a two-step intermediate agreement leading to the SLLIA.
+      <description>The PUCT adopted final SB 6 large-load interconnection rules on Sep 18, 2026 for ERCOT loads of 75 MW or greater, setting a $100,000 flat study fee, $50,000/MW financial security on contracted peak demand, a 24-month energization trigger, and an intermediate agreement followed by the SLLIA.
 
 Key Takeaways:
 - Requires $50,000/MW financial security on contracted peak load alongside a flat $100,000 study fee.
 - Establishes a 24-month energization trigger and intermediate agreement prior to executing the SLLIA.
 
-Why It Matters: Imposes substantial upfront collateral requirements ($5M per 100 MW) that screen speculative ERCOT data-center queue requests and raise capital intensity for developers.
+Why It Matters: Imposes substantial upfront financial security ($5M per 100 MW) for ERCOT large-load interconnection requests.
 
-Provenance: needs_review
-Source (White &amp; Case): https://www.whitecase.com/insight-alert/puct-sets-financial-commitments-data-center-interconnection-governor-pauses-permit
+Status: Unverified
+Source (White &amp; Case [Secondary]): https://www.whitecase.com/insight-alert/puct-sets-financial-commitments-data-center-interconnection-governor-pauses-permit
+Also reported by: PUCT Interchange Project 58481: https://interchange.puc.texas.gov/search/filings/?ControlNumber=58481
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
   </channel>
 </rss>

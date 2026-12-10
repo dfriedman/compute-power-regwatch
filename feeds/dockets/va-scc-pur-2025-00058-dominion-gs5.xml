@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Virginia SCC Dominion Energy Biennial Review — Rate Schedule GS-5</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 14:04:20 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/va-scc-pur-2025-00058-dominion-gs5.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[VA SCC] Virginia SCC Approves Dominion Rate Schedule GS-5 for 25 MW+ Large Loads (PUR-2025-00058)</title>
@@ -13,18 +13,18 @@
       <guid isPermaLink="false">evt-2025-11-25-va-scc-gs5-final-order</guid>
       <pubDate>Tue, 25 Nov 2025 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>On Nov 25, 2025, the Virginia SCC approved Rate Schedule GS-5 for Dominion Energy Virginia customers of 25 MW or more, imposing 85% minimum T&amp;D demand and 60% minimum generation demand billing over 14-year contract terms, effective Jan 1, 2027.
+      <description>On Nov 25, 2025, the Virginia SCC approved Rate Schedule GS-5 for Dominion Energy Virginia customers of 25 MW or more, imposing minimums of 85% of T&amp;D demand and 60% of generation demand over 14-year contract terms, effective Jan 1, 2027.
 
 Key Takeaways:
-- Establishes dedicated 25 MW+ large-load class with 14-year contracts and 85% T&amp;D / 60% generation minimum billing.
-- Takes effect Jan 1, 2027 in Dominion's Northern Virginia service territory.
+- Establishes dedicated 25 MW+ large-load class with 14-year contracts and 85% T&amp;D / 60% generation minimums.
+- Takes effect Jan 1, 2027 in Dominion Energy Virginia territory.
 
-Why It Matters: Locks in multi-year take-or-pay power commitments across the largest US data-center cluster starting Jan 1, 2027.
+Why It Matters: Establishes 14-year minimum billing terms for 25 MW+ Dominion customers starting Jan 1, 2027.
 
-Provenance: needs_review
-Source (Virginia SCC Case Portal): https://scc.virginia.gov/pages/Case-Information
+Status: Unverified
+Source (Virginia SCC): https://scc.virginia.gov/pages/Case-Information
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
   </channel>
 </rss>

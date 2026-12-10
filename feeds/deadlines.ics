@@ -4,21 +4,44 @@ PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
 CALSCALE:GREGORIAN
 X-WR-CALNAME:Compute & Power RegWatch — Upcoming Deadlines
 BEGIN:VEVENT
+UID:dl-2026-12-16-ferc-el26-67-pjm-answers@compute-power-regwatch
+DTSTAMP:20261210T140420Z
+DTSTART;VALUE=DATE:20261216
+DTEND;VALUE=DATE:20261217
+SUMMARY:[FERC] PJM answers due\, EL26-67
+DESCRIPTION:Certainty: hard. Answers due in FERC Docket No. EL26-67 followi
+ ng PJM's Nov 16\, 2026 responses. Source: https://www.pjm.com/-/media/DotC
+ om/documents/ferc/orders/2026/20260921-el26-67-001.pdf
+URL:https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-
+ el26-67-001.pdf
+END:VEVENT
+BEGIN:VEVENT
 UID:dl-2026-12-17-puct-open-meeting-audit@compute-power-regwatch
-DTSTAMP:20261210T132246Z
+DTSTAMP:20261210T140420Z
 DTSTART;VALUE=DATE:20261217
 DTEND;VALUE=DATE:20261218
 SUMMARY:[PUCT] PUCT open meeting: discussion of ERCOT large-load audit find
  ings
-DESCRIPTION:Certainty: hard. Follows the Dec 10\, 2026 presentation of Gove
- rnor-directed ERCOT large-load audit findings. Source: https://www.texastr
- ibune.org/2026/11/17/tceq-environmental-data-center-permits-resume/
-URL:https://www.texastribune.org/2026/11/17/tceq-environmental-data-center-
- permits-resume/
+DESCRIPTION:Certainty: hard. Scheduled PUCT open-meeting discussion of ERCO
+ T large-load audit reports (agenda source link pending).
+END:VEVENT
+BEGIN:VEVENT
+UID:dl-2026-12-31-nerc-registry-criteria-filing@compute-power-regwatch
+DTSTAMP:20261210T140420Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:[NERC] NERC registry criteria and initial standards filing due (FER
+ C order of 2026-07-16)
+DESCRIPTION:Certainty: hard. FERC's Jul 16\, 2026 order requires NERC to fi
+ le computational-load registry criteria and initial standards by Dec 31\, 
+ 2026. Source: https://www.dwt.com/blogs/energy--environmental-law-blog/202
+ 6/11/nerc-data-center-registration-ferc-petition
+URL:https://www.dwt.com/blogs/energy--environmental-law-blog/2026/11/nerc-d
+ ata-center-registration-ferc-petition
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-01-va-gs5-effective@compute-power-regwatch
-DTSTAMP:20261210T132246Z
+DTSTAMP:20261210T140420Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:[VA SCC] Dominion GS-5 large-load rate class takes effect
@@ -29,7 +52,7 @@ URL:https://scc.virginia.gov/pages/Case-Information
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-07-puco-curtailment-stakeholder@compute-power-regwatch
-DTSTAMP:20261210T132246Z
+DTSTAMP:20261210T140420Z
 DTSTART;VALUE=DATE:20270107
 DTEND;VALUE=DATE:20270108
 SUMMARY:[PUCO] PUCO stakeholder meeting: data-center curtailment inquiry
@@ -40,7 +63,7 @@ URL:https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-08-cftc-nymex-review-ends@compute-power-regwatch
-DTSTAMP:20261210T132246Z
+DTSTAMP:20261210T140420Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
 SUMMARY:[CFTC] CFTC review of NYMEX GPU futures ends (earlier if a comparab
@@ -54,7 +77,7 @@ URL:https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.p
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-02-28-pjm-backstop-effective@compute-power-regwatch
-DTSTAMP:20261210T132246Z
+DTSTAMP:20261210T140420Z
 DTSTART;VALUE=DATE:20270228
 DTEND;VALUE=DATE:20270301
 SUMMARY:[FERC] PJM Reliability Backstop Procurement effective date
@@ -67,14 +90,15 @@ URL:https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2029-06-01-pjm-colocation-impl@compute-power-regwatch
-DTSTAMP:20261210T132246Z
+DTSTAMP:20261210T140420Z
 DTSTART;VALUE=DATE:20290601
 DTEND;VALUE=DATE:20290602
 SUMMARY:[FERC] ~PJM proposed implementation of co-location services
 DESCRIPTION:Certainty: target. PJM proposed implementation date under FERC 
- Docket No. EL25-49 compliance filings. Source: https://www.pjm.com/-/media
- /DotCom/documents/ferc/orders/2026/20260814-el25-49-002-et-al.pdf
-URL:https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260814-
- el25-49-002-et-al.pdf
+ Docket No. EL25-49. Source: https://www.willkie.com/publications/2026/07/f
+ erc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-ta
+ riff-updates
+URL:https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-lo
+ cated-load-framework-in-part-calls-for-further-tariff-updates
 END:VEVENT
 END:VCALENDAR

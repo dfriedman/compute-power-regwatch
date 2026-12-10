@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>PJM IRAS, BYONC &amp; 50 MW Large Load Registry Order</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 14:04:20 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ferc-er26-3515-pjm-iras-large-load-registry.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[FERC] FERC Rejects PJM IRAS &amp; BYONC Proposals, Accepts 50 MW Large Load Registry (ER26-3515)</title>
@@ -16,15 +16,15 @@
       <description>On Oct 9, 2026, FERC issued an order in ER26-3515 rejecting PJM's proposed IRAS and BYONC frameworks while accepting PJM's 50 MW Large Load definition and registry.
 
 Key Takeaways:
-- Rejects PJM's proposed Interim Resource Adequacy Service (IRAS) and Bring Your Own New Capacity (BYONC) constructs.
-- Establishes a formal 50 MW threshold and Large Load Registry across the PJM footprint.
+- Rejects PJM's proposed IRAS and BYONC constructs.
+- Accepts PJM's 50 MW Large Load definition and Large Load Registry.
 
-Why It Matters: Formalizes large-load visibility in PJM while blocking PJM's interim bring-your-own-capacity shortcut for rapid data center hookups.
+Why It Matters: Establishes a formal 50 MW Large Load Registry in PJM while rejecting PJM's IRAS and BYONC proposals.
 
-Provenance: needs_review
-Source (FERC Order (PJM)): https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9207/20261009-er26-3515-000.pdf
+Status: Unverified
+Source (FERC Order (ER26-3515-000)): https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9207/20261009-er26-3515-000.pdf
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
   </channel>
 </rss>

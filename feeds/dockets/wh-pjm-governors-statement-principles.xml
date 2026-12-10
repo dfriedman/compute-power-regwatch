@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>White House and PJM Governors' Statement of Principles on Emergency Procurement</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 14:04:20 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/wh-pjm-governors-statement-principles.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[White House / Governors] White House and PJM Governors Issue Statement of Principles Calling for Emergency Procurement</title>
@@ -13,18 +13,18 @@
       <guid isPermaLink="false">evt-2026-01-16-wh-pjm-governors-principles</guid>
       <pubDate>Fri, 16 Jan 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>On Jan 16, 2026, the White House and PJM state governors released a joint Statement of Principles urging an emergency PJM reliability procurement auction and stronger ratepayer protections for data-center demand growth.
+      <description>On Jan 16, 2026, the White House and PJM state governors released a joint Statement of Principles calling for an emergency PJM reliability procurement auction.
 
 Key Takeaways:
-- Catalyzed PJM's subsequent Reliability Backstop Procurement filing (ER26-3380).
-- Signaled rare federal-state political alignment on data-center power cost allocation.
+- Joint federal-state statement advocating an emergency procurement mechanism in PJM.
+- Preceded PJM's Reliability Backstop Procurement filing in ER26-3380.
 
-Why It Matters: Set the political mandate behind PJM's 2026 emergency capacity and backstop procurement reforms.
+Why It Matters: Joint executive statement urging emergency reliability procurement in PJM.
 
-Provenance: needs_review
-Source (Akin Gump): https://www.akingump.com/en/insights/blogs/speaking-energy/white-house-and-governors-call-for-pjm-emergency-procurement-auction
+Status: Unverified
+Source (Akin Gump [Secondary]): https://www.akingump.com/en/insights/blogs/speaking-energy/white-house-and-governors-call-for-pjm-emergency-procurement-auction
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
   </channel>
 </rss>

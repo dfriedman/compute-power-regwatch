@@ -3,4 +3,18 @@ VERSION:2.0
 PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
 CALSCALE:GREGORIAN
 X-WR-CALNAME:RegWatch — FERC Docket No. RD26-7 / NERC Level 3 Alert
+BEGIN:VEVENT
+UID:dl-2026-12-31-nerc-registry-criteria-filing@compute-power-regwatch
+DTSTAMP:20261210T140420Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:[NERC] NERC registry criteria and initial standards filing due (FER
+ C order of 2026-07-16)
+DESCRIPTION:Certainty: hard. FERC's Jul 16\, 2026 order requires NERC to fi
+ le computational-load registry criteria and initial standards by Dec 31\, 
+ 2026. Source: https://www.dwt.com/blogs/energy--environmental-law-blog/202
+ 6/11/nerc-data-center-registration-ferc-petition
+URL:https://www.dwt.com/blogs/energy--environmental-law-blog/2026/11/nerc-d
+ ata-center-registration-ferc-petition
+END:VEVENT
 END:VCALENDAR

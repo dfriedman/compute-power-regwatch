@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,6 +8,7 @@
     name="description"
     content="Tracker of US compute-derivatives (CFTC) and data-center power regulation (FERC, PJM, ERCOT, state PUCs), with dockets, deadlines and source links."
   />
+  <meta name="theme-color" content="#0f172a" />
   <link rel="canonical" href="https://dfriedman.github.io/compute-power-regwatch/" />
   <link
     rel="icon"
@@ -16,6 +17,7 @@
   />
 
   <!-- Open Graph & Twitter -->
+  <meta property="og:site_name" content="Compute &amp; Power RegWatch" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Compute &amp; Power RegWatch — CFTC compute derivatives &amp; power-market regulation" />
   <meta
@@ -26,6 +28,7 @@
   <meta property="og:image" content="https://dfriedman.github.io/compute-power-regwatch/assets/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Compute & Power RegWatch — US regulatory tracker for CFTC compute derivatives and data-center power markets" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Compute &amp; Power RegWatch — CFTC compute derivatives &amp; power-market regulation" />
   <meta
@@ -46,9 +49,10 @@
   <link rel="modulepreload" href="js/ics.js" />
   <link rel="stylesheet" href="styles.css" />
 
-  <!-- Prevent dark-mode flash before first paint -->
+  <!-- Prevent dark-mode flash and flip no-js class before first paint -->
   <script>
     (function () {
+      document.documentElement.classList.remove("no-js");
       try {
         var saved = localStorage.getItem("cprw-theme");
         var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -77,8 +81,9 @@
       {
         "@type": "Dataset",
         "name": "Compute & Power RegWatch Regulatory Dataset",
-        "description": "Structured JSON and RSS dataset of US compute derivatives (CFTC) and data-center power market proceedings, events, deadlines, and tariff matrices.",
+        "description": "Structured JSON and RSS dataset of US compute derivatives (CFTC) and data-center power market proceedings, events, deadlines, and tariff boards.",
         "url": "https://dfriedman.github.io/compute-power-regwatch/",
+        "isAccessibleForFree": true,
         "dateModified": "2026-12-10",
         "creator": {
           "@type": "Person",
@@ -125,7 +130,7 @@
           </button>
           <div id="updates-popover" class="popover hidden" role="dialog" aria-label="Subscribe and download options">
             <div class="popover-section">
-              <div class="popover-heading">Weekly Credit &amp; Reg Analysis</div>
+              <div class="popover-heading">Analysis by Dave Friedman</div>
               <a class="popover-link popover-link-strong" href="https://davefriedman.substack.com/subscribe" target="_blank" rel="noopener noreferrer">
                 Subscribe on Substack ↗
               </a>
@@ -168,10 +173,10 @@
           >
             ⋯
           </button>
-          <div id="mobile-menu" class="popover hidden" role="menu">
-            <button id="mobile-theme-toggle" class="btn btn-subtle btn-block" type="button" role="menuitem">Toggle Theme</button>
-            <button id="mobile-export-json" class="btn btn-subtle btn-block" type="button" role="menuitem">Download JSON</button>
-            <button id="mobile-export-csv" class="btn btn-subtle btn-block" type="button" role="menuitem">Download CSV</button>
+          <div id="mobile-menu" class="popover hidden" aria-label="More options">
+            <button id="mobile-theme-toggle" class="btn btn-subtle btn-block" type="button">Toggle Theme</button>
+            <button id="mobile-export-json" class="btn btn-subtle btn-block" type="button">Download JSON</button>
+            <button id="mobile-export-csv" class="btn btn-subtle btn-block" type="button">Download CSV</button>
           </div>
         </div>
       </div>
@@ -181,27 +186,31 @@
       <div class="container kpi-grid" id="kpi-grid">
         <a class="kpi-card" href="#dockets">
           <span class="kpi-label">Proceedings</span>
-          <strong class="kpi-value" id="stat-dockets">21</strong>
+          <strong class="kpi-value" id="stat-dockets">22</strong>
         </a>
         <a class="kpi-card" href="#feed">
           <span class="kpi-label">Events</span>
-          <strong class="kpi-value" id="stat-events">33</strong>
+          <strong class="kpi-value" id="stat-events">34</strong>
+        </a>
+        <a class="kpi-card" href="#about">
+          <span class="kpi-label">Verified</span>
+          <strong class="kpi-value" id="stat-verified">0 of 34</strong>
         </a>
         <a class="kpi-card" href="#feed?sector=bridge">
           <span class="kpi-label">Bridge items</span>
-          <strong class="kpi-value" id="stat-bridge">5 of 33</strong>
+          <strong class="kpi-value" id="stat-bridge">5 of 34</strong>
         </a>
         <a class="kpi-card" href="#deadlines">
           <span class="kpi-label">Upcoming deadlines</span>
-          <strong class="kpi-value" id="stat-deadlines">6</strong>
+          <strong class="kpi-value" id="stat-deadlines">8</strong>
         </a>
-        <a class="kpi-card" href="#about">
+        <a class="kpi-card" href="#feed">
           <span class="kpi-label">Latest development</span>
           <strong class="kpi-value kpi-date" id="stat-latest">2026-12-10</strong>
         </a>
-        <a class="kpi-card" href="#about">
+        <a class="kpi-card hidden" id="kpi-checked-card" href="#about">
           <span class="kpi-label">Last checked (UTC)</span>
-          <strong class="kpi-value kpi-date" id="stat-checked">Not yet run</strong>
+          <strong class="kpi-value kpi-date" id="stat-checked">—</strong>
         </a>
       </div>
     </div>
@@ -220,6 +229,7 @@
   </nav>
 
   <main id="main-content" class="container main-content">
+    <div id="launch-banner" class="banner banner-neutral hidden" role="status"></div>
     <div id="stale-banner" class="banner banner-amber hidden" role="status"></div>
     <div id="new-since-banner" class="banner banner-info hidden" role="status"></div>
 
@@ -283,26 +293,28 @@
     <div id="view-container">
       <!-- SNAPSHOT:START -->
 <div class="static-snapshot" data-snapshot="true">
-<h2 class="section-heading">Latest Regulatory Developments (Static Snapshot)</h2>
+<h2 class="section-heading">Latest Regulatory Developments</h2>
 <div class="card-list">
-<article class="card impact-high"><div class="card-meta-row"><span class="badge badge-agency">TX Gov / TCEQ</span> <span class="date-stamp">2026-12-10 · Agency Notice</span></div><h3 class="card-title">ERCOT/PUCT Large-Load Audit Findings Presented to PUCT</h3><p class="card-summary">Findings from the Governor-directed PUCT/ERCOT audit of Texas large-load interconnection requests were presented to the PUCT ahead of formal open-meeting discussion on Dec 17, 2026.</p><div class="card-footer"><span class="badge badge-needs_review">Needs review</span> <a href="https://www.texastribune.org/2026/11/17/tceq-environmental-data-center-permits-resume/" rel="noopener noreferrer">Primary Source (Texas Tribune) ↗</a></div></article>
-<article class="card impact-high"><div class="card-meta-row"><span class="badge badge-agency">PJM</span> <span class="date-stamp">2026-12-09 · Auction Result</span></div><h3 class="card-title">PJM 2029/30 Base Residual Auction Window Opens</h3><p class="card-summary">PJM opened the 2029/30 Base Residual Auction (BRA) window on Dec 9, 2026 after the PJM Board declined consumer advocate requests to postpone the auction.</p><div class="card-footer"><span class="badge badge-needs_review">Needs review</span> <a href="https://www.pjm.com/-/media/DotCom/about-pjm/who-we-are/public-disclosures/2026/20261125-board-response-to-the-consumer-advocates-letter-urging-postponement-of-upcoming-bra.pdf" rel="noopener noreferrer">Primary Source (PJM Board Disclosure) ↗</a></div></article>
-<article class="card impact-medium"><div class="card-meta-row"><span class="badge badge-agency">PUCO</span> <span class="date-stamp">2026-12-02 · Commission Order</span></div><h3 class="card-title">Ohio PUCO Opens Data-Center Curtailment Investigation (26-1227-EL-COI)</h3><p class="card-summary">The Public Utilities Commission of Ohio opened Commission-Ordered Investigation 26-1227-EL-COI on Dec 2, 2026 examining data-center curtailment rules, with a stakeholder meeting set for Jan 7, 2027.</p><div class="card-footer"><span class="badge badge-needs_review">Needs review</span> <a href="https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c" rel="noopener noreferrer">Primary Source (PUCO Bulletin) ↗</a></div></article>
-<article class="card impact-high"><div class="card-meta-row"><span class="badge badge-agency">CFTC</span> <span class="date-stamp">2026-11-25 · Exchange Filing</span></div><h3 class="card-title">Polymarket US (QCX LLC) Launches Live Ornn H100/B200/B300 Compute Forward Curve Markets</h3><p class="card-summary">Following Aug 2026 self-certification on Ornn compute indexes, Polymarket US (QCX LLC) went live with H100, B200, and B300 forward curve contracts on Nov 25, 2026.</p><div class="card-footer"><span class="badge badge-needs_review">Needs review</span> <a href="https://financemagnates.com/fintech/polymarket-turns-gpu-price-bets-into-a-compute-forward-curve" rel="noopener noreferrer">Primary Source (Finance Magnates) ↗</a></div></article>
-<article class="card impact-high"><div class="card-meta-row"><span class="badge badge-agency">CFTC</span> <span class="date-stamp">2026-11-04 · Extension Notice</span></div><h3 class="card-title">NYMEX Agrees to Extend CFTC Review of GPU Futures to Jan 8, 2027</h3><p class="card-summary">On Nov 4, 2026, NYMEX consented to extend CFTC Regulation 40.3 review of Submission 26-370 (Silicon Data H100 and B200 GPU rental index futures) to Jan 8, 2027, following CFTC&#x27;s Sep 21 extension. The originally targeted Oct 5 launch remains postponed.</p><div class="card-footer"><span class="badge badge-needs_review">Needs review</span> <a href="https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf" rel="noopener noreferrer">Primary Source (CFTC Filings) ↗</a></div></article>
-<article class="card impact-high"><div class="card-meta-row"><span class="badge badge-agency">NERC</span> <span class="date-stamp">2026-10-21 · Petition</span></div><h3 class="card-title">NERC Petitions FERC (RD26-7) to Register 50 MW+ Computational Loads at 100 kV+</h3><p class="card-summary">NERC filed Petition RD26-7 at FERC on Oct 21, 2026 proposing new Computational Load Owner and Computational Load Operator registration categories for facilities of 50 MW or more connected at 100 kV or higher. Comments closed Nov 20, 2026.</p><div class="card-footer"><span class="badge badge-needs_review">Needs review</span> <a href="https://www.dwt.com/blogs/energy--environmental-law-blog/2026/11/nerc-data-center-registration-ferc-petition" rel="noopener noreferrer">Primary Source (Davis Wright Tremaine) ↗</a></div></article>
-<article class="card impact-high"><div class="card-meta-row"><span class="badge badge-agency">CFTC</span> <span class="date-stamp">2026-10-20 · Comment Filing</span></div><h3 class="card-title">Public Comment Window Closes on CFTC Compute Derivatives RFC (91 FR 54259)</h3><p class="card-summary">The 60-day public comment window closed Oct 20, 2026 for CFTC Docket No. CFTC-2026-1850, with market participants and trade associations weighing in on spot GPU transparency, benchmark governance, and manipulation safeguards.</p><div class="card-footer"><span class="badge badge-needs_review">Needs review</span> <a href="https://www.regulations.gov/docket/CFTC-2026-1850" rel="noopener noreferrer">Primary Source (Regulations.gov) ↗</a></div></article>
-<article class="card impact-high"><div class="card-meta-row"><span class="badge badge-agency">FERC</span> <span class="date-stamp">2026-10-09 · Commission Order</span></div><h3 class="card-title">FERC Rejects PJM IRAS &amp; BYONC Proposals, Accepts 50 MW Large Load Registry (ER26-3515)</h3><p class="card-summary">On Oct 9, 2026, FERC issued an order in ER26-3515 rejecting PJM&#x27;s proposed IRAS and BYONC frameworks while accepting PJM&#x27;s 50 MW Large Load definition and registry.</p><div class="card-footer"><span class="badge badge-needs_review">Needs review</span> <a href="https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9207/20261009-er26-3515-000.pdf" rel="noopener noreferrer">Primary Source (FERC Order (PJM)) ↗</a></div></article>
-<article class="card impact-high"><div class="card-meta-row"><span class="badge badge-agency">CFTC</span> <span class="date-stamp">2026-09-29 · Exchange Filing</span></div><h3 class="card-title">ICE Futures U.S. Publishes Exchange Notice on Ornn OCPI H100 (HPR) &amp; B200 (BKL) Futures</h3><p class="card-summary">ICE Futures U.S. issued an exchange notice detailing monthly cash-settled Ornn OCPI H100 (HPR) and B200 (BKL) futures to be cleared at ICE Clear U.S., initiating hypothetical settlement publication on Oct 5, 2026 while awaiting the CFTC RFC process.</p><div class="card-footer"><span class="badge badge-needs_review">Needs review</span> <a href="https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf" rel="noopener noreferrer">Primary Source (ICE Futures U.S.) ↗</a></div></article>
-<article class="card impact-high"><div class="card-meta-row"><span class="badge badge-agency">FERC</span> <span class="date-stamp">2026-09-29 · Commission Order</span></div><h3 class="card-title">FERC Accepts &amp; Suspends PJM Reliability Backstop Procurement (ER26-3380 / EL26-108)</h3><p class="card-summary">FERC accepted and suspended PJM&#x27;s Reliability Backstop Procurement mechanism on Sep 29, 2026 (effective Feb 28, 2027) and initiated companion Section 206 proceeding EL26-108.</p><div class="card-footer"><span class="badge badge-needs_review">Needs review</span> <a href="https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929-er26-3380-000.pdf" rel="noopener noreferrer">Primary Source (FERC Order (PJM)) ↗</a></div></article>
+<article class="card"><div class="card-top-line"><span class="badge badge-agency">ERCOT/PUCT</span> <span class="date-stamp">2026-12-10 · Agency Notice</span></div><h3 class="card-title">ERCOT Scheduled to File Large-Load Audit Reports with PUCT</h3><p class="card-summary">ERCOT was scheduled to file its large-load audit reports with the PUCT on Dec 10, 2026 ahead of a Dec 17 PUCT open meeting discussion.</p><div class="card-footer"><span class="badge badge-needs_review">Unverified</span> <div class="card-links"><span class="date-stamp">Source link pending</span></div></div></article>
+<article class="card impact-high"><div class="card-top-line"><span class="badge badge-agency">PJM</span> <span class="date-stamp">2026-12-09 · Agency Notice</span></div><h3 class="card-title">PJM 2029/30 Base Residual Auction Window Opens</h3><p class="card-summary">PJM opened the 2029/30 Base Residual Auction (BRA) window on Dec 9, 2026 after the PJM Board declined consumer advocate requests to postpone.</p><div class="card-footer"><span class="badge badge-needs_review">Unverified</span> <div class="card-links"><a href="https://www.pjm.com/-/media/DotCom/about-pjm/who-we-are/public-disclosures/2026/20261125-board-response-to-the-consumer-advocates-letter-urging-postponement-of-upcoming-bra.pdf" rel="noopener noreferrer">PJM Board Response Letter ↗</a></div></div></article>
+<article class="card"><div class="card-top-line"><span class="badge badge-agency">PUCO</span> <span class="date-stamp">2026-12-02 · Commission Order</span></div><h3 class="card-title">Ohio PUCO Opens Data-Center Curtailment Investigation (26-1227-EL-COI)</h3><p class="card-summary">The Public Utilities Commission of Ohio opened Commission-Ordered Investigation 26-1227-EL-COI on Dec 2, 2026 examining data-center curtailment rules, with a stakeholder meeting set for Jan 7, 2027.</p><div class="card-footer"><span class="badge badge-needs_review">Unverified</span> <div class="card-links"><a href="https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c" rel="noopener noreferrer">PUCO Bulletin ↗</a></div></div></article>
+<article class="card impact-high"><div class="card-top-line"><span class="badge badge-agency">CFTC</span> <span class="date-stamp">2026-11-25 · Exchange Filing</span></div><h3 class="card-title">Polymarket US (QCX LLC) Launches Live Ornn H100/B200/B300 Compute Curve Markets</h3><p class="card-summary">Following Aug 2026 self-certification on Ornn compute indexes (CFTC filing ptc08202618957), Polymarket US (QCX LLC) went live with H100, B200, and B300 curve markets on Nov 25, 2026.</p><div class="card-footer"><span class="badge badge-needs_review">Unverified</span> <div class="card-links"><a href="https://www.cftc.gov/filings/ptc/ptc08202618957.pdf" rel="noopener noreferrer">CFTC Filing (ptc08202618957) ↗</a></div></div></article>
+<article class="card impact-high"><div class="card-top-line"><span class="badge badge-agency">CFTC</span> <span class="date-stamp">2026-11-04 · Extension Notice</span></div><h3 class="card-title">NYMEX Agrees to Extend CFTC Review of GPU Futures to Jan 8, 2027</h3><p class="card-summary">On Nov 4, 2026, NYMEX consented to extend CFTC Regulation 40.3 review of Submission 26-370 (Silicon Data H100 and B200 GPU rental index futures) to Jan 8, 2027, following CFTC&#x27;s Sep 21 45-day extension to Nov 9 for novel or complex issues. The Oct 5 target launch remains postponed.</p><div class="card-footer"><span class="badge badge-needs_review">Unverified</span> <div class="card-links"><a href="https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf" rel="noopener noreferrer">CFTC Voluntary Extension Letter ↗</a></div></div></article>
+<article class="card impact-high"><div class="card-top-line"><span class="badge badge-agency">NERC</span> <span class="date-stamp">2026-10-21 · Petition</span></div><h3 class="card-title">NERC Petitions FERC (RD26-7) to Register 50 MW+ Computational Loads at 100 kV+</h3><p class="card-summary">NERC filed Petition RD26-7 at FERC on Oct 21, 2026 proposing new Computational Load Owner and Computational Load Operator entity types for sites of 50 MW+ at 100 kV+. Comments closed Nov 20, 2026; FERC&#x27;s Jul 16, 2026 order requires NERC to file registry criteria and initial standards by Dec 31, 2026.</p><div class="card-footer"><span class="badge badge-needs_review">Unverified</span> <div class="card-links"><span class="badge badge-secondary">Secondary</span> <a href="https://www.dwt.com/blogs/energy--environmental-law-blog/2026/11/nerc-data-center-registration-ferc-petition" rel="noopener noreferrer">Davis Wright Tremaine ↗</a></div></div></article>
+<article class="card"><div class="card-top-line"><span class="badge badge-agency">CFTC</span> <span class="date-stamp">2026-10-20 · Comment Filing</span></div><h3 class="card-title">Public Comment Window Closes on CFTC Compute Derivatives RFC (91 FR 54259)</h3><p class="card-summary">The 60-day public comment period closed Oct 20, 2026 for CFTC Docket No. CFTC-2026-1850 (91 FR 54259, RIN 3038-AF77), moving the Commission&#x27;s compute derivatives inquiry into post-comment evaluation.</p><div class="card-footer"><span class="badge badge-needs_review">Unverified</span> <div class="card-links"><a href="https://www.regulations.gov/docket/CFTC-2026-1850" rel="noopener noreferrer">Regulations.gov ↗</a></div></div></article>
+<article class="card impact-high"><div class="card-top-line"><span class="badge badge-agency">FERC</span> <span class="date-stamp">2026-10-09 · Commission Order</span></div><h3 class="card-title">FERC Rejects PJM IRAS &amp; BYONC Proposals, Accepts 50 MW Large Load Registry (ER26-3515)</h3><p class="card-summary">On Oct 9, 2026, FERC issued an order in ER26-3515 rejecting PJM&#x27;s proposed IRAS and BYONC frameworks while accepting PJM&#x27;s 50 MW Large Load definition and registry.</p><div class="card-footer"><span class="badge badge-needs_review">Unverified</span> <div class="card-links"><a href="https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9207/20261009-er26-3515-000.pdf" rel="noopener noreferrer">FERC Order (ER26-3515-000) ↗</a></div></div></article>
+<article class="card"><div class="card-top-line"><span class="badge badge-agency">CFTC</span> <span class="date-stamp">2026-09-29 · Exchange Filing</span></div><h3 class="card-title">ICE Futures U.S. Publishes Exchange Notice on Ornn OCPI H100 (HPR) &amp; B200 (BKL) Futures</h3><p class="card-summary">ICE Futures U.S. issued an exchange notice detailing monthly cash-settled Ornn OCPI H100 (HPR) and B200 (BKL) futures, publishing hypothetical settlements starting Oct 5, 2026 while awaiting the CFTC RFC process.</p><div class="card-footer"><span class="badge badge-needs_review">Unverified</span> <div class="card-links"><a href="https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf" rel="noopener noreferrer">ICE Futures U.S. Exchange Notice ↗</a></div></div></article>
+<article class="card impact-high"><div class="card-top-line"><span class="badge badge-agency">FERC</span> <span class="date-stamp">2026-09-29 · Commission Order</span></div><h3 class="card-title">FERC Accepts &amp; Suspends PJM Reliability Backstop Procurement (ER26-3380 / EL26-108)</h3><p class="card-summary">FERC accepted and suspended PJM&#x27;s Reliability Backstop Procurement filing on Sep 29, 2026, setting an effective date of Feb 28, 2027 and opening Section 206 proceeding EL26-108.</p><div class="card-footer"><span class="badge badge-needs_review">Unverified</span> <div class="card-links"><a href="https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929-er26-3380-000.pdf" rel="noopener noreferrer">FERC Order (ER26-3380-000) ↗</a></div></div></article>
 </div>
 <h2 class="section-heading" style="margin-top:1.75rem">Upcoming Deadlines</h2><div class="card-list">
-<article class="card"><div class="card-meta-row"><span class="badge badge-agency">PUCT</span> <span class="date-stamp">2026-12-17 · hard</span></div><h3 class="card-title">PUCT open meeting: discussion of ERCOT large-load audit findings</h3><p class="card-summary">Follows the Dec 10, 2026 presentation of Governor-directed ERCOT large-load audit findings.</p></article>
-<article class="card"><div class="card-meta-row"><span class="badge badge-agency">VA SCC</span> <span class="date-stamp">2027-01-01 · hard</span></div><h3 class="card-title">Dominion GS-5 large-load rate class takes effect</h3><p class="card-summary">Rate Schedule GS-5 (25 MW+, 85% T&amp;D / 60% generation minimums, 14-year contracts) enters into effect under Case No. PUR-2025-00058.</p></article>
-<article class="card"><div class="card-meta-row"><span class="badge badge-agency">PUCO</span> <span class="date-stamp">2027-01-07 · hard</span></div><h3 class="card-title">PUCO stakeholder meeting: data-center curtailment inquiry</h3><p class="card-summary">Stakeholder meeting in PUCO Commission-Ordered Investigation 26-1227-EL-COI.</p></article>
-<article class="card"><div class="card-meta-row"><span class="badge badge-agency">CFTC</span> <span class="date-stamp">2027-01-08 · hard</span></div><h3 class="card-title">CFTC review of NYMEX GPU futures ends (earlier if a comparable contract lists)</h3><p class="card-summary">Voluntary Regulation 40.3 review extension for NYMEX Submission 26-370 (Silicon Data H100 &amp; B200 GPU rental index futures); terminates early if a comparable contract lists elsewhere.</p></article>
-<article class="card"><div class="card-meta-row"><span class="badge badge-agency">FERC</span> <span class="date-stamp">2027-02-28 · hard</span></div><h3 class="card-title">PJM Reliability Backstop Procurement effective date</h3><p class="card-summary">Effective date set by FERC&#x27;s Sep 29, 2026 order accepting and suspending ER26-3380 alongside EL26-108.</p></article>
-<article class="card"><div class="card-meta-row"><span class="badge badge-agency">FERC</span> <span class="date-stamp">~2029-06-01 · target</span></div><h3 class="card-title">PJM proposed implementation of co-location services</h3><p class="card-summary">PJM proposed implementation date under FERC Docket No. EL25-49 compliance filings.</p></article>
+<article class="card"><div class="card-top-line"><span class="badge badge-agency">FERC</span> <span class="date-stamp">2026-12-16 · hard</span></div><h3 class="card-title">PJM answers due, EL26-67</h3><p class="card-summary">Answers due in FERC Docket No. EL26-67 following PJM&#x27;s Nov 16, 2026 responses.</p></article>
+<article class="card"><div class="card-top-line"><span class="badge badge-agency">PUCT</span> <span class="date-stamp">2026-12-17 · hard</span></div><h3 class="card-title">PUCT open meeting: discussion of ERCOT large-load audit findings</h3><p class="card-summary">Scheduled PUCT open-meeting discussion of ERCOT large-load audit reports (agenda source link pending).</p></article>
+<article class="card"><div class="card-top-line"><span class="badge badge-agency">NERC</span> <span class="date-stamp">2026-12-31 · hard</span></div><h3 class="card-title">NERC registry criteria and initial standards filing due (FERC order of 2026-07-16)</h3><p class="card-summary">FERC&#x27;s Jul 16, 2026 order requires NERC to file computational-load registry criteria and initial standards by Dec 31, 2026.</p></article>
+<article class="card"><div class="card-top-line"><span class="badge badge-agency">VA SCC</span> <span class="date-stamp">2027-01-01 · hard</span></div><h3 class="card-title">Dominion GS-5 large-load rate class takes effect</h3><p class="card-summary">Rate Schedule GS-5 (25 MW+, 85% T&amp;D / 60% generation minimums, 14-year contracts) enters into effect under Case No. PUR-2025-00058.</p></article>
+<article class="card"><div class="card-top-line"><span class="badge badge-agency">PUCO</span> <span class="date-stamp">2027-01-07 · hard</span></div><h3 class="card-title">PUCO stakeholder meeting: data-center curtailment inquiry</h3><p class="card-summary">Stakeholder meeting in PUCO Commission-Ordered Investigation 26-1227-EL-COI.</p></article>
+<article class="card"><div class="card-top-line"><span class="badge badge-agency">CFTC</span> <span class="date-stamp">2027-01-08 · hard</span></div><h3 class="card-title">CFTC review of NYMEX GPU futures ends (earlier if a comparable contract lists)</h3><p class="card-summary">Voluntary Regulation 40.3 review extension for NYMEX Submission 26-370 (Silicon Data H100 &amp; B200 GPU rental index futures); terminates early if a comparable contract lists elsewhere.</p></article>
+<article class="card"><div class="card-top-line"><span class="badge badge-agency">FERC</span> <span class="date-stamp">2027-02-28 · hard</span></div><h3 class="card-title">PJM Reliability Backstop Procurement effective date</h3><p class="card-summary">Effective date set by FERC&#x27;s Sep 29, 2026 order accepting and suspending ER26-3380 alongside EL26-108.</p></article>
+<article class="card"><div class="card-top-line"><span class="badge badge-agency">FERC</span> <span class="date-stamp">~2029-06-01 · target</span></div><h3 class="card-title">PJM proposed implementation of co-location services</h3><p class="card-summary">PJM proposed implementation date under FERC Docket No. EL25-49.</p></article>
 </div>
 </div>
 <!-- SNAPSHOT:END -->

@@ -1,9 +1,9 @@
 /**
- * Pure filtering, search, and schema-backed landing-page checks.
+ * Pure filtering, search, landing-page, and primary-domain helpers backed by data/schema.json.
  */
 
 export function isLandingPageUrl(url, schema) {
-  if (typeof url !== "string" || !url) return true;
+  if (typeof url !== "string" || !url) return false;
   try {
     const parsed = new URL(url);
     const path = parsed.pathname || "";
@@ -14,7 +14,21 @@ export function isLandingPageUrl(url, schema) {
       return re.test(url) || re.test(path);
     });
   } catch {
-    return true;
+    return false;
+  }
+}
+
+export function isPrimaryDomain(url, schema) {
+  if (typeof url !== "string" || !url.startsWith("https://")) return false;
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    const domains = (schema && schema.primaryDomains) || [];
+    return domains.some((dom) => {
+      const d = dom.toLowerCase();
+      return host === d || host.endsWith(`.${d}`);
+    });
+  } catch {
+    return false;
   }
 }
 
@@ -39,6 +53,7 @@ export function filterEvents(events, docketsById, filters) {
     const docket = ev.docketId ? docketsById.get(ev.docketId) : null;
     return matchesSearch(
       [
+        ev.id,
         ev.title,
         ev.summary,
         ev.whyItMatters,
@@ -67,6 +82,7 @@ export function filterDockets(dockets, filters) {
 
     return matchesSearch(
       [
+        d.id,
         d.title,
         d.docketNumber,
         d.documentId,

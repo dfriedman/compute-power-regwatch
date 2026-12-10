@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Georgia PSC Large-Load Rule (&gt;100 MW) &amp; Georgia Power Capacity Certification</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 14:04:20 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ga-psc-large-load-rule-irp.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[GA PSC] Georgia PSC Approves Georgia Power Data-Center Generation Expansion</title>
@@ -13,18 +13,18 @@
       <guid isPermaLink="false">evt-2025-12-19-ga-psc-georgia-power-capacity</guid>
       <pubDate>Fri, 19 Dec 2025 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>On Dec 19, 2025, the Georgia PSC certified Georgia Power's multi-billion-dollar power-plant expansion tailored to serving surging large-load data-center demand.
+      <description>On Dec 19, 2025, the Georgia PSC certified Georgia Power's generation expansion to serve projected data-center load growth.
 
 Key Takeaways:
-- Approves major generation additions backed by Georgia's 2025 large-load contract rules (Docket 55378).
-- Illustrates vertically integrated Southeast utility capacity build-out for AI campuses.
+- Approves Georgia Power's capacity expansion tied to data-center demand growth.
+- Follows Georgia PSC's Jan 2025 large-load contract rule.
 
-Why It Matters: Shows regulated utilities committing long-lived generation capex directly against long-term data-center power commitments.
+Why It Matters: Approves utility generation additions in Georgia to meet data-center load growth.
 
-Provenance: needs_review
-Source (Atlanta Journal-Constitution): https://www.ajc.com/business/2025/12/georgia-power-gets-pscs-go-ahead-on-16b-data-center-power-plant-expansion/
+Status: Unverified
+Source (Atlanta Journal-Constitution [Secondary]): https://www.ajc.com/business/2025/12/georgia-power-gets-pscs-go-ahead-on-16b-data-center-power-plant-expansion/
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[GA PSC] Georgia PSC Approves Large-Load Rule for 100 MW+ Customers (Docket 55378)</title>
@@ -35,15 +35,15 @@ Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/
       <description>On Jan 23, 2025, the Georgia PSC unanimously approved a large-load rule in Docket No. 55378 governing new Georgia Power customers above 100 MW, extending contract terms up to 15 years with minimum billing protections.
 
 Key Takeaways:
-- Applies to new customers exceeding 100 MW in Georgia Power territory.
-- Extends minimum contract commitments up to 15 years to insulate retail ratepayers from stranded grid costs.
+- Applies to new Georgia Power customers exceeding 100 MW.
+- Extends minimum contract terms up to 15 years.
 
-Why It Matters: Anchors long-term minimum billing obligations in a key Southeast AI data-center growth hub.
+Why It Matters: Establishes 15-year minimum billing rules for 100 MW+ customers in Georgia Power territory.
 
-Provenance: needs_review
+Status: Unverified
 Source (Georgia PSC Media Advisory): https://psc.ga.gov/site/assets/files/8617/media_advisory_data_centers_rule_1-23-2025.pdf
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
   </channel>
 </rss>

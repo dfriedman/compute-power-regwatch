@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Developments explicitly connecting compute pricing, derivatives, or capacity to power-market regulation.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 10 Dec 2026 13:22:46 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 14:04:20 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/bridge.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[CFTC] NYMEX Agrees to Extend CFTC Review of GPU Futures to Jan 8, 2027</title>
@@ -13,18 +13,19 @@
       <guid isPermaLink="false">evt-2026-11-04-nymex-gpu-futures-review-extended</guid>
       <pubDate>Wed, 04 Nov 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
-      <description>On Nov 4, 2026, NYMEX consented to extend CFTC Regulation 40.3 review of Submission 26-370 (Silicon Data H100 and B200 GPU rental index futures) to Jan 8, 2027, following CFTC's Sep 21 extension. The originally targeted Oct 5 launch remains postponed.
+      <description>On Nov 4, 2026, NYMEX consented to extend CFTC Regulation 40.3 review of Submission 26-370 (Silicon Data H100 and B200 GPU rental index futures) to Jan 8, 2027, following CFTC's Sep 21 45-day extension to Nov 9 for novel or complex issues. The Oct 5 target launch remains postponed.
 
 Key Takeaways:
-- Voluntary extension runs through Jan 8, 2027 unless terminated earlier by listing of a comparable contract on another venue.
-- Follows CFTC's Sep 21, 2026 extension order citing novel benchmark and manipulation review under Core Principle 3.
+- Voluntary extension runs through Jan 8, 2027, ending earlier if a comparable contract is self-certified, approved, or listed elsewhere.
+- Follows CFTC's Sep 21, 2026 letter issuing a 45-day extension to Nov 9 for novel or complex issues.
 
-Why It Matters: Jan 8, 2027 is the defining near-term federal catalyst for institutional exchange-traded compute derivatives in the United States.
+Why It Matters: Sets Jan 8, 2027 as the CFTC Regulation 40.3 review deadline for NYMEX's proposed GPU rental index futures.
 
-Provenance: needs_review
-Source (CFTC Filings): https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf
+Status: Unverified
+Source (CFTC Voluntary Extension Letter): https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf
+Also reported by: CFTC 45-Day Extension Notice (Sep 21, 2026): https://www.cftc.gov/filings/documents/2026/orgdcmnymexcompcontr260921.pdf
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[CFTC] Public Comment Window Closes on CFTC Compute Derivatives RFC (91 FR 54259)</title>
@@ -32,18 +33,19 @@ Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/
       <guid isPermaLink="false">evt-2026-10-20-cftc-compute-rfc-comments-close</guid>
       <pubDate>Tue, 20 Oct 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
-      <description>The 60-day public comment window closed Oct 20, 2026 for CFTC Docket No. CFTC-2026-1850, with market participants and trade associations weighing in on spot GPU transparency, benchmark governance, and manipulation safeguards.
+      <description>The 60-day public comment period closed Oct 20, 2026 for CFTC Docket No. CFTC-2026-1850 (91 FR 54259, RIN 3038-AF77), moving the Commission's compute derivatives inquiry into post-comment evaluation.
 
 Key Takeaways:
-- Submissions highlighted GPU hardware heterogeneity, bilateral contract opacity, and benchmark auditability under CEA Core Principle 3.
-- CFTC evaluation of the record is ongoing into 2027.
+- Comment deadline set in Federal Register notice 91 FR 54259 closed Oct 20, 2026.
+- Docket remains under CFTC evaluation.
 
-Why It Matters: Comment feedback directly informs the Commission's posture on pending NYMEX, ICE, Nodal, and AIX compute futures applications.
+Why It Matters: Marks completion of the public comment phase for the CFTC's compute derivatives inquiry.
 
-Provenance: needs_review
+Status: Unverified
 Source (Regulations.gov): https://www.regulations.gov/docket/CFTC-2026-1850
+Also reported by: Federal Register (91 FR 54259): https://www.federalregister.gov/d/2026-17163
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[CFTC] CFTC Publishes Request for Comment on Listing of Compute Derivatives Contracts (91 FR 54259)</title>
@@ -51,18 +53,18 @@ Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/
       <guid isPermaLink="false">evt-2026-08-21-cftc-compute-rfc-published</guid>
       <pubDate>Fri, 21 Aug 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
-      <description>The CFTC published its formal Request for Comment (91 FR 54259, Doc. No. 2026-17163, RIN 3038-AF77) soliciting public feedback across 23 questions on compute derivatives, benchmark integrity, and CEA Core Principles 3 and 4, with comments due Oct 20, 2026.
+      <description>The CFTC published its formal Request for Comment (91 FR 54259, Doc. No. 2026-17163, RIN 3038-AF77) soliciting public feedback across 23 questions on compute derivatives, benchmark reliability, and Commodity Exchange Act core principles, with comments due Oct 20, 2026.
 
 Key Takeaways:
-- Examines spot GPU rental liquidity, benchmark standardization, and manipulation susceptibility.
-- Sets the federal policy inquiry governing cash-settled and perpetual compute derivatives.
+- Poses 23 questions on underlying GPU rental markets, cash-settlement benchmarks, and exchange surveillance.
+- Set a 60-day comment period closing Oct 20, 2026.
 
-Why It Matters: First federal rulemaking inquiry establishing how US derivatives regulation will govern AI compute as a traded commodity.
+Why It Matters: First federal public inquiry addressing how US derivatives regulation applies to exchange-listed compute contracts.
 
-Provenance: needs_review
+Status: Unverified
 Source (Federal Register): https://www.federalregister.gov/d/2026-17163
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[CFTC] CME/NYMEX File Silicon Data GPU Rental Futures for Oct 5 Launch</title>
@@ -74,14 +76,15 @@ Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/
 
 Key Takeaways:
 - Contracts are sized at 730 GPU-hours and cash-settled against Silicon Data's H100 and B200 rental indexes.
-- Original Oct 5 target launch was subsequently postponed via Sep 21 and Nov 4 CFTC review extensions.
+- Oct 5 target launch was later postponed via Sep 21 and Nov 4 CFTC review extensions.
 
-Why It Matters: First major US futures exchange filing for GPU rental index derivatives, housed on NYMEX alongside energy and power strips.
+Why It Matters: First major US futures exchange filing for GPU rental index derivatives.
 
-Provenance: needs_review
+Status: Unverified
 Source (CME Group Press Release): https://www.cmegroup.com/media-room/press-releases/2026/8/11/cme_group_and_silicondatatolaunchcomputefuturesonoctober5tounloc.html
+Also reported by: CFTC 45-Day Extension Notice (Sep 21, 2026): https://www.cftc.gov/filings/documents/2026/orgdcmnymexcompcontr260921.pdf
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[FERC] FERC Issues FPA §206 Large-Load Show Cause Orders to All Six RTOs/ISOs (EL26-67 to EL26-72)</title>
@@ -89,18 +92,18 @@ Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/
       <guid isPermaLink="false">evt-2026-06-18-ferc-six-rto-large-load-show-cause</guid>
       <pubDate>Thu, 18 Jun 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>FERC issued Section 206 show cause orders on Jun 18, 2026 directing PJM (EL26-67), SPP (EL26-68), NYISO (EL26-69), MISO (EL26-70), CAISO (EL26-71), and ISO-NE (EL26-72) to justify or reform large-load integration tariffs, alongside DOE-directed docket RM26-4-000. Responses were due Aug 17, 2026.
+      <description>FERC issued Section 206 show cause orders on Jun 18, 2026 requiring PJM (EL26-67), SPP (EL26-68), NYISO (EL26-69), MISO (EL26-70), CAISO (EL26-71), and ISO-NE (EL26-72) to justify or reform their large-load rules, alongside DOE-directed docket RM26-4-000.
 
 Key Takeaways:
-- Expands FERC's large-load scrutiny nationwide beyond PJM to every FERC-jurisdictional RTO/ISO.
-- Runs alongside RM26-4-000 stemming from DOE's Oct 2025 direction to FERC.
+- Directs all six FERC-jurisdictional RTOs/ISOs to justify or reform large-load integration rules.
+- Runs alongside open docket RM26-4-000 stemming from DOE's Oct 2025 direction to FERC.
 
-Why It Matters: Single broadest federal power-market intervention of 2026, setting national interconnection and cost-allocation standards that constrain US AI compute build-out speed.
+Why It Matters: Requires every FERC-jurisdictional wholesale grid operator to justify or reform large-load rules.
 
-Provenance: needs_review
-Source (McGuireWoods): https://www.mcguirewoods.com/client-resources/alerts/2026/6/ferc-issues-section-206-show-cause-orders-directing-all-six-rtos-isos-to-justify-or-reform-large-load-integration-rules/
+Status: Unverified
+Source (McGuireWoods [Secondary]): https://www.mcguirewoods.com/client-resources/alerts/2026/6/ferc-issues-section-206-show-cause-orders-directing-all-six-rtos-isos-to-justify-or-reform-large-load-integration-rules/
 
-Subscribe for weekly credit &amp; regulatory notes: https://dfriedman.github.io/compute-power-regwatch/</description>
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
   </channel>
 </rss>
