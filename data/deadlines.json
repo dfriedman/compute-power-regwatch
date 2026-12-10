@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1.0",
+  "deadlines": [
+    {
+      "id": "dl-2026-12-31-nymex-gpu-futures-target",
+      "docketId": "cftc-nymex-silicon-data-gpu-futures",
+      "title": "Target Window: CME/NYMEX Silicon Data H100 & B200 Rental Index Futures Launch",
+      "date": "2026-12-31",
+      "deadlineType": "Effective / Launch Target",
+      "agency": "CFTC",
+      "sector": "compute",
+      "status": "upcoming",
+      "notes": "Late-2026 target launch window announced by CME Group pending CFTC Part 40 regulatory review and benchmark readiness.",
+      "sourceUrl": "https://www.cftc.gov/IndustryOversight/IndustryFilings/index.htm"
+    },
+    {
+      "id": "dl-2027-01-31-cftc-rfc-staff-report-watch",
+      "docketId": "cftc-2026-compute-derivatives-rfc",
+      "title": "Watch Window: CFTC Post-RFC Staff Guidance / Next Regulatory Step on Compute Derivatives",
+      "date": "2027-01-31",
+      "deadlineType": "Regulatory Milestone",
+      "agency": "CFTC",
+      "sector": "compute",
+      "status": "upcoming",
+      "notes": "Expected Commission synthesis following the October 20, 2026 close of public comments in Docket No. CFTC-2026-1850.",
+      "sourceUrl": "https://www.regulations.gov/docket/CFTC-2026-1850"
+    },
+    {
+      "id": "dl-2027-02-15-pjm-el25-49-compliance-impl",
+      "docketId": "ferc-el25-49-pjm-colocation",
+      "title": "PJM Co-Location Tariff Compliance & Transmission Service Implementation Milestone",
+      "date": "2027-02-15",
+      "deadlineType": "Compliance Date",
+      "agency": "FERC",
+      "sector": "power",
+      "status": "upcoming",
+      "notes": "Ongoing tariff implementation and stakeholder compliance schedule under FERC Docket No. EL25-49.",
+      "sourceUrl": "https://elibrary.ferc.gov/eLibrary/docketsheet?docket_number=EL25-49"
+    },
+    {
+      "id": "dl-2027-03-01-puct-sllia-ercot-rollout",
+      "docketId": "puct-58481-ercot-large-load-sb6",
+      "title": "ERCOT Standard Large Load Interconnection Agreement (SLLIA) Implementation Checkpoint",
+      "date": "2027-03-01",
+      "deadlineType": "Compliance Date",
+      "agency": "PUCT",
+      "sector": "power",
+      "status": "upcoming",
+      "notes": "Transition milestone for >=75 MW ERCOT large-load interconnection agreements and financial security filings under Project 58481.",
+      "sourceUrl": "https://interchange.puc.texas.gov/search/filings/?ControlNumber=58481"
+    },
+    {
+      "id": "dl-2026-10-20-cftc-rfc-comments-closed",
+      "docketId": "cftc-2026-compute-derivatives-rfc",
+      "title": "Public Comment Deadline — CFTC Compute Derivatives RFC (91 FR 54259)",
+      "date": "2026-10-20",
+      "deadlineType": "Comment Deadline",
+      "agency": "CFTC",
+      "sector": "compute",
+      "status": "passed",
+      "notes": "60-day comment period closed for Docket No. CFTC-2026-1850.",
+      "sourceUrl": "https://www.federalregister.gov/d/2026-17163"
+    }
+  ]
+}

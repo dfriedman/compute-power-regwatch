@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Compute &amp; Power RegWatch — Compute Markets &amp; Derivatives</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/</link>
+    <description>US regulatory filings, RFCs, and DCM actions affecting compute derivatives, GPU indices, and market structure.</description>
+    <language>en-us</language>
+    <lastBuildDate>Thu, 10 Dec 2026 12:11:58 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/compute.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[CFTC] Public Comment Window Closes on CFTC Compute Derivatives RFC (FIA &amp; Industry Submissions)</title>
+      <link>https://www.regulations.gov/docket/CFTC-2026-1850</link>
+      <guid isPermaLink="false">evt-2026-10-20-cftc-compute-rfc-comments-close</guid>
+      <pubDate>Tue, 20 Oct 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>Industry trade associations including the Futures Industry Association (FIA), derivatives exchanges, and compute index providers filed formal responses to the CFTC's 23-question Request for Comment on compute derivatives.
+
+Key Takeaways:
+- Commenters flagged non-fungibility across GPU cluster architectures, networking interconnects, and data-center regions as key hurdles for cash settlement.
+- Respondents emphasized transparent, auditable third-party benchmarks (e.g., telemetry-backed GPU rental indices) to meet CEA Core Principle 3 anti-manipulation standards.
+- Multiple submissions drew parallels to electricity markets, noting compute capacity is perishable and cannot be stored.
+
+Why It Matters: Shapes the CFTC's upcoming policy framework and staff guidance for approving or scrutinizing Part 40 compute futures certifications.
+
+Primary Source (Regulations.gov (CFTC-2026-1850)): https://www.regulations.gov/docket/CFTC-2026-1850</description>
+    </item>
+    <item>
+      <title>[PUCT] PUCT Adopts Final Large-Load Interconnection Rules Under Texas SB 6 (Project 58481)</title>
+      <link>https://interchange.puc.texas.gov/search/filings/?ControlNumber=58481</link>
+      <guid isPermaLink="false">evt-2026-09-18-puct-58481-sb6-final-rule</guid>
+      <pubDate>Fri, 18 Sep 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Public Utility Commission of Texas finalized interconnection standards under PURA §37.0561 for ERCOT loads of 75 MW or greater, establishing a flat $100,000 study fee, Standard Large Load Interconnection Agreements (SLLIAs), and a 24-month reporting grace period.
+
+Key Takeaways:
+- Replaced earlier proposals for a $50,000/MW non-refundable fee with a flat $100,000 study fee plus milestone-based financial security.
+- Extended the grace period to 24 months before utilities must report unutilized capacity to ERCOT, accommodating phased data center expansions.
+- Codified emergency curtailment and financial security obligations inside SLLIAs.
+
+Why It Matters: Provides concrete siting, fee, and curtailment rules for Texas AI mega-campuses—one of the largest sources of US compute capacity growth.
+
+Primary Source (PUCT Interchange): https://interchange.puc.texas.gov/search/filings/?ControlNumber=58481</description>
+    </item>
+    <item>
+      <title>[VA SCC] Virginia SCC Directs 'But-For' Transmission Cost Assignment for Data Centers Alongside GS-5 Rate Class</title>
+      <link>https://scc.virginia.gov/pages/Case-Information</link>
+      <guid isPermaLink="false">evt-2026-08-28-va-scc-rider-t1-transmission</guid>
+      <pubDate>Fri, 28 Aug 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Building on the creation of Rate Schedule GS-5 for 25 MW+ high-load-factor customers in Case No. PUR-2025-00058, Virginia regulators tightened transmission cost allocation via Rider T-1 so data centers directly pay for transmission upgrades built exclusively to serve them.
+
+Key Takeaways:
+- Isolates residential and small business ratepayers from multi-billion-dollar transmission build-outs driven by Northern Virginia data center clusters.
+- Pairs GS-5 minimum-billing and contract-term commitments with 'but-for' transmission cost causation.
+- Signals escalating delivered power costs in Data Center Alley.
+
+Why It Matters: Directly impacts marginal power costs in PJM's Dominion zone, influencing where hyperscalers site new GPU clusters and hedge regional compute capacity.
+
+Primary Source (Virginia SCC Case Portal): https://scc.virginia.gov/pages/Case-Information</description>
+    </item>
+    <item>
+      <title>[CFTC] CFTC Publishes Request for Comment on Listing of Compute Derivatives Contracts (91 FR 54259)</title>
+      <link>https://www.federalregister.gov/d/2026-17163</link>
+      <guid isPermaLink="false">evt-2026-08-21-cftc-compute-rfc-published</guid>
+      <pubDate>Fri, 21 Aug 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>Following Chairman Michael S. Selig's August 19 announcement, the CFTC formally published its Request for Comment (Doc. No. 2026-17163, RIN 3038-AF77) soliciting market feedback on exchange-listed compute futures, perpetual contracts, and benchmark integrity.
+
+Key Takeaways:
+- Poses 23 questions spanning spot GPU rental market opacity, standardization of H100/H200/B200 benchmarks, and manipulation safeguards.
+- Signals CFTC willingness to treat AI compute as a regulated commodity asset class alongside energy.
+- Set a 60-day public comment period closing October 20, 2026.
+
+Why It Matters: First formal federal rulemaking inquiry focused specifically on financialized AI compute derivatives.
+
+Primary Source (Federal Register): https://www.federalregister.gov/d/2026-17163</description>
+    </item>
+    <item>
+      <title>[CFTC] CME Group (NYMEX) Announces Plans to List Silicon Data H100 &amp; B200 GPU Rental Index Futures</title>
+      <link>https://www.cftc.gov/IndustryOversight/IndustryFilings/index.htm</link>
+      <guid isPermaLink="false">evt-2026-08-20-cme-nymex-silicon-data-futures</guid>
+      <pubDate>Thu, 20 Aug 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>CME Group announced plans via NYMEX to list cash-settled GPU rental index futures tied to Silicon Data's H100 and Blackwell B200 hourly pricing benchmarks, subject to CFTC regulatory review.
+
+Key Takeaways:
+- Contracts settle financially against monthly aggregated GPU rental benchmark rates rather than physical cluster delivery.
+- Housed under NYMEX—the same exchange hosting benchmark US energy and power futures.
+- Targets late-2026 launch pending CFTC Part 40 review and market readiness.
+
+Why It Matters: Bringing GPU futures onto NYMEX creates a regulated institutional venue for hedging compute capex alongside energy inputs.
+
+Primary Source (CFTC Industry Filings / CME): https://www.cftc.gov/IndustryOversight/IndustryFilings/index.htm</description>
+    </item>
+    <item>
+      <title>[FERC] FERC Rules on PJM Co-Location Compliance Filings Under Docket EL25-49</title>
+      <link>https://elibrary.ferc.gov/eLibrary/docketsheet?docket_number=EL25-49</link>
+      <guid isPermaLink="false">evt-2026-06-30-ferc-el25-49-compliance-order</guid>
+      <pubDate>Tue, 30 Jun 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>FERC evaluated PJM's compliance tariff filings implementing the Commission's December 2025 co-location order, accepting core interconnection pathway provisions while rejecting deviations around the formal definition of co-located load.
+
+Key Takeaways:
+- Reinforces FERC's insistence on clear, non-discriminatory tariff rules for generators serving adjacent AI data centers.
+- Requires strict alignment on how co-located loads are metered, charged for ancillary/transmission services, and modeled in resource adequacy.
+- Leaves further compliance refinements active in PJM through late 2026.
+
+Why It Matters: Governs whether gigawatt-scale nuclear and gas plants in PJM can directly power co-located AI clusters without triggering full network transmission charges.
+
+Primary Source (FERC eLibrary): https://elibrary.ferc.gov/eLibrary/docketsheet?docket_number=EL25-49</description>
+    </item>
+    <item>
+      <title>[FERC] FERC Orders PJM to Overhaul Tariff Rules for Behind-the-Meter Co-Located Data Centers</title>
+      <link>https://elibrary.ferc.gov/eLibrary/docketsheet?docket_number=EL25-49</link>
+      <guid isPermaLink="false">evt-2025-12-18-ferc-el25-49-show-cause-order</guid>
+      <pubDate>Thu, 18 Dec 2025 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>In its landmark Order on Show Cause in EL25-49, FERC found PJM's Open Access Transmission Tariff lacked adequate terms for behind-the-meter co-location and directed PJM to create new transmission service options and reduced-capacity interconnection pathways.
+
+Key Takeaways:
+- Found existing PJM tariff rules unjust and unreasonable regarding generator-data center co-location.
+- Directed PJM to file explicit tariff mechanisms balancing rapid load additions against grid reliability and fair cost allocation.
+- Set the federal precedent watched closely by MISO, SPP, and state PUCs.
+
+Why It Matters: Established the foundational federal regulatory framework for co-located AI power supply across the nation's largest wholesale grid.
+
+Primary Source (FERC eLibrary): https://elibrary.ferc.gov/eLibrary/docketsheet?docket_number=EL25-49</description>
+    </item>
+    <item>
+      <title>[PUCO] Ohio PUCO Approves AEP Ohio 85% Minimum-Demand Data Center Tariff (24-0508-EL-ATA)</title>
+      <link>https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA</link>
+      <guid isPermaLink="false">evt-2025-07-09-puco-aep-ohio-tariff-order</guid>
+      <pubDate>Wed, 09 Jul 2025 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>PUCO adopted a settlement establishing AEP Ohio's Data Center Tariff, requiring new facilities of 25 MW or greater to pay for at least 85% of contracted power capacity for up to 12 years and lifting AEP's connection moratorium.
+
+Key Takeaways:
+- Imposes 85% minimum monthly demand charges, exit fees, and collateral requirements to deter speculative 'ghost load' requests.
+- Lifted the utility's temporary data center moratorium in Central Ohio.
+- Tech coalitions appealed elements of the order to the Ohio Supreme Court while PUCO opened follow-on curtailment reviews.
+
+Why It Matters: Became the national blueprint for utility take-or-pay data center tariffs, converting variable power costs into multi-year fixed commitments.
+
+Primary Source (PUCO Docketing Information System): https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA</description>
+    </item>
+    <item>
+      <title>[GA PSC] Georgia PSC Unanimously Approves 15-Year Large-Load Rule for 100 MW+ Data Centers</title>
+      <link>https://psc.ga.gov/</link>
+      <guid isPermaLink="false">evt-2025-01-23-ga-psc-large-load-rule</guid>
+      <pubDate>Thu, 23 Jan 2025 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Georgia Public Service Commission adopted rules for new Georgia Power customers exceeding 100 MW, extending minimum contract terms up to 15 years and requiring PSC review of individual contracts 30 days before execution.
+
+Key Takeaways:
+- Protects retail ratepayers from stranded generation and transmission costs if large compute loads depart early.
+- Requires semiannual large-load portfolio reporting to confirm revenue offsets residential rate pressure.
+- Paired with multi-gigawatt generation expansion approvals under Georgia Power's IRP.
+
+Why It Matters: Demonstrates how regulated Southeast states structure long-term take-or-pay power contracts for hyperscale AI campuses.
+
+Primary Source (Georgia PSC): https://psc.ga.gov/</description>
+    </item>
+  </channel>
+</rss>

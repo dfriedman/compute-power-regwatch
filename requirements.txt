@@ -1,0 +1,4 @@
+# Compute & Power RegWatch runs on Python 3.11+ standard library only
+# for zero-dependency reliability in GitHub Actions and local execution.
+# Optional dev tool:
+# pytest>=8.0.0

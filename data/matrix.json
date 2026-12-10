@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "1.0",
+  "lastReviewed": "2026-12-10",
+  "computeDerivativesMatrix": [
+    {
+      "venue": "CME Group (NYMEX)",
+      "product": "Silicon Data H100 & Blackwell B200 GPU Rental Index Futures",
+      "benchmark": "Silicon Data GPU Rental Index",
+      "settlement": "Cash-settled (monthly index)",
+      "regulator": "CFTC (DCM / Part 40)",
+      "status": "Announced / Pending Review",
+      "docketId": "cftc-nymex-silicon-data-gpu-futures",
+      "sourceUrl": "https://www.cftc.gov/IndustryOversight/IndustryFilings/index.htm"
+    },
+    {
+      "venue": "Polymarket US (QCX LLC)",
+      "product": "Exploratory Compute Index Event & Binary Contracts",
+      "benchmark": "Third-party GPU Spot / Rental Indices",
+      "settlement": "Cash-settled (event / binary)",
+      "regulator": "CFTC (DCM)",
+      "status": "Exploratory / Monitored",
+      "docketId": "cftc-compute-index-venues-oversight",
+      "sourceUrl": "https://www.cftc.gov/IndustryOversight/IndustryFilings/index.htm"
+    },
+    {
+      "venue": "Architect Financial Technologies (AIX)",
+      "product": "Perpetual & Listed Compute Derivatives Exploration",
+      "benchmark": "Ornn Compute Price Index / Spot Telemetry",
+      "settlement": "Cash-settled",
+      "regulator": "CFTC (DCM / Policy Engagement)",
+      "status": "Active RFC Participant",
+      "docketId": "cftc-compute-index-venues-oversight",
+      "sourceUrl": "https://www.regulations.gov/docket/CFTC-2026-1850"
+    },
+    {
+      "venue": "CFTC Market-Wide Framework",
+      "product": "All Listed Compute Futures & Perpetual Contracts",
+      "benchmark": "Core Principle 3 & 4 Standards",
+      "settlement": "Cash-settled & Physical Policy Scope",
+      "regulator": "CFTC",
+      "status": "Post-RFC Evaluation (91 FR 54259)",
+      "docketId": "cftc-2026-compute-derivatives-rfc",
+      "sourceUrl": "https://www.federalregister.gov/d/2026-17163"
+    }
+  ],
+  "powerTariffsMatrix": [
+    {
+      "jurisdiction": "Texas (ERCOT)",
+      "regulator": "PUCT / ERCOT",
+      "docket": "Project No. 58481 (SB 6)",
+      "thresholdMw": "75 MW+",
+      "minimumDemand": "Flat $100k study fee + milestone financial security & SLLIA",
+      "curtailmentColocation": "Mandatory grid-emergency curtailment terms; 24-mo build-out grace period",
+      "status": "Final Rule Adopted",
+      "docketId": "puct-58481-ercot-large-load-sb6",
+      "sourceUrl": "https://interchange.puc.texas.gov/search/filings/?ControlNumber=58481"
+    },
+    {
+      "jurisdiction": "PJM Footprint (Federal)",
+      "regulator": "FERC / PJM",
+      "docket": "EL25-49 (AD24-11)",
+      "thresholdMw": "Behind-the-Meter Co-Location",
+      "minimumDemand": "Dedicated transmission & ancillary cost-causation tariff rules",
+      "curtailmentColocation": "Explicit reduced-capacity interconnection & provisional service paths",
+      "status": "Compliance Phase",
+      "docketId": "ferc-el25-49-pjm-colocation",
+      "sourceUrl": "https://elibrary.ferc.gov/eLibrary/docketsheet?docket_number=EL25-49"
+    },
+    {
+      "jurisdiction": "Virginia (PJM)",
+      "regulator": "Virginia SCC",
+      "docket": "Case No. PUR-2025-00058",
+      "thresholdMw": "25 MW+ (GS-5)",
+      "minimumDemand": "Dedicated GS-5 high-load-factor class; minimum billing & collateral",
+      "curtailmentColocation": "'But-for' direct transmission cost assignment via Rider T-1",
+      "status": "Final Order / Compliance",
+      "docketId": "va-scc-pur-2025-00058-dominion-gs5",
+      "sourceUrl": "https://scc.virginia.gov/pages/Case-Information"
+    },
+    {
+      "jurisdiction": "Ohio (PJM)",
+      "regulator": "Ohio PUCO",
+      "docket": "Case No. 24-0508-EL-ATA",
+      "thresholdMw": "25 MW+",
+      "minimumDemand": "85% minimum monthly demand charge for up to 12 years + exit fees",
+      "curtailmentColocation": "Follow-on PUCO inquiry into mandatory emergency curtailment",
+      "status": "Adopted (On Appeal)",
+      "docketId": "oh-puco-24-0508-aep-datacenter-tariff",
+      "sourceUrl": "https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA"
+    },
+    {
+      "jurisdiction": "Georgia (SERC)",
+      "regulator": "Georgia PSC",
+      "docket": "Large-Load Rule / IRP",
+      "thresholdMw": "100 MW+",
+      "minimumDemand": "Minimum billing terms up to 15 years; 30-day advance PSC contract review",
+      "curtailmentColocation": "Semiannual portfolio reporting tied to multi-GW generation build-out",
+      "status": "Active Enforcement",
+      "docketId": "ga-psc-large-load-rule-irp",
+      "sourceUrl": "https://psc.ga.gov/"
+    },
+    {
+      "jurisdiction": "Pennsylvania (PJM)",
+      "regulator": "PA PUC",
+      "docket": "Large-Load Model Tariff Inquiry",
+      "thresholdMw": "Large Load / Co-Located",
+      "minimumDemand": "Standardized cost-causation & interconnection deposit review",
+      "curtailmentColocation": "Coordinated with FERC EL25-49 nuclear/gas co-location footprint",
+      "status": "Active Proceeding",
+      "docketId": "pa-puc-large-load-model-tariff",
+      "sourceUrl": "https://www.puc.pa.gov/"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+name: Daily Regulatory Update
+
+on:
+  schedule:
+    - cron: "0 12 * * *" # Daily at 12:00 UTC (7:00 AM ET / 8:00 AM EDT)
+  workflow_dispatch:
+    inputs:
+      since_days:
+        description: "Lookback window in days"
+        required: false
+        default: "3"
+      dry_run:
+        description: "Run without committing changes"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run regulatory ingestion and Gemini AI summarization
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'gemini' }}
+          REGULATIONS_GOV_API_KEY: ${{ secrets.REGULATIONS_GOV_API_KEY }}
+        run: |
+          SINCE_DAYS="${{ inputs.since_days || '3' }}"
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python scripts/run_pipeline.py --since-days "$SINCE_DAYS" --dry-run
+          else
+            python scripts/run_pipeline.py --since-days "$SINCE_DAYS"
+          fi
+
+      - name: Validate data integrity and rebuild feeds
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          python scripts/validate.py
+          python scripts/build_feeds.py
+
+      - name: Commit or open Pull Request when data changed
+        if: ${{ inputs.dry_run != true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH_MODE: ${{ vars.PUBLISH_MODE || 'auto_commit' }}
+        run: |
+          if git diff --quiet data/ feeds/ UPDATE_REPORT.md; then
+            echo "No changes to publish."
+            exit 0
+          fi
+
+          git config user.name "regwatch-bot[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if [ "$PUBLISH_MODE" = "pull_request" ]; then
+            BRANCH="auto/regwatch-$(date -u +%Y%m%d-%H%M%S)"
+            git checkout -b "$BRANCH"
+            git add data/ feeds/ UPDATE_REPORT.md
+            git commit -m "chore(data): daily regulatory update ($(date -u +%Y-%m-%d))"
+            git push origin "$BRANCH"
+            gh pr create \
+              --title "Daily Regulatory Update ($(date -u +%Y-%m-%d))" \
+              --body-file UPDATE_REPORT.md \
+              --base main \
+              --head "$BRANCH"
+          else
+            git add data/ feeds/ UPDATE_REPORT.md
+            git commit -m "chore(data): daily regulatory update ($(date -u +%Y-%m-%d))"
+            git push origin HEAD:main
+          fi

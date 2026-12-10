@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "siteTitle": "Compute & Power RegWatch",
+  "generatedAt": "2026-12-10T12:11:58Z",
+  "lastPipelineRun": "2026-12-10T12:00:00Z",
+  "counts": {
+    "dockets": 11,
+    "events": 9,
+    "computeEvents": 3,
+    "powerEvents": 6,
+    "crossMarketEvents": 9,
+    "upcomingDeadlines": 4,
+    "activeCollectors": 8
+  },
+  "agencies": [
+    "CFTC",
+    "ERCOT",
+    "FERC",
+    "GA PSC",
+    "PA PUC",
+    "PJM",
+    "PUCO",
+    "PUCT",
+    "VA SCC"
+  ],
+  "collectorHealth": {}
+}

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compute &amp; Power RegWatch — US Regulatory Tracker</title>
+  <meta
+    name="description"
+    content="Automated US regulatory tracker covering compute derivatives (CFTC) and related power markets (FERC, ERCOT, PJM, and key state PUCs)."
+  />
+  <link rel="alternate" type="application/rss+xml" title="Compute & Power RegWatch (All)" href="feeds/all.xml" />
+  <link rel="alternate" type="application/rss+xml" title="Compute Derivatives Feed" href="feeds/compute.xml" />
+  <link rel="alternate" type="application/rss+xml" title="Power Markets Feed" href="feeds/power.xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">CP</div>
+        <div>
+          <h1 class="brand-title">Compute &amp; Power RegWatch</h1>
+          <p class="brand-subtitle">US Regulatory Intelligence: Compute Derivatives (CFTC) &amp; Power Markets (FERC, ERCOT, PJM, PUCs)</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="rss-group" aria-label="RSS Feeds">
+          <a class="btn btn-subtle" href="feeds/all.xml" target="_blank" rel="noopener noreferrer" title="Subscribe to all developments RSS">RSS: All</a>
+          <a class="btn btn-subtle" href="feeds/compute.xml" target="_blank" rel="noopener noreferrer" title="Subscribe to compute derivatives RSS">Compute</a>
+          <a class="btn btn-subtle" href="feeds/power.xml" target="_blank" rel="noopener noreferrer" title="Subscribe to power markets RSS">Power</a>
+        </div>
+        <button id="export-json-btn" class="btn btn-subtle" type="button" title="Download current filtered data as JSON">Export JSON</button>
+        <button id="theme-toggle" class="btn btn-outline" type="button" aria-label="Toggle dark mode">Dark Mode</button>
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="container kpi-grid" id="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Tracked Proceedings</span>
+          <strong class="kpi-value" id="stat-dockets">—</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Regulatory Events</span>
+          <strong class="kpi-value" id="stat-events">—</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Cross-Market Bridge</span>
+          <strong class="kpi-value" id="stat-bridge">—</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Upcoming Deadlines</span>
+          <strong class="kpi-value" id="stat-deadlines">—</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Last Updated (UTC)</span>
+          <strong class="kpi-value kpi-date" id="stat-updated">—</strong>
+        </div>
+      </div>
+    </div>
+
+    <nav class="primary-nav" aria-label="Primary Views">
+      <div class="container nav-tabs" role="tablist">
+        <a href="#feed" class="nav-tab active" data-view="feed" role="tab" aria-selected="true">Regulatory Feed</a>
+        <a href="#dockets" class="nav-tab" data-view="dockets" role="tab" aria-selected="false">Proceedings &amp; Dockets</a>
+        <a href="#deadlines" class="nav-tab" data-view="deadlines" role="tab" aria-selected="false">Deadlines Calendar</a>
+        <a href="#matrix" class="nav-tab" data-view="matrix" role="tab" aria-selected="false">Market &amp; Tariff Matrix</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="container main-content">
+    <section id="filter-bar" class="filter-bar" aria-label="Filters">
+      <div class="search-wrap">
+        <label for="search-input" class="sr-only">Search regulatory developments</label>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Search dockets, filings, agencies, tags (e.g. CFTC, EL25-49, H100, SB 6, GS-5)..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="filter-controls">
+        <div class="chip-group" role="group" aria-label="Sector Filter">
+          <button type="button" class="chip active" data-sector="all">All Markets</button>
+          <button type="button" class="chip" data-sector="compute">Compute Derivatives</button>
+          <button type="button" class="chip" data-sector="power">Power Markets</button>
+          <button type="button" class="chip" data-sector="bridge">Cross-Market Bridge</button>
+        </div>
+
+        <div class="select-group">
+          <label for="agency-select" class="sr-only">Filter by agency</label>
+          <select id="agency-select">
+            <option value="all">All Agencies</option>
+          </select>
+
+          <label for="impact-select" class="sr-only">Filter by impact</label>
+          <select id="impact-select">
+            <option value="all">All Impact Levels</option>
+            <option value="high">High Impact</option>
+            <option value="medium">Medium Impact</option>
+            <option value="low">Low Impact</option>
+          </select>
+
+          <button id="reset-filters-btn" class="btn btn-subtle" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div class="results-meta" id="results-meta">Loading regulatory data...</div>
+    </section>
+
+    <div id="view-container" aria-live="polite"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Methodology &amp; Provenance:</strong> Compute &amp; Power RegWatch monitors official U.S. regulatory feeds
+        (Federal Register API, Regulations.gov, CFTC, FERC, ERCOT, PJM, and key state PUCs) via a daily automated pipeline.
+        Items badged <span class="inline-badge badge-ai">AI Summary</span> are generated by Google Gemini strictly grounded
+        in retrieved primary notices; items badged <span class="inline-badge badge-verified">Verified</span> have been
+        manually checked. Every entry links directly to its primary source for verification. Not legal or investment advice.
+      </div>
+      <div class="footer-links">
+        <a href="data/dockets.json" target="_blank" rel="noopener noreferrer">dockets.json</a>
+        <a href="data/events.json" target="_blank" rel="noopener noreferrer">events.json</a>
+        <a href="data/deadlines.json" target="_blank" rel="noopener noreferrer">deadlines.json</a>
+        <a href="data/matrix.json" target="_blank" rel="noopener noreferrer">matrix.json</a>
+        <a href="feeds/all.xml" target="_blank" rel="noopener noreferrer">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+{
+  "schemaVersion": "1.0",
+  "relevanceThreshold": 65,
+  "keywords": {
+    "compute": [
+      "compute",
+      "gpu",
+      "h100",
+      "h200",
+      "b200",
+      "blackwell",
+      "silicon data",
+      "ornn",
+      "compute derivatives",
+      "compute futures",
+      "data center",
+      "ai infrastructure",
+      "part 40",
+      "self-certification",
+      "designated contract market",
+      "perpetual futures",
+      "benchmark",
+      "cloud capacity",
+      "hashrate",
+      "hashprice",
+      "event contract"
+    ],
+    "power": [
+      "co-location",
+      "colocation",
+      "co-located",
+      "large load",
+      "large-load",
+      "data center",
+      "behind-the-meter",
+      "interconnection",
+      "el25-49",
+      "ad24-11",
+      "58481",
+      "pur-2025-00058",
+      "24-0508-el-ata",
+      "gs-5",
+      "rider t-1",
+      "sllia",
+      "lfltf",
+      "flexible load",
+      "curtailment",
+      "capacity auction",
+      "base residual auction",
+      "minimum demand",
+      "resource adequacy",
+      "ercot",
+      "pjm",
+      "sb 6",
+      "senate bill 6",
+      "tariff"
+    ],
+    "excludePatterns": [
+      "hydroelectric license",
+      "fishway",
+      "recreation plan",
+      "natural gas pipeline abandonment",
+      "oil pipeline tariff",
+      "live cattle",
+      "lean hog",
+      "soybean",
+      "wheat futures",
+      "cocoa",
+      "coffee futures"
+    ]
+  },
+  "collectors": [
+    {
+      "id": "federal-register-cftc",
+      "type": "federal_register",
+      "enabled": true,
+      "agency": "CFTC",
+      "agencySlug": "commodity-futures-trading-commission",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "compute",
+      "description": "Official Federal Register API notices, proposed rules, and final rules from CFTC."
+    },
+    {
+      "id": "federal-register-ferc",
+      "type": "federal_register",
+      "enabled": true,
+      "agency": "FERC",
+      "agencySlug": "federal-energy-regulatory-commission",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "power",
+      "description": "Official Federal Register API notices, orders, and rulemakings from FERC."
+    },
+    {
+      "id": "regulations-gov-cftc-ferc",
+      "type": "regulations_gov",
+      "enabled": true,
+      "agencies": ["CFTC", "FERC"],
+      "description": "Regulations.gov API v4 open comment periods and dockets (auto-activates when REGULATIONS_GOV_API_KEY is set)."
+    },
+    {
+      "id": "cftc-press-rss",
+      "type": "rss",
+      "enabled": true,
+      "agency": "CFTC",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "compute",
+      "url": "https://www.cftc.gov/RSS/RSSGP/rssgp.xml",
+      "sourceName": "CFTC Press Room RSS",
+      "description": "Official CFTC Press Releases and Regulatory Announcements."
+    },
+    {
+      "id": "ferc-news-html",
+      "type": "html_list",
+      "enabled": true,
+      "agency": "FERC",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "power",
+      "url": "https://www.ferc.gov/news-events/news",
+      "baseUrl": "https://www.ferc.gov",
+      "sourceName": "FERC News Releases",
+      "description": "Official FERC news releases covering Commission orders and technical conferences."
+    },
+    {
+      "id": "ercot-legal-notices",
+      "type": "ercot_list",
+      "enabled": true,
+      "agency": "ERCOT",
+      "jurisdiction": "Texas / ERCOT",
+      "hintSector": "power",
+      "url": "https://lists.ercot.com/scripts/wa-ercot.exe?A0=NOTICE_LEGAL_NOTIFICATIONS",
+      "sourceName": "ERCOT Legal Notifications",
+      "description": "ERCOT public mailing list archive for legal and PUCT regulatory notices."
+    },
+    {
+      "id": "pjm-rss-news",
+      "type": "rss",
+      "enabled": true,
+      "agency": "PJM",
+      "jurisdiction": "PJM Interconnection",
+      "hintSector": "power",
+      "url": "https://insidelines.pjm.com/feed/",
+      "sourceName": "PJM Inside Lines",
+      "description": "Official PJM news and regulatory filing updates."
+    },
+    {
+      "id": "puc-scoped-feeds",
+      "type": "google_news_rss",
+      "enabled": true,
+      "queries": [
+        {
+          "id": "cftc-compute-derivatives-watch",
+          "agency": "CFTC",
+          "jurisdiction": "Federal (US)",
+          "hintSector": "compute",
+          "query": "(CFTC OR NYMEX OR CME) (\"compute derivatives\" OR \"compute futures\" OR \"GPU futures\" OR \"Silicon Data\" OR \"Ornn\")"
+        },
+        {
+          "id": "puct-ercot-large-load",
+          "agency": "PUCT",
+          "jurisdiction": "Texas / ERCOT",
+          "hintSector": "power",
+          "query": "(PUCT OR ERCOT) (\"58481\" OR \"large load\" OR \"SB 6\" OR \"data center\" tariff OR interconnection)"
+        },
+        {
+          "id": "va-scc-large-load",
+          "agency": "VA SCC",
+          "jurisdiction": "Virginia (PJM)",
+          "hintSector": "power",
+          "query": "(\"Virginia SCC\" OR \"State Corporation Commission\") (\"data center\" OR \"GS-5\" OR \"PUR-2025-00058\" OR \"Rider T-1\")"
+        },
+        {
+          "id": "oh-puco-large-load",
+          "agency": "PUCO",
+          "jurisdiction": "Ohio (PJM)",
+          "hintSector": "power",
+          "query": "(PUCO OR \"AEP Ohio\") (\"data center\" tariff OR \"24-0508\" OR \"large load\" curtailment)"
+        },
+        {
+          "id": "ga-psc-pa-puc-large-load",
+          "agency": "GA PSC",
+          "jurisdiction": "Georgia / Pennsylvania",
+          "hintSector": "power",
+          "query": "(\"Georgia PSC\" OR \"Pennsylvania PUC\" OR \"PA PUC\") (\"data center\" OR \"large load\") (tariff OR rule OR order)"
+        }
+      ]
+    }
+  ]
+}
