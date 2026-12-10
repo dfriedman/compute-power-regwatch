@@ -31,7 +31,13 @@
           "documentId": ""
         }
       ],
-      "tags": ["compute-futures", "benchmarks", "core-principles", "dcm-listing", "rfc"],
+      "tags": [
+        "compute-futures",
+        "benchmarks",
+        "core-principles",
+        "dcm-listing",
+        "rfc"
+      ],
       "firstSeen": "2026-08-21",
       "lastUpdated": "2026-10-20"
     },
@@ -70,7 +76,13 @@
           "documentId": ""
         }
       ],
-      "tags": ["compute-futures", "reg-40-3", "silicon-data", "nymex", "gpu-indices"],
+      "tags": [
+        "compute-futures",
+        "reg-40-3",
+        "silicon-data",
+        "nymex",
+        "gpu-indices"
+      ],
       "firstSeen": "2026-08-11",
       "lastUpdated": "2026-11-04"
     },
@@ -114,7 +126,14 @@
           "documentId": ""
         }
       ],
-      "tags": ["ornn", "compute-desk", "ocpi", "polymarket", "nodal", "dcm-listing"],
+      "tags": [
+        "ornn",
+        "compute-desk",
+        "ocpi",
+        "polymarket",
+        "nodal",
+        "dcm-listing"
+      ],
       "firstSeen": "2026-06-10",
       "lastUpdated": "2026-11-25"
     },
@@ -153,7 +172,13 @@
           "documentId": ""
         }
       ],
-      "tags": ["co-location", "pjm", "behind-the-meter", "transmission", "el25-49"],
+      "tags": [
+        "co-location",
+        "pjm",
+        "behind-the-meter",
+        "transmission",
+        "el25-49"
+      ],
       "firstSeen": "2025-02-20",
       "lastUpdated": "2026-11-16"
     },
@@ -187,7 +212,13 @@
           "documentId": ""
         }
       ],
-      "tags": ["large-load", "show-cause", "rm26-4", "el26-67", "interconnection"],
+      "tags": [
+        "large-load",
+        "show-cause",
+        "rm26-4",
+        "el26-67",
+        "interconnection"
+      ],
       "firstSeen": "2026-06-18",
       "lastUpdated": "2026-11-16"
     },
@@ -216,9 +247,14 @@
           "documentId": ""
         }
       ],
-      "tags": ["pjm", "reliability-backstop", "resource-adequacy", "er26-3380"],
+      "tags": [
+        "pjm",
+        "reliability-backstop",
+        "resource-adequacy",
+        "er26-3380"
+      ],
       "firstSeen": "2026-09-29",
-      "lastUpdated": "2026-09-29"
+      "lastUpdated": "2026-12-09"
     },
     {
       "id": "ferc-er26-3515-pjm-iras-large-load-registry",
@@ -245,7 +281,12 @@
           "documentId": ""
         }
       ],
-      "tags": ["pjm", "iras", "large-load-registry", "er26-3515"],
+      "tags": [
+        "pjm",
+        "iras",
+        "large-load-registry",
+        "er26-3515"
+      ],
       "firstSeen": "2026-10-09",
       "lastUpdated": "2026-10-09"
     },
@@ -279,7 +320,12 @@
           "documentId": ""
         }
       ],
-      "tags": ["pjm", "capacity-auction", "base-residual-auction", "resource-adequacy"],
+      "tags": [
+        "pjm",
+        "capacity-auction",
+        "base-residual-auction",
+        "resource-adequacy"
+      ],
       "firstSeen": "2026-07-14",
       "lastUpdated": "2026-12-09"
     },
@@ -308,7 +354,12 @@
           "documentId": ""
         }
       ],
-      "tags": ["pjm", "reliability-backstop", "policy-statement", "resource-adequacy"],
+      "tags": [
+        "pjm",
+        "reliability-backstop",
+        "policy-statement",
+        "resource-adequacy"
+      ],
       "firstSeen": "2026-01-16",
       "lastUpdated": "2026-01-16"
     },
@@ -342,7 +393,13 @@
           "documentId": ""
         }
       ],
-      "tags": ["nerc", "computational-load", "rd26-7", "reliability", "registration"],
+      "tags": [
+        "nerc",
+        "computational-load",
+        "rd26-7",
+        "reliability",
+        "registration"
+      ],
       "firstSeen": "2026-04-16",
       "lastUpdated": "2026-11-20"
     },
@@ -360,7 +417,7 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "summary": "Adopted Sep 18, 2026 under Texas Senate Bill 6 (PURA §37.0561) for ERCOT loads of 75 MW or greater. Establishes a $100,000 flat study fee, $50,000/MW financial security on contracted peak load, a 24-month energization trigger, and an intermediate agreement followed by the Standard Large Load Interconnection Agreement (SLLIA).",
+      "summary": "Adopted Sep 18, 2026 under Texas Senate Bill 6 (PURA \u00a737.0561) for ERCOT loads of 75 MW or greater. Establishes a $100,000 flat study fee, $50,000/MW financial security on contracted peak load, a 24-month energization trigger, and an intermediate agreement followed by the Standard Large Load Interconnection Agreement (SLLIA).",
       "crossMarketNote": "",
       "primaryUrl": "https://www.whitecase.com/insight-alert/puct-sets-financial-commitments-data-center-interconnection-governor-pauses-permit",
       "sourceName": "White & Case",
@@ -376,7 +433,13 @@
           "documentId": ""
         }
       ],
-      "tags": ["ercot", "large-load", "interconnection", "sb6", "financial-security"],
+      "tags": [
+        "ercot",
+        "large-load",
+        "interconnection",
+        "sb6",
+        "financial-security"
+      ],
       "firstSeen": "2025-09-01",
       "lastUpdated": "2026-09-18"
     },
@@ -410,7 +473,13 @@
           "documentId": ""
         }
       ],
-      "tags": ["ercot", "puct", "tceq", "large-load", "audit"],
+      "tags": [
+        "ercot",
+        "puct",
+        "tceq",
+        "large-load",
+        "audit"
+      ],
       "firstSeen": "2026-08-03",
       "lastUpdated": "2026-12-10"
     },
@@ -444,15 +513,21 @@
           "documentId": ""
         }
       ],
-      "tags": ["ercot", "llwg", "pgrr-145", "batch-zero", "large-load"],
+      "tags": [
+        "ercot",
+        "llwg",
+        "pgrr-145",
+        "batch-zero",
+        "large-load"
+      ],
       "firstSeen": "2025-05-01",
-      "lastUpdated": "2026-10-05"
+      "lastUpdated": "2026-12-07"
     },
     {
       "id": "va-scc-pur-2025-00058-dominion-gs5",
       "docketNumber": "VA SCC Case No. PUR-2025-00058",
       "documentId": "",
-      "title": "Virginia SCC Dominion Energy Biennial Review — Rate Schedule GS-5",
+      "title": "Virginia SCC Dominion Energy Biennial Review \u2014 Rate Schedule GS-5",
       "sector": "power",
       "crossMarket": false,
       "agency": "VA SCC",
@@ -473,7 +548,12 @@
           "documentId": ""
         }
       ],
-      "tags": ["virginia", "large-load-tariff", "gs-5", "minimum-demand"],
+      "tags": [
+        "virginia",
+        "large-load-tariff",
+        "gs-5",
+        "minimum-demand"
+      ],
       "firstSeen": "2025-03-31",
       "lastUpdated": "2025-11-25"
     },
@@ -502,7 +582,13 @@
           "documentId": ""
         }
       ],
-      "tags": ["virginia", "rider-t-1", "ciac", "transmission", "cost-allocation"],
+      "tags": [
+        "virginia",
+        "rider-t-1",
+        "ciac",
+        "transmission",
+        "cost-allocation"
+      ],
       "firstSeen": "2026-07-31",
       "lastUpdated": "2026-07-31"
     },
@@ -536,7 +622,11 @@
           "documentId": ""
         }
       ],
-      "tags": ["ohio", "large-load-tariff", "minimum-demand"],
+      "tags": [
+        "ohio",
+        "large-load-tariff",
+        "minimum-demand"
+      ],
       "firstSeen": "2024-05-13",
       "lastUpdated": "2025-09-15"
     },
@@ -565,7 +655,12 @@
           "documentId": ""
         }
       ],
-      "tags": ["ohio", "sso", "large-load-tariff", "puco"],
+      "tags": [
+        "ohio",
+        "sso",
+        "large-load-tariff",
+        "puco"
+      ],
       "firstSeen": "2026-08-05",
       "lastUpdated": "2026-08-05"
     },
@@ -594,7 +689,12 @@
           "documentId": ""
         }
       ],
-      "tags": ["ohio", "curtailment", "large-load", "puco"],
+      "tags": [
+        "ohio",
+        "curtailment",
+        "large-load",
+        "puco"
+      ],
       "firstSeen": "2026-12-02",
       "lastUpdated": "2026-12-02"
     },
@@ -628,7 +728,12 @@
           "documentId": ""
         }
       ],
-      "tags": ["georgia", "large-load-tariff", "minimum-billing", "irp"],
+      "tags": [
+        "georgia",
+        "large-load-tariff",
+        "minimum-billing",
+        "irp"
+      ],
       "firstSeen": "2025-01-23",
       "lastUpdated": "2025-12-19"
     },
@@ -657,7 +762,12 @@
           "documentId": ""
         }
       ],
-      "tags": ["pennsylvania", "pjm", "large-load-tariff", "model-tariff"],
+      "tags": [
+        "pennsylvania",
+        "pjm",
+        "large-load-tariff",
+        "model-tariff"
+      ],
       "firstSeen": "2025-11-12",
       "lastUpdated": "2026-05-13"
     },
@@ -686,7 +796,12 @@
           "documentId": ""
         }
       ],
-      "tags": ["spp", "large-load", "interconnection", "er26-247"],
+      "tags": [
+        "spp",
+        "large-load",
+        "interconnection",
+        "er26-247"
+      ],
       "firstSeen": "2026-01-14",
       "lastUpdated": "2026-01-14"
     },
@@ -715,7 +830,12 @@
           "documentId": ""
         }
       ],
-      "tags": ["indiana", "large-load-tariff", "pjm", "iurc"],
+      "tags": [
+        "indiana",
+        "large-load-tariff",
+        "pjm",
+        "iurc"
+      ],
       "firstSeen": "2025-02-19",
       "lastUpdated": "2025-02-19"
     }

@@ -2,9 +2,9 @@
   "schemaVersion": "2.0",
   "siteTitle": "Compute & Power RegWatch",
   "launchDate": "2026-12-10",
-  "contentFingerprint": "45200e9086c794df",
-  "generatedAt": "2026-12-10T14:04:20Z",
-  "lastBuildDateRfc2822": "Thu, 10 Dec 2026 14:04:20 +0000",
+  "contentFingerprint": "972f01235e7fc8cd",
+  "generatedAt": "2026-12-10T15:13:21Z",
+  "lastBuildDateRfc2822": "Thu, 10 Dec 2026 15:13:21 +0000",
   "latestDevelopmentDate": "2026-12-10",
   "docketIcsIds": [
     "cftc-2026-compute-derivatives-rfc",
@@ -19,10 +19,10 @@
   ],
   "counts": {
     "dockets": 22,
-    "events": 34,
+    "events": 37,
     "verifiedEvents": 0,
     "computeEvents": 7,
-    "powerEvents": 27,
+    "powerEvents": 30,
     "crossMarketEvents": 5,
     "upcomingDeadlines": 8,
     "activeCollectors": 7
@@ -35,6 +35,7 @@
     "GA PSC",
     "IURC",
     "NERC",
+    "Other",
     "PA PUC",
     "PJM",
     "PUCO",

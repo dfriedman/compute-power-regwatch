@@ -25,12 +25,109 @@
       "sourceName": "",
       "sourceUrl": "",
       "documentId": "",
-      "sources": [],
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQRjFQR0tERDhDZTdNSi1LcjZ1Nk9pWlRJMTAwRC0wcnR3OXRJQW5pWWlaa0FUREd1WXJiYktjd2RvbEpXaEJXaE1TZ0lqTFFWN3ZYeDNURFJpTXdNOGlwNGRablRYYURnZjhXcVpSRVAxMnpTdjluQzJwemdxeXFkZlJBNi0ydUtYZVJRUDE3OUpfdVlyTGZpVg?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 90,
-      "tags": ["ercot", "puct", "large-load", "audit"]
+      "tags": [
+        "ercot",
+        "puct",
+        "large-load",
+        "audit"
+      ]
+    },
+    {
+      "id": "evt-2026-12-09-pjm-pjm-capacity-auction-for-2029-2030-d",
+      "docketId": "pjm-capacity-auctions-bra",
+      "title": "PJM Capacity Auction for 2029/2030 Delivery Year Opens",
+      "publishedDate": "2026-12-09",
+      "updatedAt": "2026-12-10",
+      "firstSeen": "2026-12-10T15:11:42Z",
+      "ingestedAt": "2026-12-10T15:11:42Z",
+      "status": "active",
+      "agency": "PJM",
+      "jurisdiction": "PJM Interconnection",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "Press Release",
+      "impact": "high",
+      "summary": "PJM Interconnection opened the bidding window for its capacity auction covering the June 2029 to May 2030 Delivery Year on December 9, 2026. The bidding window is scheduled to close on December 15, 2026, with auction results reported on December 22, 2026. PJM operates this capacity market through the Reliability Pricing Model to secure appropriate resources.",
+      "keyTakeaways": [
+        "PJM opened the bidding window for the 2029/2030 Delivery Year capacity auction on December 9, 2026.",
+        "The bidding window closes on December 15, 2026, and results will be reported on December 22, 2026.",
+        "PJM utilizes the Reliability Pricing Model to secure capacity resources."
+      ],
+      "whyItMatters": "The opening of the PJM capacity auction for the 2029/2030 Delivery Year dictates resource procurement timelines and impacts reliability pricing for grid participants in the PJM region.",
+      "sourceName": "PJM Inside Lines",
+      "sourceUrl": "https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/",
+      "documentId": "",
+      "sources": [
+        {
+          "url": "https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/",
+          "label": "PJM Inside Lines",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "ai_generated",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "pjm",
+        "capacity-auction",
+        "reliability-pricing-model",
+        "power-markets"
+      ]
+    },
+    {
+      "id": "evt-2026-12-09-pjm-america-can-t-delay-its-way-out-of-a",
+      "docketId": "ferc-er26-3380-pjm-backstop",
+      "title": "America Can\u2019t Delay Its Way Out of an Electricity Shortage",
+      "publishedDate": "2026-12-09",
+      "updatedAt": "2026-12-10",
+      "firstSeen": "2026-12-10T15:11:42Z",
+      "ingestedAt": "2026-12-10T15:11:42Z",
+      "status": "active",
+      "agency": "PJM",
+      "jurisdiction": "PJM Interconnection",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "Press Release",
+      "impact": "high",
+      "summary": "PJM Inside Lines published a press release on December 9, 2026, stating that a single artificial intelligence data center campus can require a gigawatt of power. Operating continuously at full capacity, such a facility consumes annual electricity comparable to Washington, D.C., and can be constructed in less than two years.",
+      "keyTakeaways": [
+        "A single AI data center campus can require up to a gigawatt of power.",
+        "Operating around the clock, one campus can consume as much annual electricity as Washington, D.C.",
+        "An AI data center campus can be built in less than two years."
+      ],
+      "whyItMatters": "It illustrates the rapid deployment timeline and extreme electricity consumption of gigawatt-scale AI data center campuses.",
+      "sourceName": "PJM Inside Lines",
+      "sourceUrl": "https://insidelines.pjm.com/america-cant-delay-its-way-out-of-an-electricity-shortage/",
+      "documentId": "",
+      "sources": [
+        {
+          "url": "https://insidelines.pjm.com/america-cant-delay-its-way-out-of-an-electricity-shortage/",
+          "label": "PJM Inside Lines",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "ai_generated",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "pjm",
+        "ai-data-center",
+        "electricity-demand",
+        "infrastructure"
+      ]
     },
     {
       "id": "evt-2026-12-09-pjm-2029-30-bra-opens",
@@ -67,7 +164,53 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 93,
-      "tags": ["pjm", "capacity-auction", "base-residual-auction"]
+      "tags": [
+        "pjm",
+        "capacity-auction",
+        "base-residual-auction"
+      ]
+    },
+    {
+      "id": "evt-2026-12-07-other-ercot-ready-to-energize-batch-zero-l",
+      "docketId": "ercot-llwg-pgrr145-batch-zero",
+      "title": "ERCOT Ready to Energize Batch Zero Loads - RTO Insider",
+      "publishedDate": "2026-12-07",
+      "updatedAt": "2026-12-10",
+      "firstSeen": "2026-12-10T15:11:42Z",
+      "ingestedAt": "2026-12-10T15:11:42Z",
+      "status": "active",
+      "agency": "Other",
+      "jurisdiction": "Texas / ERCOT",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "medium",
+      "summary": "News coverage reports that ERCOT is ready to energize Batch Zero loads, according to RTO Insider. The publication highlights ongoing developments regarding large-load interconnections within the ERCOT market framework.",
+      "keyTakeaways": [
+        "ERCOT is reported ready to energize Batch Zero loads.",
+        "The update is covered by RTO Insider."
+      ],
+      "whyItMatters": "It tracks the operational progress of ERCOT's Batch Zero large-load connections in Texas.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMifEFVX3lxTE1sU1hCTFZqYVp5d1pHOHpWVk9HbjlpTkNEWDQ0ZWdYMDBGaVM2azV6bFFlSTFRQzlpYWVCNEJMWTM1SEZNbU1xd3FsNkxEblg0bDc3LVlrWDY5LUdQNXQ4Q1o5X3dYWXFmby1ObENMSF9GcGZKdXB5OUdnZkE?oc=5",
+      "documentId": "",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE1sU1hCTFZqYVp5d1pHOHpWVk9HbjlpTkNEWDQ0ZWdYMDBGaVM2azV6bFFlSTFRQzlpYWVCNEJMWTM1SEZNbU1xd3FsNkxEblg0bDc3LVlrWDY5LUdQNXQ4Q1o5X3dYWXFmby1ObENMSF9GcGZKdXB5OUdnZkE?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "ercot",
+        "batch-zero",
+        "large-load",
+        "texas-power"
+      ]
     },
     {
       "id": "evt-2026-12-02-puco-26-1227-curtailment-coi",
@@ -104,7 +247,12 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 88,
-      "tags": ["ohio", "curtailment", "puco", "large-load"]
+      "tags": [
+        "ohio",
+        "curtailment",
+        "puco",
+        "large-load"
+      ]
     },
     {
       "id": "evt-2026-11-25-polymarket-ornn-curve-live",
@@ -146,7 +294,12 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 94,
-      "tags": ["polymarket", "ornn", "compute-futures", "gpu-indices"]
+      "tags": [
+        "polymarket",
+        "ornn",
+        "compute-futures",
+        "gpu-indices"
+      ]
     },
     {
       "id": "evt-2026-11-04-nymex-gpu-futures-review-extended",
@@ -188,7 +341,12 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 100,
-      "tags": ["nymex", "silicon-data", "reg-40-3", "compute-futures"]
+      "tags": [
+        "nymex",
+        "silicon-data",
+        "reg-40-3",
+        "compute-futures"
+      ]
     },
     {
       "id": "evt-2026-10-21-nerc-rd26-7-petition",
@@ -225,7 +383,12 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 95,
-      "tags": ["nerc", "computational-load", "rd26-7", "reliability"]
+      "tags": [
+        "nerc",
+        "computational-load",
+        "rd26-7",
+        "reliability"
+      ]
     },
     {
       "id": "evt-2026-10-20-cftc-compute-rfc-comments-close",
@@ -267,7 +430,11 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 95,
-      "tags": ["compute-futures", "benchmarks", "rfc"]
+      "tags": [
+        "compute-futures",
+        "benchmarks",
+        "rfc"
+      ]
     },
     {
       "id": "evt-2026-10-09-ferc-er26-3515-pjm-iras-registry",
@@ -304,44 +471,12 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 96,
-      "tags": ["pjm", "iras", "large-load-registry", "er26-3515"]
-    },
-    {
-      "id": "evt-2026-09-29-ferc-er26-3380-pjm-backstop",
-      "docketId": "ferc-er26-3380-pjm-backstop",
-      "title": "FERC Accepts & Suspends PJM Reliability Backstop Procurement (ER26-3380 / EL26-108)",
-      "publishedDate": "2026-09-29",
-      "updatedAt": "2026-12-10",
-      "firstSeen": "2026-12-10T00:00:00Z",
-      "ingestedAt": "2026-12-10T00:00:00Z",
-      "status": "active",
-      "agency": "FERC",
-      "jurisdiction": "Federal / PJM",
-      "sector": "power",
-      "crossMarket": false,
-      "eventType": "Commission Order",
-      "impact": "high",
-      "summary": "FERC accepted and suspended PJM's Reliability Backstop Procurement filing on Sep 29, 2026, setting an effective date of Feb 28, 2027 and opening Section 206 proceeding EL26-108.",
-      "keyTakeaways": [
-        "Sets Feb 28, 2027 effective date for PJM's Reliability Backstop Procurement tariff.",
-        "Initiates companion FPA Section 206 proceeding EL26-108."
-      ],
-      "whyItMatters": "Establishes a Feb 28, 2027 effective date for PJM's backstop reliability procurement framework.",
-      "sourceName": "FERC Order (ER26-3380-000)",
-      "sourceUrl": "https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929-er26-3380-000.pdf",
-      "documentId": "",
-      "sources": [
-        {
-          "url": "https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929-er26-3380-000.pdf",
-          "label": "FERC Order (Sep 29, 2026)",
-          "documentId": ""
-        }
-      ],
-      "reviewStatus": "needs_review",
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "relevanceScore": 95,
-      "tags": ["pjm", "reliability-backstop", "er26-3380", "el26-108"]
+      "tags": [
+        "pjm",
+        "iras",
+        "large-load-registry",
+        "er26-3515"
+      ]
     },
     {
       "id": "evt-2026-09-29-ice-ornn-compute-futures-notice",
@@ -378,13 +513,18 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 94,
-      "tags": ["ice", "ornn", "ocpi", "compute-futures"]
+      "tags": [
+        "ice",
+        "ornn",
+        "ocpi",
+        "compute-futures"
+      ]
     },
     {
-      "id": "evt-2026-09-21-ferc-el26-67-001-rehearing-dismissed",
-      "docketId": "ferc-el26-67-six-rto-large-load-show-cause",
-      "title": "FERC Dismisses Rehearing in PJM Large-Load Show Cause (EL26-67-001); Answers Due Dec 16",
-      "publishedDate": "2026-09-21",
+      "id": "evt-2026-09-29-ferc-er26-3380-pjm-backstop",
+      "docketId": "ferc-er26-3380-pjm-backstop",
+      "title": "FERC Accepts & Suspends PJM Reliability Backstop Procurement (ER26-3380 / EL26-108)",
+      "publishedDate": "2026-09-29",
       "updatedAt": "2026-12-10",
       "firstSeen": "2026-12-10T00:00:00Z",
       "ingestedAt": "2026-12-10T00:00:00Z",
@@ -394,28 +534,33 @@
       "sector": "power",
       "crossMarket": false,
       "eventType": "Commission Order",
-      "impact": "medium",
-      "summary": "On Sep 21, 2026, FERC issued order EL26-67-001 dismissing rehearing in the PJM large-load show cause proceeding; FERC moved PJM's responses to Nov 16, 2026 with answers due Dec 16, 2026.",
+      "impact": "high",
+      "summary": "FERC accepted and suspended PJM's Reliability Backstop Procurement filing on Sep 29, 2026, setting an effective date of Feb 28, 2027 and opening Section 206 proceeding EL26-108.",
       "keyTakeaways": [
-        "Dismissed rehearing requests on the Jun 18, 2026 show cause order in EL26-67.",
-        "Moved PJM's responses to Nov 16, 2026 and set answers due Dec 16, 2026."
+        "Sets Feb 28, 2027 effective date for PJM's Reliability Backstop Procurement tariff.",
+        "Initiates companion FPA Section 206 proceeding EL26-108."
       ],
-      "whyItMatters": "Sets the Dec 16, 2026 answer deadline in FERC's Section 206 PJM large-load proceeding.",
-      "sourceName": "FERC Order EL26-67-001 (PJM)",
-      "sourceUrl": "https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-el26-67-001.pdf",
+      "whyItMatters": "Establishes a Feb 28, 2027 effective date for PJM's backstop reliability procurement framework.",
+      "sourceName": "FERC Order (ER26-3380-000)",
+      "sourceUrl": "https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929-er26-3380-000.pdf",
       "documentId": "",
       "sources": [
         {
-          "url": "https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-el26-67-001.pdf",
-          "label": "FERC Order EL26-67-001 (Sep 21, 2026)",
+          "url": "https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929-er26-3380-000.pdf",
+          "label": "FERC Order (Sep 29, 2026)",
           "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "relevanceScore": 91,
-      "tags": ["pjm", "el26-67", "large-load", "show-cause"]
+      "relevanceScore": 95,
+      "tags": [
+        "pjm",
+        "reliability-backstop",
+        "er26-3380",
+        "el26-108"
+      ]
     },
     {
       "id": "evt-2026-09-21-tceq-permit-pause-resumption",
@@ -452,7 +597,54 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 84,
-      "tags": ["texas", "tceq", "permitting", "large-load"]
+      "tags": [
+        "texas",
+        "tceq",
+        "permitting",
+        "large-load"
+      ]
+    },
+    {
+      "id": "evt-2026-09-21-ferc-el26-67-001-rehearing-dismissed",
+      "docketId": "ferc-el26-67-six-rto-large-load-show-cause",
+      "title": "FERC Dismisses Rehearing in PJM Large-Load Show Cause (EL26-67-001); Answers Due Dec 16",
+      "publishedDate": "2026-09-21",
+      "updatedAt": "2026-12-10",
+      "firstSeen": "2026-12-10T00:00:00Z",
+      "ingestedAt": "2026-12-10T00:00:00Z",
+      "status": "active",
+      "agency": "FERC",
+      "jurisdiction": "Federal / PJM",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "Commission Order",
+      "impact": "medium",
+      "summary": "On Sep 21, 2026, FERC issued order EL26-67-001 dismissing rehearing in the PJM large-load show cause proceeding; FERC moved PJM's responses to Nov 16, 2026 with answers due Dec 16, 2026.",
+      "keyTakeaways": [
+        "Dismissed rehearing requests on the Jun 18, 2026 show cause order in EL26-67.",
+        "Moved PJM's responses to Nov 16, 2026 and set answers due Dec 16, 2026."
+      ],
+      "whyItMatters": "Sets the Dec 16, 2026 answer deadline in FERC's Section 206 PJM large-load proceeding.",
+      "sourceName": "FERC Order EL26-67-001 (PJM)",
+      "sourceUrl": "https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-el26-67-001.pdf",
+      "documentId": "",
+      "sources": [
+        {
+          "url": "https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-el26-67-001.pdf",
+          "label": "FERC Order EL26-67-001 (Sep 21, 2026)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 91,
+      "tags": [
+        "pjm",
+        "el26-67",
+        "large-load",
+        "show-cause"
+      ]
     },
     {
       "id": "evt-2026-09-18-puct-58481-sb6-final-rule",
@@ -494,7 +686,12 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 97,
-      "tags": ["ercot", "large-load", "financial-security", "sb6"]
+      "tags": [
+        "ercot",
+        "large-load",
+        "financial-security",
+        "sb6"
+      ]
     },
     {
       "id": "evt-2026-09-03-nodal-compute-desk-futures",
@@ -531,7 +728,11 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 92,
-      "tags": ["nodal", "compute-desk", "compute-futures"]
+      "tags": [
+        "nodal",
+        "compute-desk",
+        "compute-futures"
+      ]
     },
     {
       "id": "evt-2026-08-21-cftc-compute-rfc-published",
@@ -568,7 +769,11 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 100,
-      "tags": ["compute-futures", "rfc", "benchmarks"]
+      "tags": [
+        "compute-futures",
+        "rfc",
+        "benchmarks"
+      ]
     },
     {
       "id": "evt-2026-08-11-nymex-silicon-data-futures-filed",
@@ -610,7 +815,12 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 99,
-      "tags": ["nymex", "silicon-data", "reg-40-3", "compute-futures"]
+      "tags": [
+        "nymex",
+        "silicon-data",
+        "reg-40-3",
+        "compute-futures"
+      ]
     },
     {
       "id": "evt-2026-08-05-puco-sso-180-day-return-order",
@@ -647,7 +857,11 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 86,
-      "tags": ["ohio", "sso", "large-load-tariff"]
+      "tags": [
+        "ohio",
+        "sso",
+        "large-load-tariff"
+      ]
     },
     {
       "id": "evt-2026-08-03-tx-gov-abbott-audit-directive",
@@ -684,7 +898,12 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 87,
-      "tags": ["texas", "ercot", "audit", "large-load"]
+      "tags": [
+        "texas",
+        "ercot",
+        "audit",
+        "large-load"
+      ]
     },
     {
       "id": "evt-2026-07-31-va-scc-rider-t1-ciac-order",
@@ -721,7 +940,12 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 91,
-      "tags": ["virginia", "rider-t-1", "ciac", "transmission"]
+      "tags": [
+        "virginia",
+        "rider-t-1",
+        "ciac",
+        "transmission"
+      ]
     },
     {
       "id": "evt-2026-07-14-pjm-2028-29-bra-cap-shortfall",
@@ -758,12 +982,16 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 95,
-      "tags": ["pjm", "capacity-auction", "resource-adequacy"]
+      "tags": [
+        "pjm",
+        "capacity-auction",
+        "resource-adequacy"
+      ]
     },
     {
       "id": "evt-2026-06-18-ferc-six-rto-large-load-show-cause",
       "docketId": "ferc-el26-67-six-rto-large-load-show-cause",
-      "title": "FERC Issues FPA §206 Large-Load Show Cause Orders to All Six RTOs/ISOs (EL26-67 to EL26-72)",
+      "title": "FERC Issues FPA \u00a7206 Large-Load Show Cause Orders to All Six RTOs/ISOs (EL26-67 to EL26-72)",
       "publishedDate": "2026-06-18",
       "updatedAt": "2026-12-10",
       "firstSeen": "2026-12-10T00:00:00Z",
@@ -795,7 +1023,12 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 99,
-      "tags": ["large-load", "show-cause", "rm26-4", "el26-67"]
+      "tags": [
+        "large-load",
+        "show-cause",
+        "rm26-4",
+        "el26-67"
+      ]
     },
     {
       "id": "evt-2026-06-18-ferc-el25-49-002-rehearing-compliance",
@@ -837,7 +1070,12 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 96,
-      "tags": ["co-location", "pjm", "el25-49", "behind-the-meter"]
+      "tags": [
+        "co-location",
+        "pjm",
+        "el25-49",
+        "behind-the-meter"
+      ]
     },
     {
       "id": "evt-2026-05-13-pa-puc-model-tariff-final-order",
@@ -874,44 +1112,11 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 89,
-      "tags": ["pennsylvania", "large-load-tariff", "model-tariff"]
-    },
-    {
-      "id": "evt-2026-04-16-ferc-er26-1088-pjm-colocation",
-      "docketId": "ferc-el25-49-pjm-colocation",
-      "title": "FERC Issues Order in PJM Co-Location Tariff Docket ER26-1088",
-      "publishedDate": "2026-04-16",
-      "updatedAt": "2026-12-10",
-      "firstSeen": "2026-12-10T00:00:00Z",
-      "ingestedAt": "2026-12-10T00:00:00Z",
-      "status": "active",
-      "agency": "FERC",
-      "jurisdiction": "Federal / PJM",
-      "sector": "power",
-      "crossMarket": false,
-      "eventType": "Commission Order",
-      "impact": "low",
-      "summary": "FERC issued an order on Apr 16, 2026 in companion PJM co-location docket ER26-1088.",
-      "keyTakeaways": [
-        "Intermediate order between the Dec 18, 2025 show cause order and the Jun 18, 2026 order in EL25-49-002.",
-        "Addressed PJM's co-location tariff filings in ER26-1088."
-      ],
-      "whyItMatters": "Intermediate FERC order in PJM's co-location compliance sequence.",
-      "sourceName": "Willkie",
-      "sourceUrl": "https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates",
-      "documentId": "",
-      "sources": [
-        {
-          "url": "https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates",
-          "label": "Willkie (Jul 2026)",
-          "documentId": ""
-        }
-      ],
-      "reviewStatus": "needs_review",
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "relevanceScore": 85,
-      "tags": ["co-location", "pjm", "er26-1088", "el25-49"]
+      "tags": [
+        "pennsylvania",
+        "large-load-tariff",
+        "model-tariff"
+      ]
     },
     {
       "id": "evt-2026-04-16-nerc-level-3-alert-large-loads",
@@ -948,7 +1153,53 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 90,
-      "tags": ["nerc", "computational-load", "reliability"]
+      "tags": [
+        "nerc",
+        "computational-load",
+        "reliability"
+      ]
+    },
+    {
+      "id": "evt-2026-04-16-ferc-er26-1088-pjm-colocation",
+      "docketId": "ferc-el25-49-pjm-colocation",
+      "title": "FERC Issues Order in PJM Co-Location Tariff Docket ER26-1088",
+      "publishedDate": "2026-04-16",
+      "updatedAt": "2026-12-10",
+      "firstSeen": "2026-12-10T00:00:00Z",
+      "ingestedAt": "2026-12-10T00:00:00Z",
+      "status": "active",
+      "agency": "FERC",
+      "jurisdiction": "Federal / PJM",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "Commission Order",
+      "impact": "low",
+      "summary": "FERC issued an order on Apr 16, 2026 in companion PJM co-location docket ER26-1088.",
+      "keyTakeaways": [
+        "Intermediate order between the Dec 18, 2025 show cause order and the Jun 18, 2026 order in EL25-49-002.",
+        "Addressed PJM's co-location tariff filings in ER26-1088."
+      ],
+      "whyItMatters": "Intermediate FERC order in PJM's co-location compliance sequence.",
+      "sourceName": "Willkie",
+      "sourceUrl": "https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates",
+      "documentId": "",
+      "sources": [
+        {
+          "url": "https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates",
+          "label": "Willkie (Jul 2026)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "co-location",
+        "pjm",
+        "er26-1088",
+        "el25-49"
+      ]
     },
     {
       "id": "evt-2026-01-16-wh-pjm-governors-principles",
@@ -985,7 +1236,11 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 84,
-      "tags": ["pjm", "policy-statement", "reliability-backstop"]
+      "tags": [
+        "pjm",
+        "policy-statement",
+        "reliability-backstop"
+      ]
     },
     {
       "id": "evt-2026-01-14-ferc-er26-247-spp-hill-accepted",
@@ -1022,7 +1277,12 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 86,
-      "tags": ["spp", "large-load", "interconnection", "er26-247"]
+      "tags": [
+        "spp",
+        "large-load",
+        "interconnection",
+        "er26-247"
+      ]
     },
     {
       "id": "evt-2025-12-19-ga-psc-georgia-power-capacity",
@@ -1059,7 +1319,11 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 84,
-      "tags": ["georgia", "irp", "large-load-tariff"]
+      "tags": [
+        "georgia",
+        "irp",
+        "large-load-tariff"
+      ]
     },
     {
       "id": "evt-2025-12-18-ferc-el25-49-show-cause-order",
@@ -1096,7 +1360,12 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 96,
-      "tags": ["co-location", "pjm", "el25-49", "behind-the-meter"]
+      "tags": [
+        "co-location",
+        "pjm",
+        "el25-49",
+        "behind-the-meter"
+      ]
     },
     {
       "id": "evt-2025-11-25-va-scc-gs5-final-order",
@@ -1133,7 +1402,12 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 93,
-      "tags": ["virginia", "gs-5", "large-load-tariff", "minimum-demand"]
+      "tags": [
+        "virginia",
+        "gs-5",
+        "large-load-tariff",
+        "minimum-demand"
+      ]
     },
     {
       "id": "evt-2025-07-09-puco-aep-ohio-tariff-order",
@@ -1175,7 +1449,11 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 93,
-      "tags": ["ohio", "large-load-tariff", "minimum-demand"]
+      "tags": [
+        "ohio",
+        "large-load-tariff",
+        "minimum-demand"
+      ]
     },
     {
       "id": "evt-2025-02-20-ferc-el25-49-initial-show-cause",
@@ -1212,7 +1490,12 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 90,
-      "tags": ["co-location", "pjm", "el25-49", "show-cause"]
+      "tags": [
+        "co-location",
+        "pjm",
+        "el25-49",
+        "show-cause"
+      ]
     },
     {
       "id": "evt-2025-02-19-iurc-46097-indiana-im-settlement",
@@ -1249,7 +1532,11 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 84,
-      "tags": ["indiana", "large-load-tariff", "iurc"]
+      "tags": [
+        "indiana",
+        "large-load-tariff",
+        "iurc"
+      ]
     },
     {
       "id": "evt-2025-01-23-ga-psc-55378-large-load-rule",
@@ -1286,7 +1573,11 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 87,
-      "tags": ["georgia", "large-load-tariff", "minimum-billing"]
+      "tags": [
+        "georgia",
+        "large-load-tariff",
+        "minimum-billing"
+      ]
     }
   ]
 }

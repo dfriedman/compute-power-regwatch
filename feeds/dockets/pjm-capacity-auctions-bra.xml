@@ -5,8 +5,28 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>PJM Capacity Auctions (2028/29 BRA Shortfall &amp; 2029/30 BRA)</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 10 Dec 2026 14:04:20 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 15:13:21 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/pjm-capacity-auctions-bra.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[PJM] PJM Capacity Auction for 2029/2030 Delivery Year Opens</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/pjm-capacity-auctions-bra</link>
+      <guid isPermaLink="false">evt-2026-12-09-pjm-pjm-capacity-auction-for-2029-2030-d</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>PJM Interconnection opened the bidding window for its capacity auction covering the June 2029 to May 2030 Delivery Year on December 9, 2026. The bidding window is scheduled to close on December 15, 2026, with auction results reported on December 22, 2026. PJM operates this capacity market through the Reliability Pricing Model to secure appropriate resources.
+
+Key Takeaways:
+- PJM opened the bidding window for the 2029/2030 Delivery Year capacity auction on December 9, 2026.
+- The bidding window closes on December 15, 2026, and results will be reported on December 22, 2026.
+- PJM utilizes the Reliability Pricing Model to secure capacity resources.
+
+Why It Matters: The opening of the PJM capacity auction for the 2029/2030 Delivery Year dictates resource procurement timelines and impacts reliability pricing for grid participants in the PJM region.
+
+Status: AI summary (unreviewed)
+Source (PJM Inside Lines): https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[PJM] PJM 2029/30 Base Residual Auction Window Opens</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/pjm-capacity-auctions-bra</link>
