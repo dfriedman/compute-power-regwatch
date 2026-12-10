@@ -165,7 +165,7 @@
     {
       "id": "cftc-dcm-product-filings",
       "type": "html_list",
-      "enabled": true,
+      "enabled": false,
       "agency": "CFTC",
       "jurisdiction": "Federal (US)",
       "hintSector": "compute",
@@ -173,12 +173,12 @@
       "baseUrl": "https://www.cftc.gov",
       "linkPattern": "/filings/|TradingOrganizationProducts",
       "sourceName": "CFTC DCM Product Filings",
-      "description": "CFTC Designated Contract Market product filings and Reg. 40.3 / Part 40 submissions."
+      "description": "Disabled pending HTML/table endpoint inspection (returned empty_parse on live runner)."
     },
     {
       "id": "cftc-org-rules",
       "type": "html_list",
-      "enabled": true,
+      "enabled": false,
       "agency": "CFTC",
       "jurisdiction": "Federal (US)",
       "hintSector": "compute",
@@ -186,19 +186,19 @@
       "baseUrl": "https://www.cftc.gov",
       "linkPattern": "/filings/",
       "sourceName": "CFTC Organization Rule Filings",
-      "description": "CFTC registered-entity rule filings and review extensions."
+      "description": "Disabled pending verified CFTC URL (returned HTTP 404 on live runner)."
     },
     {
       "id": "ferc-news-html",
       "type": "ferc_news",
-      "enabled": true,
+      "enabled": false,
       "agency": "FERC",
       "jurisdiction": "Federal (US)",
       "hintSector": "power",
       "url": "https://www.ferc.gov/news-events/news",
       "baseUrl": "https://www.ferc.gov",
       "sourceName": "FERC News Releases",
-      "description": "Official FERC news releases parsed strictly from /news-events/news/ items with published dates."
+      "description": "Disabled on GitHub Actions runners (ferc.gov returns HTTP 403 WAF block to datacenter IPs; Federal Register FERC collectors remain active)."
     },
     {
       "id": "pjm-rss-news",

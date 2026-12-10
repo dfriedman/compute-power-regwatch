@@ -50,6 +50,6 @@ python -m http.server 8000
 4. **Optional Variables (`Settings -> Secrets and variables -> Actions -> Variables`):**
    - `PUBLISH_MODE`: defaults to `pull_request` (single long-lived branch `auto/regwatch-pending`). Set to `auto_commit` only if you want direct pushes to `main`.
    - `LLM_PROVIDER`: `gemini` (default), `openai`, or `anthropic`.
-   - `GEMINI_MODEL` / `OPENAI_MODEL` / `ANTHROPIC_MODEL`: model overrides.
+   - `GEMINI_MODEL` / `OPENAI_MODEL` / `ANTHROPIC_MODEL`: model overrides (defaults to `gemini-3.5-flash-lite`).
 5. **Automated Failure Alerts:**
    - The workflow ensures the `pipeline-alert` label exists and opens or comments on a single open alert issue if an LLM outage occurs, more than half the collectors fail, any collector hits 3 consecutive failures, or the job crashes.
