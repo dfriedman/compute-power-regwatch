@@ -662,8 +662,11 @@ export function renderAboutView(meta, changelogEntries) {
   );
   const subP = el("p");
   subP.appendChild(document.createTextNode("Weekly analysis: "));
-  subP.appendChild(safeExternalLink("{{SUBSTACK_URL}}", "Buy the Rumor; Sell the News ↗"));
-  subP.appendChild(document.createTextNode(" · Contact: {{CONTACT_EMAIL}}"));
+  subP.appendChild(safeExternalLink("https://davefriedman.substack.com", "Buy the Rumor; Sell the News ↗"));
+  subP.appendChild(document.createTextNode(" · Contact: "));
+  const mailLink = el("a", "", "dave@davefriedman.co");
+  mailLink.href = "mailto:dave@davefriedman.co";
+  subP.appendChild(mailLink);
   bioCard.appendChild(subP);
   grid.appendChild(bioCard);
 
@@ -778,13 +781,17 @@ export function renderAboutView(meta, changelogEntries) {
   const clSec = el("section", "matrix-section");
   clSec.id = "changelog";
   clSec.appendChild(el("h3", "section-heading", "Corrections Policy & Public Changelog"));
-  clSec.appendChild(
-    el(
-      "p",
-      "matrix-intro",
-      "Material factual errors, date corrections, and retractions are logged below with previous wording struck through. To report an error, email {{CONTACT_EMAIL}}."
+  const clIntro = el("p", "matrix-intro");
+  clIntro.appendChild(
+    document.createTextNode(
+      "Material factual errors, date corrections, and retractions are logged below with previous wording struck through. To report an error, email "
     )
   );
+  const errMail = el("a", "", "dave@davefriedman.co");
+  errMail.href = "mailto:dave@davefriedman.co";
+  clIntro.appendChild(errMail);
+  clIntro.appendChild(document.createTextNode("."));
+  clSec.appendChild(clIntro);
   if (!changelogEntries || !changelogEntries.length) {
     clSec.appendChild(renderEmpty("No changelog entries recorded yet."));
   } else {
