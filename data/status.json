@@ -1,5 +1,76 @@
 {
   "schemaVersion": "2.0",
-  "lastPipelineRun": null,
-  "collectorHealth": {}
+  "lastPipelineRun": "2026-12-10T15:11:42Z",
+  "collectorHealth": {
+    "federal-register-cftc": {
+      "status": "ok",
+      "lastSuccess": "2026-12-10T15:11:42Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 2
+    },
+    "federal-register-ferc": {
+      "status": "ok",
+      "lastSuccess": "2026-12-10T15:11:42Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 0
+    },
+    "federal-register-docket-search": {
+      "status": "ok",
+      "lastSuccess": "2026-12-10T15:11:42Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 0
+    },
+    "regulations-gov-cftc": {
+      "status": "skipped (no API key)",
+      "lastSuccess": null,
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 0
+    },
+    "cftc-press-rss": {
+      "status": "ok",
+      "lastSuccess": "2026-12-10T15:11:42Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 1
+    },
+    "cftc-dcm-product-filings": {
+      "status": "disabled",
+      "lastSuccess": null,
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 0
+    },
+    "cftc-org-rules": {
+      "status": "disabled",
+      "lastSuccess": null,
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 0
+    },
+    "ferc-news-html": {
+      "status": "disabled",
+      "lastSuccess": null,
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 0
+    },
+    "pjm-rss-news": {
+      "status": "ok",
+      "lastSuccess": "2026-12-10T15:11:42Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 2
+    },
+    "news-monitor": {
+      "status": "ok",
+      "lastSuccess": "2026-12-10T15:11:42Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 16
+    }
+  }
 }
