@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US regulatory tracker covering compute derivatives (CFTC) and related power markets (FERC, NERC, ERCOT, PJM, SPP, key PUCs).</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 10 Dec 2026 14:04:20 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 15:23:45 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/all.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[ERCOT/PUCT] ERCOT Scheduled to File Large-Load Audit Reports with PUCT</title>
@@ -22,6 +22,27 @@ Key Takeaways:
 Why It Matters: Audit findings are scheduled for review at the PUCT open meeting on Dec 17, 2026.
 
 Status: Unverified
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMimAFBVV95cUxQRjFQR0tERDhDZTdNSi1LcjZ1Nk9pWlRJMTAwRC0wcnR3OXRJQW5pWWlaa0FUREd1WXJiYktjd2RvbEpXaEJXaE1TZ0lqTFFWN3ZYeDNURFJpTXdNOGlwNGRablRYYURnZjhXcVpSRVAxMnpTdjluQzJwemdxeXFkZlJBNi0ydUtYZVJRUDE3OUpfdVlyTGZpVg?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[PJM] America Can’t Delay Its Way Out of an Electricity Shortage</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-09-pjm-america-can-t-delay-its-way-out-of-a</link>
+      <guid isPermaLink="false">evt-2026-12-09-pjm-america-can-t-delay-its-way-out-of-a</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>PJM Inside Lines published a press release on December 9, 2026, stating that a single artificial intelligence data center campus can require a gigawatt of power. Operating continuously at full capacity, such a facility consumes annual electricity comparable to Washington, D.C., and can be constructed in less than two years.
+
+Key Takeaways:
+- A single AI data center campus can require up to a gigawatt of power.
+- Operating around the clock, one campus can consume as much annual electricity as Washington, D.C.
+- An AI data center campus can be built in less than two years.
+
+Why It Matters: It illustrates the rapid deployment timeline and extreme electricity consumption of gigawatt-scale AI data center campuses.
+
+Status: AI summary (unreviewed)
+Source (PJM Inside Lines): https://insidelines.pjm.com/america-cant-delay-its-way-out-of-an-electricity-shortage/
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -31,16 +52,37 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
       <guid isPermaLink="false">evt-2026-12-09-pjm-2029-30-bra-opens</guid>
       <pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>PJM opened the 2029/30 Base Residual Auction (BRA) window on Dec 9, 2026 after the PJM Board declined consumer advocate requests to postpone.
+      <description>PJM opened the bidding window for the 2029/30 Base Residual Auction on Dec 9, 2026 (scheduled to close Dec 15, 2026, with results reported Dec 22, 2026) after the PJM Board declined consumer advocate requests to postpone.
 
 Key Takeaways:
+- Bidding window opened Dec 9, 2026, closes Dec 15, 2026, and results are scheduled for Dec 22, 2026 (PJM Inside Lines).
 - The PJM Board declined to postpone, stating that only FERC can delay the auction and that delay would disrupt the market; it said data-center cost allocation is for retail regulators.
-- Follows the Jul 14, 2026 2028/29 BRA that cleared at the $325/MW-day cap and finished 6,831 MW short of the reliability requirement.
+- Follows the Jul 14, 2026 2028/29 BRA that cleared at the /MW-day cap and finished 6,831 MW short of the reliability requirement.
 
 Why It Matters: Proceeds with the 2029/30 capacity auction schedule across PJM while leaving retail cost-allocation questions to state regulators.
 
 Status: Unverified
-Source (PJM Board Response Letter): https://www.pjm.com/-/media/DotCom/about-pjm/who-we-are/public-disclosures/2026/20261125-board-response-to-the-consumer-advocates-letter-urging-postponement-of-upcoming-bra.pdf
+Source (PJM Inside Lines): https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/
+Also reported by: PJM Board Response Letter (Nov 25, 2026): https://www.pjm.com/-/media/DotCom/about-pjm/who-we-are/public-disclosures/2026/20261125-board-response-to-the-consumer-advocates-letter-urging-postponement-of-upcoming-bra.pdf
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] ERCOT Ready to Energize Batch Zero Loads - RTO Insider</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ercot-llwg-pgrr145-batch-zero</link>
+      <guid isPermaLink="false">evt-2026-12-07-other-ercot-ready-to-energize-batch-zero-l</guid>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>News coverage reports that ERCOT is ready to energize Batch Zero loads, according to RTO Insider. The publication highlights ongoing developments regarding large-load interconnections within the ERCOT market framework.
+
+Key Takeaways:
+- ERCOT is reported ready to energize Batch Zero loads.
+- The update is covered by RTO Insider.
+
+Why It Matters: It tracks the operational progress of ERCOT's Batch Zero large-load connections in Texas.
+
+Status: Unverified
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMifEFVX3lxTE1sU1hCTFZqYVp5d1pHOHpWVk9HbjlpTkNEWDQ0ZWdYMDBGaVM2azV6bFFlSTFRQzlpYWVCNEJMWTM1SEZNbU1xd3FsNkxEblg0bDc3LVlrWDY5LUdQNXQ4Q1o5X3dYWXFmby1ObENMSF9GcGZKdXB5OUdnZkE?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
