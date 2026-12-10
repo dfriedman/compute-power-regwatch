@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US regulatory tracker covering compute derivatives (CFTC) and related power markets (FERC, NERC, ERCOT, PJM, SPP, key PUCs).</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 10 Dec 2026 15:13:21 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 15:23:45 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/all.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[ERCOT/PUCT] ERCOT Scheduled to File Large-Load Audit Reports with PUCT</title>
@@ -27,28 +27,8 @@ Also reported by: News (secondary): https://news.google.com/rss/articles/CBMimAF
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
-      <title>[PJM] PJM Capacity Auction for 2029/2030 Delivery Year Opens</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/pjm-capacity-auctions-bra</link>
-      <guid isPermaLink="false">evt-2026-12-09-pjm-pjm-capacity-auction-for-2029-2030-d</guid>
-      <pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>PJM Interconnection opened the bidding window for its capacity auction covering the June 2029 to May 2030 Delivery Year on December 9, 2026. The bidding window is scheduled to close on December 15, 2026, with auction results reported on December 22, 2026. PJM operates this capacity market through the Reliability Pricing Model to secure appropriate resources.
-
-Key Takeaways:
-- PJM opened the bidding window for the 2029/2030 Delivery Year capacity auction on December 9, 2026.
-- The bidding window closes on December 15, 2026, and results will be reported on December 22, 2026.
-- PJM utilizes the Reliability Pricing Model to secure capacity resources.
-
-Why It Matters: The opening of the PJM capacity auction for the 2029/2030 Delivery Year dictates resource procurement timelines and impacts reliability pricing for grid participants in the PJM region.
-
-Status: AI summary (unreviewed)
-Source (PJM Inside Lines): https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
       <title>[PJM] America Can’t Delay Its Way Out of an Electricity Shortage</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er26-3380-pjm-backstop</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-09-pjm-america-can-t-delay-its-way-out-of-a</link>
       <guid isPermaLink="false">evt-2026-12-09-pjm-america-can-t-delay-its-way-out-of-a</guid>
       <pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -72,16 +52,18 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
       <guid isPermaLink="false">evt-2026-12-09-pjm-2029-30-bra-opens</guid>
       <pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>PJM opened the 2029/30 Base Residual Auction (BRA) window on Dec 9, 2026 after the PJM Board declined consumer advocate requests to postpone.
+      <description>PJM opened the bidding window for the 2029/30 Base Residual Auction on Dec 9, 2026 (scheduled to close Dec 15, 2026, with results reported Dec 22, 2026) after the PJM Board declined consumer advocate requests to postpone.
 
 Key Takeaways:
+- Bidding window opened Dec 9, 2026, closes Dec 15, 2026, and results are scheduled for Dec 22, 2026 (PJM Inside Lines).
 - The PJM Board declined to postpone, stating that only FERC can delay the auction and that delay would disrupt the market; it said data-center cost allocation is for retail regulators.
-- Follows the Jul 14, 2026 2028/29 BRA that cleared at the $325/MW-day cap and finished 6,831 MW short of the reliability requirement.
+- Follows the Jul 14, 2026 2028/29 BRA that cleared at the /MW-day cap and finished 6,831 MW short of the reliability requirement.
 
 Why It Matters: Proceeds with the 2029/30 capacity auction schedule across PJM while leaving retail cost-allocation questions to state regulators.
 
 Status: Unverified
-Source (PJM Board Response Letter): https://www.pjm.com/-/media/DotCom/about-pjm/who-we-are/public-disclosures/2026/20261125-board-response-to-the-consumer-advocates-letter-urging-postponement-of-upcoming-bra.pdf
+Source (PJM Inside Lines): https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/
+Also reported by: PJM Board Response Letter (Nov 25, 2026): https://www.pjm.com/-/media/DotCom/about-pjm/who-we-are/public-disclosures/2026/20261125-board-response-to-the-consumer-advocates-letter-urging-postponement-of-upcoming-bra.pdf
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

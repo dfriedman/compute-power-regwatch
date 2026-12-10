@@ -5,28 +5,8 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>PJM Reliability Backstop Procurement (ER26-3380 &amp; EL26-108)</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 10 Dec 2026 15:13:21 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 15:23:45 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ferc-er26-3380-pjm-backstop.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>[PJM] America Can’t Delay Its Way Out of an Electricity Shortage</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er26-3380-pjm-backstop</link>
-      <guid isPermaLink="false">evt-2026-12-09-pjm-america-can-t-delay-its-way-out-of-a</guid>
-      <pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>PJM Inside Lines published a press release on December 9, 2026, stating that a single artificial intelligence data center campus can require a gigawatt of power. Operating continuously at full capacity, such a facility consumes annual electricity comparable to Washington, D.C., and can be constructed in less than two years.
-
-Key Takeaways:
-- A single AI data center campus can require up to a gigawatt of power.
-- Operating around the clock, one campus can consume as much annual electricity as Washington, D.C.
-- An AI data center campus can be built in less than two years.
-
-Why It Matters: It illustrates the rapid deployment timeline and extreme electricity consumption of gigawatt-scale AI data center campuses.
-
-Status: AI summary (unreviewed)
-Source (PJM Inside Lines): https://insidelines.pjm.com/america-cant-delay-its-way-out-of-an-electricity-shortage/
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
     <item>
       <title>[FERC] FERC Accepts &amp; Suspends PJM Reliability Backstop Procurement (ER26-3380 / EL26-108)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er26-3380-pjm-backstop</link>

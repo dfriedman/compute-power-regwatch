@@ -44,51 +44,8 @@
       ]
     },
     {
-      "id": "evt-2026-12-09-pjm-pjm-capacity-auction-for-2029-2030-d",
-      "docketId": "pjm-capacity-auctions-bra",
-      "title": "PJM Capacity Auction for 2029/2030 Delivery Year Opens",
-      "publishedDate": "2026-12-09",
-      "updatedAt": "2026-12-10",
-      "firstSeen": "2026-12-10T15:11:42Z",
-      "ingestedAt": "2026-12-10T15:11:42Z",
-      "status": "active",
-      "agency": "PJM",
-      "jurisdiction": "PJM Interconnection",
-      "sector": "power",
-      "crossMarket": false,
-      "eventType": "Press Release",
-      "impact": "high",
-      "summary": "PJM Interconnection opened the bidding window for its capacity auction covering the June 2029 to May 2030 Delivery Year on December 9, 2026. The bidding window is scheduled to close on December 15, 2026, with auction results reported on December 22, 2026. PJM operates this capacity market through the Reliability Pricing Model to secure appropriate resources.",
-      "keyTakeaways": [
-        "PJM opened the bidding window for the 2029/2030 Delivery Year capacity auction on December 9, 2026.",
-        "The bidding window closes on December 15, 2026, and results will be reported on December 22, 2026.",
-        "PJM utilizes the Reliability Pricing Model to secure capacity resources."
-      ],
-      "whyItMatters": "The opening of the PJM capacity auction for the 2029/2030 Delivery Year dictates resource procurement timelines and impacts reliability pricing for grid participants in the PJM region.",
-      "sourceName": "PJM Inside Lines",
-      "sourceUrl": "https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/",
-      "documentId": "",
-      "sources": [
-        {
-          "url": "https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/",
-          "label": "PJM Inside Lines",
-          "documentId": ""
-        }
-      ],
-      "reviewStatus": "ai_generated",
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "relevanceScore": 85,
-      "tags": [
-        "pjm",
-        "capacity-auction",
-        "reliability-pricing-model",
-        "power-markets"
-      ]
-    },
-    {
       "id": "evt-2026-12-09-pjm-america-can-t-delay-its-way-out-of-a",
-      "docketId": "ferc-er26-3380-pjm-backstop",
+      "docketId": null,
       "title": "America Can\u2019t Delay Its Way Out of an Electricity Shortage",
       "publishedDate": "2026-12-09",
       "updatedAt": "2026-12-10",
@@ -100,7 +57,7 @@
       "sector": "power",
       "crossMarket": false,
       "eventType": "Press Release",
-      "impact": "high",
+      "impact": "low",
       "summary": "PJM Inside Lines published a press release on December 9, 2026, stating that a single artificial intelligence data center campus can require a gigawatt of power. Operating continuously at full capacity, such a facility consumes annual electricity comparable to Washington, D.C., and can be constructed in less than two years.",
       "keyTakeaways": [
         "A single AI data center campus can require up to a gigawatt of power.",
@@ -144,16 +101,22 @@
       "crossMarket": false,
       "eventType": "Agency Notice",
       "impact": "high",
-      "summary": "PJM opened the 2029/30 Base Residual Auction (BRA) window on Dec 9, 2026 after the PJM Board declined consumer advocate requests to postpone.",
+      "summary": "PJM opened the bidding window for the 2029/30 Base Residual Auction on Dec 9, 2026 (scheduled to close Dec 15, 2026, with results reported Dec 22, 2026) after the PJM Board declined consumer advocate requests to postpone.",
       "keyTakeaways": [
+        "Bidding window opened Dec 9, 2026, closes Dec 15, 2026, and results are scheduled for Dec 22, 2026 (PJM Inside Lines).",
         "The PJM Board declined to postpone, stating that only FERC can delay the auction and that delay would disrupt the market; it said data-center cost allocation is for retail regulators.",
-        "Follows the Jul 14, 2026 2028/29 BRA that cleared at the $325/MW-day cap and finished 6,831 MW short of the reliability requirement."
+        "Follows the Jul 14, 2026 2028/29 BRA that cleared at the /MW-day cap and finished 6,831 MW short of the reliability requirement."
       ],
       "whyItMatters": "Proceeds with the 2029/30 capacity auction schedule across PJM while leaving retail cost-allocation questions to state regulators.",
-      "sourceName": "PJM Board Response Letter",
-      "sourceUrl": "https://www.pjm.com/-/media/DotCom/about-pjm/who-we-are/public-disclosures/2026/20261125-board-response-to-the-consumer-advocates-letter-urging-postponement-of-upcoming-bra.pdf",
+      "sourceName": "PJM Inside Lines",
+      "sourceUrl": "https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/",
       "documentId": "",
       "sources": [
+        {
+          "url": "https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/",
+          "label": "PJM Inside Lines (Dec 9, 2026)",
+          "documentId": ""
+        },
         {
           "url": "https://www.pjm.com/-/media/DotCom/about-pjm/who-we-are/public-disclosures/2026/20261125-board-response-to-the-consumer-advocates-letter-urging-postponement-of-upcoming-bra.pdf",
           "label": "PJM Board Response Letter (Nov 25, 2026)",
