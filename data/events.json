@@ -2,40 +2,34 @@
   "schemaVersion": "2.0",
   "events": [
     {
-      "id": "evt-2026-12-10-tx-ercot-audit-findings-puct",
+      "id": "evt-2026-12-10-tx-ercot-audit-scheduled",
       "docketId": "tx-exec-data-center-audit-tceq",
-      "title": "ERCOT/PUCT Large-Load Audit Findings Presented to PUCT",
+      "title": "ERCOT Scheduled to File Large-Load Audit Reports with PUCT",
       "publishedDate": "2026-12-10",
       "updatedAt": "2026-12-10",
       "firstSeen": "2026-12-10T00:00:00Z",
       "ingestedAt": "2026-12-10T00:00:00Z",
       "status": "active",
-      "agency": "TX Gov / TCEQ",
+      "agency": "ERCOT/PUCT",
       "jurisdiction": "Texas / ERCOT",
       "sector": "power",
       "crossMarket": false,
       "eventType": "Agency Notice",
-      "impact": "high",
-      "summary": "Findings from the Governor-directed PUCT/ERCOT audit of Texas large-load interconnection requests were presented to the PUCT ahead of formal open-meeting discussion on Dec 17, 2026.",
+      "impact": "medium",
+      "summary": "ERCOT was scheduled to file its large-load audit reports with the PUCT on Dec 10, 2026 ahead of a Dec 17 PUCT open meeting discussion.",
       "keyTakeaways": [
-        "Follows Governor Abbott's Aug 3, 2026 directive auditing speculative data-center load requests in ERCOT.",
-        "PUCT commissioners are scheduled to discuss the audit findings at their Dec 17, 2026 open meeting."
+        "Follows Governor Abbott's Aug 3, 2026 directive ordering a PUCT/ERCOT audit of Texas large-load requests.",
+        "Confirmation of the Dec 10 filing and direct PUCT filing link remain pending verification."
       ],
-      "whyItMatters": "Audit findings may reshape how ERCOT filters and prioritizes multi-gigawatt Texas data-center interconnection queues.",
-      "sourceName": "Texas Tribune",
-      "sourceUrl": "https://www.texastribune.org/2026/11/17/tceq-environmental-data-center-permits-resume/",
+      "whyItMatters": "Audit findings are scheduled for review at the PUCT open meeting on Dec 17, 2026.",
+      "sourceName": "",
+      "sourceUrl": "",
       "documentId": "",
-      "sources": [
-        {
-          "url": "https://www.texastribune.org/2026/11/17/tceq-environmental-data-center-permits-resume/",
-          "label": "Texas Tribune (Nov 17, 2026)",
-          "documentId": ""
-        }
-      ],
+      "sources": [],
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "relevanceScore": 92,
+      "relevanceScore": 90,
       "tags": ["ercot", "puct", "large-load", "audit"]
     },
     {
@@ -51,22 +45,22 @@
       "jurisdiction": "PJM Interconnection",
       "sector": "power",
       "crossMarket": false,
-      "eventType": "Auction Result",
+      "eventType": "Agency Notice",
       "impact": "high",
-      "summary": "PJM opened the 2029/30 Base Residual Auction (BRA) window on Dec 9, 2026 after the PJM Board declined consumer advocate requests to postpone the auction.",
+      "summary": "PJM opened the 2029/30 Base Residual Auction (BRA) window on Dec 9, 2026 after the PJM Board declined consumer advocate requests to postpone.",
       "keyTakeaways": [
-        "Follows the Jul 2026 2028/29 BRA that cleared at the $325/MW-day cap and finished 6,831 MW short of reliability requirements.",
-        "Board response cited the urgency of sending timely forward capacity price signals amid accelerating data-center demand."
+        "The PJM Board declined to postpone, stating that only FERC can delay the auction and that delay would disrupt the market; it said data-center cost allocation is for retail regulators.",
+        "Follows the Jul 14, 2026 2028/29 BRA that cleared at the $325/MW-day cap and finished 6,831 MW short of the reliability requirement."
       ],
-      "whyItMatters": "Clearing prices in the 2029/30 BRA will set forward capacity costs across Northern Virginia, Ohio, and Pennsylvania data-center markets.",
-      "sourceName": "PJM Board Disclosure",
+      "whyItMatters": "Proceeds with the 2029/30 capacity auction schedule across PJM while leaving retail cost-allocation questions to state regulators.",
+      "sourceName": "PJM Board Response Letter",
       "sourceUrl": "https://www.pjm.com/-/media/DotCom/about-pjm/who-we-are/public-disclosures/2026/20261125-board-response-to-the-consumer-advocates-letter-urging-postponement-of-upcoming-bra.pdf",
-      "documentId": "PJM-BOARD-20261125",
+      "documentId": "",
       "sources": [
         {
           "url": "https://www.pjm.com/-/media/DotCom/about-pjm/who-we-are/public-disclosures/2026/20261125-board-response-to-the-consumer-advocates-letter-urging-postponement-of-upcoming-bra.pdf",
-          "label": "PJM Board Response PDF (Nov 25, 2026)",
-          "documentId": "PJM-BOARD-20261125"
+          "label": "PJM Board Response Letter (Nov 25, 2026)",
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
@@ -92,18 +86,18 @@
       "impact": "medium",
       "summary": "The Public Utilities Commission of Ohio opened Commission-Ordered Investigation 26-1227-EL-COI on Dec 2, 2026 examining data-center curtailment rules, with a stakeholder meeting set for Jan 7, 2027.",
       "keyTakeaways": [
-        "Examines emergency curtailment protocols for large data-center loads in Ohio.",
+        "Opens a formal Commission-Ordered Investigation into Ohio data-center curtailment.",
         "Schedules a stakeholder meeting on Jan 7, 2027."
       ],
-      "whyItMatters": "Mandatory curtailment terms directly affect uptime assumptions and backup generation capex for Central Ohio AI clusters.",
+      "whyItMatters": "Establishes a state regulatory inquiry into curtailment obligations for Ohio data centers.",
       "sourceName": "PUCO Bulletin",
       "sourceUrl": "https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c",
-      "documentId": "26-1227-EL-COI",
+      "documentId": "",
       "sources": [
         {
           "url": "https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c",
-          "label": "PUCO GovDelivery Bulletin (Dec 2, 2026)",
-          "documentId": "26-1227-EL-COI"
+          "label": "PUCO Bulletin (Dec 2, 2026)",
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
@@ -115,7 +109,7 @@
     {
       "id": "evt-2026-11-25-polymarket-ornn-curve-live",
       "docketId": "cftc-compute-index-venues-oversight",
-      "title": "Polymarket US (QCX LLC) Launches Live Ornn H100/B200/B300 Compute Forward Curve Markets",
+      "title": "Polymarket US (QCX LLC) Launches Live Ornn H100/B200/B300 Compute Curve Markets",
       "publishedDate": "2026-11-25",
       "updatedAt": "2026-12-10",
       "firstSeen": "2026-12-10T00:00:00Z",
@@ -127,16 +121,21 @@
       "crossMarket": false,
       "eventType": "Exchange Filing",
       "impact": "high",
-      "summary": "Following Aug 2026 self-certification on Ornn compute indexes, Polymarket US (QCX LLC) went live with H100, B200, and B300 forward curve contracts on Nov 25, 2026.",
+      "summary": "Following Aug 2026 self-certification on Ornn compute indexes (CFTC filing ptc08202618957), Polymarket US (QCX LLC) went live with H100, B200, and B300 curve markets on Nov 25, 2026.",
       "keyTakeaways": [
-        "Contracts reference Ornn compute price indexes across H100, B200, and B300 GPU tiers.",
-        "Establishes live US trading referencing GPU rental curves ahead of NYMEX and ICE futures launches."
+        "Contracts reference Ornn indexes across H100, B200, and B300 GPU tiers.",
+        "Self-certified under CFTC DCM rules in Aug 2026 and live since Nov 25, 2026."
       ],
-      "whyItMatters": "Tests live market demand and regulatory boundaries for US-listed GPU price contracts—and could interact with NYMEX's early-termination clause if deemed comparable.",
-      "sourceName": "Finance Magnates",
-      "sourceUrl": "https://financemagnates.com/fintech/polymarket-turns-gpu-price-bets-into-a-compute-forward-curve",
+      "whyItMatters": "Represents live US DCM trading referencing GPU compute indexes while NYMEX and ICE futures await review.",
+      "sourceName": "CFTC Filing (ptc08202618957)",
+      "sourceUrl": "https://www.cftc.gov/filings/ptc/ptc08202618957.pdf",
       "documentId": "",
       "sources": [
+        {
+          "url": "https://www.cftc.gov/filings/ptc/ptc08202618957.pdf",
+          "label": "CFTC Filing (ptc08202618957)",
+          "documentId": ""
+        },
         {
           "url": "https://financemagnates.com/fintech/polymarket-turns-gpu-price-bets-into-a-compute-forward-curve",
           "label": "Finance Magnates (Nov 2026)",
@@ -164,25 +163,25 @@
       "crossMarket": true,
       "eventType": "Extension Notice",
       "impact": "high",
-      "summary": "On Nov 4, 2026, NYMEX consented to extend CFTC Regulation 40.3 review of Submission 26-370 (Silicon Data H100 and B200 GPU rental index futures) to Jan 8, 2027, following CFTC's Sep 21 extension. The originally targeted Oct 5 launch remains postponed.",
+      "summary": "On Nov 4, 2026, NYMEX consented to extend CFTC Regulation 40.3 review of Submission 26-370 (Silicon Data H100 and B200 GPU rental index futures) to Jan 8, 2027, following CFTC's Sep 21 45-day extension to Nov 9 for novel or complex issues. The Oct 5 target launch remains postponed.",
       "keyTakeaways": [
-        "Voluntary extension runs through Jan 8, 2027 unless terminated earlier by listing of a comparable contract on another venue.",
-        "Follows CFTC's Sep 21, 2026 extension order citing novel benchmark and manipulation review under Core Principle 3."
+        "Voluntary extension runs through Jan 8, 2027, ending earlier if a comparable contract is self-certified, approved, or listed elsewhere.",
+        "Follows CFTC's Sep 21, 2026 letter issuing a 45-day extension to Nov 9 for novel or complex issues."
       ],
-      "whyItMatters": "Jan 8, 2027 is the defining near-term federal catalyst for institutional exchange-traded compute derivatives in the United States.",
-      "sourceName": "CFTC Filings",
+      "whyItMatters": "Sets Jan 8, 2027 as the CFTC Regulation 40.3 review deadline for NYMEX's proposed GPU rental index futures.",
+      "sourceName": "CFTC Voluntary Extension Letter",
       "sourceUrl": "https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf",
-      "documentId": "orgdcmnymexvolexten261105",
+      "documentId": "",
       "sources": [
         {
           "url": "https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf",
           "label": "CFTC Voluntary Extension Letter (Nov 2026)",
-          "documentId": "orgdcmnymexvolexten261105"
+          "documentId": ""
         },
         {
           "url": "https://www.cftc.gov/filings/documents/2026/orgdcmnymexcompcontr260921.pdf",
-          "label": "CFTC Extension Notice (Sep 21, 2026)",
-          "documentId": "orgdcmnymexcompcontr260921"
+          "label": "CFTC 45-Day Extension Notice (Sep 21, 2026)",
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
@@ -206,20 +205,20 @@
       "crossMarket": false,
       "eventType": "Petition",
       "impact": "high",
-      "summary": "NERC filed Petition RD26-7 at FERC on Oct 21, 2026 proposing new Computational Load Owner and Computational Load Operator registration categories for facilities of 50 MW or more connected at 100 kV or higher. Comments closed Nov 20, 2026.",
+      "summary": "NERC filed Petition RD26-7 at FERC on Oct 21, 2026 proposing new Computational Load Owner and Computational Load Operator entity types for sites of 50 MW+ at 100 kV+. Comments closed Nov 20, 2026; FERC's Jul 16, 2026 order requires NERC to file registry criteria and initial standards by Dec 31, 2026.",
       "keyTakeaways": [
-        "Follows NERC's Apr 16, 2026 Level 3 Alert on bulk-system reliability risks from rapid large-load drop-offs.",
-        "Would bring hyperscale AI campuses directly inside mandatory NERC reliability compliance frameworks."
+        "Proposes new Computational Load Owner and Computational Load Operator registration categories for facilities 50 MW+ at 100 kV+.",
+        "FERC's Jul 16, 2026 order requires NERC to file registry criteria and initial standards by Dec 31, 2026."
       ],
-      "whyItMatters": "Direct NERC registration introduces federal reliability standards, telemetry, and compliance liabilities for operators of 50 MW+ GPU campuses.",
+      "whyItMatters": "Would bring 50 MW+ data-center sites connected at 100 kV+ directly into NERC reliability registration.",
       "sourceName": "Davis Wright Tremaine",
       "sourceUrl": "https://www.dwt.com/blogs/energy--environmental-law-blog/2026/11/nerc-data-center-registration-ferc-petition",
-      "documentId": "RD26-7",
+      "documentId": "",
       "sources": [
         {
           "url": "https://www.dwt.com/blogs/energy--environmental-law-blog/2026/11/nerc-data-center-registration-ferc-petition",
           "label": "Davis Wright Tremaine (Nov 2026)",
-          "documentId": "RD26-7"
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
@@ -242,33 +241,33 @@
       "sector": "compute",
       "crossMarket": true,
       "eventType": "Comment Filing",
-      "impact": "high",
-      "summary": "The 60-day public comment window closed Oct 20, 2026 for CFTC Docket No. CFTC-2026-1850, with market participants and trade associations weighing in on spot GPU transparency, benchmark governance, and manipulation safeguards.",
+      "impact": "medium",
+      "summary": "The 60-day public comment period closed Oct 20, 2026 for CFTC Docket No. CFTC-2026-1850 (91 FR 54259, RIN 3038-AF77), moving the Commission's compute derivatives inquiry into post-comment evaluation.",
       "keyTakeaways": [
-        "Submissions highlighted GPU hardware heterogeneity, bilateral contract opacity, and benchmark auditability under CEA Core Principle 3.",
-        "CFTC evaluation of the record is ongoing into 2027."
+        "Comment deadline set in Federal Register notice 91 FR 54259 closed Oct 20, 2026.",
+        "Docket remains under CFTC evaluation."
       ],
-      "whyItMatters": "Comment feedback directly informs the Commission's posture on pending NYMEX, ICE, Nodal, and AIX compute futures applications.",
+      "whyItMatters": "Marks completion of the public comment phase for the CFTC's compute derivatives inquiry.",
       "sourceName": "Regulations.gov",
       "sourceUrl": "https://www.regulations.gov/docket/CFTC-2026-1850",
-      "documentId": "CFTC-2026-1850",
+      "documentId": "FR Doc 2026-17163",
       "sources": [
         {
           "url": "https://www.regulations.gov/docket/CFTC-2026-1850",
           "label": "Regulations.gov Docket CFTC-2026-1850",
-          "documentId": "CFTC-2026-1850"
+          "documentId": ""
         },
         {
           "url": "https://www.federalregister.gov/d/2026-17163",
-          "label": "Federal Register Notice (91 FR 54259)",
+          "label": "Federal Register (91 FR 54259)",
           "documentId": "FR Doc 2026-17163"
         }
       ],
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "relevanceScore": 98,
-      "tags": ["compute-futures", "benchmarks", "core-principles", "rfc"]
+      "relevanceScore": 95,
+      "tags": ["compute-futures", "benchmarks", "rfc"]
     },
     {
       "id": "evt-2026-10-09-ferc-er26-3515-pjm-iras-registry",
@@ -287,18 +286,18 @@
       "impact": "high",
       "summary": "On Oct 9, 2026, FERC issued an order in ER26-3515 rejecting PJM's proposed IRAS and BYONC frameworks while accepting PJM's 50 MW Large Load definition and registry.",
       "keyTakeaways": [
-        "Rejects PJM's proposed Interim Resource Adequacy Service (IRAS) and Bring Your Own New Capacity (BYONC) constructs.",
-        "Establishes a formal 50 MW threshold and Large Load Registry across the PJM footprint."
+        "Rejects PJM's proposed IRAS and BYONC constructs.",
+        "Accepts PJM's 50 MW Large Load definition and Large Load Registry."
       ],
-      "whyItMatters": "Formalizes large-load visibility in PJM while blocking PJM's interim bring-your-own-capacity shortcut for rapid data center hookups.",
-      "sourceName": "FERC Order (PJM)",
+      "whyItMatters": "Establishes a formal 50 MW Large Load Registry in PJM while rejecting PJM's IRAS and BYONC proposals.",
+      "sourceName": "FERC Order (ER26-3515-000)",
       "sourceUrl": "https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9207/20261009-er26-3515-000.pdf",
-      "documentId": "ER26-3515-000",
+      "documentId": "",
       "sources": [
         {
           "url": "https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9207/20261009-er26-3515-000.pdf",
-          "label": "FERC Order PDF (ER26-3515-000)",
-          "documentId": "ER26-3515-000"
+          "label": "FERC Order (Oct 9, 2026)",
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
@@ -322,20 +321,20 @@
       "crossMarket": false,
       "eventType": "Commission Order",
       "impact": "high",
-      "summary": "FERC accepted and suspended PJM's Reliability Backstop Procurement mechanism on Sep 29, 2026 (effective Feb 28, 2027) and initiated companion Section 206 proceeding EL26-108.",
+      "summary": "FERC accepted and suspended PJM's Reliability Backstop Procurement filing on Sep 29, 2026, setting an effective date of Feb 28, 2027 and opening Section 206 proceeding EL26-108.",
       "keyTakeaways": [
-        "Sets a Feb 28, 2027 effective date for PJM's backstop reliability procurement framework.",
-        "Opens EL26-108 under FPA Section 206 to resolve outstanding tariff design and cost-allocation issues."
+        "Sets Feb 28, 2027 effective date for PJM's Reliability Backstop Procurement tariff.",
+        "Initiates companion FPA Section 206 proceeding EL26-108."
       ],
-      "whyItMatters": "Creates an out-of-market procurement backstop in PJM following the 6.8 GW 2028/29 capacity auction shortfall.",
-      "sourceName": "FERC Order (PJM)",
+      "whyItMatters": "Establishes a Feb 28, 2027 effective date for PJM's backstop reliability procurement framework.",
+      "sourceName": "FERC Order (ER26-3380-000)",
       "sourceUrl": "https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929-er26-3380-000.pdf",
-      "documentId": "ER26-3380-000",
+      "documentId": "",
       "sources": [
         {
           "url": "https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929-er26-3380-000.pdf",
-          "label": "FERC Order PDF (ER26-3380-000)",
-          "documentId": "ER26-3380-000"
+          "label": "FERC Order (Sep 29, 2026)",
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
@@ -358,33 +357,70 @@
       "sector": "compute",
       "crossMarket": false,
       "eventType": "Exchange Filing",
-      "impact": "high",
-      "summary": "ICE Futures U.S. issued an exchange notice detailing monthly cash-settled Ornn OCPI H100 (HPR) and B200 (BKL) futures to be cleared at ICE Clear U.S., initiating hypothetical settlement publication on Oct 5, 2026 while awaiting the CFTC RFC process.",
+      "impact": "medium",
+      "summary": "ICE Futures U.S. issued an exchange notice detailing monthly cash-settled Ornn OCPI H100 (HPR) and B200 (BKL) futures, publishing hypothetical settlements starting Oct 5, 2026 while awaiting the CFTC RFC process.",
       "keyTakeaways": [
-        "Contracts clear at ICE Clear U.S. against Ornn Compute Price Index (OCPI) benchmarks.",
-        "Hypothetical settlements began publishing Oct 5, 2026; live listing awaits CFTC regulatory review."
+        "Contracts reference Ornn Compute Price Index (OCPI) H100 (HPR) and B200 (BKL) benchmarks.",
+        "Hypothetical settlements began publishing Oct 5, 2026; contracts are not yet listed."
       ],
-      "whyItMatters": "Signals major clearinghouse competition alongside NYMEX and Nodal for institutional compute futures liquidity.",
-      "sourceName": "ICE Futures U.S.",
+      "whyItMatters": "Adds ICE Futures U.S. as a major exchange preparing regulated GPU index futures pending CFTC review.",
+      "sourceName": "ICE Futures U.S. Exchange Notice",
       "sourceUrl": "https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf",
-      "documentId": "ICE-ORNN-20260929",
+      "documentId": "",
       "sources": [
         {
           "url": "https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf",
-          "label": "ICE Futures U.S. Exchange Notice PDF",
-          "documentId": "ICE-ORNN-20260929"
+          "label": "ICE Futures U.S. Exchange Notice (Sep 29, 2026)",
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "relevanceScore": 96,
+      "relevanceScore": 94,
       "tags": ["ice", "ornn", "ocpi", "compute-futures"]
+    },
+    {
+      "id": "evt-2026-09-21-ferc-el26-67-001-rehearing-dismissed",
+      "docketId": "ferc-el26-67-six-rto-large-load-show-cause",
+      "title": "FERC Dismisses Rehearing in PJM Large-Load Show Cause (EL26-67-001); Answers Due Dec 16",
+      "publishedDate": "2026-09-21",
+      "updatedAt": "2026-12-10",
+      "firstSeen": "2026-12-10T00:00:00Z",
+      "ingestedAt": "2026-12-10T00:00:00Z",
+      "status": "active",
+      "agency": "FERC",
+      "jurisdiction": "Federal / PJM",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "Commission Order",
+      "impact": "medium",
+      "summary": "On Sep 21, 2026, FERC issued order EL26-67-001 dismissing rehearing in the PJM large-load show cause proceeding; FERC moved PJM's responses to Nov 16, 2026 with answers due Dec 16, 2026.",
+      "keyTakeaways": [
+        "Dismissed rehearing requests on the Jun 18, 2026 show cause order in EL26-67.",
+        "Moved PJM's responses to Nov 16, 2026 and set answers due Dec 16, 2026."
+      ],
+      "whyItMatters": "Sets the Dec 16, 2026 answer deadline in FERC's Section 206 PJM large-load proceeding.",
+      "sourceName": "FERC Order EL26-67-001 (PJM)",
+      "sourceUrl": "https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-el26-67-001.pdf",
+      "documentId": "",
+      "sources": [
+        {
+          "url": "https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-el26-67-001.pdf",
+          "label": "FERC Order EL26-67-001 (Sep 21, 2026)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 91,
+      "tags": ["pjm", "el26-67", "large-load", "show-cause"]
     },
     {
       "id": "evt-2026-09-21-tceq-permit-pause-resumption",
       "docketId": "tx-exec-data-center-audit-tceq",
-      "title": "TCEQ Pauses Data-Center Environmental Permits (Resumed Mid-November 2026)",
+      "title": "Governor Orders TCEQ Data-Center Permit Pause (Permits Resumed Mid-November 2026)",
       "publishedDate": "2026-09-21",
       "updatedAt": "2026-12-10",
       "firstSeen": "2026-12-10T00:00:00Z",
@@ -396,12 +432,12 @@
       "crossMarket": false,
       "eventType": "Executive Action",
       "impact": "medium",
-      "summary": "The Texas Commission on Environmental Quality paused data-center environmental permits on Sep 21, 2026 following state scrutiny of large-load grid impacts, before resuming permit processing in mid-November 2026.",
+      "summary": "On Sep 21, 2026, Governor Abbott ordered TCEQ to pause environmental permits for data centers; permit processing resumed in mid-November 2026.",
       "keyTakeaways": [
-        "Temporary permitting pause highlighted growing state-level bottlenecks beyond utility interconnection.",
-        "Permit processing resumed in mid-November 2026."
+        "Environmental permitting pause was ordered directly by the Texas governor on Sep 21, 2026.",
+        "TCEQ resumed processing data-center environmental permits in mid-November 2026."
       ],
-      "whyItMatters": "Demonstrates permitting and executive-branch timeline risk for Texas AI data-center deployments.",
+      "whyItMatters": "Shows state environmental permitting can pause Texas data-center build schedules alongside ERCOT interconnection rules.",
       "sourceName": "Texas Tribune",
       "sourceUrl": "https://www.texastribune.org/2026/11/17/tceq-environmental-data-center-permits-resume/",
       "documentId": "",
@@ -433,25 +469,25 @@
       "crossMarket": false,
       "eventType": "Final Rule",
       "impact": "high",
-      "summary": "The PUCT adopted final SB 6 large-load interconnection rules on Sep 18, 2026 for ERCOT loads of 75 MW or greater, setting a $100,000 flat study fee, $50,000/MW financial security on contracted peak demand, a 24-month energization trigger, and a two-step intermediate agreement leading to the SLLIA.",
+      "summary": "The PUCT adopted final SB 6 large-load interconnection rules on Sep 18, 2026 for ERCOT loads of 75 MW or greater, setting a $100,000 flat study fee, $50,000/MW financial security on contracted peak demand, a 24-month energization trigger, and an intermediate agreement followed by the SLLIA.",
       "keyTakeaways": [
         "Requires $50,000/MW financial security on contracted peak load alongside a flat $100,000 study fee.",
         "Establishes a 24-month energization trigger and intermediate agreement prior to executing the SLLIA."
       ],
-      "whyItMatters": "Imposes substantial upfront collateral requirements ($5M per 100 MW) that screen speculative ERCOT data-center queue requests and raise capital intensity for developers.",
+      "whyItMatters": "Imposes substantial upfront financial security ($5M per 100 MW) for ERCOT large-load interconnection requests.",
       "sourceName": "White & Case",
       "sourceUrl": "https://www.whitecase.com/insight-alert/puct-sets-financial-commitments-data-center-interconnection-governor-pauses-permit",
-      "documentId": "PUCT 58481",
+      "documentId": "",
       "sources": [
         {
           "url": "https://www.whitecase.com/insight-alert/puct-sets-financial-commitments-data-center-interconnection-governor-pauses-permit",
-          "label": "White & Case Insight Alert",
-          "documentId": "PUCT 58481"
+          "label": "White & Case (Sep 2026)",
+          "documentId": ""
         },
         {
           "url": "https://interchange.puc.texas.gov/search/filings/?ControlNumber=58481",
           "label": "PUCT Interchange Project 58481",
-          "documentId": "58481"
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
@@ -473,28 +509,28 @@
       "jurisdiction": "Federal (US)",
       "sector": "compute",
       "crossMarket": false,
-      "eventType": "Exchange Filing",
+      "eventType": "Press Release",
       "impact": "medium",
-      "summary": "Nodal Exchange announced plans on Sep 3, 2026 to launch Hopper and Blackwell GPU compute futures cleared through Nodal Clear referencing Compute Desk benchmarks, subject to CFTC regulatory compliance.",
+      "summary": "Nodal Exchange announced plans on Sep 3, 2026 to launch Hopper and Blackwell GPU compute futures cleared through Nodal Clear referencing Compute Desk benchmarks, subject to regulatory compliance.",
       "keyTakeaways": [
-        "Pairs an established US power derivatives exchange (Nodal Exchange / Nodal Clear) with Compute Desk indexes.",
-        "Adds a third major US clearinghouse pursuing regulated GPU futures alongside NYMEX and ICE."
+        "Pairs Nodal Exchange and Nodal Clear with Compute Desk indexes for Hopper and Blackwell contracts.",
+        "Subject to CFTC regulatory compliance prior to launch."
       ],
-      "whyItMatters": "Brings power-market clearing infrastructure directly into compute futures, lowering cross-margining barriers between electricity and GPU exposure.",
-      "sourceName": "Nodal Exchange",
+      "whyItMatters": "Adds Nodal Exchange alongside NYMEX and ICE as a US exchange pursuing regulated GPU compute futures.",
+      "sourceName": "Nodal Exchange Press Release",
       "sourceUrl": "https://www.nodalexchange.com/wp-content/uploads/Nodal-Exchange-and-Compute-Desk-to-launch-Compute-Futures-Contracts-Sep-3-2026.pdf",
-      "documentId": "NODAL-20260903",
+      "documentId": "",
       "sources": [
         {
           "url": "https://www.nodalexchange.com/wp-content/uploads/Nodal-Exchange-and-Compute-Desk-to-launch-Compute-Futures-Contracts-Sep-3-2026.pdf",
-          "label": "Nodal Exchange Press Release PDF",
-          "documentId": "NODAL-20260903"
+          "label": "Nodal Exchange Press Release (Sep 3, 2026)",
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "relevanceScore": 93,
+      "relevanceScore": 92,
       "tags": ["nodal", "compute-desk", "compute-futures"]
     },
     {
@@ -512,12 +548,12 @@
       "crossMarket": true,
       "eventType": "Request for Comment",
       "impact": "high",
-      "summary": "The CFTC published its formal Request for Comment (91 FR 54259, Doc. No. 2026-17163, RIN 3038-AF77) soliciting public feedback across 23 questions on compute derivatives, benchmark integrity, and CEA Core Principles 3 and 4, with comments due Oct 20, 2026.",
+      "summary": "The CFTC published its formal Request for Comment (91 FR 54259, Doc. No. 2026-17163, RIN 3038-AF77) soliciting public feedback across 23 questions on compute derivatives, benchmark reliability, and Commodity Exchange Act core principles, with comments due Oct 20, 2026.",
       "keyTakeaways": [
-        "Examines spot GPU rental liquidity, benchmark standardization, and manipulation susceptibility.",
-        "Sets the federal policy inquiry governing cash-settled and perpetual compute derivatives."
+        "Poses 23 questions on underlying GPU rental markets, cash-settlement benchmarks, and exchange surveillance.",
+        "Set a 60-day comment period closing Oct 20, 2026."
       ],
-      "whyItMatters": "First federal rulemaking inquiry establishing how US derivatives regulation will govern AI compute as a traded commodity.",
+      "whyItMatters": "First federal public inquiry addressing how US derivatives regulation applies to exchange-listed compute contracts.",
       "sourceName": "Federal Register",
       "sourceUrl": "https://www.federalregister.gov/d/2026-17163",
       "documentId": "FR Doc 2026-17163",
@@ -532,7 +568,7 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "relevanceScore": 100,
-      "tags": ["compute-futures", "rfc", "benchmarks", "core-principles"]
+      "tags": ["compute-futures", "rfc", "benchmarks"]
     },
     {
       "id": "evt-2026-08-11-nymex-silicon-data-futures-filed",
@@ -552,22 +588,22 @@
       "summary": "CME Group announced and NYMEX filed Submission 26-370 under CFTC Regulation 40.3 on Aug 11, 2026 to list cash-settled Silicon Data H100 and B200 GPU rental index futures (730 GPU-hours per contract), targeting an Oct 5, 2026 launch.",
       "keyTakeaways": [
         "Contracts are sized at 730 GPU-hours and cash-settled against Silicon Data's H100 and B200 rental indexes.",
-        "Original Oct 5 target launch was subsequently postponed via Sep 21 and Nov 4 CFTC review extensions."
+        "Oct 5 target launch was later postponed via Sep 21 and Nov 4 CFTC review extensions."
       ],
-      "whyItMatters": "First major US futures exchange filing for GPU rental index derivatives, housed on NYMEX alongside energy and power strips.",
+      "whyItMatters": "First major US futures exchange filing for GPU rental index derivatives.",
       "sourceName": "CME Group Press Release",
       "sourceUrl": "https://www.cmegroup.com/media-room/press-releases/2026/8/11/cme_group_and_silicondatatolaunchcomputefuturesonoctober5tounloc.html",
-      "documentId": "NYMEX 26-370",
+      "documentId": "",
       "sources": [
         {
           "url": "https://www.cmegroup.com/media-room/press-releases/2026/8/11/cme_group_and_silicondatatolaunchcomputefuturesonoctober5tounloc.html",
           "label": "CME Group Press Release (Aug 11, 2026)",
-          "documentId": "NYMEX 26-370"
+          "documentId": ""
         },
         {
           "url": "https://www.cftc.gov/filings/documents/2026/orgdcmnymexcompcontr260921.pdf",
-          "label": "CFTC Review Extension Notice (Sep 21, 2026)",
-          "documentId": "orgdcmnymexcompcontr260921"
+          "label": "CFTC 45-Day Extension Notice (Sep 21, 2026)",
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
@@ -578,8 +614,8 @@
     },
     {
       "id": "evt-2026-08-05-puco-sso-180-day-return-order",
-      "docketId": "oh-puco-24-0508-aep-datacenter-tariff",
-      "title": "Ohio PUCO Requires 180 Days' Notice & Direct Cost Assignment for Data-Center SSO Return",
+      "docketId": "oh-puco-26-113-sso-return",
+      "title": "Ohio PUCO Requires 180 Days' Notice & Direct Cost Assignment for Data-Center SSO Return (26-113-EL-ATA)",
       "publishedDate": "2026-08-05",
       "updatedAt": "2026-12-10",
       "firstSeen": "2026-12-10T00:00:00Z",
@@ -591,20 +627,20 @@
       "crossMarket": false,
       "eventType": "Commission Order",
       "impact": "medium",
-      "summary": "PUCO issued an order on Aug 5, 2026 requiring large data centers in Ohio to provide 180 days' advance notice and bear direct cost assignment before returning to utility Standard Service Offer (SSO) supply.",
+      "summary": "In Case No. 26-113-EL-ATA on Aug 5, 2026, PUCO issued an order requiring 180 days' advance notice and direct cost assignment before data centers return to the utility Standard Service Offer (SSO).",
       "keyTakeaways": [
-        "Closes arbitrage where large retail loads switch back onto default SSO supply during high wholesale capacity prices.",
-        "Complements the 85% minimum-demand tariff under appeal by the OMA Energy Group at the Ohio Supreme Court."
+        "Applies a 180-day advance notice period before returning to SSO supply.",
+        "Requires direct cost assignment for returning data-center loads under Case No. 26-113-EL-ATA."
       ],
-      "whyItMatters": "Tightens retail power-supply switching flexibility for Ohio GPU campuses during PJM capacity tightness.",
-      "sourceName": "PUCO Case Record",
-      "sourceUrl": "https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA",
-      "documentId": "24-0508-EL-ATA",
+      "whyItMatters": "Adds advance notice and direct cost-assignment conditions for Ohio data centers seeking to return to default SSO power supply.",
+      "sourceName": "PUCO Bulletin",
+      "sourceUrl": "https://content.govdelivery.com/accounts/OHPUC/bulletins/423b896",
+      "documentId": "",
       "sources": [
         {
-          "url": "https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA",
-          "label": "PUCO Case Record (24-0508-EL-ATA)",
-          "documentId": "24-0508-EL-ATA"
+          "url": "https://content.govdelivery.com/accounts/OHPUC/bulletins/423b896",
+          "label": "PUCO Bulletin (Aug 5, 2026)",
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
@@ -628,19 +664,19 @@
       "crossMarket": false,
       "eventType": "Executive Action",
       "impact": "medium",
-      "summary": "Governor Greg Abbott issued an Aug 3, 2026 directive ordering the PUCT and ERCOT to audit pending large-load interconnection requests to separate viable data-center projects from duplicate or speculative filings.",
+      "summary": "Governor Greg Abbott issued an Aug 3, 2026 directive ordering the PUCT and ERCOT to audit large-load interconnection requests.",
       "keyTakeaways": [
-        "Initiated a formal state-level audit of ERCOT's rapidly expanding large-load queue.",
-        "Led to Dec 10 audit findings presented to the PUCT."
+        "Directed PUCT and ERCOT to conduct a formal audit of pending large-load interconnection requests.",
+        "Audit reports were scheduled for PUCT review in December 2026."
       ],
-      "whyItMatters": "Directly affects reliability forecasting and queue prioritization for gigawatt-scale Texas compute projects.",
+      "whyItMatters": "Initiated executive-branch scrutiny of ERCOT's large-load interconnection queue.",
       "sourceName": "Holland & Knight",
       "sourceUrl": "https://www.hklaw.com/en/insights/publications/2026/08/texas-gov-abbott-directs-data-center-audit",
       "documentId": "",
       "sources": [
         {
           "url": "https://www.hklaw.com/en/insights/publications/2026/08/texas-gov-abbott-directs-data-center-audit",
-          "label": "Holland & Knight Alert (Aug 2026)",
+          "label": "Holland & Knight (Aug 2026)",
           "documentId": ""
         }
       ],
@@ -664,13 +700,13 @@
       "sector": "power",
       "crossMarket": false,
       "eventType": "Commission Order",
-      "impact": "high",
+      "impact": "medium",
       "summary": "In the Rider T-1 proceeding on Jul 31, 2026, the Virginia SCC directed Dominion Energy Virginia to file, in a new docket within 90 days, a line-extension policy requiring contribution in aid of construction (CIAC) for direct-connect transmission serving large loads.",
       "keyTakeaways": [
         "Separate proceeding from Dominion's biennial GS-5 rate class case (PUR-2025-00058).",
-        "Shifts direct-connect transmission construction costs upfront onto large-load customers via CIAC."
+        "Directs a line-extension CIAC filing for direct-connect transmission serving large loads."
       ],
-      "whyItMatters": "Raises upfront transmission capex for new Northern Virginia AI campuses, reinforcing cost-causation trends in Data Center Alley.",
+      "whyItMatters": "Directs Dominion to propose upfront CIAC assignment of direct-connect transmission costs for Virginia large loads.",
       "sourceName": "Virginia Mercury",
       "sourceUrl": "https://virginiamercury.com/2026/08/05/scc-orders-dominion-to-develop-tariff-to-assign-more-transmission-costs-to-data-centers/",
       "documentId": "",
@@ -684,14 +720,14 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "relevanceScore": 93,
+      "relevanceScore": 91,
       "tags": ["virginia", "rider-t-1", "ciac", "transmission"]
     },
     {
-      "id": "evt-2026-07-22-pjm-2028-29-bra-cap-shortfall",
+      "id": "evt-2026-07-14-pjm-2028-29-bra-cap-shortfall",
       "docketId": "pjm-capacity-auctions-bra",
       "title": "PJM 2028/29 Capacity Auction Clears at $325/MW-Day Cap, 6,831 MW Short",
-      "publishedDate": "2026-07-22",
+      "publishedDate": "2026-07-14",
       "updatedAt": "2026-12-10",
       "firstSeen": "2026-12-10T00:00:00Z",
       "ingestedAt": "2026-12-10T00:00:00Z",
@@ -702,19 +738,19 @@
       "crossMarket": false,
       "eventType": "Auction Result",
       "impact": "high",
-      "summary": "PJM's 2028/29 Base Residual Auction procured 138,318 MW, hitting the $325/MW-day price cap while falling 6,831 MW short of the reliability requirement amid rapid data-center load growth.",
+      "summary": "On Jul 14, 2026, PJM reported that its 2028/29 Base Residual Auction procured 138,318 MW, clearing at the $325/MW-day cap while finishing 6,831 MW short of the reliability requirement.",
       "keyTakeaways": [
-        "Cleared at the $325/MW-day price cap across the RTO.",
-        "Left a 6,831 MW reliability shortfall, accelerating PJM's Reliability Backstop Procurement filing."
+        "Cleared at the $325/MW-day cap across PJM.",
+        "Finished 6,831 MW short of the reliability requirement."
       ],
-      "whyItMatters": "Confirms structural capacity scarcity in PJM, elevating fixed power costs and tightening grid access for Mid-Atlantic AI compute deployments.",
+      "whyItMatters": "Documents a 6,831 MW capacity shortfall at the price cap in PJM's 2028/29 delivery year.",
       "sourceName": "PJM Inside Lines",
       "sourceUrl": "https://insidelines.pjm.com/pjm-capacity-auction-procures-138318-mw-of-generation-resources-as-work-continues-to-address-growing-electricity-demand/",
       "documentId": "",
       "sources": [
         {
           "url": "https://insidelines.pjm.com/pjm-capacity-auction-procures-138318-mw-of-generation-resources-as-work-continues-to-address-growing-electricity-demand/",
-          "label": "PJM Inside Lines (Jul 2026)",
+          "label": "PJM Inside Lines (Jul 14, 2026)",
           "documentId": ""
         }
       ],
@@ -739,20 +775,20 @@
       "crossMarket": true,
       "eventType": "Show Cause Order",
       "impact": "high",
-      "summary": "FERC issued Section 206 show cause orders on Jun 18, 2026 directing PJM (EL26-67), SPP (EL26-68), NYISO (EL26-69), MISO (EL26-70), CAISO (EL26-71), and ISO-NE (EL26-72) to justify or reform large-load integration tariffs, alongside DOE-directed docket RM26-4-000. Responses were due Aug 17, 2026.",
+      "summary": "FERC issued Section 206 show cause orders on Jun 18, 2026 requiring PJM (EL26-67), SPP (EL26-68), NYISO (EL26-69), MISO (EL26-70), CAISO (EL26-71), and ISO-NE (EL26-72) to justify or reform their large-load rules, alongside DOE-directed docket RM26-4-000.",
       "keyTakeaways": [
-        "Expands FERC's large-load scrutiny nationwide beyond PJM to every FERC-jurisdictional RTO/ISO.",
-        "Runs alongside RM26-4-000 stemming from DOE's Oct 2025 direction to FERC."
+        "Directs all six FERC-jurisdictional RTOs/ISOs to justify or reform large-load integration rules.",
+        "Runs alongside open docket RM26-4-000 stemming from DOE's Oct 2025 direction to FERC."
       ],
-      "whyItMatters": "Single broadest federal power-market intervention of 2026, setting national interconnection and cost-allocation standards that constrain US AI compute build-out speed.",
+      "whyItMatters": "Requires every FERC-jurisdictional wholesale grid operator to justify or reform large-load rules.",
       "sourceName": "McGuireWoods",
       "sourceUrl": "https://www.mcguirewoods.com/client-resources/alerts/2026/6/ferc-issues-section-206-show-cause-orders-directing-all-six-rtos-isos-to-justify-or-reform-large-load-integration-rules/",
-      "documentId": "EL26-67..EL26-72",
+      "documentId": "",
       "sources": [
         {
           "url": "https://www.mcguirewoods.com/client-resources/alerts/2026/6/ferc-issues-section-206-show-cause-orders-directing-all-six-rtos-isos-to-justify-or-reform-large-load-integration-rules/",
-          "label": "McGuireWoods Client Alert (Jun 2026)",
-          "documentId": "EL26-67..EL26-72"
+          "label": "McGuireWoods (Jun 2026)",
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
@@ -775,25 +811,25 @@
       "sector": "power",
       "crossMarket": false,
       "eventType": "Commission Order",
-      "impact": "high",
-      "summary": "On Jun 18, 2026, FERC issued its order on rehearing and compliance in EL25-49-002, greenlighting elements of PJM's co-located load framework in part while directing further tariff updates (compliance remainder extended to Nov 16, 2026; PJM proposed implementation Jun 1, 2029).",
+      "impact": "medium",
+      "summary": "On Jun 18, 2026, FERC issued its order on rehearing and compliance in EL25-49-002, accepting parts of PJM's co-located load framework while directing further tariff updates (compliance remainder later extended to Nov 16, 2026; PJM proposed implementation Jun 1, 2029).",
       "keyTakeaways": [
-        "Refines transmission and interconnection requirements for behind-the-meter co-located loads in PJM.",
-        "Extended remaining compliance filings to Nov 16, 2026 with proposed service implementation in Jun 2029."
+        "Accepted elements of PJM's co-located load framework while ordering further tariff updates.",
+        "FERC's Aug 14, 2026 notice extended remaining compliance filings to Nov 16, 2026."
       ],
-      "whyItMatters": "Extends the multi-year compliance runway for nuclear and gas co-location deals in PJM through 2029.",
-      "sourceName": "FERC Order (PJM)",
-      "sourceUrl": "https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260814-el25-49-002-et-al.pdf",
-      "documentId": "EL25-49-002",
+      "whyItMatters": "Defines the ongoing tariff compliance requirements for behind-the-meter co-location in PJM.",
+      "sourceName": "Willkie",
+      "sourceUrl": "https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates",
+      "documentId": "",
       "sources": [
         {
-          "url": "https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260814-el25-49-002-et-al.pdf",
-          "label": "FERC Order PDF (EL25-49-002 et al.)",
-          "documentId": "EL25-49-002"
+          "url": "https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates",
+          "label": "Willkie (Jul 2026)",
+          "documentId": ""
         },
         {
-          "url": "https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates",
-          "label": "Willkie Client Alert (Jul 2026)",
+          "url": "https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260814-el25-49-002-et-al.pdf",
+          "label": "FERC notice of extension of time (Aug 14, 2026)",
           "documentId": ""
         }
       ],
@@ -820,18 +856,18 @@
       "impact": "medium",
       "summary": "On May 13, 2026, the Pennsylvania PUC released its final order in Docket M-2025-3054271 establishing model tariff guidance for large loads exceeding 50 MW individually or 100 MW in aggregate.",
       "keyTakeaways": [
-        "Sets standardized model tariff guidance for Pennsylvania electric distribution utilities.",
+        "Issues final model tariff guidance for Pennsylvania electric distribution utilities.",
         "Applies to individual loads >50 MW or aggregate projects >100 MW."
       ],
-      "whyItMatters": "Provides a statewide template for hyperscale data-center interconnection and cost-protection tariffs in Pennsylvania's PJM zone.",
+      "whyItMatters": "Establishes statewide model tariff guidance for large loads in Pennsylvania's PJM territory.",
       "sourceName": "PA PUC Press Release",
       "sourceUrl": "https://www.puc.pa.gov/press-release/2026/puc-releases-final-order-establishing-first-of-its-kind-large-load-model-tariff-framework-05132026",
-      "documentId": "M-2025-3054271",
+      "documentId": "",
       "sources": [
         {
           "url": "https://www.puc.pa.gov/press-release/2026/puc-releases-final-order-establishing-first-of-its-kind-large-load-model-tariff-framework-05132026",
           "label": "PA PUC Press Release (May 13, 2026)",
-          "documentId": "M-2025-3054271"
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
@@ -854,33 +890,33 @@
       "sector": "power",
       "crossMarket": false,
       "eventType": "Commission Order",
-      "impact": "medium",
-      "summary": "FERC issued an order on Apr 16, 2026 in companion PJM co-location docket ER26-1088 addressing initial tariff mechanics following the Dec 2025 show cause order.",
+      "impact": "low",
+      "summary": "FERC issued an order on Apr 16, 2026 in companion PJM co-location docket ER26-1088.",
       "keyTakeaways": [
-        "Interim milestone between the Dec 18, 2025 order on show cause and the Jun 18, 2026 rehearing/compliance order.",
-        "Part of PJM's multi-stage tariff overhaul for behind-the-meter co-located generation."
+        "Intermediate order between the Dec 18, 2025 show cause order and the Jun 18, 2026 order in EL25-49-002.",
+        "Addressed PJM's co-location tariff filings in ER26-1088."
       ],
-      "whyItMatters": "Key intermediate ruling shaping PJM's co-location interconnection and transmission service design.",
-      "sourceName": "Willkie Analysis",
+      "whyItMatters": "Intermediate FERC order in PJM's co-location compliance sequence.",
+      "sourceName": "Willkie",
       "sourceUrl": "https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates",
-      "documentId": "ER26-1088",
+      "documentId": "",
       "sources": [
         {
           "url": "https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates",
-          "label": "Willkie Analysis (Jul 2026)",
-          "documentId": "ER26-1088"
+          "label": "Willkie (Jul 2026)",
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "relevanceScore": 90,
+      "relevanceScore": 85,
       "tags": ["co-location", "pjm", "er26-1088", "el25-49"]
     },
     {
       "id": "evt-2026-04-16-nerc-level-3-alert-large-loads",
       "docketId": "nerc-rd26-7-computational-loads",
-      "title": "NERC Board Approves Level 3 Alert on Large Computational Loads",
+      "title": "NERC Board Votes to Approve Level 3 Alert on Large Computational Loads",
       "publishedDate": "2026-04-16",
       "updatedAt": "2026-12-10",
       "firstSeen": "2026-12-10T00:00:00Z",
@@ -891,13 +927,13 @@
       "sector": "power",
       "crossMarket": false,
       "eventType": "Reliability Alert",
-      "impact": "high",
-      "summary": "On Apr 16, 2026, the NERC Board voted to issue a Level 3 Essential Actions Alert addressing grid reliability risks posed by voltage-sensitive large computational loads.",
+      "impact": "medium",
+      "summary": "On Apr 16, 2026, the NERC Board voted to issue a Level 3 Alert on large computational loads, expected to issue around May 4, 2026.",
       "keyTakeaways": [
-        "Highest NERC alert tier requiring formal responses from bulk-system entities.",
-        "Precursor to NERC's Oct 2026 FERC petition (RD26-7) for formal computational-load registration."
+        "Board vote approved NERC's highest alert tier (Level 3) on Apr 16, 2026, expected to issue around May 4, 2026.",
+        "Preceded NERC's Oct 21, 2026 FERC registration petition in RD26-7."
       ],
-      "whyItMatters": "Elevated AI data-center load behavior to a top-tier North American grid reliability priority.",
+      "whyItMatters": "Marked NERC's Level 3 reliability alert targeting large computational loads.",
       "sourceName": "Davis Wright Tremaine",
       "sourceUrl": "https://www.dwt.com/blogs/energy--environmental-law-blog/2026/05/nerc-level-3-alert-large-loads-data-centers",
       "documentId": "",
@@ -911,7 +947,7 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "relevanceScore": 91,
+      "relevanceScore": 90,
       "tags": ["nerc", "computational-load", "reliability"]
     },
     {
@@ -928,27 +964,27 @@
       "sector": "power",
       "crossMarket": false,
       "eventType": "Policy Statement",
-      "impact": "medium",
-      "summary": "On Jan 16, 2026, the White House and PJM state governors released a joint Statement of Principles urging an emergency PJM reliability procurement auction and stronger ratepayer protections for data-center demand growth.",
+      "impact": "low",
+      "summary": "On Jan 16, 2026, the White House and PJM state governors released a joint Statement of Principles calling for an emergency PJM reliability procurement auction.",
       "keyTakeaways": [
-        "Catalyzed PJM's subsequent Reliability Backstop Procurement filing (ER26-3380).",
-        "Signaled rare federal-state political alignment on data-center power cost allocation."
+        "Joint federal-state statement advocating an emergency procurement mechanism in PJM.",
+        "Preceded PJM's Reliability Backstop Procurement filing in ER26-3380."
       ],
-      "whyItMatters": "Set the political mandate behind PJM's 2026 emergency capacity and backstop procurement reforms.",
+      "whyItMatters": "Joint executive statement urging emergency reliability procurement in PJM.",
       "sourceName": "Akin Gump",
       "sourceUrl": "https://www.akingump.com/en/insights/blogs/speaking-energy/white-house-and-governors-call-for-pjm-emergency-procurement-auction",
       "documentId": "",
       "sources": [
         {
           "url": "https://www.akingump.com/en/insights/blogs/speaking-energy/white-house-and-governors-call-for-pjm-emergency-procurement-auction",
-          "label": "Akin Gump Blog (Jan 2026)",
+          "label": "Akin Gump (Jan 2026)",
           "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "relevanceScore": 85,
+      "relevanceScore": 84,
       "tags": ["pjm", "policy-statement", "reliability-backstop"]
     },
     {
@@ -966,20 +1002,20 @@
       "crossMarket": false,
       "eventType": "Commission Order",
       "impact": "medium",
-      "summary": "FERC accepted Southwest Power Pool's High Impact Large Load (HILL) tariff revisions in ER26-247 on Jan 14, 2026, creating a dedicated interconnection pathway for large data centers.",
+      "summary": "FERC accepted Southwest Power Pool's High Impact Large Load (HILL) interconnection tariff revisions in ER26-247 on Jan 14, 2026.",
       "keyTakeaways": [
-        "Establishes structured study and integration milestones for large loads in SPP.",
-        "Serves as an early FERC-approved regional model ahead of the Jun 2026 six-RTO show cause orders."
+        "Establishes SPP's High Impact Large Load (HILL) interconnection framework.",
+        "Accepted by FERC in Docket No. ER26-247."
       ],
-      "whyItMatters": "Provides an approved large-load interconnection template for central-US AI data-center siting outside PJM and ERCOT.",
+      "whyItMatters": "Establishes FERC-accepted large-load interconnection rules in the SPP footprint.",
       "sourceName": "Troutman Energy Report",
       "sourceUrl": "https://www.troutmanenergyreport.com/2026/01/ferc-accepts-spps-large-load-interconnection-process/",
-      "documentId": "ER26-247",
+      "documentId": "",
       "sources": [
         {
           "url": "https://www.troutmanenergyreport.com/2026/01/ferc-accepts-spps-large-load-interconnection-process/",
           "label": "Troutman Energy Report (Jan 2026)",
-          "documentId": "ER26-247"
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
@@ -1002,27 +1038,27 @@
       "sector": "power",
       "crossMarket": false,
       "eventType": "Commission Order",
-      "impact": "medium",
-      "summary": "On Dec 19, 2025, the Georgia PSC certified Georgia Power's multi-billion-dollar power-plant expansion tailored to serving surging large-load data-center demand.",
+      "impact": "low",
+      "summary": "On Dec 19, 2025, the Georgia PSC certified Georgia Power's generation expansion to serve projected data-center load growth.",
       "keyTakeaways": [
-        "Approves major generation additions backed by Georgia's 2025 large-load contract rules (Docket 55378).",
-        "Illustrates vertically integrated Southeast utility capacity build-out for AI campuses."
+        "Approves Georgia Power's capacity expansion tied to data-center demand growth.",
+        "Follows Georgia PSC's Jan 2025 large-load contract rule."
       ],
-      "whyItMatters": "Shows regulated utilities committing long-lived generation capex directly against long-term data-center power commitments.",
+      "whyItMatters": "Approves utility generation additions in Georgia to meet data-center load growth.",
       "sourceName": "Atlanta Journal-Constitution",
       "sourceUrl": "https://www.ajc.com/business/2025/12/georgia-power-gets-pscs-go-ahead-on-16b-data-center-power-plant-expansion/",
-      "documentId": "55378",
+      "documentId": "",
       "sources": [
         {
           "url": "https://www.ajc.com/business/2025/12/georgia-power-gets-pscs-go-ahead-on-16b-data-center-power-plant-expansion/",
-          "label": "AJC (Dec 19, 2025)",
+          "label": "Atlanta Journal-Constitution (Dec 19, 2025)",
           "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "relevanceScore": 85,
+      "relevanceScore": 84,
       "tags": ["georgia", "irp", "large-load-tariff"]
     },
     {
@@ -1040,26 +1076,26 @@
       "crossMarket": false,
       "eventType": "Commission Order",
       "impact": "high",
-      "summary": "In its Dec 18, 2025 order on the EL25-49 show cause proceeding, FERC found PJM's existing tariff inadequate for behind-the-meter co-located loads and directed PJM to establish new transmission service and interconnection pathways.",
+      "summary": "In its Dec 18, 2025 order on the EL25-49 show cause proceeding, FERC directed PJM to reform its tariff rules governing behind-the-meter co-located loads and establish new transmission and interconnection pathways.",
       "keyTakeaways": [
         "Directed PJM to file explicit tariff rules governing generators serving co-located large loads.",
-        "Set the framework later refined in Apr 16 (ER26-1088) and Jun 18, 2026 (EL25-49-002) orders."
+        "Followed by Apr 16 (ER26-1088) and Jun 18, 2026 (EL25-49-002) compliance orders."
       ],
-      "whyItMatters": "Landmark federal ruling requiring transparent transmission pricing and interconnection rules for co-located AI data centers in PJM.",
+      "whyItMatters": "Directed PJM's overhaul of behind-the-meter co-location transmission and interconnection rules.",
       "sourceName": "Morgan Lewis",
       "sourceUrl": "https://www.morganlewis.com/pubs/2025/12/ferc-directs-co-location-reforms-in-pjm",
-      "documentId": "EL25-49",
+      "documentId": "",
       "sources": [
         {
           "url": "https://www.morganlewis.com/pubs/2025/12/ferc-directs-co-location-reforms-in-pjm",
-          "label": "Morgan Lewis Analysis (Dec 2025)",
-          "documentId": "EL25-49"
+          "label": "Morgan Lewis (Dec 2025)",
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "relevanceScore": 97,
+      "relevanceScore": 96,
       "tags": ["co-location", "pjm", "el25-49", "behind-the-meter"]
     },
     {
@@ -1076,27 +1112,27 @@
       "sector": "power",
       "crossMarket": false,
       "eventType": "Commission Order",
-      "impact": "high",
-      "summary": "On Nov 25, 2025, the Virginia SCC approved Rate Schedule GS-5 for Dominion Energy Virginia customers of 25 MW or more, imposing 85% minimum T&D demand and 60% minimum generation demand billing over 14-year contract terms, effective Jan 1, 2027.",
+      "impact": "medium",
+      "summary": "On Nov 25, 2025, the Virginia SCC approved Rate Schedule GS-5 for Dominion Energy Virginia customers of 25 MW or more, imposing minimums of 85% of T&D demand and 60% of generation demand over 14-year contract terms, effective Jan 1, 2027.",
       "keyTakeaways": [
-        "Establishes dedicated 25 MW+ large-load class with 14-year contracts and 85% T&D / 60% generation minimum billing.",
-        "Takes effect Jan 1, 2027 in Dominion's Northern Virginia service territory."
+        "Establishes dedicated 25 MW+ large-load class with 14-year contracts and 85% T&D / 60% generation minimums.",
+        "Takes effect Jan 1, 2027 in Dominion Energy Virginia territory."
       ],
-      "whyItMatters": "Locks in multi-year take-or-pay power commitments across the largest US data-center cluster starting Jan 1, 2027.",
-      "sourceName": "Virginia SCC Case Portal",
+      "whyItMatters": "Establishes 14-year minimum billing terms for 25 MW+ Dominion customers starting Jan 1, 2027.",
+      "sourceName": "Virginia SCC",
       "sourceUrl": "https://scc.virginia.gov/pages/Case-Information",
-      "documentId": "PUR-2025-00058",
+      "documentId": "",
       "sources": [
         {
           "url": "https://scc.virginia.gov/pages/Case-Information",
           "label": "Virginia SCC Case Information Portal",
-          "documentId": "PUR-2025-00058"
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "relevanceScore": 94,
+      "relevanceScore": 93,
       "tags": ["virginia", "gs-5", "large-load-tariff", "minimum-demand"]
     },
     {
@@ -1113,32 +1149,32 @@
       "sector": "power",
       "crossMarket": false,
       "eventType": "Commission Order",
-      "impact": "high",
-      "summary": "PUCO approved AEP Ohio's data-center tariff settlement on Jul 9, 2025 requiring new 25 MW+ facilities to pay minimum monthly demand charges covering at least 85% of contracted capacity for up to 12 years. The OMA Energy Group appealed to the Ohio Supreme Court.",
+      "impact": "medium",
+      "summary": "PUCO approved AEP Ohio's data-center tariff settlement on Jul 9, 2025 requiring new 25 MW+ facilities to pay minimum monthly demand charges covering at least 85% of contracted capacity for up to 12 years. The OMA Energy Group appealed to the Ohio Supreme Court (Case No. 2025-1458).",
       "keyTakeaways": [
-        "Imposes 85% minimum monthly demand charges, exit fees, and collateral requirements for 25 MW+ data centers.",
-        "The OMA Energy Group appealed the order to the Supreme Court of Ohio."
+        "Imposes 85% minimum monthly demand charges for up to 12 years for 25 MW+ data centers.",
+        "The OMA Energy Group appealed the order to the Ohio Supreme Court (Case No. 2025-1458)."
       ],
-      "whyItMatters": "Established the early utility blueprint converting data-center power access into multi-year take-or-pay fixed obligations.",
+      "whyItMatters": "Imposes multi-year 85% minimum demand charges on new 25 MW+ AEP Ohio data centers.",
       "sourceName": "PUCO Case Record",
       "sourceUrl": "https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA",
-      "documentId": "24-0508-EL-ATA",
+      "documentId": "",
       "sources": [
         {
           "url": "https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA",
           "label": "PUCO Case Record (24-0508-EL-ATA)",
-          "documentId": "24-0508-EL-ATA"
+          "documentId": ""
         },
         {
           "url": "https://www.ohiomfg.com/our-communities/oma-energy-group-to-appeal-discriminatory-puco-decision-to-ohio-supreme-court/",
-          "label": "OMA Energy Group Appeal Notice",
+          "label": "OMA Energy Group Appeal Notice (No. 2025-1458)",
           "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "relevanceScore": 94,
+      "relevanceScore": 93,
       "tags": ["ohio", "large-load-tariff", "minimum-demand"]
     },
     {
@@ -1155,27 +1191,27 @@
       "sector": "power",
       "crossMarket": false,
       "eventType": "Show Cause Order",
-      "impact": "high",
-      "summary": "On Feb 20, 2025, FERC opened FPA Section 206 Docket No. EL25-49 ordering PJM and transmission owners to show cause why PJM's tariff remained just and reasonable regarding behind-the-meter co-location of large loads.",
+      "impact": "low",
+      "summary": "On Feb 20, 2025, FERC opened FPA Section 206 Docket No. EL25-49 ordering PJM and transmission owners to show cause regarding behind-the-meter co-location of large loads.",
       "keyTakeaways": [
-        "Launched the formal Section 206 investigation into co-located data-center arrangements in PJM.",
-        "Initiated the multi-year proceeding culminating in the Dec 2025 and Jun 2026 FERC orders."
+        "Launched FERC's Section 206 investigation into co-located large loads in PJM.",
+        "Led to the Dec 18, 2025 order directing tariff reforms."
       ],
-      "whyItMatters": "Put federal regulatory oversight squarely over generator-to-data-center co-location structures in PJM.",
+      "whyItMatters": "Opened the Section 206 proceeding governing generator co-location rules in PJM.",
       "sourceName": "Morgan Lewis",
       "sourceUrl": "https://www.morganlewis.com/pubs/2025/12/ferc-directs-co-location-reforms-in-pjm",
-      "documentId": "EL25-49",
+      "documentId": "",
       "sources": [
         {
           "url": "https://www.morganlewis.com/pubs/2025/12/ferc-directs-co-location-reforms-in-pjm",
-          "label": "Morgan Lewis Summary (Dec 2025)",
-          "documentId": "EL25-49"
+          "label": "Morgan Lewis (Dec 2025)",
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "relevanceScore": 92,
+      "relevanceScore": 90,
       "tags": ["co-location", "pjm", "el25-49", "show-cause"]
     },
     {
@@ -1192,21 +1228,21 @@
       "sector": "power",
       "crossMarket": false,
       "eventType": "Commission Order",
-      "impact": "medium",
-      "summary": "On Feb 19, 2025, the Indiana Utility Regulatory Commission approved Indiana Michigan Power's large-load tariff settlement in Cause No. 46097 applying to loads of 70 MW individually or 150 MW aggregate.",
+      "impact": "low",
+      "summary": "On Feb 19, 2025, the Indiana Utility Regulatory Commission approved Indiana Michigan Power's large-load tariff settlement in Cause No. 46097 applying to loads of 70 MW individually or 150 MW aggregate, deferring cost allocation to later proceedings.",
       "keyTakeaways": [
-        "Sets 70 MW single-site / 150 MW aggregate thresholds for hyperscale power commitments in Indiana.",
-        "Negotiated with major hyperscalers to allocate incremental grid investment costs."
+        "Sets 70 MW single-site and 150 MW aggregate thresholds in Indiana Michigan Power territory.",
+        "Defers cost allocation to later proceedings."
       ],
-      "whyItMatters": "One of the earliest state-approved hyperscale tariff settlements negotiated directly between utilities and cloud operators.",
+      "whyItMatters": "Establishes Indiana's large-load thresholds while deferring cost allocation to later proceedings.",
       "sourceName": "Utility Dive",
       "sourceUrl": "https://utilitydive.com/news/indiana-iurc-large-load-interconnection-data-center-aep-amazon-google/740452",
-      "documentId": "Cause 46097",
+      "documentId": "",
       "sources": [
         {
           "url": "https://utilitydive.com/news/indiana-iurc-large-load-interconnection-data-center-aep-amazon-google/740452",
           "label": "Utility Dive (Feb 2025)",
-          "documentId": "Cause 46097"
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
@@ -1229,27 +1265,27 @@
       "sector": "power",
       "crossMarket": false,
       "eventType": "Final Rule",
-      "impact": "medium",
+      "impact": "low",
       "summary": "On Jan 23, 2025, the Georgia PSC unanimously approved a large-load rule in Docket No. 55378 governing new Georgia Power customers above 100 MW, extending contract terms up to 15 years with minimum billing protections.",
       "keyTakeaways": [
-        "Applies to new customers exceeding 100 MW in Georgia Power territory.",
-        "Extends minimum contract commitments up to 15 years to insulate retail ratepayers from stranded grid costs."
+        "Applies to new Georgia Power customers exceeding 100 MW.",
+        "Extends minimum contract terms up to 15 years."
       ],
-      "whyItMatters": "Anchors long-term minimum billing obligations in a key Southeast AI data-center growth hub.",
+      "whyItMatters": "Establishes 15-year minimum billing rules for 100 MW+ customers in Georgia Power territory.",
       "sourceName": "Georgia PSC Media Advisory",
       "sourceUrl": "https://psc.ga.gov/site/assets/files/8617/media_advisory_data_centers_rule_1-23-2025.pdf",
-      "documentId": "Docket 55378",
+      "documentId": "",
       "sources": [
         {
           "url": "https://psc.ga.gov/site/assets/files/8617/media_advisory_data_centers_rule_1-23-2025.pdf",
-          "label": "Georgia PSC Media Advisory PDF (Jan 23, 2025)",
-          "documentId": "Docket 55378"
+          "label": "Georgia PSC Media Advisory (Jan 23, 2025)",
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "relevanceScore": 88,
+      "relevanceScore": 87,
       "tags": ["georgia", "large-load-tariff", "minimum-billing"]
     }
   ]

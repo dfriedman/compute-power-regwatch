@@ -6,6 +6,7 @@
     { "id": "NERC", "name": "North American Electric Reliability Corporation", "level": "Federal / ERO", "sector": "power", "url": "https://www.nerc.com/" },
     { "id": "PJM", "name": "PJM Interconnection", "level": "RTO/ISO", "sector": "power", "url": "https://www.pjm.com/" },
     { "id": "ERCOT", "name": "Electric Reliability Council of Texas", "level": "RTO/ISO", "sector": "power", "url": "https://www.ercot.com/" },
+    { "id": "ERCOT/PUCT", "name": "ERCOT & Public Utility Commission of Texas", "level": "RTO/State PUC", "sector": "power", "url": "https://www.puc.texas.gov/" },
     { "id": "SPP", "name": "Southwest Power Pool", "level": "RTO/ISO", "sector": "power", "url": "https://www.spp.org/" },
     { "id": "PUCT", "name": "Public Utility Commission of Texas", "level": "State PUC", "sector": "power", "url": "https://www.puc.texas.gov/" },
     { "id": "VA SCC", "name": "Virginia State Corporation Commission", "level": "State PUC", "sector": "power", "url": "https://scc.virginia.gov/" },

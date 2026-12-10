@@ -20,7 +20,6 @@
       "nodal",
       "compute derivatives",
       "compute futures",
-      "data center",
       "ai infrastructure",
       "part 40",
       "reg 40.3",
@@ -60,6 +59,7 @@
       "58481",
       "pur-2025-00058",
       "24-0508-el-ata",
+      "26-113-el-ata",
       "26-1227-el-coi",
       "55378",
       "m-2025-3054271",
@@ -120,11 +120,36 @@
       "description": "Official Federal Register API FERC Rule, Proposed Rule, and Notice documents filtered to large-load/co-location topics."
     },
     {
+      "id": "federal-register-docket-search",
+      "type": "ferc_fr_docket_search",
+      "enabled": true,
+      "agency": "FERC",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "power",
+      "watchedDockets": [
+        "EL25-49",
+        "EL26-67",
+        "EL26-68",
+        "EL26-69",
+        "EL26-70",
+        "EL26-71",
+        "EL26-72",
+        "RM26-4",
+        "ER26-3380",
+        "EL26-108",
+        "ER26-3515",
+        "RD26-7",
+        "ER26-247"
+      ],
+      "sourceName": "Federal Register",
+      "description": "Federal Register docket search covering watched FERC dockets."
+    },
+    {
       "id": "regulations-gov-cftc",
       "type": "regulations_gov",
       "enabled": true,
       "agencies": ["CFTC"],
-      "description": "Regulations.gov API v4 open comment periods and dockets for CFTC (auto-activates when REGULATIONS_GOV_API_KEY is set)."
+      "description": "Regulations.gov API v4 open comment periods and dockets for CFTC (activates when REGULATIONS_GOV_API_KEY is set)."
     },
     {
       "id": "cftc-press-rss",
@@ -164,45 +189,6 @@
       "description": "CFTC registered-entity rule filings and review extensions."
     },
     {
-      "id": "ice-exchange-notices",
-      "type": "html_list",
-      "enabled": true,
-      "agency": "CFTC",
-      "jurisdiction": "Federal (US)",
-      "hintSector": "compute",
-      "url": "https://www.ice.com/futures-us/notices",
-      "baseUrl": "https://www.ice.com",
-      "linkPattern": "exchange_notices|notices",
-      "sourceName": "ICE Futures U.S. Exchange Notices",
-      "description": "ICE Futures U.S. exchange notices (including Ornn OCPI compute futures)."
-    },
-    {
-      "id": "cme-ser-notices",
-      "type": "html_list",
-      "enabled": true,
-      "agency": "CFTC",
-      "jurisdiction": "Federal (US)",
-      "hintSector": "compute",
-      "url": "https://www.cmegroup.com/notices/ser.html",
-      "baseUrl": "https://www.cmegroup.com",
-      "linkPattern": "/notices/ser/",
-      "sourceName": "CME Group SER Notices",
-      "description": "CME Group Special Executive Reports covering NYMEX product listings and filings."
-    },
-    {
-      "id": "nodal-exchange-news",
-      "type": "html_list",
-      "enabled": true,
-      "agency": "CFTC",
-      "jurisdiction": "Federal (US)",
-      "hintSector": "compute",
-      "url": "https://www.nodalexchange.com/news/",
-      "baseUrl": "https://www.nodalexchange.com",
-      "linkPattern": "/wp-content/uploads/|/news/",
-      "sourceName": "Nodal Exchange News",
-      "description": "Nodal Exchange announcements covering power and Compute Desk futures."
-    },
-    {
       "id": "ferc-news-html",
       "type": "ferc_news",
       "enabled": true,
@@ -213,44 +199,6 @@
       "baseUrl": "https://www.ferc.gov",
       "sourceName": "FERC News Releases",
       "description": "Official FERC news releases parsed strictly from /news-events/news/ items with published dates."
-    },
-    {
-      "id": "ferc-elibrary-watches",
-      "type": "ferc_docket_watch",
-      "enabled": true,
-      "agency": "FERC",
-      "jurisdiction": "Federal (US)",
-      "hintSector": "power",
-      "watchedDockets": [
-        "EL25-49",
-        "EL26-67",
-        "EL26-68",
-        "EL26-69",
-        "EL26-70",
-        "EL26-71",
-        "EL26-72",
-        "RM26-4",
-        "ER26-3380",
-        "EL26-108",
-        "ER26-3515",
-        "RD26-7",
-        "ER26-247"
-      ],
-      "sourceName": "FERC eLibrary Docket Watch",
-      "description": "FERC docket watchlist for co-location, six-RTO large-load show cause, PJM backstop/IRAS, NERC RD26-7, and SPP HILL."
-    },
-    {
-      "id": "ercot-news-releases",
-      "type": "html_list",
-      "enabled": true,
-      "agency": "ERCOT",
-      "jurisdiction": "Texas / ERCOT",
-      "hintSector": "power",
-      "url": "https://www.ercot.com/news/release",
-      "baseUrl": "https://www.ercot.com",
-      "linkPattern": "/news/release/",
-      "sourceName": "ERCOT News Releases",
-      "description": "Official ERCOT news releases replacing the failing mailing-list endpoint."
     },
     {
       "id": "pjm-rss-news",
@@ -268,7 +216,7 @@
       "type": "news_monitor",
       "enabled": true,
       "sourceName": "News (secondary)",
-      "description": "Secondary news search covering state PUCs, NERC, and compute-derivatives trade press (labelled News Coverage, agency=Other unless official domain).",
+      "description": "Secondary news search covering state PUCs, NERC, ERCOT, and compute-derivatives trade press (labelled News Coverage).",
       "queries": [
         {
           "id": "compute-derivatives-news",
@@ -292,7 +240,7 @@
           "id": "oh-puco-news",
           "jurisdiction": "Ohio (PJM)",
           "hintSector": "power",
-          "query": "(PUCO OR \"AEP Ohio\") (\"24-0508\" OR \"26-1227\" OR \"curtailment\") \"data center\""
+          "query": "(PUCO OR \"AEP Ohio\") (\"24-0508\" OR \"26-113\" OR \"26-1227\" OR \"curtailment\") \"data center\""
         },
         {
           "id": "ga-pa-in-nerc-news",

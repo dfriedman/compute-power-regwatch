@@ -4,6 +4,7 @@
     "CFTC",
     "FERC",
     "ERCOT",
+    "ERCOT/PUCT",
     "PJM",
     "SPP",
     "NERC",
@@ -37,12 +38,61 @@
     "BIS": ["bis.gov", "bis.doc.gov"],
     "SEC": ["sec.gov"]
   },
+  "primaryDomains": [
+    "cftc.gov",
+    "federalregister.gov",
+    "regulations.gov",
+    "ferc.gov",
+    "pjm.com",
+    "ercot.com",
+    "puc.texas.gov",
+    "scc.virginia.gov",
+    "puco.ohio.gov",
+    "puc.state.oh.us",
+    "content.govdelivery.com",
+    "psc.ga.gov",
+    "puc.pa.gov",
+    "in.gov",
+    "nerc.com",
+    "ice.com",
+    "cmegroup.com",
+    "nodalexchange.com",
+    "spp.org"
+  ],
+  "agencySelfTokens": {
+    "CFTC": ["cftc"],
+    "FERC": ["ferc"],
+    "ERCOT": ["ercot"],
+    "ERCOT/PUCT": ["ercot", "puct"],
+    "PJM": ["pjm"],
+    "SPP": ["spp"],
+    "NERC": ["nerc"],
+    "PUCT": ["puct"],
+    "VA SCC": ["va scc", "scc"],
+    "PUCO": ["puco"],
+    "GA PSC": ["ga psc", "psc"],
+    "PA PUC": ["pa puc", "puc"],
+    "IURC": ["iurc"]
+  },
   "sectors": ["compute", "power"],
   "impactLevels": ["high", "medium", "low"],
   "reviewStatuses": ["verified", "ai_generated", "needs_review"],
   "eventStatuses": ["active", "corrected", "retracted"],
   "deadlineStatuses": ["upcoming", "passed", "extended", "cancelled"],
   "dateCertainties": ["hard", "target", "estimated"],
+  "deadlineTypes": [
+    "Comment Deadline",
+    "Compliance Date",
+    "Effective Date",
+    "Regulatory Review Deadline",
+    "Implementation Target",
+    "Open Meeting",
+    "Stakeholder Meeting",
+    "Filing Deadline",
+    "Hearing",
+    "Regulatory Milestone"
+  ],
+  "matrixStatusCategories": ["adopted", "compliance", "pending", "exploratory", "appeal"],
   "eventTypes": [
     "Final Rule",
     "Proposed Rule",
@@ -72,6 +122,6 @@
     "^https://psc\\.ga\\.gov/?$",
     "^https://www\\.puc\\.pa\\.gov/?$",
     "^https://www\\.pjm\\.com/library/filing-order/?$",
-    "^https://www\\.ercot\\.com/committees/"
+    "^https://(www\\.)?ercot\\.com/committees/"
   ]
 }

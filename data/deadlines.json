@@ -6,6 +6,7 @@
       "docketId": "cftc-2026-compute-derivatives-rfc",
       "title": "Public Comment Deadline — CFTC Compute Derivatives RFC (91 FR 54259)",
       "date": "2026-10-20",
+      "firstSeen": "2026-12-10T00:00:00Z",
       "dateCertainty": "hard",
       "deadlineType": "Comment Deadline",
       "agency": "CFTC",
@@ -15,14 +16,35 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "notes": "60-day comment period closed for Docket No. CFTC-2026-1850.",
+      "sourceName": "Federal Register",
       "sourceUrl": "https://www.federalregister.gov/d/2026-17163",
       "documentId": "FR Doc 2026-17163"
+    },
+    {
+      "id": "dl-2026-12-16-ferc-el26-67-pjm-answers",
+      "docketId": "ferc-el26-67-six-rto-large-load-show-cause",
+      "title": "PJM answers due, EL26-67",
+      "date": "2026-12-16",
+      "firstSeen": "2026-12-10T00:00:00Z",
+      "dateCertainty": "hard",
+      "deadlineType": "Filing Deadline",
+      "agency": "FERC",
+      "sector": "power",
+      "status": "upcoming",
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "notes": "Answers due in FERC Docket No. EL26-67 following PJM's Nov 16, 2026 responses.",
+      "sourceName": "FERC Order EL26-67-001 (PJM)",
+      "sourceUrl": "https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-el26-67-001.pdf",
+      "documentId": ""
     },
     {
       "id": "dl-2026-12-17-puct-open-meeting-audit",
       "docketId": "tx-exec-data-center-audit-tceq",
       "title": "PUCT open meeting: discussion of ERCOT large-load audit findings",
       "date": "2026-12-17",
+      "firstSeen": "2026-12-10T00:00:00Z",
       "dateCertainty": "hard",
       "deadlineType": "Open Meeting",
       "agency": "PUCT",
@@ -31,8 +53,28 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "notes": "Follows the Dec 10, 2026 presentation of Governor-directed ERCOT large-load audit findings.",
-      "sourceUrl": "https://www.texastribune.org/2026/11/17/tceq-environmental-data-center-permits-resume/",
+      "notes": "Scheduled PUCT open-meeting discussion of ERCOT large-load audit reports (agenda source link pending).",
+      "sourceName": "",
+      "sourceUrl": "",
+      "documentId": ""
+    },
+    {
+      "id": "dl-2026-12-31-nerc-registry-criteria-filing",
+      "docketId": "nerc-rd26-7-computational-loads",
+      "title": "NERC registry criteria and initial standards filing due (FERC order of 2026-07-16)",
+      "date": "2026-12-31",
+      "firstSeen": "2026-12-10T00:00:00Z",
+      "dateCertainty": "hard",
+      "deadlineType": "Filing Deadline",
+      "agency": "NERC",
+      "sector": "power",
+      "status": "upcoming",
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "notes": "FERC's Jul 16, 2026 order requires NERC to file computational-load registry criteria and initial standards by Dec 31, 2026.",
+      "sourceName": "Davis Wright Tremaine",
+      "sourceUrl": "https://www.dwt.com/blogs/energy--environmental-law-blog/2026/11/nerc-data-center-registration-ferc-petition",
       "documentId": ""
     },
     {
@@ -40,6 +82,7 @@
       "docketId": "va-scc-pur-2025-00058-dominion-gs5",
       "title": "Dominion GS-5 large-load rate class takes effect",
       "date": "2027-01-01",
+      "firstSeen": "2026-12-10T00:00:00Z",
       "dateCertainty": "hard",
       "deadlineType": "Effective Date",
       "agency": "VA SCC",
@@ -49,14 +92,16 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "notes": "Rate Schedule GS-5 (25 MW+, 85% T&D / 60% generation minimums, 14-year contracts) enters into effect under Case No. PUR-2025-00058.",
+      "sourceName": "Virginia SCC",
       "sourceUrl": "https://scc.virginia.gov/pages/Case-Information",
-      "documentId": "PUR-2025-00058"
+      "documentId": ""
     },
     {
       "id": "dl-2027-01-07-puco-curtailment-stakeholder",
       "docketId": "oh-puco-26-1227-curtailment-coi",
       "title": "PUCO stakeholder meeting: data-center curtailment inquiry",
       "date": "2027-01-07",
+      "firstSeen": "2026-12-10T00:00:00Z",
       "dateCertainty": "hard",
       "deadlineType": "Stakeholder Meeting",
       "agency": "PUCO",
@@ -66,14 +111,16 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "notes": "Stakeholder meeting in PUCO Commission-Ordered Investigation 26-1227-EL-COI.",
+      "sourceName": "PUCO Bulletin",
       "sourceUrl": "https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c",
-      "documentId": "26-1227-EL-COI"
+      "documentId": ""
     },
     {
       "id": "dl-2027-01-08-cftc-nymex-review-ends",
       "docketId": "cftc-nymex-silicon-data-gpu-futures",
       "title": "CFTC review of NYMEX GPU futures ends (earlier if a comparable contract lists)",
       "date": "2027-01-08",
+      "firstSeen": "2026-12-10T00:00:00Z",
       "dateCertainty": "hard",
       "deadlineType": "Regulatory Review Deadline",
       "agency": "CFTC",
@@ -83,14 +130,16 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "notes": "Voluntary Regulation 40.3 review extension for NYMEX Submission 26-370 (Silicon Data H100 & B200 GPU rental index futures); terminates early if a comparable contract lists elsewhere.",
+      "sourceName": "CFTC Voluntary Extension Letter",
       "sourceUrl": "https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf",
-      "documentId": "orgdcmnymexvolexten261105"
+      "documentId": ""
     },
     {
       "id": "dl-2027-02-28-pjm-backstop-effective",
       "docketId": "ferc-er26-3380-pjm-backstop",
       "title": "PJM Reliability Backstop Procurement effective date",
       "date": "2027-02-28",
+      "firstSeen": "2026-12-10T00:00:00Z",
       "dateCertainty": "hard",
       "deadlineType": "Effective Date",
       "agency": "FERC",
@@ -100,14 +149,16 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "notes": "Effective date set by FERC's Sep 29, 2026 order accepting and suspending ER26-3380 alongside EL26-108.",
+      "sourceName": "FERC Order (ER26-3380-000)",
       "sourceUrl": "https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929-er26-3380-000.pdf",
-      "documentId": "ER26-3380-000"
+      "documentId": ""
     },
     {
       "id": "dl-2029-06-01-pjm-colocation-impl",
       "docketId": "ferc-el25-49-pjm-colocation",
       "title": "PJM proposed implementation of co-location services",
       "date": "2029-06-01",
+      "firstSeen": "2026-12-10T00:00:00Z",
       "dateCertainty": "target",
       "deadlineType": "Implementation Target",
       "agency": "FERC",
@@ -116,9 +167,10 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "notes": "PJM proposed implementation date under FERC Docket No. EL25-49 compliance filings.",
-      "sourceUrl": "https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260814-el25-49-002-et-al.pdf",
-      "documentId": "EL25-49-002"
+      "notes": "PJM proposed implementation date under FERC Docket No. EL25-49.",
+      "sourceName": "Willkie",
+      "sourceUrl": "https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates",
+      "documentId": ""
     }
   ]
 }

@@ -3,10 +3,59 @@
   "entries": [
     {
       "date": "2026-12-10",
-      "recordId": "regwatch-v2-baseline",
+      "recordId": "regwatch-relaunch",
       "changeType": "corrected",
-      "description": "P0 audit: corrected NYMEX Reg. 40.3 review deadline to Jan 8, 2027, split FERC EL25-49 / VA Rider T-1 timelines, added 11 missing 2026 proceedings, and demoted all unchecked records to Needs review.",
-      "previousWording": "Initial MVP seed data marked 'Verified' with estimated Dec 2026 / early 2027 target dates."
+      "description": "Dec 10, 2026: Relaunch. Corrected dates and dockets against sources, added 11 proceedings, and reset all items to Unverified pending line-by-line review.",
+      "previousWording": ""
+    },
+    {
+      "date": "2026-12-10",
+      "recordId": "evt-2026-07-14-pjm-2028-29-bra-cap-shortfall",
+      "changeType": "corrected",
+      "description": "Corrected 2028/29 BRA results date to 2026-07-14 (from 2026-07-22).",
+      "previousWording": "2026-07-22"
+    },
+    {
+      "date": "2026-12-10",
+      "recordId": "evt-2026-12-09-pjm-2029-30-bra-opens",
+      "changeType": "corrected",
+      "description": "Replaced Board rationale takeaway with actual Board letter reasons (only FERC can delay; delay disrupts market; cost allocation is for retail regulators).",
+      "previousWording": "Board response cited the urgency of sending timely forward capacity price signals."
+    },
+    {
+      "date": "2026-12-10",
+      "recordId": "evt-2026-11-04-nymex-gpu-futures-review-extended",
+      "changeType": "corrected",
+      "description": "Removed unsupported Core Principle 3 / manipulation attribution from Sep 21 CFTC extension notice (Sep 21 letter cites 45-day extension to Nov 9 for novel or complex issues).",
+      "previousWording": "Follows CFTC's Sep 21, 2026 extension order citing novel benchmark and manipulation review."
+    },
+    {
+      "date": "2026-12-10",
+      "recordId": "evt-2026-08-05-puco-sso-180-day-return-order",
+      "changeType": "corrected",
+      "description": "Moved Aug 5, 2026 PUCO SSO return order to its own docket record (Case No. 26-113-EL-ATA) with direct PUCO bulletin source; added Ohio Supreme Court Case No. 2025-1458 to 24-0508-EL-ATA.",
+      "previousWording": "Filed under 24-0508-EL-ATA."
+    },
+    {
+      "date": "2026-12-10",
+      "recordId": "evt-2025-02-19-iurc-46097-indiana-im-settlement",
+      "changeType": "corrected",
+      "description": "Corrected Indiana I&M settlement description: defers cost allocation to later proceedings.",
+      "previousWording": "Negotiated with major hyperscalers to allocate incremental grid investment costs."
+    },
+    {
+      "date": "2026-12-10",
+      "recordId": "ferc-el25-49-pjm-colocation",
+      "changeType": "corrected",
+      "description": "Restored consolidation list (AD24-11-001, EL25-20-001, ER26-1479-000), relabeled Aug 14 PJM PDF as extension notice, and attributed Jun 18 order and 2029-06-01 target to Willkie.",
+      "previousWording": "Aug 14 PDF cited as Jun 18 order and 2029 implementation source."
+    },
+    {
+      "date": "2026-12-10",
+      "recordId": "ferc-el26-67-six-rto-large-load-show-cause",
+      "changeType": "corrected",
+      "description": "Updated status to Responses pending (PJM answers due 2026-12-16) and added Sep 21, 2026 order EL26-67-001.",
+      "previousWording": "Active Show Cause / Responses Filed."
     }
   ]
 }

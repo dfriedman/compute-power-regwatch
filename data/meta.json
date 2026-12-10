@@ -1,23 +1,36 @@
 {
   "schemaVersion": "2.0",
   "siteTitle": "Compute & Power RegWatch",
-  "contentFingerprint": "d34656aae02cbfc0",
-  "generatedAt": "2026-12-10T13:22:46Z",
-  "lastBuildDateRfc2822": "Thu, 10 Dec 2026 13:22:46 +0000",
-  "lastPipelineRun": null,
+  "launchDate": "2026-12-10",
+  "contentFingerprint": "45200e9086c794df",
+  "generatedAt": "2026-12-10T14:04:20Z",
+  "lastBuildDateRfc2822": "Thu, 10 Dec 2026 14:04:20 +0000",
   "latestDevelopmentDate": "2026-12-10",
+  "docketIcsIds": [
+    "cftc-2026-compute-derivatives-rfc",
+    "cftc-nymex-silicon-data-gpu-futures",
+    "ferc-el25-49-pjm-colocation",
+    "ferc-el26-67-six-rto-large-load-show-cause",
+    "ferc-er26-3380-pjm-backstop",
+    "nerc-rd26-7-computational-loads",
+    "oh-puco-26-1227-curtailment-coi",
+    "tx-exec-data-center-audit-tceq",
+    "va-scc-pur-2025-00058-dominion-gs5"
+  ],
   "counts": {
-    "dockets": 21,
-    "events": 33,
+    "dockets": 22,
+    "events": 34,
+    "verifiedEvents": 0,
     "computeEvents": 7,
-    "powerEvents": 26,
+    "powerEvents": 27,
     "crossMarketEvents": 5,
-    "upcomingDeadlines": 6,
-    "activeCollectors": 14
+    "upcomingDeadlines": 8,
+    "activeCollectors": 10
   },
   "agencies": [
     "CFTC",
     "ERCOT",
+    "ERCOT/PUCT",
     "FERC",
     "GA PSC",
     "IURC",
@@ -30,6 +43,5 @@
     "TX Gov / TCEQ",
     "VA SCC",
     "White House / Governors"
-  ],
-  "collectorHealth": {}
+  ]
 }
