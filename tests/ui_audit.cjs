@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
- * Automated UI, Responsive Layout, Tour, and WCAG 2.1 AA Accessibility Audit.
- * Designed to run in GitHub Actions with Playwright + @axe-core/playwright
- * installed outside the repo (NODE_PATH=/tmp/ui-audit/node_modules).
+ * Automated UI, Responsive Layout, Tour, Glossary, Primary-Only Filter,
+ * and WCAG 2.1 AA Accessibility Audit.
+ * Runs in GitHub Actions with Playwright + @axe-core/playwright installed
+ * outside the repo (NODE_PATH=/tmp/ui-audit/node_modules).
  */
 
 const assert = require("node:assert/strict");
@@ -53,9 +54,9 @@ async function runAxeCheck(page, contextLabel) {
   const severe = results.violations.filter((v) => v.impact === "critical" || v.impact === "serious");
   if (severe.length > 0) {
     const formatted = severe
-      .map((v) => `[${v.impact}] ${v.id}: ${v.help} (${v.nodes.length} node(s))`)
-      .join("\n  ");
-    throw new Error(`${contextLabel}: axe-core found ${severe.length} serious/critical violation(s):\n  ${formatted}`);
+      .map((v) => `[${v.impact}] ${v.id}: ${v.help} (${v.nodes.length} node(s): ${v.nodes[0]?.target?.join(" ") || ""})`)
+      .join(" | ");
+    throw new Error(`${contextLabel}: axe-core found ${severe.length} serious/critical violation(s): ${formatted}`);
   }
   pass(`axe-core (${contextLabel})`, `0 serious/critical violations (${results.violations.length} minor/moderate)`);
 }
@@ -87,40 +88,75 @@ async function runDesktopAudit(browser) {
 
   await assertNoHorizontalOverflow(page, "Desktop #feed");
 
-  // First-visit onboarding & banner checks
+  // First-visit layout + above-the-fold card check
   assert.ok(await page.isVisible("#launch-banner"), "Automated tracker banner should be visible on first visit");
   assert.ok(await page.isVisible("#onboarding-guide"), "Quick Guide should be visible on first visit");
   const kpiCount = await page.locator("#kpi-grid .kpi-card").count();
   assert.equal(kpiCount, 4, `Expected 4 simplified KPI cards, found ${kpiCount}`);
-  pass("First-visit desktop layout", "4 KPI tiles, Automated tracker banner, and Quick Guide visible");
+
+  const firstCardBox = await page.locator("#view-container .card").first().boundingBox();
+  assert.ok(
+    firstCardBox && firstCardBox.y < 760,
+    `Desktop first feed card should appear above 800px fold (got y=${Math.round(firstCardBox?.y || 9999)})`
+  );
+  pass("Desktop above-the-fold & KPI layout", `4 KPI tiles; first card starts at y=${Math.round(firstCardBox.y)}px`);
+
+  // Verify Goal Presets are at the END of the Quick Guide
+  const sectionLabels = await page.locator("#onboarding-guide .guide-section-label").allTextContents();
+  assert.deepEqual(sectionLabels, ["How the site is organized", "Start with a goal"]);
 
   // Goal preset flow
   await page.click('.preset-btn[data-preset-id="compute-futures"]');
   await page.waitForTimeout(100);
   const hashAfterPreset = await page.evaluate(() => window.location.hash);
   assert.ok(hashAfterPreset.includes("sector=compute"), `Expected sector=compute in hash, got ${hashAfterPreset}`);
-  const metaTextCompute = await page.locator("#results-meta").textContent();
-  assert.match(metaTextCompute || "", /Showing \d+ of \d+ regulatory developments/);
   await page.click("#reset-filters-btn");
-  pass("Goal preset & reset flow", `${hashAfterPreset} -> Reset`);
 
-  // 6-step Spotlight Tour
+  // Primary filings only filter toggle
+  await page.click("#primary-only-btn");
+  assert.equal(await page.getAttribute("#primary-only-btn", "aria-pressed"), "true");
+  const hashPrimary = await page.evaluate(() => window.location.hash);
+  assert.ok(hashPrimary.includes("primary=1"), `Expected primary=1 in hash, got ${hashPrimary}`);
+  const secondaryVisible = await page.locator("#view-container .badge-secondary").count();
+  assert.equal(secondaryVisible, 0, `Expected 0 Secondary badges with Primary filings only active, found ${secondaryVisible}`);
+  await page.click("#reset-filters-btn");
+  pass("Goal preset & Primary filings only filter", "Preset + Primary-only filter hid all Secondary cards and reset cleanly");
+
+  // Acronym glossary inline tooltips + modal
+  const abbrCount = await page.locator("#view-container .glossary-term").count();
+  assert.ok(abbrCount > 0, "Expected inline .glossary-term acronyms in feed cards");
+  await page.locator("#view-container .glossary-term").first().focus();
+  assert.ok(await page.isVisible("#glossary-floating-tooltip"), "Inline glossary tooltip should appear on focus");
+  await page.keyboard.press("Escape");
+
+  await page.click("#glossary-btn");
+  assert.ok(await page.isVisible(".glossary-modal"), "Glossary modal should open on click");
+  await page.fill("#glossary-search-input", "BRA");
+  const braText = await page.locator(".glossary-list-wrap").textContent();
+  assert.match(braText || "", /Base Residual Auction/);
+  await page.keyboard.press("Escape");
+  assert.ok(await page.locator(".glossary-modal").isHidden(), "Glossary modal should close on Escape");
+  pass("Cross-sector Acronym Glossary", `${abbrCount} inline tooltips on page + searchable modal`);
+
+  // 6-step Spotlight Tour (Steps 1–5 spotlighted; Step 6 has Goal Presets)
   await page.click("#guide-start-tour-btn");
   for (let i = 1; i <= 6; i += 1) {
     const stepLabel = await page.locator(".tour-step-count").textContent();
     assert.equal(stepLabel, `Step ${i} of 6`, `Expected Step ${i} of 6, got ${stepLabel}`);
-    if (i >= 2) {
+    if (i <= 5) {
       const box = await page.locator(".tour-spotlight").boundingBox();
       assert.ok(box && box.width > 40 && box.height > 20, `Desktop tour Step ${i}: spotlight missing or collapsed`);
+    } else {
+      const tourPresets = await page.locator(".tour-dialog .preset-btn").count();
+      assert.equal(tourPresets, 4, `Expected 4 Goal Presets on Step 6, found ${tourPresets}`);
     }
-    const nextBtn = page.locator(".tour-nav-btns .btn-primary");
-    await nextBtn.click();
+    await page.locator(".tour-nav-btns .btn-primary").click();
     await page.waitForTimeout(120);
   }
   assert.ok(await page.locator(".tour-dialog").isHidden(), "Tour dialog should close after clicking Done");
-  pass("Desktop 6-step Spotlight Tour", "All 6 steps spotlighted cleanly and closed");
+  pass("Desktop 6-step Spotlight Tour", "Steps 1–5 spotlighted cleanly; Step 6 shows 4 Goal Presets");
 
-  // All 5 tabs + synchronous results-meta update (no stale count flash)
+  // All 5 tabs + synchronous results-meta update
   for (const [view, expectedMeta] of [
     ["dockets", /tracked proceedings/],
     ["deadlines", /tracked deadlines/],
@@ -160,6 +196,13 @@ async function runMobileAudit(browser) {
   await page.waitForSelector("#view-container .card");
   assert.equal(consoleErrors.length, 0, `Mobile console errors: ${consoleErrors.join("; ")}`);
 
+  // First card visible above 844px fold on mobile with compact guide
+  const firstCardBox = await page.locator("#view-container .card").first().boundingBox();
+  assert.ok(
+    firstCardBox && firstCardBox.y < 760,
+    `Mobile first feed card should appear above 844px fold (got y=${Math.round(firstCardBox?.y || 9999)})`
+  );
+
   // Single-line "Get updates" button check
   const updatesBox = await page.locator("#updates-btn").boundingBox();
   assert.ok(updatesBox && updatesBox.height <= 42, `Mobile "Get updates" wrapped vertically (height=${updatesBox?.height})`);
@@ -171,7 +214,15 @@ async function runMobileAudit(browser) {
     await assertNoHorizontalOverflow(page, `Mobile #${view}`);
   }
   await page.click('.nav-tab[data-view="feed"]');
-  pass("Mobile 390px layout & overflow", "0px horizontal overflow across all 5 tabs; single-line header CTA");
+  pass(
+    "Mobile 390px layout & overflow",
+    `0px horizontal overflow on all 5 tabs; first card at y=${Math.round(firstCardBox.y)}px`
+  );
+
+  // Expand mobile Quick Guide details cleanly
+  await page.click("#guide-mobile-expand");
+  assert.ok(await page.isVisible("#guide-body .preset-btn"), "Mobile guide body should expand on tap");
+  await page.click("#guide-mobile-expand");
 
   // Mobile menu -> Take 60-sec tour -> verify bottom-sheet & spotlight alignment
   await page.click("#mobile-menu-btn");
@@ -181,16 +232,19 @@ async function runMobileAudit(browser) {
     assert.equal(stepLabel, `Step ${i} of 6`, `Mobile tour expected Step ${i} of 6, got ${stepLabel}`);
     const dialogBox = await page.locator(".tour-dialog").boundingBox();
     assert.ok(dialogBox && dialogBox.x >= 8 && dialogBox.x + dialogBox.width <= 386, `Mobile dialog out of bounds on Step ${i}`);
-    if (i >= 2) {
+    if (i <= 5) {
       const spotBox = await page.locator(".tour-spotlight").boundingBox();
       assert.ok(spotBox && spotBox.width > 40 && spotBox.height > 20, `Mobile spotlight collapsed on Step ${i}`);
       assert.ok(spotBox.y >= 0 && spotBox.y < 600, `Mobile spotlight off-screen on Step ${i} (y=${spotBox.y})`);
+    } else {
+      const tourPresets = await page.locator(".tour-dialog .preset-btn").count();
+      assert.equal(tourPresets, 4, `Expected 4 Goal Presets on Mobile Step 6, found ${tourPresets}`);
     }
     await page.locator(".tour-nav-btns .btn-primary").click();
     await page.waitForTimeout(150);
   }
   await assertNoHorizontalOverflow(page, "Mobile after tour");
-  pass("Mobile 6-step Spotlight Tour", "Bottom-sheet docked and spotlights on-screen across Steps 1–6");
+  pass("Mobile 6-step Spotlight Tour", "Bottom-sheet docked; spotlights aligned on Steps 1–5; presets on Step 6");
 
   await runAxeCheck(page, "Mobile 390px Light Mode");
   await context.close();
@@ -205,6 +259,7 @@ async function runMobileAudit(browser) {
     writeSummary(null);
     console.log("\nAll UI & accessibility checks PASSED.");
   } catch (err) {
+    console.error(`::error::UI AUDIT FAILED: ${err.message}`);
     console.error("\nUI AUDIT FAILED:", err.message);
     writeSummary(err);
     process.exitCode = 1;

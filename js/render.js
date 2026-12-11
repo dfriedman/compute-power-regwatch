@@ -5,6 +5,7 @@
 
 import { isLandingPageUrl, isPrimaryDomain } from "./filters.js";
 import { downloadDeadlineIcs } from "./ics.js";
+import { appendWithGlossary } from "./glossary.js";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -223,29 +224,40 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
     card.appendChild(topLine);
 
     card.appendChild(el("h3", "card-title", ev.title));
+    const seenTerms = new Set();
 
     if (ev.whyItMatters) {
       const callout = el("div", `callout-box${ev.crossMarket ? " bridge-callout" : ""}`);
       callout.appendChild(el("span", "callout-label", "Why it matters:"));
-      callout.appendChild(document.createTextNode(ev.whyItMatters));
+      appendWithGlossary(callout, ev.whyItMatters, seenTerms);
       card.appendChild(callout);
     }
 
     const noteEl = renderAnalystNote(ev);
     if (noteEl) card.appendChild(noteEl);
 
-    card.appendChild(el("p", "card-summary", ev.summary));
+    const summaryP = el("p", "card-summary");
+    appendWithGlossary(summaryP, ev.summary, seenTerms);
+    card.appendChild(summaryP);
 
     if (Array.isArray(ev.keyTakeaways) && ev.keyTakeaways.length) {
       const ul = el("ul", "takeaways-list");
-      for (const item of ev.keyTakeaways.slice(0, 2)) ul.appendChild(el("li", "", item));
+      for (const item of ev.keyTakeaways.slice(0, 2)) {
+        const li = el("li");
+        appendWithGlossary(li, item, seenTerms);
+        ul.appendChild(li);
+      }
       card.appendChild(ul);
       if (ev.keyTakeaways.length > 2) {
         const extra = ev.keyTakeaways.slice(2);
         const det = el("details", "more-takeaways");
         det.appendChild(el("summary", "", `+${extra.length} more takeaway${extra.length > 1 ? "s" : ""}`));
         const ulExtra = el("ul", "takeaways-list");
-        for (const item of extra) ulExtra.appendChild(el("li", "", item));
+        for (const item of extra) {
+          const li = el("li");
+          appendWithGlossary(li, item, seenTerms);
+          ulExtra.appendChild(li);
+        }
         det.appendChild(ulExtra);
         card.appendChild(det);
       }
@@ -343,13 +355,16 @@ export function renderDocketsView(dockets, events, schema, meta, agenciesById, f
     topLine.appendChild(el("span", "docket-number", `${d.docketNumber} · ${d.jurisdiction}`));
     card.appendChild(topLine);
 
+    const docketSeen = new Set();
     card.appendChild(el("h3", "card-title", d.title));
-    card.appendChild(el("p", "card-summary", d.summary));
+    const docketSummary = el("p", "card-summary");
+    appendWithGlossary(docketSummary, d.summary, docketSeen);
+    card.appendChild(docketSummary);
 
     if (d.crossMarketNote) {
       const callout = el("div", "callout-box bridge-callout");
       callout.appendChild(el("span", "callout-label", "Compute ↔ Power Link:"));
-      callout.appendChild(document.createTextNode(d.crossMarketNote));
+      appendWithGlossary(callout, d.crossMarketNote, docketSeen);
       card.appendChild(callout);
     }
 
@@ -474,7 +489,11 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
       const titleEl = el("h4", "card-title", dl.title);
       titleEl.style.marginTop = "0.45rem";
       left.appendChild(titleEl);
-      if (dl.notes) left.appendChild(el("p", "card-summary", dl.notes));
+      if (dl.notes) {
+        const notesP = el("p", "card-summary");
+        appendWithGlossary(notesP, dl.notes, new Set());
+        left.appendChild(notesP);
+      }
 
       const links = el("div", "card-links");
       if (dl.docketId && docketsById.has(dl.docketId)) {
@@ -685,7 +704,7 @@ export function renderMatrixView(matrixData, docketsById, schema) {
  * View 5: About, Methodology, Source Health (from status.json), Data & API, and Public Changelog
  * R0-8: Bio card hidden until Dave supplies text (zero public TODO strings).
  */
-export function renderAboutView(statusData, changelogEntries, { onOpenGuide, onStartTour } = {}) {
+export function renderAboutView(statusData, changelogEntries, { onOpenGuide, onStartTour, onOpenGlossary } = {}) {
   const frag = document.createDocumentFragment();
   frag.appendChild(el("h2", "sr-only", "About, Methodology, Source Health, and Changelog"));
 
@@ -717,7 +736,7 @@ export function renderAboutView(statusData, changelogEntries, { onOpenGuide, onS
   subP.appendChild(mailLink);
   methCard.appendChild(subP);
 
-  if (typeof onOpenGuide === "function" || typeof onStartTour === "function") {
+  if (typeof onOpenGuide === "function" || typeof onStartTour === "function" || typeof onOpenGlossary === "function") {
     const guideRow = el("div", "about-guide-actions");
     if (typeof onOpenGuide === "function") {
       const openBtn = el("button", "btn btn-outline btn-sm", "Open Quick Guide");
@@ -730,6 +749,12 @@ export function renderAboutView(statusData, changelogEntries, { onOpenGuide, onS
       tourBtn.type = "button";
       tourBtn.addEventListener("click", () => onStartTour(tourBtn));
       guideRow.appendChild(tourBtn);
+    }
+    if (typeof onOpenGlossary === "function") {
+      const glossBtn = el("button", "btn btn-outline btn-sm", "Acronym Glossary");
+      glossBtn.type = "button";
+      glossBtn.addEventListener("click", () => onOpenGlossary(glossBtn));
+      guideRow.appendChild(glossBtn);
     }
     methCard.appendChild(guideRow);
   }

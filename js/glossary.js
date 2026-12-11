@@ -1,0 +1,445 @@
+/**
+ * Compute & Power RegWatch — Cross-Sector Acronym Glossary & Inline Hover/Tap Tooltips.
+ * Zero-dependency, XSS-safe (textContent/createElement only), keyboard-accessible.
+ */
+
+export const GLOSSARY_ENTRIES = [
+  // Compute & Derivatives
+  {
+    term: "CFTC",
+    category: "compute",
+    expansion: "Commodity Futures Trading Commission",
+    definition: "Federal agency regulating US futures, swaps, options, and commodity derivatives venues.",
+  },
+  {
+    term: "DCM",
+    category: "compute",
+    expansion: "Designated Contract Market",
+    definition: "CFTC-regulated futures exchange (such as NYMEX, ICE Futures U.S., or QCX/Polymarket US).",
+  },
+  {
+    term: "40.3",
+    aliases: ["Reg 40.3", "Regulation 40.3"],
+    category: "compute",
+    expansion: "CFTC Regulation 40.3",
+    definition: "Voluntary CFTC prior-approval review for new derivatives contracts (45-day clock, extendable for novel or complex issues).",
+  },
+  {
+    term: "RFC",
+    category: "compute",
+    expansion: "Request for Comment",
+    definition: "Formal agency notice inviting public and industry feedback before drafting or revising rules.",
+  },
+  {
+    term: "OCPI",
+    category: "compute",
+    expansion: "Ornn Compute Price Index",
+    definition: "GPU spot/rental benchmark index referenced by ICE Futures U.S. and Polymarket US compute contracts.",
+  },
+  {
+    term: "RIN",
+    category: "compute",
+    expansion: "Regulation Identifier Number",
+    definition: "Federal tracking identifier assigned to a formal rulemaking proceeding.",
+  },
+
+  // Power & Grid Markets
+  {
+    term: "FERC",
+    category: "power",
+    expansion: "Federal Energy Regulatory Commission",
+    definition: "Federal agency regulating interstate electricity transmission, wholesale power markets, and RTO/ISO tariffs.",
+  },
+  {
+    term: "NERC",
+    category: "power",
+    expansion: "North American Electric Reliability Corporation",
+    definition: "FERC-certified reliability organization setting mandatory bulk-power-system standards and load registration rules.",
+  },
+  {
+    term: "RTO",
+    category: "power",
+    expansion: "Regional Transmission Organization",
+    definition: "Independent grid operator running wholesale electricity markets and transmission planning across a multi-state footprint (e.g. PJM, SPP).",
+  },
+  {
+    term: "ISO",
+    category: "power",
+    expansion: "Independent System Operator",
+    definition: "Independent grid operator coordinating wholesale power dispatch and reliability (e.g. ERCOT, MISO, CAISO).",
+  },
+  {
+    term: "BRA",
+    category: "power",
+    expansion: "Base Residual Auction",
+    definition: "PJM's primary annual forward capacity auction, setting capacity clearing prices that shape data-center power costs.",
+  },
+  {
+    term: "IRAS",
+    category: "power",
+    expansion: "Interim Reliability Assurance Service",
+    definition: "PJM's proposed (and FERC-rejected in ER26-3515) interim interconnection and reliability framework for large loads.",
+  },
+  {
+    term: "BYONC",
+    category: "power",
+    expansion: "Bring Your Own New Capacity",
+    definition: "Proposal requiring new large data-center loads to bring matching new generation capacity onto the grid.",
+  },
+  {
+    term: "HILL",
+    category: "power",
+    expansion: "High-Impact Large Load",
+    definition: "SPP's dedicated interconnection study and service process for large loads such as AI data centers (ER26-247).",
+  },
+  {
+    term: "CIAC",
+    category: "power",
+    expansion: "Contribution in Aid of Construction",
+    definition: "Upfront customer payment or financial security funding transmission and grid upgrade costs.",
+  },
+  {
+    term: "SSO",
+    category: "power",
+    expansion: "Standard Service Offer",
+    definition: "Default retail electric generation service rate offered by regulated Ohio utilities.",
+  },
+  {
+    term: "COI",
+    category: "power",
+    expansion: "Commission-Ordered Investigation",
+    definition: "Formal state utility commission fact-finding docket (e.g. Ohio PUCO 26-1227-EL-COI on data-center curtailment).",
+  },
+  {
+    term: "SB 6",
+    category: "power",
+    expansion: "Texas Senate Bill 6",
+    definition: "2025 Texas law governing large-load interconnection, financial commitments, backup generation, and curtailment in ERCOT.",
+  },
+  {
+    term: "PGRR",
+    category: "power",
+    expansion: "Planning Guide Revision Request",
+    definition: "ERCOT stakeholder rule-change proposal updating transmission planning and interconnection study procedures.",
+  },
+  {
+    term: "IRP",
+    category: "power",
+    expansion: "Integrated Resource Plan",
+    definition: "Long-term state-reviewed utility plan detailing new power plants, storage, and grid capacity additions.",
+  },
+  {
+    term: "T&D",
+    category: "power",
+    expansion: "Transmission & Distribution",
+    definition: "High-voltage transmission lines and local distribution substations delivering electricity to end-use sites.",
+  },
+  {
+    term: "PUCT",
+    category: "power",
+    expansion: "Public Utility Commission of Texas",
+    definition: "Texas state regulator overseeing ERCOT and electric utility large-load rules.",
+  },
+  {
+    term: "PUCO",
+    category: "power",
+    expansion: "Public Utilities Commission of Ohio",
+    definition: "Ohio state regulator overseeing AEP Ohio and other utility data-center tariffs and curtailment rules.",
+  },
+  {
+    term: "SCC",
+    category: "power",
+    expansion: "Virginia State Corporation Commission",
+    definition: "Virginia utility regulator overseeing Dominion Energy data-center rate classes (such as GS-5).",
+  },
+];
+
+// Build lookup map & single compiled regex (longest tokens first)
+const ENTRY_BY_KEY = new Map();
+const MATCH_TOKENS = [];
+
+for (const entry of GLOSSARY_ENTRIES) {
+  const keys = [entry.term, ...(entry.aliases || [])];
+  for (const k of keys) {
+    ENTRY_BY_KEY.set(k.toLowerCase(), entry);
+    MATCH_TOKENS.push(k);
+  }
+}
+
+MATCH_TOKENS.sort((a, b) => b.length - a.length);
+
+function escapeRegex(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Match tokens with clean non-alphanumeric boundaries so "40.3", "T&D", and "SB 6" work accurately
+const GLOSSARY_RE = new RegExp(
+  `(?<![A-Za-z0-9])(${MATCH_TOKENS.map(escapeRegex).join("|")})(?![A-Za-z0-9])`,
+  "g"
+);
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+}
+
+/**
+ * Append plain text to `parent`, wrapping the first occurrence of any glossary term
+ * in an accessible `<abbr class="glossary-term">` node (zero innerHTML).
+ */
+export function appendWithGlossary(parent, text, seenTerms = null) {
+  if (!text || typeof text !== "string") return;
+  const seen = seenTerms || new Set();
+  GLOSSARY_RE.lastIndex = 0;
+
+  let lastIdx = 0;
+  let match;
+  while ((match = GLOSSARY_RE.exec(text)) !== null) {
+    const matchedText = match[1];
+    const entry = ENTRY_BY_KEY.get(matchedText.toLowerCase());
+    if (!entry) continue;
+
+    if (seen.has(entry.term)) continue;
+    seen.add(entry.term);
+
+    if (match.index > lastIdx) {
+      parent.appendChild(document.createTextNode(text.slice(lastIdx, match.index)));
+    }
+
+    const abbr = document.createElement("abbr");
+    abbr.className = "glossary-term";
+    abbr.tabIndex = 0;
+    abbr.dataset.term = entry.term;
+    abbr.title = `${entry.expansion} — ${entry.definition}`;
+    abbr.textContent = matchedText;
+    parent.appendChild(abbr);
+
+    lastIdx = match.index + matchedText.length;
+  }
+
+  if (lastIdx < text.length) {
+    parent.appendChild(document.createTextNode(text.slice(lastIdx)));
+  }
+}
+
+export function initGlossary({ onClosePopovers } = {}) {
+  // 1. Lightweight floating hover/focus/tap tooltip for inline .glossary-term elements
+  const tooltip = el("div", "glossary-tooltip hidden");
+  tooltip.id = "glossary-floating-tooltip";
+  tooltip.setAttribute("role", "tooltip");
+  document.body.appendChild(tooltip);
+
+  let activeTermEl = null;
+
+  function hideTooltip() {
+    if (activeTermEl) {
+      activeTermEl.removeAttribute("aria-describedby");
+      activeTermEl = null;
+    }
+    tooltip.classList.add("hidden");
+  }
+
+  function showTooltip(termEl) {
+    const entry = ENTRY_BY_KEY.get((termEl.dataset.term || "").toLowerCase());
+    if (!entry) return;
+    if (activeTermEl && activeTermEl !== termEl) {
+      activeTermEl.removeAttribute("aria-describedby");
+    }
+    activeTermEl = termEl;
+    termEl.setAttribute("aria-describedby", tooltip.id);
+
+    tooltip.replaceChildren();
+    const head = el("div", "glossary-tooltip-head");
+    head.appendChild(el("strong", "", entry.term));
+    head.appendChild(el("span", "glossary-tooltip-exp", entry.expansion));
+    tooltip.append(head, el("p", "glossary-tooltip-def", entry.definition));
+    tooltip.classList.remove("hidden");
+
+    const rect = termEl.getBoundingClientRect();
+    const tRect = tooltip.getBoundingClientRect();
+    const margin = 10;
+    let top = rect.bottom + 8;
+    if (top + tRect.height > window.innerHeight - margin) {
+      top = Math.max(margin, rect.top - tRect.height - 8);
+    }
+    let left = rect.left;
+    if (left + tRect.width > window.innerWidth - margin) {
+      left = window.innerWidth - tRect.width - margin;
+    }
+    left = Math.max(margin, left);
+
+    tooltip.style.top = `${Math.round(top)}px`;
+    tooltip.style.left = `${Math.round(left)}px`;
+  }
+
+  document.addEventListener("mouseover", (e) => {
+    const term = e.target.closest?.(".glossary-term");
+    if (term) showTooltip(term);
+  });
+
+  document.addEventListener("mouseout", (e) => {
+    const term = e.target.closest?.(".glossary-term");
+    if (term && term === activeTermEl) hideTooltip();
+  });
+
+  document.addEventListener("focusin", (e) => {
+    const term = e.target.closest?.(".glossary-term");
+    if (term) showTooltip(term);
+    else if (activeTermEl) hideTooltip();
+  });
+
+  document.addEventListener("click", (e) => {
+    const term = e.target.closest?.(".glossary-term");
+    if (term) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (activeTermEl === term && !tooltip.classList.contains("hidden")) hideTooltip();
+      else showTooltip(term);
+      return;
+    }
+    if (activeTermEl && !e.target.closest?.("#glossary-floating-tooltip")) {
+      hideTooltip();
+    }
+  });
+
+  window.addEventListener("scroll", hideTooltip, true);
+  window.addEventListener("resize", hideTooltip);
+
+  // 2. Searchable Glossary Modal
+  const backdrop = el("div", "glossary-modal-backdrop hidden");
+  const modal = el("div", "glossary-modal hidden");
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
+  modal.setAttribute("aria-labelledby", "glossary-modal-title");
+  modal.tabIndex = -1;
+
+  const modalHeader = el("div", "glossary-modal-header");
+  const titleWrap = el("div");
+  const titleEl = el("h2", "glossary-modal-title", "Cross-Sector Acronym Glossary");
+  titleEl.id = "glossary-modal-title";
+  titleWrap.append(
+    titleEl,
+    el("p", "glossary-modal-sub", "Hover or tap any dotted-underlined acronym on a card for an inline definition.")
+  );
+  const closeBtn = el("button", "btn btn-subtle btn-sm", "Close");
+  closeBtn.type = "button";
+  closeBtn.setAttribute("aria-label", "Close acronym glossary");
+  modalHeader.append(titleWrap, closeBtn);
+
+  const searchWrap = el("div", "glossary-search-wrap");
+  const searchLabel = el("label", "sr-only", "Filter glossary acronyms");
+  searchLabel.htmlFor = "glossary-search-input";
+  const searchInput = el("input", "glossary-search-input");
+  searchInput.id = "glossary-search-input";
+  searchInput.type = "search";
+  searchInput.placeholder = "Filter terms (e.g., BRA, 40.3, CIAC, DCM)…";
+  searchInput.autocomplete = "off";
+  searchWrap.append(searchLabel, searchInput);
+
+  const listWrap = el("div", "glossary-list-wrap");
+  modal.append(modalHeader, searchWrap, listWrap);
+  document.body.append(backdrop, modal);
+
+  let modalOpen = false;
+  let returnFocusEl = null;
+
+  function renderGlossaryList(query = "") {
+    listWrap.replaceChildren();
+    const q = query.trim().toLowerCase();
+    const matches = GLOSSARY_ENTRIES.filter((item) => {
+      if (!q) return true;
+      return (
+        item.term.toLowerCase().includes(q) ||
+        item.expansion.toLowerCase().includes(q) ||
+        item.definition.toLowerCase().includes(q)
+      );
+    });
+
+    if (!matches.length) {
+      listWrap.appendChild(el("p", "glossary-empty", `No glossary terms match "${query}".`));
+      return;
+    }
+
+    for (const [cat, heading] of [
+      ["compute", "Compute & Derivatives (CFTC / Exchanges)"],
+      ["power", "Power & Grid Markets (FERC / RTOs / PUCs)"],
+    ]) {
+      const group = matches.filter((m) => m.category === cat);
+      if (!group.length) continue;
+      const sec = el("section", "glossary-group");
+      sec.appendChild(el("h3", "glossary-group-heading", heading));
+      const dl = el("dl", "glossary-dl");
+      for (const item of group) {
+        const row = el("div", "glossary-row");
+        const dt = el("dt", "glossary-dt");
+        dt.appendChild(el("span", `glossary-pill glossary-pill-${cat}`, item.term));
+        dt.appendChild(el("span", "glossary-exp", item.expansion));
+        const dd = el("dd", "glossary-dd", item.definition);
+        row.append(dt, dd);
+        dl.appendChild(row);
+      }
+      sec.appendChild(dl);
+      listWrap.appendChild(sec);
+    }
+  }
+
+  function openGlossary(triggerEl) {
+    if (typeof onClosePopovers === "function") onClosePopovers();
+    hideTooltip();
+    returnFocusEl = triggerEl || document.activeElement;
+    modalOpen = true;
+    searchInput.value = "";
+    renderGlossaryList("");
+    backdrop.classList.remove("hidden");
+    modal.classList.remove("hidden");
+    searchInput.focus();
+  }
+
+  function closeGlossary() {
+    if (!modalOpen) return;
+    modalOpen = false;
+    backdrop.classList.add("hidden");
+    modal.classList.add("hidden");
+    if (returnFocusEl && typeof returnFocusEl.focus === "function") {
+      returnFocusEl.focus();
+    }
+    returnFocusEl = null;
+  }
+
+  searchInput.addEventListener("input", () => renderGlossaryList(searchInput.value));
+  closeBtn.addEventListener("click", closeGlossary);
+  backdrop.addEventListener("click", closeGlossary);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (modalOpen) {
+        e.preventDefault();
+        closeGlossary();
+        return;
+      }
+      if (activeTermEl) {
+        hideTooltip();
+      }
+    }
+    if (modalOpen && e.key === "Tab") {
+      const focusables = modal.querySelectorAll('button:not([disabled]), input, a[href], [tabindex]:not([tabindex="-1"])');
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  document.getElementById("glossary-btn")?.addEventListener("click", (e) => openGlossary(e.currentTarget));
+  document.getElementById("mobile-glossary-btn")?.addEventListener("click", (e) => openGlossary(e.currentTarget));
+
+  return { openGlossary, closeGlossary };
+}

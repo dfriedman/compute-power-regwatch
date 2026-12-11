@@ -16,6 +16,7 @@ import {
   renderSkeletons,
 } from "./render.js";
 import { initOnboarding } from "./tour.js";
+import { initGlossary } from "./glossary.js";
 
 const state = {
   view: "feed",
@@ -30,6 +31,7 @@ const state = {
     agency: "all",
     impact: "all",
     onlyNew: false,
+    primaryOnly: false,
   },
   loaded: {
     dockets: false,
@@ -56,6 +58,7 @@ let metaAnnounceTimer = null;
 let searchDebounceTimer = null;
 let activePopoverTrigger = null;
 let onboardingController = null;
+let glossaryController = null;
 
 function safeStorageGet(key) {
   try {
@@ -84,7 +87,7 @@ function parseHash() {
   state.focusEventId = state.view === "feed" && segments[1] ? decodeURIComponent(segments[1]) : null;
 
   if (state.focusDocketId || state.focusEventId) {
-    state.filters = { query: "", sector: "all", agency: "all", impact: "all", onlyNew: false };
+    state.filters = { query: "", sector: "all", agency: "all", impact: "all", onlyNew: false, primaryOnly: false };
     syncFilterInputsFromState();
     return;
   }
@@ -96,6 +99,7 @@ function parseHash() {
     state.filters.agency = params.get("agency") || "all";
     state.filters.impact = params.get("impact") || "all";
     state.filters.onlyNew = params.get("new") === "1";
+    state.filters.primaryOnly = params.get("primary") === "1";
     syncFilterInputsFromState();
   }
 }
@@ -108,6 +112,7 @@ function writeFiltersToHash() {
   if (state.filters.agency !== "all") params.set("agency", state.filters.agency);
   if (state.filters.impact !== "all") params.set("impact", state.filters.impact);
   if (state.filters.onlyNew) params.set("new", "1");
+  if (state.filters.primaryOnly) params.set("primary", "1");
   const qs = params.toString();
   const nextHash = `#${state.view}${qs ? "?" + qs : ""}`;
   if (window.location.hash !== nextHash) {
@@ -127,6 +132,11 @@ function syncFilterInputsFromState() {
     c.classList.toggle("active", active);
     c.setAttribute("aria-pressed", active ? "true" : "false");
   }
+  const primaryBtn = document.getElementById("primary-only-btn");
+  if (primaryBtn) {
+    primaryBtn.classList.toggle("active", Boolean(state.filters.primaryOnly));
+    primaryBtn.setAttribute("aria-pressed", state.filters.primaryOnly ? "true" : "false");
+  }
   updateMobileFilterCount();
 }
 
@@ -138,6 +148,7 @@ function updateMobileFilterCount() {
   if (state.filters.agency !== "all") activeCount += 1;
   if (state.filters.impact !== "all") activeCount += 1;
   if (state.filters.onlyNew) activeCount += 1;
+  if (state.filters.primaryOnly) activeCount += 1;
   btn.textContent = activeCount > 0 ? `Filters (${activeCount})` : "Filters";
 }
 
@@ -479,10 +490,15 @@ function render() {
       );
       return;
     }
-    const filtered = filterEvents(state.data.events, state.data.docketsById, {
-      ...state.filters,
-      lastVisitIso: state.lastVisitIso,
-    });
+    const filtered = filterEvents(
+      state.data.events,
+      state.data.docketsById,
+      {
+        ...state.filters,
+        lastVisitIso: state.lastVisitIso,
+      },
+      state.data.schema
+    );
     announceMeta(`Showing ${filtered.length} of ${state.data.events.length} regulatory developments`);
     container.appendChild(
       renderFeedView(filtered, state.data.docketsById, state.data.schema, {
@@ -507,7 +523,7 @@ function render() {
       );
       return;
     }
-    const filtered = filterDockets(state.data.dockets, state.filters);
+    const filtered = filterDockets(state.data.dockets, state.filters, state.data.schema);
     announceMeta(`Showing ${filtered.length} of ${state.data.dockets.length} tracked proceedings`);
     container.appendChild(
       renderDocketsView(filtered, state.data.events, state.data.schema, state.data.meta, state.data.agenciesById, state.focusDocketId)
@@ -521,7 +537,7 @@ function render() {
       );
       return;
     }
-    const filtered = filterDeadlines(state.data.deadlines, state.filters);
+    const filtered = filterDeadlines(state.data.deadlines, state.filters, state.data.schema);
     announceMeta(`Showing ${filtered.length} of ${state.data.deadlines.length} tracked deadlines`);
     container.appendChild(renderDeadlinesView(filtered, state.data.docketsById, state.data.schema, state.data.agenciesById));
   } else if (state.view === "matrix") {
@@ -537,6 +553,7 @@ function render() {
       renderAboutView(state.data.status, state.data.changelog, {
         onOpenGuide: () => onboardingController?.openGuide(),
         onStartTour: (triggerEl) => onboardingController?.startTour(triggerEl),
+        onOpenGlossary: (triggerEl) => glossaryController?.openGlossary(triggerEl),
       })
     );
   }
@@ -550,9 +567,9 @@ function exportJson() {
   const payload = {
     exportedAt: new Date().toISOString(),
     filters: state.filters,
-    events: filterEvents(state.data.events, state.data.docketsById, state.filters),
-    dockets: filterDockets(state.data.dockets, state.filters),
-    deadlines: filterDeadlines(state.data.deadlines, state.filters),
+    events: filterEvents(state.data.events, state.data.docketsById, state.filters, state.data.schema),
+    dockets: filterDockets(state.data.dockets, state.filters, state.data.schema),
+    deadlines: filterDeadlines(state.data.deadlines, state.filters, state.data.schema),
     matrix: state.data.matrix,
   };
   triggerDownload(
@@ -572,8 +589,8 @@ function csvCell(v) {
  * R2: CSV export includes both events and deadlines.
  */
 function exportCsv() {
-  const events = filterEvents(state.data.events, state.data.docketsById, state.filters);
-  const deadlines = filterDeadlines(state.data.deadlines, state.filters);
+  const events = filterEvents(state.data.events, state.data.docketsById, state.filters, state.data.schema);
+  const deadlines = filterDeadlines(state.data.deadlines, state.filters, state.data.schema);
   const header = ["recordType", "id", "date", "agency", "sector", "crossMarket", "type", "impactOrCertainty", "reviewStatus", "title", "notesOrWhyItMatters", "sourceUrl"];
   const rows = [header.join(",")];
   for (const ev of events) {
@@ -700,8 +717,18 @@ function wireControls() {
     render();
   });
 
+  const primaryBtn = document.getElementById("primary-only-btn");
+  primaryBtn?.addEventListener("click", () => {
+    state.filters.primaryOnly = !state.filters.primaryOnly;
+    state.page = 1;
+    onboardingController?.clearActivePreset();
+    syncFilterInputsFromState();
+    writeFiltersToHash();
+    render();
+  });
+
   resetBtn.addEventListener("click", () => {
-    state.filters = { query: "", sector: "all", agency: "all", impact: "all", onlyNew: false };
+    state.filters = { query: "", sector: "all", agency: "all", impact: "all", onlyNew: false, primaryOnly: false };
     state.page = 1;
     onboardingController?.clearActivePreset();
     syncFilterInputsFromState();
@@ -810,6 +837,7 @@ onboardingController = initOnboarding({
       agency: target.agency || "all",
       impact: target.impact || "all",
       onlyNew: false,
+      primaryOnly: Boolean(target.primaryOnly),
     };
     syncFilterInputsFromState();
     writeFiltersToHash();
@@ -833,6 +861,9 @@ onboardingController = initOnboarding({
       render();
     }
   },
+  onClosePopovers: () => closeAllPopovers(false),
+});
+glossaryController = initGlossary({
   onClosePopovers: () => closeAllPopovers(false),
 });
 boot();

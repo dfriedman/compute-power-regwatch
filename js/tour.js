@@ -8,7 +8,7 @@
  */
 
 export const ONBOARDING_CONFIG = {
-  goalPresetsPosition: "start", // "start" | "end"
+  goalPresetsPosition: "end", // "start" | "end"
   storageKeyDismissed: "cprw-guide-dismissed",
 };
 
@@ -47,22 +47,22 @@ const SITE_MAP_ITEMS = [
   {
     view: "feed",
     title: "Regulatory Feed",
-    desc: "Chronological developments across agencies. Slice by market, agency, impact, or search.",
+    desc: "Latest orders, filings & notices by market or agency.",
   },
   {
     view: "dockets",
     title: "Proceedings & Dockets",
-    desc: "Ongoing cases grouping every event, milestone, and per-docket RSS/calendar feed.",
+    desc: "Grouped case histories with per-docket RSS & .ics.",
   },
   {
     view: "deadlines",
     title: "Deadlines",
-    desc: "Dated filing windows, meetings, and auctions (hard vs. target dates) with .ics export.",
+    desc: "Filing & auction dates (hard vs. target) + calendar.",
   },
   {
     view: "matrix",
     title: "Venue & Tariff Board",
-    desc: "Side-by-side status of US compute derivatives venues and large-load utility tariffs.",
+    desc: "Side-by-side compute venues & utility tariffs.",
   },
 ];
 
@@ -79,7 +79,7 @@ const SPOTLIGHT_STOPS = [
     requiresFeed: true,
     expandMobileFilters: true,
     title: "Market lenses & shareable filters",
-    body: "Filter by Compute Derivatives, Power Markets, or Cross-Market Bridge (where grid limits directly affect compute supply). Every filter updates the URL so you can bookmark or share any view.",
+    body: "Filter by Compute Derivatives, Power Markets, or Cross-Market Bridge, or toggle Primary filings only to hide secondary news. Every filter updates the URL so you can bookmark or share any view.",
   },
   {
     id: "card",
@@ -188,11 +188,20 @@ export function initOnboarding({ onApplyPreset, onNavigateView, onEnsureFeedView
 
   document.body.append(backdrop, spotlight, dialog);
 
-  function setGuideVisible(visible, { persist = false, scrollIntoView = false } = {}) {
+  function setGuideVisible(visible, { persist = false, scrollIntoView = false, expandMobile = false } = {}) {
     if (!guideHost) return;
     guideHost.classList.toggle("hidden", !visible);
     if (guideToggleBtn) {
       guideToggleBtn.setAttribute("aria-expanded", visible ? "true" : "false");
+    }
+    if (visible && expandMobile) {
+      const body = document.getElementById("guide-body");
+      const expandBtn = document.getElementById("guide-mobile-expand");
+      if (body) body.classList.remove("mobile-collapsed");
+      if (expandBtn) {
+        expandBtn.setAttribute("aria-expanded", "true");
+        expandBtn.textContent = "Hide details ▴";
+      }
     }
     if (persist) {
       if (visible) safeStorageRemove(ONBOARDING_CONFIG.storageKeyDismissed);
@@ -269,14 +278,21 @@ export function initOnboarding({ onApplyPreset, onNavigateView, onEnsureFeedView
     tourBtn.id = "guide-start-tour-btn";
     tourBtn.addEventListener("click", () => startTour(tourBtn));
 
-    const hideBtn = el("button", "btn btn-subtle btn-sm", "Hide guide");
+    const mobileExpandBtn = el("button", "btn btn-outline btn-sm mobile-only", "Explore guide ▾");
+    mobileExpandBtn.type = "button";
+    mobileExpandBtn.id = "guide-mobile-expand";
+    mobileExpandBtn.setAttribute("aria-expanded", "false");
+    mobileExpandBtn.setAttribute("aria-controls", "guide-body");
+
+    const hideBtn = el("button", "btn btn-subtle btn-sm", "Hide");
     hideBtn.type = "button";
+    hideBtn.setAttribute("aria-label", "Hide site guide");
     hideBtn.addEventListener("click", () => {
       setGuideVisible(false, { persist: true });
       guideToggleBtn?.focus();
     });
 
-    actions.append(tourBtn, hideBtn);
+    actions.append(tourBtn, mobileExpandBtn, hideBtn);
     header.append(intro, actions);
 
     // Section A: Clickable Goal Presets
@@ -306,12 +322,21 @@ export function initOnboarding({ onApplyPreset, onNavigateView, onEnsureFeedView
     }
     mapSection.appendChild(mapGrid);
 
+    const bodyWrap = el("div", "guide-body mobile-collapsed");
+    bodyWrap.id = "guide-body";
     const orderedSections =
       ONBOARDING_CONFIG.goalPresetsPosition === "end"
         ? [mapSection, presetsSection]
         : [presetsSection, mapSection];
+    bodyWrap.append(...orderedSections);
 
-    guideHost.append(header, ...orderedSections);
+    mobileExpandBtn.addEventListener("click", () => {
+      const collapsed = bodyWrap.classList.toggle("mobile-collapsed");
+      mobileExpandBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      mobileExpandBtn.textContent = collapsed ? "Explore guide ▾" : "Hide details ▴";
+    });
+
+    guideHost.append(header, bodyWrap);
 
     const wasDismissed = safeStorageGet(ONBOARDING_CONFIG.storageKeyDismissed) === "1";
     setGuideVisible(!wasDismissed, { persist: false });
@@ -439,7 +464,7 @@ export function initOnboarding({ onApplyPreset, onNavigateView, onEnsureFeedView
     closeBtn.addEventListener("click", () => closeTour({ restoreFocus: true }));
     topBar.appendChild(closeBtn);
 
-    const titleEl = el("h3", "tour-title", step.title);
+    const titleEl = el("h2", "tour-title", step.title);
     titleEl.id = "tour-dialog-title";
 
     const bodyEl = el("p", "tour-body", step.body);
@@ -604,7 +629,7 @@ export function initOnboarding({ onApplyPreset, onNavigateView, onEnsureFeedView
 
   mobileGuideBtn?.addEventListener("click", () => {
     if (typeof onClosePopovers === "function") onClosePopovers();
-    setGuideVisible(true, { persist: true, scrollIntoView: true });
+    setGuideVisible(true, { persist: true, scrollIntoView: true, expandMobile: true });
   });
 
   mobileTourBtn?.addEventListener("click", () => {

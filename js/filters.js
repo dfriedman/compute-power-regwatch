@@ -39,11 +39,12 @@ export function matchesSearch(haystackParts, query) {
   return q.split(/\s+/).every((token) => combined.includes(token));
 }
 
-export function filterEvents(events, docketsById, filters) {
+export function filterEvents(events, docketsById, filters, schema) {
   return events.filter((ev) => {
     if (filters.onlyNew && filters.lastVisitIso && (!ev.firstSeen || ev.firstSeen <= filters.lastVisitIso)) {
       return false;
     }
+    if (filters.primaryOnly && !isPrimaryDomain(ev.sourceUrl, schema)) return false;
     if (filters.sector === "compute" && ev.sector !== "compute") return false;
     if (filters.sector === "power" && ev.sector !== "power") return false;
     if (filters.sector === "bridge" && !ev.crossMarket) return false;
@@ -72,8 +73,9 @@ export function filterEvents(events, docketsById, filters) {
   });
 }
 
-export function filterDockets(dockets, filters) {
+export function filterDockets(dockets, filters, schema) {
   return dockets.filter((d) => {
+    if (filters.primaryOnly && !isPrimaryDomain(d.primaryUrl, schema)) return false;
     if (filters.sector === "compute" && d.sector !== "compute") return false;
     if (filters.sector === "power" && d.sector !== "power") return false;
     if (filters.sector === "bridge" && !d.crossMarket) return false;
@@ -98,8 +100,9 @@ export function filterDockets(dockets, filters) {
   });
 }
 
-export function filterDeadlines(deadlines, filters) {
+export function filterDeadlines(deadlines, filters, schema) {
   return deadlines.filter((dl) => {
+    if (filters.primaryOnly && !isPrimaryDomain(dl.sourceUrl, schema)) return false;
     if (filters.sector === "compute" && dl.sector !== "compute") return false;
     if (filters.sector === "power" && dl.sector !== "power") return false;
     if (filters.agency !== "all" && dl.agency !== filters.agency) return false;

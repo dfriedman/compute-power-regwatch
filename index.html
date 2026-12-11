@@ -48,6 +48,7 @@
   <link rel="modulepreload" href="js/filters.js" />
   <link rel="modulepreload" href="js/ics.js" />
   <link rel="modulepreload" href="js/tour.js" />
+  <link rel="modulepreload" href="js/glossary.js" />
   <link rel="stylesheet" href="styles.css" />
 
   <!-- Prevent dark-mode flash and flip no-js class before first paint -->
@@ -162,6 +163,15 @@
         </div>
 
         <button
+          id="glossary-btn"
+          class="btn btn-outline desktop-only"
+          type="button"
+          title="Look up compute & power market acronyms"
+        >
+          Glossary
+        </button>
+
+        <button
           id="guide-toggle"
           class="btn btn-outline desktop-only"
           type="button"
@@ -187,6 +197,7 @@
           <div id="mobile-menu" class="popover hidden" aria-label="More options">
             <button id="mobile-guide-btn" class="btn btn-subtle btn-block" type="button">Site Guide</button>
             <button id="mobile-tour-btn" class="btn btn-subtle btn-block" type="button">Take 60-sec tour</button>
+            <button id="mobile-glossary-btn" class="btn btn-subtle btn-block" type="button">Acronym Glossary</button>
             <button id="mobile-theme-toggle" class="btn btn-subtle btn-block" type="button">Toggle Theme</button>
             <button id="mobile-export-json" class="btn btn-subtle btn-block" type="button">Download JSON</button>
             <button id="mobile-export-csv" class="btn btn-subtle btn-block" type="button">Download CSV</button>
@@ -288,6 +299,16 @@
             <option value="medium">Medium Impact</option>
             <option value="low">Low Impact</option>
           </select>
+
+          <button
+            id="primary-only-btn"
+            class="chip chip-toggle"
+            type="button"
+            aria-pressed="false"
+            title="Hide secondary news and law-firm alerts; show only official regulator and exchange filings"
+          >
+            Primary filings only
+          </button>
 
           <button id="reset-filters-btn" class="btn btn-subtle" type="button">Reset</button>
         </div>
