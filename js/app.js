@@ -266,24 +266,23 @@ function populateStatsAndAgencies() {
   if (statEvents) statEvents.textContent = state.loaded.events ? String(events.length) : "—";
 
   if (state.loaded.events) {
-    const verifiedCount = events.filter((e) => e.reviewStatus === "verified").length;
     const bridgeCount = events.filter((e) => e.crossMarket === true).length;
     if (statBridge) statBridge.textContent = String(bridgeCount);
 
-    // R0-8: Launch edition banner while verified items < 25%
+    // Plain-English automated tracker notice (dismissible)
     const launchBanner = document.getElementById("launch-banner");
-    const dismissed = safeStorageGet("cprw-launch-dismissed") === "1";
-    if (launchBanner && !dismissed && events.length > 0 && verifiedCount / events.length < 0.25) {
+    const dismissed = safeStorageGet("cprw-notice-dismissed") === "1";
+    if (launchBanner && !dismissed && events.length > 0) {
       launchBanner.replaceChildren();
       const msg = document.createElement("span");
       msg.appendChild(
         document.createTextNode(
-          `Launch edition: every item links to its source; Dave Friedman is verifying items line by line. Verified so far: ${verifiedCount} of ${events.length}. `
+          "Automated regulatory tracker: summaries are drafted by AI from the linked filings and agency notices. Always check the primary source for legal or trading decisions. "
         )
       );
       const howLink = document.createElement("a");
       howLink.href = "#about";
-      howLink.textContent = "How provenance works →";
+      howLink.textContent = "How sources & labels work →";
       msg.appendChild(howLink);
       const dismissBtn = document.createElement("button");
       dismissBtn.type = "button";
@@ -291,7 +290,7 @@ function populateStatsAndAgencies() {
       dismissBtn.textContent = "Dismiss";
       dismissBtn.addEventListener("click", () => {
         launchBanner.classList.add("hidden");
-        safeStorageSet("cprw-launch-dismissed", "1");
+        safeStorageSet("cprw-notice-dismissed", "1");
       });
       launchBanner.append(msg, dismissBtn);
       launchBanner.classList.remove("hidden");

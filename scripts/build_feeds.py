@@ -156,7 +156,7 @@ def build_rss_xml(
 
         bullets = "\n".join(f"- {b}" for b in ev.get("keyTakeaways", []))
         prov = ev.get("reviewStatus", "needs_review")
-        prov_label = "Verified" if prov == "verified" else "AI summary (unreviewed)" if prov == "ai_generated" else "Unverified"
+        prov_label = "Verified" if prov == "verified" else "AI summary (unreviewed)" if prov == "ai_generated" else "Automated summary"
         desc = f"{ev.get('summary', '')}\n\nKey Takeaways:\n{bullets}"
         if ev.get("whyItMatters"):
             desc += f"\n\nWhy It Matters: {ev['whyItMatters']}"
@@ -203,7 +203,7 @@ def _render_static_snapshot_html(
             if prov == "verified"
             else "AI summary · unreviewed"
             if prov == "ai_generated"
-            else "Unverified"
+            else "Automated summary"
         )
         surl = ev.get("sourceUrl") or ""
         sname = ev.get("sourceName") or "Source"

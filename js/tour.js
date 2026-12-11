@@ -85,8 +85,8 @@ const SPOTLIGHT_STOPS = [
     id: "card",
     selector: "#view-container .card",
     requiresFeed: true,
-    title: "Reading a card & trust labels",
-    body: "Each card links directly to its source. Badges distinguish Verified items from unreviewed AI summaries and Secondary news coverage. Click the Docket link on a card to open the full case history.",
+    title: "Reading a card & source labels",
+    body: "Each card links directly to its source. Badges distinguish Automated summary items from human-Verified records and Secondary news coverage. Click the Docket link on a card to open the full case history.",
   },
   {
     id: "kpis",
