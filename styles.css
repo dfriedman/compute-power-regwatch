@@ -633,18 +633,20 @@ p a,
   color: #0b1120;
 }
 
-.chip:hover:not(:disabled) {
+.chip:hover:not(:disabled):not(.active) {
   border-color: var(--accent);
   color: var(--text);
 }
 
-.chip.active {
+.chip.active,
+.chip.active:hover:not(:disabled) {
   background: var(--accent);
   border-color: var(--accent);
   color: #ffffff;
 }
 
-[data-theme="dark"] .chip.active {
+[data-theme="dark"] .chip.active,
+[data-theme="dark"] .chip.active:hover:not(:disabled) {
   color: #0b1120;
 }
 
