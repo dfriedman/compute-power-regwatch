@@ -107,6 +107,18 @@ async function runDesktopAudit(browser) {
   );
   pass("Desktop above-the-fold & single-row nav/filters", `Nav height=${Math.round(navBox.height)}px; first card at y=${Math.round(firstCardBox.y)}px`);
 
+  // Verify Compact default + per-card expand + Detailed toggle
+  assert.equal(await page.getAttribute("#density-compact-btn", "aria-pressed"), "true", "Compact view should be default");
+  const firstExpandBtn = page.locator("#view-container .card-expand-btn").first();
+  assert.ok(await firstExpandBtn.isVisible(), "Compact cards should show Details button");
+  await firstExpandBtn.click();
+  assert.equal(await firstExpandBtn.getAttribute("aria-expanded"), "true", "Clicking Details should expand card");
+  await page.click("#density-detailed-btn");
+  assert.equal(await page.getAttribute("#density-detailed-btn", "aria-pressed"), "true");
+  assert.equal(await page.locator("#view-container .card-compact").count(), 0, "Detailed view should expand all cards");
+  await page.click("#density-compact-btn");
+  pass("Compact / Detailed toggle", "Compact default, per-card Details expand, and Detailed view toggle work cleanly");
+
   // Verify Goal Presets are at the END of the Quick Guide
   const sectionLabels = await page.locator("#onboarding-guide .guide-section-label").allTextContents();
   assert.deepEqual(sectionLabels, ["How the site is organized", "Start with a goal"]);

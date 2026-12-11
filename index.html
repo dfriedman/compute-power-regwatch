@@ -49,7 +49,7 @@
   <link rel="modulepreload" href="js/ics.js" />
   <link rel="modulepreload" href="js/tour.js" />
   <link rel="modulepreload" href="js/glossary.js" />
-  <link rel="stylesheet" href="styles.css?v=20261211a" />
+  <link rel="stylesheet" href="styles.css?v=20261211b" />
 
   <!-- Prevent dark-mode flash and flip no-js class before first paint -->
   <script>
@@ -303,7 +303,13 @@
       </div>
 
       <div class="results-meta-row">
-        <div class="results-meta" id="results-meta" aria-live="polite" aria-atomic="true"></div>
+        <div class="results-meta-left">
+          <div class="results-meta" id="results-meta" aria-live="polite" aria-atomic="true"></div>
+          <div class="density-toggle" id="density-toggle" role="group" aria-label="Feed density">
+            <button id="density-compact-btn" class="density-btn active" type="button" aria-pressed="true">Compact</button>
+            <button id="density-detailed-btn" class="density-btn" type="button" aria-pressed="false">Detailed</button>
+          </div>
+        </div>
         <a class="meta-freshness" id="kpi-freshness" href="#about" title="View sources, methodology, and collector health">
           <span>Latest: <strong id="stat-latest">2026-12-10</strong></span>
           <span class="nav-freshness-sep hidden" id="kpi-checked-sep" aria-hidden="true">·</span>

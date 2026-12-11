@@ -200,11 +200,16 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
   const totalPages = Math.max(1, Math.ceil(events.length / pageSize));
   const slice = events.slice((page - 1) * pageSize, page * pageSize);
 
-  const list = el("div", "card-list");
+  const compactMode = (options.density || "compact") === "compact";
+  const list = el("div", compactMode ? "card-list card-list-compact" : "card-list");
   for (const ev of slice) {
     const isFocused = options.focusEventId && ev.id === options.focusEventId;
+    const isCompactCard = compactMode && !isFocused;
     const impactCls = ev.impact === "high" ? " impact-high" : "";
-    const card = el("article", `card${impactCls}${isFocused ? " highlight-target" : ""}`);
+    const card = el(
+      "article",
+      `card${impactCls}${isCompactCard ? " card-compact" : ""}${isFocused ? " highlight-target" : ""}`
+    );
     card.id = `event-${ev.id}`;
     if (isFocused) card.setAttribute("tabindex", "-1");
 
@@ -226,19 +231,28 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
     card.appendChild(el("h3", "card-title", ev.title));
     const seenTerms = new Set();
 
-    if (ev.whyItMatters) {
-      const callout = el("div", `callout-box${ev.crossMarket ? " bridge-callout" : ""}`);
-      callout.appendChild(el("span", "callout-label", "Why it matters:"));
-      appendWithGlossary(callout, ev.whyItMatters, seenTerms);
-      card.appendChild(callout);
+    const leadText = ev.whyItMatters || ev.summary || "";
+    if (leadText) {
+      const leadP = el("p", "card-lead");
+      if (ev.whyItMatters) {
+        leadP.appendChild(el("span", "callout-label", "Why it matters:"));
+      }
+      appendWithGlossary(leadP, leadText, seenTerms);
+      card.appendChild(leadP);
     }
 
-    const noteEl = renderAnalystNote(ev);
-    if (noteEl) card.appendChild(noteEl);
+    const detailsWrap = el("div", isCompactCard ? "card-details hidden" : "card-details");
+    const detailsId = `details-${ev.id}`;
+    detailsWrap.id = detailsId;
 
-    const summaryP = el("p", "card-summary");
-    appendWithGlossary(summaryP, ev.summary, seenTerms);
-    card.appendChild(summaryP);
+    const noteEl = renderAnalystNote(ev);
+    if (noteEl) detailsWrap.appendChild(noteEl);
+
+    if (ev.summary && ev.summary !== leadText) {
+      const summaryP = el("p", "card-summary");
+      appendWithGlossary(summaryP, ev.summary, seenTerms);
+      detailsWrap.appendChild(summaryP);
+    }
 
     if (Array.isArray(ev.keyTakeaways) && ev.keyTakeaways.length) {
       const ul = el("ul", "takeaways-list");
@@ -247,7 +261,7 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
         appendWithGlossary(li, item, seenTerms);
         ul.appendChild(li);
       }
-      card.appendChild(ul);
+      detailsWrap.appendChild(ul);
       if (ev.keyTakeaways.length > 2) {
         const extra = ev.keyTakeaways.slice(2);
         const det = el("details", "more-takeaways");
@@ -259,20 +273,43 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
           ulExtra.appendChild(li);
         }
         det.appendChild(ulExtra);
-        card.appendChild(det);
+        detailsWrap.appendChild(det);
       }
     }
 
     const alsoEl = renderAdditionalSources(ev);
-    if (alsoEl) card.appendChild(alsoEl);
+    if (alsoEl) detailsWrap.appendChild(alsoEl);
 
     const relEl = renderRelatedPosts(ev);
-    if (relEl) card.appendChild(relEl);
+    if (relEl) detailsWrap.appendChild(relEl);
+
+    const hasDetails = detailsWrap.childElementCount > 0;
+    if (hasDetails) {
+      card.appendChild(detailsWrap);
+    }
 
     const footer = el("div", "card-footer");
-    const tagsWrap = el("div", "tag-list");
-    for (const tag of ev.tags || []) tagsWrap.appendChild(el("span", "tag", `#${tag}`));
-    footer.appendChild(tagsWrap);
+    const footerLeft = el("div", "card-footer-left");
+
+    if (isCompactCard && hasDetails) {
+      const expandBtn = el("button", "card-expand-btn", "Details ▾");
+      expandBtn.type = "button";
+      expandBtn.setAttribute("aria-expanded", "false");
+      expandBtn.setAttribute("aria-controls", detailsId);
+      expandBtn.addEventListener("click", () => {
+        const isHidden = detailsWrap.classList.toggle("hidden");
+        expandBtn.setAttribute("aria-expanded", isHidden ? "false" : "true");
+        expandBtn.textContent = isHidden ? "Details ▾" : "Less ▴";
+        card.classList.toggle("is-expanded", !isHidden);
+      });
+      footerLeft.appendChild(expandBtn);
+    } else if (Array.isArray(ev.tags) && ev.tags.length) {
+      const tagsWrap = el("div", "tag-list");
+      for (const tag of ev.tags) tagsWrap.appendChild(el("span", "tag", `#${tag}`));
+      footerLeft.appendChild(tagsWrap);
+    }
+
+    footer.appendChild(footerLeft);
 
     const links = el("div", "card-links");
     if (ev.docketId && docketsById.has(ev.docketId)) {

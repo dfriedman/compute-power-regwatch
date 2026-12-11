@@ -20,6 +20,7 @@ import { initGlossary } from "./glossary.js";
 
 const state = {
   view: "feed",
+  density: "compact",
   focusDocketId: null,
   focusEventId: null,
   page: 1,
@@ -129,6 +130,32 @@ function syncFilterInputsFromState() {
   if (sectorSelect) sectorSelect.value = state.filters.sector;
   if (agencySelect) agencySelect.value = state.filters.agency;
   if (impactSelect) impactSelect.value = state.filters.impact;
+  const compactBtn = document.getElementById("density-compact-btn");
+  const detailedBtn = document.getElementById("density-detailed-btn");
+  const syncDensityButtons = () => {
+    const isCompact = state.density !== "detailed";
+    compactBtn?.classList.toggle("active", isCompact);
+    compactBtn?.setAttribute("aria-pressed", isCompact ? "true" : "false");
+    detailedBtn?.classList.toggle("active", !isCompact);
+    detailedBtn?.setAttribute("aria-pressed", !isCompact ? "true" : "false");
+  };
+  state.density = safeStorageGet("cprw-feed-density") === "detailed" ? "detailed" : "compact";
+  syncDensityButtons();
+  compactBtn?.addEventListener("click", () => {
+    if (state.density === "compact") return;
+    state.density = "compact";
+    safeStorageSet("cprw-feed-density", "compact");
+    syncDensityButtons();
+    render();
+  });
+  detailedBtn?.addEventListener("click", () => {
+    if (state.density === "detailed") return;
+    state.density = "detailed";
+    safeStorageSet("cprw-feed-density", "detailed");
+    syncDensityButtons();
+    render();
+  });
+
   const primaryBtn = document.getElementById("primary-only-btn");
   if (primaryBtn) {
     primaryBtn.classList.toggle("active", Boolean(state.filters.primaryOnly));
@@ -439,6 +466,11 @@ function syncNavAndDisabledControls() {
   const hideFilters = state.view === "matrix" || state.view === "about";
   filterBar.classList.toggle("hidden", hideFilters);
 
+  const densityToggle = document.getElementById("density-toggle");
+  if (densityToggle) {
+    densityToggle.classList.toggle("hidden", state.view !== "feed");
+  }
+
   const isDeadlines = state.view === "deadlines";
   const impactSelect = document.getElementById("impact-select");
   const optBridge = document.getElementById("opt-sector-bridge");
@@ -498,6 +530,7 @@ function render() {
     container.appendChild(
       renderFeedView(filtered, state.data.docketsById, state.data.schema, {
         page: state.page,
+        density: state.density,
         lastVisitIso: state.lastVisitIso,
         showNewMarks: state.showNewMarks,
         focusEventId: state.focusEventId,
@@ -708,6 +741,32 @@ function wireControls() {
     state.page = 1;
     updateMobileFilterCount();
     writeFiltersToHash();
+    render();
+  });
+
+  const compactBtn = document.getElementById("density-compact-btn");
+  const detailedBtn = document.getElementById("density-detailed-btn");
+  const syncDensityButtons = () => {
+    const isCompact = state.density !== "detailed";
+    compactBtn?.classList.toggle("active", isCompact);
+    compactBtn?.setAttribute("aria-pressed", isCompact ? "true" : "false");
+    detailedBtn?.classList.toggle("active", !isCompact);
+    detailedBtn?.setAttribute("aria-pressed", !isCompact ? "true" : "false");
+  };
+  state.density = safeStorageGet("cprw-feed-density") === "detailed" ? "detailed" : "compact";
+  syncDensityButtons();
+  compactBtn?.addEventListener("click", () => {
+    if (state.density === "compact") return;
+    state.density = "compact";
+    safeStorageSet("cprw-feed-density", "compact");
+    syncDensityButtons();
+    render();
+  });
+  detailedBtn?.addEventListener("click", () => {
+    if (state.density === "detailed") return;
+    state.density = "detailed";
+    safeStorageSet("cprw-feed-density", "detailed");
+    syncDensityButtons();
     render();
   });
 
