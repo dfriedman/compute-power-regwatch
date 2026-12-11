@@ -261,14 +261,13 @@ def _inject_snapshot_into_index(index_path: Path, snapshot_html: str, meta: dict
     replacements = {
         "stat-dockets": str(counts["dockets"]),
         "stat-events": str(counts["events"]),
-        "stat-bridge": f"{counts['crossMarketEvents']} of {counts['events']}",
-        "stat-verified": f"{counts['verifiedEvents']} of {counts['events']}",
+        "stat-bridge": str(counts["crossMarketEvents"]),
         "stat-deadlines": str(counts["upcomingDeadlines"]),
         "stat-latest": meta.get("latestDevelopmentDate") or "—",
     }
     for elem_id, val in replacements.items():
         src = re.sub(
-            rf'(<strong[^>]*id="{re.escape(elem_id)}"[^>]*>)[^<]*(</strong>)',
+            rf'(<(?:strong|span)[^>]*id="{re.escape(elem_id)}"[^>]*>)[^<]*(</(?:strong|span)>)',
             rf"\g<1>{html.escape(val)}\g<2>",
             src,
         )

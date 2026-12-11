@@ -92,7 +92,7 @@ const SPOTLIGHT_STOPS = [
     id: "kpis",
     selector: "#kpi-grid",
     title: "Clickable summary shortcuts",
-    body: "The top counters aren't just stats — click Proceedings, Bridge items, or Upcoming deadlines to jump straight to those views.",
+    body: "The top summary bar isn't just stats — click Tracked Cases, Compute + Power Overlap, or Upcoming Deadlines to jump straight to those views, or click the freshness stamp for collector health.",
   },
   {
     id: "updates",

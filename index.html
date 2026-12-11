@@ -197,33 +197,28 @@
 
     <div class="kpi-strip">
       <div class="container kpi-grid" id="kpi-grid">
-        <a class="kpi-card" href="#dockets">
-          <span class="kpi-label">Proceedings</span>
-          <strong class="kpi-value" id="stat-dockets">22</strong>
-        </a>
-        <a class="kpi-card" href="#feed">
-          <span class="kpi-label">Events</span>
-          <strong class="kpi-value" id="stat-events">35</strong>
-        </a>
-        <a class="kpi-card" href="#about">
-          <span class="kpi-label">Verified</span>
-          <strong class="kpi-value" id="stat-verified">0 of 35</strong>
-        </a>
-        <a class="kpi-card" href="#feed?sector=bridge">
-          <span class="kpi-label">Bridge items</span>
-          <strong class="kpi-value" id="stat-bridge">5 of 35</strong>
-        </a>
-        <a class="kpi-card" href="#deadlines">
-          <span class="kpi-label">Upcoming deadlines</span>
-          <strong class="kpi-value" id="stat-deadlines">10</strong>
-        </a>
-        <a class="kpi-card" href="#feed">
-          <span class="kpi-label">Latest development</span>
-          <strong class="kpi-value kpi-date" id="stat-latest">2026-12-10</strong>
-        </a>
-        <a class="kpi-card hidden" id="kpi-checked-card" href="#about">
-          <span class="kpi-label">Last checked (UTC)</span>
-          <strong class="kpi-value kpi-date" id="stat-checked">—</strong>
+        <div class="kpi-cards">
+          <a class="kpi-card" href="#dockets" title="View all tracked regulatory proceedings and dockets">
+            <span class="kpi-label">Tracked Cases <span class="kpi-arrow" aria-hidden="true">→</span></span>
+            <strong class="kpi-value" id="stat-dockets">22</strong>
+          </a>
+          <a class="kpi-card" href="#feed" title="Browse all regulatory orders, filings, and notices">
+            <span class="kpi-label">Developments <span class="kpi-arrow" aria-hidden="true">→</span></span>
+            <strong class="kpi-value" id="stat-events">35</strong>
+          </a>
+          <a class="kpi-card" href="#feed?sector=bridge" title="Events connecting both compute markets and power markets">
+            <span class="kpi-label">Compute + Power Overlap <span class="kpi-arrow" aria-hidden="true">→</span></span>
+            <strong class="kpi-value" id="stat-bridge">5</strong>
+          </a>
+          <a class="kpi-card" href="#deadlines" title="View upcoming filing, meeting, and auction dates">
+            <span class="kpi-label">Upcoming Deadlines <span class="kpi-arrow" aria-hidden="true">→</span></span>
+            <strong class="kpi-value" id="stat-deadlines">10</strong>
+          </a>
+        </div>
+        <a class="kpi-freshness" id="kpi-freshness" href="#about" title="View sources, pipeline health, and verification details">
+          <span>Latest: <strong id="stat-latest">2026-12-10</strong></span>
+          <span class="kpi-freshness-sep hidden" id="kpi-checked-sep" aria-hidden="true">·</span>
+          <span class="hidden" id="kpi-checked-wrap">Checked <span id="stat-checked">—</span></span>
         </a>
       </div>
     </div>

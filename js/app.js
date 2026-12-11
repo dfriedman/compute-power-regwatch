@@ -222,19 +222,53 @@ function daysAgo(isoDate) {
   return Math.max(0, Math.round((today - target) / 86400000));
 }
 
+function formatShortDate(isoDate) {
+  if (!isoDate) return "—";
+  try {
+    const [y, m, d] = isoDate.slice(0, 10).split("-").map(Number);
+    return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(
+      new Date(Date.UTC(y, m - 1, d))
+    );
+  } catch {
+    return isoDate.slice(0, 10);
+  }
+}
+
+function formatLocalTimestamp(isoStamp) {
+  if (!isoStamp) return "—";
+  try {
+    const dt = new Date(isoStamp);
+    if (Number.isNaN(dt.getTime())) return isoStamp;
+    return new Intl.DateTimeFormat(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      timeZoneName: "short",
+    }).format(dt);
+  } catch {
+    return isoStamp.replace("T", " ").slice(0, 16) + " UTC";
+  }
+}
+
 function populateStatsAndAgencies() {
   const { dockets, events, deadlines, meta, status } = state.data;
   const todayIso = new Date().toISOString().slice(0, 10);
 
   // R1-6: Show "—" on failed loads instead of "0"
-  document.getElementById("stat-dockets").textContent = state.loaded.dockets ? String(dockets.length) : "—";
-  document.getElementById("stat-events").textContent = state.loaded.events ? String(events.length) : "—";
+  const statDockets = document.getElementById("stat-dockets");
+  const statEvents = document.getElementById("stat-events");
+  const statBridge = document.getElementById("stat-bridge");
+  const statDeadlines = document.getElementById("stat-deadlines");
+  const statLatest = document.getElementById("stat-latest");
+
+  if (statDockets) statDockets.textContent = state.loaded.dockets ? String(dockets.length) : "—";
+  if (statEvents) statEvents.textContent = state.loaded.events ? String(events.length) : "—";
 
   if (state.loaded.events) {
     const verifiedCount = events.filter((e) => e.reviewStatus === "verified").length;
     const bridgeCount = events.filter((e) => e.crossMarket === true).length;
-    document.getElementById("stat-verified").textContent = `${verifiedCount} of ${events.length}`;
-    document.getElementById("stat-bridge").textContent = `${bridgeCount} of ${events.length}`;
+    if (statBridge) statBridge.textContent = String(bridgeCount);
 
     // R0-8: Launch edition banner while verified items < 25%
     const launchBanner = document.getElementById("launch-banner");
@@ -263,40 +297,50 @@ function populateStatsAndAgencies() {
       launchBanner.classList.remove("hidden");
     }
   } else {
-    document.getElementById("stat-verified").textContent = "—";
-    document.getElementById("stat-bridge").textContent = "—";
+    if (statBridge) statBridge.textContent = "—";
   }
 
   if (state.loaded.deadlines) {
     const upcomingCount = deadlines.filter((d) => (d.status === "upcoming" || d.status === "extended") && d.date >= todayIso).length;
-    document.getElementById("stat-deadlines").textContent = String(upcomingCount);
+    if (statDeadlines) statDeadlines.textContent = String(upcomingCount);
   } else {
-    document.getElementById("stat-deadlines").textContent = "—";
+    if (statDeadlines) statDeadlines.textContent = "—";
   }
 
   const latestDev = state.loaded.events && events.length ? events[0].publishedDate : meta.latestDevelopmentDate || "";
-  if (latestDev) {
-    const ago = daysAgo(latestDev);
-    document.getElementById("stat-latest").textContent = ago === 0 ? `${latestDev} (today)` : `${latestDev} (${ago}d ago)`;
-  } else {
-    document.getElementById("stat-latest").textContent = "—";
+  if (statLatest) {
+    if (latestDev) {
+      const ago = daysAgo(latestDev);
+      statLatest.textContent = ago === 0 ? "Today" : formatShortDate(latestDev);
+      statLatest.title = latestDev;
+    } else {
+      statLatest.textContent = "—";
+    }
   }
 
-  // R0-1 & R0-8: Read lastPipelineRun from status.json; hide tile while null
+  // R0-1 & R0-8: Read lastPipelineRun from status.json; hide checked note while null
   const lastRun = status.lastPipelineRun || null;
-  const checkedCard = document.getElementById("kpi-checked-card");
-  if (lastRun && checkedCard) {
-    const formatted = lastRun.replace("T", " ").slice(0, 16) + " UTC";
-    document.getElementById("stat-checked").textContent = formatted;
-    checkedCard.classList.remove("hidden");
+  const checkedWrap = document.getElementById("kpi-checked-wrap");
+  const checkedSep = document.getElementById("kpi-checked-sep");
+  const statChecked = document.getElementById("stat-checked");
+  const freshnessLink = document.getElementById("kpi-freshness");
+  if (lastRun && checkedWrap && statChecked) {
+    const utcFormatted = lastRun.replace("T", " ").slice(0, 16) + " UTC";
+    statChecked.textContent = formatLocalTimestamp(lastRun);
+    checkedWrap.classList.remove("hidden");
+    if (checkedSep) checkedSep.classList.remove("hidden");
+    if (freshnessLink) {
+      freshnessLink.title = `Latest development: ${latestDev || "—"} · Last pipeline check: ${utcFormatted} · Click for source health & provenance`;
+    }
     const ageHours = (Date.now() - Date.parse(lastRun)) / 3600000;
     const staleBanner = document.getElementById("stale-banner");
     if (ageHours > 48 && staleBanner) {
-      staleBanner.textContent = `Data may be stale — last successful check ${formatted}.`;
+      staleBanner.textContent = `Data may be stale — last successful check ${utcFormatted}.`;
       staleBanner.classList.remove("hidden");
     }
-  } else if (checkedCard) {
-    checkedCard.classList.add("hidden");
+  } else {
+    if (checkedWrap) checkedWrap.classList.add("hidden");
+    if (checkedSep) checkedSep.classList.add("hidden");
   }
 
   const agencies = Array.from(
