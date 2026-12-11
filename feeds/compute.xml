@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US regulatory filings, RFCs, and DCM actions affecting compute derivatives, GPU indices, and market structure.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 11 Dec 2026 23:06:57 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 23:18:01 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/compute.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[CFTC] Polymarket Launches Ornn Compute Curve Display (Following Aug 20 QCX US Binary Event Contract Self-Certification)</title>
@@ -39,7 +39,7 @@ Key Takeaways:
 - Voluntary extension runs through Jan 8, 2027, ending earlier if a comparable contract is self-certified, approved, or listed elsewhere.
 - Follows CFTC's Sep 21, 2026 letter issuing a 45-day extension to Nov 9 for novel or complex issues.
 
-Why It Matters: Sets Jan 8, 2027 as the CFTC Regulation 40.3 review deadline for NYMEX's proposed GPU rental index futures.
+Why It Matters: Sets Jan 8, 2027 as the CFTC Regulation 40.3 review deadline for NYMEX's proposed GPU rental index futures—subject to early termination if a comparable contract is listed elsewhere.
 
 Status: Automated summary
 Source (CFTC Voluntary Extension Letter): https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf

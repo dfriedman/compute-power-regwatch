@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US regulatory tracker covering compute derivatives (CFTC) and related power markets (FERC, NERC, ERCOT, PJM, SPP, key PUCs).</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 11 Dec 2026 23:06:57 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 23:18:01 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/all.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[ERCOT] ERCOT Publishes Data Center Impact Report and Batch Zero Eligibility Audit (234 of 252 Cleared)</title>
@@ -20,7 +20,7 @@ Key Takeaways:
 - The Data Center State and Community Impact Report analyzes nearly 56,000 data points from developers of 400+ data centers and crypto-mining facilities (power, water, financial support, foreign ownership, and local impacts).
 - ERCOT will discuss both reports at the PUCT open meeting on Dec 17, 2026 and resume the Batch Zero study in January 2027.
 
-Why It Matters: Verifies 155.6 GW of Texas large-load requests while pruning 18 ineligible projects ahead of ERCOT's Jan 2027 Batch Zero study—directly shaping the pipeline for US AI data-center power and compute capacity.
+Why It Matters: Pruned ~6.7% of submitted Batch Zero demand (18 projects, ~11.2 GW) while advancing 155.6 GW into January 2027 studies—leaving actual energization schedules, infrastructure costs, and AI vs. crypto composition unresolved.
 
 Status: Automated summary
 Source (ERCOT News Releases): https://www.ercot.com/news/release/12102026-ercot-publishes-data
@@ -99,7 +99,7 @@ Key Takeaways:
 - Opens a formal Commission-Ordered Investigation into Ohio data-center curtailment.
 - Schedules a stakeholder meeting on Jan 7, 2027.
 
-Why It Matters: Establishes a state regulatory inquiry into curtailment obligations for Ohio data centers.
+Why It Matters: Raises the prospect of mandatory curtailment rules for Ohio data centers, leaving frequency, notice periods, compensation, and exemptions unresolved ahead of the Jan 7, 2027 stakeholder meeting.
 
 Status: Automated summary
 Source (PUCO Bulletin): https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c
@@ -219,7 +219,7 @@ Key Takeaways:
 - Voluntary extension runs through Jan 8, 2027, ending earlier if a comparable contract is self-certified, approved, or listed elsewhere.
 - Follows CFTC's Sep 21, 2026 letter issuing a 45-day extension to Nov 9 for novel or complex issues.
 
-Why It Matters: Sets Jan 8, 2027 as the CFTC Regulation 40.3 review deadline for NYMEX's proposed GPU rental index futures.
+Why It Matters: Sets Jan 8, 2027 as the CFTC Regulation 40.3 review deadline for NYMEX's proposed GPU rental index futures—subject to early termination if a comparable contract is listed elsewhere.
 
 Status: Automated summary
 Source (CFTC Voluntary Extension Letter): https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf
@@ -373,7 +373,7 @@ Key Takeaways:
 - Requires $50,000/MW financial security on contracted peak load alongside a flat $100,000 study fee.
 - Establishes a 24-month energization trigger and intermediate agreement prior to executing the SLLIA.
 
-Why It Matters: Imposes substantial upfront financial security ($5M per 100 MW) for ERCOT large-load interconnection requests.
+Why It Matters: Imposes $5M per 100 MW in upfront financial security plus a 24-month energization trigger for ERCOT large-load requests—raising developer capital commitments while screening unbacked queue entries.
 
 Status: Automated summary
 Source (White &amp; Case [Secondary]): https://www.whitecase.com/insight-alert/puct-sets-financial-commitments-data-center-interconnection-governor-pauses-permit
@@ -699,7 +699,7 @@ Key Takeaways:
 - Establishes dedicated 25 MW+ large-load class with 14-year contracts and 85% T&amp;D / 60% generation minimums.
 - Takes effect Jan 1, 2027 in Dominion Energy Virginia territory.
 
-Why It Matters: Establishes 14-year minimum billing terms for 25 MW+ Dominion customers starting Jan 1, 2027.
+Why It Matters: Locks in 14-year minimum billing terms (85% T&amp;D / 60% generation) for 25 MW+ Dominion customers starting Jan 1, 2027—extending fixed power liabilities well beyond GPU refresh cycles.
 
 Status: Automated summary
 Source (Virginia SCC): https://scc.virginia.gov/pages/Case-Information
@@ -719,7 +719,7 @@ Key Takeaways:
 - Failure to energize carries a sharp credit asymmetry: absent separate agreement, billing defaults to 100% of contracted capacity across the initial term (ramp + 8 years).
 - The OMA Energy Group appealed the order to the Ohio Supreme Court (Case No. 2025-1458).
 
-Why It Matters: Establishes tiered minimum demand floors, an 11-month ratchet, and full-contract failure-to-energize liability for 25 MW+ AEP Ohio data centers.
+Why It Matters: Establishes tiered minimum demand floors, an 11-month ratchet, and full-contract failure-to-energize liability for 25 MW+ AEP Ohio data centers—currently under Ohio Supreme Court appeal.
 
 Status: Automated summary
 Source (PUCO Case Record): https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA

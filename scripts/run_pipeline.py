@@ -446,6 +446,10 @@ def run_pipeline(
                 "relevanceScore": analysis["relevanceScore"],
                 "tags": analysis["tags"],
             }
+            if analysis.get("bridgeMechanism"):
+                event_record["bridgeMechanism"] = analysis["bridgeMechanism"]
+            if analysis.get("bridgeCounterargument"):
+                event_record["bridgeCounterargument"] = analysis["bridgeCounterargument"]
 
             ev_errors = validate_single_event(event_record, docket_ids, schema, prefix="candidate_event", dockets_by_id=dockets_by_id)
             if ev_errors:

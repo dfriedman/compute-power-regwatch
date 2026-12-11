@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Texas Governor Large-Load Audit Directive &amp; TCEQ Permitting Actions</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 11 Dec 2026 23:06:57 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 23:18:01 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/tx-exec-data-center-audit-tceq.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[ERCOT] ERCOT Publishes Data Center Impact Report and Batch Zero Eligibility Audit (234 of 252 Cleared)</title>
@@ -20,7 +20,7 @@ Key Takeaways:
 - The Data Center State and Community Impact Report analyzes nearly 56,000 data points from developers of 400+ data centers and crypto-mining facilities (power, water, financial support, foreign ownership, and local impacts).
 - ERCOT will discuss both reports at the PUCT open meeting on Dec 17, 2026 and resume the Batch Zero study in January 2027.
 
-Why It Matters: Verifies 155.6 GW of Texas large-load requests while pruning 18 ineligible projects ahead of ERCOT's Jan 2027 Batch Zero study—directly shaping the pipeline for US AI data-center power and compute capacity.
+Why It Matters: Pruned ~6.7% of submitted Batch Zero demand (18 projects, ~11.2 GW) while advancing 155.6 GW into January 2027 studies—leaving actual energization schedules, infrastructure costs, and AI vs. crypto composition unresolved.
 
 Status: Automated summary
 Source (ERCOT News Releases): https://www.ercot.com/news/release/12102026-ercot-publishes-data

@@ -127,17 +127,20 @@ async function runDesktopAudit(browser) {
     `Nav height=${Math.round(navBox.height)}px; Briefing at y=${Math.round(briefingBox.y)}px (${signalCount} signals, ${milestoneCount} milestones); Dec 17 milestone opened RD27-3 directly`
   );
 
-  // Verify Compact default + per-card expand + Detailed toggle
+  // Verify Compact default + per-card expand (including Bridge Analytical Framing box) + Detailed toggle
   assert.equal(await page.getAttribute("#density-compact-btn", "aria-pressed"), "true", "Compact view should be default");
   const firstExpandBtn = page.locator("#view-container .card-expand-btn").first();
   assert.ok(await firstExpandBtn.isVisible(), "Compact cards should show Details button");
   await firstExpandBtn.click();
   assert.equal(await firstExpandBtn.getAttribute("aria-expanded"), "true", "Clicking Details should expand card");
+  const firstBridgeBox = page.locator("#view-container .card").first().locator(".bridge-analysis-box");
+  assert.ok(await firstBridgeBox.isVisible(), "Expanded Cross-Market Bridge card should render separated Analytical Framing box");
+  assert.match((await firstBridgeBox.textContent()) || "", /Analytical Framing/);
   await page.click("#density-detailed-btn");
   assert.equal(await page.getAttribute("#density-detailed-btn", "aria-pressed"), "true");
   assert.equal(await page.locator("#view-container .card-compact").count(), 0, "Detailed view should expand all cards");
   await page.click("#density-compact-btn");
-  pass("Compact / Detailed toggle", "Compact default, per-card Details expand, and Detailed view toggle work cleanly");
+  pass("Compact / Detailed toggle & Bridge Framing", "Compact default, separated Analytical Framing box on expand, and Detailed toggle work cleanly");
 
   // Open Quick Guide via ? Guide button & verify Goal Presets are at the END
   await page.click("#guide-toggle");
@@ -221,6 +224,20 @@ async function runDesktopAudit(browser) {
       const earlyCount = await page.locator("#view-container .countdown-completed-early").count();
       assert.ok(earlyCount >= 1, "Expected completed_early pill for satisfied NERC Dec 31 deadline");
     }
+    if (view === "matrix") {
+      assert.ok(await page.isVisible("#exposure-matrix-section"), "Expected Compute Market Exposure Matrix on #matrix");
+      const allRows = await page.locator("#exposure-matrix-section tbody tr").count();
+      assert.equal(allRows, 8, `Expected 8 Exposure Matrix rows under All Exposures, found ${allRows}`);
+      for (const lensId of ["lender", "neocloud", "derivatives"]) {
+        await page.click(`.exposure-lens-btn[data-lens-id="${lensId}"]`);
+        const lensRows = await page.locator("#exposure-matrix-section tbody tr").count();
+        assert.ok(lensRows > 0 && lensRows < allRows, `Expected lens '${lensId}' to filter rows (got ${lensRows}/${allRows})`);
+        await assertNoHorizontalOverflow(page, `Desktop #matrix lens=${lensId}`);
+      }
+      await page.click('.exposure-lens-btn[data-lens-id="all"]');
+      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 8, "Expected All Exposures to restore 8 rows");
+      await runAxeCheck(page, "Desktop #matrix Exposure Board");
+    }
     if (view === "about") {
       const aboutPulseCount = await page.locator("#activity-pulse-panel .pulse-card").count();
       assert.equal(aboutPulseCount, 5, `Expected 5 Activity Pulse bars on #about, found ${aboutPulseCount}`);
@@ -238,7 +255,8 @@ async function runDesktopAudit(browser) {
   }
   pass("Desktop 5-tab navigation, docket steppers & About Pulse", "Zero overflow, related dockets, completed_early, & PJM market Pulse");
 
-  // Light Mode & Dark Mode axe-core accessibility audits
+  // Light Mode & Dark Mode axe-core accessibility audits (with first Bridge card expanded to verify Analytical Framing contrast)
+  await page.locator("#view-container .card-expand-btn").first().click();
   await runAxeCheck(page, "Desktop Light Mode");
   await page.click("#theme-toggle");
   assert.equal(await page.getAttribute("html", "data-theme"), "dark");

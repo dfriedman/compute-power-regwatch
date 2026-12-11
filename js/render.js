@@ -112,6 +112,29 @@ function statusBadgeClass(category, statusText) {
   return "status-exploratory";
 }
 
+function renderBridgeAnalysis(record, seenTerms) {
+  if (!record.bridgeMechanism && !record.bridgeCounterargument) return null;
+  const box = el("div", "bridge-analysis-box");
+  const head = el("div", "bridge-analysis-head");
+  head.appendChild(el("span", "bridge-analysis-kicker", "Analytical Framing · Compute ↔ Power Mechanism"));
+  head.appendChild(el("span", "bridge-analysis-caveat", "Conditional interpretation (not stated in filing)"));
+  box.appendChild(head);
+
+  if (record.bridgeMechanism) {
+    const p1 = el("p", "bridge-analysis-row");
+    p1.appendChild(el("strong", "", "Economic mechanism: "));
+    appendWithGlossary(p1, record.bridgeMechanism, seenTerms);
+    box.appendChild(p1);
+  }
+  if (record.bridgeCounterargument) {
+    const p2 = el("p", "bridge-analysis-row");
+    p2.appendChild(el("strong", "", "Counterargument / risk owner: "));
+    appendWithGlossary(p2, record.bridgeCounterargument, seenTerms);
+    box.appendChild(p2);
+  }
+  return box;
+}
+
 function renderAnalystNote(record) {
   if (!record.analystNote || record.reviewStatus !== "verified") return null;
   const box = el("div", "callout-box analyst-note");
@@ -293,6 +316,9 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
         detailsWrap.appendChild(det);
       }
     }
+
+    const bridgeEl = renderBridgeAnalysis(ev, seenTerms);
+    if (bridgeEl) detailsWrap.appendChild(bridgeEl);
 
     const alsoEl = renderAdditionalSources(ev);
     if (alsoEl) detailsWrap.appendChild(alsoEl);
@@ -772,7 +798,158 @@ export function renderMatrixView(matrixData, docketsById, schema) {
   cSec.appendChild(cWrap);
   frag.appendChild(cSec);
 
-  // Board 2: Narrowed Power Tariffs Matrix + External Survey Links
+  // Board 2: Compute Market Exposure Matrix (with Lender / Neocloud / Derivatives role lenses)
+  const exposureRows = Array.isArray(matrixData.exposureMatrix) ? matrixData.exposureMatrix : [];
+  if (exposureRows.length) {
+    const eSec = el("section", "matrix-section");
+    eSec.id = "exposure-matrix-section";
+    eSec.appendChild(el("h3", "section-heading", "Compute Market Exposure Matrix"));
+    eSec.appendChild(
+      el(
+        "p",
+        "matrix-intro",
+        "Directional assessment of how tracked regulatory regimes affect compute-infrastructure CapEx, time to power, fixed costs, utilization, and hedge basis risk. Conditional analytical framing—not legal advice or outcomes established by the filings."
+      )
+    );
+
+    const LENSES = [
+      { id: "all", label: "All Exposures", hint: "Full cross-market view" },
+      { id: "lender", label: "Lender / Project Finance", hint: "Fixed costs, CapEx & failure-to-energize" },
+      { id: "neocloud", label: "Neocloud / Operator", hint: "Time to power, utilization & curtailment" },
+      { id: "derivatives", label: "Derivatives / Exchange", hint: "Hedge basis risk & pricing benchmarks" },
+    ];
+
+    const lensBar = el("div", "exposure-lens-bar");
+    lensBar.setAttribute("role", "group");
+    lensBar.setAttribute("aria-label", "Filter exposure matrix by market participant lens");
+
+    const lensMeta = el("span", "exposure-lens-meta");
+    const eWrap = el("div", "table-wrap");
+    const eTable = el("table", "matrix-table exposure-table");
+    const eHead = el("thead");
+    const eHr = el("tr");
+    for (const h of [
+      "Development",
+      "Capital Req.",
+      "Time to Power",
+      "Fixed Costs",
+      "Utilization Risk",
+      "Hedge Basis Risk",
+      "Confidence",
+      "Mechanism & Counterargument",
+    ]) {
+      eHr.appendChild(el("th", "", h));
+    }
+    eHead.appendChild(eHr);
+    eTable.appendChild(eHead);
+    const eBody = el("tbody");
+    eTable.appendChild(eBody);
+    eWrap.appendChild(eTable);
+
+    const exposurePillClass = (val) => {
+      const low = (val || "").toLowerCase();
+      if (!low || low === "—") return "exp-none";
+      if (low === "higher") return "exp-higher";
+      if (low.includes("shorter")) return "exp-favorable";
+      return "exp-neutral";
+    };
+
+    let activeLens = "all";
+    const lensButtons = [];
+
+    const renderExposureRows = () => {
+      eBody.replaceChildren();
+      const matched = exposureRows.filter(
+        (r) => activeLens === "all" || (Array.isArray(r.lenses) && r.lenses.includes(activeLens))
+      );
+      const lensObj = LENSES.find((l) => l.id === activeLens);
+      lensMeta.textContent = `Showing ${matched.length} of ${exposureRows.length} regulatory regimes${lensObj && activeLens !== "all" ? ` · ${lensObj.hint}` : ""}`;
+
+      for (const row of matched) {
+        const tr = el("tr");
+
+        const tdDev = el("td");
+        tdDev.dataset.label = "Development";
+        if (row.docketId && docketsById.has(row.docketId)) {
+          const a = el("a", "", row.development);
+          a.href = `#dockets/${encodeURIComponent(row.docketId)}`;
+          tdDev.appendChild(a);
+        } else {
+          tdDev.textContent = row.development;
+        }
+        tr.appendChild(tdDev);
+
+        const dims = [
+          ["Capital Req.", row.capitalReq],
+          ["Time to Power", row.timeToPower],
+          ["Fixed Costs", row.fixedCosts],
+          ["Utilization Risk", row.utilizationRisk],
+          ["Hedge Basis Risk", row.hedgeBasisRisk],
+        ];
+        for (const [label, val] of dims) {
+          const td = el("td");
+          td.dataset.label = label;
+          const cls = exposurePillClass(val);
+          if (cls === "exp-none") {
+            td.appendChild(el("span", "exp-dash", "—"));
+          } else {
+            td.appendChild(el("span", `badge ${cls}`, val));
+          }
+          tr.appendChild(td);
+        }
+
+        const tdConf = el("td");
+        tdConf.dataset.label = "Confidence";
+        tdConf.appendChild(el("span", "badge badge-secondary", row.confidence || "Medium"));
+        tr.appendChild(tdConf);
+
+        const tdNotes = el("td");
+        tdNotes.dataset.label = "Mechanism & Counterargument";
+        if (row.rationale) {
+          const rDiv = el("div", "exp-rationale");
+          rDiv.appendChild(el("strong", "", "Mechanism: "));
+          rDiv.appendChild(document.createTextNode(row.rationale));
+          tdNotes.appendChild(rDiv);
+        }
+        if (row.counterargument) {
+          const cDiv = el("div", "exp-counter");
+          cDiv.appendChild(el("strong", "", "Counterargument: "));
+          cDiv.appendChild(document.createTextNode(row.counterargument));
+          tdNotes.appendChild(cDiv);
+        }
+        tr.appendChild(tdNotes);
+
+        eBody.appendChild(tr);
+      }
+    };
+
+    for (const lens of LENSES) {
+      const btn = el("button", `chip exposure-lens-btn${lens.id === "all" ? " active" : ""}`, lens.label);
+      btn.type = "button";
+      btn.dataset.lensId = lens.id;
+      btn.setAttribute("aria-pressed", lens.id === "all" ? "true" : "false");
+      btn.title = lens.hint;
+      btn.addEventListener("click", () => {
+        activeLens = lens.id;
+        for (const b of lensButtons) {
+          const isAct = b.dataset.lensId === activeLens;
+          b.classList.toggle("active", isAct);
+          b.setAttribute("aria-pressed", isAct ? "true" : "false");
+        }
+        renderExposureRows();
+      });
+      lensButtons.push(btn);
+      lensBar.appendChild(btn);
+    }
+
+    const lensRow = el("div", "exposure-lens-row");
+    lensRow.append(lensBar, lensMeta);
+    eSec.append(lensRow, eWrap);
+    renderExposureRows();
+    frag.appendChild(eSec);
+  }
+
+  // Board 3: Narrowed Power Tariffs Matrix + External Survey Links
   const pSec = el("section", "matrix-section");
   pSec.appendChild(el("h3", "section-heading", "Compute-Relevant Power & Large-Load Tariff Board"));
   const pIntro = el("p", "matrix-intro");

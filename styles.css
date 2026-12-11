@@ -2645,3 +2645,105 @@ table.matrix-table {
 .about-pulse-wrap {
   margin-bottom: 1.5rem;
 }
+
+/* Batch 2 additions: Cross-Market Analytical Framing & Compute Exposure Matrix */
+.bridge-analysis-box {
+  margin: 0.65rem 0;
+  padding: 0.68rem 0.85rem;
+  border-radius: 7px;
+  background: var(--bg);
+  border: 1px dashed var(--border-strong);
+}
+
+.bridge-analysis-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.4rem;
+}
+
+.bridge-analysis-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.bridge-analysis-caveat {
+  font-size: 0.72rem;
+  color: var(--text-soft);
+}
+
+.bridge-analysis-row {
+  margin: 0.28rem 0 0;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.bridge-analysis-row strong {
+  color: var(--text);
+}
+
+.exposure-lens-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.exposure-lens-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  flex-wrap: wrap;
+}
+
+.exposure-lens-meta {
+  font-size: 0.77rem;
+  color: var(--text-soft);
+}
+
+.exp-dash {
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+}
+
+.exp-higher {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+.exp-favorable {
+  background: var(--verified-bg);
+  color: var(--verified);
+}
+
+.exp-neutral {
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.exp-rationale,
+.exp-counter {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.exp-counter {
+  margin-top: 0.3rem;
+  color: var(--text-soft);
+}
+
+.exp-rationale strong,
+.exp-counter strong {
+  color: var(--text);
+}

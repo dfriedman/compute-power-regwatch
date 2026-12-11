@@ -174,6 +174,12 @@ def validate_single_event(
         if ev.get("reviewStatus") != "verified":
             errors.append(f"{prefix} ({eid}): analystNote is only permitted when reviewStatus is 'verified'.")
 
+    for bm_field in ("bridgeMechanism", "bridgeCounterargument"):
+        bm_val = ev.get(bm_field)
+        if bm_val is not None and bm_val != "":
+            if not isinstance(bm_val, str) or len(bm_val) > 500:
+                errors.append(f"{prefix} ({eid}): {bm_field} must be a string <= 500 characters.")
+
     return errors
 
 
@@ -388,6 +394,30 @@ def validate_payloads_in_memory(
                     warnings.append(msg)
             if row.get("docketId") is not None and row["docketId"] not in docket_ids:
                 errors.append(f"matrix.{key}[{idx}]: dangling docketId '{row['docketId']}'.")
+
+    exposure_rows = matrix_doc.get("exposureMatrix")
+    if exposure_rows is not None:
+        allowed_lenses = {"lender", "neocloud", "derivatives"}
+        if not isinstance(exposure_rows, list) or not exposure_rows:
+            errors.append("matrix.json: 'exposureMatrix' must be a non-empty list when present.")
+        else:
+            exp_ids: set[str] = set()
+            for idx, row in enumerate(exposure_rows):
+                rid = row.get("id")
+                if not isinstance(rid, str) or not ID_RE.match(rid):
+                    errors.append(f"matrix.exposureMatrix[{idx}]: invalid id '{rid}'.")
+                elif rid in exp_ids:
+                    errors.append(f"matrix.exposureMatrix[{idx}]: duplicate id '{rid}'.")
+                else:
+                    exp_ids.add(rid)
+                for req_f in ("development", "rationale", "counterargument"):
+                    if not isinstance(row.get(req_f), str) or not row[req_f].strip():
+                        errors.append(f"matrix.exposureMatrix[{idx}]: missing or empty '{req_f}'.")
+                lenses = row.get("lenses")
+                if not isinstance(lenses, list) or not lenses or any(l not in allowed_lenses for l in lenses):
+                    errors.append(f"matrix.exposureMatrix[{idx}]: lenses must be a non-empty subset of {sorted(allowed_lenses)}.")
+                if row.get("docketId") is not None and row["docketId"] not in docket_ids:
+                    errors.append(f"matrix.exposureMatrix[{idx}]: dangling docketId '{row['docketId']}'.")
 
     # 5. State, Status, Meta, Changelog
     if not isinstance(state_doc.get("seenUrls"), dict):

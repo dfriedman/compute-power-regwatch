@@ -352,6 +352,47 @@ class TestMalformedLLMAndGrounding(unittest.TestCase):
                 self.schema,
             )
 
+    def test_bridge_mechanism_normalization_and_exposure_matrix_validation(self) -> None:
+        base_payload = {
+            "relevanceScore": 85,
+            "summary": "This is a properly detailed summary exceeding forty characters for validation.",
+            "whyItMatters": "Changes minimum billing floor terms while leaving collateral release triggers unresolved.",
+            "keyTakeaways": ["Key factual bullet point one."],
+            "tags": ["cross-market", "power"],
+            "agency": "CFTC",
+            "bridgeMechanism": "Higher utility security deposits raise project-finance capital requirements for compute builds.",
+            "bridgeCounterargument": "Hyperscale credit wraps can absorb collateral without raising spot GPU lease rates.",
+        }
+        # Preserved when crossMarket is True
+        out_true = normalize_llm_output({**base_payload, "crossMarket": True}, self.cand, self.dockets, self.schema)
+        self.assertTrue(out_true["crossMarket"])
+        self.assertIn("security deposits", out_true["bridgeMechanism"])
+        self.assertIn("Hyperscale credit", out_true["bridgeCounterargument"])
+
+        # Stripped when crossMarket is False
+        out_false = normalize_llm_output({**base_payload, "crossMarket": False}, self.cand, self.dockets, self.schema)
+        self.assertFalse(out_false["crossMarket"])
+        self.assertEqual(out_false["bridgeMechanism"], "")
+        self.assertEqual(out_false["bridgeCounterargument"], "")
+
+        # Validator catches invalid exposureMatrix lens/docketId and overlong bridgeMechanism
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            _copy_data_dir(tdir)
+            matrix_doc = json.loads((tdir / "matrix.json").read_text(encoding="utf-8"))
+            matrix_doc["exposureMatrix"][0]["lenses"] = ["invalid-lens"]
+            matrix_doc["exposureMatrix"][0]["docketId"] = "nonexistent-docket-id"
+            (tdir / "matrix.json").write_text(json.dumps(matrix_doc), encoding="utf-8")
+
+            events_doc = json.loads((tdir / "events.json").read_text(encoding="utf-8"))
+            events_doc["events"][0]["bridgeMechanism"] = "x" * 505
+            (tdir / "events.json").write_text(json.dumps(events_doc), encoding="utf-8")
+
+            errors, _ = validate_data_dir(tdir, strict=True)
+            self.assertTrue(any("exposureMatrix[0]: lenses" in e for e in errors))
+            self.assertTrue(any("exposureMatrix[0]: dangling docketId" in e for e in errors))
+            self.assertTrue(any("bridgeMechanism" in e for e in errors))
+
     def test_deadline_date_grounding_in_source_text(self) -> None:
         self.assertTrue(date_appears_in_text("2027-01-08", "Review extended through January 8, 2027."))
         self.assertTrue(date_appears_in_text("2027-01-08", "Deadline: Jan. 8, 2027."))

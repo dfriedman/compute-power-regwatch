@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Ohio PUCO AEP Ohio Data Center Tariff (Schedule DCT)</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 11 Dec 2026 23:06:57 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 23:18:01 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/oh-puco-24-0508-aep-datacenter-tariff.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[PUCO] Ohio PUCO Approves AEP Ohio Data Center Tariff (Schedule DCT, Case No. 24-0508-EL-ATA)</title>
@@ -20,7 +20,7 @@ Key Takeaways:
 - Failure to energize carries a sharp credit asymmetry: absent separate agreement, billing defaults to 100% of contracted capacity across the initial term (ramp + 8 years).
 - The OMA Energy Group appealed the order to the Ohio Supreme Court (Case No. 2025-1458).
 
-Why It Matters: Establishes tiered minimum demand floors, an 11-month ratchet, and full-contract failure-to-energize liability for 25 MW+ AEP Ohio data centers.
+Why It Matters: Establishes tiered minimum demand floors, an 11-month ratchet, and full-contract failure-to-energize liability for 25 MW+ AEP Ohio data centers—currently under Ohio Supreme Court appeal.
 
 Status: Automated summary
 Source (PUCO Case Record): https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA

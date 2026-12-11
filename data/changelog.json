@@ -3,6 +3,13 @@
   "entries": [
     {
       "date": "2026-12-11",
+      "recordId": "exposure-matrix-and-bridge-upgrade",
+      "changeType": "added",
+      "description": "Tightened Cross-Market Bridge to 9 high-signal compute-to-power linkages with visibly separated conditional Analytical Framing (Mechanism + Risk / Counterargument) boxes, added the 8-regime Compute Market Exposure Matrix with Lender, Neocloud, and Derivatives role lenses on the Venue & Tariff Board, and upgraded the automated summarization prompt to prevent headline paraphrasing.",
+      "previousWording": "14 events tagged Cross-Market Bridge (including purely procedural milestones) without separated mechanism/counterargument framing or role-filtered exposure matrix."
+    },
+    {
+      "date": "2026-12-11",
       "recordId": "ferc-er27-531-pjm-fast-energization",
       "changeType": "added",
       "description": "Added PJM and PJM Transmission Owners' Nov 16, 2026 FPA Section 205 large-load filings (ER27-531-000, ER27-522-000, ER27-520-000) and Dec 4 tariff amendment (ER27-520-001) with Federal Register comment deadlines (Dec 28, 2026 and Jan 15, 2027), linked to EL26-67 and EL25-49, and reconciled the Dec 16 EL26-67 deadline against FERC's Sep 21 abeyance order (196 FERC ¶ 61,214 at P 5).",

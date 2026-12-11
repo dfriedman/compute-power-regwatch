@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Developments explicitly connecting compute pricing, derivatives, or capacity to power-market regulation.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 11 Dec 2026 23:06:57 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 23:18:01 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/bridge.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[ERCOT] ERCOT Publishes Data Center Impact Report and Batch Zero Eligibility Audit (234 of 252 Cleared)</title>
@@ -20,7 +20,7 @@ Key Takeaways:
 - The Data Center State and Community Impact Report analyzes nearly 56,000 data points from developers of 400+ data centers and crypto-mining facilities (power, water, financial support, foreign ownership, and local impacts).
 - ERCOT will discuss both reports at the PUCT open meeting on Dec 17, 2026 and resume the Batch Zero study in January 2027.
 
-Why It Matters: Verifies 155.6 GW of Texas large-load requests while pruning 18 ineligible projects ahead of ERCOT's Jan 2027 Batch Zero study—directly shaping the pipeline for US AI data-center power and compute capacity.
+Why It Matters: Pruned ~6.7% of submitted Batch Zero demand (18 projects, ~11.2 GW) while advancing 155.6 GW into January 2027 studies—leaving actual energization schedules, infrastructure costs, and AI vs. crypto composition unresolved.
 
 Status: Automated summary
 Source (ERCOT News Releases): https://www.ercot.com/news/release/12102026-ercot-publishes-data
@@ -29,21 +29,21 @@ Also reported by: News (secondary): https://news.google.com/rss/articles/CBMimAF
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
-      <title>[FERC] PJM Transmission Owners File Tariff Amendment on Large-Load &amp; Co-Located Load Cost Allocation (ER27-520-001); Comments Due Dec 28</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er27-520-pjm-tos-cost-allocation</link>
-      <guid isPermaLink="false">evt-2026-12-04-pjm-tos-er27-520-001-amendment</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
+      <title>[PUCO] Ohio PUCO Opens Data-Center Curtailment Investigation (26-1227-EL-COI)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/oh-puco-26-1227-curtailment-coi</link>
+      <guid isPermaLink="false">evt-2026-12-02-puco-26-1227-curtailment-coi</guid>
+      <pubDate>Wed, 02 Dec 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>On Dec 4, 2026, PECO Energy (on behalf of PJM Transmission Owners) filed a tariff amendment in Docket No. ER27-520-001 (Accession 20261204-5136; noticed in Federal Register FR Doc. 2026-24951 on Dec 9, 2026) modifying the Nov 16 PJM TOs cost-allocation and service revisions for co-located and large loads. Public comments are due 5:00 p.m. ET on Dec 28, 2026.
+      <description>The Public Utilities Commission of Ohio opened Commission-Ordered Investigation 26-1227-EL-COI on Dec 2, 2026 examining data-center curtailment rules, with a stakeholder meeting set for Jan 7, 2027.
 
 Key Takeaways:
-- Amends the PJM Transmission Owners' Nov 16 Section 205 filing (ER27-520-000) governing transmission service cost allocation, financial protections, and cost recovery for large and co-located loads.
-- Sets a new FERC public comment deadline of 5:00 p.m. ET on Dec 28, 2026 (distinct from the initial Dec 7 comment date on ER27-520-000).
+- Opens a formal Commission-Ordered Investigation into Ohio data-center curtailment.
+- Schedules a stakeholder meeting on Jan 7, 2027.
 
-Why It Matters: Reopens a live Dec 28 FERC comment window on how PJM Transmission Owners allocate incremental transmission upgrade costs and financial protections to large data-center loads.
+Why It Matters: Raises the prospect of mandatory curtailment rules for Ohio data centers, leaving frequency, notice periods, compensation, and exemptions unresolved ahead of the Jan 7, 2027 stakeholder meeting.
 
 Status: Automated summary
-Source (Federal Register (FR Doc. 2026-24951)): https://www.federalregister.gov/documents/2026/12/09/2026-24951/combined-notice-of-filings-1
+Source (PUCO Bulletin): https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -120,7 +120,7 @@ Key Takeaways:
 - Voluntary extension runs through Jan 8, 2027, ending earlier if a comparable contract is self-certified, approved, or listed elsewhere.
 - Follows CFTC's Sep 21, 2026 letter issuing a 45-day extension to Nov 9 for novel or complex issues.
 
-Why It Matters: Sets Jan 8, 2027 as the CFTC Regulation 40.3 review deadline for NYMEX's proposed GPU rental index futures.
+Why It Matters: Sets Jan 8, 2027 as the CFTC Regulation 40.3 review deadline for NYMEX's proposed GPU rental index futures—subject to early termination if a comparable contract is listed elsewhere.
 
 Status: Automated summary
 Source (CFTC Voluntary Extension Letter): https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf
@@ -129,80 +129,62 @@ Also reported by: CFTC 45-Day Extension Notice (Sep 21, 2026): https://www.cftc.
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
-      <title>[CFTC] Public Comment Window Closes on CFTC Compute Derivatives RFC (91 FR 54259)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-2026-compute-derivatives-rfc</link>
-      <guid isPermaLink="false">evt-2026-10-20-cftc-compute-rfc-comments-close</guid>
-      <pubDate>Tue, 20 Oct 2026 00:00:00 +0000</pubDate>
-      <category>compute</category>
-      <description>The 60-day public comment period closed Oct 20, 2026 for CFTC Docket No. CFTC-2026-1850 (91 FR 54259, RIN 3038-AF77), moving the Commission's compute derivatives inquiry into post-comment evaluation.
-
-Key Takeaways:
-- Comment deadline set in Federal Register notice 91 FR 54259 closed Oct 20, 2026.
-- Docket remains under CFTC evaluation.
-
-Why It Matters: Marks completion of the public comment phase for the CFTC's compute derivatives inquiry.
-
-Status: Automated summary
-Source (Regulations.gov): https://www.regulations.gov/docket/CFTC-2026-1850
-Also reported by: Federal Register (91 FR 54259): https://www.federalregister.gov/d/2026-17163
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[CFTC] CFTC Publishes Request for Comment on Listing of Compute Derivatives Contracts (91 FR 54259)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-2026-compute-derivatives-rfc</link>
-      <guid isPermaLink="false">evt-2026-08-21-cftc-compute-rfc-published</guid>
-      <pubDate>Fri, 21 Aug 2026 00:00:00 +0000</pubDate>
-      <category>compute</category>
-      <description>The CFTC published its formal Request for Comment (91 FR 54259, Doc. No. 2026-17163, RIN 3038-AF77) soliciting public feedback across 23 questions on compute derivatives, benchmark reliability, and Commodity Exchange Act core principles, with comments due Oct 20, 2026.
-
-Key Takeaways:
-- Poses 23 questions on underlying GPU rental markets, cash-settlement benchmarks, and exchange surveillance.
-- Set a 60-day comment period closing Oct 20, 2026.
-
-Why It Matters: First federal public inquiry addressing how US derivatives regulation applies to exchange-listed compute contracts.
-
-Status: Automated summary
-Source (Federal Register): https://www.federalregister.gov/d/2026-17163
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[CFTC] CME/NYMEX File Silicon Data GPU Rental Futures for Oct 5 Launch</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-nymex-silicon-data-gpu-futures</link>
-      <guid isPermaLink="false">evt-2026-08-11-nymex-silicon-data-futures-filed</guid>
-      <pubDate>Tue, 11 Aug 2026 00:00:00 +0000</pubDate>
-      <category>compute</category>
-      <description>CME Group announced and NYMEX filed Submission 26-370 under CFTC Regulation 40.3 on Aug 11, 2026 to list cash-settled Silicon Data H100 and B200 GPU rental index futures (730 GPU-hours per contract), targeting an Oct 5, 2026 launch.
-
-Key Takeaways:
-- Contracts are sized at 730 GPU-hours and cash-settled against Silicon Data's H100 and B200 rental indexes.
-- Oct 5 target launch was later postponed via Sep 21 and Nov 4 CFTC review extensions.
-
-Why It Matters: First major US futures exchange filing for GPU rental index derivatives.
-
-Status: Automated summary
-Source (CME Group Press Release): https://www.cmegroup.com/media-room/press-releases/2026/8/11/cme_group_and_silicondatatolaunchcomputefuturesonoctober5tounloc.html
-Also reported by: CFTC 45-Day Extension Notice (Sep 21, 2026): https://www.cftc.gov/filings/documents/2026/orgdcmnymexcompcontr260921.pdf
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[FERC] FERC Issues FPA §206 Large-Load Show Cause Orders to All Six RTOs/ISOs (EL26-67 to EL26-72)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-el26-67-six-rto-large-load-show-cause</link>
-      <guid isPermaLink="false">evt-2026-06-18-ferc-six-rto-large-load-show-cause</guid>
-      <pubDate>Thu, 18 Jun 2026 00:00:00 +0000</pubDate>
+      <title>[PUCT] PUCT Adopts Final Large-Load Financial Security &amp; Interconnection Rules (Project 58481)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/puct-58481-ercot-large-load-sb6</link>
+      <guid isPermaLink="false">evt-2026-09-18-puct-58481-sb6-final-rule</guid>
+      <pubDate>Fri, 18 Sep 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>FERC issued Section 206 show cause orders on Jun 18, 2026 requiring PJM (EL26-67), SPP (EL26-68), NYISO (EL26-69), MISO (EL26-70), CAISO (EL26-71), and ISO-NE (EL26-72) to justify or reform their large-load rules, alongside DOE-directed docket RM26-4-000.
+      <description>The PUCT adopted final SB 6 large-load interconnection rules on Sep 18, 2026 for ERCOT loads of 75 MW or greater, setting a $100,000 flat study fee, $50,000/MW financial security on contracted peak demand, a 24-month energization trigger, and an intermediate agreement followed by the SLLIA.
 
 Key Takeaways:
-- Directs all six FERC-jurisdictional RTOs/ISOs to justify or reform large-load integration rules.
-- Runs alongside open docket RM26-4-000 stemming from DOE's Oct 2025 direction to FERC.
+- Requires $50,000/MW financial security on contracted peak load alongside a flat $100,000 study fee.
+- Establishes a 24-month energization trigger and intermediate agreement prior to executing the SLLIA.
 
-Why It Matters: Requires every FERC-jurisdictional wholesale grid operator to justify or reform large-load rules.
+Why It Matters: Imposes $5M per 100 MW in upfront financial security plus a 24-month energization trigger for ERCOT large-load requests—raising developer capital commitments while screening unbacked queue entries.
 
 Status: Automated summary
-Source (McGuireWoods [Secondary]): https://www.mcguirewoods.com/client-resources/alerts/2026/6/ferc-issues-section-206-show-cause-orders-directing-all-six-rtos-isos-to-justify-or-reform-large-load-integration-rules/
+Source (White &amp; Case [Secondary]): https://www.whitecase.com/insight-alert/puct-sets-financial-commitments-data-center-interconnection-governor-pauses-permit
+Also reported by: PUCT Interchange Project 58481: https://interchange.puc.texas.gov/search/filings/?ControlNumber=58481
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[VA SCC] Virginia SCC Approves Dominion Rate Schedule GS-5 for 25 MW+ Large Loads (PUR-2025-00058)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/va-scc-pur-2025-00058-dominion-gs5</link>
+      <guid isPermaLink="false">evt-2025-11-25-va-scc-gs5-final-order</guid>
+      <pubDate>Tue, 25 Nov 2025 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Nov 25, 2025, the Virginia SCC approved Rate Schedule GS-5 for Dominion Energy Virginia customers of 25 MW or more, imposing minimums of 85% of T&amp;D demand and 60% of generation demand over 14-year contract terms, effective Jan 1, 2027.
+
+Key Takeaways:
+- Establishes dedicated 25 MW+ large-load class with 14-year contracts and 85% T&amp;D / 60% generation minimums.
+- Takes effect Jan 1, 2027 in Dominion Energy Virginia territory.
+
+Why It Matters: Locks in 14-year minimum billing terms (85% T&amp;D / 60% generation) for 25 MW+ Dominion customers starting Jan 1, 2027—extending fixed power liabilities well beyond GPU refresh cycles.
+
+Status: Automated summary
+Source (Virginia SCC): https://scc.virginia.gov/pages/Case-Information
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[PUCO] Ohio PUCO Approves AEP Ohio Data Center Tariff (Schedule DCT, Case No. 24-0508-EL-ATA)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/oh-puco-24-0508-aep-datacenter-tariff</link>
+      <guid isPermaLink="false">evt-2025-07-09-puco-aep-ohio-tariff-order</guid>
+      <pubDate>Wed, 09 Jul 2025 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>PUCO approved AEP Ohio's Schedule DCT tariff on Jul 9, 2025 for new 25 MW+ data centers (Sheet 223-4). During ramp-up, minimum demand is 85% of load ramp capacity; post-ramp, monthly billing demand is the greater of 85% of prior 11-month peak demand or the tiered contract floor (15 MW + 85% &gt;25 MW up to 75 MW; 57.5 MW + &gt;75 MW capped at 85% — e.g., 72.5% at 50 MW, 85% at 200 MW). Minimum initial term is ramp + 8 years (12 yrs w/ 4-yr ramp); failure to energize exposes customers to billing on full contracted capacity for the initial term. Appealed by OMA Energy Group (Ohio Sup. Ct. No. 2025-1458).
+
+Key Takeaways:
+- Post-ramp contractual floor scales by size (e.g., 64.2% at 30 MW, 72.5% at 50 MW, 76.7% at 75 MW, reaching 85% at 200 MW), subject to an 85% 11-month historical demand ratchet.
+- Failure to energize carries a sharp credit asymmetry: absent separate agreement, billing defaults to 100% of contracted capacity across the initial term (ramp + 8 years).
+- The OMA Energy Group appealed the order to the Ohio Supreme Court (Case No. 2025-1458).
+
+Why It Matters: Establishes tiered minimum demand floors, an 11-month ratchet, and full-contract failure-to-energize liability for 25 MW+ AEP Ohio data centers—currently under Ohio Supreme Court appeal.
+
+Status: Automated summary
+Source (PUCO Case Record): https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA
+Also reported by: AEP Ohio Tariff Book — Schedule DCT, Sheet 223-4 (Dec 2026): https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116; OMA Energy Group Appeal Notice (No. 2025-1458): https://www.ohiomfg.com/our-communities/oma-energy-group-to-appeal-discriminatory-puco-decision-to-ohio-supreme-court/
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
