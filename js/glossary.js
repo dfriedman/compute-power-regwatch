@@ -256,6 +256,7 @@ export function initGlossary({ onClosePopovers } = {}) {
   document.body.appendChild(tooltip);
 
   let activeTermEl = null;
+  let lastShownAt = 0;
 
   function hideTooltip() {
     if (activeTermEl) {
@@ -265,22 +266,7 @@ export function initGlossary({ onClosePopovers } = {}) {
     tooltip.classList.add("hidden");
   }
 
-  function showTooltip(termEl) {
-    const entry = ENTRY_BY_KEY.get((termEl.dataset.term || "").toLowerCase());
-    if (!entry) return;
-    if (activeTermEl && activeTermEl !== termEl) {
-      activeTermEl.removeAttribute("aria-describedby");
-    }
-    activeTermEl = termEl;
-    termEl.setAttribute("aria-describedby", tooltip.id);
-
-    tooltip.replaceChildren();
-    const head = el("div", "glossary-tooltip-head");
-    head.appendChild(el("strong", "", entry.term));
-    head.appendChild(el("span", "glossary-tooltip-exp", entry.expansion));
-    tooltip.append(head, el("p", "glossary-tooltip-def", entry.definition));
-    tooltip.classList.remove("hidden");
-
+  function positionTooltip(termEl) {
     const rect = termEl.getBoundingClientRect();
     const tRect = tooltip.getBoundingClientRect();
     const margin = 10;
@@ -296,6 +282,25 @@ export function initGlossary({ onClosePopovers } = {}) {
 
     tooltip.style.top = `${Math.round(top)}px`;
     tooltip.style.left = `${Math.round(left)}px`;
+  }
+
+  function showTooltip(termEl) {
+    const entry = ENTRY_BY_KEY.get((termEl.dataset.term || "").toLowerCase());
+    if (!entry) return;
+    if (activeTermEl && activeTermEl !== termEl) {
+      activeTermEl.removeAttribute("aria-describedby");
+    }
+    activeTermEl = termEl;
+    lastShownAt = Date.now();
+    termEl.setAttribute("aria-describedby", tooltip.id);
+
+    tooltip.replaceChildren();
+    const head = el("div", "glossary-tooltip-head");
+    head.appendChild(el("strong", "", entry.term));
+    head.appendChild(el("span", "glossary-tooltip-exp", entry.expansion));
+    tooltip.append(head, el("p", "glossary-tooltip-def", entry.definition));
+    tooltip.classList.remove("hidden");
+    positionTooltip(termEl);
   }
 
   document.addEventListener("mouseover", (e) => {
@@ -328,7 +333,18 @@ export function initGlossary({ onClosePopovers } = {}) {
     }
   });
 
-  window.addEventListener("scroll", hideTooltip, true);
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!activeTermEl || tooltip.classList.contains("hidden")) return;
+      if (Date.now() - lastShownAt < 250) {
+        positionTooltip(activeTermEl);
+      } else {
+        hideTooltip();
+      }
+    },
+    true
+  );
   window.addEventListener("resize", hideTooltip);
 
   // 2. Searchable Glossary Modal
