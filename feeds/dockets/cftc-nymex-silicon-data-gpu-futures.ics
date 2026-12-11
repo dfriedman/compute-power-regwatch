@@ -5,15 +5,17 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:RegWatch — NYMEX Submission 26-370 (CFTC Reg. 40.3)
 BEGIN:VEVENT
 UID:dl-2027-01-08-cftc-nymex-review-ends@compute-power-regwatch
-DTSTAMP:20261211T202013Z
+DTSTAMP:20261211T230657Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
-SUMMARY:[CFTC] CFTC review of NYMEX GPU futures ends (earlier if a comparab
- le contract lists)
+SUMMARY:[CFTC] CFTC review of NYMEX GPU futures ends (subject to early term
+ ination triggers)
 DESCRIPTION:Certainty: hard. Voluntary Regulation 40.3 review extension for
   NYMEX Submission 26-370 (Silicon Data H100 & B200 GPU rental index future
- s)\; terminates early if a comparable contract lists elsewhere. Source: ht
- tps://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf
+ s)\; terminates early upon self-certification\, approval\, listing of a co
+ mparable contract\, or mutual agreement to a shorter review period. Source
+ : https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pd
+ f
 URL:https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.p
  df
 END:VEVENT

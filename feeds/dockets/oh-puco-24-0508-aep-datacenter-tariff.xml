@@ -3,27 +3,28 @@
   <channel>
     <title>RegWatch Docket — PUCO Case No. 24-0508-EL-ATA</title>
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
-    <description>Ohio PUCO AEP Data Center Tariff (85% Minimum Demand)</description>
+    <description>Ohio PUCO AEP Ohio Data Center Tariff (Schedule DCT)</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 11 Dec 2026 20:20:13 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 23:06:57 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/oh-puco-24-0508-aep-datacenter-tariff.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>[PUCO] Ohio PUCO Approves AEP Ohio 85% Minimum-Demand Data Center Tariff (24-0508-EL-ATA)</title>
+      <title>[PUCO] Ohio PUCO Approves AEP Ohio Data Center Tariff (Schedule DCT, Case No. 24-0508-EL-ATA)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/oh-puco-24-0508-aep-datacenter-tariff</link>
       <guid isPermaLink="false">evt-2025-07-09-puco-aep-ohio-tariff-order</guid>
       <pubDate>Wed, 09 Jul 2025 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>PUCO approved AEP Ohio's data-center tariff settlement on Jul 9, 2025 requiring new 25 MW+ facilities to pay minimum monthly demand charges covering at least 85% of contracted capacity for up to 12 years. The OMA Energy Group appealed to the Ohio Supreme Court (Case No. 2025-1458).
+      <description>PUCO approved AEP Ohio's Schedule DCT tariff on Jul 9, 2025 for new 25 MW+ data centers (Sheet 223-4). During ramp-up, minimum demand is 85% of load ramp capacity; post-ramp, monthly billing demand is the greater of 85% of prior 11-month peak demand or the tiered contract floor (15 MW + 85% &gt;25 MW up to 75 MW; 57.5 MW + &gt;75 MW capped at 85% — e.g., 72.5% at 50 MW, 85% at 200 MW). Minimum initial term is ramp + 8 years (12 yrs w/ 4-yr ramp); failure to energize exposes customers to billing on full contracted capacity for the initial term. Appealed by OMA Energy Group (Ohio Sup. Ct. No. 2025-1458).
 
 Key Takeaways:
-- Imposes 85% minimum monthly demand charges for up to 12 years for 25 MW+ data centers.
+- Post-ramp contractual floor scales by size (e.g., 64.2% at 30 MW, 72.5% at 50 MW, 76.7% at 75 MW, reaching 85% at 200 MW), subject to an 85% 11-month historical demand ratchet.
+- Failure to energize carries a sharp credit asymmetry: absent separate agreement, billing defaults to 100% of contracted capacity across the initial term (ramp + 8 years).
 - The OMA Energy Group appealed the order to the Ohio Supreme Court (Case No. 2025-1458).
 
-Why It Matters: Imposes multi-year 85% minimum demand charges on new 25 MW+ AEP Ohio data centers.
+Why It Matters: Establishes tiered minimum demand floors, an 11-month ratchet, and full-contract failure-to-energize liability for 25 MW+ AEP Ohio data centers.
 
 Status: Automated summary
 Source (PUCO Case Record): https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA
-Also reported by: OMA Energy Group Appeal Notice (No. 2025-1458): https://www.ohiomfg.com/our-communities/oma-energy-group-to-appeal-discriminatory-puco-decision-to-ohio-supreme-court/
+Also reported by: AEP Ohio Tariff Book — Schedule DCT, Sheet 223-4 (Dec 2026): https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116; OMA Energy Group Appeal Notice (No. 2025-1458): https://www.ohiomfg.com/our-communities/oma-energy-group-to-appeal-discriminatory-puco-decision-to-ohio-supreme-court/
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

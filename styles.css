@@ -2590,3 +2590,58 @@ table.matrix-table {
     transition: none;
   }
 }
+
+/* Batch 1 additions: Evidence badges, Completed-early deadline pill, Related Dockets, About Pulse */
+.badge-primary-doc {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+}
+
+.badge-portal-pending {
+  background: var(--amber-bg);
+  color: var(--amber);
+  border: 1px solid var(--border);
+}
+
+.countdown-completed-early {
+  background: var(--verified-bg);
+  color: var(--verified);
+}
+
+.related-dockets-row {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  flex-wrap: wrap;
+  margin: 0.45rem 0 0.7rem;
+  font-size: 0.78rem;
+}
+
+.related-dockets-label {
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+.related-docket-link {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  font-weight: 600;
+  padding: 0.16rem 0.48rem;
+  border-radius: 5px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border-strong);
+  color: var(--accent);
+}
+
+.related-docket-link:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  text-decoration: none;
+}
+
+.about-pulse-wrap {
+  margin-bottom: 1.5rem;
+}

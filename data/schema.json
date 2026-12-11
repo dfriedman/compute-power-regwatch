@@ -85,7 +85,7 @@
   "impactLevels": ["high", "medium", "low"],
   "reviewStatuses": ["verified", "ai_generated", "needs_review"],
   "eventStatuses": ["active", "corrected", "retracted"],
-  "deadlineStatuses": ["upcoming", "passed", "extended", "cancelled"],
+  "deadlineStatuses": ["upcoming", "passed", "extended", "cancelled", "completed_early"],
   "dateCertainties": ["hard", "target", "estimated"],
   "deadlineTypes": [
     "Comment Deadline",

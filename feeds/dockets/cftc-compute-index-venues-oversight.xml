@@ -5,25 +5,25 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Emerging DCM Listings &amp; Competing Compute Benchmark Venues</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 11 Dec 2026 20:20:13 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 23:06:57 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/cftc-compute-index-venues-oversight.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>[CFTC] Polymarket US (QCX LLC) Launches Live Ornn H100/B200/B300 Compute Curve Markets</title>
+      <title>[CFTC] Polymarket Launches Ornn Compute Curve Display (Following Aug 20 QCX US Binary Event Contract Self-Certification)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-compute-index-venues-oversight</link>
       <guid isPermaLink="false">evt-2026-11-25-polymarket-ornn-curve-live</guid>
       <pubDate>Wed, 25 Nov 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
-      <description>Following Aug 2026 self-certification on Ornn compute indexes (CFTC filing ptc08202618957), Polymarket US (QCX LLC) went live with H100, B200, and B300 curve markets on Nov 25, 2026.
+      <description>On Nov 25, 2026, Polymarket debuted a compute forward-curve page (polymarket.com/tech/compute) displaying implied curves across Ornn H100, B200, and B300 GPU indexes. Separately, QCX LLC d/b/a Polymarket US self-certified $1.00 binary event contracts (100% collateralized, threshold/range payout on daily Ornn indexes) with the CFTC on Aug 20, 2026 (ptc08202618957) covering H100 SXM, H200, A100 SXM4, RTX 5090, B200, and Token Price Indexes (omitting B300).
 
 Key Takeaways:
-- Contracts reference Ornn indexes across H100, B200, and B300 GPU tiers.
-- Self-certified under CFTC DCM rules in Aug 2026 and live since Nov 25, 2026.
+- QCX filing ptc08202618957 covers $1.00 binary event contracts (100% margin), NOT linear monthly-settled futures like NYMEX (730 GPU-hrs) or ICE (calendar-month hours).
+- Enumerated eligible GPU series in the Aug 20 US DCM filing omit B300; Nov 25 B300 curve displays appear on Polymarket's international site (polymarket.com) — verify US DCM (polymarket.us) product scope separately.
 
-Why It Matters: Represents live US DCM trading referencing GPU compute indexes while NYMEX and ICE futures await review.
+Why It Matters: Introduces live implied GPU forward pricing via binary event contracts while distinguishing binary US DCM event certifications from linear futures pending CFTC review at NYMEX and ICE.
 
 Status: Automated summary
 Source (CFTC Filing (ptc08202618957)): https://www.cftc.gov/filings/ptc/ptc08202618957.pdf
-Also reported by: Finance Magnates (Nov 2026): https://financemagnates.com/fintech/polymarket-turns-gpu-price-bets-into-a-compute-forward-curve
+Also reported by: Polymarket Compute Curve Page (polymarket.com): https://polymarket.com/tech/compute; Finance Magnates (Nov 25, 2026): https://financemagnates.com/fintech/polymarket-turns-gpu-price-bets-into-a-compute-forward-curve
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

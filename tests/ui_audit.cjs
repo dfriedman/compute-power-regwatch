@@ -91,38 +91,40 @@ async function runDesktopAudit(browser) {
 
   await assertNoHorizontalOverflow(page, "Desktop #feed");
 
-  // First-visit layout + strictly single-row nav & single-row filter bar
+  // First-visit layout + Quick Guide collapsed by default + single-row nav & filter bar
   assert.ok(await page.isVisible("#launch-banner"), "Automated tracker banner should be visible on first visit");
-  assert.ok(await page.isVisible("#onboarding-guide"), "Quick Guide should be visible on first visit");
+  assert.ok(await page.locator("#onboarding-guide").isHidden(), "Quick Guide should be collapsed by default on first visit");
   assert.equal(await page.locator("#kpi-grid").count(), 0, "Duplicate KPI strip should be removed");
   assert.equal(await page.locator(".primary-nav .nav-count").count(), 3, "Expected 3 live count badges on primary nav tabs");
   const navBox = await page.locator(".primary-nav").boundingBox();
   assert.ok(navBox && navBox.height <= 52, `Primary nav should stay strictly 1 row (height=${Math.round(navBox?.height || 0)}px)`);
   assert.ok(await page.isVisible("#sector-select"), "Expected inline Market dropdown (#sector-select)");
 
-  // Intelligence Briefing hero band (Top 3 Signals, Catalyst Timeline, Activity Pulse) above the fold
+  // Tighter Intelligence Briefing band (Top 3 Signals + Catalyst Timeline; Pulse moved to About)
   assert.ok(await page.isVisible("#briefing-band"), "Intelligence Briefing band should be visible on Feed");
   const briefingBox = await page.locator("#briefing-band").boundingBox();
   assert.ok(
-    briefingBox && briefingBox.y < 520,
-    `Desktop Briefing band should appear clearly above 800px fold (got y=${Math.round(briefingBox?.y || 9999)})`
+    briefingBox && briefingBox.y < 360,
+    `Desktop Briefing band should appear near top of viewport with collapsed guide (got y=${Math.round(briefingBox?.y || 9999)})`
   );
   const signalCount = await page.locator("#briefing-band .signal-card").count();
   const milestoneCount = await page.locator("#briefing-band .catalyst-milestone").count();
-  const pulseCount = await page.locator("#briefing-band .pulse-card").count();
+  const homePulseCount = await page.locator("#briefing-band .pulse-card").count();
   assert.equal(signalCount, 3, `Expected 3 Top Signals cards, found ${signalCount}`);
   assert.ok(milestoneCount >= 3, `Expected >= 3 Catalyst Timeline milestones, found ${milestoneCount}`);
-  assert.equal(pulseCount, 5, `Expected 5 Activity Pulse bars, found ${pulseCount}`);
+  assert.equal(homePulseCount, 0, "Activity Pulse should be moved off the homepage to About");
 
-  // Clicking an Activity Pulse bar filters The Wire cleanly
-  await page.click('.pulse-card[data-pulse-id="ercot"]');
-  assert.equal(await page.inputValue("#agency-select"), "ERCOT,PUCT", "Clicking Texas/ERCOT Pulse should set #agency-select to ERCOT,PUCT");
-  await page.click("#reset-filters-btn");
-  assert.equal(await page.inputValue("#agency-select"), "all", "Reset should clear Pulse filter");
+  // Milestone click opens exact proceeding directly (Dec 17 NERC RD27-3 check)
+  const nercMilestone = page.locator('#briefing-band .catalyst-milestone[data-docket-id="nerc-rd26-7-computational-loads"]');
+  assert.equal(await nercMilestone.count(), 1, "Expected Dec 17 NERC CLO milestone in Catalyst Timeline");
+  await nercMilestone.click();
+  await page.waitForSelector("#docket-nerc-rd26-7-computational-loads.highlight-target");
+  await page.click('.nav-tab[data-view="feed"]');
+  await page.waitForSelector("#view-container .card");
 
   pass(
-    "Desktop Briefing band & single-row nav/filters",
-    `Nav height=${Math.round(navBox.height)}px; Briefing at y=${Math.round(briefingBox.y)}px (${signalCount} signals, ${milestoneCount} milestones, ${pulseCount} pulse bars)`
+    "Desktop Briefing band, collapsed guide & direct milestone nav",
+    `Nav height=${Math.round(navBox.height)}px; Briefing at y=${Math.round(briefingBox.y)}px (${signalCount} signals, ${milestoneCount} milestones); Dec 17 milestone opened RD27-3 directly`
   );
 
   // Verify Compact default + per-card expand + Detailed toggle
@@ -137,7 +139,9 @@ async function runDesktopAudit(browser) {
   await page.click("#density-compact-btn");
   pass("Compact / Detailed toggle", "Compact default, per-card Details expand, and Detailed view toggle work cleanly");
 
-  // Verify Goal Presets are at the END of the Quick Guide
+  // Open Quick Guide via ? Guide button & verify Goal Presets are at the END
+  await page.click("#guide-toggle");
+  assert.ok(await page.isVisible("#onboarding-guide"), "Clicking ? Guide should open Quick Guide");
   const sectionLabels = await page.locator("#onboarding-guide .guide-section-label").allTextContents();
   assert.deepEqual(sectionLabels, ["How the site is organized", "Start with a goal"]);
 
@@ -150,15 +154,17 @@ async function runDesktopAudit(browser) {
   await page.click("#reset-filters-btn");
   assert.equal(await page.inputValue("#sector-select"), "all", "Expected Reset to restore #sector-select to 'all'");
 
-  // Primary filings only filter toggle
+  // Primary filings only filter toggle (excludes both Secondary coverage AND Official portal doc-pending landing pages)
   await page.click("#primary-only-btn");
   assert.equal(await page.getAttribute("#primary-only-btn", "aria-pressed"), "true");
   const hashPrimary = await page.evaluate(() => window.location.hash);
   assert.ok(hashPrimary.includes("primary=1"), `Expected primary=1 in hash, got ${hashPrimary}`);
   const secondaryVisible = await page.locator("#view-container .badge-secondary").count();
-  assert.equal(secondaryVisible, 0, `Expected 0 Secondary badges with Primary filings only active, found ${secondaryVisible}`);
+  const portalVisible = await page.locator("#view-container .badge-portal-pending").count();
+  assert.equal(secondaryVisible, 0, `Expected 0 Secondary badges with Primary only active, found ${secondaryVisible}`);
+  assert.equal(portalVisible, 0, `Expected 0 portal-pending landing pages with Primary only active, found ${portalVisible}`);
   await page.click("#reset-filters-btn");
-  pass("Goal preset & Primary filings only filter", "Preset + Primary-only filter hid all Secondary cards and reset cleanly");
+  pass("Goal preset & Primary-only filter", "Preset + Primary-only hid Secondary and doc-pending portal cards cleanly");
 
   // Acronym glossary inline tooltips + modal (target visible glossary term in Compact mode)
   const visibleTerm = page.locator("#view-container .card-lead .glossary-term").first();
@@ -195,10 +201,10 @@ async function runDesktopAudit(browser) {
   assert.ok(await page.locator(".tour-dialog").isHidden(), "Tour dialog should close after clicking Done");
   pass("Desktop 5-step Spotlight Tour", "Steps 1–4 spotlighted cleanly; Step 5 shows 4 Goal Presets");
 
-  // All 5 tabs + synchronous results-meta update + docket stage steppers
+  // All 5 tabs + synchronous results-meta update + docket steppers, related dockets, completed_early & About Pulse
   for (const [view, expectedMeta] of [
     ["dockets", /tracked proceedings/],
-    ["deadlines", /tracked deadlines/],
+    ["deadlines", /upcoming .* completed\/closed tracked deadlines/],
     ["matrix", null],
     ["about", null],
     ["feed", /regulatory developments/],
@@ -207,14 +213,30 @@ async function runDesktopAudit(browser) {
     await assertNoHorizontalOverflow(page, `Desktop #${view}`);
     if (view === "dockets") {
       const stepperCount = await page.locator("#view-container .docket-stepper").count();
+      const relCount = await page.locator("#view-container .related-docket-link").count();
       assert.ok(stepperCount > 0, "Expected 4-stage visual docket steppers on #dockets");
+      assert.ok(relCount > 0, "Expected clickable related/successor docket links on #dockets");
+    }
+    if (view === "deadlines") {
+      const earlyCount = await page.locator("#view-container .countdown-completed-early").count();
+      assert.ok(earlyCount >= 1, "Expected completed_early pill for satisfied NERC Dec 31 deadline");
+    }
+    if (view === "about") {
+      const aboutPulseCount = await page.locator("#activity-pulse-panel .pulse-card").count();
+      assert.equal(aboutPulseCount, 5, `Expected 5 Activity Pulse bars on #about, found ${aboutPulseCount}`);
+      await page.click('#activity-pulse-panel .pulse-card[data-pulse-id="pjm"]');
+      assert.equal(await page.inputValue("#agency-select"), "market:pjm", "Clicking PJM Pulse should set affected-market filter market:pjm");
+      const pjmWireCount = await page.locator("#view-container .card").count();
+      assert.ok(pjmWireCount > 4, `Expected PJM affected-market filter to include FERC PJM orders (>4 cards, got ${pjmWireCount})`);
+      await page.click("#reset-filters-btn");
+      await page.click('.nav-tab[data-view="about"]');
     }
     if (expectedMeta) {
       const immediateMeta = await page.locator("#results-meta").textContent();
       assert.match(immediateMeta || "", expectedMeta, `Stale results-meta on #${view}: "${immediateMeta}"`);
     }
   }
-  pass("Desktop 5-tab navigation & docket steppers", "Zero overflow, synchronous counts, & visual stage steppers");
+  pass("Desktop 5-tab navigation, docket steppers & About Pulse", "Zero overflow, related dockets, completed_early, & PJM market Pulse");
 
   // Light Mode & Dark Mode axe-core accessibility audits
   await runAxeCheck(page, "Desktop Light Mode");
@@ -268,9 +290,11 @@ async function runMobileAudit(browser) {
     `0px horizontal overflow on all 5 tabs; Briefing at y=${Math.round(mobileBriefingBox.y)}px`
   );
 
-  // Expand mobile Quick Guide details cleanly
-  await page.click("#guide-mobile-expand");
-  assert.ok(await page.isVisible("#guide-body .preset-btn"), "Mobile guide body should expand on tap");
+  // Open mobile Quick Guide via menu (collapsed by default on first visit)
+  assert.ok(await page.locator("#onboarding-guide").isHidden(), "Mobile Quick Guide should be collapsed by default");
+  await page.click("#mobile-menu-btn");
+  await page.click("#mobile-guide-btn");
+  assert.ok(await page.isVisible("#guide-body .preset-btn"), "Mobile guide body should open from menu");
   await page.click("#guide-mobile-expand");
 
   // Mobile menu -> Take 60-sec tour -> verify bottom-sheet & spotlight alignment

@@ -375,12 +375,13 @@ function populateStatsAndAgencies() {
   select.appendChild(allOpt);
 
   const groupPresets = [
-    { value: "FERC,NERC,DOE", label: "FERC / NERC / DOE (Federal Grid)" },
-    { value: "ERCOT,PUCT", label: "Texas (ERCOT & PUCT)" },
-    { value: "VA SCC,PUCO,GA PSC,PA PUC,IN IURC", label: "State PUCs (VA, OH, GA, PA, IN)" },
+    { value: "market:pjm", label: "PJM Footprint (PJM + FERC & state orders)" },
+    { value: "market:ercot", label: "Texas / ERCOT (ERCOT, PUCT, TCEQ)" },
+    { value: "market:ferc-nerc", label: "Federal Grid (FERC, NERC, DOE)" },
+    { value: "market:state-pucs", label: "State PUCs (VA, OH, GA, PA, IN)" },
   ];
   const optGroup = document.createElement("optgroup");
-  optGroup.label = "Market Groups";
+  optGroup.label = "Affected Markets";
   for (const gp of groupPresets) {
     const opt = document.createElement("option");
     opt.value = gp.value;
@@ -538,7 +539,6 @@ function render() {
       events: state.data.events,
       deadlines: state.data.deadlines,
       schema: state.data.schema,
-      filters: state.filters,
       onSelectEvent: (eventId) => {
         state.view = "feed";
         state.focusEventId = eventId;
@@ -549,19 +549,15 @@ function render() {
         history.replaceState(null, "", `#feed/${encodeURIComponent(eventId)}`);
         render();
       },
-      onApplyFilter: (patch) => {
-        state.view = "feed";
+      onSelectDocket: (docketId) => {
+        state.view = "dockets";
+        state.focusDocketId = docketId;
         state.focusEventId = null;
-        state.focusDocketId = null;
         state.page = 1;
-        if (patch.sector !== undefined) state.filters.sector = patch.sector;
-        if (patch.agency !== undefined) state.filters.agency = patch.agency;
-        onboardingController?.clearActivePreset();
+        state.filters = { query: "", sector: "all", agency: "all", impact: "all", onlyNew: false, primaryOnly: false };
         syncFilterInputsFromState();
-        writeFiltersToHash();
+        history.replaceState(null, "", `#dockets/${encodeURIComponent(docketId)}`);
         render();
-        const anchor = document.getElementById("filter-bar");
-        if (anchor) anchor.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
       },
       onViewDeadlines: () => {
         state.view = "deadlines";
@@ -611,7 +607,15 @@ function render() {
     const filtered = filterDockets(state.data.dockets, state.filters, state.data.schema);
     announceMeta(`Showing ${filtered.length} of ${state.data.dockets.length} tracked proceedings`);
     container.appendChild(
-      renderDocketsView(filtered, state.data.events, state.data.schema, state.data.meta, state.data.agenciesById, state.focusDocketId)
+      renderDocketsView(
+        filtered,
+        state.data.events,
+        state.data.schema,
+        state.data.meta,
+        state.data.agenciesById,
+        state.focusDocketId,
+        state.data.docketsById
+      )
     );
     if (state.focusDocketId) scrollAndFocusTarget(`docket-${state.focusDocketId}`);
   } else if (state.view === "deadlines") {
@@ -623,7 +627,10 @@ function render() {
       return;
     }
     const filtered = filterDeadlines(state.data.deadlines, state.filters, state.data.schema);
-    announceMeta(`Showing ${filtered.length} of ${state.data.deadlines.length} tracked deadlines`);
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const upCount = filtered.filter((d) => (d.status === "upcoming" || d.status === "extended") && d.date >= todayIso).length;
+    const closedCount = filtered.length - upCount;
+    announceMeta(`Showing ${upCount} upcoming · ${closedCount} completed/closed tracked deadlines`);
     container.appendChild(renderDeadlinesView(filtered, state.data.docketsById, state.data.schema, state.data.agenciesById));
   } else if (state.view === "matrix") {
     if (!state.loaded.matrix) {
@@ -639,6 +646,28 @@ function render() {
         onOpenGuide: () => onboardingController?.openGuide(),
         onStartTour: (triggerEl) => onboardingController?.startTour(triggerEl),
         onOpenGlossary: (triggerEl) => glossaryController?.openGlossary(triggerEl),
+        events: state.data.events,
+        filters: state.filters,
+        onApplyMarketFilter: (patch) => {
+          state.view = "feed";
+          state.focusEventId = null;
+          state.focusDocketId = null;
+          state.page = 1;
+          state.filters = {
+            query: "",
+            sector: patch.sector !== undefined ? patch.sector : "all",
+            agency: patch.agency !== undefined ? patch.agency : "all",
+            impact: "all",
+            onlyNew: false,
+            primaryOnly: false,
+          };
+          onboardingController?.clearActivePreset();
+          syncFilterInputsFromState();
+          writeFiltersToHash();
+          render();
+          const anchor = document.getElementById("filter-bar");
+          if (anchor) anchor.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+        },
       })
     );
   }

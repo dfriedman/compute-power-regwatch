@@ -5,13 +5,18 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:RegWatch — EL26-67 to EL26-72 / RM26-4-000
 BEGIN:VEVENT
 UID:dl-2026-12-16-ferc-el26-67-pjm-answers@compute-power-regwatch
-DTSTAMP:20261211T202013Z
+DTSTAMP:20261211T230657Z
 DTSTART;VALUE=DATE:20261216
 DTEND;VALUE=DATE:20261217
-SUMMARY:[FERC] PJM answers due\, EL26-67
-DESCRIPTION:Certainty: hard. Answers due in FERC Docket No. EL26-67 followi
- ng PJM's Nov 16\, 2026 responses. Source: https://www.pjm.com/-/media/DotC
- om/documents/ferc/orders/2026/20260921-el26-67-001.pdf
+SUMMARY:[FERC] EL26-67 show-cause answers due (suspended for Nov 16 §205 f
+ ilers)
+DESCRIPTION:Certainty: hard. Under FERC's Aug 14 abeyance / Sep 21 order (1
+ 96 FERC ¶ 61\,214 at P 5)\, PJM and PJM TOs' timely Nov 16 FPA §205 fili
+ ngs (ER27-531\, ER27-522\, ER27-520) suspended filing respondents' show-ca
+ use response obligations while holding EL26-67 in abeyance\; Dec 16 remain
+ s operative only for any non-suspended show-cause answers. Source: https:/
+ /www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-el26-67-00
+ 1.pdf
 URL:https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-
  el26-67-001.pdf
 END:VEVENT

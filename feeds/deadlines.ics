@@ -5,7 +5,7 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:Compute & Power RegWatch — Upcoming Deadlines
 BEGIN:VEVENT
 UID:dl-2026-12-15-pjm-2029-30-bra-closes@compute-power-regwatch
-DTSTAMP:20261211T202013Z
+DTSTAMP:20261211T230657Z
 DTSTART;VALUE=DATE:20261215
 DTEND;VALUE=DATE:20261216
 SUMMARY:[PJM] PJM 2029/30 Base Residual Auction bidding window closes
@@ -17,19 +17,24 @@ URL:https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-16-ferc-el26-67-pjm-answers@compute-power-regwatch
-DTSTAMP:20261211T202013Z
+DTSTAMP:20261211T230657Z
 DTSTART;VALUE=DATE:20261216
 DTEND;VALUE=DATE:20261217
-SUMMARY:[FERC] PJM answers due\, EL26-67
-DESCRIPTION:Certainty: hard. Answers due in FERC Docket No. EL26-67 followi
- ng PJM's Nov 16\, 2026 responses. Source: https://www.pjm.com/-/media/DotC
- om/documents/ferc/orders/2026/20260921-el26-67-001.pdf
+SUMMARY:[FERC] EL26-67 show-cause answers due (suspended for Nov 16 §205 f
+ ilers)
+DESCRIPTION:Certainty: hard. Under FERC's Aug 14 abeyance / Sep 21 order (1
+ 96 FERC ¶ 61\,214 at P 5)\, PJM and PJM TOs' timely Nov 16 FPA §205 fili
+ ngs (ER27-531\, ER27-522\, ER27-520) suspended filing respondents' show-ca
+ use response obligations while holding EL26-67 in abeyance\; Dec 16 remain
+ s operative only for any non-suspended show-cause answers. Source: https:/
+ /www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-el26-67-00
+ 1.pdf
 URL:https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-
  el26-67-001.pdf
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-17-ferc-rd27-3-nerc-clo-comments@compute-power-regwatch
-DTSTAMP:20261211T202013Z
+DTSTAMP:20261211T230657Z
 DTSTART;VALUE=DATE:20261217
 DTEND;VALUE=DATE:20261218
 SUMMARY:[FERC] Comments due on NERC computational-load CLO reliability stan
@@ -44,30 +49,48 @@ URL:https://www.federalregister.gov/documents/2026/11/20/2026-23672/combine
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-17-puct-open-meeting-audit@compute-power-regwatch
-DTSTAMP:20261211T202013Z
+DTSTAMP:20261211T230657Z
 DTSTART;VALUE=DATE:20261217
 DTEND;VALUE=DATE:20261218
 SUMMARY:[PUCT] PUCT open meeting: discussion of ERCOT large-load audit find
  ings
-DESCRIPTION:Certainty: hard. Scheduled PUCT open-meeting discussion of ERCO
- T large-load audit reports (agenda source link pending).
+DESCRIPTION:Certainty: hard. ERCOT will present its Dec 10 Data Center Impa
+ ct Report and Batch Zero Eligibility Audit (234 of 252 cleared\; 155.6 GW)
+  at the Dec 17 PUCT open meeting. Source: https://www.ercot.com/news/relea
+ se/12102026-ercot-publishes-data
+URL:https://www.ercot.com/news/release/12102026-ercot-publishes-data
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-22-pjm-2029-30-bra-results@compute-power-regwatch
-DTSTAMP:20261211T202013Z
+DTSTAMP:20261211T230657Z
 DTSTART;VALUE=DATE:20261222
 DTEND;VALUE=DATE:20261223
 SUMMARY:[PJM] PJM 2029/30 Base Residual Auction results reported
 DESCRIPTION:Certainty: hard. PJM scheduled to report clearing prices and ca
- pacity procurement results for the 2029/30 Delivery Year BRA on Dec 22\, 2
- 026. Source: https://insidelines.pjm.com/pjm-capacity-auction-for-2029-203
- 0-delivery-year-opens/
+ pacity procurement results for the 2029/30 Delivery Year BRA after 4:00 p.
+ m. ET on Dec 22\, 2026. Source: https://insidelines.pjm.com/pjm-capacity-a
+ uction-for-2029-2030-delivery-year-opens/
 URL:https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery
  -year-opens/
 END:VEVENT
 BEGIN:VEVENT
+UID:dl-2026-12-28-ferc-er27-520-001-comments@compute-power-regwatch
+DTSTAMP:20261211T230657Z
+DTSTART;VALUE=DATE:20261228
+DTEND;VALUE=DATE:20261229
+SUMMARY:[FERC] Comments due on PJM TOs large-load cost allocation amendment
+  (ER27-520-001)
+DESCRIPTION:Certainty: hard. Public comments due 5:00 p.m. ET Dec 28\, 2026
+  on PECO Energy / PJM Transmission Owners' Dec 4 tariff amendment in Docke
+ t No. ER27-520-001 (Accession 20261204-5136\; distinct from initial Nov 16
+  filing ER27-520-000). Source: https://www.federalregister.gov/documents/2
+ 026/12/09/2026-24951/combined-notice-of-filings-1
+URL:https://www.federalregister.gov/documents/2026/12/09/2026-24951/combine
+ d-notice-of-filings-1
+END:VEVENT
+BEGIN:VEVENT
 UID:dl-2027-01-01-va-gs5-effective@compute-power-regwatch
-DTSTAMP:20261211T202013Z
+DTSTAMP:20261211T230657Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:[VA SCC] Dominion GS-5 large-load rate class takes effect
@@ -78,7 +101,7 @@ URL:https://scc.virginia.gov/pages/Case-Information
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-07-puco-curtailment-stakeholder@compute-power-regwatch
-DTSTAMP:20261211T202013Z
+DTSTAMP:20261211T230657Z
 DTSTART;VALUE=DATE:20270107
 DTEND;VALUE=DATE:20270108
 SUMMARY:[PUCO] PUCO stakeholder meeting: data-center curtailment inquiry
@@ -89,21 +112,39 @@ URL:https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-08-cftc-nymex-review-ends@compute-power-regwatch
-DTSTAMP:20261211T202013Z
+DTSTAMP:20261211T230657Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
-SUMMARY:[CFTC] CFTC review of NYMEX GPU futures ends (earlier if a comparab
- le contract lists)
+SUMMARY:[CFTC] CFTC review of NYMEX GPU futures ends (subject to early term
+ ination triggers)
 DESCRIPTION:Certainty: hard. Voluntary Regulation 40.3 review extension for
   NYMEX Submission 26-370 (Silicon Data H100 & B200 GPU rental index future
- s)\; terminates early if a comparable contract lists elsewhere. Source: ht
- tps://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf
+ s)\; terminates early upon self-certification\, approval\, listing of a co
+ mparable contract\, or mutual agreement to a shorter review period. Source
+ : https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pd
+ f
 URL:https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.p
  df
 END:VEVENT
 BEGIN:VEVENT
+UID:dl-2027-01-15-ferc-er27-531-pjm-fast-energization-comments@compute-powe
+ r-regwatch
+DTSTAMP:20261211T230657Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:[FERC] Comments due on PJM Fast Energization & large-load tariff re
+ visions (ER27-531)
+DESCRIPTION:Certainty: hard. Public comments due 5:00 p.m. ET Jan 15\, 2027
+  on PJM's Nov 16 Section 205 filing in Docket No. ER27-531-000 (Accession 
+ 20261116-5340) proposing Fast Energization and new large-load transmission
+  services in response to EL26-67 and EL25-49. Source: https://www.federalr
+ egister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1
+URL:https://www.federalregister.gov/documents/2026/11/23/2026-23765/combine
+ d-notice-of-filings-1
+END:VEVENT
+BEGIN:VEVENT
 UID:dl-2027-02-28-pjm-backstop-effective@compute-power-regwatch
-DTSTAMP:20261211T202013Z
+DTSTAMP:20261211T230657Z
 DTSTART;VALUE=DATE:20270228
 DTEND;VALUE=DATE:20270301
 SUMMARY:[FERC] PJM Reliability Backstop Procurement effective date
@@ -116,7 +157,7 @@ URL:https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2029-06-01-pjm-colocation-impl@compute-power-regwatch
-DTSTAMP:20261211T202013Z
+DTSTAMP:20261211T230657Z
 DTSTART;VALUE=DATE:20290601
 DTEND;VALUE=DATE:20290602
 SUMMARY:[FERC] ~PJM proposed implementation of co-location services

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — FERC Docket No. ER27-531-000</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/</link>
+    <description>PJM Fast Energization Process &amp; New Large-Load Transmission Services (ER27-531)</description>
+    <language>en-us</language>
+    <lastBuildDate>Fri, 11 Dec 2026 23:06:57 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ferc-er27-531-pjm-fast-energization.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[FERC] PJM Files Fast Energization Process &amp; New Large-Load Transmission Services (ER27-531); Comments Due Jan 15</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er27-531-pjm-fast-energization</link>
+      <guid isPermaLink="false">evt-2026-11-16-pjm-er27-531-fast-energization</guid>
+      <pubDate>Mon, 16 Nov 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Nov 16, 2026, PJM submitted FPA Section 205 Tariff revisions in Docket No. ER27-531-000 (Accession 20261116-5340; FR Doc. 2026-23765) proposing a Fast Energization Process and new transmission services for large and co-located loads in response to EL26-67 and partial compliance with EL25-49 (also moving to withdraw ER26-1479-002). PJM requested a Mar 16, 2027 effective date for parts; FERC set a Jan 15, 2027 (5:00 p.m. ET) comment deadline.
+
+Key Takeaways:
+- Keystone filing of PJM's three-docket Nov 16 package (alongside ER27-522 operational requirements and PJM TOs' ER27-520 cost allocation).
+- Under FERC's Sep 21 order (196 FERC ¶ 61,214 at P 5), timely Section 205 filings suspend filing respondents' EL26-67 show-cause response obligations while holding EL26-67 in abeyance.
+- Public comments on ER27-531-000 are due Jan 15, 2027 at 5:00 p.m. ET.
+
+Why It Matters: Shifts PJM's large-load and co-location rulemaking into live Section 205 tariff proposals governing interconnection speed and transmission service across the largest US data-center power market.
+
+Status: Automated summary
+Source (Federal Register (FR Doc. 2026-23765)): https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1
+Also reported by: PJM Notice of Nov 16 Filings (Nov 18, 2026): https://www.pjm.com/-/media/DotCom/documents/ferc/filings/2026/20261118-el26-67-000-el25-49-000-et-al-ad24-11-000-el25-20-000-er26-1479-000-er26-3537-000.pdf; PJM Summary Chart (Nov 23, 2026): https://www.pjm.com/-/media/DotCom/committees-groups/workshops/cllsco/2026/20261123/20261123-item-02---november-16-large-load-and-co-located-load-filings-chart.pdf
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

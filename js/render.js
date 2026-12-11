@@ -3,9 +3,10 @@
  * Feed, Proceedings & Dockets, Deadlines, Venue & Tariff Board, and About & Changelog.
  */
 
-import { isLandingPageUrl, isPrimaryDomain } from "./filters.js";
+import { isLandingPageUrl, isPrimaryDocumentUrl, isPrimaryDomain } from "./filters.js";
 import { downloadDeadlineIcs } from "./ics.js";
 import { appendWithGlossary } from "./glossary.js";
+import { renderActivityPulsePanel } from "./briefing.js";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -43,30 +44,36 @@ function sectorIndicator(sector) {
 }
 
 /**
- * Three review states — Automated summary (neutral grey), AI summary (purple dashed), Verified (green).
+ * Evidence-based source provenance badge (replaces redundant Automated vs. AI summary labels;
+ * sitewide banner & footer disclose that summaries are AI-drafted).
  */
-export function reviewBadge(record) {
-  const status = record && record.reviewStatus ? record.reviewStatus : "needs_review";
-  if (status === "verified") {
+export function reviewBadge(record, url = "", schema = null) {
+  const targetUrl = url || (record && (record.sourceUrl || record.primaryUrl)) || "";
+  if (record && record.reviewStatus === "verified") {
     const parts = ["Verified"];
     if (record.verifiedBy) parts.push(record.verifiedBy);
     if (record.verifiedAt) parts.push(record.verifiedAt);
     return el("span", "badge badge-verified", parts.join(" · "));
   }
-  if (status === "ai_generated") {
-    const b = el("span", "badge badge-ai_generated", "AI summary");
-    b.title = "Summary drafted automatically by Google Gemini from the linked document; check the original source for legal or trading decisions.";
+  if (targetUrl && isPrimaryDocumentUrl(targetUrl, schema)) {
+    const b = el("span", "badge badge-primary-doc", "Primary filing");
+    b.title = "Links directly to an official regulator, Federal Register, or exchange document. Summary drafted by AI; verify against the linked source.";
     return b;
   }
-  const b = el("span", "badge badge-needs_review", "Automated summary");
-  b.title = "Drafted automatically from the linked source; check the original document for legal or trading decisions.";
+  if (targetUrl && isPrimaryDomain(targetUrl, schema) && isLandingPageUrl(targetUrl, schema)) {
+    const b = el("span", "badge badge-portal-pending", "Official portal · doc pending");
+    b.title = "Links to an official agency portal while a direct document URL is pending. Summary drafted by AI.";
+    return b;
+  }
+  const b = el("span", "badge badge-secondary", "Secondary coverage");
+  b.title = "Secondary news or law-firm reporting rather than a direct regulator or exchange filing. Summary drafted by AI.";
   return b;
 }
 
 /**
- * R0-6: Honest source link labelling using sourceName (fallback "Source"), Secondary badge outside primaryDomains.
+ * R0-6: Honest source link labelling using sourceName (fallback "Source").
  */
-function buildSourceLinkGroup(url, sourceName, documentId, schema) {
+function buildSourceLinkGroup(url, sourceName, documentId, schema, { includeSecondaryBadge = false } = {}) {
   const wrap = document.createDocumentFragment();
   if (documentId) {
     wrap.appendChild(el("span", "doc-id-pill", documentId));
@@ -75,12 +82,12 @@ function buildSourceLinkGroup(url, sourceName, documentId, schema) {
     wrap.appendChild(el("span", "date-stamp", "Source link pending"));
     return wrap;
   }
-  if (!isPrimaryDomain(url, schema)) {
+  if (includeSecondaryBadge && !isPrimaryDomain(url, schema)) {
     wrap.appendChild(el("span", "badge badge-secondary", "Secondary"));
   }
   const landing = isLandingPageUrl(url, schema);
   const label = landing
-    ? "Agency site ↗ (document link pending)"
+    ? "Agency portal ↗ (doc link pending)"
     : `${sourceName || "Source"} ↗`;
   wrap.appendChild(safeExternalLink(url, label));
   return wrap;
@@ -328,7 +335,7 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
       dLink.href = `#dockets/${encodeURIComponent(docket.id)}`;
       links.appendChild(dLink);
     }
-    links.appendChild(reviewBadge(ev));
+    links.appendChild(reviewBadge(ev, ev.sourceUrl, schema));
     links.appendChild(buildSourceLinkGroup(ev.sourceUrl, ev.sourceName, ev.documentId, schema));
     footer.appendChild(links);
 
@@ -425,7 +432,7 @@ function renderDocketStepper(statusText) {
 /**
  * View 2: Proceedings & Dockets
  */
-export function renderDocketsView(dockets, events, schema, meta, agenciesById, focusDocketId = null) {
+export function renderDocketsView(dockets, events, schema, meta, agenciesById, focusDocketId = null, allDocketsById = null) {
   const frag = document.createDocumentFragment();
   frag.appendChild(el("h2", "sr-only", "Proceedings and Dockets"));
 
@@ -484,6 +491,20 @@ export function renderDocketsView(dockets, events, schema, meta, agenciesById, f
       card.appendChild(callout);
     }
 
+    if (Array.isArray(d.relatedDockets) && d.relatedDockets.length && allDocketsById) {
+      const relRow = el("div", "related-dockets-row");
+      relRow.appendChild(el("span", "related-dockets-label", "Related / successor proceedings:"));
+      for (const relId of d.relatedDockets) {
+        const relDoc = allDocketsById.get(relId);
+        if (!relDoc) continue;
+        const a = el("a", "related-docket-link", relDoc.docketNumber);
+        a.href = `#dockets/${encodeURIComponent(relDoc.id)}`;
+        a.title = relDoc.title;
+        relRow.appendChild(a);
+      }
+      if (relRow.childElementCount > 1) card.appendChild(relRow);
+    }
+
     const noteEl = renderAnalystNote(d);
     if (noteEl) card.appendChild(noteEl);
 
@@ -524,7 +545,7 @@ export function renderDocketsView(dockets, events, schema, meta, agenciesById, f
 
     const links = el("div", "card-links");
     links.appendChild(el("span", "date-stamp", `Updated ${d.lastUpdated}`));
-    links.appendChild(reviewBadge(d));
+    links.appendChild(reviewBadge(d, d.primaryUrl, schema));
     links.appendChild(buildSourceLinkGroup(d.primaryUrl, d.sourceName, d.documentId, schema));
     footer.appendChild(links);
 
@@ -559,7 +580,7 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
     .filter((d) => (d.status === "upcoming" || d.status === "extended") && daysUntil(d.date) >= 0)
     .sort((a, b) => a.date.localeCompare(b.date));
   const inactive = deadlines
-    .filter((d) => d.status === "passed" || d.status === "cancelled" || daysUntil(d.date) < 0)
+    .filter((d) => d.status === "completed_early" || d.status === "passed" || d.status === "cancelled" || daysUntil(d.date) < 0)
     .sort((a, b) => b.date.localeCompare(a.date));
 
   const renderGroup = (headingText, items, isPastGroup) => {
@@ -583,7 +604,10 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
       let pillClass = "countdown-hard-upcoming";
       let pillText = "";
 
-      if (dl.status === "cancelled") {
+      if (dl.status === "completed_early") {
+        pillClass = "countdown-completed-early";
+        pillText = dl.completedDate ? `${dl.date} · Satisfied early (${dl.completedDate})` : `${dl.date} · Satisfied early`;
+      } else if (dl.status === "cancelled") {
         pillClass = "countdown-passed";
         pillText = `${dl.date} · Cancelled`;
       } else if (dl.status === "extended") {
@@ -617,12 +641,12 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
         dLink.href = `#dockets/${encodeURIComponent(dl.docketId)}`;
         links.appendChild(dLink);
       }
-      links.appendChild(reviewBadge(dl));
+      links.appendChild(reviewBadge(dl, dl.sourceUrl, schema));
       links.appendChild(buildSourceLinkGroup(dl.sourceUrl, dl.sourceName, dl.documentId, schema));
       left.appendChild(links);
 
       const right = el("div");
-      if (!isPastGroup && dl.status !== "passed" && dl.status !== "cancelled") {
+      if (!isPastGroup && dl.status !== "passed" && dl.status !== "cancelled" && dl.status !== "completed_early") {
         const icsBtn = el("button", "btn btn-outline btn-sm", "+ Add to Calendar (.ics)");
         icsBtn.type = "button";
         icsBtn.addEventListener("click", () => downloadDeadlineIcs(dl));
@@ -638,7 +662,7 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
   };
 
   renderGroup("Upcoming Deadlines & Dated Catalysts", upcoming, false);
-  renderGroup("Passed / Closed Milestones", inactive, true);
+  renderGroup("Completed & Closed Milestones", inactive, true);
   return frag;
 }
 
@@ -668,7 +692,16 @@ export function renderMatrixView(matrixData, docketsById, schema) {
   const cTable = el("table", "matrix-table");
   const cHead = el("thead");
   const cHr = el("tr");
-  for (const h of ["Venue", "Status", "Product & Benchmark", "Next Dated Checkpoint", "Last Change", "Notes", "Source"]) {
+  for (const h of [
+    "Venue",
+    "Instrument & Payoff",
+    "Contract Unit",
+    "Product & Benchmark",
+    "Pathway & Status",
+    "Next Checkpoint",
+    "Notes",
+    "Source",
+  ]) {
     cHr.appendChild(el("th", "", h));
   }
   cHead.appendChild(cHr);
@@ -683,27 +716,40 @@ export function renderMatrixView(matrixData, docketsById, schema) {
     tdVenue.dataset.label = "Venue";
     tr.appendChild(tdVenue);
 
-    const tdStatus = el("td");
-    tdStatus.dataset.label = "Status";
-    tdStatus.appendChild(el("span", `badge ${statusBadgeClass(row.statusCategory, row.status)}`, row.status));
-    tr.appendChild(tdStatus);
+    const tdInst = el("td");
+    tdInst.dataset.label = "Instrument & Payoff";
+    const isBinary = (row.instrumentType || "").toLowerCase().includes("binary");
+    tdInst.appendChild(
+      el("span", `badge ${isBinary ? "status-pending" : "status-compliance"}`, row.instrumentType || "Futures")
+    );
+    tr.appendChild(tdInst);
+
+    const tdUnit = el("td", "date-stamp", row.contractUnit || "—");
+    tdUnit.dataset.label = "Contract Unit";
+    tr.appendChild(tdUnit);
 
     const tdProd = el("td", "", `${row.product} · ${row.benchmark} (${row.settlement})`);
     tdProd.dataset.label = "Product & Benchmark";
     tr.appendChild(tdProd);
 
+    const tdStatus = el("td");
+    tdStatus.dataset.label = "Pathway & Status";
+    tdStatus.appendChild(el("span", `badge ${statusBadgeClass(row.statusCategory, row.status)}`, row.status));
+    if (row.pathway) {
+      const pDiv = el("div", "date-stamp", row.pathway);
+      pDiv.style.marginTop = "0.28rem";
+      pDiv.style.whiteSpace = "normal";
+      tdStatus.appendChild(pDiv);
+    }
+    tr.appendChild(tdStatus);
+
     const tdNext = el("td", "date-stamp", row.nextCheckpoint || "TBD");
     tdNext.dataset.label = "Next Checkpoint";
     tr.appendChild(tdNext);
 
-    const tdLast = el("td", "date-stamp", row.lastChange || "—");
-    tdLast.dataset.label = "Last Change";
-    tr.appendChild(tdLast);
-
     const tdNotes = el("td");
     tdNotes.dataset.label = "Notes";
     if (row.notes) tdNotes.appendChild(el("div", "", row.notes));
-    tdNotes.appendChild(reviewBadge(row));
     tr.appendChild(tdNotes);
 
     const tdSrc = el("td");
@@ -714,6 +760,7 @@ export function renderMatrixView(matrixData, docketsById, schema) {
       a.href = `#dockets/${encodeURIComponent(row.docketId)}`;
       linkStack.appendChild(a);
     }
+    linkStack.appendChild(reviewBadge(row, row.sourceUrl, schema));
     linkStack.appendChild(buildSourceLinkGroup(row.sourceUrl, row.sourceName, row.documentId, schema));
     tdSrc.appendChild(linkStack);
     tr.appendChild(tdSrc);
@@ -801,7 +848,7 @@ export function renderMatrixView(matrixData, docketsById, schema) {
     const tdSrc = el("td");
     tdSrc.dataset.label = "Source";
     const linkStack = el("div", "card-links");
-    linkStack.appendChild(reviewBadge(row));
+    linkStack.appendChild(reviewBadge(row, row.sourceUrl, schema));
     linkStack.appendChild(buildSourceLinkGroup(row.sourceUrl, row.sourceName, row.documentId, schema));
     tdSrc.appendChild(linkStack);
     tr.appendChild(tdSrc);
@@ -820,7 +867,11 @@ export function renderMatrixView(matrixData, docketsById, schema) {
  * View 5: About, Methodology, Source Health (from status.json), Data & API, and Public Changelog
  * R0-8: Bio card hidden until Dave supplies text (zero public TODO strings).
  */
-export function renderAboutView(statusData, changelogEntries, { onOpenGuide, onStartTour, onOpenGlossary } = {}) {
+export function renderAboutView(
+  statusData,
+  changelogEntries,
+  { onOpenGuide, onStartTour, onOpenGlossary, events, filters, onApplyMarketFilter } = {}
+) {
   const frag = document.createDocumentFragment();
   frag.appendChild(el("h2", "sr-only", "About, Methodology, Source Health, and Changelog"));
 
@@ -882,21 +933,37 @@ export function renderAboutView(statusData, changelogEntries, { onOpenGuide, onS
 
   grid.appendChild(methCard);
 
-  // Source & Summary Labels
+  // Source & Provenance Labels
   const provCard = el("section", "about-card");
-  provCard.appendChild(el("h3", "", "Source & Summary Labels"));
+  provCard.appendChild(el("h3", "", "Source Provenance & Impact Rubric"));
   const ul = el("ul", "takeaways-list");
   const p1 = el("li");
-  p1.appendChild(el("span", "badge badge-needs_review", "Automated summary"));
-  p1.appendChild(document.createTextNode(" — Drafted automatically from the linked source; check the original document for legal or trading decisions."));
+  p1.appendChild(el("span", "badge badge-primary-doc", "Primary filing"));
+  p1.appendChild(
+    document.createTextNode(" — Links directly to an official regulator, Federal Register, or exchange document (included in 'Primary only').")
+  );
   const p2 = el("li");
-  p2.appendChild(el("span", "badge badge-ai_generated", "AI summary"));
-  p2.appendChild(document.createTextNode(" — Drafted automatically by Google Gemini from newly collected filings or notices."));
+  p2.appendChild(el("span", "badge badge-portal-pending", "Official portal · doc pending"));
+  p2.appendChild(
+    document.createTextNode(" — Links to an official agency portal while a direct document URL is pending (excluded from 'Primary only').")
+  );
   const p3 = el("li");
-  p3.appendChild(el("span", "badge badge-secondary", "Secondary"));
-  p3.appendChild(document.createTextNode(" — Law-firm alert or news coverage rather than an official regulator or exchange domain."));
+  p3.appendChild(el("span", "badge badge-secondary", "Secondary coverage"));
+  p3.appendChild(
+    document.createTextNode(" — Law-firm alert or energy/finance trade press rather than an official agency or exchange filing.")
+  );
   ul.append(p1, p2, p3);
   provCard.appendChild(ul);
+
+  const rubricHead = el("p", "");
+  rubricHead.style.marginTop = "0.75rem";
+  rubricHead.appendChild(el("strong", "", "Impact levels: "));
+  rubricHead.appendChild(
+    document.createTextNode(
+      "High = binding orders, major tariff/rate-class approvals, new federal reliability standards, capacity auction results, or active CFTC product reviews; Medium = open investigations, model-tariff guidance, stakeholder filings, or exchange notices; Low = procedural orders, early policy statements, or background milestones."
+    )
+  );
+  provCard.appendChild(rubricHead);
   grid.appendChild(provCard);
 
   // Data & API
@@ -928,6 +995,13 @@ export function renderAboutView(statusData, changelogEntries, { onOpenGuide, onS
   grid.appendChild(apiCard);
 
   frag.appendChild(grid);
+
+  // Coverage Distribution / Activity Pulse (moved from homepage to About to keep Feed tight)
+  if (Array.isArray(events) && events.length) {
+    const pulseWrap = el("div", "about-pulse-wrap");
+    pulseWrap.appendChild(renderActivityPulsePanel(events, filters, onApplyMarketFilter));
+    frag.appendChild(pulseWrap);
+  }
 
   // Source Health Table (read from status.json per R0-1)
   const healthSec = el("section", "matrix-section");

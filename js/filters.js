@@ -1,5 +1,6 @@
 /**
- * Pure filtering, search, landing-page, and primary-domain helpers backed by data/schema.json.
+ * Pure filtering, search, landing-page, primary-document, and market-vs-agency helpers
+ * backed by data/schema.json.
  */
 
 export function isLandingPageUrl(url, schema) {
@@ -32,6 +33,13 @@ export function isPrimaryDomain(url, schema) {
   }
 }
 
+/**
+ * Direct primary document URL: official regulator/exchange domain AND not a generic landing page.
+ */
+export function isPrimaryDocumentUrl(url, schema) {
+  return isPrimaryDomain(url, schema) && !isLandingPageUrl(url, schema);
+}
+
 export function matchesSearch(haystackParts, query) {
   const q = (query || "").trim().toLowerCase();
   if (!q) return true;
@@ -39,13 +47,33 @@ export function matchesSearch(haystackParts, query) {
   return q.split(/\s+/).every((token) => combined.includes(token));
 }
 
-function matchesAgencyFilter(recordAgency, filterAgency) {
+/**
+ * Supports both issuing-agency filtering (e.g. "PJM", "FERC") and affected-market groups
+ * (e.g. "market:pjm" returns PJM + FERC/state proceedings affecting PJM).
+ */
+export function matchesAgencyOrMarket(record, filterAgency) {
   if (!filterAgency || filterAgency === "all") return true;
+  const agency = record.agency || "";
+  const jur = (record.jurisdiction || "").toLowerCase();
+  const tags = Array.isArray(record.tags) ? record.tags.map((t) => String(t).toLowerCase()) : [];
+
+  if (filterAgency === "market:pjm") {
+    return agency === "PJM" || jur.includes("pjm") || tags.includes("pjm");
+  }
+  if (filterAgency === "market:ercot") {
+    return agency === "ERCOT" || agency === "PUCT" || agency === "TX Gov / TCEQ" || jur.includes("ercot") || jur.includes("texas");
+  }
+  if (filterAgency === "market:ferc-nerc") {
+    return agency === "FERC" || agency === "NERC" || agency === "DOE";
+  }
+  if (filterAgency === "market:state-pucs") {
+    return ["VA SCC", "PUCO", "GA PSC", "PA PUC", "IURC"].includes(agency);
+  }
   if (filterAgency.includes(",")) {
     const allowed = filterAgency.split(",").map((s) => s.trim());
-    return allowed.includes(recordAgency);
+    return allowed.includes(agency);
   }
-  return recordAgency === filterAgency;
+  return agency === filterAgency;
 }
 
 export function filterEvents(events, docketsById, filters, schema) {
@@ -53,11 +81,11 @@ export function filterEvents(events, docketsById, filters, schema) {
     if (filters.onlyNew && filters.lastVisitIso && (!ev.firstSeen || ev.firstSeen <= filters.lastVisitIso)) {
       return false;
     }
-    if (filters.primaryOnly && !isPrimaryDomain(ev.sourceUrl, schema)) return false;
+    if (filters.primaryOnly && !isPrimaryDocumentUrl(ev.sourceUrl, schema)) return false;
     if (filters.sector === "compute" && ev.sector !== "compute") return false;
     if (filters.sector === "power" && ev.sector !== "power") return false;
     if (filters.sector === "bridge" && !ev.crossMarket) return false;
-    if (!matchesAgencyFilter(ev.agency, filters.agency)) return false;
+    if (!matchesAgencyOrMarket(ev, filters.agency)) return false;
     if (filters.impact !== "all" && ev.impact !== filters.impact) return false;
 
     const docket = ev.docketId ? docketsById.get(ev.docketId) : null;
@@ -84,11 +112,11 @@ export function filterEvents(events, docketsById, filters, schema) {
 
 export function filterDockets(dockets, filters, schema) {
   return dockets.filter((d) => {
-    if (filters.primaryOnly && !isPrimaryDomain(d.primaryUrl, schema)) return false;
+    if (filters.primaryOnly && !isPrimaryDocumentUrl(d.primaryUrl, schema)) return false;
     if (filters.sector === "compute" && d.sector !== "compute") return false;
     if (filters.sector === "power" && d.sector !== "power") return false;
     if (filters.sector === "bridge" && !d.crossMarket) return false;
-    if (!matchesAgencyFilter(d.agency, filters.agency)) return false;
+    if (!matchesAgencyOrMarket(d, filters.agency)) return false;
     if (filters.impact !== "all" && d.significance !== filters.impact) return false;
 
     return matchesSearch(
@@ -111,10 +139,10 @@ export function filterDockets(dockets, filters, schema) {
 
 export function filterDeadlines(deadlines, filters, schema) {
   return deadlines.filter((dl) => {
-    if (filters.primaryOnly && !isPrimaryDomain(dl.sourceUrl, schema)) return false;
+    if (filters.primaryOnly && !isPrimaryDocumentUrl(dl.sourceUrl, schema)) return false;
     if (filters.sector === "compute" && dl.sector !== "compute") return false;
     if (filters.sector === "power" && dl.sector !== "power") return false;
-    if (!matchesAgencyFilter(dl.agency, filters.agency)) return false;
+    if (!matchesAgencyOrMarket(dl, filters.agency)) return false;
 
     return matchesSearch([dl.title, dl.agency, dl.deadlineType, dl.notes, dl.date, dl.documentId], filters.query);
   });

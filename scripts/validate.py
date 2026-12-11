@@ -227,6 +227,8 @@ def validate_single_deadline(
 
     if dl.get("docketId") is not None and dl["docketId"] not in docket_ids:
         errors.append(f"{prefix} ({dlid}): dangling docketId '{dl['docketId']}'.")
+    if dl.get("completedDate") is not None and not is_valid_iso_date(dl.get("completedDate")):
+        errors.append(f"{prefix} ({dlid}): completedDate '{dl.get('completedDate')}' must be YYYY-MM-DD.")
 
     return errors
 
@@ -315,6 +317,18 @@ def validate_payloads_in_memory(
                     errors.append(f"{prefix} ({did}): analystNote must be <= 400 chars.")
                 if d.get("reviewStatus") != "verified":
                     errors.append(f"{prefix} ({did}): analystNote is only permitted on verified records.")
+
+        # Validate relatedDockets references once all docket_ids are collected
+        for idx, d in enumerate(dockets):
+            rel = d.get("relatedDockets")
+            if rel is None:
+                continue
+            if not isinstance(rel, list):
+                errors.append(f"dockets[{idx}] ({d.get('id')}): relatedDockets must be a list.")
+                continue
+            for r_id in rel:
+                if not isinstance(r_id, str) or r_id not in docket_ids:
+                    errors.append(f"dockets[{idx}] ({d.get('id')}): dangling relatedDockets ref '{r_id}'.")
 
     # 2. Events
     events = events_doc.get("events")

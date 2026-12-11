@@ -5,21 +5,21 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>FERC Section 206 Large-Load Show Cause Orders to All Six RTOs/ISOs</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 11 Dec 2026 20:20:13 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 23:06:57 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ferc-el26-67-six-rto-large-load-show-cause.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>[FERC] FERC Dismisses Rehearing in PJM Large-Load Show Cause (EL26-67-001); Answers Due Dec 16</title>
+      <title>[FERC] FERC Dismisses Rehearing in PJM Large-Load Show Cause (EL26-67-001); Recites Section 205 Abeyance Terms</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-el26-67-six-rto-large-load-show-cause</link>
       <guid isPermaLink="false">evt-2026-09-21-ferc-el26-67-001-rehearing-dismissed</guid>
       <pubDate>Mon, 21 Sep 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>On Sep 21, 2026, FERC issued order EL26-67-001 dismissing rehearing in the PJM large-load show cause proceeding; FERC moved PJM's responses to Nov 16, 2026 with answers due Dec 16, 2026.
+      <description>On Sep 21, 2026, FERC issued order EL26-67-001 (196 FERC ¶ 61,214) dismissing rehearing on the PJM large-load show cause order and reciting the Aug 14 abeyance terms: responses due Nov 16 and answers Dec 16, EXCEPT that timely Nov 16 FPA §205 filings suspend filing respondents' show-cause response obligation while holding EL26-67 in abeyance (triggered Nov 16 via ER27-531, ER27-522, and ER27-520).
 
 Key Takeaways:
-- Dismissed rehearing requests on the Jun 18, 2026 show cause order in EL26-67.
-- Moved PJM's responses to Nov 16, 2026 and set answers due Dec 16, 2026.
+- Dismissed rehearing requests as premature because the Jun 18 show cause order made only preliminary findings.
+- Confirmed that timely Nov 16 Section 205 filings suspend filing respondents' EL26-67 response obligations while holding the show-cause proceeding in abeyance.
 
-Why It Matters: Sets the Dec 16, 2026 answer deadline in FERC's Section 206 PJM large-load proceeding.
+Why It Matters: Set the procedural pathway under which PJM and PJM TOs' Nov 16 Section 205 filings (ER27-531, ER27-522, ER27-520) superseded immediate EL26-67 show-cause answers.
 
 Status: Automated summary
 Source (FERC Order EL26-67-001 (PJM)): https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-el26-67-001.pdf

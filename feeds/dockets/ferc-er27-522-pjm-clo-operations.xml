@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — FERC Docket No. ER27-522-000</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/</link>
+    <description>PJM Operational &amp; Ride-Through Requirements for Large Computational Load (ER27-522)</description>
+    <language>en-us</language>
+    <lastBuildDate>Fri, 11 Dec 2026 23:06:57 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ferc-er27-522-pjm-clo-operations.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[FERC] PJM Files Operational &amp; Ride-Through Requirements for Large Computational Load (ER27-522)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er27-522-pjm-clo-operations</link>
+      <guid isPermaLink="false">evt-2026-11-16-pjm-er27-522-clo-operations</guid>
+      <pubDate>Mon, 16 Nov 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Nov 16, 2026, PJM filed FPA Section 205 Tariff revisions in Docket No. ER27-522-000 (Accession 20261116-5309; FR Doc. 2026-23765) establishing voltage/frequency ride-through and other operational requirements for Large Computational Load alongside an annual transmission service reporting requirement, requesting a Jan 16, 2027 effective date (comments closed Dec 7, 2026).
+
+Key Takeaways:
+- Proposes mandatory ride-through and operational performance standards specifically for Large Computational Load in PJM.
+- Establishes an annual transmission service reporting requirement with a requested Jan 16, 2027 effective date.
+
+Why It Matters: Introduces PJM-specific grid ride-through and reporting mandates for AI data centers alongside NERC's federal CLO standards.
+
+Status: Automated summary
+Source (Federal Register (FR Doc. 2026-23765)): https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1
+Also reported by: PJM Notice of Nov 16 Filings (Nov 18, 2026): https://www.pjm.com/-/media/DotCom/documents/ferc/filings/2026/20261118-el26-67-000-el25-49-000-et-al-ad24-11-000-el25-20-000-er26-1479-000-er26-3537-000.pdf
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

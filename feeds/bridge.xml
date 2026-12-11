@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Developments explicitly connecting compute pricing, derivatives, or capacity to power-market regulation.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 11 Dec 2026 20:20:13 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 23:06:57 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/bridge.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[ERCOT] ERCOT Publishes Data Center Impact Report and Batch Zero Eligibility Audit (234 of 252 Cleared)</title>
@@ -29,6 +29,25 @@ Also reported by: News (secondary): https://news.google.com/rss/articles/CBMimAF
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[FERC] PJM Transmission Owners File Tariff Amendment on Large-Load &amp; Co-Located Load Cost Allocation (ER27-520-001); Comments Due Dec 28</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er27-520-pjm-tos-cost-allocation</link>
+      <guid isPermaLink="false">evt-2026-12-04-pjm-tos-er27-520-001-amendment</guid>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Dec 4, 2026, PECO Energy (on behalf of PJM Transmission Owners) filed a tariff amendment in Docket No. ER27-520-001 (Accession 20261204-5136; noticed in Federal Register FR Doc. 2026-24951 on Dec 9, 2026) modifying the Nov 16 PJM TOs cost-allocation and service revisions for co-located and large loads. Public comments are due 5:00 p.m. ET on Dec 28, 2026.
+
+Key Takeaways:
+- Amends the PJM Transmission Owners' Nov 16 Section 205 filing (ER27-520-000) governing transmission service cost allocation, financial protections, and cost recovery for large and co-located loads.
+- Sets a new FERC public comment deadline of 5:00 p.m. ET on Dec 28, 2026 (distinct from the initial Dec 7 comment date on ER27-520-000).
+
+Why It Matters: Reopens a live Dec 28 FERC comment window on how PJM Transmission Owners allocate incremental transmission upgrade costs and financial protections to large data-center loads.
+
+Status: Automated summary
+Source (Federal Register (FR Doc. 2026-24951)): https://www.federalregister.gov/documents/2026/12/09/2026-24951/combined-notice-of-filings-1
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[NERC] NERC Files First Mandatory Computational Load Reliability Standards at FERC (RD27-3); Comments Due Dec 17</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/nerc-rd26-7-computational-loads</link>
       <guid isPermaLink="false">evt-2026-11-17-nerc-rd27-3-clo-standards</guid>
@@ -45,6 +64,47 @@ Why It Matters: For the first time, qualifying AI data centers and computational
 
 Status: Automated summary
 Source (Federal Register (FR Doc. 2026-23672)): https://www.federalregister.gov/documents/2026/11/20/2026-23672/combined-notice-of-filings-1
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[FERC] PJM Transmission Owners File Large-Load &amp; Co-Located Load Cost Allocation and Financial Protections (ER27-520)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er27-520-pjm-tos-cost-allocation</link>
+      <guid isPermaLink="false">evt-2026-11-16-pjm-tos-er27-520-cost-allocation</guid>
+      <pubDate>Mon, 16 Nov 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Nov 16, 2026, PECO Energy (on behalf of PJM Transmission Owners) filed FPA Section 205 Tariff revisions in Docket No. ER27-520-000 (Accession 20261116-5300; FR Doc. 2026-23607) establishing transmission service rates, cost allocation and recovery mechanisms (including 15-year recovery of certain incremental reliability upgrade costs before regional allocation), financial protections, revenue crediting, and transparency measures for large and co-located loads (amended Dec 4 in ER27-520-001).
+
+Key Takeaways:
+- Proposes allocating certain incremental reliability upgrade costs attributable to large and co-located loads over a 15-year recovery period before remaining costs shift regionally.
+- Establishes financial protections, revenue-crediting rules, and transparency provisions for Eligible Customers serving large loads; amended Dec 4 in ER27-520-001 (comments due Dec 28).
+
+Why It Matters: Defines the proposed PJM wholesale transmission cost-allocation and 15-year upgrade recovery framework directly affecting data-center capital and fixed-cost commitments.
+
+Status: Automated summary
+Source (PJM TOs Section 205 Filing (ER27-520-000)): https://www.pjm.com/pjmfiles/directory/etariff/FercDockets/9993/20261116-er27-520-000.pdf
+Also reported by: Federal Register Notice (FR Doc. 2026-23607, Nov 19, 2026): https://www.federalregister.gov/documents/2026/11/19/2026-23607/combined-notice-of-filings-1
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[FERC] PJM Files Fast Energization Process &amp; New Large-Load Transmission Services (ER27-531); Comments Due Jan 15</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er27-531-pjm-fast-energization</link>
+      <guid isPermaLink="false">evt-2026-11-16-pjm-er27-531-fast-energization</guid>
+      <pubDate>Mon, 16 Nov 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Nov 16, 2026, PJM submitted FPA Section 205 Tariff revisions in Docket No. ER27-531-000 (Accession 20261116-5340; FR Doc. 2026-23765) proposing a Fast Energization Process and new transmission services for large and co-located loads in response to EL26-67 and partial compliance with EL25-49 (also moving to withdraw ER26-1479-002). PJM requested a Mar 16, 2027 effective date for parts; FERC set a Jan 15, 2027 (5:00 p.m. ET) comment deadline.
+
+Key Takeaways:
+- Keystone filing of PJM's three-docket Nov 16 package (alongside ER27-522 operational requirements and PJM TOs' ER27-520 cost allocation).
+- Under FERC's Sep 21 order (196 FERC ¶ 61,214 at P 5), timely Section 205 filings suspend filing respondents' EL26-67 show-cause response obligations while holding EL26-67 in abeyance.
+- Public comments on ER27-531-000 are due Jan 15, 2027 at 5:00 p.m. ET.
+
+Why It Matters: Shifts PJM's large-load and co-location rulemaking into live Section 205 tariff proposals governing interconnection speed and transmission service across the largest US data-center power market.
+
+Status: Automated summary
+Source (Federal Register (FR Doc. 2026-23765)): https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1
+Also reported by: PJM Notice of Nov 16 Filings (Nov 18, 2026): https://www.pjm.com/-/media/DotCom/documents/ferc/filings/2026/20261118-el26-67-000-el25-49-000-et-al-ad24-11-000-el25-20-000-er26-1479-000-er26-3537-000.pdf; PJM Summary Chart (Nov 23, 2026): https://www.pjm.com/-/media/DotCom/committees-groups/workshops/cllsco/2026/20261123/20261123-item-02---november-16-large-load-and-co-located-load-filings-chart.pdf
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

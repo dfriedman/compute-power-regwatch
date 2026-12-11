@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>FERC, NERC, ERCOT, PJM, SPP, and state PUC proceedings on co-location, large-load interconnection, and data center tariffs.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 11 Dec 2026 20:20:13 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 23:06:57 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/power.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[ERCOT] ERCOT Publishes Data Center Impact Report and Batch Zero Eligibility Audit (234 of 252 Cleared)</title>
@@ -69,6 +69,25 @@ Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMi
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[FERC] PJM Transmission Owners File Tariff Amendment on Large-Load &amp; Co-Located Load Cost Allocation (ER27-520-001); Comments Due Dec 28</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er27-520-pjm-tos-cost-allocation</link>
+      <guid isPermaLink="false">evt-2026-12-04-pjm-tos-er27-520-001-amendment</guid>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Dec 4, 2026, PECO Energy (on behalf of PJM Transmission Owners) filed a tariff amendment in Docket No. ER27-520-001 (Accession 20261204-5136; noticed in Federal Register FR Doc. 2026-24951 on Dec 9, 2026) modifying the Nov 16 PJM TOs cost-allocation and service revisions for co-located and large loads. Public comments are due 5:00 p.m. ET on Dec 28, 2026.
+
+Key Takeaways:
+- Amends the PJM Transmission Owners' Nov 16 Section 205 filing (ER27-520-000) governing transmission service cost allocation, financial protections, and cost recovery for large and co-located loads.
+- Sets a new FERC public comment deadline of 5:00 p.m. ET on Dec 28, 2026 (distinct from the initial Dec 7 comment date on ER27-520-000).
+
+Why It Matters: Reopens a live Dec 28 FERC comment window on how PJM Transmission Owners allocate incremental transmission upgrade costs and financial protections to large data-center loads.
+
+Status: Automated summary
+Source (Federal Register (FR Doc. 2026-24951)): https://www.federalregister.gov/documents/2026/12/09/2026-24951/combined-notice-of-filings-1
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[PUCO] Ohio PUCO Opens Data-Center Curtailment Investigation (26-1227-EL-COI)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/oh-puco-26-1227-curtailment-coi</link>
       <guid isPermaLink="false">evt-2026-12-02-puco-26-1227-curtailment-coi</guid>
@@ -104,6 +123,67 @@ Why It Matters: For the first time, qualifying AI data centers and computational
 
 Status: Automated summary
 Source (Federal Register (FR Doc. 2026-23672)): https://www.federalregister.gov/documents/2026/11/20/2026-23672/combined-notice-of-filings-1
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[FERC] PJM Transmission Owners File Large-Load &amp; Co-Located Load Cost Allocation and Financial Protections (ER27-520)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er27-520-pjm-tos-cost-allocation</link>
+      <guid isPermaLink="false">evt-2026-11-16-pjm-tos-er27-520-cost-allocation</guid>
+      <pubDate>Mon, 16 Nov 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Nov 16, 2026, PECO Energy (on behalf of PJM Transmission Owners) filed FPA Section 205 Tariff revisions in Docket No. ER27-520-000 (Accession 20261116-5300; FR Doc. 2026-23607) establishing transmission service rates, cost allocation and recovery mechanisms (including 15-year recovery of certain incremental reliability upgrade costs before regional allocation), financial protections, revenue crediting, and transparency measures for large and co-located loads (amended Dec 4 in ER27-520-001).
+
+Key Takeaways:
+- Proposes allocating certain incremental reliability upgrade costs attributable to large and co-located loads over a 15-year recovery period before remaining costs shift regionally.
+- Establishes financial protections, revenue-crediting rules, and transparency provisions for Eligible Customers serving large loads; amended Dec 4 in ER27-520-001 (comments due Dec 28).
+
+Why It Matters: Defines the proposed PJM wholesale transmission cost-allocation and 15-year upgrade recovery framework directly affecting data-center capital and fixed-cost commitments.
+
+Status: Automated summary
+Source (PJM TOs Section 205 Filing (ER27-520-000)): https://www.pjm.com/pjmfiles/directory/etariff/FercDockets/9993/20261116-er27-520-000.pdf
+Also reported by: Federal Register Notice (FR Doc. 2026-23607, Nov 19, 2026): https://www.federalregister.gov/documents/2026/11/19/2026-23607/combined-notice-of-filings-1
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[FERC] PJM Files Fast Energization Process &amp; New Large-Load Transmission Services (ER27-531); Comments Due Jan 15</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er27-531-pjm-fast-energization</link>
+      <guid isPermaLink="false">evt-2026-11-16-pjm-er27-531-fast-energization</guid>
+      <pubDate>Mon, 16 Nov 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Nov 16, 2026, PJM submitted FPA Section 205 Tariff revisions in Docket No. ER27-531-000 (Accession 20261116-5340; FR Doc. 2026-23765) proposing a Fast Energization Process and new transmission services for large and co-located loads in response to EL26-67 and partial compliance with EL25-49 (also moving to withdraw ER26-1479-002). PJM requested a Mar 16, 2027 effective date for parts; FERC set a Jan 15, 2027 (5:00 p.m. ET) comment deadline.
+
+Key Takeaways:
+- Keystone filing of PJM's three-docket Nov 16 package (alongside ER27-522 operational requirements and PJM TOs' ER27-520 cost allocation).
+- Under FERC's Sep 21 order (196 FERC ¶ 61,214 at P 5), timely Section 205 filings suspend filing respondents' EL26-67 show-cause response obligations while holding EL26-67 in abeyance.
+- Public comments on ER27-531-000 are due Jan 15, 2027 at 5:00 p.m. ET.
+
+Why It Matters: Shifts PJM's large-load and co-location rulemaking into live Section 205 tariff proposals governing interconnection speed and transmission service across the largest US data-center power market.
+
+Status: Automated summary
+Source (Federal Register (FR Doc. 2026-23765)): https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1
+Also reported by: PJM Notice of Nov 16 Filings (Nov 18, 2026): https://www.pjm.com/-/media/DotCom/documents/ferc/filings/2026/20261118-el26-67-000-el25-49-000-et-al-ad24-11-000-el25-20-000-er26-1479-000-er26-3537-000.pdf; PJM Summary Chart (Nov 23, 2026): https://www.pjm.com/-/media/DotCom/committees-groups/workshops/cllsco/2026/20261123/20261123-item-02---november-16-large-load-and-co-located-load-filings-chart.pdf
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[FERC] PJM Files Operational &amp; Ride-Through Requirements for Large Computational Load (ER27-522)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er27-522-pjm-clo-operations</link>
+      <guid isPermaLink="false">evt-2026-11-16-pjm-er27-522-clo-operations</guid>
+      <pubDate>Mon, 16 Nov 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Nov 16, 2026, PJM filed FPA Section 205 Tariff revisions in Docket No. ER27-522-000 (Accession 20261116-5309; FR Doc. 2026-23765) establishing voltage/frequency ride-through and other operational requirements for Large Computational Load alongside an annual transmission service reporting requirement, requesting a Jan 16, 2027 effective date (comments closed Dec 7, 2026).
+
+Key Takeaways:
+- Proposes mandatory ride-through and operational performance standards specifically for Large Computational Load in PJM.
+- Establishes an annual transmission service reporting requirement with a requested Jan 16, 2027 effective date.
+
+Why It Matters: Introduces PJM-specific grid ride-through and reporting mandates for AI data centers alongside NERC's federal CLO standards.
+
+Status: Automated summary
+Source (Federal Register (FR Doc. 2026-23765)): https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1
+Also reported by: PJM Notice of Nov 16 Filings (Nov 18, 2026): https://www.pjm.com/-/media/DotCom/documents/ferc/filings/2026/20261118-el26-67-000-el25-49-000-et-al-ad24-11-000-el25-20-000-er26-1479-000-er26-3537-000.pdf
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -184,18 +264,18 @@ Source (Texas Tribune [Secondary]): https://www.texastribune.org/2026/11/17/tceq
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
-      <title>[FERC] FERC Dismisses Rehearing in PJM Large-Load Show Cause (EL26-67-001); Answers Due Dec 16</title>
+      <title>[FERC] FERC Dismisses Rehearing in PJM Large-Load Show Cause (EL26-67-001); Recites Section 205 Abeyance Terms</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-el26-67-six-rto-large-load-show-cause</link>
       <guid isPermaLink="false">evt-2026-09-21-ferc-el26-67-001-rehearing-dismissed</guid>
       <pubDate>Mon, 21 Sep 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>On Sep 21, 2026, FERC issued order EL26-67-001 dismissing rehearing in the PJM large-load show cause proceeding; FERC moved PJM's responses to Nov 16, 2026 with answers due Dec 16, 2026.
+      <description>On Sep 21, 2026, FERC issued order EL26-67-001 (196 FERC ¶ 61,214) dismissing rehearing on the PJM large-load show cause order and reciting the Aug 14 abeyance terms: responses due Nov 16 and answers Dec 16, EXCEPT that timely Nov 16 FPA §205 filings suspend filing respondents' show-cause response obligation while holding EL26-67 in abeyance (triggered Nov 16 via ER27-531, ER27-522, and ER27-520).
 
 Key Takeaways:
-- Dismissed rehearing requests on the Jun 18, 2026 show cause order in EL26-67.
-- Moved PJM's responses to Nov 16, 2026 and set answers due Dec 16, 2026.
+- Dismissed rehearing requests as premature because the Jun 18 show cause order made only preliminary findings.
+- Confirmed that timely Nov 16 Section 205 filings suspend filing respondents' EL26-67 response obligations while holding the show-cause proceeding in abeyance.
 
-Why It Matters: Sets the Dec 16, 2026 answer deadline in FERC's Section 206 PJM large-load proceeding.
+Why It Matters: Set the procedural pathway under which PJM and PJM TOs' Nov 16 Section 205 filings (ER27-531, ER27-522, ER27-520) superseded immediate EL26-67 show-cause answers.
 
 Status: Automated summary
 Source (FERC Order EL26-67-001 (PJM)): https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-el26-67-001.pdf
@@ -490,22 +570,23 @@ Source (Virginia SCC): https://scc.virginia.gov/pages/Case-Information
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
-      <title>[PUCO] Ohio PUCO Approves AEP Ohio 85% Minimum-Demand Data Center Tariff (24-0508-EL-ATA)</title>
+      <title>[PUCO] Ohio PUCO Approves AEP Ohio Data Center Tariff (Schedule DCT, Case No. 24-0508-EL-ATA)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/oh-puco-24-0508-aep-datacenter-tariff</link>
       <guid isPermaLink="false">evt-2025-07-09-puco-aep-ohio-tariff-order</guid>
       <pubDate>Wed, 09 Jul 2025 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>PUCO approved AEP Ohio's data-center tariff settlement on Jul 9, 2025 requiring new 25 MW+ facilities to pay minimum monthly demand charges covering at least 85% of contracted capacity for up to 12 years. The OMA Energy Group appealed to the Ohio Supreme Court (Case No. 2025-1458).
+      <description>PUCO approved AEP Ohio's Schedule DCT tariff on Jul 9, 2025 for new 25 MW+ data centers (Sheet 223-4). During ramp-up, minimum demand is 85% of load ramp capacity; post-ramp, monthly billing demand is the greater of 85% of prior 11-month peak demand or the tiered contract floor (15 MW + 85% &gt;25 MW up to 75 MW; 57.5 MW + &gt;75 MW capped at 85% — e.g., 72.5% at 50 MW, 85% at 200 MW). Minimum initial term is ramp + 8 years (12 yrs w/ 4-yr ramp); failure to energize exposes customers to billing on full contracted capacity for the initial term. Appealed by OMA Energy Group (Ohio Sup. Ct. No. 2025-1458).
 
 Key Takeaways:
-- Imposes 85% minimum monthly demand charges for up to 12 years for 25 MW+ data centers.
+- Post-ramp contractual floor scales by size (e.g., 64.2% at 30 MW, 72.5% at 50 MW, 76.7% at 75 MW, reaching 85% at 200 MW), subject to an 85% 11-month historical demand ratchet.
+- Failure to energize carries a sharp credit asymmetry: absent separate agreement, billing defaults to 100% of contracted capacity across the initial term (ramp + 8 years).
 - The OMA Energy Group appealed the order to the Ohio Supreme Court (Case No. 2025-1458).
 
-Why It Matters: Imposes multi-year 85% minimum demand charges on new 25 MW+ AEP Ohio data centers.
+Why It Matters: Establishes tiered minimum demand floors, an 11-month ratchet, and full-contract failure-to-energize liability for 25 MW+ AEP Ohio data centers.
 
 Status: Automated summary
 Source (PUCO Case Record): https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA
-Also reported by: OMA Energy Group Appeal Notice (No. 2025-1458): https://www.ohiomfg.com/our-communities/oma-energy-group-to-appeal-discriminatory-puco-decision-to-ohio-supreme-court/
+Also reported by: AEP Ohio Tariff Book — Schedule DCT, Sheet 223-4 (Dec 2026): https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116; OMA Energy Group Appeal Notice (No. 2025-1458): https://www.ohiomfg.com/our-communities/oma-energy-group-to-appeal-discriminatory-puco-decision-to-ohio-supreme-court/
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -548,18 +629,18 @@ Source (Utility Dive [Secondary]): https://utilitydive.com/news/indiana-iurc-lar
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
-      <title>[GA PSC] Georgia PSC Approves Large-Load Rule for 100 MW+ Customers (Docket 55378)</title>
+      <title>[GA PSC] Georgia PSC Approves Rule Authorizing Extended Terms for &gt;100 MW Data Centers (Docket 55378)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ga-psc-large-load-rule-irp</link>
       <guid isPermaLink="false">evt-2025-01-23-ga-psc-55378-large-load-rule</guid>
       <pubDate>Thu, 23 Jan 2025 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>On Jan 23, 2025, the Georgia PSC unanimously approved a large-load rule in Docket No. 55378 governing new Georgia Power customers above 100 MW, extending contract terms up to 15 years with minimum billing protections.
+      <description>On Jan 23, 2025, the Georgia PSC unanimously approved a rule in Docket No. 55378 authorizing Georgia Power to bill new customers using more than 100 MW under non-standard terms—allowing longer contract lengths (extending from 5 years up to 15 years) and minimum billing requirements—with each qualifying contract submitted to the PSC for review.
 
 Key Takeaways:
-- Applies to new Georgia Power customers exceeding 100 MW.
-- Extends minimum contract terms up to 15 years.
+- Applies to new Georgia Power customers exceeding 100 MW, recovering site-specific plus upstream generation, transmission, and distribution costs.
+- Authorizes (rather than mandates uniformly) contract lengths up to 15 years and minimum billing requirements, subject to PSC review of each contract.
 
-Why It Matters: Establishes 15-year minimum billing rules for 100 MW+ customers in Georgia Power territory.
+Why It Matters: Authorizes Georgia Power to negotiate up to 15-year contracts and minimum billing terms for new customers exceeding 100 MW, subject to PSC review.
 
 Status: Automated summary
 Source (Georgia PSC Media Advisory): https://psc.ga.gov/site/assets/files/8617/media_advisory_data_centers_rule_1-23-2025.pdf

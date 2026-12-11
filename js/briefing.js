@@ -1,13 +1,13 @@
 /**
  * Direction #3 ("Intelligence Briefing") visual anchors:
- * 1. Top 3 Signals This Week (auto-selected from primary high-impact filings, optional featured pin)
- * 2. Upcoming Catalyst Timeline (interactive horizontal milestone ruler)
- * 3. Jurisdiction Activity Pulse (live clickable concentration bars)
+ * 1. Top 3 Signals This Week (homepage hero — auto-selected from primary high-impact filings)
+ * 2. Upcoming Catalysts Timeline (homepage horizontal ruler — clicks open the exact proceeding directly!)
+ * 3. Jurisdiction Activity Pulse (rendered on About & Changelog — clicks filter The Wire by affected market)
  *
  * Strictly XSS-safe (createElement / textContent only).
  */
 
-import { isPrimaryDomain } from "./filters.js";
+import { isPrimaryDocumentUrl, matchesAgencyOrMarket } from "./filters.js";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -94,7 +94,7 @@ function extractSignalStat(ev, linkedDeadline, todayIso) {
     };
   }
 
-  // 3. Upcoming deadline within 35 days (e.g. Jan 8 NYMEX review)
+  // 3. Upcoming deadline within 35 days (e.g. Dec 28 ER27-520-001, Jan 8 NYMEX, Jan 15 ER27-531)
   if (linkedDeadline) {
     const dLeft = daysBetweenIso(todayIso, linkedDeadline.date);
     if (dLeft !== null && dLeft >= 0 && dLeft <= 35) {
@@ -142,8 +142,8 @@ function selectTopSignals(events, deadlines, schema, todayIso) {
 
   const scored = [];
   for (const ev of events || []) {
-    if (ev.status === "superseded") continue;
-    if (!isPrimaryDomain(ev.sourceUrl, schema)) continue;
+    if (ev.status === "superseded" || ev.status === "retracted") continue;
+    if (!isPrimaryDocumentUrl(ev.sourceUrl, schema)) continue;
 
     const age = daysBetweenIso(ev.publishedDate, todayIso);
     const linkedDl = ev.docketId ? upcomingByDocket.get(ev.docketId) || null : null;
@@ -183,53 +183,55 @@ function selectTopSignals(events, deadlines, schema, todayIso) {
 export const PULSE_BUCKETS = [
   {
     id: "compute",
-    label: "CFTC / DCMs",
-    sub: "GPU futures & Reg 40.3",
+    label: "CFTC / Compute DCMs",
+    sub: "GPU futures & binary contracts",
     matchEvent: (ev) => ev.sector === "compute",
     filterPatch: { sector: "compute", agency: "all" },
     isActive: (f) => f.sector === "compute" && f.agency === "all",
   },
   {
     id: "ferc-nerc",
-    label: "FERC / NERC",
-    sub: "CLO, co-location & grid",
-    matchEvent: (ev) => ev.agency === "FERC" || ev.agency === "NERC" || ev.agency === "DOE",
-    filterPatch: { sector: "all", agency: "FERC,NERC,DOE" },
-    isActive: (f) => f.agency === "FERC,NERC,DOE",
+    label: "FERC / NERC / DOE",
+    sub: "Federal grid & CLO standards",
+    matchEvent: (ev) => matchesAgencyOrMarket(ev, "market:ferc-nerc"),
+    filterPatch: { sector: "all", agency: "market:ferc-nerc" },
+    isActive: (f) => f.agency === "market:ferc-nerc",
   },
   {
     id: "pjm",
-    label: "PJM",
-    sub: "BRA auction & IRAS",
-    matchEvent: (ev) => ev.agency === "PJM",
-    filterPatch: { sector: "all", agency: "PJM" },
-    isActive: (f) => f.agency === "PJM",
+    label: "PJM Footprint (All)",
+    sub: "PJM + FERC & state PJM orders",
+    matchEvent: (ev) => matchesAgencyOrMarket(ev, "market:pjm"),
+    filterPatch: { sector: "all", agency: "market:pjm" },
+    isActive: (f) => f.agency === "market:pjm",
   },
   {
     id: "ercot",
     label: "Texas / ERCOT",
-    sub: "SB 6 & Batch Zero",
-    matchEvent: (ev) => ev.agency === "ERCOT" || ev.agency === "PUCT",
-    filterPatch: { sector: "all", agency: "ERCOT,PUCT" },
-    isActive: (f) => f.agency === "ERCOT,PUCT",
+    sub: "ERCOT, PUCT & SB 6",
+    matchEvent: (ev) => matchesAgencyOrMarket(ev, "market:ercot"),
+    filterPatch: { sector: "all", agency: "market:ercot" },
+    isActive: (f) => f.agency === "market:ercot",
   },
   {
     id: "state-pucs",
     label: "State PUCs",
-    sub: "VA, OH, GA, PA, IN",
-    matchEvent: (ev) => ["VA SCC", "PUCO", "GA PSC", "PA PUC", "IN IURC"].includes(ev.agency),
-    filterPatch: { sector: "all", agency: "VA SCC,PUCO,GA PSC,PA PUC,IN IURC" },
-    isActive: (f) => f.agency === "VA SCC,PUCO,GA PSC,PA PUC,IN IURC",
+    sub: "VA, OH, GA, PA, IN tariffs",
+    matchEvent: (ev) => matchesAgencyOrMarket(ev, "market:state-pucs"),
+    filterPatch: { sector: "all", agency: "market:state-pucs" },
+    isActive: (f) => f.agency === "market:state-pucs",
   },
 ];
 
+/**
+ * Homepage Briefing Band: Top 3 Signals + Upcoming Catalysts Timeline (Activity Pulse lives on About).
+ */
 export function renderBriefingBand(container, {
   events,
   deadlines,
   schema,
-  filters,
   onSelectEvent,
-  onApplyFilter,
+  onSelectDocket,
   onViewDeadlines,
 }) {
   if (!container) return;
@@ -242,7 +244,7 @@ export function renderBriefingBand(container, {
     const signalsSec = el("div", "signals-section");
     const kickerRow = el("div", "briefing-kicker-row");
     kickerRow.appendChild(el("h2", "briefing-kicker", "Top Signals This Week"));
-    kickerRow.appendChild(el("span", "briefing-kicker-note", "Auto-selected from primary agency & exchange filings"));
+    kickerRow.appendChild(el("span", "briefing-kicker-note", "Auto-selected from direct primary filings"));
     signalsSec.appendChild(kickerRow);
 
     const grid = el("div", "signals-grid");
@@ -277,7 +279,7 @@ export function renderBriefingBand(container, {
       }
       card.appendChild(top);
 
-      const jumpBtn = el("button", "signal-action", `Read in wire →`);
+      const jumpBtn = el("button", "signal-action", "Read in wire →");
       jumpBtn.type = "button";
       jumpBtn.addEventListener("click", () => onSelectEvent(ev.id));
       card.appendChild(jumpBtn);
@@ -288,7 +290,7 @@ export function renderBriefingBand(container, {
     container.appendChild(signalsSec);
   }
 
-  // 2. NEXT UPCOMING CATALYSTS TIMELINE
+  // 2. UPCOMING CATALYSTS TIMELINE (Clicking a milestone opens its linked proceeding directly!)
   const upcoming = (deadlines || [])
     .filter((d) => (d.status === "upcoming" || d.status === "extended") && d.date >= todayIso)
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -300,11 +302,11 @@ export function renderBriefingBand(container, {
     const head = el("div", "briefing-panel-head");
     const headLeft = el("div");
     headLeft.appendChild(el("h2", "briefing-kicker", "Upcoming Catalysts — Next Milestones"));
-    headLeft.appendChild(el("p", "briefing-panel-sub", "Click any milestone to filter The Wire by agency"));
+    headLeft.appendChild(el("p", "briefing-panel-sub", "Click any milestone to open its proceeding and source filings directly"));
     head.appendChild(headLeft);
 
     const headLinks = el("div", "card-links");
-    const allDlLink = el("a", "briefing-panel-link", `All ${upcoming.length} deadlines →`);
+    const allDlLink = el("a", "briefing-panel-link", `All ${upcoming.length} upcoming →`);
     allDlLink.href = "#deadlines";
     allDlLink.addEventListener("click", (e) => {
       e.preventDefault();
@@ -325,12 +327,12 @@ export function renderBriefingBand(container, {
       const dLeft = daysBetweenIso(todayIso, dl.date);
       const isUrgent = dl.dateCertainty === "hard" && dLeft !== null && dLeft <= 10;
       const isSoft = dl.dateCertainty !== "hard";
-      const isActive = filters.agency === dl.agency;
 
-      const btn = el("button", `catalyst-milestone${isActive ? " is-active" : ""}`);
+      const btn = el("button", "catalyst-milestone");
       btn.type = "button";
-      btn.setAttribute("aria-pressed", isActive ? "true" : "false");
-      btn.title = `${dl.date} · ${dl.agency}: ${dl.title}`;
+      btn.dataset.deadlineId = dl.id;
+      if (dl.docketId) btn.dataset.docketId = dl.docketId;
+      btn.title = `${dl.date} · ${dl.agency}: ${dl.title} — click to open proceeding`;
 
       const dotCls = isUrgent ? "catalyst-dot catalyst-dot-urgent" : isSoft ? "catalyst-dot catalyst-dot-soft" : "catalyst-dot";
       btn.appendChild(el("span", dotCls));
@@ -339,10 +341,10 @@ export function renderBriefingBand(container, {
       btn.appendChild(el("span", "catalyst-agency", `${dl.agency} · ${dl.deadlineType}`));
 
       btn.addEventListener("click", () => {
-        if (filters.agency === dl.agency) {
-          onApplyFilter({ agency: "all", sector: "all" });
-        } else {
-          onApplyFilter({ agency: dl.agency, sector: "all" });
+        if (dl.docketId && typeof onSelectDocket === "function") {
+          onSelectDocket(dl.docketId);
+        } else if (typeof onViewDeadlines === "function") {
+          onViewDeadlines();
         }
       });
 
@@ -353,65 +355,64 @@ export function renderBriefingBand(container, {
     panel.appendChild(scrollWrap);
     container.appendChild(panel);
   }
+}
 
-  // 3. JURISDICTION ACTIVITY PULSE
-  if (events && events.length) {
-    const counts = PULSE_BUCKETS.map((b) => ({
-      bucket: b,
-      count: events.filter(b.matchEvent).length,
-    }));
-    const maxCount = Math.max(1, ...counts.map((c) => c.count));
+/**
+ * Jurisdiction Activity Pulse Panel (mounted on About & Changelog so the homepage stays tight).
+ */
+export function renderActivityPulsePanel(events, filters, onApplyFilter) {
+  const counts = PULSE_BUCKETS.map((b) => ({
+    bucket: b,
+    count: (events || []).filter(b.matchEvent).length,
+  }));
+  const maxCount = Math.max(1, ...counts.map((c) => c.count));
 
-    const panel = el("div", "briefing-panel pulse-panel");
-    const head = el("div", "briefing-panel-head");
-    const headLeft = el("div");
-    headLeft.appendChild(el("h2", "briefing-kicker", "Where Regulatory Activity Is Concentrated"));
-    headLeft.appendChild(el("p", "briefing-panel-sub", "Tracked developments by market & jurisdiction — click to filter The Wire"));
-    head.appendChild(headLeft);
+  const panel = el("section", "briefing-panel pulse-panel");
+  panel.id = "activity-pulse-panel";
+  const head = el("div", "briefing-panel-head");
+  const headLeft = el("div");
+  headLeft.appendChild(el("h3", "section-heading", "Coverage Distribution by Market & Jurisdiction"));
+  headLeft.appendChild(
+    el(
+      "p",
+      "briefing-panel-sub",
+      "Counts include both issuing agencies and federal/state proceedings affecting that market — click any bar to open the filtered Wire."
+    )
+  );
+  head.appendChild(headLeft);
+  panel.appendChild(head);
 
-    const anyPulseActive = PULSE_BUCKETS.some((b) => b.isActive(filters));
-    if (anyPulseActive) {
-      const clearBtn = el("button", "btn btn-subtle btn-sm", "Clear region filter");
-      clearBtn.type = "button";
-      clearBtn.addEventListener("click", () => onApplyFilter({ sector: "all", agency: "all" }));
-      head.appendChild(clearBtn);
-    }
-    panel.appendChild(head);
+  const grid = el("div", "pulse-grid");
+  for (const { bucket, count } of counts) {
+    const active = filters ? bucket.isActive(filters) : false;
+    const card = el("button", `pulse-card${active ? " is-active" : ""}`);
+    card.type = "button";
+    card.dataset.pulseId = bucket.id;
+    card.setAttribute("aria-pressed", active ? "true" : "false");
 
-    const grid = el("div", "pulse-grid");
-    for (const { bucket, count } of counts) {
-      const active = bucket.isActive(filters);
-      const card = el("button", `pulse-card${active ? " is-active" : ""}`);
-      card.type = "button";
-      card.dataset.pulseId = bucket.id;
-      card.setAttribute("aria-pressed", active ? "true" : "false");
+    const topRow = el("div", "pulse-card-top");
+    topRow.appendChild(el("span", "pulse-label", bucket.label));
+    topRow.appendChild(el("span", "pulse-count", String(count)));
+    card.appendChild(topRow);
 
-      const topRow = el("div", "pulse-card-top");
-      topRow.appendChild(el("span", "pulse-label", bucket.label));
-      topRow.appendChild(el("span", "pulse-count", String(count)));
-      card.appendChild(topRow);
+    const barTrack = el("div", "pulse-bar-track");
+    barTrack.setAttribute("aria-hidden", "true");
+    const barFill = el("div", "pulse-bar-fill");
+    barFill.style.width = `${Math.max(10, Math.round((count / maxCount) * 100))}%`;
+    barTrack.appendChild(barFill);
+    card.appendChild(barTrack);
 
-      const barTrack = el("div", "pulse-bar-track");
-      barTrack.setAttribute("aria-hidden", "true");
-      const barFill = el("div", "pulse-bar-fill");
-      barFill.style.width = `${Math.max(10, Math.round((count / maxCount) * 100))}%`;
-      barTrack.appendChild(barFill);
-      card.appendChild(barTrack);
+    card.appendChild(el("span", "pulse-sub", bucket.sub));
 
-      card.appendChild(el("span", "pulse-sub", bucket.sub));
+    card.addEventListener("click", () => {
+      if (typeof onApplyFilter === "function") {
+        onApplyFilter(bucket.filterPatch);
+      }
+    });
 
-      card.addEventListener("click", () => {
-        if (active) {
-          onApplyFilter({ sector: "all", agency: "all" });
-        } else {
-          onApplyFilter(bucket.filterPatch);
-        }
-      });
-
-      grid.appendChild(card);
-    }
-
-    panel.appendChild(grid);
-    container.appendChild(panel);
+    grid.appendChild(card);
   }
+
+  panel.appendChild(grid);
+  return panel;
 }

@@ -100,7 +100,7 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "summary": "Tracks competing US compute derivatives venues: Polymarket US (QCX LLC) self-certified compute contracts on Ornn indexes in Aug 2026 and launched H100/B200/B300 curve markets on Nov 25, 2026; Architect AIX (DCM via IMX Health acquisition) is pending review referencing Compute Desk indexes with ComputeConnect as its EFP network; ICE Futures U.S. (Ornn OCPI) and Nodal Exchange (Compute Desk) have announced contracts.",
+      "summary": "Tracks competing US compute derivatives venues: Polymarket US (QCX LLC) self-certified $1.00 binary event contracts (100% collateralized) on Ornn GPU Price Indexes (H100 SXM, H200, A100 SXM4, RTX 5090, B200 — omitting B300) and Token Price Indexes in Aug 2026 (ptc08202618957), while Polymarket's separate international platform (polymarket.com/tech/compute) launched inferred H100/B200/B300 curve displays on Nov 25, 2026; ICE Futures U.S. (Ornn OCPI, monthly hours contract) and Nodal Exchange (Compute Desk) have announced linear futures.",
       "crossMarketNote": "",
       "primaryUrl": "https://www.cftc.gov/filings/ptc/ptc08202618957.pdf",
       "sourceName": "CFTC Filing (Polymarket US / QCX)",
@@ -146,12 +146,18 @@
       "crossMarket": false,
       "agency": "FERC",
       "jurisdiction": "Federal / PJM",
-      "status": "Compliance Phase (proposed impl. Jun 2029)",
+      "status": "Compliance Filed via ER27-531 (proposed impl. Jun 2029)",
       "significance": "high",
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "summary": "FERC Section 206 proceeding consolidated with AD24-11-001, EL25-20-001, and ER26-1479-000 (per FERC's Aug 14, 2026 notice). Show cause order issued Feb 20, 2025; order on show cause issued Dec 18, 2025; order in ER26-1088 issued Apr 16, 2026; order on rehearing and compliance (EL25-49-002) issued Jun 18, 2026; compliance remainder extended to Nov 16, 2026, with PJM proposing implementation on Jun 1, 2029.",
+      "summary": "FERC Section 206 proceeding consolidated with AD24-11-001, EL25-20-001, and ER26-1479-000. Show cause order issued Feb 20, 2025; order on show cause issued Dec 18, 2025; order in ER26-1088 issued Apr 16, 2026; order on rehearing and compliance (EL25-49-002) issued Jun 18, 2026. On Nov 16, 2026, PJM submitted partial compliance and Section 205 tariff revisions in ER27-531-000 (alongside ER27-522-000 and PJM TOs' ER27-520-000) and moved to withdraw its Aug 17 filing in ER26-1479-002.",
+      "relatedDockets": [
+        "ferc-er27-531-pjm-fast-energization",
+        "ferc-er27-522-pjm-clo-operations",
+        "ferc-er27-520-pjm-tos-cost-allocation",
+        "ferc-el26-67-six-rto-large-load-show-cause"
+      ],
       "crossMarketNote": "",
       "primaryUrl": "https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates",
       "sourceName": "Willkie",
@@ -191,12 +197,18 @@
       "crossMarket": true,
       "agency": "FERC",
       "jurisdiction": "Federal (All Six RTOs/ISOs)",
-      "status": "Responses pending (PJM answers due 2026-12-16)",
+      "status": "Held in Abeyance (PJM Nov 16 §205 Filings Submitted)",
       "significance": "high",
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "summary": "On Jun 18, 2026, FERC issued FPA Section 206 show cause orders requiring all six FERC-jurisdictional RTOs/ISOs (PJM EL26-67, SPP EL26-68, NYISO EL26-69, MISO EL26-70, CAISO EL26-71, ISO-NE EL26-72) to justify or reform their large-load rules, alongside open docket RM26-4-000 stemming from DOE's Oct 2025 direction to FERC. FERC moved PJM's responses to Nov 16, 2026 (answers due Dec 16, 2026) and dismissed rehearing on Sep 21, 2026 in EL26-67-001.",
+      "summary": "On Jun 18, 2026, FERC issued FPA Section 206 show cause orders requiring all six FERC-jurisdictional RTOs/ISOs (PJM EL26-67, SPP EL26-68, NYISO EL26-69, MISO EL26-70, CAISO EL26-71, ISO-NE EL26-72) to justify or reform their large-load rules, alongside open docket RM26-4-000. Under FERC's Aug 14 abeyance / Sep 21 order (196 FERC ¶ 61,214 at P 5), PJM and PJM Transmission Owners' Nov 16 Section 205 filings (ER27-531-000, ER27-522-000, ER27-520-000) suspended filing respondents' show-cause response obligations while holding EL26-67 in abeyance pending further Commission directive.",
+      "relatedDockets": [
+        "ferc-er27-531-pjm-fast-energization",
+        "ferc-er27-522-pjm-clo-operations",
+        "ferc-er27-520-pjm-tos-cost-allocation",
+        "ferc-el25-49-pjm-colocation"
+      ],
       "crossMarketNote": "Requires every FERC-jurisdictional RTO/ISO to justify or reform large-load integration rules affecting data-center interconnection timelines and capacity siting.",
       "primaryUrl": "https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-el26-67-001.pdf",
       "sourceName": "FERC Order EL26-67-001 (PJM)",
@@ -204,6 +216,16 @@
         {
           "url": "https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-el26-67-001.pdf",
           "label": "FERC Order EL26-67-001 (Sep 21, 2026)",
+          "documentId": ""
+        },
+        {
+          "url": "https://www.pjm.com/-/media/DotCom/documents/ferc/filings/2026/20261118-el26-67-000-el25-49-000-et-al-ad24-11-000-el25-20-000-er26-1479-000-er26-3537-000.pdf",
+          "label": "PJM Notice of Nov 16 Filings (Nov 18, 2026)",
+          "documentId": ""
+        },
+        {
+          "url": "https://www.pjm.com/-/media/DotCom/committees-groups/workshops/cllsco/2026/20261123/20261123-item-02---november-16-large-load-and-co-located-load-filings-chart.pdf",
+          "label": "PJM Summary Chart of Nov 16 Filings (Nov 23, 2026)",
           "documentId": ""
         },
         {
@@ -220,7 +242,156 @@
         "interconnection"
       ],
       "firstSeen": "2026-06-18",
-      "lastUpdated": "2026-11-16"
+      "lastUpdated": "2026-11-18"
+    },
+    {
+      "id": "ferc-er27-531-pjm-fast-energization",
+      "docketNumber": "FERC Docket No. ER27-531-000",
+      "documentId": "20261116-5340",
+      "title": "PJM Fast Energization Process & New Large-Load Transmission Services (ER27-531)",
+      "sector": "power",
+      "crossMarket": true,
+      "agency": "FERC",
+      "jurisdiction": "Federal / PJM",
+      "status": "Section 205 Filing Pending (Comments Due Jan 15, 2027)",
+      "significance": "high",
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "summary": "Submitted Nov 16, 2026 by PJM Interconnection under FPA Section 205 (Accession 20261116-5340; FR Doc. 2026-23765) in response to FERC's EL26-67 large-load show cause order and in partial compliance with EL25-49 co-located load directives. Proposes a Fast Energization Process and new transmission services (requested effective Mar 16, 2027 for parts, indeterminate for new planning processes); PJM also moved to withdraw its Aug 17 compliance filing in ER26-1479-002. Public comments close Jan 15, 2027 at 5:00 p.m. ET.",
+      "relatedDockets": [
+        "ferc-el26-67-six-rto-large-load-show-cause",
+        "ferc-el25-49-pjm-colocation",
+        "ferc-er27-522-pjm-clo-operations",
+        "ferc-er27-520-pjm-tos-cost-allocation"
+      ],
+      "crossMarketNote": "Directly governs interconnection speed, transmission service options, and co-location pathways for AI data centers across PJM's 13-state footprint.",
+      "primaryUrl": "https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1",
+      "sourceName": "Federal Register (FR Doc. 2026-23765)",
+      "sources": [
+        {
+          "url": "https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1",
+          "label": "Federal Register Notice (FR Doc. 2026-23765, Nov 23, 2026)",
+          "documentId": "20261116-5340"
+        },
+        {
+          "url": "https://www.pjm.com/-/media/DotCom/documents/ferc/filings/2026/20261118-el26-67-000-el25-49-000-et-al-ad24-11-000-el25-20-000-er26-1479-000-er26-3537-000.pdf",
+          "label": "PJM Notice of Nov 16 Filings (Nov 18, 2026)",
+          "documentId": ""
+        },
+        {
+          "url": "https://www.pjm.com/-/media/DotCom/committees-groups/workshops/cllsco/2026/20261123/20261123-item-02---november-16-large-load-and-co-located-load-filings-chart.pdf",
+          "label": "PJM Summary Chart (Nov 23, 2026)",
+          "documentId": ""
+        }
+      ],
+      "tags": [
+        "pjm",
+        "er27-531",
+        "fast-energization",
+        "large-load",
+        "co-location",
+        "el26-67"
+      ],
+      "firstSeen": "2026-11-16",
+      "lastUpdated": "2026-11-23"
+    },
+    {
+      "id": "ferc-er27-522-pjm-clo-operations",
+      "docketNumber": "FERC Docket No. ER27-522-000",
+      "documentId": "20261116-5309",
+      "title": "PJM Operational & Ride-Through Requirements for Large Computational Load (ER27-522)",
+      "sector": "power",
+      "crossMarket": false,
+      "agency": "FERC",
+      "jurisdiction": "Federal / PJM",
+      "status": "Section 205 Filing Pending (Requested Eff. Jan 16, 2027)",
+      "significance": "high",
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "summary": "Submitted Nov 16, 2026 by PJM Interconnection under FPA Section 205 (Accession 20261116-5309; FR Doc. 2026-23765) proposing Tariff revisions establishing voltage/frequency ride-through and other operational requirements for Large Computational Load, plus an annual transmission service reporting requirement. PJM requested a Jan 16, 2027 effective date; FERC comments closed Dec 7, 2026.",
+      "relatedDockets": [
+        "ferc-el26-67-six-rto-large-load-show-cause",
+        "ferc-el25-49-pjm-colocation",
+        "ferc-er27-531-pjm-fast-energization",
+        "nerc-rd26-7-computational-loads"
+      ],
+      "crossMarketNote": "",
+      "primaryUrl": "https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1",
+      "sourceName": "Federal Register (FR Doc. 2026-23765)",
+      "sources": [
+        {
+          "url": "https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1",
+          "label": "Federal Register Notice (FR Doc. 2026-23765, Nov 23, 2026)",
+          "documentId": "20261116-5309"
+        },
+        {
+          "url": "https://www.pjm.com/-/media/DotCom/documents/ferc/filings/2026/20261118-el26-67-000-el25-49-000-et-al-ad24-11-000-el25-20-000-er26-1479-000-er26-3537-000.pdf",
+          "label": "PJM Notice of Nov 16 Filings (Nov 18, 2026)",
+          "documentId": ""
+        }
+      ],
+      "tags": [
+        "pjm",
+        "er27-522",
+        "computational-load",
+        "ride-through",
+        "large-load"
+      ],
+      "firstSeen": "2026-11-16",
+      "lastUpdated": "2026-11-23"
+    },
+    {
+      "id": "ferc-er27-520-pjm-tos-cost-allocation",
+      "docketNumber": "FERC Docket Nos. ER27-520-000 / ER27-520-001",
+      "documentId": "20261204-5136",
+      "title": "PJM Transmission Owners Large-Load & Co-Located Load Cost Allocation (ER27-520)",
+      "sector": "power",
+      "crossMarket": true,
+      "agency": "FERC",
+      "jurisdiction": "Federal / PJM",
+      "status": "Amended Dec 4 (Comments Due Dec 28, 2026)",
+      "significance": "high",
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "summary": "Filed Nov 16, 2026 by PECO Energy on behalf of PJM Transmission Owners (Accession 20261116-5300; FR Doc. 2026-23607) proposing PJM Tariff revisions for transmission rates, cost allocation and recovery mechanisms (including 15-year recovery of certain incremental reliability upgrade costs before regional allocation), financial protections, revenue crediting, and transparency for large and co-located loads. Amended Dec 4, 2026 in ER27-520-001 (Accession 20261204-5136; FR Doc. 2026-24951) with comments due Dec 28, 2026 at 5:00 p.m. ET.",
+      "relatedDockets": [
+        "ferc-el26-67-six-rto-large-load-show-cause",
+        "ferc-el25-49-pjm-colocation",
+        "ferc-er27-531-pjm-fast-energization"
+      ],
+      "crossMarketNote": "Establishes how incremental transmission upgrade costs and financial protections are allocated to PJM large-load and co-located data-center customers.",
+      "primaryUrl": "https://www.federalregister.gov/documents/2026/12/09/2026-24951/combined-notice-of-filings-1",
+      "sourceName": "Federal Register (FR Doc. 2026-24951)",
+      "sources": [
+        {
+          "url": "https://www.federalregister.gov/documents/2026/12/09/2026-24951/combined-notice-of-filings-1",
+          "label": "Federal Register Notice — ER27-520-001 Amendment (Dec 9, 2026)",
+          "documentId": "20261204-5136"
+        },
+        {
+          "url": "https://www.pjm.com/pjmfiles/directory/etariff/FercDockets/9993/20261116-er27-520-000.pdf",
+          "label": "PJM TOs Initial Section 205 Filing (Nov 16, 2026)",
+          "documentId": "20261116-5300"
+        },
+        {
+          "url": "https://www.federalregister.gov/documents/2026/11/19/2026-23607/combined-notice-of-filings-1",
+          "label": "Federal Register Notice — ER27-520-000 Initial (Nov 19, 2026)",
+          "documentId": "20261116-5300"
+        }
+      ],
+      "tags": [
+        "pjm",
+        "er27-520",
+        "cost-allocation",
+        "large-load",
+        "co-location",
+        "transmission"
+      ],
+      "firstSeen": "2026-11-16",
+      "lastUpdated": "2026-12-09"
     },
     {
       "id": "ferc-er26-3380-pjm-backstop",
@@ -604,7 +775,7 @@
       "id": "oh-puco-24-0508-aep-datacenter-tariff",
       "docketNumber": "PUCO Case No. 24-0508-EL-ATA",
       "documentId": "",
-      "title": "Ohio PUCO AEP Data Center Tariff (85% Minimum Demand)",
+      "title": "Ohio PUCO AEP Ohio Data Center Tariff (Schedule DCT)",
       "sector": "power",
       "crossMarket": false,
       "agency": "PUCO",
@@ -614,7 +785,7 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "summary": "Approved Jul 9, 2025 requiring new AEP Ohio data centers (25 MW+) to pay minimum monthly demand charges covering at least 85% of contracted capacity for up to 12 years. The OMA Energy Group appealed to the Ohio Supreme Court (Case No. 2025-1458).",
+      "summary": "Approved Jul 9, 2025 for new AEP Ohio data centers (25 MW+; Schedule DCT, Sheet 223-4). Sets an 85% minimum during ramp; post-ramp monthly billing floor is the greater of 85% of prior 11-month peak demand or the tiered contract floor (15 MW + 85% of increment >25 MW up to 75 MW; 57.5 MW + >75 MW capped at 85% — e.g., 72.5% at 50 MW, 85% at 200 MW). Minimum initial term is ramp + 8 years (12 yrs w/ 4-yr ramp); absent separate agreement, failure to energize exposes customer to billing on full contracted capacity for the initial term. Appealed by OMA Energy Group (Ohio Sup. Ct. No. 2025-1458).",
       "crossMarketNote": "",
       "primaryUrl": "https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA",
       "sourceName": "PUCO Case Record",
@@ -622,6 +793,11 @@
         {
           "url": "https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA",
           "label": "PUCO Case Record (24-0508-EL-ATA)",
+          "documentId": ""
+        },
+        {
+          "url": "https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116",
+          "label": "AEP Ohio Tariff Book — Schedule DCT, Sheet 223-4 (Dec 2026)",
           "documentId": ""
         },
         {
@@ -720,7 +896,7 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "summary": "Georgia PSC Docket No. 55378 approved Jan 23, 2025 establishing minimum billing and extended contract terms up to 15 years for new Georgia Power loads exceeding 100 MW, followed by the Dec 19, 2025 certification of Georgia Power's data-center generation expansion.",
+      "summary": "Georgia PSC Docket No. 55378 approved Jan 23, 2025 authorizing Georgia Power to negotiate extended contract lengths (from 5 up to 15 years) and minimum billing terms for new customers exceeding 100 MW, with qualifying contracts submitted to the PSC for review, followed by the Dec 19, 2025 certification of Georgia Power's data-center generation expansion.",
       "crossMarketNote": "",
       "primaryUrl": "https://psc.ga.gov/site/assets/files/8617/media_advisory_data_centers_rule_1-23-2025.pdf",
       "sourceName": "Georgia PSC Media Advisory",

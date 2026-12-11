@@ -2,6 +2,41 @@
   "schemaVersion": "2.0",
   "entries": [
     {
+      "date": "2026-12-11",
+      "recordId": "ferc-er27-531-pjm-fast-energization",
+      "changeType": "added",
+      "description": "Added PJM and PJM Transmission Owners' Nov 16, 2026 FPA Section 205 large-load filings (ER27-531-000, ER27-522-000, ER27-520-000) and Dec 4 tariff amendment (ER27-520-001) with Federal Register comment deadlines (Dec 28, 2026 and Jan 15, 2027), linked to EL26-67 and EL25-49, and reconciled the Dec 16 EL26-67 deadline against FERC's Sep 21 abeyance order (196 FERC ¶ 61,214 at P 5).",
+      "previousWording": "EL26-67 listed as 'Responses pending (PJM answers due 2026-12-16)' without successor Section 205 filings ER27-531, ER27-522, and ER27-520."
+    },
+    {
+      "date": "2026-12-11",
+      "recordId": "oh-puco-24-0508-aep-datacenter-tariff",
+      "changeType": "corrected",
+      "description": "Updated AEP Ohio Schedule DCT summary and tariff board to reflect the verified Sheet 223-4 tiered post-ramp floor (15 MW + 85% >25 MW up to 75 MW; 57.5 MW + >75 MW capped at 85%), 11-month historical ratchet, ramp + 8-year minimum initial term, and full-contract-capacity billing upon failure to energize.",
+      "previousWording": "85% minimum monthly demand charges for up to 12 years."
+    },
+    {
+      "date": "2026-12-11",
+      "recordId": "evt-2026-11-25-polymarket-ornn-curve-live",
+      "changeType": "corrected",
+      "description": "Distinguished Polymarket US (QCX LLC) Aug 20, 2026 self-certified $1.00 binary event contracts (ptc08202618957; H100 SXM, H200, A100 SXM4, RTX 5090, B200 & OTPI — omitting B300) from CME/NYMEX & ICE linear monthly futures and from the Nov 25 polymarket.com/tech/compute forward-curve display (which includes B300 on the international platform). Added Instrument Type, Contract Unit, and Pathway columns to the Venue Board.",
+      "previousWording": "Polymarket US (QCX LLC) went live with H100, B200, and B300 curve markets on Nov 25, 2026 following Aug 2026 self-certification."
+    },
+    {
+      "date": "2026-12-11",
+      "recordId": "evt-2025-01-23-ga-psc-55378-large-load-rule",
+      "changeType": "corrected",
+      "description": "Aligned Georgia PSC Docket 55378 feed summary with the Jan 23, 2025 media advisory: rule authorizes Georgia Power to negotiate extended contract lengths (from 5 up to 15 years) and minimum billing terms for new customers exceeding 100 MW, subject to PSC review.",
+      "previousWording": "Establishes 15-year minimum billing rules for 100 MW+ customers in Georgia Power territory."
+    },
+    {
+      "date": "2026-12-11",
+      "recordId": "dl-2026-12-31-nerc-registry-criteria-filing",
+      "changeType": "corrected",
+      "description": "Updated Dec 31, 2026 NERC standards filing deadline from 'passed' to 'completed_early' (satisfied Nov 17, 2026 via RD27-3-000) and added ERCOT's Dec 10 release as the primary source for the Dec 17 PUCT open meeting.",
+      "previousWording": "status: passed (Dec 31, 2026)"
+    },
+    {
       "date": "2026-12-10",
       "recordId": "regwatch-relaunch",
       "changeType": "corrected",

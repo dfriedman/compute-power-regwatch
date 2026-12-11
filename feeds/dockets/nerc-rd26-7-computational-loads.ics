@@ -5,7 +5,7 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:RegWatch — FERC Docket Nos. RD26-7 / RR27-1 / RD27-3
 BEGIN:VEVENT
 UID:dl-2026-12-17-ferc-rd27-3-nerc-clo-comments@compute-power-regwatch
-DTSTAMP:20261211T202013Z
+DTSTAMP:20261211T230657Z
 DTSTART;VALUE=DATE:20261217
 DTEND;VALUE=DATE:20261218
 SUMMARY:[FERC] Comments due on NERC computational-load CLO reliability stan
@@ -20,16 +20,16 @@ URL:https://www.federalregister.gov/documents/2026/11/20/2026-23672/combine
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-31-nerc-registry-criteria-filing@compute-power-regwatch
-DTSTAMP:20261211T202013Z
+DTSTAMP:20261211T230657Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
-SUMMARY:[NERC] NERC registry criteria and initial standards filing due (met
-  early via RD27-3)
-DESCRIPTION:Certainty: hard. Met early: NERC filed its registration petitio
- n (Oct 21) and foundational CLO reliability standards package in Docket No
- . RD27-3-000 on Nov 17\, 2026 ahead of FERC's Dec 31 deadline. Source: htt
- ps://www.federalregister.gov/documents/2026/11/20/2026-23672/combined-noti
- ce-of-filings-1
+SUMMARY:[NERC] NERC registry criteria and initial standards filing due (sat
+ isfied early via RD27-3)
+DESCRIPTION:Certainty: hard. Satisfied early on Nov 17\, 2026: NERC filed i
+ ts registration petition (Oct 21) and foundational CLO reliability standar
+ ds package in Docket No. RD27-3-000 ahead of FERC's Dec 31 deadline. Sourc
+ e: https://www.federalregister.gov/documents/2026/11/20/2026-23672/combine
+ d-notice-of-filings-1
 URL:https://www.federalregister.gov/documents/2026/11/20/2026-23672/combine
  d-notice-of-filings-1
 END:VEVENT

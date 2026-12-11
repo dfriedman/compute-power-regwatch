@@ -331,8 +331,8 @@ export function initOnboarding({ onApplyPreset, onNavigateView, onEnsureFeedView
 
     guideHost.append(header, bodyWrap);
 
-    const wasDismissed = safeStorageGet(ONBOARDING_CONFIG.storageKeyDismissed) === "1";
-    setGuideVisible(!wasDismissed, { persist: false });
+    // Collapsed by default on first visit so visitors hit Top Signals, Timeline & The Wire immediately
+    setGuideVisible(false, { persist: false });
   }
 
   function restoreMobileFiltersIfNeeded() {
