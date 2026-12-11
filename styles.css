@@ -814,7 +814,8 @@ select:disabled {
   background: var(--surface-alt);
   padding: 0.12rem 0.42rem;
   border-radius: 4px;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .card-title {
@@ -1096,6 +1097,8 @@ table.matrix-table {
   border-radius: var(--radius);
   padding: 1.15rem 1.25rem;
   box-shadow: var(--shadow);
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .about-card h3 {
@@ -1822,6 +1825,9 @@ table.matrix-table {
   }
   .search-wrap input {
     padding-right: 0.75rem;
+  }
+  .about-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
   .deadline-card {
     grid-template-columns: 1fr;
