@@ -6,7 +6,7 @@
       "docketId": "tx-exec-data-center-audit-tceq",
       "title": "ERCOT Scheduled to File Large-Load Audit Reports with PUCT",
       "publishedDate": "2026-12-10",
-      "updatedAt": "2026-12-10",
+      "updatedAt": "2026-12-11",
       "firstSeen": "2026-12-10T00:00:00Z",
       "ingestedAt": "2026-12-10T00:00:00Z",
       "status": "active",
@@ -28,6 +28,31 @@
       "sources": [
         {
           "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQRjFQR0tERDhDZTdNSi1LcjZ1Nk9pWlRJMTAwRC0wcnR3OXRJQW5pWWlaa0FUREd1WXJiYktjd2RvbEpXaEJXaE1TZ0lqTFFWN3ZYeDNURFJpTXdNOGlwNGRablRYYURnZjhXcVpSRVAxMnpTdjluQzJwemdxeXFkZlJBNi0ydUtYZVJRUDE3OUpfdVlyTGZpVg?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5zemF5SHRhbDdfNHBTMXphNFBWTFhJb19sRlVLYXEzai1XX0s0SnNYb3BFbnRZdHNwUk52Uy1yS21DclU5VmJrQ3NTXy1SQTNGWmw1aDRhWUxMZVlnR0YwQkExTlA?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOUGxsSVljd1JabHpSUllVUW1KeWNmbmU1MGNSUGdybTNYV0ZHUjMxTjJwdlk4bWRzWlFVSllyQW50b0t2TXlKZW1GdDBaZW0xdDRSdlFUdDZkak9zaXZKNC1ma3E4eGIzU2Z3M0NoNWpwU2lZSklydjZxXy1taS1hYUppMy1MSXNMS1dOVw?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPeGlwbXppUmdwYUFEWEZrSzZpVkpKU3Iwc0tWMWxzTVN6WTVhNHJNWTQtdVYwQnlWWVNGVTEydnNicnNqYVZ3bFNwTzBTUldNekN4NEhibnlNVTdXRWp5MWIxcmM5M1hIWmhETmRBdGdSMzFxVVN6bnA1Q0FKZjQ4VGc0WVhtcHliMGNNUkdWakphaWVmZHdLZUxaU1RVeFNtZFRZeWl0Y3lqNm93RnBIQm1KRm52Nm81eXc?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNeHJFRExSRFh6UWVXVVdCY1Z6MGdrMjJZRmtGMERVemZjZTZKQmZ6RkJPSHJCZWtCWmUxbjdsMkVVYVRLT3ZnVVBaSlRQNElSdXFFblFhdmJWNTV6QjBsUWg0alhCVGVJR1FGMUdhV0FRUUhTaDJtVXh1OWpaTHdnRm9sYlRuVHZnTkxJbTVpOVdVNFNhRXdmd3pFa0N3empPQ1BfQ3JITDNtbTg2MTV0N1lkVUJuRkluU3pJ?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOUnl1NEZyZUxCZmUtdTZoaEd1NE5kVl9SbFhVbm1TR0o0OUlEOEhJZURqQ2Njd25tWmRmUnlsdnV2SXpKTjRPcFdQZzFERHhIZE04SmNwN2xMMW1rVjNyZ2lEbmdKTUxCMkh4NHdpVWpaclRqRDdNNm5CQVpBaXh3azVlcWhtd1FBRTBhWXk3ZDdBQzlscG9tWjc1UWdzLUI5WGRsajRTenBZNmdkbHRRV29CYmw1RjlHNkRaZF9MTQ?oc=5",
           "label": "News (secondary)",
           "documentId": ""
         }
@@ -95,15 +120,15 @@
       "docketId": "ercot-llwg-pgrr145-batch-zero",
       "title": "ERCOT Ready to Energize Batch Zero Loads - RTO Insider",
       "publishedDate": "2026-12-07",
-      "updatedAt": "2026-12-10",
+      "updatedAt": "2026-12-11",
       "firstSeen": "2026-12-10T15:11:42Z",
       "ingestedAt": "2026-12-10T15:11:42Z",
       "status": "active",
-      "agency": "Other",
+      "agency": "ERCOT",
       "jurisdiction": "Texas / ERCOT",
       "sector": "power",
       "crossMarket": false,
-      "eventType": "News Coverage",
+      "eventType": "Press Release",
       "impact": "medium",
       "summary": "News coverage reports that ERCOT is ready to energize Batch Zero loads, according to RTO Insider. The publication highlights ongoing developments regarding large-load interconnections within the ERCOT market framework.",
       "keyTakeaways": [
@@ -111,10 +136,15 @@
         "The update is covered by RTO Insider."
       ],
       "whyItMatters": "It tracks the operational progress of ERCOT's Batch Zero large-load connections in Texas.",
-      "sourceName": "News (secondary)",
-      "sourceUrl": "https://news.google.com/rss/articles/CBMifEFVX3lxTE1sU1hCTFZqYVp5d1pHOHpWVk9HbjlpTkNEWDQ0ZWdYMDBGaVM2azV6bFFlSTFRQzlpYWVCNEJMWTM1SEZNbU1xd3FsNkxEblg0bDc3LVlrWDY5LUdQNXQ4Q1o5X3dYWXFmby1ObENMSF9GcGZKdXB5OUdnZkE?oc=5",
+      "sourceName": "ERCOT News Releases",
+      "sourceUrl": "https://www.ercot.com/news/release/12102026-ercot-publishes-data",
       "documentId": "",
       "sources": [
+        {
+          "url": "https://www.ercot.com/news/release/12102026-ercot-publishes-data",
+          "label": "ERCOT News Releases",
+          "documentId": ""
+        },
         {
           "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE1sU1hCTFZqYVp5d1pHOHpWVk9HbjlpTkNEWDQ0ZWdYMDBGaVM2azV6bFFlSTFRQzlpYWVCNEJMWTM1SEZNbU1xd3FsNkxEblg0bDc3LVlrWDY5LUdQNXQ4Q1o5X3dYWXFmby1ObENMSF9GcGZKdXB5OUdnZkE?oc=5",
           "label": "News (secondary)",

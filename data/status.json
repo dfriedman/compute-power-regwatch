@@ -1,24 +1,31 @@
 {
   "schemaVersion": "2.0",
-  "lastPipelineRun": "2026-12-10T15:11:42Z",
+  "lastPipelineRun": "2026-12-11T13:44:53Z",
   "collectorHealth": {
     "federal-register-cftc": {
       "status": "ok",
-      "lastSuccess": "2026-12-10T15:11:42Z",
+      "lastSuccess": "2026-12-11T13:44:53Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 2
     },
     "federal-register-ferc": {
       "status": "ok",
-      "lastSuccess": "2026-12-10T15:11:42Z",
+      "lastSuccess": "2026-12-11T13:44:53Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 0
     },
     "federal-register-docket-search": {
       "status": "ok",
-      "lastSuccess": "2026-12-10T15:11:42Z",
+      "lastSuccess": "2026-12-11T13:44:53Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 0
+    },
+    "federal-register-doe": {
+      "status": "ok",
+      "lastSuccess": "2026-12-11T13:44:53Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 0
@@ -32,17 +39,38 @@
     },
     "cftc-press-rss": {
       "status": "ok",
-      "lastSuccess": "2026-12-10T15:11:42Z",
+      "lastSuccess": "2026-12-11T13:44:53Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 0
+    },
+    "cftc-speeches-rss": {
+      "status": "ok",
+      "lastSuccess": "2026-12-11T13:44:53Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 1
+    },
+    "cftc-enforcement-rss": {
+      "status": "ok",
+      "lastSuccess": "2026-12-11T13:44:53Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 0
+    },
+    "cftc-general-rss": {
+      "status": "ok",
+      "lastSuccess": "2026-12-11T13:44:53Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 1
     },
     "cftc-dcm-product-filings": {
-      "status": "disabled",
-      "lastSuccess": null,
+      "status": "ok",
+      "lastSuccess": "2026-12-11T13:44:53Z",
       "lastError": "",
       "consecutiveFailures": 0,
-      "itemsLastRun": 0
+      "itemsLastRun": 50
     },
     "cftc-org-rules": {
       "status": "disabled",
@@ -60,17 +88,38 @@
     },
     "pjm-rss-news": {
       "status": "ok",
-      "lastSuccess": "2026-12-10T15:11:42Z",
+      "lastSuccess": "2026-12-11T13:44:53Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 2
+    },
+    "ercot-news-releases": {
+      "status": "ok",
+      "lastSuccess": "2026-12-11T13:44:53Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 2
+    },
+    "puct-news-releases": {
+      "status": "ok",
+      "lastSuccess": "2026-12-11T13:44:53Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 0
+    },
+    "isone-rss-news": {
+      "status": "ok",
+      "lastSuccess": "2026-12-11T13:44:53Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 2
     },
     "news-monitor": {
       "status": "ok",
-      "lastSuccess": "2026-12-10T15:11:42Z",
+      "lastSuccess": "2026-12-11T13:44:53Z",
       "lastError": "",
       "consecutiveFailures": 0,
-      "itemsLastRun": 16
+      "itemsLastRun": 20
     }
   }
 }
