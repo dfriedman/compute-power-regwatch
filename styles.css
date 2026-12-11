@@ -1,71 +1,72 @@
 :root {
-  --bg: #f7f8fa;
+  --bg: #faf9f6;
   --surface: #ffffff;
-  --surface-alt: #f1f3f6;
-  --border: #e2e6ec;
-  --border-strong: #94a3b8;
-  --text: #0f172a;
-  --text-muted: #475569;
-  --text-soft: #5c6878;
+  --surface-alt: #f2f0ea;
+  --border: #e5e2d9;
+  --border-strong: #c4bfb2;
+  --text: #18181b;
+  --text-muted: #4a4945;
+  --text-soft: #5c5b55;
   --accent: #1e40af;
   --accent-soft: #eef2ff;
-  --compute: #475569;
-  --compute-bg: #f1f5f9;
-  --power: #334155;
-  --power-bg: #f1f5f9;
-  --bridge: #44403c;
-  --bridge-bg: #f5f5f4;
-  --high: #1e293b;
-  --high-bg: #f1f5f9;
+  --compute: #4a4945;
+  --compute-bg: #f2f0ea;
+  --power: #373632;
+  --power-bg: #f2f0ea;
+  --bridge: #3f3d38;
+  --bridge-bg: #efede6;
+  --high: #18181b;
+  --high-bg: #f2f0ea;
   --verified: #166534;
   --verified-bg: #f0fdf4;
-  --ai: #475569;
-  --ai-bg: #f1f5f9;
+  --ai: #4a4945;
+  --ai-bg: #f2f0ea;
   --amber: #92400e;
-  --amber-bg: #fefce8;
+  --amber-bg: #fef9e7;
   --corrected: #1e40af;
   --corrected-bg: #eff6ff;
   --compliance: #1e40af;
   --compliance-bg: #eff6ff;
-  --mark-bg: #0f172a;
-  --mark-fg: #ffffff;
-  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --mark-bg: #18181b;
+  --mark-fg: #faf9f6;
+  --shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
   --radius: 8px;
+  --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Times, serif;
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 [data-theme="dark"] {
-  --bg: #0b1120;
-  --surface: #111827;
-  --surface-alt: #182235;
-  --border: #233046;
-  --border-strong: #475b7a;
-  --text: #f1f5f9;
-  --text-muted: #cbd5e1;
-  --text-soft: #94a3b8;
-  --accent: #60a5fa;
-  --accent-soft: rgba(96, 165, 250, 0.14);
-  --compute: #94a3b8;
-  --compute-bg: rgba(148, 163, 184, 0.14);
-  --power: #94a3b8;
-  --power-bg: rgba(148, 163, 184, 0.14);
-  --bridge: #e2e8f0;
-  --bridge-bg: rgba(148, 163, 184, 0.16);
-  --high: #94a3b8;
-  --high-bg: rgba(148, 163, 184, 0.16);
+  --bg: #111214;
+  --surface: #18191c;
+  --surface-alt: #23252a;
+  --border: #2e3138;
+  --border-strong: #4a4f59;
+  --text: #f4f3ef;
+  --text-muted: #cccac2;
+  --text-soft: #a3a19a;
+  --accent: #7aa7ff;
+  --accent-soft: rgba(122, 167, 255, 0.14);
+  --compute: #b5b3ab;
+  --compute-bg: rgba(181, 179, 171, 0.13);
+  --power: #b5b3ab;
+  --power-bg: rgba(181, 179, 171, 0.13);
+  --bridge: #e6e4dc;
+  --bridge-bg: rgba(181, 179, 171, 0.16);
+  --high: #cccac2;
+  --high-bg: rgba(181, 179, 171, 0.15);
   --verified: #86efac;
   --verified-bg: rgba(34, 197, 94, 0.16);
-  --ai: #cbd5e1;
-  --ai-bg: rgba(148, 163, 184, 0.14);
+  --ai: #cccac2;
+  --ai-bg: rgba(181, 179, 171, 0.13);
   --amber: #fcd34d;
   --amber-bg: rgba(245, 158, 11, 0.14);
   --corrected: #93c5fd;
   --corrected-bg: rgba(59, 130, 246, 0.16);
   --compliance: #93c5fd;
   --compliance-bg: rgba(59, 130, 246, 0.16);
-  --mark-bg: #f8fafc;
-  --mark-fg: #0f172a;
+  --mark-bg: #f4f3ef;
+  --mark-fg: #111214;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
@@ -148,7 +149,8 @@ p a,
 /* R1-6: Hide interactive-only bars when JS is disabled */
 .no-js .filter-bar,
 .no-js .header-actions,
-.no-js .onboarding-guide {
+.no-js .onboarding-guide,
+.no-js .briefing-band {
   display: none !important;
 }
 
@@ -160,7 +162,7 @@ p a,
 
 /* Header */
 .site-header {
-  background: var(--surface);
+  background: var(--bg);
   border-bottom: 1px solid var(--border);
 }
 
@@ -197,9 +199,11 @@ p a,
 
 .brand-title {
   margin: 0;
-  font-size: 1.22rem;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  font-family: var(--font-serif);
+  font-size: 1.42rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.18;
 }
 
 .brand-byline {
@@ -353,7 +357,7 @@ p a,
 
 /* Navigation (sticky, consolidated with live counts & freshness stamp) */
 .primary-nav {
-  background: var(--surface);
+  background: var(--bg);
   border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
@@ -845,13 +849,16 @@ select:disabled {
 
 .card-title {
   margin: 0 0 0.35rem;
-  font-size: 1rem;
-  line-height: 1.35;
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.32;
 }
 
 .card-compact .card-title {
-  font-size: 0.96rem;
-  margin-bottom: 0.25rem;
+  font-size: 1.02rem;
+  margin-bottom: 0.24rem;
 }
 
 .card-lead {
@@ -1052,7 +1059,10 @@ select:disabled {
 /* Deadlines */
 .section-heading {
   margin: 0 0 0.75rem;
-  font-size: 1.05rem;
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .deadline-card {
@@ -1177,7 +1187,8 @@ table.matrix-table {
 
 .about-card h3 {
   margin: 0 0 0.5rem;
-  font-size: 0.98rem;
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
 }
 
 .about-card p,
@@ -1663,7 +1674,8 @@ table.matrix-table {
 
 .glossary-modal-title {
   margin: 0;
-  font-size: 1rem;
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
   font-weight: 700;
   color: var(--text);
 }
@@ -1823,11 +1835,11 @@ table.matrix-table {
   }
   .nav-tabs-wrap::before {
     left: 0;
-    background: linear-gradient(to right, var(--surface), transparent);
+    background: linear-gradient(to right, var(--bg), transparent);
   }
   .nav-tabs-wrap::after {
     right: 0;
-    background: linear-gradient(to left, var(--surface), transparent);
+    background: linear-gradient(to left, var(--bg), transparent);
   }
   .nav-tab {
     padding: 0.62rem 0.75rem;
@@ -1920,5 +1932,650 @@ table.matrix-table {
     color: var(--text-soft);
     font-weight: 700;
     margin-bottom: 0.12rem;
+  }
+}
+
+/* ============================================================
+   Direction #3 — Intelligence Briefing (Hero, Timeline, Pulse,
+   Editorial Wire Rules, & Docket Stage Steppers)
+   ============================================================ */
+
+.briefing-band {
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.briefing-kicker-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.65rem;
+}
+
+.briefing-kicker {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--text-soft);
+}
+
+.briefing-kicker-note {
+  font-size: 0.76rem;
+  color: var(--text-soft);
+}
+
+/* Top 3 Signals Editorial Hero */
+.signals-section {
+  padding-top: 0.25rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.signals-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+}
+
+.signal-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding: 0.2rem 1.35rem 0.2rem 0;
+  border-right: 1px solid var(--border);
+  min-width: 0;
+}
+
+.signal-card:nth-child(2) {
+  padding-left: 1.35rem;
+}
+
+.signal-card:last-child {
+  padding-left: 1.35rem;
+  padding-right: 0;
+  border-right: none;
+}
+
+.signal-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+}
+
+.signal-agency {
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text);
+}
+
+.signal-tag {
+  color: var(--text-soft);
+}
+
+.signal-tag-urgent {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.signal-stat-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.signal-stat {
+  font-family: var(--font-serif);
+  font-size: 1.85rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.signal-stat-accent {
+  color: var(--accent);
+}
+
+.signal-stat-unit {
+  font-size: 0.76rem;
+  color: var(--text-soft);
+}
+
+.signal-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.signal-title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.signal-title-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.signal-why {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.signal-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.15rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+
+.signal-action:hover {
+  text-decoration: underline;
+}
+
+/* Framed Visual Anchor Panels (Catalyst Timeline + Activity Pulse) */
+.briefing-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.95rem 1.15rem;
+  box-shadow: var(--shadow);
+}
+
+.briefing-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.briefing-panel-sub {
+  margin: 0.15rem 0 0;
+  font-size: 0.76rem;
+  color: var(--text-soft);
+}
+
+.briefing-panel-link {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* 30-Day Catalyst Timeline Ruler */
+.catalyst-scroll {
+  overflow-x: auto;
+  padding-bottom: 0.15rem;
+}
+
+.catalyst-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--catalyst-cols, 5), minmax(135px, 1fr));
+  gap: 0.75rem;
+  min-width: 600px;
+  padding-top: 0.25rem;
+}
+
+.catalyst-rail {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  top: 0.65rem;
+  height: 2px;
+  background: var(--border);
+  pointer-events: none;
+}
+
+.catalyst-milestone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 0.12rem 0.45rem 0.4rem;
+  margin-left: -0.45rem;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--text);
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.catalyst-milestone:hover {
+  background: var(--surface-alt);
+  border-color: var(--border);
+}
+
+.catalyst-milestone.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.catalyst-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--surface);
+  margin-bottom: 0.5rem;
+  flex-shrink: 0;
+}
+
+.catalyst-dot-urgent {
+  background: var(--amber);
+}
+
+.catalyst-dot-soft {
+  background: var(--text-soft);
+}
+
+.catalyst-date {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.catalyst-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+  margin-top: 0.12rem;
+}
+
+.catalyst-agency {
+  font-size: 0.72rem;
+  color: var(--text-soft);
+  margin-top: 0.1rem;
+}
+
+/* Jurisdiction Activity Pulse */
+.pulse-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.pulse-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-align: left;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.62rem 0.72rem;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--text);
+  transition: border-color 0.14s ease, background 0.14s ease;
+  min-width: 0;
+}
+
+.pulse-card:hover {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.pulse-card.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.pulse-card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.pulse-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pulse-count {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.pulse-bar-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.pulse-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--text);
+}
+
+.pulse-card.is-active .pulse-bar-fill {
+  background: var(--accent);
+}
+
+.pulse-sub {
+  font-size: 0.72rem;
+  color: var(--text-soft);
+  line-height: 1.25;
+}
+
+/* Wire Header Row inside Filter Bar */
+.wire-header-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.45rem;
+  border-bottom: 2px solid var(--text);
+  margin-bottom: 0.15rem;
+}
+
+.wire-header-left {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.wire-heading {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  line-height: 1.15;
+}
+
+.wire-sub {
+  font-size: 0.78rem;
+  color: var(--text-soft);
+}
+
+/* Filter bar refined for Warm Paper aesthetic */
+.filter-bar {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0 0 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.search-wrap input,
+.filter-controls select {
+  background: var(--surface);
+}
+
+/* Editorial Rules Feed (The Wire — open hairline dividers, no card boxes) */
+.wire-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.wire-list .card {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 1rem 0;
+  transition: background 0.12s ease;
+}
+
+.wire-list .card.card-compact {
+  padding: 0.85rem 0;
+}
+
+.wire-list .card:last-child {
+  border-bottom: none;
+}
+
+.wire-list .card.highlight-target {
+  background: var(--accent-soft);
+  border-radius: 8px;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--accent);
+  box-shadow: none;
+}
+
+.wire-grid {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 1.1rem;
+  align-items: start;
+}
+
+.wire-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.28rem;
+  padding-top: 0.14rem;
+}
+
+.wire-date {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.wire-type {
+  font-size: 0.72rem;
+  color: var(--text-soft);
+  line-height: 1.25;
+}
+
+.wire-body {
+  min-width: 0;
+}
+
+.wire-list .card-top-line {
+  margin-bottom: 0.28rem;
+}
+
+.wire-list .card-lead {
+  border-left: none;
+  padding-left: 0;
+  margin-bottom: 0.45rem;
+  font-size: 0.86rem;
+}
+
+.wire-list .card-footer {
+  border-top: none;
+  padding-top: 0.3rem;
+}
+
+.wire-list .card-details {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.8rem 0.95rem;
+  margin: 0.55rem 0 0.45rem;
+}
+
+/* Docket 4-Stage Visual Stepper */
+.docket-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin: 0.55rem 0 0.75rem;
+  padding: 0.55rem 0.7rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.docket-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-width: 0;
+}
+
+.docket-step:not(:last-child)::after {
+  content: "";
+  flex: 1 1 8px;
+  height: 1.5px;
+  background: var(--border-strong);
+  margin-left: 0.15rem;
+}
+
+.docket-step.is-done:not(:last-child)::after {
+  background: var(--accent);
+}
+
+.docket-step-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.docket-step.is-done .docket-step-dot {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.docket-step.is-current .docket-step-dot {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.docket-step-label {
+  font-size: 0.72rem;
+  color: var(--text-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.docket-step.is-current .docket-step-label {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.docket-step.is-done .docket-step-label {
+  color: var(--text-muted);
+}
+
+/* Responsive adjustments for Briefing Band, Wire, & Steppers */
+@media (max-width: 920px) {
+  .signals-grid {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+  .signal-card,
+  .signal-card:nth-child(2),
+  .signal-card:last-child {
+    padding: 0 0 0.85rem;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .signal-card:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+  .pulse-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pulse-card:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .briefing-band {
+    margin-bottom: 1.1rem;
+    gap: 0.75rem;
+  }
+  .briefing-panel {
+    padding: 0.78rem 0.85rem;
+  }
+  .signal-stat {
+    font-size: 1.5rem;
+  }
+  .wire-sub {
+    display: none;
+  }
+  .wire-grid {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+  .wire-rail {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding-top: 0;
+  }
+  .docket-stepper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem 0.6rem;
+  }
+  .docket-step:not(:last-child)::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalyst-milestone,
+  .pulse-card {
+    transition: none;
   }
 }

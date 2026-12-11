@@ -100,12 +100,30 @@ async function runDesktopAudit(browser) {
   assert.ok(navBox && navBox.height <= 52, `Primary nav should stay strictly 1 row (height=${Math.round(navBox?.height || 0)}px)`);
   assert.ok(await page.isVisible("#sector-select"), "Expected inline Market dropdown (#sector-select)");
 
-  const firstCardBox = await page.locator("#view-container .card").first().boundingBox();
+  // Intelligence Briefing hero band (Top 3 Signals, Catalyst Timeline, Activity Pulse) above the fold
+  assert.ok(await page.isVisible("#briefing-band"), "Intelligence Briefing band should be visible on Feed");
+  const briefingBox = await page.locator("#briefing-band").boundingBox();
   assert.ok(
-    firstCardBox && firstCardBox.y < 680,
-    `Desktop first feed card should appear clearly above 800px fold (got y=${Math.round(firstCardBox?.y || 9999)})`
+    briefingBox && briefingBox.y < 520,
+    `Desktop Briefing band should appear clearly above 800px fold (got y=${Math.round(briefingBox?.y || 9999)})`
   );
-  pass("Desktop above-the-fold & single-row nav/filters", `Nav height=${Math.round(navBox.height)}px; first card at y=${Math.round(firstCardBox.y)}px`);
+  const signalCount = await page.locator("#briefing-band .signal-card").count();
+  const milestoneCount = await page.locator("#briefing-band .catalyst-milestone").count();
+  const pulseCount = await page.locator("#briefing-band .pulse-card").count();
+  assert.equal(signalCount, 3, `Expected 3 Top Signals cards, found ${signalCount}`);
+  assert.ok(milestoneCount >= 3, `Expected >= 3 Catalyst Timeline milestones, found ${milestoneCount}`);
+  assert.equal(pulseCount, 5, `Expected 5 Activity Pulse bars, found ${pulseCount}`);
+
+  // Clicking an Activity Pulse bar filters The Wire cleanly
+  await page.click('.pulse-card[data-pulse-id="ercot"]');
+  assert.equal(await page.inputValue("#agency-select"), "ERCOT,PUCT", "Clicking Texas/ERCOT Pulse should set #agency-select to ERCOT,PUCT");
+  await page.click("#reset-filters-btn");
+  assert.equal(await page.inputValue("#agency-select"), "all", "Reset should clear Pulse filter");
+
+  pass(
+    "Desktop Briefing band & single-row nav/filters",
+    `Nav height=${Math.round(navBox.height)}px; Briefing at y=${Math.round(briefingBox.y)}px (${signalCount} signals, ${milestoneCount} milestones, ${pulseCount} pulse bars)`
+  );
 
   // Verify Compact default + per-card expand + Detailed toggle
   assert.equal(await page.getAttribute("#density-compact-btn", "aria-pressed"), "true", "Compact view should be default");
@@ -177,7 +195,7 @@ async function runDesktopAudit(browser) {
   assert.ok(await page.locator(".tour-dialog").isHidden(), "Tour dialog should close after clicking Done");
   pass("Desktop 5-step Spotlight Tour", "Steps 1–4 spotlighted cleanly; Step 5 shows 4 Goal Presets");
 
-  // All 5 tabs + synchronous results-meta update
+  // All 5 tabs + synchronous results-meta update + docket stage steppers
   for (const [view, expectedMeta] of [
     ["dockets", /tracked proceedings/],
     ["deadlines", /tracked deadlines/],
@@ -187,12 +205,16 @@ async function runDesktopAudit(browser) {
   ]) {
     await page.click(`.nav-tab[data-view="${view}"]`);
     await assertNoHorizontalOverflow(page, `Desktop #${view}`);
+    if (view === "dockets") {
+      const stepperCount = await page.locator("#view-container .docket-stepper").count();
+      assert.ok(stepperCount > 0, "Expected 4-stage visual docket steppers on #dockets");
+    }
     if (expectedMeta) {
       const immediateMeta = await page.locator("#results-meta").textContent();
       assert.match(immediateMeta || "", expectedMeta, `Stale results-meta on #${view}: "${immediateMeta}"`);
     }
   }
-  pass("Desktop 5-tab navigation", "Zero overflow & synchronous counts across all views");
+  pass("Desktop 5-tab navigation & docket steppers", "Zero overflow, synchronous counts, & visual stage steppers");
 
   // Light Mode & Dark Mode axe-core accessibility audits
   await runAxeCheck(page, "Desktop Light Mode");
@@ -223,11 +245,11 @@ async function runMobileAudit(browser) {
   await page.waitForSelector("#view-container .card");
   assert.equal(consoleErrors.length, 0, `Mobile console errors: ${consoleErrors.join("; ")}`);
 
-  // First card visible above 844px fold on mobile with compact guide
-  const firstCardBox = await page.locator("#view-container .card").first().boundingBox();
+  // Briefing hero visible above 844px fold on mobile with compact guide
+  const mobileBriefingBox = await page.locator("#briefing-band").boundingBox();
   assert.ok(
-    firstCardBox && firstCardBox.y < 760,
-    `Mobile first feed card should appear above 844px fold (got y=${Math.round(firstCardBox?.y || 9999)})`
+    mobileBriefingBox && mobileBriefingBox.y < 520,
+    `Mobile Briefing band should appear above 844px fold (got y=${Math.round(mobileBriefingBox?.y || 9999)})`
   );
 
   // Single-line "Get updates" button check
@@ -243,7 +265,7 @@ async function runMobileAudit(browser) {
   await page.click('.nav-tab[data-view="feed"]');
   pass(
     "Mobile 390px layout & overflow",
-    `0px horizontal overflow on all 5 tabs; first card at y=${Math.round(firstCardBox.y)}px`
+    `0px horizontal overflow on all 5 tabs; Briefing at y=${Math.round(mobileBriefingBox.y)}px`
   );
 
   // Expand mobile Quick Guide details cleanly

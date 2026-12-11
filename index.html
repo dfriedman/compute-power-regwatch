@@ -8,7 +8,7 @@
     name="description"
     content="Tracker of US compute-derivatives (CFTC) and data-center power regulation (FERC, PJM, ERCOT, state PUCs), with dockets, deadlines and source links."
   />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#18181b" />
   <link rel="canonical" href="https://dfriedman.github.io/compute-power-regwatch/" />
   <link
     rel="icon"
@@ -47,9 +47,10 @@
   <link rel="modulepreload" href="js/render.js" />
   <link rel="modulepreload" href="js/filters.js" />
   <link rel="modulepreload" href="js/ics.js" />
+  <link rel="modulepreload" href="js/briefing.js" />
   <link rel="modulepreload" href="js/tour.js" />
   <link rel="modulepreload" href="js/glossary.js" />
-  <link rel="stylesheet" href="styles.css?v=20261211c" />
+  <link rel="stylesheet" href="styles.css?v=20261212a" />
 
   <!-- Prevent dark-mode flash and flip no-js class before first paint -->
   <script>
@@ -241,7 +242,20 @@
 
     <section id="onboarding-guide" class="onboarding-guide hidden" aria-label="Site orientation guide"></section>
 
+    <section id="briefing-band" class="briefing-band hidden" aria-label="Weekly regulatory briefing"></section>
+
     <section id="filter-bar" class="filter-bar" aria-label="Filters">
+      <div id="wire-header-row" class="wire-header-row">
+        <div class="wire-header-left">
+          <h2 class="wire-heading">The Wire</h2>
+          <span class="wire-sub">Chronological regulatory filings &amp; secondary coverage</span>
+        </div>
+        <a class="meta-freshness" id="kpi-freshness" href="#about" title="View sources, methodology, and collector health">
+          <span>Latest: <strong id="stat-latest">2026-12-10</strong></span>
+          <span class="nav-freshness-sep hidden" id="kpi-checked-sep" aria-hidden="true">·</span>
+          <span class="hidden" id="kpi-checked-wrap">Checked <span id="stat-checked">—</span></span>
+        </a>
+      </div>
       <div class="filter-row">
         <div class="search-row">
           <div class="search-wrap">
@@ -310,11 +324,6 @@
             <button id="density-detailed-btn" class="density-btn" type="button" aria-pressed="false">Detailed</button>
           </div>
         </div>
-        <a class="meta-freshness" id="kpi-freshness" href="#about" title="View sources, methodology, and collector health">
-          <span>Latest: <strong id="stat-latest">2026-12-10</strong></span>
-          <span class="nav-freshness-sep hidden" id="kpi-checked-sep" aria-hidden="true">·</span>
-          <span class="hidden" id="kpi-checked-wrap">Checked <span id="stat-checked">—</span></span>
-        </a>
       </div>
     </section>
 

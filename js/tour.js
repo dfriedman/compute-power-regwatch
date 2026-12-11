@@ -85,8 +85,8 @@ const SPOTLIGHT_STOPS = [
     id: "card",
     selector: "#view-container .card",
     requiresFeed: true,
-    title: "Reading a card & source labels",
-    body: "Each card links directly to its source. Badges flag Automated summary / AI summary entries and distinguish Secondary news coverage from official filings. Click the Docket link on a card to open the full case history.",
+    title: "Reading a wire entry & source labels",
+    body: "Each entry links directly to its source. Click Details to expand the full summary and takeaways, or click the Docket link to open the full case history. Badges distinguish Automated summary / AI summary entries and Secondary news coverage from official filings.",
   },
   {
     id: "updates",

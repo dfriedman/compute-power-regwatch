@@ -1,0 +1,417 @@
+/**
+ * Direction #3 ("Intelligence Briefing") visual anchors:
+ * 1. Top 3 Signals This Week (auto-selected from primary high-impact filings, optional featured pin)
+ * 2. Upcoming Catalyst Timeline (interactive horizontal milestone ruler)
+ * 3. Jurisdiction Activity Pulse (live clickable concentration bars)
+ *
+ * Strictly XSS-safe (createElement / textContent only).
+ */
+
+import { isPrimaryDomain } from "./filters.js";
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  return node;
+}
+
+function daysBetweenIso(fromIso, toIso) {
+  if (!fromIso || !toIso) return null;
+  const [y1, m1, d1] = fromIso.slice(0, 10).split("-").map(Number);
+  const [y2, m2, d2] = toIso.slice(0, 10).split("-").map(Number);
+  if (!y1 || !y2) return null;
+  return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
+}
+
+function formatShortDate(isoDate) {
+  if (!isoDate) return "—";
+  try {
+    const [y, m, d] = isoDate.slice(0, 10).split("-").map(Number);
+    return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(
+      new Date(Date.UTC(y, m - 1, d))
+    );
+  } catch {
+    return isoDate.slice(0, 10);
+  }
+}
+
+function shortDeadlineAction(dl) {
+  const t = (dl.title || "").toLowerCase();
+  if (t.includes("comment")) return "comments due";
+  if (t.includes("bidding") || t.includes("closes")) return "window closes";
+  if (t.includes("results")) return "results due";
+  if (t.includes("review")) return "review deadline";
+  if (t.includes("takes effect") || t.includes("effective")) return "effective date";
+  if (t.includes("meeting")) return "public meeting";
+  if (t.includes("answer")) return "answers due";
+  return (dl.deadlineType || "deadline").toLowerCase();
+}
+
+function truncateText(text, maxLen) {
+  const clean = (text || "").trim();
+  if (clean.length <= maxLen) return clean;
+  return clean.slice(0, maxLen - 1).replace(/\s+\S*$/, "") + "…";
+}
+
+function extractSignalStat(ev, linkedDeadline, todayIso) {
+  const combined = `${ev.title || ""} ${ev.whyItMatters || ""} ${ev.summary || ""}`;
+
+  // 1. If a hard deadline on this docket is imminent (<= 14 days), lead with that catalyst date
+  if (linkedDeadline) {
+    const dLeft = daysBetweenIso(todayIso, linkedDeadline.date);
+    if (dLeft !== null && dLeft >= 0 && dLeft <= 14) {
+      return {
+        stat: formatShortDate(linkedDeadline.date),
+        unit: shortDeadlineAction(linkedDeadline),
+        tag: dLeft === 0 ? "Due today" : `Due in ${dLeft}d`,
+        urgent: dLeft <= 10,
+        accent: false,
+      };
+    }
+  }
+
+  // 2. Pull a grounded headline figure directly from the filing text
+  const gwMatch = combined.match(/\b(\d[\d,.]*\s*GW)\b/i);
+  if (gwMatch) {
+    return {
+      stat: gwMatch[1].replace(/\s+/g, " "),
+      unit: combined.toLowerCase().includes("cleared") ? "cleared capacity" : "load volume",
+      tag: `${formatShortDate(ev.publishedDate)}${ev.crossMarket ? " · Bridge" : ""}`,
+      urgent: false,
+      accent: true,
+    };
+  }
+
+  const priceMatch = combined.match(/(\$\d[\d,.]*)\s*\/\s*(MW-day|MWh)/i);
+  if (priceMatch) {
+    return {
+      stat: priceMatch[1],
+      unit: `/${priceMatch[2]}`,
+      tag: `${formatShortDate(ev.publishedDate)} · ${ev.eventType}`,
+      urgent: false,
+      accent: true,
+    };
+  }
+
+  // 3. Upcoming deadline within 35 days (e.g. Jan 8 NYMEX review)
+  if (linkedDeadline) {
+    const dLeft = daysBetweenIso(todayIso, linkedDeadline.date);
+    if (dLeft !== null && dLeft >= 0 && dLeft <= 35) {
+      return {
+        stat: formatShortDate(linkedDeadline.date),
+        unit: shortDeadlineAction(linkedDeadline),
+        tag: `In ${dLeft}d`,
+        urgent: false,
+        accent: true,
+      };
+    }
+  }
+
+  const mwMatch = combined.match(/\b(\d[\d,.]*\s*MW\+?)\b/i);
+  if (mwMatch) {
+    return {
+      stat: mwMatch[1].replace(/\s+/g, " "),
+      unit: "threshold",
+      tag: `${formatShortDate(ev.publishedDate)}${ev.crossMarket ? " · Bridge" : ""}`,
+      urgent: false,
+      accent: false,
+    };
+  }
+
+  return {
+    stat: formatShortDate(ev.publishedDate),
+    unit: ev.eventType || "Primary filing",
+    tag: ev.crossMarket ? "Compute × Power" : ev.jurisdiction || "",
+    urgent: false,
+    accent: false,
+  };
+}
+
+function selectTopSignals(events, deadlines, schema, todayIso) {
+  const upcomingByDocket = new Map();
+  for (const dl of deadlines || []) {
+    if (dl.status !== "upcoming" && dl.status !== "extended") continue;
+    if (!dl.date || dl.date < todayIso) continue;
+    if (!dl.docketId) continue;
+    const prev = upcomingByDocket.get(dl.docketId);
+    if (!prev || dl.date < prev.date) {
+      upcomingByDocket.set(dl.docketId, dl);
+    }
+  }
+
+  const scored = [];
+  for (const ev of events || []) {
+    if (ev.status === "superseded") continue;
+    if (!isPrimaryDomain(ev.sourceUrl, schema)) continue;
+
+    const age = daysBetweenIso(ev.publishedDate, todayIso);
+    const linkedDl = ev.docketId ? upcomingByDocket.get(ev.docketId) || null : null;
+    const dlDays = linkedDl ? daysBetweenIso(todayIso, linkedDl.date) : null;
+
+    let score = 0;
+    if (ev.featured === true) score += 1000;
+    if (age !== null && age <= 7) score += 34;
+    else if (age !== null && age <= 21) score += 22;
+    else if (age !== null && age <= 45) score += 12;
+    if (dlDays !== null && dlDays >= 0 && dlDays <= 21) score += 36;
+    else if (dlDays !== null && dlDays > 21 && dlDays <= 35) score += 24;
+    if (ev.impact === "high") score += 25;
+    if (ev.crossMarket) score += 12;
+    score += Math.round((Number(ev.relevanceScore) || 0) / 10);
+
+    scored.push({ ev, linkedDl, score });
+  }
+
+  scored.sort((a, b) => b.score - a.score || b.ev.publishedDate.localeCompare(a.ev.publishedDate));
+
+  const picked = [];
+  const usedAgencies = new Set();
+  for (const item of scored) {
+    if (picked.length >= 3) break;
+    if (usedAgencies.has(item.ev.agency) && scored.length >= 4) continue;
+    usedAgencies.add(item.ev.agency);
+    picked.push(item);
+  }
+  for (const item of scored) {
+    if (picked.length >= 3) break;
+    if (!picked.includes(item)) picked.push(item);
+  }
+  return picked;
+}
+
+export const PULSE_BUCKETS = [
+  {
+    id: "compute",
+    label: "CFTC / DCMs",
+    sub: "GPU futures & Reg 40.3",
+    matchEvent: (ev) => ev.sector === "compute",
+    filterPatch: { sector: "compute", agency: "all" },
+    isActive: (f) => f.sector === "compute" && f.agency === "all",
+  },
+  {
+    id: "ferc-nerc",
+    label: "FERC / NERC",
+    sub: "CLO, co-location & grid",
+    matchEvent: (ev) => ev.agency === "FERC" || ev.agency === "NERC" || ev.agency === "DOE",
+    filterPatch: { sector: "all", agency: "FERC,NERC,DOE" },
+    isActive: (f) => f.agency === "FERC,NERC,DOE",
+  },
+  {
+    id: "pjm",
+    label: "PJM",
+    sub: "BRA auction & IRAS",
+    matchEvent: (ev) => ev.agency === "PJM",
+    filterPatch: { sector: "all", agency: "PJM" },
+    isActive: (f) => f.agency === "PJM",
+  },
+  {
+    id: "ercot",
+    label: "Texas / ERCOT",
+    sub: "SB 6 & Batch Zero",
+    matchEvent: (ev) => ev.agency === "ERCOT" || ev.agency === "PUCT",
+    filterPatch: { sector: "all", agency: "ERCOT,PUCT" },
+    isActive: (f) => f.agency === "ERCOT,PUCT",
+  },
+  {
+    id: "state-pucs",
+    label: "State PUCs",
+    sub: "VA, OH, GA, PA, IN",
+    matchEvent: (ev) => ["VA SCC", "PUCO", "GA PSC", "PA PUC", "IN IURC"].includes(ev.agency),
+    filterPatch: { sector: "all", agency: "VA SCC,PUCO,GA PSC,PA PUC,IN IURC" },
+    isActive: (f) => f.agency === "VA SCC,PUCO,GA PSC,PA PUC,IN IURC",
+  },
+];
+
+export function renderBriefingBand(container, {
+  events,
+  deadlines,
+  schema,
+  filters,
+  onSelectEvent,
+  onApplyFilter,
+  onViewDeadlines,
+}) {
+  if (!container) return;
+  container.replaceChildren();
+  const todayIso = new Date().toISOString().slice(0, 10);
+
+  // 1. TOP 3 SIGNALS HERO BAND
+  const topSignals = selectTopSignals(events, deadlines, schema, todayIso);
+  if (topSignals.length) {
+    const signalsSec = el("div", "signals-section");
+    const kickerRow = el("div", "briefing-kicker-row");
+    kickerRow.appendChild(el("h2", "briefing-kicker", "Top Signals This Week"));
+    kickerRow.appendChild(el("span", "briefing-kicker-note", "Auto-selected from primary agency & exchange filings"));
+    signalsSec.appendChild(kickerRow);
+
+    const grid = el("div", "signals-grid");
+    for (const { ev, linkedDl } of topSignals) {
+      const info = extractSignalStat(ev, linkedDl, todayIso);
+      const card = el("article", "signal-card");
+
+      const top = el("div");
+      const meta = el("div", "signal-meta");
+      meta.appendChild(el("span", "signal-agency", ev.agency));
+      meta.appendChild(el("span", info.urgent ? "signal-tag signal-tag-urgent" : "signal-tag", info.tag));
+      top.appendChild(meta);
+
+      const statRow = el("div", "signal-stat-row");
+      statRow.appendChild(el("span", info.accent ? "signal-stat signal-stat-accent" : "signal-stat", info.stat));
+      statRow.appendChild(el("span", "signal-stat-unit", info.unit));
+      top.appendChild(statRow);
+
+      const h3 = el("h3", "signal-title");
+      const titleLink = el("a", "signal-title-link", truncateText(ev.title, 96));
+      titleLink.href = `#feed/${encodeURIComponent(ev.id)}`;
+      titleLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        onSelectEvent(ev.id);
+      });
+      h3.appendChild(titleLink);
+      top.appendChild(h3);
+
+      const whyText = ev.whyItMatters || ev.summary || "";
+      if (whyText) {
+        top.appendChild(el("p", "signal-why", truncateText(whyText, 138)));
+      }
+      card.appendChild(top);
+
+      const jumpBtn = el("button", "signal-action", `Read in wire →`);
+      jumpBtn.type = "button";
+      jumpBtn.addEventListener("click", () => onSelectEvent(ev.id));
+      card.appendChild(jumpBtn);
+
+      grid.appendChild(card);
+    }
+    signalsSec.appendChild(grid);
+    container.appendChild(signalsSec);
+  }
+
+  // 2. NEXT UPCOMING CATALYSTS TIMELINE
+  const upcoming = (deadlines || [])
+    .filter((d) => (d.status === "upcoming" || d.status === "extended") && d.date >= todayIso)
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  if (upcoming.length) {
+    const shown = upcoming.slice(0, 5);
+    const panel = el("div", "briefing-panel catalyst-panel");
+
+    const head = el("div", "briefing-panel-head");
+    const headLeft = el("div");
+    headLeft.appendChild(el("h2", "briefing-kicker", "Upcoming Catalysts — Next Milestones"));
+    headLeft.appendChild(el("p", "briefing-panel-sub", "Click any milestone to filter The Wire by agency"));
+    head.appendChild(headLeft);
+
+    const headLinks = el("div", "card-links");
+    const allDlLink = el("a", "briefing-panel-link", `All ${upcoming.length} deadlines →`);
+    allDlLink.href = "#deadlines";
+    allDlLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      onViewDeadlines();
+    });
+    const icsLink = el("a", "briefing-panel-link", "Calendar (.ics)");
+    icsLink.href = "webcal://dfriedman.github.io/compute-power-regwatch/feeds/deadlines.ics";
+    headLinks.append(allDlLink, icsLink);
+    head.appendChild(headLinks);
+    panel.appendChild(head);
+
+    const scrollWrap = el("div", "catalyst-scroll");
+    const track = el("div", "catalyst-track");
+    track.style.setProperty("--catalyst-cols", String(shown.length));
+    track.appendChild(el("div", "catalyst-rail"));
+
+    for (const dl of shown) {
+      const dLeft = daysBetweenIso(todayIso, dl.date);
+      const isUrgent = dl.dateCertainty === "hard" && dLeft !== null && dLeft <= 10;
+      const isSoft = dl.dateCertainty !== "hard";
+      const isActive = filters.agency === dl.agency;
+
+      const btn = el("button", `catalyst-milestone${isActive ? " is-active" : ""}`);
+      btn.type = "button";
+      btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+      btn.title = `${dl.date} · ${dl.agency}: ${dl.title}`;
+
+      const dotCls = isUrgent ? "catalyst-dot catalyst-dot-urgent" : isSoft ? "catalyst-dot catalyst-dot-soft" : "catalyst-dot";
+      btn.appendChild(el("span", dotCls));
+      btn.appendChild(el("span", "catalyst-date", `${formatShortDate(dl.date)}${dLeft !== null && dLeft <= 14 ? ` (${dLeft}d)` : ""}`));
+      btn.appendChild(el("span", "catalyst-title", truncateText(dl.title, 44)));
+      btn.appendChild(el("span", "catalyst-agency", `${dl.agency} · ${dl.deadlineType}`));
+
+      btn.addEventListener("click", () => {
+        if (filters.agency === dl.agency) {
+          onApplyFilter({ agency: "all", sector: "all" });
+        } else {
+          onApplyFilter({ agency: dl.agency, sector: "all" });
+        }
+      });
+
+      track.appendChild(btn);
+    }
+
+    scrollWrap.appendChild(track);
+    panel.appendChild(scrollWrap);
+    container.appendChild(panel);
+  }
+
+  // 3. JURISDICTION ACTIVITY PULSE
+  if (events && events.length) {
+    const counts = PULSE_BUCKETS.map((b) => ({
+      bucket: b,
+      count: events.filter(b.matchEvent).length,
+    }));
+    const maxCount = Math.max(1, ...counts.map((c) => c.count));
+
+    const panel = el("div", "briefing-panel pulse-panel");
+    const head = el("div", "briefing-panel-head");
+    const headLeft = el("div");
+    headLeft.appendChild(el("h2", "briefing-kicker", "Where Regulatory Activity Is Concentrated"));
+    headLeft.appendChild(el("p", "briefing-panel-sub", "Tracked developments by market & jurisdiction — click to filter The Wire"));
+    head.appendChild(headLeft);
+
+    const anyPulseActive = PULSE_BUCKETS.some((b) => b.isActive(filters));
+    if (anyPulseActive) {
+      const clearBtn = el("button", "btn btn-subtle btn-sm", "Clear region filter");
+      clearBtn.type = "button";
+      clearBtn.addEventListener("click", () => onApplyFilter({ sector: "all", agency: "all" }));
+      head.appendChild(clearBtn);
+    }
+    panel.appendChild(head);
+
+    const grid = el("div", "pulse-grid");
+    for (const { bucket, count } of counts) {
+      const active = bucket.isActive(filters);
+      const card = el("button", `pulse-card${active ? " is-active" : ""}`);
+      card.type = "button";
+      card.dataset.pulseId = bucket.id;
+      card.setAttribute("aria-pressed", active ? "true" : "false");
+
+      const topRow = el("div", "pulse-card-top");
+      topRow.appendChild(el("span", "pulse-label", bucket.label));
+      topRow.appendChild(el("span", "pulse-count", String(count)));
+      card.appendChild(topRow);
+
+      const barTrack = el("div", "pulse-bar-track");
+      barTrack.setAttribute("aria-hidden", "true");
+      const barFill = el("div", "pulse-bar-fill");
+      barFill.style.width = `${Math.max(10, Math.round((count / maxCount) * 100))}%`;
+      barTrack.appendChild(barFill);
+      card.appendChild(barTrack);
+
+      card.appendChild(el("span", "pulse-sub", bucket.sub));
+
+      card.addEventListener("click", () => {
+        if (active) {
+          onApplyFilter({ sector: "all", agency: "all" });
+        } else {
+          onApplyFilter(bucket.filterPatch);
+        }
+      });
+
+      grid.appendChild(card);
+    }
+
+    panel.appendChild(grid);
+    container.appendChild(panel);
+  }
+}

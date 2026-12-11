@@ -39,6 +39,15 @@ export function matchesSearch(haystackParts, query) {
   return q.split(/\s+/).every((token) => combined.includes(token));
 }
 
+function matchesAgencyFilter(recordAgency, filterAgency) {
+  if (!filterAgency || filterAgency === "all") return true;
+  if (filterAgency.includes(",")) {
+    const allowed = filterAgency.split(",").map((s) => s.trim());
+    return allowed.includes(recordAgency);
+  }
+  return recordAgency === filterAgency;
+}
+
 export function filterEvents(events, docketsById, filters, schema) {
   return events.filter((ev) => {
     if (filters.onlyNew && filters.lastVisitIso && (!ev.firstSeen || ev.firstSeen <= filters.lastVisitIso)) {
@@ -48,7 +57,7 @@ export function filterEvents(events, docketsById, filters, schema) {
     if (filters.sector === "compute" && ev.sector !== "compute") return false;
     if (filters.sector === "power" && ev.sector !== "power") return false;
     if (filters.sector === "bridge" && !ev.crossMarket) return false;
-    if (filters.agency !== "all" && ev.agency !== filters.agency) return false;
+    if (!matchesAgencyFilter(ev.agency, filters.agency)) return false;
     if (filters.impact !== "all" && ev.impact !== filters.impact) return false;
 
     const docket = ev.docketId ? docketsById.get(ev.docketId) : null;
@@ -79,7 +88,7 @@ export function filterDockets(dockets, filters, schema) {
     if (filters.sector === "compute" && d.sector !== "compute") return false;
     if (filters.sector === "power" && d.sector !== "power") return false;
     if (filters.sector === "bridge" && !d.crossMarket) return false;
-    if (filters.agency !== "all" && d.agency !== filters.agency) return false;
+    if (!matchesAgencyFilter(d.agency, filters.agency)) return false;
     if (filters.impact !== "all" && d.significance !== filters.impact) return false;
 
     return matchesSearch(
@@ -105,7 +114,7 @@ export function filterDeadlines(deadlines, filters, schema) {
     if (filters.primaryOnly && !isPrimaryDomain(dl.sourceUrl, schema)) return false;
     if (filters.sector === "compute" && dl.sector !== "compute") return false;
     if (filters.sector === "power" && dl.sector !== "power") return false;
-    if (filters.agency !== "all" && dl.agency !== filters.agency) return false;
+    if (!matchesAgencyFilter(dl.agency, filters.agency)) return false;
 
     return matchesSearch([dl.title, dl.agency, dl.deadlineType, dl.notes, dl.date, dl.documentId], filters.query);
   });

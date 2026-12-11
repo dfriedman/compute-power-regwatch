@@ -15,6 +15,7 @@ import {
   renderMatrixView,
   renderSkeletons,
 } from "./render.js";
+import { renderBriefingBand } from "./briefing.js";
 import { initOnboarding } from "./tour.js";
 import { initGlossary } from "./glossary.js";
 
@@ -130,31 +131,14 @@ function syncFilterInputsFromState() {
   if (sectorSelect) sectorSelect.value = state.filters.sector;
   if (agencySelect) agencySelect.value = state.filters.agency;
   if (impactSelect) impactSelect.value = state.filters.impact;
+
   const compactBtn = document.getElementById("density-compact-btn");
   const detailedBtn = document.getElementById("density-detailed-btn");
-  const syncDensityButtons = () => {
-    const isCompact = state.density !== "detailed";
-    compactBtn?.classList.toggle("active", isCompact);
-    compactBtn?.setAttribute("aria-pressed", isCompact ? "true" : "false");
-    detailedBtn?.classList.toggle("active", !isCompact);
-    detailedBtn?.setAttribute("aria-pressed", !isCompact ? "true" : "false");
-  };
-  state.density = safeStorageGet("cprw-feed-density") === "detailed" ? "detailed" : "compact";
-  syncDensityButtons();
-  compactBtn?.addEventListener("click", () => {
-    if (state.density === "compact") return;
-    state.density = "compact";
-    safeStorageSet("cprw-feed-density", "compact");
-    syncDensityButtons();
-    render();
-  });
-  detailedBtn?.addEventListener("click", () => {
-    if (state.density === "detailed") return;
-    state.density = "detailed";
-    safeStorageSet("cprw-feed-density", "detailed");
-    syncDensityButtons();
-    render();
-  });
+  const isCompact = state.density !== "detailed";
+  compactBtn?.classList.toggle("active", isCompact);
+  compactBtn?.setAttribute("aria-pressed", isCompact ? "true" : "false");
+  detailedBtn?.classList.toggle("active", !isCompact);
+  detailedBtn?.setAttribute("aria-pressed", !isCompact ? "true" : "false");
 
   const primaryBtn = document.getElementById("primary-only-btn");
   if (primaryBtn) {
@@ -389,14 +373,35 @@ function populateStatsAndAgencies() {
   allOpt.value = "all";
   allOpt.textContent = "All Agencies";
   select.appendChild(allOpt);
+
+  const groupPresets = [
+    { value: "FERC,NERC,DOE", label: "FERC / NERC / DOE (Federal Grid)" },
+    { value: "ERCOT,PUCT", label: "Texas (ERCOT & PUCT)" },
+    { value: "VA SCC,PUCO,GA PSC,PA PUC,IN IURC", label: "State PUCs (VA, OH, GA, PA, IN)" },
+  ];
+  const optGroup = document.createElement("optgroup");
+  optGroup.label = "Market Groups";
+  for (const gp of groupPresets) {
+    const opt = document.createElement("option");
+    opt.value = gp.value;
+    opt.textContent = gp.label;
+    optGroup.appendChild(opt);
+  }
+  select.appendChild(optGroup);
+
+  const indivGroup = document.createElement("optgroup");
+  indivGroup.label = "Individual Agencies";
   for (const agency of agencies) {
     const opt = document.createElement("option");
     opt.value = agency;
     const info = state.data.agenciesById.get(agency);
     opt.textContent = info ? `${agency} — ${info.name}` : agency;
-    select.appendChild(opt);
+    indivGroup.appendChild(opt);
   }
-  select.value = agencies.includes(curVal) ? curVal : "all";
+  select.appendChild(indivGroup);
+
+  const validValues = new Set(["all", ...agencies, ...groupPresets.map((g) => g.value)]);
+  select.value = validValues.has(curVal) ? curVal : "all";
 }
 
 function initNewSinceLastVisit() {
@@ -466,6 +471,16 @@ function syncNavAndDisabledControls() {
   const hideFilters = state.view === "matrix" || state.view === "about";
   filterBar.classList.toggle("hidden", hideFilters);
 
+  const briefingBand = document.getElementById("briefing-band");
+  if (briefingBand) {
+    briefingBand.classList.toggle("hidden", state.view !== "feed" || !state.loaded.events);
+  }
+
+  const wireHeaderRow = document.getElementById("wire-header-row");
+  if (wireHeaderRow) {
+    wireHeaderRow.classList.toggle("hidden", state.view !== "feed");
+  }
+
   const densityToggle = document.getElementById("density-toggle");
   if (densityToggle) {
     densityToggle.classList.toggle("hidden", state.view !== "feed");
@@ -517,6 +532,48 @@ function render() {
       );
       return;
     }
+
+    const briefingBand = document.getElementById("briefing-band");
+    renderBriefingBand(briefingBand, {
+      events: state.data.events,
+      deadlines: state.data.deadlines,
+      schema: state.data.schema,
+      filters: state.filters,
+      onSelectEvent: (eventId) => {
+        state.view = "feed";
+        state.focusEventId = eventId;
+        state.focusDocketId = null;
+        state.page = 1;
+        state.filters = { query: "", sector: "all", agency: "all", impact: "all", onlyNew: false, primaryOnly: false };
+        syncFilterInputsFromState();
+        history.replaceState(null, "", `#feed/${encodeURIComponent(eventId)}`);
+        render();
+      },
+      onApplyFilter: (patch) => {
+        state.view = "feed";
+        state.focusEventId = null;
+        state.focusDocketId = null;
+        state.page = 1;
+        if (patch.sector !== undefined) state.filters.sector = patch.sector;
+        if (patch.agency !== undefined) state.filters.agency = patch.agency;
+        onboardingController?.clearActivePreset();
+        syncFilterInputsFromState();
+        writeFiltersToHash();
+        render();
+        const anchor = document.getElementById("filter-bar");
+        if (anchor) anchor.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+      },
+      onViewDeadlines: () => {
+        state.view = "deadlines";
+        state.focusDocketId = null;
+        state.focusEventId = null;
+        state.page = 1;
+        writeFiltersToHash();
+        render();
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      },
+    });
+
     const filtered = filterEvents(
       state.data.events,
       state.data.docketsById,

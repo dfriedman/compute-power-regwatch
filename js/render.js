@@ -201,7 +201,7 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
   const slice = events.slice((page - 1) * pageSize, page * pageSize);
 
   const compactMode = (options.density || "compact") === "compact";
-  const list = el("div", compactMode ? "card-list card-list-compact" : "card-list");
+  const list = el("div", compactMode ? "wire-list card-list-compact" : "wire-list");
   for (const ev of slice) {
     const isFocused = options.focusEventId && ev.id === options.focusEventId;
     const isCompactCard = compactMode && !isFocused;
@@ -213,9 +213,20 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
     card.id = `event-${ev.id}`;
     if (isFocused) card.setAttribute("tabindex", "-1");
 
+    const grid = el("div", "wire-grid");
+
+    // Left editorial rail: date, agency, event type
+    const rail = el("div", "wire-rail");
+    rail.appendChild(el("span", "wire-date", ev.publishedDate));
+    rail.appendChild(agencyBadge(ev.agency, options.agenciesById));
+    rail.appendChild(el("span", "wire-type", ev.eventType));
+    grid.appendChild(rail);
+
+    // Right editorial body
+    const body = el("div", "wire-body");
+
     const topLine = el("div", "card-top-line");
     const leftMeta = el("div", "badge-row");
-    leftMeta.appendChild(agencyBadge(ev.agency, options.agenciesById));
     leftMeta.appendChild(sectorIndicator(ev.sector));
     if (ev.crossMarket) leftMeta.appendChild(el("span", "badge badge-bridge", "Cross-Market Bridge"));
     if (options.showNewMarks && options.lastVisitIso && ev.firstSeen && ev.firstSeen > options.lastVisitIso) {
@@ -225,10 +236,9 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
       leftMeta.appendChild(el("span", "badge badge-corrected", `Corrected ${ev.updatedAt || ev.publishedDate}`));
     }
     topLine.appendChild(leftMeta);
-    topLine.appendChild(el("span", "date-stamp", `${ev.publishedDate} · ${ev.eventType}`));
-    card.appendChild(topLine);
+    body.appendChild(topLine);
 
-    card.appendChild(el("h3", "card-title", ev.title));
+    body.appendChild(el("h3", "card-title", ev.title));
     const seenTerms = new Set();
 
     const leadText = ev.whyItMatters || ev.summary || "";
@@ -238,7 +248,7 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
         leadP.appendChild(el("span", "callout-label", "Why it matters:"));
       }
       appendWithGlossary(leadP, leadText, seenTerms);
-      card.appendChild(leadP);
+      body.appendChild(leadP);
     }
 
     const detailsWrap = el("div", isCompactCard ? "card-details hidden" : "card-details");
@@ -285,7 +295,7 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
 
     const hasDetails = detailsWrap.childElementCount > 0;
     if (hasDetails) {
-      card.appendChild(detailsWrap);
+      body.appendChild(detailsWrap);
     }
 
     const footer = el("div", "card-footer");
@@ -322,7 +332,9 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
     links.appendChild(buildSourceLinkGroup(ev.sourceUrl, ev.sourceName, ev.documentId, schema));
     footer.appendChild(links);
 
-    card.appendChild(footer);
+    body.appendChild(footer);
+    grid.appendChild(body);
+    card.appendChild(grid);
     list.appendChild(card);
   }
   frag.appendChild(list);
@@ -342,6 +354,72 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
   }
 
   return frag;
+}
+
+const DOCKET_STAGES = [
+  "Filed / Opened",
+  "Review / Comment",
+  "Order / Compliance",
+  "Effective / Live",
+];
+
+function docketStageIndex(statusText) {
+  const low = (statusText || "").toLowerCase();
+  if (
+    low.includes("live") ||
+    low.includes("effective") ||
+    low.includes("adopted") ||
+    low.includes("final order") ||
+    low.includes("approved") ||
+    low.includes("enacted") ||
+    low.includes("enforcement")
+  ) {
+    return 3;
+  }
+  if (
+    low.includes("compliance") ||
+    low.includes("implementation") ||
+    low.includes("suspended") ||
+    low.includes("appeal") ||
+    low.includes("rehearing") ||
+    low.includes("accepted") ||
+    low.includes("rejected") ||
+    low.includes("audit")
+  ) {
+    return 2;
+  }
+  if (
+    low.includes("pending") ||
+    low.includes("comment") ||
+    low.includes("review") ||
+    low.includes("extended") ||
+    low.includes("rulemaking") ||
+    low.includes("inquiry") ||
+    low.includes("active") ||
+    low.includes("scheduled") ||
+    low.includes("open")
+  ) {
+    return 1;
+  }
+  return 0;
+}
+
+function renderDocketStepper(statusText) {
+  const activeIdx = docketStageIndex(statusText);
+  const track = el("div", "docket-stepper");
+  track.setAttribute("role", "group");
+  track.setAttribute(
+    "aria-label",
+    `Proceeding stage: ${DOCKET_STAGES[activeIdx]} (step ${activeIdx + 1} of ${DOCKET_STAGES.length})`
+  );
+  DOCKET_STAGES.forEach((label, idx) => {
+    const cls = idx < activeIdx ? "docket-step is-done" : idx === activeIdx ? "docket-step is-current" : "docket-step";
+    const step = el("div", cls);
+    step.appendChild(el("span", "docket-step-dot"));
+    step.appendChild(el("span", "docket-step-label", label));
+    track.appendChild(step);
+  });
+  return track;
 }
 
 /**
@@ -394,6 +472,7 @@ export function renderDocketsView(dockets, events, schema, meta, agenciesById, f
 
     const docketSeen = new Set();
     card.appendChild(el("h3", "card-title", d.title));
+    card.appendChild(renderDocketStepper(d.status));
     const docketSummary = el("p", "card-summary");
     appendWithGlossary(docketSummary, d.summary, docketSeen);
     card.appendChild(docketSummary);
