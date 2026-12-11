@@ -416,8 +416,12 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             for raw_line in ics_bytes.split(b"\r\n")[:-1]:
                 self.assertLessEqual(len(raw_line), 75)
 
-            digest_path = build_weekly_digest(data_dir=tdir, out_dir=tdir / "digests")
+            digest_path = build_weekly_digest(data_dir=tdir, out_dir=tdir / "digests", reference_date=now)
             self.assertTrue(digest_path.exists())
+            digest_text = digest_path.read_text(encoding="utf-8")
+            self.assertIn("## Primary Filings & Agency Actions", digest_text)
+            self.assertIn("## In the News", digest_text)
+            self.assertIn("PJM 2029/30 Base Residual Auction", digest_text)
             self.assertEqual(meta["launchDate"], "2026-12-10")
 
 
