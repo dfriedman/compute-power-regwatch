@@ -4,55 +4,36 @@
     {
       "id": "evt-2026-12-10-tx-ercot-audit-scheduled",
       "docketId": "tx-exec-data-center-audit-tceq",
-      "title": "ERCOT Scheduled to File Large-Load Audit Reports with PUCT",
+      "title": "ERCOT Publishes Data Center Impact Report and Batch Zero Eligibility Audit (234 of 252 Cleared)",
       "publishedDate": "2026-12-10",
       "updatedAt": "2026-12-11",
       "firstSeen": "2026-12-10T00:00:00Z",
       "ingestedAt": "2026-12-10T00:00:00Z",
       "status": "active",
-      "agency": "ERCOT/PUCT",
+      "agency": "ERCOT",
       "jurisdiction": "Texas / ERCOT",
       "sector": "power",
-      "crossMarket": false,
-      "eventType": "Agency Notice",
-      "impact": "medium",
-      "summary": "ERCOT was scheduled to file its large-load audit reports with the PUCT on Dec 10, 2026 ahead of a Dec 17 PUCT open meeting discussion.",
+      "crossMarket": true,
+      "eventType": "Press Release",
+      "impact": "high",
+      "summary": "On Dec 10, 2026, ERCOT published its Data Center State and Community Impact Report and Batch Zero Eligibility Verification Report in response to Governor Abbott's Aug 3 directive. Of 252 proposed large-load facilities (166,798 MW total peak demand) in Batch Zero, 234 (155,555 MW) met eligibility criteria to proceed while 18 (~11.2 GW) were disqualified.",
       "keyTakeaways": [
-        "Follows Governor Abbott's Aug 3, 2026 directive ordering a PUCT/ERCOT audit of Texas large-load requests.",
-        "Confirmation of the Dec 10 filing and direct PUCT filing link remain pending verification."
+        "Batch Zero audit cleared 234 of 252 large-load (75 MW+) facilities totaling 155,555 MW out of 166,798 MW; non-qualifying projects are disqualified from Batch Zero.",
+        "The Data Center State and Community Impact Report analyzes nearly 56,000 data points from developers of 400+ data centers and crypto-mining facilities (power, water, financial support, foreign ownership, and local impacts).",
+        "ERCOT will discuss both reports at the PUCT open meeting on Dec 17, 2026 and resume the Batch Zero study in January 2027."
       ],
-      "whyItMatters": "Audit findings are scheduled for review at the PUCT open meeting on Dec 17, 2026.",
-      "sourceName": "",
-      "sourceUrl": "",
+      "whyItMatters": "Verifies 155.6 GW of Texas large-load requests while pruning 18 ineligible projects ahead of ERCOT's Jan 2027 Batch Zero study—directly shaping the pipeline for US AI data-center power and compute capacity.",
+      "sourceName": "ERCOT News Releases",
+      "sourceUrl": "https://www.ercot.com/news/release/12102026-ercot-publishes-data",
       "documentId": "",
       "sources": [
         {
+          "url": "https://www.ercot.com/news/release/12102026-ercot-publishes-data",
+          "label": "ERCOT News Releases (Dec 10, 2026)",
+          "documentId": ""
+        },
+        {
           "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQRjFQR0tERDhDZTdNSi1LcjZ1Nk9pWlRJMTAwRC0wcnR3OXRJQW5pWWlaa0FUREd1WXJiYktjd2RvbEpXaEJXaE1TZ0lqTFFWN3ZYeDNURFJpTXdNOGlwNGRablRYYURnZjhXcVpSRVAxMnpTdjluQzJwemdxeXFkZlJBNi0ydUtYZVJRUDE3OUpfdVlyTGZpVg?oc=5",
-          "label": "News (secondary)",
-          "documentId": ""
-        },
-        {
-          "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5zemF5SHRhbDdfNHBTMXphNFBWTFhJb19sRlVLYXEzai1XX0s0SnNYb3BFbnRZdHNwUk52Uy1yS21DclU5VmJrQ3NTXy1SQTNGWmw1aDRhWUxMZVlnR0YwQkExTlA?oc=5",
-          "label": "News (secondary)",
-          "documentId": ""
-        },
-        {
-          "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOUGxsSVljd1JabHpSUllVUW1KeWNmbmU1MGNSUGdybTNYV0ZHUjMxTjJwdlk4bWRzWlFVSllyQW50b0t2TXlKZW1GdDBaZW0xdDRSdlFUdDZkak9zaXZKNC1ma3E4eGIzU2Z3M0NoNWpwU2lZSklydjZxXy1taS1hYUppMy1MSXNMS1dOVw?oc=5",
-          "label": "News (secondary)",
-          "documentId": ""
-        },
-        {
-          "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPeGlwbXppUmdwYUFEWEZrSzZpVkpKU3Iwc0tWMWxzTVN6WTVhNHJNWTQtdVYwQnlWWVNGVTEydnNicnNqYVZ3bFNwTzBTUldNekN4NEhibnlNVTdXRWp5MWIxcmM5M1hIWmhETmRBdGdSMzFxVVN6bnA1Q0FKZjQ4VGc0WVhtcHliMGNNUkdWakphaWVmZHdLZUxaU1RVeFNtZFRZeWl0Y3lqNm93RnBIQm1KRm52Nm81eXc?oc=5",
-          "label": "News (secondary)",
-          "documentId": ""
-        },
-        {
-          "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNeHJFRExSRFh6UWVXVVdCY1Z6MGdrMjJZRmtGMERVemZjZTZKQmZ6RkJPSHJCZWtCWmUxbjdsMkVVYVRLT3ZnVVBaSlRQNElSdXFFblFhdmJWNTV6QjBsUWg0alhCVGVJR1FGMUdhV0FRUUhTaDJtVXh1OWpaTHdnRm9sYlRuVHZnTkxJbTVpOVdVNFNhRXdmd3pFa0N3empPQ1BfQ3JITDNtbTg2MTV0N1lkVUJuRkluU3pJ?oc=5",
-          "label": "News (secondary)",
-          "documentId": ""
-        },
-        {
-          "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOUnl1NEZyZUxCZmUtdTZoaEd1NE5kVl9SbFhVbm1TR0o0OUlEOEhJZURqQ2Njd25tWmRmUnlsdnV2SXpKTjRPcFdQZzFERHhIZE04SmNwN2xMMW1rVjNyZ2lEbmdKTUxCMkh4NHdpVWpaclRqRDdNNm5CQVpBaXh3azVlcWhtd1FBRTBhWXk3ZDdBQzlscG9tWjc1UWdzLUI5WGRsajRTenBZNmdkbHRRV29CYmw1RjlHNkRaZF9MTQ?oc=5",
           "label": "News (secondary)",
           "documentId": ""
         }
@@ -87,7 +68,7 @@
       "keyTakeaways": [
         "Bidding window opened Dec 9, 2026, closes Dec 15, 2026, and results are scheduled for Dec 22, 2026 (PJM Inside Lines).",
         "The PJM Board declined to postpone, stating that only FERC can delay the auction and that delay would disrupt the market; it said data-center cost allocation is for retail regulators.",
-        "Follows the Jul 14, 2026 2028/29 BRA that cleared at the /MW-day cap and finished 6,831 MW short of the reliability requirement."
+        "Follows the Jul 14, 2026 2028/29 BRA that cleared at the $325/MW-day cap and finished 6,831 MW short of the reliability requirement."
       ],
       "whyItMatters": "Proceeds with the 2029/30 capacity auction schedule across PJM while leaving retail cost-allocation questions to state regulators.",
       "sourceName": "PJM Inside Lines",
@@ -124,11 +105,11 @@
       "firstSeen": "2026-12-10T15:11:42Z",
       "ingestedAt": "2026-12-10T15:11:42Z",
       "status": "active",
-      "agency": "ERCOT",
+      "agency": "Other",
       "jurisdiction": "Texas / ERCOT",
       "sector": "power",
       "crossMarket": false,
-      "eventType": "Press Release",
+      "eventType": "News Coverage",
       "impact": "medium",
       "summary": "News coverage reports that ERCOT is ready to energize Batch Zero loads, according to RTO Insider. The publication highlights ongoing developments regarding large-load interconnections within the ERCOT market framework.",
       "keyTakeaways": [
@@ -136,15 +117,10 @@
         "The update is covered by RTO Insider."
       ],
       "whyItMatters": "It tracks the operational progress of ERCOT's Batch Zero large-load connections in Texas.",
-      "sourceName": "ERCOT News Releases",
-      "sourceUrl": "https://www.ercot.com/news/release/12102026-ercot-publishes-data",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMifEFVX3lxTE1sU1hCTFZqYVp5d1pHOHpWVk9HbjlpTkNEWDQ0ZWdYMDBGaVM2azV6bFFlSTFRQzlpYWVCNEJMWTM1SEZNbU1xd3FsNkxEblg0bDc3LVlrWDY5LUdQNXQ4Q1o5X3dYWXFmby1ObENMSF9GcGZKdXB5OUdnZkE?oc=5",
       "documentId": "",
       "sources": [
-        {
-          "url": "https://www.ercot.com/news/release/12102026-ercot-publishes-data",
-          "label": "ERCOT News Releases",
-          "documentId": ""
-        },
         {
           "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE1sU1hCTFZqYVp5d1pHOHpWVk9HbjlpTkNEWDQ0ZWdYMDBGaVM2azV6bFFlSTFRQzlpYWVCNEJMWTM1SEZNbU1xd3FsNkxEblg0bDc3LVlrWDY5LUdQNXQ4Q1o5X3dYWXFmby1ObENMSF9GcGZKdXB5OUdnZkE?oc=5",
           "label": "News (secondary)",

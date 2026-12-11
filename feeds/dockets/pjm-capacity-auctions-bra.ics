@@ -6,7 +6,7 @@ X-WR-CALNAME:RegWatch — PJM RPM Base Residual Auctions (2028/29 & 2029/30
  )
 BEGIN:VEVENT
 UID:dl-2026-12-15-pjm-2029-30-bra-closes@compute-power-regwatch
-DTSTAMP:20261211T134638Z
+DTSTAMP:20261211T135204Z
 DTSTART;VALUE=DATE:20261215
 DTEND;VALUE=DATE:20261216
 SUMMARY:[PJM] PJM 2029/30 Base Residual Auction bidding window closes
@@ -18,7 +18,7 @@ URL:https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-22-pjm-2029-30-bra-results@compute-power-regwatch
-DTSTAMP:20261211T134638Z
+DTSTAMP:20261211T135204Z
 DTSTART;VALUE=DATE:20261222
 DTEND;VALUE=DATE:20261223
 SUMMARY:[PJM] PJM 2029/30 Base Residual Auction results reported

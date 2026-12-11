@@ -5,8 +5,29 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Developments explicitly connecting compute pricing, derivatives, or capacity to power-market regulation.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 11 Dec 2026 13:46:38 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 13:52:04 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/bridge.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[ERCOT] ERCOT Publishes Data Center Impact Report and Batch Zero Eligibility Audit (234 of 252 Cleared)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/tx-exec-data-center-audit-tceq</link>
+      <guid isPermaLink="false">evt-2026-12-10-tx-ercot-audit-scheduled</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Dec 10, 2026, ERCOT published its Data Center State and Community Impact Report and Batch Zero Eligibility Verification Report in response to Governor Abbott's Aug 3 directive. Of 252 proposed large-load facilities (166,798 MW total peak demand) in Batch Zero, 234 (155,555 MW) met eligibility criteria to proceed while 18 (~11.2 GW) were disqualified.
+
+Key Takeaways:
+- Batch Zero audit cleared 234 of 252 large-load (75 MW+) facilities totaling 155,555 MW out of 166,798 MW; non-qualifying projects are disqualified from Batch Zero.
+- The Data Center State and Community Impact Report analyzes nearly 56,000 data points from developers of 400+ data centers and crypto-mining facilities (power, water, financial support, foreign ownership, and local impacts).
+- ERCOT will discuss both reports at the PUCT open meeting on Dec 17, 2026 and resume the Batch Zero study in January 2027.
+
+Why It Matters: Verifies 155.6 GW of Texas large-load requests while pruning 18 ineligible projects ahead of ERCOT's Jan 2027 Batch Zero study—directly shaping the pipeline for US AI data-center power and compute capacity.
+
+Status: Automated summary
+Source (ERCOT News Releases): https://www.ercot.com/news/release/12102026-ercot-publishes-data
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMimAFBVV95cUxQRjFQR0tERDhDZTdNSi1LcjZ1Nk9pWlRJMTAwRC0wcnR3OXRJQW5pWWlaa0FUREd1WXJiYktjd2RvbEpXaEJXaE1TZ0lqTFFWN3ZYeDNURFJpTXdNOGlwNGRablRYYURnZjhXcVpSRVAxMnpTdjluQzJwemdxeXFkZlJBNi0ydUtYZVJRUDE3OUpfdVlyTGZpVg?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[CFTC] NYMEX Agrees to Extend CFTC Review of GPU Futures to Jan 8, 2027</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-nymex-silicon-data-gpu-futures</link>
