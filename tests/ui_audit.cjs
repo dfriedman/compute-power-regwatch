@@ -142,10 +142,11 @@ async function runDesktopAudit(browser) {
   await page.click("#reset-filters-btn");
   pass("Goal preset & Primary filings only filter", "Preset + Primary-only filter hid all Secondary cards and reset cleanly");
 
-  // Acronym glossary inline tooltips + modal
-  const abbrCount = await page.locator("#view-container .glossary-term").count();
-  assert.ok(abbrCount > 0, "Expected inline .glossary-term acronyms in feed cards");
-  await page.locator("#view-container .glossary-term").first().focus();
+  // Acronym glossary inline tooltips + modal (target visible glossary term in Compact mode)
+  const visibleTerm = page.locator("#view-container .card-lead .glossary-term").first();
+  const abbrCount = await page.locator("#view-container .card-lead .glossary-term").count();
+  assert.ok(abbrCount > 0, "Expected visible inline .glossary-term acronyms in compact feed cards");
+  await visibleTerm.focus();
   assert.ok(await page.isVisible("#glossary-floating-tooltip"), "Inline glossary tooltip should appear on focus");
   await page.keyboard.press("Escape");
 

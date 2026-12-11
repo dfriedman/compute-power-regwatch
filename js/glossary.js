@@ -69,6 +69,18 @@ export const GLOSSARY_ENTRIES = [
     definition: "Independent grid operator coordinating wholesale power dispatch and reliability (e.g. ERCOT, MISO, CAISO).",
   },
   {
+    term: "ERCOT",
+    category: "power",
+    expansion: "Electric Reliability Council of Texas",
+    definition: "Independent grid operator managing ~90% of Texas's electric load and large-load interconnection queue.",
+  },
+  {
+    term: "PJM",
+    category: "power",
+    expansion: "PJM Interconnection",
+    definition: "Largest US regional transmission organization, operating the wholesale grid and capacity market across 13 mid-Atlantic/Midwest states and DC (including Northern Virginia).",
+  },
+  {
     term: "BRA",
     category: "power",
     expansion: "Base Residual Auction",
