@@ -47,6 +47,7 @@
   <link rel="modulepreload" href="js/render.js" />
   <link rel="modulepreload" href="js/filters.js" />
   <link rel="modulepreload" href="js/ics.js" />
+  <link rel="modulepreload" href="js/tour.js" />
   <link rel="stylesheet" href="styles.css" />
 
   <!-- Prevent dark-mode flash and flip no-js class before first paint -->
@@ -160,6 +161,16 @@
           </div>
         </div>
 
+        <button
+          id="guide-toggle"
+          class="btn btn-outline desktop-only"
+          type="button"
+          aria-expanded="false"
+          aria-controls="onboarding-guide"
+        >
+          ? Guide
+        </button>
+
         <button id="theme-toggle" class="btn btn-outline desktop-only" type="button" aria-pressed="false">☾ Dark</button>
 
         <div class="popover-anchor mobile-only">
@@ -174,6 +185,8 @@
             ⋯
           </button>
           <div id="mobile-menu" class="popover hidden" aria-label="More options">
+            <button id="mobile-guide-btn" class="btn btn-subtle btn-block" type="button">Site Guide</button>
+            <button id="mobile-tour-btn" class="btn btn-subtle btn-block" type="button">Take 60-sec Tour</button>
             <button id="mobile-theme-toggle" class="btn btn-subtle btn-block" type="button">Toggle Theme</button>
             <button id="mobile-export-json" class="btn btn-subtle btn-block" type="button">Download JSON</button>
             <button id="mobile-export-csv" class="btn btn-subtle btn-block" type="button">Download CSV</button>
@@ -232,6 +245,8 @@
     <div id="launch-banner" class="banner banner-neutral hidden" role="status"></div>
     <div id="stale-banner" class="banner banner-amber hidden" role="status"></div>
     <div id="new-since-banner" class="banner banner-info hidden" role="status"></div>
+
+    <section id="onboarding-guide" class="onboarding-guide hidden" aria-label="Site orientation guide"></section>
 
     <section id="filter-bar" class="filter-bar" aria-label="Filters">
       <div class="search-row">

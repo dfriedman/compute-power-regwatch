@@ -685,7 +685,7 @@ export function renderMatrixView(matrixData, docketsById, schema) {
  * View 5: About, Methodology, Source Health (from status.json), Data & API, and Public Changelog
  * R0-8: Bio card hidden until Dave supplies text (zero public TODO strings).
  */
-export function renderAboutView(statusData, changelogEntries) {
+export function renderAboutView(statusData, changelogEntries, { onOpenGuide, onStartTour } = {}) {
   const frag = document.createDocumentFragment();
   frag.appendChild(el("h2", "sr-only", "About, Methodology, Source Health, and Changelog"));
 
@@ -716,6 +716,24 @@ export function renderAboutView(statusData, changelogEntries) {
   mailLink.href = "mailto:dave@davefriedman.co";
   subP.appendChild(mailLink);
   methCard.appendChild(subP);
+
+  if (typeof onOpenGuide === "function" || typeof onStartTour === "function") {
+    const guideRow = el("div", "about-guide-actions");
+    if (typeof onOpenGuide === "function") {
+      const openBtn = el("button", "btn btn-outline btn-sm", "Open Quick Guide");
+      openBtn.type = "button";
+      openBtn.addEventListener("click", () => onOpenGuide());
+      guideRow.appendChild(openBtn);
+    }
+    if (typeof onStartTour === "function") {
+      const tourBtn = el("button", "btn btn-primary btn-sm", "Take 60-sec tour");
+      tourBtn.type = "button";
+      tourBtn.addEventListener("click", () => onStartTour(tourBtn));
+      guideRow.appendChild(tourBtn);
+    }
+    methCard.appendChild(guideRow);
+  }
+
   grid.appendChild(methCard);
 
   // Provenance States

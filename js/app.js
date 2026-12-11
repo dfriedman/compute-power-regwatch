@@ -15,6 +15,7 @@ import {
   renderMatrixView,
   renderSkeletons,
 } from "./render.js";
+import { initOnboarding } from "./tour.js";
 
 const state = {
   view: "feed",
@@ -54,6 +55,7 @@ const state = {
 let metaAnnounceTimer = null;
 let searchDebounceTimer = null;
 let activePopoverTrigger = null;
+let onboardingController = null;
 
 function safeStorageGet(key) {
   try {
@@ -490,7 +492,12 @@ function render() {
     }
     container.appendChild(renderMatrixView(state.data.matrix, state.data.docketsById, state.data.schema));
   } else if (state.view === "about") {
-    container.appendChild(renderAboutView(state.data.status, state.data.changelog));
+    container.appendChild(
+      renderAboutView(state.data.status, state.data.changelog, {
+        onOpenGuide: () => onboardingController?.openGuide(),
+        onStartTour: (triggerEl) => onboardingController?.startTour(triggerEl),
+      })
+    );
   }
 }
 
@@ -655,6 +662,7 @@ function wireControls() {
   resetBtn.addEventListener("click", () => {
     state.filters = { query: "", sector: "all", agency: "all", impact: "all", onlyNew: false };
     state.page = 1;
+    onboardingController?.clearActivePreset();
     syncFilterInputsFromState();
     writeFiltersToHash();
     render();
@@ -749,4 +757,41 @@ async function boot() {
 initTheme();
 wirePopovers();
 wireControls();
+onboardingController = initOnboarding({
+  onApplyPreset: (target) => {
+    state.view = target.view || "feed";
+    state.focusDocketId = null;
+    state.focusEventId = null;
+    state.page = 1;
+    state.filters = {
+      query: target.query || "",
+      sector: target.sector || "all",
+      agency: target.agency || "all",
+      impact: target.impact || "all",
+      onlyNew: false,
+    };
+    syncFilterInputsFromState();
+    writeFiltersToHash();
+    render();
+  },
+  onNavigateView: (view) => {
+    state.view = view || "feed";
+    state.focusDocketId = null;
+    state.focusEventId = null;
+    state.page = 1;
+    writeFiltersToHash();
+    render();
+  },
+  onEnsureFeedView: () => {
+    if (state.view !== "feed") {
+      state.view = "feed";
+      state.focusDocketId = null;
+      state.focusEventId = null;
+      state.page = 1;
+      writeFiltersToHash();
+      render();
+    }
+  },
+  onClosePopovers: () => closeAllPopovers(false),
+});
 boot();
