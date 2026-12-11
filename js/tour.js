@@ -86,7 +86,7 @@ const SPOTLIGHT_STOPS = [
     selector: "#view-container .card",
     requiresFeed: true,
     title: "Reading a card & source labels",
-    body: "Each card links directly to its source. Badges distinguish Automated summary items from human-Verified records and Secondary news coverage. Click the Docket link on a card to open the full case history.",
+    body: "Each card links directly to its source. Badges flag Automated summary / AI summary entries and distinguish Secondary news coverage from official filings. Click the Docket link on a card to open the full case history.",
   },
   {
     id: "updates",

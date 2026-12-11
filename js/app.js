@@ -337,7 +337,7 @@ function populateStatsAndAgencies() {
     checkedWrap.classList.remove("hidden");
     if (checkedSep) checkedSep.classList.remove("hidden");
     if (freshnessLink) {
-      freshnessLink.title = `Latest development: ${latestDev || "—"} · Last pipeline check: ${utcFormatted} · Click for source health & provenance`;
+      freshnessLink.title = `Latest development: ${latestDev || "—"} · Last pipeline check: ${utcFormatted} · Click for sources & collector health`;
     }
     const ageHours = (Date.now() - Date.parse(lastRun)) / 3600000;
     const staleBanner = document.getElementById("stale-banner");
