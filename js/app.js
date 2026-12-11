@@ -122,16 +122,13 @@ function writeFiltersToHash() {
 
 function syncFilterInputsFromState() {
   const searchInput = document.getElementById("search-input");
+  const sectorSelect = document.getElementById("sector-select");
   const agencySelect = document.getElementById("agency-select");
   const impactSelect = document.getElementById("impact-select");
   if (searchInput) searchInput.value = state.filters.query;
+  if (sectorSelect) sectorSelect.value = state.filters.sector;
   if (agencySelect) agencySelect.value = state.filters.agency;
   if (impactSelect) impactSelect.value = state.filters.impact;
-  for (const c of document.querySelectorAll(".chip[data-sector]")) {
-    const active = c.dataset.sector === state.filters.sector;
-    c.classList.toggle("active", active);
-    c.setAttribute("aria-pressed", active ? "true" : "false");
-  }
   const primaryBtn = document.getElementById("primary-only-btn");
   if (primaryBtn) {
     primaryBtn.classList.toggle("active", Boolean(state.filters.primaryOnly));
@@ -269,7 +266,7 @@ function populateStatsAndAgencies() {
   // R1-6: Show "—" on failed loads instead of "0"
   const statDockets = document.getElementById("stat-dockets");
   const statEvents = document.getElementById("stat-events");
-  const statBridge = document.getElementById("stat-bridge");
+  const optBridge = document.getElementById("opt-sector-bridge");
   const statDeadlines = document.getElementById("stat-deadlines");
   const statLatest = document.getElementById("stat-latest");
 
@@ -278,7 +275,7 @@ function populateStatsAndAgencies() {
 
   if (state.loaded.events) {
     const bridgeCount = events.filter((e) => e.crossMarket === true).length;
-    if (statBridge) statBridge.textContent = String(bridgeCount);
+    if (optBridge) optBridge.textContent = `Cross-Market Bridge (${bridgeCount})`;
 
     // Plain-English automated tracker notice (dismissible)
     const launchBanner = document.getElementById("launch-banner");
@@ -307,7 +304,7 @@ function populateStatsAndAgencies() {
       launchBanner.classList.remove("hidden");
     }
   } else {
-    if (statBridge) statBridge.textContent = "—";
+    if (optBridge) optBridge.textContent = "Cross-Market Bridge";
   }
 
   if (state.loaded.deadlines) {
@@ -444,16 +441,14 @@ function syncNavAndDisabledControls() {
 
   const isDeadlines = state.view === "deadlines";
   const impactSelect = document.getElementById("impact-select");
-  const bridgeChip = document.querySelector('.chip[data-sector="bridge"]');
+  const optBridge = document.getElementById("opt-sector-bridge");
   if (impactSelect) {
     impactSelect.disabled = isDeadlines;
     impactSelect.setAttribute("aria-disabled", isDeadlines ? "true" : "false");
     impactSelect.title = isDeadlines ? "Not applicable here" : "";
   }
-  if (bridgeChip) {
-    bridgeChip.disabled = isDeadlines;
-    bridgeChip.setAttribute("aria-disabled", isDeadlines ? "true" : "false");
-    bridgeChip.title = isDeadlines ? "Not applicable here" : "";
+  if (optBridge) {
+    optBridge.disabled = isDeadlines;
     if (isDeadlines && state.filters.sector === "bridge") {
       state.filters.sector = "all";
       syncFilterInputsFromState();
@@ -655,6 +650,7 @@ function triggerDownload(content, filename, mime) {
 
 function wireControls() {
   const searchInput = document.getElementById("search-input");
+  const sectorSelect = document.getElementById("sector-select");
   const agencySelect = document.getElementById("agency-select");
   const impactSelect = document.getElementById("impact-select");
   const resetBtn = document.getElementById("reset-filters-btn");
@@ -690,16 +686,14 @@ function wireControls() {
     }, 200);
   });
 
-  for (const chip of document.querySelectorAll(".chip[data-sector]")) {
-    chip.addEventListener("click", () => {
-      if (chip.disabled) return;
-      state.filters.sector = chip.dataset.sector;
-      state.page = 1;
-      syncFilterInputsFromState();
-      writeFiltersToHash();
-      render();
-    });
-  }
+  sectorSelect?.addEventListener("change", () => {
+    state.filters.sector = sectorSelect.value;
+    state.page = 1;
+    onboardingController?.clearActivePreset();
+    updateMobileFilterCount();
+    writeFiltersToHash();
+    render();
+  });
 
   agencySelect.addEventListener("change", () => {
     state.filters.agency = agencySelect.value;

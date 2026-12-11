@@ -71,15 +71,15 @@ const SPOTLIGHT_STOPS = [
     id: "views",
     selector: ".primary-nav",
     title: "Five views with live counts",
-    body: "Switch between the Regulatory Feed, grouped Proceedings & Dockets, dated Deadlines, the Venue & Tariff Board, and About & Changelog. Live counts sit right on the tabs, with the freshness check on the right.",
+    body: "Switch between the Regulatory Feed, grouped Proceedings & Dockets, dated Deadlines, the Venue & Tariff Board, and About & Changelog. Live counts sit right on the tabs.",
   },
   {
     id: "filters",
     selector: "#filter-bar",
     requiresFeed: true,
     expandMobileFilters: true,
-    title: "Market lenses & shareable filters",
-    body: "Filter by Compute Derivatives, Power Markets, or Cross-Market Bridge, or toggle Primary filings only to hide secondary news. Every filter updates the URL so you can bookmark or share any view.",
+    title: "Single-row search & filters",
+    body: "Search by keyword or filter by Market (Compute, Power, Cross-Market Bridge), Agency, Impact, or Primary only to hide secondary news. Every filter updates the URL so you can bookmark or share any view.",
   },
   {
     id: "card",

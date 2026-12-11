@@ -49,7 +49,7 @@
   <link rel="modulepreload" href="js/ics.js" />
   <link rel="modulepreload" href="js/tour.js" />
   <link rel="modulepreload" href="js/glossary.js" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261211a" />
 
   <!-- Prevent dark-mode flash and flip no-js class before first paint -->
   <script>
@@ -222,11 +222,6 @@
         <a href="#matrix" class="nav-tab" data-view="matrix">Venue &amp; Tariff Board</a>
         <a href="#about" class="nav-tab" data-view="about">About &amp; Changelog</a>
       </div>
-      <a class="nav-freshness" id="kpi-freshness" href="#about" title="View sources, pipeline health, and verification details">
-        <span>Latest: <strong id="stat-latest">2026-12-10</strong></span>
-        <span class="nav-freshness-sep hidden" id="kpi-checked-sep" aria-hidden="true">·</span>
-        <span class="hidden" id="kpi-checked-wrap">Checked <span id="stat-checked">—</span></span>
-      </a>
     </div>
   </nav>
 
@@ -238,40 +233,39 @@
     <section id="onboarding-guide" class="onboarding-guide hidden" aria-label="Site orientation guide"></section>
 
     <section id="filter-bar" class="filter-bar" aria-label="Filters">
-      <div class="search-row">
-        <div class="search-wrap">
-          <label for="search-input" class="sr-only">Search regulatory developments</label>
-          <input
-            id="search-input"
-            type="search"
-            placeholder="Search dockets, agencies, tags…"
-            aria-describedby="search-hint"
-            autocomplete="off"
-          />
-          <span id="search-hint" class="search-hint">All terms must match</span>
-        </div>
-        <button
-          id="mobile-filters-toggle"
-          class="btn btn-outline mobile-only"
-          type="button"
-          aria-expanded="false"
-          aria-controls="filter-controls-panel"
-        >
-          Filters
-        </button>
-      </div>
-
-      <div id="filter-controls-panel" class="filter-controls">
-        <div class="chip-group" role="group" aria-label="Sector Filter">
-          <button type="button" class="chip active" data-sector="all" aria-pressed="true">All Markets</button>
-          <button type="button" class="chip" data-sector="compute" aria-pressed="false">Compute Derivatives</button>
-          <button type="button" class="chip" data-sector="power" aria-pressed="false">Power Markets</button>
-          <button type="button" class="chip" data-sector="bridge" aria-pressed="false">
-            Cross-Market Bridge <span class="chip-count" id="stat-bridge">5</span>
+      <div class="filter-row">
+        <div class="search-row">
+          <div class="search-wrap">
+            <label for="search-input" class="sr-only">Search regulatory developments</label>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Search dockets, agencies, tags…"
+              aria-describedby="search-hint"
+              autocomplete="off"
+            />
+            <span id="search-hint" class="sr-only">All terms must match</span>
+          </div>
+          <button
+            id="mobile-filters-toggle"
+            class="btn btn-outline mobile-only"
+            type="button"
+            aria-expanded="false"
+            aria-controls="filter-controls-panel"
+          >
+            Filters
           </button>
         </div>
 
-        <div class="select-group">
+        <div id="filter-controls-panel" class="filter-controls">
+          <label for="sector-select" class="sr-only">Filter by market</label>
+          <select id="sector-select">
+            <option value="all">All Markets</option>
+            <option value="compute">Compute Derivatives</option>
+            <option value="power">Power Markets</option>
+            <option value="bridge" id="opt-sector-bridge">Cross-Market Bridge (5)</option>
+          </select>
+
           <label for="agency-select" class="sr-only">Filter by agency</label>
           <select id="agency-select">
             <option value="all">All Agencies</option>
@@ -279,7 +273,7 @@
 
           <label for="impact-select" class="sr-only">Filter by impact</label>
           <select id="impact-select">
-            <option value="all">All Impact Levels</option>
+            <option value="all">All Impact</option>
             <option value="high">High Impact</option>
             <option value="medium">Medium Impact</option>
             <option value="low">Low Impact</option>
@@ -292,14 +286,21 @@
             aria-pressed="false"
             title="Hide secondary news and law-firm alerts; show only official regulator and exchange filings"
           >
-            Primary filings only
+            Primary only
           </button>
 
-          <button id="reset-filters-btn" class="btn btn-subtle" type="button">Reset</button>
+          <button id="reset-filters-btn" class="btn btn-subtle btn-sm" type="button">Reset</button>
         </div>
       </div>
 
-      <div class="results-meta" id="results-meta" aria-live="polite" aria-atomic="true"></div>
+      <div class="results-meta-row">
+        <div class="results-meta" id="results-meta" aria-live="polite" aria-atomic="true"></div>
+        <a class="meta-freshness" id="kpi-freshness" href="#about" title="View sources, pipeline health, and verification details">
+          <span>Latest: <strong id="stat-latest">2026-12-10</strong></span>
+          <span class="nav-freshness-sep hidden" id="kpi-checked-sep" aria-hidden="true">·</span>
+          <span class="hidden" id="kpi-checked-wrap">Checked <span id="stat-checked">—</span></span>
+        </a>
+      </div>
     </section>
 
     <noscript>

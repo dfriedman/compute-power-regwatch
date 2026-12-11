@@ -88,30 +88,34 @@ async function runDesktopAudit(browser) {
 
   await assertNoHorizontalOverflow(page, "Desktop #feed");
 
-  // First-visit layout + consolidated single-row nav with live counts
+  // First-visit layout + strictly single-row nav & single-row filter bar
   assert.ok(await page.isVisible("#launch-banner"), "Automated tracker banner should be visible on first visit");
   assert.ok(await page.isVisible("#onboarding-guide"), "Quick Guide should be visible on first visit");
   assert.equal(await page.locator("#kpi-grid").count(), 0, "Duplicate KPI strip should be removed");
   assert.equal(await page.locator(".primary-nav .nav-count").count(), 3, "Expected 3 live count badges on primary nav tabs");
-  assert.ok(await page.isVisible("#stat-bridge"), "Expected Bridge count badge on Cross-Market Bridge chip");
+  const navBox = await page.locator(".primary-nav").boundingBox();
+  assert.ok(navBox && navBox.height <= 52, `Primary nav should stay strictly 1 row (height=${Math.round(navBox?.height || 0)}px)`);
+  assert.ok(await page.isVisible("#sector-select"), "Expected inline Market dropdown (#sector-select)");
 
   const firstCardBox = await page.locator("#view-container .card").first().boundingBox();
   assert.ok(
-    firstCardBox && firstCardBox.y < 720,
+    firstCardBox && firstCardBox.y < 680,
     `Desktop first feed card should appear clearly above 800px fold (got y=${Math.round(firstCardBox?.y || 9999)})`
   );
-  pass("Desktop above-the-fold & consolidated nav", `Single nav bar with live counts; first card at y=${Math.round(firstCardBox.y)}px`);
+  pass("Desktop above-the-fold & single-row nav/filters", `Nav height=${Math.round(navBox.height)}px; first card at y=${Math.round(firstCardBox.y)}px`);
 
   // Verify Goal Presets are at the END of the Quick Guide
   const sectionLabels = await page.locator("#onboarding-guide .guide-section-label").allTextContents();
   assert.deepEqual(sectionLabels, ["How the site is organized", "Start with a goal"]);
 
-  // Goal preset flow
+  // Goal preset flow -> updates #sector-select
   await page.click('.preset-btn[data-preset-id="compute-futures"]');
   await page.waitForTimeout(100);
   const hashAfterPreset = await page.evaluate(() => window.location.hash);
   assert.ok(hashAfterPreset.includes("sector=compute"), `Expected sector=compute in hash, got ${hashAfterPreset}`);
+  assert.equal(await page.inputValue("#sector-select"), "compute", "Expected #sector-select to sync to 'compute'");
   await page.click("#reset-filters-btn");
+  assert.equal(await page.inputValue("#sector-select"), "all", "Expected Reset to restore #sector-select to 'all'");
 
   // Primary filings only filter toggle
   await page.click("#primary-only-btn");
