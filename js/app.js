@@ -282,7 +282,7 @@ function populateStatsAndAgencies() {
       );
       const howLink = document.createElement("a");
       howLink.href = "#about";
-      howLink.textContent = "How sources & labels work →";
+      howLink.textContent = "How sources & labels work\u00A0→";
       msg.appendChild(howLink);
       const dismissBtn = document.createElement("button");
       dismissBtn.type = "button";
@@ -415,10 +415,8 @@ function initNewSinceLastVisit() {
 
 function announceMeta(text) {
   clearTimeout(metaAnnounceTimer);
-  metaAnnounceTimer = setTimeout(() => {
-    const el = document.getElementById("results-meta");
-    if (el) el.textContent = text;
-  }, 300);
+  const el = document.getElementById("results-meta");
+  if (el) el.textContent = text;
 }
 
 function syncNavAndDisabledControls() {

@@ -91,12 +91,14 @@ const SPOTLIGHT_STOPS = [
   {
     id: "kpis",
     selector: "#kpi-grid",
+    scrollTop: true,
     title: "Clickable summary shortcuts",
     body: "The top summary bar isn't just stats — click Tracked Cases, Compute + Power Overlap, or Upcoming Deadlines to jump straight to those views, or click the freshness stamp for collector health.",
   },
   {
     id: "updates",
     selector: "#updates-btn",
+    scrollTop: true,
     title: "Stay current automatically",
     body: "Open Get updates to subscribe to Dave Friedman's Substack analysis, grab topic-specific RSS feeds, add the live .ics deadlines calendar, or export filtered JSON and CSV data.",
   },
@@ -148,7 +150,7 @@ function buildTourSteps() {
         : "Jump straight to what you track",
     body:
       ONBOARDING_CONFIG.goalPresetsPosition === "start"
-        ? "This tracker pairs US compute derivatives (CFTC) with the power-market rules shaping data-center supply (FERC, NERC, PJM, ERCOT, PUCs). Pick a shortcut below to jump right in, or click Next for a 60-second walkthrough."
+        ? "This tracker pairs US compute derivatives (CFTC) with the power-market rules shaping data-center supply (FERC, NERC, PJM, ERCOT, PUCs). Pick a shortcut below to jump right in, or click Start tour for a 60-second walkthrough."
         : "You're all set. Pick one of these shortcuts to jump straight into a filtered view, or click Done to keep browsing.",
   };
 
@@ -499,20 +501,28 @@ export function initOnboarding({ onApplyPreset, onNavigateView, onEnsureFeedView
 
     // Scroll target cleanly into view before positioning
     const target = getTargetElement(step);
-    if (target) {
+    if (step.scrollTop) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    } else if (target) {
+      const isMobile = window.innerWidth <= 640;
       const rect = target.getBoundingClientRect();
-      const outOfView = rect.top < 64 || rect.bottom > window.innerHeight - (window.innerWidth <= 640 ? 230 : 120);
+      const stickyOffset = 60;
+      const bottomSafe = isMobile ? window.innerHeight * 0.52 : window.innerHeight - 140;
+      const outOfView = rect.top < stickyOffset || rect.bottom > bottomSafe;
       if (outOfView) {
-        target.scrollIntoView({
-          behavior: prefersReducedMotion() ? "auto" : "smooth",
-          block: window.innerWidth <= 640 ? "start" : "center",
+        const targetY = Math.max(0, window.scrollY + rect.top - stickyOffset - 8);
+        window.scrollTo({
+          top: targetY,
+          behavior: isMobile || prefersReducedMotion() ? "auto" : "smooth",
         });
       }
     }
 
     positionSpotlightAndDialog(step);
-    // Re-measure after smooth scroll settles
-    setTimeout(scheduleReposition, prefersReducedMotion() ? 20 : 280);
+    requestAnimationFrame(() => {
+      if (tourOpen) positionSpotlightAndDialog(step);
+    });
+    setTimeout(scheduleReposition, prefersReducedMotion() ? 30 : 320);
     nextBtn.focus({ preventScroll: true });
   }
 
