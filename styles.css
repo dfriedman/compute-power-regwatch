@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --bg: #faf9f6;
   --surface: #ffffff;
   --surface-alt: #f2f0ea;
@@ -37,6 +38,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #111214;
   --surface: #18191c;
   --surface-alt: #23252a;
@@ -2353,6 +2355,15 @@ table.matrix-table {
 .search-wrap input,
 .filter-controls select {
   background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+}
+
+.filter-controls select {
+  padding: 0.4rem 0.65rem;
+  font-size: 0.8rem;
+  font-family: inherit;
 }
 
 /* Editorial Rules Feed (The Wire — open hairline dividers, no card boxes) */
