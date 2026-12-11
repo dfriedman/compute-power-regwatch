@@ -531,7 +531,7 @@ export function initOnboarding({ onApplyPreset, onNavigateView, onEnsureFeedView
         const targetY = Math.max(0, window.scrollY + rect.top - stickyOffset - 8);
         window.scrollTo({
           top: targetY,
-          behavior: isMobile || prefersReducedMotion() ? "auto" : "smooth",
+          behavior: "auto",
         });
       }
     }
