@@ -228,6 +228,51 @@
       ]
     },
     {
+      "id": "evt-2026-11-17-nerc-rd27-3-clo-standards",
+      "docketId": "nerc-rd26-7-computational-loads",
+      "title": "NERC Files First Mandatory Computational Load Reliability Standards at FERC (RD27-3); Comments Due Dec 17",
+      "publishedDate": "2026-11-17",
+      "updatedAt": "2026-12-11",
+      "firstSeen": "2026-12-11T20:15:00Z",
+      "ingestedAt": "2026-12-11T20:15:00Z",
+      "status": "active",
+      "agency": "NERC",
+      "jurisdiction": "Federal / Bulk Electric System",
+      "sector": "power",
+      "crossMarket": true,
+      "eventType": "Petition",
+      "impact": "high",
+      "summary": "Beating FERC's Dec 31, 2026 deadline, NERC petitioned FERC on Nov 17, 2026 in Docket No. RD27-3-000 (Accession No. 20261117-5143) requesting expedited approval of its foundational Computational Load (CLO) reliability standards package (CLO-001-1, CLO-002-1, CLO-003-1, plus FAC-001-5 and FAC-002-5). Public comments are due 5:00 p.m. ET on Dec 17, 2026.",
+      "keyTakeaways": [
+        "Introduces NERC's first mandatory reliability standards family for qualifying 50 MW+ (100 kV+) AI data centers and computational loads: CLO-001-1 (interconnection/modeling), CLO-002-1 (operational data/communications), and CLO-003-1 (protection coordination/disturbance monitoring).",
+        "Includes related facility connection updates (FAC-001-5 and FAC-002-5) and requests expedited FERC action.",
+        "FERC's Federal Register notice (FR Doc. 2026-23672, published Nov 20, 2026) sets a 5:00 p.m. ET Dec 17, 2026 public comment deadline."
+      ],
+      "whyItMatters": "For the first time, qualifying AI data centers and computational load operators would be directly subject to mandatory federal bulk-power reliability standards—with FERC comments closing Dec 17, 2026.",
+      "sourceName": "Federal Register (FR Doc. 2026-23672)",
+      "sourceUrl": "https://www.federalregister.gov/documents/2026/11/20/2026-23672/combined-notice-of-filings-1",
+      "documentId": "20261117-5143",
+      "sources": [
+        {
+          "url": "https://www.federalregister.gov/documents/2026/11/20/2026-23672/combined-notice-of-filings-1",
+          "label": "Federal Register — FERC Notice of Filing (RD27-3-000, Nov 20, 2026)",
+          "documentId": "20261117-5143"
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 98,
+      "tags": [
+        "nerc",
+        "ferc",
+        "rd27-3",
+        "clo-standards",
+        "computational-load",
+        "reliability"
+      ]
+    },
+    {
       "id": "evt-2026-11-04-nymex-gpu-futures-review-extended",
       "docketId": "cftc-nymex-silicon-data-gpu-futures",
       "title": "NYMEX Agrees to Extend CFTC Review of GPU Futures to Jan 8, 2027",

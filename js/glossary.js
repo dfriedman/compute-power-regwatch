@@ -57,6 +57,18 @@ export const GLOSSARY_ENTRIES = [
     definition: "FERC-certified reliability organization setting mandatory bulk-power-system standards and load registration rules.",
   },
   {
+    term: "CLO",
+    category: "power",
+    expansion: "Computational Load Owner / CLO Standards",
+    definition: "NERC entity category and reliability standards family (CLO-001-1, CLO-002-1, CLO-003-1) governing 50 MW+ data centers connected at 100 kV+.",
+  },
+  {
+    term: "CLOP",
+    category: "power",
+    expansion: "Computational Load Operator",
+    definition: "NERC functional entity category for the operator of a 50 MW+ computational load / AI data-center site connected at 100 kV+.",
+  },
+  {
     term: "RTO",
     category: "power",
     expansion: "Regional Transmission Organization",

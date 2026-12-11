@@ -55,6 +55,12 @@
       "el26-108",
       "er26-3515",
       "rd26-7",
+      "rd27-3",
+      "rr27-1",
+      "clo-001",
+      "clo-002",
+      "clo-003",
+      "clop",
       "er26-247",
       "58481",
       "pur-2025-00058",
@@ -142,6 +148,8 @@
         "EL26-108",
         "ER26-3515",
         "RD26-7",
+        "RD27-3",
+        "RR27-1",
         "ER26-247"
       ],
       "sourceName": "Federal Register",
@@ -328,7 +336,7 @@
           "id": "ga-pa-in-nerc-news",
           "jurisdiction": "US State / NERC",
           "hintSector": "power",
-          "query": "(\"Georgia PSC\" OR \"PA PUC\" OR \"IURC\" OR \"NERC\") (\"computational load\" OR \"RD26-7\" OR \"55378\" OR \"3054271\" OR \"large load\")"
+          "query": "(\"Georgia PSC\" OR \"PA PUC\" OR \"IURC\" OR \"NERC\") (\"computational load\" OR \"RD26-7\" OR \"RD27-3\" OR \"RR27-1\" OR \"CLO-001\" OR \"55378\" OR \"3054271\" OR \"large load\")"
         }
       ]
     }

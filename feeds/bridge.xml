@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Developments explicitly connecting compute pricing, derivatives, or capacity to power-market regulation.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 11 Dec 2026 13:52:04 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 20:20:13 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/bridge.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[ERCOT] ERCOT Publishes Data Center Impact Report and Batch Zero Eligibility Audit (234 of 252 Cleared)</title>
@@ -25,6 +25,26 @@ Why It Matters: Verifies 155.6 GW of Texas large-load requests while pruning 18 
 Status: Automated summary
 Source (ERCOT News Releases): https://www.ercot.com/news/release/12102026-ercot-publishes-data
 Also reported by: News (secondary): https://news.google.com/rss/articles/CBMimAFBVV95cUxQRjFQR0tERDhDZTdNSi1LcjZ1Nk9pWlRJMTAwRC0wcnR3OXRJQW5pWWlaa0FUREd1WXJiYktjd2RvbEpXaEJXaE1TZ0lqTFFWN3ZYeDNURFJpTXdNOGlwNGRablRYYURnZjhXcVpSRVAxMnpTdjluQzJwemdxeXFkZlJBNi0ydUtYZVJRUDE3OUpfdVlyTGZpVg?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[NERC] NERC Files First Mandatory Computational Load Reliability Standards at FERC (RD27-3); Comments Due Dec 17</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/nerc-rd26-7-computational-loads</link>
+      <guid isPermaLink="false">evt-2026-11-17-nerc-rd27-3-clo-standards</guid>
+      <pubDate>Tue, 17 Nov 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Beating FERC's Dec 31, 2026 deadline, NERC petitioned FERC on Nov 17, 2026 in Docket No. RD27-3-000 (Accession No. 20261117-5143) requesting expedited approval of its foundational Computational Load (CLO) reliability standards package (CLO-001-1, CLO-002-1, CLO-003-1, plus FAC-001-5 and FAC-002-5). Public comments are due 5:00 p.m. ET on Dec 17, 2026.
+
+Key Takeaways:
+- Introduces NERC's first mandatory reliability standards family for qualifying 50 MW+ (100 kV+) AI data centers and computational loads: CLO-001-1 (interconnection/modeling), CLO-002-1 (operational data/communications), and CLO-003-1 (protection coordination/disturbance monitoring).
+- Includes related facility connection updates (FAC-001-5 and FAC-002-5) and requests expedited FERC action.
+- FERC's Federal Register notice (FR Doc. 2026-23672, published Nov 20, 2026) sets a 5:00 p.m. ET Dec 17, 2026 public comment deadline.
+
+Why It Matters: For the first time, qualifying AI data centers and computational load operators would be directly subject to mandatory federal bulk-power reliability standards—with FERC comments closing Dec 17, 2026.
+
+Status: Automated summary
+Source (Federal Register (FR Doc. 2026-23672)): https://www.federalregister.gov/documents/2026/11/20/2026-23672/combined-notice-of-filings-1
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

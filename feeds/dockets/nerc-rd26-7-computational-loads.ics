@@ -2,19 +2,35 @@ BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
 CALSCALE:GREGORIAN
-X-WR-CALNAME:RegWatch — FERC Docket No. RD26-7 / NERC Level 3 Alert
+X-WR-CALNAME:RegWatch — FERC Docket Nos. RD26-7 / RR27-1 / RD27-3
+BEGIN:VEVENT
+UID:dl-2026-12-17-ferc-rd27-3-nerc-clo-comments@compute-power-regwatch
+DTSTAMP:20261211T202013Z
+DTSTART;VALUE=DATE:20261217
+DTEND;VALUE=DATE:20261218
+SUMMARY:[FERC] Comments due on NERC computational-load CLO reliability stan
+ dards (RD27-3)
+DESCRIPTION:Certainty: hard. Public comments due 5:00 p.m. ET Dec 17\, 2026
+  on NERC's Nov 17 petition in Docket No. RD27-3-000 (Accession 20261117-51
+ 43) for expedited approval of CLO-001-1\, CLO-002-1\, CLO-003-1\, FAC-001-
+ 5\, and FAC-002-5. Source: https://www.federalregister.gov/documents/2026/
+ 11/20/2026-23672/combined-notice-of-filings-1
+URL:https://www.federalregister.gov/documents/2026/11/20/2026-23672/combine
+ d-notice-of-filings-1
+END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-31-nerc-registry-criteria-filing@compute-power-regwatch
-DTSTAMP:20261211T135204Z
+DTSTAMP:20261211T202013Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
-SUMMARY:[NERC] NERC registry criteria and initial standards filing due (FER
- C order of 2026-07-16)
-DESCRIPTION:Certainty: hard. FERC's Jul 16\, 2026 order requires NERC to fi
- le computational-load registry criteria and initial standards by Dec 31\, 
- 2026. Source: https://www.dwt.com/blogs/energy--environmental-law-blog/202
- 6/11/nerc-data-center-registration-ferc-petition
-URL:https://www.dwt.com/blogs/energy--environmental-law-blog/2026/11/nerc-d
- ata-center-registration-ferc-petition
+SUMMARY:[NERC] NERC registry criteria and initial standards filing due (met
+  early via RD27-3)
+DESCRIPTION:Certainty: hard. Met early: NERC filed its registration petitio
+ n (Oct 21) and foundational CLO reliability standards package in Docket No
+ . RD27-3-000 on Nov 17\, 2026 ahead of FERC's Dec 31 deadline. Source: htt
+ ps://www.federalregister.gov/documents/2026/11/20/2026-23672/combined-noti
+ ce-of-filings-1
+URL:https://www.federalregister.gov/documents/2026/11/20/2026-23672/combine
+ d-notice-of-filings-1
 END:VEVENT
 END:VCALENDAR

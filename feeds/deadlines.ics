@@ -5,7 +5,7 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:Compute & Power RegWatch — Upcoming Deadlines
 BEGIN:VEVENT
 UID:dl-2026-12-15-pjm-2029-30-bra-closes@compute-power-regwatch
-DTSTAMP:20261211T135204Z
+DTSTAMP:20261211T202013Z
 DTSTART;VALUE=DATE:20261215
 DTEND;VALUE=DATE:20261216
 SUMMARY:[PJM] PJM 2029/30 Base Residual Auction bidding window closes
@@ -17,7 +17,7 @@ URL:https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-16-ferc-el26-67-pjm-answers@compute-power-regwatch
-DTSTAMP:20261211T135204Z
+DTSTAMP:20261211T202013Z
 DTSTART;VALUE=DATE:20261216
 DTEND;VALUE=DATE:20261217
 SUMMARY:[FERC] PJM answers due\, EL26-67
@@ -28,8 +28,23 @@ URL:https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-
  el26-67-001.pdf
 END:VEVENT
 BEGIN:VEVENT
+UID:dl-2026-12-17-ferc-rd27-3-nerc-clo-comments@compute-power-regwatch
+DTSTAMP:20261211T202013Z
+DTSTART;VALUE=DATE:20261217
+DTEND;VALUE=DATE:20261218
+SUMMARY:[FERC] Comments due on NERC computational-load CLO reliability stan
+ dards (RD27-3)
+DESCRIPTION:Certainty: hard. Public comments due 5:00 p.m. ET Dec 17\, 2026
+  on NERC's Nov 17 petition in Docket No. RD27-3-000 (Accession 20261117-51
+ 43) for expedited approval of CLO-001-1\, CLO-002-1\, CLO-003-1\, FAC-001-
+ 5\, and FAC-002-5. Source: https://www.federalregister.gov/documents/2026/
+ 11/20/2026-23672/combined-notice-of-filings-1
+URL:https://www.federalregister.gov/documents/2026/11/20/2026-23672/combine
+ d-notice-of-filings-1
+END:VEVENT
+BEGIN:VEVENT
 UID:dl-2026-12-17-puct-open-meeting-audit@compute-power-regwatch
-DTSTAMP:20261211T135204Z
+DTSTAMP:20261211T202013Z
 DTSTART;VALUE=DATE:20261217
 DTEND;VALUE=DATE:20261218
 SUMMARY:[PUCT] PUCT open meeting: discussion of ERCOT large-load audit find
@@ -39,7 +54,7 @@ DESCRIPTION:Certainty: hard. Scheduled PUCT open-meeting discussion of ERCO
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-22-pjm-2029-30-bra-results@compute-power-regwatch
-DTSTAMP:20261211T135204Z
+DTSTAMP:20261211T202013Z
 DTSTART;VALUE=DATE:20261222
 DTEND;VALUE=DATE:20261223
 SUMMARY:[PJM] PJM 2029/30 Base Residual Auction results reported
@@ -51,22 +66,8 @@ URL:https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery
  -year-opens/
 END:VEVENT
 BEGIN:VEVENT
-UID:dl-2026-12-31-nerc-registry-criteria-filing@compute-power-regwatch
-DTSTAMP:20261211T135204Z
-DTSTART;VALUE=DATE:20261231
-DTEND;VALUE=DATE:20270101
-SUMMARY:[NERC] NERC registry criteria and initial standards filing due (FER
- C order of 2026-07-16)
-DESCRIPTION:Certainty: hard. FERC's Jul 16\, 2026 order requires NERC to fi
- le computational-load registry criteria and initial standards by Dec 31\, 
- 2026. Source: https://www.dwt.com/blogs/energy--environmental-law-blog/202
- 6/11/nerc-data-center-registration-ferc-petition
-URL:https://www.dwt.com/blogs/energy--environmental-law-blog/2026/11/nerc-d
- ata-center-registration-ferc-petition
-END:VEVENT
-BEGIN:VEVENT
 UID:dl-2027-01-01-va-gs5-effective@compute-power-regwatch
-DTSTAMP:20261211T135204Z
+DTSTAMP:20261211T202013Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:[VA SCC] Dominion GS-5 large-load rate class takes effect
@@ -77,7 +78,7 @@ URL:https://scc.virginia.gov/pages/Case-Information
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-07-puco-curtailment-stakeholder@compute-power-regwatch
-DTSTAMP:20261211T135204Z
+DTSTAMP:20261211T202013Z
 DTSTART;VALUE=DATE:20270107
 DTEND;VALUE=DATE:20270108
 SUMMARY:[PUCO] PUCO stakeholder meeting: data-center curtailment inquiry
@@ -88,7 +89,7 @@ URL:https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-08-cftc-nymex-review-ends@compute-power-regwatch
-DTSTAMP:20261211T135204Z
+DTSTAMP:20261211T202013Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
 SUMMARY:[CFTC] CFTC review of NYMEX GPU futures ends (earlier if a comparab
@@ -102,7 +103,7 @@ URL:https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.p
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-02-28-pjm-backstop-effective@compute-power-regwatch
-DTSTAMP:20261211T135204Z
+DTSTAMP:20261211T202013Z
 DTSTART;VALUE=DATE:20270228
 DTEND;VALUE=DATE:20270301
 SUMMARY:[FERC] PJM Reliability Backstop Procurement effective date
@@ -115,7 +116,7 @@ URL:https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2029-06-01-pjm-colocation-impl@compute-power-regwatch
-DTSTAMP:20261211T135204Z
+DTSTAMP:20261211T202013Z
 DTSTART;VALUE=DATE:20290601
 DTEND;VALUE=DATE:20290602
 SUMMARY:[FERC] ~PJM proposed implementation of co-location services
