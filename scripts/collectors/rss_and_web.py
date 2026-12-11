@@ -10,7 +10,15 @@ from html.parser import HTMLParser
 from typing import Any
 
 from ..schema_loader import load_schema, resolve_agency_from_url
-from . import RawCandidate, extract_published_date, http_get_json, http_get_text, normalize_date, parse_rss_or_atom
+from . import (
+    RawCandidate,
+    extract_published_date,
+    http_get_json,
+    http_get_text,
+    normalize_date,
+    parse_rss_or_atom,
+    strip_html,
+)
 from .federal_register import BASE_URL as FR_BASE_URL
 from .federal_register import parse_federal_register_payload
 
@@ -228,6 +236,152 @@ def collect_ferc_news(source_cfg: dict[str, Any], since_days: int = 7) -> list[R
 def collect_html_list(source_cfg: dict[str, Any], since_days: int = 7) -> list[RawCandidate]:
     html = http_get_text(source_cfg["url"])
     all_items = parse_scoped_html_list(html, source_cfg)
+    return [item for item in all_items if _is_recent(item.published_date, since_days)]
+
+
+def parse_cftc_dcm_products_html(html: str, base_url: str = "https://www.cftc.gov") -> list[RawCandidate]:
+    """Parse CFTC Trading Organization Products <tbody><tr> table rows into dated Exchange Filing candidates."""
+    tbody_match = re.search(r"<tbody[^>]*>(.*?)</tbody>", html, re.IGNORECASE | re.DOTALL)
+    body = tbody_match.group(1) if tbody_match else html
+    rows = re.findall(r"<tr[^>]*>(.*?)</tr>", body, re.IGNORECASE | re.DOTALL)
+
+    results: list[RawCandidate] = []
+    seen_urls: set[str] = set()
+    for row in rows:
+        cells = re.findall(r"<td[^>]*>(.*?)</td>", row, re.IGNORECASE | re.DOTALL)
+        if len(cells) < 5:
+            continue
+        exchange = strip_html(cells[0])
+        product = strip_html(cells[1])
+        contract_type = strip_html(cells[2])
+        status = strip_html(cells[3])
+        pub_date = normalize_date(strip_html(cells[4]))
+        category = " / ".join(p for p in (strip_html(cells[5]) if len(cells) > 5 else "", strip_html(cells[6]) if len(cells) > 6 else "") if p)
+        if not product or not pub_date:
+            continue
+
+        href_match = re.search(r'href=["\']([^"\']*TradingOrganizationProducts/\d+[^"\']*)["\']', row, re.IGNORECASE)
+        if not href_match:
+            continue
+        full_url = urllib.parse.urljoin(base_url, href_match.group(1).strip())
+        if not full_url.startswith("https://") or full_url in seen_urls:
+            continue
+        seen_urls.add(full_url)
+
+        title = f"{exchange} {status} {contract_type}: {product}".strip()
+        raw_text = f"Exchange: {exchange}. Product: {product}. Type: {contract_type}. Status: {status}. Category: {category}. Filing date: {pub_date}."
+        results.append(
+            RawCandidate(
+                source_id=f"cftc-dcm:{full_url}",
+                title=title[:220],
+                url=full_url,
+                published_date=pub_date,
+                agency="CFTC",
+                jurisdiction="Federal (US)",
+                raw_text=raw_text,
+                source_name="CFTC DCM Product Filings",
+                hint_sector="compute",
+                document_type="Exchange Filing",
+            )
+        )
+    if html.strip() and not results:
+        raise EmptyParseError("empty_parse: non-empty CFTC DCM products HTML yielded 0 rows")
+    return results
+
+
+def collect_cftc_dcm_products(source_cfg: dict[str, Any], since_days: int = 7) -> list[RawCandidate]:
+    html = http_get_text(source_cfg["url"])
+    all_items = parse_cftc_dcm_products_html(html, base_url=source_cfg.get("baseUrl", "https://www.cftc.gov"))
+    return [item for item in all_items if _is_recent(item.published_date, since_days)]
+
+
+def parse_ercot_news_html(html: str, base_url: str = "https://www.ercot.com") -> list[RawCandidate]:
+    """Parse ERCOT /news/releases HTML where slugs encode MMDDYYYY dates (/news/release/12102026-...)."""
+    results: list[RawCandidate] = []
+    seen_urls: set[str] = set()
+    for m in re.finditer(
+        r'<a[^>]+href=["\'](/news/release/(\d{2})(\d{2})(20\d{2})-[^"\']+)["\'][^>]*>(.*?)</a>',
+        html,
+        re.IGNORECASE | re.DOTALL,
+    ):
+        rel_href, mm, dd, yyyy, raw_label = m.groups()
+        title = strip_html(raw_label)
+        if len(title) < 10:
+            continue
+        pub_date = normalize_date(f"{yyyy}-{mm}-{dd}")
+        if not pub_date:
+            continue
+        full_url = urllib.parse.urljoin(base_url, rel_href.strip())
+        if full_url in seen_urls:
+            continue
+        seen_urls.add(full_url)
+        results.append(
+            RawCandidate(
+                source_id=f"ercot-news:{full_url}",
+                title=title,
+                url=full_url,
+                published_date=pub_date,
+                agency="ERCOT",
+                jurisdiction="Texas / ERCOT",
+                raw_text=title,
+                source_name="ERCOT News Releases",
+                hint_sector="power",
+                document_type="Press Release",
+            )
+        )
+    if html.strip() and not results:
+        raise EmptyParseError("empty_parse: non-empty ERCOT news HTML yielded 0 releases")
+    return results
+
+
+def collect_ercot_news(source_cfg: dict[str, Any], since_days: int = 7) -> list[RawCandidate]:
+    html = http_get_text(source_cfg["url"])
+    all_items = parse_ercot_news_html(html, base_url=source_cfg.get("baseUrl", "https://www.ercot.com"))
+    return [item for item in all_items if _is_recent(item.published_date, since_days)]
+
+
+def parse_puct_news_html(html: str, base_url: str = "https://www.puc.texas.gov") -> list[RawCandidate]:
+    """Parse PUCT news releases (<p><a href="...pdf">Title</a><br /><span>Month DD, YYYY | Austin, Texas</span></p>)."""
+    results: list[RawCandidate] = []
+    seen_urls: set[str] = set()
+    for m in re.finditer(r"<p[^>]*>(.*?)</p>", html, re.IGNORECASE | re.DOTALL):
+        block = m.group(1)
+        a_match = re.search(r'<a[^>]+href=["\']([^"\']+\.pdf)\s*["\'][^>]*>(.*?)</a>', block, re.IGNORECASE | re.DOTALL)
+        if not a_match:
+            continue
+        href, raw_title = a_match.groups()
+        title = strip_html(raw_title)
+        if len(title) < 10:
+            continue
+        pub_date = extract_published_date(strip_html(block))
+        if not pub_date:
+            continue
+        full_url = urllib.parse.urljoin(base_url, href.strip())
+        if not full_url.startswith("https://") or full_url in seen_urls:
+            continue
+        seen_urls.add(full_url)
+        results.append(
+            RawCandidate(
+                source_id=f"puct-news:{full_url}",
+                title=title,
+                url=full_url,
+                published_date=pub_date,
+                agency="PUCT",
+                jurisdiction="Texas / ERCOT",
+                raw_text=strip_html(block)[:800],
+                source_name="PUCT News Releases",
+                hint_sector="power",
+                document_type="Press Release",
+            )
+        )
+    if html.strip() and not results:
+        raise EmptyParseError("empty_parse: non-empty PUCT news HTML yielded 0 releases")
+    return results
+
+
+def collect_puct_news(source_cfg: dict[str, Any], since_days: int = 7) -> list[RawCandidate]:
+    html = http_get_text(source_cfg["url"])
+    all_items = parse_puct_news_html(html, base_url=source_cfg.get("baseUrl", "https://www.puc.texas.gov"))
     return [item for item in all_items if _is_recent(item.published_date, since_days)]
 
 

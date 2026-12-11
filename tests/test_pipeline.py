@@ -20,7 +20,13 @@ from scripts.build_feeds import generate_all
 from scripts.collectors import RawCandidate, normalize_date, pre_score_candidate
 from scripts.collectors.federal_register import parse_federal_register_payload
 from scripts.collectors.regulations_gov import parse_regulations_gov_payload
-from scripts.collectors.rss_and_web import EmptyParseError, parse_ferc_news_html
+from scripts.collectors.rss_and_web import (
+    EmptyParseError,
+    parse_cftc_dcm_products_html,
+    parse_ercot_news_html,
+    parse_ferc_news_html,
+    parse_puct_news_html,
+)
 from scripts.run_pipeline import _prune_seen_map, run_pipeline
 from scripts.schema_loader import date_appears_in_text, is_landing_page_url, is_primary_domain, load_schema, resolve_agency_from_url
 from scripts.validate import validate_data_dir
@@ -104,6 +110,32 @@ class TestCollectorsAndFixtures(unittest.TestCase):
     def test_empty_parse_raises_failure(self) -> None:
         with self.assertRaises(EmptyParseError):
             parse_ferc_news_html("<html><body><div>No news items here</div></body></html>")
+
+    def test_cftc_dcm_ercot_and_puct_parsers(self) -> None:
+        cftc_html = """
+        <table><tbody><tr>
+          <td>NYMEX</td><td>Silicon Data H100 GPU Rental Index Futures</td><td>Futures</td>
+          <td>Pending Review</td><td>12/10/2026</td><td>Financial</td><td>Compute</td><td></td>
+          <td><a href="/IndustryOversight/IndustryFilings/TradingOrganizationProducts/69822">1</a></td>
+        </tr></tbody></table>
+        """
+        cftc_items = parse_cftc_dcm_products_html(cftc_html)
+        self.assertEqual(len(cftc_items), 1)
+        self.assertEqual(cftc_items[0].published_date, "2026-12-10")
+        self.assertIn("NYMEX", cftc_items[0].title)
+        self.assertTrue(cftc_items[0].url.endswith("/69822"))
+
+        ercot_html = '<a href="/news/release/12102026-ercot-publishes-data">ERCOT Publishes Data Center Report</a>'
+        ercot_items = parse_ercot_news_html(ercot_html)
+        self.assertEqual(len(ercot_items), 1)
+        self.assertEqual(ercot_items[0].published_date, "2026-12-10")
+        self.assertEqual(ercot_items[0].agency, "ERCOT")
+
+        puct_html = '<p><a href="https://ftp.puc.texas.gov/public/puct-info/news/2026/sample.pdf ">PUCT Large Load Update</a><br /><span>December 07, 2026 | Austin, Texas</span></p>'
+        puct_items = parse_puct_news_html(puct_html)
+        self.assertEqual(len(puct_items), 1)
+        self.assertEqual(puct_items[0].published_date, "2026-12-07")
+        self.assertEqual(puct_items[0].agency, "PUCT")
 
     def test_normalize_date_never_defaults_to_today(self) -> None:
         self.assertEqual(normalize_date("not-a-date"), "")

@@ -717,7 +717,7 @@ export function renderAboutView(statusData, changelogEntries, { onOpenGuide, onS
     el(
       "p",
       "",
-      "An automated GitHub Actions pipeline polls official federal APIs (Federal Register, Regulations.gov), agency RSS feeds (CFTC, PJM), Federal Register docket searches, and secondary news searches daily at 12:00 UTC (7:00 AM EST / 8:00 AM EDT). Summaries are drafted automatically by Google Gemini from the linked source documents; always check the primary filing for legal or trading decisions."
+      "An automated GitHub Actions pipeline polls official federal APIs (Federal Register for CFTC, FERC, and DOE; Regulations.gov), CFTC DCM Product Filings and CFTC RSS feeds, PJM Inside Lines, ERCOT News Releases, PUCT News Releases, ISO Newswire, and secondary news searches daily at 12:00 UTC (7:00 AM EST / 8:00 AM EDT). Summaries are drafted automatically by Google Gemini from the linked source documents; always check the primary filing for legal or trading decisions."
     )
   );
   methCard.appendChild(
@@ -734,6 +734,11 @@ export function renderAboutView(statusData, changelogEntries, { onOpenGuide, onS
   const mailLink = el("a", "", "dave@davefriedman.co");
   mailLink.href = "mailto:dave@davefriedman.co";
   subP.appendChild(mailLink);
+  subP.appendChild(document.createTextNode(" · "));
+  const tipLink = el("a", "", "Tip / Suggest a filing ↗");
+  tipLink.href =
+    "mailto:dave@davefriedman.co?subject=RegWatch%20Tip%3A%20Filing%20or%20Docket%20Suggestion&body=Docket%20or%20Agency%3A%0ALink%20to%20primary%20filing%3A%0AWhy%20it%20matters%3A";
+  subP.appendChild(tipLink);
   methCard.appendChild(subP);
 
   if (typeof onOpenGuide === "function" || typeof onStartTour === "function" || typeof onOpenGlossary === "function") {

@@ -41,7 +41,7 @@ jobs:
       - name: Prepare working branch for PR review mode
         if: ${{ inputs.dry_run != true }}
         env:
-          PUBLISH_MODE: ${{ vars.PUBLISH_MODE || 'pull_request' }}
+          PUBLISH_MODE: ${{ vars.PUBLISH_MODE || 'auto_commit' }}
         run: |
           git config user.name "regwatch-bot[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -91,7 +91,7 @@ jobs:
         if: ${{ inputs.dry_run != true }}
         env:
           GH_TOKEN: ${{ github.token }}
-          PUBLISH_MODE: ${{ vars.PUBLISH_MODE || 'pull_request' }}
+          PUBLISH_MODE: ${{ vars.PUBLISH_MODE || 'auto_commit' }}
         run: |
           cp data/state.json /tmp/regwatch-state.json
           cp data/status.json /tmp/regwatch-status.json

@@ -92,7 +92,10 @@
       "soybean",
       "wheat futures",
       "cocoa",
-      "coffee futures"
+      "coffee futures",
+      "a trader just placed",
+      "quiver quantitative",
+      "podcast picks"
     ]
   },
   "collectors": [
@@ -145,6 +148,18 @@
       "description": "Federal Register docket search covering watched FERC dockets."
     },
     {
+      "id": "federal-register-doe",
+      "type": "federal_register",
+      "enabled": true,
+      "agency": "DOE",
+      "agencySlug": "energy-department",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "power",
+      "documentTypes": ["RULE", "PRORULE", "NOTICE"],
+      "searchTerm": "\"data center\" OR \"large load\" OR \"reliability\" OR \"202(c)\" OR \"computational load\"",
+      "description": "Official Federal Register API notices and orders from the U.S. Department of Energy on data-center load and grid reliability."
+    },
+    {
       "id": "regulations-gov-cftc",
       "type": "regulations_gov",
       "enabled": true,
@@ -163,17 +178,49 @@
       "description": "Official CFTC Press Releases and Regulatory Announcements."
     },
     {
+      "id": "cftc-speeches-rss",
+      "type": "rss",
+      "enabled": true,
+      "agency": "CFTC",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "compute",
+      "url": "https://www.cftc.gov/RSS/RSSST/rssst.xml",
+      "sourceName": "CFTC Speeches & Testimony RSS",
+      "description": "Official CFTC Commissioner speeches, statements, and congressional testimony."
+    },
+    {
+      "id": "cftc-enforcement-rss",
+      "type": "rss",
+      "enabled": true,
+      "agency": "CFTC",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "compute",
+      "url": "https://www.cftc.gov/RSS/RSSENF/rssenf.xml",
+      "sourceName": "CFTC Enforcement RSS",
+      "description": "Official CFTC enforcement actions and litigation releases."
+    },
+    {
+      "id": "cftc-general-rss",
+      "type": "rss",
+      "enabled": true,
+      "agency": "CFTC",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "compute",
+      "url": "https://www.cftc.gov/rss.xml",
+      "sourceName": "CFTC Official Updates RSS",
+      "description": "Official CFTC general site feed covering policy statements, advisories, and releases."
+    },
+    {
       "id": "cftc-dcm-product-filings",
-      "type": "html_list",
-      "enabled": false,
+      "type": "cftc_dcm_products",
+      "enabled": true,
       "agency": "CFTC",
       "jurisdiction": "Federal (US)",
       "hintSector": "compute",
       "url": "https://www.cftc.gov/IndustryOversight/IndustryFilings/TradingOrganizationProducts",
       "baseUrl": "https://www.cftc.gov",
-      "linkPattern": "/filings/|TradingOrganizationProducts",
       "sourceName": "CFTC DCM Product Filings",
-      "description": "Disabled pending HTML/table endpoint inspection (returned empty_parse on live runner)."
+      "description": "Official CFTC Trading Organization Products table covering DCM self-certifications and Regulation 40.3 product filings (NYMEX, ICE, QCX/Polymarket, Kalshi, Nodal)."
     },
     {
       "id": "cftc-org-rules",
@@ -210,6 +257,41 @@
       "url": "https://insidelines.pjm.com/feed/",
       "sourceName": "PJM Inside Lines",
       "description": "Official PJM news and capacity auction updates."
+    },
+    {
+      "id": "ercot-news-releases",
+      "type": "ercot_news",
+      "enabled": true,
+      "agency": "ERCOT",
+      "jurisdiction": "Texas / ERCOT",
+      "hintSector": "power",
+      "url": "https://www.ercot.com/news/releases",
+      "baseUrl": "https://www.ercot.com",
+      "sourceName": "ERCOT News Releases",
+      "description": "Official ERCOT news releases covering large-load rules, Batch Zero, and load forecasts."
+    },
+    {
+      "id": "puct-news-releases",
+      "type": "puct_news",
+      "enabled": true,
+      "agency": "PUCT",
+      "jurisdiction": "Texas / ERCOT",
+      "hintSector": "power",
+      "url": "https://www.puc.texas.gov/agency/resources/pubs/news/",
+      "baseUrl": "https://www.puc.texas.gov",
+      "sourceName": "PUCT News Releases",
+      "description": "Official Public Utility Commission of Texas PDF news releases and rulemaking announcements."
+    },
+    {
+      "id": "isone-rss-news",
+      "type": "rss",
+      "enabled": true,
+      "agency": "ISO-NE",
+      "jurisdiction": "New England (ISO-NE)",
+      "hintSector": "power",
+      "url": "https://isonewswire.com/feed/",
+      "sourceName": "ISO Newswire",
+      "description": "Official ISO New England news feed covering grid reliability, capacity markets, and large-load forecasts."
     },
     {
       "id": "news-monitor",

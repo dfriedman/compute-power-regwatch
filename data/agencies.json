@@ -8,6 +8,7 @@
     { "id": "ERCOT", "name": "Electric Reliability Council of Texas", "level": "RTO/ISO", "sector": "power", "url": "https://www.ercot.com/" },
     { "id": "ERCOT/PUCT", "name": "ERCOT & Public Utility Commission of Texas", "level": "RTO/State PUC", "sector": "power", "url": "https://www.puc.texas.gov/" },
     { "id": "SPP", "name": "Southwest Power Pool", "level": "RTO/ISO", "sector": "power", "url": "https://www.spp.org/" },
+    { "id": "ISO-NE", "name": "ISO New England", "level": "RTO/ISO", "sector": "power", "url": "https://www.iso-ne.com/" },
     { "id": "PUCT", "name": "Public Utility Commission of Texas", "level": "State PUC", "sector": "power", "url": "https://www.puc.texas.gov/" },
     { "id": "VA SCC", "name": "Virginia State Corporation Commission", "level": "State PUC", "sector": "power", "url": "https://scc.virginia.gov/" },
     { "id": "PUCO", "name": "Public Utilities Commission of Ohio", "level": "State PUC", "sector": "power", "url": "https://puco.ohio.gov/" },

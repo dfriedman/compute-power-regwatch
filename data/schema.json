@@ -7,6 +7,7 @@
     "ERCOT/PUCT",
     "PJM",
     "SPP",
+    "ISO-NE",
     "NERC",
     "PUCT",
     "VA SCC",
@@ -27,6 +28,7 @@
     "ERCOT": ["ercot.com"],
     "PJM": ["pjm.com"],
     "SPP": ["spp.org"],
+    "ISO-NE": ["iso-ne.com", "isonewswire.com"],
     "NERC": ["nerc.com"],
     "PUCT": ["puc.texas.gov"],
     "VA SCC": ["scc.virginia.gov"],
@@ -57,7 +59,10 @@
     "ice.com",
     "cmegroup.com",
     "nodalexchange.com",
-    "spp.org"
+    "spp.org",
+    "iso-ne.com",
+    "isonewswire.com",
+    "energy.gov"
   ],
   "agencySelfTokens": {
     "CFTC": ["cftc"],
@@ -72,7 +77,9 @@
     "PUCO": ["puco"],
     "GA PSC": ["ga psc", "psc"],
     "PA PUC": ["pa puc", "puc"],
-    "IURC": ["iurc"]
+    "IURC": ["iurc"],
+    "ISO-NE": ["iso-ne", "iso new england"],
+    "DOE": ["doe", "department of energy"]
   },
   "sectors": ["compute", "power"],
   "impactLevels": ["high", "medium", "low"],

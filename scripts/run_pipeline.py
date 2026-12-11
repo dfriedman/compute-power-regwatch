@@ -84,6 +84,12 @@ def _run_collector(cfg: dict[str, Any], since_days: int) -> tuple[list[RawCandid
         return rss_and_web.collect_ferc_news(cfg, since_days=since_days), []
     if ctype == "html_list":
         return rss_and_web.collect_html_list(cfg, since_days=since_days), []
+    if ctype == "cftc_dcm_products":
+        return rss_and_web.collect_cftc_dcm_products(cfg, since_days=since_days), []
+    if ctype == "ercot_news":
+        return rss_and_web.collect_ercot_news(cfg, since_days=since_days), []
+    if ctype == "puct_news":
+        return rss_and_web.collect_puct_news(cfg, since_days=since_days), []
     if ctype == "ferc_fr_docket_search":
         return rss_and_web.collect_ferc_fr_docket_search(cfg, since_days=since_days), []
     if ctype == "news_monitor":
