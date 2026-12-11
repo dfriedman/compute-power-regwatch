@@ -63,6 +63,9 @@ async function runAxeCheck(page, contextLabel) {
 
 async function runDesktopAudit(browser) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await context.route("https://static.cloudflareinsights.com/**", (route) =>
+    route.fulfill({ status: 200, contentType: "application/javascript", body: "" })
+  );
   const page = await context.newPage();
 
   const consoleErrors = [];
@@ -193,6 +196,9 @@ async function runDesktopAudit(browser) {
 
 async function runMobileAudit(browser) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  await context.route("https://static.cloudflareinsights.com/**", (route) =>
+    route.fulfill({ status: 200, contentType: "application/javascript", body: "" })
+  );
   const page = await context.newPage();
 
   const consoleErrors = [];
