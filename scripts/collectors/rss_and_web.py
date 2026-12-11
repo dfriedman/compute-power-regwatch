@@ -20,7 +20,7 @@ from . import (
     strip_html,
 )
 from .federal_register import BASE_URL as FR_BASE_URL
-from .federal_register import parse_federal_register_payload
+from .federal_register import DEFAULT_COMBINED_NOTICE_TERMS, parse_federal_register_payload
 
 
 class EmptyParseError(RuntimeError):
@@ -203,28 +203,52 @@ def parse_scoped_html_list(html: str, source_cfg: dict[str, Any]) -> list[RawCan
     return results
 
 
-def collect_rss(source_cfg: dict[str, Any], since_days: int = 7) -> list[RawCandidate]:
-    xml_text = http_get_text(source_cfg["url"])
+def parse_rss_candidates(
+    xml_text: str,
+    source_cfg: dict[str, Any],
+    since_days: int = 7,
+    schema: dict[str, Any] | None = None,
+) -> list[RawCandidate]:
     entries = parse_rss_or_atom(xml_text)
+    is_secondary = bool(source_cfg.get("isSecondary", False))
+    cfg_schema = (schema or load_schema()) if is_secondary else None
+    base_url = source_cfg.get("url") or "https://"
     results: list[RawCandidate] = []
     for item in entries:
         if not item["published_date"] or not _is_recent(item["published_date"], since_days):
             continue
+        item_url = item["url"].strip()
+        if item_url.startswith("//"):
+            item_url = urllib.parse.urljoin(base_url, item_url)
+        if is_secondary and "/sponsored/" in item_url.lower():
+            continue
+        agency = (
+            resolve_agency_from_url(item_url, cfg_schema)
+            if is_secondary
+            else source_cfg["agency"]
+        )
+        doc_type = "News Coverage" if is_secondary else source_cfg.get("documentType", "Press Release")
         results.append(
             RawCandidate(
                 source_id=f"rss:{source_cfg['id']}:{item['id']}",
                 title=item["title"],
-                url=item["url"],
+                url=item_url,
                 published_date=item["published_date"],
-                agency=source_cfg["agency"],
-                jurisdiction=source_cfg.get("jurisdiction", "Federal (US)"),
+                agency=agency,
+                jurisdiction=source_cfg.get("jurisdiction", "US" if is_secondary else "Federal (US)"),
                 raw_text=item["description"] or item["title"],
                 source_name=source_cfg.get("sourceName", source_cfg["id"]),
                 hint_sector=source_cfg.get("hintSector", "power"),
-                document_type="Press Release",
+                document_type=doc_type,
+                is_secondary_news=is_secondary,
             )
         )
     return results
+
+
+def collect_rss(source_cfg: dict[str, Any], since_days: int = 7) -> list[RawCandidate]:
+    xml_text = http_get_text(source_cfg["url"])
+    return parse_rss_candidates(xml_text, source_cfg, since_days=since_days)
 
 
 def collect_ferc_news(source_cfg: dict[str, Any], since_days: int = 7) -> list[RawCandidate]:
@@ -391,7 +415,7 @@ def collect_ferc_fr_docket_search(source_cfg: dict[str, Any], since_days: int = 
     if not dockets:
         return []
     since_date = (datetime.now(timezone.utc) - timedelta(days=since_days)).strftime("%Y-%m-%d")
-    term = " OR ".join(f'"{d}"' for d in dockets)
+    term = " | ".join(f'"{d}"' for d in dockets)
     params = [
         ("conditions[agencies][]", "federal-energy-regulatory-commission"),
         ("conditions[publication_date][gte]", since_date),
@@ -407,11 +431,19 @@ def collect_ferc_fr_docket_search(source_cfg: dict[str, Any], since_days: int = 
         ("fields[]", "publication_date"),
         ("fields[]", "comments_close_on"),
         ("fields[]", "html_url"),
+        ("fields[]", "body_html_url"),
         ("fields[]", "docket_ids"),
     ]
     url = f"{FR_BASE_URL}?{urllib.parse.urlencode(params)}"
     payload = http_get_json(url)
-    return parse_federal_register_payload(payload, agency="FERC", jurisdiction="Federal (US)", hint_sector="power")
+    return parse_federal_register_payload(
+        payload,
+        agency="FERC",
+        jurisdiction="Federal (US)",
+        hint_sector="power",
+        body_fetcher=http_get_text,
+        combined_match_terms=list(dockets) + list(DEFAULT_COMBINED_NOTICE_TERMS),
+    )
 
 
 def collect_news_monitor(source_cfg: dict[str, Any], since_days: int = 7) -> tuple[list[RawCandidate], list[str]]:

@@ -80,7 +80,8 @@
       "minimum demand",
       "resource adequacy",
       "sb 6",
-      "senate bill 6"
+      "senate bill 6",
+      "baaja"
     ],
     "excludePatterns": [
       "combined notice of filings",
@@ -125,7 +126,7 @@
       "jurisdiction": "Federal (US)",
       "hintSector": "power",
       "documentTypes": ["RULE", "PRORULE", "NOTICE"],
-      "searchTerm": "\"large load\" OR \"co-location\" OR \"data center\" OR \"computational load\" OR \"reliability backstop\"",
+      "searchTerm": "\"large load\" | \"co-location\" | \"data center\" | \"computational load\" | \"reliability backstop\" | \"behind-the-meter\" | \"CLO-001\" | \"CLO-002\" | \"CLO-003\"",
       "description": "Official Federal Register API FERC Rule, Proposed Rule, and Notice documents filtered to large-load/co-location topics."
     },
     {
@@ -164,7 +165,7 @@
       "jurisdiction": "Federal (US)",
       "hintSector": "power",
       "documentTypes": ["RULE", "PRORULE", "NOTICE"],
-      "searchTerm": "\"data center\" OR \"large load\" OR \"reliability\" OR \"202(c)\" OR \"computational load\"",
+      "searchTerm": "\"data center\" | \"large load\" | \"reliability\" | \"202(c)\" | \"computational load\"",
       "description": "Official Federal Register API notices and orders from the U.S. Department of Energy on data-center load and grid reliability."
     },
     {
@@ -302,6 +303,66 @@
       "description": "Official ISO New England news feed covering grid reliability, capacity markets, and large-load forecasts."
     },
     {
+      "id": "utility-dive-rss",
+      "type": "rss",
+      "enabled": true,
+      "isSecondary": true,
+      "agency": "Other",
+      "jurisdiction": "US",
+      "hintSector": "power",
+      "url": "https://www.utilitydive.com/feeds/news/",
+      "sourceName": "Utility Dive (secondary)",
+      "description": "Secondary energy trade press RSS covering FERC, NERC, RTO capacity markets, and state PUC large-load tariffs."
+    },
+    {
+      "id": "troutman-energy-rss",
+      "type": "rss",
+      "enabled": true,
+      "isSecondary": true,
+      "agency": "Other",
+      "jurisdiction": "US",
+      "hintSector": "power",
+      "url": "https://www.troutmanenergyreport.com/feed/",
+      "sourceName": "Troutman Energy Report (secondary)",
+      "description": "Secondary energy regulatory law firm blog RSS covering FERC, NERC, DOE, and RTO proceedings."
+    },
+    {
+      "id": "rto-insider-rss",
+      "type": "rss",
+      "enabled": true,
+      "isSecondary": true,
+      "agency": "Other",
+      "jurisdiction": "US",
+      "hintSector": "power",
+      "url": "https://www.rtoinsider.com/feed/",
+      "sourceName": "RTO Insider (secondary)",
+      "description": "Secondary RTO/ISO specialist trade press RSS covering PJM, ERCOT, MISO, SPP, ISO-NE, NYISO, FERC, and NERC."
+    },
+    {
+      "id": "canary-media-rss",
+      "type": "rss",
+      "enabled": true,
+      "isSecondary": true,
+      "agency": "Other",
+      "jurisdiction": "US",
+      "hintSector": "power",
+      "url": "https://www.canarymedia.com/rss.rss",
+      "sourceName": "Canary Media (secondary)",
+      "description": "Secondary grid & clean-energy trade press RSS covering utility rate cases, state PUCs, and data-center power policy."
+    },
+    {
+      "id": "appa-publicpower-rss",
+      "type": "rss",
+      "enabled": true,
+      "isSecondary": true,
+      "agency": "Other",
+      "jurisdiction": "US",
+      "hintSector": "power",
+      "url": "https://www.publicpower.org/rss.xml",
+      "sourceName": "APPA Public Power (secondary)",
+      "description": "Secondary American Public Power Association RSS covering FERC, NERC reliability standards, and wholesale grid policy."
+    },
+    {
       "id": "news-monitor",
       "type": "news_monitor",
       "enabled": true,
@@ -337,6 +398,18 @@
           "jurisdiction": "US State / NERC",
           "hintSector": "power",
           "query": "(\"Georgia PSC\" OR \"PA PUC\" OR \"IURC\" OR \"NERC\") (\"computational load\" OR \"RD26-7\" OR \"RD27-3\" OR \"RR27-1\" OR \"CLO-001\" OR \"55378\" OR \"3054271\" OR \"large load\")"
+        },
+        {
+          "id": "nerc-ferc-discovery-news",
+          "jurisdiction": "Federal (US)",
+          "hintSector": "power",
+          "query": "(NERC OR FERC) (\"reliability standard\" OR \"computational load\" OR \"large load\" OR \"co-location\" OR \"data center\") (filing OR petition OR order OR deadline OR docket)"
+        },
+        {
+          "id": "rto-puc-discovery-news",
+          "jurisdiction": "US State / RTO",
+          "hintSector": "power",
+          "query": "(MISO OR SPP OR CAISO OR NYISO OR \"ISO-NE\" OR PUC OR PSC) (\"large load\" OR \"data center\") (tariff OR interconnection OR curtailment OR \"minimum demand\" OR \"cost allocation\")"
         }
       ]
     }

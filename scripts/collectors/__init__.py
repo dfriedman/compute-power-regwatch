@@ -235,6 +235,8 @@ def pre_score_candidate(
     haystack = f"{candidate.title} {candidate.raw_text} {candidate.docket_hint}".lower()
 
     for excluded in keywords_cfg.get("excludePatterns", []):
+        if excluded.strip().lower() == "combined notice of filings" and candidate.extra.get("matched_combined_notice"):
+            continue
         if _word_boundary_match(excluded, haystack):
             return False, 0, [f"excluded:{excluded}"]
 

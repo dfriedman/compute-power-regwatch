@@ -18,7 +18,7 @@ from scripts.ai_processor import LLMServiceError, MalformedLLMOutputError, norma
 from scripts.build_digest import build_weekly_digest
 from scripts.build_feeds import generate_all
 from scripts.collectors import RawCandidate, normalize_date, pre_score_candidate
-from scripts.collectors.federal_register import parse_federal_register_payload
+from scripts.collectors.federal_register import extract_combined_notice_filings, parse_federal_register_payload
 from scripts.collectors.regulations_gov import parse_regulations_gov_payload
 from scripts.collectors.rss_and_web import (
     EmptyParseError,
@@ -26,6 +26,7 @@ from scripts.collectors.rss_and_web import (
     parse_ercot_news_html,
     parse_ferc_news_html,
     parse_puct_news_html,
+    parse_rss_candidates,
 )
 from scripts.run_pipeline import _prune_seen_map, run_pipeline
 from scripts.schema_loader import date_appears_in_text, is_landing_page_url, is_primary_domain, load_schema, resolve_agency_from_url
@@ -176,6 +177,125 @@ class TestCollectorsAndFixtures(unittest.TestCase):
         self.assertFalse(is_primary_domain("https://www.willkie.com/publications/2026/07/example", schema))
         self.assertTrue(is_landing_page_url("https://ercot.com/committees/tac/llwg", schema))
         self.assertEqual(resolve_agency_from_url("https://news.google.com/rss/articles/xyz", schema), "Other")
+
+    def test_ferc_combined_notice_extraction_and_filter(self) -> None:
+        kw = json.loads((DATA_DIR / "sources.json").read_text(encoding="utf-8"))["keywords"]
+        body_html = """
+        <p id="p-10">Take notice that the Commission received the following filings:</p>
+        <p id="p-11"><em>Docket Numbers:</em> ER27-100-000.</p>
+        <p id="p-12"><em>Applicants:</em> Routine Utility Co.</p>
+        <p id="p-13"><em>Description:</em> Routine annual transmission rate update.</p>
+        <p id="p-14"><em>Filed Date:</em> 11/17/26.</p>
+        <p id="p-15"><em>Accession Number:</em> 20261117-5001.</p>
+        <p id="p-16"><em>Comment Date:</em> 5 p.m. ET 12/8/26.</p>
+        <p id="p-166">Take notice that the Commission received the following Electric Reliability Filings:</p>
+        <p id="p-167"><em>Docket Numbers:</em> RD27-3-000.</p>
+        <p id="p-168"><em>Applicants:</em> North American Electric Reliability Corporation.</p>
+        <p id="p-169"><em>Description:</em> Petition of the North American Electric Reliability Corporation for Approval of Reliability Standards to Support the Integration of Computational Load and Request for Expedited Action.</p>
+        <p id="p-170"><em>Filed Date:</em> 11/17/26.</p>
+        <p id="p-171"><em>Accession Number:</em> 20261117-5143.</p>
+        <p id="p-172"><em>Comment Date:</em> 5 p.m. ET 12/17/26.</p>
+        <p id="p-173"><em>Docket Numbers:</em> TS26-9-000.</p>
+        <p id="p-174"><em>Applicants:</em> Gulf Shore Energy Partners, LP.</p>
+        """
+        blocks = extract_combined_notice_filings(body_html)
+        self.assertEqual(len(blocks), 1)
+        self.assertEqual(blocks[0]["dockets"], "RD27-3-000")
+        self.assertEqual(blocks[0]["comment_deadline"], "2026-12-17")
+        self.assertEqual(blocks[0]["accession"], "20261117-5143")
+
+        payload = {
+            "results": [
+                {
+                    "document_number": "2026-23672",
+                    "title": "Combined Notice of Filings #1",
+                    "type": "Notice",
+                    "publication_date": "2026-11-20",
+                    "html_url": "https://www.federalregister.gov/documents/2026/11/20/2026-23672/combined-notice-of-filings-1",
+                    "body_html_url": "https://www.federalregister.gov/documents/full_text/html/2026/11/20/2026-23672.html",
+                }
+            ]
+        }
+        items = parse_federal_register_payload(
+            payload,
+            agency="FERC",
+            jurisdiction="Federal (US)",
+            hint_sector="power",
+            body_fetcher=lambda _u: body_html,
+        )
+        self.assertEqual(len(items), 1)
+        self.assertIn("RD27-3-000", items[0].title)
+        self.assertEqual(items[0].comment_deadline, "2026-12-17")
+        self.assertTrue(items[0].extra.get("matched_combined_notice"))
+        self.assertTrue(date_appears_in_text("2026-12-17", items[0].raw_text))
+
+        keep, score, _hits = pre_score_candidate(items[0], kw)
+        self.assertTrue(keep)
+        self.assertGreaterEqual(score, 50)
+
+        # Routine un-matched Combined Notice must still be excluded
+        unmatched_items = parse_federal_register_payload(
+            payload,
+            agency="FERC",
+            jurisdiction="Federal (US)",
+            hint_sector="power",
+            body_fetcher=lambda _u: "<p><em>Docket Numbers:</em> ER27-100-000.</p><p><em>Description:</em> Routine rate update.</p>",
+        )
+        self.assertEqual(unmatched_items, [])
+
+        generic_combined = RawCandidate(
+            source_id="fr:generic",
+            title="Combined Notice of Filings #1",
+            url="https://www.federalregister.gov/d/2026-99999",
+            published_date="2026-12-10",
+            agency="FERC",
+            jurisdiction="Federal (US)",
+            raw_text="Combined Notice of Filings #1 data center",
+            source_name="Federal Register",
+        )
+        keep_gen, _, reasons_gen = pre_score_candidate(generic_combined, kw)
+        self.assertFalse(keep_gen)
+        self.assertEqual(reasons_gen, ["excluded:combined notice of filings"])
+
+        # Federal Register API conditions[term] uses '|' for boolean OR (literal 'OR' breaks search)
+        sources_doc = json.loads((DATA_DIR / "sources.json").read_text(encoding="utf-8"))
+        for col in sources_doc.get("collectors", []):
+            if col.get("type") == "federal_register" and col.get("searchTerm"):
+                self.assertNotIn(" OR ", col["searchTerm"], f"{col['id']} must use '|' not 'OR' for Federal Register API")
+
+    def test_secondary_rss_labels_and_agency(self) -> None:
+        today_rfc = datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
+        xml_text = f"""<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0"><channel><title>RTO Insider</title>
+        <item>
+          <title>FERC weighs NERC computational load reliability standards for data centers</title>
+          <link>//www.rtoinsider.com/153170-pjm-begins-auction/</link>
+          <pubDate>{today_rfc}</pubDate>
+          <description>Coverage of NERC filing RD27-3-000 at FERC.</description>
+        </item>
+        <item>
+          <title>Sponsored Post</title>
+          <link>https://www.canarymedia.com/articles/sponsored/test-ad</link>
+          <pubDate>{today_rfc}</pubDate>
+          <description>Sponsored content.</description>
+        </item>
+        </channel></rss>"""
+        cfg = {
+            "id": "rto-insider-rss",
+            "url": "https://www.rtoinsider.com/feed/",
+            "isSecondary": True,
+            "agency": "Other",
+            "jurisdiction": "US",
+            "hintSector": "power",
+            "sourceName": "RTO Insider (secondary)",
+        }
+        items = parse_rss_candidates(xml_text, cfg, since_days=7)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0].url, "https://www.rtoinsider.com/153170-pjm-begins-auction/")
+        self.assertTrue(items[0].is_secondary_news)
+        self.assertEqual(items[0].document_type, "News Coverage")
+        self.assertEqual(items[0].agency, "Other")
+        self.assertEqual(items[0].source_name, "RTO Insider (secondary)")
 
 
 class TestMalformedLLMAndGrounding(unittest.TestCase):
