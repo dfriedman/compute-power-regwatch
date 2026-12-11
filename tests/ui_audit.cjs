@@ -88,18 +88,19 @@ async function runDesktopAudit(browser) {
 
   await assertNoHorizontalOverflow(page, "Desktop #feed");
 
-  // First-visit layout + above-the-fold card check
+  // First-visit layout + consolidated single-row nav with live counts
   assert.ok(await page.isVisible("#launch-banner"), "Automated tracker banner should be visible on first visit");
   assert.ok(await page.isVisible("#onboarding-guide"), "Quick Guide should be visible on first visit");
-  const kpiCount = await page.locator("#kpi-grid .kpi-card").count();
-  assert.equal(kpiCount, 4, `Expected 4 simplified KPI cards, found ${kpiCount}`);
+  assert.equal(await page.locator("#kpi-grid").count(), 0, "Duplicate KPI strip should be removed");
+  assert.equal(await page.locator(".primary-nav .nav-count").count(), 3, "Expected 3 live count badges on primary nav tabs");
+  assert.ok(await page.isVisible("#stat-bridge"), "Expected Bridge count badge on Cross-Market Bridge chip");
 
   const firstCardBox = await page.locator("#view-container .card").first().boundingBox();
   assert.ok(
-    firstCardBox && firstCardBox.y < 760,
-    `Desktop first feed card should appear above 800px fold (got y=${Math.round(firstCardBox?.y || 9999)})`
+    firstCardBox && firstCardBox.y < 720,
+    `Desktop first feed card should appear clearly above 800px fold (got y=${Math.round(firstCardBox?.y || 9999)})`
   );
-  pass("Desktop above-the-fold & KPI layout", `4 KPI tiles; first card starts at y=${Math.round(firstCardBox.y)}px`);
+  pass("Desktop above-the-fold & consolidated nav", `Single nav bar with live counts; first card at y=${Math.round(firstCardBox.y)}px`);
 
   // Verify Goal Presets are at the END of the Quick Guide
   const sectionLabels = await page.locator("#onboarding-guide .guide-section-label").allTextContents();
@@ -138,23 +139,23 @@ async function runDesktopAudit(browser) {
   assert.ok(await page.locator(".glossary-modal").isHidden(), "Glossary modal should close on Escape");
   pass("Cross-sector Acronym Glossary", `${abbrCount} inline tooltips on page + searchable modal`);
 
-  // 6-step Spotlight Tour (Steps 1–5 spotlighted; Step 6 has Goal Presets)
+  // 5-step Spotlight Tour (Steps 1–4 spotlighted; Step 5 has Goal Presets)
   await page.click("#guide-start-tour-btn");
-  for (let i = 1; i <= 6; i += 1) {
+  for (let i = 1; i <= 5; i += 1) {
     const stepLabel = await page.locator(".tour-step-count").textContent();
-    assert.equal(stepLabel, `Step ${i} of 6`, `Expected Step ${i} of 6, got ${stepLabel}`);
-    if (i <= 5) {
+    assert.equal(stepLabel, `Step ${i} of 5`, `Expected Step ${i} of 5, got ${stepLabel}`);
+    if (i <= 4) {
       const box = await page.locator(".tour-spotlight").boundingBox();
       assert.ok(box && box.width > 40 && box.height > 20, `Desktop tour Step ${i}: spotlight missing or collapsed`);
     } else {
       const tourPresets = await page.locator(".tour-dialog .preset-btn").count();
-      assert.equal(tourPresets, 4, `Expected 4 Goal Presets on Step 6, found ${tourPresets}`);
+      assert.equal(tourPresets, 4, `Expected 4 Goal Presets on Step 5, found ${tourPresets}`);
     }
     await page.locator(".tour-nav-btns .btn-primary").click();
     await page.waitForTimeout(120);
   }
   assert.ok(await page.locator(".tour-dialog").isHidden(), "Tour dialog should close after clicking Done");
-  pass("Desktop 6-step Spotlight Tour", "Steps 1–5 spotlighted cleanly; Step 6 shows 4 Goal Presets");
+  pass("Desktop 5-step Spotlight Tour", "Steps 1–4 spotlighted cleanly; Step 5 shows 4 Goal Presets");
 
   // All 5 tabs + synchronous results-meta update
   for (const [view, expectedMeta] of [
@@ -230,24 +231,24 @@ async function runMobileAudit(browser) {
   // Mobile menu -> Take 60-sec tour -> verify bottom-sheet & spotlight alignment
   await page.click("#mobile-menu-btn");
   await page.click("#mobile-tour-btn");
-  for (let i = 1; i <= 6; i += 1) {
+  for (let i = 1; i <= 5; i += 1) {
     const stepLabel = await page.locator(".tour-step-count").textContent();
-    assert.equal(stepLabel, `Step ${i} of 6`, `Mobile tour expected Step ${i} of 6, got ${stepLabel}`);
+    assert.equal(stepLabel, `Step ${i} of 5`, `Mobile tour expected Step ${i} of 5, got ${stepLabel}`);
     const dialogBox = await page.locator(".tour-dialog").boundingBox();
     assert.ok(dialogBox && dialogBox.x >= 8 && dialogBox.x + dialogBox.width <= 386, `Mobile dialog out of bounds on Step ${i}`);
-    if (i <= 5) {
+    if (i <= 4) {
       const spotBox = await page.locator(".tour-spotlight").boundingBox();
       assert.ok(spotBox && spotBox.width > 40 && spotBox.height > 20, `Mobile spotlight collapsed on Step ${i}`);
       assert.ok(spotBox.y >= 0 && spotBox.y < 600, `Mobile spotlight off-screen on Step ${i} (y=${spotBox.y})`);
     } else {
       const tourPresets = await page.locator(".tour-dialog .preset-btn").count();
-      assert.equal(tourPresets, 4, `Expected 4 Goal Presets on Mobile Step 6, found ${tourPresets}`);
+      assert.equal(tourPresets, 4, `Expected 4 Goal Presets on Mobile Step 5, found ${tourPresets}`);
     }
     await page.locator(".tour-nav-btns .btn-primary").click();
     await page.waitForTimeout(150);
   }
   await assertNoHorizontalOverflow(page, "Mobile after tour");
-  pass("Mobile 6-step Spotlight Tour", "Bottom-sheet docked; spotlights aligned on Steps 1–5; presets on Step 6");
+  pass("Mobile 5-step Spotlight Tour", "Bottom-sheet docked; spotlights aligned on Steps 1–4; presets on Step 5");
 
   await runAxeCheck(page, "Mobile 390px Light Mode");
   await context.close();

@@ -70,8 +70,8 @@ const SPOTLIGHT_STOPS = [
   {
     id: "views",
     selector: ".primary-nav",
-    title: "Five ways to slice the tracker",
-    body: "Use the tabs to switch between the live Regulatory Feed, grouped Proceedings & Dockets, dated Deadlines, the side-by-side Venue & Tariff Board, and About & Changelog.",
+    title: "Five views with live counts",
+    body: "Switch between the Regulatory Feed, grouped Proceedings & Dockets, dated Deadlines, the Venue & Tariff Board, and About & Changelog. Live counts sit right on the tabs, with the freshness check on the right.",
   },
   {
     id: "filters",
@@ -87,13 +87,6 @@ const SPOTLIGHT_STOPS = [
     requiresFeed: true,
     title: "Reading a card & source labels",
     body: "Each card links directly to its source. Badges distinguish Automated summary items from human-Verified records and Secondary news coverage. Click the Docket link on a card to open the full case history.",
-  },
-  {
-    id: "kpis",
-    selector: "#kpi-grid",
-    scrollTop: true,
-    title: "Clickable summary shortcuts",
-    body: "The top summary bar isn't just stats — click Tracked Cases, Compute + Power Overlap, or Upcoming Deadlines to jump straight to those views, or click the freshness stamp for collector health.",
   },
   {
     id: "updates",

@@ -205,45 +205,28 @@
         </div>
       </div>
     </div>
-
-    <div class="kpi-strip">
-      <div class="container kpi-grid" id="kpi-grid">
-        <div class="kpi-cards">
-          <a class="kpi-card" href="#dockets" title="View all tracked regulatory proceedings and dockets">
-            <span class="kpi-label">Tracked Cases <span class="kpi-arrow" aria-hidden="true">→</span></span>
-            <strong class="kpi-value" id="stat-dockets">22</strong>
-          </a>
-          <a class="kpi-card" href="#feed" title="Browse all regulatory orders, filings, and notices">
-            <span class="kpi-label">Developments <span class="kpi-arrow" aria-hidden="true">→</span></span>
-            <strong class="kpi-value" id="stat-events">35</strong>
-          </a>
-          <a class="kpi-card" href="#feed?sector=bridge" title="Events connecting both compute markets and power markets">
-            <span class="kpi-label">Compute + Power Overlap <span class="kpi-arrow" aria-hidden="true">→</span></span>
-            <strong class="kpi-value" id="stat-bridge">5</strong>
-          </a>
-          <a class="kpi-card" href="#deadlines" title="View upcoming filing, meeting, and auction dates">
-            <span class="kpi-label">Upcoming Deadlines <span class="kpi-arrow" aria-hidden="true">→</span></span>
-            <strong class="kpi-value" id="stat-deadlines">10</strong>
-          </a>
-        </div>
-        <a class="kpi-freshness" id="kpi-freshness" href="#about" title="View sources, pipeline health, and verification details">
-          <span>Latest: <strong id="stat-latest">2026-12-10</strong></span>
-          <span class="kpi-freshness-sep hidden" id="kpi-checked-sep" aria-hidden="true">·</span>
-          <span class="hidden" id="kpi-checked-wrap">Checked <span id="stat-checked">—</span></span>
-        </a>
-      </div>
-    </div>
   </header>
 
   <nav class="primary-nav" aria-label="Primary Views">
     <div class="container nav-tabs-wrap">
       <div class="nav-tabs">
-        <a href="#feed" class="nav-tab active" data-view="feed" aria-current="page">Regulatory Feed</a>
-        <a href="#dockets" class="nav-tab" data-view="dockets">Proceedings &amp; Dockets</a>
-        <a href="#deadlines" class="nav-tab" data-view="deadlines">Deadlines</a>
+        <a href="#feed" class="nav-tab active" data-view="feed" aria-current="page">
+          Regulatory Feed <span class="nav-count" id="stat-events">35</span>
+        </a>
+        <a href="#dockets" class="nav-tab" data-view="dockets">
+          Proceedings &amp; Dockets <span class="nav-count" id="stat-dockets">22</span>
+        </a>
+        <a href="#deadlines" class="nav-tab" data-view="deadlines">
+          Deadlines <span class="nav-count" id="stat-deadlines">10</span>
+        </a>
         <a href="#matrix" class="nav-tab" data-view="matrix">Venue &amp; Tariff Board</a>
         <a href="#about" class="nav-tab" data-view="about">About &amp; Changelog</a>
       </div>
+      <a class="nav-freshness" id="kpi-freshness" href="#about" title="View sources, pipeline health, and verification details">
+        <span>Latest: <strong id="stat-latest">2026-12-10</strong></span>
+        <span class="nav-freshness-sep hidden" id="kpi-checked-sep" aria-hidden="true">·</span>
+        <span class="hidden" id="kpi-checked-wrap">Checked <span id="stat-checked">—</span></span>
+      </a>
     </div>
   </nav>
 
@@ -283,7 +266,9 @@
           <button type="button" class="chip active" data-sector="all" aria-pressed="true">All Markets</button>
           <button type="button" class="chip" data-sector="compute" aria-pressed="false">Compute Derivatives</button>
           <button type="button" class="chip" data-sector="power" aria-pressed="false">Power Markets</button>
-          <button type="button" class="chip" data-sector="bridge" aria-pressed="false">Cross-Market Bridge</button>
+          <button type="button" class="chip" data-sector="bridge" aria-pressed="false">
+            Cross-Market Bridge <span class="chip-count" id="stat-bridge">5</span>
+          </button>
         </div>
 
         <div class="select-group">
