@@ -695,11 +695,6 @@ select:disabled {
   padding: 0.72rem 0.95rem;
 }
 
-/* Quiet editorial left bar for high-impact items */
-.card.impact-high {
-  border-left: 3px solid var(--high);
-}
-
 .card.highlight-target {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent-soft);
