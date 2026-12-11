@@ -177,8 +177,11 @@ async function runDesktopAudit(browser) {
   await runAxeCheck(page, "Desktop Light Mode");
   await page.click("#theme-toggle");
   assert.equal(await page.getAttribute("html", "data-theme"), "dark");
+  // Wait for 150ms CSS background transitions to settle before measuring contrast
+  await page.waitForTimeout(260);
   await runAxeCheck(page, "Desktop Dark Mode");
   await page.click("#theme-toggle");
+  await page.waitForTimeout(260);
 
   await context.close();
 }
