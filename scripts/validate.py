@@ -410,12 +410,35 @@ def validate_payloads_in_memory(
                     errors.append(f"matrix.exposureMatrix[{idx}]: duplicate id '{rid}'.")
                 else:
                     exp_ids.add(rid)
-                for req_f in ("development", "rationale", "counterargument"):
+                for req_f in (
+                    "development",
+                    "regulatoryCertainty",
+                    "analyticalConfidence",
+                    "initialObligor",
+                    "ultimateRiskBearer",
+                    "rationale",
+                    "counterargument",
+                ):
                     if not isinstance(row.get(req_f), str) or not row[req_f].strip():
                         errors.append(f"matrix.exposureMatrix[{idx}]: missing or empty '{req_f}'.")
+                if row.get("analyticalConfidence") not in ("High", "Medium", "Exploratory"):
+                    errors.append(
+                        f"matrix.exposureMatrix[{idx}]: analyticalConfidence must be High, Medium, or Exploratory."
+                    )
                 lenses = row.get("lenses")
                 if not isinstance(lenses, list) or not lenses or any(l not in allowed_lenses for l in lenses):
                     errors.append(f"matrix.exposureMatrix[{idx}]: lenses must be a non-empty subset of {sorted(allowed_lenses)}.")
+                else:
+                    lens_analysis = row.get("lensAnalysis")
+                    if not isinstance(lens_analysis, dict):
+                        errors.append(f"matrix.exposureMatrix[{idx}]: missing 'lensAnalysis' object.")
+                    else:
+                        for lens_key in lenses:
+                            val = lens_analysis.get(lens_key)
+                            if not isinstance(val, str) or not val.strip():
+                                errors.append(
+                                    f"matrix.exposureMatrix[{idx}]: lensAnalysis missing non-empty text for lens '{lens_key}'."
+                                )
                 if row.get("docketId") is not None and row["docketId"] not in docket_ids:
                     errors.append(f"matrix.exposureMatrix[{idx}]: dangling docketId '{row['docketId']}'.")
 

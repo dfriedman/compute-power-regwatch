@@ -693,40 +693,315 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
 }
 
 /**
- * View 4: Compute Venue & Benchmark Status Board + Narrowed Power Tariff Board
+ * View 4: Standalone Compute Market Exposure Matrix (#exposure?lens=...)
+ * Separates Regulatory Certainty from Analytical Confidence, shows Risk Owner
+ * (initial obligor -> ultimate bearer), post-hedge risk taxonomy, and swaps
+ * row-level analysis dynamically by audience lens.
+ */
+export function renderExposureView(matrixData, docketsById, opts = {}) {
+  const frag = document.createDocumentFragment();
+  const exposureRows = Array.isArray(matrixData.exposureMatrix) ? matrixData.exposureMatrix : [];
+
+  const eSec = el("section", "matrix-section");
+  eSec.id = "exposure-matrix-section";
+  eSec.appendChild(el("h2", "section-heading", "Compute Market Exposure Matrix"));
+  eSec.appendChild(
+    el(
+      "p",
+      "matrix-intro",
+      "Conditional analytical framing of how tracked power and CFTC regimes transmit into compute-infrastructure CapEx, time to power, fixed costs, utilization, and post-hedge risk. Regulatory Certainty reflects the filing's legal status; Analytical Confidence reflects how directly the economic mechanism is established—not legal or investment advice."
+    )
+  );
+
+  const LENSES = [
+    { id: "all", label: "All Exposures", hint: "Full cross-market view", kicker: "Mechanism" },
+    { id: "lender", label: "Lender / Project Finance", hint: "Debt-like power floors, collateral & liquidity events", kicker: "Lender lens" },
+    { id: "neocloud", label: "Neocloud / Operator", hint: "Time to power, breakeven utilization & curtailment", kicker: "Neocloud lens" },
+    { id: "derivatives", label: "Derivatives / Exchange", hint: "Price basis, volume/availability mismatch & margin liquidity", kicker: "Derivatives lens" },
+  ];
+
+  const RISK_TAXONOMY = [
+    ["Price basis", "Cluster rental price diverges from index"],
+    ["Volume", "Fewer GPU-hours sold than hedged"],
+    ["Availability", "Power interruption blocks GPU delivery"],
+    ["Timing", "Energization delayed past hedge start"],
+    ["Counterparty", "Customer or guarantor credit default"],
+    ["Liquidity", "Margin or collateral calls precede cash flow"],
+  ];
+
+  const taxStrip = el("div", "risk-taxonomy-strip");
+  taxStrip.setAttribute("aria-label", "Post-hedge residual risk taxonomy");
+  const taxTitle = el("span", "risk-taxonomy-title", "Post-hedge risk key:");
+  taxStrip.appendChild(taxTitle);
+  for (const [term, def] of RISK_TAXONOMY) {
+    const item = el("span", "risk-taxonomy-item");
+    item.appendChild(el("strong", "", term));
+    item.appendChild(document.createTextNode(` — ${def}`));
+    taxStrip.appendChild(item);
+  }
+  eSec.appendChild(taxStrip);
+
+  const lensBar = el("div", "exposure-lens-bar");
+  lensBar.setAttribute("role", "group");
+  lensBar.setAttribute("aria-label", "Filter exposure matrix by market participant lens");
+
+  const lensRight = el("div", "exposure-lens-right");
+  const lensMeta = el("span", "exposure-lens-meta");
+  const copyLinkBtn = el("button", "btn btn-outline btn-sm", "Copy view link");
+  copyLinkBtn.type = "button";
+  copyLinkBtn.id = "copy-exposure-link-btn";
+  copyLinkBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      copyLinkBtn.textContent = "Link copied";
+      setTimeout(() => {
+        copyLinkBtn.textContent = "Copy view link";
+      }, 1800);
+    } catch {
+      copyLinkBtn.textContent = window.location.hash || "#exposure";
+      setTimeout(() => {
+        copyLinkBtn.textContent = "Copy view link";
+      }, 2000);
+    }
+  });
+  lensRight.append(lensMeta, copyLinkBtn);
+
+  const eWrap = el("div", "table-wrap");
+  const eTable = el("table", "matrix-table exposure-table");
+  const eHead = el("thead");
+  const eHr = el("tr");
+  for (const h of [
+    "Development & Certainty",
+    "Risk Owner",
+    "Directional Impact",
+    "Post-Hedge Risk",
+    "Analysis & Counterargument",
+  ]) {
+    eHr.appendChild(el("th", "", h));
+  }
+  eHead.appendChild(eHr);
+  eTable.appendChild(eHead);
+  const eBody = el("tbody");
+  eTable.appendChild(eBody);
+  eWrap.appendChild(eTable);
+
+  const exposurePillClass = (val) => {
+    const low = (val || "").toLowerCase();
+    if (!low || low === "—") return "exp-none";
+    if (low === "higher") return "exp-higher";
+    if (low.includes("shorter")) return "exp-favorable";
+    return "exp-neutral";
+  };
+
+  let activeLens = ["all", "lender", "neocloud", "derivatives"].includes(opts.activeLens)
+    ? opts.activeLens
+    : "all";
+  const lensButtons = [];
+
+  const renderExposureRows = () => {
+    eBody.replaceChildren();
+    const matched = exposureRows.filter(
+      (r) => activeLens === "all" || (Array.isArray(r.lenses) && r.lenses.includes(activeLens))
+    );
+    const lensObj = LENSES.find((l) => l.id === activeLens) || LENSES[0];
+    lensMeta.textContent = `Showing ${matched.length} of ${exposureRows.length} regimes${activeLens !== "all" ? ` · ${lensObj.hint}` : ""}`;
+
+    for (const row of matched) {
+      const tr = el("tr");
+
+      // Col 1: Development + Separated Regulatory Certainty & Analytical Confidence
+      const tdDev = el("td");
+      tdDev.dataset.label = "Development & Certainty";
+      const devTitle = el("div", "exp-dev-title");
+      if (row.docketId && docketsById.has(row.docketId)) {
+        const a = el("a", "", row.development);
+        a.href = `#dockets/${encodeURIComponent(row.docketId)}`;
+        devTitle.appendChild(a);
+      } else {
+        devTitle.textContent = row.development;
+      }
+      tdDev.appendChild(devTitle);
+
+      const certStack = el("div", "exp-certainty-stack");
+      if (row.regulatoryCertainty) {
+        const regWrap = el("div", "exp-cert-line");
+        regWrap.appendChild(el("span", "exp-cert-label", "Rule:"));
+        regWrap.appendChild(
+          el(
+            "span",
+            `badge ${statusBadgeClass(row.regulatoryCertaintyCategory, row.regulatoryCertainty)}`,
+            row.regulatoryCertainty
+          )
+        );
+        certStack.appendChild(regWrap);
+      }
+      const confVal = row.analyticalConfidence || row.confidence || "Medium";
+      const confWrap = el("div", "exp-cert-line");
+      confWrap.appendChild(el("span", "exp-cert-label", "Analysis:"));
+      confWrap.appendChild(el("span", "badge badge-secondary", `${confVal} confidence`));
+      certStack.appendChild(confWrap);
+      tdDev.appendChild(certStack);
+      tr.appendChild(tdDev);
+
+      // Col 2: Risk Owner (Initial Obligor -> Ultimate Risk Bearer)
+      const tdOwner = el("td");
+      tdOwner.dataset.label = "Risk Owner";
+      const ownerBox = el("div", "exp-owner-box");
+      if (row.initialObligor) {
+        const initDiv = el("div", "exp-owner-line");
+        initDiv.appendChild(el("span", "exp-owner-kicker", "Initial obligor: "));
+        initDiv.appendChild(document.createTextNode(row.initialObligor));
+        ownerBox.appendChild(initDiv);
+      }
+      if (row.ultimateRiskBearer) {
+        const ultDiv = el("div", "exp-owner-line exp-owner-ultimate");
+        ultDiv.appendChild(el("span", "exp-owner-kicker", "Ultimate bearer: "));
+        ultDiv.appendChild(document.createTextNode(row.ultimateRiskBearer));
+        ownerBox.appendChild(ultDiv);
+      }
+      tdOwner.appendChild(ownerBox);
+      tr.appendChild(tdOwner);
+
+      // Col 3: Compact Directional Impact signals (omits empty dashes)
+      const tdImpact = el("td");
+      tdImpact.dataset.label = "Directional Impact";
+      const sigList = el("div", "exp-signal-list");
+      const dims = [
+        ["Capital", row.capitalReq],
+        ["Power speed", row.timeToPower],
+        ["Fixed costs", row.fixedCosts],
+        ["Utilization", row.utilizationRisk],
+      ];
+      let hasAnySig = false;
+      for (const [label, val] of dims) {
+        const cls = exposurePillClass(val);
+        if (cls === "exp-none") continue;
+        hasAnySig = true;
+        const item = el("div", "exp-signal-item");
+        item.appendChild(el("span", "exp-signal-dim", label));
+        item.appendChild(el("span", `badge ${cls}`, val));
+        sigList.appendChild(item);
+      }
+      if (!hasAnySig) {
+        sigList.appendChild(el("span", "exp-dash", "Revenue-hedge channel"));
+      }
+      tdImpact.appendChild(sigList);
+      tr.appendChild(tdImpact);
+
+      // Col 4: Post-Hedge Risk taxonomy
+      const tdRisk = el("td");
+      tdRisk.dataset.label = "Post-Hedge Risk";
+      const rawRisk = row.residualHedgeRisk || row.hedgeBasisRisk || "—";
+      if (!rawRisk || rawRisk === "—") {
+        tdRisk.appendChild(el("span", "exp-dash", "—"));
+      } else {
+        const riskStack = el("div", "exp-risk-stack");
+        for (const part of rawRisk.split("·").map((s) => s.trim()).filter(Boolean)) {
+          riskStack.appendChild(el("span", "badge exp-risk-pill", part));
+        }
+        tdRisk.appendChild(riskStack);
+      }
+      tr.appendChild(tdRisk);
+
+      // Col 5: Audience-Specific Analysis + Counterargument
+      const tdNotes = el("td");
+      tdNotes.dataset.label = "Analysis & Counterargument";
+      const audienceText =
+        activeLens !== "all" && row.lensAnalysis && row.lensAnalysis[activeLens]
+          ? row.lensAnalysis[activeLens]
+          : row.rationale;
+      if (audienceText) {
+        const rDiv = el("div", `exp-rationale${activeLens !== "all" ? " exp-rationale-lens" : ""}`);
+        rDiv.appendChild(el("strong", "", `${lensObj.kicker}: `));
+        rDiv.appendChild(document.createTextNode(audienceText));
+        tdNotes.appendChild(rDiv);
+      }
+      if (row.counterargument) {
+        const cDiv = el("div", "exp-counter");
+        cDiv.appendChild(el("strong", "", "Counterargument: "));
+        cDiv.appendChild(document.createTextNode(row.counterargument));
+        tdNotes.appendChild(cDiv);
+      }
+      tr.appendChild(tdNotes);
+
+      eBody.appendChild(tr);
+    }
+  };
+
+  for (const lens of LENSES) {
+    const btn = el("button", `chip exposure-lens-btn${lens.id === activeLens ? " active" : ""}`, lens.label);
+    btn.type = "button";
+    btn.dataset.lensId = lens.id;
+    btn.setAttribute("aria-pressed", lens.id === activeLens ? "true" : "false");
+    btn.title = lens.hint;
+    btn.addEventListener("click", () => {
+      activeLens = lens.id;
+      for (const b of lensButtons) {
+        const isAct = b.dataset.lensId === activeLens;
+        b.classList.toggle("active", isAct);
+        b.setAttribute("aria-pressed", isAct ? "true" : "false");
+      }
+      if (typeof opts.onLensChange === "function") opts.onLensChange(activeLens);
+      renderExposureRows();
+    });
+    lensButtons.push(btn);
+    lensBar.appendChild(btn);
+  }
+
+  const lensRow = el("div", "exposure-lens-row");
+  lensRow.append(lensBar, lensRight);
+  eSec.append(lensRow, eWrap);
+
+  const crossLink = el("p", "matrix-crosslink");
+  crossLink.appendChild(document.createTextNode("Need contract specifications or state tariff formulas? "));
+  const linkA = el("a", "", "Open Venues & Tariffs →");
+  linkA.href = "#matrix";
+  crossLink.appendChild(linkA);
+  eSec.appendChild(crossLink);
+
+  renderExposureRows();
+  frag.appendChild(eSec);
+  return frag;
+}
+
+/**
+ * View 5: Venues & Tariffs Board (#matrix)
+ * Compact 5-column Compute Derivatives Venue table with expandable spec drawers
+ * (0px horizontal overflow) + Power & Large-Load Tariff Board.
  */
 export function renderMatrixView(matrixData, docketsById, schema) {
   const frag = document.createDocumentFragment();
-  frag.appendChild(el("h2", "sr-only", "Compute Venue Status Board and Power Tariff Board"));
 
-  const provenanceStamp = matrixData.lastManualReview
-    ? `Reviewed ${matrixData.lastManualReview}`
-    : `Auto-compiled ${matrixData.autoCompiledAt || "recently"}`;
+  const crossBanner = el("div", "matrix-promo-bar");
+  const promoText = el("span", "", "Looking for directional market impact by Lender, Neocloud, or Derivatives lens?");
+  const promoLink = el("a", "btn btn-outline btn-sm", "Open Exposure Matrix →");
+  promoLink.href = "#exposure";
+  crossBanner.append(promoText, promoLink);
+  frag.appendChild(crossBanner);
 
-  // Board 1: Compute Venue & Benchmark Status Board (R0-6: only rows on primaryDomains)
+  // Board 1: Compact 5-column Compute Derivatives Venue Board with Expandable Rows
   const cSec = el("section", "matrix-section");
-  cSec.appendChild(el("h3", "section-heading", "US Compute Derivatives Venue & Benchmark Status Board"));
+  cSec.id = "venue-board-section";
+  cSec.appendChild(el("h2", "section-heading", "Compute Derivatives Venue & Regulatory Status Board"));
   cSec.appendChild(
     el(
       "p",
       "matrix-intro",
-      `One row per tracked contract or benchmark backed by a primary filing or exchange notice (${provenanceStamp}). Venues without a primary-domain source stay in the review queue.`
+      "Compact comparison of CFTC-regulated compute derivative venues, distinguishing $1.00 binary event contracts from linear monthly futures. Click Details on any venue row for settlement specs, regulatory pathway, qualifications, and primary filings."
     )
   );
 
   const cWrap = el("div", "table-wrap");
-  const cTable = el("table", "matrix-table");
+  const cTable = el("table", "matrix-table venue-table");
   const cHead = el("thead");
   const cHr = el("tr");
   for (const h of [
     "Venue",
-    "Instrument & Payoff",
+    "Instrument",
+    "Benchmark",
     "Contract Unit",
-    "Product & Benchmark",
-    "Pathway & Status",
-    "Next Checkpoint",
-    "Notes",
-    "Source",
+    "Status",
+    "Specs",
   ]) {
     cHr.appendChild(el("th", "", h));
   }
@@ -734,224 +1009,100 @@ export function renderMatrixView(matrixData, docketsById, schema) {
   cTable.appendChild(cHead);
 
   const cBody = el("tbody");
+  let venueIdx = 0;
   for (const row of matrixData.computeDerivativesMatrix || []) {
     if (!isPrimaryDomain(row.sourceUrl, schema)) continue;
-    const tr = el("tr");
+    const detailId = `venue-detail-${venueIdx}`;
+    venueIdx += 1;
 
-    const tdVenue = el("td", "", row.venue);
+    const tr = el("tr", "venue-summary-row");
+
+    const tdVenue = el("td");
     tdVenue.dataset.label = "Venue";
+    tdVenue.appendChild(el("div", "venue-name", row.venue));
+    if (row.nextCheckpoint && row.nextCheckpoint !== "TBD") {
+      tdVenue.appendChild(el("div", "venue-checkpoint", row.nextCheckpoint));
+    }
     tr.appendChild(tdVenue);
 
     const tdInst = el("td");
-    tdInst.dataset.label = "Instrument & Payoff";
+    tdInst.dataset.label = "Instrument";
     const isBinary = (row.instrumentType || "").toLowerCase().includes("binary");
     tdInst.appendChild(
-      el("span", `badge ${isBinary ? "status-pending" : "status-compliance"}`, row.instrumentType || "Futures")
+      el("span", `badge ${isBinary ? "status-pending" : "status-compliance"}`, row.instrumentType || "Linear futures")
     );
     tr.appendChild(tdInst);
 
-    const tdUnit = el("td", "date-stamp", row.contractUnit || "—");
+    const tdBench = el("td", "venue-bench-cell", row.benchmark || "—");
+    tdBench.dataset.label = "Benchmark";
+    tr.appendChild(tdBench);
+
+    const tdUnit = el("td", "venue-unit-cell", row.contractUnit || "—");
     tdUnit.dataset.label = "Contract Unit";
     tr.appendChild(tdUnit);
 
-    const tdProd = el("td", "", `${row.product} · ${row.benchmark} (${row.settlement})`);
-    tdProd.dataset.label = "Product & Benchmark";
-    tr.appendChild(tdProd);
-
     const tdStatus = el("td");
-    tdStatus.dataset.label = "Pathway & Status";
+    tdStatus.dataset.label = "Status";
     tdStatus.appendChild(el("span", `badge ${statusBadgeClass(row.statusCategory, row.status)}`, row.status));
-    if (row.pathway) {
-      const pDiv = el("div", "date-stamp", row.pathway);
-      pDiv.style.marginTop = "0.28rem";
-      pDiv.style.whiteSpace = "normal";
-      tdStatus.appendChild(pDiv);
-    }
     tr.appendChild(tdStatus);
 
-    const tdNext = el("td", "date-stamp", row.nextCheckpoint || "TBD");
-    tdNext.dataset.label = "Next Checkpoint";
-    tr.appendChild(tdNext);
+    const tdAction = el("td", "venue-action-cell");
+    tdAction.dataset.label = "Specs";
+    const expandBtn = el("button", "card-expand-btn venue-expand-btn", "Details ▾");
+    expandBtn.type = "button";
+    expandBtn.setAttribute("aria-expanded", "false");
+    expandBtn.setAttribute("aria-controls", detailId);
+    tdAction.appendChild(expandBtn);
+    tr.appendChild(tdAction);
 
-    const tdNotes = el("td");
-    tdNotes.dataset.label = "Notes";
-    if (row.notes) tdNotes.appendChild(el("div", "", row.notes));
-    tr.appendChild(tdNotes);
+    // Expandable detail drawer row
+    const detailTr = el("tr", "venue-detail-row hidden");
+    detailTr.id = detailId;
+    const detailTd = el("td", "venue-detail-cell");
+    detailTd.colSpan = 6;
 
-    const tdSrc = el("td");
-    tdSrc.dataset.label = "Source";
-    const linkStack = el("div", "card-links");
+    const grid = el("div", "venue-detail-grid");
+    const addDetail = (label, text) => {
+      if (!text) return;
+      const box = el("div", "venue-detail-item");
+      box.appendChild(el("div", "venue-detail-label", label));
+      box.appendChild(el("div", "venue-detail-val", text));
+      grid.appendChild(box);
+    };
+    addDetail("Product & Settlement", `${row.product || "—"} (${row.settlement || "—"})`);
+    addDetail("Regulatory Pathway", row.pathway || "—");
+    addDetail("Next Checkpoint", row.nextCheckpoint || "TBD");
+    addDetail("Notes & Qualifications", row.notes || "—");
+
+    const srcRow = el("div", "venue-detail-links");
     if (row.docketId && docketsById.has(row.docketId)) {
-      const a = el("a", "", "Docket");
+      const a = el("a", "", "Open full docket →");
       a.href = `#dockets/${encodeURIComponent(row.docketId)}`;
-      linkStack.appendChild(a);
+      srcRow.appendChild(a);
     }
-    linkStack.appendChild(reviewBadge(row, row.sourceUrl, schema));
-    linkStack.appendChild(buildSourceLinkGroup(row.sourceUrl, row.sourceName, row.documentId, schema));
-    tdSrc.appendChild(linkStack);
-    tr.appendChild(tdSrc);
+    srcRow.appendChild(reviewBadge(row, row.sourceUrl, schema));
+    srcRow.appendChild(buildSourceLinkGroup(row.sourceUrl, row.sourceName, row.documentId, schema));
 
-    cBody.appendChild(tr);
+    detailTd.append(grid, srcRow);
+    detailTr.appendChild(detailTd);
+
+    expandBtn.addEventListener("click", () => {
+      const willOpen = detailTr.classList.contains("hidden");
+      detailTr.classList.toggle("hidden", !willOpen);
+      expandBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      expandBtn.textContent = willOpen ? "Hide ▴" : "Details ▾";
+    });
+
+    cBody.append(tr, detailTr);
   }
   cTable.appendChild(cBody);
   cWrap.appendChild(cTable);
   cSec.appendChild(cWrap);
   frag.appendChild(cSec);
 
-  // Board 2: Compute Market Exposure Matrix (with Lender / Neocloud / Derivatives role lenses)
-  const exposureRows = Array.isArray(matrixData.exposureMatrix) ? matrixData.exposureMatrix : [];
-  if (exposureRows.length) {
-    const eSec = el("section", "matrix-section");
-    eSec.id = "exposure-matrix-section";
-    eSec.appendChild(el("h3", "section-heading", "Compute Market Exposure Matrix"));
-    eSec.appendChild(
-      el(
-        "p",
-        "matrix-intro",
-        "Directional assessment of how tracked regulatory regimes affect compute-infrastructure CapEx, time to power, fixed costs, utilization, and hedge basis risk. Conditional analytical framing—not legal advice or outcomes established by the filings."
-      )
-    );
-
-    const LENSES = [
-      { id: "all", label: "All Exposures", hint: "Full cross-market view" },
-      { id: "lender", label: "Lender / Project Finance", hint: "Fixed costs, CapEx & failure-to-energize" },
-      { id: "neocloud", label: "Neocloud / Operator", hint: "Time to power, utilization & curtailment" },
-      { id: "derivatives", label: "Derivatives / Exchange", hint: "Hedge basis risk & pricing benchmarks" },
-    ];
-
-    const lensBar = el("div", "exposure-lens-bar");
-    lensBar.setAttribute("role", "group");
-    lensBar.setAttribute("aria-label", "Filter exposure matrix by market participant lens");
-
-    const lensMeta = el("span", "exposure-lens-meta");
-    const eWrap = el("div", "table-wrap");
-    const eTable = el("table", "matrix-table exposure-table");
-    const eHead = el("thead");
-    const eHr = el("tr");
-    for (const h of [
-      "Development",
-      "Capital Req.",
-      "Time to Power",
-      "Fixed Costs",
-      "Utilization Risk",
-      "Hedge Basis Risk",
-      "Confidence",
-      "Mechanism & Counterargument",
-    ]) {
-      eHr.appendChild(el("th", "", h));
-    }
-    eHead.appendChild(eHr);
-    eTable.appendChild(eHead);
-    const eBody = el("tbody");
-    eTable.appendChild(eBody);
-    eWrap.appendChild(eTable);
-
-    const exposurePillClass = (val) => {
-      const low = (val || "").toLowerCase();
-      if (!low || low === "—") return "exp-none";
-      if (low === "higher") return "exp-higher";
-      if (low.includes("shorter")) return "exp-favorable";
-      return "exp-neutral";
-    };
-
-    let activeLens = "all";
-    const lensButtons = [];
-
-    const renderExposureRows = () => {
-      eBody.replaceChildren();
-      const matched = exposureRows.filter(
-        (r) => activeLens === "all" || (Array.isArray(r.lenses) && r.lenses.includes(activeLens))
-      );
-      const lensObj = LENSES.find((l) => l.id === activeLens);
-      lensMeta.textContent = `Showing ${matched.length} of ${exposureRows.length} regulatory regimes${lensObj && activeLens !== "all" ? ` · ${lensObj.hint}` : ""}`;
-
-      for (const row of matched) {
-        const tr = el("tr");
-
-        const tdDev = el("td");
-        tdDev.dataset.label = "Development";
-        if (row.docketId && docketsById.has(row.docketId)) {
-          const a = el("a", "", row.development);
-          a.href = `#dockets/${encodeURIComponent(row.docketId)}`;
-          tdDev.appendChild(a);
-        } else {
-          tdDev.textContent = row.development;
-        }
-        tr.appendChild(tdDev);
-
-        const dims = [
-          ["Capital Req.", row.capitalReq],
-          ["Time to Power", row.timeToPower],
-          ["Fixed Costs", row.fixedCosts],
-          ["Utilization Risk", row.utilizationRisk],
-          ["Hedge Basis Risk", row.hedgeBasisRisk],
-        ];
-        for (const [label, val] of dims) {
-          const td = el("td");
-          td.dataset.label = label;
-          const cls = exposurePillClass(val);
-          if (cls === "exp-none") {
-            td.appendChild(el("span", "exp-dash", "—"));
-          } else {
-            td.appendChild(el("span", `badge ${cls}`, val));
-          }
-          tr.appendChild(td);
-        }
-
-        const tdConf = el("td");
-        tdConf.dataset.label = "Confidence";
-        tdConf.appendChild(el("span", "badge badge-secondary", row.confidence || "Medium"));
-        tr.appendChild(tdConf);
-
-        const tdNotes = el("td");
-        tdNotes.dataset.label = "Mechanism & Counterargument";
-        if (row.rationale) {
-          const rDiv = el("div", "exp-rationale");
-          rDiv.appendChild(el("strong", "", "Mechanism: "));
-          rDiv.appendChild(document.createTextNode(row.rationale));
-          tdNotes.appendChild(rDiv);
-        }
-        if (row.counterargument) {
-          const cDiv = el("div", "exp-counter");
-          cDiv.appendChild(el("strong", "", "Counterargument: "));
-          cDiv.appendChild(document.createTextNode(row.counterargument));
-          tdNotes.appendChild(cDiv);
-        }
-        tr.appendChild(tdNotes);
-
-        eBody.appendChild(tr);
-      }
-    };
-
-    for (const lens of LENSES) {
-      const btn = el("button", `chip exposure-lens-btn${lens.id === "all" ? " active" : ""}`, lens.label);
-      btn.type = "button";
-      btn.dataset.lensId = lens.id;
-      btn.setAttribute("aria-pressed", lens.id === "all" ? "true" : "false");
-      btn.title = lens.hint;
-      btn.addEventListener("click", () => {
-        activeLens = lens.id;
-        for (const b of lensButtons) {
-          const isAct = b.dataset.lensId === activeLens;
-          b.classList.toggle("active", isAct);
-          b.setAttribute("aria-pressed", isAct ? "true" : "false");
-        }
-        renderExposureRows();
-      });
-      lensButtons.push(btn);
-      lensBar.appendChild(btn);
-    }
-
-    const lensRow = el("div", "exposure-lens-row");
-    lensRow.append(lensBar, lensMeta);
-    eSec.append(lensRow, eWrap);
-    renderExposureRows();
-    frag.appendChild(eSec);
-  }
-
-  // Board 3: Narrowed Power Tariffs Matrix + External Survey Links
+  // Board 2: Narrowed Power Tariffs Matrix + External Survey Links
   const pSec = el("section", "matrix-section");
-  pSec.appendChild(el("h3", "section-heading", "Compute-Relevant Power & Large-Load Tariff Board"));
+  pSec.appendChild(el("h2", "section-heading", "Compute-Relevant Power & Large-Load Tariff Board"));
   const pIntro = el("p", "matrix-intro");
   pIntro.appendChild(document.createTextNode("For comprehensive state large-load tariff coverage, see the "));
   pIntro.appendChild(

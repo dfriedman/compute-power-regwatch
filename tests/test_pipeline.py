@@ -470,6 +470,8 @@ class TestMalformedLLMAndGrounding(unittest.TestCase):
             matrix_doc = json.loads((tdir / "matrix.json").read_text(encoding="utf-8"))
             matrix_doc["exposureMatrix"][0]["lenses"] = ["invalid-lens"]
             matrix_doc["exposureMatrix"][0]["docketId"] = "nonexistent-docket-id"
+            matrix_doc["exposureMatrix"][1]["analyticalConfidence"] = "Guess"
+            matrix_doc["exposureMatrix"][1]["lensAnalysis"].pop("lender", None)
             (tdir / "matrix.json").write_text(json.dumps(matrix_doc), encoding="utf-8")
 
             events_doc = json.loads((tdir / "events.json").read_text(encoding="utf-8"))
@@ -479,6 +481,8 @@ class TestMalformedLLMAndGrounding(unittest.TestCase):
             errors, _ = validate_data_dir(tdir, strict=True)
             self.assertTrue(any("exposureMatrix[0]: lenses" in e for e in errors))
             self.assertTrue(any("exposureMatrix[0]: dangling docketId" in e for e in errors))
+            self.assertTrue(any("exposureMatrix[1]: analyticalConfidence" in e for e in errors))
+            self.assertTrue(any("lensAnalysis missing non-empty text for lens 'lender'" in e for e in errors))
             self.assertTrue(any("bridgeMechanism" in e for e in errors))
 
     def test_deadline_date_grounding_in_source_text(self) -> None:

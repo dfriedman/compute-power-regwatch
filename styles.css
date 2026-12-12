@@ -1927,6 +1927,12 @@ table.matrix-table {
   .matrix-table td:last-child {
     border-bottom: none;
   }
+  .matrix-table tr.hidden {
+    display: none !important;
+  }
+  .matrix-table td.venue-detail-cell::before {
+    display: none;
+  }
   .matrix-table td::before {
     content: attr(data-label);
     display: block;
@@ -2748,4 +2754,300 @@ table.matrix-table {
 .exp-rationale strong,
 .exp-counter strong {
   color: var(--text);
+}
+
+/* Batch B additions: Standalone Exposure Matrix v2, Post-Hedge Risk Key & Compact Expandable Venue Table */
+.risk-taxonomy-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.85rem;
+  padding: 0.62rem 0.85rem;
+  margin-bottom: 0.85rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.77rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.risk-taxonomy-title {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-soft);
+}
+
+.risk-taxonomy-item strong {
+  color: var(--text);
+}
+
+.exposure-lens-right {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+table.matrix-table.exposure-table,
+table.matrix-table.venue-table {
+  min-width: 0;
+  width: 100%;
+  table-layout: auto;
+}
+
+.exposure-table th:nth-child(1),
+.exposure-table td:nth-child(1) {
+  width: 19%;
+  position: static;
+}
+
+.exposure-table th:nth-child(2),
+.exposure-table td:nth-child(2) {
+  width: 16%;
+}
+
+.exposure-table th:nth-child(3),
+.exposure-table td:nth-child(3) {
+  width: 17%;
+}
+
+.exposure-table th:nth-child(4),
+.exposure-table td:nth-child(4) {
+  width: 12%;
+}
+
+.exposure-table th:nth-child(5),
+.exposure-table td:nth-child(5) {
+  width: 36%;
+}
+
+.exp-dev-title {
+  font-weight: 600;
+  line-height: 1.35;
+  margin-bottom: 0.4rem;
+}
+
+.exp-certainty-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.exp-cert-line {
+  display: flex;
+  align-items: center;
+  gap: 0.32rem;
+  flex-wrap: wrap;
+}
+
+.exp-cert-label {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+}
+
+.exp-owner-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.79rem;
+  line-height: 1.38;
+  color: var(--text-muted);
+}
+
+.exp-owner-kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+}
+
+.exp-owner-ultimate {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.exp-signal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.exp-signal-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+}
+
+.exp-signal-dim {
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+.exp-risk-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.28rem;
+}
+
+.exp-risk-pill {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--border);
+}
+
+.exp-rationale-lens {
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
+  background: var(--bg);
+  border-left: 2px solid var(--accent);
+  color: var(--text);
+}
+
+.matrix-promo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.65rem 0.9rem;
+  margin-bottom: 1.2rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.matrix-crosslink {
+  margin-top: 0.9rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+/* Compact 5-column Venue Table + Expandable Detail Drawers */
+.venue-table th:first-child,
+.venue-table td:first-child {
+  position: static;
+  width: 17%;
+}
+
+.venue-table th:nth-child(2),
+.venue-table td:nth-child(2) {
+  width: 16%;
+}
+
+.venue-table th:nth-child(3),
+.venue-table td:nth-child(3) {
+  width: 21%;
+}
+
+.venue-table th:nth-child(4),
+.venue-table td:nth-child(4) {
+  width: 18%;
+}
+
+.venue-table th:nth-child(5),
+.venue-table td:nth-child(5) {
+  width: 19%;
+}
+
+.venue-table th:nth-child(6),
+.venue-table td:nth-child(6) {
+  width: 9%;
+  text-align: right;
+}
+
+.venue-name {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.venue-checkpoint {
+  margin-top: 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-soft);
+}
+
+.venue-bench-cell,
+.venue-unit-cell {
+  font-size: 0.81rem;
+  color: var(--text-muted);
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.venue-action-cell {
+  white-space: nowrap;
+}
+
+.venue-detail-row.hidden {
+  display: none;
+}
+
+.venue-detail-row td.venue-detail-cell {
+  background: var(--bg);
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border-strong);
+  font-weight: 400;
+}
+
+.venue-detail-row:hover td.venue-detail-cell {
+  background: var(--bg);
+}
+
+.venue-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1.25rem;
+  margin-bottom: 0.7rem;
+}
+
+.venue-detail-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-soft);
+  margin-bottom: 0.15rem;
+}
+
+.venue-detail-val {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.venue-detail-links {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding-top: 0.55rem;
+  border-top: 1px dashed var(--border);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 720px) {
+  .venue-detail-grid {
+    grid-template-columns: 1fr;
+  }
+  .venue-table th:nth-child(6),
+  .venue-table td:nth-child(6) {
+    text-align: left;
+  }
 }

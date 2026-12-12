@@ -51,18 +51,18 @@ const SITE_MAP_ITEMS = [
   },
   {
     view: "dockets",
-    title: "Proceedings & Dockets",
+    title: "Proceedings",
     desc: "Grouped case histories with per-docket RSS & .ics.",
   },
   {
-    view: "deadlines",
-    title: "Deadlines",
-    desc: "Filing & auction dates (hard vs. target) + calendar.",
+    view: "exposure",
+    title: "Exposure Matrix",
+    desc: "Market impact by Lender, Neocloud & Derivatives lens.",
   },
   {
     view: "matrix",
-    title: "Venue & Tariff Board",
-    desc: "Side-by-side compute venues & utility tariffs.",
+    title: "Venues & Tariffs",
+    desc: "Side-by-side compute venues & state utility tariffs.",
   },
 ];
 
@@ -70,8 +70,8 @@ const SPOTLIGHT_STOPS = [
   {
     id: "views",
     selector: ".primary-nav",
-    title: "Five views with live counts",
-    body: "Switch between the Regulatory Feed, grouped Proceedings & Dockets, dated Deadlines, the Venue & Tariff Board, and About & Changelog. Live counts sit right on the tabs.",
+    title: "Six views with live counts",
+    body: "Switch between the Regulatory Feed, grouped Proceedings, dated Deadlines, the interactive Exposure Matrix, Venues & Tariffs, and About. Live counts sit right on the primary tabs.",
   },
   {
     id: "filters",
@@ -86,7 +86,7 @@ const SPOTLIGHT_STOPS = [
     selector: "#view-container .card",
     requiresFeed: true,
     title: "Reading a wire entry & source labels",
-    body: "Each entry links directly to its source. Click Details to expand the full summary and takeaways, or click the Docket link to open the full case history. Badges distinguish Automated summary / AI summary entries and Secondary news coverage from official filings.",
+    body: "Each entry links directly to its source. Click Details to expand the full summary and takeaways, or click the Docket link to open the full case history. Badges distinguish Primary filings, Official portals, and Secondary coverage.",
   },
   {
     id: "updates",

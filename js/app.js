@@ -10,6 +10,7 @@ import {
   renderAboutView,
   renderDeadlinesView,
   renderDocketsView,
+  renderExposureView,
   renderFeedView,
   renderLoadError,
   renderMatrixView,
@@ -22,6 +23,7 @@ import { initGlossary } from "./glossary.js";
 const state = {
   view: "feed",
   density: "compact",
+  exposureLens: "all",
   focusDocketId: null,
   focusEventId: null,
   page: 1,
@@ -83,10 +85,17 @@ function parseHash() {
   const [pathPart, queryPart] = raw.split("?");
   const segments = pathPart.split("/").filter(Boolean);
   const view = segments[0] || "feed";
-  const validViews = new Set(["feed", "dockets", "deadlines", "matrix", "about"]);
+  const validViews = new Set(["feed", "dockets", "deadlines", "exposure", "matrix", "about"]);
   state.view = validViews.has(view) ? view : "feed";
   state.focusDocketId = state.view === "dockets" && segments[1] ? decodeURIComponent(segments[1]) : null;
   state.focusEventId = state.view === "feed" && segments[1] ? decodeURIComponent(segments[1]) : null;
+
+  if (state.view === "exposure") {
+    const params = new URLSearchParams(queryPart || "");
+    const rawLens = (params.get("lens") || "all").toLowerCase();
+    state.exposureLens = ["all", "lender", "neocloud", "derivatives"].includes(rawLens) ? rawLens : "all";
+    return;
+  }
 
   if (state.focusDocketId || state.focusEventId) {
     state.filters = { query: "", sector: "all", agency: "all", impact: "all", onlyNew: false, primaryOnly: false };
@@ -108,6 +117,15 @@ function parseHash() {
 
 function writeFiltersToHash() {
   if (state.focusDocketId || state.focusEventId) return;
+  if (state.view === "exposure") {
+    const nextHash = state.exposureLens && state.exposureLens !== "all"
+      ? `#exposure?lens=${encodeURIComponent(state.exposureLens)}`
+      : "#exposure";
+    if (window.location.hash !== nextHash) {
+      history.replaceState(null, "", nextHash);
+    }
+    return;
+  }
   const params = new URLSearchParams();
   if (state.filters.query.trim()) params.set("q", state.filters.query.trim());
   if (state.filters.sector !== "all") params.set("sector", state.filters.sector);
@@ -469,7 +487,7 @@ function syncNavAndDisabledControls() {
   }
 
   const filterBar = document.getElementById("filter-bar");
-  const hideFilters = state.view === "matrix" || state.view === "about";
+  const hideFilters = state.view === "exposure" || state.view === "matrix" || state.view === "about";
   filterBar.classList.toggle("hidden", hideFilters);
 
   const briefingBand = document.getElementById("briefing-band");
@@ -632,6 +650,22 @@ function render() {
     const closedCount = filtered.length - upCount;
     announceMeta(`Showing ${upCount} upcoming · ${closedCount} completed/closed tracked deadlines`);
     container.appendChild(renderDeadlinesView(filtered, state.data.docketsById, state.data.schema, state.data.agenciesById));
+  } else if (state.view === "exposure") {
+    if (!state.loaded.matrix) {
+      container.appendChild(
+        renderLoadError(`Unable to load exposure matrix (${state.errors.matrix || "network error"}).`, () => boot(), isLocalhost)
+      );
+      return;
+    }
+    container.appendChild(
+      renderExposureView(state.data.matrix, state.data.docketsById, {
+        activeLens: state.exposureLens,
+        onLensChange: (nextLens) => {
+          state.exposureLens = nextLens;
+          writeFiltersToHash();
+        },
+      })
+    );
   } else if (state.view === "matrix") {
     if (!state.loaded.matrix) {
       container.appendChild(

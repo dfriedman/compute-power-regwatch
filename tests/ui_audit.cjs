@@ -95,6 +95,7 @@ async function runDesktopAudit(browser) {
   assert.ok(await page.isVisible("#launch-banner"), "Automated tracker banner should be visible on first visit");
   assert.ok(await page.locator("#onboarding-guide").isHidden(), "Quick Guide should be collapsed by default on first visit");
   assert.equal(await page.locator("#kpi-grid").count(), 0, "Duplicate KPI strip should be removed");
+  assert.equal(await page.locator(".primary-nav .nav-tab").count(), 6, "Expected 6 single-row primary nav tabs");
   assert.equal(await page.locator(".primary-nav .nav-count").count(), 3, "Expected 3 live count badges on primary nav tabs");
   const navBox = await page.locator(".primary-nav").boundingBox();
   assert.ok(navBox && navBox.height <= 52, `Primary nav should stay strictly 1 row (height=${Math.round(navBox?.height || 0)}px)`);
@@ -204,10 +205,11 @@ async function runDesktopAudit(browser) {
   assert.ok(await page.locator(".tour-dialog").isHidden(), "Tour dialog should close after clicking Done");
   pass("Desktop 5-step Spotlight Tour", "Steps 1–4 spotlighted cleanly; Step 5 shows 4 Goal Presets");
 
-  // All 5 tabs + synchronous results-meta update + docket steppers, related dockets, completed_early & About Pulse
+  // All 6 tabs + synchronous results-meta update + Exposure Matrix v2 lenses/URLs + compact Venue Board (0px table overflow)
   for (const [view, expectedMeta] of [
     ["dockets", /tracked proceedings/],
     ["deadlines", /upcoming .* completed\/closed tracked deadlines/],
+    ["exposure", null],
     ["matrix", null],
     ["about", null],
     ["feed", /regulatory developments/],
@@ -224,19 +226,54 @@ async function runDesktopAudit(browser) {
       const earlyCount = await page.locator("#view-container .countdown-completed-early").count();
       assert.ok(earlyCount >= 1, "Expected completed_early pill for satisfied NERC Dec 31 deadline");
     }
-    if (view === "matrix") {
-      assert.ok(await page.isVisible("#exposure-matrix-section"), "Expected Compute Market Exposure Matrix on #matrix");
+    if (view === "exposure") {
+      assert.ok(await page.isVisible("#exposure-matrix-section"), "Expected standalone Exposure Matrix on #exposure");
+      assert.ok(await page.isVisible(".risk-taxonomy-strip"), "Expected Post-Hedge Risk Taxonomy Key on #exposure");
       const allRows = await page.locator("#exposure-matrix-section tbody tr").count();
       assert.equal(allRows, 8, `Expected 8 Exposure Matrix rows under All Exposures, found ${allRows}`);
-      for (const lensId of ["lender", "neocloud", "derivatives"]) {
+      const expTableOverflow = await page.evaluate(() => {
+        const wrap = document.querySelector("#exposure-matrix-section .table-wrap");
+        const tbl = document.querySelector("#exposure-matrix-section .exposure-table");
+        return tbl && wrap ? tbl.scrollWidth - wrap.clientWidth : 999;
+      });
+      assert.ok(expTableOverflow <= 2, `Exposure table overflowed wrapper by ${expTableOverflow}px on desktop`);
+
+      for (const [lensId, expectedKicker] of [
+        ["lender", "Lender lens:"],
+        ["neocloud", "Neocloud lens:"],
+        ["derivatives", "Derivatives lens:"],
+      ]) {
         await page.click(`.exposure-lens-btn[data-lens-id="${lensId}"]`);
+        const curHash = await page.evaluate(() => window.location.hash);
+        assert.equal(curHash, `#exposure?lens=${lensId}`, `Expected shareable URL hash #exposure?lens=${lensId}, got ${curHash}`);
         const lensRows = await page.locator("#exposure-matrix-section tbody tr").count();
         assert.ok(lensRows > 0 && lensRows < allRows, `Expected lens '${lensId}' to filter rows (got ${lensRows}/${allRows})`);
-        await assertNoHorizontalOverflow(page, `Desktop #matrix lens=${lensId}`);
+        const firstRowAnalysis = await page.locator("#exposure-matrix-section tbody tr .exp-rationale").first().textContent();
+        assert.ok(
+          (firstRowAnalysis || "").includes(expectedKicker),
+          `Expected audience-specific kicker '${expectedKicker}' in row analysis, got: ${firstRowAnalysis}`
+        );
+        await assertNoHorizontalOverflow(page, `Desktop #exposure lens=${lensId}`);
       }
       await page.click('.exposure-lens-btn[data-lens-id="all"]');
+      assert.equal(await page.evaluate(() => window.location.hash), "#exposure");
       assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 8, "Expected All Exposures to restore 8 rows");
-      await runAxeCheck(page, "Desktop #matrix Exposure Board");
+      await runAxeCheck(page, "Desktop #exposure Matrix");
+    }
+    if (view === "matrix") {
+      assert.ok(await page.isVisible("#venue-board-section"), "Expected compact Venue Board on #matrix");
+      const venueOverflow = await page.evaluate(() => {
+        const wrap = document.querySelector("#venue-board-section .table-wrap");
+        const tbl = document.querySelector("#venue-board-section .venue-table");
+        return tbl && wrap ? tbl.scrollWidth - wrap.clientWidth : 999;
+      });
+      assert.ok(venueOverflow <= 2, `Compact Venue table overflowed wrapper by ${venueOverflow}px on desktop`);
+      const firstVenueBtn = page.locator("#venue-board-section .venue-expand-btn").first();
+      await firstVenueBtn.click();
+      assert.equal(await firstVenueBtn.getAttribute("aria-expanded"), "true");
+      assert.ok(await page.locator("#venue-board-section .venue-detail-row").first().isVisible(), "Venue detail drawer should expand on click");
+      await runAxeCheck(page, "Desktop #matrix Venues & Tariffs");
+      await firstVenueBtn.click();
     }
     if (view === "about") {
       const aboutPulseCount = await page.locator("#activity-pulse-panel .pulse-card").count();
@@ -253,7 +290,7 @@ async function runDesktopAudit(browser) {
       assert.match(immediateMeta || "", expectedMeta, `Stale results-meta on #${view}: "${immediateMeta}"`);
     }
   }
-  pass("Desktop 5-tab navigation, docket steppers & About Pulse", "Zero overflow, related dockets, completed_early, & PJM market Pulse");
+  pass("Desktop 6-tab nav, Exposure Matrix v2 & compact Venue Board", "0px table overflow, shareable #exposure?lens= URLs, audience-swapped analysis & expandable venue specs");
 
   // Light Mode & Dark Mode axe-core accessibility audits (with first Bridge card expanded to verify Analytical Framing contrast)
   await page.locator("#view-container .card-expand-btn").first().click();
@@ -296,8 +333,8 @@ async function runMobileAudit(browser) {
   const updatesBox = await page.locator("#updates-btn").boundingBox();
   assert.ok(updatesBox && updatesBox.height <= 42, `Mobile "Get updates" wrapped vertically (height=${updatesBox?.height})`);
 
-  // Zero horizontal overflow across all 5 tabs on 390x844
-  for (const view of ["feed", "dockets", "deadlines", "matrix", "about"]) {
+  // Zero horizontal overflow across all 6 tabs on 390x844
+  for (const view of ["feed", "dockets", "deadlines", "exposure", "matrix", "about"]) {
     await page.click(`.nav-tab[data-view="${view}"]`);
     await page.waitForTimeout(80);
     await assertNoHorizontalOverflow(page, `Mobile #${view}`);
@@ -305,7 +342,7 @@ async function runMobileAudit(browser) {
   await page.click('.nav-tab[data-view="feed"]');
   pass(
     "Mobile 390px layout & overflow",
-    `0px horizontal overflow on all 5 tabs; Briefing at y=${Math.round(mobileBriefingBox.y)}px`
+    `0px horizontal overflow on all 6 tabs; Briefing at y=${Math.round(mobileBriefingBox.y)}px`
   );
 
   // Open mobile Quick Guide via menu (collapsed by default on first visit)

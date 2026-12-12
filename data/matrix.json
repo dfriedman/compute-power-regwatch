@@ -89,113 +89,179 @@
       "id": "exp-tx-sb6-security",
       "development": "Texas SB 6 Financial Security (PUCT 58481 / 16 TAC \u00a725.194)",
       "docketId": "puct-58481-ercot-large-load-sb6",
+      "regulatoryCertainty": "Adopted",
+      "regulatoryCertaintyCategory": "adopted",
+      "analyticalConfidence": "High",
+      "initialObligor": "Interconnection customer",
+      "ultimateRiskBearer": "Sponsor equity or guarantor",
       "capitalReq": "Higher",
       "timeToPower": "Uncertain",
       "fixedCosts": "Potentially higher",
       "utilizationRisk": "—",
-      "hedgeBasisRisk": "—",
+      "residualHedgeRisk": "Timing · Liquidity",
       "lenses": ["lender", "neocloud"],
-      "confidence": "High",
       "rationale": "Intermediate security is $50,000/MW, but SLLIA execution requires the greater of $50,000/MW or allocated system upgrade costs (plus potential \u00a725.193 minimum-billing security and 100% cash CIAC), with a 20% deduction on withdrawal or 24-month energization misses.",
-      "counterargument": "While the $50k/MW baseline is modest relative to hyperscale CapEx (~$10M+/MW), site-specific allocated upgrade costs can multiply required SLLIA security several-fold; investment-grade guaranties (BBB-/Baa3) reduce cash drag."
+      "lensAnalysis": {
+        "lender": "Underwrite site-specific SLLIA security at max($50k/MW, allocated system upgrade costs) plus 100% non-refundable cash CIAC—not just $50k/MW. Stress-test 24-month energization milestones against the 20% drawdown penalty and forfeiture clause.",
+        "neocloud": "Batch Zero upgrade allocations can multiply upfront security several-fold between otherwise identical 200 MW Texas sites, tying up LOC capacity and penalizing phased-build delays that breach the 24-month window."
+      },
+      "counterargument": "While the $50k/MW baseline is modest relative to hyperscale CapEx (~$10M+/MW), site-specific allocated upgrade costs can multiply required SLLIA security several-fold; investment-grade guaranties (BBB-/Baa3) and staged 20% returns reduce cash drag."
     },
     {
       "id": "exp-oh-aep-schedule-dct",
       "development": "AEP Ohio Schedule DCT Tariff (PUCO 24-0508)",
       "docketId": "oh-puco-24-0508-aep-datacenter-tariff",
+      "regulatoryCertainty": "Adopted · Under Appeal",
+      "regulatoryCertaintyCategory": "appeal",
+      "analyticalConfidence": "High",
+      "initialObligor": "Electricity customer",
+      "ultimateRiskBearer": "Hyperscaler, neocloud, or landlord",
       "capitalReq": "Potentially higher",
       "timeToPower": "—",
       "fixedCosts": "Higher",
       "utilizationRisk": "Higher",
-      "hedgeBasisRisk": "Indirect",
+      "residualHedgeRisk": "Volume · Counterparty",
       "lenses": ["lender", "neocloud", "derivatives"],
-      "confidence": "High",
       "rationale": "Tiered post-ramp floors (72.5% at 50 MW; 85% at 200 MW), 11-month ratchet, ramp+8-yr term, and 100% contract-capacity billing upon failure to energize create steep fixed-cost and debt-service asymmetry.",
-      "counterargument": "Under Ohio Supreme Court appeal (No. 2025-1458); exposure may sit entirely with an investment-grade tenant under a take-or-pay lease."
+      "lensAnalysis": {
+        "lender": "Quantify debt-like power obligations across the ramp+8-year initial term: can the borrower cover 72.5%–85% minimum floors under a utilization downside, and does failure-to-energize full-capacity billing create an immediate liquidity event?",
+        "neocloud": "Determine the breakeven GPU utilization rate needed to cover the 11-month peak ratchet and tiered floor—and how little flexibility remains to decommission aging GPUs or relocate workloads before year 12.",
+        "derivatives": "Linear GPU futures hedge rental price, not contracted GPU-hour volume: if cluster utilization falls below the utility billing floor while the index stays flat, volume risk remains unhedged."
+      },
+      "counterargument": "Under Ohio Supreme Court appeal (No. 2025-1458); where a campus is backed by a take-or-pay hyperscale lease, contractual pass-through shifts exposure from project lenders to the investment-grade tenant."
     },
     {
       "id": "exp-va-dominion-gs5",
       "development": "Virginia Dominion GS-5 & Section XXVII (PUR-2025-00058)",
       "docketId": "va-scc-pur-2025-00058-dominion-gs5",
+      "regulatoryCertainty": "Adopted",
+      "regulatoryCertaintyCategory": "adopted",
+      "analyticalConfidence": "High",
+      "initialObligor": "Electricity customer",
+      "ultimateRiskBearer": "Hyperscaler, neocloud equity, or guarantor",
       "capitalReq": "Higher",
       "timeToPower": "—",
       "fixedCosts": "Higher",
       "utilizationRisk": "Higher",
-      "hedgeBasisRisk": "Indirect",
+      "residualHedgeRisk": "Liquidity · Counterparty",
       "lenses": ["lender", "neocloud", "derivatives"],
-      "confidence": "High",
       "rationale": "Section XXVII.D mandates $1.5M/MVA collateral ($150M per 100 MVA) on new/incremental ESAs signed on or after Jan 1, 2027 (70% exempt for BBB-/Baa3, Parental Guaranty, or >10x liquidity), plus MAC downgrade replacement triggers, 14-year 85% T&D / 60% generation minimums, and nominal remaining-minimums exit fees.",
-      "counterargument": "Collateral can be satisfied via parental guaranty, A-/A3 bank LOC, or surety bond and releases 1/14 annually; campuses backed by investment-grade hyperscale tenants qualify for the 70% reduction, concentrating liquidity stress on independent neoclouds."
+      "lensAnalysis": {
+        "lender": "Evaluate credit bifurcation directly: non-investment-grade borrowers face 3.3x higher collateral ($1.5M vs. $450k/MVA), a Dominion-sole-judgment MAC downgrade call backed by disconnection, and nominal remaining-minimums exit fees.",
+        "neocloud": "Without a BBB-/Baa3 rating or parental guaranty, a 100 MVA Northern Virginia build requires $150M in LOC/surety/cash collateral—and a GPU revenue downturn can trigger correlated liquidity stress via a MAC collateral call.",
+        "derivatives": "14-year fixed power floors extend far past liquid GPU futures tenors, while MAC collateral calls create correlated liquidity risk if hedge margin calls arrive alongside utility credit demands."
+      },
+      "counterargument": "Collateral can be satisfied via Parental Guaranty, A-/A3 bank LOC, or surety bond and releases 1/14 annually; campuses backed by investment-grade hyperscale tenants capture the 70% exemption and shift exposure to the tenant."
     },
     {
       "id": "exp-oh-puco-curtailment",
       "development": "Ohio Data-Center Curtailment COI (PUCO 26-1227)",
       "docketId": "oh-puco-26-1227-curtailment-coi",
+      "regulatoryCertainty": "Investigation",
+      "regulatoryCertaintyCategory": "exploratory",
+      "analyticalConfidence": "Exploratory",
+      "initialObligor": "Facility operator",
+      "ultimateRiskBearer": "Operator or compute customer",
       "capitalReq": "Potentially higher",
       "timeToPower": "—",
       "fixedCosts": "—",
       "utilizationRisk": "Higher",
-      "hedgeBasisRisk": "Higher",
+      "residualHedgeRisk": "Availability · Volume",
       "lenses": ["neocloud", "derivatives"],
-      "confidence": "Exploratory",
-      "rationale": "Mandatory curtailment could strip billable GPU-hours during tight pricing periods while a short GPU futures position loses money—creating wrong-way availability vs. hedge basis risk.",
-      "counterargument": "Early investigation with no binding terms yet; exemptions for backup generation or customer SLA carve-outs could limit exposure."
+      "rationale": "Mandatory curtailment creates operational availability and quantity-mismatch risk: a curtailed operator loses billable GPU-hours while a short GPU futures position can lose money even if futures track spot rental prices perfectly.",
+      "lensAnalysis": {
+        "neocloud": "Assess backup-generation CapEx, workload failover latency, and customer SLA carve-outs if PUCO adopts mandatory grid curtailment rules following the Jan 7, 2027 stakeholder meeting.",
+        "derivatives": "Separate availability/volume risk from price basis risk: power curtailment leaves a hedged operator overhedged on quantity, creating acute wrong-way loss if curtailment coincides with rising GPU rental prices."
+      },
+      "counterargument": "Early investigation with no binding terms yet; exemptions for on-site backup generation or customer SLA force-majeure carve-outs could materially limit operator exposure."
     },
     {
       "id": "exp-pjm-fast-energization",
       "development": "PJM Fast Energization Proposal (FERC ER27-531)",
       "docketId": "ferc-er27-531-pjm-fast-energization",
+      "regulatoryCertainty": "Proposed",
+      "regulatoryCertaintyCategory": "pending",
+      "analyticalConfidence": "Medium",
+      "initialObligor": "Interconnection customer",
+      "ultimateRiskBearer": "Developer, operator, or compute tenant",
       "capitalReq": "Uncertain",
       "timeToPower": "Potentially shorter",
       "fixedCosts": "Uncertain",
       "utilizationRisk": "Mixed",
-      "hedgeBasisRisk": "Indirect",
+      "residualHedgeRisk": "Timing · Availability",
       "lenses": ["lender", "neocloud"],
-      "confidence": "Medium",
-      "rationale": "Proposed Fast Energization and new flexible/co-located transmission services could compress Mid-Atlantic interconnection queues while altering operational flexibility requirements.",
-      "counterargument": "Pending FERC review (comments due Jan 15, 2027); faster access may require curtailment commitments that trade speed for availability risk."
+      "rationale": "Proposed Fast Energization and flexible/co-located transmission services could compress Mid-Atlantic interconnection queues while altering operational flexibility and curtailment conditions.",
+      "lensAnalysis": {
+        "lender": "Weigh earlier cash-flow start dates against timing risk (if FERC modifies or delays the Mar 16, 2027 requested effective date) and whether flexible-service curtailment impairs contracted SLA revenues.",
+        "neocloud": "Evaluate whether Fast Energization's shorter time-to-power justifies potential curtailment or behind-the-meter generation obligations compared with standard firm network transmission."
+      },
+      "counterargument": "Pending FERC review (comments due Jan 15, 2027); faster access may require curtailment commitments that trade shorter time-to-power for higher operational availability risk."
     },
     {
       "id": "exp-pjm-tos-cost-allocation",
       "development": "PJM TOs 15-Yr Upgrade Allocation (FERC ER27-520)",
       "docketId": "ferc-er27-520-pjm-tos-cost-allocation",
+      "regulatoryCertainty": "Proposed",
+      "regulatoryCertaintyCategory": "pending",
+      "analyticalConfidence": "Medium",
+      "initialObligor": "Interconnection customer",
+      "ultimateRiskBearer": "Developer, tenant, or financing vehicle",
       "capitalReq": "Higher",
       "timeToPower": "Uncertain",
       "fixedCosts": "Potentially higher",
       "utilizationRisk": "—",
-      "hedgeBasisRisk": "—",
+      "residualHedgeRisk": "Timing · Counterparty",
       "lenses": ["lender", "neocloud"],
-      "confidence": "Medium",
       "rationale": "Allocating incremental reliability upgrade costs attributable to large/co-located loads over a 15-year period before regional socialization increases project capital and collateral obligations.",
-      "counterargument": "Amended Dec 4 (comments due Dec 28) and not yet accepted by FERC; final cost-allocation terms remain contested."
+      "lensAnalysis": {
+        "lender": "Model 15-year direct upgrade cost responsibility inside project CapEx and credit-support facilities; verify whether developer-tenant leases pass through FERC-allocated transmission upgrades.",
+        "neocloud": "Sites requiring incremental PJM reliability upgrades face higher all-in power entry costs and potential siting shifts toward substations with surplus headroom."
+      },
+      "counterargument": "Amended Dec 4 (comments due Dec 28) and not yet accepted by FERC; final cost-allocation terms and socialization thresholds remain contested."
     },
     {
       "id": "exp-nerc-clo-standards",
       "development": "NERC Mandatory CLO Standards (FERC RD27-3)",
       "docketId": "nerc-rd26-7-computational-loads",
+      "regulatoryCertainty": "Pending",
+      "regulatoryCertaintyCategory": "pending",
+      "analyticalConfidence": "Medium",
+      "initialObligor": "Facility owner / operator (50 MW+)",
+      "ultimateRiskBearer": "Operator, landlord, or compute tenant",
       "capitalReq": "Potentially higher",
       "timeToPower": "Potentially longer",
       "fixedCosts": "Potentially higher",
       "utilizationRisk": "Mixed",
-      "hedgeBasisRisk": "Indirect",
+      "residualHedgeRisk": "Availability · Timing",
       "lenses": ["lender", "neocloud"],
-      "confidence": "Medium",
-      "rationale": "First mandatory federal reliability standards (CLO-001 to CLO-003) for 50 MW+ computational loads add electrical-protection CapEx, modeling requirements, and compliance overhead.",
-      "counterargument": "Clear federal standards may reduce utility-by-utility interconnection disputes, and top hyperscalers already meet many ride-through requirements."
+      "rationale": "First mandatory federal reliability standards (CLO-001 to CLO-003) for 50 MW+ computational loads add electrical-protection CapEx, modeling timelines, and ongoing compliance overhead.",
+      "lensAnalysis": {
+        "lender": "Verify electrical-protection CapEx, ride-through engineering audits, and NERC penalty allocation across landlord, operator, and tenant agreements before financial close.",
+        "neocloud": "50 MW+ campuses at 100 kV+ will face direct NERC registration, ride-through engineering standards, and compliance workflows—potentially extending commissioning schedules for non-standard designs."
+      },
+      "counterargument": "Uniform federal standards (comments due Dec 17) may reduce utility-by-utility interconnection disputes, and major hyperscalers already meet many ride-through requirements."
     },
     {
       "id": "exp-cftc-gpu-futures",
       "development": "CFTC GPU Futures Reviews (NYMEX 26-370 / ICE)",
       "docketId": "cftc-nymex-silicon-data-gpu-futures",
+      "regulatoryCertainty": "Pending",
+      "regulatoryCertaintyCategory": "pending",
+      "analyticalConfidence": "Medium",
+      "initialObligor": "GPU owner / hedger",
+      "ultimateRiskBearer": "Neocloud equity, creditor, or hedge counterparty",
       "capitalReq": "—",
       "timeToPower": "—",
       "fixedCosts": "—",
       "utilizationRisk": "—",
-      "hedgeBasisRisk": "Depends on benchmark",
+      "residualHedgeRisk": "Price basis · Liquidity",
       "lenses": ["lender", "derivatives"],
-      "confidence": "Medium",
-      "rationale": "Exchange-listed linear GPU futures (NYMEX 730 GPU-hrs; ICE monthly hours) could open regulated revenue-risk transfer for lenders and neoclouds carrying fixed power floors.",
-      "counterargument": "Hedge effectiveness remains conditional on listing approval, market liquidity, and basis tracking between index benchmarks and bespoke GPU cluster leases."
+      "rationale": "Exchange-listed linear GPU futures (NYMEX 730 GPU-hrs; ICE calendar-month hours) could open regulated revenue-risk transfer for lenders and neoclouds carrying fixed power floors.",
+      "lensAnalysis": {
+        "lender": "Assess whether regulated GPU futures can support borrower revenue-floor covenants—while sizing working-capital lines for variation-margin liquidity risk if futures prices rally before physical cash flows arrive.",
+        "derivatives": "Evaluate price basis risk between bespoke GPU cluster leases and spot Silicon Data / Ornn settlement indexes, plus contract liquidity across multi-quarter tenors."
+      },
+      "counterargument": "Hedge effectiveness remains conditional on CFTC clearance (NYMEX Jan 8 deadline), market depth, price basis tracking against bespoke cluster leases, and margin-call liquidity management."
     }
   ],
   "powerTariffsMatrix": [

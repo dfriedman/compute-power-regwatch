@@ -266,8 +266,8 @@
         "Schedules a stakeholder meeting on Jan 7, 2027."
       ],
       "whyItMatters": "Raises the prospect of mandatory curtailment rules for Ohio data centers, leaving frequency, notice periods, compensation, and exemptions unresolved ahead of the Jan 7, 2027 stakeholder meeting.",
-      "bridgeMechanism": "Mandatory curtailment introduces operational availability risk: a facility curtailed during tight grid or pricing periods could lose billable GPU-hours while a short GPU futures hedge loses money—creating wrong-way basis risk against an uninterrupted compute index.",
-      "bridgeCounterargument": "The inquiry is early-stage and establishes no binding curtailment obligations yet; actual hedge basis risk depends on final curtailment exemptions, backup-generation rules, customer SLA carve-outs, and hedging structure.",
+      "bridgeMechanism": "Mandatory curtailment introduces operational availability and quantity-mismatch risk: a curtailed operator loses billable GPU-hours while a short GPU futures position can lose money even if futures track spot rental prices perfectly.",
+      "bridgeCounterargument": "The inquiry is early-stage and sets no binding obligations yet; final exposure depends on backup-generation exemptions, customer SLA carve-outs, and whether hedges are sized for availability risk.",
       "sourceName": "PUCO Bulletin",
       "sourceUrl": "https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c",
       "documentId": "",
@@ -461,8 +461,8 @@
         "Public comments on ER27-531-000 are due Jan 15, 2027 at 5:00 p.m. ET."
       ],
       "whyItMatters": "Shifts PJM's large-load and co-location rulemaking into live Section 205 tariff proposals governing interconnection speed and transmission service across the largest US data-center power market.",
-      "bridgeMechanism": "Fast-energization pathways and flexible or co-located transmission services govern how quickly new Mid-Atlantic GPU capacity reaches market—directly affecting regional compute supply elasticity and siting economics.",
-      "bridgeCounterargument": "Faster energization tiers may require curtailment or behind-the-meter generation commitments that trade shorter time-to-power for higher operating complexity or availability risk.",
+      "bridgeMechanism": "Fast-energization pathways and flexible or co-located transmission services govern Mid-Atlantic time-to-power—directly affecting regional compute supply elasticity and energization timing risk relative to forward compute hedges.",
+      "bridgeCounterargument": "Faster energization tiers may require curtailment or behind-the-meter generation commitments that trade lower timing risk for higher operational availability risk.",
       "sourceName": "Federal Register (FR Doc. 2026-23765)",
       "sourceUrl": "https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1",
       "documentId": "20261116-5340",
@@ -565,8 +565,8 @@
         "Follows CFTC's Sep 21, 2026 letter issuing a 45-day extension to Nov 9 for novel or complex issues."
       ],
       "whyItMatters": "Sets Jan 8, 2027 as the CFTC Regulation 40.3 review deadline for NYMEX's proposed GPU rental index futures—subject to early termination if a comparable contract is listed elsewhere.",
-      "bridgeMechanism": "Regulated linear GPU rental futures (730 GPU-hours) would give lenders, neoclouds, and hyperscalers a direct instrument to transfer GPU revenue risk created by multi-year utility minimum-demand obligations.",
-      "bridgeCounterargument": "Listing approval does not guarantee liquidity or hedge effectiveness: basis risk between spot Silicon Data benchmarks, bespoke GPU cluster configurations, and multi-year take-or-pay power contracts remains untested.",
+      "bridgeMechanism": "Regulated linear GPU rental futures (730 GPU-hours) would let lenders, neoclouds, and hyperscalers transfer GPU rental-price risk alongside multi-year utility minimum-demand floors.",
+      "bridgeCounterargument": "Listing approval leaves residual post-hedge risks untested: price basis risk vs. bespoke cluster leases, volume/utilization mismatches, and variation-margin liquidity risk if margin calls arrive before operating cash flows.",
       "sourceName": "CFTC Voluntary Extension Letter",
       "sourceUrl": "https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf",
       "documentId": "",

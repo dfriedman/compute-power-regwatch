@@ -3,6 +3,13 @@
   "entries": [
     {
       "date": "2026-12-12",
+      "recordId": "exposure-matrix-v2-and-venue-board",
+      "changeType": "added",
+      "description": "Promoted the Compute Market Exposure Matrix to a standalone top-level tab (#exposure) in a clean 6-tab single-row navigation bar with shareable audience URLs (#exposure?lens=lender|neocloud|derivatives). Separated Regulatory Certainty from Analytical Confidence, added a Risk Owner column (initial obligor -> ultimate risk bearer), added audience-specific row analysis that updates dynamically per lens, tightened post-hedge risk taxonomy (Price basis, Volume, Availability, Timing, Counterparty, Liquidity), and redesigned the Compute Venue Board into a compact 5-column table with expandable spec drawers to eliminate desktop horizontal overflow.",
+      "previousWording": "Exposure Matrix nested inside Venue & Tariff Board with single confidence column, non-shareable lenses, and 357px horizontal overflow on the 8-column Venue table."
+    },
+    {
+      "date": "2026-12-12",
       "recordId": "va-scc-pur-2025-00058-dominion-gs5",
       "changeType": "corrected",
       "description": "Replaced Virginia SCC Case Information portal link with Dominion's SCC-accepted compliance tariff filing (8f5h01!.PDF, filed Oct 5, accepted Oct 14, 2026; eff. Jan 1, 2027). Distinguished Rate Schedule GS-5 (>=25 MW & >=75% load factor) from Section XXVII Special Terms (all >=25 MW High Load Customers across eight schedules), added the Section XXVII.D $1.5M/MVA collateral requirement (70% exemption for BBB-/Baa3, Parental Guaranty, or >10x liquidity; 1/14 annual release), MAC downgrade replacement trigger, and Section XXVII.E exit fee.",
