@@ -1,34 +1,34 @@
 {
   "schemaVersion": "2.0",
-  "lastPipelineRun": "2026-12-11T13:44:53Z",
+  "lastPipelineRun": "2026-12-12T04:53:57Z",
   "collectorHealth": {
     "federal-register-cftc": {
       "status": "ok",
-      "lastSuccess": "2026-12-11T13:44:53Z",
+      "lastSuccess": "2026-12-12T04:53:57Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 1
+    },
+    "federal-register-ferc": {
+      "status": "ok",
+      "lastSuccess": "2026-12-12T04:53:57Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 2
     },
-    "federal-register-ferc": {
-      "status": "ok",
-      "lastSuccess": "2026-12-11T13:44:53Z",
-      "lastError": "",
-      "consecutiveFailures": 0,
-      "itemsLastRun": 0
-    },
     "federal-register-docket-search": {
       "status": "ok",
-      "lastSuccess": "2026-12-11T13:44:53Z",
+      "lastSuccess": "2026-12-12T04:53:57Z",
       "lastError": "",
       "consecutiveFailures": 0,
-      "itemsLastRun": 0
+      "itemsLastRun": 2
     },
     "federal-register-doe": {
       "status": "ok",
-      "lastSuccess": "2026-12-11T13:44:53Z",
+      "lastSuccess": "2026-12-12T04:53:57Z",
       "lastError": "",
       "consecutiveFailures": 0,
-      "itemsLastRun": 0
+      "itemsLastRun": 3
     },
     "regulations-gov-cftc": {
       "status": "skipped (no API key)",
@@ -39,35 +39,35 @@
     },
     "cftc-press-rss": {
       "status": "ok",
-      "lastSuccess": "2026-12-11T13:44:53Z",
+      "lastSuccess": "2026-12-12T04:53:57Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 0
     },
     "cftc-speeches-rss": {
       "status": "ok",
-      "lastSuccess": "2026-12-11T13:44:53Z",
+      "lastSuccess": "2026-12-12T04:53:57Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 1
     },
     "cftc-enforcement-rss": {
       "status": "ok",
-      "lastSuccess": "2026-12-11T13:44:53Z",
+      "lastSuccess": "2026-12-12T04:53:57Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 0
     },
     "cftc-general-rss": {
       "status": "ok",
-      "lastSuccess": "2026-12-11T13:44:53Z",
+      "lastSuccess": "2026-12-12T04:53:57Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 1
     },
     "cftc-dcm-product-filings": {
       "status": "ok",
-      "lastSuccess": "2026-12-11T13:44:53Z",
+      "lastSuccess": "2026-12-12T04:53:57Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 50
@@ -88,38 +88,73 @@
     },
     "pjm-rss-news": {
       "status": "ok",
-      "lastSuccess": "2026-12-11T13:44:53Z",
+      "lastSuccess": "2026-12-12T04:53:57Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 2
     },
     "ercot-news-releases": {
       "status": "ok",
-      "lastSuccess": "2026-12-11T13:44:53Z",
+      "lastSuccess": "2026-12-12T04:53:57Z",
       "lastError": "",
       "consecutiveFailures": 0,
-      "itemsLastRun": 2
+      "itemsLastRun": 1
     },
     "puct-news-releases": {
       "status": "ok",
-      "lastSuccess": "2026-12-11T13:44:53Z",
+      "lastSuccess": "2026-12-12T04:53:57Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 0
     },
     "isone-rss-news": {
       "status": "ok",
-      "lastSuccess": "2026-12-11T13:44:53Z",
+      "lastSuccess": "2026-12-12T04:53:57Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 2
     },
-    "news-monitor": {
+    "utility-dive-rss": {
       "status": "ok",
-      "lastSuccess": "2026-12-11T13:44:53Z",
+      "lastSuccess": "2026-12-12T04:53:57Z",
       "lastError": "",
       "consecutiveFailures": 0,
-      "itemsLastRun": 20
+      "itemsLastRun": 10
+    },
+    "troutman-energy-rss": {
+      "status": "ok",
+      "lastSuccess": "2026-12-12T04:53:57Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 0
+    },
+    "rto-insider-rss": {
+      "status": "ok",
+      "lastSuccess": "2026-12-12T04:53:57Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 10
+    },
+    "canary-media-rss": {
+      "status": "ok",
+      "lastSuccess": "2026-12-12T04:53:57Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 10
+    },
+    "appa-publicpower-rss": {
+      "status": "ok",
+      "lastSuccess": "2026-12-12T04:53:57Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 4
+    },
+    "news-monitor": {
+      "status": "ok",
+      "lastSuccess": "2026-12-12T04:53:57Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 37
     }
   }
 }
