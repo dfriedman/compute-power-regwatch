@@ -1071,9 +1071,13 @@ select:disabled {
 
 .deadline-card {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
   gap: 1rem;
+}
+
+.deadline-card > div {
+  min-width: 0;
 }
 
 .deadline-countdown {
@@ -1082,7 +1086,9 @@ select:disabled {
   font-weight: 700;
   padding: 0.2rem 0.52rem;
   border-radius: 6px;
-  white-space: nowrap;
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.35;
 }
 
 .countdown-hard-soon {
