@@ -5,13 +5,15 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:RegWatch — PUCO Case No. 26-1227-EL-COI
 BEGIN:VEVENT
 UID:dl-2027-01-07-puco-curtailment-stakeholder@compute-power-regwatch
-DTSTAMP:20261212T155559Z
-DTSTART;VALUE=DATE:20270107
-DTEND;VALUE=DATE:20270108
+DTSTAMP:20261212T165442Z
+DTSTART:20270107T150000Z
+DTEND:20270107T160000Z
 SUMMARY:[PUCO] PUCO stakeholder meeting: data-center curtailment inquiry
-DESCRIPTION:Certainty: hard. Stakeholder meeting in PUCO Commission-Ordered
-  Investigation 26-1227-EL-COI. Source: https://content.govdelivery.com/acc
- ounts/OHPUC/bulletins/434e01c
+DESCRIPTION:Certainty: hard. Meeting start: 10:00 America/New_York. Stakeho
+ lder meeting at 10:00 a.m. ET in Columbus in PUCO Commission-Ordered Inves
+ tigation 26-1227-EL-COI (exploratory inquiry\; imposes no curtailment requ
+ irement). Source: https://content.govdelivery.com/accounts/OHPUC/bulletins
+ /434e01c
 URL:https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c
 END:VEVENT
 END:VCALENDAR

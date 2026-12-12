@@ -461,6 +461,8 @@ def run_pipeline(
                 "relevanceScore": analysis["relevanceScore"],
                 "tags": analysis["tags"],
             }
+            if analysis.get("secondaryDocketIds"):
+                event_record["secondaryDocketIds"] = list(analysis["secondaryDocketIds"])
             if analysis.get("bridgeMechanism"):
                 event_record["bridgeMechanism"] = analysis["bridgeMechanism"]
             if analysis.get("bridgeCounterargument"):
@@ -474,6 +476,10 @@ def run_pipeline(
             existing_event_ids.add(eid)
             added_events.append(event_record)
             existing_event_urls.add(cand.url)
+
+            for sec_did in analysis.get("secondaryDocketIds") or []:
+                if sec_did in dockets_by_id and cand.published_date > dockets_by_id[sec_did].get("lastUpdated", ""):
+                    dockets_by_id[sec_did]["lastUpdated"] = cand.published_date
 
             if matched_docket and matched_docket in dockets_by_id:
                 parent = dockets_by_id[matched_docket]
@@ -500,17 +506,20 @@ def run_pipeline(
                     )
 
         # P0-6 & R1-4: Grounded deadlines
-        candidate_deadlines: list[dict[str, str]] = []
+        candidate_deadlines: list[dict[str, Any]] = []
         if cand.comment_deadline:
-            candidate_deadlines.append(
-                {
-                    "title": f"Comment Deadline: {cand.title[:80]}",
-                    "date": cand.comment_deadline,
-                    "dateCertainty": "hard",
-                    "deadlineType": "Comment Deadline",
-                    "notes": f"Comment close date from {cand.source_name}.",
-                }
-            )
+            dl_entry: dict[str, Any] = {
+                "title": f"Comment Deadline: {cand.title[:80]}",
+                "date": cand.comment_deadline,
+                "dateCertainty": "hard",
+                "deadlineType": "Comment Deadline",
+                "notes": f"Comment close date from {cand.source_name}.",
+            }
+            if cand.comment_cutoff_time and cand.comment_cutoff_timezone:
+                dl_entry["cutoffTime"] = cand.comment_cutoff_time
+                dl_entry["cutoffTimezone"] = cand.comment_cutoff_timezone
+                dl_entry["cutoffKind"] = cand.comment_cutoff_kind or "filing_cutoff"
+            candidate_deadlines.append(dl_entry)
 
         source_text_blob = f"{cand.title} {cand.raw_text}"
         for dl in analysis.get("extractedDeadlines", []):
@@ -532,7 +541,7 @@ def run_pipeline(
             dl_id = f"dl-{dl['date']}-{_slugify(analysis['agency'])}-{_slugify(dl['title'], 32)}"
             if dl_id in existing_dl_ids:
                 continue
-            dl_record = {
+            dl_record: dict[str, Any] = {
                 "id": dl_id,
                 "docketId": matched_docket,
                 "title": dl["title"][:300],
@@ -551,6 +560,13 @@ def run_pipeline(
                 "sourceUrl": cand.url,
                 "documentId": cand.document_id,
             }
+            if analysis.get("secondaryDocketIds"):
+                dl_record["secondaryDocketIds"] = list(analysis["secondaryDocketIds"])
+            if dl.get("cutoffTime") and dl.get("cutoffTimezone"):
+                dl_record["cutoffTime"] = dl["cutoffTime"]
+                dl_record["cutoffTimezone"] = dl["cutoffTimezone"]
+                if dl.get("cutoffKind"):
+                    dl_record["cutoffKind"] = dl["cutoffKind"]
             dl_errors = validate_single_deadline(dl_record, docket_ids, schema, prefix="candidate_deadline")
             if dl_errors:
                 quarantined.append({"url": cand.url, "title": dl_record["title"], "reason": "; ".join(dl_errors), "timestamp": now_iso})

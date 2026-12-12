@@ -75,9 +75,17 @@ export function downloadDeadlineIcs(deadline) {
     const [hh, mm] = deadline.cutoffTime.split(":").map(Number);
     const offHrs = usTzOffsetHours(deadline.cutoffTimezone, y, m, d, hh);
     const utcStart = new Date(Date.UTC(y, m - 1, d, hh - offHrs, mm, 0));
-    const utcEnd = new Date(utcStart.getTime() + 30 * 60000);
+    const kind = deadline.cutoffKind || "filing_cutoff";
+    const durMins = kind === "meeting" ? 60 : 30;
+    const utcEnd = new Date(utcStart.getTime() + durMins * 60000);
     dtLines = [`DTSTART:${formatUtcStamp(utcStart)}`, `DTEND:${formatUtcStamp(utcEnd)}`];
-    tzNote = ` Cutoff: ${deadline.cutoffTime} ${deadline.cutoffTimezone}.`;
+    if (kind === "watch") {
+      tzNote = ` Watch reminder (expected after ${deadline.cutoffTime} ${deadline.cutoffTimezone}).`;
+    } else if (kind === "meeting") {
+      tzNote = ` Meeting start: ${deadline.cutoffTime} ${deadline.cutoffTimezone}.`;
+    } else {
+      tzNote = ` Filing cutoff: ${deadline.cutoffTime} ${deadline.cutoffTimezone}.`;
+    }
   } else {
     dtLines = [`DTSTART;VALUE=DATE:${startDate}`, `DTEND;VALUE=DATE:${endDate}`];
   }

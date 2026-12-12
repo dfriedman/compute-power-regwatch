@@ -38,7 +38,7 @@ export const ROLE_PLAYBOOKS = [
     meta: "Exposure Matrix · Neocloud lens",
     tone: "power",
     watching:
-      "Where time-to-power queues are compressing, which site-specific upgrade security or curtailment rules alter project economics, and how NERC CLO reliability rules affect 50 MW+ sites.",
+      "Which interconnection rules affect time to power, which site-specific upgrade security or curtailment rules alter project economics, and—if FERC approves NERC's proposed computational-load standards—which sites would be covered and what would have to change.",
     workflow: [
       "Open the Neocloud lens on Exposure Matrix to compare Power speed, Break-even util., and Available hours across PJM, ERCOT, Ohio, and Virginia.",
       "Filter Regulatory Feed by Affected Market (PJM Footprint or Texas / ERCOT) with Primary only enabled.",
@@ -89,7 +89,7 @@ export const ROLE_PLAYBOOKS = [
       "Export filtered CSV or JSON from Get updates (including docket IDs, cutoffs, status, and evidence depth) to populate internal docket trackers or client alerts.",
     ],
     example:
-      "PJM's Nov 16 Section 205 package (ER27-531, ER27-522, ER27-520, plus Dec 4 amendment ER27-520-001) suspended EL26-67 show-cause answers for filing respondents while opening timed 5:00 p.m. ET FERC comment deadlines on Dec 17 (NERC RD27-3), Dec 28 (ER27-520-001), and Jan 15, 2027 (ER27-531).",
+      "Three separate timed FERC comment deadlines (5:00 p.m. ET): (1) NERC's Nov 17 petition for proposed computational-load reliability standards (RD27-3-000, comments due Dec 17); (2) PJM Transmission Owners' Dec 4 cost-allocation amendment (ER27-520-001, comments due Dec 28); and (3) PJM's Nov 16 Fast Energization proposal (ER27-531, comments due Jan 15, 2027), which alongside ER27-522 and ER27-520 suspended EL26-67 show-cause obligations for filing respondents.",
     exampleLabel: "Inspect PJM ER27-531 Fast Energization docket →",
     exampleHref: "#dockets/ferc-er27-531-pjm-fast-energization",
     ctaLabel: "Open Deadlines calendar →",
@@ -111,7 +111,7 @@ export const ROLE_PLAYBOOKS = [
       "Check Evidence Depth pills (Full document vs. Extracted passage vs. Headline only) and click through to primary PDFs before citing.",
     ],
     example:
-      "ERCOT's Dec 10 Batch Zero Audit PDF (Table 1) reconciles the headline numbers: 180.1 GW (344 loads) total qualified Batch Zero = 24.5 GW (110 loads) already initially energized + 155.6 GW (234 of 252) verification-qualified; within that verified pool, 107.3 GW (136 loads) requires further ERCOT Batch Zero study and allocation in Jan 2027 while ~48.3 GW is non-energized base load.",
+      "ERCOT's Dec 10 Batch Zero Audit PDF (Table 1) reconciles the headline numbers: of 180.1 GW (344 loads) qualified, 24.5 GW (110 loads) had already reached initial energization; of the remaining 155.6 GW (234 of 252) verified, 107.3 GW (136 loads) requires further ERCOT study and allocation (work resuming in January 2027) while ~48.3 GW is non-energized base load.",
     exampleLabel: "Open Dec 10 ERCOT Audit entry →",
     exampleHref: "#feed/evt-2026-12-10-tx-ercot-audit-scheduled",
     ctaLabel: "Open Cross-Market Bridge →",

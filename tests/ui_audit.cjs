@@ -229,8 +229,12 @@ async function runDesktopAudit(browser) {
     if (view === "deadlines") {
       const earlyCount = await page.locator("#view-container .countdown-completed-early").count();
       assert.ok(earlyCount >= 1, "Expected completed_early pill for satisfied NERC Dec 31 deadline");
-      const timedCutoffs = await page.locator("#view-container .deadline-countdown", { hasText: "5:00 p.m. ET" }).count();
+      const timedCutoffs = await page.locator("#view-container .deadline-countdown", { hasText: "5:00 p.m. ET cutoff" }).count();
       assert.ok(timedCutoffs >= 3, `Expected >= 3 timed 5:00 p.m. ET FERC filing cutoffs, found ${timedCutoffs}`);
+      const timedMeetings = await page.locator("#view-container .deadline-countdown", { hasText: "10:00 a.m. ET meeting" }).count();
+      assert.ok(timedMeetings >= 1, `Expected >= 1 timed 10:00 a.m. ET stakeholder meeting, found ${timedMeetings}`);
+      const timedWatches = await page.locator("#view-container .deadline-countdown", { hasText: "Watch after 4:00 p.m. ET" }).count();
+      assert.ok(timedWatches >= 1, `Expected >= 1 timed publication watch (PJM BRA), found ${timedWatches}`);
     }
     if (view === "exposure") {
       assert.ok(await page.isVisible("#exposure-matrix-section"), "Expected standalone Exposure Matrix on #exposure");

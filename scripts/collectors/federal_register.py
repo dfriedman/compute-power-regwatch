@@ -43,6 +43,57 @@ PRINTED_PAGE_SPAN_RE = re.compile(
 )
 
 
+_TZ_ABBREV_MAP: dict[str, str] = {
+    "et": "America/New_York",
+    "est": "America/New_York",
+    "edt": "America/New_York",
+    "eastern": "America/New_York",
+    "eastern time": "America/New_York",
+    "ct": "America/Chicago",
+    "cst": "America/Chicago",
+    "cdt": "America/Chicago",
+    "central": "America/Chicago",
+    "central time": "America/Chicago",
+    "mt": "America/Denver",
+    "mst": "America/Denver",
+    "mdt": "America/Denver",
+    "mountain": "America/Denver",
+    "mountain time": "America/Denver",
+    "pt": "America/Los_Angeles",
+    "pst": "America/Los_Angeles",
+    "pdt": "America/Los_Angeles",
+    "pacific": "America/Los_Angeles",
+    "pacific time": "America/Los_Angeles",
+    "utc": "UTC",
+    "gmt": "UTC",
+}
+
+
+def _parse_ferc_comment_time(raw_value: str) -> tuple[str, str]:
+    """Parse FERC cutoff times like '5 p.m. ET' or '5:00 p.m. Eastern Time' into ('17:00', 'America/New_York')."""
+    if not raw_value:
+        return "", ""
+    m = re.search(
+        r"\b(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)\s*(eastern time|central time|mountain time|pacific time|et|est|edt|ct|cst|cdt|mt|mst|mdt|pt|pst|pdt|utc|gmt)\b",
+        raw_value,
+        re.IGNORECASE,
+    )
+    if not m:
+        return "", ""
+    hour = int(m.group(1))
+    minute = int(m.group(2) or "0")
+    meridiem = m.group(3).replace(".", "").lower()
+    tz_key = re.sub(r"\s+", " ", m.group(4).strip().lower())
+    tz_iana = _TZ_ABBREV_MAP.get(tz_key, "")
+    if not tz_iana or not (1 <= hour <= 12) or not (0 <= minute <= 59):
+        return "", ""
+    if meridiem == "pm" and hour != 12:
+        hour += 12
+    elif meridiem == "am" and hour == 12:
+        hour = 0
+    return f"{hour:02d}:{minute:02d}", tz_iana
+
+
 def _parse_ferc_comment_date(raw_value: str) -> tuple[str, str]:
     """Parse FERC comment date strings such as '5 p.m. ET 12/17/26.' into (YYYY-MM-DD, 'Month D, YYYY')."""
     if not raw_value:
@@ -116,6 +167,8 @@ def extract_combined_notice_filings(
                 "comment_date_raw": "",
                 "comment_deadline": "",
                 "comment_date_human": "",
+                "comment_cutoff_time": "",
+                "comment_cutoff_timezone": "",
             }
             continue
 
@@ -138,9 +191,12 @@ def extract_combined_notice_filings(
         elif low.startswith("comment date:"):
             raw_cd = re.sub(r"^comment date:\s*", "", text, flags=re.IGNORECASE).strip()
             iso_cd, human_cd = _parse_ferc_comment_date(raw_cd)
+            cutoff_t, cutoff_tz = _parse_ferc_comment_time(raw_cd)
             current["comment_date_raw"] = raw_cd
             current["comment_deadline"] = iso_cd
             current["comment_date_human"] = human_cd
+            current["comment_cutoff_time"] = cutoff_t
+            current["comment_cutoff_timezone"] = cutoff_tz
 
     if current is not None:
         blocks.append(current)
@@ -217,6 +273,9 @@ def parse_federal_register_payload(
                             docket_hint=docket_str,
                             document_id=blk["accession"] or (f"FR Doc {doc_num}" if doc_num else ""),
                             comment_deadline=blk["comment_deadline"],
+                            comment_cutoff_time=blk["comment_cutoff_time"],
+                            comment_cutoff_timezone=blk["comment_cutoff_timezone"],
+                            comment_cutoff_kind="filing_cutoff" if blk["comment_cutoff_time"] else "",
                             evidence_depth="extracted_passage",
                             extra={
                                 "document_number": doc_num,

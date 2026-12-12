@@ -37,6 +37,9 @@ class RawCandidate:
     docket_hint: str = ""
     document_id: str = ""
     comment_deadline: str = ""
+    comment_cutoff_time: str = ""
+    comment_cutoff_timezone: str = ""
+    comment_cutoff_kind: str = ""
     is_secondary_news: bool = False
     evidence_depth: str = "extracted_passage"
     extra: dict[str, Any] = field(default_factory=dict)

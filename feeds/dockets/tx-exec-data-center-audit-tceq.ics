@@ -6,17 +6,17 @@ X-WR-CALNAME:RegWatch — Texas Executive Directive / PUCT-ERCOT Audit & TC
  EQ
 BEGIN:VEVENT
 UID:dl-2026-12-17-puct-open-meeting-audit@compute-power-regwatch
-DTSTAMP:20261212T155559Z
+DTSTAMP:20261212T165442Z
 DTSTART;VALUE=DATE:20261217
 DTEND;VALUE=DATE:20261218
 SUMMARY:[PUCT] PUCT open meeting: discussion of ERCOT large-load audit find
  ings
 DESCRIPTION:Certainty: hard. ERCOT will present its Dec 10 Data Center Impa
- ct Report and Batch Zero Audit (344 total qualified loads / 180.1 GW\; 234
-  of 252 verified / 155.6 GW\; 136 studied loads / 107.3 GW) at the Dec 17 
- PUCT open meeting. Source: https://www.ercot.com/files/docs/2026/12/10/Bat
- ch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf#page=7
-URL:https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and
- _Audit_Report_2026-12-10-.pdf#page=7
+ ct Report and Batch Zero Audit (180.1 GW qualified\; 24.5 GW already initi
+ ally energized\; 155.6 GW verified\; 107.3 GW requiring further study and 
+ allocation\, with study work resuming in January 2027) at the Dec 17 PUCT 
+ open meeting. Source: https://www.ercot.com/news/release/12102026-ercot-pu
+ blishes-data
+URL:https://www.ercot.com/news/release/12102026-ercot-publishes-data
 END:VEVENT
 END:VCALENDAR

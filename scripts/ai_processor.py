@@ -255,6 +255,19 @@ def normalize_llm_output(
     if not isinstance(matched_docket_id, str) or matched_docket_id not in valid_docket_ids:
         matched_docket_id = None
 
+    raw_sec_dockets = parsed.get("secondaryDocketIds")
+    secondary_docket_ids: list[str] = []
+    if isinstance(raw_sec_dockets, list):
+        for s_did in raw_sec_dockets:
+            if (
+                isinstance(s_did, str)
+                and s_did in valid_docket_ids
+                and s_did != matched_docket_id
+                and s_did not in secondary_docket_ids
+            ):
+                secondary_docket_ids.append(s_did)
+    secondary_docket_ids = secondary_docket_ids[:3]
+
     # R1-5: For primary-source candidates, ignore an LLM-supplied agency that differs from the collector's
     if candidate.is_secondary_news:
         agency = candidate.agency if candidate.agency in allowed_agencies else "Other"
@@ -352,6 +365,7 @@ def normalize_llm_output(
         "keyTakeaways": [t[:390] for t in takeaways],
         "whyItMatters": why_matters.strip()[:590],
         "matchedDocketId": matched_docket_id,
+        "secondaryDocketIds": secondary_docket_ids,
         "reviewStatus": review_status,
         "tags": tags,
         "extractedDeadlines": deadlines,
@@ -359,23 +373,26 @@ def normalize_llm_output(
 
 
 def _mock_analyze(candidate: RawCandidate, existing_dockets: list[dict[str, Any]]) -> dict[str, Any]:
-    matched_id = None
+    matched_ids: list[str] = []
     haystack = f"{candidate.title} {candidate.raw_text} {candidate.docket_hint}".lower()
-    # Prefer an explicit docket-number token match (e.g., EL26-67) before generic tag fallback
+    # Prefer explicit docket-number token matches (e.g., EL26-67, PGRR 145) before generic tag fallback
     for docket in existing_dockets:
         dnum = str(docket.get("docketNumber") or "").lower()
         for tok in re.findall(r"[a-z]{2,4}\d{2}-\d+", dnum):
-            if tok in haystack:
-                matched_id = docket["id"]
+            if tok in haystack and docket["id"] not in matched_ids:
+                matched_ids.append(docket["id"])
                 break
-        if matched_id:
-            break
-    if not matched_id:
+    for extra_did in candidate.extra.get("secondary_docket_ids") or []:
+        if isinstance(extra_did, str) and extra_did not in matched_ids:
+            matched_ids.append(extra_did)
+    if not matched_ids:
         for docket in existing_dockets:
             if docket["agency"].lower() == candidate.agency.lower():
                 if any(tag in haystack for tag in docket.get("tags", [])):
-                    matched_id = docket["id"]
+                    matched_ids.append(docket["id"])
                     break
+    matched_id = matched_ids[0] if matched_ids else None
+    secondary_ids = matched_ids[1:4]
     return {
         "relevanceScore": 78,
         "rationale": "Matched compute/power regulatory keywords in mock mode.",
@@ -395,6 +412,7 @@ def _mock_analyze(candidate: RawCandidate, existing_dockets: list[dict[str, Any]
         ],
         "whyItMatters": "Flagged by automated keyword and mock triage rules for US compute and power regulatory monitoring.",
         "matchedDocketId": matched_id,
+        "secondaryDocketIds": secondary_ids,
         "tags": [candidate.agency.lower().replace(" ", "-"), candidate.hint_sector],
         "extractedDeadlines": [],
     }
@@ -475,6 +493,7 @@ def analyze_candidate(
                         "keyTakeaways": ["2 to 3 concise factual bullet points (<=400 chars each)"],
                         "whyItMatters": "1 concise sentence (40..600 chars) NEVER paraphrasing the title — state (1) what economic/procedural parameter changed and (2) what remains unresolved",
                         "matchedDocketId": "exact id from existingDockets or null",
+                        "secondaryDocketIds": ["optional array of additional exact ids from existingDockets when a filing directly spans multiple tracked proceedings; empty list [] otherwise"],
                         "tags": ["3 to 5 lowercase kebab-case tags"],
                         "extractedDeadlines": [
                             {

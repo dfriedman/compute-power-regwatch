@@ -51,7 +51,7 @@
       "secondaryDocketIds": [
         "ercot-llwg-pgrr145-batch-zero"
       ],
-      "title": "ERCOT Publishes Data Center Impact Report and Batch Zero Eligibility Audit (180.1 GW Total Qualified; 155.6 GW Verified; 107.3 GW Studied Load)",
+      "title": "ERCOT Says 107.3 GW Still Needs Batch Zero Study and Allocation",
       "publishedDate": "2026-12-10",
       "updatedAt": "2026-12-12",
       "firstSeen": "2026-12-10T00:00:00Z",
@@ -63,13 +63,13 @@
       "crossMarket": true,
       "eventType": "Press Release",
       "impact": "high",
-      "summary": "On Dec 10, 2026, ERCOT published its Data Center State and Community Impact Report and Batch Zero Eligibility Verification & Audit Report (§1.2, Table 1, §2.1). ERCOT qualified 234 of 252 facilities in its verification exercise, totaling 155.6 GW (155,555 MW per release; 18 disqualified totaling 11.2 GW). Including 110 loads (24.5 GW) that had already reached initial energization under Planning Guide §9.2.1.1(1)(a)-(b) brings the total qualified Batch Zero population to 344 loads totaling 180.1 GW (180,072 MW). Of that total, 136 loads totaling 107.3 GW (107,296 MW) fall in the studied-load category requiring further ERCOT study and transmission allocation when study work resumes in January 2027, while ~48.3 GW of the verified group is non-energized base load.",
+      "summary": "On Dec 10, 2026, ERCOT published its Data Center State and Community Impact Report and Batch Zero Eligibility Verification & Audit Report (§1.2, Table 1, §2.1). Of 180.1 GW (344 loads) total qualified Batch Zero capacity, 24.5 GW (110 loads) had already reached initial energization under Planning Guide §9.2.1.1(1)(a)-(b), leaving 155.6 GW (234 of 252 loads; 18 disqualified totaling 11.2 GW) qualified in the verification exercise. Within that verified pool, 107.3 GW (136 studied loads) requires further ERCOT study and transmission allocation when study work resumes in January 2027, while ~48.3 GW (98 loads) is non-energized base load.",
       "keyTakeaways": [
         "Audit Table 1 population breakdown: 344 total qualified Batch Zero loads (180.1 GW) = 110 already initially energized (24.5 GW) + 234 of 252 verification-qualified (155.6 GW); 18 loads (11.2 GW) disqualified.",
-        "Only 136 loads totaling 107.3 GW fall in the studied-load category requiring further ERCOT Batch Zero study and allocation in January 2027 (~48.3 GW of the verified group is base load not requiring further ERCOT study).",
+        "Of the verified pool, 136 loads totaling 107.3 GW require further ERCOT Batch Zero study and allocation (study resumes in January 2027), while ~48.3 GW (98 loads) is non-energized base load not requiring further ERCOT study.",
         "ERCOT will present both the Batch Zero Audit and the Data Center State & Community Impact Report (400+ facilities, ~56,000 data points) at the Dec 17, 2026 PUCT open meeting."
       ],
-      "whyItMatters": "ERCOT qualified 234 of 252 facilities in its verification exercise (155.6 GW) and 344 total Batch Zero loads (180.1 GW) including 110 already initially energized loads—of which 107.3 GW (136 studied loads) requires further study and allocation when ERCOT resumes work in January, still leaving energization dates, upgrade costs, and AI share unresolved.",
+      "whyItMatters": "Of 180.1 GW qualified, 24.5 GW had reached initial energization. Of the remaining 155.6 GW, 107.3 GW requires further study and allocation (study resuming in January 2027), leaving energization dates, upgrade costs, and AI share unresolved.",
       "bridgeMechanism": "Separating 107.3 GW of studied load from already-energized and base-load capacity narrows the realistic ERCOT interconnection pipeline subject to 2027 transmission allocation and SLLIA upgrade security—informing forward US compute supply expectations.",
       "bridgeCounterargument": "Batch Zero qualification (including the 107.3 GW studied-load pool) does not guarantee energization: projects still face SLLIA upgrade-cost security under 16 TAC §25.194, physical build timelines, and commercial contracting, and the pool mixes AI data centers with crypto mining and other large loads.",
       "sourceName": "ERCOT Batch Zero Audit Report (Table 1)",
@@ -342,9 +342,9 @@
     {
       "id": "evt-2026-11-17-nerc-rd27-3-clo-standards",
       "docketId": "nerc-rd26-7-computational-loads",
-      "title": "NERC Files First Mandatory Computational Load Reliability Standards at FERC (RD27-3); Comments Due Dec 17",
+      "title": "NERC Files Proposed Computational Load Reliability Standards at FERC (RD27-3); Comments Due Dec 17",
       "publishedDate": "2026-11-17",
-      "updatedAt": "2026-12-11",
+      "updatedAt": "2026-12-12",
       "firstSeen": "2026-12-11T20:15:00Z",
       "ingestedAt": "2026-12-11T20:15:00Z",
       "status": "active",
@@ -354,14 +354,14 @@
       "crossMarket": true,
       "eventType": "Petition",
       "impact": "high",
-      "summary": "Beating FERC's Dec 31, 2026 deadline, NERC petitioned FERC on Nov 17, 2026 in Docket No. RD27-3-000 (Accession No. 20261117-5143) requesting expedited approval of its foundational Computational Load (CLO) reliability standards package (CLO-001-1, CLO-002-1, CLO-003-1, plus FAC-001-5 and FAC-002-5). Public comments are due 5:00 p.m. ET on Dec 17, 2026.",
+      "summary": "Beating FERC's Dec 31, 2026 deadline, NERC petitioned FERC on Nov 17, 2026 in Docket No. RD27-3-000 (Accession No. 20261117-5143) requesting expedited approval of its proposed Computational Load (CLO) reliability standards package (CLO-001-1, CLO-002-1, CLO-003-1, plus FAC-001-5 and FAC-002-5). Public comments are due 5:00 p.m. ET on Dec 17, 2026.",
       "keyTakeaways": [
-        "Introduces NERC's first mandatory reliability standards family for qualifying 50 MW+ (100 kV+) AI data centers and computational loads: CLO-001-1 (interconnection/modeling), CLO-002-1 (operational data/communications), and CLO-003-1 (protection coordination/disturbance monitoring).",
+        "Proposes NERC's first reliability standards family for computational loads (pending FERC approval; separate from entity registration criteria in RR27-1): CLO-001-1 (interconnection/modeling), CLO-002-1 (operational data/communications), and CLO-003-1 (protection coordination/disturbance monitoring).",
         "Includes related facility connection updates (FAC-001-5 and FAC-002-5) and requests expedited FERC action.",
         "FERC's Federal Register notice (FR Doc. 2026-23672, published Nov 20, 2026) sets a 5:00 p.m. ET Dec 17, 2026 public comment deadline."
       ],
-      "whyItMatters": "For the first time, qualifying AI data centers and computational load operators would be directly subject to mandatory federal bulk-power reliability standards—with FERC comments closing Dec 17, 2026.",
-      "bridgeMechanism": "Mandatory bulk-grid reliability standards (CLO-001 to CLO-003) for 50 MW+ computational loads raise electrical-design CapEx and compliance timelines, widening cost dispersion between compliant and non-compliant AI campuses.",
+      "whyItMatters": "If FERC approves the petition, covered AI data centers and computational load operators would become directly subject to federal bulk-power reliability standards—with comments closing 5:00 p.m. ET Dec 17, 2026 and final scope still pending.",
+      "bridgeMechanism": "If approved by FERC, proposed bulk-grid reliability standards (CLO-001 to CLO-003) for covered computational loads would raise electrical-design CapEx and compliance timelines, widening cost dispersion between compliant and non-compliant AI campuses.",
       "bridgeCounterargument": "Uniform federal ride-through and modeling rules could reduce utility interconnection friction over time, and major hyperscalers already design many campuses to comparable electrical standards.",
       "sourceName": "Federal Register (FR Doc. 2026-23672)",
       "sourceUrl": "https://www.federalregister.gov/documents/2026/11/20/2026-23672/combined-notice-of-filings-1",

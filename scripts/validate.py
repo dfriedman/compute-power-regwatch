@@ -254,6 +254,8 @@ def validate_single_deadline(
             errors.append(f"{prefix} ({dlid}): cutoffTime must be HH:MM (24-hour).")
         if not isinstance(dl.get("cutoffTimezone"), str) or not dl["cutoffTimezone"].strip():
             errors.append(f"{prefix} ({dlid}): cutoffTimezone is required when cutoffTime is set.")
+    if dl.get("cutoffKind") is not None and dl["cutoffKind"] not in ("filing_cutoff", "meeting", "watch"):
+        errors.append(f"{prefix} ({dlid}): invalid cutoffKind '{dl['cutoffKind']}'.")
     if dl.get("completedDate") is not None and not is_valid_iso_date(dl.get("completedDate")):
         errors.append(f"{prefix} ({dlid}): completedDate '{dl.get('completedDate')}' must be YYYY-MM-DD.")
 

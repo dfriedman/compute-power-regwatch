@@ -127,18 +127,25 @@ def build_ics_calendar(
         src_note = f" Source: {dl['sourceUrl']}" if dl.get("sourceUrl") else ""
         cutoff_time = str(dl.get("cutoffTime") or "").strip()
         cutoff_tz = str(dl.get("cutoffTimezone") or "").strip()
+        cutoff_kind = str(dl.get("cutoffKind") or "filing_cutoff").strip()
 
         if cutoff_time and re.match(r"^\d{2}:\d{2}$", cutoff_time) and cutoff_tz:
             hh, mm = map(int, cutoff_time.split(":"))
             local_dt = dt_start.replace(hour=hh, minute=mm)
             offset_hrs = _tz_offset_hours(cutoff_tz, local_dt)
             utc_start = local_dt - timedelta(hours=offset_hrs)
-            utc_end = utc_start + timedelta(minutes=30)
+            dur_mins = 60 if cutoff_kind == "meeting" else 30
+            utc_end = utc_start + timedelta(minutes=dur_mins)
             dt_lines = [
                 f"DTSTART:{utc_start.strftime('%Y%m%dT%H%M%SZ')}",
                 f"DTEND:{utc_end.strftime('%Y%m%dT%H%M%SZ')}",
             ]
-            tz_note = f" Cutoff: {cutoff_time} {cutoff_tz}."
+            if cutoff_kind == "watch":
+                tz_note = f" Watch reminder (expected after {cutoff_time} {cutoff_tz})."
+            elif cutoff_kind == "meeting":
+                tz_note = f" Meeting start: {cutoff_time} {cutoff_tz}."
+            else:
+                tz_note = f" Filing cutoff: {cutoff_time} {cutoff_tz}."
         else:
             dt_end = dt_start + timedelta(days=1)
             dt_lines = [

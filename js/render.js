@@ -649,7 +649,7 @@ const TZ_LABELS = {
   UTC: "UTC",
 };
 
-function formatCutoffTime(cutoffTime, cutoffTimezone) {
+function formatCutoffTime(cutoffTime, cutoffTimezone, cutoffKind = "") {
   if (!cutoffTime || !cutoffTimezone) return "";
   const m = String(cutoffTime).match(/^(\d{2}):(\d{2})$/);
   if (!m) return "";
@@ -658,7 +658,11 @@ function formatCutoffTime(cutoffTime, cutoffTimezone) {
   const period = hh >= 12 ? "p.m." : "a.m.";
   const hr12 = hh % 12 === 0 ? 12 : hh % 12;
   const tzLabel = TZ_LABELS[cutoffTimezone] || cutoffTimezone;
-  return `${hr12}:${mm} ${period} ${tzLabel}`;
+  const base = `${hr12}:${mm} ${period} ${tzLabel}`;
+  if (cutoffKind === "watch") return `Watch after ${base}`;
+  if (cutoffKind === "meeting") return `${base} meeting`;
+  if (cutoffKind === "filing_cutoff") return `${base} cutoff`;
+  return base;
 }
 
 /**
@@ -698,7 +702,7 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
       const diff = daysUntil(dl.date);
       const certainty = dl.dateCertainty || "hard";
       const isSoft = certainty === "target" || certainty === "estimated";
-      const cutoffStr = formatCutoffTime(dl.cutoffTime, dl.cutoffTimezone);
+      const cutoffStr = formatCutoffTime(dl.cutoffTime, dl.cutoffTimezone, dl.cutoffKind);
       const dateStamp = cutoffStr ? `${dl.date} · ${cutoffStr}` : dl.date;
       let pillClass = "countdown-hard-upcoming";
       let pillText = "";

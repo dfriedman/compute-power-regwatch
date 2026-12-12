@@ -803,13 +803,19 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             self.assertIn("Published Dec 10", tx_docket["status"])
             self.assertNotIn("Scheduled", tx_docket["status"])
 
-            # Timed UTC ICS cutoffs for FERC 5:00 p.m. ET & PJM 4:00 p.m. ET + all-day preservation
+            # Timed UTC ICS cutoffs for FERC 5:00 p.m. ET, PUCO 10:00 a.m. ET meeting, PJM 4:00 p.m. ET watch + all-day preservation
             all_ics = (feeds_dir / "deadlines.ics").read_text(encoding="utf-8")
+            all_ics_unfolded = all_ics.replace("\r\n ", "").replace("\n ", "")
             self.assertIn("DTSTART:20261217T220000Z", all_ics)
             self.assertIn("DTSTART:20261222T210000Z", all_ics)
             self.assertIn("DTSTART:20261228T220000Z", all_ics)
+            self.assertIn("DTSTART:20270107T150000Z", all_ics)
+            self.assertIn("DTEND:20270107T160000Z", all_ics)
             self.assertIn("DTSTART:20270115T220000Z", all_ics)
             self.assertIn("DTSTART;VALUE=DATE:20270101", all_ics)
+            self.assertIn("Filing cutoff: 17:00 America/New_York.", all_ics_unfolded)
+            self.assertIn("Meeting start: 10:00 America/New_York.", all_ics_unfolded)
+            self.assertIn("Watch reminder (expected after 16:00 America/New_York).", all_ics_unfolded)
 
             # Every Cross-Market Bridge event has an explicit evidenceDepth
             events_doc = json.loads((tdir / "events.json").read_text(encoding="utf-8"))
@@ -823,6 +829,99 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             errors, warnings = validate_data_dir(tdir, strict=True)
             self.assertEqual(errors, [], f"Unexpected strict validation errors: {errors}")
             self.assertEqual(warnings, [], f"Unexpected validation warnings: {warnings}")
+
+    def test_automated_ingestion_timed_cutoffs_summer_dst_and_multi_docket(self) -> None:
+        """End-to-end automated pipeline parity test:
+        - Winter EST 5 p.m. ET FERC cutoff -> 22:00 UTC in deadlines.ics
+        - Summer EDT 5 p.m. ET FERC cutoff -> 21:00 UTC in deadlines.ics
+        - Shared multi-docket event & deadline delivered exactly once to each docket's RSS/ICS
+        - Ambiguous comment date string produces no fabricated cutoff timestamp."""
+        body_html = """
+            <p id="p-10"><em>Docket Numbers:</em> ER27-531-002; EL26-67-002.</p>
+            <p id="p-11"><em>Applicants:</em> PJM Interconnection, L.L.C.</p>
+            <p id="p-12"><em>Description:</em> Supplemental Tariff Filing for Large Loads spanning ER27-531 and EL26-67.</p>
+            <p id="p-13"><em>Filed Date:</em> 12/12/26.</p>
+            <p id="p-14"><em>Accession Number:</em> 20261212-5001.</p>
+            <p id="p-15"><em>Comment Date:</em> 5 p.m. ET 1/20/27.</p>
+
+            <p id="p-20"><em>Docket Numbers:</em> RD27-3-001.</p>
+            <p id="p-21"><em>Applicants:</em> North American Electric Reliability Corporation.</p>
+            <p id="p-22"><em>Description:</em> Summer Compliance Filing for Proposed Computational Loads Reliability Standards.</p>
+            <p id="p-23"><em>Filed Date:</em> 12/12/26.</p>
+            <p id="p-24"><em>Accession Number:</em> 20261212-5002.</p>
+            <p id="p-25"><em>Comment Date:</em> 5:00 p.m. ET 7/15/27.</p>
+
+            <p id="p-30"><em>Docket Numbers:</em> ER27-522-001.</p>
+            <p id="p-31"><em>Applicants:</em> PJM Interconnection, L.L.C.</p>
+            <p id="p-32"><em>Description:</em> Informational Notice on Computational Loads without Fixed Date.</p>
+            <p id="p-33"><em>Filed Date:</em> 12/12/26.</p>
+            <p id="p-34"><em>Accession Number:</em> 20261212-5003.</p>
+            <p id="p-35"><em>Comment Date:</em> 30 days after publication.</p>
+        """
+        payload = {
+            "results": [
+                {
+                    "document_number": "2026-29901",
+                    "title": "Combined Notice of Filings #1",
+                    "type": "Notice",
+                    "publication_date": "2026-12-12",
+                    "html_url": "https://www.federalregister.gov/documents/2026/12/12/2026-29901/combined-notice-of-filings-1",
+                    "body_html_url": "https://fr.test/2026-29901.html",
+                }
+            ]
+        }
+        items = parse_federal_register_payload(
+            payload,
+            agency="FERC",
+            jurisdiction="Federal (US)",
+            hint_sector="power",
+            body_fetcher=lambda _u: body_html,
+        )
+        self.assertEqual(len(items), 3)
+        by_acc = {i.document_id: i for i in items}
+        self.assertEqual(by_acc["20261212-5001"].comment_deadline, "2027-01-20")
+        self.assertEqual(by_acc["20261212-5001"].comment_cutoff_time, "17:00")
+        self.assertEqual(by_acc["20261212-5001"].comment_cutoff_timezone, "America/New_York")
+        self.assertEqual(by_acc["20261212-5002"].comment_deadline, "2027-07-15")
+        self.assertEqual(by_acc["20261212-5002"].comment_cutoff_time, "17:00")
+        self.assertEqual(by_acc["20261212-5003"].comment_deadline, "")
+        self.assertEqual(by_acc["20261212-5003"].comment_cutoff_time, "")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            feeds_dir = tdir / "feeds"
+            _copy_data_dir(tdir)
+            res = run_pipeline(
+                dry_run=False,
+                mock_llm=True,
+                allow_mock_write_for_test=True,
+                data_dir=tdir,
+                injected_candidates=items,
+                llm_delay_seconds=0,
+            )
+            self.assertEqual(len(res["addedEvents"]), 3)
+            self.assertEqual(len(res["addedDeadlines"]), 2)
+
+            multi_ev = next(e for e in res["addedEvents"] if e["documentId"] == "20261212-5001")
+            ev_dockets = {multi_ev["docketId"], *(multi_ev.get("secondaryDocketIds") or [])}
+            self.assertEqual(
+                ev_dockets,
+                {"ferc-er27-531-pjm-fast-energization", "ferc-el26-67-six-rto-large-load-show-cause"},
+            )
+
+            generate_all(data_dir=tdir, feeds_dir=feeds_dir)
+            all_ics = (feeds_dir / "deadlines.ics").read_text(encoding="utf-8")
+            # Winter EST 5:00 p.m. ET -> 22:00 UTC
+            self.assertIn("DTSTART:20270120T220000Z", all_ics)
+            # Summer EDT 5:00 p.m. ET -> 21:00 UTC
+            self.assertIn("DTSTART:20270715T210000Z", all_ics)
+
+            # Shared event & deadline appear exactly once in BOTH docket RSS and ICS feeds
+            for did in ("ferc-er27-531-pjm-fast-energization", "ferc-el26-67-six-rto-large-load-show-cause"):
+                d_xml = (feeds_dir / "dockets" / f"{did}.xml").read_text(encoding="utf-8")
+                self.assertEqual(d_xml.count(multi_ev["id"]), 1, f"{did}.xml should include {multi_ev['id']} exactly once")
+                d_ics = (feeds_dir / "dockets" / f"{did}.ics").read_text(encoding="utf-8")
+                self.assertEqual(d_ics.count("DTSTART:20270120T220000Z"), 1, f"{did}.ics should include Jan 20 timed cutoff exactly once")
 
 
 if __name__ == "__main__":

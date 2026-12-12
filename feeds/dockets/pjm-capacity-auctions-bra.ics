@@ -6,7 +6,7 @@ X-WR-CALNAME:RegWatch — PJM RPM Base Residual Auctions (2028/29 & 2029/30
  )
 BEGIN:VEVENT
 UID:dl-2026-12-15-pjm-2029-30-bra-closes@compute-power-regwatch
-DTSTAMP:20261212T155559Z
+DTSTAMP:20261212T165442Z
 DTSTART;VALUE=DATE:20261215
 DTEND;VALUE=DATE:20261216
 SUMMARY:[PJM] PJM 2029/30 Base Residual Auction bidding window closes
@@ -18,14 +18,17 @@ URL:https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-22-pjm-2029-30-bra-results@compute-power-regwatch
-DTSTAMP:20261212T155559Z
+DTSTAMP:20261212T165442Z
 DTSTART:20261222T210000Z
 DTEND:20261222T213000Z
-SUMMARY:[PJM] PJM 2029/30 Base Residual Auction results reported
-DESCRIPTION:Certainty: hard. Cutoff: 16:00 America/New_York. PJM scheduled 
- to report clearing prices and capacity procurement results for the 2029/30
-  Delivery Year BRA after 4:00 p.m. ET on Dec 22\, 2026. Source: https://in
- sidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/
+SUMMARY:[PJM] PJM 2029/30 Base Residual Auction results (watch after 4:00 p
+ .m. ET)
+DESCRIPTION:Certainty: hard. Watch reminder (expected after 16:00 America/N
+ ew_York). Watch for results after 4:00 p.m. ET on Dec 22\, 2026 (calendar 
+ reminder\; PJM posts clearing prices and capacity procurement results for 
+ the 2029/30 Delivery Year BRA after 4:00 p.m. ET\, not at a fixed filing c
+ utoff). Source: https://insidelines.pjm.com/pjm-capacity-auction-for-2029-
+ 2030-delivery-year-opens/
 URL:https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery
  -year-opens/
 END:VEVENT

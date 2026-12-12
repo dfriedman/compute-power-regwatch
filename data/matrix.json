@@ -227,12 +227,12 @@
     },
     {
       "id": "exp-nerc-clo-standards",
-      "development": "NERC Mandatory CLO Standards (FERC RD27-3)",
+      "development": "Proposed NERC Standards for Computational Loads (FERC RD27-3)",
       "docketId": "nerc-rd26-7-computational-loads",
       "regulatoryCertainty": "Pending",
       "regulatoryCertaintyCategory": "pending",
       "analyticalConfidence": "Medium",
-      "initialObligor": "Facility owner / operator (50 MW+)",
+      "initialObligor": "Covered facility owner / operator (pending FERC approval)",
       "ultimateRiskBearer": "Operator, landlord, or compute tenant",
       "capitalReq": "Potentially higher",
       "timeToPower": "Potentially longer",
@@ -241,12 +241,12 @@
       "availableHours": "Conditional",
       "residualHedgeRisk": "Availability · Timing",
       "lenses": ["lender", "neocloud"],
-      "rationale": "First mandatory federal reliability standards (CLO-001 to CLO-003) for 50 MW+ computational loads add electrical-protection CapEx, modeling timelines, and ongoing compliance overhead.",
+      "rationale": "Proposed federal reliability standards (CLO-001 to CLO-003, pending FERC approval in RD27-3; distinct from registration criteria in RR27-1) would add electrical-protection CapEx, modeling timelines, and ongoing compliance overhead for covered computational loads.",
       "lensAnalysis": {
-        "lender": "Verify electrical-protection CapEx, ride-through engineering audits, and NERC penalty allocation across landlord, operator, and tenant agreements before financial close.",
-        "neocloud": "50 MW+ campuses at 100 kV+ will face direct NERC registration, ride-through engineering standards, and compliance workflows—potentially extending commissioning schedules for non-standard designs."
+        "lender": "If FERC approves RD27-3, verify electrical-protection CapEx, ride-through engineering audits, and NERC penalty allocation across landlord, operator, and tenant agreements—and check registration criteria separately from standard applicability.",
+        "neocloud": "If FERC approves the proposed standards and registration criteria, covered campuses would face direct NERC registration, ride-through engineering standards, and compliance workflows—potentially extending commissioning schedules for non-standard designs."
       },
-      "counterargument": "Uniform federal standards (comments due Dec 17) may reduce utility-by-utility interconnection disputes, and major hyperscalers already meet many ride-through requirements."
+      "counterargument": "Pending FERC review (comments due Dec 17, 2026 at 5:00 p.m. ET); uniform federal standards could reduce utility-by-utility interconnection disputes, and major hyperscalers already meet many ride-through requirements."
     },
     {
       "id": "exp-cftc-gpu-futures",
