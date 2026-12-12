@@ -779,6 +779,51 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             self.assertIn("PJM 2029/30 Base Residual Auction", digest_text)
             self.assertEqual(meta["launchDate"], "2026-12-10")
 
+    def test_texas_multi_docket_routing_timed_ics_and_bridge_depth(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            feeds_dir = tdir / "feeds"
+            _copy_data_dir(tdir)
+            generate_all(data_dir=tdir, feeds_dir=feeds_dir)
+
+            # Multi-docket routing: ERCOT Dec 10 Audit Report & Dec 17 PUCT Open Meeting in BOTH Texas dockets
+            tx_audit_xml = (feeds_dir / "dockets" / "tx-exec-data-center-audit-tceq.xml").read_text(encoding="utf-8")
+            ercot_b0_xml = (feeds_dir / "dockets" / "ercot-llwg-pgrr145-batch-zero.xml").read_text(encoding="utf-8")
+            self.assertIn("evt-2026-12-10-tx-ercot-audit-scheduled", tx_audit_xml)
+            self.assertIn("evt-2026-12-10-tx-ercot-audit-scheduled", ercot_b0_xml)
+
+            tx_audit_ics = (feeds_dir / "dockets" / "tx-exec-data-center-audit-tceq.ics").read_text(encoding="utf-8")
+            ercot_b0_ics = (feeds_dir / "dockets" / "ercot-llwg-pgrr145-batch-zero.ics").read_text(encoding="utf-8")
+            self.assertIn("dl-2026-12-17-puct-open-meeting-audit", tx_audit_ics)
+            self.assertIn("dl-2026-12-17-puct-open-meeting-audit", ercot_b0_ics)
+
+            # Docket status reflects Dec 10 publication rather than stale "Scheduled"
+            dockets_doc = json.loads((tdir / "dockets.json").read_text(encoding="utf-8"))
+            tx_docket = next(d for d in dockets_doc["dockets"] if d["id"] == "tx-exec-data-center-audit-tceq")
+            self.assertIn("Published Dec 10", tx_docket["status"])
+            self.assertNotIn("Scheduled", tx_docket["status"])
+
+            # Timed UTC ICS cutoffs for FERC 5:00 p.m. ET & PJM 4:00 p.m. ET + all-day preservation
+            all_ics = (feeds_dir / "deadlines.ics").read_text(encoding="utf-8")
+            self.assertIn("DTSTART:20261217T220000Z", all_ics)
+            self.assertIn("DTSTART:20261222T210000Z", all_ics)
+            self.assertIn("DTSTART:20261228T220000Z", all_ics)
+            self.assertIn("DTSTART:20270115T220000Z", all_ics)
+            self.assertIn("DTSTART;VALUE=DATE:20270101", all_ics)
+
+            # Every Cross-Market Bridge event has an explicit evidenceDepth
+            events_doc = json.loads((tdir / "events.json").read_text(encoding="utf-8"))
+            valid_depths = {"full_document", "extracted_passage", "rss_excerpt", "headline_only"}
+            bridge_events = [e for e in events_doc["events"] if e.get("crossMarket")]
+            self.assertGreaterEqual(len(bridge_events), 9)
+            for ev in bridge_events:
+                self.assertIn(ev.get("evidenceDepth"), valid_depths, f"Bridge event {ev['id']} missing evidenceDepth")
+
+            # Strict validation passes with 0 errors and 0 warnings (no remaining landing-page docket links)
+            errors, warnings = validate_data_dir(tdir, strict=True)
+            self.assertEqual(errors, [], f"Unexpected strict validation errors: {errors}")
+            self.assertEqual(warnings, [], f"Unexpected validation warnings: {warnings}")
+
 
 if __name__ == "__main__":
     unittest.main()

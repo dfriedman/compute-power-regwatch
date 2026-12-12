@@ -3062,9 +3062,16 @@ table.matrix-table.venue-table {
 
 .badge-depth-full_document {
   border-style: solid;
-  border-color: var(--verified);
-  color: var(--verified);
-  background: var(--verified-bg);
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.badge-depth-unrecorded {
+  border-style: dotted;
+  border-color: var(--border-strong);
+  color: var(--text-soft);
+  background: transparent;
 }
 
 .badge-depth-headline_only {
@@ -3146,6 +3153,20 @@ table.matrix-table.venue-table {
 
 .role-example-box strong {
   color: var(--text);
+}
+
+.role-example-text {
+  margin: 0;
+}
+
+.role-example-link {
+  display: inline-block;
+  margin-top: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .role-playbook-footer {

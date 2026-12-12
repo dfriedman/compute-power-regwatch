@@ -5,16 +5,17 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:RegWatch — FERC Docket Nos. ER27-520-000 / ER27-520-001
 BEGIN:VEVENT
 UID:dl-2026-12-28-ferc-er27-520-001-comments@compute-power-regwatch
-DTSTAMP:20261212T143232Z
-DTSTART;VALUE=DATE:20261228
-DTEND;VALUE=DATE:20261229
+DTSTAMP:20261212T155559Z
+DTSTART:20261228T220000Z
+DTEND:20261228T223000Z
 SUMMARY:[FERC] Comments due on PJM TOs large-load cost allocation amendment
   (ER27-520-001)
-DESCRIPTION:Certainty: hard. Public comments due 5:00 p.m. ET Dec 28\, 2026
-  on PECO Energy / PJM Transmission Owners' Dec 4 tariff amendment in Docke
- t No. ER27-520-001 (Accession 20261204-5136\; distinct from initial Nov 16
-  filing ER27-520-000). Source: https://www.federalregister.gov/documents/2
- 026/12/09/2026-24951/combined-notice-of-filings-1
+DESCRIPTION:Certainty: hard. Cutoff: 17:00 America/New_York. Public comment
+ s due 5:00 p.m. ET Dec 28\, 2026 on PECO Energy / PJM Transmission Owners'
+  Dec 4 tariff amendment in Docket No. ER27-520-001 (Accession 20261204-513
+ 6\; distinct from initial Nov 16 filing ER27-520-000). Source: https://www
+ .federalregister.gov/documents/2026/12/09/2026-24951/combined-notice-of-fi
+ lings-1
 URL:https://www.federalregister.gov/documents/2026/12/09/2026-24951/combine
  d-notice-of-filings-1
 END:VEVENT

@@ -637,16 +637,26 @@
       "crossMarket": false,
       "agency": "TX Gov / TCEQ",
       "jurisdiction": "Texas / ERCOT",
-      "status": "Audit Reports Scheduled (Open Meeting Dec 17)",
+      "status": "Reports Published Dec 10 (PUCT Open Meeting Dec 17)",
       "significance": "high",
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "summary": "On Aug 3, 2026, Governor Abbott directed a PUCT/ERCOT audit of large-load interconnection requests; on Sep 21, 2026, the governor ordered TCEQ to pause data-center environmental permits, which resumed in mid-November 2026. ERCOT was scheduled to file its audit reports with the PUCT on Dec 10 ahead of a Dec 17 PUCT open meeting.",
+      "summary": "Following Governor Abbott's Aug 3, 2026 directive (and a Sep 21 TCEQ permitting pause that resumed in mid-November), ERCOT published its Data Center Impact Report and Batch Zero Verification & Audit Report on Dec 10 ahead of the Dec 17 PUCT open meeting. Audit Table 1 reports 344 total qualified Batch Zero loads (180.1 GW: 110 already initially energized at 24.5 GW plus 234 of 252 verified at 155.6 GW), of which 136 studied loads (107.3 GW) require further ERCOT study and allocation starting in January 2027.",
       "crossMarketNote": "",
-      "primaryUrl": "https://www.hklaw.com/en/insights/publications/2026/08/texas-gov-abbott-directs-data-center-audit",
-      "sourceName": "Holland & Knight",
+      "primaryUrl": "https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf#page=7",
+      "sourceName": "ERCOT Batch Zero Audit Report (Dec 10, 2026)",
       "sources": [
+        {
+          "url": "https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf#page=7",
+          "label": "ERCOT Batch Zero Verification & Audit Report, Table 1 (Dec 10, 2026)",
+          "documentId": ""
+        },
+        {
+          "url": "https://www.ercot.com/news/release/12102026-ercot-publishes-data",
+          "label": "ERCOT News Release (Dec 10, 2026)",
+          "documentId": ""
+        },
         {
           "url": "https://www.hklaw.com/en/insights/publications/2026/08/texas-gov-abbott-directs-data-center-audit",
           "label": "Holland & Knight (Aug 2026)",
@@ -657,6 +667,10 @@
           "label": "Texas Tribune (Nov 17, 2026)",
           "documentId": ""
         }
+      ],
+      "relatedDockets": [
+        "ercot-llwg-pgrr145-batch-zero",
+        "puct-58481-ercot-large-load-sb6"
       ],
       "tags": [
         "ercot",
@@ -677,16 +691,26 @@
       "crossMarket": false,
       "agency": "ERCOT",
       "jurisdiction": "Texas / ERCOT",
-      "status": "Active Stakeholder Process",
-      "significance": "medium",
+      "status": "Batch Zero Audit Published Dec 10 (Studies Resume Jan 2027)",
+      "significance": "high",
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "summary": "ERCOT's Large Load Working Group (LLWG) carries forward operational and planning protocol revisions for large loads, including PGRR 145 (Batch Zero). The predecessor Large Flexible Load Task Force (LFLTF) is inactive.",
+      "summary": "ERCOT's Large Load Working Group (LLWG) carries forward operational and planning protocol revisions for large loads, including PGRR 145 (Batch Zero). ERCOT's Dec 10, 2026 Batch Zero Audit (Table 1) qualified 344 total loads (180.1 GW), including 234 of 252 verified loads (155.6 GW) and 136 studied loads (107.3 GW) requiring further ERCOT study and transmission allocation starting in January 2027.",
       "crossMarketNote": "",
-      "primaryUrl": "https://ercot.com/committees/tac/llwg",
-      "sourceName": "ERCOT LLWG",
+      "primaryUrl": "https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf#page=7",
+      "sourceName": "ERCOT Batch Zero Audit Report (Dec 10, 2026)",
       "sources": [
+        {
+          "url": "https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf#page=7",
+          "label": "ERCOT Batch Zero Verification & Audit Report, Table 1 (Dec 10, 2026)",
+          "documentId": ""
+        },
+        {
+          "url": "https://www.ercot.com/news/release/12102026-ercot-publishes-data",
+          "label": "ERCOT News Release (Dec 10, 2026)",
+          "documentId": ""
+        },
         {
           "url": "https://ercot.com/committees/tac/llwg",
           "label": "ERCOT Large Load Working Group (LLWG)",
@@ -697,6 +721,10 @@
           "label": "ERCOT Inactive LFLTF Archive",
           "documentId": ""
         }
+      ],
+      "relatedDockets": [
+        "tx-exec-data-center-audit-tceq",
+        "puct-58481-ercot-large-load-sb6"
       ],
       "tags": [
         "ercot",
@@ -795,10 +823,10 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "summary": "Approved Jul 9, 2025 for new AEP Ohio data centers (25 MW+; Schedule DCT, Sheet 223-4). Sets an 85% minimum during ramp; post-ramp monthly billing floor is the greater of 85% of prior 11-month peak demand or the tiered contract floor (15 MW + 85% of increment >25 MW up to 75 MW; 57.5 MW + >75 MW capped at 85% — e.g., 72.5% at 50 MW, 85% at 200 MW). Minimum initial term is ramp + 8 years (12 yrs w/ 4-yr ramp); absent separate agreement, failure to energize exposes customer to billing on full contracted capacity for the initial term. Appealed by OMA Energy Group (Ohio Sup. Ct. No. 2025-1458).",
+      "summary": "Approved Jul 9, 2025 for new AEP Ohio data centers (25 MW+; Schedule DCT, Sheet 223-4). Sets an 85% minimum during ramp; post-ramp monthly billing floor is the greater of 85% of prior 11-month peak demand or the tiered contract floor (15 MW + 85% of increment >25 MW up to 75 MW; 57.5 MW + >75 MW capped at 85%). Qualifying affiliated New Loads (>25 MW) in AEP Ohio territory aggregate and stack in energization order (existing load excluded): two affiliated 50 MW new loads produce an 82.5 MW floor at 100 MW vs. 72.5 MW modeled independently. Minimum initial term is ramp + 8 years; absent separate agreement, failure to energize exposes customer to billing on full contracted capacity for the initial term. Appealed by OMA Energy Group (Ohio Sup. Ct. No. 2025-1458).",
       "crossMarketNote": "",
-      "primaryUrl": "https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA",
-      "sourceName": "PUCO Case Record",
+      "primaryUrl": "https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116",
+      "sourceName": "AEP Ohio Tariff Book (Schedule DCT, Sheet 223-4)",
       "sources": [
         {
           "url": "https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA",

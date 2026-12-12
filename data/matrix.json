@@ -103,8 +103,8 @@
       "lenses": ["lender", "neocloud"],
       "rationale": "Intermediate security is $50,000/MW, but SLLIA execution requires the greater of $50,000/MW or allocated system upgrade costs (plus potential \u00a725.193 minimum-billing security and 100% cash CIAC), with a 20% deduction on withdrawal or 24-month energization misses.",
       "lensAnalysis": {
-        "lender": "Underwrite site-specific SLLIA security at max($50k/MW, allocated system upgrade costs) plus 100% non-refundable cash CIAC—not just $50k/MW. Stress-test 24-month energization milestones against the 20% drawdown penalty and forfeiture clause.",
-        "neocloud": "Batch Zero upgrade allocations can multiply upfront security several-fold between otherwise identical 200 MW Texas sites, tying up LOC capacity and penalizing phased-build delays that breach the 24-month window."
+        "lender": "Underwrite site-specific SLLIA security at max($50k/MW, allocated system upgrade costs) plus 100% cash CIAC: for 200 MW contracted ($10M baseline), illustrative allocated upgrades of $6M vs. $80M imply $10M vs. $80M in SLLIA security before separate §25.193 obligations. Stress-test 24-month energization milestones against the 20% drawdown penalty and forfeiture clause.",
+        "neocloud": "Two identical 200 MW Texas sites ($10M baseline) can face $10M vs. $80M in SLLIA security depending on allocated system upgrades ($6M vs. $80M), tying up LOC capacity and penalizing phased-build delays that breach the 24-month window."
       },
       "counterargument": "While the $50k/MW baseline is modest relative to hyperscale CapEx (~$10M+/MW), site-specific allocated upgrade costs can multiply required SLLIA security several-fold; investment-grade guaranties (BBB-/Baa3) and staged 20% returns reduce cash drag."
     },
@@ -124,11 +124,11 @@
       "availableHours": "—",
       "residualHedgeRisk": "Volume · Counterparty",
       "lenses": ["lender", "neocloud", "derivatives"],
-      "rationale": "Tiered post-ramp floors (72.5% at 50 MW; 85% at 200 MW), 11-month ratchet, ramp+8-yr term, and 100% contract-capacity billing upon failure to energize raise break-even utilization and create steep debt-service asymmetry.",
+      "rationale": "Tiered post-ramp floors (72.5% at 50 MW; 85% at 200 MW), affiliated New Load aggregation stacked in energization order (Sheet 223-4: two affiliated 50 MW new loads hit an 82.5 MW aggregate floor vs. 72.5 MW modeled separately), 11-month ratchet, ramp+8-yr term, and full-capacity billing upon failure to energize raise break-even utilization and debt-service asymmetry.",
       "lensAnalysis": {
-        "lender": "Quantify debt-like power obligations across the ramp+8-year initial term: verify whether customer leases cover identical tariff charges, match the initial term, survive interruptions, and bind the rated credit entity—and whether failure-to-energize billing triggers a borrower liquidity event.",
-        "neocloud": "Determine the break-even GPU utilization rate required to cover the 11-month peak ratchet and tiered floor—and how little flexibility remains to decommission aging GPUs or relocate workloads before year 12.",
-        "derivatives": "Linear GPU futures hedge rental price, not contracted GPU-hour volume: if cluster utilization falls below the utility billing floor while the index stays flat, volume risk remains unhedged."
+        "lender": "Quantify fixed power obligations across the ramp+8-yr term AND ask which affiliated new loads in AEP Ohio territory energize first (Sheet 223-4 stacks affiliated new loads in energization order: two 50 MW new loads produce an 82.5 MW floor vs. 72.5 MW standalone—a 10 MW jump before the ratchet). Verify lease charge coverage, term match, interruption clauses, and failure-to-energize liquidity exposure.",
+        "neocloud": "Determine the break-even GPU utilization rate required to cover the MW billing floor (which climbs if affiliated sites stack above 75 MW in AEP Ohio territory) and the 11-month peak ratchet—and how little flexibility remains to decommission aging GPUs before year 12.",
+        "derivatives": "Linear GPU futures hedge rental price, not contracted GPU-hour volume—and a utility MW billing floor is distinct from GPU utilization percentage: if delivered GPU-hours fall below break-even while the rental index stays flat, volume risk remains unhedged."
       },
       "counterargument": "Under Ohio Supreme Court appeal (No. 2025-1458). A take-or-pay lease can mitigate project exposure, but the utility obligation can remain with the borrower while lease receipts service it—actual transfer depends on charge coverage, term match, interruption clauses, and guarantor enforceability."
     },
@@ -175,7 +175,7 @@
       "rationale": "Mandatory curtailment reduces available operating hours (raising break-even utilization during remaining hours) and creates quantity-mismatch risk: a curtailed operator loses billable GPU-hours while a short GPU futures position can lose money even if futures track spot rental prices perfectly.",
       "lensAnalysis": {
         "neocloud": "Assess backup-generation CapEx, workload failover latency, and customer SLA carve-outs if PUCO adopts mandatory grid curtailment rules following the Jan 7, 2027 stakeholder meeting.",
-        "derivatives": "Separate availability/volume risk from price basis risk: power curtailment leaves a short-hedged operator overhedged on quantity, creating acute wrong-way cash pressure if curtailment coincides with rising GPU rental prices."
+        "derivatives": "Even with zero price basis, excess short quantity loses money: shorting 100k GPU-hrs at $2 and selling only 70k after curtailment when prices rise to $3 yields $210k physical revenue minus $100k short loss = $110k net (vs. $140k if only 70k were hedged)—isolating $30k of excess-short loss."
       },
       "counterargument": "Early investigation with no binding terms yet; exemptions for on-site backup generation or customer SLA force-majeure carve-outs could materially limit operator exposure."
     },
@@ -344,9 +344,9 @@
     {
       "jurisdiction": "Ohio (PJM)",
       "regulator": "PUCO",
-      "docket": "24-0508-EL-ATA (Schedule DCT) / 26-113 / 26-1227",
+      "docket": "24-0508-EL-ATA (Schedule DCT, Sheet 223-4) / 26-113 / 26-1227",
       "thresholdMw": "25 MW+",
-      "minimumDemand": "85% during ramp; post-ramp floor = max(85% prior 11-mo peak, 15 MW + 85% >25 MW up to 75 MW, or 57.5 MW + >75 MW capped at 85% — e.g. 72.5% at 50 MW, 85% at 200 MW); min term = ramp + 8 yrs (12 yrs w/ 4-yr ramp)",
+      "minimumDemand": "85% during ramp; post-ramp floor = max(85% prior 11-mo peak, 15 MW + 85% >25 MW up to 75 MW, or 57.5 MW + >75 MW capped at 85%); affiliated new loads >25 MW aggregate & stack in energization order (two 50 MW sites = 82.5 MW vs. 72.5 MW standalone); min term = ramp + 8 yrs",
       "curtailmentColocation": "Failure to energize bills on full contracted capacity over initial term; 180-day SSO return notice (26-113); OMA appeal (No. 2025-1458); curtailment COI (26-1227) opened Dec 2",
       "status": "On Appeal",
       "statusCategory": "appeal",
@@ -354,9 +354,9 @@
       "trackForCompute": true,
       "reviewStatus": "needs_review",
       "docketId": "oh-puco-24-0508-aep-datacenter-tariff",
-      "documentId": "",
-      "sourceName": "PUCO Case Record",
-      "sourceUrl": "https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA"
+      "documentId": "Sheet 223-4",
+      "sourceName": "AEP Ohio Tariff Book (Schedule DCT, Sheet 223-4)",
+      "sourceUrl": "https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116"
     },
     {
       "jurisdiction": "Pennsylvania (PJM)",

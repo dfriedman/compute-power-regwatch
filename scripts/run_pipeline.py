@@ -353,7 +353,13 @@ def run_pipeline(
 
         # R0-2: Distinguish per-item parse/validation failures from provider outages
         try:
-            analysis = analyze_candidate(cand, dockets_doc["dockets"], mock_llm=mock_llm, schema=schema)
+            analysis = analyze_candidate(
+                cand,
+                dockets_doc["dockets"],
+                mock_llm=mock_llm,
+                schema=schema,
+                recent_events=added_events + events_doc["events"],
+            )
         except (MalformedLLMOutputError, ValueError, OverflowError) as exc:
             quarantined.append({"url": cand.url, "title": cand.title, "reason": f"Malformed AI output: {exc}", "timestamp": now_iso})
             seen_urls[cand.url] = today_iso

@@ -16,12 +16,12 @@
       "crossMarket": false,
       "eventType": "News Coverage",
       "impact": "low",
-      "summary": "Secondary headline coverage from Blockspace Media reports 180 GW of ERCOT Batch Zero large-load projects cleared, whereas ERCOT's Dec 10 official release reports 234 of 252 projects totaling 155.6 GW advancing into January 2027 Batch Zero studies. The scope difference between the two figures is not resolved in the RSS headline.",
+      "summary": "Secondary headline coverage from Blockspace Media reports 180 GW cleared in ERCOT's Batch Zero audit. Reconciled against ERCOT's Dec 10 Batch Zero Audit Report (Table 1): 180.1 GW (344 loads) is the entire qualified Batch Zero population including 110 already initially energized loads (24.5 GW); ERCOT's Dec 10 release cites the 234 of 252 loads (155.6 GW) qualified in the verification exercise, of which 136 studied loads (107.3 GW) require further ERCOT study and allocation.",
       "keyTakeaways": [
-        "Secondary coverage cites 180 GW cleared, compared with 155.6 GW advancing into Batch Zero studies in ERCOT's Dec 10 release — scope reconciliation remains unresolved.",
-        "Captured from a secondary news RSS headline only (insufficient evidence for an independent cross-market conclusion)."
+        "Table 1 reconciliation: 180.1 GW (344 loads) = entire qualified Batch Zero population (including 110 already initially energized loads totaling 24.5 GW); 155.6 GW (234 of 252) = verification-qualified group; 107.3 GW (136 loads) = studied-load subset requiring further ERCOT study.",
+        "Captured from a secondary news RSS headline only (kept outside Cross-Market Bridge)."
       ],
-      "whyItMatters": "Secondary coverage reports 180 GW cleared while the tracked ERCOT release reports 155.6 GW advancing into studies—the difference in scope remains unresolved, and eligibility clearance does not establish an energization date, upgrade-cost allocation, or deliverable compute capacity.",
+      "whyItMatters": "Reconciles the headline 180 GW figure against ERCOT's Dec 10 Audit Table 1: 180.1 GW is the full qualified Batch Zero pool (including 24.5 GW already initially energized), 155.6 GW cleared the verification exercise, and 107.3 GW requires further study and transmission allocation.",
       "sourceName": "News (secondary)",
       "sourceUrl": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNcUVfMzNiTVhLQldWU2dPaUZ6VEZET3VKR0FqRERPeDNGak5RSzZvWlhwMmFucmV6US0zbi1xaVowc25GZ252cklwZHo5LVYyeEZxUkI1VXQzUlFCaTNZVVpHaVFWcmZFeW43aHNLRWVjbjV5bmU2NnYxMHRtODRMNkJqZlZ5RjdaS25LMTNxR3JVQXYyMGc?oc=5",
       "documentId": "",
@@ -48,49 +48,48 @@
     {
       "id": "evt-2026-12-10-tx-ercot-audit-scheduled",
       "docketId": "tx-exec-data-center-audit-tceq",
-      "title": "ERCOT Publishes Data Center Impact Report and Batch Zero Eligibility Audit (234 of 252 Cleared)",
+      "secondaryDocketIds": [
+        "ercot-llwg-pgrr145-batch-zero"
+      ],
+      "title": "ERCOT Publishes Data Center Impact Report and Batch Zero Eligibility Audit (180.1 GW Total Qualified; 155.6 GW Verified; 107.3 GW Studied Load)",
       "publishedDate": "2026-12-10",
       "updatedAt": "2026-12-12",
       "firstSeen": "2026-12-10T00:00:00Z",
       "ingestedAt": "2026-12-10T00:00:00Z",
-      "status": "active",
+      "status": "corrected",
       "agency": "ERCOT",
       "jurisdiction": "Texas / ERCOT",
       "sector": "power",
       "crossMarket": true,
       "eventType": "Press Release",
       "impact": "high",
-      "summary": "On Dec 10, 2026, ERCOT published its Data Center State and Community Impact Report and Batch Zero Eligibility Verification Report in response to Governor Abbott's Aug 3 directive. Of 252 proposed large-load facilities (166,798 MW total peak demand) in Batch Zero, 234 (155,555 MW) met eligibility criteria to proceed while 18 (~11.2 GW) were disqualified.",
+      "summary": "On Dec 10, 2026, ERCOT published its Data Center State and Community Impact Report and Batch Zero Eligibility Verification & Audit Report (§1.2, Table 1, §2.1). ERCOT qualified 234 of 252 facilities in its verification exercise, totaling 155.6 GW (155,555 MW per release; 18 disqualified totaling 11.2 GW). Including 110 loads (24.5 GW) that had already reached initial energization under Planning Guide §9.2.1.1(1)(a)-(b) brings the total qualified Batch Zero population to 344 loads totaling 180.1 GW (180,072 MW). Of that total, 136 loads totaling 107.3 GW (107,296 MW) fall in the studied-load category requiring further ERCOT study and transmission allocation when study work resumes in January 2027, while ~48.3 GW of the verified group is non-energized base load.",
       "keyTakeaways": [
-        "Batch Zero audit cleared 234 of 252 large-load (75 MW+) facilities totaling 155,555 MW out of 166,798 MW; non-qualifying projects are disqualified from Batch Zero.",
-        "The Data Center State and Community Impact Report analyzes nearly 56,000 data points from developers of 400+ data centers and crypto-mining facilities (power, water, financial support, foreign ownership, and local impacts).",
-        "ERCOT will discuss both reports at the PUCT open meeting on Dec 17, 2026 and resume the Batch Zero study in January 2027."
+        "Audit Table 1 population breakdown: 344 total qualified Batch Zero loads (180.1 GW) = 110 already initially energized (24.5 GW) + 234 of 252 verification-qualified (155.6 GW); 18 loads (11.2 GW) disqualified.",
+        "Only 136 loads totaling 107.3 GW fall in the studied-load category requiring further ERCOT Batch Zero study and allocation in January 2027 (~48.3 GW of the verified group is base load not requiring further ERCOT study).",
+        "ERCOT will present both the Batch Zero Audit and the Data Center State & Community Impact Report (400+ facilities, ~56,000 data points) at the Dec 17, 2026 PUCT open meeting."
       ],
-      "whyItMatters": "Pruned ~6.7% of submitted Batch Zero demand (18 projects, ~11.2 GW) while advancing 155.6 GW into January 2027 studies—leaving actual energization schedules, infrastructure costs, and AI vs. crypto composition unresolved.",
-      "bridgeMechanism": "Eligibility screening filters unbacked Texas load requests and informs realistic US compute supply growth—affecting forward expectations for long-dated GPU rental pricing.",
-      "bridgeCounterargument": "Batch Zero eligibility does not guarantee energization: projects still face transmission buildouts, financial security, and commercial contracting, and the 155.6 GW pool mixes AI data centers with crypto mining and other large loads.",
-      "sourceName": "ERCOT News Releases",
-      "sourceUrl": "https://www.ercot.com/news/release/12102026-ercot-publishes-data",
+      "whyItMatters": "ERCOT qualified 234 of 252 facilities in its verification exercise (155.6 GW) and 344 total Batch Zero loads (180.1 GW) including 110 already initially energized loads—of which 107.3 GW (136 studied loads) requires further study and allocation when ERCOT resumes work in January, still leaving energization dates, upgrade costs, and AI share unresolved.",
+      "bridgeMechanism": "Separating 107.3 GW of studied load from already-energized and base-load capacity narrows the realistic ERCOT interconnection pipeline subject to 2027 transmission allocation and SLLIA upgrade security—informing forward US compute supply expectations.",
+      "bridgeCounterargument": "Batch Zero qualification (including the 107.3 GW studied-load pool) does not guarantee energization: projects still face SLLIA upgrade-cost security under 16 TAC §25.194, physical build timelines, and commercial contracting, and the pool mixes AI data centers with crypto mining and other large loads.",
+      "sourceName": "ERCOT Batch Zero Audit Report (Table 1)",
+      "sourceUrl": "https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf#page=7",
       "documentId": "",
+      "evidenceDepth": "full_document",
       "sources": [
         {
-          "url": "https://www.ercot.com/news/release/12102026-ercot-publishes-data",
-          "label": "ERCOT News Releases (Dec 10, 2026)",
+          "url": "https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf#page=7",
+          "label": "ERCOT Batch Zero Verification & Audit Report, §1.2 & Table 1 (Dec 10, 2026)",
           "documentId": ""
         },
         {
-          "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQRjFQR0tERDhDZTdNSi1LcjZ1Nk9pWlRJMTAwRC0wcnR3OXRJQW5pWWlaa0FUREd1WXJiYktjd2RvbEpXaEJXaE1TZ0lqTFFWN3ZYeDNURFJpTXdNOGlwNGRablRYYURnZjhXcVpSRVAxMnpTdjluQzJwemdxeXFkZlJBNi0ydUtYZVJRUDE3OUpfdVlyTGZpVg?oc=5",
-          "label": "News (secondary)",
+          "url": "https://www.ercot.com/news/release/12102026-ercot-publishes-data",
+          "label": "ERCOT News Release (Dec 10, 2026)",
           "documentId": ""
         },
         {
           "url": "https://www.utilitydive.com/news/most-data-centers-planned-texas-no-end-use-customer-under-contract-ercot/877057/",
           "label": "Utility Dive (secondary)",
-          "documentId": ""
-        },
-        {
-          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBFUVVFWWhJbGo2ZmtKSEw5U0lKVVlGMndPNkFxZkRXUFFOdXh5SURkdEJzeElvVjNnSWRzM3B2LTBhWkRka2xfTm5uaTZxRFpMeUIzVmlFWFNKVHBEUGJnd0F2MFYzRURTNTdYRDdMVm1kZ1B3SWc?oc=5",
-          "label": "News (secondary)",
           "documentId": ""
         }
       ],
@@ -269,6 +268,7 @@
       "sourceName": "PUCO Bulletin",
       "sourceUrl": "https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c",
       "documentId": "",
+      "evidenceDepth": "extracted_passage",
       "sources": [
         {
           "url": "https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c",
@@ -366,6 +366,7 @@
       "sourceName": "Federal Register (FR Doc. 2026-23672)",
       "sourceUrl": "https://www.federalregister.gov/documents/2026/11/20/2026-23672/combined-notice-of-filings-1",
       "documentId": "20261117-5143",
+      "evidenceDepth": "extracted_passage",
       "sources": [
         {
           "url": "https://www.federalregister.gov/documents/2026/11/20/2026-23672/combined-notice-of-filings-1",
@@ -412,6 +413,7 @@
       "sourceName": "PJM TOs Section 205 Filing (ER27-520-000)",
       "sourceUrl": "https://www.pjm.com/pjmfiles/directory/etariff/FercDockets/9993/20261116-er27-520-000.pdf",
       "documentId": "20261116-5300",
+      "evidenceDepth": "extracted_passage",
       "sources": [
         {
           "url": "https://www.pjm.com/pjmfiles/directory/etariff/FercDockets/9993/20261116-er27-520-000.pdf",
@@ -464,6 +466,7 @@
       "sourceName": "Federal Register (FR Doc. 2026-23765)",
       "sourceUrl": "https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1",
       "documentId": "20261116-5340",
+      "evidenceDepth": "extracted_passage",
       "sources": [
         {
           "url": "https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1",
@@ -568,6 +571,7 @@
       "sourceName": "CFTC Voluntary Extension Letter",
       "sourceUrl": "https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf",
       "documentId": "",
+      "evidenceDepth": "full_document",
       "sources": [
         {
           "url": "https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf",
@@ -1723,18 +1727,19 @@
       "crossMarket": true,
       "eventType": "Commission Order",
       "impact": "medium",
-      "summary": "PUCO approved AEP Ohio's Schedule DCT tariff on Jul 9, 2025 for new 25 MW+ data centers (Sheet 223-4). During ramp-up, minimum demand is 85% of load ramp capacity; post-ramp, monthly billing demand is the greater of 85% of prior 11-month peak demand or the tiered contract floor (15 MW + 85% >25 MW up to 75 MW; 57.5 MW + >75 MW capped at 85% — e.g., 72.5% at 50 MW, 85% at 200 MW). Minimum initial term is ramp + 8 years (12 yrs w/ 4-yr ramp); failure to energize exposes customers to billing on full contracted capacity for the initial term. Appealed by OMA Energy Group (Ohio Sup. Ct. No. 2025-1458).",
+      "summary": "PUCO approved AEP Ohio's Schedule DCT tariff on Jul 9, 2025 for new 25 MW+ data centers (1st Revised Sheet 223-4). During ramp-up, minimum demand is 85% of load ramp capacity; post-ramp, monthly billing demand is the greater of 85% of prior 11-month peak demand or the tiered contract floor (15 MW + 85% >25 MW up to 75 MW; 57.5 MW + >75 MW capped at 85%). Qualifying affiliated New Loads (>25 MW) in AEP Ohio territory are aggregated and stacked in energization order (existing load excluded)—so two affiliated 50 MW new loads produce an 82.5 MW aggregate floor at 100 MW vs. 72.5 MW modeled independently (+10 MW before the ratchet). Minimum initial term is ramp + 8 years; failure to energize defaults to billing on full contracted capacity for the initial term. Appealed by OMA Energy Group (Ohio Sup. Ct. No. 2025-1458).",
       "keyTakeaways": [
-        "Post-ramp contractual floor scales by size (e.g., 64.2% at 30 MW, 72.5% at 50 MW, 76.7% at 75 MW, reaching 85% at 200 MW), subject to an 85% 11-month historical demand ratchet.",
-        "Failure to energize carries a sharp credit asymmetry: absent separate agreement, billing defaults to 100% of contracted capacity across the initial term (ramp + 8 years).",
-        "The OMA Energy Group appealed the order to the Ohio Supreme Court (Case No. 2025-1458)."
+        "Post-ramp contractual floor scales by size (36.25 MW / 72.5% at 50 MW; capped at 85% at 200 MW), subject to an 85% 11-month historical demand ratchet.",
+        "Affiliated New Loads (>25 MW) aggregate and stack in energization order (Sheet 223-4): two affiliated 50 MW new loads produce an 82.5 MW floor vs. 72.5 MW standalone (+10 MW).",
+        "Failure to energize defaults to 100% contract-capacity billing over the initial term (ramp + 8 years); appealed by OMA Energy Group (Ohio Sup. Ct. No. 2025-1458)."
       ],
-      "whyItMatters": "Establishes tiered minimum demand floors, an 11-month ratchet, and full-contract failure-to-energize liability for 25 MW+ AEP Ohio data centers—currently under Ohio Supreme Court appeal.",
-      "bridgeMechanism": "Tiered minimum demand obligations (up to 85%), an 11-month historical ratchet, and 100% contract-capacity billing upon failure to energize create fixed-cost and credit asymmetry that increases exposure to GPU utilization and rental-rate downturns.",
-      "bridgeCounterargument": "Pending Ohio Supreme Court appeal (No. 2025-1458) could alter terms, and investment-grade off-takers under take-or-pay leases can absorb fixed power floors without hedging via exchange-traded compute futures.",
-      "sourceName": "PUCO Case Record",
-      "sourceUrl": "https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA",
-      "documentId": "",
+      "whyItMatters": "Establishes tiered minimum demand floors, affiliated new-load stacking in energization order, an 11-month ratchet, and full-contract failure-to-energize liability for 25 MW+ AEP Ohio data centers—currently under Ohio Supreme Court appeal.",
+      "bridgeMechanism": "Tiered minimum demand obligations (up to 85%), affiliated-load stacking across a sponsor's AEP Ohio sites, an 11-month historical ratchet, and 100% failure-to-energize billing raise break-even utilization and create sharp fixed-cost asymmetry.",
+      "bridgeCounterargument": "Pending Ohio Supreme Court appeal (No. 2025-1458). While a take-or-pay lease can mitigate project exposure, the utility obligation can remain with the borrower—underwriting depends on lease charge coverage, term match, interruption clauses, and guarantor enforceability.",
+      "sourceName": "AEP Ohio Tariff Book (Schedule DCT, Sheet 223-4)",
+      "sourceUrl": "https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116",
+      "documentId": "Sheet 223-4",
+      "evidenceDepth": "full_document",
       "sources": [
         {
           "url": "https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA",

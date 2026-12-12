@@ -145,6 +145,13 @@ def validate_single_event(
 
     if ev.get("docketId") is not None and ev["docketId"] not in docket_ids:
         errors.append(f"{prefix} ({eid}): dangling docketId '{ev['docketId']}'.")
+    if ev.get("secondaryDocketIds") is not None:
+        if not isinstance(ev["secondaryDocketIds"], list):
+            errors.append(f"{prefix} ({eid}): secondaryDocketIds must be a list.")
+        else:
+            for s_did in ev["secondaryDocketIds"]:
+                if not isinstance(s_did, str) or s_did not in docket_ids:
+                    errors.append(f"{prefix} ({eid}): dangling secondaryDocketIds ref '{s_did}'.")
 
     docket_num = ""
     if dockets_by_id and ev.get("docketId") in dockets_by_id:
@@ -235,6 +242,18 @@ def validate_single_deadline(
 
     if dl.get("docketId") is not None and dl["docketId"] not in docket_ids:
         errors.append(f"{prefix} ({dlid}): dangling docketId '{dl['docketId']}'.")
+    if dl.get("secondaryDocketIds") is not None:
+        if not isinstance(dl["secondaryDocketIds"], list):
+            errors.append(f"{prefix} ({dlid}): secondaryDocketIds must be a list.")
+        else:
+            for s_did in dl["secondaryDocketIds"]:
+                if not isinstance(s_did, str) or s_did not in docket_ids:
+                    errors.append(f"{prefix} ({dlid}): dangling secondaryDocketIds ref '{s_did}'.")
+    if dl.get("cutoffTime") is not None:
+        if not isinstance(dl["cutoffTime"], str) or not re.match(r"^\d{2}:\d{2}$", dl["cutoffTime"]):
+            errors.append(f"{prefix} ({dlid}): cutoffTime must be HH:MM (24-hour).")
+        if not isinstance(dl.get("cutoffTimezone"), str) or not dl["cutoffTimezone"].strip():
+            errors.append(f"{prefix} ({dlid}): cutoffTimezone is required when cutoffTime is set.")
     if dl.get("completedDate") is not None and not is_valid_iso_date(dl.get("completedDate")):
         errors.append(f"{prefix} ({dlid}): completedDate '{dl.get('completedDate')}' must be YYYY-MM-DD.")
 

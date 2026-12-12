@@ -3,6 +3,13 @@
   "entries": [
     {
       "date": "2026-12-12",
+      "recordId": "ercot-audit-pdf-multi-docket-ics-polish",
+      "changeType": "corrected",
+      "description": "Verified ERCOT's Dec 10 Batch Zero Audit PDF (Table 1) and AEP Ohio Schedule DCT 1st Revised Sheet 223-4 directly: reconciled ERCOT Batch Zero totals (180.1 GW / 344 loads qualified = 24.5 GW / 110 initially energized + 155.6 GW / 234 of 252 verified; 107.3 GW / 136 studied loads needing Jan 2027 ERCOT study vs. ~48.3 GW non-energized base load), linked ERCOT's Audit PDF directly on both Texas dockets, added multi-docket routing (secondaryDocketIds) for RSS/ICS feeds and Proceedings timelines, updated tx-exec-data-center-audit-tceq status to Published Dec 10, added AEP Ohio affiliated New Load stacking (>25 MW) and direct tariff PDF link (#page=116), encoded timed UTC filing cutoffs (5:00 p.m. / 4:00 p.m. ET) in .ics exports, added docketId/status/cutoff/evidenceDepth columns to CSV exports, separated Evidence Depth input-scope wording from human verification (backfilling all Bridge events and showing 'Depth unrecorded' on older entries), and upgraded Role Playbooks with worked numerical examples and clickable links.",
+      "previousWording": "ERCOT Dec 10 entry cited only the press release (155.6 GW advancing into studies without the 180.1 GW / 107.3 GW Table 1 split); Texas audit status still read Scheduled; ICS deadlines were all-day only; Evidence Depth tooltip described full_document as verified."
+    },
+    {
+      "date": "2026-12-12",
       "recordId": "role-playbooks-guide",
       "changeType": "added",
       "description": "Added 5 Role Playbooks (Project Finance & Private Credit Lenders, Neocloud Operators & Data-Center Developers, Compute Derivatives Exchanges & Trading Desks, Hyperscaler Energy Teams & Regulatory Counsel, and Macro/Utilities/AI Infrastructure Analysts) directly into the Quick Guide (? Guide), Spotlight Tour Step 5, and a dedicated How to Use RegWatch by Role section on About (#about/roles) with one-click deep links into each workflow.",

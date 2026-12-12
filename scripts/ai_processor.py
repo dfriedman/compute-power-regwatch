@@ -405,6 +405,7 @@ def analyze_candidate(
     existing_dockets: list[dict[str, Any]],
     mock_llm: bool = False,
     schema: dict[str, Any] | None = None,
+    recent_events: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Triage and extract structured, grounded metadata from a RawCandidate."""
     cfg = schema or load_schema()
@@ -420,6 +421,17 @@ def analyze_candidate(
                 "summary": str(d.get("summary") or "")[:360],
             }
             for d in existing_dockets
+        ]
+        recent_context = [
+            {
+                "id": e.get("id", ""),
+                "publishedDate": e.get("publishedDate", ""),
+                "agency": e.get("agency", ""),
+                "docketId": e.get("docketId"),
+                "title": str(e.get("title") or "")[:160],
+                "whyItMatters": str(e.get("whyItMatters") or "")[:240],
+            }
+            for e in (recent_events or [])[:15]
         ]
         # R1-5: Random per-run delimiter & stripped source text
         delim = f"UNTRUSTED_SOURCE_{secrets.token_hex(8)}"
@@ -445,6 +457,7 @@ def analyze_candidate(
             + json.dumps(
                 {
                     "existingDockets": docket_catalog,
+                    "recentTrackedEvents": recent_context,
                     "allowedAgencies": cfg["agencies"],
                     "allowedEventTypes": cfg["eventTypes"],
                     "allowedDeadlineTypes": cfg["deadlineTypes"],

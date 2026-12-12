@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>ERCOT Large Load Working Group (LLWG) &amp; PGRR 145 (Batch Zero)</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 12 Dec 2026 14:32:32 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 12 Dec 2026 15:55:59 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ercot-llwg-pgrr145-batch-zero.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[Other] ERCOT Batch Zero audit clears 180 GW of large load projects - Blockspace Media</title>
@@ -13,16 +13,37 @@
       <guid isPermaLink="false">evt-2026-12-11-other-ercot-batch-zero-audit-clears-180-gw</guid>
       <pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>Secondary headline coverage from Blockspace Media reports 180 GW of ERCOT Batch Zero large-load projects cleared, whereas ERCOT's Dec 10 official release reports 234 of 252 projects totaling 155.6 GW advancing into January 2027 Batch Zero studies. The scope difference between the two figures is not resolved in the RSS headline.
+      <description>Secondary headline coverage from Blockspace Media reports 180 GW cleared in ERCOT's Batch Zero audit. Reconciled against ERCOT's Dec 10 Batch Zero Audit Report (Table 1): 180.1 GW (344 loads) is the entire qualified Batch Zero population including 110 already initially energized loads (24.5 GW); ERCOT's Dec 10 release cites the 234 of 252 loads (155.6 GW) qualified in the verification exercise, of which 136 studied loads (107.3 GW) require further ERCOT study and allocation.
 
 Key Takeaways:
-- Secondary coverage cites 180 GW cleared, compared with 155.6 GW advancing into Batch Zero studies in ERCOT's Dec 10 release — scope reconciliation remains unresolved.
-- Captured from a secondary news RSS headline only (insufficient evidence for an independent cross-market conclusion).
+- Table 1 reconciliation: 180.1 GW (344 loads) = entire qualified Batch Zero population (including 110 already initially energized loads totaling 24.5 GW); 155.6 GW (234 of 252) = verification-qualified group; 107.3 GW (136 loads) = studied-load subset requiring further ERCOT study.
+- Captured from a secondary news RSS headline only (kept outside Cross-Market Bridge).
 
-Why It Matters: Secondary coverage reports 180 GW cleared while the tracked ERCOT release reports 155.6 GW advancing into studies—the difference in scope remains unresolved, and eligibility clearance does not establish an energization date, upgrade-cost allocation, or deliverable compute capacity.
+Why It Matters: Reconciles the headline 180 GW figure against ERCOT's Dec 10 Audit Table 1: 180.1 GW is the full qualified Batch Zero pool (including 24.5 GW already initially energized), 155.6 GW cleared the verification exercise, and 107.3 GW requires further study and transmission allocation.
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMilgFBVV95cUxNcUVfMzNiTVhLQldWU2dPaUZ6VEZET3VKR0FqRERPeDNGak5RSzZvWlhwMmFucmV6US0zbi1xaVowc25GZ252cklwZHo5LVYyeEZxUkI1VXQzUlFCaTNZVVpHaVFWcmZFeW43aHNLRWVjbjV5bmU2NnYxMHRtODRMNkJqZlZ5RjdaS25LMTNxR3JVQXYyMGc?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[ERCOT] ERCOT Publishes Data Center Impact Report and Batch Zero Eligibility Audit (180.1 GW Total Qualified; 155.6 GW Verified; 107.3 GW Studied Load)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/tx-exec-data-center-audit-tceq</link>
+      <guid isPermaLink="false">evt-2026-12-10-tx-ercot-audit-scheduled</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Dec 10, 2026, ERCOT published its Data Center State and Community Impact Report and Batch Zero Eligibility Verification &amp; Audit Report (§1.2, Table 1, §2.1). ERCOT qualified 234 of 252 facilities in its verification exercise, totaling 155.6 GW (155,555 MW per release; 18 disqualified totaling 11.2 GW). Including 110 loads (24.5 GW) that had already reached initial energization under Planning Guide §9.2.1.1(1)(a)-(b) brings the total qualified Batch Zero population to 344 loads totaling 180.1 GW (180,072 MW). Of that total, 136 loads totaling 107.3 GW (107,296 MW) fall in the studied-load category requiring further ERCOT study and transmission allocation when study work resumes in January 2027, while ~48.3 GW of the verified group is non-energized base load.
+
+Key Takeaways:
+- Audit Table 1 population breakdown: 344 total qualified Batch Zero loads (180.1 GW) = 110 already initially energized (24.5 GW) + 234 of 252 verification-qualified (155.6 GW); 18 loads (11.2 GW) disqualified.
+- Only 136 loads totaling 107.3 GW fall in the studied-load category requiring further ERCOT Batch Zero study and allocation in January 2027 (~48.3 GW of the verified group is base load not requiring further ERCOT study).
+- ERCOT will present both the Batch Zero Audit and the Data Center State &amp; Community Impact Report (400+ facilities, ~56,000 data points) at the Dec 17, 2026 PUCT open meeting.
+
+Why It Matters: ERCOT qualified 234 of 252 facilities in its verification exercise (155.6 GW) and 344 total Batch Zero loads (180.1 GW) including 110 already initially energized loads—of which 107.3 GW (136 studied loads) requires further study and allocation when ERCOT resumes work in January, still leaving energization dates, upgrade costs, and AI share unresolved.
+
+Status: Automated summary
+Source (ERCOT Batch Zero Audit Report (Table 1)): https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf#page=7
+Also reported by: ERCOT News Release (Dec 10, 2026): https://www.ercot.com/news/release/12102026-ercot-publishes-data; Utility Dive (secondary): https://www.utilitydive.com/news/most-data-centers-planned-texas-no-end-use-customer-under-contract-ercot/877057/
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

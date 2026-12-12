@@ -74,7 +74,7 @@ export function reviewBadge(record, url = "", schema = null) {
 const EVIDENCE_DEPTH_META = {
   full_document: {
     label: "Full document",
-    title: "Evidence depth: verified directly against the full primary filing or codified rule text.",
+    title: "Evidence depth: summarized from the full primary filing or codified rule text (describes source input scope, not independent human verification).",
   },
   extracted_passage: {
     label: "Extracted passage",
@@ -88,11 +88,15 @@ const EVIDENCE_DEPTH_META = {
     label: "Headline only",
     title: "Evidence depth: captured from a feed headline and metadata only — open the linked source for full context.",
   },
+  unrecorded: {
+    label: "Depth unrecorded",
+    title: "Evidence depth was not recorded for this earlier entry; open the linked source directly.",
+  },
 };
 
 function evidenceDepthBadge(record) {
-  const depth = record && record.evidenceDepth;
-  if (!depth || !EVIDENCE_DEPTH_META[depth]) return null;
+  const raw = record && record.evidenceDepth;
+  const depth = raw && EVIDENCE_DEPTH_META[raw] ? raw : "unrecorded";
   const info = EVIDENCE_DEPTH_META[depth];
   const b = el("span", `badge badge-depth badge-depth-${depth}`, info.label);
   b.title = info.title;
@@ -390,6 +394,15 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
       dLink.href = `#dockets/${encodeURIComponent(docket.id)}`;
       links.appendChild(dLink);
     }
+    if (Array.isArray(ev.secondaryDocketIds)) {
+      for (const secId of ev.secondaryDocketIds) {
+        if (secId === ev.docketId || !docketsById.has(secId)) continue;
+        const secDocket = docketsById.get(secId);
+        const secLink = el("a", "", `Also: ${secDocket.docketNumber}`);
+        secLink.href = `#dockets/${encodeURIComponent(secDocket.id)}`;
+        links.appendChild(secLink);
+      }
+    }
     links.appendChild(reviewBadge(ev, ev.sourceUrl, schema));
     const depthBadge = evidenceDepthBadge(ev);
     if (depthBadge) links.appendChild(depthBadge);
@@ -509,10 +522,17 @@ export function renderDocketsView(dockets, events, schema, meta, agenciesById, f
 
   const icsSet = new Set((meta && meta.docketIcsIds) || []);
   const eventsByDocket = new Map();
+  const pushDocketEvent = (did, ev) => {
+    if (!did) return;
+    if (!eventsByDocket.has(did)) eventsByDocket.set(did, []);
+    const arr = eventsByDocket.get(did);
+    if (!arr.some((x) => x.id === ev.id)) arr.push(ev);
+  };
   for (const ev of events) {
-    if (!ev.docketId) continue;
-    if (!eventsByDocket.has(ev.docketId)) eventsByDocket.set(ev.docketId, []);
-    eventsByDocket.get(ev.docketId).push(ev);
+    pushDocketEvent(ev.docketId, ev);
+    if (Array.isArray(ev.secondaryDocketIds)) {
+      for (const secId of ev.secondaryDocketIds) pushDocketEvent(secId, ev);
+    }
   }
 
   const list = el("div", "card-list");
@@ -621,6 +641,26 @@ function daysUntil(dateStr) {
   return Math.round((targetUtc - todayUtc) / 86400000);
 }
 
+const TZ_LABELS = {
+  "America/New_York": "ET",
+  "America/Chicago": "CT",
+  "America/Denver": "MT",
+  "America/Los_Angeles": "PT",
+  UTC: "UTC",
+};
+
+function formatCutoffTime(cutoffTime, cutoffTimezone) {
+  if (!cutoffTime || !cutoffTimezone) return "";
+  const m = String(cutoffTime).match(/^(\d{2}):(\d{2})$/);
+  if (!m) return "";
+  const hh = Number(m[1]);
+  const mm = m[2];
+  const period = hh >= 12 ? "p.m." : "a.m.";
+  const hr12 = hh % 12 === 0 ? 12 : hh % 12;
+  const tzLabel = TZ_LABELS[cutoffTimezone] || cutoffTimezone;
+  return `${hr12}:${mm} ${period} ${tzLabel}`;
+}
+
 /**
  * View 3: Deadlines Calendar
  */
@@ -658,6 +698,8 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
       const diff = daysUntil(dl.date);
       const certainty = dl.dateCertainty || "hard";
       const isSoft = certainty === "target" || certainty === "estimated";
+      const cutoffStr = formatCutoffTime(dl.cutoffTime, dl.cutoffTimezone);
+      const dateStamp = cutoffStr ? `${dl.date} · ${cutoffStr}` : dl.date;
       let pillClass = "countdown-hard-upcoming";
       let pillText = "";
 
@@ -669,16 +711,16 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
         pillText = `${dl.date} · Cancelled`;
       } else if (dl.status === "extended") {
         pillClass = "countdown-soft";
-        pillText = `${dl.date} · Extended`;
+        pillText = `${dateStamp} · Extended`;
       } else if (isPastGroup || dl.status === "passed" || diff < 0) {
         pillClass = "countdown-passed";
-        pillText = `${dl.date} · Passed`;
+        pillText = `${dateStamp} · Passed`;
       } else if (isSoft) {
         pillClass = "countdown-soft";
-        pillText = `~${dl.date} · ${certainty}`;
+        pillText = `~${dateStamp} · ${certainty}`;
       } else {
         pillClass = diff <= 14 ? "countdown-hard-soon" : "countdown-hard-upcoming";
-        pillText = diff === 0 ? `${dl.date} · Today (hard)` : `${dl.date} · in ${diff}d`;
+        pillText = diff === 0 ? `${dateStamp} · Today (hard)` : `${dateStamp} · in ${diff}d`;
       }
       badges.appendChild(el("span", `deadline-countdown ${pillClass}`, pillText));
 
@@ -697,6 +739,14 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
         const dLink = el("a", "", `Docket: ${docketsById.get(dl.docketId).docketNumber}`);
         dLink.href = `#dockets/${encodeURIComponent(dl.docketId)}`;
         links.appendChild(dLink);
+      }
+      if (Array.isArray(dl.secondaryDocketIds)) {
+        for (const secId of dl.secondaryDocketIds) {
+          if (secId === dl.docketId || !docketsById.has(secId)) continue;
+          const secLink = el("a", "", `Also: ${docketsById.get(secId).docketNumber}`);
+          secLink.href = `#dockets/${encodeURIComponent(secId)}`;
+          links.appendChild(secLink);
+        }
       }
       links.appendChild(reviewBadge(dl, dl.sourceUrl, schema));
       links.appendChild(buildSourceLinkGroup(dl.sourceUrl, dl.sourceName, dl.documentId, schema));
@@ -1326,7 +1376,7 @@ export function renderAboutView(
   rubricHead.appendChild(el("strong", "", "Evidence depth (shown separately from publisher): "));
   rubricHead.appendChild(
     document.createTextNode(
-      "Full document = verified directly against the full filing or codified rule; Extracted passage = parsed from a Federal Register filing block, abstract, or official filing table; RSS excerpt = summarized from a feed description snippet; Headline only = captured from headline/metadata only (secondary RSS/headline entries cannot auto-publish Cross-Market Bridge claims)."
+      "Full document = summarized from the full primary filing or codified rule text (describes input scope, not human verification); Extracted passage = parsed from a Federal Register filing block, abstract, or official filing table; RSS excerpt = summarized from a feed description snippet; Headline only = captured from headline/metadata only (secondary RSS/headline entries cannot auto-publish Cross-Market Bridge claims); Depth unrecorded = earlier entry recorded before depth tagging was added."
     )
   );
   provCard.appendChild(rubricHead);

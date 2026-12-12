@@ -16,14 +16,16 @@ export const ROLE_PLAYBOOKS = [
     meta: "Exposure Matrix · Lender lens",
     tone: "accent",
     watching:
-      "Which utility tariffs create senior, debt-like fixed liabilities, collateral calls, or exit fees—and what contract terms determine whether the borrower or a rated counterparty actually bears them.",
+      "Which utility tariffs create fixed, debt-like liabilities, collateral calls, or exit fees—and what contract terms determine whether the borrower or a rated counterparty actually bears them.",
     workflow: [
       "Open the Lender lens on Exposure Matrix to scan collateral, break-even utilization, and contract-dependent downstream bearers.",
       "Click through to Venues & Tariffs for exact tariff formulas and primary PDFs (Dominion Section XXVII, AEP Ohio Sheet 223-4, Texas 16 TAC §25.194).",
-      "Track binding effective dates and FERC cost-allocation comment windows on Deadlines.",
+      "Track binding effective dates and timed FERC cost-allocation comment windows on Deadlines.",
     ],
     example:
-      "Dominion's accepted Section XXVII.D tariff (PUR-2025-00058, eff. Jan 1, 2027) sets $1.5M/MVA collateral ($450k/MVA only if the utility customer qualifies via BBB-/Baa3 rating, ultimate-parent/affiliate Parental Guaranty, or >10x liquidity) plus a MAC downgrade trigger—an unaffiliated investment-grade tenant does not automatically qualify the borrower.",
+      "Dominion's accepted Section XXVII.D tariff (PUR-2025-00058, eff. Jan 1, 2027) sets $1.5M/MVA collateral ($450k/MVA only if the utility customer qualifies via BBB-/Baa3 rating, ultimate-parent/affiliate Parental Guaranty, or >10x liquidity) plus a MAC downgrade trigger—an unaffiliated investment-grade tenant does not automatically qualify the borrower. In Ohio, AEP Sheet 223-4 stacks affiliated New Loads >25 MW by energization date: two affiliated 50 MW new loads trigger an 82.5 MW aggregate billing floor instead of 72.5 MW modeled standalone.",
+    exampleLabel: "Inspect Dominion PUR-2025-00058 docket →",
+    exampleHref: "#dockets/va-scc-pur-2025-00058-dominion-gs5",
     ctaLabel: "Open Lender lens →",
     href: "#exposure?lens=lender",
     target: { view: "exposure", lens: "lender" },
@@ -43,7 +45,9 @@ export const ROLE_PLAYBOOKS = [
       "Subscribe to per-docket RSS or .ics feeds on Proceedings for your active build jurisdictions.",
     ],
     example:
-      "Under Texas 16 TAC §25.194, intermediate security is $50k/MW, but SLLIA execution requires max($50k/MW, allocated system upgrade costs) plus 100% cash CIAC and a 20% withdrawal/24-month delay deduction—so two identical 200 MW Texas sites can face vastly different credit support.",
+      "Under Texas 16 TAC §25.194, intermediate security is $50k/MW, but SLLIA execution requires max($50k/MW, allocated system upgrade costs) plus separate 100% cash CIAC and a 20% withdrawal/24-month delay deduction. For a 200 MW site, $6M in allocated upgrades leaves the $10M floor binding, whereas $80M in upgrades pushes SLLIA security to $80M—before separate CIAC and interconnection obligations.",
+    exampleLabel: "Inspect Texas SB 6 / §25.194 docket →",
+    exampleHref: "#dockets/puct-58481-ercot-large-load-sb6",
     ctaLabel: "Open Neocloud lens →",
     href: "#exposure?lens=neocloud",
     target: { view: "exposure", lens: "neocloud" },
@@ -63,7 +67,9 @@ export const ROLE_PLAYBOOKS = [
       "Subscribe to feeds/compute.xml and feeds/bridge.xml to catch CFTC extensions (NYMEX Jan 8) and power curtailment shocks.",
     ],
     example:
-      "Ohio's curtailment inquiry (PUCO 26-1227) highlights operational availability vs. price basis risk: a curtailed operator loses deliverable GPU-hours while a short futures position can owe variation margin if the rental index rises.",
+      "Ohio's curtailment inquiry (PUCO 26-1227) illustrates quantity/availability mismatch even with zero price basis: if an operator shorts 100k GPU-hrs at $2/hr ($200k) and curtailment cuts output to 70k GPU-hrs while spot and index both rise to $3/hr, revenue is $210k spot minus $100k hedge settlement = $110k net—$30k less than hedging only the 70k delivered hours ($140k net). That excess-short loss is separate from the utility's MW billing floor.",
+    exampleLabel: "Inspect PUCO 26-1227 curtailment docket →",
+    exampleHref: "#dockets/oh-puco-26-1227-curtailment-coi",
     ctaLabel: "Open Derivatives lens →",
     href: "#exposure?lens=derivatives",
     target: { view: "exposure", lens: "derivatives" },
@@ -76,14 +82,16 @@ export const ROLE_PLAYBOOKS = [
     meta: "Deadlines · Live .ics & dockets",
     tone: "accent",
     watching:
-      "Which FERC Section 205/206 filings, NERC reliability petitions, and state PUC orders just hit the Federal Register or docket—and which comment windows close next.",
+      "Which FERC Section 205/206 filings, NERC reliability petitions, and state PUC orders just hit the Federal Register or docket—and which timed comment windows close next.",
     workflow: [
-      "Subscribe to the live .ics Deadlines Calendar (Deadlines or Get updates) so hard comment, filing, and auction dates sync automatically.",
+      "Subscribe to the live .ics Deadlines Calendar (Deadlines or Get updates) with timed UTC filing cutoffs (such as 5:00 p.m. ET FERC comment windows) alongside date-only milestones.",
       "Use Proceedings for 4-stage procedural steppers, bidirectional related-docket links (EL26-67 ↔ ER27-531/522/520), and primary PDFs.",
-      "Export filtered CSV or JSON from Get updates to populate internal docket trackers or client alerts.",
+      "Export filtered CSV or JSON from Get updates (including docket IDs, cutoffs, status, and evidence depth) to populate internal docket trackers or client alerts.",
     ],
     example:
-      "PJM's Nov 16 Section 205 package (ER27-531, ER27-522, ER27-520, plus Dec 4 amendment ER27-520-001) suspended EL26-67 show-cause answers for filing respondents while opening live comment deadlines on Dec 28, 2026 and Jan 15, 2027.",
+      "PJM's Nov 16 Section 205 package (ER27-531, ER27-522, ER27-520, plus Dec 4 amendment ER27-520-001) suspended EL26-67 show-cause answers for filing respondents while opening timed 5:00 p.m. ET FERC comment deadlines on Dec 17 (NERC RD27-3), Dec 28 (ER27-520-001), and Jan 15, 2027 (ER27-531).",
+    exampleLabel: "Inspect PJM ER27-531 Fast Energization docket →",
+    exampleHref: "#dockets/ferc-er27-531-pjm-fast-energization",
     ctaLabel: "Open Deadlines calendar →",
     href: "#deadlines",
     target: { view: "deadlines", sector: "all", agency: "all", impact: "all", query: "" },
@@ -103,7 +111,9 @@ export const ROLE_PLAYBOOKS = [
       "Check Evidence Depth pills (Full document vs. Extracted passage vs. Headline only) and click through to primary PDFs before citing.",
     ],
     example:
-      "ERCOT's Dec 10 release shows 234 of 252 Batch Zero projects (155.6 GW) advancing into January 2027 studies, flagged alongside secondary press citing 180 GW so analysts spot unresolved scope discrepancies immediately.",
+      "ERCOT's Dec 10 Batch Zero Audit PDF (Table 1) reconciles the headline numbers: 180.1 GW (344 loads) total qualified Batch Zero = 24.5 GW (110 loads) already initially energized + 155.6 GW (234 of 252) verification-qualified; within that verified pool, 107.3 GW (136 loads) requires further ERCOT Batch Zero study and allocation in Jan 2027 while ~48.3 GW is non-energized base load.",
+    exampleLabel: "Open Dec 10 ERCOT Audit entry →",
+    exampleHref: "#feed/evt-2026-12-10-tx-ercot-audit-scheduled",
     ctaLabel: "Open Cross-Market Bridge →",
     href: "#feed?sector=bridge",
     target: { view: "feed", sector: "bridge", agency: "all", impact: "all", query: "" },
@@ -155,8 +165,15 @@ export function renderRolePlaybooksSection(onLaunchRole) {
     card.appendChild(stepsList);
 
     const exBox = el("div", "role-example-box");
-    exBox.appendChild(el("strong", "", "Live example on site: "));
-    exBox.appendChild(document.createTextNode(role.example));
+    const exText = el("p", "role-example-text");
+    exText.appendChild(el("strong", "", "Live example on site: "));
+    exText.appendChild(document.createTextNode(role.example));
+    exBox.appendChild(exText);
+    if (role.exampleHref && role.exampleLabel) {
+      const exLink = el("a", "role-example-link", role.exampleLabel);
+      exLink.href = role.exampleHref;
+      exBox.appendChild(exLink);
+    }
     card.appendChild(exBox);
 
     const foot = el("div", "role-playbook-footer");
@@ -170,7 +187,6 @@ export function renderRolePlaybooksSection(onLaunchRole) {
       });
     }
     foot.appendChild(cta);
-    foot.appendChild(el("span", "date-stamp", role.href));
     card.appendChild(foot);
 
     grid.appendChild(card);

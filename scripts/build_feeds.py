@@ -71,12 +71,42 @@ def _escape_ics(value: str) -> str:
     )
 
 
+def _tz_offset_hours(tz_name: str, dt_naive: datetime) -> int:
+    """Return UTC offset in hours (e.g. -5 for EST, -4 for EDT) with pure-Python US DST fallback."""
+    try:
+        from zoneinfo import ZoneInfo
+
+        off = dt_naive.replace(tzinfo=ZoneInfo(tz_name)).utcoffset()
+        if off is not None:
+            return int(off.total_seconds() // 3600)
+    except Exception:
+        pass
+    if tz_name == "UTC":
+        return 0
+    # US DST rule (since 2007): 2nd Sunday in March 02:00 -> 1st Sunday in November 02:00
+    y = dt_naive.year
+    mar1 = datetime(y, 3, 1)
+    dst_start = mar1 + timedelta(days=(6 - mar1.weekday()) % 7 + 7, hours=2)
+    nov1 = datetime(y, 11, 1)
+    dst_end = nov1 + timedelta(days=(6 - nov1.weekday()) % 7, hours=2)
+    in_dst = dst_start <= dt_naive < dst_end
+    std_offsets = {
+        "America/New_York": -5,
+        "America/Chicago": -6,
+        "America/Denver": -7,
+        "America/Los_Angeles": -8,
+    }
+    base = std_offsets.get(tz_name, -5)
+    return base + (1 if in_dst else 0)
+
+
 def build_ics_calendar(
     cal_name: str,
     deadlines: list[dict[str, Any]],
     stamp_iso: str,
 ) -> bytes:
-    """Build RFC 5545 compliant ICS bytes (75-octet folded lines, CRLF endings, trailing CRLF)."""
+    """Build RFC 5545 compliant ICS bytes (75-octet folded lines, CRLF endings, trailing CRLF).
+    Uses timed UTC DTSTART/DTEND when cutoffTime + cutoffTimezone are present; all-day DATE otherwise."""
     dtstamp = stamp_iso.replace("-", "").replace(":", "")
     if not dtstamp.endswith("Z"):
         dtstamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -91,19 +121,39 @@ def build_ics_calendar(
 
     for dl in sorted(deadlines, key=lambda d: (d.get("date", ""), d.get("id", ""))):
         dt_start = datetime.strptime(dl["date"], "%Y-%m-%d")
-        dt_end = dt_start + timedelta(days=1)
         cert = dl.get("dateCertainty", "hard")
         prefix = "~" if cert in ("target", "estimated") else ""
         summary = f"[{dl['agency']}] {prefix}{dl['title']}"
         src_note = f" Source: {dl['sourceUrl']}" if dl.get("sourceUrl") else ""
-        desc = f"Certainty: {cert}. {dl.get('notes', '')}{src_note}"
+        cutoff_time = str(dl.get("cutoffTime") or "").strip()
+        cutoff_tz = str(dl.get("cutoffTimezone") or "").strip()
+
+        if cutoff_time and re.match(r"^\d{2}:\d{2}$", cutoff_time) and cutoff_tz:
+            hh, mm = map(int, cutoff_time.split(":"))
+            local_dt = dt_start.replace(hour=hh, minute=mm)
+            offset_hrs = _tz_offset_hours(cutoff_tz, local_dt)
+            utc_start = local_dt - timedelta(hours=offset_hrs)
+            utc_end = utc_start + timedelta(minutes=30)
+            dt_lines = [
+                f"DTSTART:{utc_start.strftime('%Y%m%dT%H%M%SZ')}",
+                f"DTEND:{utc_end.strftime('%Y%m%dT%H%M%SZ')}",
+            ]
+            tz_note = f" Cutoff: {cutoff_time} {cutoff_tz}."
+        else:
+            dt_end = dt_start + timedelta(days=1)
+            dt_lines = [
+                f"DTSTART;VALUE=DATE:{dt_start.strftime('%Y%m%d')}",
+                f"DTEND;VALUE=DATE:{dt_end.strftime('%Y%m%d')}",
+            ]
+            tz_note = ""
+
+        desc = f"Certainty: {cert}.{tz_note} {dl.get('notes', '')}{src_note}".strip()
         lines.extend(
             [
                 "BEGIN:VEVENT",
                 f"UID:{_escape_ics(dl['id'])}@compute-power-regwatch",
                 f"DTSTAMP:{dtstamp}",
-                f"DTSTART;VALUE=DATE:{dt_start.strftime('%Y%m%d')}",
-                f"DTEND;VALUE=DATE:{dt_end.strftime('%Y%m%d')}",
+                *dt_lines,
                 f"SUMMARY:{_escape_ics(summary)}",
                 f"DESCRIPTION:{_escape_ics(desc)}",
             ]
@@ -353,8 +403,12 @@ def generate_all(
     docket_ics_ids: list[str] = []
     for docket in dockets:
         did = docket["id"]
-        d_events = [e for e in events if e.get("docketId") == did]
-        d_deadlines = [d for d in deadlines if d.get("docketId") == did]
+        d_events = [
+            e for e in events if e.get("docketId") == did or did in (e.get("secondaryDocketIds") or [])
+        ]
+        d_deadlines = [
+            d for d in deadlines if d.get("docketId") == did or did in (d.get("secondaryDocketIds") or [])
+        ]
         d_xml = build_rss_xml(
             f"RegWatch Docket — {docket['docketNumber']}",
             docket["title"],

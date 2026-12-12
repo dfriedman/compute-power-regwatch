@@ -779,19 +779,42 @@ function csvCell(v) {
 function exportCsv() {
   const events = filterEvents(state.data.events, state.data.docketsById, state.filters, state.data.schema);
   const deadlines = filterDeadlines(state.data.deadlines, state.filters, state.data.schema);
-  const header = ["recordType", "id", "date", "agency", "sector", "crossMarket", "type", "impactOrCertainty", "reviewStatus", "title", "notesOrWhyItMatters", "sourceUrl"];
+  const header = [
+    "recordType",
+    "id",
+    "docketId",
+    "status",
+    "date",
+    "cutoffTime",
+    "cutoffTimezone",
+    "agency",
+    "sector",
+    "crossMarket",
+    "type",
+    "impactOrCertainty",
+    "evidenceDepth",
+    "reviewStatus",
+    "title",
+    "notesOrWhyItMatters",
+    "sourceUrl",
+  ];
   const rows = [header.join(",")];
   for (const ev of events) {
     rows.push(
       [
         "event",
         ev.id,
+        ev.docketId || "",
+        ev.status || "active",
         ev.publishedDate,
+        "",
+        "",
         ev.agency,
         ev.sector,
         ev.crossMarket,
         ev.eventType,
         ev.impact,
+        ev.evidenceDepth || "unrecorded",
         ev.reviewStatus,
         ev.title,
         ev.whyItMatters,
@@ -806,12 +829,17 @@ function exportCsv() {
       [
         "deadline",
         dl.id,
+        dl.docketId || "",
+        dl.status || "upcoming",
         dl.date,
+        dl.cutoffTime || "",
+        dl.cutoffTimezone || "",
         dl.agency,
         dl.sector,
         "",
         dl.deadlineType,
         dl.dateCertainty,
+        "",
         dl.reviewStatus,
         dl.title,
         dl.notes,

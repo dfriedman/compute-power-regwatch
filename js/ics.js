@@ -37,11 +37,50 @@ function nextDayIso(dateStr) {
   return dt.toISOString().slice(0, 10).replace(/-/g, "");
 }
 
+function usTzOffsetHours(tzName, year, month, day, hour) {
+  if (tzName === "UTC") return 0;
+  // US DST: 2nd Sunday in March 02:00 -> 1st Sunday in November 02:00
+  const mar1 = new Date(Date.UTC(year, 2, 1));
+  const dstStartDay = 1 + ((7 - mar1.getUTCDay()) % 7) + 7;
+  const nov1 = new Date(Date.UTC(year, 10, 1));
+  const dstEndDay = 1 + ((7 - nov1.getUTCDay()) % 7);
+  const cur = Date.UTC(year, month - 1, day, hour);
+  const start = Date.UTC(year, 2, dstStartDay, 2);
+  const end = Date.UTC(year, 10, dstEndDay, 2);
+  const inDst = cur >= start && cur < end;
+  const std = {
+    "America/New_York": -5,
+    "America/Chicago": -6,
+    "America/Denver": -7,
+    "America/Los_Angeles": -8,
+  };
+  const base = std[tzName] !== undefined ? std[tzName] : -5;
+  return base + (inDst ? 1 : 0);
+}
+
+function formatUtcStamp(dateObj) {
+  return dateObj.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+}
+
 export function downloadDeadlineIcs(deadline) {
   const startDate = String(deadline.date || "").replace(/-/g, "");
   const endDate = nextDayIso(deadline.date);
-  const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const stamp = formatUtcStamp(new Date());
   const prefix = deadline.dateCertainty === "target" || deadline.dateCertainty === "estimated" ? "~" : "";
+
+  let dtLines;
+  let tzNote = "";
+  if (deadline.cutoffTime && /^\d{2}:\d{2}$/.test(deadline.cutoffTime) && deadline.cutoffTimezone) {
+    const [y, m, d] = deadline.date.split("-").map(Number);
+    const [hh, mm] = deadline.cutoffTime.split(":").map(Number);
+    const offHrs = usTzOffsetHours(deadline.cutoffTimezone, y, m, d, hh);
+    const utcStart = new Date(Date.UTC(y, m - 1, d, hh - offHrs, mm, 0));
+    const utcEnd = new Date(utcStart.getTime() + 30 * 60000);
+    dtLines = [`DTSTART:${formatUtcStamp(utcStart)}`, `DTEND:${formatUtcStamp(utcEnd)}`];
+    tzNote = ` Cutoff: ${deadline.cutoffTime} ${deadline.cutoffTimezone}.`;
+  } else {
+    dtLines = [`DTSTART;VALUE=DATE:${startDate}`, `DTEND;VALUE=DATE:${endDate}`];
+  }
 
   const rawLines = [
     "BEGIN:VCALENDAR",
@@ -51,10 +90,9 @@ export function downloadDeadlineIcs(deadline) {
     "BEGIN:VEVENT",
     `UID:${escapeIcsText(deadline.id)}@compute-power-regwatch`,
     `DTSTAMP:${stamp}`,
-    `DTSTART;VALUE=DATE:${startDate}`,
-    `DTEND;VALUE=DATE:${endDate}`,
+    ...dtLines,
     `SUMMARY:${escapeIcsText(`[${deadline.agency}] ${prefix}${deadline.title}`)}`,
-    `DESCRIPTION:${escapeIcsText(`Certainty: ${deadline.dateCertainty || "hard"}. ${deadline.notes || ""} Source: ${deadline.sourceUrl || ""}`)}`,
+    `DESCRIPTION:${escapeIcsText(`Certainty: ${deadline.dateCertainty || "hard"}.${tzNote} ${deadline.notes || ""} Source: ${deadline.sourceUrl || ""}`)}`,
     `URL:${deadline.sourceUrl || ""}`,
     "END:VEVENT",
     "END:VCALENDAR",

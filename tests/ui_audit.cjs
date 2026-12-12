@@ -128,9 +128,11 @@ async function runDesktopAudit(browser) {
     `Nav height=${Math.round(navBox.height)}px; Briefing at y=${Math.round(briefingBox.y)}px (${signalCount} signals, ${milestoneCount} milestones); Dec 17 milestone opened RD27-3 directly`
   );
 
-  // Verify Compact default + per-card expand (including Bridge Analytical Framing box on Bridge card) + Evidence Depth badge + Detailed toggle
+  // Verify Compact default + per-card expand (including Bridge Analytical Framing box on Bridge card) + Evidence Depth badges + Detailed toggle
   assert.equal(await page.getAttribute("#density-compact-btn", "aria-pressed"), "true", "Compact view should be default");
   assert.ok(await page.locator("#view-container .badge-depth-headline_only").first().isVisible(), "Headline-only secondary card should display Evidence Depth badge");
+  assert.ok(await page.locator("#view-container .badge-depth-full_document").first().isVisible(), "Full-document primary card should display Evidence Depth badge");
+  assert.ok(await page.locator("#view-container .badge-depth-unrecorded").first().isVisible(), "Earlier untagged cards should display Depth unrecorded badge");
   const firstBridgeCard = page.locator("#view-container .card:has(.badge-bridge)").first();
   const bridgeExpandBtn = firstBridgeCard.locator(".card-expand-btn");
   assert.ok(await bridgeExpandBtn.isVisible(), "Compact Bridge card should show Details button");
@@ -227,6 +229,8 @@ async function runDesktopAudit(browser) {
     if (view === "deadlines") {
       const earlyCount = await page.locator("#view-container .countdown-completed-early").count();
       assert.ok(earlyCount >= 1, "Expected completed_early pill for satisfied NERC Dec 31 deadline");
+      const timedCutoffs = await page.locator("#view-container .deadline-countdown", { hasText: "5:00 p.m. ET" }).count();
+      assert.ok(timedCutoffs >= 3, `Expected >= 3 timed 5:00 p.m. ET FERC filing cutoffs, found ${timedCutoffs}`);
     }
     if (view === "exposure") {
       assert.ok(await page.isVisible("#exposure-matrix-section"), "Expected standalone Exposure Matrix on #exposure");
@@ -280,6 +284,10 @@ async function runDesktopAudit(browser) {
     if (view === "about") {
       const roleCardsCount = await page.locator("#role-playbooks-section .role-playbook-card").count();
       assert.equal(roleCardsCount, 5, `Expected 5 Role Playbook cards on #about, found ${roleCardsCount}`);
+      const roleExampleLinks = await page.locator("#role-playbooks-section .role-example-link").count();
+      assert.equal(roleExampleLinks, 5, `Expected 5 clickable Role Playbook example links, found ${roleExampleLinks}`);
+      const rawHashFooterCount = await page.locator("#role-playbooks-section .role-playbook-footer .date-stamp").count();
+      assert.equal(rawHashFooterCount, 0, "Role Playbook card footers should not expose raw URL hash fragments");
       await page.click('#role-playbooks-section .role-launch-btn[data-role-id="lender"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?lens=lender", "Clicking Lender playbook CTA should launch #exposure?lens=lender");
       await page.click('.nav-tab[data-view="about"]');

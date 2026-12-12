@@ -5,22 +5,23 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:RegWatch — FERC Docket Nos. RD26-7 / RR27-1 / RD27-3
 BEGIN:VEVENT
 UID:dl-2026-12-17-ferc-rd27-3-nerc-clo-comments@compute-power-regwatch
-DTSTAMP:20261212T143232Z
-DTSTART;VALUE=DATE:20261217
-DTEND;VALUE=DATE:20261218
+DTSTAMP:20261212T155559Z
+DTSTART:20261217T220000Z
+DTEND:20261217T223000Z
 SUMMARY:[FERC] Comments due on NERC computational-load CLO reliability stan
  dards (RD27-3)
-DESCRIPTION:Certainty: hard. Public comments due 5:00 p.m. ET Dec 17\, 2026
-  on NERC's Nov 17 petition in Docket No. RD27-3-000 (Accession 20261117-51
- 43) for expedited approval of CLO-001-1\, CLO-002-1\, CLO-003-1\, FAC-001-
- 5\, and FAC-002-5. Source: https://www.federalregister.gov/documents/2026/
- 11/20/2026-23672/combined-notice-of-filings-1
+DESCRIPTION:Certainty: hard. Cutoff: 17:00 America/New_York. Public comment
+ s due 5:00 p.m. ET Dec 17\, 2026 on NERC's Nov 17 petition in Docket No. R
+ D27-3-000 (Accession 20261117-5143) for expedited approval of CLO-001-1\, 
+ CLO-002-1\, CLO-003-1\, FAC-001-5\, and FAC-002-5. Source: https://www.fed
+ eralregister.gov/documents/2026/11/20/2026-23672/combined-notice-of-filing
+ s-1
 URL:https://www.federalregister.gov/documents/2026/11/20/2026-23672/combine
  d-notice-of-filings-1
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-31-nerc-registry-criteria-filing@compute-power-regwatch
-DTSTAMP:20261212T143232Z
+DTSTAMP:20261212T155559Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:[NERC] NERC registry criteria and initial standards filing due (sat
