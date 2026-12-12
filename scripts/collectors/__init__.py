@@ -38,6 +38,7 @@ class RawCandidate:
     document_id: str = ""
     comment_deadline: str = ""
     is_secondary_news: bool = False
+    evidence_depth: str = "extracted_passage"
     extra: dict[str, Any] = field(default_factory=dict)
 
     def content_hash(self) -> str:

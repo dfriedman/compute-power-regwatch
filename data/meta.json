@@ -2,9 +2,9 @@
   "schemaVersion": "2.0",
   "siteTitle": "Compute & Power RegWatch",
   "launchDate": "2026-12-10",
-  "contentFingerprint": "fa023f3173b92520",
-  "generatedAt": "2026-12-12T13:55:20Z",
-  "lastBuildDateRfc2822": "Sat, 12 Dec 2026 13:55:20 +0000",
+  "contentFingerprint": "df1fb3866d0081b9",
+  "generatedAt": "2026-12-12T14:32:32Z",
+  "lastBuildDateRfc2822": "Sat, 12 Dec 2026 14:32:32 +0000",
   "latestDevelopmentDate": "2026-12-11",
   "docketIcsIds": [
     "cftc-2026-compute-derivatives-rfc",
@@ -26,7 +26,7 @@
     "verifiedEvents": 0,
     "computeEvents": 7,
     "powerEvents": 35,
-    "crossMarketEvents": 10,
+    "crossMarketEvents": 9,
     "upcomingDeadlines": 12,
     "activeCollectors": 20
   },

@@ -108,6 +108,8 @@ def validate_single_event(
         errors.append(f"{prefix} ({eid}): invalid impact '{ev.get('impact')}'.")
     if ev.get("reviewStatus") not in schema["reviewStatuses"]:
         errors.append(f"{prefix} ({eid}): invalid reviewStatus '{ev.get('reviewStatus')}'.")
+    if ev.get("evidenceDepth") is not None and ev.get("evidenceDepth") not in schema.get("evidenceDepths", []):
+        errors.append(f"{prefix} ({eid}): invalid evidenceDepth '{ev.get('evidenceDepth')}'.")
     if ev.get("eventType") not in schema["eventTypes"]:
         errors.append(f"{prefix} ({eid}): invalid eventType '{ev.get('eventType')}'.")
     if ev.get("status", "active") not in schema["eventStatuses"]:

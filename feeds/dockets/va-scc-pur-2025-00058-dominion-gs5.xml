@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Virginia SCC Dominion Energy Biennial Review — Rate Schedule GS-5 &amp; Section XXVII High-Load Terms</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 12 Dec 2026 13:55:20 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 12 Dec 2026 14:32:32 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/va-scc-pur-2025-00058-dominion-gs5.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[VA SCC] Virginia SCC Accepts Dominion Section XXVII ($1.5M/MVA Collateral) &amp; Schedule GS-5 Tariff Sheets (PUR-2025-00058)</title>
@@ -20,7 +20,7 @@ Key Takeaways:
 - 70% collateral exemption ($450k/MVA) applies to BBB-/Baa3 credit, qualifying Parental Guaranty, or &gt;10x quarterly-certified liquidity — directly separating investment-grade hyperscalers from non-investment-grade neoclouds.
 - Section XXVII.D.4 lets Dominion demand alternative full collateral after a Material Adverse Change (including a credit downgrade), with disconnection under XXVII.D.5 and nominal remaining-minimums exit fees under XXVII.E.4.
 
-Why It Matters: Imposes a credit-differentiated $1.5M/MVA utility collateral regime (70% lower for BBB-/Baa3 or parent-backed tenants) plus MAC downgrade triggers across Dominion's Northern Virginia footprint starting Jan 1, 2027, leaving actual liquidity impact dependent on individual ESA credit support.
+Why It Matters: Imposes a credit-differentiated $1.5M/MVA collateral regime ($450k/MVA if the utility customer qualifies for the 70% exemption via BBB-/Baa3 rating, ultimate-parent/affiliate Parental Guaranty, or &gt;10x liquidity) plus MAC triggers in Dominion territory starting Jan 1, 2027, leaving actual exposure dependent on ESA obligor and credit support.
 
 Status: Automated summary
 Source (Virginia SCC (Accepted Tariff Filing)): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF

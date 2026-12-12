@@ -18,7 +18,11 @@ from scripts.ai_processor import LLMServiceError, MalformedLLMOutputError, norma
 from scripts.build_digest import build_weekly_digest
 from scripts.build_feeds import generate_all
 from scripts.collectors import RawCandidate, normalize_date, pre_score_candidate
-from scripts.collectors.federal_register import extract_combined_notice_filings, parse_federal_register_payload
+from scripts.collectors.federal_register import (
+    collect as collect_federal_register,
+    extract_combined_notice_filings,
+    parse_federal_register_payload,
+)
 from scripts.collectors.regulations_gov import parse_regulations_gov_payload
 from scripts.collectors.rss_and_web import (
     EmptyParseError,
@@ -264,8 +268,12 @@ class TestCollectorsAndFixtures(unittest.TestCase):
                 self.assertNotIn(" OR ", col["searchTerm"], f"{col['id']} must use '|' not 'OR' for Federal Register API")
 
     def test_pjm_nov_dec_blind_combined_notice_replay(self) -> None:
-        """Blind historical replay (Nov 15 state): strip ER27-520/522/531 from keywords & watchedDockets
-        and verify verbatim Federal Register Combined Notice blocks still yield 4/4 hits + exact deadlines."""
+        """5-stage blind historical replay (Nov 15 state):
+        (1) Collector retrieval via federal_register.collect() query URL,
+        (2) Blind parsing & pre-score retention with ER27-520/522/531 stripped,
+        (3) End-to-end run_pipeline() classification & publication in an isolated Nov 15 copy,
+        (4) Proceeding linkage (ER27-531 -> EL26-67),
+        (5) Downstream deadline extraction (2027-01-15, 2026-12-28) & stale-status reconsideration flag."""
         sources_doc = json.loads((DATA_DIR / "sources.json").read_text(encoding="utf-8"))
         blind_kw = copy.deepcopy(sources_doc["keywords"])
         blind_kw["power"] = [k for k in blind_kw["power"] if k.lower() not in ("er27-520", "er27-522", "er27-531")]
@@ -334,22 +342,98 @@ class TestCollectorsAndFixtures(unittest.TestCase):
                 },
             ]
         }
-        items = parse_federal_register_payload(
-            payload,
-            agency="FERC",
-            jurisdiction="Federal (US)",
-            hint_sector="power",
-            body_fetcher=lambda u: bodies[u],
-            combined_match_terms=None,  # Pure topic terms only — zero watchedDockets!
-        )
+
+        # Stage 1: Collector retrieval through production federal_register.collect()
+        captured_urls: list[str] = []
+
+        def fake_get_json(url: str) -> dict:
+            captured_urls.append(url)
+            return payload
+
+        with patch("scripts.collectors.federal_register.http_get_json", side_effect=fake_get_json), patch(
+            "scripts.collectors.federal_register.http_get_text", side_effect=lambda u: bodies[u]
+        ):
+            items = collect_federal_register(fr_ferc, since_days=30)
+
+        self.assertEqual(len(captured_urls), 1)
+        self.assertIn("fields%5B%5D=body_html_url", captured_urls[0])
+        self.assertIn("large+loads", captured_urls[0].lower())
+        self.assertIn("co-located", captured_urls[0].lower())
+
+        # Stage 2: Blind parsing & pre-score retention
         by_docket = {i.docket_hint: i for i in items}
         self.assertEqual(set(by_docket.keys()), {"ER27-520-000", "ER27-522-000", "ER27-531-000", "ER27-520-001"})
         self.assertEqual(by_docket["ER27-531-000"].comment_deadline, "2027-01-15")
         self.assertEqual(by_docket["ER27-520-001"].comment_deadline, "2026-12-28")
         self.assertNotIn("printed page", by_docket["ER27-520-000"].raw_text)
         for dnum, cand in by_docket.items():
+            self.assertEqual(cand.evidence_depth, "extracted_passage")
             keep, score, _hits = pre_score_candidate(cand, blind_kw)
             self.assertTrue(keep, f"{dnum} dropped by blind pre_score_candidate (score={score})")
+
+        # Stages 3-5: Reconstruct Nov 15 state in temp copy & run full pipeline end-to-end
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            _copy_data_dir(tdir)
+            post_nov15_dockets = {
+                "ferc-er27-531-pjm-fast-energization",
+                "ferc-er27-522-pjm-clo-operations",
+                "ferc-er27-520-pjm-tos-cost-allocation",
+            }
+            dockets_doc = json.loads((tdir / "dockets.json").read_text(encoding="utf-8"))
+            dockets_doc["dockets"] = [d for d in dockets_doc["dockets"] if d["id"] not in post_nov15_dockets]
+            for d in dockets_doc["dockets"]:
+                if "relatedDockets" in d:
+                    d["relatedDockets"] = [r for r in d["relatedDockets"] if r not in post_nov15_dockets]
+                if d["id"] == "ferc-el26-67-six-rto-large-load-show-cause":
+                    d["status"] = "Responses pending (PJM answers due 2026-12-16)"
+            (tdir / "dockets.json").write_text(json.dumps(dockets_doc), encoding="utf-8")
+
+            events_doc = json.loads((tdir / "events.json").read_text(encoding="utf-8"))
+            events_doc["events"] = [e for e in events_doc["events"] if e.get("docketId") not in post_nov15_dockets]
+            (tdir / "events.json").write_text(json.dumps(events_doc), encoding="utf-8")
+
+            deadlines_doc = json.loads((tdir / "deadlines.json").read_text(encoding="utf-8"))
+            deadlines_doc["deadlines"] = [dl for dl in deadlines_doc["deadlines"] if dl.get("docketId") not in post_nov15_dockets]
+            (tdir / "deadlines.json").write_text(json.dumps(deadlines_doc), encoding="utf-8")
+
+            matrix_doc = json.loads((tdir / "matrix.json").read_text(encoding="utf-8"))
+            matrix_doc["exposureMatrix"] = [r for r in matrix_doc["exposureMatrix"] if r.get("docketId") not in post_nov15_dockets]
+            for r in matrix_doc["powerTariffsMatrix"]:
+                if r.get("docketId") in post_nov15_dockets:
+                    r["docketId"] = "ferc-el26-67-six-rto-large-load-show-cause"
+            (tdir / "matrix.json").write_text(json.dumps(matrix_doc), encoding="utf-8")
+
+            src_copy = json.loads((tdir / "sources.json").read_text(encoding="utf-8"))
+            src_copy["keywords"] = blind_kw
+            (tdir / "sources.json").write_text(json.dumps(src_copy), encoding="utf-8")
+
+            state_doc = json.loads((tdir / "state.json").read_text(encoding="utf-8"))
+            for u in ("https://www.federalregister.gov/d/2026-23607", "https://www.federalregister.gov/d/2026-23765", "https://www.federalregister.gov/d/2026-24951"):
+                state_doc["seenUrls"].pop(u, None)
+            (tdir / "state.json").write_text(json.dumps(state_doc), encoding="utf-8")
+
+            res = run_pipeline(
+                dry_run=False,
+                mock_llm=True,
+                allow_mock_write_for_test=True,
+                data_dir=tdir,
+                injected_candidates=items,
+                llm_delay_seconds=0,
+            )
+
+            # Stage 3: Published events (at least 3 distinct FR doc URLs / 4 blocks)
+            self.assertEqual(len(res["addedEvents"]), 4)
+            # Stage 4: ER27-531 linked to EL26-67 proceeding
+            er531_ev = next(e for e in res["addedEvents"] if "ER27-531-000" in e["title"])
+            self.assertEqual(er531_ev["docketId"], "ferc-el26-67-six-rto-large-load-show-cause")
+            self.assertEqual(er531_ev["evidenceDepth"], "extracted_passage")
+            # Stage 5: Downstream deadlines & stale-status reconsideration flag
+            dl_dates = {dl["date"] for dl in res["addedDeadlines"]}
+            self.assertIn("2027-01-15", dl_dates)
+            self.assertIn("2026-12-28", dl_dates)
+            flagged_dockets = {f["docketId"] for f in res["docketStatusFlags"]}
+            self.assertIn("ferc-el26-67-six-rto-large-load-show-cause", flagged_dockets)
 
     def test_secondary_rss_labels_and_agency(self) -> None:
         today_rfc = datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
@@ -462,6 +546,24 @@ class TestMalformedLLMAndGrounding(unittest.TestCase):
         self.assertFalse(out_false["crossMarket"])
         self.assertEqual(out_false["bridgeMechanism"], "")
         self.assertEqual(out_false["bridgeCounterargument"], "")
+
+        # Structurally stripped on secondary RSS/headline-only items even if LLM outputs crossMarket=True
+        rss_cand = RawCandidate(
+            source_id="news:test:1",
+            title="Secondary News Headline About ERCOT",
+            url="https://news.google.com/rss/articles/test123",
+            published_date="2026-12-11",
+            agency="Other",
+            jurisdiction="Texas / ERCOT",
+            raw_text="Secondary News Headline About ERCOT",
+            source_name="News (secondary)",
+            is_secondary_news=True,
+            evidence_depth="headline_only",
+        )
+        out_rss = normalize_llm_output({**base_payload, "crossMarket": True}, rss_cand, self.dockets, self.schema)
+        self.assertFalse(out_rss["crossMarket"])
+        self.assertEqual(out_rss["bridgeMechanism"], "")
+        self.assertEqual(out_rss["bridgeCounterargument"], "")
 
         # Validator catches invalid exposureMatrix lens/docketId and overlong bridgeMechanism
         with tempfile.TemporaryDirectory() as tmp:

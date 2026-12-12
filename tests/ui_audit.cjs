@@ -128,20 +128,22 @@ async function runDesktopAudit(browser) {
     `Nav height=${Math.round(navBox.height)}px; Briefing at y=${Math.round(briefingBox.y)}px (${signalCount} signals, ${milestoneCount} milestones); Dec 17 milestone opened RD27-3 directly`
   );
 
-  // Verify Compact default + per-card expand (including Bridge Analytical Framing box) + Detailed toggle
+  // Verify Compact default + per-card expand (including Bridge Analytical Framing box on Bridge card) + Evidence Depth badge + Detailed toggle
   assert.equal(await page.getAttribute("#density-compact-btn", "aria-pressed"), "true", "Compact view should be default");
-  const firstExpandBtn = page.locator("#view-container .card-expand-btn").first();
-  assert.ok(await firstExpandBtn.isVisible(), "Compact cards should show Details button");
-  await firstExpandBtn.click();
-  assert.equal(await firstExpandBtn.getAttribute("aria-expanded"), "true", "Clicking Details should expand card");
-  const firstBridgeBox = page.locator("#view-container .card").first().locator(".bridge-analysis-box");
+  assert.ok(await page.locator("#view-container .badge-depth-headline_only").first().isVisible(), "Headline-only secondary card should display Evidence Depth badge");
+  const firstBridgeCard = page.locator("#view-container .card:has(.badge-bridge)").first();
+  const bridgeExpandBtn = firstBridgeCard.locator(".card-expand-btn");
+  assert.ok(await bridgeExpandBtn.isVisible(), "Compact Bridge card should show Details button");
+  await bridgeExpandBtn.click();
+  assert.equal(await bridgeExpandBtn.getAttribute("aria-expanded"), "true", "Clicking Details should expand Bridge card");
+  const firstBridgeBox = firstBridgeCard.locator(".bridge-analysis-box");
   assert.ok(await firstBridgeBox.isVisible(), "Expanded Cross-Market Bridge card should render separated Analytical Framing box");
   assert.match((await firstBridgeBox.textContent()) || "", /Analytical Framing/);
   await page.click("#density-detailed-btn");
   assert.equal(await page.getAttribute("#density-detailed-btn", "aria-pressed"), "true");
   assert.equal(await page.locator("#view-container .card-compact").count(), 0, "Detailed view should expand all cards");
   await page.click("#density-compact-btn");
-  pass("Compact / Detailed toggle & Bridge Framing", "Compact default, separated Analytical Framing box on expand, and Detailed toggle work cleanly");
+  pass("Compact / Detailed toggle, Evidence Depth & Bridge Framing", "Compact default, Evidence Depth badge, separated Analytical Framing box on expand, and Detailed toggle work cleanly");
 
   // Open Quick Guide via ? Guide button & verify Goal Presets are at the END
   await page.click("#guide-toggle");
@@ -293,7 +295,7 @@ async function runDesktopAudit(browser) {
   pass("Desktop 6-tab nav, Exposure Matrix v2 & compact Venue Board", "0px table overflow, shareable #exposure?lens= URLs, audience-swapped analysis & expandable venue specs");
 
   // Light Mode & Dark Mode axe-core accessibility audits (with first Bridge card expanded to verify Analytical Framing contrast)
-  await page.locator("#view-container .card-expand-btn").first().click();
+  await page.locator("#view-container .card:has(.badge-bridge) .card-expand-btn").first().click();
   await runAxeCheck(page, "Desktop Light Mode");
   await page.click("#theme-toggle");
   assert.equal(await page.getAttribute("html", "data-theme"), "dark");

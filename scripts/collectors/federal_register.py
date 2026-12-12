@@ -215,8 +215,9 @@ def parse_federal_register_payload(
                             hint_sector=hint_sector,
                             document_type=str(doc.get("type") or "Notice"),
                             docket_hint=docket_str,
-                            document_id=f"FR Doc {doc_num}" if doc_num else "",
+                            document_id=blk["accession"] or (f"FR Doc {doc_num}" if doc_num else ""),
                             comment_deadline=blk["comment_deadline"],
+                            evidence_depth="extracted_passage",
                             extra={
                                 "document_number": doc_num,
                                 "citation": doc.get("citation") or "",
@@ -252,6 +253,7 @@ def parse_federal_register_payload(
                 docket_hint=docket_hint,
                 document_id=f"FR Doc {doc_num}" if doc_num else "",
                 comment_deadline=comment_deadline,
+                evidence_depth="extracted_passage",
                 extra={"document_number": doc_num, "citation": doc.get("citation") or ""},
             )
         )

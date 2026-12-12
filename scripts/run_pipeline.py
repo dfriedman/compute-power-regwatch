@@ -447,6 +447,7 @@ def run_pipeline(
                 "sourceName": "News (secondary)" if cand.is_secondary_news else cand.source_name,
                 "sourceUrl": cand.url,
                 "documentId": cand.document_id,
+                "evidenceDepth": cand.evidence_depth,
                 "sources": [{"url": cand.url, "label": cand.source_name, "documentId": cand.document_id}],
                 "reviewStatus": "needs_review" if cand.is_secondary_news else analysis["reviewStatus"],
                 "verifiedBy": None,

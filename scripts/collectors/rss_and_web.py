@@ -228,6 +228,8 @@ def parse_rss_candidates(
             else source_cfg["agency"]
         )
         doc_type = "News Coverage" if is_secondary else source_cfg.get("documentType", "Press Release")
+        desc = (item.get("description") or "").strip()
+        ev_depth = "rss_excerpt" if (len(desc) >= 80 and desc.lower() != item["title"].strip().lower()) else "headline_only"
         results.append(
             RawCandidate(
                 source_id=f"rss:{source_cfg['id']}:{item['id']}",
@@ -236,11 +238,12 @@ def parse_rss_candidates(
                 published_date=item["published_date"],
                 agency=agency,
                 jurisdiction=source_cfg.get("jurisdiction", "US" if is_secondary else "Federal (US)"),
-                raw_text=item["description"] or item["title"],
+                raw_text=desc or item["title"],
                 source_name=source_cfg.get("sourceName", source_cfg["id"]),
                 hint_sector=source_cfg.get("hintSector", "power"),
                 document_type=doc_type,
                 is_secondary_news=is_secondary,
+                evidence_depth=ev_depth,
             )
         )
     return results
@@ -351,6 +354,7 @@ def parse_ercot_news_html(html: str, base_url: str = "https://www.ercot.com") ->
                 source_name="ERCOT News Releases",
                 hint_sector="power",
                 document_type="Press Release",
+                evidence_depth="headline_only",
             )
         )
     if html.strip() and not results:
@@ -467,6 +471,8 @@ def collect_news_monitor(source_cfg: dict[str, Any], since_days: int = 7) -> tup
             if not item["published_date"]:
                 continue
             resolved_agency = resolve_agency_from_url(item["url"], schema)
+            desc = (item.get("description") or "").strip()
+            ev_depth = "rss_excerpt" if (len(desc) >= 80 and desc.lower() != item["title"].strip().lower()) else "headline_only"
             all_results.append(
                 RawCandidate(
                     source_id=f"news:{q_cfg['id']}:{item['id']}",
@@ -475,11 +481,12 @@ def collect_news_monitor(source_cfg: dict[str, Any], since_days: int = 7) -> tup
                     published_date=item["published_date"],
                     agency=resolved_agency,
                     jurisdiction=q_cfg.get("jurisdiction", "US"),
-                    raw_text=item["description"] or item["title"],
+                    raw_text=desc or item["title"],
                     source_name="News (secondary)",
                     hint_sector=q_cfg.get("hintSector", "power"),
                     document_type="News Coverage",
                     is_secondary_news=True,
+                    evidence_depth=ev_depth,
                 )
             )
     return all_results, query_errors

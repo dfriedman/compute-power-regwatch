@@ -85,6 +85,7 @@
   "sectors": ["compute", "power"],
   "impactLevels": ["high", "medium", "low"],
   "reviewStatuses": ["verified", "ai_generated", "needs_review"],
+  "evidenceDepths": ["full_document", "extracted_passage", "rss_excerpt", "headline_only"],
   "eventStatuses": ["active", "corrected", "retracted"],
   "deadlineStatuses": ["upcoming", "passed", "extended", "cancelled", "completed_early"],
   "dateCertainties": ["hard", "target", "estimated"],

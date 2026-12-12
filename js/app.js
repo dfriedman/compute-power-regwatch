@@ -314,7 +314,7 @@ function populateStatsAndAgencies() {
       const msg = document.createElement("span");
       msg.appendChild(
         document.createTextNode(
-          "Automated regulatory tracker: summaries are drafted by AI from the linked filings and agency notices. Always check the primary source for legal or trading decisions. "
+          "Automated regulatory tracker: summaries are drafted by AI from collected agency filings, Federal Register passages, or RSS excerpts. Always check the primary source for legal or trading decisions. "
         )
       );
       const howLink = document.createElement("a");

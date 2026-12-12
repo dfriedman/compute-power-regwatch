@@ -9,23 +9,23 @@
       "updatedAt": "2026-12-12",
       "firstSeen": "2026-12-12T04:53:57Z",
       "ingestedAt": "2026-12-12T04:53:57Z",
-      "status": "active",
+      "status": "corrected",
       "agency": "Other",
       "jurisdiction": "Texas / ERCOT",
       "sector": "power",
-      "crossMarket": true,
+      "crossMarket": false,
       "eventType": "News Coverage",
-      "impact": "high",
-      "summary": "Blockspace Media reported that the ERCOT Batch Zero audit has cleared 180 GW of large load projects. The audit action marks a significant milestone for large-scale data center and compute infrastructure planning within the ERCOT grid.",
+      "impact": "low",
+      "summary": "Secondary headline coverage from Blockspace Media reports 180 GW of ERCOT Batch Zero large-load projects cleared, whereas ERCOT's Dec 10 official release reports 234 of 252 projects totaling 155.6 GW advancing into January 2027 Batch Zero studies. The scope difference between the two figures is not resolved in the RSS headline.",
       "keyTakeaways": [
-        "ERCOT completed the Batch Zero audit for large load projects.",
-        "A total of 180 GW of large load projects were cleared.",
-        "Reported by Blockspace Media on December 11, 2026."
+        "Secondary coverage cites 180 GW cleared, compared with 155.6 GW advancing into Batch Zero studies in ERCOT's Dec 10 release — scope reconciliation remains unresolved.",
+        "Captured from a secondary news RSS headline only (insufficient evidence for an independent cross-market conclusion)."
       ],
-      "whyItMatters": "The audit clearance changed the active intertie pipeline volume to 180 GW, while final transmission allocation rules and local grid reliability constraints remain unresolved.",
+      "whyItMatters": "Secondary coverage reports 180 GW cleared while the tracked ERCOT release reports 155.6 GW advancing into studies—the difference in scope remains unresolved, and eligibility clearance does not establish an energization date, upgrade-cost allocation, or deliverable compute capacity.",
       "sourceName": "News (secondary)",
       "sourceUrl": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNcUVfMzNiTVhLQldWU2dPaUZ6VEZET3VKR0FqRERPeDNGak5RSzZvWlhwMmFucmV6US0zbi1xaVowc25GZ252cklwZHo5LVYyeEZxUkI1VXQzUlFCaTNZVVpHaVFWcmZFeW43aHNLRWVjbjV5bmU2NnYxMHRtODRMNkJqZlZ5RjdaS25LMTNxR3JVQXYyMGc?oc=5",
       "documentId": "",
+      "evidenceDepth": "headline_only",
       "sources": [
         {
           "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNcUVfMzNiTVhLQldWU2dPaUZ6VEZET3VKR0FqRERPeDNGak5RSzZvWlhwMmFucmV6US0zbi1xaVowc25GZ252cklwZHo5LVYyeEZxUkI1VXQzUlFCaTNZVVpHaVFWcmZFeW43aHNLRWVjbjV5bmU2NnYxMHRtODRMNkJqZlZ5RjdaS25LMTNxR3JVQXYyMGc?oc=5",
@@ -43,9 +43,7 @@
         "batch-zero",
         "audit",
         "texas"
-      ],
-      "bridgeMechanism": "If 180 GW of cleared large load projects rapidly interconnect in ERCOT, localized transmission upgrade costs and nodal scarcity pricing will spike, directly altering the carrying costs and valuation metrics of compute infrastructure financed in derivatives markets.",
-      "bridgeCounterargument": "Uncertain curtailment enforcement and future transmission congestion rights allocations may shift financial losses entirely to project developers rather than compute tenants, blunting the direct transmission to derivative pricing models."
+      ]
     },
     {
       "id": "evt-2026-12-10-tx-ercot-audit-scheduled",
@@ -702,12 +700,13 @@
         "70% collateral exemption ($450k/MVA) applies to BBB-/Baa3 credit, qualifying Parental Guaranty, or >10x quarterly-certified liquidity — directly separating investment-grade hyperscalers from non-investment-grade neoclouds.",
         "Section XXVII.D.4 lets Dominion demand alternative full collateral after a Material Adverse Change (including a credit downgrade), with disconnection under XXVII.D.5 and nominal remaining-minimums exit fees under XXVII.E.4."
       ],
-      "whyItMatters": "Imposes a credit-differentiated $1.5M/MVA utility collateral regime (70% lower for BBB-/Baa3 or parent-backed tenants) plus MAC downgrade triggers across Dominion's Northern Virginia footprint starting Jan 1, 2027, leaving actual liquidity impact dependent on individual ESA credit support.",
-      "bridgeMechanism": "Requiring $1.5M/MVA collateral with a 70% investment-grade/parental-guaranty exemption widens the financing gap between hyperscalers and independent GPU operators—and creates correlated liquidity risk if falling GPU rental revenues trigger a credit downgrade and MAC collateral call.",
-      "bridgeCounterargument": "Collateral need not be cash (qualifying guaranties, A-/A3 LOCs, and surety bonds are accepted) and steps down 1/14 per year; campuses leased to investment-grade cloud tenants with parental guarantees capture the 70% reduction and shift risk to the tenant.",
+      "whyItMatters": "Imposes a credit-differentiated $1.5M/MVA collateral regime ($450k/MVA if the utility customer qualifies for the 70% exemption via BBB-/Baa3 rating, ultimate-parent/affiliate Parental Guaranty, or >10x liquidity) plus MAC triggers in Dominion territory starting Jan 1, 2027, leaving actual exposure dependent on ESA obligor and credit support.",
+      "bridgeMechanism": "Section XXVII.D differentiates utility collateral ($450k/MVA vs. $1.5M/MVA) by customer credit, qualifying parental/affiliate guaranty, or liquidity—widening financing gaps for non-exempt independent GPU operators and creating replacement-collateral risk under a MAC downgrade even if rental prices are stable.",
+      "bridgeCounterargument": "Collateral need not be cash (Parental Guaranty, A-/A3 LOC, or surety bond) and steps down 1/14 per year; an unaffiliated investment-grade tenant does not automatically qualify the utility customer for the 70% exemption unless the ESA obligor or an eligible parent/affiliate meets Section XXVII.D.",
       "sourceName": "Virginia SCC (Accepted Tariff Filing)",
       "sourceUrl": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF",
       "documentId": "261030057",
+      "evidenceDepth": "full_document",
       "sources": [
         {
           "url": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF",
@@ -964,6 +963,7 @@
       "sourceName": "Texas Register (16 TAC §25.194)",
       "sourceUrl": "https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html",
       "documentId": "16 TAC §25.194",
+      "evidenceDepth": "full_document",
       "sources": [
         {
           "url": "https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html",

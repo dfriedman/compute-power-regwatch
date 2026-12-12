@@ -5,28 +5,8 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Developments explicitly connecting compute pricing, derivatives, or capacity to power-market regulation.</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 12 Dec 2026 13:55:20 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 12 Dec 2026 14:32:32 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/bridge.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>[Other] ERCOT Batch Zero audit clears 180 GW of large load projects - Blockspace Media</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ercot-llwg-pgrr145-batch-zero</link>
-      <guid isPermaLink="false">evt-2026-12-11-other-ercot-batch-zero-audit-clears-180-gw</guid>
-      <pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>Blockspace Media reported that the ERCOT Batch Zero audit has cleared 180 GW of large load projects. The audit action marks a significant milestone for large-scale data center and compute infrastructure planning within the ERCOT grid.
-
-Key Takeaways:
-- ERCOT completed the Batch Zero audit for large load projects.
-- A total of 180 GW of large load projects were cleared.
-- Reported by Blockspace Media on December 11, 2026.
-
-Why It Matters: The audit clearance changed the active intertie pipeline volume to 180 GW, while final transmission allocation rules and local grid reliability constraints remain unresolved.
-
-Status: Automated summary
-Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMilgFBVV95cUxNcUVfMzNiTVhLQldWU2dPaUZ6VEZET3VKR0FqRERPeDNGak5RSzZvWlhwMmFucmV6US0zbi1xaVowc25GZ252cklwZHo5LVYyeEZxUkI1VXQzUlFCaTNZVVpHaVFWcmZFeW43aHNLRWVjbjV5bmU2NnYxMHRtODRMNkJqZlZ5RjdaS25LMTNxR3JVQXYyMGc?oc=5
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
     <item>
       <title>[ERCOT] ERCOT Publishes Data Center Impact Report and Batch Zero Eligibility Audit (234 of 252 Cleared)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/tx-exec-data-center-audit-tceq</link>
@@ -161,7 +141,7 @@ Key Takeaways:
 - 70% collateral exemption ($450k/MVA) applies to BBB-/Baa3 credit, qualifying Parental Guaranty, or &gt;10x quarterly-certified liquidity — directly separating investment-grade hyperscalers from non-investment-grade neoclouds.
 - Section XXVII.D.4 lets Dominion demand alternative full collateral after a Material Adverse Change (including a credit downgrade), with disconnection under XXVII.D.5 and nominal remaining-minimums exit fees under XXVII.E.4.
 
-Why It Matters: Imposes a credit-differentiated $1.5M/MVA utility collateral regime (70% lower for BBB-/Baa3 or parent-backed tenants) plus MAC downgrade triggers across Dominion's Northern Virginia footprint starting Jan 1, 2027, leaving actual liquidity impact dependent on individual ESA credit support.
+Why It Matters: Imposes a credit-differentiated $1.5M/MVA collateral regime ($450k/MVA if the utility customer qualifies for the 70% exemption via BBB-/Baa3 rating, ultimate-parent/affiliate Parental Guaranty, or &gt;10x liquidity) plus MAC triggers in Dominion territory starting Jan 1, 2027, leaving actual exposure dependent on ESA obligor and credit support.
 
 Status: Automated summary
 Source (Virginia SCC (Accepted Tariff Filing)): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF

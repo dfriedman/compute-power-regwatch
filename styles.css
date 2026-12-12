@@ -3051,3 +3051,24 @@ table.matrix-table.venue-table {
     text-align: left;
   }
 }
+
+/* Evidence depth pills (distinct from publisher provenance) */
+.badge-depth {
+  background: transparent;
+  color: var(--text-soft);
+  border: 1px dashed var(--border-strong);
+  font-weight: 500;
+}
+
+.badge-depth-full_document {
+  border-style: solid;
+  border-color: var(--verified);
+  color: var(--verified);
+  background: var(--verified-bg);
+}
+
+.badge-depth-headline_only {
+  border-color: var(--amber);
+  color: var(--amber);
+  background: var(--amber-bg);
+}

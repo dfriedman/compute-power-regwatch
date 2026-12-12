@@ -3,6 +3,20 @@
   "entries": [
     {
       "date": "2026-12-12",
+      "recordId": "evt-2026-12-11-other-ercot-batch-zero-audit-clears-180-gw",
+      "changeType": "corrected",
+      "description": "Removed unsupported Cross-Market Bridge text ('compute infrastructure financed in derivatives markets') from Dec 11 Blockspace Media secondary coverage and replaced its summary with an explicit scope-reconciliation note (180 GW secondary headline vs. 155.6 GW advancing in ERCOT's Dec 10 release). Added evidenceDepth tracking (Full document, Extracted passage, RSS excerpt, Headline only) separately from publisher provenance, updated methodology disclosures, provided tracked docket summaries to Gemini for numeric reconciliation, and structurally blocked RSS/headline-only secondary items from auto-publishing Cross-Market Bridge claims.",
+      "previousWording": "Tagged Cross-Market Bridge with unsupported derivatives-financing language and adopted 180 GW without reconciling ERCOT's 155.6 GW release."
+    },
+    {
+      "date": "2026-12-12",
+      "recordId": "exposure-matrix-precision-round3",
+      "changeType": "corrected",
+      "description": "Tightened Exposure Matrix analytical precision: clarified Virginia Section XXVII.D's 70% collateral exemption ($450k/MVA vs. $1.5M/MVA) depends on the utility customer's credit, qualifying ultimate-parent/affiliate Parental Guaranty, or >10x liquidity (not an unaffiliated tenant's rating alone); qualified Ohio contractual risk transfer and relabeled 'Ultimate bearer' as 'Potential downstream bearer (contract-dependent)'; replaced ambiguous 'Utilization: Higher' with 'Break-even util.' and 'Available hours'; clarified shock direction for hedge-related liquidity stress; and expanded the PJM blind replay unit test to verify all 5 pipeline stages (collector retrieval, blind parsing/retention, pipeline publication, EL26-67 linkage, and deadline + status-flag updates).",
+      "previousWording": "Implied investment-grade tenants automatically capture Dominion's 70% exemption, used ambiguous 'Utilization: Higher' labels, and did not specify shock direction for short-hedge liquidity stress."
+    },
+    {
+      "date": "2026-12-12",
       "recordId": "exposure-matrix-v2-and-venue-board",
       "changeType": "added",
       "description": "Promoted the Compute Market Exposure Matrix to a standalone top-level tab (#exposure) in a clean 6-tab single-row navigation bar with shareable audience URLs (#exposure?lens=lender|neocloud|derivatives). Separated Regulatory Certainty from Analytical Confidence, added a Risk Owner column (initial obligor -> ultimate risk bearer), added audience-specific row analysis that updates dynamically per lens, tightened post-hedge risk taxonomy (Price basis, Volume, Availability, Timing, Counterparty, Liquidity), and redesigned the Compute Venue Board into a compact 5-column table with expandable spec drawers to eliminate desktop horizontal overflow.",

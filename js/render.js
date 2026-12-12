@@ -70,6 +70,34 @@ export function reviewBadge(record, url = "", schema = null) {
   return b;
 }
 
+const EVIDENCE_DEPTH_META = {
+  full_document: {
+    label: "Full document",
+    title: "Evidence depth: verified directly against the full primary filing or codified rule text.",
+  },
+  extracted_passage: {
+    label: "Extracted passage",
+    title: "Evidence depth: summarized from an extracted Federal Register notice block, abstract, or official filing table row.",
+  },
+  rss_excerpt: {
+    label: "RSS excerpt",
+    title: "Evidence depth: summarized from an RSS feed description excerpt rather than the full linked article.",
+  },
+  headline_only: {
+    label: "Headline only",
+    title: "Evidence depth: captured from a feed headline and metadata only — open the linked source for full context.",
+  },
+};
+
+function evidenceDepthBadge(record) {
+  const depth = record && record.evidenceDepth;
+  if (!depth || !EVIDENCE_DEPTH_META[depth]) return null;
+  const info = EVIDENCE_DEPTH_META[depth];
+  const b = el("span", `badge badge-depth badge-depth-${depth}`, info.label);
+  b.title = info.title;
+  return b;
+}
+
 /**
  * R0-6: Honest source link labelling using sourceName (fallback "Source").
  */
@@ -362,6 +390,8 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
       links.appendChild(dLink);
     }
     links.appendChild(reviewBadge(ev, ev.sourceUrl, schema));
+    const depthBadge = evidenceDepthBadge(ev);
+    if (depthBadge) links.appendChild(depthBadge);
     links.appendChild(buildSourceLinkGroup(ev.sourceUrl, ev.sourceName, ev.documentId, schema));
     footer.appendChild(links);
 
@@ -788,7 +818,7 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
   const exposurePillClass = (val) => {
     const low = (val || "").toLowerCase();
     if (!low || low === "—") return "exp-none";
-    if (low === "higher") return "exp-higher";
+    if (low === "higher" || low === "lower") return "exp-higher";
     if (low.includes("shorter")) return "exp-favorable";
     return "exp-neutral";
   };
@@ -855,7 +885,7 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
       }
       if (row.ultimateRiskBearer) {
         const ultDiv = el("div", "exp-owner-line exp-owner-ultimate");
-        ultDiv.appendChild(el("span", "exp-owner-kicker", "Ultimate bearer: "));
+        ultDiv.appendChild(el("span", "exp-owner-kicker", "Potential downstream bearer (contract-dependent): "));
         ultDiv.appendChild(document.createTextNode(row.ultimateRiskBearer));
         ownerBox.appendChild(ultDiv);
       }
@@ -870,7 +900,8 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
         ["Capital", row.capitalReq],
         ["Power speed", row.timeToPower],
         ["Fixed costs", row.fixedCosts],
-        ["Utilization", row.utilizationRisk],
+        ["Break-even util.", row.breakEvenUtilization],
+        ["Available hours", row.availableHours],
       ];
       let hasAnySig = false;
       for (const [label, val] of dims) {
@@ -1215,7 +1246,7 @@ export function renderAboutView(
     el(
       "p",
       "",
-      "An automated GitHub Actions pipeline polls official federal APIs (Federal Register for CFTC, FERC, and DOE; Regulations.gov), CFTC DCM Product Filings and CFTC RSS feeds, PJM Inside Lines, ERCOT News Releases, PUCT News Releases, ISO Newswire, and secondary news searches daily at 12:00 UTC (7:00 AM EST / 8:00 AM EDT). Summaries are drafted automatically by Google Gemini from the linked source documents; always check the primary filing for legal or trading decisions."
+      "An automated GitHub Actions pipeline polls official federal APIs (Federal Register for CFTC, FERC, and DOE; Regulations.gov), CFTC DCM Product Filings and CFTC RSS feeds, PJM Inside Lines, ERCOT News Releases, PUCT News Releases, ISO Newswire, and secondary energy-trade RSS / news feeds daily at 12:00 UTC (7:00 AM EST / 8:00 AM EDT). Automated summaries are drafted by Google Gemini from the collected source text (an official filing, extracted Federal Register passage, RSS excerpt, or headline—not always the full linked article); always verify against the primary filing for legal or trading decisions."
     )
   );
   methCard.appendChild(
@@ -1288,13 +1319,23 @@ export function renderAboutView(
 
   const rubricHead = el("p", "");
   rubricHead.style.marginTop = "0.75rem";
-  rubricHead.appendChild(el("strong", "", "Impact levels: "));
+  rubricHead.appendChild(el("strong", "", "Evidence depth (shown separately from publisher): "));
   rubricHead.appendChild(
+    document.createTextNode(
+      "Full document = verified directly against the full filing or codified rule; Extracted passage = parsed from a Federal Register filing block, abstract, or official filing table; RSS excerpt = summarized from a feed description snippet; Headline only = captured from headline/metadata only (secondary RSS/headline entries cannot auto-publish Cross-Market Bridge claims)."
+    )
+  );
+  provCard.appendChild(rubricHead);
+
+  const impactHead = el("p", "");
+  impactHead.style.marginTop = "0.55rem";
+  impactHead.appendChild(el("strong", "", "Impact levels: "));
+  impactHead.appendChild(
     document.createTextNode(
       "High = binding orders, major tariff/rate-class approvals, new federal reliability standards, capacity auction results, or active CFTC product reviews; Medium = open investigations, model-tariff guidance, stakeholder filings, or exchange notices; Low = procedural orders, early policy statements, or background milestones."
     )
   );
-  provCard.appendChild(rubricHead);
+  provCard.appendChild(impactHead);
   grid.appendChild(provCard);
 
   // Data & API
