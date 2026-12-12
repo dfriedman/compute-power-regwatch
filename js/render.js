@@ -971,6 +971,9 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
  */
 export function renderMatrixView(matrixData, docketsById, schema) {
   const frag = document.createDocumentFragment();
+  const provenanceStamp = matrixData.lastManualReview
+    ? `Reviewed ${matrixData.lastManualReview}`
+    : `Auto-compiled ${matrixData.autoCompiledAt || "recently"}`;
 
   const crossBanner = el("div", "matrix-promo-bar");
   const promoText = el("span", "", "Looking for directional market impact by Lender, Neocloud, or Derivatives lens?");
