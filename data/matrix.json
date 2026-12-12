@@ -87,17 +87,17 @@
   "exposureMatrix": [
     {
       "id": "exp-tx-sb6-security",
-      "development": "Texas SB 6 Financial Security (PUCT 58481)",
+      "development": "Texas SB 6 Financial Security (PUCT 58481 / 16 TAC \u00a725.194)",
       "docketId": "puct-58481-ercot-large-load-sb6",
       "capitalReq": "Higher",
       "timeToPower": "Uncertain",
-      "fixedCosts": "—",
+      "fixedCosts": "Potentially higher",
       "utilizationRisk": "—",
       "hedgeBasisRisk": "—",
       "lenses": ["lender", "neocloud"],
       "confidence": "High",
-      "rationale": "$50,000/MW upfront financial security ($5M per 100 MW) plus a 24-month energization trigger raises early-stage development capital at risk while screening unbacked queue requests.",
-      "counterargument": "Modest relative to hyperscale AI campus CapEx (~$10M+/MW), so impact falls mainly on under-capitalized early-stage developers."
+      "rationale": "Intermediate security is $50,000/MW, but SLLIA execution requires the greater of $50,000/MW or allocated system upgrade costs (plus potential \u00a725.193 minimum-billing security and 100% cash CIAC), with a 20% deduction on withdrawal or 24-month energization misses.",
+      "counterargument": "While the $50k/MW baseline is modest relative to hyperscale CapEx (~$10M+/MW), site-specific allocated upgrade costs can multiply required SLLIA security several-fold; investment-grade guaranties (BBB-/Baa3) reduce cash drag."
     },
     {
       "id": "exp-oh-aep-schedule-dct",
@@ -115,17 +115,17 @@
     },
     {
       "id": "exp-va-dominion-gs5",
-      "development": "Virginia Dominion GS-5 Class (PUR-2025-00058)",
+      "development": "Virginia Dominion GS-5 & Section XXVII (PUR-2025-00058)",
       "docketId": "va-scc-pur-2025-00058-dominion-gs5",
-      "capitalReq": "—",
+      "capitalReq": "Higher",
       "timeToPower": "—",
       "fixedCosts": "Higher",
       "utilizationRisk": "Higher",
       "hedgeBasisRisk": "Indirect",
       "lenses": ["lender", "neocloud", "derivatives"],
       "confidence": "High",
-      "rationale": "14-year contracts with 85% T&D and 60% generation minimums (effective Jan 1, 2027) extend fixed power commitments across multiple GPU depreciation cycles.",
-      "counterargument": "Pass-through leases to investment-grade cloud tenants shift utilization exposure away from project-level financing."
+      "rationale": "Section XXVII.D mandates $1.5M/MVA collateral ($150M per 100 MVA) on new/incremental ESAs signed on or after Jan 1, 2027 (70% exempt for BBB-/Baa3, Parental Guaranty, or >10x liquidity), plus MAC downgrade replacement triggers, 14-year 85% T&D / 60% generation minimums, and nominal remaining-minimums exit fees.",
+      "counterargument": "Collateral can be satisfied via parental guaranty, A-/A3 bank LOC, or surety bond and releases 1/14 annually; campuses backed by investment-grade hyperscale tenants qualify for the 70% reduction, concentrating liquidity stress on independent neoclouds."
     },
     {
       "id": "exp-oh-puco-curtailment",
@@ -202,19 +202,19 @@
     {
       "jurisdiction": "Texas (ERCOT)",
       "regulator": "PUCT",
-      "docket": "Project No. 58481 (SB 6)",
+      "docket": "Project No. 58481 (SB 6 / 16 TAC \u00a725.194)",
       "thresholdMw": "75 MW+",
-      "minimumDemand": "$100k flat study fee + $50k/MW financial security on contracted peak",
-      "curtailmentColocation": "24-month energization trigger; intermediate agreement then SLLIA",
+      "minimumDemand": "$100k study fee + $50k/MW intermediate security; at SLLIA: max($50k/MW, allocated system upgrade costs) + potential \u00a725.193 min-billing security + 100% cash CIAC",
+      "curtailmentColocation": "24-month energization trigger; 20% security deduction on withdrawal or non-utilization; staged 20% return; forfeiture for non-compliance",
       "status": "Final Rule Adopted",
       "statusCategory": "adopted",
-      "lastChange": "2026-09-18",
+      "lastChange": "2026-10-02",
       "trackForCompute": true,
       "reviewStatus": "needs_review",
       "docketId": "puct-58481-ercot-large-load-sb6",
-      "documentId": "",
-      "sourceName": "White & Case",
-      "sourceUrl": "https://www.whitecase.com/insight-alert/puct-sets-financial-commitments-data-center-interconnection-governor-pauses-permit"
+      "documentId": "16 TAC \u00a725.194",
+      "sourceName": "Texas Register (16 TAC \u00a725.194)",
+      "sourceUrl": "https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html"
     },
     {
       "jurisdiction": "PJM Footprint (Federal)",
@@ -234,21 +234,21 @@
       "sourceUrl": "https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1"
     },
     {
-      "jurisdiction": "Virginia — GS-5 (PJM)",
+      "jurisdiction": "Virginia — GS-5 & Sec. XXVII (PJM)",
       "regulator": "VA SCC",
       "docket": "PUR-2025-00058",
-      "thresholdMw": "25 MW+ (GS-5)",
-      "minimumDemand": "85% T&D demand & 60% generation demand minimums; 14-year contracts",
-      "curtailmentColocation": "Final order Nov 25, 2025; effective Jan 1, 2027",
-      "status": "Final Order",
+      "thresholdMw": "GS-5: 25 MW+ & >=75% LF; Sec. XXVII: all 25 MW+ (8 schedules)",
+      "minimumDemand": "85% T&D & 60% generation minimums; 14-yr term (<=4-yr ramp); $1.5M/MVA collateral on new/incremental ESAs (70% exempt w/ BBB-/Baa3, Parental Guaranty, or >10x liquidity; 1/14 annual release)",
+      "curtailmentColocation": "MAC downgrade trigger (full collateral replacement or disconnection); 20% 1-time reduction on 36-mo notice; exit fee = nominal remaining minimums; eff. Jan 1, 2027",
+      "status": "Tariff Accepted",
       "statusCategory": "adopted",
-      "lastChange": "2025-11-25",
+      "lastChange": "2026-10-14",
       "trackForCompute": true,
       "reviewStatus": "needs_review",
       "docketId": "va-scc-pur-2025-00058-dominion-gs5",
-      "documentId": "",
-      "sourceName": "Virginia SCC",
-      "sourceUrl": "https://scc.virginia.gov/pages/Case-Information"
+      "documentId": "261030057",
+      "sourceName": "Virginia SCC (Accepted Tariff Filing)",
+      "sourceUrl": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF"
     },
     {
       "jurisdiction": "Virginia — Rider T-1 (PJM)",

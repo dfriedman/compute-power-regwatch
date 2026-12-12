@@ -68,8 +68,8 @@
         "The Data Center State and Community Impact Report analyzes nearly 56,000 data points from developers of 400+ data centers and crypto-mining facilities (power, water, financial support, foreign ownership, and local impacts).",
         "ERCOT will discuss both reports at the PUCT open meeting on Dec 17, 2026 and resume the Batch Zero study in January 2027."
       ],
-      "whyItMatters": "Pruned ~6.7% of submitted Batch Zero demand (18 projects, ~11.2 GW) while advancing 155.6 GW into January 2027 studies\u2014leaving actual energization schedules, infrastructure costs, and AI vs. crypto composition unresolved.",
-      "bridgeMechanism": "Eligibility screening filters unbacked Texas load requests and informs realistic US compute supply growth\u2014affecting forward expectations for long-dated GPU rental pricing.",
+      "whyItMatters": "Pruned ~6.7% of submitted Batch Zero demand (18 projects, ~11.2 GW) while advancing 155.6 GW into January 2027 studies—leaving actual energization schedules, infrastructure costs, and AI vs. crypto composition unresolved.",
+      "bridgeMechanism": "Eligibility screening filters unbacked Texas load requests and informs realistic US compute supply growth—affecting forward expectations for long-dated GPU rental pricing.",
       "bridgeCounterargument": "Batch Zero eligibility does not guarantee energization: projects still face transmission buildouts, financial security, and commercial contracting, and the 155.6 GW pool mixes AI data centers with crypto mining and other large loads.",
       "sourceName": "ERCOT News Releases",
       "sourceUrl": "https://www.ercot.com/news/release/12102026-ercot-publishes-data",
@@ -266,7 +266,7 @@
         "Schedules a stakeholder meeting on Jan 7, 2027."
       ],
       "whyItMatters": "Raises the prospect of mandatory curtailment rules for Ohio data centers, leaving frequency, notice periods, compensation, and exemptions unresolved ahead of the Jan 7, 2027 stakeholder meeting.",
-      "bridgeMechanism": "Mandatory curtailment introduces operational availability risk: a facility curtailed during tight grid or pricing periods could lose billable GPU-hours while a short GPU futures hedge loses money\u2014creating wrong-way basis risk against an uninterrupted compute index.",
+      "bridgeMechanism": "Mandatory curtailment introduces operational availability risk: a facility curtailed during tight grid or pricing periods could lose billable GPU-hours while a short GPU futures hedge loses money—creating wrong-way basis risk against an uninterrupted compute index.",
       "bridgeCounterargument": "The inquiry is early-stage and establishes no binding curtailment obligations yet; actual hedge basis risk depends on final curtailment exemptions, backup-generation rules, customer SLA carve-outs, and hedging structure.",
       "sourceName": "PUCO Bulletin",
       "sourceUrl": "https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c",
@@ -307,7 +307,7 @@
       "summary": "On Nov 25, 2026, Polymarket debuted a compute forward-curve page (polymarket.com/tech/compute) displaying implied curves across Ornn H100, B200, and B300 GPU indexes. Separately, QCX LLC d/b/a Polymarket US self-certified $1.00 binary event contracts (100% collateralized, threshold/range payout on daily Ornn indexes) with the CFTC on Aug 20, 2026 (ptc08202618957) covering H100 SXM, H200, A100 SXM4, RTX 5090, B200, and Token Price Indexes (omitting B300).",
       "keyTakeaways": [
         "QCX filing ptc08202618957 covers $1.00 binary event contracts (100% margin), NOT linear monthly-settled futures like NYMEX (730 GPU-hrs) or ICE (calendar-month hours).",
-        "Enumerated eligible GPU series in the Aug 20 US DCM filing omit B300; Nov 25 B300 curve displays appear on Polymarket's international site (polymarket.com) \u2014 verify US DCM (polymarket.us) product scope separately."
+        "Enumerated eligible GPU series in the Aug 20 US DCM filing omit B300; Nov 25 B300 curve displays appear on Polymarket's international site (polymarket.com) — verify US DCM (polymarket.us) product scope separately."
       ],
       "whyItMatters": "Introduces live implied GPU forward pricing via binary event contracts while distinguishing binary US DCM event certifications from linear futures pending CFTC review at NYMEX and ICE.",
       "sourceName": "CFTC Filing (ptc08202618957)",
@@ -362,7 +362,7 @@
         "Includes related facility connection updates (FAC-001-5 and FAC-002-5) and requests expedited FERC action.",
         "FERC's Federal Register notice (FR Doc. 2026-23672, published Nov 20, 2026) sets a 5:00 p.m. ET Dec 17, 2026 public comment deadline."
       ],
-      "whyItMatters": "For the first time, qualifying AI data centers and computational load operators would be directly subject to mandatory federal bulk-power reliability standards\u2014with FERC comments closing Dec 17, 2026.",
+      "whyItMatters": "For the first time, qualifying AI data centers and computational load operators would be directly subject to mandatory federal bulk-power reliability standards—with FERC comments closing Dec 17, 2026.",
       "bridgeMechanism": "Mandatory bulk-grid reliability standards (CLO-001 to CLO-003) for 50 MW+ computational loads raise electrical-design CapEx and compliance timelines, widening cost dispersion between compliant and non-compliant AI campuses.",
       "bridgeCounterargument": "Uniform federal ride-through and modeling rules could reduce utility interconnection friction over time, and major hyperscalers already design many campuses to comparable electrical standards.",
       "sourceName": "Federal Register (FR Doc. 2026-23672)",
@@ -371,7 +371,7 @@
       "sources": [
         {
           "url": "https://www.federalregister.gov/documents/2026/11/20/2026-23672/combined-notice-of-filings-1",
-          "label": "Federal Register \u2014 FERC Notice of Filing (RD27-3-000, Nov 20, 2026)",
+          "label": "Federal Register — FERC Notice of Filing (RD27-3-000, Nov 20, 2026)",
           "documentId": "20261117-5143"
         }
       ],
@@ -457,11 +457,11 @@
       "summary": "On Nov 16, 2026, PJM submitted FPA Section 205 Tariff revisions in Docket No. ER27-531-000 (Accession 20261116-5340; FR Doc. 2026-23765) proposing a Fast Energization Process and new transmission services for large and co-located loads in response to EL26-67 and partial compliance with EL25-49 (also moving to withdraw ER26-1479-002). PJM requested a Mar 16, 2027 effective date for parts; FERC set a Jan 15, 2027 (5:00 p.m. ET) comment deadline.",
       "keyTakeaways": [
         "Keystone filing of PJM's three-docket Nov 16 package (alongside ER27-522 operational requirements and PJM TOs' ER27-520 cost allocation).",
-        "Under FERC's Sep 21 order (196 FERC \u00b6 61,214 at P 5), timely Section 205 filings suspend filing respondents' EL26-67 show-cause response obligations while holding EL26-67 in abeyance.",
+        "Under FERC's Sep 21 order (196 FERC ¶ 61,214 at P 5), timely Section 205 filings suspend filing respondents' EL26-67 show-cause response obligations while holding EL26-67 in abeyance.",
         "Public comments on ER27-531-000 are due Jan 15, 2027 at 5:00 p.m. ET."
       ],
       "whyItMatters": "Shifts PJM's large-load and co-location rulemaking into live Section 205 tariff proposals governing interconnection speed and transmission service across the largest US data-center power market.",
-      "bridgeMechanism": "Fast-energization pathways and flexible or co-located transmission services govern how quickly new Mid-Atlantic GPU capacity reaches market\u2014directly affecting regional compute supply elasticity and siting economics.",
+      "bridgeMechanism": "Fast-energization pathways and flexible or co-located transmission services govern how quickly new Mid-Atlantic GPU capacity reaches market—directly affecting regional compute supply elasticity and siting economics.",
       "bridgeCounterargument": "Faster energization tiers may require curtailment or behind-the-meter generation commitments that trade shorter time-to-power for higher operating complexity or availability risk.",
       "sourceName": "Federal Register (FR Doc. 2026-23765)",
       "sourceUrl": "https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1",
@@ -564,7 +564,7 @@
         "Voluntary extension runs through Jan 8, 2027, ending earlier if a comparable contract is self-certified, approved, or listed elsewhere.",
         "Follows CFTC's Sep 21, 2026 letter issuing a 45-day extension to Nov 9 for novel or complex issues."
       ],
-      "whyItMatters": "Sets Jan 8, 2027 as the CFTC Regulation 40.3 review deadline for NYMEX's proposed GPU rental index futures\u2014subject to early termination if a comparable contract is listed elsewhere.",
+      "whyItMatters": "Sets Jan 8, 2027 as the CFTC Regulation 40.3 review deadline for NYMEX's proposed GPU rental index futures—subject to early termination if a comparable contract is listed elsewhere.",
       "bridgeMechanism": "Regulated linear GPU rental futures (730 GPU-hours) would give lenders, neoclouds, and hyperscalers a direct instrument to transfer GPU revenue risk created by multi-year utility minimum-demand obligations.",
       "bridgeCounterargument": "Listing approval does not guarantee liquidity or hedge effectiveness: basis risk between spot Silicon Data benchmarks, bespoke GPU cluster configurations, and multi-year take-or-pay power contracts remains untested.",
       "sourceName": "CFTC Voluntary Extension Letter",
@@ -679,6 +679,52 @@
         "compute-futures",
         "benchmarks",
         "rfc"
+      ]
+    },
+    {
+      "id": "evt-2026-10-14-va-scc-dominion-gs5-tariff-accepted",
+      "docketId": "va-scc-pur-2025-00058-dominion-gs5",
+      "title": "Virginia SCC Accepts Dominion Section XXVII ($1.5M/MVA Collateral) & Schedule GS-5 Tariff Sheets (PUR-2025-00058)",
+      "publishedDate": "2026-10-14",
+      "updatedAt": "2026-12-12",
+      "firstSeen": "2026-12-12T00:00:00Z",
+      "ingestedAt": "2026-12-12T00:00:00Z",
+      "status": "active",
+      "agency": "VA SCC",
+      "jurisdiction": "Virginia (PJM)",
+      "sector": "power",
+      "crossMarket": true,
+      "eventType": "Agency Notice",
+      "impact": "high",
+      "summary": "On Oct 14, 2026, the Virginia SCC Division of Public Utility Regulation accepted Dominion Energy Virginia's Oct 5 compliance tariff sheets (effective Jan 1, 2027) establishing Rate Schedule GS-5 (>=25 MW demand and >=75% load factor, with narrow manufacturing/industrial opt-outs) and broader Section XXVII Special Terms for all >=25 MW High Load Customers across eight schedules. Section XXVII.D mandates $1.5 million per MVA of contracted capacity in collateral for new or incremental ESAs signed on or after Jan 1, 2027, with a 70% exemption for customers maintaining BBB-/Baa3 credit ratings, a qualifying Parental Guaranty, or >10x liquidity, alongside a Material Adverse Change replacement trigger and nominal remaining-minimums exit fees.",
+      "keyTakeaways": [
+        "Section XXVII.D requires $1.5M/MVA collateral ($150M per 100 MVA; $750M per 500 MVA) via Parental Guaranty, A-/A3 bank LOC, AM Best Excellent/Superior surety bond, or cash, releasing 1/14 annually over the 14-year term.",
+        "70% collateral exemption ($450k/MVA) applies to BBB-/Baa3 credit, qualifying Parental Guaranty, or >10x quarterly-certified liquidity — directly separating investment-grade hyperscalers from non-investment-grade neoclouds.",
+        "Section XXVII.D.4 lets Dominion demand alternative full collateral after a Material Adverse Change (including a credit downgrade), with disconnection under XXVII.D.5 and nominal remaining-minimums exit fees under XXVII.E.4."
+      ],
+      "whyItMatters": "Imposes a credit-differentiated $1.5M/MVA utility collateral regime (70% lower for BBB-/Baa3 or parent-backed tenants) plus MAC downgrade triggers across Dominion's Northern Virginia footprint starting Jan 1, 2027, leaving actual liquidity impact dependent on individual ESA credit support.",
+      "bridgeMechanism": "Requiring $1.5M/MVA collateral with a 70% investment-grade/parental-guaranty exemption widens the financing gap between hyperscalers and independent GPU operators—and creates correlated liquidity risk if falling GPU rental revenues trigger a credit downgrade and MAC collateral call.",
+      "bridgeCounterargument": "Collateral need not be cash (qualifying guaranties, A-/A3 LOCs, and surety bonds are accepted) and steps down 1/14 per year; campuses leased to investment-grade cloud tenants with parental guarantees capture the 70% reduction and shift risk to the tenant.",
+      "sourceName": "Virginia SCC (Accepted Tariff Filing)",
+      "sourceUrl": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF",
+      "documentId": "261030057",
+      "sources": [
+        {
+          "url": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF",
+          "label": "Dominion Accepted Tariff Filing — Section XXVII & Schedule GS-5 (Oct 14, 2026)",
+          "documentId": "261030057"
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 98,
+      "tags": [
+        "virginia",
+        "gs-5",
+        "section-xxvii",
+        "collateral",
+        "large-load-tariff"
       ]
     },
     {
@@ -864,7 +910,7 @@
       "crossMarket": false,
       "eventType": "Commission Order",
       "impact": "medium",
-      "summary": "On Sep 21, 2026, FERC issued order EL26-67-001 (196 FERC \u00b6 61,214) dismissing rehearing on the PJM large-load show cause order and reciting the Aug 14 abeyance terms: responses due Nov 16 and answers Dec 16, EXCEPT that timely Nov 16 FPA \u00a7205 filings suspend filing respondents' show-cause response obligation while holding EL26-67 in abeyance (triggered Nov 16 via ER27-531, ER27-522, and ER27-520).",
+      "summary": "On Sep 21, 2026, FERC issued order EL26-67-001 (196 FERC ¶ 61,214) dismissing rehearing on the PJM large-load show cause order and reciting the Aug 14 abeyance terms: responses due Nov 16 and answers Dec 16, EXCEPT that timely Nov 16 FPA §205 filings suspend filing respondents' show-cause response obligation while holding EL26-67 in abeyance (triggered Nov 16 via ER27-531, ER27-522, and ER27-520).",
       "keyTakeaways": [
         "Dismissed rehearing requests as premature because the Jun 18 show cause order made only preliminary findings.",
         "Confirmed that timely Nov 16 Section 205 filings suspend filing respondents' EL26-67 response obligations while holding the show-cause proceeding in abeyance."
@@ -894,9 +940,9 @@
     {
       "id": "evt-2026-09-18-puct-58481-sb6-final-rule",
       "docketId": "puct-58481-ercot-large-load-sb6",
-      "title": "PUCT Adopts Final Large-Load Financial Security & Interconnection Rules (Project 58481)",
+      "title": "PUCT Adopts Final Large-Load Financial Security & SLLIA Rules (Project 58481 / 16 TAC §25.194)",
       "publishedDate": "2026-09-18",
-      "updatedAt": "2026-12-11",
+      "updatedAt": "2026-12-12",
       "firstSeen": "2026-12-10T00:00:00Z",
       "ingestedAt": "2026-12-10T00:00:00Z",
       "status": "active",
@@ -906,18 +952,24 @@
       "crossMarket": true,
       "eventType": "Final Rule",
       "impact": "high",
-      "summary": "The PUCT adopted final SB 6 large-load interconnection rules on Sep 18, 2026 for ERCOT loads of 75 MW or greater, setting a $100,000 flat study fee, $50,000/MW financial security on contracted peak demand, a 24-month energization trigger, and an intermediate agreement followed by the SLLIA.",
+      "summary": "The PUCT adopted final SB 6 large-load interconnection rules (16 TAC §25.194, published Oct 2, 2026) for ERCOT loads >=75 MW. The intermediate agreement requires a $100,000 flat study fee and $50,000/MW of requested peak demand in security; at SLLIA execution, required security rises to the greater of $50,000/MW of contracted peak demand or allocated system upgrade costs (plus potential §25.193 minimum-billing security), alongside 100% non-refundable cash CIAC for direct interconnection costs, 20% withdrawal/24-month non-utilization deductions, staged 20% returns, and forfeiture for SLLIA non-compliance.",
       "keyTakeaways": [
-        "Requires $50,000/MW financial security on contracted peak load alongside a flat $100,000 study fee.",
-        "Establishes a 24-month energization trigger and intermediate agreement prior to executing the SLLIA."
+        "Intermediate agreement sets a $100,000 study fee and $50,000/MW security, but SLLIA execution requires max($50,000/MW, allocated system upgrade costs) — which can multiply security several-fold on upgrade-heavy sites.",
+        "Direct interconnection costs must be paid 100% in non-refundable cash CIAC, and additional financial security may be required for §25.193 minimum billing demand.",
+        "Withdrawal or a 24-month phased energization miss draws down incurred/non-cancelable costs plus a 20% security deduction; energizing returns 20% upfront and 20% ratably per milestone."
       ],
-      "whyItMatters": "Imposes $5M per 100 MW in upfront financial security plus a 24-month energization trigger for ERCOT large-load requests\u2014raising developer capital commitments while screening unbacked queue entries.",
-      "bridgeMechanism": "Upfront $50k/MW financial security and energization triggers raise the cost of holding uncommitted interconnection queue positions in Texas, making surviving ERCOT projects more likely to reach operation while increasing project-level financing sensitivity.",
-      "bridgeCounterargument": "For hyperscalers investing $10M+ per MW in AI campus buildouts, $50k/MW is a small fraction of CapEx\u2014so the rule primarily prunes under-capitalized early-stage developers rather than altering hyperscaler compute hedging.",
-      "sourceName": "White & Case",
-      "sourceUrl": "https://www.whitecase.com/insight-alert/puct-sets-financial-commitments-data-center-interconnection-governor-pauses-permit",
-      "documentId": "",
+      "whyItMatters": "Ties ERCOT large-load SLLIA security to the greater of $50,000/MW or site-specific allocated system upgrade costs (plus 100% cash CIAC and 20% withdrawal/delay deductions), leaving project capital obligations highly dependent on Batch Zero upgrade allocations.",
+      "bridgeMechanism": "Linking SLLIA security to allocated system upgrade costs rather than just $50k/MW can push site-specific collateral far above baseline levels—raising project-finance capital requirements and penalizing delayed or abandoned Texas AI campuses via 20% deductions and potential forfeiture.",
+      "bridgeCounterargument": "While the $50k/MW intermediate floor is modest relative to hyperscale CapEx (~$10M+/MW), allocated upgrade obligations vary dramatically by substation; investment-grade guaranties (BBB-/Baa3) and staged 20% returns upon energization mitigate cash drag for well-capitalized sponsors.",
+      "sourceName": "Texas Register (16 TAC §25.194)",
+      "sourceUrl": "https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html",
+      "documentId": "16 TAC §25.194",
       "sources": [
+        {
+          "url": "https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html",
+          "label": "Texas Register Adopted Rules (Oct 2, 2026 — 16 TAC §25.194)",
+          "documentId": "16 TAC §25.194"
+        },
         {
           "url": "https://www.whitecase.com/insight-alert/puct-sets-financial-commitments-data-center-interconnection-governor-pauses-permit",
           "label": "White & Case (Sep 2026)",
@@ -1238,7 +1290,7 @@
     {
       "id": "evt-2026-06-18-ferc-six-rto-large-load-show-cause",
       "docketId": "ferc-el26-67-six-rto-large-load-show-cause",
-      "title": "FERC Issues FPA \u00a7206 Large-Load Show Cause Orders to All Six RTOs/ISOs (EL26-67 to EL26-72)",
+      "title": "FERC Issues FPA §206 Large-Load Show Cause Orders to All Six RTOs/ISOs (EL26-67 to EL26-72)",
       "publishedDate": "2026-06-18",
       "updatedAt": "2026-12-10",
       "firstSeen": "2026-12-10T00:00:00Z",
@@ -1617,34 +1669,32 @@
     {
       "id": "evt-2025-11-25-va-scc-gs5-final-order",
       "docketId": "va-scc-pur-2025-00058-dominion-gs5",
-      "title": "Virginia SCC Approves Dominion Rate Schedule GS-5 for 25 MW+ Large Loads (PUR-2025-00058)",
+      "title": "Virginia SCC Approves Dominion Rate Schedule GS-5 & High-Load Terms (PUR-2025-00058)",
       "publishedDate": "2025-11-25",
-      "updatedAt": "2026-12-11",
+      "updatedAt": "2026-12-12",
       "firstSeen": "2026-12-10T00:00:00Z",
       "ingestedAt": "2026-12-10T00:00:00Z",
       "status": "active",
       "agency": "VA SCC",
       "jurisdiction": "Virginia (PJM)",
       "sector": "power",
-      "crossMarket": true,
+      "crossMarket": false,
       "eventType": "Commission Order",
-      "impact": "medium",
-      "summary": "On Nov 25, 2025, the Virginia SCC approved Rate Schedule GS-5 for Dominion Energy Virginia customers of 25 MW or more, imposing minimums of 85% of T&D demand and 60% of generation demand over 14-year contract terms, effective Jan 1, 2027.",
+      "impact": "high",
+      "summary": "On Nov 25, 2025, the Virginia SCC issued its final biennial review order approving Rate Schedule GS-5 (>=25 MW demand and >=75% load factor) and Section XXVII High Load Customer special terms (all >=25 MW customers), directing Dominion to file compliance tariff sheets implementing 14-year contracts, 85% T&D / 60% generation minimums, and $1.5M/MVA collateral requirements effective Jan 1, 2027.",
       "keyTakeaways": [
-        "Establishes dedicated 25 MW+ large-load class with 14-year contracts and 85% T&D / 60% generation minimums.",
-        "Takes effect Jan 1, 2027 in Dominion Energy Virginia territory."
+        "Distinguishes Rate Schedule GS-5 (>=25 MW and >=75% load factor) from Section XXVII special terms covering all >=25 MW High Load Customers across eight Dominion schedules.",
+        "Compliance tariff sheets implementing the order (including Section XXVII.D collateral and XXVII.E exit fees) were filed Oct 5 and accepted Oct 14, 2026, effective Jan 1, 2027."
       ],
-      "whyItMatters": "Locks in 14-year minimum billing terms (85% T&D / 60% generation) for 25 MW+ Dominion customers starting Jan 1, 2027\u2014extending fixed power liabilities well beyond GPU refresh cycles.",
-      "bridgeMechanism": "14-year minimum-demand obligations in Northern Virginia create fixed payment floors that outlast 3-to-5-year GPU depreciation cycles, increasing sensitivity to underutilization and GPU rental revenue declines.",
-      "bridgeCounterargument": "Where Northern Virginia campuses are leased long-term to investment-grade cloud tenants on pass-through terms, the economic exposure sits with the hyperscale tenant rather than project lenders or neocloud operators.",
-      "sourceName": "Virginia SCC",
-      "sourceUrl": "https://scc.virginia.gov/pages/Case-Information",
-      "documentId": "",
+      "whyItMatters": "Established the biennial review order creating Northern Virginia's dedicated high-load tariff class and 14-year minimum-billing framework, implemented in Dominion's Oct 14, 2026 accepted tariff sheets.",
+      "sourceName": "Virginia SCC (Accepted Tariff Filing)",
+      "sourceUrl": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF",
+      "documentId": "261030057",
       "sources": [
         {
-          "url": "https://scc.virginia.gov/pages/Case-Information",
-          "label": "Virginia SCC Case Information Portal",
-          "documentId": ""
+          "url": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF",
+          "label": "Dominion Accepted Tariff Filing referencing Nov 25, 2025 Final Order (Oct 14, 2026)",
+          "documentId": "261030057"
         }
       ],
       "reviewStatus": "needs_review",
@@ -1673,13 +1723,13 @@
       "crossMarket": true,
       "eventType": "Commission Order",
       "impact": "medium",
-      "summary": "PUCO approved AEP Ohio's Schedule DCT tariff on Jul 9, 2025 for new 25 MW+ data centers (Sheet 223-4). During ramp-up, minimum demand is 85% of load ramp capacity; post-ramp, monthly billing demand is the greater of 85% of prior 11-month peak demand or the tiered contract floor (15 MW + 85% >25 MW up to 75 MW; 57.5 MW + >75 MW capped at 85% \u2014 e.g., 72.5% at 50 MW, 85% at 200 MW). Minimum initial term is ramp + 8 years (12 yrs w/ 4-yr ramp); failure to energize exposes customers to billing on full contracted capacity for the initial term. Appealed by OMA Energy Group (Ohio Sup. Ct. No. 2025-1458).",
+      "summary": "PUCO approved AEP Ohio's Schedule DCT tariff on Jul 9, 2025 for new 25 MW+ data centers (Sheet 223-4). During ramp-up, minimum demand is 85% of load ramp capacity; post-ramp, monthly billing demand is the greater of 85% of prior 11-month peak demand or the tiered contract floor (15 MW + 85% >25 MW up to 75 MW; 57.5 MW + >75 MW capped at 85% — e.g., 72.5% at 50 MW, 85% at 200 MW). Minimum initial term is ramp + 8 years (12 yrs w/ 4-yr ramp); failure to energize exposes customers to billing on full contracted capacity for the initial term. Appealed by OMA Energy Group (Ohio Sup. Ct. No. 2025-1458).",
       "keyTakeaways": [
         "Post-ramp contractual floor scales by size (e.g., 64.2% at 30 MW, 72.5% at 50 MW, 76.7% at 75 MW, reaching 85% at 200 MW), subject to an 85% 11-month historical demand ratchet.",
         "Failure to energize carries a sharp credit asymmetry: absent separate agreement, billing defaults to 100% of contracted capacity across the initial term (ramp + 8 years).",
         "The OMA Energy Group appealed the order to the Ohio Supreme Court (Case No. 2025-1458)."
       ],
-      "whyItMatters": "Establishes tiered minimum demand floors, an 11-month ratchet, and full-contract failure-to-energize liability for 25 MW+ AEP Ohio data centers\u2014currently under Ohio Supreme Court appeal.",
+      "whyItMatters": "Establishes tiered minimum demand floors, an 11-month ratchet, and full-contract failure-to-energize liability for 25 MW+ AEP Ohio data centers—currently under Ohio Supreme Court appeal.",
       "bridgeMechanism": "Tiered minimum demand obligations (up to 85%), an 11-month historical ratchet, and 100% contract-capacity billing upon failure to energize create fixed-cost and credit asymmetry that increases exposure to GPU utilization and rental-rate downturns.",
       "bridgeCounterargument": "Pending Ohio Supreme Court appeal (No. 2025-1458) could alter terms, and investment-grade off-takers under take-or-pay leases can absorb fixed power floors without hedging via exchange-traded compute futures.",
       "sourceName": "PUCO Case Record",
@@ -1693,7 +1743,7 @@
         },
         {
           "url": "https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116",
-          "label": "AEP Ohio Tariff Book \u2014 Schedule DCT, Sheet 223-4 (Dec 2026)",
+          "label": "AEP Ohio Tariff Book — Schedule DCT, Sheet 223-4 (Dec 2026)",
           "documentId": ""
         },
         {
@@ -1810,7 +1860,7 @@
       "crossMarket": false,
       "eventType": "Final Rule",
       "impact": "low",
-      "summary": "On Jan 23, 2025, the Georgia PSC unanimously approved a rule in Docket No. 55378 authorizing Georgia Power to bill new customers using more than 100 MW under non-standard terms\u2014allowing longer contract lengths (extending from 5 years up to 15 years) and minimum billing requirements\u2014with each qualifying contract submitted to the PSC for review.",
+      "summary": "On Jan 23, 2025, the Georgia PSC unanimously approved a rule in Docket No. 55378 authorizing Georgia Power to bill new customers using more than 100 MW under non-standard terms—allowing longer contract lengths (extending from 5 years up to 15 years) and minimum billing requirements—with each qualifying contract submitted to the PSC for review.",
       "keyTakeaways": [
         "Applies to new Georgia Power customers exceeding 100 MW, recovering site-specific plus upstream generation, transmission, and distribution costs.",
         "Authorizes (rather than mandates uniformly) contract lengths up to 15 years and minimum billing requirements, subject to PSC review of each contract."

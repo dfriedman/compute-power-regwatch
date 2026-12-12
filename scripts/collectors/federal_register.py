@@ -13,12 +13,18 @@ BASE_URL = "https://www.federalregister.gov/api/v1/documents.json"
 
 DEFAULT_COMBINED_NOTICE_TERMS: tuple[str, ...] = (
     "computational load",
+    "computational loads",
     "large load",
+    "large loads",
     "large-load",
+    "large-loads",
     "co-location",
     "colocation",
     "co-located",
+    "co-located load",
+    "co-located loads",
     "data center",
+    "data centers",
     "reliability backstop",
     "behind-the-meter",
     "clo-001",
@@ -29,6 +35,11 @@ DEFAULT_COMBINED_NOTICE_TERMS: tuple[str, ...] = (
     "pgrr 145",
     "iras",
     "byonc",
+)
+
+PRINTED_PAGE_SPAN_RE = re.compile(
+    r'<span\b[^>]*class=["\'][^"\']*printed-page-(?:inline|details)[^"\']*["\'][^>]*>.*?</span>',
+    re.IGNORECASE | re.DOTALL,
 )
 
 
@@ -82,7 +93,8 @@ def extract_combined_notice_filings(
     blocks: list[dict[str, str]] = []
     current: dict[str, str] | None = None
 
-    for m in re.finditer(r"<p\b([^>]*)>(.*?)</p>", body_html, re.IGNORECASE | re.DOTALL):
+    cleaned_html = PRINTED_PAGE_SPAN_RE.sub("", body_html)
+    for m in re.finditer(r"<p\b([^>]*)>(.*?)</p>", cleaned_html, re.IGNORECASE | re.DOTALL):
         attrs, inner = m.groups()
         text = strip_html(inner)
         if not text:

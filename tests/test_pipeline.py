@@ -263,6 +263,94 @@ class TestCollectorsAndFixtures(unittest.TestCase):
             if col.get("type") == "federal_register" and col.get("searchTerm"):
                 self.assertNotIn(" OR ", col["searchTerm"], f"{col['id']} must use '|' not 'OR' for Federal Register API")
 
+    def test_pjm_nov_dec_blind_combined_notice_replay(self) -> None:
+        """Blind historical replay (Nov 15 state): strip ER27-520/522/531 from keywords & watchedDockets
+        and verify verbatim Federal Register Combined Notice blocks still yield 4/4 hits + exact deadlines."""
+        sources_doc = json.loads((DATA_DIR / "sources.json").read_text(encoding="utf-8"))
+        blind_kw = copy.deepcopy(sources_doc["keywords"])
+        blind_kw["power"] = [k for k in blind_kw["power"] if k.lower() not in ("er27-520", "er27-522", "er27-531")]
+
+        fr_ferc = next(c for c in sources_doc["collectors"] if c["id"] == "federal-register-ferc")
+        self.assertIn('"large loads"', fr_ferc["searchTerm"].lower())
+        self.assertIn('"co-located"', fr_ferc["searchTerm"].lower())
+
+        bodies = {
+            "https://fr.test/2026-23607.html": """
+                <p id="p-214"><em>Docket Numbers:</em> ER27-520-000.</p>
+                <p id="p-215"><em>Applicants:</em> PECO Energy Company.<span class="printed-page-inline unprinted-element"> ( printed page 74552) </span></p>
+                <p id="p-216"><em>Description:</em> § 205(d) Rate Filing: PJM TOs Tariff Revisions for Service to Co-Located Loads and Large Loads to be effective 3/16/2027.</p>
+                <p id="p-217"><em>Filed Date:</em> 11/16/26.</p>
+                <p id="p-218"><em>Accession Number:</em> 20261116-5300.</p>
+                <p id="p-219"><em>Comment Date:</em> 5 p.m. ET 12/7/26.</p>
+            """,
+            "https://fr.test/2026-23765.html": """
+                <p id="p-45"><em>Docket Numbers:</em> ER27-522-000.</p>
+                <p id="p-46"><em>Applicants:</em> PJM Interconnection, L.L.C.</p>
+                <p id="p-47"><em>Description:</em> 205(d) Rate Filing: Operational Requirements for Large Computational Load and Annual Reporting to be effective 1/16/2027.</p>
+                <p id="p-48"><em>Filed Date:</em> 11/16/26.</p>
+                <p id="p-49"><em>Accession Number:</em> 20261116-5309.</p>
+                <p id="p-50"><em>Comment Date:</em> 5 p.m. ET 12/7/26.</p>
+                <p id="p-87"><em>Docket Numbers:</em> ER27-531-000.</p>
+                <p id="p-88"><em>Applicants:</em> PJM Interconnection, L.L.C.</p>
+                <p id="p-89"><em>Description:</em> 205(d) Rate Filing: Proposed Tariff Revisions for Large Loads and Compliance with EL26-67 to be effective 3/16/2027.</p>
+                <p id="p-90"><em>Filed Date:</em> 11/16/26.</p>
+                <p id="p-91"><em>Accession Number:</em> 20261116-5340.</p>
+                <p id="p-92"><em>Comment Date:</em> 5 p.m. ET 1/15/27.</p>
+            """,
+            "https://fr.test/2026-24951.html": """
+                <p id="p-46"><em>Docket Numbers:</em> ER27-520-001.</p>
+                <p id="p-47"><em>Applicants:</em> PECO Energy Company.</p>
+                <p id="p-48"><em>Description:</em> Tariff Amendment: PJM TOs Amendment to Revisions for Service to Co-Located Loads and Large Loads to be effective 12/31/9998.</p>
+                <p id="p-49"><em>Filed Date:</em> 12/4/26.</p>
+                <p id="p-50"><em>Accession Number:</em> 20261204-5136.</p>
+                <p id="p-51"><em>Comment Date:</em> 5 p.m. ET 12/28/26.</p>
+            """,
+        }
+        payload = {
+            "results": [
+                {
+                    "document_number": "2026-23607",
+                    "title": "Combined Notice of Filings #1",
+                    "type": "Notice",
+                    "publication_date": "2026-11-19",
+                    "html_url": "https://www.federalregister.gov/d/2026-23607",
+                    "body_html_url": "https://fr.test/2026-23607.html",
+                },
+                {
+                    "document_number": "2026-23765",
+                    "title": "Combined Notice of Filings #1",
+                    "type": "Notice",
+                    "publication_date": "2026-11-23",
+                    "html_url": "https://www.federalregister.gov/d/2026-23765",
+                    "body_html_url": "https://fr.test/2026-23765.html",
+                },
+                {
+                    "document_number": "2026-24951",
+                    "title": "Combined Notice Of Filings #1",
+                    "type": "Notice",
+                    "publication_date": "2026-12-09",
+                    "html_url": "https://www.federalregister.gov/d/2026-24951",
+                    "body_html_url": "https://fr.test/2026-24951.html",
+                },
+            ]
+        }
+        items = parse_federal_register_payload(
+            payload,
+            agency="FERC",
+            jurisdiction="Federal (US)",
+            hint_sector="power",
+            body_fetcher=lambda u: bodies[u],
+            combined_match_terms=None,  # Pure topic terms only — zero watchedDockets!
+        )
+        by_docket = {i.docket_hint: i for i in items}
+        self.assertEqual(set(by_docket.keys()), {"ER27-520-000", "ER27-522-000", "ER27-531-000", "ER27-520-001"})
+        self.assertEqual(by_docket["ER27-531-000"].comment_deadline, "2027-01-15")
+        self.assertEqual(by_docket["ER27-520-001"].comment_deadline, "2026-12-28")
+        self.assertNotIn("printed page", by_docket["ER27-520-000"].raw_text)
+        for dnum, cand in by_docket.items():
+            keep, score, _hits = pre_score_candidate(cand, blind_kw)
+            self.assertTrue(keep, f"{dnum} dropped by blind pre_score_candidate (score={score})")
+
     def test_secondary_rss_labels_and_agency(self) -> None:
         today_rfc = datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
         xml_text = f"""<?xml version="1.0" encoding="UTF-8"?>

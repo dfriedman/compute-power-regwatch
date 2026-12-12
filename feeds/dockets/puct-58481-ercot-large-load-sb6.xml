@@ -5,25 +5,26 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>PUCT Large-Load Interconnection &amp; Financial Security Rulemaking (ERCOT)</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 12 Dec 2026 04:55:21 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 12 Dec 2026 13:47:30 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/puct-58481-ercot-large-load-sb6.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>[PUCT] PUCT Adopts Final Large-Load Financial Security &amp; Interconnection Rules (Project 58481)</title>
+      <title>[PUCT] PUCT Adopts Final Large-Load Financial Security &amp; SLLIA Rules (Project 58481 / 16 TAC §25.194)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/puct-58481-ercot-large-load-sb6</link>
       <guid isPermaLink="false">evt-2026-09-18-puct-58481-sb6-final-rule</guid>
       <pubDate>Fri, 18 Sep 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>The PUCT adopted final SB 6 large-load interconnection rules on Sep 18, 2026 for ERCOT loads of 75 MW or greater, setting a $100,000 flat study fee, $50,000/MW financial security on contracted peak demand, a 24-month energization trigger, and an intermediate agreement followed by the SLLIA.
+      <description>The PUCT adopted final SB 6 large-load interconnection rules (16 TAC §25.194, published Oct 2, 2026) for ERCOT loads &gt;=75 MW. The intermediate agreement requires a $100,000 flat study fee and $50,000/MW of requested peak demand in security; at SLLIA execution, required security rises to the greater of $50,000/MW of contracted peak demand or allocated system upgrade costs (plus potential §25.193 minimum-billing security), alongside 100% non-refundable cash CIAC for direct interconnection costs, 20% withdrawal/24-month non-utilization deductions, staged 20% returns, and forfeiture for SLLIA non-compliance.
 
 Key Takeaways:
-- Requires $50,000/MW financial security on contracted peak load alongside a flat $100,000 study fee.
-- Establishes a 24-month energization trigger and intermediate agreement prior to executing the SLLIA.
+- Intermediate agreement sets a $100,000 study fee and $50,000/MW security, but SLLIA execution requires max($50,000/MW, allocated system upgrade costs) — which can multiply security several-fold on upgrade-heavy sites.
+- Direct interconnection costs must be paid 100% in non-refundable cash CIAC, and additional financial security may be required for §25.193 minimum billing demand.
+- Withdrawal or a 24-month phased energization miss draws down incurred/non-cancelable costs plus a 20% security deduction; energizing returns 20% upfront and 20% ratably per milestone.
 
-Why It Matters: Imposes $5M per 100 MW in upfront financial security plus a 24-month energization trigger for ERCOT large-load requests—raising developer capital commitments while screening unbacked queue entries.
+Why It Matters: Ties ERCOT large-load SLLIA security to the greater of $50,000/MW or site-specific allocated system upgrade costs (plus 100% cash CIAC and 20% withdrawal/delay deductions), leaving project capital obligations highly dependent on Batch Zero upgrade allocations.
 
 Status: Automated summary
-Source (White &amp; Case [Secondary]): https://www.whitecase.com/insight-alert/puct-sets-financial-commitments-data-center-interconnection-governor-pauses-permit
-Also reported by: PUCT Interchange Project 58481: https://interchange.puc.texas.gov/search/filings/?ControlNumber=58481
+Source (Texas Register (16 TAC §25.194)): https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html
+Also reported by: White &amp; Case (Sep 2026): https://www.whitecase.com/insight-alert/puct-sets-financial-commitments-data-center-interconnection-governor-pauses-permit; PUCT Interchange Project 58481: https://interchange.puc.texas.gov/search/filings/?ControlNumber=58481
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

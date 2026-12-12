@@ -134,6 +134,13 @@ def format_run_summary_markdown(summary: dict[str, Any]) -> str:
     else:
         lines.extend(["", "_No new developments crossed the relevance threshold in this run._"])
 
+    if summary.get("docketStatusFlags"):
+        lines.extend(["", "## Docket Status Reconsideration Flags", ""])
+        for flag in summary["docketStatusFlags"]:
+            lines.append(
+                f"- **`{flag['docketId']}`** (current status: `{flag['currentStatus']}`): {_escape_mentions(flag['reason'])}"
+            )
+
     if summary["quarantined"]:
         lines.extend(["", "## Quarantined Items (`data/rejected.json`)", ""])
         for q in summary["quarantined"]:
@@ -335,6 +342,7 @@ def run_pipeline(
 
     added_events: list[dict[str, Any]] = []
     added_deadlines: list[dict[str, Any]] = []
+    docket_status_flags: list[dict[str, str]] = []
     merged_sources_count = 0
     discarded_deadlines: list[dict[str, str]] = []
     llm_failure: str | None = None
@@ -464,6 +472,25 @@ def run_pipeline(
                 parent = dockets_by_id[matched_docket]
                 if cand.published_date > parent.get("lastUpdated", ""):
                     parent["lastUpdated"] = cand.published_date
+                ev_text_low = f"{cand.title} {cand.docket_hint}".lower()
+                new_docket_match = bool(
+                    cand.docket_hint
+                    and cand.docket_hint.lower() not in str(parent.get("docketNumber") or "").lower()
+                )
+                procedural_shift = (
+                    event_record["eventType"] in ("Final Rule", "Commission Order")
+                    or any(tok in ev_text_low for tok in ("205(d)", "section 205", "compliance", "abeyance", "amendment", "tariff revision"))
+                    or new_docket_match
+                )
+                if procedural_shift:
+                    docket_status_flags.append(
+                        {
+                            "docketId": matched_docket,
+                            "currentStatus": str(parent.get("status") or ""),
+                            "eventId": eid,
+                            "reason": f"New {event_record['eventType']} ({cand.docket_hint or cand.title[:80]}) linked to this proceeding — review whether docket status or relatedDockets should be updated.",
+                        }
+                    )
 
         # P0-6 & R1-4: Grounded deadlines
         candidate_deadlines: list[dict[str, str]] = []
@@ -543,6 +570,7 @@ def run_pipeline(
         "preFilteredCount": len(pre_filtered),
         "addedEvents": added_events,
         "addedDeadlines": added_deadlines,
+        "docketStatusFlags": docket_status_flags,
         "mergedSourcesCount": merged_sources_count,
         "quarantined": quarantined,
         "discardedDeadlines": discarded_deadlines,

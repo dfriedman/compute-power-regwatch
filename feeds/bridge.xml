@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Developments explicitly connecting compute pricing, derivatives, or capacity to power-market regulation.</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 12 Dec 2026 04:55:21 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 12 Dec 2026 13:47:30 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/bridge.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[Other] ERCOT Batch Zero audit clears 180 GW of large load projects - Blockspace Media</title>
@@ -149,41 +149,43 @@ Also reported by: CFTC 45-Day Extension Notice (Sep 21, 2026): https://www.cftc.
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
-      <title>[PUCT] PUCT Adopts Final Large-Load Financial Security &amp; Interconnection Rules (Project 58481)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/puct-58481-ercot-large-load-sb6</link>
-      <guid isPermaLink="false">evt-2026-09-18-puct-58481-sb6-final-rule</guid>
-      <pubDate>Fri, 18 Sep 2026 00:00:00 +0000</pubDate>
+      <title>[VA SCC] Virginia SCC Accepts Dominion Section XXVII ($1.5M/MVA Collateral) &amp; Schedule GS-5 Tariff Sheets (PUR-2025-00058)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/va-scc-pur-2025-00058-dominion-gs5</link>
+      <guid isPermaLink="false">evt-2026-10-14-va-scc-dominion-gs5-tariff-accepted</guid>
+      <pubDate>Wed, 14 Oct 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>The PUCT adopted final SB 6 large-load interconnection rules on Sep 18, 2026 for ERCOT loads of 75 MW or greater, setting a $100,000 flat study fee, $50,000/MW financial security on contracted peak demand, a 24-month energization trigger, and an intermediate agreement followed by the SLLIA.
+      <description>On Oct 14, 2026, the Virginia SCC Division of Public Utility Regulation accepted Dominion Energy Virginia's Oct 5 compliance tariff sheets (effective Jan 1, 2027) establishing Rate Schedule GS-5 (&gt;=25 MW demand and &gt;=75% load factor, with narrow manufacturing/industrial opt-outs) and broader Section XXVII Special Terms for all &gt;=25 MW High Load Customers across eight schedules. Section XXVII.D mandates $1.5 million per MVA of contracted capacity in collateral for new or incremental ESAs signed on or after Jan 1, 2027, with a 70% exemption for customers maintaining BBB-/Baa3 credit ratings, a qualifying Parental Guaranty, or &gt;10x liquidity, alongside a Material Adverse Change replacement trigger and nominal remaining-minimums exit fees.
 
 Key Takeaways:
-- Requires $50,000/MW financial security on contracted peak load alongside a flat $100,000 study fee.
-- Establishes a 24-month energization trigger and intermediate agreement prior to executing the SLLIA.
+- Section XXVII.D requires $1.5M/MVA collateral ($150M per 100 MVA; $750M per 500 MVA) via Parental Guaranty, A-/A3 bank LOC, AM Best Excellent/Superior surety bond, or cash, releasing 1/14 annually over the 14-year term.
+- 70% collateral exemption ($450k/MVA) applies to BBB-/Baa3 credit, qualifying Parental Guaranty, or &gt;10x quarterly-certified liquidity — directly separating investment-grade hyperscalers from non-investment-grade neoclouds.
+- Section XXVII.D.4 lets Dominion demand alternative full collateral after a Material Adverse Change (including a credit downgrade), with disconnection under XXVII.D.5 and nominal remaining-minimums exit fees under XXVII.E.4.
 
-Why It Matters: Imposes $5M per 100 MW in upfront financial security plus a 24-month energization trigger for ERCOT large-load requests—raising developer capital commitments while screening unbacked queue entries.
+Why It Matters: Imposes a credit-differentiated $1.5M/MVA utility collateral regime (70% lower for BBB-/Baa3 or parent-backed tenants) plus MAC downgrade triggers across Dominion's Northern Virginia footprint starting Jan 1, 2027, leaving actual liquidity impact dependent on individual ESA credit support.
 
 Status: Automated summary
-Source (White &amp; Case [Secondary]): https://www.whitecase.com/insight-alert/puct-sets-financial-commitments-data-center-interconnection-governor-pauses-permit
-Also reported by: PUCT Interchange Project 58481: https://interchange.puc.texas.gov/search/filings/?ControlNumber=58481
+Source (Virginia SCC (Accepted Tariff Filing)): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
-      <title>[VA SCC] Virginia SCC Approves Dominion Rate Schedule GS-5 for 25 MW+ Large Loads (PUR-2025-00058)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/va-scc-pur-2025-00058-dominion-gs5</link>
-      <guid isPermaLink="false">evt-2025-11-25-va-scc-gs5-final-order</guid>
-      <pubDate>Tue, 25 Nov 2025 00:00:00 +0000</pubDate>
+      <title>[PUCT] PUCT Adopts Final Large-Load Financial Security &amp; SLLIA Rules (Project 58481 / 16 TAC §25.194)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/puct-58481-ercot-large-load-sb6</link>
+      <guid isPermaLink="false">evt-2026-09-18-puct-58481-sb6-final-rule</guid>
+      <pubDate>Fri, 18 Sep 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>On Nov 25, 2025, the Virginia SCC approved Rate Schedule GS-5 for Dominion Energy Virginia customers of 25 MW or more, imposing minimums of 85% of T&amp;D demand and 60% of generation demand over 14-year contract terms, effective Jan 1, 2027.
+      <description>The PUCT adopted final SB 6 large-load interconnection rules (16 TAC §25.194, published Oct 2, 2026) for ERCOT loads &gt;=75 MW. The intermediate agreement requires a $100,000 flat study fee and $50,000/MW of requested peak demand in security; at SLLIA execution, required security rises to the greater of $50,000/MW of contracted peak demand or allocated system upgrade costs (plus potential §25.193 minimum-billing security), alongside 100% non-refundable cash CIAC for direct interconnection costs, 20% withdrawal/24-month non-utilization deductions, staged 20% returns, and forfeiture for SLLIA non-compliance.
 
 Key Takeaways:
-- Establishes dedicated 25 MW+ large-load class with 14-year contracts and 85% T&amp;D / 60% generation minimums.
-- Takes effect Jan 1, 2027 in Dominion Energy Virginia territory.
+- Intermediate agreement sets a $100,000 study fee and $50,000/MW security, but SLLIA execution requires max($50,000/MW, allocated system upgrade costs) — which can multiply security several-fold on upgrade-heavy sites.
+- Direct interconnection costs must be paid 100% in non-refundable cash CIAC, and additional financial security may be required for §25.193 minimum billing demand.
+- Withdrawal or a 24-month phased energization miss draws down incurred/non-cancelable costs plus a 20% security deduction; energizing returns 20% upfront and 20% ratably per milestone.
 
-Why It Matters: Locks in 14-year minimum billing terms (85% T&amp;D / 60% generation) for 25 MW+ Dominion customers starting Jan 1, 2027—extending fixed power liabilities well beyond GPU refresh cycles.
+Why It Matters: Ties ERCOT large-load SLLIA security to the greater of $50,000/MW or site-specific allocated system upgrade costs (plus 100% cash CIAC and 20% withdrawal/delay deductions), leaving project capital obligations highly dependent on Batch Zero upgrade allocations.
 
 Status: Automated summary
-Source (Virginia SCC): https://scc.virginia.gov/pages/Case-Information
+Source (Texas Register (16 TAC §25.194)): https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html
+Also reported by: White &amp; Case (Sep 2026): https://www.whitecase.com/insight-alert/puct-sets-financial-commitments-data-center-interconnection-governor-pauses-permit; PUCT Interchange Project 58481: https://interchange.puc.texas.gov/search/filings/?ControlNumber=58481
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

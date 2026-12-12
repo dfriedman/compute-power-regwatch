@@ -2,6 +2,27 @@
   "schemaVersion": "2.0",
   "entries": [
     {
+      "date": "2026-12-12",
+      "recordId": "va-scc-pur-2025-00058-dominion-gs5",
+      "changeType": "corrected",
+      "description": "Replaced Virginia SCC Case Information portal link with Dominion's SCC-accepted compliance tariff filing (8f5h01!.PDF, filed Oct 5, accepted Oct 14, 2026; eff. Jan 1, 2027). Distinguished Rate Schedule GS-5 (>=25 MW & >=75% load factor) from Section XXVII Special Terms (all >=25 MW High Load Customers across eight schedules), added the Section XXVII.D $1.5M/MVA collateral requirement (70% exemption for BBB-/Baa3, Parental Guaranty, or >10x liquidity; 1/14 annual release), MAC downgrade replacement trigger, and Section XXVII.E exit fee.",
+      "previousWording": "Portal landing page only; omitted Section XXVII.D $1.5M/MVA collateral, 70% credit-rating/parent-guaranty exemption, MAC trigger, exit fee, and GS-5 75% load-factor criterion."
+    },
+    {
+      "date": "2026-12-12",
+      "recordId": "puct-58481-ercot-large-load-sb6",
+      "changeType": "corrected",
+      "description": "Upgraded Texas SB 6 / Project 58481 records to cite the adopted Texas Register rule (16 TAC §25.194, published Oct 2, 2026) directly and clarified SLLIA financial security equals the greater of $50,000/MW of contracted peak demand or allocated system upgrade costs (plus potential §25.193 minimum-billing security, 100% cash CIAC, 20% withdrawal/24-month non-utilization deductions, staged 20% returns, and forfeiture).",
+      "previousWording": "Cited White & Case summary and described financial security solely as $50,000/MW on contracted peak demand."
+    },
+    {
+      "date": "2026-12-12",
+      "recordId": "federal-register-ferc",
+      "changeType": "corrected",
+      "description": "Added plural and inflected large-load/co-located terms ('large loads', 'co-located', 'data centers', 'computational loads') to Federal Register API queries, Combined Notice parser, and pre-scorer after a blind Nov 15–Dec 10 PJM historical replay benchmark revealed that exact-phrase singular queries missed FR 2026-24951 (ER27-520-001) and plural 'Large Loads' blocks without watched-docket fallback.",
+      "previousWording": "Singular-only Federal Register search terms ('large load', 'co-location') missed FR 2026-24951 in blind replay."
+    },
+    {
       "date": "2026-12-11",
       "recordId": "exposure-matrix-and-bridge-upgrade",
       "changeType": "added",

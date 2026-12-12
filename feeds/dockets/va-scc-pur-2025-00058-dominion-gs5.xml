@@ -3,26 +3,46 @@
   <channel>
     <title>RegWatch Docket — VA SCC Case No. PUR-2025-00058</title>
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
-    <description>Virginia SCC Dominion Energy Biennial Review — Rate Schedule GS-5</description>
+    <description>Virginia SCC Dominion Energy Biennial Review — Rate Schedule GS-5 &amp; Section XXVII High-Load Terms</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 12 Dec 2026 04:55:21 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 12 Dec 2026 13:47:30 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/va-scc-pur-2025-00058-dominion-gs5.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>[VA SCC] Virginia SCC Approves Dominion Rate Schedule GS-5 for 25 MW+ Large Loads (PUR-2025-00058)</title>
+      <title>[VA SCC] Virginia SCC Accepts Dominion Section XXVII ($1.5M/MVA Collateral) &amp; Schedule GS-5 Tariff Sheets (PUR-2025-00058)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/va-scc-pur-2025-00058-dominion-gs5</link>
+      <guid isPermaLink="false">evt-2026-10-14-va-scc-dominion-gs5-tariff-accepted</guid>
+      <pubDate>Wed, 14 Oct 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Oct 14, 2026, the Virginia SCC Division of Public Utility Regulation accepted Dominion Energy Virginia's Oct 5 compliance tariff sheets (effective Jan 1, 2027) establishing Rate Schedule GS-5 (&gt;=25 MW demand and &gt;=75% load factor, with narrow manufacturing/industrial opt-outs) and broader Section XXVII Special Terms for all &gt;=25 MW High Load Customers across eight schedules. Section XXVII.D mandates $1.5 million per MVA of contracted capacity in collateral for new or incremental ESAs signed on or after Jan 1, 2027, with a 70% exemption for customers maintaining BBB-/Baa3 credit ratings, a qualifying Parental Guaranty, or &gt;10x liquidity, alongside a Material Adverse Change replacement trigger and nominal remaining-minimums exit fees.
+
+Key Takeaways:
+- Section XXVII.D requires $1.5M/MVA collateral ($150M per 100 MVA; $750M per 500 MVA) via Parental Guaranty, A-/A3 bank LOC, AM Best Excellent/Superior surety bond, or cash, releasing 1/14 annually over the 14-year term.
+- 70% collateral exemption ($450k/MVA) applies to BBB-/Baa3 credit, qualifying Parental Guaranty, or &gt;10x quarterly-certified liquidity — directly separating investment-grade hyperscalers from non-investment-grade neoclouds.
+- Section XXVII.D.4 lets Dominion demand alternative full collateral after a Material Adverse Change (including a credit downgrade), with disconnection under XXVII.D.5 and nominal remaining-minimums exit fees under XXVII.E.4.
+
+Why It Matters: Imposes a credit-differentiated $1.5M/MVA utility collateral regime (70% lower for BBB-/Baa3 or parent-backed tenants) plus MAC downgrade triggers across Dominion's Northern Virginia footprint starting Jan 1, 2027, leaving actual liquidity impact dependent on individual ESA credit support.
+
+Status: Automated summary
+Source (Virginia SCC (Accepted Tariff Filing)): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[VA SCC] Virginia SCC Approves Dominion Rate Schedule GS-5 &amp; High-Load Terms (PUR-2025-00058)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/va-scc-pur-2025-00058-dominion-gs5</link>
       <guid isPermaLink="false">evt-2025-11-25-va-scc-gs5-final-order</guid>
       <pubDate>Tue, 25 Nov 2025 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>On Nov 25, 2025, the Virginia SCC approved Rate Schedule GS-5 for Dominion Energy Virginia customers of 25 MW or more, imposing minimums of 85% of T&amp;D demand and 60% of generation demand over 14-year contract terms, effective Jan 1, 2027.
+      <description>On Nov 25, 2025, the Virginia SCC issued its final biennial review order approving Rate Schedule GS-5 (&gt;=25 MW demand and &gt;=75% load factor) and Section XXVII High Load Customer special terms (all &gt;=25 MW customers), directing Dominion to file compliance tariff sheets implementing 14-year contracts, 85% T&amp;D / 60% generation minimums, and $1.5M/MVA collateral requirements effective Jan 1, 2027.
 
 Key Takeaways:
-- Establishes dedicated 25 MW+ large-load class with 14-year contracts and 85% T&amp;D / 60% generation minimums.
-- Takes effect Jan 1, 2027 in Dominion Energy Virginia territory.
+- Distinguishes Rate Schedule GS-5 (&gt;=25 MW and &gt;=75% load factor) from Section XXVII special terms covering all &gt;=25 MW High Load Customers across eight Dominion schedules.
+- Compliance tariff sheets implementing the order (including Section XXVII.D collateral and XXVII.E exit fees) were filed Oct 5 and accepted Oct 14, 2026, effective Jan 1, 2027.
 
-Why It Matters: Locks in 14-year minimum billing terms (85% T&amp;D / 60% generation) for 25 MW+ Dominion customers starting Jan 1, 2027—extending fixed power liabilities well beyond GPU refresh cycles.
+Why It Matters: Established the biennial review order creating Northern Virginia's dedicated high-load tariff class and 14-year minimum-billing framework, implemented in Dominion's Oct 14, 2026 accepted tariff sheets.
 
 Status: Automated summary
-Source (Virginia SCC): https://scc.virginia.gov/pages/Case-Information
+Source (Virginia SCC (Accepted Tariff Filing)): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
