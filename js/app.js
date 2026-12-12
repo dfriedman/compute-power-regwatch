@@ -26,6 +26,7 @@ const state = {
   exposureLens: "all",
   focusDocketId: null,
   focusEventId: null,
+  focusAboutSection: null,
   page: 1,
   lastVisitIso: null,
   showNewMarks: false,
@@ -89,6 +90,7 @@ function parseHash() {
   state.view = validViews.has(view) ? view : "feed";
   state.focusDocketId = state.view === "dockets" && segments[1] ? decodeURIComponent(segments[1]) : null;
   state.focusEventId = state.view === "feed" && segments[1] ? decodeURIComponent(segments[1]) : null;
+  state.focusAboutSection = state.view === "about" && segments[1] ? decodeURIComponent(segments[1]).toLowerCase() : null;
 
   if (state.view === "exposure") {
     const params = new URLSearchParams(queryPart || "");
@@ -117,6 +119,12 @@ function parseHash() {
 
 function writeFiltersToHash() {
   if (state.focusDocketId || state.focusEventId) return;
+  if (state.view === "about" && state.focusAboutSection === "roles") {
+    if (window.location.hash !== "#about/roles") {
+      history.replaceState(null, "", "#about/roles");
+    }
+    return;
+  }
   if (state.view === "exposure") {
     const nextHash = state.exposureLens && state.exposureLens !== "all"
       ? `#exposure?lens=${encodeURIComponent(state.exposureLens)}`
@@ -321,6 +329,11 @@ function populateStatsAndAgencies() {
       howLink.href = "#about";
       howLink.textContent = "How sources & labels work\u00A0→";
       msg.appendChild(howLink);
+      msg.appendChild(document.createTextNode(" · "));
+      const rolesLink = document.createElement("a");
+      rolesLink.href = "#about/roles";
+      rolesLink.textContent = "Use by role\u00A0→";
+      msg.appendChild(rolesLink);
       const dismissBtn = document.createElement("button");
       dismissBtn.type = "button";
       dismissBtn.className = "btn btn-subtle btn-sm";
@@ -702,9 +715,36 @@ function render() {
           const anchor = document.getElementById("filter-bar");
           if (anchor) anchor.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
         },
+        onLaunchRole: (target) => applyRoleTarget(target),
       })
     );
+    if (state.focusAboutSection === "roles") {
+      scrollAndFocusTarget("role-playbooks-section");
+    }
   }
+}
+
+function applyRoleTarget(target = {}) {
+  state.view = target.view || "feed";
+  state.focusDocketId = null;
+  state.focusEventId = null;
+  state.focusAboutSection = null;
+  state.page = 1;
+  if (target.lens) {
+    state.exposureLens = target.lens;
+  }
+  state.filters = {
+    query: target.query || "",
+    sector: target.sector || "all",
+    agency: target.agency || "all",
+    impact: target.impact || "all",
+    onlyNew: false,
+    primaryOnly: Boolean(target.primaryOnly),
+  };
+  syncFilterInputsFromState();
+  writeFiltersToHash();
+  render();
+  window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
 }
 
 function prefersReducedMotion() {
@@ -823,6 +863,7 @@ function wireControls() {
       state.view = tab.dataset.view || "feed";
       state.focusDocketId = null;
       state.focusEventId = null;
+      state.focusAboutSection = null;
       state.page = 1;
       writeFiltersToHash();
       render();
@@ -999,23 +1040,7 @@ initTheme();
 wirePopovers();
 wireControls();
 onboardingController = initOnboarding({
-  onApplyPreset: (target) => {
-    state.view = target.view || "feed";
-    state.focusDocketId = null;
-    state.focusEventId = null;
-    state.page = 1;
-    state.filters = {
-      query: target.query || "",
-      sector: target.sector || "all",
-      agency: target.agency || "all",
-      impact: target.impact || "all",
-      onlyNew: false,
-      primaryOnly: Boolean(target.primaryOnly),
-    };
-    syncFilterInputsFromState();
-    writeFiltersToHash();
-    render();
-  },
+  onApplyPreset: (target) => applyRoleTarget(target),
   onNavigateView: (view) => {
     state.view = view || "feed";
     state.focusDocketId = null;

@@ -7,6 +7,7 @@ import { isLandingPageUrl, isPrimaryDocumentUrl, isPrimaryDomain } from "./filte
 import { downloadDeadlineIcs } from "./ics.js";
 import { appendWithGlossary } from "./glossary.js";
 import { renderActivityPulsePanel } from "./briefing.js";
+import { renderRolePlaybooksSection } from "./roles.js";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -1232,10 +1233,13 @@ export function renderMatrixView(matrixData, docketsById, schema) {
 export function renderAboutView(
   statusData,
   changelogEntries,
-  { onOpenGuide, onStartTour, onOpenGlossary, events, filters, onApplyMarketFilter } = {}
+  { onOpenGuide, onStartTour, onOpenGlossary, events, filters, onApplyMarketFilter, onLaunchRole } = {}
 ) {
   const frag = document.createDocumentFragment();
-  frag.appendChild(el("h2", "sr-only", "About, Methodology, Source Health, and Changelog"));
+  frag.appendChild(el("h2", "sr-only", "About, Role Playbooks, Methodology, Source Health, and Changelog"));
+
+  // Role Playbooks Grid (directly linkable via #about/roles)
+  frag.appendChild(renderRolePlaybooksSection(onLaunchRole));
 
   const grid = el("div", "about-grid");
 

@@ -145,18 +145,18 @@ async function runDesktopAudit(browser) {
   await page.click("#density-compact-btn");
   pass("Compact / Detailed toggle, Evidence Depth & Bridge Framing", "Compact default, Evidence Depth badge, separated Analytical Framing box on expand, and Detailed toggle work cleanly");
 
-  // Open Quick Guide via ? Guide button & verify Goal Presets are at the END
+  // Open Quick Guide via ? Guide button & verify Role Playbooks are at the END ("Start by role")
   await page.click("#guide-toggle");
   assert.ok(await page.isVisible("#onboarding-guide"), "Clicking ? Guide should open Quick Guide");
   const sectionLabels = await page.locator("#onboarding-guide .guide-section-label").allTextContents();
-  assert.deepEqual(sectionLabels, ["How the site is organized", "Start with a goal"]);
+  assert.deepEqual(sectionLabels, ["How the site is organized", "Start by role"]);
 
-  // Goal preset flow -> updates #sector-select
-  await page.click('.preset-btn[data-preset-id="compute-futures"]');
+  // Role shortcut flow -> updates #sector-select (Analyst -> Cross-Market Bridge)
+  await page.click('.preset-btn[data-preset-id="analyst"]');
   await page.waitForTimeout(100);
   const hashAfterPreset = await page.evaluate(() => window.location.hash);
-  assert.ok(hashAfterPreset.includes("sector=compute"), `Expected sector=compute in hash, got ${hashAfterPreset}`);
-  assert.equal(await page.inputValue("#sector-select"), "compute", "Expected #sector-select to sync to 'compute'");
+  assert.ok(hashAfterPreset.includes("sector=bridge"), `Expected sector=bridge in hash, got ${hashAfterPreset}`);
+  assert.equal(await page.inputValue("#sector-select"), "bridge", "Expected #sector-select to sync to 'bridge'");
   await page.click("#reset-filters-btn");
   assert.equal(await page.inputValue("#sector-select"), "all", "Expected Reset to restore #sector-select to 'all'");
 
@@ -199,7 +199,7 @@ async function runDesktopAudit(browser) {
       assert.ok(box && box.width > 40 && box.height > 20, `Desktop tour Step ${i}: spotlight missing or collapsed`);
     } else {
       const tourPresets = await page.locator(".tour-dialog .preset-btn").count();
-      assert.equal(tourPresets, 4, `Expected 4 Goal Presets on Step 5, found ${tourPresets}`);
+      assert.equal(tourPresets, 5, `Expected 5 Role Playbook shortcuts on Step 5, found ${tourPresets}`);
     }
     await page.locator(".tour-nav-btns .btn-primary").click();
     await page.waitForTimeout(120);
@@ -278,6 +278,12 @@ async function runDesktopAudit(browser) {
       await firstVenueBtn.click();
     }
     if (view === "about") {
+      const roleCardsCount = await page.locator("#role-playbooks-section .role-playbook-card").count();
+      assert.equal(roleCardsCount, 5, `Expected 5 Role Playbook cards on #about, found ${roleCardsCount}`);
+      await page.click('#role-playbooks-section .role-launch-btn[data-role-id="lender"]');
+      assert.equal(await page.evaluate(() => window.location.hash), "#exposure?lens=lender", "Clicking Lender playbook CTA should launch #exposure?lens=lender");
+      await page.click('.nav-tab[data-view="about"]');
+
       const aboutPulseCount = await page.locator("#activity-pulse-panel .pulse-card").count();
       assert.equal(aboutPulseCount, 5, `Expected 5 Activity Pulse bars on #about, found ${aboutPulseCount}`);
       await page.click('#activity-pulse-panel .pulse-card[data-pulse-id="pjm"]');
@@ -286,6 +292,7 @@ async function runDesktopAudit(browser) {
       assert.ok(pjmWireCount > 4, `Expected PJM affected-market filter to include FERC PJM orders (>4 cards, got ${pjmWireCount})`);
       await page.click("#reset-filters-btn");
       await page.click('.nav-tab[data-view="about"]');
+      await runAxeCheck(page, "Desktop #about Role Playbooks");
     }
     if (expectedMeta) {
       const immediateMeta = await page.locator("#results-meta").textContent();
@@ -368,7 +375,7 @@ async function runMobileAudit(browser) {
       assert.ok(spotBox.y >= 0 && spotBox.y < 600, `Mobile spotlight off-screen on Step ${i} (y=${spotBox.y})`);
     } else {
       const tourPresets = await page.locator(".tour-dialog .preset-btn").count();
-      assert.equal(tourPresets, 4, `Expected 4 Goal Presets on Mobile Step 5, found ${tourPresets}`);
+      assert.equal(tourPresets, 5, `Expected 5 Role Playbook shortcuts on Mobile Step 5, found ${tourPresets}`);
     }
     await page.locator(".tour-nav-btns .btn-primary").click();
     await page.waitForTimeout(150);

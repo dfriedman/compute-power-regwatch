@@ -3,6 +3,13 @@
   "entries": [
     {
       "date": "2026-12-12",
+      "recordId": "role-playbooks-guide",
+      "changeType": "added",
+      "description": "Added 5 Role Playbooks (Project Finance & Private Credit Lenders, Neocloud Operators & Data-Center Developers, Compute Derivatives Exchanges & Trading Desks, Hyperscaler Energy Teams & Regulatory Counsel, and Macro/Utilities/AI Infrastructure Analysts) directly into the Quick Guide (? Guide), Spotlight Tour Step 5, and a dedicated How to Use RegWatch by Role section on About (#about/roles) with one-click deep links into each workflow.",
+      "previousWording": "Four generic topic shortcuts in Quick Guide without role-specific workflows or live filing examples."
+    },
+    {
+      "date": "2026-12-12",
       "recordId": "evt-2026-12-11-other-ercot-batch-zero-audit-clears-180-gw",
       "changeType": "corrected",
       "description": "Removed unsupported Cross-Market Bridge text ('compute infrastructure financed in derivatives markets') from Dec 11 Blockspace Media secondary coverage and replaced its summary with an explicit scope-reconciliation note (180 GW secondary headline vs. 155.6 GW advancing in ERCOT's Dec 10 release). Added evidenceDepth tracking (Full document, Extracted passage, RSS excerpt, Headline only) separately from publisher provenance, updated methodology disclosures, provided tracked docket summaries to Gemini for numeric reconciliation, and structurally blocked RSS/headline-only secondary items from auto-publishing Cross-Market Bridge claims.",

@@ -7,41 +7,20 @@
  * ONBOARDING_CONFIG.goalPresetsPosition between "start" and "end".
  */
 
+import { ROLE_PLAYBOOKS } from "./roles.js";
+
 export const ONBOARDING_CONFIG = {
   goalPresetsPosition: "end", // "start" | "end"
   storageKeyDismissed: "cprw-guide-dismissed",
 };
 
-export const GOAL_PRESETS = [
-  {
-    id: "compute-futures",
-    label: "Follow CFTC compute futures",
-    meta: "Feed · Compute Derivatives",
-    tone: "compute",
-    target: { view: "feed", sector: "compute", agency: "all", impact: "all", query: "" },
-  },
-  {
-    id: "major-power-rules",
-    label: "Track major power rules",
-    meta: "Feed · Power · High impact",
-    tone: "power",
-    target: { view: "feed", sector: "power", agency: "all", impact: "high", query: "" },
-  },
-  {
-    id: "compute-power-overlap",
-    label: "See compute–power overlap",
-    meta: "Feed · Cross-Market Bridge",
-    tone: "bridge",
-    target: { view: "feed", sector: "bridge", agency: "all", impact: "all", query: "" },
-  },
-  {
-    id: "upcoming-dates",
-    label: "Check upcoming dates",
-    meta: "Deadlines · Filing & auction calendar",
-    tone: "accent",
-    target: { view: "deadlines", sector: "all", agency: "all", impact: "all", query: "" },
-  },
-];
+export const GOAL_PRESETS = ROLE_PLAYBOOKS.map((role) => ({
+  id: role.id,
+  label: role.shortLabel,
+  meta: role.meta,
+  tone: role.tone,
+  target: role.target,
+}));
 
 const SITE_MAP_ITEMS = [
   {
@@ -290,7 +269,7 @@ export function initOnboarding({ onApplyPreset, onNavigateView, onEnsureFeedView
 
     // Section A: Clickable Goal Presets
     const presetsSection = el("div", "guide-section");
-    presetsSection.appendChild(el("div", "guide-section-label", "Start with a goal"));
+    presetsSection.appendChild(el("div", "guide-section-label", "Start by role"));
     renderPresetButtons(presetsSection, { inTour: false });
 
     // Section B: 4-View Site Map
