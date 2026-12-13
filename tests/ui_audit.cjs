@@ -250,16 +250,23 @@ async function runDesktopAudit(browser) {
       });
       assert.ok(expTableOverflow <= 2, `Exposure table overflowed wrapper by ${expTableOverflow}px on desktop`);
 
-      // Test global Jurisdiction Scope Bar on Exposure Matrix (UK / US / All)
-      await page.click('#jurisdiction-pills .jurisdiction-pill[data-region-id="UK"]');
+      // Test sticky Nav Jurisdiction Scope Popover on Exposure Matrix (UK / US / All)
+      await page.click("#jurisdiction-btn");
+      assert.ok(await page.isVisible("#jurisdiction-popover"), "Expected sticky Jurisdiction popover to open");
+      await runAxeCheck(page, "Desktop Jurisdiction Scope Popover");
+      await page.click('#jurisdiction-popover button[data-region-only="UK"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?region=uk");
+      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "UK");
       assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 2, "Expected 2 UK Exposure Matrix rows");
-      await page.click('#jurisdiction-pills .jurisdiction-pill[data-region-id="all"]');
-      await page.click('#jurisdiction-pills .jurisdiction-pill[data-region-id="US"]');
+      await page.click("#jurisdiction-btn");
+      await page.click('#jurisdiction-popover button[data-region-only="US"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?region=us");
+      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "US");
       assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 8, "Expected 8 US Exposure Matrix rows");
-      await page.click('#jurisdiction-pills .jurisdiction-pill[data-region-id="all"]');
+      await page.click("#jurisdiction-btn");
+      await page.click('#jurisdiction-popover button[data-region-id="all"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure");
+      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "All regions");
 
       for (const [lensId, expectedKicker] of [
         ["lender", "Lender lens:"],
@@ -298,15 +305,19 @@ async function runDesktopAudit(browser) {
       await runAxeCheck(page, "Desktop #matrix Venues & Tariffs");
       await firstVenueBtn.click();
 
-      // Verify global Jurisdiction Scope Bar filters Power Tariff Board & Venue Board cleanly
-      await page.click('#jurisdiction-pills .jurisdiction-pill[data-region-id="UK"]');
+      // Verify sticky Jurisdiction Scope Popover filters Power Tariff Board & Venue Board cleanly
+      await page.click("#jurisdiction-btn");
+      await page.click('#jurisdiction-popover button[data-region-only="UK"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix?region=uk");
       const ukTariffRows = await page.locator("#view-container section.matrix-section").nth(1).locator("tbody tr").count();
       assert.equal(ukTariffRows, 1, `Expected 1 Great Britain (UK) tariff row, got ${ukTariffRows}`);
-      await page.click('#jurisdiction-pills .jurisdiction-pill[data-region-id="all"]');
+      await page.click("#jurisdiction-btn");
+      await page.click('#jurisdiction-popover button[data-region-id="all"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix");
     }
     if (view === "about") {
+      const jumpCount = await page.locator(".about-jump-bar .about-jump-link").count();
+      assert.equal(jumpCount, 5, `Expected 5 About section jump links, found ${jumpCount}`);
       const roleCardsCount = await page.locator("#role-playbooks-section .role-playbook-card").count();
       assert.equal(roleCardsCount, 5, `Expected 5 Role Playbook cards on #about, found ${roleCardsCount}`);
       const roleExampleLinks = await page.locator("#role-playbooks-section .role-example-link").count();
@@ -321,7 +332,10 @@ async function runDesktopAudit(browser) {
       assert.equal(aboutPulseCount, 6, `Expected 6 Activity Pulse bars on #about (5 US + 1 UK), found ${aboutPulseCount}`);
       await page.click('#activity-pulse-panel .pulse-card[data-pulse-id="uk"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#feed?region=uk");
-      assert.equal(await page.getAttribute('#jurisdiction-pills .jurisdiction-pill[data-region-id="UK"]', "aria-pressed"), "true");
+      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "UK");
+      assert.ok(await page.locator("#jurisdiction-btn.is-scoped").isVisible(), "Scoped jurisdiction button should show active state");
+      // Verify Active Filter Chip appears and can clear jurisdiction cleanly!
+      assert.ok(await page.locator("#active-filters-strip .active-filter-chip").first().isVisible(), "Active filter chip should appear when scoped to UK");
       // Verify Top Signals & Upcoming Catalysts also scope to UK!
       const ukSignalAgencies = await page.locator("#briefing-band .signal-agency").allTextContents();
       assert.ok(ukSignalAgencies.length > 0 && ukSignalAgencies.every((s) => s.startsWith("UK ·")), `Expected UK-only Top Signals, got ${JSON.stringify(ukSignalAgencies)}`);
@@ -330,7 +344,9 @@ async function runDesktopAudit(browser) {
       assert.equal(await page.locator("#stat-deadlines").textContent(), "1", "Tab count should scope to 1 upcoming UK deadline");
       const ukWireCount = await page.locator("#view-container .card").count();
       assert.ok(ukWireCount >= 7, `Expected >= 7 UK cards on #feed?region=uk, got ${ukWireCount}`);
-      await page.click('#jurisdiction-pills .jurisdiction-pill[data-region-id="all"]');
+      // Clicking the active UK filter chip clears the scope back to All regions!
+      await page.locator("#active-filters-strip .active-filter-chip").first().click();
+      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "All regions");
       await page.click('.nav-tab[data-view="about"]');
 
       await page.click('#activity-pulse-panel .pulse-card[data-pulse-id="pjm"]');
@@ -388,10 +404,11 @@ async function runDesktopAudit(browser) {
   assert.equal(await page.evaluate(() => window.location.hash), "#about", "Skip link must preserve active #about route");
   assert.equal(await page.evaluate(() => document.activeElement?.id), "main-content", "Skip link must move focus to #main-content");
 
-  // 4) About section anchors (#about/changelog, #about/sources, #about/health) focus exact sections
+  // 4) About section anchors (#about/changelog, #about/sources, #about/pulse, #about/health) focus exact sections
   for (const [sec, targetId] of [
     ["changelog", "about-changelog"],
     ["sources", "about-sources"],
+    ["pulse", "activity-pulse-panel"],
     ["health", "about-health"],
   ]) {
     await page.goto(`${BASE_URL}#about/${sec}`, { waitUntil: "networkidle" });
@@ -496,7 +513,11 @@ async function runMobileAudit(browser) {
   const updatesBox = await page.locator("#updates-btn").boundingBox();
   assert.ok(updatesBox && updatesBox.height <= 42, `Mobile "Get updates" wrapped vertically (height=${updatesBox?.height})`);
 
-  // Zero horizontal overflow across all 6 tabs on 390x844
+  // Zero horizontal overflow across all 6 tabs on 390x844 (plus open sticky Jurisdiction popover)
+  await page.click("#jurisdiction-btn");
+  assert.ok(await page.isVisible("#jurisdiction-popover"), "Mobile sticky Jurisdiction popover should open cleanly");
+  await assertNoHorizontalOverflow(page, "Mobile sticky Jurisdiction popover open");
+  await page.keyboard.press("Escape");
   for (const view of ["feed", "dockets", "deadlines", "exposure", "matrix", "about"]) {
     await page.click(`.nav-tab[data-view="${view}"]`);
     await page.waitForTimeout(80);

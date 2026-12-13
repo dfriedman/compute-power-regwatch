@@ -45,15 +45,15 @@
   <link rel="alternate" type="application/rss+xml" title="United States Feed" href="feeds/us.xml" />
   <link rel="alternate" type="application/rss+xml" title="United Kingdom Feed" href="feeds/uk.xml" />
   <link rel="preload" href="data/events.json" as="fetch" crossorigin="anonymous" />
-  <link rel="modulepreload" href="js/app.js?v=20261213e" />
-  <link rel="modulepreload" href="js/render.js?v=20261213e" />
+  <link rel="modulepreload" href="js/app.js?v=20261213f" />
+  <link rel="modulepreload" href="js/render.js?v=20261213f" />
   <link rel="modulepreload" href="js/filters.js?v=20261213e" />
   <link rel="modulepreload" href="js/ics.js" />
   <link rel="modulepreload" href="js/briefing.js?v=20261213e" />
   <link rel="modulepreload" href="js/roles.js?v=20261213d" />
-  <link rel="modulepreload" href="js/tour.js?v=20261213e" />
+  <link rel="modulepreload" href="js/tour.js?v=20261213f" />
   <link rel="modulepreload" href="js/glossary.js" />
-  <link rel="stylesheet" href="styles.css?v=20261213e" />
+  <link rel="stylesheet" href="styles.css?v=20261213f" />
 
   <!-- Prevent dark-mode flash and flip no-js class before first paint -->
   <script>
@@ -115,11 +115,11 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">RW</div>
         <div>
-          <h1 class="brand-title">Compute &amp; Power RegWatch <span class="scope-pill" title="Tracks United States and United Kingdom regulatory filings">US + UK</span></h1>
+          <h1 class="brand-title">Compute &amp; Power RegWatch</h1>
           <p class="brand-byline">
             By Dave Friedman · <a href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Buy the Rumor; Sell the News</a>
           </p>
-          <p class="brand-subtitle">US &amp; UK Regulatory Tracker: Compute Derivatives (CFTC, FCA) &amp; Power Markets (FERC, NERC, PJM, ERCOT, PUCs, Ofgem, NESO, DSIT)</p>
+          <p class="brand-subtitle">Compute derivatives &amp; data-center power regulation — US, UK &amp; expanding</p>
         </div>
       </div>
 
@@ -142,14 +142,17 @@
               </a>
             </div>
             <div class="popover-section">
-              <div class="popover-heading">RSS Feeds</div>
+              <div class="popover-heading">RSS by Topic</div>
               <div class="popover-grid">
                 <a class="popover-link" href="feeds/all.xml" target="_blank" rel="noopener noreferrer">All</a>
                 <a class="popover-link" href="feeds/compute.xml" target="_blank" rel="noopener noreferrer">Compute</a>
                 <a class="popover-link" href="feeds/power.xml" target="_blank" rel="noopener noreferrer">Power</a>
                 <a class="popover-link" href="feeds/bridge.xml" target="_blank" rel="noopener noreferrer">Bridge</a>
-                <a class="popover-link" href="feeds/us.xml" target="_blank" rel="noopener noreferrer">US Only</a>
-                <a class="popover-link" href="feeds/uk.xml" target="_blank" rel="noopener noreferrer">UK Only</a>
+              </div>
+              <div class="popover-heading popover-subhead">RSS by Jurisdiction</div>
+              <div class="popover-grid">
+                <a class="popover-link" href="feeds/us.xml" target="_blank" rel="noopener noreferrer">US</a>
+                <a class="popover-link" href="feeds/uk.xml" target="_blank" rel="noopener noreferrer">UK</a>
               </div>
             </div>
             <div class="popover-section">
@@ -238,6 +241,25 @@
         <a href="#matrix" class="nav-tab" data-view="matrix">Venues &amp; Tariffs</a>
         <a href="#about" class="nav-tab" data-view="about">About</a>
       </div>
+      <div class="nav-scope-wrap popover-anchor" id="nav-scope-wrap">
+        <button
+          id="jurisdiction-btn"
+          class="btn btn-outline btn-sm nav-scope-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="jurisdiction-popover"
+          title="Filter all views by one or more jurisdictions"
+        >
+          <span class="nav-scope-label" id="jurisdiction-btn-label">All regions</span>
+          <span class="nav-scope-caret" aria-hidden="true">▾</span>
+        </button>
+        <div
+          id="jurisdiction-popover"
+          class="popover jurisdiction-popover hidden"
+          role="dialog"
+          aria-label="Filter all views by jurisdiction"
+        ></div>
+      </div>
     </div>
   </nav>
 
@@ -247,14 +269,6 @@
     <div id="new-since-banner" class="banner banner-info hidden" role="status"></div>
 
     <section id="onboarding-guide" class="onboarding-guide hidden" aria-label="Site orientation guide"></section>
-
-    <div id="jurisdiction-bar" class="jurisdiction-bar" role="region" aria-label="Jurisdiction scope">
-      <div class="jurisdiction-bar-inner">
-        <span class="jurisdiction-label">Jurisdictions:</span>
-        <div id="jurisdiction-pills" class="jurisdiction-pills" role="group" aria-label="Select one or more jurisdictions to filter all views"></div>
-      </div>
-      <span id="jurisdiction-hint" class="jurisdiction-hint"></span>
-    </div>
 
     <section id="briefing-band" class="briefing-band hidden" aria-label="Weekly regulatory briefing"></section>
 
@@ -330,6 +344,8 @@
         </div>
       </div>
 
+      <div id="active-filters-strip" class="active-filters-strip hidden" aria-label="Active filters"></div>
+
       <div class="results-meta-row">
         <div class="results-meta-left">
           <div class="results-meta" id="results-meta" aria-live="polite" aria-atomic="true"></div>
@@ -395,7 +411,7 @@
     </div>
   </footer>
 
-  <script type="module" src="js/app.js?v=20261213e"></script>
+  <script type="module" src="js/app.js?v=20261213f"></script>
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "88687ca3a4f34716a5b225280f01b1e8"}'></script>
   <!-- End Cloudflare Web Analytics -->

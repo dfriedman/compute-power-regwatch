@@ -49,8 +49,8 @@ const SPOTLIGHT_STOPS = [
   {
     id: "views",
     selector: ".primary-nav",
-    title: "Six views with live counts",
-    body: "Switch between the Regulatory Feed, grouped Proceedings, dated Deadlines, the interactive Exposure Matrix, Venues & Tariffs, and About. Live counts sit right on the primary tabs.",
+    title: "Six views & sticky jurisdiction scope",
+    body: "Switch between Regulatory Feed, Proceedings, Deadlines, Exposure Matrix, Venues & Tariffs, and About—and use the All regions switcher pinned on the right edge to scope the entire site (including Top Signals and tab counts) to one or more jurisdictions.",
   },
   {
     id: "filters",
@@ -58,7 +58,7 @@ const SPOTLIGHT_STOPS = [
     requiresFeed: true,
     expandMobileFilters: true,
     title: "Single-row search & filters",
-    body: "Use the Jurisdictions bar at the top to scope the entire site (Top Signals, Catalysts, Wire, Proceedings, Deadlines, and Matrices) to one or more jurisdictions—then refine here by Market, Agency, Impact, or Primary only. Every filter updates the URL so you can bookmark or share any view.",
+    body: "Press / to search, or refine by Market, Region-grouped Agency, Impact, or Primary only. Removable filter chips appear above results, and every filter updates the URL so you can bookmark or share any view.",
   },
   {
     id: "card",

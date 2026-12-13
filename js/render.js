@@ -1410,6 +1410,23 @@ export function renderAboutView(
   const frag = document.createDocumentFragment();
   frag.appendChild(el("h2", "sr-only", "About, Role Playbooks, Methodology, Source Health, and Changelog"));
 
+  // Compact in-page jump bar so all 5 About sections are 1 click away without scrolling 3,000px
+  const jumpNav = el("nav", "about-jump-bar");
+  jumpNav.setAttribute("aria-label", "About page sections");
+  jumpNav.appendChild(el("span", "about-jump-label", "Jump to:"));
+  for (const [href, label] of [
+    ["#about/roles", "Role Playbooks"],
+    ["#about/sources", "Methodology & Labels"],
+    ["#about/pulse", "Coverage Pulse"],
+    ["#about/health", "Source Health"],
+    ["#about/changelog", "Changelog"],
+  ]) {
+    const a = el("a", "about-jump-link", label);
+    a.href = href;
+    jumpNav.appendChild(a);
+  }
+  frag.appendChild(jumpNav);
+
   // Role Playbooks Grid (directly linkable via #about/roles)
   frag.appendChild(renderRolePlaybooksSection(onLaunchRole));
 
@@ -1551,7 +1568,9 @@ export function renderAboutView(
   // Coverage Distribution / Activity Pulse (moved from homepage to About to keep Feed tight)
   if (Array.isArray(events) && events.length) {
     const pulseWrap = el("div", "about-pulse-wrap");
-    pulseWrap.appendChild(renderActivityPulsePanel(events, filters, onApplyMarketFilter));
+    const pulsePanel = renderActivityPulsePanel(events, filters, onApplyMarketFilter);
+    pulsePanel.setAttribute("tabindex", "-1");
+    pulseWrap.appendChild(pulsePanel);
     frag.appendChild(pulseWrap);
   }
 

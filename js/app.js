@@ -15,9 +15,9 @@ import {
   renderLoadError,
   renderMatrixView,
   renderSkeletons,
-} from "./render.js?v=20261213e";
+} from "./render.js?v=20261213f";
 import { renderBriefingBand } from "./briefing.js?v=20261213e";
-import { initOnboarding } from "./tour.js?v=20261213e";
+import { initOnboarding } from "./tour.js?v=20261213f";
 import { initGlossary } from "./glossary.js";
 
 const REGION_NAMES = {
@@ -94,6 +94,7 @@ function safeStorageSet(key, val) {
 const ABOUT_SECTION_IDS = {
   roles: "role-playbooks-section",
   sources: "about-sources",
+  pulse: "activity-pulse-panel",
   health: "about-health",
   changelog: "about-changelog",
 };
@@ -350,6 +351,7 @@ function closeAllPopovers(restoreFocus = false) {
   for (const [btnId, popId] of [
     ["updates-btn", "updates-popover"],
     ["mobile-menu-btn", "mobile-menu"],
+    ["jurisdiction-btn", "jurisdiction-popover"],
   ]) {
     const btn = document.getElementById(btnId);
     const pop = document.getElementById(popId);
@@ -366,6 +368,7 @@ function wirePopovers() {
   for (const [btnId, popId] of [
     ["updates-btn", "updates-popover"],
     ["mobile-menu-btn", "mobile-menu"],
+    ["jurisdiction-btn", "jurisdiction-popover"],
   ]) {
     const btn = document.getElementById(btnId);
     const pop = document.getElementById(popId);
@@ -427,75 +430,269 @@ function formatLocalTimestamp(isoStamp) {
   }
 }
 
-function renderJurisdictionBar() {
-  const bar = document.getElementById("jurisdiction-bar");
-  const pillsWrap = document.getElementById("jurisdiction-pills");
-  const hintEl = document.getElementById("jurisdiction-hint");
-  if (!bar || !pillsWrap) return;
+function applyRegionScope(nextRegions, { closePopover = false } = {}) {
+  const avail = getAvailableRegions();
+  const normalized = !nextRegions || !nextRegions.length || nextRegions.length >= avail.length ? [] : [...nextRegions];
+  clearFocusRecord();
+  state.filters.regions = normalized;
+  saveSelectedRegions(normalized);
+  state.page = 1;
+  populateStatsAndAgencies();
+  syncFilterInputsFromState();
+  writeFiltersToHash();
+  if (closePopover) closeAllPopovers(false);
+  render();
+}
+
+function renderJurisdictionPopover() {
+  const btn = document.getElementById("jurisdiction-btn");
+  const btnLabel = document.getElementById("jurisdiction-btn-label");
+  const pop = document.getElementById("jurisdiction-popover");
+  if (!btn || !pop) return;
 
   const avail = getAvailableRegions();
   const active = state.filters.regions || [];
   const isAll = active.length === 0;
 
-  pillsWrap.replaceChildren();
+  if (btnLabel) {
+    if (isAll) {
+      btnLabel.textContent = "All regions";
+    } else if (active.length <= 2) {
+      btnLabel.textContent = active.join(" + ");
+    } else {
+      btnLabel.textContent = `${active.length} regions`;
+    }
+  }
+  btn.classList.toggle("is-scoped", !isAll);
+  btn.title = isAll
+    ? `Showing all covered jurisdictions (${avail.join(" + ")}) — click to filter`
+    : `Scoped to ${active.map((c) => REGION_NAMES[c] || c).join(", ")} across all views — click to change`;
 
-  const makePill = (id, label, title, isActive, onClick) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `jurisdiction-pill${isActive ? " active" : ""}`;
-    btn.dataset.regionId = id;
-    btn.textContent = label;
-    btn.title = title;
-    btn.setAttribute("aria-pressed", isActive ? "true" : "false");
-    btn.addEventListener("click", onClick);
-    return btn;
-  };
+  pop.replaceChildren();
 
-  pillsWrap.appendChild(
-    makePill("all", "All", `Show all covered jurisdictions (${avail.join(" + ")})`, isAll, () => {
-      if (!state.filters.regions.length) return;
-      clearFocusRecord();
-      state.filters.regions = [];
-      saveSelectedRegions([]);
-      state.page = 1;
-      populateStatsAndAgencies();
-      syncFilterInputsFromState();
-      writeFiltersToHash();
-      render();
-    })
-  );
+  const head = document.createElement("div");
+  head.className = "jurisdiction-pop-head";
+  const headTitle = document.createElement("span");
+  headTitle.className = "popover-heading";
+  headTitle.textContent = "Jurisdictions";
+  const headSub = document.createElement("span");
+  headSub.className = "jurisdiction-pop-sub";
+  headSub.textContent = "Applies to all views";
+  head.append(headTitle, headSub);
+  pop.appendChild(head);
+
+  const allEvents = state.data.events || [];
+  const allBtn = document.createElement("button");
+  allBtn.type = "button";
+  allBtn.className = `jurisdiction-all-btn${isAll ? " active" : ""}`;
+  allBtn.dataset.regionId = "all";
+  allBtn.setAttribute("aria-pressed", isAll ? "true" : "false");
+  const allLeft = document.createElement("span");
+  allLeft.textContent = isAll ? "✓ All jurisdictions" : "All jurisdictions";
+  const allCount = document.createElement("span");
+  allCount.className = "jurisdiction-row-count";
+  allCount.textContent = String(allEvents.length);
+  allBtn.append(allLeft, allCount);
+  allBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    applyRegionScope([], { closePopover: true });
+  });
+  pop.appendChild(allBtn);
+
+  const list = document.createElement("div");
+  list.className = "jurisdiction-check-list";
 
   for (const code of avail) {
     const isSel = !isAll && active.includes(code);
     const fullName = REGION_NAMES[code] || code;
-    pillsWrap.appendChild(
-      makePill(code, fullName, `Filter all views to ${fullName}`, isSel, () => {
-        clearFocusRecord();
-        let next;
-        if (!state.filters.regions.length) {
-          next = [code];
-        } else if (state.filters.regions.includes(code)) {
-          next = state.filters.regions.filter((r) => r !== code);
-        } else {
-          next = [...state.filters.regions, code];
-        }
-        if (next.length >= avail.length) next = [];
-        state.filters.regions = next;
-        saveSelectedRegions(next);
+    const count = allEvents.filter((ev) => String(ev.region || "US").toUpperCase() === code).length;
+
+    const row = document.createElement("div");
+    row.className = `jurisdiction-check-row${isSel ? " is-selected" : ""}`;
+
+    const label = document.createElement("label");
+    label.className = "jurisdiction-check-label";
+
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = isSel;
+    cb.dataset.regionId = code;
+    cb.addEventListener("change", (e) => {
+      e.stopPropagation();
+      let next;
+      if (isAll) {
+        next = [code];
+      } else if (active.includes(code)) {
+        next = active.filter((r) => r !== code);
+      } else {
+        next = [...active, code];
+      }
+      applyRegionScope(next, { closePopover: false });
+    });
+
+    const nameSpan = document.createElement("span");
+    nameSpan.className = "jurisdiction-row-name";
+    nameSpan.textContent = fullName;
+
+    const countSpan = document.createElement("span");
+    countSpan.className = "jurisdiction-row-count";
+    countSpan.textContent = String(count);
+
+    label.append(cb, nameSpan, countSpan);
+
+    const onlyBtn = document.createElement("button");
+    onlyBtn.type = "button";
+    onlyBtn.className = "jurisdiction-only-btn";
+    onlyBtn.dataset.regionOnly = code;
+    onlyBtn.textContent = "Only";
+    onlyBtn.title = `Show ${fullName} only`;
+    onlyBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      applyRegionScope([code], { closePopover: true });
+    });
+
+    row.append(label, onlyBtn);
+    list.appendChild(row);
+  }
+
+  pop.appendChild(list);
+}
+
+function renderActiveFilterChips() {
+  const strip = document.getElementById("active-filters-strip");
+  if (!strip) return;
+  strip.replaceChildren();
+
+  const chips = [];
+  const activeRegions = state.filters.regions || [];
+  for (const code of activeRegions) {
+    chips.push({
+      label: `Jurisdiction: ${REGION_NAMES[code] || code}`,
+      onRemove: () => applyRegionScope(activeRegions.filter((r) => r !== code)),
+    });
+  }
+  if (state.filters.query.trim()) {
+    chips.push({
+      label: `Search: "${state.filters.query.trim()}"`,
+      onRemove: () => {
+        state.filters.query = "";
         state.page = 1;
-        populateStatsAndAgencies();
         syncFilterInputsFromState();
         writeFiltersToHash();
         render();
-      })
-    );
+      },
+    });
+  }
+  if (state.filters.sector !== "all") {
+    const sectorLabels = { compute: "Compute Derivatives", power: "Power Markets", bridge: "Cross-Market Bridge" };
+    chips.push({
+      label: `Market: ${sectorLabels[state.filters.sector] || state.filters.sector}`,
+      onRemove: () => {
+        state.filters.sector = "all";
+        state.page = 1;
+        syncFilterInputsFromState();
+        writeFiltersToHash();
+        render();
+      },
+    });
+  }
+  if (state.filters.agency !== "all") {
+    const agencyLabelMap = {
+      "market:pjm": "PJM Footprint",
+      "market:ercot": "Texas / ERCOT",
+      "market:ferc-nerc": "Federal Grid (FERC/NERC/DOE)",
+      "market:state-pucs": "US State PUCs",
+      "market:uk": "United Kingdom",
+    };
+    chips.push({
+      label: `Agency: ${agencyLabelMap[state.filters.agency] || state.filters.agency}`,
+      onRemove: () => {
+        state.filters.agency = "all";
+        state.page = 1;
+        syncFilterInputsFromState();
+        writeFiltersToHash();
+        render();
+      },
+    });
+  }
+  if (state.filters.impact !== "all") {
+    chips.push({
+      label: `Impact: ${state.filters.impact}`,
+      onRemove: () => {
+        state.filters.impact = "all";
+        state.page = 1;
+        syncFilterInputsFromState();
+        writeFiltersToHash();
+        render();
+      },
+    });
+  }
+  if (state.filters.primaryOnly) {
+    chips.push({
+      label: "Primary filings only",
+      onRemove: () => {
+        state.filters.primaryOnly = false;
+        state.page = 1;
+        syncFilterInputsFromState();
+        writeFiltersToHash();
+        render();
+      },
+    });
+  }
+  if (state.filters.onlyNew) {
+    chips.push({
+      label: state.filters.sinceIso ? `New since ${state.filters.sinceIso.slice(0, 10)}` : "Only new",
+      onRemove: () => {
+        state.filters.onlyNew = false;
+        state.filters.sinceIso = null;
+        state.page = 1;
+        syncFilterInputsFromState();
+        writeFiltersToHash();
+        render();
+      },
+    });
   }
 
-  if (hintEl) {
-    hintEl.textContent = isAll
-      ? `Showing all (${avail.join(" + ")}) across Top Signals, Wire, Deadlines & Matrices`
-      : `Scoped to ${active.join(" + ")} across all views`;
+  if (!chips.length) {
+    strip.classList.add("hidden");
+    return;
   }
+
+  for (const ch of chips) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "active-filter-chip";
+    btn.appendChild(document.createTextNode(ch.label + " "));
+    const x = document.createElement("span");
+    x.className = "active-filter-x";
+    x.setAttribute("aria-hidden", "true");
+    x.textContent = "×";
+    btn.appendChild(x);
+    btn.setAttribute("aria-label", `Remove filter: ${ch.label}`);
+    btn.addEventListener("click", ch.onRemove);
+    strip.appendChild(btn);
+  }
+
+  if (chips.length > 1) {
+    const clearAll = document.createElement("button");
+    clearAll.type = "button";
+    clearAll.className = "active-filter-clear";
+    clearAll.textContent = "Clear all";
+    clearAll.addEventListener("click", () => {
+      clearFocusRecord();
+      state.filters = defaultFilters(false);
+      saveSelectedRegions([]);
+      state.page = 1;
+      onboardingController?.clearActivePreset();
+      populateStatsAndAgencies();
+      syncFilterInputsFromState();
+      writeFiltersToHash();
+      render();
+    });
+    strip.appendChild(clearAll);
+  }
+
+  strip.classList.remove("hidden");
 }
 
 function populateStatsAndAgencies() {
@@ -633,16 +830,46 @@ function populateStatsAndAgencies() {
   }
   select.appendChild(optGroup);
 
-  const indivGroup = document.createElement("optgroup");
-  indivGroup.label = "Individual Agencies";
+  // Group individual agencies by jurisdiction so dropdown scales cleanly to 50+ agencies
+  const availRegions = getAvailableRegions();
+  const byRegion = new Map();
+  const otherAgencies = [];
   for (const agency of agencies) {
-    const opt = document.createElement("option");
-    opt.value = agency;
     const info = state.data.agenciesById.get(agency);
-    opt.textContent = info ? `${agency} — ${info.name}` : agency;
-    indivGroup.appendChild(opt);
+    const reg = info && info.region ? String(info.region).toUpperCase() : null;
+    if (reg && availRegions.includes(reg)) {
+      if (!byRegion.has(reg)) byRegion.set(reg, []);
+      byRegion.get(reg).push(agency);
+    } else {
+      otherAgencies.push(agency);
+    }
   }
-  select.appendChild(indivGroup);
+  for (const code of availRegions) {
+    const regList = byRegion.get(code) || [];
+    if (!regList.length) continue;
+    const regGroup = document.createElement("optgroup");
+    regGroup.label = `${REGION_NAMES[code] || code} Agencies`;
+    for (const agency of regList) {
+      const opt = document.createElement("option");
+      opt.value = agency;
+      const info = state.data.agenciesById.get(agency);
+      opt.textContent = info ? `${agency} — ${info.name}` : agency;
+      regGroup.appendChild(opt);
+    }
+    select.appendChild(regGroup);
+  }
+  if (otherAgencies.length) {
+    const otherGroup = document.createElement("optgroup");
+    otherGroup.label = "Other / Secondary";
+    for (const agency of otherAgencies) {
+      const opt = document.createElement("option");
+      opt.value = agency;
+      const info = state.data.agenciesById.get(agency);
+      opt.textContent = info ? `${agency} — ${info.name}` : agency;
+      otherGroup.appendChild(opt);
+    }
+    select.appendChild(otherGroup);
+  }
 
   const validValues = new Set(["all", ...agencies, ...groupPresets.map((g) => g.value)]);
   const nextVal = validValues.has(curVal) ? curVal : "all";
@@ -723,11 +950,6 @@ function syncNavAndDisabledControls() {
   const hideFilters = state.view === "exposure" || state.view === "matrix" || state.view === "about";
   filterBar.classList.toggle("hidden", hideFilters);
 
-  const jurBar = document.getElementById("jurisdiction-bar");
-  if (jurBar) {
-    jurBar.classList.toggle("hidden", state.view === "about");
-  }
-
   const briefingBand = document.getElementById("briefing-band");
   if (briefingBand) {
     briefingBand.classList.toggle("hidden", state.view !== "feed" || !state.loaded.events);
@@ -776,7 +998,8 @@ function scrollAndFocusTarget(elemId) {
 }
 
 function render() {
-  renderJurisdictionBar();
+  renderJurisdictionPopover();
+  renderActiveFilterChips();
   syncNavAndDisabledControls();
   const container = document.getElementById("view-container");
   container.replaceChildren();
@@ -1247,6 +1470,16 @@ function wireControls() {
   document.getElementById("mobile-export-json")?.addEventListener("click", exportJson);
   document.getElementById("export-csv-btn")?.addEventListener("click", exportCsv);
   document.getElementById("mobile-export-csv")?.addEventListener("click", exportCsv);
+
+  // Press "/" outside inputs to jump straight to search
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = (document.activeElement?.tagName || "").toUpperCase();
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || document.activeElement?.isContentEditable) return;
+    if (!searchInput || document.getElementById("filter-bar")?.classList.contains("hidden")) return;
+    e.preventDefault();
+    searchInput.focus();
+  });
 
   window.addEventListener("hashchange", () => {
     parseHash();
