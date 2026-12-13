@@ -1,5 +1,5 @@
 /**
- * Compute & Power RegWatch — Refined 5-Role Playbooks.
+ * Compute & Power RegWatch — Refined 5-Role Playbooks (Jurisdiction-Neutral).
  * Single source of truth used by:
  *   1. The Quick Guide (? Guide) & Spotlight Tour Step 5 ("Start by role")
  *   2. The "How to Use RegWatch by Role" Playbook Grid on About (#about/roles)
@@ -16,15 +16,15 @@ export const ROLE_PLAYBOOKS = [
     meta: "Exposure Matrix · Lender lens",
     tone: "accent",
     watching:
-      "Which utility tariffs create fixed, debt-like liabilities, collateral calls, or exit fees—and what contract terms determine whether the borrower or a rated counterparty actually bears them.",
+      "Which grid-access fees, large-load tariffs, or connection-security rules create fixed, debt-like liabilities, collateral calls, or exit penalties—and what contract terms determine whether the borrower or a rated counterparty actually bears them.",
     workflow: [
-      "Open the Lender lens on Exposure Matrix to scan collateral, break-even utilization, and contract-dependent downstream bearers.",
-      "Click through to Venues & Tariffs for exact tariff formulas and primary PDFs (Dominion Section XXVII, AEP Ohio Sheet 223-4, Texas 16 TAC §25.194).",
-      "Track binding effective dates and timed FERC cost-allocation comment windows on Deadlines.",
+      "Open the Lender lens on Exposure Matrix (filtered by All Regions, US, or UK) to scan capital requirements, break-even utilization, and contract-dependent downstream bearers.",
+      "Click through to Venues & Tariffs for exact security formulas, minimum-demand floors, and primary regulator PDFs across jurisdictions.",
+      "Track binding effective dates and timed consultation or comment cutoffs (in local ET or GMT/BST time) on Deadlines.",
     ],
     example:
-      "Dominion's accepted Section XXVII.D tariff (PUR-2025-00058, eff. Jan 1, 2027) sets $1.5M/MVA collateral ($450k/MVA only if the utility customer qualifies via BBB-/Baa3 rating, ultimate-parent/affiliate Parental Guaranty, or >10x liquidity) plus a MAC downgrade trigger—an unaffiliated investment-grade tenant does not automatically qualify the borrower. In Ohio, AEP Sheet 223-4 stacks affiliated New Loads >25 MW by energization date: two affiliated 50 MW new loads trigger an 82.5 MW aggregate billing floor instead of 72.5 MW modeled standalone.",
-    exampleLabel: "Inspect Dominion PUR-2025-00058 docket →",
+      "US vs. UK security benchmarks: in Great Britain, Ofgem's proposed Curate commitment fee (Option 1A) would require £237.5k–£712.5k/MW (£23.8M–£71.3M per 100 MW) from Gate 2 acceptance plus BBB-/Baa3 credit support and a >=20% / 1-yr binding compute offtaker at M6.Dc. In Virginia, Dominion's accepted Section XXVII.D tariff (eff. Jan 1, 2027) sets $1.5M/MVA collateral ($450k/MVA only if the utility customer qualifies via BBB-/Baa3 rating, qualifying Parental Guaranty, or >10x liquidity)—an unaffiliated investment-grade tenant does not automatically qualify the borrower.",
+    exampleLabel: "Inspect Virginia Dominion PUR-2025-00058 proceeding →",
     exampleHref: "#dockets/va-scc-pur-2025-00058-dominion-gs5",
     ctaLabel: "Open Lender lens →",
     href: "#exposure?lens=lender",
@@ -38,16 +38,16 @@ export const ROLE_PLAYBOOKS = [
     meta: "Exposure Matrix · Neocloud lens",
     tone: "power",
     watching:
-      "Which interconnection rules affect time to power, which site-specific upgrade security or curtailment rules alter project economics, and—if FERC approves NERC's proposed computational-load standards—which sites would be covered and what would have to change.",
+      "Which grid-connection and planning rules affect time to power, which site-specific security deposits, queue milestones, or curtailment rules alter project economics, and which grid-reliability standards apply to large compute campuses.",
     workflow: [
-      "Open the Neocloud lens on Exposure Matrix to compare Power speed, Break-even util., and Available hours across PJM, ERCOT, Ohio, and Virginia.",
-      "Filter Regulatory Feed by Affected Market (PJM Footprint or Texas / ERCOT) with Primary only enabled.",
+      "Open the Neocloud lens on Exposure Matrix and toggle Region pills (All Regions, US, UK) to compare Power speed, Break-even util., and Available hours across power markets.",
+      "Filter Regulatory Feed by Region or Affected Market (e.g., United Kingdom, PJM Footprint, Texas / ERCOT) with Primary only enabled.",
       "Subscribe to per-docket RSS or .ics feeds on Proceedings for your active build jurisdictions.",
     ],
     example:
-      "Under Texas 16 TAC §25.194, intermediate security is $50k/MW, but SLLIA execution requires max($50k/MW, allocated system upgrade costs) plus separate 100% cash CIAC and a 20% withdrawal/24-month delay deduction. For a 200 MW site, $6M in allocated upgrades leaves the $10M floor binding, whereas $80M in upgrades pushes SLLIA security to $80M—before separate CIAC and interconnection obligations.",
-    exampleLabel: "Inspect Texas SB 6 / §25.194 docket →",
-    exampleHref: "#dockets/puct-58481-ercot-large-load-sb6",
+      "In Great Britain, Ofgem's Dec 7 Queue Analysis maps 75.8 GW across 373 data-centre projects (only 8.2 GW scheduled by 2030 and 8 in construction), anchoring proposed forfeitable commitment fees and M6.Dc offtaker milestones. In Texas, 16 TAC §25.194 sets $50k/MW intermediate security, rising at SLLIA to max($50k/MW, allocated system upgrade costs) plus 100% cash CIAC—so two 200 MW sites can face $10M vs. $80M in SLLIA security depending on substation headroom.",
+    exampleLabel: "Inspect UK Ofgem Curate / DCCF proceeding →",
+    exampleHref: "#dockets/uk-ofgem-demand-connections-curate",
     ctaLabel: "Open Neocloud lens →",
     href: "#exposure?lens=neocloud",
     target: { view: "exposure", lens: "neocloud" },
@@ -56,19 +56,19 @@ export const ROLE_PLAYBOOKS = [
     id: "derivatives",
     shortLabel: "Derivatives & Exchanges",
     title: "Derivatives Exchanges, Index Providers & Trading Desks",
-    audience: "DCMs, GPU benchmark providers, commodities & compute structuring desks",
+    audience: "Derivatives exchanges, GPU benchmark providers, commodities & compute structuring desks",
     meta: "Exposure Matrix · Derivatives lens",
     tone: "compute",
     watching:
-      "Which GPU contracts are clearing CFTC review, how linear futures compare against $1 binary event contracts, and which residual post-hedge risks break naive revenue hedges.",
+      "Which GPU contracts are clearing regulatory review, how exchange position-limit and listing frameworks operate across jurisdictions (e.g., US CFTC Part 40 vs. UK FCA MAR 10), how linear futures compare against binary event contracts, and which post-hedge risks break naive revenue hedges.",
     workflow: [
       "Open the Derivatives lens on Exposure Matrix alongside the 6-category Post-Hedge Risk Key (Price basis, Volume, Availability, Timing, Counterparty, Liquidity).",
-      "Compare contract units (730 GPU-hrs vs. calendar-month hours vs. $1 binary) and CFTC pathways on Venues & Tariffs.",
-      "Subscribe to feeds/compute.xml and feeds/bridge.xml to catch CFTC extensions (NYMEX Jan 8) and power curtailment shocks.",
+      "Compare contract units (730 GPU-hrs vs. calendar-month hours vs. $1 binary) and regulatory approval pathways on Venues & Tariffs.",
+      "Subscribe to feeds/compute.xml and feeds/bridge.xml to catch product-review extensions, venue-governance changes, and power-curtailment shocks.",
     ],
     example:
-      "Ohio's curtailment inquiry (PUCO 26-1227) illustrates quantity/availability mismatch even with zero price basis: if an operator shorts 100k GPU-hrs at $2/hr ($200k) and curtailment cuts output to 70k GPU-hrs while spot and index both rise to $3/hr, revenue is $210k spot minus $100k hedge settlement = $110k net—$30k less than hedging only the 70k delivered hours ($140k net). That excess-short loss is separate from the utility's MW billing floor.",
-    exampleLabel: "Inspect PUCO 26-1227 curtailment docket →",
+      "Curtailment creates quantity/availability mismatch in any market even with zero price basis (illustrated by Ohio's curtailment inquiry, PUCO 26-1227): if an operator shorts 100k GPU-hrs at $2/hr ($200k) and grid curtailment cuts output to 70k GPU-hrs while spot and index both rise to $3/hr, net revenue is $210k spot minus $100k hedge settlement = $110k—$30k less than hedging only the 70k delivered hours ($140k), separate from any fixed grid billing floor.",
+    exampleLabel: "Inspect Ohio PUCO 26-1227 curtailment inquiry →",
     exampleHref: "#dockets/oh-puco-26-1227-curtailment-coi",
     ctaLabel: "Open Derivatives lens →",
     href: "#exposure?lens=derivatives",
@@ -78,20 +78,20 @@ export const ROLE_PLAYBOOKS = [
     id: "counsel",
     shortLabel: "Hyperscaler & Counsel",
     title: "Hyperscaler Energy Teams & Regulatory Counsel",
-    audience: "Hyperscaler grid-policy teams, FERC/CFTC/PUC legal counsel, RTO stakeholder leads",
-    meta: "Deadlines · Live .ics & dockets",
+    audience: "Hyperscaler grid-policy teams, energy & financial regulatory counsel, grid-operator stakeholder leads",
+    meta: "Deadlines · Live .ics & proceedings",
     tone: "accent",
     watching:
-      "Which FERC Section 205/206 filings, NERC reliability petitions, and state PUC orders just hit the Federal Register or docket—and which timed comment windows close next.",
+      "Which tariff filings, grid-code modifications, reliability standards, and government consultations just published—and which timed comment or consultation windows close next across your jurisdictions.",
     workflow: [
-      "Subscribe to the live .ics Deadlines Calendar (Deadlines or Get updates) with timed UTC filing cutoffs (such as 5:00 p.m. ET FERC comment windows) alongside date-only milestones.",
-      "Use Proceedings for 4-stage procedural steppers, bidirectional related-docket links (EL26-67 ↔ ER27-531/522/520), and primary PDFs.",
-      "Export filtered CSV or JSON from Get updates (including docket IDs, cutoffs, status, and evidence depth) to populate internal docket trackers or client alerts.",
+      "Subscribe to the live .ics Deadlines Calendar (Deadlines or Get updates) with timed UTC cutoffs converted from local regulator clocks (e.g., 5:00 p.m. ET, 11:59 p.m. GMT/BST) alongside date-only milestones.",
+      "Use Proceedings for 4-stage procedural steppers, bidirectional linked proceedings (e.g., TMO4+ ↔ Ofgem Curate; EL26-67 ↔ ER27-531/522/520), and direct primary PDFs.",
+      "Export filtered CSV or JSON from Get updates (including region, proceeding IDs, cutoffs, status, and evidence depth) to populate internal docket trackers or client alerts.",
     ],
     example:
-      "Three separate timed FERC comment deadlines (5:00 p.m. ET): (1) NERC's Nov 17 petition for proposed computational-load reliability standards (RD27-3-000, comments due Dec 17); (2) PJM Transmission Owners' Dec 4 cost-allocation amendment (ER27-520-001, comments due Dec 28); and (3) PJM's Nov 16 Fast Energization proposal (ER27-531, comments due Jan 15, 2027), which alongside ER27-522 and ER27-520 suspended EL26-67 show-cause obligations for filing respondents.",
-    exampleLabel: "Inspect PJM ER27-531 Fast Energization docket →",
-    exampleHref: "#dockets/ferc-er27-531-pjm-fast-energization",
+      "Cross-border timed cutoffs tracked in one calendar: UK DSIT's Draft National Policy Statement for Data Centres (NSIP consenting) closes Jan 8, 2027 at 11:59 p.m. GMT; in the US, three separate FERC 5:00 p.m. ET comment windows cover proposed NERC computational-load standards (RD27-3, Dec 17), PJM TOs' cost-allocation amendment (ER27-520-001, Dec 28), and PJM's Fast Energization filing (ER27-531, Jan 15).",
+    exampleLabel: "Inspect UK Draft Data Centre NPS proceeding →",
+    exampleHref: "#dockets/uk-dsit-nps-data-centres-nsip",
     ctaLabel: "Open Deadlines calendar →",
     href: "#deadlines",
     target: { view: "deadlines", sector: "all", agency: "all", impact: "all", query: "" },
@@ -104,15 +104,15 @@ export const ROLE_PLAYBOOKS = [
     meta: "Feed · Cross-Market Bridge",
     tone: "bridge",
     watching:
-      "What actually changed in primary filings this week—separated cleanly from secondary press coverage and conditional economic framing—and where second-order market stories live.",
+      "What actually changed in primary regulator filings this week across covered jurisdictions—separated cleanly from secondary press coverage and conditional economic framing—and where second-order market stories live.",
     workflow: [
-      "Scan Top 3 Signals and Upcoming Catalysts at the top of Regulatory Feed in 60 seconds.",
+      "Scan Top 3 Signals and Upcoming Catalysts at the top of Regulatory Feed in 60 seconds, or filter by Region (All Regions, US, UK) and regional RSS feeds (feeds/us.xml, feeds/uk.xml).",
       "Filter to Cross-Market Bridge and expand cards to read primary facts alongside separated Analytical Framing (Mechanism + Counterargument).",
       "Check Evidence Depth pills (Full document vs. Extracted passage vs. Headline only) and click through to primary PDFs before citing.",
     ],
     example:
-      "ERCOT's Dec 10 Batch Zero Audit PDF (Table 1) reconciles the headline numbers: of 180.1 GW (344 loads) qualified, 24.5 GW (110 loads) had already reached initial energization; of the remaining 155.6 GW (234 of 252) verified, 107.3 GW (136 loads) requires further ERCOT study and allocation (work resuming in January 2027) while ~48.3 GW is non-energized base load.",
-    exampleLabel: "Open Dec 10 ERCOT Audit entry →",
+      "Primary PDFs routinely contradict headline queue totals: ERCOT's Dec 10 Batch Zero Audit PDF (Table 1) reconciles 180.1 GW qualified into 24.5 GW already energized, 48.3 GW non-energized base load, and 107.3 GW still needing study; similarly, Ofgem's Dec 7 GB Queue Analysis PDF breaks 75.8 GW of data-centre requests down to just 8.2 GW scheduled by 2030 and 8 projects in construction.",
+    exampleLabel: "Open Dec 10 ERCOT Audit reconciliation →",
     exampleHref: "#feed/evt-2026-12-10-tx-ercot-audit-scheduled",
     ctaLabel: "Open Cross-Market Bridge →",
     href: "#feed?sector=bridge",
@@ -137,7 +137,7 @@ export function renderRolePlaybooksSection(onLaunchRole) {
     el(
       "p",
       "matrix-intro",
-      "Five concrete workflows showing how lenders, operators, derivatives desks, regulatory counsel, and analysts use the live tracker. Pick your role to jump straight into its filtered view."
+      "Five jurisdiction-agnostic workflows showing how lenders, operators, derivatives desks, regulatory counsel, and analysts use the tracker across US and UK proceedings. Pick your role to jump straight into its filtered view."
     )
   );
 

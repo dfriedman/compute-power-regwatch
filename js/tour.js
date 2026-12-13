@@ -41,7 +41,7 @@ const SITE_MAP_ITEMS = [
   {
     view: "matrix",
     title: "Venues & Tariffs",
-    desc: "Side-by-side compute venues & state utility tariffs.",
+    desc: "Side-by-side compute venues & regional power tariffs.",
   },
 ];
 

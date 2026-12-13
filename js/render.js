@@ -837,7 +837,7 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
     el(
       "p",
       "matrix-intro",
-      "Conditional analytical framing of how tracked power and CFTC regimes transmit into compute-infrastructure CapEx, time to power, fixed costs, utilization, and post-hedge risk. Regulatory Certainty reflects the filing's legal status; Analytical Confidence reflects how directly the economic mechanism is established—not legal or investment advice."
+      "Conditional analytical framing of how tracked power and derivatives regimes transmit into compute-infrastructure CapEx, time to power, fixed costs, utilization, and post-hedge risk. Regulatory Certainty reflects the filing's legal status; Analytical Confidence reflects how directly the economic mechanism is established—not legal or investment advice."
     )
   );
 
@@ -1139,7 +1139,7 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
   eSec.append(lensRow, eWrap);
 
   const crossLink = el("p", "matrix-crosslink");
-  crossLink.appendChild(document.createTextNode("Need contract specifications or state tariff formulas? "));
+  crossLink.appendChild(document.createTextNode("Need contract specifications or regional tariff & connection-fee formulas? "));
   const linkA = el("a", "", "Open Venues & Tariffs →");
   linkA.href = "#matrix";
   crossLink.appendChild(linkA);
@@ -1176,7 +1176,7 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
     el(
       "p",
       "matrix-intro",
-      "Compact comparison of CFTC-regulated compute derivative venues, distinguishing $1.00 binary event contracts from linear monthly futures. Click Details on any venue row for settlement specs, regulatory pathway, qualifications, and primary filings."
+      "Compact comparison of regulated compute derivative venues, distinguishing $1.00 binary event contracts from linear monthly futures. Click Details on any venue row for settlement specs, regulatory pathway, qualifications, and primary filings."
     )
   );
 
@@ -1293,7 +1293,7 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
   const pSec = el("section", "matrix-section");
   pSec.appendChild(el("h2", "section-heading", "Compute-Relevant Power & Large-Load Tariff Board"));
   const pIntro = el("p", "matrix-intro");
-  pIntro.appendChild(document.createTextNode("For comprehensive state large-load tariff coverage, see the "));
+  pIntro.appendChild(document.createTextNode("For comprehensive US state large-load tariff coverage, see the "));
   pIntro.appendChild(
     safeExternalLink("https://sepapower.org/large-load-tariffs-database/what-is-a-large-load-tariff/", "SEPA/NCCETC DELTa database")
   );
@@ -1549,7 +1549,7 @@ export function renderAboutView(
   impactHead.appendChild(el("strong", "", "Impact levels: "));
   impactHead.appendChild(
     document.createTextNode(
-      "High = binding orders, major tariff/rate-class approvals, new federal reliability standards, capacity auction results, or active CFTC product reviews; Medium = open investigations, model-tariff guidance, stakeholder filings, or exchange notices; Low = procedural orders, early policy statements, or background milestones."
+      "High = binding orders, major tariff/rate-class approvals, new reliability standards, capacity auction results, major connection-fee consultations, or active derivatives product reviews; Medium = open inquiries, model-tariff or siting guidance, stakeholder filings, or exchange notices; Low = procedural orders, early policy statements, or background milestones."
     )
   );
   provCard.appendChild(impactHead);
