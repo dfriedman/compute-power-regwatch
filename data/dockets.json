@@ -100,7 +100,7 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "summary": "Tracks competing US compute derivatives venues: Polymarket US (QCX LLC) self-certified $1.00 binary event contracts (100% collateralized) on Ornn GPU Price Indexes (H100 SXM, H200, A100 SXM4, RTX 5090, B200 — omitting B300) and Token Price Indexes in Aug 2026 (ptc08202618957), while Polymarket's separate international platform (polymarket.com/tech/compute) launched inferred H100/B200/B300 curve displays on Nov 25, 2026; ICE Futures U.S. (Ornn OCPI, monthly hours contract) and Nodal Exchange (Compute Desk) have announced linear futures.",
+      "summary": "Tracks competing US compute derivatives venues: Polymarket US (QCX LLC) self-certified $1.00 binary event contracts (100% collateralized) on Ornn GPU Price Indexes (H100 SXM, H200, A100 SXM4, RTX 5090, B200 \u2014 omitting B300) and Token Price Indexes in Aug 2026 (ptc08202618957), while Polymarket's separate international platform (polymarket.com/tech/compute) launched inferred H100/B200/B300 curve displays on Nov 25, 2026; ICE Futures U.S. (Ornn OCPI, monthly hours contract) and Nodal Exchange (Compute Desk) have announced linear futures.",
       "crossMarketNote": "",
       "primaryUrl": "https://www.cftc.gov/filings/ptc/ptc08202618957.pdf",
       "sourceName": "CFTC Filing (Polymarket US / QCX)",
@@ -197,12 +197,12 @@
       "crossMarket": true,
       "agency": "FERC",
       "jurisdiction": "Federal (All Six RTOs/ISOs)",
-      "status": "Held in Abeyance (PJM Nov 16 §205 Filings Submitted)",
+      "status": "Held in Abeyance (PJM Nov 16 \u00a7205 Filings Submitted)",
       "significance": "high",
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "summary": "On Jun 18, 2026, FERC issued FPA Section 206 show cause orders requiring all six FERC-jurisdictional RTOs/ISOs (PJM EL26-67, SPP EL26-68, NYISO EL26-69, MISO EL26-70, CAISO EL26-71, ISO-NE EL26-72) to justify or reform their large-load rules, alongside open docket RM26-4-000. Under FERC's Aug 14 abeyance / Sep 21 order (196 FERC ¶ 61,214 at P 5), PJM and PJM Transmission Owners' Nov 16 Section 205 filings (ER27-531-000, ER27-522-000, ER27-520-000) suspended filing respondents' show-cause response obligations while holding EL26-67 in abeyance pending further Commission directive.",
+      "summary": "On Jun 18, 2026, FERC issued FPA Section 206 show cause orders requiring all six FERC-jurisdictional RTOs/ISOs (PJM EL26-67, SPP EL26-68, NYISO EL26-69, MISO EL26-70, CAISO EL26-71, ISO-NE EL26-72) to justify or reform their large-load rules, alongside open docket RM26-4-000. Under FERC's Aug 14 abeyance / Sep 21 order (196 FERC \u00b6 61,214 at P 5), PJM and PJM Transmission Owners' Nov 16 Section 205 filings (ER27-531-000, ER27-522-000, ER27-520-000) suspended filing respondents' show-cause response obligations while holding EL26-67 in abeyance pending further Commission directive.",
       "relatedDockets": [
         "ferc-er27-531-pjm-fast-energization",
         "ferc-er27-522-pjm-clo-operations",
@@ -368,7 +368,7 @@
       "sources": [
         {
           "url": "https://www.federalregister.gov/documents/2026/12/09/2026-24951/combined-notice-of-filings-1",
-          "label": "Federal Register Notice — ER27-520-001 Amendment (Dec 9, 2026)",
+          "label": "Federal Register Notice \u2014 ER27-520-001 Amendment (Dec 9, 2026)",
           "documentId": "20261204-5136"
         },
         {
@@ -378,7 +378,7 @@
         },
         {
           "url": "https://www.federalregister.gov/documents/2026/11/19/2026-23607/combined-notice-of-filings-1",
-          "label": "Federal Register Notice — ER27-520-000 Initial (Nov 19, 2026)",
+          "label": "Federal Register Notice \u2014 ER27-520-000 Initial (Nov 19, 2026)",
           "documentId": "20261116-5300"
         }
       ],
@@ -555,7 +555,7 @@
       "sources": [
         {
           "url": "https://www.federalregister.gov/documents/2026/11/20/2026-23672/combined-notice-of-filings-1",
-          "label": "Federal Register — FERC Notice of Filing (RD27-3-000, Nov 20, 2026)",
+          "label": "Federal Register \u2014 FERC Notice of Filing (RD27-3-000, Nov 20, 2026)",
           "documentId": "20261117-5143"
         },
         {
@@ -585,7 +585,7 @@
     {
       "id": "puct-58481-ercot-large-load-sb6",
       "docketNumber": "PUCT Project No. 58481 (Texas SB 6)",
-      "documentId": "16 TAC §25.194",
+      "documentId": "16 TAC \u00a725.194",
       "title": "PUCT Large-Load Interconnection & Financial Security Rulemaking (ERCOT)",
       "sector": "power",
       "crossMarket": false,
@@ -596,15 +596,15 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "summary": "Adopted Sep 18, 2026 (16 TAC §25.194, published Oct 2, 2026) under Texas SB 6 (PURA §37.0561) for ERCOT loads >=75 MW. Requires a $100,000 flat study fee and $50,000/MW intermediate security, followed at SLLIA execution by security equal to the greater of $50,000/MW of contracted peak demand or allocated system upgrade costs (plus potential §25.193 minimum-billing security), 100% cash CIAC for direct interconnection costs, 20% withdrawal/24-month non-utilization deductions, staged 20% returns, and forfeiture for non-compliance.",
+      "summary": "Adopted Sep 18, 2026 (16 TAC \u00a725.194, published Oct 2, 2026) under Texas SB 6 (PURA \u00a737.0561) for ERCOT loads >=75 MW. Requires a $100,000 flat study fee and $50,000/MW intermediate security, followed at SLLIA execution by security equal to the greater of $50,000/MW of contracted peak demand or allocated system upgrade costs (plus potential \u00a725.193 minimum-billing security), 100% cash CIAC for direct interconnection costs, 20% withdrawal/24-month non-utilization deductions, staged 20% returns, and forfeiture for non-compliance.",
       "crossMarketNote": "",
       "primaryUrl": "https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html",
-      "sourceName": "Texas Register (16 TAC §25.194)",
+      "sourceName": "Texas Register (16 TAC \u00a725.194)",
       "sources": [
         {
           "url": "https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html",
-          "label": "Texas Register Adopted Rules (Oct 2, 2026 — 16 TAC §25.194)",
-          "documentId": "16 TAC §25.194"
+          "label": "Texas Register Adopted Rules (Oct 2, 2026 \u2014 16 TAC \u00a725.194)",
+          "documentId": "16 TAC \u00a725.194"
         },
         {
           "url": "https://www.whitecase.com/insight-alert/puct-sets-financial-commitments-data-center-interconnection-governor-pauses-permit",
@@ -740,7 +740,7 @@
       "id": "va-scc-pur-2025-00058-dominion-gs5",
       "docketNumber": "VA SCC Case No. PUR-2025-00058",
       "documentId": "261030057",
-      "title": "Virginia SCC Dominion Energy Biennial Review — Rate Schedule GS-5 & Section XXVII High-Load Terms",
+      "title": "Virginia SCC Dominion Energy Biennial Review \u2014 Rate Schedule GS-5 & Section XXVII High-Load Terms",
       "sector": "power",
       "crossMarket": true,
       "agency": "VA SCC",
@@ -757,7 +757,7 @@
       "sources": [
         {
           "url": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF",
-          "label": "Dominion Accepted Tariff Filing — Section XXVII & Schedule GS-5 (Oct 14, 2026)",
+          "label": "Dominion Accepted Tariff Filing \u2014 Section XXVII & Schedule GS-5 (Oct 14, 2026)",
           "documentId": "261030057"
         }
       ],
@@ -835,7 +835,7 @@
         },
         {
           "url": "https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116",
-          "label": "AEP Ohio Tariff Book — Schedule DCT, Sheet 223-4 (Dec 2026)",
+          "label": "AEP Ohio Tariff Book \u2014 Schedule DCT, Sheet 223-4 (Dec 2026)",
           "documentId": ""
         },
         {

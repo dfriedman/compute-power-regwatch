@@ -4,7 +4,7 @@
     {
       "id": "dl-2026-10-20-cftc-rfc-comments-closed",
       "docketId": "cftc-2026-compute-derivatives-rfc",
-      "title": "Public Comment Deadline — CFTC Compute Derivatives RFC (91 FR 54259)",
+      "title": "Public Comment Deadline \u2014 CFTC Compute Derivatives RFC (91 FR 54259)",
       "date": "2026-10-20",
       "firstSeen": "2026-12-10T00:00:00Z",
       "dateCertainty": "hard",
@@ -42,7 +42,7 @@
     {
       "id": "dl-2026-12-16-ferc-el26-67-pjm-answers",
       "docketId": "ferc-el26-67-six-rto-large-load-show-cause",
-      "title": "EL26-67 show-cause answers due (suspended for Nov 16 §205 filers)",
+      "title": "EL26-67 show-cause answers due (suspended for Nov 16 \u00a7205 filers)",
       "date": "2026-12-16",
       "firstSeen": "2026-12-10T00:00:00Z",
       "dateCertainty": "hard",
@@ -53,7 +53,7 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "notes": "Under FERC's Aug 14 abeyance / Sep 21 order (196 FERC ¶ 61,214 at P 5), PJM and PJM TOs' timely Nov 16 FPA §205 filings (ER27-531, ER27-522, ER27-520) suspended filing respondents' show-cause response obligations while holding EL26-67 in abeyance; Dec 16 remains operative only for any non-suspended show-cause answers.",
+      "notes": "Under FERC's Aug 14 abeyance / Sep 21 order (196 FERC \u00b6 61,214 at P 5), PJM and PJM TOs' timely Nov 16 FPA \u00a7205 filings (ER27-531, ER27-522, ER27-520) suspended filing respondents' show-cause response obligations while holding EL26-67 in abeyance; Dec 16 remains operative only for any non-suspended show-cause answers.",
       "sourceName": "FERC Order EL26-67-001 (PJM)",
       "sourceUrl": "https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-el26-67-001.pdf",
       "documentId": ""
