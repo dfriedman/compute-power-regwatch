@@ -250,15 +250,25 @@ async function runDesktopAudit(browser) {
       });
       assert.ok(expTableOverflow <= 2, `Exposure table overflowed wrapper by ${expTableOverflow}px on desktop`);
 
-      // Test sticky Nav Jurisdiction Scope Popover on Exposure Matrix (UK / US / All)
+      // Test sticky Nav Jurisdiction Scope Popover on Exposure Matrix (UK / US / Both -> All)
       await page.click("#jurisdiction-btn");
       assert.ok(await page.isVisible("#jurisdiction-popover"), "Expected sticky Jurisdiction popover to open");
+      assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="US"]'), true, "US should be checked when All regions active");
+      assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="UK"]'), true, "UK should be checked when All regions active");
       await runAxeCheck(page, "Desktop Jurisdiction Scope Popover");
       await page.click('#jurisdiction-popover button[data-region-only="UK"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?region=uk");
       assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "UK");
       assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 2, "Expected 2 UK Exposure Matrix rows");
+      // Checking US while UK is checked selects BOTH (restoring All regions with both boxes checked!)
       await page.click("#jurisdiction-btn");
+      assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="US"]'), false);
+      assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="UK"]'), true);
+      await page.click('#jurisdiction-popover input[data-region-id="US"]');
+      assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="US"]'), true, "Both US & UK checkboxes should stay checked");
+      assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="UK"]'), true, "Both US & UK checkboxes should stay checked");
+      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "All regions");
+      assert.equal(await page.evaluate(() => window.location.hash), "#exposure");
       await page.click('#jurisdiction-popover button[data-region-only="US"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?region=us");
       assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "US");

@@ -503,12 +503,12 @@ function renderJurisdictionPopover() {
   list.className = "jurisdiction-check-list";
 
   for (const code of avail) {
-    const isSel = !isAll && active.includes(code);
+    const isSel = isAll || active.includes(code);
     const fullName = REGION_NAMES[code] || code;
     const count = allEvents.filter((ev) => String(ev.region || "US").toUpperCase() === code).length;
 
     const row = document.createElement("div");
-    row.className = `jurisdiction-check-row${isSel ? " is-selected" : ""}`;
+    row.className = `jurisdiction-check-row${!isAll && isSel ? " is-selected" : ""}`;
 
     const label = document.createElement("label");
     label.className = "jurisdiction-check-label";
@@ -519,14 +519,8 @@ function renderJurisdictionPopover() {
     cb.dataset.regionId = code;
     cb.addEventListener("change", (e) => {
       e.stopPropagation();
-      let next;
-      if (isAll) {
-        next = [code];
-      } else if (active.includes(code)) {
-        next = active.filter((r) => r !== code);
-      } else {
-        next = [...active, code];
-      }
+      const current = isAll ? [...avail] : [...active];
+      const next = cb.checked ? Array.from(new Set([...current, code])) : current.filter((r) => r !== code);
       applyRegionScope(next, { closePopover: false });
     });
 
