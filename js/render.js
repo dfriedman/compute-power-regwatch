@@ -1342,7 +1342,7 @@ export function renderAboutView(
     el(
       "p",
       "",
-      "An automated GitHub Actions pipeline polls official federal APIs (Federal Register for CFTC, FERC, and DOE; Regulations.gov), CFTC DCM Product Filings and CFTC RSS feeds, PJM Inside Lines, ERCOT News Releases, PUCT News Releases, ISO Newswire, and secondary energy-trade RSS / news feeds daily at 12:00 UTC (7:00 AM EST / 8:00 AM EDT). Automated summaries are drafted by Google Gemini from the collected source text (an official filing, extracted Federal Register passage, RSS excerpt, or headline—not always the full linked article); always verify against the primary filing for legal or trading decisions."
+      "Scope: United States federal and state regulatory filings only (no EU, UK, or other non-US jurisdictions). An automated GitHub Actions pipeline polls official US federal APIs (Federal Register for CFTC, FERC, and DOE; Regulations.gov), CFTC DCM Product Filings and CFTC RSS feeds, PJM Inside Lines, ERCOT News Releases, PUCT News Releases, ISO Newswire, and secondary energy-trade RSS / news feeds daily at 12:00 UTC (7:00 AM EST / 8:00 AM EDT). Automated summaries are drafted by Google Gemini from the collected source text (an official filing, extracted Federal Register passage, RSS excerpt, or headline—not always the full linked article); always verify against the primary filing for legal or trading decisions."
     )
   );
   methCard.appendChild(
