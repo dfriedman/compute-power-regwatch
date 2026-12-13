@@ -15,8 +15,8 @@ import {
   renderLoadError,
   renderMatrixView,
   renderSkeletons,
-} from "./render.js?v=20261213i";
-import { renderBriefingBand } from "./briefing.js?v=20261213i";
+} from "./render.js?v=20261213j";
+import { renderBriefingBand } from "./briefing.js?v=20261213j";
 import { initOnboarding } from "./tour.js?v=20261213f";
 import { initGlossary } from "./glossary.js?v=20261213i";
 

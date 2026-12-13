@@ -401,7 +401,6 @@ export function renderActivityPulsePanel(events, filters, onApplyFilter) {
     bucket: b,
     count: (events || []).filter(b.matchEvent).length,
   }));
-  const maxCount = Math.max(1, ...counts.map((c) => c.count));
 
   const panel = el("section", "briefing-panel pulse-panel");
   panel.id = "activity-pulse-panel";
@@ -412,7 +411,7 @@ export function renderActivityPulsePanel(events, filters, onApplyFilter) {
     el(
       "p",
       "briefing-panel-sub",
-      "Counts include both issuing agencies and federal/state proceedings affecting that market — click any bar to open the filtered Wire."
+      "Tracked Regulatory Feed items per market or jurisdiction (US market buckets overlap where federal or state orders affect a regional grid) — click any card to open the filtered Wire."
     )
   );
   head.appendChild(headLeft);
@@ -428,15 +427,8 @@ export function renderActivityPulsePanel(events, filters, onApplyFilter) {
 
     const topRow = el("div", "pulse-card-top");
     topRow.appendChild(el("span", "pulse-label", bucket.label));
-    topRow.appendChild(el("span", "pulse-count", String(count)));
+    topRow.appendChild(el("span", "pulse-count", `${count} ${count === 1 ? "item" : "items"}`));
     card.appendChild(topRow);
-
-    const barTrack = el("div", "pulse-bar-track");
-    barTrack.setAttribute("aria-hidden", "true");
-    const barFill = el("div", "pulse-bar-fill");
-    barFill.style.width = `${Math.max(10, Math.round((count / maxCount) * 100))}%`;
-    barTrack.appendChild(barFill);
-    card.appendChild(barTrack);
 
     card.appendChild(el("span", "pulse-sub", bucket.sub));
 

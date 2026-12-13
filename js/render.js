@@ -6,7 +6,7 @@
 import { isLandingPageUrl, isPrimaryDocumentUrl, isPrimaryDomain, matchesRegion } from "./filters.js?v=20261213i";
 import { downloadDeadlineIcs } from "./ics.js?v=20261213i";
 import { appendWithGlossary } from "./glossary.js?v=20261213i";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261213i";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261213j";
 import { renderRolePlaybooksSection } from "./roles.js?v=20261213d";
 
 function el(tag, className, text) {
