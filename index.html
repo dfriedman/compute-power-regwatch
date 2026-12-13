@@ -45,15 +45,15 @@
   <link rel="alternate" type="application/rss+xml" title="United States Feed" href="feeds/us.xml" />
   <link rel="alternate" type="application/rss+xml" title="United Kingdom Feed" href="feeds/uk.xml" />
   <link rel="preload" href="data/events.json" as="fetch" crossorigin="anonymous" />
-  <link rel="modulepreload" href="js/app.js?v=20261213d" />
-  <link rel="modulepreload" href="js/render.js?v=20261213d" />
-  <link rel="modulepreload" href="js/filters.js" />
+  <link rel="modulepreload" href="js/app.js?v=20261213e" />
+  <link rel="modulepreload" href="js/render.js?v=20261213e" />
+  <link rel="modulepreload" href="js/filters.js?v=20261213e" />
   <link rel="modulepreload" href="js/ics.js" />
-  <link rel="modulepreload" href="js/briefing.js" />
+  <link rel="modulepreload" href="js/briefing.js?v=20261213e" />
   <link rel="modulepreload" href="js/roles.js?v=20261213d" />
-  <link rel="modulepreload" href="js/tour.js?v=20261213d" />
+  <link rel="modulepreload" href="js/tour.js?v=20261213e" />
   <link rel="modulepreload" href="js/glossary.js" />
-  <link rel="stylesheet" href="styles.css?v=20261213c" />
+  <link rel="stylesheet" href="styles.css?v=20261213e" />
 
   <!-- Prevent dark-mode flash and flip no-js class before first paint -->
   <script>
@@ -248,6 +248,14 @@
 
     <section id="onboarding-guide" class="onboarding-guide hidden" aria-label="Site orientation guide"></section>
 
+    <div id="jurisdiction-bar" class="jurisdiction-bar" role="region" aria-label="Jurisdiction scope">
+      <div class="jurisdiction-bar-inner">
+        <span class="jurisdiction-label">Jurisdictions:</span>
+        <div id="jurisdiction-pills" class="jurisdiction-pills" role="group" aria-label="Select one or more jurisdictions to filter all views"></div>
+      </div>
+      <span id="jurisdiction-hint" class="jurisdiction-hint"></span>
+    </div>
+
     <section id="briefing-band" class="briefing-band hidden" aria-label="Weekly regulatory briefing"></section>
 
     <section id="filter-bar" class="filter-bar" aria-label="Filters">
@@ -287,13 +295,6 @@
         </div>
 
         <div id="filter-controls-panel" class="filter-controls">
-          <label for="region-select" class="sr-only">Filter by region</label>
-          <select id="region-select">
-            <option value="all">All Regions</option>
-            <option value="US">United States (US)</option>
-            <option value="UK">United Kingdom (UK)</option>
-          </select>
-
           <label for="sector-select" class="sr-only">Filter by market</label>
           <select id="sector-select">
             <option value="all">All Markets</option>
@@ -394,7 +395,7 @@
     </div>
   </footer>
 
-  <script type="module" src="js/app.js?v=20261213d"></script>
+  <script type="module" src="js/app.js?v=20261213e"></script>
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "88687ca3a4f34716a5b225280f01b1e8"}'></script>
   <!-- End Cloudflare Web Analytics -->

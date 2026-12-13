@@ -7,7 +7,7 @@
  * Strictly XSS-safe (createElement / textContent only).
  */
 
-import { isPrimaryDocumentUrl, matchesAgencyOrMarket } from "./filters.js";
+import { isPrimaryDocumentUrl, matchesAgencyOrMarket } from "./filters.js?v=20261213e";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -226,8 +226,8 @@ export const PULSE_BUCKETS = [
     label: "United Kingdom (All)",
     sub: "Ofgem, NESO, DSIT, DESNZ & FCA",
     matchEvent: (ev) => String(ev.region || "US").toUpperCase() === "UK",
-    filterPatch: { region: "UK", sector: "all", agency: "all" },
-    isActive: (f) => String(f.region || "").toUpperCase() === "UK",
+    filterPatch: { regions: ["UK"], sector: "all", agency: "all" },
+    isActive: (f) => Array.isArray(f.regions) && f.regions.length === 1 && f.regions[0] === "UK",
   },
 ];
 
@@ -238,6 +238,7 @@ export function renderBriefingBand(container, {
   events,
   deadlines,
   schema,
+  selectedRegions = [],
   onSelectEvent,
   onSelectDocket,
   onViewDeadlines,
@@ -245,14 +246,23 @@ export function renderBriefingBand(container, {
   if (!container) return;
   container.replaceChildren();
   const todayIso = new Date().toISOString().slice(0, 10);
+  const scopeLabel = Array.isArray(selectedRegions) && selectedRegions.length ? selectedRegions.join(" + ") : "";
 
   // 1. TOP 3 SIGNALS HERO BAND
   const topSignals = selectTopSignals(events, deadlines, schema, todayIso);
   if (topSignals.length) {
     const signalsSec = el("div", "signals-section");
     const kickerRow = el("div", "briefing-kicker-row");
-    kickerRow.appendChild(el("h2", "briefing-kicker", "Top Signals This Week"));
-    kickerRow.appendChild(el("span", "briefing-kicker-note", "Auto-selected from direct primary filings"));
+    kickerRow.appendChild(
+      el("h2", "briefing-kicker", scopeLabel ? `Top Signals This Week · ${scopeLabel}` : "Top Signals This Week")
+    );
+    kickerRow.appendChild(
+      el(
+        "span",
+        "briefing-kicker-note",
+        scopeLabel ? `Auto-selected from ${scopeLabel} primary filings` : "Auto-selected from direct primary filings"
+      )
+    );
     signalsSec.appendChild(kickerRow);
 
     const grid = el("div", "signals-grid");

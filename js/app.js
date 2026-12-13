@@ -5,7 +5,7 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents } from "./filters.js";
+import { filterDeadlines, filterDockets, filterEvents, matchesRegion } from "./filters.js?v=20261213e";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -15,17 +15,23 @@ import {
   renderLoadError,
   renderMatrixView,
   renderSkeletons,
-} from "./render.js?v=20261213d";
-import { renderBriefingBand } from "./briefing.js";
-import { initOnboarding } from "./tour.js?v=20261213d";
+} from "./render.js?v=20261213e";
+import { renderBriefingBand } from "./briefing.js?v=20261213e";
+import { initOnboarding } from "./tour.js?v=20261213e";
 import { initGlossary } from "./glossary.js";
+
+const REGION_NAMES = {
+  US: "United States",
+  UK: "United Kingdom",
+  CA: "Canada",
+  EU: "European Union",
+  AU: "Australia",
+};
 
 const state = {
   view: "feed",
   density: "compact",
   exposureLens: "all",
-  exposureRegion: "all",
-  matrixRegion: "all",
   focusDocketId: null,
   focusEventId: null,
   focusAboutSection: null,
@@ -34,7 +40,7 @@ const state = {
   showNewMarks: false,
   filters: {
     query: "",
-    region: "all",
+    regions: [],
     sector: "all",
     agency: "all",
     impact: "all",
@@ -92,13 +98,57 @@ const ABOUT_SECTION_IDS = {
   changelog: "about-changelog",
 };
 
-function defaultFilters() {
-  return { query: "", region: "all", sector: "all", agency: "all", impact: "all", onlyNew: false, sinceIso: null, primaryOnly: false };
+function getAvailableRegions() {
+  const fromSchema = state.data.schema && Array.isArray(state.data.schema.regions) ? state.data.schema.regions : null;
+  return fromSchema && fromSchema.length ? fromSchema.map((r) => String(r).toUpperCase()) : ["US", "UK"];
 }
 
-function normalizeRegionParam(raw) {
-  const up = String(raw || "").trim().toUpperCase();
-  return up === "US" || up === "UK" ? up : "all";
+function defaultFilters(preserveRegions = false) {
+  return {
+    query: "",
+    regions: preserveRegions ? [...(state.filters.regions || [])] : [],
+    sector: "all",
+    agency: "all",
+    impact: "all",
+    onlyNew: false,
+    sinceIso: null,
+    primaryOnly: false,
+  };
+}
+
+function parseRegionsParam(raw) {
+  const avail = getAvailableRegions();
+  const availSet = new Set(avail);
+  const parts = String(raw || "")
+    .split(",")
+    .map((s) => s.trim().toUpperCase())
+    .filter((s) => s && s !== "ALL" && availSet.has(s));
+  const unique = Array.from(new Set(parts));
+  if (!unique.length || unique.length >= avail.length) return [];
+  return unique;
+}
+
+function loadSavedRegions() {
+  const saved = safeStorageGet("cprw-regions");
+  return saved ? parseRegionsParam(saved) : [];
+}
+
+function saveSelectedRegions(regions) {
+  if (!regions || !regions.length) {
+    try {
+      localStorage.removeItem("cprw-regions");
+    } catch {
+      // ignore storage errors
+    }
+  } else {
+    safeStorageSet("cprw-regions", regions.join(","));
+  }
+}
+
+function regionsQueryValue() {
+  return state.filters.regions && state.filters.regions.length
+    ? state.filters.regions.map((r) => r.toLowerCase()).join(",")
+    : "";
 }
 
 function clearFocusRecord() {
@@ -140,30 +190,31 @@ function parseHash() {
   const aboutSec = state.view === "about" && segments[1] ? decodeURIComponent(segments[1]).toLowerCase() : null;
   state.focusAboutSection = aboutSec && ABOUT_SECTION_IDS[aboutSec] ? aboutSec : null;
 
+  const params = new URLSearchParams(queryPart || "");
+  const hasExplicitRegion = params.has("region");
+  const parsedRegions = hasExplicitRegion ? parseRegionsParam(params.get("region")) : null;
+
   if (state.view === "exposure") {
-    const params = new URLSearchParams(queryPart || "");
     const rawLens = (params.get("lens") || "all").toLowerCase();
     state.exposureLens = ["all", "lender", "neocloud", "derivatives"].includes(rawLens) ? rawLens : "all";
-    state.exposureRegion = normalizeRegionParam(params.get("region"));
+    if (hasExplicitRegion) state.filters.regions = parsedRegions;
     return;
   }
 
   if (state.view === "matrix") {
-    const params = new URLSearchParams(queryPart || "");
-    state.matrixRegion = normalizeRegionParam(params.get("region"));
+    if (hasExplicitRegion) state.filters.regions = parsedRegions;
     return;
   }
 
   if (state.focusDocketId || state.focusEventId) {
-    state.filters = defaultFilters();
+    state.filters = defaultFilters(false);
     syncFilterInputsFromState();
     return;
   }
 
   if (queryPart !== undefined) {
-    const params = new URLSearchParams(queryPart);
     state.filters.query = params.get("q") || "";
-    state.filters.region = normalizeRegionParam(params.get("region"));
+    if (hasExplicitRegion) state.filters.regions = parsedRegions;
     state.filters.sector = params.get("sector") || "all";
     state.filters.agency = params.get("agency") || "all";
     state.filters.impact = params.get("impact") || "all";
@@ -173,13 +224,14 @@ function parseHash() {
     state.filters.primaryOnly = params.get("primary") === "1";
     syncFilterInputsFromState();
   } else if (state.view === "feed" || state.view === "dockets" || state.view === "deadlines") {
-    state.filters = defaultFilters();
+    state.filters = defaultFilters(true);
     syncFilterInputsFromState();
   }
 }
 
 function writeFiltersToHash() {
   if (state.focusDocketId || state.focusEventId) return;
+  const regVal = regionsQueryValue();
   if (state.view === "about") {
     const aboutHash =
       state.focusAboutSection && ABOUT_SECTION_IDS[state.focusAboutSection]
@@ -191,10 +243,7 @@ function writeFiltersToHash() {
     return;
   }
   if (state.view === "matrix") {
-    const mHash =
-      state.matrixRegion && state.matrixRegion !== "all"
-        ? `#matrix?region=${encodeURIComponent(state.matrixRegion.toLowerCase())}`
-        : "#matrix";
+    const mHash = regVal ? `#matrix?region=${encodeURIComponent(regVal)}` : "#matrix";
     if (window.location.hash !== mHash) {
       history.replaceState(null, "", mHash);
     }
@@ -203,7 +252,7 @@ function writeFiltersToHash() {
   if (state.view === "exposure") {
     const eParams = new URLSearchParams();
     if (state.exposureLens && state.exposureLens !== "all") eParams.set("lens", state.exposureLens);
-    if (state.exposureRegion && state.exposureRegion !== "all") eParams.set("region", state.exposureRegion.toLowerCase());
+    if (regVal) eParams.set("region", regVal);
     const eqs = eParams.toString();
     const nextHash = `#exposure${eqs ? "?" + eqs : ""}`;
     if (window.location.hash !== nextHash) {
@@ -213,7 +262,7 @@ function writeFiltersToHash() {
   }
   const params = new URLSearchParams();
   if (state.filters.query.trim()) params.set("q", state.filters.query.trim());
-  if (state.filters.region !== "all") params.set("region", state.filters.region.toLowerCase());
+  if (regVal) params.set("region", regVal);
   if (state.filters.sector !== "all") params.set("sector", state.filters.sector);
   if (state.filters.agency !== "all") params.set("agency", state.filters.agency);
   if (state.filters.impact !== "all") params.set("impact", state.filters.impact);
@@ -232,12 +281,10 @@ function writeFiltersToHash() {
 
 function syncFilterInputsFromState() {
   const searchInput = document.getElementById("search-input");
-  const regionSelect = document.getElementById("region-select");
   const sectorSelect = document.getElementById("sector-select");
   const agencySelect = document.getElementById("agency-select");
   const impactSelect = document.getElementById("impact-select");
   if (searchInput) searchInput.value = state.filters.query;
-  if (regionSelect) regionSelect.value = state.filters.region;
   if (sectorSelect) sectorSelect.value = state.filters.sector;
   if (agencySelect) agencySelect.value = state.filters.agency;
   if (impactSelect) impactSelect.value = state.filters.impact;
@@ -262,7 +309,6 @@ function updateMobileFilterCount() {
   const btn = document.getElementById("mobile-filters-toggle");
   if (!btn) return;
   let activeCount = 0;
-  if (state.filters.region !== "all") activeCount += 1;
   if (state.filters.sector !== "all") activeCount += 1;
   if (state.filters.agency !== "all") activeCount += 1;
   if (state.filters.impact !== "all") activeCount += 1;
@@ -381,8 +427,83 @@ function formatLocalTimestamp(isoStamp) {
   }
 }
 
+function renderJurisdictionBar() {
+  const bar = document.getElementById("jurisdiction-bar");
+  const pillsWrap = document.getElementById("jurisdiction-pills");
+  const hintEl = document.getElementById("jurisdiction-hint");
+  if (!bar || !pillsWrap) return;
+
+  const avail = getAvailableRegions();
+  const active = state.filters.regions || [];
+  const isAll = active.length === 0;
+
+  pillsWrap.replaceChildren();
+
+  const makePill = (id, label, title, isActive, onClick) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `jurisdiction-pill${isActive ? " active" : ""}`;
+    btn.dataset.regionId = id;
+    btn.textContent = label;
+    btn.title = title;
+    btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+    btn.addEventListener("click", onClick);
+    return btn;
+  };
+
+  pillsWrap.appendChild(
+    makePill("all", "All", `Show all covered jurisdictions (${avail.join(" + ")})`, isAll, () => {
+      if (!state.filters.regions.length) return;
+      clearFocusRecord();
+      state.filters.regions = [];
+      saveSelectedRegions([]);
+      state.page = 1;
+      populateStatsAndAgencies();
+      syncFilterInputsFromState();
+      writeFiltersToHash();
+      render();
+    })
+  );
+
+  for (const code of avail) {
+    const isSel = !isAll && active.includes(code);
+    const fullName = REGION_NAMES[code] || code;
+    pillsWrap.appendChild(
+      makePill(code, fullName, `Filter all views to ${fullName}`, isSel, () => {
+        clearFocusRecord();
+        let next;
+        if (!state.filters.regions.length) {
+          next = [code];
+        } else if (state.filters.regions.includes(code)) {
+          next = state.filters.regions.filter((r) => r !== code);
+        } else {
+          next = [...state.filters.regions, code];
+        }
+        if (next.length >= avail.length) next = [];
+        state.filters.regions = next;
+        saveSelectedRegions(next);
+        state.page = 1;
+        populateStatsAndAgencies();
+        syncFilterInputsFromState();
+        writeFiltersToHash();
+        render();
+      })
+    );
+  }
+
+  if (hintEl) {
+    hintEl.textContent = isAll
+      ? `Showing all (${avail.join(" + ")}) across Top Signals, Wire, Deadlines & Matrices`
+      : `Scoped to ${active.join(" + ")} across all views`;
+  }
+}
+
 function populateStatsAndAgencies() {
-  const { dockets, events, deadlines, meta, status } = state.data;
+  const { dockets: allDockets, events: allEvents, deadlines: allDeadlines, meta, status } = state.data;
+  const activeRegions = state.filters.regions || [];
+  const dockets = allDockets.filter((d) => matchesRegion(d, activeRegions));
+  const events = allEvents.filter((e) => matchesRegion(e, activeRegions));
+  const deadlines = allDeadlines.filter((dl) => matchesRegion(dl, activeRegions));
   const todayIso = new Date().toISOString().slice(0, 10);
 
   // R1-6: Show "—" on failed loads instead of "0"
@@ -490,13 +611,18 @@ function populateStatsAndAgencies() {
   allOpt.textContent = "All Agencies";
   select.appendChild(allOpt);
 
-  const groupPresets = [
-    { value: "market:pjm", label: "PJM Footprint (PJM + FERC & state orders)" },
-    { value: "market:ercot", label: "Texas / ERCOT (ERCOT, PUCT, TCEQ)" },
-    { value: "market:ferc-nerc", label: "Federal Grid (FERC, NERC, DOE)" },
-    { value: "market:state-pucs", label: "US State PUCs (VA, OH, GA, PA, IN)" },
-    { value: "market:uk", label: "United Kingdom (Ofgem, NESO, DSIT, DESNZ, FCA)" },
-  ];
+  const groupPresets = [];
+  if (!activeRegions.length || activeRegions.includes("US")) {
+    groupPresets.push(
+      { value: "market:pjm", label: "PJM Footprint (PJM + FERC & state orders)" },
+      { value: "market:ercot", label: "Texas / ERCOT (ERCOT, PUCT, TCEQ)" },
+      { value: "market:ferc-nerc", label: "Federal Grid (FERC, NERC, DOE)" },
+      { value: "market:state-pucs", label: "US State PUCs (VA, OH, GA, PA, IN)" }
+    );
+  }
+  if (!activeRegions.length || activeRegions.includes("UK")) {
+    groupPresets.push({ value: "market:uk", label: "United Kingdom (Ofgem, NESO, DSIT, DESNZ, FCA)" });
+  }
   const optGroup = document.createElement("optgroup");
   optGroup.label = "Affected Markets";
   for (const gp of groupPresets) {
@@ -519,7 +645,11 @@ function populateStatsAndAgencies() {
   select.appendChild(indivGroup);
 
   const validValues = new Set(["all", ...agencies, ...groupPresets.map((g) => g.value)]);
-  select.value = validValues.has(curVal) ? curVal : "all";
+  const nextVal = validValues.has(curVal) ? curVal : "all";
+  select.value = nextVal;
+  if (!validValues.has(state.filters.agency)) {
+    state.filters.agency = "all";
+  }
 }
 
 function initNewSinceLastVisit() {
@@ -593,6 +723,11 @@ function syncNavAndDisabledControls() {
   const hideFilters = state.view === "exposure" || state.view === "matrix" || state.view === "about";
   filterBar.classList.toggle("hidden", hideFilters);
 
+  const jurBar = document.getElementById("jurisdiction-bar");
+  if (jurBar) {
+    jurBar.classList.toggle("hidden", state.view === "about");
+  }
+
   const briefingBand = document.getElementById("briefing-band");
   if (briefingBand) {
     briefingBand.classList.toggle("hidden", state.view !== "feed" || !state.loaded.events);
@@ -641,10 +776,15 @@ function scrollAndFocusTarget(elemId) {
 }
 
 function render() {
+  renderJurisdictionBar();
   syncNavAndDisabledControls();
   const container = document.getElementById("view-container");
   container.replaceChildren();
   const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+  const activeRegions = state.filters.regions || [];
+  const regionEvents = state.data.events.filter((e) => matchesRegion(e, activeRegions));
+  const regionDockets = state.data.dockets.filter((d) => matchesRegion(d, activeRegions));
+  const regionDeadlines = state.data.deadlines.filter((dl) => matchesRegion(dl, activeRegions));
 
   if (state.view === "feed") {
     if (!state.loaded.events) {
@@ -657,15 +797,16 @@ function render() {
 
     const briefingBand = document.getElementById("briefing-band");
     renderBriefingBand(briefingBand, {
-      events: state.data.events,
-      deadlines: state.data.deadlines,
+      events: regionEvents,
+      deadlines: regionDeadlines,
       schema: state.data.schema,
+      selectedRegions: activeRegions,
       onSelectEvent: (eventId) => {
         state.view = "feed";
         state.focusEventId = eventId;
         state.focusDocketId = null;
         state.page = 1;
-        state.filters = defaultFilters();
+        state.filters = defaultFilters(true);
         syncFilterInputsFromState();
         history.replaceState(null, "", `#feed/${encodeURIComponent(eventId)}`);
         render();
@@ -675,7 +816,7 @@ function render() {
         state.focusDocketId = docketId;
         state.focusEventId = null;
         state.page = 1;
-        state.filters = defaultFilters();
+        state.filters = defaultFilters(true);
         syncFilterInputsFromState();
         history.replaceState(null, "", `#dockets/${encodeURIComponent(docketId)}`);
         render();
@@ -684,7 +825,7 @@ function render() {
         state.view = "deadlines";
         clearFocusRecord();
         state.page = 1;
-        state.filters = defaultFilters();
+        state.filters = defaultFilters(true);
         syncFilterInputsFromState();
         writeFiltersToHash();
         render();
@@ -700,7 +841,8 @@ function render() {
         state.page = Math.floor(targetIdx / PAGE_SIZE) + 1;
       }
     }
-    announceMeta(`Showing ${filtered.length} of ${state.data.events.length} regulatory developments`);
+    const scopeSuffix = activeRegions.length ? ` (${activeRegions.join(" + ")})` : "";
+    announceMeta(`Showing ${filtered.length} of ${regionEvents.length} regulatory developments${scopeSuffix}`);
     container.appendChild(
       renderFeedView(filtered, state.data.docketsById, state.data.schema, {
         page: state.page,
@@ -726,7 +868,8 @@ function render() {
       return;
     }
     const { dockets: filtered } = getFilteredRecords();
-    announceMeta(`Showing ${filtered.length} of ${state.data.dockets.length} tracked proceedings`);
+    const scopeSuffix = activeRegions.length ? ` (${activeRegions.join(" + ")})` : "";
+    announceMeta(`Showing ${filtered.length} of ${regionDockets.length} tracked proceedings${scopeSuffix}`);
     container.appendChild(
       renderDocketsView(
         filtered,
@@ -751,7 +894,8 @@ function render() {
     const todayIso = new Date().toISOString().slice(0, 10);
     const upCount = filtered.filter((d) => (d.status === "upcoming" || d.status === "extended") && d.date >= todayIso).length;
     const closedCount = filtered.length - upCount;
-    announceMeta(`Showing ${upCount} upcoming · ${closedCount} completed/closed tracked deadlines`);
+    const scopeSuffix = activeRegions.length ? ` (${activeRegions.join(" + ")})` : "";
+    announceMeta(`Showing ${upCount} upcoming · ${closedCount} completed/closed tracked deadlines${scopeSuffix}`);
     container.appendChild(renderDeadlinesView(filtered, state.data.docketsById, state.data.schema, state.data.agenciesById));
   } else if (state.view === "exposure") {
     if (!state.loaded.matrix) {
@@ -763,13 +907,9 @@ function render() {
     container.appendChild(
       renderExposureView(state.data.matrix, state.data.docketsById, {
         activeLens: state.exposureLens,
-        activeRegion: state.exposureRegion,
+        selectedRegions: activeRegions,
         onLensChange: (nextLens) => {
           state.exposureLens = nextLens;
-          writeFiltersToHash();
-        },
-        onRegionChange: (nextRegion) => {
-          state.exposureRegion = nextRegion;
           writeFiltersToHash();
         },
       })
@@ -783,11 +923,7 @@ function render() {
     }
     container.appendChild(
       renderMatrixView(state.data.matrix, state.data.docketsById, state.data.schema, {
-        activeRegion: state.matrixRegion,
-        onRegionChange: (nextRegion) => {
-          state.matrixRegion = nextRegion;
-          writeFiltersToHash();
-        },
+        selectedRegions: activeRegions,
       })
     );
   } else if (state.view === "about") {
@@ -803,9 +939,10 @@ function render() {
           state.focusEventId = null;
           state.focusDocketId = null;
           state.page = 1;
+          const nextRegions = Array.isArray(patch.regions) ? patch.regions : [];
           state.filters = {
             query: "",
-            region: patch.region !== undefined ? patch.region : "all",
+            regions: nextRegions,
             sector: patch.sector !== undefined ? patch.sector : "all",
             agency: patch.agency !== undefined ? patch.agency : "all",
             impact: "all",
@@ -813,7 +950,9 @@ function render() {
             sinceIso: null,
             primaryOnly: false,
           };
+          saveSelectedRegions(nextRegions);
           onboardingController?.clearActivePreset();
+          populateStatsAndAgencies();
           syncFilterInputsFromState();
           writeFiltersToHash();
           render();
@@ -840,7 +979,7 @@ function applyRoleTarget(target = {}) {
   }
   state.filters = {
     query: target.query || "",
-    region: target.region || "all",
+    regions: Array.isArray(target.regions) ? [...target.regions] : [...(state.filters.regions || [])],
     sector: target.sector || "all",
     agency: target.agency || "all",
     impact: target.impact || "all",
@@ -984,7 +1123,6 @@ function triggerDownload(content, filename, mime) {
 
 function wireControls() {
   const searchInput = document.getElementById("search-input");
-  const regionSelect = document.getElementById("region-select");
   const sectorSelect = document.getElementById("sector-select");
   const agencySelect = document.getElementById("agency-select");
   const impactSelect = document.getElementById("impact-select");
@@ -1028,16 +1166,6 @@ function wireControls() {
       writeFiltersToHash();
       render();
     }, 200);
-  });
-
-  regionSelect?.addEventListener("change", () => {
-    clearFocusRecord();
-    state.filters.region = regionSelect.value;
-    state.page = 1;
-    onboardingController?.clearActivePreset();
-    updateMobileFilterCount();
-    writeFiltersToHash();
-    render();
   });
 
   sectorSelect?.addEventListener("change", () => {
@@ -1107,7 +1235,7 @@ function wireControls() {
 
   resetBtn.addEventListener("click", () => {
     clearFocusRecord();
-    state.filters = defaultFilters();
+    state.filters = defaultFilters(true);
     state.page = 1;
     onboardingController?.clearActivePreset();
     syncFilterInputsFromState();
@@ -1123,6 +1251,7 @@ function wireControls() {
   window.addEventListener("hashchange", () => {
     parseHash();
     state.page = 1;
+    populateStatsAndAgencies();
     writeFiltersToHash();
     render();
   });
@@ -1195,8 +1324,10 @@ async function boot() {
   if (statusR.status === "fulfilled") state.data.status = statusR.value || {};
   if (changelogR.status === "fulfilled") state.data.changelog = changelogR.value.entries || [];
 
-  populateStatsAndAgencies();
+  state.filters.regions = loadSavedRegions();
   parseHash();
+  populateStatsAndAgencies();
+  syncFilterInputsFromState();
   initNewSinceLastVisit();
   render();
 }

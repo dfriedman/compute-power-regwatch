@@ -3,10 +3,10 @@
  * Feed, Proceedings & Dockets, Deadlines, Venue & Tariff Board, and About & Changelog.
  */
 
-import { isLandingPageUrl, isPrimaryDocumentUrl, isPrimaryDomain } from "./filters.js";
+import { isLandingPageUrl, isPrimaryDocumentUrl, isPrimaryDomain, matchesRegion } from "./filters.js?v=20261213e";
 import { downloadDeadlineIcs } from "./ics.js";
 import { appendWithGlossary } from "./glossary.js";
-import { renderActivityPulsePanel } from "./briefing.js";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261213e";
 import { renderRolePlaybooksSection } from "./roles.js?v=20261213d";
 
 function el(tag, className, text) {
@@ -924,28 +924,28 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
   let activeLens = ["all", "lender", "neocloud", "derivatives"].includes(opts.activeLens)
     ? opts.activeLens
     : "all";
-  let activeRegion = ["US", "UK"].includes(String(opts.activeRegion || "").toUpperCase())
-    ? String(opts.activeRegion).toUpperCase()
-    : "all";
+  const selectedRegions = Array.isArray(opts.selectedRegions) ? opts.selectedRegions : [];
   const lensButtons = [];
-  const regionButtons = [];
-
-  const REGIONS = [
-    { id: "all", label: "All Regions" },
-    { id: "US", label: "US" },
-    { id: "UK", label: "UK" },
-  ];
 
   const renderExposureRows = () => {
     eBody.replaceChildren();
     const matched = exposureRows.filter((r) => {
       const lensOk = activeLens === "all" || (Array.isArray(r.lenses) && r.lenses.includes(activeLens));
-      const regOk = activeRegion === "all" || String(r.region || "US").toUpperCase() === activeRegion;
+      const regOk = matchesRegion(r, selectedRegions);
       return lensOk && regOk;
     });
     const lensObj = LENSES.find((l) => l.id === activeLens) || LENSES[0];
-    const regNote = activeRegion !== "all" ? ` · ${activeRegion}` : "";
+    const regNote = selectedRegions.length ? ` · ${selectedRegions.join(" + ")}` : "";
     lensMeta.textContent = `Showing ${matched.length} of ${exposureRows.length} regimes${regNote}${activeLens !== "all" ? ` · ${lensObj.hint}` : ""}`;
+
+    if (!matched.length) {
+      const emptyTr = el("tr");
+      const emptyTd = el("td", "date-stamp", `No exposure regimes match the current lens and jurisdiction filter (${selectedRegions.join(" + ") || "All"}).`);
+      emptyTd.colSpan = 5;
+      emptyTr.appendChild(emptyTd);
+      eBody.appendChild(emptyTr);
+      return;
+    }
 
     for (const row of matched) {
       const tr = el("tr");
@@ -1109,33 +1109,8 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
     lensBar.appendChild(btn);
   }
 
-  const regionBar = el("div", "region-filter-pills");
-  regionBar.setAttribute("role", "group");
-  regionBar.setAttribute("aria-label", "Filter exposure matrix by region");
-  for (const reg of REGIONS) {
-    const rBtn = el("button", `chip region-pill-btn${reg.id === activeRegion ? " active" : ""}`, reg.label);
-    rBtn.type = "button";
-    rBtn.dataset.regionId = reg.id;
-    rBtn.setAttribute("aria-pressed", reg.id === activeRegion ? "true" : "false");
-    rBtn.addEventListener("click", () => {
-      activeRegion = reg.id;
-      for (const b of regionButtons) {
-        const isAct = b.dataset.regionId === activeRegion;
-        b.classList.toggle("active", isAct);
-        b.setAttribute("aria-pressed", isAct ? "true" : "false");
-      }
-      if (typeof opts.onRegionChange === "function") opts.onRegionChange(activeRegion);
-      renderExposureRows();
-    });
-    regionButtons.push(rBtn);
-    regionBar.appendChild(rBtn);
-  }
-
-  const lensControlsWrap = el("div", "exposure-controls-wrap");
-  lensControlsWrap.append(lensBar, regionBar);
-
   const lensRow = el("div", "exposure-lens-row");
-  lensRow.append(lensControlsWrap, lensRight);
+  lensRow.append(lensBar, lensRight);
   eSec.append(lensRow, eWrap);
 
   const crossLink = el("p", "matrix-crosslink");
@@ -1157,6 +1132,7 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
  */
 export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
   const frag = document.createDocumentFragment();
+  const selectedRegions = Array.isArray(opts.selectedRegions) ? opts.selectedRegions : [];
   const provenanceStamp = matrixData.lastManualReview
     ? `Reviewed ${matrixData.lastManualReview}`
     : `Auto-compiled ${matrixData.autoCompiledAt || "recently"}`;
@@ -1199,8 +1175,29 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
 
   const cBody = el("tbody");
   let venueIdx = 0;
-  for (const row of matrixData.computeDerivativesMatrix || []) {
-    if (!isPrimaryDomain(row.sourceUrl, schema)) continue;
+  const venueRows = (matrixData.computeDerivativesMatrix || []).filter(
+    (row) => isPrimaryDomain(row.sourceUrl, schema) && matchesRegion(row, selectedRegions)
+  );
+  if (!venueRows.length) {
+    const emptyTr = el("tr");
+    const emptyTd = el("td", "date-stamp");
+    emptyTd.colSpan = 6;
+    emptyTd.appendChild(
+      document.createTextNode(
+        `No active GPU compute-derivatives venues currently listed in ${selectedRegions.join(" + ") || "selected jurisdictions"}. `
+      )
+    );
+    if (selectedRegions.includes("UK") && docketsById.has("uk-fca-ps25-1-commodity-derivatives")) {
+      const fcaA = el("a", "", "See UK FCA PS25/1 (MAR 10) venue framework →");
+      fcaA.href = "#dockets/uk-fca-ps25-1-commodity-derivatives";
+      emptyTd.appendChild(fcaA);
+    } else {
+      emptyTd.appendChild(document.createTextNode("Switch Jurisdictions to All above to view US venues."));
+    }
+    emptyTr.appendChild(emptyTd);
+    cBody.appendChild(emptyTr);
+  }
+  for (const row of venueRows) {
     const detailId = `venue-detail-${venueIdx}`;
     venueIdx += 1;
 
@@ -1322,113 +1319,77 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
   pTable.appendChild(pHead);
 
   const pBody = el("tbody");
-  const allPowerRows = (matrixData.powerTariffsMatrix || []).filter((r) => r.trackForCompute !== false);
-  let activeMatrixRegion = ["US", "UK"].includes(String(opts.activeRegion || "").toUpperCase())
-    ? String(opts.activeRegion).toUpperCase()
-    : "all";
+  const powerRows = (matrixData.powerTariffsMatrix || []).filter(
+    (r) => r.trackForCompute !== false && matchesRegion(r, selectedRegions)
+  );
+  for (const row of powerRows) {
+    const tr = el("tr");
 
-  const mRegBar = el("div", "region-filter-pills matrix-region-bar");
-  mRegBar.setAttribute("role", "group");
-  mRegBar.setAttribute("aria-label", "Filter tariff board by region");
-  const mRegBtns = [];
-  const renderPowerRows = () => {
-    pBody.replaceChildren();
-    const powerRows = allPowerRows.filter(
-      (r) => activeMatrixRegion === "all" || String(r.region || "US").toUpperCase() === activeMatrixRegion
-    );
-    for (const row of powerRows) {
-      const tr = el("tr");
-
-      const tdJur = el("td");
-      tdJur.dataset.label = "Jurisdiction";
-      const regB = regionBadge(row);
-      if (regB) {
-        tdJur.appendChild(regB);
-        tdJur.appendChild(document.createTextNode(" "));
-      }
-      tdJur.appendChild(document.createTextNode(`${row.jurisdiction} (${row.regulator})`));
-      tr.appendChild(tdJur);
-
-      const tdSt = el("td");
-      tdSt.dataset.label = "Status";
-      tdSt.appendChild(el("span", `badge ${statusBadgeClass(row.statusCategory, row.status)}`, row.status));
-      tr.appendChild(tdSt);
-
-      const tdDock = el("td", "docket-number");
-      tdDock.dataset.label = "Docket";
-      if (Array.isArray(row.docketLinks) && row.docketLinks.length) {
-        const dockStack = el("div", "matrix-docket-links");
-        for (const dlk of row.docketLinks) {
-          if (dlk.docketId && docketsById.has(dlk.docketId)) {
-            const a = el("a", "", dlk.label);
-            a.href = `#dockets/${encodeURIComponent(dlk.docketId)}`;
-            dockStack.appendChild(a);
-          } else if (dlk.label) {
-            dockStack.appendChild(el("span", "", dlk.label));
-          }
-        }
-        tdDock.appendChild(dockStack);
-      } else if (row.docketId && docketsById.has(row.docketId)) {
-        const a = el("a", "", row.docket);
-        a.href = `#dockets/${encodeURIComponent(row.docketId)}`;
-        tdDock.appendChild(a);
-      } else {
-        tdDock.textContent = row.docket;
-      }
-      tr.appendChild(tdDock);
-
-      const tdChg = el("td", "date-stamp", row.lastChange || "—");
-      tdChg.dataset.label = "Last Change";
-      tr.appendChild(tdChg);
-
-      const tdMw = el("td", "", row.thresholdMw);
-      tdMw.dataset.label = "Threshold";
-      tr.appendChild(tdMw);
-
-      const tdMin = el("td", "", row.minimumDemand);
-      tdMin.dataset.label = "Security / Min. Demand";
-      tr.appendChild(tdMin);
-
-      const tdCur = el("td", "", row.curtailmentColocation);
-      tdCur.dataset.label = "Interconnection / Co-Location";
-      tr.appendChild(tdCur);
-
-      const tdSrc = el("td");
-      tdSrc.dataset.label = "Source";
-      const linkStack = el("div", "card-links");
-      linkStack.appendChild(reviewBadge(row, row.sourceUrl, schema));
-      linkStack.appendChild(buildSourceLinkGroup(row.sourceUrl, row.sourceName, row.documentId, schema));
-      appendCompanionLinks(linkStack, row);
-      tdSrc.appendChild(linkStack);
-      tr.appendChild(tdSrc);
-
-      pBody.appendChild(tr);
+    const tdJur = el("td");
+    tdJur.dataset.label = "Jurisdiction";
+    const regB = regionBadge(row);
+    if (regB) {
+      tdJur.appendChild(regB);
+      tdJur.appendChild(document.createTextNode(" "));
     }
-  };
-  for (const reg of [
-    { id: "all", label: "All Regions" },
-    { id: "US", label: "US" },
-    { id: "UK", label: "UK" },
-  ]) {
-    const b = el("button", `chip region-pill-btn${reg.id === activeMatrixRegion ? " active" : ""}`, reg.label);
-    b.type = "button";
-    b.dataset.regionId = reg.id;
-    b.setAttribute("aria-pressed", reg.id === activeMatrixRegion ? "true" : "false");
-    b.addEventListener("click", () => {
-      activeMatrixRegion = reg.id;
-      for (const btn of mRegBtns) {
-        const isAct = btn.dataset.regionId === activeMatrixRegion;
-        btn.classList.toggle("active", isAct);
-        btn.setAttribute("aria-pressed", isAct ? "true" : "false");
+    tdJur.appendChild(document.createTextNode(`${row.jurisdiction} (${row.regulator})`));
+    tr.appendChild(tdJur);
+
+    const tdSt = el("td");
+    tdSt.dataset.label = "Status";
+    tdSt.appendChild(el("span", `badge ${statusBadgeClass(row.statusCategory, row.status)}`, row.status));
+    tr.appendChild(tdSt);
+
+    const tdDock = el("td", "docket-number");
+    tdDock.dataset.label = "Docket";
+    if (Array.isArray(row.docketLinks) && row.docketLinks.length) {
+      const dockStack = el("div", "matrix-docket-links");
+      for (const dlk of row.docketLinks) {
+        if (dlk.docketId && docketsById.has(dlk.docketId)) {
+          const a = el("a", "", dlk.label);
+          a.href = `#dockets/${encodeURIComponent(dlk.docketId)}`;
+          dockStack.appendChild(a);
+        } else if (dlk.label) {
+          dockStack.appendChild(el("span", "", dlk.label));
+        }
       }
-      if (typeof opts.onRegionChange === "function") opts.onRegionChange(activeMatrixRegion);
-      renderPowerRows();
-    });
-    mRegBtns.push(b);
-    mRegBar.appendChild(b);
+      tdDock.appendChild(dockStack);
+    } else if (row.docketId && docketsById.has(row.docketId)) {
+      const a = el("a", "", row.docket);
+      a.href = `#dockets/${encodeURIComponent(row.docketId)}`;
+      tdDock.appendChild(a);
+    } else {
+      tdDock.textContent = row.docket;
+    }
+    tr.appendChild(tdDock);
+
+    const tdChg = el("td", "date-stamp", row.lastChange || "—");
+    tdChg.dataset.label = "Last Change";
+    tr.appendChild(tdChg);
+
+    const tdMw = el("td", "", row.thresholdMw);
+    tdMw.dataset.label = "Threshold";
+    tr.appendChild(tdMw);
+
+    const tdMin = el("td", "", row.minimumDemand);
+    tdMin.dataset.label = "Security / Min. Demand";
+    tr.appendChild(tdMin);
+
+    const tdCur = el("td", "", row.curtailmentColocation);
+    tdCur.dataset.label = "Interconnection / Co-Location";
+    tr.appendChild(tdCur);
+
+    const tdSrc = el("td");
+    tdSrc.dataset.label = "Source";
+    const linkStack = el("div", "card-links");
+    linkStack.appendChild(reviewBadge(row, row.sourceUrl, schema));
+    linkStack.appendChild(buildSourceLinkGroup(row.sourceUrl, row.sourceName, row.documentId, schema));
+    appendCompanionLinks(linkStack, row);
+    tdSrc.appendChild(linkStack);
+    tr.appendChild(tdSrc);
+
+    pBody.appendChild(tr);
   }
-  pSec.appendChild(mRegBar);
-  renderPowerRows();
   pTable.appendChild(pBody);
   pWrap.appendChild(pTable);
   pSec.appendChild(pWrap);

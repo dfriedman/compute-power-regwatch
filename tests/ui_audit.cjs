@@ -250,14 +250,15 @@ async function runDesktopAudit(browser) {
       });
       assert.ok(expTableOverflow <= 2, `Exposure table overflowed wrapper by ${expTableOverflow}px on desktop`);
 
-      // Test Region filter pills on Exposure Matrix (UK / US / All Regions)
-      await page.click('#exposure-matrix-section .region-pill-btn[data-region-id="UK"]');
+      // Test global Jurisdiction Scope Bar on Exposure Matrix (UK / US / All)
+      await page.click('#jurisdiction-pills .jurisdiction-pill[data-region-id="UK"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?region=uk");
       assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 2, "Expected 2 UK Exposure Matrix rows");
-      await page.click('#exposure-matrix-section .region-pill-btn[data-region-id="US"]');
+      await page.click('#jurisdiction-pills .jurisdiction-pill[data-region-id="all"]');
+      await page.click('#jurisdiction-pills .jurisdiction-pill[data-region-id="US"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?region=us");
       assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 8, "Expected 8 US Exposure Matrix rows");
-      await page.click('#exposure-matrix-section .region-pill-btn[data-region-id="all"]');
+      await page.click('#jurisdiction-pills .jurisdiction-pill[data-region-id="all"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure");
 
       for (const [lensId, expectedKicker] of [
@@ -297,11 +298,12 @@ async function runDesktopAudit(browser) {
       await runAxeCheck(page, "Desktop #matrix Venues & Tariffs");
       await firstVenueBtn.click();
 
-      // Verify UK region filter on Power Tariff Board
-      await page.click('.matrix-region-bar .region-pill-btn[data-region-id="UK"]');
+      // Verify global Jurisdiction Scope Bar filters Power Tariff Board & Venue Board cleanly
+      await page.click('#jurisdiction-pills .jurisdiction-pill[data-region-id="UK"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix?region=uk");
-      assert.equal(await page.locator(".matrix-region-bar + .table-wrap tbody tr").count(), 1, "Expected 1 Great Britain (UK) tariff row");
-      await page.click('.matrix-region-bar .region-pill-btn[data-region-id="all"]');
+      const ukTariffRows = await page.locator("#view-container section.matrix-section").nth(1).locator("tbody tr").count();
+      assert.equal(ukTariffRows, 1, `Expected 1 Great Britain (UK) tariff row, got ${ukTariffRows}`);
+      await page.click('#jurisdiction-pills .jurisdiction-pill[data-region-id="all"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix");
     }
     if (view === "about") {
@@ -318,11 +320,17 @@ async function runDesktopAudit(browser) {
       const aboutPulseCount = await page.locator("#activity-pulse-panel .pulse-card").count();
       assert.equal(aboutPulseCount, 6, `Expected 6 Activity Pulse bars on #about (5 US + 1 UK), found ${aboutPulseCount}`);
       await page.click('#activity-pulse-panel .pulse-card[data-pulse-id="uk"]');
-      assert.equal(await page.inputValue("#region-select"), "UK", "Clicking UK Pulse should set #region-select to UK");
       assert.equal(await page.evaluate(() => window.location.hash), "#feed?region=uk");
+      assert.equal(await page.getAttribute('#jurisdiction-pills .jurisdiction-pill[data-region-id="UK"]', "aria-pressed"), "true");
+      // Verify Top Signals & Upcoming Catalysts also scope to UK!
+      const ukSignalAgencies = await page.locator("#briefing-band .signal-agency").allTextContents();
+      assert.ok(ukSignalAgencies.length > 0 && ukSignalAgencies.every((s) => s.startsWith("UK ·")), `Expected UK-only Top Signals, got ${JSON.stringify(ukSignalAgencies)}`);
+      assert.equal(await page.locator("#stat-events").textContent(), "7", "Tab count should scope to 7 UK events");
+      assert.equal(await page.locator("#stat-dockets").textContent(), "5", "Tab count should scope to 5 UK proceedings");
+      assert.equal(await page.locator("#stat-deadlines").textContent(), "1", "Tab count should scope to 1 upcoming UK deadline");
       const ukWireCount = await page.locator("#view-container .card").count();
       assert.ok(ukWireCount >= 7, `Expected >= 7 UK cards on #feed?region=uk, got ${ukWireCount}`);
-      await page.click("#reset-filters-btn");
+      await page.click('#jurisdiction-pills .jurisdiction-pill[data-region-id="all"]');
       await page.click('.nav-tab[data-view="about"]');
 
       await page.click('#activity-pulse-panel .pulse-card[data-pulse-id="pjm"]');

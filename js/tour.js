@@ -58,7 +58,7 @@ const SPOTLIGHT_STOPS = [
     requiresFeed: true,
     expandMobileFilters: true,
     title: "Single-row search & filters",
-    body: "Search by keyword or filter by Region (All, US, UK), Market (Compute, Power, Cross-Market Bridge), Agency, Impact, or Primary only to hide secondary news. Every filter updates the URL so you can bookmark or share any view.",
+    body: "Use the Jurisdictions bar at the top to scope the entire site (Top Signals, Catalysts, Wire, Proceedings, Deadlines, and Matrices) to one or more jurisdictions—then refine here by Market, Agency, Impact, or Primary only. Every filter updates the URL so you can bookmark or share any view.",
   },
   {
     id: "card",
