@@ -100,14 +100,25 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "summary": "Tracks competing US compute derivatives venues: Polymarket US (QCX LLC) self-certified $1.00 binary event contracts (100% collateralized) on Ornn GPU Price Indexes (H100 SXM, H200, A100 SXM4, RTX 5090, B200 \u2014 omitting B300) and Token Price Indexes in Aug 2026 (ptc08202618957), while Polymarket's separate international platform (polymarket.com/tech/compute) launched inferred H100/B200/B300 curve displays on Nov 25, 2026; ICE Futures U.S. (Ornn OCPI, monthly hours contract) and Nodal Exchange (Compute Desk) have announced linear futures.",
+      "summary": "Tracks competing US compute derivatives venues: Polymarket US (QCX LLC) self-certified $1.00 binary event contracts (100% collateralized) on Ornn GPU Price Indexes (H100 SXM, H200, A100 SXM4, RTX 5090, B200 — omitting B300) and Token Price Indexes in Aug 2026 (ptc08202618957), while Polymarket's separate international platform (polymarket.com/tech/compute) launched inferred H100/B200/B300 curve displays on Nov 25, 2026; ICE Futures U.S. (Ornn OCPI, monthly hours contract) and Nodal Exchange (Compute Desk) have announced linear futures.",
       "crossMarketNote": "",
       "primaryUrl": "https://www.cftc.gov/filings/ptc/ptc08202618957.pdf",
-      "sourceName": "CFTC Filing (Polymarket US / QCX)",
+      "sourceName": "CFTC Filing (QCX / Polymarket US)",
+      "companionLinks": [
+        {
+          "url": "https://polymarket.com/tech/compute",
+          "label": "Polymarket Compute Curve"
+        }
+      ],
       "sources": [
         {
           "url": "https://www.cftc.gov/filings/ptc/ptc08202618957.pdf",
           "label": "CFTC Filing (ptc08202618957)",
+          "documentId": ""
+        },
+        {
+          "url": "https://polymarket.com/tech/compute",
+          "label": "Polymarket Compute Curve Page (polymarket.com)",
           "documentId": ""
         },
         {
@@ -197,12 +208,12 @@
       "crossMarket": true,
       "agency": "FERC",
       "jurisdiction": "Federal (All Six RTOs/ISOs)",
-      "status": "Held in Abeyance (PJM Nov 16 \u00a7205 Filings Submitted)",
+      "status": "Held in Abeyance (PJM Nov 16 §205 Filings Submitted)",
       "significance": "high",
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "summary": "On Jun 18, 2026, FERC issued FPA Section 206 show cause orders requiring all six FERC-jurisdictional RTOs/ISOs (PJM EL26-67, SPP EL26-68, NYISO EL26-69, MISO EL26-70, CAISO EL26-71, ISO-NE EL26-72) to justify or reform their large-load rules, alongside open docket RM26-4-000. Under FERC's Aug 14 abeyance / Sep 21 order (196 FERC \u00b6 61,214 at P 5), PJM and PJM Transmission Owners' Nov 16 Section 205 filings (ER27-531-000, ER27-522-000, ER27-520-000) suspended filing respondents' show-cause response obligations while holding EL26-67 in abeyance pending further Commission directive.",
+      "summary": "On Jun 18, 2026, FERC issued FPA Section 206 show cause orders requiring all six FERC-jurisdictional RTOs/ISOs (PJM EL26-67, SPP EL26-68, NYISO EL26-69, MISO EL26-70, CAISO EL26-71, ISO-NE EL26-72) to justify or reform their large-load rules, alongside open docket RM26-4-000. Under FERC's Aug 14 abeyance / Sep 21 order (196 FERC ¶ 61,214 at P 5), PJM and PJM Transmission Owners' Nov 16 Section 205 filings (ER27-531-000, ER27-522-000, ER27-520-000) suspended filing respondents' show-cause response obligations while holding EL26-67 in abeyance pending further Commission directive.",
       "relatedDockets": [
         "ferc-er27-531-pjm-fast-energization",
         "ferc-er27-522-pjm-clo-operations",
@@ -368,7 +379,7 @@
       "sources": [
         {
           "url": "https://www.federalregister.gov/documents/2026/12/09/2026-24951/combined-notice-of-filings-1",
-          "label": "Federal Register Notice \u2014 ER27-520-001 Amendment (Dec 9, 2026)",
+          "label": "Federal Register Notice — ER27-520-001 Amendment (Dec 9, 2026)",
           "documentId": "20261204-5136"
         },
         {
@@ -378,7 +389,7 @@
         },
         {
           "url": "https://www.federalregister.gov/documents/2026/11/19/2026-23607/combined-notice-of-filings-1",
-          "label": "Federal Register Notice \u2014 ER27-520-000 Initial (Nov 19, 2026)",
+          "label": "Federal Register Notice — ER27-520-000 Initial (Nov 19, 2026)",
           "documentId": "20261116-5300"
         }
       ],
@@ -478,11 +489,22 @@
       "summary": "PJM's 2028/29 Base Residual Auction (Jul 14, 2026) cleared at the $325/MW-day cap and finished 6,831 MW short of the reliability requirement. Following consumer advocate requests to postpone, the PJM Board declined delay and opened the 2029/30 BRA window on Dec 9, 2026.",
       "crossMarketNote": "",
       "primaryUrl": "https://insidelines.pjm.com/pjm-capacity-auction-procures-138318-mw-of-generation-resources-as-work-continues-to-address-growing-electricity-demand/",
-      "sourceName": "PJM Inside Lines",
+      "sourceName": "2028/29 BRA Results (Jul 14)",
+      "companionLinks": [
+        {
+          "url": "https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/",
+          "label": "2029/30 BRA Opening (Dec 9)"
+        }
+      ],
       "sources": [
         {
+          "url": "https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/",
+          "label": "PJM Inside Lines — 2029/30 BRA Opening (Dec 9, 2026)",
+          "documentId": ""
+        },
+        {
           "url": "https://insidelines.pjm.com/pjm-capacity-auction-procures-138318-mw-of-generation-resources-as-work-continues-to-address-growing-electricity-demand/",
-          "label": "PJM Inside Lines (Jul 14, 2026)",
+          "label": "PJM Inside Lines — 2028/29 BRA Results (Jul 14, 2026)",
           "documentId": ""
         },
         {
@@ -516,12 +538,17 @@
       "verifiedAt": null,
       "summary": "On Jan 16, 2026, the White House and governors of PJM states issued a joint Statement of Principles calling for an emergency PJM reliability procurement auction.",
       "crossMarketNote": "",
-      "primaryUrl": "https://www.akingump.com/en/insights/blogs/speaking-energy/white-house-and-governors-call-for-pjm-emergency-procurement-auction",
-      "sourceName": "Akin Gump",
+      "primaryUrl": "https://www.energy.gov/documents/statement-principles-regarding-pjm",
+      "sourceName": "DOE / White House Statement of Principles",
       "sources": [
         {
+          "url": "https://www.energy.gov/documents/statement-principles-regarding-pjm",
+          "label": "Signed Statement of Principles Regarding PJM (DOE, Jan 2026)",
+          "documentId": ""
+        },
+        {
           "url": "https://www.akingump.com/en/insights/blogs/speaking-energy/white-house-and-governors-call-for-pjm-emergency-procurement-auction",
-          "label": "Akin Gump (Jan 2026)",
+          "label": "Akin Gump (Jan 2026 — commentary)",
           "documentId": ""
         }
       ],
@@ -555,7 +582,7 @@
       "sources": [
         {
           "url": "https://www.federalregister.gov/documents/2026/11/20/2026-23672/combined-notice-of-filings-1",
-          "label": "Federal Register \u2014 FERC Notice of Filing (RD27-3-000, Nov 20, 2026)",
+          "label": "Federal Register — FERC Notice of Filing (RD27-3-000, Nov 20, 2026)",
           "documentId": "20261117-5143"
         },
         {
@@ -585,7 +612,7 @@
     {
       "id": "puct-58481-ercot-large-load-sb6",
       "docketNumber": "PUCT Project No. 58481 (Texas SB 6)",
-      "documentId": "16 TAC \u00a725.194",
+      "documentId": "16 TAC §25.194",
       "title": "PUCT Large-Load Interconnection & Financial Security Rulemaking (ERCOT)",
       "sector": "power",
       "crossMarket": false,
@@ -596,15 +623,15 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "summary": "Adopted Sep 18, 2026 (16 TAC \u00a725.194, published Oct 2, 2026) under Texas SB 6 (PURA \u00a737.0561) for ERCOT loads >=75 MW. Requires a $100,000 flat study fee and $50,000/MW intermediate security, followed at SLLIA execution by security equal to the greater of $50,000/MW of contracted peak demand or allocated system upgrade costs (plus potential \u00a725.193 minimum-billing security), 100% cash CIAC for direct interconnection costs, 20% withdrawal/24-month non-utilization deductions, staged 20% returns, and forfeiture for non-compliance.",
+      "summary": "Adopted Sep 18, 2026 (16 TAC §25.194, published Oct 2, 2026) under Texas SB 6 (PURA §37.0561) for ERCOT loads >=75 MW. Requires a $100,000 flat study fee and $50,000/MW intermediate security, followed at SLLIA execution by security equal to the greater of $50,000/MW of contracted peak demand or allocated system upgrade costs (plus potential §25.193 minimum-billing security), 100% cash CIAC for direct interconnection costs, 20% withdrawal/24-month non-utilization deductions, staged 20% returns, and forfeiture for non-compliance.",
       "crossMarketNote": "",
-      "primaryUrl": "https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html",
-      "sourceName": "Texas Register (16 TAC \u00a725.194)",
+      "primaryUrl": "https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html#66",
+      "sourceName": "Texas Register (16 TAC §25.194)",
       "sources": [
         {
-          "url": "https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html",
-          "label": "Texas Register Adopted Rules (Oct 2, 2026 \u2014 16 TAC \u00a725.194)",
-          "documentId": "16 TAC \u00a725.194"
+          "url": "https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html#66",
+          "label": "Texas Register Adopted Rules (Oct 2, 2026 — 16 TAC §25.194)",
+          "documentId": "16 TAC §25.194"
         },
         {
           "url": "https://www.whitecase.com/insight-alert/puct-sets-financial-commitments-data-center-interconnection-governor-pauses-permit",
@@ -740,7 +767,7 @@
       "id": "va-scc-pur-2025-00058-dominion-gs5",
       "docketNumber": "VA SCC Case No. PUR-2025-00058",
       "documentId": "261030057",
-      "title": "Virginia SCC Dominion Energy Biennial Review \u2014 Rate Schedule GS-5 & Section XXVII High-Load Terms",
+      "title": "Virginia SCC Dominion Energy Biennial Review — Rate Schedule GS-5 & Section XXVII High-Load Terms",
       "sector": "power",
       "crossMarket": true,
       "agency": "VA SCC",
@@ -752,12 +779,23 @@
       "verifiedAt": null,
       "summary": "Final order (Nov 25, 2025) and SCC-accepted tariff sheets (filed Oct 5, accepted Oct 14, 2026; eff. Jan 1, 2027) establishing Rate Schedule GS-5 (>=25 MW demand and >=75% load factor, with narrow manufacturing/industrial opt-outs) alongside broader Section XXVII Special Terms for all >=25 MW High Load Customers across eight schedules. Requires 14-year contracts (85% T&D / 60% generation minimums), $1.5M/MVA collateral on new/incremental ESAs signed on or after Jan 1, 2027 (70% exemption for BBB-/Baa3 credit, qualifying Parental Guaranty, or >10x liquidity; 1/14 annual release), a Material Adverse Change collateral-replacement trigger, and nominal remaining-minimums exit fees.",
       "crossMarketNote": "Section XXVII.D's $1.5M/MVA collateral requirement and 70% investment-grade/parental-guaranty exemption directly separate hyperscale credit costs from non-investment-grade neocloud liquidity requirements in Northern Virginia.",
-      "primaryUrl": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF",
-      "sourceName": "Virginia SCC (Accepted Tariff Filing)",
+      "primaryUrl": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4",
+      "sourceName": "VA SCC Tariff — Sec. XXVII Collateral (PDF p. 4)",
+      "companionLinks": [
+        {
+          "url": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=164",
+          "label": "Schedule GS-5 (PDF p. 164)"
+        }
+      ],
       "sources": [
         {
-          "url": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF",
-          "label": "Dominion Accepted Tariff Filing \u2014 Section XXVII & Schedule GS-5 (Oct 14, 2026)",
+          "url": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4",
+          "label": "Dominion Accepted Tariff Filing — Section XXVII Collateral (PDF p. 4, Oct 14, 2026)",
+          "documentId": "261030057"
+        },
+        {
+          "url": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=164",
+          "label": "Dominion Accepted Tariff Filing — Rate Schedule GS-5 (PDF p. 164, Oct 14, 2026)",
           "documentId": "261030057"
         }
       ],
@@ -827,20 +865,31 @@
       "crossMarketNote": "",
       "primaryUrl": "https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116",
       "sourceName": "AEP Ohio Tariff Book (Schedule DCT, Sheet 223-4)",
+      "companionLinks": [
+        {
+          "url": "https://www.supremecourt.ohio.gov/Clerk/ecms/#/caseinfo/2025/1458",
+          "label": "Ohio Supreme Court docket & notice of appeal (Case 2025-1458)"
+        }
+      ],
       "sources": [
+        {
+          "url": "https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116",
+          "label": "AEP Ohio Tariff Book — Schedule DCT, Sheet 223-4 (Dec 2026)",
+          "documentId": ""
+        },
+        {
+          "url": "https://www.supremecourt.ohio.gov/Clerk/ecms/#/caseinfo/2025/1458",
+          "label": "Ohio Supreme Court docket and notice of appeal (Case 2025-1458)",
+          "documentId": ""
+        },
         {
           "url": "https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA",
           "label": "PUCO Case Record (24-0508-EL-ATA)",
           "documentId": ""
         },
         {
-          "url": "https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116",
-          "label": "AEP Ohio Tariff Book \u2014 Schedule DCT, Sheet 223-4 (Dec 2026)",
-          "documentId": ""
-        },
-        {
           "url": "https://www.ohiomfg.com/our-communities/oma-energy-group-to-appeal-discriminatory-puco-decision-to-ohio-supreme-court/",
-          "label": "OMA Energy Group Appeal Notice (No. 2025-1458)",
+          "label": "OMA Energy Group announcement (Sep 12, 2025 — background)",
           "documentId": ""
         }
       ],
@@ -922,7 +971,7 @@
     },
     {
       "id": "ga-psc-large-load-rule-irp",
-      "docketNumber": "GA PSC Docket No. 55378",
+      "docketNumber": "GA PSC Large-Load Rule (ex IRP Docket 55378)",
       "documentId": "",
       "title": "Georgia PSC Large-Load Rule (>100 MW) & Georgia Power Capacity Certification",
       "sector": "power",
@@ -934,14 +983,25 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "summary": "Georgia PSC Docket No. 55378 approved Jan 23, 2025 authorizing Georgia Power to negotiate extended contract lengths (from 5 up to 15 years) and minimum billing terms for new customers exceeding 100 MW, with qualifying contracts submitted to the PSC for review, followed by the Dec 19, 2025 certification of Georgia Power's data-center generation expansion.",
+      "summary": "Approved Jan 23, 2025 (deriving from the April 2024 Interim IRP decision in Docket No. 55378), authorizing Georgia Power to negotiate extended contract lengths (from 5 up to 15 years) and minimum billing terms for new customers exceeding 100 MW, with qualifying contracts submitted to the PSC for review. Followed Dec 19, 2025 by unanimous (5-0) PSC approval of a stipulated agreement certifying 9,885 MW of new capacity with Georgia Power financially backstopping projects in 2029–2031.",
       "crossMarketNote": "",
       "primaryUrl": "https://psc.ga.gov/site/assets/files/8617/media_advisory_data_centers_rule_1-23-2025.pdf",
-      "sourceName": "Georgia PSC Media Advisory",
+      "sourceName": "Georgia PSC Release (Jan 23, 2025)",
+      "companionLinks": [
+        {
+          "url": "https://psc.ga.gov/site/assets/files/9176/media_advisory_dec_19_decision.pdf",
+          "label": "Georgia PSC Release (Dec 19, 2025 — 9,885 MW)"
+        }
+      ],
       "sources": [
         {
           "url": "https://psc.ga.gov/site/assets/files/8617/media_advisory_data_centers_rule_1-23-2025.pdf",
-          "label": "Georgia PSC Media Advisory (Jan 23, 2025)",
+          "label": "Georgia PSC News Release (Jan 23, 2025)",
+          "documentId": ""
+        },
+        {
+          "url": "https://psc.ga.gov/site/assets/files/9176/media_advisory_dec_19_decision.pdf",
+          "label": "Georgia PSC News Release — 9,885 MW Stipulated Agreement (Dec 19, 2025)",
           "documentId": ""
         },
         {

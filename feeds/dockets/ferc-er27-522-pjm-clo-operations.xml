@@ -2,14 +2,14 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>RegWatch Docket — FERC Docket No. ER27-522-000</title>
-    <link>https://dfriedman.github.io/compute-power-regwatch/</link>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er27-522-pjm-clo-operations</link>
     <description>PJM Operational &amp; Ride-Through Requirements for Large Computational Load (ER27-522)</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 13 Dec 2026 03:39:21 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 13:24:33 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ferc-er27-522-pjm-clo-operations.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[FERC] PJM Files Operational &amp; Ride-Through Requirements for Large Computational Load (ER27-522)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er27-522-pjm-clo-operations</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-16-pjm-er27-522-clo-operations</link>
       <guid isPermaLink="false">evt-2026-11-16-pjm-er27-522-clo-operations</guid>
       <pubDate>Mon, 16 Nov 2026 00:00:00 +0000</pubDate>
       <category>power</category>

@@ -2,14 +2,14 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>RegWatch Docket — PUCO Case No. 24-0508-EL-ATA</title>
-    <link>https://dfriedman.github.io/compute-power-regwatch/</link>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/oh-puco-24-0508-aep-datacenter-tariff</link>
     <description>Ohio PUCO AEP Ohio Data Center Tariff (Schedule DCT)</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 13 Dec 2026 03:39:21 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 13:24:33 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/oh-puco-24-0508-aep-datacenter-tariff.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[PUCO] Ohio PUCO Approves AEP Ohio Data Center Tariff (Schedule DCT, Case No. 24-0508-EL-ATA)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/oh-puco-24-0508-aep-datacenter-tariff</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-07-09-puco-aep-ohio-tariff-order</link>
       <guid isPermaLink="false">evt-2025-07-09-puco-aep-ohio-tariff-order</guid>
       <pubDate>Wed, 09 Jul 2025 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -24,7 +24,7 @@ Why It Matters: Establishes tiered minimum demand floors, affiliated new-load st
 
 Status: Automated summary
 Source (AEP Ohio Tariff Book (Schedule DCT, Sheet 223-4)): https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116
-Also reported by: PUCO Case Record (24-0508-EL-ATA): https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA; OMA Energy Group Appeal Notice (No. 2025-1458): https://www.ohiomfg.com/our-communities/oma-energy-group-to-appeal-discriminatory-puco-decision-to-ohio-supreme-court/
+Also reported by: Ohio Supreme Court docket and notice of appeal (Case 2025-1458): https://www.supremecourt.ohio.gov/Clerk/ecms/#/caseinfo/2025/1458; PUCO Case Record (24-0508-EL-ATA): https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA; OMA Energy Group announcement (Sep 12, 2025 — background): https://www.ohiomfg.com/our-communities/oma-energy-group-to-appeal-discriminatory-puco-decision-to-ohio-supreme-court/
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

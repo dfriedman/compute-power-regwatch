@@ -2,6 +2,13 @@
   "schemaVersion": "2.0",
   "entries": [
     {
+      "date": "2026-12-13",
+      "recordId": "link-audit-and-workflow-fixes",
+      "changeType": "corrected",
+      "description": "Completed full 153-destination link and workflow audit fixes: cited the official Supreme Court of Ohio docket (Case 2025-1458) for the AEP Ohio Schedule DCT appeal; added direct PDF/HTML anchors for Texas 16 TAC §25.194 (#66) and Virginia Dominion Section XXVII (#page=4) & Schedule GS-5 (#page=164); added companion citations for PJM FR Doc. 2026-24951, FERC's Jul 16 RD26-7 order, PJM's Dec 9 BRA opening notice, Polymarket's compute curve, DOE's signed PJM Statement of Principles, and Georgia PSC's Dec 19, 2025 9,885 MW backstop release (clarifying the Jan 2025 rule derives from April 2024 IRP Docket 55378); split multi-docket matrix/exposure links; added #about/changelog, #about/sources, and #about/health deep links; unified filter, Deadlines, ?since=, JSON/CSV export, Skip-link, and focused-record behavior; added auto-pagination past 50 feed entries and event-level RSS links (#feed/{id}); and fixed mobile tour Step 2 dropdown overflow across 320–430px viewports.",
+      "previousWording": "Ohio appeal linked OMA's announcement as appeal notice; Texas/Virginia links lacked section anchors; RSS items shared docket URLs; filter/export/skip-link and >50 pagination could drift; mobile tour Step 2 select overflowed narrow screens."
+    },
+    {
       "date": "2026-12-12",
       "recordId": "pre-launch-factual-and-pipeline-parity",
       "changeType": "corrected",

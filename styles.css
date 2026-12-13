@@ -1893,9 +1893,13 @@ table.matrix-table {
   }
   .filter-controls {
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
   }
   .filter-controls select {
-    max-width: none;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
     flex: 1 1 140px;
   }
   .meta-freshness {
@@ -3086,9 +3090,26 @@ table.matrix-table.venue-table {
   background: var(--amber-bg);
 }
 
-/* Role Playbooks Grid (#about/roles) */
-.role-playbooks-section {
+/* Role Playbooks Grid (#about/roles) & About Section Anchors */
+.role-playbooks-section,
+#about-sources,
+#about-health,
+#about-changelog {
   scroll-margin-top: 56px;
+}
+
+.exp-dev-links,
+.matrix-docket-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.6rem;
+  margin-top: 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.matrix-docket-links {
+  margin-top: 0;
 }
 
 .role-playbook-grid {

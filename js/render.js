@@ -103,6 +103,15 @@ function evidenceDepthBadge(record) {
   return b;
 }
 
+function appendCompanionLinks(container, record) {
+  if (!record || !Array.isArray(record.companionLinks) || !record.companionLinks.length) return;
+  for (const item of record.companionLinks) {
+    if (item && typeof item.url === "string" && item.url.startsWith("https://") && item.label) {
+      container.appendChild(safeExternalLink(item.url, `${item.label} ↗`));
+    }
+  }
+}
+
 /**
  * R0-6: Honest source link labelling using sourceName (fallback "Source").
  */
@@ -407,6 +416,7 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
     const depthBadge = evidenceDepthBadge(ev);
     if (depthBadge) links.appendChild(depthBadge);
     links.appendChild(buildSourceLinkGroup(ev.sourceUrl, ev.sourceName, ev.documentId, schema));
+    appendCompanionLinks(links, ev);
     footer.appendChild(links);
 
     body.appendChild(footer);
@@ -624,6 +634,7 @@ export function renderDocketsView(dockets, events, schema, meta, agenciesById, f
     links.appendChild(el("span", "date-stamp", `Updated ${d.lastUpdated}`));
     links.appendChild(reviewBadge(d, d.primaryUrl, schema));
     links.appendChild(buildSourceLinkGroup(d.primaryUrl, d.sourceName, d.documentId, schema));
+    appendCompanionLinks(links, d);
     footer.appendChild(links);
 
     card.appendChild(footer);
@@ -754,6 +765,7 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
       }
       links.appendChild(reviewBadge(dl, dl.sourceUrl, schema));
       links.appendChild(buildSourceLinkGroup(dl.sourceUrl, dl.sourceName, dl.documentId, schema));
+      appendCompanionLinks(links, dl);
       left.appendChild(links);
 
       const right = el("div");
@@ -898,7 +910,20 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
       const tdDev = el("td");
       tdDev.dataset.label = "Development & Certainty";
       const devTitle = el("div", "exp-dev-title");
-      if (row.docketId && docketsById.has(row.docketId)) {
+      if (Array.isArray(row.devLinks) && row.devLinks.length) {
+        devTitle.appendChild(el("div", "", row.development));
+        const subLinks = el("div", "exp-dev-links");
+        for (const dlk of row.devLinks) {
+          if (dlk.docketId && docketsById.has(dlk.docketId)) {
+            const a = el("a", "", dlk.label);
+            a.href = `#dockets/${encodeURIComponent(dlk.docketId)}`;
+            subLinks.appendChild(a);
+          } else if (dlk.url && dlk.url.startsWith("https://")) {
+            subLinks.appendChild(safeExternalLink(dlk.url, `${dlk.label} ↗`));
+          }
+        }
+        if (subLinks.childElementCount) devTitle.appendChild(subLinks);
+      } else if (row.docketId && docketsById.has(row.docketId)) {
         const a = el("a", "", row.development);
         a.href = `#dockets/${encodeURIComponent(row.docketId)}`;
         devTitle.appendChild(a);
@@ -1237,7 +1262,19 @@ export function renderMatrixView(matrixData, docketsById, schema) {
 
     const tdDock = el("td", "docket-number");
     tdDock.dataset.label = "Docket";
-    if (row.docketId && docketsById.has(row.docketId)) {
+    if (Array.isArray(row.docketLinks) && row.docketLinks.length) {
+      const dockStack = el("div", "matrix-docket-links");
+      for (const dlk of row.docketLinks) {
+        if (dlk.docketId && docketsById.has(dlk.docketId)) {
+          const a = el("a", "", dlk.label);
+          a.href = `#dockets/${encodeURIComponent(dlk.docketId)}`;
+          dockStack.appendChild(a);
+        } else if (dlk.label) {
+          dockStack.appendChild(el("span", "", dlk.label));
+        }
+      }
+      tdDock.appendChild(dockStack);
+    } else if (row.docketId && docketsById.has(row.docketId)) {
       const a = el("a", "", row.docket);
       a.href = `#dockets/${encodeURIComponent(row.docketId)}`;
       tdDock.appendChild(a);
@@ -1267,6 +1304,7 @@ export function renderMatrixView(matrixData, docketsById, schema) {
     const linkStack = el("div", "card-links");
     linkStack.appendChild(reviewBadge(row, row.sourceUrl, schema));
     linkStack.appendChild(buildSourceLinkGroup(row.sourceUrl, row.sourceName, row.documentId, schema));
+    appendCompanionLinks(linkStack, row);
     tdSrc.appendChild(linkStack);
     tr.appendChild(tdSrc);
 
@@ -1355,6 +1393,8 @@ export function renderAboutView(
 
   // Source & Provenance Labels
   const provCard = el("section", "about-card");
+  provCard.id = "about-sources";
+  provCard.setAttribute("tabindex", "-1");
   provCard.appendChild(el("h3", "", "Source Provenance & Impact Rubric"));
   const ul = el("ul", "takeaways-list");
   const p1 = el("li");
@@ -1435,6 +1475,8 @@ export function renderAboutView(
 
   // Source Health Table (read from status.json per R0-1)
   const healthSec = el("section", "matrix-section");
+  healthSec.id = "about-health";
+  healthSec.setAttribute("tabindex", "-1");
   healthSec.appendChild(el("h3", "section-heading", "Collector Source Health"));
   const health = (statusData && statusData.collectorHealth) || {};
   const healthKeys = Object.keys(health);
@@ -1477,7 +1519,8 @@ export function renderAboutView(
 
   // Corrections Policy & Public Changelog
   const clSec = el("section", "matrix-section");
-  clSec.id = "changelog";
+  clSec.id = "about-changelog";
+  clSec.setAttribute("tabindex", "-1");
   clSec.appendChild(el("h3", "section-heading", "Corrections Policy & Public Changelog"));
   const clIntro = el("p", "matrix-intro");
   clIntro.appendChild(

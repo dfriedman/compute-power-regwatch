@@ -2,14 +2,14 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>RegWatch Docket — PA PUC Docket No. M-2025-3054271</title>
-    <link>https://dfriedman.github.io/compute-power-regwatch/</link>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/pa-puc-large-load-model-tariff</link>
     <description>Pennsylvania PUC Final Order on Large-Load Model Tariff Framework</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 13 Dec 2026 03:39:21 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 13:24:33 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/pa-puc-large-load-model-tariff.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[PA PUC] Pennsylvania PUC Releases Final Order on Large-Load Model Tariff Framework (M-2025-3054271)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/pa-puc-large-load-model-tariff</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-05-13-pa-puc-model-tariff-final-order</link>
       <guid isPermaLink="false">evt-2026-05-13-pa-puc-model-tariff-final-order</guid>
       <pubDate>Wed, 13 May 2026 00:00:00 +0000</pubDate>
       <category>power</category>

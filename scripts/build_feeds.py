@@ -182,11 +182,12 @@ def build_rss_xml(
     events: list[dict[str, Any]],
     last_build_rfc2822: str,
     schema: dict[str, Any],
+    channel_link: str | None = None,
 ) -> str:
     rss = ET.Element("rss", {"version": "2.0", "xmlns:atom": "http://www.w3.org/2005/Atom"})
     channel = ET.SubElement(rss, "channel")
     ET.SubElement(channel, "title").text = title
-    ET.SubElement(channel, "link").text = site_url
+    ET.SubElement(channel, "link").text = channel_link or site_url
     ET.SubElement(channel, "description").text = description
     ET.SubElement(channel, "language").text = "en-us"
     ET.SubElement(channel, "lastBuildDate").text = last_build_rfc2822
@@ -200,11 +201,8 @@ def build_rss_xml(
     for ev in sorted_events[:50]:
         item = ET.SubElement(channel, "item")
         ET.SubElement(item, "title").text = f"[{ev['agency']}] {ev['title']}"
-        # R1-6: Events with docket link to #dockets/<id>, events without docket link to #feed/<id>
-        if ev.get("docketId"):
-            deep_link = f"{site_url.rstrip('/')}/#dockets/{ev['docketId']}"
-        else:
-            deep_link = f"{site_url.rstrip('/')}/#feed/{ev['id']}"
+        # Event-specific deep link (keeps existing GUID stable while eliminating duplicate item URLs)
+        deep_link = f"{site_url.rstrip('/')}/#feed/{ev['id']}"
         ET.SubElement(item, "link").text = deep_link
         guid = ET.SubElement(item, "guid", {"isPermaLink": "false"})
         guid.text = ev["id"]
@@ -424,6 +422,7 @@ def generate_all(
             d_events,
             last_build_rfc,
             schema,
+            channel_link=f"{site_url.rstrip('/')}/#dockets/{did}",
         )
         (docket_feeds_dir / f"{did}.xml").write_text(d_xml, encoding="utf-8")
         ics_path = docket_feeds_dir / f"{did}.ics"

@@ -1,47 +1,48 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>RegWatch Docket — GA PSC Docket No. 55378</title>
-    <link>https://dfriedman.github.io/compute-power-regwatch/</link>
+    <title>RegWatch Docket — GA PSC Large-Load Rule (ex IRP Docket 55378)</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ga-psc-large-load-rule-irp</link>
     <description>Georgia PSC Large-Load Rule (&gt;100 MW) &amp; Georgia Power Capacity Certification</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 13 Dec 2026 03:39:21 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 13:24:33 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ga-psc-large-load-rule-irp.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[GA PSC] Georgia PSC Approves Georgia Power Data-Center Generation Expansion</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ga-psc-large-load-rule-irp</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-12-19-ga-psc-georgia-power-capacity</link>
       <guid isPermaLink="false">evt-2025-12-19-ga-psc-georgia-power-capacity</guid>
       <pubDate>Fri, 19 Dec 2025 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>On Dec 19, 2025, the Georgia PSC certified Georgia Power's generation expansion to serve projected data-center load growth.
+      <description>On Dec 19, 2025, the Georgia PSC voted unanimously (5-0) to approve a stipulated agreement allowing Georgia Power to certify 9,885 MW of new power production (primarily for projected data-center load growth), with Georgia Power financially backstopping projects in 2029–2031 beyond the existing rate freeze through 2028.
 
 Key Takeaways:
-- Approves Georgia Power's capacity expansion tied to data-center demand growth.
-- Follows Georgia PSC's Jan 2025 large-load contract rule.
+- Approves 9,885 MW of new Georgia Power capacity tied to projected data-center demand growth.
+- Georgia Power financially backstops 2029–2031 projects to protect existing ratepayers from stranded-asset cost shifting.
 
-Why It Matters: Approves utility generation additions in Georgia to meet data-center load growth.
+Why It Matters: Approves 9,885 MW of utility generation additions in Georgia while placing 2029–2031 stranded-asset backstop risk on Georgia Power rather than existing ratepayers.
 
 Status: Automated summary
-Source (Atlanta Journal-Constitution [Secondary]): https://www.ajc.com/business/2025/12/georgia-power-gets-pscs-go-ahead-on-16b-data-center-power-plant-expansion/
+Source (Georgia PSC News Release (Dec 19, 2025)): https://psc.ga.gov/site/assets/files/9176/media_advisory_dec_19_decision.pdf
+Also reported by: Atlanta Journal-Constitution (Dec 19, 2025): https://www.ajc.com/business/2025/12/georgia-power-gets-pscs-go-ahead-on-16b-data-center-power-plant-expansion/
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
-      <title>[GA PSC] Georgia PSC Approves Rule Authorizing Extended Terms for &gt;100 MW Data Centers (Docket 55378)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ga-psc-large-load-rule-irp</link>
+      <title>[GA PSC] Georgia PSC Approves Rule Authorizing Extended Terms for &gt;100 MW Data Centers (ex IRP Docket 55378)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-01-23-ga-psc-55378-large-load-rule</link>
       <guid isPermaLink="false">evt-2025-01-23-ga-psc-55378-large-load-rule</guid>
       <pubDate>Thu, 23 Jan 2025 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>On Jan 23, 2025, the Georgia PSC unanimously approved a rule in Docket No. 55378 authorizing Georgia Power to bill new customers using more than 100 MW under non-standard terms—allowing longer contract lengths (extending from 5 years up to 15 years) and minimum billing requirements—with each qualifying contract submitted to the PSC for review.
+      <description>On Jan 23, 2025, the Georgia PSC unanimously approved a rule deriving from its April 2024 Interim IRP decision (Docket No. 55378), authorizing Georgia Power to bill new customers using more than 100 MW under non-standard terms—allowing longer contract lengths (extending from 5 years up to 15 years) and minimum billing requirements—with each qualifying contract submitted to the PSC for review.
 
 Key Takeaways:
-- Applies to new Georgia Power customers exceeding 100 MW, recovering site-specific plus upstream generation, transmission, and distribution costs.
+- Derives from the April 2024 Interim IRP decision (Docket No. 55378); applies to new Georgia Power customers exceeding 100 MW, recovering site-specific plus upstream generation, transmission, and distribution costs.
 - Authorizes (rather than mandates uniformly) contract lengths up to 15 years and minimum billing requirements, subject to PSC review of each contract.
 
 Why It Matters: Authorizes Georgia Power to negotiate up to 15-year contracts and minimum billing terms for new customers exceeding 100 MW, subject to PSC review.
 
 Status: Automated summary
-Source (Georgia PSC Media Advisory): https://psc.ga.gov/site/assets/files/8617/media_advisory_data_centers_rule_1-23-2025.pdf
+Source (Georgia PSC News Release (Jan 23, 2025)): https://psc.ga.gov/site/assets/files/8617/media_advisory_data_centers_rule_1-23-2025.pdf
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

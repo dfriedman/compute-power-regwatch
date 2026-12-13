@@ -2,14 +2,14 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>RegWatch Docket — VA SCC Case No. PUR-2025-00058</title>
-    <link>https://dfriedman.github.io/compute-power-regwatch/</link>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/va-scc-pur-2025-00058-dominion-gs5</link>
     <description>Virginia SCC Dominion Energy Biennial Review — Rate Schedule GS-5 &amp; Section XXVII High-Load Terms</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 13 Dec 2026 03:39:21 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 13:24:33 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/va-scc-pur-2025-00058-dominion-gs5.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[VA SCC] Virginia SCC Accepts Dominion Section XXVII ($1.5M/MVA Collateral) &amp; Schedule GS-5 Tariff Sheets (PUR-2025-00058)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/va-scc-pur-2025-00058-dominion-gs5</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-14-va-scc-dominion-gs5-tariff-accepted</link>
       <guid isPermaLink="false">evt-2026-10-14-va-scc-dominion-gs5-tariff-accepted</guid>
       <pubDate>Wed, 14 Oct 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -23,13 +23,14 @@ Key Takeaways:
 Why It Matters: Imposes a credit-differentiated $1.5M/MVA collateral regime ($450k/MVA if the utility customer qualifies for the 70% exemption via BBB-/Baa3 rating, ultimate-parent/affiliate Parental Guaranty, or &gt;10x liquidity) plus MAC triggers in Dominion territory starting Jan 1, 2027, leaving actual exposure dependent on ESA obligor and credit support.
 
 Status: Automated summary
-Source (Virginia SCC (Accepted Tariff Filing)): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF
+Source (VA SCC Tariff — Sec. XXVII Collateral (PDF p. 4)): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4
+Also reported by: Dominion Accepted Tariff Filing — Rate Schedule GS-5 (PDF p. 164, Oct 14, 2026): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=164
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[VA SCC] Virginia SCC Approves Dominion Rate Schedule GS-5 &amp; High-Load Terms (PUR-2025-00058)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/va-scc-pur-2025-00058-dominion-gs5</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-11-25-va-scc-gs5-final-order</link>
       <guid isPermaLink="false">evt-2025-11-25-va-scc-gs5-final-order</guid>
       <pubDate>Tue, 25 Nov 2025 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -42,7 +43,8 @@ Key Takeaways:
 Why It Matters: Established the biennial review order creating Northern Virginia's dedicated high-load tariff class and 14-year minimum-billing framework, implemented in Dominion's Oct 14, 2026 accepted tariff sheets.
 
 Status: Automated summary
-Source (Virginia SCC (Accepted Tariff Filing)): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF
+Source (VA SCC Tariff — Sec. XXVII Collateral (PDF p. 4)): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4
+Also reported by: Dominion Accepted Tariff Filing — Rate Schedule GS-5 (PDF p. 164, Oct 14, 2026): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=164
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

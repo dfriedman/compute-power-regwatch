@@ -5,11 +5,11 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Developments explicitly connecting compute pricing, derivatives, or capacity to power-market regulation.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 13 Dec 2026 03:39:21 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 13:24:33 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/bridge.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[ERCOT] ERCOT Says 107.3 GW Still Needs Batch Zero Study and Allocation</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/tx-exec-data-center-audit-tceq</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-10-tx-ercot-audit-scheduled</link>
       <guid isPermaLink="false">evt-2026-12-10-tx-ercot-audit-scheduled</guid>
       <pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -30,7 +30,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[PUCO] Ohio PUCO Opens Data-Center Curtailment Investigation (26-1227-EL-COI)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/oh-puco-26-1227-curtailment-coi</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-02-puco-26-1227-curtailment-coi</link>
       <guid isPermaLink="false">evt-2026-12-02-puco-26-1227-curtailment-coi</guid>
       <pubDate>Wed, 02 Dec 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -49,7 +49,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[NERC] NERC Files Proposed Computational Load Reliability Standards at FERC (RD27-3); Comments Due Dec 17</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/nerc-rd26-7-computational-loads</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-17-nerc-rd27-3-clo-standards</link>
       <guid isPermaLink="false">evt-2026-11-17-nerc-rd27-3-clo-standards</guid>
       <pubDate>Tue, 17 Nov 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -69,7 +69,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[FERC] PJM Transmission Owners File Large-Load &amp; Co-Located Load Cost Allocation and Financial Protections (ER27-520)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er27-520-pjm-tos-cost-allocation</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-16-pjm-tos-er27-520-cost-allocation</link>
       <guid isPermaLink="false">evt-2026-11-16-pjm-tos-er27-520-cost-allocation</guid>
       <pubDate>Mon, 16 Nov 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -89,7 +89,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[FERC] PJM Files Fast Energization Process &amp; New Large-Load Transmission Services (ER27-531); Comments Due Jan 15</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er27-531-pjm-fast-energization</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-16-pjm-er27-531-fast-energization</link>
       <guid isPermaLink="false">evt-2026-11-16-pjm-er27-531-fast-energization</guid>
       <pubDate>Mon, 16 Nov 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -110,7 +110,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[CFTC] NYMEX Agrees to Extend CFTC Review of GPU Futures to Jan 8, 2027</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-nymex-silicon-data-gpu-futures</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-04-nymex-gpu-futures-review-extended</link>
       <guid isPermaLink="false">evt-2026-11-04-nymex-gpu-futures-review-extended</guid>
       <pubDate>Wed, 04 Nov 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
@@ -130,7 +130,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[VA SCC] Virginia SCC Accepts Dominion Section XXVII ($1.5M/MVA Collateral) &amp; Schedule GS-5 Tariff Sheets (PUR-2025-00058)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/va-scc-pur-2025-00058-dominion-gs5</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-14-va-scc-dominion-gs5-tariff-accepted</link>
       <guid isPermaLink="false">evt-2026-10-14-va-scc-dominion-gs5-tariff-accepted</guid>
       <pubDate>Wed, 14 Oct 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -144,13 +144,14 @@ Key Takeaways:
 Why It Matters: Imposes a credit-differentiated $1.5M/MVA collateral regime ($450k/MVA if the utility customer qualifies for the 70% exemption via BBB-/Baa3 rating, ultimate-parent/affiliate Parental Guaranty, or &gt;10x liquidity) plus MAC triggers in Dominion territory starting Jan 1, 2027, leaving actual exposure dependent on ESA obligor and credit support.
 
 Status: Automated summary
-Source (Virginia SCC (Accepted Tariff Filing)): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF
+Source (VA SCC Tariff — Sec. XXVII Collateral (PDF p. 4)): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4
+Also reported by: Dominion Accepted Tariff Filing — Rate Schedule GS-5 (PDF p. 164, Oct 14, 2026): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=164
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[PUCT] PUCT Adopts Final Large-Load Financial Security &amp; SLLIA Rules (Project 58481 / 16 TAC §25.194)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/puct-58481-ercot-large-load-sb6</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-18-puct-58481-sb6-final-rule</link>
       <guid isPermaLink="false">evt-2026-09-18-puct-58481-sb6-final-rule</guid>
       <pubDate>Fri, 18 Sep 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -164,14 +165,14 @@ Key Takeaways:
 Why It Matters: Ties ERCOT large-load SLLIA security to the greater of $50,000/MW or site-specific allocated system upgrade costs (plus 100% cash CIAC and 20% withdrawal/delay deductions), leaving project capital obligations highly dependent on Batch Zero upgrade allocations.
 
 Status: Automated summary
-Source (Texas Register (16 TAC §25.194)): https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html
+Source (Texas Register (16 TAC §25.194)): https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html#66
 Also reported by: White &amp; Case (Sep 2026): https://www.whitecase.com/insight-alert/puct-sets-financial-commitments-data-center-interconnection-governor-pauses-permit; PUCT Interchange Project 58481: https://interchange.puc.texas.gov/search/filings/?ControlNumber=58481
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[PUCO] Ohio PUCO Approves AEP Ohio Data Center Tariff (Schedule DCT, Case No. 24-0508-EL-ATA)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/oh-puco-24-0508-aep-datacenter-tariff</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-07-09-puco-aep-ohio-tariff-order</link>
       <guid isPermaLink="false">evt-2025-07-09-puco-aep-ohio-tariff-order</guid>
       <pubDate>Wed, 09 Jul 2025 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -186,7 +187,7 @@ Why It Matters: Establishes tiered minimum demand floors, affiliated new-load st
 
 Status: Automated summary
 Source (AEP Ohio Tariff Book (Schedule DCT, Sheet 223-4)): https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116
-Also reported by: PUCO Case Record (24-0508-EL-ATA): https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA; OMA Energy Group Appeal Notice (No. 2025-1458): https://www.ohiomfg.com/our-communities/oma-energy-group-to-appeal-discriminatory-puco-decision-to-ohio-supreme-court/
+Also reported by: Ohio Supreme Court docket and notice of appeal (Case 2025-1458): https://www.supremecourt.ohio.gov/Clerk/ecms/#/caseinfo/2025/1458; PUCO Case Record (24-0508-EL-ATA): https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA; OMA Energy Group announcement (Sep 12, 2025 — background): https://www.ohiomfg.com/our-communities/oma-energy-group-to-appeal-discriminatory-puco-decision-to-ohio-supreme-court/
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

@@ -2,14 +2,14 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>RegWatch Docket — EL26-67 to EL26-72 / RM26-4-000</title>
-    <link>https://dfriedman.github.io/compute-power-regwatch/</link>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-el26-67-six-rto-large-load-show-cause</link>
     <description>FERC Section 206 Large-Load Show Cause Orders to All Six RTOs/ISOs</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 13 Dec 2026 03:39:21 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 13:24:33 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ferc-el26-67-six-rto-large-load-show-cause.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[FERC] FERC Dismisses Rehearing in PJM Large-Load Show Cause (EL26-67-001); Recites Section 205 Abeyance Terms</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-el26-67-six-rto-large-load-show-cause</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-21-ferc-el26-67-001-rehearing-dismissed</link>
       <guid isPermaLink="false">evt-2026-09-21-ferc-el26-67-001-rehearing-dismissed</guid>
       <pubDate>Mon, 21 Sep 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -28,7 +28,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[FERC] FERC Issues FPA §206 Large-Load Show Cause Orders to All Six RTOs/ISOs (EL26-67 to EL26-72)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-el26-67-six-rto-large-load-show-cause</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-18-ferc-six-rto-large-load-show-cause</link>
       <guid isPermaLink="false">evt-2026-06-18-ferc-six-rto-large-load-show-cause</guid>
       <pubDate>Thu, 18 Jun 2026 00:00:00 +0000</pubDate>
       <category>power</category>

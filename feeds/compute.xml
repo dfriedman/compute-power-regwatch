@@ -5,11 +5,11 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US regulatory filings, RFCs, and DCM actions affecting compute derivatives, GPU indices, and market structure.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 13 Dec 2026 03:39:21 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 13:24:33 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/compute.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[CFTC] Polymarket Launches Ornn Compute Curve Display (Following Aug 20 QCX US Binary Event Contract Self-Certification)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-compute-index-venues-oversight</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-25-polymarket-ornn-curve-live</link>
       <guid isPermaLink="false">evt-2026-11-25-polymarket-ornn-curve-live</guid>
       <pubDate>Wed, 25 Nov 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
@@ -22,14 +22,14 @@ Key Takeaways:
 Why It Matters: Introduces live implied GPU forward pricing via binary event contracts while distinguishing binary US DCM event certifications from linear futures pending CFTC review at NYMEX and ICE.
 
 Status: Automated summary
-Source (CFTC Filing (ptc08202618957)): https://www.cftc.gov/filings/ptc/ptc08202618957.pdf
+Source (QCX US DCM Filing (ptc08202618957)): https://www.cftc.gov/filings/ptc/ptc08202618957.pdf
 Also reported by: Polymarket Compute Curve Page (polymarket.com): https://polymarket.com/tech/compute; Finance Magnates (Nov 25, 2026): https://financemagnates.com/fintech/polymarket-turns-gpu-price-bets-into-a-compute-forward-curve
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[CFTC] NYMEX Agrees to Extend CFTC Review of GPU Futures to Jan 8, 2027</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-nymex-silicon-data-gpu-futures</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-04-nymex-gpu-futures-review-extended</link>
       <guid isPermaLink="false">evt-2026-11-04-nymex-gpu-futures-review-extended</guid>
       <pubDate>Wed, 04 Nov 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
@@ -49,7 +49,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[CFTC] Public Comment Window Closes on CFTC Compute Derivatives RFC (91 FR 54259)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-2026-compute-derivatives-rfc</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-20-cftc-compute-rfc-comments-close</link>
       <guid isPermaLink="false">evt-2026-10-20-cftc-compute-rfc-comments-close</guid>
       <pubDate>Tue, 20 Oct 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
@@ -69,7 +69,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[CFTC] ICE Futures U.S. Publishes Exchange Notice on Ornn OCPI H100 (HPR) &amp; B200 (BKL) Futures</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-compute-index-venues-oversight</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-29-ice-ornn-compute-futures-notice</link>
       <guid isPermaLink="false">evt-2026-09-29-ice-ornn-compute-futures-notice</guid>
       <pubDate>Tue, 29 Sep 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
@@ -88,7 +88,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[CFTC] Nodal Exchange &amp; Compute Desk Announce Hopper and Blackwell Compute Futures</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-compute-index-venues-oversight</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-03-nodal-compute-desk-futures</link>
       <guid isPermaLink="false">evt-2026-09-03-nodal-compute-desk-futures</guid>
       <pubDate>Thu, 03 Sep 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
@@ -107,7 +107,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[CFTC] CFTC Publishes Request for Comment on Listing of Compute Derivatives Contracts (91 FR 54259)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-2026-compute-derivatives-rfc</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-08-21-cftc-compute-rfc-published</link>
       <guid isPermaLink="false">evt-2026-08-21-cftc-compute-rfc-published</guid>
       <pubDate>Fri, 21 Aug 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
@@ -126,7 +126,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[CFTC] CME/NYMEX File Silicon Data GPU Rental Futures for Oct 5 Launch</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-nymex-silicon-data-gpu-futures</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-08-11-nymex-silicon-data-futures-filed</link>
       <guid isPermaLink="false">evt-2026-08-11-nymex-silicon-data-futures-filed</guid>
       <pubDate>Tue, 11 Aug 2026 00:00:00 +0000</pubDate>
       <category>compute</category>

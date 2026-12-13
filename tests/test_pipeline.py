@@ -791,6 +791,17 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             ercot_b0_xml = (feeds_dir / "dockets" / "ercot-llwg-pgrr145-batch-zero.xml").read_text(encoding="utf-8")
             self.assertIn("evt-2026-12-10-tx-ercot-audit-scheduled", tx_audit_xml)
             self.assertIn("evt-2026-12-10-tx-ercot-audit-scheduled", ercot_b0_xml)
+            self.assertIn("/#dockets/tx-exec-data-center-audit-tceq</link>", tx_audit_xml)
+            self.assertIn("/#dockets/ercot-llwg-pgrr145-batch-zero</link>", ercot_b0_xml)
+
+            # Event-level RSS links in all.xml are unique (#feed/<event-id>) while preserving stable GUIDs
+            all_rss_root = ET.fromstring((feeds_dir / "all.xml").read_text(encoding="utf-8"))
+            all_items = all_rss_root.findall(".//item")
+            item_links = [it.findtext("link") or "" for it in all_items]
+            item_guids = [it.findtext("guid") or "" for it in all_items]
+            self.assertEqual(len(set(item_links)), len(all_items), "Every RSS item link should be unique (#feed/<id>)")
+            for lnk, gid in zip(item_links, item_guids):
+                self.assertTrue(lnk.endswith(f"/#feed/{gid}"), f"Expected RSS item link to end with /#feed/{gid}, got {lnk}")
 
             tx_audit_ics = (feeds_dir / "dockets" / "tx-exec-data-center-audit-tceq.ics").read_text(encoding="utf-8")
             ercot_b0_ics = (feeds_dir / "dockets" / "ercot-llwg-pgrr145-batch-zero.ics").read_text(encoding="utf-8")
@@ -919,7 +930,8 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             # Shared event & deadline appear exactly once in BOTH docket RSS and ICS feeds
             for did in ("ferc-er27-531-pjm-fast-energization", "ferc-el26-67-six-rto-large-load-show-cause"):
                 d_xml = (feeds_dir / "dockets" / f"{did}.xml").read_text(encoding="utf-8")
-                self.assertEqual(d_xml.count(multi_ev["id"]), 1, f"{did}.xml should include {multi_ev['id']} exactly once")
+                d_guids = [it.findtext("guid") for it in ET.fromstring(d_xml).findall(".//item")]
+                self.assertEqual(d_guids.count(multi_ev["id"]), 1, f"{did}.xml should include {multi_ev['id']} exactly once")
                 d_ics = (feeds_dir / "dockets" / f"{did}.ics").read_text(encoding="utf-8")
                 self.assertEqual(d_ics.count("DTSTART:20270120T220000Z"), 1, f"{did}.ics should include Jan 20 timed cutoff exactly once")
 

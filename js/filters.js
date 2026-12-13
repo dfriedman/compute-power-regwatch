@@ -139,6 +139,9 @@ export function filterDockets(dockets, filters, schema) {
 
 export function filterDeadlines(deadlines, filters, schema) {
   return deadlines.filter((dl) => {
+    if (filters.onlyNew && filters.lastVisitIso && (!dl.firstSeen || dl.firstSeen <= filters.lastVisitIso)) {
+      return false;
+    }
     if (filters.primaryOnly && !isPrimaryDocumentUrl(dl.sourceUrl, schema)) return false;
     if (filters.sector === "compute" && dl.sector !== "compute") return false;
     if (filters.sector === "power" && dl.sector !== "power") return false;

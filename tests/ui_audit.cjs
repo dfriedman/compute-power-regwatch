@@ -324,6 +324,112 @@ async function runDesktopAudit(browser) {
   await page.click("#theme-toggle");
   await page.waitForTimeout(260);
 
+  // Filter / URL / Skip-link / About-anchor workflow consistency regressions
+  // 1) "All N upcoming" clears active market filter
+  await page.goto(`${BASE_URL}#feed?sector=compute`, { waitUntil: "networkidle" });
+  await page.waitForSelector("#briefing-band .briefing-panel-link");
+  await page.click('#briefing-band a.briefing-panel-link[href="#deadlines"]');
+  assert.equal(await page.evaluate(() => window.location.hash), "#deadlines", '"All upcoming" should clear active filters');
+  assert.equal(await page.inputValue("#sector-select"), "all");
+
+  // 2) Changing filter from a focused event or docket clears focus (no false not-found banner)
+  await page.goto(`${BASE_URL}#feed/evt-2026-12-10-tx-ercot-audit-scheduled`, { waitUntil: "networkidle" });
+  await page.waitForSelector("#event-evt-2026-12-10-tx-ercot-audit-scheduled");
+  await page.selectOption("#sector-select", "compute");
+  assert.equal(await page.locator("#not-found-alert").count(), 0, "Filter edit from focused event must not show false Event not found");
+  assert.equal(await page.evaluate(() => window.location.hash), "#feed?sector=compute");
+
+  await page.goto(`${BASE_URL}#dockets/oh-puco-26-1227-curtailment-coi`, { waitUntil: "networkidle" });
+  await page.waitForSelector("#docket-oh-puco-26-1227-curtailment-coi");
+  await page.selectOption("#sector-select", "compute");
+  assert.equal(await page.locator("#not-found-alert").count(), 0, "Filter edit from focused docket must not show false Proceeding not found");
+  assert.equal(await page.evaluate(() => window.location.hash), "#dockets?sector=compute");
+
+  // 3) Skip to main content on #about moves focus without changing route
+  await page.goto(`${BASE_URL}#about`, { waitUntil: "networkidle" });
+  await page.waitForSelector("#about-changelog");
+  await page.locator(".skip-link").focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await page.evaluate(() => window.location.hash), "#about", "Skip link must preserve active #about route");
+  assert.equal(await page.evaluate(() => document.activeElement?.id), "main-content", "Skip link must move focus to #main-content");
+
+  // 4) About section anchors (#about/changelog, #about/sources, #about/health) focus exact sections
+  for (const [sec, targetId] of [
+    ["changelog", "about-changelog"],
+    ["sources", "about-sources"],
+    ["health", "about-health"],
+  ]) {
+    await page.goto(`${BASE_URL}#about/${sec}`, { waitUntil: "networkidle" });
+    await page.waitForSelector(`#${targetId}`);
+    assert.equal(await page.evaluate(() => document.activeElement?.id), targetId, `#about/${sec} should focus #${targetId}`);
+  }
+
+  // 5) Returning-reader "Show only new" uses explicit ?since= across Feed, Deadlines, and fresh tabs
+  await page.evaluate(() => localStorage.setItem("cprw-lastVisit", "2026-12-11T00:00:00Z"));
+  await page.goto(`${BASE_URL}#feed`, { waitUntil: "networkidle" });
+  await page.waitForSelector("#new-since-banner:not(.hidden)");
+  await page.click('#new-since-banner button:has-text("Show only new")');
+  const sinceHash = await page.evaluate(() => window.location.hash);
+  assert.ok(sinceHash.includes("since=2026-12-11T00%3A00%3A00Z"), `Expected explicit since param in hash, got ${sinceHash}`);
+  const filteredNewFeedCount = await page.locator("#view-container .card").count();
+  assert.ok(filteredNewFeedCount > 0 && filteredNewFeedCount < 20, `Expected filtered new events count (got ${filteredNewFeedCount})`);
+  await page.click('.nav-tab[data-view="deadlines"]');
+  const filteredNewDlCount = await page.locator("#view-container .deadline-card").count();
+  assert.ok(filteredNewDlCount > 0 && filteredNewDlCount < 14, `Expected Deadlines tab to honor since filter (got ${filteredNewDlCount})`);
+
+  // Fresh context opening shared ?since= URL sees the exact same filtered count
+  const freshCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await freshCtx.route("https://static.cloudflareinsights.com/**", (route) =>
+    route.fulfill({ status: 200, contentType: "application/javascript", body: "" })
+  );
+  const freshPage = await freshCtx.newPage();
+  await freshPage.goto(`${BASE_URL}${sinceHash}`, { waitUntil: "networkidle" });
+  await freshPage.waitForSelector("#view-container .card");
+  assert.equal(await freshPage.locator("#view-container .card").count(), filteredNewFeedCount, "Shared ?since= URL should match in a fresh tab");
+  await freshCtx.close();
+
+  // 6) Pagination beyond 50 entries: targeted #feed/<id> auto-selects right page at positions 1, 50, 51, 101
+  const pageCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await pageCtx.route("https://static.cloudflareinsights.com/**", (route) =>
+    route.fulfill({ status: 200, contentType: "application/javascript", body: "" })
+  );
+  let syntheticIds = [];
+  await pageCtx.route("**/data/events.json", async (route) => {
+    const resp = await route.fetch();
+    const doc = await resp.json();
+    const base = doc.events[0];
+    const extras = [];
+    for (let i = 0; i < 65; i += 1) {
+      const idx = String(i + 1).padStart(3, "0");
+      extras.push({
+        ...base,
+        id: `evt-2026-12-13-synth-${idx}`,
+        publishedDate: "2026-12-13",
+        title: `Synthetic Pagination Event ${idx}`,
+      });
+    }
+    const merged = [...extras, ...doc.events].sort((a, b) => b.publishedDate.localeCompare(a.publishedDate));
+    syntheticIds = merged.map((e) => e.id);
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ...doc, events: merged }),
+    });
+  });
+  const pPage = await pageCtx.newPage();
+  for (const pos of [1, 50, 51, 101]) {
+    if (pos === 1) {
+      await pPage.goto(`${BASE_URL}#feed`, { waitUntil: "networkidle" });
+    }
+    const targetId = syntheticIds[pos - 1];
+    assert.ok(targetId, `Missing synthetic event at position ${pos}`);
+    await pPage.goto(`${BASE_URL}#feed/${encodeURIComponent(targetId)}`, { waitUntil: "networkidle" });
+    await pPage.waitForSelector(`#event-${targetId}.highlight-target`);
+    assert.equal(await pPage.locator("#not-found-alert").count(), 0, `Position ${pos} (${targetId}) should not show not-found`);
+  }
+  await pageCtx.close();
+  pass("Filter, Skip-link, About anchors, ?since= & >50 pagination", "All workflow consistency & position 1/50/51/101 pagination checks passed");
+
   await context.close();
 }
 
@@ -397,6 +503,43 @@ async function runMobileAudit(browser) {
 
   await runAxeCheck(page, "Mobile 390px Light Mode");
   await context.close();
+
+  // Multi-width mobile tour verification (320, 375, 390, 430px) including Step 2 select containment & Step 5 action
+  for (const [w, h] of [
+    [320, 568],
+    [375, 812],
+    [390, 844],
+    [430, 932],
+  ]) {
+    const mCtx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true });
+    await mCtx.route("https://static.cloudflareinsights.com/**", (route) =>
+      route.fulfill({ status: 200, contentType: "application/javascript", body: "" })
+    );
+    const mPage = await mCtx.newPage();
+    await mPage.goto(BASE_URL, { waitUntil: "networkidle" });
+    await mPage.waitForSelector("#view-container .card");
+    await mPage.click("#mobile-menu-btn");
+    await mPage.click("#mobile-tour-btn");
+    for (let i = 1; i <= 5; i += 1) {
+      await assertNoHorizontalOverflow(mPage, `Mobile ${w}px tour step ${i}`);
+      const nextBtn = mPage.locator(".tour-nav-btns .btn-primary");
+      const nextBox = await nextBtn.boundingBox();
+      assert.ok(
+        nextBox && nextBox.x >= 0 && nextBox.x + nextBox.width <= w + 1,
+        `Mobile ${w}px tour step ${i}: Next button pushed off-screen (right=${Math.round((nextBox?.x || 0) + (nextBox?.width || 0))} > ${w})`
+      );
+      if (i < 5) {
+        await nextBtn.click();
+        await mPage.waitForTimeout(120);
+      } else {
+        await mPage.locator('.tour-dialog .preset-btn[data-preset-id="lender"]').click();
+        await mPage.waitForTimeout(120);
+        assert.equal(await mPage.evaluate(() => window.location.hash), "#exposure?lens=lender", `Mobile ${w}px tour Step 5 action should launch Lender lens`);
+      }
+    }
+    await mCtx.close();
+  }
+  pass("Mobile tour across 320/375/390/430px", "0px overflow on Steps 1–5; Step 2 Next button tappable; Step 5 role launch verified");
 }
 
 (async () => {

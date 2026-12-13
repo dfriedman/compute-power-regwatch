@@ -5,11 +5,11 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US regulatory tracker covering compute derivatives (CFTC) and related power markets (FERC, NERC, ERCOT, PJM, SPP, key PUCs).</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 13 Dec 2026 03:39:21 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 13:24:33 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/all.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[Other] ERCOT Batch Zero audit clears 180 GW of large load projects - Blockspace Media</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ercot-llwg-pgrr145-batch-zero</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-11-other-ercot-batch-zero-audit-clears-180-gw</link>
       <guid isPermaLink="false">evt-2026-12-11-other-ercot-batch-zero-audit-clears-180-gw</guid>
       <pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -22,14 +22,13 @@ Key Takeaways:
 Why It Matters: Reconciles the headline 180 GW figure against ERCOT's Dec 10 Audit Table 1: 180.1 GW is the full qualified Batch Zero pool (including 24.5 GW already initially energized), 155.6 GW cleared the verification exercise, and 107.3 GW requires further study and transmission allocation.
 
 Status: Automated summary
-Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMilgFBVV95cUxNcUVfMzNiTVhLQldWU2dPaUZ6VEZET3VKR0FqRERPeDNGak5RSzZvWlhwMmFucmV6US0zbi1xaVowc25GZ252cklwZHo5LVYyeEZxUkI1VXQzUlFCaTNZVVpHaVFWcmZFeW43aHNLRWVjbjV5bmU2NnYxMHRtODRMNkJqZlZ5RjdaS25LMTNxR3JVQXYyMGc?oc=5
-Also reported by: News (secondary): https://news.google.com/rss/articles/CBMiggFBVV95cUxPemlTcG14NFJITDY2cHJlRUEtTFFhdVVyUVZFVXJwWC15MW9jWThyLXlsSlZXN1JMVHphRXR3cWFtUzBiUlB5Y3RrRHhuQWdOWVhKTnlkanNVaVdlV2kzT3hxSC1IeWVWazJ1Vy1fR3ZfWDFoUGsxRWxTeE5Mc1VoaTRR?oc=5; News (secondary): https://news.google.com/rss/articles/CBMikwFBVV95cUxOYXg2Qmlzd1N4a18wQXlJSC1DTGRZc2hYYmdwOFJnX24ydXkza2pjanJtSzgzZ0NqclZMaUJDZE1ycnBHekltWFFzNjVxWFo4NFpSNEwyOTFzUlVjNzNqOVg2RFlockxCaVBaVG0zdW5RUThhLXgzQmdhenAxMWZvaV80Q3lGc0t2VEQ5aVFySTNSMjg?oc=5
+Source (Blockspace Media (via Google News) [Secondary]): https://news.google.com/rss/articles/CBMilgFBVV95cUxNcUVfMzNiTVhLQldWU2dPaUZ6VEZET3VKR0FqRERPeDNGak5RSzZvWlhwMmFucmV6US0zbi1xaVowc25GZ252cklwZHo5LVYyeEZxUkI1VXQzUlFCaTNZVVpHaVFWcmZFeW43aHNLRWVjbjV5bmU2NnYxMHRtODRMNkJqZlZ5RjdaS25LMTNxR3JVQXYyMGc?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[ERCOT] ERCOT Says 107.3 GW Still Needs Batch Zero Study and Allocation</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/tx-exec-data-center-audit-tceq</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-10-tx-ercot-audit-scheduled</link>
       <guid isPermaLink="false">evt-2026-12-10-tx-ercot-audit-scheduled</guid>
       <pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -50,7 +49,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[PJM] PJM 2029/30 Base Residual Auction Window Opens</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/pjm-capacity-auctions-bra</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-09-pjm-2029-30-bra-opens</link>
       <guid isPermaLink="false">evt-2026-12-09-pjm-2029-30-bra-opens</guid>
       <pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -71,7 +70,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[Other] ERCOT Ready to Energize Batch Zero Loads - RTO Insider</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ercot-llwg-pgrr145-batch-zero</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-07-other-ercot-ready-to-energize-batch-zero-l</link>
       <guid isPermaLink="false">evt-2026-12-07-other-ercot-ready-to-energize-batch-zero-l</guid>
       <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -84,13 +83,13 @@ Key Takeaways:
 Why It Matters: It tracks the operational progress of ERCOT's Batch Zero large-load connections in Texas.
 
 Status: Automated summary
-Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMifEFVX3lxTE1sU1hCTFZqYVp5d1pHOHpWVk9HbjlpTkNEWDQ0ZWdYMDBGaVM2azV6bFFlSTFRQzlpYWVCNEJMWTM1SEZNbU1xd3FsNkxEblg0bDc3LVlrWDY5LUdQNXQ4Q1o5X3dYWXFmby1ObENMSF9GcGZKdXB5OUdnZkE?oc=5
+Source (RTO Insider (via Google News) [Secondary]): https://news.google.com/rss/articles/CBMifEFVX3lxTE1sU1hCTFZqYVp5d1pHOHpWVk9HbjlpTkNEWDQ0ZWdYMDBGaVM2azV6bFFlSTFRQzlpYWVCNEJMWTM1SEZNbU1xd3FsNkxEblg0bDc3LVlrWDY5LUdQNXQ4Q1o5X3dYWXFmby1ObENMSF9GcGZKdXB5OUdnZkE?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[FERC] PJM Transmission Owners File Tariff Amendment on Large-Load &amp; Co-Located Load Cost Allocation (ER27-520-001); Comments Due Dec 28</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er27-520-pjm-tos-cost-allocation</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-04-pjm-tos-er27-520-001-amendment</link>
       <guid isPermaLink="false">evt-2026-12-04-pjm-tos-er27-520-001-amendment</guid>
       <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -109,7 +108,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[PUCO] Ohio PUCO Opens Data-Center Curtailment Investigation (26-1227-EL-COI)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/oh-puco-26-1227-curtailment-coi</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-02-puco-26-1227-curtailment-coi</link>
       <guid isPermaLink="false">evt-2026-12-02-puco-26-1227-curtailment-coi</guid>
       <pubDate>Wed, 02 Dec 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -128,7 +127,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[CFTC] Polymarket Launches Ornn Compute Curve Display (Following Aug 20 QCX US Binary Event Contract Self-Certification)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-compute-index-venues-oversight</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-25-polymarket-ornn-curve-live</link>
       <guid isPermaLink="false">evt-2026-11-25-polymarket-ornn-curve-live</guid>
       <pubDate>Wed, 25 Nov 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
@@ -141,14 +140,14 @@ Key Takeaways:
 Why It Matters: Introduces live implied GPU forward pricing via binary event contracts while distinguishing binary US DCM event certifications from linear futures pending CFTC review at NYMEX and ICE.
 
 Status: Automated summary
-Source (CFTC Filing (ptc08202618957)): https://www.cftc.gov/filings/ptc/ptc08202618957.pdf
+Source (QCX US DCM Filing (ptc08202618957)): https://www.cftc.gov/filings/ptc/ptc08202618957.pdf
 Also reported by: Polymarket Compute Curve Page (polymarket.com): https://polymarket.com/tech/compute; Finance Magnates (Nov 25, 2026): https://financemagnates.com/fintech/polymarket-turns-gpu-price-bets-into-a-compute-forward-curve
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[NERC] NERC Files Proposed Computational Load Reliability Standards at FERC (RD27-3); Comments Due Dec 17</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/nerc-rd26-7-computational-loads</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-17-nerc-rd27-3-clo-standards</link>
       <guid isPermaLink="false">evt-2026-11-17-nerc-rd27-3-clo-standards</guid>
       <pubDate>Tue, 17 Nov 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -168,7 +167,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[FERC] PJM Transmission Owners File Large-Load &amp; Co-Located Load Cost Allocation and Financial Protections (ER27-520)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er27-520-pjm-tos-cost-allocation</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-16-pjm-tos-er27-520-cost-allocation</link>
       <guid isPermaLink="false">evt-2026-11-16-pjm-tos-er27-520-cost-allocation</guid>
       <pubDate>Mon, 16 Nov 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -188,7 +187,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[FERC] PJM Files Fast Energization Process &amp; New Large-Load Transmission Services (ER27-531); Comments Due Jan 15</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er27-531-pjm-fast-energization</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-16-pjm-er27-531-fast-energization</link>
       <guid isPermaLink="false">evt-2026-11-16-pjm-er27-531-fast-energization</guid>
       <pubDate>Mon, 16 Nov 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -209,7 +208,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[FERC] PJM Files Operational &amp; Ride-Through Requirements for Large Computational Load (ER27-522)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er27-522-pjm-clo-operations</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-16-pjm-er27-522-clo-operations</link>
       <guid isPermaLink="false">evt-2026-11-16-pjm-er27-522-clo-operations</guid>
       <pubDate>Mon, 16 Nov 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -229,7 +228,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[CFTC] NYMEX Agrees to Extend CFTC Review of GPU Futures to Jan 8, 2027</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-nymex-silicon-data-gpu-futures</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-04-nymex-gpu-futures-review-extended</link>
       <guid isPermaLink="false">evt-2026-11-04-nymex-gpu-futures-review-extended</guid>
       <pubDate>Wed, 04 Nov 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
@@ -249,7 +248,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[NERC] NERC Petitions FERC (RD26-7) to Register 50 MW+ Computational Loads at 100 kV+</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/nerc-rd26-7-computational-loads</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-21-nerc-rd26-7-petition</link>
       <guid isPermaLink="false">evt-2026-10-21-nerc-rd26-7-petition</guid>
       <pubDate>Wed, 21 Oct 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -268,7 +267,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[CFTC] Public Comment Window Closes on CFTC Compute Derivatives RFC (91 FR 54259)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-2026-compute-derivatives-rfc</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-20-cftc-compute-rfc-comments-close</link>
       <guid isPermaLink="false">evt-2026-10-20-cftc-compute-rfc-comments-close</guid>
       <pubDate>Tue, 20 Oct 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
@@ -288,7 +287,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[VA SCC] Virginia SCC Accepts Dominion Section XXVII ($1.5M/MVA Collateral) &amp; Schedule GS-5 Tariff Sheets (PUR-2025-00058)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/va-scc-pur-2025-00058-dominion-gs5</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-14-va-scc-dominion-gs5-tariff-accepted</link>
       <guid isPermaLink="false">evt-2026-10-14-va-scc-dominion-gs5-tariff-accepted</guid>
       <pubDate>Wed, 14 Oct 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -302,13 +301,14 @@ Key Takeaways:
 Why It Matters: Imposes a credit-differentiated $1.5M/MVA collateral regime ($450k/MVA if the utility customer qualifies for the 70% exemption via BBB-/Baa3 rating, ultimate-parent/affiliate Parental Guaranty, or &gt;10x liquidity) plus MAC triggers in Dominion territory starting Jan 1, 2027, leaving actual exposure dependent on ESA obligor and credit support.
 
 Status: Automated summary
-Source (Virginia SCC (Accepted Tariff Filing)): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF
+Source (VA SCC Tariff — Sec. XXVII Collateral (PDF p. 4)): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4
+Also reported by: Dominion Accepted Tariff Filing — Rate Schedule GS-5 (PDF p. 164, Oct 14, 2026): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=164
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[FERC] FERC Rejects PJM IRAS &amp; BYONC Proposals, Accepts 50 MW Large Load Registry (ER26-3515)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er26-3515-pjm-iras-large-load-registry</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-09-ferc-er26-3515-pjm-iras-registry</link>
       <guid isPermaLink="false">evt-2026-10-09-ferc-er26-3515-pjm-iras-registry</guid>
       <pubDate>Fri, 09 Oct 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -327,7 +327,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[CFTC] ICE Futures U.S. Publishes Exchange Notice on Ornn OCPI H100 (HPR) &amp; B200 (BKL) Futures</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-compute-index-venues-oversight</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-29-ice-ornn-compute-futures-notice</link>
       <guid isPermaLink="false">evt-2026-09-29-ice-ornn-compute-futures-notice</guid>
       <pubDate>Tue, 29 Sep 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
@@ -346,7 +346,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[FERC] FERC Accepts &amp; Suspends PJM Reliability Backstop Procurement (ER26-3380 / EL26-108)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er26-3380-pjm-backstop</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-29-ferc-er26-3380-pjm-backstop</link>
       <guid isPermaLink="false">evt-2026-09-29-ferc-er26-3380-pjm-backstop</guid>
       <pubDate>Tue, 29 Sep 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -365,7 +365,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[TX Gov / TCEQ] Governor Orders TCEQ Data-Center Permit Pause (Permits Resumed Mid-November 2026)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/tx-exec-data-center-audit-tceq</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-21-tceq-permit-pause-resumption</link>
       <guid isPermaLink="false">evt-2026-09-21-tceq-permit-pause-resumption</guid>
       <pubDate>Mon, 21 Sep 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -384,7 +384,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[FERC] FERC Dismisses Rehearing in PJM Large-Load Show Cause (EL26-67-001); Recites Section 205 Abeyance Terms</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-el26-67-six-rto-large-load-show-cause</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-21-ferc-el26-67-001-rehearing-dismissed</link>
       <guid isPermaLink="false">evt-2026-09-21-ferc-el26-67-001-rehearing-dismissed</guid>
       <pubDate>Mon, 21 Sep 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -403,7 +403,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[PUCT] PUCT Adopts Final Large-Load Financial Security &amp; SLLIA Rules (Project 58481 / 16 TAC §25.194)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/puct-58481-ercot-large-load-sb6</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-18-puct-58481-sb6-final-rule</link>
       <guid isPermaLink="false">evt-2026-09-18-puct-58481-sb6-final-rule</guid>
       <pubDate>Fri, 18 Sep 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -417,14 +417,14 @@ Key Takeaways:
 Why It Matters: Ties ERCOT large-load SLLIA security to the greater of $50,000/MW or site-specific allocated system upgrade costs (plus 100% cash CIAC and 20% withdrawal/delay deductions), leaving project capital obligations highly dependent on Batch Zero upgrade allocations.
 
 Status: Automated summary
-Source (Texas Register (16 TAC §25.194)): https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html
+Source (Texas Register (16 TAC §25.194)): https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html#66
 Also reported by: White &amp; Case (Sep 2026): https://www.whitecase.com/insight-alert/puct-sets-financial-commitments-data-center-interconnection-governor-pauses-permit; PUCT Interchange Project 58481: https://interchange.puc.texas.gov/search/filings/?ControlNumber=58481
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[CFTC] Nodal Exchange &amp; Compute Desk Announce Hopper and Blackwell Compute Futures</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-compute-index-venues-oversight</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-03-nodal-compute-desk-futures</link>
       <guid isPermaLink="false">evt-2026-09-03-nodal-compute-desk-futures</guid>
       <pubDate>Thu, 03 Sep 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
@@ -443,7 +443,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[CFTC] CFTC Publishes Request for Comment on Listing of Compute Derivatives Contracts (91 FR 54259)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-2026-compute-derivatives-rfc</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-08-21-cftc-compute-rfc-published</link>
       <guid isPermaLink="false">evt-2026-08-21-cftc-compute-rfc-published</guid>
       <pubDate>Fri, 21 Aug 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
@@ -462,7 +462,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[CFTC] CME/NYMEX File Silicon Data GPU Rental Futures for Oct 5 Launch</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-nymex-silicon-data-gpu-futures</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-08-11-nymex-silicon-data-futures-filed</link>
       <guid isPermaLink="false">evt-2026-08-11-nymex-silicon-data-futures-filed</guid>
       <pubDate>Tue, 11 Aug 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
@@ -482,7 +482,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[PUCO] Ohio PUCO Requires 180 Days' Notice &amp; Direct Cost Assignment for Data-Center SSO Return (26-113-EL-ATA)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/oh-puco-26-113-sso-return</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-08-05-puco-sso-180-day-return-order</link>
       <guid isPermaLink="false">evt-2026-08-05-puco-sso-180-day-return-order</guid>
       <pubDate>Wed, 05 Aug 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -501,7 +501,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[TX Gov / TCEQ] Texas Governor Directs PUCT/ERCOT Audit of Large-Load Interconnection Requests</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/tx-exec-data-center-audit-tceq</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-08-03-tx-gov-abbott-audit-directive</link>
       <guid isPermaLink="false">evt-2026-08-03-tx-gov-abbott-audit-directive</guid>
       <pubDate>Mon, 03 Aug 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -520,7 +520,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[VA SCC] Virginia SCC Directs Dominion to File Direct-Connect Transmission CIAC Policy (Rider T-1)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/va-scc-dominion-rider-t1-ciac</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-07-31-va-scc-rider-t1-ciac-order</link>
       <guid isPermaLink="false">evt-2026-07-31-va-scc-rider-t1-ciac-order</guid>
       <pubDate>Fri, 31 Jul 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -539,7 +539,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[PJM] PJM 2028/29 Capacity Auction Clears at $325/MW-Day Cap, 6,831 MW Short</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/pjm-capacity-auctions-bra</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-07-14-pjm-2028-29-bra-cap-shortfall</link>
       <guid isPermaLink="false">evt-2026-07-14-pjm-2028-29-bra-cap-shortfall</guid>
       <pubDate>Tue, 14 Jul 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -558,7 +558,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[FERC] FERC Issues FPA §206 Large-Load Show Cause Orders to All Six RTOs/ISOs (EL26-67 to EL26-72)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-el26-67-six-rto-large-load-show-cause</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-18-ferc-six-rto-large-load-show-cause</link>
       <guid isPermaLink="false">evt-2026-06-18-ferc-six-rto-large-load-show-cause</guid>
       <pubDate>Thu, 18 Jun 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -577,7 +577,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[FERC] FERC Issues Order on Rehearing and Compliance in PJM Co-Location Proceeding (EL25-49-002)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-el25-49-pjm-colocation</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-18-ferc-el25-49-002-rehearing-compliance</link>
       <guid isPermaLink="false">evt-2026-06-18-ferc-el25-49-002-rehearing-compliance</guid>
       <pubDate>Thu, 18 Jun 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -597,7 +597,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[PA PUC] Pennsylvania PUC Releases Final Order on Large-Load Model Tariff Framework (M-2025-3054271)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/pa-puc-large-load-model-tariff</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-05-13-pa-puc-model-tariff-final-order</link>
       <guid isPermaLink="false">evt-2026-05-13-pa-puc-model-tariff-final-order</guid>
       <pubDate>Wed, 13 May 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -616,7 +616,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[NERC] NERC Board Votes to Approve Level 3 Alert on Large Computational Loads</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/nerc-rd26-7-computational-loads</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-04-16-nerc-level-3-alert-large-loads</link>
       <guid isPermaLink="false">evt-2026-04-16-nerc-level-3-alert-large-loads</guid>
       <pubDate>Thu, 16 Apr 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -635,7 +635,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[FERC] FERC Issues Order in PJM Co-Location Tariff Docket ER26-1088</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-el25-49-pjm-colocation</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-04-16-ferc-er26-1088-pjm-colocation</link>
       <guid isPermaLink="false">evt-2026-04-16-ferc-er26-1088-pjm-colocation</guid>
       <pubDate>Thu, 16 Apr 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -654,7 +654,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[White House / Governors] White House and PJM Governors Issue Statement of Principles Calling for Emergency Procurement</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/wh-pjm-governors-statement-principles</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-01-16-wh-pjm-governors-principles</link>
       <guid isPermaLink="false">evt-2026-01-16-wh-pjm-governors-principles</guid>
       <pubDate>Fri, 16 Jan 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -667,13 +667,14 @@ Key Takeaways:
 Why It Matters: Joint executive statement urging emergency reliability procurement in PJM.
 
 Status: Automated summary
-Source (Akin Gump [Secondary]): https://www.akingump.com/en/insights/blogs/speaking-energy/white-house-and-governors-call-for-pjm-emergency-procurement-auction
+Source (DOE / White House Statement of Principles): https://www.energy.gov/documents/statement-principles-regarding-pjm
+Also reported by: Akin Gump (Jan 2026 — commentary): https://www.akingump.com/en/insights/blogs/speaking-energy/white-house-and-governors-call-for-pjm-emergency-procurement-auction
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[SPP] FERC Accepts SPP High Impact Large Load (HILL) Interconnection Process (ER26-247)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er26-247-spp-hill</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-01-14-ferc-er26-247-spp-hill-accepted</link>
       <guid isPermaLink="false">evt-2026-01-14-ferc-er26-247-spp-hill-accepted</guid>
       <pubDate>Wed, 14 Jan 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -692,26 +693,27 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[GA PSC] Georgia PSC Approves Georgia Power Data-Center Generation Expansion</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ga-psc-large-load-rule-irp</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-12-19-ga-psc-georgia-power-capacity</link>
       <guid isPermaLink="false">evt-2025-12-19-ga-psc-georgia-power-capacity</guid>
       <pubDate>Fri, 19 Dec 2025 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>On Dec 19, 2025, the Georgia PSC certified Georgia Power's generation expansion to serve projected data-center load growth.
+      <description>On Dec 19, 2025, the Georgia PSC voted unanimously (5-0) to approve a stipulated agreement allowing Georgia Power to certify 9,885 MW of new power production (primarily for projected data-center load growth), with Georgia Power financially backstopping projects in 2029–2031 beyond the existing rate freeze through 2028.
 
 Key Takeaways:
-- Approves Georgia Power's capacity expansion tied to data-center demand growth.
-- Follows Georgia PSC's Jan 2025 large-load contract rule.
+- Approves 9,885 MW of new Georgia Power capacity tied to projected data-center demand growth.
+- Georgia Power financially backstops 2029–2031 projects to protect existing ratepayers from stranded-asset cost shifting.
 
-Why It Matters: Approves utility generation additions in Georgia to meet data-center load growth.
+Why It Matters: Approves 9,885 MW of utility generation additions in Georgia while placing 2029–2031 stranded-asset backstop risk on Georgia Power rather than existing ratepayers.
 
 Status: Automated summary
-Source (Atlanta Journal-Constitution [Secondary]): https://www.ajc.com/business/2025/12/georgia-power-gets-pscs-go-ahead-on-16b-data-center-power-plant-expansion/
+Source (Georgia PSC News Release (Dec 19, 2025)): https://psc.ga.gov/site/assets/files/9176/media_advisory_dec_19_decision.pdf
+Also reported by: Atlanta Journal-Constitution (Dec 19, 2025): https://www.ajc.com/business/2025/12/georgia-power-gets-pscs-go-ahead-on-16b-data-center-power-plant-expansion/
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[FERC] FERC Order on PJM Co-Location Show Cause Proceeding</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-el25-49-pjm-colocation</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-12-18-ferc-el25-49-show-cause-order</link>
       <guid isPermaLink="false">evt-2025-12-18-ferc-el25-49-show-cause-order</guid>
       <pubDate>Thu, 18 Dec 2025 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -730,7 +732,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[VA SCC] Virginia SCC Approves Dominion Rate Schedule GS-5 &amp; High-Load Terms (PUR-2025-00058)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/va-scc-pur-2025-00058-dominion-gs5</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-11-25-va-scc-gs5-final-order</link>
       <guid isPermaLink="false">evt-2025-11-25-va-scc-gs5-final-order</guid>
       <pubDate>Tue, 25 Nov 2025 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -743,13 +745,14 @@ Key Takeaways:
 Why It Matters: Established the biennial review order creating Northern Virginia's dedicated high-load tariff class and 14-year minimum-billing framework, implemented in Dominion's Oct 14, 2026 accepted tariff sheets.
 
 Status: Automated summary
-Source (Virginia SCC (Accepted Tariff Filing)): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF
+Source (VA SCC Tariff — Sec. XXVII Collateral (PDF p. 4)): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4
+Also reported by: Dominion Accepted Tariff Filing — Rate Schedule GS-5 (PDF p. 164, Oct 14, 2026): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=164
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[PUCO] Ohio PUCO Approves AEP Ohio Data Center Tariff (Schedule DCT, Case No. 24-0508-EL-ATA)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/oh-puco-24-0508-aep-datacenter-tariff</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-07-09-puco-aep-ohio-tariff-order</link>
       <guid isPermaLink="false">evt-2025-07-09-puco-aep-ohio-tariff-order</guid>
       <pubDate>Wed, 09 Jul 2025 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -764,13 +767,13 @@ Why It Matters: Establishes tiered minimum demand floors, affiliated new-load st
 
 Status: Automated summary
 Source (AEP Ohio Tariff Book (Schedule DCT, Sheet 223-4)): https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116
-Also reported by: PUCO Case Record (24-0508-EL-ATA): https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA; OMA Energy Group Appeal Notice (No. 2025-1458): https://www.ohiomfg.com/our-communities/oma-energy-group-to-appeal-discriminatory-puco-decision-to-ohio-supreme-court/
+Also reported by: Ohio Supreme Court docket and notice of appeal (Case 2025-1458): https://www.supremecourt.ohio.gov/Clerk/ecms/#/caseinfo/2025/1458; PUCO Case Record (24-0508-EL-ATA): https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA; OMA Energy Group announcement (Sep 12, 2025 — background): https://www.ohiomfg.com/our-communities/oma-energy-group-to-appeal-discriminatory-puco-decision-to-ohio-supreme-court/
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[FERC] FERC Initiates Section 206 Show Cause Proceeding on PJM Co-Location (EL25-49)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-el25-49-pjm-colocation</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-02-20-ferc-el25-49-initial-show-cause</link>
       <guid isPermaLink="false">evt-2025-02-20-ferc-el25-49-initial-show-cause</guid>
       <pubDate>Thu, 20 Feb 2025 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -789,7 +792,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[IURC] Indiana IURC Approves I&amp;M Large-Load Tariff Settlement (Cause No. 46097)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/in-iurc-46097-im-large-load</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-02-19-iurc-46097-indiana-im-settlement</link>
       <guid isPermaLink="false">evt-2025-02-19-iurc-46097-indiana-im-settlement</guid>
       <pubDate>Wed, 19 Feb 2025 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -807,21 +810,21 @@ Source (Utility Dive [Secondary]): https://utilitydive.com/news/indiana-iurc-lar
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
-      <title>[GA PSC] Georgia PSC Approves Rule Authorizing Extended Terms for &gt;100 MW Data Centers (Docket 55378)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ga-psc-large-load-rule-irp</link>
+      <title>[GA PSC] Georgia PSC Approves Rule Authorizing Extended Terms for &gt;100 MW Data Centers (ex IRP Docket 55378)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-01-23-ga-psc-55378-large-load-rule</link>
       <guid isPermaLink="false">evt-2025-01-23-ga-psc-55378-large-load-rule</guid>
       <pubDate>Thu, 23 Jan 2025 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>On Jan 23, 2025, the Georgia PSC unanimously approved a rule in Docket No. 55378 authorizing Georgia Power to bill new customers using more than 100 MW under non-standard terms—allowing longer contract lengths (extending from 5 years up to 15 years) and minimum billing requirements—with each qualifying contract submitted to the PSC for review.
+      <description>On Jan 23, 2025, the Georgia PSC unanimously approved a rule deriving from its April 2024 Interim IRP decision (Docket No. 55378), authorizing Georgia Power to bill new customers using more than 100 MW under non-standard terms—allowing longer contract lengths (extending from 5 years up to 15 years) and minimum billing requirements—with each qualifying contract submitted to the PSC for review.
 
 Key Takeaways:
-- Applies to new Georgia Power customers exceeding 100 MW, recovering site-specific plus upstream generation, transmission, and distribution costs.
+- Derives from the April 2024 Interim IRP decision (Docket No. 55378); applies to new Georgia Power customers exceeding 100 MW, recovering site-specific plus upstream generation, transmission, and distribution costs.
 - Authorizes (rather than mandates uniformly) contract lengths up to 15 years and minimum billing requirements, subject to PSC review of each contract.
 
 Why It Matters: Authorizes Georgia Power to negotiate up to 15-year contracts and minimum billing terms for new customers exceeding 100 MW, subject to PSC review.
 
 Status: Automated summary
-Source (Georgia PSC Media Advisory): https://psc.ga.gov/site/assets/files/8617/media_advisory_data_centers_rule_1-23-2025.pdf
+Source (Georgia PSC News Release (Jan 23, 2025)): https://psc.ga.gov/site/assets/files/8617/media_advisory_data_centers_rule_1-23-2025.pdf
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

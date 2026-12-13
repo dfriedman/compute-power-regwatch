@@ -250,8 +250,18 @@
     },
     {
       "id": "exp-cftc-gpu-futures",
-      "development": "CFTC GPU Futures Reviews (NYMEX 26-370 / ICE)",
+      "development": "CFTC GPU Futures Reviews (NYMEX 26-370 / ICE OCPI)",
       "docketId": "cftc-nymex-silicon-data-gpu-futures",
+      "devLinks": [
+        {
+          "label": "NYMEX 26-370",
+          "docketId": "cftc-nymex-silicon-data-gpu-futures"
+        },
+        {
+          "label": "ICE OCPI Exchange Notice",
+          "url": "https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf"
+        }
+      ],
       "regulatoryCertainty": "Pending",
       "regulatoryCertaintyCategory": "pending",
       "analyticalConfidence": "Medium",
@@ -288,12 +298,19 @@
       "docketId": "puct-58481-ercot-large-load-sb6",
       "documentId": "16 TAC \u00a725.194",
       "sourceName": "Texas Register (16 TAC \u00a725.194)",
-      "sourceUrl": "https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html"
+      "sourceUrl": "https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html#66"
     },
     {
       "jurisdiction": "PJM Footprint (Federal)",
       "regulator": "FERC",
       "docket": "ER27-531 / ER27-522 / ER27-520 (ex EL26-67 & EL25-49)",
+      "docketLinks": [
+        { "label": "ER27-531", "docketId": "ferc-er27-531-pjm-fast-energization" },
+        { "label": "ER27-522", "docketId": "ferc-er27-522-pjm-clo-operations" },
+        { "label": "ER27-520", "docketId": "ferc-er27-520-pjm-tos-cost-allocation" },
+        { "label": "EL26-67", "docketId": "ferc-el26-67-six-rto-large-load-show-cause" },
+        { "label": "EL25-49", "docketId": "ferc-el25-49-pjm-colocation" }
+      ],
       "thresholdMw": "50 MW Large Load Registry / Co-Location",
       "minimumDemand": "Nov 16 §205 package: Fast Energization (ER27-531), CLO ride-through (ER27-522), & TO cost allocation/15-yr upgrade recovery (ER27-520/-001)",
       "curtailmentColocation": "Comments due Dec 28 (ER27-520-001) & Jan 15 (ER27-531); EL26-67 held in abeyance for §205 filers; proposed eff. Mar 16, 2027 (parts)",
@@ -304,8 +321,14 @@
       "reviewStatus": "needs_review",
       "docketId": "ferc-er27-531-pjm-fast-energization",
       "documentId": "20261116-5340",
-      "sourceName": "Federal Register (FR Doc. 2026-23765)",
-      "sourceUrl": "https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1"
+      "sourceName": "FR Doc. 2026-23765 (ER27-531 / 522)",
+      "sourceUrl": "https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1",
+      "companionLinks": [
+        {
+          "url": "https://www.federalregister.gov/documents/2026/12/09/2026-24951/combined-notice-of-filings-1",
+          "label": "FR Doc. 2026-24951 (ER27-520-001, Dec 28)"
+        }
+      ]
     },
     {
       "jurisdiction": "Virginia — GS-5 & Sec. XXVII (PJM)",
@@ -321,8 +344,14 @@
       "reviewStatus": "needs_review",
       "docketId": "va-scc-pur-2025-00058-dominion-gs5",
       "documentId": "261030057",
-      "sourceName": "Virginia SCC (Accepted Tariff Filing)",
-      "sourceUrl": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF"
+      "sourceName": "VA SCC Tariff — Sec. XXVII Collateral (PDF p. 4)",
+      "sourceUrl": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4",
+      "companionLinks": [
+        {
+          "url": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=164",
+          "label": "Schedule GS-5 (PDF p. 164)"
+        }
+      ]
     },
     {
       "jurisdiction": "Virginia — Rider T-1 (PJM)",
@@ -344,10 +373,15 @@
     {
       "jurisdiction": "Ohio (PJM)",
       "regulator": "PUCO",
-      "docket": "24-0508-EL-ATA (Schedule DCT, Sheet 223-4) / 26-113 / 26-1227",
+      "docket": "24-0508-EL-ATA / 26-113 / 26-1227",
+      "docketLinks": [
+        { "label": "24-0508-EL-ATA", "docketId": "oh-puco-24-0508-aep-datacenter-tariff" },
+        { "label": "26-113-EL-ATA", "docketId": "oh-puco-26-113-sso-return" },
+        { "label": "26-1227-EL-COI", "docketId": "oh-puco-26-1227-curtailment-coi" }
+      ],
       "thresholdMw": "25 MW+",
       "minimumDemand": "85% during ramp; post-ramp floor = max(85% prior 11-mo peak, 15 MW + 85% >25 MW up to 75 MW, or 57.5 MW + >75 MW capped at 85%); affiliated new loads >25 MW aggregate & stack in energization order (two 50 MW sites = 82.5 MW vs. 72.5 MW standalone); min term = ramp + 8 yrs",
-      "curtailmentColocation": "Failure to energize bills on full contracted capacity over initial term; 180-day SSO return notice (26-113); OMA appeal (No. 2025-1458); curtailment COI (26-1227) opened Dec 2",
+      "curtailmentColocation": "Failure to energize bills on full contracted capacity over initial term; 180-day SSO return notice (26-113); Ohio Sup. Ct. appeal (Case 2025-1458); curtailment COI (26-1227) opened Dec 2",
       "status": "On Appeal",
       "statusCategory": "appeal",
       "lastChange": "2026-12-02",
@@ -356,7 +390,13 @@
       "docketId": "oh-puco-24-0508-aep-datacenter-tariff",
       "documentId": "Sheet 223-4",
       "sourceName": "AEP Ohio Tariff Book (Schedule DCT, Sheet 223-4)",
-      "sourceUrl": "https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116"
+      "sourceUrl": "https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116",
+      "companionLinks": [
+        {
+          "url": "https://www.supremecourt.ohio.gov/Clerk/ecms/#/caseinfo/2025/1458",
+          "label": "Ohio Sup. Ct. Case 2025-1458"
+        }
+      ]
     },
     {
       "jurisdiction": "Pennsylvania (PJM)",
@@ -378,10 +418,10 @@
     {
       "jurisdiction": "Georgia (SERC)",
       "regulator": "GA PSC",
-      "docket": "Docket No. 55378",
+      "docket": "Large-Load Rule (ex IRP Docket 55378)",
       "thresholdMw": ">100 MW",
       "minimumDemand": "Authorizes Georgia Power to negotiate extended contracts (from 5 up to 15 years) & minimum billing terms; qualifying contracts require PSC review",
-      "curtailmentColocation": "Covers site-specific + upstream generation/T&D costs; followed by Dec 19, 2025 capacity certification",
+      "curtailmentColocation": "Covers site-specific + upstream generation/T&D costs; Dec 19, 2025 order approved 9,885 MW with 2029–2031 utility backstop",
       "status": "Active Enforcement",
       "statusCategory": "adopted",
       "lastChange": "2025-12-19",
@@ -389,8 +429,14 @@
       "reviewStatus": "needs_review",
       "docketId": "ga-psc-large-load-rule-irp",
       "documentId": "",
-      "sourceName": "Georgia PSC Media Advisory",
-      "sourceUrl": "https://psc.ga.gov/site/assets/files/8617/media_advisory_data_centers_rule_1-23-2025.pdf"
+      "sourceName": "Georgia PSC Release (Jan 23, 2025)",
+      "sourceUrl": "https://psc.ga.gov/site/assets/files/8617/media_advisory_data_centers_rule_1-23-2025.pdf",
+      "companionLinks": [
+        {
+          "url": "https://psc.ga.gov/site/assets/files/9176/media_advisory_dec_19_decision.pdf",
+          "label": "Dec 19, 2025 Release (9,885 MW)"
+        }
+      ]
     },
     {
       "jurisdiction": "Indiana (PJM)",

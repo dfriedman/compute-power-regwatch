@@ -36,6 +36,7 @@ const state = {
     agency: "all",
     impact: "all",
     onlyNew: false,
+    sinceIso: null,
     primaryOnly: false,
   },
   loaded: {
@@ -81,8 +82,46 @@ function safeStorageSet(key, val) {
   }
 }
 
+const ABOUT_SECTION_IDS = {
+  roles: "role-playbooks-section",
+  sources: "about-sources",
+  health: "about-health",
+  changelog: "about-changelog",
+};
+
+function defaultFilters() {
+  return { query: "", sector: "all", agency: "all", impact: "all", onlyNew: false, sinceIso: null, primaryOnly: false };
+}
+
+function clearFocusRecord() {
+  state.focusDocketId = null;
+  state.focusEventId = null;
+  state.focusAboutSection = null;
+}
+
+function getEffectiveSinceIso() {
+  return state.filters.sinceIso || state.lastVisitIso || null;
+}
+
+function getActiveFilters() {
+  return {
+    ...state.filters,
+    lastVisitIso: getEffectiveSinceIso(),
+  };
+}
+
+function getFilteredRecords() {
+  const active = getActiveFilters();
+  return {
+    events: filterEvents(state.data.events, state.data.docketsById, active, state.data.schema),
+    dockets: filterDockets(state.data.dockets, active, state.data.schema),
+    deadlines: filterDeadlines(state.data.deadlines, active, state.data.schema),
+  };
+}
+
 function parseHash() {
   const raw = (window.location.hash || "#feed").replace(/^#/, "");
+  if (raw === "main-content") return;
   const [pathPart, queryPart] = raw.split("?");
   const segments = pathPart.split("/").filter(Boolean);
   const view = segments[0] || "feed";
@@ -90,7 +129,8 @@ function parseHash() {
   state.view = validViews.has(view) ? view : "feed";
   state.focusDocketId = state.view === "dockets" && segments[1] ? decodeURIComponent(segments[1]) : null;
   state.focusEventId = state.view === "feed" && segments[1] ? decodeURIComponent(segments[1]) : null;
-  state.focusAboutSection = state.view === "about" && segments[1] ? decodeURIComponent(segments[1]).toLowerCase() : null;
+  const aboutSec = state.view === "about" && segments[1] ? decodeURIComponent(segments[1]).toLowerCase() : null;
+  state.focusAboutSection = aboutSec && ABOUT_SECTION_IDS[aboutSec] ? aboutSec : null;
 
   if (state.view === "exposure") {
     const params = new URLSearchParams(queryPart || "");
@@ -100,7 +140,7 @@ function parseHash() {
   }
 
   if (state.focusDocketId || state.focusEventId) {
-    state.filters = { query: "", sector: "all", agency: "all", impact: "all", onlyNew: false, primaryOnly: false };
+    state.filters = defaultFilters();
     syncFilterInputsFromState();
     return;
   }
@@ -111,7 +151,9 @@ function parseHash() {
     state.filters.sector = params.get("sector") || "all";
     state.filters.agency = params.get("agency") || "all";
     state.filters.impact = params.get("impact") || "all";
-    state.filters.onlyNew = params.get("new") === "1";
+    const sinceParam = (params.get("since") || "").trim();
+    state.filters.sinceIso = sinceParam || null;
+    state.filters.onlyNew = params.get("new") === "1" || Boolean(sinceParam);
     state.filters.primaryOnly = params.get("primary") === "1";
     syncFilterInputsFromState();
   }
@@ -119,9 +161,10 @@ function parseHash() {
 
 function writeFiltersToHash() {
   if (state.focusDocketId || state.focusEventId) return;
-  if (state.view === "about" && state.focusAboutSection === "roles") {
-    if (window.location.hash !== "#about/roles") {
-      history.replaceState(null, "", "#about/roles");
+  if (state.view === "about" && state.focusAboutSection && ABOUT_SECTION_IDS[state.focusAboutSection]) {
+    const aboutHash = `#about/${state.focusAboutSection}`;
+    if (window.location.hash !== aboutHash) {
+      history.replaceState(null, "", aboutHash);
     }
     return;
   }
@@ -139,7 +182,11 @@ function writeFiltersToHash() {
   if (state.filters.sector !== "all") params.set("sector", state.filters.sector);
   if (state.filters.agency !== "all") params.set("agency", state.filters.agency);
   if (state.filters.impact !== "all") params.set("impact", state.filters.impact);
-  if (state.filters.onlyNew) params.set("new", "1");
+  if (state.filters.onlyNew) {
+    params.set("new", "1");
+    const sinceIso = getEffectiveSinceIso();
+    if (sinceIso) params.set("since", sinceIso);
+  }
   if (state.filters.primaryOnly) params.set("primary", "1");
   const qs = params.toString();
   const nextHash = `#${state.view}${qs ? "?" + qs : ""}`;
@@ -326,7 +373,7 @@ function populateStatsAndAgencies() {
         )
       );
       const howLink = document.createElement("a");
-      howLink.href = "#about";
+      howLink.href = "#about/sources";
       howLink.textContent = "How sources & labels work\u00A0→";
       msg.appendChild(howLink);
       msg.appendChild(document.createTextNode(" · "));
@@ -468,10 +515,14 @@ function initNewSinceLastVisit() {
   const showBtn = document.createElement("button");
   showBtn.type = "button";
   showBtn.className = "btn btn-outline btn-sm";
-  showBtn.textContent = "Show only new";
+  showBtn.textContent = state.filters.onlyNew ? "Show all" : "Show only new";
   showBtn.addEventListener("click", () => {
+    clearFocusRecord();
     state.filters.onlyNew = !state.filters.onlyNew;
+    state.filters.sinceIso = state.filters.onlyNew ? state.lastVisitIso : null;
+    state.page = 1;
     showBtn.textContent = state.filters.onlyNew ? "Show all" : "Show only new";
+    updateMobileFilterCount();
     writeFiltersToHash();
     render();
   });
@@ -575,7 +626,7 @@ function render() {
         state.focusEventId = eventId;
         state.focusDocketId = null;
         state.page = 1;
-        state.filters = { query: "", sector: "all", agency: "all", impact: "all", onlyNew: false, primaryOnly: false };
+        state.filters = defaultFilters();
         syncFilterInputsFromState();
         history.replaceState(null, "", `#feed/${encodeURIComponent(eventId)}`);
         render();
@@ -585,38 +636,38 @@ function render() {
         state.focusDocketId = docketId;
         state.focusEventId = null;
         state.page = 1;
-        state.filters = { query: "", sector: "all", agency: "all", impact: "all", onlyNew: false, primaryOnly: false };
+        state.filters = defaultFilters();
         syncFilterInputsFromState();
         history.replaceState(null, "", `#dockets/${encodeURIComponent(docketId)}`);
         render();
       },
       onViewDeadlines: () => {
         state.view = "deadlines";
-        state.focusDocketId = null;
-        state.focusEventId = null;
+        clearFocusRecord();
         state.page = 1;
+        state.filters = defaultFilters();
+        syncFilterInputsFromState();
         writeFiltersToHash();
         render();
         window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
       },
     });
 
-    const filtered = filterEvents(
-      state.data.events,
-      state.data.docketsById,
-      {
-        ...state.filters,
-        lastVisitIso: state.lastVisitIso,
-      },
-      state.data.schema
-    );
+    const { events: filtered } = getFilteredRecords();
+    const PAGE_SIZE = 50;
+    if (state.focusEventId) {
+      const targetIdx = filtered.findIndex((e) => e.id === state.focusEventId);
+      if (targetIdx >= 0) {
+        state.page = Math.floor(targetIdx / PAGE_SIZE) + 1;
+      }
+    }
     announceMeta(`Showing ${filtered.length} of ${state.data.events.length} regulatory developments`);
     container.appendChild(
       renderFeedView(filtered, state.data.docketsById, state.data.schema, {
         page: state.page,
         density: state.density,
-        lastVisitIso: state.lastVisitIso,
-        showNewMarks: state.showNewMarks,
+        lastVisitIso: getEffectiveSinceIso(),
+        showNewMarks: state.showNewMarks || Boolean(state.filters.sinceIso),
         focusEventId: state.focusEventId,
         agenciesById: state.data.agenciesById,
         onPageChange: (nextPage) => {
@@ -635,7 +686,7 @@ function render() {
       );
       return;
     }
-    const filtered = filterDockets(state.data.dockets, state.filters, state.data.schema);
+    const { dockets: filtered } = getFilteredRecords();
     announceMeta(`Showing ${filtered.length} of ${state.data.dockets.length} tracked proceedings`);
     container.appendChild(
       renderDocketsView(
@@ -657,7 +708,7 @@ function render() {
       );
       return;
     }
-    const filtered = filterDeadlines(state.data.deadlines, state.filters, state.data.schema);
+    const { deadlines: filtered } = getFilteredRecords();
     const todayIso = new Date().toISOString().slice(0, 10);
     const upCount = filtered.filter((d) => (d.status === "upcoming" || d.status === "extended") && d.date >= todayIso).length;
     const closedCount = filtered.length - upCount;
@@ -718,8 +769,8 @@ function render() {
         onLaunchRole: (target) => applyRoleTarget(target),
       })
     );
-    if (state.focusAboutSection === "roles") {
-      scrollAndFocusTarget("role-playbooks-section");
+    if (state.focusAboutSection && ABOUT_SECTION_IDS[state.focusAboutSection]) {
+      scrollAndFocusTarget(ABOUT_SECTION_IDS[state.focusAboutSection]);
     }
   }
 }
@@ -752,12 +803,13 @@ function prefersReducedMotion() {
 }
 
 function exportJson() {
+  const { events, dockets, deadlines } = getFilteredRecords();
   const payload = {
     exportedAt: new Date().toISOString(),
-    filters: state.filters,
-    events: filterEvents(state.data.events, state.data.docketsById, state.filters, state.data.schema),
-    dockets: filterDockets(state.data.dockets, state.filters, state.data.schema),
-    deadlines: filterDeadlines(state.data.deadlines, state.filters, state.data.schema),
+    filters: getActiveFilters(),
+    events,
+    dockets,
+    deadlines,
     matrix: state.data.matrix,
   };
   triggerDownload(
@@ -777,8 +829,7 @@ function csvCell(v) {
  * R2: CSV export includes both events and deadlines.
  */
 function exportCsv() {
-  const events = filterEvents(state.data.events, state.data.docketsById, state.filters, state.data.schema);
-  const deadlines = filterDeadlines(state.data.deadlines, state.filters, state.data.schema);
+  const { events, deadlines } = getFilteredRecords();
   const header = [
     "recordType",
     "id",
@@ -887,14 +938,21 @@ function wireControls() {
     mobileFilterBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
   });
 
+  document.querySelector(".skip-link")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    const mainEl = document.getElementById("main-content");
+    if (mainEl) {
+      mainEl.focus({ preventScroll: true });
+      mainEl.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+    }
+  });
+
   // R1-6: Switching tabs rewrites active filters into the URL hash so shared links reproduce the view
   for (const tab of document.querySelectorAll(".nav-tab")) {
     tab.addEventListener("click", (e) => {
       e.preventDefault();
       state.view = tab.dataset.view || "feed";
-      state.focusDocketId = null;
-      state.focusEventId = null;
-      state.focusAboutSection = null;
+      clearFocusRecord();
       state.page = 1;
       writeFiltersToHash();
       render();
@@ -904,6 +962,7 @@ function wireControls() {
   searchInput.addEventListener("input", () => {
     clearTimeout(searchDebounceTimer);
     searchDebounceTimer = setTimeout(() => {
+      clearFocusRecord();
       state.filters.query = searchInput.value;
       state.page = 1;
       writeFiltersToHash();
@@ -912,6 +971,7 @@ function wireControls() {
   });
 
   sectorSelect?.addEventListener("change", () => {
+    clearFocusRecord();
     state.filters.sector = sectorSelect.value;
     state.page = 1;
     onboardingController?.clearActivePreset();
@@ -921,6 +981,7 @@ function wireControls() {
   });
 
   agencySelect.addEventListener("change", () => {
+    clearFocusRecord();
     state.filters.agency = agencySelect.value;
     state.page = 1;
     updateMobileFilterCount();
@@ -929,6 +990,7 @@ function wireControls() {
   });
 
   impactSelect.addEventListener("change", () => {
+    clearFocusRecord();
     state.filters.impact = impactSelect.value;
     state.page = 1;
     updateMobileFilterCount();
@@ -964,6 +1026,7 @@ function wireControls() {
 
   const primaryBtn = document.getElementById("primary-only-btn");
   primaryBtn?.addEventListener("click", () => {
+    clearFocusRecord();
     state.filters.primaryOnly = !state.filters.primaryOnly;
     state.page = 1;
     onboardingController?.clearActivePreset();
@@ -973,7 +1036,8 @@ function wireControls() {
   });
 
   resetBtn.addEventListener("click", () => {
-    state.filters = { query: "", sector: "all", agency: "all", impact: "all", onlyNew: false, primaryOnly: false };
+    clearFocusRecord();
+    state.filters = defaultFilters();
     state.page = 1;
     onboardingController?.clearActivePreset();
     syncFilterInputsFromState();

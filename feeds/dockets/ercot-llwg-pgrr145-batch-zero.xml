@@ -2,14 +2,14 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>RegWatch Docket — ERCOT LLWG / PGRR 145 (Batch Zero)</title>
-    <link>https://dfriedman.github.io/compute-power-regwatch/</link>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ercot-llwg-pgrr145-batch-zero</link>
     <description>ERCOT Large Load Working Group (LLWG) &amp; PGRR 145 (Batch Zero)</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 13 Dec 2026 03:39:21 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 13:24:33 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ercot-llwg-pgrr145-batch-zero.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[Other] ERCOT Batch Zero audit clears 180 GW of large load projects - Blockspace Media</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ercot-llwg-pgrr145-batch-zero</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-11-other-ercot-batch-zero-audit-clears-180-gw</link>
       <guid isPermaLink="false">evt-2026-12-11-other-ercot-batch-zero-audit-clears-180-gw</guid>
       <pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -22,14 +22,13 @@ Key Takeaways:
 Why It Matters: Reconciles the headline 180 GW figure against ERCOT's Dec 10 Audit Table 1: 180.1 GW is the full qualified Batch Zero pool (including 24.5 GW already initially energized), 155.6 GW cleared the verification exercise, and 107.3 GW requires further study and transmission allocation.
 
 Status: Automated summary
-Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMilgFBVV95cUxNcUVfMzNiTVhLQldWU2dPaUZ6VEZET3VKR0FqRERPeDNGak5RSzZvWlhwMmFucmV6US0zbi1xaVowc25GZ252cklwZHo5LVYyeEZxUkI1VXQzUlFCaTNZVVpHaVFWcmZFeW43aHNLRWVjbjV5bmU2NnYxMHRtODRMNkJqZlZ5RjdaS25LMTNxR3JVQXYyMGc?oc=5
-Also reported by: News (secondary): https://news.google.com/rss/articles/CBMiggFBVV95cUxPemlTcG14NFJITDY2cHJlRUEtTFFhdVVyUVZFVXJwWC15MW9jWThyLXlsSlZXN1JMVHphRXR3cWFtUzBiUlB5Y3RrRHhuQWdOWVhKTnlkanNVaVdlV2kzT3hxSC1IeWVWazJ1Vy1fR3ZfWDFoUGsxRWxTeE5Mc1VoaTRR?oc=5; News (secondary): https://news.google.com/rss/articles/CBMikwFBVV95cUxOYXg2Qmlzd1N4a18wQXlJSC1DTGRZc2hYYmdwOFJnX24ydXkza2pjanJtSzgzZ0NqclZMaUJDZE1ycnBHekltWFFzNjVxWFo4NFpSNEwyOTFzUlVjNzNqOVg2RFlockxCaVBaVG0zdW5RUThhLXgzQmdhenAxMWZvaV80Q3lGc0t2VEQ5aVFySTNSMjg?oc=5
+Source (Blockspace Media (via Google News) [Secondary]): https://news.google.com/rss/articles/CBMilgFBVV95cUxNcUVfMzNiTVhLQldWU2dPaUZ6VEZET3VKR0FqRERPeDNGak5RSzZvWlhwMmFucmV6US0zbi1xaVowc25GZ252cklwZHo5LVYyeEZxUkI1VXQzUlFCaTNZVVpHaVFWcmZFeW43aHNLRWVjbjV5bmU2NnYxMHRtODRMNkJqZlZ5RjdaS25LMTNxR3JVQXYyMGc?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
       <title>[ERCOT] ERCOT Says 107.3 GW Still Needs Batch Zero Study and Allocation</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/tx-exec-data-center-audit-tceq</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-10-tx-ercot-audit-scheduled</link>
       <guid isPermaLink="false">evt-2026-12-10-tx-ercot-audit-scheduled</guid>
       <pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -50,7 +49,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
     </item>
     <item>
       <title>[Other] ERCOT Ready to Energize Batch Zero Loads - RTO Insider</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ercot-llwg-pgrr145-batch-zero</link>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-07-other-ercot-ready-to-energize-batch-zero-l</link>
       <guid isPermaLink="false">evt-2026-12-07-other-ercot-ready-to-energize-batch-zero-l</guid>
       <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
       <category>power</category>
@@ -63,7 +62,7 @@ Key Takeaways:
 Why It Matters: It tracks the operational progress of ERCOT's Batch Zero large-load connections in Texas.
 
 Status: Automated summary
-Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMifEFVX3lxTE1sU1hCTFZqYVp5d1pHOHpWVk9HbjlpTkNEWDQ0ZWdYMDBGaVM2azV6bFFlSTFRQzlpYWVCNEJMWTM1SEZNbU1xd3FsNkxEblg0bDc3LVlrWDY5LUdQNXQ4Q1o5X3dYWXFmby1ObENMSF9GcGZKdXB5OUdnZkE?oc=5
+Source (RTO Insider (via Google News) [Secondary]): https://news.google.com/rss/articles/CBMifEFVX3lxTE1sU1hCTFZqYVp5d1pHOHpWVk9HbjlpTkNEWDQ0ZWdYMDBGaVM2azV6bFFlSTFRQzlpYWVCNEJMWTM1SEZNbU1xd3FsNkxEblg0bDc3LVlrWDY5LUdQNXQ4Q1o5X3dYWXFmby1ObENMSF9GcGZKdXB5OUdnZkE?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

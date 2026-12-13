@@ -5,7 +5,7 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:RegWatch — VA SCC Case No. PUR-2025-00058
 BEGIN:VEVENT
 UID:dl-2027-01-01-va-gs5-effective@compute-power-regwatch
-DTSTAMP:20261213T033921Z
+DTSTAMP:20261213T132433Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:[VA SCC] Dominion GS-5 rate class & Section XXVII $1.5M/MVA collate
@@ -15,7 +15,7 @@ DESCRIPTION:Certainty: hard. Rate Schedule GS-5 (>=25 MW & >=75% load facto
  ts\, 85% T&D / 60% generation minimums\, $1.5M/MVA collateral with 70% BBB
  -/Baa3 or parental-guaranty exemption\, MAC trigger\, and exit fee) take e
  ffect under PUR-2025-00058. Source: https://www.scc.virginia.gov/docketsea
- rch/DOCS/8f5h01%21.PDF
-URL:https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF
+ rch/DOCS/8f5h01%21.PDF#page=4
+URL:https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4
 END:VEVENT
 END:VCALENDAR
