@@ -367,6 +367,7 @@ async function runDesktopAudit(browser) {
   // 5) Returning-reader "Show only new" uses explicit ?since= across Feed, Deadlines, and fresh tabs
   await page.evaluate(() => localStorage.setItem("cprw-lastVisit", "2026-12-11T00:00:00Z"));
   await page.goto(`${BASE_URL}#feed`, { waitUntil: "networkidle" });
+  await page.reload({ waitUntil: "networkidle" });
   await page.waitForSelector("#new-since-banner:not(.hidden)");
   await page.click('#new-since-banner button:has-text("Show only new")');
   const sinceHash = await page.evaluate(() => window.location.hash);

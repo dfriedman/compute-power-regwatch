@@ -161,10 +161,19 @@ function parseHash() {
 
 function writeFiltersToHash() {
   if (state.focusDocketId || state.focusEventId) return;
-  if (state.view === "about" && state.focusAboutSection && ABOUT_SECTION_IDS[state.focusAboutSection]) {
-    const aboutHash = `#about/${state.focusAboutSection}`;
+  if (state.view === "about") {
+    const aboutHash =
+      state.focusAboutSection && ABOUT_SECTION_IDS[state.focusAboutSection]
+        ? `#about/${state.focusAboutSection}`
+        : "#about";
     if (window.location.hash !== aboutHash) {
       history.replaceState(null, "", aboutHash);
+    }
+    return;
+  }
+  if (state.view === "matrix") {
+    if (window.location.hash !== "#matrix") {
+      history.replaceState(null, "", "#matrix");
     }
     return;
   }
