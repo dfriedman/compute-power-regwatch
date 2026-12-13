@@ -102,6 +102,8 @@ def validate_single_event(
 
     if ev.get("agency") not in schema["agencies"]:
         errors.append(f"{prefix} ({eid}): invalid agency '{ev.get('agency')}'.")
+    if ev.get("region") is not None and ev.get("region") not in schema.get("regions", ["US", "UK"]):
+        errors.append(f"{prefix} ({eid}): invalid region '{ev.get('region')}'.")
     if ev.get("sector") not in schema["sectors"]:
         errors.append(f"{prefix} ({eid}): invalid sector '{ev.get('sector')}'.")
     if ev.get("impact") not in schema["impactLevels"]:
@@ -220,6 +222,8 @@ def validate_single_deadline(
         errors.append(f"{prefix} ({dlid}): invalid deadlineType '{dl.get('deadlineType')}'.")
     if dl.get("agency") not in schema["agencies"]:
         errors.append(f"{prefix} ({dlid}): invalid agency '{dl.get('agency')}'.")
+    if dl.get("region") is not None and dl.get("region") not in schema.get("regions", ["US", "UK"]):
+        errors.append(f"{prefix} ({dlid}): invalid region '{dl.get('region')}'.")
     if dl.get("sector") not in schema["sectors"]:
         errors.append(f"{prefix} ({dlid}): invalid sector '{dl.get('sector')}'.")
     if dl.get("status") not in schema["deadlineStatuses"]:
@@ -307,6 +311,8 @@ def validate_payloads_in_memory(
                 errors.append(f"{prefix} ({did}): summary exceeds 1500 chars.")
             if d.get("agency") not in schema["agencies"]:
                 errors.append(f"{prefix} ({did}): invalid agency '{d.get('agency')}'.")
+            if d.get("region") is not None and d.get("region") not in schema.get("regions", ["US", "UK"]):
+                errors.append(f"{prefix} ({did}): invalid region '{d.get('region')}'.")
             if d.get("sector") not in schema["sectors"]:
                 errors.append(f"{prefix} ({did}): invalid sector '{d.get('sector')}'.")
             if d.get("significance") not in schema["impactLevels"]:
@@ -403,6 +409,8 @@ def validate_payloads_in_memory(
                 errors.append(f"matrix.{key}[{idx}]: invalid reviewStatus '{row.get('reviewStatus')}'.")
             if row.get("regulator") not in schema["agencies"]:
                 errors.append(f"matrix.{key}[{idx}]: invalid regulator '{row.get('regulator')}'.")
+            if row.get("region") is not None and row.get("region") not in schema.get("regions", ["US", "UK"]):
+                errors.append(f"matrix.{key}[{idx}]: invalid region '{row.get('region')}'.")
             if row.get("statusCategory") not in schema["matrixStatusCategories"]:
                 errors.append(f"matrix.{key}[{idx}]: invalid statusCategory '{row.get('statusCategory')}'.")
             _check_verified_fields(row, f"matrix.{key}[{idx}]", errors)
@@ -464,6 +472,8 @@ def validate_payloads_in_memory(
                                 )
                 if row.get("docketId") is not None and row["docketId"] not in docket_ids:
                     errors.append(f"matrix.exposureMatrix[{idx}]: dangling docketId '{row['docketId']}'.")
+                if row.get("region") is not None and row.get("region") not in schema.get("regions", ["US", "UK"]):
+                    errors.append(f"matrix.exposureMatrix[{idx}]: invalid region '{row.get('region')}'.")
 
     # 5. State, Status, Meta, Changelog
     if not isinstance(state_doc.get("seenUrls"), dict):

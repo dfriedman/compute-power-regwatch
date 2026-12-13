@@ -1,5 +1,6 @@
 {
   "schemaVersion": "2.0",
+  "regions": ["US", "UK"],
   "agencies": [
     "CFTC",
     "FERC",
@@ -20,6 +21,11 @@
     "DOE",
     "BIS",
     "SEC",
+    "Ofgem",
+    "NESO",
+    "DESNZ",
+    "DSIT",
+    "FCA",
     "Other"
   ],
   "agencyDomains": {
@@ -38,7 +44,12 @@
     "IURC": ["in.gov"],
     "DOE": ["energy.gov"],
     "BIS": ["bis.gov", "bis.doc.gov"],
-    "SEC": ["sec.gov"]
+    "SEC": ["sec.gov"],
+    "Ofgem": ["ofgem.gov.uk"],
+    "NESO": ["neso.energy"],
+    "DESNZ": ["gov.uk"],
+    "DSIT": ["gov.uk"],
+    "FCA": ["fca.org.uk"]
   },
   "primaryDomains": [
     "cftc.gov",
@@ -65,7 +76,12 @@
     "spp.org",
     "iso-ne.com",
     "isonewswire.com",
-    "energy.gov"
+    "energy.gov",
+    "ofgem.gov.uk",
+    "neso.energy",
+    "gov.uk",
+    "fca.org.uk",
+    "legislation.gov.uk"
   ],
   "agencySelfTokens": {
     "CFTC": ["cftc"],
@@ -82,7 +98,12 @@
     "PA PUC": ["pa puc", "puc"],
     "IURC": ["iurc"],
     "ISO-NE": ["iso-ne", "iso new england"],
-    "DOE": ["doe", "department of energy"]
+    "DOE": ["doe", "department of energy"],
+    "Ofgem": ["ofgem"],
+    "NESO": ["neso", "national energy system operator"],
+    "DESNZ": ["desnz"],
+    "DSIT": ["dsit"],
+    "FCA": ["fca", "financial conduct authority"]
   },
   "sectors": ["compute", "power"],
   "impactLevels": ["high", "medium", "low"],
@@ -93,6 +114,7 @@
   "dateCertainties": ["hard", "target", "estimated"],
   "deadlineTypes": [
     "Comment Deadline",
+    "Consultation Deadline",
     "Compliance Date",
     "Effective Date",
     "Regulatory Review Deadline",
@@ -107,6 +129,7 @@
   "eventTypes": [
     "Final Rule",
     "Proposed Rule",
+    "Consultation",
     "Request for Comment",
     "Commission Order",
     "Show Cause Order",

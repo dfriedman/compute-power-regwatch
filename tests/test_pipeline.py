@@ -16,13 +16,14 @@ from unittest.mock import patch
 
 from scripts.ai_processor import LLMServiceError, MalformedLLMOutputError, normalize_llm_output
 from scripts.build_digest import build_weekly_digest
-from scripts.build_feeds import generate_all
+from scripts.build_feeds import build_ics_calendar, generate_all
 from scripts.collectors import RawCandidate, normalize_date, pre_score_candidate
 from scripts.collectors.federal_register import (
     collect as collect_federal_register,
     extract_combined_notice_filings,
     parse_federal_register_payload,
 )
+from scripts.collectors.gov_uk import parse_gov_uk_payload
 from scripts.collectors.regulations_gov import parse_regulations_gov_payload
 from scripts.collectors.rss_and_web import (
     EmptyParseError,
@@ -934,6 +935,95 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
                 self.assertEqual(d_guids.count(multi_ev["id"]), 1, f"{did}.xml should include {multi_ev['id']} exactly once")
                 d_ics = (feeds_dir / "dockets" / f"{did}.ics").read_text(encoding="utf-8")
                 self.assertEqual(d_ics.count("DTSTART:20270120T220000Z"), 1, f"{did}.ics should include Jan 20 timed cutoff exactly once")
+
+    def test_uk_gov_uk_collector_regional_feeds_and_london_bst_gmt_ics(self) -> None:
+        today_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        payload = {
+            "results": [
+                {
+                    "title": "Draft National Policy Statement for Data Centres Update",
+                    "link": "/government/consultations/draft-national-policy-statement-for-data-centres-update",
+                    "description": "DSIT updates NSIP consenting guidance for UK AI data centres and grid readiness.",
+                    "public_timestamp": f"{today_iso}T10:30:00Z",
+                    "content_store_document_type": "open_consultation",
+                    "organisations": [{"slug": "department-for-science-innovation-and-technology"}],
+                },
+                {
+                    "title": "DESNZ Demand Connections Reform Progress Note",
+                    "link": "/government/publications/desnz-demand-connections-reform-progress",
+                    "description": "DESNZ outlines coordination with Ofgem and NESO on data centre commitment fees.",
+                    "public_timestamp": f"{today_iso}T09:00:00Z",
+                    "content_store_document_type": "policy_paper",
+                    "organisations": [{"slug": "department-for-energy-security-and-net-zero"}],
+                },
+            ]
+        }
+        items = parse_gov_uk_payload(
+            payload,
+            {"id": "gov-uk-desnz-dsit", "region": "UK", "sourceName": "GOV.UK Official API"},
+            {"id": "gov-uk-data-centres", "agency": "DSIT", "jurisdiction": "United Kingdom", "hintSector": "power"},
+            since_days=7,
+        )
+        self.assertEqual(len(items), 2)
+        self.assertEqual(items[0].agency, "DSIT")
+        self.assertEqual(items[0].region, "UK")
+        self.assertEqual(items[0].document_type, "Consultation")
+        self.assertEqual(items[0].url, "https://www.gov.uk/government/consultations/draft-national-policy-statement-for-data-centres-update")
+        self.assertEqual(items[1].agency, "DESNZ")
+        self.assertEqual(items[1].region, "UK")
+        self.assertEqual(items[1].document_type, "Policy Statement")
+
+        # Verify regional RSS feeds (us.xml + uk.xml == all.xml) and Europe/London GMT & BST ICS timestamps
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            feeds_dir = tdir / "feeds"
+            _copy_data_dir(tdir)
+            meta = generate_all(data_dir=tdir, feeds_dir=feeds_dir)
+            self.assertGreaterEqual(meta["counts"]["ukEvents"], 7)
+            self.assertEqual(meta["counts"]["usEvents"] + meta["counts"]["ukEvents"], meta["counts"]["events"])
+
+            all_n = len(ET.fromstring((feeds_dir / "all.xml").read_text(encoding="utf-8")).findall(".//item"))
+            us_n = len(ET.fromstring((feeds_dir / "us.xml").read_text(encoding="utf-8")).findall(".//item"))
+            uk_n = len(ET.fromstring((feeds_dir / "uk.xml").read_text(encoding="utf-8")).findall(".//item"))
+            self.assertEqual(us_n + uk_n, all_n)
+            self.assertGreaterEqual(uk_n, 7)
+
+            # Real UK Jan 8, 2027 23:59 GMT cutoff in deadlines.ics
+            all_ics = (feeds_dir / "deadlines.ics").read_text(encoding="utf-8")
+            self.assertIn("DTSTART:20270108T235900Z", all_ics)
+
+            # Summer BST (Europe/London = UTC+1): 17:00 BST -> 16:00 UTC
+            bst_ics = build_ics_calendar(
+                "UK BST Test",
+                [
+                    {
+                        "id": "dl-2027-07-15-ofgem-bst-test",
+                        "title": "Ofgem Summer Consultation Cutoff",
+                        "date": "2027-07-15",
+                        "cutoffTime": "17:00",
+                        "cutoffTimezone": "Europe/London",
+                        "cutoffKind": "filing_cutoff",
+                        "dateCertainty": "hard",
+                        "agency": "Ofgem",
+                        "notes": "Summer BST check.",
+                        "sourceUrl": "https://www.ofgem.gov.uk/consultation/proposed-data-centre-connection-reforms",
+                    }
+                ],
+                "2026-12-13T16:00:00Z",
+            ).decode("utf-8")
+            self.assertIn("DTSTART:20270715T160000Z", bst_ics)
+
+            # Pipeline preserves region='UK' on newly ingested GOV.UK candidates
+            res = run_pipeline(
+                dry_run=False,
+                mock_llm=True,
+                allow_mock_write_for_test=True,
+                data_dir=tdir,
+                injected_candidates=items,
+                llm_delay_seconds=0,
+            )
+            self.assertEqual(len(res["addedEvents"]), 2)
+            self.assertTrue(all(ev.get("region") == "UK" for ev in res["addedEvents"]))
 
 
 if __name__ == "__main__":

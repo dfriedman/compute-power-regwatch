@@ -39,7 +39,8 @@
         "rfc"
       ],
       "firstSeen": "2026-08-21",
-      "lastUpdated": "2026-10-20"
+      "lastUpdated": "2026-10-20",
+      "region": "US"
     },
     {
       "id": "cftc-nymex-silicon-data-gpu-futures",
@@ -84,7 +85,8 @@
         "gpu-indices"
       ],
       "firstSeen": "2026-08-11",
-      "lastUpdated": "2026-11-04"
+      "lastUpdated": "2026-11-04",
+      "region": "US"
     },
     {
       "id": "cftc-compute-index-venues-oversight",
@@ -100,7 +102,7 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "summary": "Tracks competing US compute derivatives venues: Polymarket US (QCX LLC) self-certified $1.00 binary event contracts (100% collateralized) on Ornn GPU Price Indexes (H100 SXM, H200, A100 SXM4, RTX 5090, B200 — omitting B300) and Token Price Indexes in Aug 2026 (ptc08202618957), while Polymarket's separate international platform (polymarket.com/tech/compute) launched inferred H100/B200/B300 curve displays on Nov 25, 2026; ICE Futures U.S. (Ornn OCPI, monthly hours contract) and Nodal Exchange (Compute Desk) have announced linear futures.",
+      "summary": "Tracks competing US compute derivatives venues: Polymarket US (QCX LLC) self-certified $1.00 binary event contracts (100% collateralized) on Ornn GPU Price Indexes (H100 SXM, H200, A100 SXM4, RTX 5090, B200 \u2014 omitting B300) and Token Price Indexes in Aug 2026 (ptc08202618957), while Polymarket's separate international platform (polymarket.com/tech/compute) launched inferred H100/B200/B300 curve displays on Nov 25, 2026; ICE Futures U.S. (Ornn OCPI, monthly hours contract) and Nodal Exchange (Compute Desk) have announced linear futures.",
       "crossMarketNote": "",
       "primaryUrl": "https://www.cftc.gov/filings/ptc/ptc08202618957.pdf",
       "sourceName": "CFTC Filing (QCX / Polymarket US)",
@@ -146,7 +148,8 @@
         "dcm-listing"
       ],
       "firstSeen": "2026-06-10",
-      "lastUpdated": "2026-11-25"
+      "lastUpdated": "2026-11-25",
+      "region": "US"
     },
     {
       "id": "ferc-el25-49-pjm-colocation",
@@ -197,7 +200,8 @@
         "el25-49"
       ],
       "firstSeen": "2025-02-20",
-      "lastUpdated": "2026-11-16"
+      "lastUpdated": "2026-11-16",
+      "region": "US"
     },
     {
       "id": "ferc-el26-67-six-rto-large-load-show-cause",
@@ -208,12 +212,12 @@
       "crossMarket": true,
       "agency": "FERC",
       "jurisdiction": "Federal (All Six RTOs/ISOs)",
-      "status": "Held in Abeyance (PJM Nov 16 §205 Filings Submitted)",
+      "status": "Held in Abeyance (PJM Nov 16 \u00a7205 Filings Submitted)",
       "significance": "high",
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "summary": "On Jun 18, 2026, FERC issued FPA Section 206 show cause orders requiring all six FERC-jurisdictional RTOs/ISOs (PJM EL26-67, SPP EL26-68, NYISO EL26-69, MISO EL26-70, CAISO EL26-71, ISO-NE EL26-72) to justify or reform their large-load rules, alongside open docket RM26-4-000. Under FERC's Aug 14 abeyance / Sep 21 order (196 FERC ¶ 61,214 at P 5), PJM and PJM Transmission Owners' Nov 16 Section 205 filings (ER27-531-000, ER27-522-000, ER27-520-000) suspended filing respondents' show-cause response obligations while holding EL26-67 in abeyance pending further Commission directive.",
+      "summary": "On Jun 18, 2026, FERC issued FPA Section 206 show cause orders requiring all six FERC-jurisdictional RTOs/ISOs (PJM EL26-67, SPP EL26-68, NYISO EL26-69, MISO EL26-70, CAISO EL26-71, ISO-NE EL26-72) to justify or reform their large-load rules, alongside open docket RM26-4-000. Under FERC's Aug 14 abeyance / Sep 21 order (196 FERC \u00b6 61,214 at P 5), PJM and PJM Transmission Owners' Nov 16 Section 205 filings (ER27-531-000, ER27-522-000, ER27-520-000) suspended filing respondents' show-cause response obligations while holding EL26-67 in abeyance pending further Commission directive.",
       "relatedDockets": [
         "ferc-er27-531-pjm-fast-energization",
         "ferc-er27-522-pjm-clo-operations",
@@ -253,7 +257,8 @@
         "interconnection"
       ],
       "firstSeen": "2026-06-18",
-      "lastUpdated": "2026-11-18"
+      "lastUpdated": "2026-11-18",
+      "region": "US"
     },
     {
       "id": "ferc-er27-531-pjm-fast-energization",
@@ -305,7 +310,8 @@
         "el26-67"
       ],
       "firstSeen": "2026-11-16",
-      "lastUpdated": "2026-11-23"
+      "lastUpdated": "2026-11-23",
+      "region": "US"
     },
     {
       "id": "ferc-er27-522-pjm-clo-operations",
@@ -351,7 +357,8 @@
         "large-load"
       ],
       "firstSeen": "2026-11-16",
-      "lastUpdated": "2026-11-23"
+      "lastUpdated": "2026-11-23",
+      "region": "US"
     },
     {
       "id": "ferc-er27-520-pjm-tos-cost-allocation",
@@ -379,7 +386,7 @@
       "sources": [
         {
           "url": "https://www.federalregister.gov/documents/2026/12/09/2026-24951/combined-notice-of-filings-1",
-          "label": "Federal Register Notice — ER27-520-001 Amendment (Dec 9, 2026)",
+          "label": "Federal Register Notice \u2014 ER27-520-001 Amendment (Dec 9, 2026)",
           "documentId": "20261204-5136"
         },
         {
@@ -389,7 +396,7 @@
         },
         {
           "url": "https://www.federalregister.gov/documents/2026/11/19/2026-23607/combined-notice-of-filings-1",
-          "label": "Federal Register Notice — ER27-520-000 Initial (Nov 19, 2026)",
+          "label": "Federal Register Notice \u2014 ER27-520-000 Initial (Nov 19, 2026)",
           "documentId": "20261116-5300"
         }
       ],
@@ -402,7 +409,8 @@
         "transmission"
       ],
       "firstSeen": "2026-11-16",
-      "lastUpdated": "2026-12-09"
+      "lastUpdated": "2026-12-09",
+      "region": "US"
     },
     {
       "id": "ferc-er26-3380-pjm-backstop",
@@ -436,7 +444,8 @@
         "er26-3380"
       ],
       "firstSeen": "2026-09-29",
-      "lastUpdated": "2026-09-29"
+      "lastUpdated": "2026-09-29",
+      "region": "US"
     },
     {
       "id": "ferc-er26-3515-pjm-iras-large-load-registry",
@@ -470,7 +479,8 @@
         "er26-3515"
       ],
       "firstSeen": "2026-10-09",
-      "lastUpdated": "2026-10-09"
+      "lastUpdated": "2026-10-09",
+      "region": "US"
     },
     {
       "id": "pjm-capacity-auctions-bra",
@@ -499,12 +509,12 @@
       "sources": [
         {
           "url": "https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/",
-          "label": "PJM Inside Lines — 2029/30 BRA Opening (Dec 9, 2026)",
+          "label": "PJM Inside Lines \u2014 2029/30 BRA Opening (Dec 9, 2026)",
           "documentId": ""
         },
         {
           "url": "https://insidelines.pjm.com/pjm-capacity-auction-procures-138318-mw-of-generation-resources-as-work-continues-to-address-growing-electricity-demand/",
-          "label": "PJM Inside Lines — 2028/29 BRA Results (Jul 14, 2026)",
+          "label": "PJM Inside Lines \u2014 2028/29 BRA Results (Jul 14, 2026)",
           "documentId": ""
         },
         {
@@ -520,7 +530,8 @@
         "resource-adequacy"
       ],
       "firstSeen": "2026-07-14",
-      "lastUpdated": "2026-12-09"
+      "lastUpdated": "2026-12-09",
+      "region": "US"
     },
     {
       "id": "wh-pjm-governors-statement-principles",
@@ -548,7 +559,7 @@
         },
         {
           "url": "https://www.akingump.com/en/insights/blogs/speaking-energy/white-house-and-governors-call-for-pjm-emergency-procurement-auction",
-          "label": "Akin Gump (Jan 2026 — commentary)",
+          "label": "Akin Gump (Jan 2026 \u2014 commentary)",
           "documentId": ""
         }
       ],
@@ -559,7 +570,8 @@
         "resource-adequacy"
       ],
       "firstSeen": "2026-01-16",
-      "lastUpdated": "2026-01-16"
+      "lastUpdated": "2026-01-16",
+      "region": "US"
     },
     {
       "id": "nerc-rd26-7-computational-loads",
@@ -582,7 +594,7 @@
       "sources": [
         {
           "url": "https://www.federalregister.gov/documents/2026/11/20/2026-23672/combined-notice-of-filings-1",
-          "label": "Federal Register — FERC Notice of Filing (RD27-3-000, Nov 20, 2026)",
+          "label": "Federal Register \u2014 FERC Notice of Filing (RD27-3-000, Nov 20, 2026)",
           "documentId": "20261117-5143"
         },
         {
@@ -607,12 +619,13 @@
         "registration"
       ],
       "firstSeen": "2026-04-16",
-      "lastUpdated": "2026-11-20"
+      "lastUpdated": "2026-11-20",
+      "region": "US"
     },
     {
       "id": "puct-58481-ercot-large-load-sb6",
       "docketNumber": "PUCT Project No. 58481 (Texas SB 6)",
-      "documentId": "16 TAC §25.194",
+      "documentId": "16 TAC \u00a725.194",
       "title": "PUCT Large-Load Interconnection & Financial Security Rulemaking (ERCOT)",
       "sector": "power",
       "crossMarket": false,
@@ -623,15 +636,15 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "summary": "Adopted Sep 18, 2026 (16 TAC §25.194, published Oct 2, 2026) under Texas SB 6 (PURA §37.0561) for ERCOT loads >=75 MW. Requires a $100,000 flat study fee and $50,000/MW intermediate security, followed at SLLIA execution by security equal to the greater of $50,000/MW of contracted peak demand or allocated system upgrade costs (plus potential §25.193 minimum-billing security), 100% cash CIAC for direct interconnection costs, 20% withdrawal/24-month non-utilization deductions, staged 20% returns, and forfeiture for non-compliance.",
+      "summary": "Adopted Sep 18, 2026 (16 TAC \u00a725.194, published Oct 2, 2026) under Texas SB 6 (PURA \u00a737.0561) for ERCOT loads >=75 MW. Requires a $100,000 flat study fee and $50,000/MW intermediate security, followed at SLLIA execution by security equal to the greater of $50,000/MW of contracted peak demand or allocated system upgrade costs (plus potential \u00a725.193 minimum-billing security), 100% cash CIAC for direct interconnection costs, 20% withdrawal/24-month non-utilization deductions, staged 20% returns, and forfeiture for non-compliance.",
       "crossMarketNote": "",
       "primaryUrl": "https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html#66",
-      "sourceName": "Texas Register (16 TAC §25.194)",
+      "sourceName": "Texas Register (16 TAC \u00a725.194)",
       "sources": [
         {
           "url": "https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html#66",
-          "label": "Texas Register Adopted Rules (Oct 2, 2026 — 16 TAC §25.194)",
-          "documentId": "16 TAC §25.194"
+          "label": "Texas Register Adopted Rules (Oct 2, 2026 \u2014 16 TAC \u00a725.194)",
+          "documentId": "16 TAC \u00a725.194"
         },
         {
           "url": "https://www.whitecase.com/insight-alert/puct-sets-financial-commitments-data-center-interconnection-governor-pauses-permit",
@@ -653,7 +666,8 @@
         "sllia"
       ],
       "firstSeen": "2025-09-01",
-      "lastUpdated": "2026-10-02"
+      "lastUpdated": "2026-10-02",
+      "region": "US"
     },
     {
       "id": "tx-exec-data-center-audit-tceq",
@@ -707,7 +721,8 @@
         "audit"
       ],
       "firstSeen": "2026-08-03",
-      "lastUpdated": "2026-12-10"
+      "lastUpdated": "2026-12-10",
+      "region": "US"
     },
     {
       "id": "ercot-llwg-pgrr145-batch-zero",
@@ -761,13 +776,14 @@
         "large-load"
       ],
       "firstSeen": "2025-05-01",
-      "lastUpdated": "2026-12-11"
+      "lastUpdated": "2026-12-11",
+      "region": "US"
     },
     {
       "id": "va-scc-pur-2025-00058-dominion-gs5",
       "docketNumber": "VA SCC Case No. PUR-2025-00058",
       "documentId": "261030057",
-      "title": "Virginia SCC Dominion Energy Biennial Review — Rate Schedule GS-5 & Section XXVII High-Load Terms",
+      "title": "Virginia SCC Dominion Energy Biennial Review \u2014 Rate Schedule GS-5 & Section XXVII High-Load Terms",
       "sector": "power",
       "crossMarket": true,
       "agency": "VA SCC",
@@ -780,7 +796,7 @@
       "summary": "Final order (Nov 25, 2025) and SCC-accepted tariff sheets (filed Oct 5, accepted Oct 14, 2026; eff. Jan 1, 2027) establishing Rate Schedule GS-5 (>=25 MW demand and >=75% load factor, with narrow manufacturing/industrial opt-outs) alongside broader Section XXVII Special Terms for all >=25 MW High Load Customers across eight schedules. Requires 14-year contracts (85% T&D / 60% generation minimums), $1.5M/MVA collateral on new/incremental ESAs signed on or after Jan 1, 2027 (70% exemption for BBB-/Baa3 credit, qualifying Parental Guaranty, or >10x liquidity; 1/14 annual release), a Material Adverse Change collateral-replacement trigger, and nominal remaining-minimums exit fees.",
       "crossMarketNote": "Section XXVII.D's $1.5M/MVA collateral requirement and 70% investment-grade/parental-guaranty exemption directly separate hyperscale credit costs from non-investment-grade neocloud liquidity requirements in Northern Virginia.",
       "primaryUrl": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4",
-      "sourceName": "VA SCC Tariff — Sec. XXVII Collateral (PDF p. 4)",
+      "sourceName": "VA SCC Tariff \u2014 Sec. XXVII Collateral (PDF p. 4)",
       "companionLinks": [
         {
           "url": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=164",
@@ -790,12 +806,12 @@
       "sources": [
         {
           "url": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4",
-          "label": "Dominion Accepted Tariff Filing — Section XXVII Collateral (PDF p. 4, Oct 14, 2026)",
+          "label": "Dominion Accepted Tariff Filing \u2014 Section XXVII Collateral (PDF p. 4, Oct 14, 2026)",
           "documentId": "261030057"
         },
         {
           "url": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=164",
-          "label": "Dominion Accepted Tariff Filing — Rate Schedule GS-5 (PDF p. 164, Oct 14, 2026)",
+          "label": "Dominion Accepted Tariff Filing \u2014 Rate Schedule GS-5 (PDF p. 164, Oct 14, 2026)",
           "documentId": "261030057"
         }
       ],
@@ -810,7 +826,8 @@
         "minimum-demand"
       ],
       "firstSeen": "2025-03-31",
-      "lastUpdated": "2026-10-14"
+      "lastUpdated": "2026-10-14",
+      "region": "US"
     },
     {
       "id": "va-scc-dominion-rider-t1-ciac",
@@ -845,7 +862,8 @@
         "cost-allocation"
       ],
       "firstSeen": "2026-07-31",
-      "lastUpdated": "2026-07-31"
+      "lastUpdated": "2026-07-31",
+      "region": "US"
     },
     {
       "id": "oh-puco-24-0508-aep-datacenter-tariff",
@@ -874,7 +892,7 @@
       "sources": [
         {
           "url": "https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116",
-          "label": "AEP Ohio Tariff Book — Schedule DCT, Sheet 223-4 (Dec 2026)",
+          "label": "AEP Ohio Tariff Book \u2014 Schedule DCT, Sheet 223-4 (Dec 2026)",
           "documentId": ""
         },
         {
@@ -889,7 +907,7 @@
         },
         {
           "url": "https://www.ohiomfg.com/our-communities/oma-energy-group-to-appeal-discriminatory-puco-decision-to-ohio-supreme-court/",
-          "label": "OMA Energy Group announcement (Sep 12, 2025 — background)",
+          "label": "OMA Energy Group announcement (Sep 12, 2025 \u2014 background)",
           "documentId": ""
         }
       ],
@@ -899,7 +917,8 @@
         "minimum-demand"
       ],
       "firstSeen": "2024-05-13",
-      "lastUpdated": "2025-09-15"
+      "lastUpdated": "2025-09-15",
+      "region": "US"
     },
     {
       "id": "oh-puco-26-113-sso-return",
@@ -933,7 +952,8 @@
         "puco"
       ],
       "firstSeen": "2026-08-05",
-      "lastUpdated": "2026-08-05"
+      "lastUpdated": "2026-08-05",
+      "region": "US"
     },
     {
       "id": "oh-puco-26-1227-curtailment-coi",
@@ -967,7 +987,8 @@
         "puco"
       ],
       "firstSeen": "2026-12-02",
-      "lastUpdated": "2026-12-02"
+      "lastUpdated": "2026-12-02",
+      "region": "US"
     },
     {
       "id": "ga-psc-large-load-rule-irp",
@@ -983,14 +1004,14 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "summary": "Approved Jan 23, 2025 (deriving from the April 2024 Interim IRP decision in Docket No. 55378), authorizing Georgia Power to negotiate extended contract lengths (from 5 up to 15 years) and minimum billing terms for new customers exceeding 100 MW, with qualifying contracts submitted to the PSC for review. Followed Dec 19, 2025 by unanimous (5-0) PSC approval of a stipulated agreement certifying 9,885 MW of new capacity with Georgia Power financially backstopping projects in 2029–2031.",
+      "summary": "Approved Jan 23, 2025 (deriving from the April 2024 Interim IRP decision in Docket No. 55378), authorizing Georgia Power to negotiate extended contract lengths (from 5 up to 15 years) and minimum billing terms for new customers exceeding 100 MW, with qualifying contracts submitted to the PSC for review. Followed Dec 19, 2025 by unanimous (5-0) PSC approval of a stipulated agreement certifying 9,885 MW of new capacity with Georgia Power financially backstopping projects in 2029\u20132031.",
       "crossMarketNote": "",
       "primaryUrl": "https://psc.ga.gov/site/assets/files/8617/media_advisory_data_centers_rule_1-23-2025.pdf",
       "sourceName": "Georgia PSC Release (Jan 23, 2025)",
       "companionLinks": [
         {
           "url": "https://psc.ga.gov/site/assets/files/9176/media_advisory_dec_19_decision.pdf",
-          "label": "Georgia PSC Release (Dec 19, 2025 — 9,885 MW)"
+          "label": "Georgia PSC Release (Dec 19, 2025 \u2014 9,885 MW)"
         }
       ],
       "sources": [
@@ -1001,7 +1022,7 @@
         },
         {
           "url": "https://psc.ga.gov/site/assets/files/9176/media_advisory_dec_19_decision.pdf",
-          "label": "Georgia PSC News Release — 9,885 MW Stipulated Agreement (Dec 19, 2025)",
+          "label": "Georgia PSC News Release \u2014 9,885 MW Stipulated Agreement (Dec 19, 2025)",
           "documentId": ""
         },
         {
@@ -1017,7 +1038,8 @@
         "irp"
       ],
       "firstSeen": "2025-01-23",
-      "lastUpdated": "2025-12-19"
+      "lastUpdated": "2025-12-19",
+      "region": "US"
     },
     {
       "id": "pa-puc-large-load-model-tariff",
@@ -1051,7 +1073,8 @@
         "model-tariff"
       ],
       "firstSeen": "2025-11-12",
-      "lastUpdated": "2026-05-13"
+      "lastUpdated": "2026-05-13",
+      "region": "US"
     },
     {
       "id": "ferc-er26-247-spp-hill",
@@ -1085,7 +1108,8 @@
         "er26-247"
       ],
       "firstSeen": "2026-01-14",
-      "lastUpdated": "2026-01-14"
+      "lastUpdated": "2026-01-14",
+      "region": "US"
     },
     {
       "id": "in-iurc-46097-im-large-load",
@@ -1119,7 +1143,267 @@
         "iurc"
       ],
       "firstSeen": "2025-02-19",
-      "lastUpdated": "2025-02-19"
+      "lastUpdated": "2025-02-19",
+      "region": "US"
+    },
+    {
+      "id": "uk-ofgem-demand-connections-curate",
+      "docketNumber": "Ofgem Demand Connections Reform (Curate / DCCF)",
+      "documentId": "",
+      "title": "Ofgem Demand Connections Reform \u2014 Proposed Data Centre Commitment Fee & Queue Milestones (Curate)",
+      "region": "UK",
+      "sector": "power",
+      "crossMarket": true,
+      "agency": "Ofgem",
+      "jurisdiction": "Great Britain (Ofgem / NESO)",
+      "status": "Consultation closed Sep 17, 2026; awaiting decision",
+      "significance": "high",
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "summary": "Ofgem's Curate consultation (published Jul 29, 2026; 145 responses closed Sep 17; queue composition analysis published Dec 7 showing 75.8 GW across 373 projects vs. 45 GW GB peak demand) proposes a Data Centre Commitment Fee (DCCF, Option 1A) of 2.5%-7.5% of a £9.5M/MW benchmark (£237,500-£712,500/MW, or £23.8M-£71.3M per 100 MW) for >=40 MW sites from Gate 2 acceptance through energisation, alongside >=10 MW queue progression milestones (M0.5.Dc, M2.Dc, M6.Dc) requiring technical certification, BBB-/Baa3 financial capability or credit support, and a binding >=20% / 1-year compute offtaker contract for lease/sale projects. Runs alongside CUSC modification CMP417.",
+      "crossMarketNote": "Directly links GB grid access to compute project financing and commercial contracting: a £23.8M-£71.3M/100 MW forfeitable commitment fee plus mandatory >=20% binding compute offtaker evidence and BBB-/Baa3 credit thresholds at M6.Dc screen out unbacked powered-land queue positions and raise upfront liquidity requirements for independent neocloud builds.",
+      "relatedDockets": [
+        "uk-ofgem-neso-tmo4-connections-reform",
+        "uk-dsit-nps-data-centres-nsip"
+      ],
+      "primaryUrl": "https://www.ofgem.gov.uk/consultation/proposed-data-centre-connection-reforms",
+      "sourceName": "Ofgem Curate Consultation",
+      "companionLinks": [
+        {
+          "url": "https://www.ofgem.gov.uk/sites/default/files/2026-07/Proposed-data-centre-connection-reforms-curate-consultation-document.pdf#page=6",
+          "label": "Curate Consultation PDF (p. 6)"
+        },
+        {
+          "url": "https://www.ofgem.gov.uk/sites/default/files/2026-12/Queue-analysis-publication.pdf",
+          "label": "Dec 7 Queue Analysis PDF (75.8 GW)"
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.ofgem.gov.uk/consultation/proposed-data-centre-connection-reforms",
+          "label": "Ofgem Consultation (Jul 29, 2026)",
+          "documentId": ""
+        },
+        {
+          "url": "https://www.ofgem.gov.uk/transparency-document/demand-connections-data-centre-queue-analysis",
+          "label": "Ofgem Data Centre Queue Analysis (Dec 7, 2026)",
+          "documentId": ""
+        },
+        {
+          "url": "https://www.ofgem.gov.uk/call-for-input/demand-connections-reform",
+          "label": "Ofgem Call for Input (Feb 13, 2026)",
+          "documentId": ""
+        }
+      ],
+      "tags": [
+        "uk",
+        "ofgem",
+        "dccf",
+        "curate",
+        "large-load",
+        "queue-reform"
+      ],
+      "firstSeen": "2026-02-13",
+      "lastUpdated": "2026-12-07"
+    },
+    {
+      "id": "uk-ofgem-neso-tmo4-connections-reform",
+      "docketNumber": "TMO4+ / CMP434 & CMP435 (Gate 2)",
+      "documentId": "",
+      "title": "Ofgem & NESO Connections Reform Package (TMO4+ Gate 1 / Gate 2 \u2014 CMP434 & CMP435)",
+      "region": "UK",
+      "sector": "power",
+      "crossMarket": false,
+      "agency": "NESO",
+      "jurisdiction": "Great Britain (Ofgem / NESO)",
+      "status": "Approved Apr 2025; Gate 2 implementation active",
+      "significance": "high",
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "summary": "Approved by Ofgem on Apr 15, 2025 (CMP434 WACM2 and CMP435 Original Proposal), TMO4+ replaces Great Britain's first-come-first-served grid queue with a two-stage 'First Ready, First Needed' Gate 1 / Gate 2 process administered by NESO. While TMO4+ initially prioritized generation and storage alignment with Clean Power 2030, its Gate 2 offer mechanics and CUSC progression framework form the foundation for Ofgem's 2026 data-centre demand queue reforms.",
+      "crossMarketNote": "",
+      "relatedDockets": [
+        "uk-ofgem-demand-connections-curate",
+        "uk-dsit-ai-growth-zones-cni"
+      ],
+      "primaryUrl": "https://www.neso.energy/industry-information/connections/connections-reform",
+      "sourceName": "NESO Connections Reform",
+      "sources": [
+        {
+          "url": "https://www.neso.energy/industry-information/connections/connections-reform",
+          "label": "NESO Connections Reform Hub",
+          "documentId": ""
+        }
+      ],
+      "tags": [
+        "uk",
+        "neso",
+        "ofgem",
+        "tmo4+",
+        "cmp434",
+        "cmp435",
+        "gate-2"
+      ],
+      "firstSeen": "2025-04-15",
+      "lastUpdated": "2026-12-07"
+    },
+    {
+      "id": "uk-dsit-nps-data-centres-nsip",
+      "docketNumber": "UK Draft NPS for Data Centres (NSIP)",
+      "documentId": "",
+      "title": "UK Draft National Policy Statement for Data Centres (NSIP Consenting) & Data Centre Covenant",
+      "region": "UK",
+      "sector": "power",
+      "crossMarket": true,
+      "agency": "DSIT",
+      "jurisdiction": "England / United Kingdom (DSIT)",
+      "status": "Consultation open; closes Jan 8, 2027 (23:59 GMT)",
+      "significance": "high",
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "summary": "Opened Oct 28, 2026 by the UK Department for Science, Innovation and Technology (DSIT) alongside the companion Data Centre Covenant, the draft National Policy Statement (NPS) sets out planning policy and assessment criteria for major data centres directed into England's Nationally Significant Infrastructure Project (NSIP) consenting regime, guiding Planning Inspectorate examinations and Secretary of State development consent order decisions. Public consultation closes Jan 8, 2027 at 23:59 GMT.",
+      "crossMarketNote": "Establishes a central-government NSIP consenting pathway in England for hyperscale AI campuses, potentially reducing local-planning rejection risk and compressing time-to-power compared with Town and Country Planning Act appeals, though subject to statutory consultation and environmental/grid-readiness scrutiny.",
+      "relatedDockets": [
+        "uk-dsit-ai-growth-zones-cni",
+        "uk-ofgem-demand-connections-curate"
+      ],
+      "primaryUrl": "https://www.gov.uk/government/consultations/draft-national-policy-statement-for-data-centres",
+      "sourceName": "GOV.UK (DSIT Consultation)",
+      "companionLinks": [
+        {
+          "url": "https://www.gov.uk/government/publications/data-centre-covenant",
+          "label": "UK Data Centre Covenant"
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.gov.uk/government/consultations/draft-national-policy-statement-for-data-centres",
+          "label": "GOV.UK Draft NPS Consultation (Oct 28, 2026)",
+          "documentId": ""
+        },
+        {
+          "url": "https://www.gov.uk/government/publications/data-centre-covenant",
+          "label": "GOV.UK Data Centre Covenant (Oct 28, 2026)",
+          "documentId": ""
+        }
+      ],
+      "tags": [
+        "uk",
+        "dsit",
+        "nsip",
+        "nps",
+        "planning",
+        "data-centre"
+      ],
+      "firstSeen": "2026-10-28",
+      "lastUpdated": "2026-11-03"
+    },
+    {
+      "id": "uk-dsit-ai-growth-zones-cni",
+      "docketNumber": "UK AI Growth Zones & CNI Designation",
+      "documentId": "",
+      "title": "UK AI Growth Zones Policy Package & Critical National Infrastructure (CNI) Designation",
+      "region": "UK",
+      "sector": "power",
+      "crossMarket": false,
+      "agency": "DSIT",
+      "jurisdiction": "United Kingdom (DSIT / DESNZ)",
+      "status": "Policy framework published; site rollout active",
+      "significance": "medium",
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "summary": "Following the UK's Sep 11, 2024 designation of data centres as Critical National Infrastructure (CNI), DSIT and DESNZ published Delivering AI Growth Zones on Nov 13, 2025 setting out planning reforms, energy-system readiness measures, and coordinated grid-access support for designated UK AI infrastructure zones, alongside the joint government-industry AI Energy Council.",
+      "crossMarketNote": "",
+      "relatedDockets": [
+        "uk-dsit-nps-data-centres-nsip",
+        "uk-ofgem-demand-connections-curate"
+      ],
+      "primaryUrl": "https://www.gov.uk/government/publications/delivering-ai-growth-zones",
+      "sourceName": "GOV.UK (DSIT)",
+      "companionLinks": [
+        {
+          "url": "https://www.gov.uk/government/news/data-centres-to-be-given-massive-boost-and-protections-from-cyber-criminals-and-it-blackouts",
+          "label": "CNI Designation (Sep 2024)"
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.gov.uk/government/publications/delivering-ai-growth-zones",
+          "label": "Delivering AI Growth Zones (Nov 13, 2025)",
+          "documentId": ""
+        },
+        {
+          "url": "https://www.gov.uk/government/news/data-centres-to-be-given-massive-boost-and-protections-from-cyber-criminals-and-it-blackouts",
+          "label": "Data Centres CNI Designation (Sep 11, 2024)",
+          "documentId": ""
+        }
+      ],
+      "tags": [
+        "uk",
+        "dsit",
+        "desnz",
+        "ai-growth-zones",
+        "cni",
+        "data-centre"
+      ],
+      "firstSeen": "2024-09-11",
+      "lastUpdated": "2025-11-13"
+    },
+    {
+      "id": "uk-fca-ps25-1-commodity-derivatives",
+      "docketNumber": "FCA PS25/1 (MAR 10 Commodity Derivatives)",
+      "documentId": "",
+      "title": "FCA Reforming the Commodity Derivatives Regulatory Framework (PS25/1 & MAR 10)",
+      "region": "UK",
+      "sector": "compute",
+      "crossMarket": false,
+      "agency": "FCA",
+      "jurisdiction": "United Kingdom (FCA)",
+      "status": "In force Jul 6, 2026",
+      "significance": "medium",
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "summary": "Published Feb 5, 2025 and effective Jul 6, 2026, FCA Policy Statement PS25/1 reforms UK commodity derivatives oversight under MAR 10 by transferring first-line position-limit setting and position-management controls from the FCA to UK Recognised Investment Exchanges (such as ICE Futures Europe and LME), narrowing mandatory position limits to designated 'critical' commodity contracts while strengthening venue OTC surveillance and reporting.",
+      "crossMarketNote": "",
+      "relatedDockets": [
+        "cftc-2026-compute-derivatives-rfc",
+        "cftc-compute-index-venues-oversight"
+      ],
+      "primaryUrl": "https://www.fca.org.uk/publications/policy-statements/ps25-1-reforming-commodity-derivatives-regulatory-framework",
+      "sourceName": "FCA Policy Statement PS25/1",
+      "companionLinks": [
+        {
+          "url": "https://www.fca.org.uk/publication/policy/ps25-1.pdf",
+          "label": "PS25/1 Full PDF"
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.fca.org.uk/publications/policy-statements/ps25-1-reforming-commodity-derivatives-regulatory-framework",
+          "label": "FCA PS25/1 Summary Page",
+          "documentId": "PS25/1"
+        },
+        {
+          "url": "https://www.fca.org.uk/publication/policy/ps25-1.pdf",
+          "label": "FCA PS25/1 Full Policy Statement PDF",
+          "documentId": "PS25/1"
+        }
+      ],
+      "tags": [
+        "uk",
+        "fca",
+        "ps25-1",
+        "mar-10",
+        "commodity-derivatives",
+        "venues"
+      ],
+      "firstSeen": "2025-02-05",
+      "lastUpdated": "2026-07-06"
     }
   ]
 }

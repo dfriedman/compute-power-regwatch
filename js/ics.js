@@ -37,8 +37,19 @@ function nextDayIso(dateStr) {
   return dt.toISOString().slice(0, 10).replace(/-/g, "");
 }
 
-function usTzOffsetHours(tzName, year, month, day, hour) {
+function tzOffsetHours(tzName, year, month, day, hour) {
   if (tzName === "UTC") return 0;
+  if (tzName === "Europe/London") {
+    // UK BST: last Sunday in March 01:00 UTC -> last Sunday in October 01:00 UTC
+    const mar31 = new Date(Date.UTC(year, 2, 31));
+    const bstStartDay = 31 - mar31.getUTCDay();
+    const oct31 = new Date(Date.UTC(year, 9, 31));
+    const bstEndDay = 31 - oct31.getUTCDay();
+    const cur = Date.UTC(year, month - 1, day, hour);
+    const start = Date.UTC(year, 2, bstStartDay, 1);
+    const end = Date.UTC(year, 9, bstEndDay, 1);
+    return cur >= start && cur < end ? 1 : 0;
+  }
   // US DST: 2nd Sunday in March 02:00 -> 1st Sunday in November 02:00
   const mar1 = new Date(Date.UTC(year, 2, 1));
   const dstStartDay = 1 + ((7 - mar1.getUTCDay()) % 7) + 7;
@@ -73,7 +84,7 @@ export function downloadDeadlineIcs(deadline) {
   if (deadline.cutoffTime && /^\d{2}:\d{2}$/.test(deadline.cutoffTime) && deadline.cutoffTimezone) {
     const [y, m, d] = deadline.date.split("-").map(Number);
     const [hh, mm] = deadline.cutoffTime.split(":").map(Number);
-    const offHrs = usTzOffsetHours(deadline.cutoffTimezone, y, m, d, hh);
+    const offHrs = tzOffsetHours(deadline.cutoffTimezone, y, m, d, hh);
     const utcStart = new Date(Date.UTC(y, m - 1, d, hh - offHrs, mm, 0));
     const kind = deadline.cutoffKind || "filing_cutoff";
     const durMins = kind === "meeting" ? 60 : 30;

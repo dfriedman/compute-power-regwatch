@@ -37,6 +37,14 @@ function agencyBadge(agency, agenciesById) {
   return badge;
 }
 
+function regionBadge(record) {
+  const reg = String((record && record.region) || "US").toUpperCase();
+  if (reg !== "UK") return null;
+  const b = el("span", "badge badge-region-uk", "UK");
+  b.title = "United Kingdom regulatory filing";
+  return b;
+}
+
 function sectorIndicator(sector) {
   const wrap = el("span", "sector-indicator");
   wrap.appendChild(el("span", `sector-dot sector-dot-${sector === "compute" ? "compute" : "power"}`));
@@ -299,6 +307,8 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
 
     const topLine = el("div", "card-top-line");
     const leftMeta = el("div", "badge-row");
+    const regB = regionBadge(ev);
+    if (regB) leftMeta.appendChild(regB);
     leftMeta.appendChild(sectorIndicator(ev.sector));
     if (ev.crossMarket) leftMeta.appendChild(el("span", "badge badge-bridge", "Cross-Market Bridge"));
     if (options.showNewMarks && options.lastVisitIso && ev.firstSeen && ev.firstSeen > options.lastVisitIso) {
@@ -555,6 +565,8 @@ export function renderDocketsView(dockets, events, schema, meta, agenciesById, f
 
     const topLine = el("div", "card-top-line");
     const badges = el("div", "badge-row");
+    const regB = regionBadge(d);
+    if (regB) badges.appendChild(regB);
     badges.appendChild(agencyBadge(d.agency, agenciesById));
     badges.appendChild(sectorIndicator(d.sector));
     if (d.crossMarket) badges.appendChild(el("span", "badge badge-bridge", "Cross-Market Bridge"));
@@ -657,10 +669,22 @@ const TZ_LABELS = {
   "America/Chicago": "CT",
   "America/Denver": "MT",
   "America/Los_Angeles": "PT",
+  "Europe/London": "GMT",
   UTC: "UTC",
 };
 
-function formatCutoffTime(cutoffTime, cutoffTimezone, cutoffKind = "") {
+function isUkBstDate(isoDate) {
+  if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return false;
+  const [y, m, d] = isoDate.split("-").map(Number);
+  const mar31 = new Date(Date.UTC(y, 2, 31));
+  const bstStartDay = 31 - mar31.getUTCDay();
+  const oct31 = new Date(Date.UTC(y, 9, 31));
+  const bstEndDay = 31 - oct31.getUTCDay();
+  const cur = Date.UTC(y, m - 1, d, 12);
+  return cur >= Date.UTC(y, 2, bstStartDay, 1) && cur < Date.UTC(y, 9, bstEndDay, 1);
+}
+
+function formatCutoffTime(cutoffTime, cutoffTimezone, cutoffKind = "", isoDate = "") {
   if (!cutoffTime || !cutoffTimezone) return "";
   const m = String(cutoffTime).match(/^(\d{2}):(\d{2})$/);
   if (!m) return "";
@@ -668,7 +692,12 @@ function formatCutoffTime(cutoffTime, cutoffTimezone, cutoffKind = "") {
   const mm = m[2];
   const period = hh >= 12 ? "p.m." : "a.m.";
   const hr12 = hh % 12 === 0 ? 12 : hh % 12;
-  const tzLabel = TZ_LABELS[cutoffTimezone] || cutoffTimezone;
+  const tzLabel =
+    cutoffTimezone === "Europe/London"
+      ? isUkBstDate(isoDate)
+        ? "BST"
+        : "GMT"
+      : TZ_LABELS[cutoffTimezone] || cutoffTimezone;
   const base = `${hr12}:${mm} ${period} ${tzLabel}`;
   if (cutoffKind === "watch") return `Watch after ${base}`;
   if (cutoffKind === "meeting") return `${base} meeting`;
@@ -706,6 +735,8 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
       const left = el("div");
 
       const badges = el("div", "badge-row");
+      const regB = regionBadge(dl);
+      if (regB) badges.appendChild(regB);
       badges.appendChild(agencyBadge(dl.agency, agenciesById));
       badges.appendChild(sectorIndicator(dl.sector));
       badges.appendChild(el("span", "badge status-exploratory", dl.deadlineType));
@@ -713,7 +744,7 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
       const diff = daysUntil(dl.date);
       const certainty = dl.dateCertainty || "hard";
       const isSoft = certainty === "target" || certainty === "estimated";
-      const cutoffStr = formatCutoffTime(dl.cutoffTime, dl.cutoffTimezone, dl.cutoffKind);
+      const cutoffStr = formatCutoffTime(dl.cutoffTime, dl.cutoffTimezone, dl.cutoffKind, dl.date);
       const dateStamp = cutoffStr ? `${dl.date} · ${cutoffStr}` : dl.date;
       let pillClass = "countdown-hard-upcoming";
       let pillText = "";
@@ -893,15 +924,28 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
   let activeLens = ["all", "lender", "neocloud", "derivatives"].includes(opts.activeLens)
     ? opts.activeLens
     : "all";
+  let activeRegion = ["US", "UK"].includes(String(opts.activeRegion || "").toUpperCase())
+    ? String(opts.activeRegion).toUpperCase()
+    : "all";
   const lensButtons = [];
+  const regionButtons = [];
+
+  const REGIONS = [
+    { id: "all", label: "All Regions" },
+    { id: "US", label: "US" },
+    { id: "UK", label: "UK" },
+  ];
 
   const renderExposureRows = () => {
     eBody.replaceChildren();
-    const matched = exposureRows.filter(
-      (r) => activeLens === "all" || (Array.isArray(r.lenses) && r.lenses.includes(activeLens))
-    );
+    const matched = exposureRows.filter((r) => {
+      const lensOk = activeLens === "all" || (Array.isArray(r.lenses) && r.lenses.includes(activeLens));
+      const regOk = activeRegion === "all" || String(r.region || "US").toUpperCase() === activeRegion;
+      return lensOk && regOk;
+    });
     const lensObj = LENSES.find((l) => l.id === activeLens) || LENSES[0];
-    lensMeta.textContent = `Showing ${matched.length} of ${exposureRows.length} regimes${activeLens !== "all" ? ` · ${lensObj.hint}` : ""}`;
+    const regNote = activeRegion !== "all" ? ` · ${activeRegion}` : "";
+    lensMeta.textContent = `Showing ${matched.length} of ${exposureRows.length} regimes${regNote}${activeLens !== "all" ? ` · ${lensObj.hint}` : ""}`;
 
     for (const row of matched) {
       const tr = el("tr");
@@ -910,6 +954,12 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
       const tdDev = el("td");
       tdDev.dataset.label = "Development & Certainty";
       const devTitle = el("div", "exp-dev-title");
+      const regB = regionBadge(row);
+      if (regB) {
+        const regWrap = el("div", "exp-region-row");
+        regWrap.appendChild(regB);
+        devTitle.appendChild(regWrap);
+      }
       if (Array.isArray(row.devLinks) && row.devLinks.length) {
         devTitle.appendChild(el("div", "", row.development));
         const subLinks = el("div", "exp-dev-links");
@@ -1059,8 +1109,33 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
     lensBar.appendChild(btn);
   }
 
+  const regionBar = el("div", "region-filter-pills");
+  regionBar.setAttribute("role", "group");
+  regionBar.setAttribute("aria-label", "Filter exposure matrix by region");
+  for (const reg of REGIONS) {
+    const rBtn = el("button", `chip region-pill-btn${reg.id === activeRegion ? " active" : ""}`, reg.label);
+    rBtn.type = "button";
+    rBtn.dataset.regionId = reg.id;
+    rBtn.setAttribute("aria-pressed", reg.id === activeRegion ? "true" : "false");
+    rBtn.addEventListener("click", () => {
+      activeRegion = reg.id;
+      for (const b of regionButtons) {
+        const isAct = b.dataset.regionId === activeRegion;
+        b.classList.toggle("active", isAct);
+        b.setAttribute("aria-pressed", isAct ? "true" : "false");
+      }
+      if (typeof opts.onRegionChange === "function") opts.onRegionChange(activeRegion);
+      renderExposureRows();
+    });
+    regionButtons.push(rBtn);
+    regionBar.appendChild(rBtn);
+  }
+
+  const lensControlsWrap = el("div", "exposure-controls-wrap");
+  lensControlsWrap.append(lensBar, regionBar);
+
   const lensRow = el("div", "exposure-lens-row");
-  lensRow.append(lensBar, lensRight);
+  lensRow.append(lensControlsWrap, lensRight);
   eSec.append(lensRow, eWrap);
 
   const crossLink = el("p", "matrix-crosslink");
@@ -1080,7 +1155,7 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
  * Compact 5-column Compute Derivatives Venue table with expandable spec drawers
  * (0px horizontal overflow) + Power & Large-Load Tariff Board.
  */
-export function renderMatrixView(matrixData, docketsById, schema) {
+export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
   const frag = document.createDocumentFragment();
   const provenanceStamp = matrixData.lastManualReview
     ? `Reviewed ${matrixData.lastManualReview}`
@@ -1247,69 +1322,113 @@ export function renderMatrixView(matrixData, docketsById, schema) {
   pTable.appendChild(pHead);
 
   const pBody = el("tbody");
-  const powerRows = (matrixData.powerTariffsMatrix || []).filter((r) => r.trackForCompute !== false);
-  for (const row of powerRows) {
-    const tr = el("tr");
+  const allPowerRows = (matrixData.powerTariffsMatrix || []).filter((r) => r.trackForCompute !== false);
+  let activeMatrixRegion = ["US", "UK"].includes(String(opts.activeRegion || "").toUpperCase())
+    ? String(opts.activeRegion).toUpperCase()
+    : "all";
 
-    const tdJur = el("td", "", `${row.jurisdiction} (${row.regulator})`);
-    tdJur.dataset.label = "Jurisdiction";
-    tr.appendChild(tdJur);
+  const mRegBar = el("div", "region-filter-pills matrix-region-bar");
+  mRegBar.setAttribute("role", "group");
+  mRegBar.setAttribute("aria-label", "Filter tariff board by region");
+  const mRegBtns = [];
+  const renderPowerRows = () => {
+    pBody.replaceChildren();
+    const powerRows = allPowerRows.filter(
+      (r) => activeMatrixRegion === "all" || String(r.region || "US").toUpperCase() === activeMatrixRegion
+    );
+    for (const row of powerRows) {
+      const tr = el("tr");
 
-    const tdSt = el("td");
-    tdSt.dataset.label = "Status";
-    tdSt.appendChild(el("span", `badge ${statusBadgeClass(row.statusCategory, row.status)}`, row.status));
-    tr.appendChild(tdSt);
-
-    const tdDock = el("td", "docket-number");
-    tdDock.dataset.label = "Docket";
-    if (Array.isArray(row.docketLinks) && row.docketLinks.length) {
-      const dockStack = el("div", "matrix-docket-links");
-      for (const dlk of row.docketLinks) {
-        if (dlk.docketId && docketsById.has(dlk.docketId)) {
-          const a = el("a", "", dlk.label);
-          a.href = `#dockets/${encodeURIComponent(dlk.docketId)}`;
-          dockStack.appendChild(a);
-        } else if (dlk.label) {
-          dockStack.appendChild(el("span", "", dlk.label));
-        }
+      const tdJur = el("td");
+      tdJur.dataset.label = "Jurisdiction";
+      const regB = regionBadge(row);
+      if (regB) {
+        tdJur.appendChild(regB);
+        tdJur.appendChild(document.createTextNode(" "));
       }
-      tdDock.appendChild(dockStack);
-    } else if (row.docketId && docketsById.has(row.docketId)) {
-      const a = el("a", "", row.docket);
-      a.href = `#dockets/${encodeURIComponent(row.docketId)}`;
-      tdDock.appendChild(a);
-    } else {
-      tdDock.textContent = row.docket;
+      tdJur.appendChild(document.createTextNode(`${row.jurisdiction} (${row.regulator})`));
+      tr.appendChild(tdJur);
+
+      const tdSt = el("td");
+      tdSt.dataset.label = "Status";
+      tdSt.appendChild(el("span", `badge ${statusBadgeClass(row.statusCategory, row.status)}`, row.status));
+      tr.appendChild(tdSt);
+
+      const tdDock = el("td", "docket-number");
+      tdDock.dataset.label = "Docket";
+      if (Array.isArray(row.docketLinks) && row.docketLinks.length) {
+        const dockStack = el("div", "matrix-docket-links");
+        for (const dlk of row.docketLinks) {
+          if (dlk.docketId && docketsById.has(dlk.docketId)) {
+            const a = el("a", "", dlk.label);
+            a.href = `#dockets/${encodeURIComponent(dlk.docketId)}`;
+            dockStack.appendChild(a);
+          } else if (dlk.label) {
+            dockStack.appendChild(el("span", "", dlk.label));
+          }
+        }
+        tdDock.appendChild(dockStack);
+      } else if (row.docketId && docketsById.has(row.docketId)) {
+        const a = el("a", "", row.docket);
+        a.href = `#dockets/${encodeURIComponent(row.docketId)}`;
+        tdDock.appendChild(a);
+      } else {
+        tdDock.textContent = row.docket;
+      }
+      tr.appendChild(tdDock);
+
+      const tdChg = el("td", "date-stamp", row.lastChange || "—");
+      tdChg.dataset.label = "Last Change";
+      tr.appendChild(tdChg);
+
+      const tdMw = el("td", "", row.thresholdMw);
+      tdMw.dataset.label = "Threshold";
+      tr.appendChild(tdMw);
+
+      const tdMin = el("td", "", row.minimumDemand);
+      tdMin.dataset.label = "Security / Min. Demand";
+      tr.appendChild(tdMin);
+
+      const tdCur = el("td", "", row.curtailmentColocation);
+      tdCur.dataset.label = "Interconnection / Co-Location";
+      tr.appendChild(tdCur);
+
+      const tdSrc = el("td");
+      tdSrc.dataset.label = "Source";
+      const linkStack = el("div", "card-links");
+      linkStack.appendChild(reviewBadge(row, row.sourceUrl, schema));
+      linkStack.appendChild(buildSourceLinkGroup(row.sourceUrl, row.sourceName, row.documentId, schema));
+      appendCompanionLinks(linkStack, row);
+      tdSrc.appendChild(linkStack);
+      tr.appendChild(tdSrc);
+
+      pBody.appendChild(tr);
     }
-    tr.appendChild(tdDock);
-
-    const tdChg = el("td", "date-stamp", row.lastChange || "—");
-    tdChg.dataset.label = "Last Change";
-    tr.appendChild(tdChg);
-
-    const tdMw = el("td", "", row.thresholdMw);
-    tdMw.dataset.label = "Threshold";
-    tr.appendChild(tdMw);
-
-    const tdMin = el("td", "", row.minimumDemand);
-    tdMin.dataset.label = "Security / Min. Demand";
-    tr.appendChild(tdMin);
-
-    const tdCur = el("td", "", row.curtailmentColocation);
-    tdCur.dataset.label = "Interconnection / Co-Location";
-    tr.appendChild(tdCur);
-
-    const tdSrc = el("td");
-    tdSrc.dataset.label = "Source";
-    const linkStack = el("div", "card-links");
-    linkStack.appendChild(reviewBadge(row, row.sourceUrl, schema));
-    linkStack.appendChild(buildSourceLinkGroup(row.sourceUrl, row.sourceName, row.documentId, schema));
-    appendCompanionLinks(linkStack, row);
-    tdSrc.appendChild(linkStack);
-    tr.appendChild(tdSrc);
-
-    pBody.appendChild(tr);
+  };
+  for (const reg of [
+    { id: "all", label: "All Regions" },
+    { id: "US", label: "US" },
+    { id: "UK", label: "UK" },
+  ]) {
+    const b = el("button", `chip region-pill-btn${reg.id === activeMatrixRegion ? " active" : ""}`, reg.label);
+    b.type = "button";
+    b.dataset.regionId = reg.id;
+    b.setAttribute("aria-pressed", reg.id === activeMatrixRegion ? "true" : "false");
+    b.addEventListener("click", () => {
+      activeMatrixRegion = reg.id;
+      for (const btn of mRegBtns) {
+        const isAct = btn.dataset.regionId === activeMatrixRegion;
+        btn.classList.toggle("active", isAct);
+        btn.setAttribute("aria-pressed", isAct ? "true" : "false");
+      }
+      if (typeof opts.onRegionChange === "function") opts.onRegionChange(activeMatrixRegion);
+      renderPowerRows();
+    });
+    mRegBtns.push(b);
+    mRegBar.appendChild(b);
   }
+  pSec.appendChild(mRegBar);
+  renderPowerRows();
   pTable.appendChild(pBody);
   pWrap.appendChild(pTable);
   pSec.appendChild(pWrap);
@@ -1342,7 +1461,7 @@ export function renderAboutView(
     el(
       "p",
       "",
-      "Scope: United States federal and state regulatory filings only (no EU, UK, or other non-US jurisdictions). An automated GitHub Actions pipeline polls official US federal APIs (Federal Register for CFTC, FERC, and DOE; Regulations.gov), CFTC DCM Product Filings and CFTC RSS feeds, PJM Inside Lines, ERCOT News Releases, PUCT News Releases, ISO Newswire, and secondary energy-trade RSS / news feeds daily at 12:00 UTC (7:00 AM EST / 8:00 AM EDT). Automated summaries are drafted by Google Gemini from the collected source text (an official filing, extracted Federal Register passage, RSS excerpt, or headline—not always the full linked article); always verify against the primary filing for legal or trading decisions."
+      "Scope: United States (federal & state) and United Kingdom regulatory filings. An automated GitHub Actions pipeline polls official US APIs (Federal Register for CFTC, FERC, and DOE; Regulations.gov), CFTC DCM Product Filings and CFTC RSS feeds, PJM Inside Lines, ERCOT News Releases, PUCT News Releases, ISO Newswire, official UK sources (GOV.UK Search API for DSIT & DESNZ, FCA News & Publications RSS), and secondary energy-trade RSS / news feeds daily at 12:00 UTC (7:00 AM EST / 8:00 AM EDT / 12:00 PM GMT). Automated summaries are drafted by Google Gemini from the collected source text (an official filing, extracted Federal Register or GOV.UK passage, RSS excerpt, or headline—not always the full linked article); always verify against the primary filing for legal or trading decisions."
     )
   );
   methCard.appendChild(
@@ -1450,6 +1569,8 @@ export function renderAboutView(
     ["data/status.json", "status.json"],
     ["data/changelog.json", "changelog.json"],
     ["feeds/all.xml", "RSS: All"],
+    ["feeds/us.xml", "RSS: US"],
+    ["feeds/uk.xml", "RSS: UK"],
     ["feeds/compute.xml", "RSS: Compute"],
     ["feeds/power.xml", "RSS: Power"],
     ["feeds/bridge.xml", "RSS: Bridge"],

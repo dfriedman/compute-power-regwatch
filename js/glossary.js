@@ -42,6 +42,18 @@ export const GLOSSARY_ENTRIES = [
     expansion: "Regulation Identifier Number",
     definition: "Federal tracking identifier assigned to a formal rulemaking proceeding.",
   },
+  {
+    term: "FCA",
+    category: "compute",
+    expansion: "UK Financial Conduct Authority",
+    definition: "United Kingdom financial regulator overseeing UK trading venues, commodity derivatives position limits (MAR 10 / PS25/1), and market conduct.",
+  },
+  {
+    term: "MAR 10",
+    category: "compute",
+    expansion: "FCA Market Conduct Sourcebook Chapter 10",
+    definition: "UK commodity derivatives position-limit and position-management rules reformed under FCA Policy Statement PS25/1 (in force July 2026).",
+  },
 
   // Power & Grid Markets
   {
@@ -175,6 +187,48 @@ export const GLOSSARY_ENTRIES = [
     category: "power",
     expansion: "Virginia State Corporation Commission",
     definition: "Virginia utility regulator overseeing Dominion Energy data-center rate classes (such as GS-5).",
+  },
+  {
+    term: "Ofgem",
+    category: "power",
+    expansion: "Office of Gas and Electricity Markets (Great Britain)",
+    definition: "Great Britain's energy regulator overseeing transmission/distribution network codes, TMO4+ connections reform, and data-centre commitment fees.",
+  },
+  {
+    term: "NESO",
+    category: "power",
+    expansion: "National Energy System Operator (Great Britain)",
+    definition: "Great Britain's independent public electricity and gas system operator administering the transmission connections queue and Gate 2 offers.",
+  },
+  {
+    term: "DCCF",
+    category: "power",
+    expansion: "Data Centre Commitment Fee (Ofgem Curate)",
+    definition: "Proposed forfeitable upfront security (2.5%–7.5% of £9.5M/MW = £237.5k–£712.5k/MW) for >=40 MW GB data centres from Gate 2 acceptance through energisation.",
+  },
+  {
+    term: "TMO4+",
+    category: "power",
+    expansion: "Target Model Option 4+ (GB Connections Reform)",
+    definition: "Ofgem/NESO code reform package (CMP434 & CMP435) replacing Great Britain's first-come-first-served grid queue with Gate 1 / Gate 2 readiness checks.",
+  },
+  {
+    term: "NSIP",
+    category: "power",
+    expansion: "Nationally Significant Infrastructure Project (England)",
+    definition: "UK central-government consenting track (Development Consent Orders) for major directed infrastructure, including England's Draft National Policy Statement for Data Centres.",
+  },
+  {
+    term: "DSIT",
+    category: "power",
+    expansion: "UK Dept. for Science, Innovation and Technology",
+    definition: "UK government department leading the Draft National Policy Statement for Data Centres, AI Growth Zones, and Data Centre Covenant.",
+  },
+  {
+    term: "DESNZ",
+    category: "power",
+    expansion: "UK Dept. for Energy Security and Net Zero",
+    definition: "UK government department overseeing national energy policy, Clean Power 2030, and grid infrastructure coordination alongside Ofgem and NESO.",
   },
 ];
 
@@ -403,8 +457,8 @@ export function initGlossary({ onClosePopovers } = {}) {
     }
 
     for (const [cat, heading] of [
-      ["compute", "Compute & Derivatives (CFTC / Exchanges)"],
-      ["power", "Power & Grid Markets (FERC / RTOs / PUCs)"],
+      ["compute", "Compute & Derivatives (CFTC / FCA / Exchanges)"],
+      ["power", "Power & Grid Markets (US FERC/RTOs/PUCs & UK Ofgem/NESO/DSIT)"],
     ]) {
       const group = matches.filter((m) => m.category === cat);
       if (!group.length) continue;

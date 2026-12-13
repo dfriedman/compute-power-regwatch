@@ -3230,3 +3230,40 @@ table.matrix-table.venue-table {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* UK Region badge & multi-region filter pills */
+.badge-region-uk {
+  background: #e0f2fe;
+  color: #075985;
+  border: 1px solid #bae6fd;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+[data-theme="dark"] .badge-region-uk {
+  background: #0c4a6e;
+  color: #e0f2fe;
+  border-color: #0369a1;
+}
+
+.exposure-controls-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.9rem;
+}
+
+.region-filter-pills {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.matrix-region-bar {
+  margin-bottom: 0.75rem;
+}
+
+.exp-region-row {
+  margin-bottom: 0.25rem;
+}

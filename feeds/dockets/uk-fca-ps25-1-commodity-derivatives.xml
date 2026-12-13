@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — FCA PS25/1 (MAR 10 Commodity Derivatives)</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/uk-fca-ps25-1-commodity-derivatives</link>
+    <description>FCA Reforming the Commodity Derivatives Regulatory Framework (PS25/1 &amp; MAR 10)</description>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 13 Dec 2026 16:07:47 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/uk-fca-ps25-1-commodity-derivatives.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[FCA] FCA PS25/1 Commodity Derivatives Regime (MAR 10) Takes Effect, Shifting Position-Limit Governance to UK Venues</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-07-06-fca-ps25-1-commodity-derivatives-in-force</link>
+      <guid isPermaLink="false">evt-2026-07-06-fca-ps25-1-commodity-derivatives-in-force</guid>
+      <pubDate>Mon, 06 Jul 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>On Jul 6, 2026, the UK Financial Conduct Authority's reformed commodity derivatives framework under Policy Statement PS25/1 (published Feb 5, 2025) and MAR 10 came into force. The rules transfer primary responsibility for setting and monitoring position limits from the FCA to UK Recognised Investment Exchanges (such as ICE Futures Europe and LME), focus mandatory limits on designated 'critical' commodity contracts, and tighten venue-level OTC reporting and accountability controls.
+
+Key Takeaways:
+- Transfers first-line position-limit governance from the FCA to UK trading venues under MAR 10 while narrowing statutory limits to designated 'critical' contracts.
+- Strengthens venue risk-management and OTC position visibility requirements for London-listed energy and emerging commodity derivatives.
+- Establishes the UK market-structure counterpart to CFTC Part 40 / Reg. 40.3 oversight for any future London-listed power or compute futures.
+
+Why It Matters: Places first-line contract governance and position-limit administration with UK trading venues rather than the FCA for non-critical contracts, defining the regulatory pathway if London exchanges pursue UK-listed compute or power-linked derivatives.
+
+Status: Automated summary
+Source (FCA Policy Statement PS25/1): https://www.fca.org.uk/publications/policy-statements/ps25-1-reforming-commodity-derivatives-regulatory-framework
+Also reported by: FCA PS25/1 PDF: https://www.fca.org.uk/publication/policy/ps25-1.pdf
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

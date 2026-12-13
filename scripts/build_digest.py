@@ -119,8 +119,8 @@ def build_weekly_digest(
         lines.extend(["*No new primary regulator or exchange filings in the past 7 days.*", ""])
     else:
         for subheading, group in (
-            ("### Compute Derivatives (CFTC & Exchanges)", primary_compute),
-            ("### Power Markets & Large-Load Rules (FERC, NERC, RTOs & PUCs)", primary_power),
+            ("### Compute Derivatives (CFTC, FCA & Exchanges)", primary_compute),
+            ("### Power Markets & Large-Load Rules (US FERC/RTOs/PUCs & UK Ofgem/NESO/DSIT)", primary_power),
         ):
             if not group:
                 continue
@@ -129,7 +129,8 @@ def build_weekly_digest(
                 lead = ev.get("whyItMatters") or ev.get("summary") or ""
                 links_md = _event_links_md(ev)
                 bridge_tag = " · *Cross-Market Bridge*" if ev.get("crossMarket") else ""
-                lines.append(f"- **[{ev['agency']}] {ev['title']}** ({ev['publishedDate']}{bridge_tag})")
+                reg_prefix = "UK · " if ev.get("region") == "UK" else ""
+                lines.append(f"- **[{reg_prefix}{ev['agency']}] {ev['title']}** ({ev['publishedDate']}{bridge_tag})")
                 if lead:
                     lines.append(f"  {lead}")
                 if links_md:

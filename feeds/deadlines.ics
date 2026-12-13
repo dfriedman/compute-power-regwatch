@@ -5,7 +5,7 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:Compute & Power RegWatch — Upcoming Deadlines
 BEGIN:VEVENT
 UID:dl-2026-12-15-pjm-2029-30-bra-closes@compute-power-regwatch
-DTSTAMP:20261213T132433Z
+DTSTAMP:20261213T160747Z
 DTSTART;VALUE=DATE:20261215
 DTEND;VALUE=DATE:20261216
 SUMMARY:[PJM] PJM 2029/30 Base Residual Auction bidding window closes
@@ -17,7 +17,7 @@ URL:https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-16-ferc-el26-67-pjm-answers@compute-power-regwatch
-DTSTAMP:20261213T132433Z
+DTSTAMP:20261213T160747Z
 DTSTART;VALUE=DATE:20261216
 DTEND;VALUE=DATE:20261217
 SUMMARY:[FERC] EL26-67 show-cause answers due (suspended for Nov 16 §205 f
@@ -34,7 +34,7 @@ URL:https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-17-ferc-rd27-3-nerc-clo-comments@compute-power-regwatch
-DTSTAMP:20261213T132433Z
+DTSTAMP:20261213T160747Z
 DTSTART:20261217T220000Z
 DTEND:20261217T223000Z
 SUMMARY:[FERC] Comments due on proposed NERC computational-load CLO reliabi
@@ -50,7 +50,7 @@ URL:https://www.federalregister.gov/documents/2026/11/20/2026-23672/combine
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-17-puct-open-meeting-audit@compute-power-regwatch
-DTSTAMP:20261213T132433Z
+DTSTAMP:20261213T160747Z
 DTSTART;VALUE=DATE:20261217
 DTEND;VALUE=DATE:20261218
 SUMMARY:[PUCT] PUCT open meeting: discussion of ERCOT large-load audit find
@@ -65,7 +65,7 @@ URL:https://www.ercot.com/news/release/12102026-ercot-publishes-data
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-22-pjm-2029-30-bra-results@compute-power-regwatch
-DTSTAMP:20261213T132433Z
+DTSTAMP:20261213T160747Z
 DTSTART:20261222T210000Z
 DTEND:20261222T213000Z
 SUMMARY:[PJM] PJM 2029/30 Base Residual Auction results (watch after 4:00 p
@@ -81,7 +81,7 @@ URL:https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-28-ferc-er27-520-001-comments@compute-power-regwatch
-DTSTAMP:20261213T132433Z
+DTSTAMP:20261213T160747Z
 DTSTART:20261228T220000Z
 DTEND:20261228T223000Z
 SUMMARY:[FERC] Comments due on PJM TOs large-load cost allocation amendment
@@ -97,7 +97,7 @@ URL:https://www.federalregister.gov/documents/2026/12/09/2026-24951/combine
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-01-va-gs5-effective@compute-power-regwatch
-DTSTAMP:20261213T132433Z
+DTSTAMP:20261213T160747Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:[VA SCC] Dominion GS-5 rate class & Section XXVII $1.5M/MVA collate
@@ -112,7 +112,7 @@ URL:https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-07-puco-curtailment-stakeholder@compute-power-regwatch
-DTSTAMP:20261213T132433Z
+DTSTAMP:20261213T160747Z
 DTSTART:20270107T150000Z
 DTEND:20270107T160000Z
 SUMMARY:[PUCO] PUCO stakeholder meeting: data-center curtailment inquiry
@@ -125,7 +125,7 @@ URL:https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-08-cftc-nymex-review-ends@compute-power-regwatch
-DTSTAMP:20261213T132433Z
+DTSTAMP:20261213T160747Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
 SUMMARY:[CFTC] CFTC review of NYMEX GPU futures ends (subject to early term
@@ -140,9 +140,24 @@ URL:https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.p
  df
 END:VEVENT
 BEGIN:VEVENT
+UID:dl-2027-01-08-uk-dsit-nps-data-centres-closes@compute-power-regwatch
+DTSTAMP:20261213T160747Z
+DTSTART:20270108T235900Z
+DTEND:20270109T002900Z
+SUMMARY:[DSIT] UK consultation closes on Draft National Policy Statement fo
+ r Data Centres (NSIP)
+DESCRIPTION:Certainty: hard. Filing cutoff: 23:59 Europe/London. Public con
+ sultation closes at 11:59 p.m. GMT (Europe/London) on Jan 8\, 2027 for DSI
+ T's Draft National Policy Statement governing major data centres directed 
+ into England's NSIP consenting regime. Source: https://www.gov.uk/governme
+ nt/consultations/draft-national-policy-statement-for-data-centres
+URL:https://www.gov.uk/government/consultations/draft-national-policy-state
+ ment-for-data-centres
+END:VEVENT
+BEGIN:VEVENT
 UID:dl-2027-01-15-ferc-er27-531-pjm-fast-energization-comments@compute-powe
  r-regwatch
-DTSTAMP:20261213T132433Z
+DTSTAMP:20261213T160747Z
 DTSTART:20270115T220000Z
 DTEND:20270115T223000Z
 SUMMARY:[FERC] Comments due on PJM Fast Energization & large-load tariff re
@@ -158,7 +173,7 @@ URL:https://www.federalregister.gov/documents/2026/11/23/2026-23765/combine
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-02-28-pjm-backstop-effective@compute-power-regwatch
-DTSTAMP:20261213T132433Z
+DTSTAMP:20261213T160747Z
 DTSTART;VALUE=DATE:20270228
 DTEND;VALUE=DATE:20270301
 SUMMARY:[FERC] PJM Reliability Backstop Procurement effective date
@@ -171,7 +186,7 @@ URL:https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2029-06-01-pjm-colocation-impl@compute-power-regwatch
-DTSTAMP:20261213T132433Z
+DTSTAMP:20261213T160747Z
 DTSTART;VALUE=DATE:20290601
 DTEND;VALUE=DATE:20290602
 SUMMARY:[FERC] ~PJM proposed implementation of co-location services

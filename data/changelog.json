@@ -3,9 +3,16 @@
   "entries": [
     {
       "date": "2026-12-13",
+      "recordId": "uk-jurisdiction-expansion",
+      "changeType": "added",
+      "description": "Expanded Compute & Power RegWatch from US-only to US + UK coverage: added 5 primary-sourced UK proceedings (Ofgem Demand Connections Reform / Curate DCCF & Dec 7 75.8 GW Queue Analysis, NESO/Ofgem TMO4+ Gate 2 / CMP434 & CMP435, UK DSIT Draft National Policy Statement for Data Centres & Data Centre Covenant, UK AI Growth Zones & CNI Designation, and FCA PS25/1 MAR 10 Commodity Derivatives Reform), 7 UK events, 3 UK deadlines (including the Jan 8, 2027 23:59 GMT / Europe/London consultation cutoff with BST/GMT .ics support), 2 UK Exposure Matrix rows, a Great Britain row on the Power & Large-Load Tariff Board, a shareable Region filter (All Regions / US / UK), dedicated feeds/us.xml and feeds/uk.xml RSS feeds, and automated GOV.UK Search JSON API + FCA RSS collectors.",
+      "previousWording": "US-only regulatory coverage (no UK filings, Region filter, or UK automated collectors)."
+    },
+    {
+      "date": "2026-12-13",
       "recordId": "link-audit-and-workflow-fixes",
       "changeType": "corrected",
-      "description": "Completed full 153-destination link and workflow audit fixes: cited the official Supreme Court of Ohio docket (Case 2025-1458) for the AEP Ohio Schedule DCT appeal; added direct PDF/HTML anchors for Texas 16 TAC §25.194 (#66) and Virginia Dominion Section XXVII (#page=4) & Schedule GS-5 (#page=164); added companion citations for PJM FR Doc. 2026-24951, FERC's Jul 16 RD26-7 order, PJM's Dec 9 BRA opening notice, Polymarket's compute curve, DOE's signed PJM Statement of Principles, and Georgia PSC's Dec 19, 2025 9,885 MW backstop release (clarifying the Jan 2025 rule derives from April 2024 IRP Docket 55378); split multi-docket matrix/exposure links; added #about/changelog, #about/sources, and #about/health deep links; unified filter, Deadlines, ?since=, JSON/CSV export, Skip-link, and focused-record behavior; added auto-pagination past 50 feed entries and event-level RSS links (#feed/{id}); and fixed mobile tour Step 2 dropdown overflow across 320–430px viewports.",
+      "description": "Completed full 153-destination link and workflow audit fixes: cited the official Supreme Court of Ohio docket (Case 2025-1458) for the AEP Ohio Schedule DCT appeal; added direct PDF/HTML anchors for Texas 16 TAC \u00a725.194 (#66) and Virginia Dominion Section XXVII (#page=4) & Schedule GS-5 (#page=164); added companion citations for PJM FR Doc. 2026-24951, FERC's Jul 16 RD26-7 order, PJM's Dec 9 BRA opening notice, Polymarket's compute curve, DOE's signed PJM Statement of Principles, and Georgia PSC's Dec 19, 2025 9,885 MW backstop release (clarifying the Jan 2025 rule derives from April 2024 IRP Docket 55378); split multi-docket matrix/exposure links; added #about/changelog, #about/sources, and #about/health deep links; unified filter, Deadlines, ?since=, JSON/CSV export, Skip-link, and focused-record behavior; added auto-pagination past 50 feed entries and event-level RSS links (#feed/{id}); and fixed mobile tour Step 2 dropdown overflow across 320\u2013430px viewports.",
       "previousWording": "Ohio appeal linked OMA's announcement as appeal notice; Texas/Virginia links lacked section anchors; RSS items shared docket URLs; filter/export/skip-link and >50 pagination could drift; mobile tour Step 2 select overflowed narrow screens."
     },
     {
@@ -61,14 +68,14 @@
       "date": "2026-12-12",
       "recordId": "puct-58481-ercot-large-load-sb6",
       "changeType": "corrected",
-      "description": "Upgraded Texas SB 6 / Project 58481 records to cite the adopted Texas Register rule (16 TAC §25.194, published Oct 2, 2026) directly and clarified SLLIA financial security equals the greater of $50,000/MW of contracted peak demand or allocated system upgrade costs (plus potential §25.193 minimum-billing security, 100% cash CIAC, 20% withdrawal/24-month non-utilization deductions, staged 20% returns, and forfeiture).",
+      "description": "Upgraded Texas SB 6 / Project 58481 records to cite the adopted Texas Register rule (16 TAC \u00a725.194, published Oct 2, 2026) directly and clarified SLLIA financial security equals the greater of $50,000/MW of contracted peak demand or allocated system upgrade costs (plus potential \u00a725.193 minimum-billing security, 100% cash CIAC, 20% withdrawal/24-month non-utilization deductions, staged 20% returns, and forfeiture).",
       "previousWording": "Cited White & Case summary and described financial security solely as $50,000/MW on contracted peak demand."
     },
     {
       "date": "2026-12-12",
       "recordId": "federal-register-ferc",
       "changeType": "corrected",
-      "description": "Added plural and inflected large-load/co-located terms ('large loads', 'co-located', 'data centers', 'computational loads') to Federal Register API queries, Combined Notice parser, and pre-scorer after a blind Nov 15–Dec 10 PJM historical replay benchmark revealed that exact-phrase singular queries missed FR 2026-24951 (ER27-520-001) and plural 'Large Loads' blocks without watched-docket fallback.",
+      "description": "Added plural and inflected large-load/co-located terms ('large loads', 'co-located', 'data centers', 'computational loads') to Federal Register API queries, Combined Notice parser, and pre-scorer after a blind Nov 15\u2013Dec 10 PJM historical replay benchmark revealed that exact-phrase singular queries missed FR 2026-24951 (ER27-520-001) and plural 'Large Loads' blocks without watched-docket fallback.",
       "previousWording": "Singular-only Federal Register search terms ('large load', 'co-location') missed FR 2026-24951 in blind replay."
     },
     {
@@ -82,7 +89,7 @@
       "date": "2026-12-11",
       "recordId": "ferc-er27-531-pjm-fast-energization",
       "changeType": "added",
-      "description": "Added PJM and PJM Transmission Owners' Nov 16, 2026 FPA Section 205 large-load filings (ER27-531-000, ER27-522-000, ER27-520-000) and Dec 4 tariff amendment (ER27-520-001) with Federal Register comment deadlines (Dec 28, 2026 and Jan 15, 2027), linked to EL26-67 and EL25-49, and reconciled the Dec 16 EL26-67 deadline against FERC's Sep 21 abeyance order (196 FERC ¶ 61,214 at P 5).",
+      "description": "Added PJM and PJM Transmission Owners' Nov 16, 2026 FPA Section 205 large-load filings (ER27-531-000, ER27-522-000, ER27-520-000) and Dec 4 tariff amendment (ER27-520-001) with Federal Register comment deadlines (Dec 28, 2026 and Jan 15, 2027), linked to EL26-67 and EL25-49, and reconciled the Dec 16 EL26-67 deadline against FERC's Sep 21 abeyance order (196 FERC \u00b6 61,214 at P 5).",
       "previousWording": "EL26-67 listed as 'Responses pending (PJM answers due 2026-12-16)' without successor Section 205 filings ER27-531, ER27-522, and ER27-520."
     },
     {
@@ -96,7 +103,7 @@
       "date": "2026-12-11",
       "recordId": "evt-2026-11-25-polymarket-ornn-curve-live",
       "changeType": "corrected",
-      "description": "Distinguished Polymarket US (QCX LLC) Aug 20, 2026 self-certified $1.00 binary event contracts (ptc08202618957; H100 SXM, H200, A100 SXM4, RTX 5090, B200 & OTPI — omitting B300) from CME/NYMEX & ICE linear monthly futures and from the Nov 25 polymarket.com/tech/compute forward-curve display (which includes B300 on the international platform). Added Instrument Type, Contract Unit, and Pathway columns to the Venue Board.",
+      "description": "Distinguished Polymarket US (QCX LLC) Aug 20, 2026 self-certified $1.00 binary event contracts (ptc08202618957; H100 SXM, H200, A100 SXM4, RTX 5090, B200 & OTPI \u2014 omitting B300) from CME/NYMEX & ICE linear monthly futures and from the Nov 25 polymarket.com/tech/compute forward-curve display (which includes B300 on the international platform). Added Instrument Type, Contract Unit, and Pathway columns to the Venue Board.",
       "previousWording": "Polymarket US (QCX LLC) went live with H100, B200, and B300 curve markets on Nov 25, 2026 following Aug 2026 self-certification."
     },
     {

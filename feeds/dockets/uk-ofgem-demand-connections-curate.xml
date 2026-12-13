@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — Ofgem Demand Connections Reform (Curate / DCCF)</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/uk-ofgem-demand-connections-curate</link>
+    <description>Ofgem Demand Connections Reform — Proposed Data Centre Commitment Fee &amp; Queue Milestones (Curate)</description>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 13 Dec 2026 16:07:47 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/uk-ofgem-demand-connections-curate.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Ofgem] Ofgem Data Centre Queue Analysis Maps 75.8 GW Across 373 GB Projects (Only 8.2 GW by 2030; 8 In Construction)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-07-ofgem-dc-queue-analysis</link>
+      <guid isPermaLink="false">evt-2026-12-07-ofgem-dc-queue-analysis</guid>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Dec 7, 2026, Ofgem published its Data Centre Queue Analysis (drawing on Sep 2026 NESO transmission data, Oct 2026 ENA/DNO distribution data, and NESO's Mar 2026 IRN) alongside 145 stakeholder responses to the Curate consultation. The identified GB data-centre queue totals 75.8 GW across 373 projects: 58.3 GW (77%, 171 projects; median 299 MW; 38 projects &gt;=500 MW totaling ~29 GW) on transmission and 17.5 GW (23%, 202 projects; median 55 MW) on distribution. Only 8.2 GW is scheduled to connect in Phase 1 (by 2030), while ~65 GW extends across 2031-2042 (peaking in 2037 at 20.9 GW). Only 8 projects (1.7 GW / 3% of transmission capacity) report being in construction, while powered land developers and independent landowners represent 191 projects (51% of projects and ~50% of capacity).
+
+Key Takeaways:
+- Queue scale vs. near-term deliverability: 75.8 GW across 373 GB projects (58.3 GW transmission / 17.5 GW distribution), but only 8.2 GW (5.7 GW T + 2.4 GW D) is scheduled to connect by 2030 and just 8 projects report being in construction.
+- Concentration &amp; developer mix: 38 transmission projects &gt;=500 MW account for ~29 GW (50% of transmission demand); powered land developers and independent landowners hold 191 projects (~50% of combined queue capacity), vs. 11 direct hyperscaler transmission applications.
+- Explicitly pre-Curate snapshot: Ofgem notes the figures reflect queue status prior to its pending Curate decision on commitment fees and milestones.
+
+Why It Matters: Quantifies the gap between headline GB data-centre connection requests (75.8 GW) and near-term buildable supply (8.2 GW by 2030; 1.7 GW in transmission construction), anchoring Ofgem's pending decision on whether to impose forfeitable commitment fees and offtaker milestones across the queue.
+
+Status: Automated summary
+Source (Ofgem Data Centre Queue Analysis (Dec 7, 2026 PDF)): https://www.ofgem.gov.uk/sites/default/files/2026-12/Queue-analysis-publication.pdf
+Also reported by: Ofgem Transparency Publication: https://www.ofgem.gov.uk/transparency-document/demand-connections-data-centre-queue-analysis
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Ofgem] Ofgem Consults on £237.5k-£712.5k/MW Data Centre Commitment Fee &amp; Queue Milestones (Curate)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-07-29-ofgem-curate-dccf-consultation</link>
+      <guid isPermaLink="false">evt-2026-07-29-ofgem-curate-dccf-consultation</guid>
+      <pubDate>Wed, 29 Jul 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Jul 29, 2026, Ofgem published its 87-page Curate consultation proposing two binding reforms for Great Britain's electricity demand queue (after contracted demand jumped from 41 GW in Nov 2024 to 125 GW in Jun 2025, including ~73 GW of data centres vs. 45 GW GB peak demand). First, Option 1A proposes a Data Centre Commitment Fee (DCCF) of 2.5%-7.5% of a £9.5M/MW benchmark (£237,500-£712,500/MW, or £23.8M-£71.3M for 100 MW) for &gt;=40 MW sites (transmission or distribution triggering a TEA), 100% secured from Gate 2 acceptance via CUSC Section 15 instruments (bank LOC, cash, or qualified parent bond) and forfeited upon termination or capacity reduction. Second, &gt;=10 MW sites face new queue milestones (M0.5.Dc, M2.Dc, M6.Dc) requiring technical design certification, BBB-/Baa3 financial capability or credit support, and a binding &gt;=20% / 1-year compute offtaker contract on the lease/sale pathway.
+
+Key Takeaways:
+- DCCF scale (pp. 6, 24-29): £237.5k-£712.5k/MW (2.5%-7.5% of £9.5M/MW capex benchmark) — explicitly benchmarked by Ofgem (p. 27) against Texas ($50k/MW), Georgia ($70k/MW), and Spain (€40k/MW) — with 20-170 bps unlevered IRR drag if posted in cash.
+- Queue milestones &gt;=10 MW (pp. 47-66): M0.5.Dc (6 mo: pathway &amp; MoU/HoT), M2.Dc (long-lead switchgear/transformers), and M6.Dc (EN 50600/TIA-942/Uptime TCDD certification, BBB-/Baa3 rating or credit support, plus &gt;=20% / 1-yr binding compute offtake contract for Lease/Sale).
+- Runs alongside CUSC modification CMP417 (recommended unanimously by the CUSC Panel in Jul 2026 to align demand securities with generation User Commitment Methodology).
+
+Why It Matters: Proposes the highest per-MW upfront grid commitment fee tracked in the US or UK (£23.8M-£71.3M per 100 MW, forfeited on exit) alongside binding compute-offtaker and investment-grade credit milestones; final fee percentage and grandfathering rules await Ofgem's decision.
+
+Status: Automated summary
+Source (Ofgem Curate Consultation PDF (p. 6)): https://www.ofgem.gov.uk/sites/default/files/2026-07/Proposed-data-centre-connection-reforms-curate-consultation-document.pdf#page=6
+Also reported by: Ofgem Consultation Page: https://www.ofgem.gov.uk/consultation/proposed-data-centre-connection-reforms
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Ofgem] Ofgem Opens Demand Connections Reform Call for Input (Curate, Plan &amp; Connect Pillars)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-02-13-ofgem-demand-connections-cfi</link>
+      <guid isPermaLink="false">evt-2026-02-13-ofgem-demand-connections-cfi</guid>
+      <pubDate>Fri, 13 Feb 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Feb 13, 2026, Ofgem launched its Demand Connections Reform Call for Input (closed Mar 14, 2026; 120 responses; followed by a Jun 16 Connect Update) to address rapid growth in GB transmission and distribution demand applications led by data centres. The framework organized reform into three pillars: Curate (queue filtering via financial commitments and milestones), Plan (strategic network capacity planning), and Connect (faster, more flexible grid access).
+
+Key Takeaways:
+- Established Ofgem's three-pillar Demand Connections Reform framework (Curate, Plan, Connect) after GB contracted demand surged past peak system load.
+- Drew 120 stakeholder responses by Mar 14, 2026, directly shaping the Jul 29 Curate commitment-fee consultation and Jun 16 Connect Update.
+
+Why It Matters: Initiated Great Britain's shift from generation-only TMO4+ reforms to dedicated demand-side queue curation for large data-centre loads, laying the groundwork for the Jul 29 DCCF proposal.
+
+Status: Automated summary
+Source (Ofgem Call for Input): https://www.ofgem.gov.uk/call-for-input/demand-connections-reform
+Also reported by: Ofgem Connect Update (Jun 16, 2026): https://www.ofgem.gov.uk/policy/connect-update-demand-connections-reform
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

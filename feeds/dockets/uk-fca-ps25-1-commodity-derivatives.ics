@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:RegWatch — FCA PS25/1 (MAR 10 Commodity Derivatives)
+BEGIN:VEVENT
+UID:dl-2026-07-06-uk-fca-ps25-1-effective@compute-power-regwatch
+DTSTAMP:20261213T160747Z
+DTSTART;VALUE=DATE:20260706
+DTEND;VALUE=DATE:20260707
+SUMMARY:[FCA] FCA PS25/1 commodity derivatives framework (MAR 10) came into
+  force
+DESCRIPTION:Certainty: hard. Reformed UK commodity derivatives regime under
+  MAR 10 took effect Jul 6\, 2026\, transferring first-line position-limit 
+ governance to UK Recognised Investment Exchanges. Source: https://www.fca.
+ org.uk/publications/policy-statements/ps25-1-reforming-commodity-derivativ
+ es-regulatory-framework
+URL:https://www.fca.org.uk/publications/policy-statements/ps25-1-reforming-
+ commodity-derivatives-regulatory-framework
+END:VEVENT
+END:VCALENDAR

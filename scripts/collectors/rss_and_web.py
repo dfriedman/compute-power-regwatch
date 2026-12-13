@@ -194,6 +194,7 @@ def parse_scoped_html_list(html: str, source_cfg: dict[str, Any]) -> list[RawCan
                     source_name=source_cfg.get("sourceName", source_cfg["id"]),
                     hint_sector=source_cfg.get("hintSector", "power"),
                     document_type="Agency Notice",
+                    region=source_cfg.get("region", "US"),
                 )
             )
             if len(results) >= 40:
@@ -244,6 +245,7 @@ def parse_rss_candidates(
                 document_type=doc_type,
                 is_secondary_news=is_secondary,
                 evidence_depth=ev_depth,
+                region=source_cfg.get("region", "US"),
             )
         )
     return results
@@ -459,7 +461,11 @@ def collect_news_monitor(source_cfg: dict[str, Any], since_days: int = 7) -> tup
 
     for q_cfg in source_cfg.get("queries", []):
         encoded_q = urllib.parse.quote_plus(f"{q_cfg['query']} {when_clause}")
-        feed_url = f"https://news.google.com/rss/search?q={encoded_q}&hl=en-US&gl=US&ceid=US:en"
+        q_region = q_cfg.get("region", "US")
+        if q_region == "UK":
+            feed_url = f"https://news.google.com/rss/search?q={encoded_q}&hl=en-GB&gl=GB&ceid=GB:en"
+        else:
+            feed_url = f"https://news.google.com/rss/search?q={encoded_q}&hl=en-US&gl=US&ceid=US:en"
         try:
             xml_text = http_get_text(feed_url)
             entries = parse_rss_or_atom(xml_text)
@@ -487,6 +493,7 @@ def collect_news_monitor(source_cfg: dict[str, Any], since_days: int = 7) -> tup
                     document_type="News Coverage",
                     is_secondary_news=True,
                     evidence_depth=ev_depth,
+                    region=q_region,
                 )
             )
     return all_results, query_errors

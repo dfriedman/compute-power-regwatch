@@ -218,8 +218,16 @@ export const PULSE_BUCKETS = [
     label: "State PUCs",
     sub: "VA, OH, GA, PA, IN tariffs",
     matchEvent: (ev) => matchesAgencyOrMarket(ev, "market:state-pucs"),
-    filterPatch: { sector: "all", agency: "market:state-pucs" },
+    filterPatch: { region: "all", sector: "all", agency: "market:state-pucs" },
     isActive: (f) => f.agency === "market:state-pucs",
+  },
+  {
+    id: "uk",
+    label: "United Kingdom (All)",
+    sub: "Ofgem, NESO, DSIT, DESNZ & FCA",
+    matchEvent: (ev) => String(ev.region || "US").toUpperCase() === "UK",
+    filterPatch: { region: "UK", sector: "all", agency: "all" },
+    isActive: (f) => String(f.region || "").toUpperCase() === "UK",
   },
 ];
 
@@ -254,7 +262,7 @@ export function renderBriefingBand(container, {
 
       const top = el("div");
       const meta = el("div", "signal-meta");
-      meta.appendChild(el("span", "signal-agency", ev.agency));
+      meta.appendChild(el("span", "signal-agency", ev.region === "UK" ? `UK · ${ev.agency}` : ev.agency));
       meta.appendChild(el("span", info.urgent ? "signal-tag signal-tag-urgent" : "signal-tag", info.tag));
       top.appendChild(meta);
 

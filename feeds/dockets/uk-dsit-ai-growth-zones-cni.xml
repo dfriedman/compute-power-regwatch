@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — UK AI Growth Zones &amp; CNI Designation</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/uk-dsit-ai-growth-zones-cni</link>
+    <description>UK AI Growth Zones Policy Package &amp; Critical National Infrastructure (CNI) Designation</description>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 13 Dec 2026 16:07:47 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/uk-dsit-ai-growth-zones-cni.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[DSIT] UK DSIT Opens Consultation on Draft National Policy Statement for Data Centres (Closes Jan 8, 2027) &amp; Publishes Data Centre Covenant</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-28-dsit-draft-nps-data-centres</link>
+      <guid isPermaLink="false">evt-2026-10-28-dsit-draft-nps-data-centres</guid>
+      <pubDate>Wed, 28 Oct 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Oct 28, 2026, the UK Department for Science, Innovation and Technology (DSIT) opened public consultation on the Draft National Policy Statement (NPS) for Data Centres alongside publishing the UK Data Centre Covenant. The draft NPS provides the statutory planning framework for major data centres directed into England's Nationally Significant Infrastructure Project (NSIP) consenting regime by the Secretary of State. Consultation closes Jan 8, 2027 at 23:59 GMT.
+
+Key Takeaways:
+- Formalizes the NSIP consenting framework in England for directed major data centres, setting assessment rules for Planning Inspectorate examinations and Development Consent Orders.
+- Published alongside the UK Data Centre Covenant establishing sector commitments on infrastructure resilience and coordination.
+- Public consultation closes Jan 8, 2027 at 23:59 GMT (Europe/London) before final parliamentary designation.
+
+Why It Matters: Establishes a central-government consenting track in England for large AI campuses ahead of the Jan 8, 2027 consultation cutoff, though final designation and grid-connection alignment with Ofgem/NESO remain unresolved.
+
+Status: Automated summary
+Source (GOV.UK (DSIT Draft NPS Consultation)): https://www.gov.uk/government/consultations/draft-national-policy-statement-for-data-centres
+Also reported by: GOV.UK Data Centre Covenant: https://www.gov.uk/government/publications/data-centre-covenant
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[DSIT] UK DSIT Publishes Delivering AI Growth Zones Policy Package</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-11-13-dsit-delivering-ai-growth-zones</link>
+      <guid isPermaLink="false">evt-2025-11-13-dsit-delivering-ai-growth-zones</guid>
+      <pubDate>Thu, 13 Nov 2025 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Nov 13, 2025, DSIT published Delivering AI Growth Zones, detailing the UK Government's package to accelerate AI data-centre deployment through designated AI Growth Zones combining planning reform, energy-system readiness initiatives with DESNZ/NESO, and regional investor support — building on the Sep 2024 Critical National Infrastructure designation for UK data centres.
+
+Key Takeaways:
+- Sets out the UK's site-level AI Growth Zone model coordinating planning acceleration and energy-network readiness for hyperscale AI campuses.
+- Paired with the AI Energy Council and subsequent Oct 2026 Draft National Policy Statement for Data Centres.
+
+Why It Matters: Establishes the UK Government's geographic targeting policy for priority AI compute clusters, though specific zone-level grid priority depends on alignment with Ofgem and NESO connections reform.
+
+Status: Automated summary
+Source (GOV.UK (DSIT)): https://www.gov.uk/government/publications/delivering-ai-growth-zones
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

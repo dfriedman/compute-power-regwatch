@@ -235,18 +235,30 @@ async function runDesktopAudit(browser) {
       assert.ok(timedMeetings >= 1, `Expected >= 1 timed 10:00 a.m. ET stakeholder meeting, found ${timedMeetings}`);
       const timedWatches = await page.locator("#view-container .deadline-countdown", { hasText: "Watch after 4:00 p.m. ET" }).count();
       assert.ok(timedWatches >= 1, `Expected >= 1 timed publication watch (PJM BRA), found ${timedWatches}`);
+      const ukTimedCutoffs = await page.locator("#view-container .deadline-countdown", { hasText: "11:59 p.m. GMT cutoff" }).count();
+      assert.ok(ukTimedCutoffs >= 1, `Expected >= 1 timed UK 11:59 p.m. GMT cutoff, found ${ukTimedCutoffs}`);
     }
     if (view === "exposure") {
       assert.ok(await page.isVisible("#exposure-matrix-section"), "Expected standalone Exposure Matrix on #exposure");
       assert.ok(await page.isVisible(".risk-taxonomy-strip"), "Expected Post-Hedge Risk Taxonomy Key on #exposure");
       const allRows = await page.locator("#exposure-matrix-section tbody tr").count();
-      assert.equal(allRows, 8, `Expected 8 Exposure Matrix rows under All Exposures, found ${allRows}`);
+      assert.equal(allRows, 10, `Expected 10 Exposure Matrix rows under All Exposures (8 US + 2 UK), found ${allRows}`);
       const expTableOverflow = await page.evaluate(() => {
         const wrap = document.querySelector("#exposure-matrix-section .table-wrap");
         const tbl = document.querySelector("#exposure-matrix-section .exposure-table");
         return tbl && wrap ? tbl.scrollWidth - wrap.clientWidth : 999;
       });
       assert.ok(expTableOverflow <= 2, `Exposure table overflowed wrapper by ${expTableOverflow}px on desktop`);
+
+      // Test Region filter pills on Exposure Matrix (UK / US / All Regions)
+      await page.click('#exposure-matrix-section .region-pill-btn[data-region-id="UK"]');
+      assert.equal(await page.evaluate(() => window.location.hash), "#exposure?region=uk");
+      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 2, "Expected 2 UK Exposure Matrix rows");
+      await page.click('#exposure-matrix-section .region-pill-btn[data-region-id="US"]');
+      assert.equal(await page.evaluate(() => window.location.hash), "#exposure?region=us");
+      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 8, "Expected 8 US Exposure Matrix rows");
+      await page.click('#exposure-matrix-section .region-pill-btn[data-region-id="all"]');
+      assert.equal(await page.evaluate(() => window.location.hash), "#exposure");
 
       for (const [lensId, expectedKicker] of [
         ["lender", "Lender lens:"],
@@ -267,7 +279,7 @@ async function runDesktopAudit(browser) {
       }
       await page.click('.exposure-lens-btn[data-lens-id="all"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure");
-      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 8, "Expected All Exposures to restore 8 rows");
+      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 10, "Expected All Exposures to restore 10 rows");
       await runAxeCheck(page, "Desktop #exposure Matrix");
     }
     if (view === "matrix") {
@@ -284,6 +296,13 @@ async function runDesktopAudit(browser) {
       assert.ok(await page.locator("#venue-board-section .venue-detail-row").first().isVisible(), "Venue detail drawer should expand on click");
       await runAxeCheck(page, "Desktop #matrix Venues & Tariffs");
       await firstVenueBtn.click();
+
+      // Verify UK region filter on Power Tariff Board
+      await page.click('.matrix-region-bar .region-pill-btn[data-region-id="UK"]');
+      assert.equal(await page.evaluate(() => window.location.hash), "#matrix?region=uk");
+      assert.equal(await page.locator(".matrix-region-bar + .table-wrap tbody tr").count(), 1, "Expected 1 Great Britain (UK) tariff row");
+      await page.click('.matrix-region-bar .region-pill-btn[data-region-id="all"]');
+      assert.equal(await page.evaluate(() => window.location.hash), "#matrix");
     }
     if (view === "about") {
       const roleCardsCount = await page.locator("#role-playbooks-section .role-playbook-card").count();
@@ -297,7 +316,15 @@ async function runDesktopAudit(browser) {
       await page.click('.nav-tab[data-view="about"]');
 
       const aboutPulseCount = await page.locator("#activity-pulse-panel .pulse-card").count();
-      assert.equal(aboutPulseCount, 5, `Expected 5 Activity Pulse bars on #about, found ${aboutPulseCount}`);
+      assert.equal(aboutPulseCount, 6, `Expected 6 Activity Pulse bars on #about (5 US + 1 UK), found ${aboutPulseCount}`);
+      await page.click('#activity-pulse-panel .pulse-card[data-pulse-id="uk"]');
+      assert.equal(await page.inputValue("#region-select"), "UK", "Clicking UK Pulse should set #region-select to UK");
+      assert.equal(await page.evaluate(() => window.location.hash), "#feed?region=uk");
+      const ukWireCount = await page.locator("#view-container .card").count();
+      assert.ok(ukWireCount >= 7, `Expected >= 7 UK cards on #feed?region=uk, got ${ukWireCount}`);
+      await page.click("#reset-filters-btn");
+      await page.click('.nav-tab[data-view="about"]');
+
       await page.click('#activity-pulse-panel .pulse-card[data-pulse-id="pjm"]');
       assert.equal(await page.inputValue("#agency-select"), "market:pjm", "Clicking PJM Pulse should set affected-market filter market:pjm");
       const pjmWireCount = await page.locator("#view-container .card").count();

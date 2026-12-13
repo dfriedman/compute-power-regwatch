@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:RegWatch — Ofgem Demand Connections Reform (Curate / DCCF)
+BEGIN:VEVENT
+UID:dl-2026-09-17-uk-ofgem-curate-consultation-closed@compute-power-regwatc
+ h
+DTSTAMP:20261213T160747Z
+DTSTART;VALUE=DATE:20260917
+DTEND;VALUE=DATE:20260918
+SUMMARY:[Ofgem] Consultation closed on Ofgem Proposed Data Centre Connectio
+ n Reforms (Curate / DCCF)
+DESCRIPTION:Certainty: hard. Ofgem's Curate consultation on the proposed £
+ 237.5k-£712.5k/MW Data Centre Commitment Fee and >=10 MW queue milestones
+  closed with 145 responses (published alongside the Dec 7 queue analysis\;
+  awaiting final decision). Source: https://www.ofgem.gov.uk/consultation/p
+ roposed-data-centre-connection-reforms
+URL:https://www.ofgem.gov.uk/consultation/proposed-data-centre-connection-r
+ eforms
+END:VEVENT
+END:VCALENDAR

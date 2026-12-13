@@ -26,7 +26,10 @@
       "self-certification",
       "designated contract market",
       "perpetual futures",
-      "benchmark"
+      "benchmark",
+      "ps25/1",
+      "mar 10",
+      "commodity derivatives"
     ],
     "power": [
       "co-location",
@@ -92,7 +95,23 @@
       "resource adequacy",
       "sb 6",
       "senate bill 6",
-      "baaja"
+      "baaja",
+      "data centre",
+      "data centres",
+      "ofgem",
+      "neso",
+      "tmo4+",
+      "cmp434",
+      "cmp435",
+      "cmp417",
+      "data centre commitment fee",
+      "dccf",
+      "curate",
+      "ai growth zone",
+      "ai growth zones",
+      "national policy statement for data centres",
+      "demand connections reform",
+      "gate 2"
     ],
     "excludePatterns": [
       "combined notice of filings",
@@ -317,6 +336,64 @@
       "description": "Official ISO New England news feed covering grid reliability, capacity markets, and large-load forecasts."
     },
     {
+      "id": "gov-uk-desnz-dsit",
+      "type": "gov_uk",
+      "enabled": true,
+      "region": "UK",
+      "agency": "DSIT",
+      "jurisdiction": "United Kingdom",
+      "hintSector": "power",
+      "sourceName": "GOV.UK Official API",
+      "description": "Official GOV.UK Search JSON API covering DSIT & DESNZ publications and consultations on UK data centres, NSIP planning, AI Growth Zones, and grid connections.",
+      "queries": [
+        {
+          "id": "gov-uk-data-centres",
+          "agency": "DSIT",
+          "jurisdiction": "United Kingdom",
+          "hintSector": "power",
+          "organisations": [
+            "department-for-science-innovation-and-technology",
+            "department-for-energy-security-and-net-zero"
+          ],
+          "query": "\"data centre\" OR \"data centres\" OR \"AI Growth Zone\" OR \"AI Energy Council\""
+        },
+        {
+          "id": "gov-uk-grid-connections",
+          "agency": "DESNZ",
+          "jurisdiction": "United Kingdom",
+          "hintSector": "power",
+          "organisations": [
+            "department-for-energy-security-and-net-zero"
+          ],
+          "query": "\"connections reform\" OR \"demand connections\" OR \"NESO\" \"data centre\""
+        }
+      ]
+    },
+    {
+      "id": "fca-news-rss",
+      "type": "rss",
+      "enabled": true,
+      "region": "UK",
+      "agency": "FCA",
+      "jurisdiction": "United Kingdom",
+      "hintSector": "compute",
+      "url": "https://www.fca.org.uk/news/rss.xml",
+      "sourceName": "FCA News RSS",
+      "description": "Official UK Financial Conduct Authority news feed covering commodity derivatives, UK trading venues, and MAR 10 market-structure updates."
+    },
+    {
+      "id": "fca-publications-rss",
+      "type": "rss",
+      "enabled": true,
+      "region": "UK",
+      "agency": "FCA",
+      "jurisdiction": "United Kingdom",
+      "hintSector": "compute",
+      "url": "https://www.fca.org.uk/publications/rss.xml",
+      "sourceName": "FCA Publications RSS",
+      "description": "Official UK Financial Conduct Authority policy statements, consultations, and market-structure publications."
+    },
+    {
       "id": "utility-dive-rss",
       "type": "rss",
       "enabled": true,
@@ -424,6 +501,13 @@
           "jurisdiction": "US State / RTO",
           "hintSector": "power",
           "query": "(MISO OR SPP OR CAISO OR NYISO OR \"ISO-NE\" OR PUC OR PSC) (\"large load\" OR \"data center\") (tariff OR interconnection OR curtailment OR \"minimum demand\" OR \"cost allocation\")"
+        },
+        {
+          "id": "uk-ofgem-neso-dsit-news",
+          "region": "UK",
+          "jurisdiction": "United Kingdom",
+          "hintSector": "power",
+          "query": "(Ofgem OR NESO OR DSIT OR DESNZ OR FCA) (\"data centre\" OR \"data centres\" OR \"demand connections\" OR \"commitment fee\" OR \"AI Growth Zone\" OR \"connections reform\" OR \"PS25/1\")"
         }
       ]
     }

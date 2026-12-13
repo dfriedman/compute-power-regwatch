@@ -2,6 +2,46 @@
   "schemaVersion": "2.0",
   "deadlines": [
     {
+      "id": "dl-2026-07-06-uk-fca-ps25-1-effective",
+      "docketId": "uk-fca-ps25-1-commodity-derivatives",
+      "title": "FCA PS25/1 commodity derivatives framework (MAR 10) came into force",
+      "date": "2026-07-06",
+      "firstSeen": "2026-12-13T16:00:00Z",
+      "dateCertainty": "hard",
+      "deadlineType": "Effective Date",
+      "region": "UK",
+      "agency": "FCA",
+      "sector": "compute",
+      "status": "passed",
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "notes": "Reformed UK commodity derivatives regime under MAR 10 took effect Jul 6, 2026, transferring first-line position-limit governance to UK Recognised Investment Exchanges.",
+      "sourceName": "FCA Policy Statement PS25/1",
+      "sourceUrl": "https://www.fca.org.uk/publications/policy-statements/ps25-1-reforming-commodity-derivatives-regulatory-framework",
+      "documentId": ""
+    },
+    {
+      "id": "dl-2026-09-17-uk-ofgem-curate-consultation-closed",
+      "docketId": "uk-ofgem-demand-connections-curate",
+      "title": "Consultation closed on Ofgem Proposed Data Centre Connection Reforms (Curate / DCCF)",
+      "date": "2026-09-17",
+      "firstSeen": "2026-12-13T16:00:00Z",
+      "dateCertainty": "hard",
+      "deadlineType": "Consultation Deadline",
+      "region": "UK",
+      "agency": "Ofgem",
+      "sector": "power",
+      "status": "passed",
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "notes": "Ofgem's Curate consultation on the proposed £237.5k-£712.5k/MW Data Centre Commitment Fee and >=10 MW queue milestones closed with 145 responses (published alongside the Dec 7 queue analysis; awaiting final decision).",
+      "sourceName": "Ofgem Curate Consultation",
+      "sourceUrl": "https://www.ofgem.gov.uk/consultation/proposed-data-centre-connection-reforms",
+      "documentId": ""
+    },
+    {
       "id": "dl-2026-10-20-cftc-rfc-comments-closed",
       "docketId": "cftc-2026-compute-derivatives-rfc",
       "title": "Public Comment Deadline \u2014 CFTC Compute Derivatives RFC (91 FR 54259)",
@@ -18,7 +58,8 @@
       "notes": "60-day comment period closed for Docket No. CFTC-2026-1850.",
       "sourceName": "Federal Register",
       "sourceUrl": "https://www.federalregister.gov/d/2026-17163",
-      "documentId": "FR Doc 2026-17163"
+      "documentId": "FR Doc 2026-17163",
+      "region": "US"
     },
     {
       "id": "dl-2026-12-15-pjm-2029-30-bra-closes",
@@ -37,7 +78,8 @@
       "notes": "Bidding window for the June 2029 to May 2030 Delivery Year Base Residual Auction closes Dec 15, 2026.",
       "sourceName": "PJM Inside Lines",
       "sourceUrl": "https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/",
-      "documentId": ""
+      "documentId": "",
+      "region": "US"
     },
     {
       "id": "dl-2026-12-16-ferc-el26-67-pjm-answers",
@@ -56,7 +98,8 @@
       "notes": "Under FERC's Aug 14 abeyance / Sep 21 order (196 FERC \u00b6 61,214 at P 5), PJM and PJM TOs' timely Nov 16 FPA \u00a7205 filings (ER27-531, ER27-522, ER27-520) suspended filing respondents' show-cause response obligations while holding EL26-67 in abeyance; Dec 16 remains operative only for any non-suspended show-cause answers.",
       "sourceName": "FERC Order EL26-67-001 (PJM)",
       "sourceUrl": "https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-el26-67-001.pdf",
-      "documentId": ""
+      "documentId": "",
+      "region": "US"
     },
     {
       "id": "dl-2026-12-17-ferc-rd27-3-nerc-clo-comments",
@@ -76,7 +119,7 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "notes": "Public comments due 5:00 p.m. ET Dec 17, 2026 on NERC's Nov 17 petition in Docket No. RD27-3-000 (Accession 20261117-5143) for expedited approval of CLO-001-1, CLO-002-1, CLO-003-1, FAC-001-5, and FAC-002-5.",
-      "sourceName": "Federal Register (FR Doc. 2026-23672 — Nov 17 filing)",
+      "sourceName": "Federal Register (FR Doc. 2026-23672 \u2014 Nov 17 filing)",
       "sourceUrl": "https://www.federalregister.gov/documents/2026/11/20/2026-23672/combined-notice-of-filings-1",
       "documentId": "20261117-5143",
       "companionLinks": [
@@ -84,7 +127,8 @@
           "url": "https://www.ferc.gov/media/e-1-rd26-7-000",
           "label": "FERC Jul 16 RD26-7 Order (Dec 31 mandate)"
         }
-      ]
+      ],
+      "region": "US"
     },
     {
       "id": "dl-2026-12-17-puct-open-meeting-audit",
@@ -106,7 +150,8 @@
       "notes": "ERCOT will present its Dec 10 Data Center Impact Report and Batch Zero Audit (180.1 GW qualified; 24.5 GW already initially energized; 155.6 GW verified; 107.3 GW requiring further study and allocation, with study work resuming in January 2027) at the Dec 17 PUCT open meeting.",
       "sourceName": "ERCOT News Release",
       "sourceUrl": "https://www.ercot.com/news/release/12102026-ercot-publishes-data",
-      "documentId": ""
+      "documentId": "",
+      "region": "US"
     },
     {
       "id": "dl-2026-12-22-pjm-2029-30-bra-results",
@@ -128,7 +173,8 @@
       "notes": "Watch for results after 4:00 p.m. ET on Dec 22, 2026 (calendar reminder; PJM posts clearing prices and capacity procurement results for the 2029/30 Delivery Year BRA after 4:00 p.m. ET, not at a fixed filing cutoff).",
       "sourceName": "PJM Inside Lines",
       "sourceUrl": "https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/",
-      "documentId": ""
+      "documentId": "",
+      "region": "US"
     },
     {
       "id": "dl-2026-12-28-ferc-er27-520-001-comments",
@@ -150,7 +196,8 @@
       "notes": "Public comments due 5:00 p.m. ET Dec 28, 2026 on PECO Energy / PJM Transmission Owners' Dec 4 tariff amendment in Docket No. ER27-520-001 (Accession 20261204-5136; distinct from initial Nov 16 filing ER27-520-000).",
       "sourceName": "Federal Register (FR Doc. 2026-24951)",
       "sourceUrl": "https://www.federalregister.gov/documents/2026/12/09/2026-24951/combined-notice-of-filings-1",
-      "documentId": "20261204-5136"
+      "documentId": "20261204-5136",
+      "region": "US"
     },
     {
       "id": "dl-2026-12-31-nerc-registry-criteria-filing",
@@ -168,7 +215,7 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "notes": "Satisfied early on Nov 17, 2026: NERC filed its registration petition (Oct 21) and foundational CLO reliability standards package in Docket No. RD27-3-000 ahead of FERC's Dec 31 deadline.",
-      "sourceName": "Federal Register (FR Doc. 2026-23672 — Nov 17 filing)",
+      "sourceName": "Federal Register (FR Doc. 2026-23672 \u2014 Nov 17 filing)",
       "sourceUrl": "https://www.federalregister.gov/documents/2026/11/20/2026-23672/combined-notice-of-filings-1",
       "documentId": "20261117-5143",
       "companionLinks": [
@@ -176,7 +223,8 @@
           "url": "https://www.ferc.gov/media/e-1-rd26-7-000",
           "label": "FERC Jul 16 RD26-7 Order (Dec 31 mandate)"
         }
-      ]
+      ],
+      "region": "US"
     },
     {
       "id": "dl-2027-01-01-va-gs5-effective",
@@ -193,7 +241,7 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "notes": "Rate Schedule GS-5 (>=25 MW & >=75% load factor) and Section XXVII High Load Terms (all >=25 MW customers: 14-yr contracts, 85% T&D / 60% generation minimums, $1.5M/MVA collateral with 70% BBB-/Baa3 or parental-guaranty exemption, MAC trigger, and exit fee) take effect under PUR-2025-00058.",
-      "sourceName": "VA SCC Tariff — Sec. XXVII Collateral (PDF p. 4)",
+      "sourceName": "VA SCC Tariff \u2014 Sec. XXVII Collateral (PDF p. 4)",
       "sourceUrl": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4",
       "documentId": "261030057",
       "companionLinks": [
@@ -201,7 +249,8 @@
           "url": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=164",
           "label": "Schedule GS-5 (PDF p. 164)"
         }
-      ]
+      ],
+      "region": "US"
     },
     {
       "id": "dl-2027-01-07-puco-curtailment-stakeholder",
@@ -223,7 +272,8 @@
       "notes": "Stakeholder meeting at 10:00 a.m. ET in Columbus in PUCO Commission-Ordered Investigation 26-1227-EL-COI (exploratory inquiry; imposes no curtailment requirement).",
       "sourceName": "PUCO Bulletin",
       "sourceUrl": "https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c",
-      "documentId": ""
+      "documentId": "",
+      "region": "US"
     },
     {
       "id": "dl-2027-01-08-cftc-nymex-review-ends",
@@ -242,6 +292,30 @@
       "notes": "Voluntary Regulation 40.3 review extension for NYMEX Submission 26-370 (Silicon Data H100 & B200 GPU rental index futures); terminates early upon self-certification, approval, listing of a comparable contract, or mutual agreement to a shorter review period.",
       "sourceName": "CFTC Voluntary Extension Letter",
       "sourceUrl": "https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf",
+      "documentId": "",
+      "region": "US"
+    },
+    {
+      "id": "dl-2027-01-08-uk-dsit-nps-data-centres-closes",
+      "docketId": "uk-dsit-nps-data-centres-nsip",
+      "title": "UK consultation closes on Draft National Policy Statement for Data Centres (NSIP)",
+      "date": "2027-01-08",
+      "cutoffTime": "23:59",
+      "cutoffTimezone": "Europe/London",
+      "cutoffKind": "filing_cutoff",
+      "firstSeen": "2026-12-13T16:00:00Z",
+      "dateCertainty": "hard",
+      "deadlineType": "Consultation Deadline",
+      "region": "UK",
+      "agency": "DSIT",
+      "sector": "power",
+      "status": "upcoming",
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "notes": "Public consultation closes at 11:59 p.m. GMT (Europe/London) on Jan 8, 2027 for DSIT's Draft National Policy Statement governing major data centres directed into England's NSIP consenting regime.",
+      "sourceName": "GOV.UK (DSIT Consultation)",
+      "sourceUrl": "https://www.gov.uk/government/consultations/draft-national-policy-statement-for-data-centres",
       "documentId": ""
     },
     {
@@ -264,7 +338,8 @@
       "notes": "Public comments due 5:00 p.m. ET Jan 15, 2027 on PJM's Nov 16 Section 205 filing in Docket No. ER27-531-000 (Accession 20261116-5340) proposing Fast Energization and new large-load transmission services in response to EL26-67 and EL25-49.",
       "sourceName": "Federal Register (FR Doc. 2026-23765)",
       "sourceUrl": "https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1",
-      "documentId": "20261116-5340"
+      "documentId": "20261116-5340",
+      "region": "US"
     },
     {
       "id": "dl-2027-02-28-pjm-backstop-effective",
@@ -283,7 +358,8 @@
       "notes": "Effective date set by FERC's Sep 29, 2026 order accepting and suspending ER26-3380 alongside EL26-108.",
       "sourceName": "FERC Order (ER26-3380-000)",
       "sourceUrl": "https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929-er26-3380-000.pdf",
-      "documentId": ""
+      "documentId": "",
+      "region": "US"
     },
     {
       "id": "dl-2029-06-01-pjm-colocation-impl",
@@ -302,7 +378,8 @@
       "notes": "PJM proposed implementation date under FERC Docket No. EL25-49.",
       "sourceName": "Willkie",
       "sourceUrl": "https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates",
-      "documentId": ""
+      "documentId": "",
+      "region": "US"
     }
   ]
 }

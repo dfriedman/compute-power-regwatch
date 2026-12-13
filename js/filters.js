@@ -47,6 +47,12 @@ export function matchesSearch(haystackParts, query) {
   return q.split(/\s+/).every((token) => combined.includes(token));
 }
 
+export function matchesRegion(record, filterRegion) {
+  if (!filterRegion || filterRegion === "all") return true;
+  const recRegion = String((record && record.region) || "US").toUpperCase();
+  return recRegion === String(filterRegion).toUpperCase();
+}
+
 /**
  * Supports both issuing-agency filtering (e.g. "PJM", "FERC") and affected-market groups
  * (e.g. "market:pjm" returns PJM + FERC/state proceedings affecting PJM).
@@ -57,6 +63,12 @@ export function matchesAgencyOrMarket(record, filterAgency) {
   const jur = (record.jurisdiction || "").toLowerCase();
   const tags = Array.isArray(record.tags) ? record.tags.map((t) => String(t).toLowerCase()) : [];
 
+  if (filterAgency === "market:uk") {
+    return (
+      ["Ofgem", "NESO", "DESNZ", "DSIT", "FCA"].includes(agency) ||
+      String(record.region || "").toUpperCase() === "UK"
+    );
+  }
   if (filterAgency === "market:pjm") {
     return agency === "PJM" || jur.includes("pjm") || tags.includes("pjm");
   }
@@ -81,6 +93,7 @@ export function filterEvents(events, docketsById, filters, schema) {
     if (filters.onlyNew && filters.lastVisitIso && (!ev.firstSeen || ev.firstSeen <= filters.lastVisitIso)) {
       return false;
     }
+    if (!matchesRegion(ev, filters.region)) return false;
     if (filters.primaryOnly && !isPrimaryDocumentUrl(ev.sourceUrl, schema)) return false;
     if (filters.sector === "compute" && ev.sector !== "compute") return false;
     if (filters.sector === "power" && ev.sector !== "power") return false;
@@ -112,6 +125,7 @@ export function filterEvents(events, docketsById, filters, schema) {
 
 export function filterDockets(dockets, filters, schema) {
   return dockets.filter((d) => {
+    if (!matchesRegion(d, filters.region)) return false;
     if (filters.primaryOnly && !isPrimaryDocumentUrl(d.primaryUrl, schema)) return false;
     if (filters.sector === "compute" && d.sector !== "compute") return false;
     if (filters.sector === "power" && d.sector !== "power") return false;
@@ -142,6 +156,7 @@ export function filterDeadlines(deadlines, filters, schema) {
     if (filters.onlyNew && filters.lastVisitIso && (!dl.firstSeen || dl.firstSeen <= filters.lastVisitIso)) {
       return false;
     }
+    if (!matchesRegion(dl, filters.region)) return false;
     if (filters.primaryOnly && !isPrimaryDocumentUrl(dl.sourceUrl, schema)) return false;
     if (filters.sector === "compute" && dl.sector !== "compute") return false;
     if (filters.sector === "power" && dl.sector !== "power") return false;

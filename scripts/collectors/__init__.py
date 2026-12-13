@@ -42,6 +42,7 @@ class RawCandidate:
     comment_cutoff_kind: str = ""
     is_secondary_news: bool = False
     evidence_depth: str = "extracted_passage"
+    region: str = "US"
     extra: dict[str, Any] = field(default_factory=dict)
 
     def content_hash(self) -> str:

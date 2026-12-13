@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:RegWatch — UK Draft NPS for Data Centres (NSIP)
+BEGIN:VEVENT
+UID:dl-2027-01-08-uk-dsit-nps-data-centres-closes@compute-power-regwatch
+DTSTAMP:20261213T160747Z
+DTSTART:20270108T235900Z
+DTEND:20270109T002900Z
+SUMMARY:[DSIT] UK consultation closes on Draft National Policy Statement fo
+ r Data Centres (NSIP)
+DESCRIPTION:Certainty: hard. Filing cutoff: 23:59 Europe/London. Public con
+ sultation closes at 11:59 p.m. GMT (Europe/London) on Jan 8\, 2027 for DSI
+ T's Draft National Policy Statement governing major data centres directed 
+ into England's NSIP consenting regime. Source: https://www.gov.uk/governme
+ nt/consultations/draft-national-policy-statement-for-data-centres
+URL:https://www.gov.uk/government/consultations/draft-national-policy-state
+ ment-for-data-centres
+END:VEVENT
+END:VCALENDAR

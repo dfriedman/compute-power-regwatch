@@ -58,7 +58,7 @@ const SPOTLIGHT_STOPS = [
     requiresFeed: true,
     expandMobileFilters: true,
     title: "Single-row search & filters",
-    body: "Search by keyword or filter by Market (Compute, Power, Cross-Market Bridge), Agency, Impact, or Primary only to hide secondary news. Every filter updates the URL so you can bookmark or share any view.",
+    body: "Search by keyword or filter by Region (All, US, UK), Market (Compute, Power, Cross-Market Bridge), Agency, Impact, or Primary only to hide secondary news. Every filter updates the URL so you can bookmark or share any view.",
   },
   {
     id: "card",
@@ -122,7 +122,7 @@ function buildTourSteps() {
         : "Jump straight to what you track",
     body:
       ONBOARDING_CONFIG.goalPresetsPosition === "start"
-        ? "This tracker pairs US compute derivatives (CFTC) with the power-market rules shaping data-center supply (FERC, NERC, PJM, ERCOT, PUCs). Pick a shortcut below to jump right in, or click Start tour for a 60-second walkthrough."
+        ? "This tracker pairs US & UK compute derivatives (CFTC, FCA) with the power-market rules shaping data-center supply (FERC, NERC, PJM, ERCOT, US PUCs, Ofgem, NESO, DSIT). Pick a shortcut below to jump right in, or click Start tour for a 60-second walkthrough."
         : "You're all set. Pick one of these shortcuts to jump straight into a filtered view, or click Done to keep browsing.",
   };
 
@@ -240,7 +240,7 @@ export function initOnboarding({ onApplyPreset, onNavigateView, onEnsureFeedView
       el(
         "p",
         "guide-subtitle",
-        "Tracks US compute derivatives (CFTC) alongside the power-market rules shaping data-center supply (FERC, NERC, PJM, ERCOT, PUCs)."
+        "Tracks US & UK compute derivatives (CFTC, FCA) alongside the power-market rules shaping data-center supply (FERC, NERC, PJM, ERCOT, US PUCs, Ofgem, NESO, DSIT)."
       )
     );
 

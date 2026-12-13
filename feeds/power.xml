@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Compute &amp; Power RegWatch — Power Markets &amp; Large-Load Tariffs</title>
+    <title>Compute &amp; Power RegWatch — Power Markets &amp; Large-Load Tariffs (US + UK)</title>
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
-    <description>FERC, NERC, ERCOT, PJM, SPP, and state PUC proceedings on co-location, large-load interconnection, and data center tariffs.</description>
+    <description>US (FERC, NERC, ERCOT, PJM, SPP, state PUCs) and UK (Ofgem, NESO, DSIT/DESNZ) proceedings on co-location, large-load interconnection, and data center tariffs.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 13 Dec 2026 13:24:33 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 16:07:47 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/power.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[Other] ERCOT Batch Zero audit clears 180 GW of large load projects - Blockspace Media</title>
@@ -84,6 +84,27 @@ Why It Matters: It tracks the operational progress of ERCOT's Batch Zero large-l
 
 Status: Automated summary
 Source (RTO Insider (via Google News) [Secondary]): https://news.google.com/rss/articles/CBMifEFVX3lxTE1sU1hCTFZqYVp5d1pHOHpWVk9HbjlpTkNEWDQ0ZWdYMDBGaVM2azV6bFFlSTFRQzlpYWVCNEJMWTM1SEZNbU1xd3FsNkxEblg0bDc3LVlrWDY5LUdQNXQ4Q1o5X3dYWXFmby1ObENMSF9GcGZKdXB5OUdnZkE?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Ofgem] Ofgem Data Centre Queue Analysis Maps 75.8 GW Across 373 GB Projects (Only 8.2 GW by 2030; 8 In Construction)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-07-ofgem-dc-queue-analysis</link>
+      <guid isPermaLink="false">evt-2026-12-07-ofgem-dc-queue-analysis</guid>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Dec 7, 2026, Ofgem published its Data Centre Queue Analysis (drawing on Sep 2026 NESO transmission data, Oct 2026 ENA/DNO distribution data, and NESO's Mar 2026 IRN) alongside 145 stakeholder responses to the Curate consultation. The identified GB data-centre queue totals 75.8 GW across 373 projects: 58.3 GW (77%, 171 projects; median 299 MW; 38 projects &gt;=500 MW totaling ~29 GW) on transmission and 17.5 GW (23%, 202 projects; median 55 MW) on distribution. Only 8.2 GW is scheduled to connect in Phase 1 (by 2030), while ~65 GW extends across 2031-2042 (peaking in 2037 at 20.9 GW). Only 8 projects (1.7 GW / 3% of transmission capacity) report being in construction, while powered land developers and independent landowners represent 191 projects (51% of projects and ~50% of capacity).
+
+Key Takeaways:
+- Queue scale vs. near-term deliverability: 75.8 GW across 373 GB projects (58.3 GW transmission / 17.5 GW distribution), but only 8.2 GW (5.7 GW T + 2.4 GW D) is scheduled to connect by 2030 and just 8 projects report being in construction.
+- Concentration &amp; developer mix: 38 transmission projects &gt;=500 MW account for ~29 GW (50% of transmission demand); powered land developers and independent landowners hold 191 projects (~50% of combined queue capacity), vs. 11 direct hyperscaler transmission applications.
+- Explicitly pre-Curate snapshot: Ofgem notes the figures reflect queue status prior to its pending Curate decision on commitment fees and milestones.
+
+Why It Matters: Quantifies the gap between headline GB data-centre connection requests (75.8 GW) and near-term buildable supply (8.2 GW by 2030; 1.7 GW in transmission construction), anchoring Ofgem's pending decision on whether to impose forfeitable commitment fees and offtaker milestones across the queue.
+
+Status: Automated summary
+Source (Ofgem Data Centre Queue Analysis (Dec 7, 2026 PDF)): https://www.ofgem.gov.uk/sites/default/files/2026-12/Queue-analysis-publication.pdf
+Also reported by: Ofgem Transparency Publication: https://www.ofgem.gov.uk/transparency-document/demand-connections-data-centre-queue-analysis
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -203,6 +224,27 @@ Why It Matters: Introduces PJM-specific grid ride-through and reporting mandates
 Status: Automated summary
 Source (Federal Register (FR Doc. 2026-23765)): https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1
 Also reported by: PJM Notice of Nov 16 Filings (Nov 18, 2026): https://www.pjm.com/-/media/DotCom/documents/ferc/filings/2026/20261118-el26-67-000-el25-49-000-et-al-ad24-11-000-el25-20-000-er26-1479-000-er26-3537-000.pdf
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[DSIT] UK DSIT Opens Consultation on Draft National Policy Statement for Data Centres (Closes Jan 8, 2027) &amp; Publishes Data Centre Covenant</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-28-dsit-draft-nps-data-centres</link>
+      <guid isPermaLink="false">evt-2026-10-28-dsit-draft-nps-data-centres</guid>
+      <pubDate>Wed, 28 Oct 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Oct 28, 2026, the UK Department for Science, Innovation and Technology (DSIT) opened public consultation on the Draft National Policy Statement (NPS) for Data Centres alongside publishing the UK Data Centre Covenant. The draft NPS provides the statutory planning framework for major data centres directed into England's Nationally Significant Infrastructure Project (NSIP) consenting regime by the Secretary of State. Consultation closes Jan 8, 2027 at 23:59 GMT.
+
+Key Takeaways:
+- Formalizes the NSIP consenting framework in England for directed major data centres, setting assessment rules for Planning Inspectorate examinations and Development Consent Orders.
+- Published alongside the UK Data Centre Covenant establishing sector commitments on infrastructure resilience and coordination.
+- Public consultation closes Jan 8, 2027 at 23:59 GMT (Europe/London) before final parliamentary designation.
+
+Why It Matters: Establishes a central-government consenting track in England for large AI campuses ahead of the Jan 8, 2027 consultation cutoff, though final designation and grid-connection alignment with Ofgem/NESO remain unresolved.
+
+Status: Automated summary
+Source (GOV.UK (DSIT Draft NPS Consultation)): https://www.gov.uk/government/consultations/draft-national-policy-statement-for-data-centres
+Also reported by: GOV.UK Data Centre Covenant: https://www.gov.uk/government/publications/data-centre-covenant
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -401,6 +443,27 @@ Source (Virginia Mercury [Secondary]): https://virginiamercury.com/2026/08/05/sc
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[Ofgem] Ofgem Consults on £237.5k-£712.5k/MW Data Centre Commitment Fee &amp; Queue Milestones (Curate)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-07-29-ofgem-curate-dccf-consultation</link>
+      <guid isPermaLink="false">evt-2026-07-29-ofgem-curate-dccf-consultation</guid>
+      <pubDate>Wed, 29 Jul 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Jul 29, 2026, Ofgem published its 87-page Curate consultation proposing two binding reforms for Great Britain's electricity demand queue (after contracted demand jumped from 41 GW in Nov 2024 to 125 GW in Jun 2025, including ~73 GW of data centres vs. 45 GW GB peak demand). First, Option 1A proposes a Data Centre Commitment Fee (DCCF) of 2.5%-7.5% of a £9.5M/MW benchmark (£237,500-£712,500/MW, or £23.8M-£71.3M for 100 MW) for &gt;=40 MW sites (transmission or distribution triggering a TEA), 100% secured from Gate 2 acceptance via CUSC Section 15 instruments (bank LOC, cash, or qualified parent bond) and forfeited upon termination or capacity reduction. Second, &gt;=10 MW sites face new queue milestones (M0.5.Dc, M2.Dc, M6.Dc) requiring technical design certification, BBB-/Baa3 financial capability or credit support, and a binding &gt;=20% / 1-year compute offtaker contract on the lease/sale pathway.
+
+Key Takeaways:
+- DCCF scale (pp. 6, 24-29): £237.5k-£712.5k/MW (2.5%-7.5% of £9.5M/MW capex benchmark) — explicitly benchmarked by Ofgem (p. 27) against Texas ($50k/MW), Georgia ($70k/MW), and Spain (€40k/MW) — with 20-170 bps unlevered IRR drag if posted in cash.
+- Queue milestones &gt;=10 MW (pp. 47-66): M0.5.Dc (6 mo: pathway &amp; MoU/HoT), M2.Dc (long-lead switchgear/transformers), and M6.Dc (EN 50600/TIA-942/Uptime TCDD certification, BBB-/Baa3 rating or credit support, plus &gt;=20% / 1-yr binding compute offtake contract for Lease/Sale).
+- Runs alongside CUSC modification CMP417 (recommended unanimously by the CUSC Panel in Jul 2026 to align demand securities with generation User Commitment Methodology).
+
+Why It Matters: Proposes the highest per-MW upfront grid commitment fee tracked in the US or UK (£23.8M-£71.3M per 100 MW, forfeited on exit) alongside binding compute-offtaker and investment-grade credit milestones; final fee percentage and grandfathering rules await Ofgem's decision.
+
+Status: Automated summary
+Source (Ofgem Curate Consultation PDF (p. 6)): https://www.ofgem.gov.uk/sites/default/files/2026-07/Proposed-data-centre-connection-reforms-curate-consultation-document.pdf#page=6
+Also reported by: Ofgem Consultation Page: https://www.ofgem.gov.uk/consultation/proposed-data-centre-connection-reforms
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[PJM] PJM 2028/29 Capacity Auction Clears at $325/MW-Day Cap, 6,831 MW Short</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-07-14-pjm-2028-29-bra-cap-shortfall</link>
       <guid isPermaLink="false">evt-2026-07-14-pjm-2028-29-bra-cap-shortfall</guid>
@@ -516,6 +579,26 @@ Source (Willkie [Secondary]): https://www.willkie.com/publications/2026/07/ferc-
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[Ofgem] Ofgem Opens Demand Connections Reform Call for Input (Curate, Plan &amp; Connect Pillars)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-02-13-ofgem-demand-connections-cfi</link>
+      <guid isPermaLink="false">evt-2026-02-13-ofgem-demand-connections-cfi</guid>
+      <pubDate>Fri, 13 Feb 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Feb 13, 2026, Ofgem launched its Demand Connections Reform Call for Input (closed Mar 14, 2026; 120 responses; followed by a Jun 16 Connect Update) to address rapid growth in GB transmission and distribution demand applications led by data centres. The framework organized reform into three pillars: Curate (queue filtering via financial commitments and milestones), Plan (strategic network capacity planning), and Connect (faster, more flexible grid access).
+
+Key Takeaways:
+- Established Ofgem's three-pillar Demand Connections Reform framework (Curate, Plan, Connect) after GB contracted demand surged past peak system load.
+- Drew 120 stakeholder responses by Mar 14, 2026, directly shaping the Jul 29 Curate commitment-fee consultation and Jun 16 Connect Update.
+
+Why It Matters: Initiated Great Britain's shift from generation-only TMO4+ reforms to dedicated demand-side queue curation for large data-centre loads, laying the groundwork for the Jul 29 DCCF proposal.
+
+Status: Automated summary
+Source (Ofgem Call for Input): https://www.ofgem.gov.uk/call-for-input/demand-connections-reform
+Also reported by: Ofgem Connect Update (Jun 16, 2026): https://www.ofgem.gov.uk/policy/connect-update-demand-connections-reform
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[White House / Governors] White House and PJM Governors Issue Statement of Principles Calling for Emergency Procurement</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-01-16-wh-pjm-governors-principles</link>
       <guid isPermaLink="false">evt-2026-01-16-wh-pjm-governors-principles</guid>
@@ -614,6 +697,25 @@ Also reported by: Dominion Accepted Tariff Filing — Rate Schedule GS-5 (PDF p.
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[DSIT] UK DSIT Publishes Delivering AI Growth Zones Policy Package</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-11-13-dsit-delivering-ai-growth-zones</link>
+      <guid isPermaLink="false">evt-2025-11-13-dsit-delivering-ai-growth-zones</guid>
+      <pubDate>Thu, 13 Nov 2025 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Nov 13, 2025, DSIT published Delivering AI Growth Zones, detailing the UK Government's package to accelerate AI data-centre deployment through designated AI Growth Zones combining planning reform, energy-system readiness initiatives with DESNZ/NESO, and regional investor support — building on the Sep 2024 Critical National Infrastructure designation for UK data centres.
+
+Key Takeaways:
+- Sets out the UK's site-level AI Growth Zone model coordinating planning acceleration and energy-network readiness for hyperscale AI campuses.
+- Paired with the AI Energy Council and subsequent Oct 2026 Draft National Policy Statement for Data Centres.
+
+Why It Matters: Establishes the UK Government's geographic targeting policy for priority AI compute clusters, though specific zone-level grid priority depends on alignment with Ofgem and NESO connections reform.
+
+Status: Automated summary
+Source (GOV.UK (DSIT)): https://www.gov.uk/government/publications/delivering-ai-growth-zones
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[PUCO] Ohio PUCO Approves AEP Ohio Data Center Tariff (Schedule DCT, Case No. 24-0508-EL-ATA)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-07-09-puco-aep-ohio-tariff-order</link>
       <guid isPermaLink="false">evt-2025-07-09-puco-aep-ohio-tariff-order</guid>
@@ -631,6 +733,25 @@ Why It Matters: Establishes tiered minimum demand floors, affiliated new-load st
 Status: Automated summary
 Source (AEP Ohio Tariff Book (Schedule DCT, Sheet 223-4)): https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116
 Also reported by: Ohio Supreme Court docket and notice of appeal (Case 2025-1458): https://www.supremecourt.ohio.gov/Clerk/ecms/#/caseinfo/2025/1458; PUCO Case Record (24-0508-EL-ATA): https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA; OMA Energy Group announcement (Sep 12, 2025 — background): https://www.ohiomfg.com/our-communities/oma-energy-group-to-appeal-discriminatory-puco-decision-to-ohio-supreme-court/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[NESO] Ofgem Approves TMO4+ Connections Reform Package (CMP434 &amp; CMP435) Replacing First-Come-First-Served Queue</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-04-15-neso-ofgem-tmo4-approved</link>
+      <guid isPermaLink="false">evt-2025-04-15-neso-ofgem-tmo4-approved</guid>
+      <pubDate>Tue, 15 Apr 2025 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Apr 15, 2025, Ofgem approved the TMO4+ Connections Reform code modifications (CMP434 WACM2 and CMP435 Original Proposal) administered by NESO, replacing Great Britain's first-come-first-served transmission queue with a 'First Ready, First Needed' Gate 1 / Gate 2 framework. Projects must meet land-rights and planning readiness criteria to secure a firm Gate 2 connection date and transmission queue place.
+
+Key Takeaways:
+- Replaces first-come-first-served GB transmission queueing with Gate 1 (indicative) and Gate 2 (ready &amp; strategically aligned) connection offers.
+- Provides the CUSC and Gate 2 offer architecture onto which Ofgem's 2026 Data Centre Commitment Fee and demand milestones attach.
+
+Why It Matters: Restructures Great Britain's transmission connection queue around project readiness and Gate 2 offers, creating the procedural foundation for Ofgem's 2026 data-centre demand queue reforms.
+
+Status: Automated summary
+Source (NESO Connections Reform): https://www.neso.energy/industry-information/connections/connections-reform
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

@@ -72,7 +72,7 @@ def _escape_ics(value: str) -> str:
 
 
 def _tz_offset_hours(tz_name: str, dt_naive: datetime) -> int:
-    """Return UTC offset in hours (e.g. -5 for EST, -4 for EDT) with pure-Python US DST fallback."""
+    """Return UTC offset in hours (e.g. -5 for EST, -4 for EDT, 0 for GMT, +1 for BST) with pure-Python DST fallback."""
     try:
         from zoneinfo import ZoneInfo
 
@@ -83,8 +83,15 @@ def _tz_offset_hours(tz_name: str, dt_naive: datetime) -> int:
         pass
     if tz_name == "UTC":
         return 0
-    # US DST rule (since 2007): 2nd Sunday in March 02:00 -> 1st Sunday in November 02:00
     y = dt_naive.year
+    if tz_name == "Europe/London":
+        # UK BST rule: last Sunday in March 01:00 UTC -> last Sunday in October 01:00 UTC
+        mar31 = datetime(y, 3, 31)
+        bst_start = mar31 - timedelta(days=(mar31.weekday() + 1) % 7) + timedelta(hours=1)
+        oct31 = datetime(y, 10, 31)
+        bst_end = oct31 - timedelta(days=(oct31.weekday() + 1) % 7) + timedelta(hours=1)
+        return 1 if (bst_start <= dt_naive < bst_end) else 0
+    # US DST rule (since 2007): 2nd Sunday in March 02:00 -> 1st Sunday in November 02:00
     mar1 = datetime(y, 3, 1)
     dst_start = mar1 + timedelta(days=(6 - mar1.weekday()) % 7 + 7, hours=2)
     nov1 = datetime(y, 11, 1)
@@ -363,23 +370,26 @@ def generate_all(
     docket_feeds_dir = feeds_dir / "dockets"
     docket_feeds_dir.mkdir(parents=True, exist_ok=True)
 
+    us_events = [e for e in events if (e.get("region") or "US") == "US"]
+    uk_events = [e for e in events if e.get("region") == "UK"]
+
     feed_specs = [
         (
             "all.xml",
-            "Compute & Power RegWatch — All Regulatory Developments",
-            "US regulatory tracker covering compute derivatives (CFTC) and related power markets (FERC, NERC, ERCOT, PJM, SPP, key PUCs).",
+            "Compute & Power RegWatch — All Regulatory Developments (US + UK)",
+            "US & UK regulatory tracker covering compute derivatives (CFTC, FCA) and related power markets (FERC, NERC, ERCOT, PJM, SPP, US PUCs, Ofgem, NESO, DSIT/DESNZ).",
             events,
         ),
         (
             "compute.xml",
-            "Compute & Power RegWatch — Compute Markets & Derivatives",
-            "US regulatory filings, RFCs, and DCM actions affecting compute derivatives, GPU indices, and market structure.",
+            "Compute & Power RegWatch — Compute Markets & Derivatives (US + UK)",
+            "US & UK regulatory filings, RFCs, and venue actions affecting compute derivatives, GPU indices, and market structure (CFTC, FCA).",
             [e for e in events if e.get("sector") == "compute"],
         ),
         (
             "power.xml",
-            "Compute & Power RegWatch — Power Markets & Large-Load Tariffs",
-            "FERC, NERC, ERCOT, PJM, SPP, and state PUC proceedings on co-location, large-load interconnection, and data center tariffs.",
+            "Compute & Power RegWatch — Power Markets & Large-Load Tariffs (US + UK)",
+            "US (FERC, NERC, ERCOT, PJM, SPP, state PUCs) and UK (Ofgem, NESO, DSIT/DESNZ) proceedings on co-location, large-load interconnection, and data center tariffs.",
             [e for e in events if e.get("sector") == "power"],
         ),
         (
@@ -387,6 +397,18 @@ def generate_all(
             "Compute & Power RegWatch — Cross-Market Bridge",
             "Developments explicitly connecting compute pricing, derivatives, or capacity to power-market regulation.",
             [e for e in events if e.get("crossMarket") is True],
+        ),
+        (
+            "us.xml",
+            "Compute & Power RegWatch — United States Regulatory Developments",
+            "US federal and state regulatory filings covering CFTC compute derivatives and FERC, NERC, ERCOT, PJM, SPP, and state PUC power rules.",
+            us_events,
+        ),
+        (
+            "uk.xml",
+            "Compute & Power RegWatch — United Kingdom Regulatory Developments",
+            "UK regulatory filings covering Ofgem Demand Connections Reform, NESO TMO4+, DSIT/DESNZ data centre planning & AI Growth Zones, and FCA commodity derivatives (MAR 10).",
+            uk_events,
         ),
     ]
 
@@ -453,6 +475,8 @@ def generate_all(
             "computeEvents": sum(1 for e in events if e.get("sector") == "compute"),
             "powerEvents": sum(1 for e in events if e.get("sector") == "power"),
             "crossMarketEvents": sum(1 for e in events if e.get("crossMarket") is True),
+            "usEvents": len(us_events),
+            "ukEvents": len(uk_events),
             "upcomingDeadlines": len(upcoming_deadlines),
             "activeCollectors": sum(1 for c in sources.get("collectors", []) if c.get("enabled")),
         },
@@ -471,7 +495,7 @@ def generate_all(
 def main() -> int:
     meta = generate_all()
     print(
-        f"Generated RSS feeds (all/compute/power/bridge + {meta['counts']['dockets']} per-docket), "
+        f"Generated RSS feeds (all/compute/power/bridge/us/uk + {meta['counts']['dockets']} per-docket), "
         f"deadlines.ics + {len(meta['docketIcsIds'])} docket ICS files, and meta.json ({meta['counts']['events']} events)."
     )
     return 0
