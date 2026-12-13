@@ -156,6 +156,9 @@ function parseHash() {
     state.filters.onlyNew = params.get("new") === "1" || Boolean(sinceParam);
     state.filters.primaryOnly = params.get("primary") === "1";
     syncFilterInputsFromState();
+  } else if (state.view === "feed" || state.view === "dockets" || state.view === "deadlines") {
+    state.filters = defaultFilters();
+    syncFilterInputsFromState();
   }
 }
 
