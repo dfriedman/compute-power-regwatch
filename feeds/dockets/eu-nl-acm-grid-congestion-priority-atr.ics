@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:RegWatch — Codebesluit Prioriteringsruimte 2025 / ATR
+BEGIN:VEVENT
+UID:dl-2026-01-01-acm-prioritization-effective@compute-power-regwatch
+DTSTAMP:20261213T191151Z
+DTSTART;VALUE=DATE:20260101
+DTEND;VALUE=DATE:20260102
+SUMMARY:[ACM] Netherlands ACM 2025 Grid Congestion Prioritization Framework
+  takes effect
+DESCRIPTION:Certainty: hard. Under Codebesluit prioriteringsruimte transpor
+ tverzoeken 2025\, Dutch electricity grid operators are required to apply t
+ he revised societal prioritization framework in congested regions after Ja
+ n 1\, 2026. Source: https://www.acm.nl/nl/publicaties/codebesluit-priorite
+ ringsruimte-transportverzoeken-2025
+URL:https://www.acm.nl/nl/publicaties/codebesluit-prioriteringsruimte-trans
+ portverzoeken-2025
+END:VEVENT
+END:VCALENDAR

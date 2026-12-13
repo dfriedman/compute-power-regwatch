@@ -90,13 +90,15 @@ def _tz_offset_hours(tz_name: str, dt_naive: datetime) -> int:
     if tz_name == "UTC":
         return 0
     y = dt_naive.year
-    if tz_name == "Europe/London":
-        # UK BST rule: last Sunday in March 01:00 UTC -> last Sunday in October 01:00 UTC
+    if tz_name in ("Europe/London", "Europe/Dublin", "Europe/Brussels", "Europe/Berlin", "Europe/Amsterdam", "Europe/Paris"):
+        # European DST rule: last Sunday in March 01:00 UTC -> last Sunday in October 01:00 UTC
         mar31 = datetime(y, 3, 31)
-        bst_start = mar31 - timedelta(days=(mar31.weekday() + 1) % 7) + timedelta(hours=1)
+        dst_start = mar31 - timedelta(days=(mar31.weekday() + 1) % 7) + timedelta(hours=1)
         oct31 = datetime(y, 10, 31)
-        bst_end = oct31 - timedelta(days=(oct31.weekday() + 1) % 7) + timedelta(hours=1)
-        return 1 if (bst_start <= dt_naive < bst_end) else 0
+        dst_end = oct31 - timedelta(days=(oct31.weekday() + 1) % 7) + timedelta(hours=1)
+        in_eu_dst = dst_start <= dt_naive < dst_end
+        base_eu = 0 if tz_name in ("Europe/London", "Europe/Dublin") else 1
+        return base_eu + (1 if in_eu_dst else 0)
     # North American DST rule (since 2007): 2nd Sunday in March 02:00 -> 1st Sunday in November 02:00
     mar1 = datetime(y, 3, 1)
     dst_start = mar1 + timedelta(days=(6 - mar1.weekday()) % 7 + 7, hours=2)
@@ -382,12 +384,13 @@ def generate_all(
     us_events = [e for e in events if (e.get("region") or "US") == "US"]
     uk_events = [e for e in events if e.get("region") == "UK"]
     ca_events = [e for e in events if e.get("region") == "CA"]
+    eu_events = [e for e in events if e.get("region") == "EU"]
 
     feed_specs = [
         (
             "all.xml",
-            "Compute & Power RegWatch — All Regulatory Developments (US + UK + CA)",
-            "US, UK & Canada regulatory tracker covering compute derivatives (CFTC, FCA) and data-center power markets (FERC, NERC, ERCOT, PJM, US PUCs, Ofgem, NESO, DSIT, AESO, IESO, Hydro-Québec, BC Hydro).",
+            "Compute & Power RegWatch — All Regulatory Developments (US + UK + CA + EU)",
+            "US, UK, Canada & EU regulatory tracker covering compute derivatives (CFTC, FCA, ESMA) and data-center power markets (FERC, NERC, ERCOT, PJM, US PUCs, Ofgem, NESO, DSIT, AESO, IESO, Hydro-Québec, BC Hydro, EC DG Energy, CRU, ACM, BNetzA).",
             events,
         ),
         (
@@ -399,7 +402,7 @@ def generate_all(
         (
             "power.xml",
             "Compute & Power RegWatch — Power Markets & Large-Load Tariffs",
-            "US, UK, and Canadian proceedings on co-location, large-load interconnection, bring-your-own-generation rules, and data-center tariffs.",
+            "US, UK, Canadian, and EU proceedings on co-location, large-load interconnection, grid congestion, efficiency mandates, and data-center tariffs.",
             [e for e in events if e.get("sector") == "power"],
         ),
         (
@@ -425,6 +428,12 @@ def generate_all(
             "Compute & Power RegWatch — Canada Regulatory Developments",
             "Canadian regulatory filings covering Alberta AESO Large Load / BYOG, Ontario IESO & Data Centre Playbook, Hydro-Québec Tarif CD, and B.C. Industrial Electricity Allocation Framework.",
             ca_events,
+        ),
+        (
+            "eu.xml",
+            "Compute & Power RegWatch — European Union Regulatory Developments",
+            "EU regulatory filings covering European Commission data-centre rating & minimum performance standards, Ireland CRU LEU policy, Netherlands ACM congestion/ATR rules, Germany EnEfG & BNetzA, and ESMA commodity derivatives.",
+            eu_events,
         ),
     ]
 
@@ -494,6 +503,7 @@ def generate_all(
             "usEvents": len(us_events),
             "ukEvents": len(uk_events),
             "caEvents": len(ca_events),
+            "euEvents": len(eu_events),
             "upcomingDeadlines": len(upcoming_deadlines),
             "activeCollectors": sum(1 for c in sources.get("collectors", []) if c.get("enabled")),
         },
@@ -512,7 +522,7 @@ def generate_all(
 def main() -> int:
     meta = generate_all()
     print(
-        f"Generated RSS feeds (all/compute/power/bridge/us/uk/ca + {meta['counts']['dockets']} per-docket), "
+        f"Generated RSS feeds (all/compute/power/bridge/us/uk/ca/eu + {meta['counts']['dockets']} per-docket), "
         f"deadlines.ics + {len(meta['docketIcsIds'])} docket ICS files, and meta.json ({meta['counts']['events']} events)."
     )
     return 0

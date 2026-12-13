@@ -54,6 +54,18 @@ export const GLOSSARY_ENTRIES = [
     expansion: "FCA Market Conduct Sourcebook Chapter 10",
     definition: "UK commodity derivatives position-limit and position-management rules reformed under FCA Policy Statement PS25/1 (in force July 2026).",
   },
+  {
+    term: "ESMA",
+    category: "compute",
+    expansion: "European Securities and Markets Authority",
+    definition: "EU financial markets regulator overseeing MiFID II/MiFIR trading venues, commodity derivatives position limits (RTS 21a), and weekly position reporting (XML v2.0).",
+  },
+  {
+    term: "RTS 21a",
+    category: "compute",
+    expansion: "MiFID II Commodity Derivatives Position-Limits Technical Standard",
+    definition: "EU Commission Delegated Regulation (EU) 2022/1302 targeting position limits to agricultural and critical/significant (>=300,000 lots) commodity derivatives alongside venue position-management controls.",
+  },
 
   // Power & Grid Markets
   {
@@ -279,6 +291,74 @@ export const GLOSSARY_ENTRIES = [
     category: "power",
     expansion: "British Columbia Hydro and Power Authority",
     definition: "BC's provincial Crown electric utility administering competitive power allocation calls (300 MW AI + 100 MW conventional data centres) under Bill 31.",
+  },
+  {
+    term: "EED",
+    category: "power",
+    expansion: "EU Energy Efficiency Directive (EU 2023/1791)",
+    definition: "EU framework mandating European data-centre KPI reporting (>=500 kW IT demand under Reg. (EU) 2024/1364), a common rating scheme, and upcoming Minimum Performance Standards.",
+  },
+  {
+    term: "CRU",
+    category: "power",
+    expansion: "Commission for Regulation of Utilities (Ireland)",
+    definition: "Ireland's energy regulator that issued the Dec 2025 Large Energy Users (LEU) Connection Policy (CRU2025236) requiring >=10 MVA data centres to bring dispatchable generation/storage and 80% additional Irish renewables.",
+  },
+  {
+    term: "MIC",
+    category: "power",
+    expansion: "Maximum Import Capacity",
+    definition: "Contracted maximum electrical power a data centre may draw from the grid (used by Ireland's CRU to set the 1 MVA and 10 MVA LEU thresholds).",
+  },
+  {
+    term: "SEM",
+    category: "power",
+    expansion: "Single Electricity Market (Ireland)",
+    definition: "All-island wholesale electricity market in which dispatchable generation/storage paired with >=10 MVA Irish data centres must actively participate under CRU2025236.",
+  },
+  {
+    term: "ACM",
+    category: "power",
+    expansion: "Authority for Consumers and Markets (Netherlands)",
+    definition: "Dutch energy regulator overseeing the Grid Congestion Prioritization Framework (eff. Jan 1, 2026), Alternative Transmission Rights (ATRs), and UIOLI/GOTORK clawback rules.",
+  },
+  {
+    term: "ATR",
+    aliases: ["ATRs", "TDTR"],
+    category: "power",
+    expansion: "Alternative Transmission Rights (Netherlands)",
+    definition: "Non-firm Dutch grid-access contracts (including off-peak and time-duration-bound TDTR contracts) granting discounted transmission access outside congested peak hours.",
+  },
+  {
+    term: "GOTORK",
+    aliases: ["UIOLI/GOTORK", "UIOLI"],
+    category: "power",
+    expansion: "Gebruik Op Tijd Of Raak het Kwijt (Use-It-Or-Lose-It)",
+    definition: "Dutch grid-code rule enabling system operators to reduce unused reserved MV/HV transport capacity in congested areas (2-year utilization benchmark).",
+  },
+  {
+    term: "EnEfG",
+    category: "power",
+    expansion: "German Energy Efficiency Act (Energieeffizienzgesetz)",
+    definition: "German federal statute (§§ 11-13) mandating PUE <=1.2 & 10%-20% waste-heat reuse for new data centres, 100% renewable electricity from Jan 1, 2027, and PUE <=1.5 for existing sites from Jul 1, 2027.",
+  },
+  {
+    term: "BNetzA",
+    category: "power",
+    expansion: "Bundesnetzagentur (German Federal Network Agency)",
+    definition: "Germany's energy regulator overseeing the Electricity Network Development Plan (NEP 2025-2037/2045) and the AgNes network-tariff overhaul (GBK-25-01-1#3).",
+  },
+  {
+    term: "AgNes",
+    category: "power",
+    expansion: "Allgemeine Netzentgeltsystematik Strom (BNetzA)",
+    definition: "German network-tariff framework proceeding (GBK-25-01-1#3) replacing StromNEV from 2029, evaluating capacity pricing, standing charges, and storage tariffs.",
+  },
+  {
+    term: "PUE",
+    category: "power",
+    expansion: "Power Usage Effectiveness",
+    definition: "Ratio of total data-centre facility energy to IT equipment energy (1.0 is theoretical ideal; German EnEfG mandates <=1.2 for new builds and <=1.5 for existing sites from Jul 2027).",
   },
 ];
 
@@ -507,8 +587,8 @@ export function initGlossary({ onClosePopovers } = {}) {
     }
 
     for (const [cat, heading] of [
-      ["compute", "Compute & Derivatives (CFTC / FCA / Exchanges)"],
-      ["power", "Power & Grid Markets (US, UK & Canada)"],
+      ["compute", "Compute & Derivatives (CFTC / FCA / ESMA / Exchanges)"],
+      ["power", "Power & Grid Markets (US, UK, Canada & EU)"],
     ]) {
       const group = matches.filter((m) => m.category === cat);
       if (!group.length) continue;

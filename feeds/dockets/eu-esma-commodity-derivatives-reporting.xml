@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — ESMA65-955014868-14991 / MiFID II</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/eu-esma-commodity-derivatives-reporting</link>
+    <description>EU ESMA Commodity Derivatives Weekly Position Reporting &amp; Position Limits Framework (MiFID II / RTS 21a)</description>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 13 Dec 2026 19:11:51 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/eu-esma-commodity-derivatives-reporting.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[ESMA] ESMA Confirms Sep 3, 2026 Go-Live for Revised MiFID II Weekly Commodity Derivatives Position Reporting (XML v2.0)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-08-14-esma-weekly-position-reporting-golive</link>
+      <guid isPermaLink="false">evt-2026-08-14-esma-weekly-position-reporting-golive</guid>
+      <pubDate>Fri, 14 Aug 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>On Aug 14, 2026, the European Securities and Markets Authority (ESMA) confirmed that the revised MiFID II weekly commodity derivatives position reporting framework goes live on Sep 3, 2026 (following postponement from Apr 1, 2026). Trading venues and reporting entities must submit weekly position reports under updated reporting instructions (ESMA65-955014868-14991) and XML schema v2.0, reflecting MiFID II Review changes including two weekly reports, exclusion of spot emission allowances, and harmonized energy derivative reporting units.
+
+Key Takeaways:
+- Confirms Sep 3, 2026 mandatory go-live for revised MiFID II weekly commodity derivatives position reporting using XML schema v2.0 (ESMA65-955014868-14993).
+- Implements MiFID II Review changes including two weekly reports, spot emission allowance exclusion, and harmonized ITS 4 reporting units for energy derivatives.
+- Establishes the EU venue position-reporting and surveillance plumbing that would apply alongside RTS 21a if EU exchanges list commodity or compute-linked derivatives.
+
+Why It Matters: Finalizes the EU's MiFID II commodity derivatives weekly position-reporting architecture across European exchanges, paralleling the UK FCA's July 2026 MAR 10 reforms while US CFTC compute-futures reviews remain pending.
+
+Status: Automated summary
+Source (ESMA Press Release): https://www.esma.europa.eu/press-news/esma-news/esma-confirms-go-live-weekly-commodity-derivatives-position-reporting
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,40 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:RegWatch — Reg. (EU) 2024/1364 / EED
+BEGIN:VEVENT
+UID:dl-2026-12-14-ec-dc-mps-consultation@compute-power-regwatch
+DTSTAMP:20261213T191151Z
+DTSTART:20261214T225900Z
+DTEND:20261214T232900Z
+SUMMARY:[EC DG Energy] EU consultation closes on Minimum Performance Standa
+ rds for Data Centres
+DESCRIPTION:Certainty: hard. Filing cutoff: 23:59 Europe/Brussels. European
+  Commission open public consultation and call for evidence (launched Sep 2
+ 1\, 2026) on mandatory Minimum Performance Standards for EU data centres c
+ loses Dec 14\, 2026 (23:59 CET / Europe/Brussels). Source: https://energy.
+ ec.europa.eu/topics/energy-efficiency/energy-efficiency-targets-directive-
+ and-rules/energy-efficiency-directive/energy-performance-data-centres_en
+URL:https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-
+ targets-directive-and-rules/energy-efficiency-directive/energy-performance
+ -data-centres_en
+END:VEVENT
+BEGIN:VEVENT
+UID:dl-2027-06-30-ec-dc-mps-proposal@compute-power-regwatch
+DTSTAMP:20261213T191151Z
+DTSTART;VALUE=DATE:20270630
+DTEND;VALUE=DATE:20270701
+SUMMARY:[EC DG Energy] ~European Commission legislative proposal on Data Ce
+ ntre Minimum Performance Standards (Q2 2027 target)
+DESCRIPTION:Certainty: target. EC DG Energy states final publication of the
+  legislative proposal on EU Data Centre Minimum Performance Standards is p
+ lanned for Q2 2027 following the Dec 14\, 2026 consultation. Source: https
+ ://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-targets-
+ directive-and-rules/energy-efficiency-directive/energy-performance-data-ce
+ ntres_en
+URL:https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-
+ targets-directive-and-rules/energy-efficiency-directive/energy-performance
+ -data-centres_en
+END:VEVENT
+END:VCALENDAR

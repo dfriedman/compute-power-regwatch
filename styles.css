@@ -3266,6 +3266,20 @@ table.matrix-table.venue-table {
   border-color: #b91c1c;
 }
 
+.badge-region-eu {
+  background: #eef2ff;
+  color: #3730a3;
+  border: 1px solid #c7d2fe;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+[data-theme="dark"] .badge-region-eu {
+  background: #312e81;
+  color: #e0e7ff;
+  border-color: #4f46e5;
+}
+
 .exposure-controls-wrap {
   display: flex;
   flex-wrap: wrap;

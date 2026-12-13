@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — Codebesluit Prioriteringsruimte 2025 / ATR</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/eu-nl-acm-grid-congestion-priority-atr</link>
+    <description>Netherlands ACM Grid Congestion Prioritization Framework &amp; Alternative Transport Rights (ATR / UIOLI-GOTORK)</description>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 13 Dec 2026 19:11:51 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/eu-nl-acm-grid-congestion-priority-atr.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[ACM] Netherlands ACM Adopts 2025 Grid Congestion Prioritization Code Decision (Mandatory After Jan 1, 2026) Alongside ATR &amp; UIOLI/GOTORK Rules</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-12-12-acm-prioritization-framework-2025</link>
+      <guid isPermaLink="false">evt-2025-12-12-acm-prioritization-framework-2025</guid>
+      <pubDate>Fri, 12 Dec 2025 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Dec 12, 2025, the Netherlands Authority for Consumers and Markets (ACM) published Codebesluit prioriteringsruimte transportverzoeken 2025 amending the Dutch Electricity Grid Code (Netcode elektriciteit), requiring grid operators in congested regions to apply the updated societal prioritization framework after Jan 1, 2026. Because standard commercial data centres do not qualify under congestion-mitigator, safety, or basic-needs priority tiers, Dutch expansion relies heavily on ACM's voluntary Alternative Transmission Rights (ATRs) for off-peak/non-firm grid access alongside use-it-or-lose-it (UIOLI/GOTORK) rules clawing back unused reserved capacity.
+
+Key Takeaways:
+- Amends Netcode elektriciteit so Dutch electricity grid operators must apply the revised societal prioritization framework in congested areas after Jan 1, 2026.
+- Prioritizes congestion mitigators, safety/security, and basic public needs (housing, schools, hospitals) ahead of first-come-first-served commercial queues.
+- Operates alongside ACM's Alternative Transmission Rights (ATRs) for non-firm off-peak access and UIOLI/GOTORK capacity clawback rules (2-year utilization benchmark).
+
+Why It Matters: Formalizes non-priority queue placement for commercial data centres in Amsterdam/Netherlands congested zones, shifting project viability onto non-firm ATR availability terms and active capacity utilization to avoid UIOLI/GOTORK clawback.
+
+Status: Automated summary
+Source (ACM Prioritization Code Decision (2025)): https://www.acm.nl/nl/publicaties/codebesluit-prioriteringsruimte-transportverzoeken-2025
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

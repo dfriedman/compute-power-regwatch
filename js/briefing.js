@@ -7,7 +7,7 @@
  * Strictly XSS-safe (createElement / textContent only).
  */
 
-import { isPrimaryDocumentUrl, matchesAgencyOrMarket } from "./filters.js?v=20261213h";
+import { isPrimaryDocumentUrl, matchesAgencyOrMarket } from "./filters.js?v=20261213i";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -183,10 +183,10 @@ function selectTopSignals(events, deadlines, schema, todayIso) {
 export const PULSE_BUCKETS = [
   {
     id: "compute",
-    label: "CFTC / Compute DCMs",
-    sub: "GPU futures & binary contracts",
+    label: "Compute Derivatives",
+    sub: "CFTC, FCA, ESMA & exchanges",
     matchEvent: (ev) => ev.sector === "compute",
-    filterPatch: { sector: "compute", agency: "all" },
+    filterPatch: { regions: [], sector: "compute", agency: "all" },
     isActive: (f) => f.sector === "compute" && f.agency === "all",
   },
   {
@@ -236,6 +236,14 @@ export const PULSE_BUCKETS = [
     matchEvent: (ev) => String(ev.region || "US").toUpperCase() === "CA",
     filterPatch: { regions: ["CA"], sector: "all", agency: "all" },
     isActive: (f) => Array.isArray(f.regions) && f.regions.length === 1 && f.regions[0] === "CA",
+  },
+  {
+    id: "eu",
+    label: "European Union (All)",
+    sub: "EC, CRU, ACM, EnEfG, BNetzA & ESMA",
+    matchEvent: (ev) => String(ev.region || "US").toUpperCase() === "EU",
+    filterPatch: { regions: ["EU"], sector: "all", agency: "all" },
+    isActive: (f) => Array.isArray(f.regions) && f.regions.length === 1 && f.regions[0] === "EU",
   },
 ];
 

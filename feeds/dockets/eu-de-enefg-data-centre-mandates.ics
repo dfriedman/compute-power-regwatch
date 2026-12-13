@@ -1,0 +1,47 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:RegWatch — EnEfG §§ 11-13
+BEGIN:VEVENT
+UID:dl-2027-01-01-de-enefg-100pct-renewables@compute-power-regwatch
+DTSTAMP:20261213T191151Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:[DE Federal Law] Germany EnEfG § 11(5): 100% renewable electricity
+  balance mandate takes effect for data centres
+DESCRIPTION:Certainty: hard. Statutory effective date under Germany's Energ
+ y Efficiency Act (EnEfG § 11(5)): covered data centre operators must cove
+ r 100% of electricity consumption on a balance-sheet basis with renewable 
+ electricity (up from 50% since Jan 1\, 2024). Source: https://www.gesetze-
+ im-internet.de/enefg/__11.html
+URL:https://www.gesetze-im-internet.de/enefg/__11.html
+END:VEVENT
+BEGIN:VEVENT
+UID:dl-2027-03-31-de-enefg-annual-reporting@compute-power-regwatch
+DTSTAMP:20261213T191151Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:[DE Federal Law] Germany EnEfG § 13(1): Annual data centre reporti
+ ng deadline to Federal Energy Efficiency Register
+DESCRIPTION:Certainty: hard. Annual statutory filing deadline under EnEfG 
+ § 13(1): German data centre operators must publish and submit Annex 3 ene
+ rgy/efficiency disclosures for the prior calendar year by March 31. Source
+ : https://www.gesetze-im-internet.de/enefg/__13.html
+URL:https://www.gesetze-im-internet.de/enefg/__13.html
+END:VEVENT
+BEGIN:VEVENT
+UID:dl-2027-07-01-de-enefg-existing-pue-15@compute-power-regwatch
+DTSTAMP:20261213T191151Z
+DTSTART;VALUE=DATE:20270701
+DTEND;VALUE=DATE:20270702
+SUMMARY:[DE Federal Law] Germany EnEfG § 11(1)-(2): Existing DC PUE <=1.5 
+ & new DC >=15% waste-heat reuse take effect
+DESCRIPTION:Certainty: hard. Statutory compliance step-up under EnEfG § 11
+ : existing data centres (started before Jul 1\, 2026) must reach PUE <=1.5
+ \, and new data centres starting from Jul 1\, 2027 must plan for >=15% reu
+ sed waste heat (up from 10%). Source: https://www.gesetze-im-internet.de/e
+ nefg/__11.html
+URL:https://www.gesetze-im-internet.de/enefg/__11.html
+END:VEVENT
+END:VCALENDAR

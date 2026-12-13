@@ -31,6 +31,12 @@
     { "id": "Hydro-Québec", "name": "Hydro-Québec (Régie de l'énergie Filings)", "level": "Canadian Provincial Utility", "region": "CA", "sector": "power", "url": "https://www.hydroquebec.com/" },
     { "id": "BC Hydro", "name": "BC Hydro (British Columbia)", "level": "Canadian Provincial Utility", "region": "CA", "sector": "power", "url": "https://www.bchydro.com/" },
     { "id": "BC Energy", "name": "B.C. Ministry of Energy and Climate Solutions", "level": "Canadian Provincial Ministry", "region": "CA", "sector": "power", "url": "https://www2.gov.bc.ca/" },
+    { "id": "EC DG Energy", "name": "European Commission Directorate-General for Energy", "level": "EU Institution", "region": "EU", "sector": "power", "url": "https://energy.ec.europa.eu/" },
+    { "id": "CRU", "name": "Commission for Regulation of Utilities (Ireland)", "level": "EU Member-State Regulator", "region": "EU", "sector": "power", "url": "https://www.cru.ie/" },
+    { "id": "ACM", "name": "Netherlands Authority for Consumers and Markets", "level": "EU Member-State Regulator", "region": "EU", "sector": "power", "url": "https://www.acm.nl/en" },
+    { "id": "DE Federal Law", "name": "German Federal Energy Efficiency Act (EnEfG)", "level": "EU Member-State Statute", "region": "EU", "sector": "power", "url": "https://www.gesetze-im-internet.de/enefg/" },
+    { "id": "BNetzA", "name": "Bundesnetzagentur (German Federal Network Agency)", "level": "EU Member-State Regulator", "region": "EU", "sector": "power", "url": "https://www.bundesnetzagentur.de/EN/Home/home_node.html" },
+    { "id": "ESMA", "name": "European Securities and Markets Authority", "level": "EU Financial Regulator", "region": "EU", "sector": "compute", "url": "https://www.esma.europa.eu/" },
     { "id": "Other", "name": "Secondary / Other Regulatory Source", "level": "Other", "sector": "power", "url": "https://www.federalregister.gov/" }
   ]
 }

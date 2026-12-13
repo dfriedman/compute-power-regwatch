@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — CRU2025236</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/eu-ie-cru-2025236-leu-data-centres</link>
+    <description>Ireland CRU Large Energy Users (LEU) Connection Policy — Data Centres (CRU2025236)</description>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 13 Dec 2026 19:11:51 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/eu-ie-cru-2025236-leu-data-centres.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[CRU] Ireland CRU Publishes Final LEU Connection Policy (CRU2025236): &gt;=10 MVA Data Centres Must Bring Dispatchable Generation &amp; 80% Additional Renewables</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-12-12-cru-2025236-leu-decision</link>
+      <guid isPermaLink="false">evt-2025-12-12-cru-2025236-leu-decision</guid>
+      <pubDate>Fri, 12 Dec 2025 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Dec 12, 2025, Ireland's Commission for Regulation of Utilities (CRU) published Decision Paper CRU2025236 and issued a Section 34 direction to electricity system operators superseding Direction CRU/21/124. Applied to new or expanding data centre applications, the policy requires sites &gt;=10 MVA MIC to provide separately connected and metered onsite or proximate dispatchable generation/storage matching their de-rated MIC and participating in the Single Electricity Market (SEM), sites between 1 MVA and 10 MVA to provide autoproducer generation, and all sites &gt;=1 MVA to source at least 80% of annual electricity demand from additional renewable electricity in Ireland over a 6-year glide path.
+
+Key Takeaways:
+- Supersedes CRU/21/124 with a formal Section 34 direction to Irish system operators after Ireland's electricity demand grew 30% over 10 years, heavily driven by data centres.
+- &gt;=10 MVA MIC data centres must provide onsite or proximate dispatchable generation/storage matching de-rated MIC and participating in the SEM; 1-&lt;10 MVA sites require autoproducer units.
+- All covered sites &gt;=1 MVA must meet &gt;=80% of annual electricity demand via additional renewable electricity in Ireland within a 6-year glide path from energization.
+
+Why It Matters: Rewrites grid access in Europe's most constrained hyperscale hub (Dublin) into a bring-your-own-dispatchable-power plus 80% renewable additionality mandate, while leaving judicial review litigation and TSO queue execution as live risks.
+
+Status: Automated summary
+Source (CRU Decision Page (CRU2025236)): https://www.cru.ie/publications/28906/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

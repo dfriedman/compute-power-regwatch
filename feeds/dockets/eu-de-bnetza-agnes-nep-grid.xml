@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — GBK-25-01-1#3 / NEP 2025-2037/2045</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/eu-de-bnetza-agnes-nep-grid</link>
+    <description>Germany BNetzA Grid Expansion (NEP 2025-2037/2045) &amp; Network Tariff Overhaul (AgNes, GBK-25-01-1#3)</description>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 13 Dec 2026 19:11:51 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/eu-de-bnetza-agnes-nep-grid.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[BNetzA] BNetzA Confirms German Electricity Network Development Plan 2025-2037/2045 (2,850 km New Lines; 41 AC Measures Cut)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-10-bnetza-confirms-nep-2025-2045</link>
+      <guid isPermaLink="false">evt-2026-12-10-bnetza-confirms-nep-2025-2045</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Dec 10, 2026, Germany's Bundesnetzagentur confirmed the Electricity Network Development Plan (NDP) 2025-2037/2045, adding ~2,850 km of new transmission lines and 2,250 km of reinforced lines beyond the current Federal Requirements Plan. BNetzA confirmed 118 of 159 TSO alternating-current proposals, reconfirmed DC42 and DC42plus HVDC corridors while rejecting newly proposed HVDC lines as economically inferior, confirmed 8 North Sea offshore links (up to 53.8 GW by 2038), and approved two new interconnectors to the UK and Switzerland.
+
+Key Takeaways:
+- Confirms ~2,850 km of new transmission lines and 2,250 km of reinforced connections beyond Germany's existing Federal Requirements Plan.
+- Approves 118 of 159 TSO AC measures and reconfirms DC42 / DC42plus HVDC projects, while rejecting newly proposed TSO HVDC corridors.
+- Confirms 8 North Sea offshore wind links (up to 53.8 GW by 2038) plus new cross-border interconnectors to Switzerland and the United Kingdom.
+
+Why It Matters: Locks in Germany's multi-year transmission backbone for Frankfurt and northern-to-southern power flows, while BNetzA's rejection of 41 AC measures and newly proposed HVDC lines underscores how tightly German grid buildout is policed.
+
+Status: Automated summary
+Source (Bundesnetzagentur Press Release (EN)): https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/EN/2026/20261210_NEP.html
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[BNetzA] Germany BNetzA Launches AgNes Electricity Network Tariff Overhaul (GBK-25-01-1#3) Evaluating Capacity Pricing &amp; Storage Tariffs</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-05-12-bnetza-launches-agnes-tariff-reform</link>
+      <guid isPermaLink="false">evt-2025-05-12-bnetza-launches-agnes-tariff-reform</guid>
+      <pubDate>Mon, 12 May 2025 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On May 12, 2025, Germany's Bundesnetzagentur opened the AgNes general electricity network tariff determination (GBK-25-01-1#3) with a discussion paper evaluating structural replacements for StromNEV tariffs. Options include broadening network financing via generator feed-in tariffs, introducing standing charges or direct capacity pricing for ordered network connection capacity, deploying static/dynamic time-of-use tariffs, and setting dedicated rules for storage facilities.
+
+Key Takeaways:
+- Opens formal framework proceeding GBK-25-01-1#3 to overhaul Germany's electricity network tariff methodology ahead of StromNEV's post-2028 expiry.
+- Evaluates direct pricing of ordered network connection capacity and flat-rate standing charges above low-voltage levels, directly affecting high-load industrial and data-centre customers.
+- Considers dynamic/time-of-use network tariffs, generator feed-in contributions, and separate tariff treatment for energy storage facilities.
+
+Why It Matters: Signals a shift in Germany's multi-billion-euro network tariff system from purely consumption-based charges toward ordered-capacity pricing and time-of-use flexibility incentives for large loads starting in 2029.
+
+Status: Automated summary
+Source (Bundesnetzagentur Press Release (EN)): https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/EN/2025/20250512_AgNes.html
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

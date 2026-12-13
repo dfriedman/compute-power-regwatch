@@ -91,7 +91,7 @@
   "exposureMatrix": [
     {
       "id": "exp-tx-sb6-security",
-      "development": "Texas SB 6 Financial Security (PUCT 58481 / 16 TAC \u00a725.194)",
+      "development": "Texas SB 6 Financial Security (PUCT 58481 / 16 TAC §25.194)",
       "docketId": "puct-58481-ercot-large-load-sb6",
       "regulatoryCertainty": "Adopted",
       "regulatoryCertaintyCategory": "adopted",
@@ -101,16 +101,16 @@
       "capitalReq": "Higher",
       "timeToPower": "Uncertain",
       "fixedCosts": "Potentially higher",
-      "breakEvenUtilization": "\u2014",
-      "availableHours": "\u2014",
-      "residualHedgeRisk": "Timing \u00b7 Liquidity",
+      "breakEvenUtilization": "—",
+      "availableHours": "—",
+      "residualHedgeRisk": "Timing · Liquidity",
       "lenses": [
         "lender",
         "neocloud"
       ],
-      "rationale": "Intermediate security is $50,000/MW, but SLLIA execution requires the greater of $50,000/MW or allocated system upgrade costs (plus potential \u00a725.193 minimum-billing security and 100% cash CIAC), with a 20% deduction on withdrawal or 24-month energization misses.",
+      "rationale": "Intermediate security is $50,000/MW, but SLLIA execution requires the greater of $50,000/MW or allocated system upgrade costs (plus potential §25.193 minimum-billing security and 100% cash CIAC), with a 20% deduction on withdrawal or 24-month energization misses.",
       "lensAnalysis": {
-        "lender": "Underwrite site-specific SLLIA security at max($50k/MW, allocated system upgrade costs) plus 100% cash CIAC: for 200 MW contracted ($10M baseline), illustrative allocated upgrades of $6M vs. $80M imply $10M vs. $80M in SLLIA security before separate \u00a725.193 obligations. Stress-test 24-month energization milestones against the 20% drawdown penalty and forfeiture clause.",
+        "lender": "Underwrite site-specific SLLIA security at max($50k/MW, allocated system upgrade costs) plus 100% cash CIAC: for 200 MW contracted ($10M baseline), illustrative allocated upgrades of $6M vs. $80M imply $10M vs. $80M in SLLIA security before separate §25.193 obligations. Stress-test 24-month energization milestones against the 20% drawdown penalty and forfeiture clause.",
         "neocloud": "Two identical 200 MW Texas sites ($10M baseline) can face $10M vs. $80M in SLLIA security depending on allocated system upgrades ($6M vs. $80M), tying up LOC capacity and penalizing phased-build delays that breach the 24-month window."
       },
       "counterargument": "While the $50k/MW baseline is modest relative to hyperscale CapEx (~$10M+/MW), site-specific allocated upgrade costs can multiply required SLLIA security several-fold; investment-grade guaranties (BBB-/Baa3) and staged 20% returns reduce cash drag.",
@@ -120,17 +120,17 @@
       "id": "exp-oh-aep-schedule-dct",
       "development": "AEP Ohio Schedule DCT Tariff (PUCO 24-0508)",
       "docketId": "oh-puco-24-0508-aep-datacenter-tariff",
-      "regulatoryCertainty": "Adopted \u00b7 Under Appeal",
+      "regulatoryCertainty": "Adopted · Under Appeal",
       "regulatoryCertaintyCategory": "appeal",
       "analyticalConfidence": "High",
       "initialObligor": "Electricity customer",
       "ultimateRiskBearer": "Hyperscaler, neocloud, or landlord",
       "capitalReq": "Potentially higher",
-      "timeToPower": "\u2014",
+      "timeToPower": "—",
       "fixedCosts": "Higher",
       "breakEvenUtilization": "Higher",
-      "availableHours": "\u2014",
-      "residualHedgeRisk": "Volume \u00b7 Counterparty",
+      "availableHours": "—",
+      "residualHedgeRisk": "Volume · Counterparty",
       "lenses": [
         "lender",
         "neocloud",
@@ -138,11 +138,11 @@
       ],
       "rationale": "Tiered post-ramp floors (72.5% at 50 MW; 85% at 200 MW), affiliated New Load aggregation stacked in energization order (Sheet 223-4: two affiliated 50 MW new loads hit an 82.5 MW aggregate floor vs. 72.5 MW modeled separately), 11-month ratchet, ramp+8-yr term, and full-capacity billing upon failure to energize raise break-even utilization and debt-service asymmetry.",
       "lensAnalysis": {
-        "lender": "Quantify fixed power obligations across the ramp+8-yr term AND ask which affiliated new loads in AEP Ohio territory energize first (Sheet 223-4 stacks affiliated new loads in energization order: two 50 MW new loads produce an 82.5 MW floor vs. 72.5 MW standalone\u2014a 10 MW jump before the ratchet). Verify lease charge coverage, term match, interruption clauses, and failure-to-energize liquidity exposure.",
-        "neocloud": "Determine the break-even GPU utilization rate required to cover the MW billing floor (which climbs if affiliated sites stack above 75 MW in AEP Ohio territory) and the 11-month peak ratchet\u2014and how little flexibility remains to decommission aging GPUs before year 12.",
-        "derivatives": "Linear GPU futures hedge rental price, not contracted GPU-hour volume\u2014and a utility MW billing floor is distinct from GPU utilization percentage: if delivered GPU-hours fall below break-even while the rental index stays flat, volume risk remains unhedged."
+        "lender": "Quantify fixed power obligations across the ramp+8-yr term AND ask which affiliated new loads in AEP Ohio territory energize first (Sheet 223-4 stacks affiliated new loads in energization order: two 50 MW new loads produce an 82.5 MW floor vs. 72.5 MW standalone—a 10 MW jump before the ratchet). Verify lease charge coverage, term match, interruption clauses, and failure-to-energize liquidity exposure.",
+        "neocloud": "Determine the break-even GPU utilization rate required to cover the MW billing floor (which climbs if affiliated sites stack above 75 MW in AEP Ohio territory) and the 11-month peak ratchet—and how little flexibility remains to decommission aging GPUs before year 12.",
+        "derivatives": "Linear GPU futures hedge rental price, not contracted GPU-hour volume—and a utility MW billing floor is distinct from GPU utilization percentage: if delivered GPU-hours fall below break-even while the rental index stays flat, volume risk remains unhedged."
       },
-      "counterargument": "Under Ohio Supreme Court appeal (No. 2025-1458). A take-or-pay lease can mitigate project exposure, but the utility obligation can remain with the borrower while lease receipts service it\u2014actual transfer depends on charge coverage, term match, interruption clauses, and guarantor enforceability.",
+      "counterargument": "Under Ohio Supreme Court appeal (No. 2025-1458). A take-or-pay lease can mitigate project exposure, but the utility obligation can remain with the borrower while lease receipts service it—actual transfer depends on charge coverage, term match, interruption clauses, and guarantor enforceability.",
       "region": "US"
     },
     {
@@ -155,11 +155,11 @@
       "initialObligor": "Electricity customer",
       "ultimateRiskBearer": "Hyperscaler, neocloud equity, or guarantor",
       "capitalReq": "Higher",
-      "timeToPower": "\u2014",
+      "timeToPower": "—",
       "fixedCosts": "Higher",
       "breakEvenUtilization": "Higher",
-      "availableHours": "\u2014",
-      "residualHedgeRisk": "Liquidity \u00b7 Counterparty",
+      "availableHours": "—",
+      "residualHedgeRisk": "Liquidity · Counterparty",
       "lenses": [
         "lender",
         "neocloud",
@@ -167,8 +167,8 @@
       ],
       "rationale": "Section XXVII.D mandates $1.5M/MVA collateral ($450k/MVA if the utility customer qualifies for the 70% exemption via BBB-/Baa3 rating, ultimate-parent/affiliate Parental Guaranty, or >10x liquidity), plus MAC replacement triggers, 14-year 85% T&D / 60% generation minimums, and nominal remaining-minimums exit fees.",
       "lensAnalysis": {
-        "lender": "Customers qualifying for Section XXVII.D's 70% exemption (via BBB-/Baa3 customer rating, qualifying ultimate-parent/affiliate Parental Guaranty, or >10x liquidity) post $450k/MVA; other covered customers post $1.5M/MVA. An unaffiliated investment-grade tenant does not automatically qualify the utility customer\u2014verify ESA obligor, exemption route, MAC trigger, and exit fee.",
-        "neocloud": "Without a qualifying BBB-/Baa3 customer rating, ultimate-parent/affiliate Parental Guaranty, or >10x liquidity, a 100 MVA Northern Virginia build requires $150M in LOC/surety/cash collateral\u2014and a MAC downgrade can force full replacement collateral under threat of disconnection.",
+        "lender": "Customers qualifying for Section XXVII.D's 70% exemption (via BBB-/Baa3 customer rating, qualifying ultimate-parent/affiliate Parental Guaranty, or >10x liquidity) post $450k/MVA; other covered customers post $1.5M/MVA. An unaffiliated investment-grade tenant does not automatically qualify the utility customer—verify ESA obligor, exemption route, MAC trigger, and exit fee.",
+        "neocloud": "Without a qualifying BBB-/Baa3 customer rating, ultimate-parent/affiliate Parental Guaranty, or >10x liquidity, a 100 MVA Northern Virginia build requires $150M in LOC/surety/cash collateral—and a MAC downgrade can force full replacement collateral under threat of disconnection.",
         "derivatives": "14-year fixed power floors extend far past liquid GPU futures tenors. Shock direction matters: in a pure GPU price downturn, a short futures hedge produces gains that can partially offset operating stress; simultaneous liquidity pressure arises if curtailment coincides with rising rental prices or a utility MAC collateral call arrives with flat/rising rental prices."
       },
       "counterargument": "Collateral need not be cash (qualifying Parental Guaranty, A-/A3 bank LOC, or surety bond) and releases 1/14 annually; an unaffiliated investment-grade tenant does not automatically trigger the 70% exemption unless the ESA obligor or an eligible parent/affiliate satisfies Section XXVII.D.",
@@ -184,11 +184,11 @@
       "initialObligor": "Facility operator",
       "ultimateRiskBearer": "Operator or compute customer",
       "capitalReq": "Potentially higher",
-      "timeToPower": "\u2014",
-      "fixedCosts": "\u2014",
+      "timeToPower": "—",
+      "fixedCosts": "—",
       "breakEvenUtilization": "Higher",
       "availableHours": "Lower",
-      "residualHedgeRisk": "Availability \u00b7 Volume",
+      "residualHedgeRisk": "Availability · Volume",
       "lenses": [
         "neocloud",
         "derivatives"
@@ -196,7 +196,7 @@
       "rationale": "Mandatory curtailment reduces available operating hours (raising break-even utilization during remaining hours) and creates quantity-mismatch risk: a curtailed operator loses billable GPU-hours while a short GPU futures position can lose money even if futures track spot rental prices perfectly.",
       "lensAnalysis": {
         "neocloud": "Assess backup-generation CapEx, workload failover latency, and customer SLA carve-outs if PUCO adopts mandatory grid curtailment rules following the Jan 7, 2027 stakeholder meeting.",
-        "derivatives": "Even with zero price basis, excess short quantity loses money: shorting 100k GPU-hrs at $2 and selling only 70k after curtailment when prices rise to $3 yields $210k physical revenue minus $100k short loss = $110k net (vs. $140k if only 70k were hedged)\u2014isolating $30k of excess-short loss."
+        "derivatives": "Even with zero price basis, excess short quantity loses money: shorting 100k GPU-hrs at $2 and selling only 70k after curtailment when prices rise to $3 yields $210k physical revenue minus $100k short loss = $110k net (vs. $140k if only 70k were hedged)—isolating $30k of excess-short loss."
       },
       "counterargument": "Early investigation with no binding terms yet; exemptions for on-site backup generation or customer SLA force-majeure carve-outs could materially limit operator exposure.",
       "region": "US"
@@ -213,9 +213,9 @@
       "capitalReq": "Uncertain",
       "timeToPower": "Potentially shorter",
       "fixedCosts": "Uncertain",
-      "breakEvenUtilization": "\u2014",
+      "breakEvenUtilization": "—",
       "availableHours": "Conditional",
-      "residualHedgeRisk": "Timing \u00b7 Availability",
+      "residualHedgeRisk": "Timing · Availability",
       "lenses": [
         "lender",
         "neocloud"
@@ -240,9 +240,9 @@
       "capitalReq": "Higher",
       "timeToPower": "Uncertain",
       "fixedCosts": "Potentially higher",
-      "breakEvenUtilization": "\u2014",
-      "availableHours": "\u2014",
-      "residualHedgeRisk": "Timing \u00b7 Counterparty",
+      "breakEvenUtilization": "—",
+      "availableHours": "—",
+      "residualHedgeRisk": "Timing · Counterparty",
       "lenses": [
         "lender",
         "neocloud"
@@ -267,17 +267,17 @@
       "capitalReq": "Potentially higher",
       "timeToPower": "Potentially longer",
       "fixedCosts": "Potentially higher",
-      "breakEvenUtilization": "\u2014",
+      "breakEvenUtilization": "—",
       "availableHours": "Conditional",
-      "residualHedgeRisk": "Availability \u00b7 Timing",
+      "residualHedgeRisk": "Availability · Timing",
       "lenses": [
         "lender",
         "neocloud"
       ],
       "rationale": "Proposed federal reliability standards (CLO-001 to CLO-003, pending FERC approval in RD27-3; distinct from registration criteria in RR27-1) would add electrical-protection CapEx, modeling timelines, and ongoing compliance overhead for covered computational loads.",
       "lensAnalysis": {
-        "lender": "If FERC approves RD27-3, verify electrical-protection CapEx, ride-through engineering audits, and NERC penalty allocation across landlord, operator, and tenant agreements\u2014and check registration criteria separately from standard applicability.",
-        "neocloud": "If FERC approves the proposed standards and registration criteria, covered campuses would face direct NERC registration, ride-through engineering standards, and compliance workflows\u2014potentially extending commissioning schedules for non-standard designs."
+        "lender": "If FERC approves RD27-3, verify electrical-protection CapEx, ride-through engineering audits, and NERC penalty allocation across landlord, operator, and tenant agreements—and check registration criteria separately from standard applicability.",
+        "neocloud": "If FERC approves the proposed standards and registration criteria, covered campuses would face direct NERC registration, ride-through engineering standards, and compliance workflows—potentially extending commissioning schedules for non-standard designs."
       },
       "counterargument": "Pending FERC review (comments due Dec 17, 2026 at 5:00 p.m. ET); uniform federal standards could reduce utility-by-utility interconnection disputes, and major hyperscalers already meet many ride-through requirements.",
       "region": "US"
@@ -301,19 +301,19 @@
       "analyticalConfidence": "Medium",
       "initialObligor": "GPU owner / hedger",
       "ultimateRiskBearer": "Neocloud equity, creditor, or hedge counterparty",
-      "capitalReq": "\u2014",
-      "timeToPower": "\u2014",
-      "fixedCosts": "\u2014",
-      "breakEvenUtilization": "\u2014",
-      "availableHours": "\u2014",
-      "residualHedgeRisk": "Price basis \u00b7 Liquidity",
+      "capitalReq": "—",
+      "timeToPower": "—",
+      "fixedCosts": "—",
+      "breakEvenUtilization": "—",
+      "availableHours": "—",
+      "residualHedgeRisk": "Price basis · Liquidity",
       "lenses": [
         "lender",
         "derivatives"
       ],
       "rationale": "Exchange-listed linear GPU futures (NYMEX 730 GPU-hrs; ICE calendar-month hours) could open regulated revenue-risk transfer for lenders and neoclouds carrying fixed power floors.",
       "lensAnalysis": {
-        "lender": "Assess whether regulated GPU futures can support borrower revenue-floor covenants\u2014while sizing working-capital lines for variation-margin liquidity risk if futures prices rally before physical cash flows arrive.",
+        "lender": "Assess whether regulated GPU futures can support borrower revenue-floor covenants—while sizing working-capital lines for variation-margin liquidity risk if futures prices rally before physical cash flows arrive.",
         "derivatives": "Evaluate price basis risk between bespoke GPU cluster leases and spot Silicon Data / Ornn settlement indexes, plus contract liquidity across multi-quarter tenors."
       },
       "counterargument": "Hedge effectiveness remains conditional on CFTC clearance (NYMEX Jan 8 deadline), market depth, price basis tracking against bespoke cluster leases, and margin-call liquidity management.",
@@ -324,7 +324,7 @@
       "region": "UK",
       "development": "UK Ofgem Proposed Data Centre Commitment Fee & Queue Milestones (Curate)",
       "docketId": "uk-ofgem-demand-connections-curate",
-      "regulatoryCertainty": "Consultation Closed \u00b7 Awaiting Decision",
+      "regulatoryCertainty": "Consultation Closed · Awaiting Decision",
       "regulatoryCertaintyCategory": "pending",
       "analyticalConfidence": "High",
       "initialObligor": "Connection applicant (developer / operator)",
@@ -332,17 +332,17 @@
       "capitalReq": "Higher",
       "timeToPower": "Potentially shorter",
       "fixedCosts": "Potentially higher",
-      "breakEvenUtilization": "\u2014",
-      "availableHours": "\u2014",
-      "residualHedgeRisk": "Liquidity \u00b7 Timing \u00b7 Counterparty",
+      "breakEvenUtilization": "—",
+      "availableHours": "—",
+      "residualHedgeRisk": "Liquidity · Timing · Counterparty",
       "lenses": [
         "lender",
         "neocloud"
       ],
-      "rationale": "Proposed Option 1A imposes a forfeitable Data Centre Commitment Fee of \u00a3237.5k-\u00a3712.5k/MW (\u00a323.8M-\u00a371.3M per 100 MW) for >=40 MW sites from Gate 2 acceptance through energisation, paired with >=10 MW milestones (M6.Dc requiring BBB-/Baa3 financial capability or credit support plus a >=20% / 1-yr binding compute offtaker contract on the lease/sale pathway).",
+      "rationale": "Proposed Option 1A imposes a forfeitable Data Centre Commitment Fee of £237.5k-£712.5k/MW (£23.8M-£71.3M per 100 MW) for >=40 MW sites from Gate 2 acceptance through energisation, paired with >=10 MW milestones (M6.Dc requiring BBB-/Baa3 financial capability or credit support plus a >=20% / 1-yr binding compute offtaker contract on the lease/sale pathway).",
       "lensAnalysis": {
-        "lender": "Size CUSC Section 15 LOC or parent performance-bond capacity for \u00a323.8M-\u00a371.3M per 100 MW (100% forfeitable on termination or capacity reduction, though returned at energisation) and verify M6.Dc compliance: BBB-/Baa3 rating or credit support (with a 6-month downgrade cure window) plus a binding >=20% / 1-yr compute offtaker contract for non-hyperscaler builds.",
-        "neocloud": "With 75.8 GW in the GB queue (only 8.2 GW scheduled by 2030 and half held by powered-land developers/landowners), Curate's forfeitable commitment fee and M6.Dc offtaker gate could clear unbacked queue slots and improve queue realism \u2014 but raise upfront credit-support barriers for independent UK neoclouds lacking an investment-grade parent."
+        "lender": "Size CUSC Section 15 LOC or parent performance-bond capacity for £23.8M-£71.3M per 100 MW (100% forfeitable on termination or capacity reduction, though returned at energisation) and verify M6.Dc compliance: BBB-/Baa3 rating or credit support (with a 6-month downgrade cure window) plus a binding >=20% / 1-yr compute offtaker contract for non-hyperscaler builds.",
+        "neocloud": "With 75.8 GW in the GB queue (only 8.2 GW scheduled by 2030 and half held by powered-land developers/landowners), Curate's forfeitable commitment fee and M6.Dc offtaker gate could clear unbacked queue slots and improve queue realism — but raise upfront credit-support barriers for independent UK neoclouds lacking an investment-grade parent."
       },
       "counterargument": "Awaiting Ofgem's final decision (final fee rate, transition/grandfathering, and milestone details could soften); CUSC Section 15 bank LOCs or qualified parent bonds avoid cash IRR drag (20-170 bps in Ofgem's cash stress test), and Self-operation hyperscalers bypass the M6.Dc third-party offtaker contract gate."
     },
@@ -368,15 +368,15 @@
       "ultimateRiskBearer": "Developer, operator, or compute tenant",
       "capitalReq": "Uncertain",
       "timeToPower": "Potentially shorter",
-      "fixedCosts": "\u2014",
-      "breakEvenUtilization": "\u2014",
-      "availableHours": "\u2014",
+      "fixedCosts": "—",
+      "breakEvenUtilization": "—",
+      "availableHours": "—",
       "residualHedgeRisk": "Timing",
       "lenses": [
         "lender",
         "neocloud"
       ],
-      "rationale": "Directing major English data centres into the NSIP regime under a dedicated National Policy Statement \u2014 paired with AI Growth Zones \u2014 aims to reduce local planning refusal risk and coordinate consenting with grid readiness.",
+      "rationale": "Directing major English data centres into the NSIP regime under a dedicated National Policy Statement — paired with AI Growth Zones — aims to reduce local planning refusal risk and coordinate consenting with grid readiness.",
       "lensAnalysis": {
         "lender": "Reduces binary local-planning entitlement risk for major English campuses, but verify whether NSIP Development Consent Order timelines actually synchronize with NESO Gate 2 transmission build dates (90% of GB transmission capacity currently sits post-2030).",
         "neocloud": "Track Jan 8, 2027 consultation outcomes and designated AI Growth Zone siting criteria to identify UK corridors combining central planning support with available Phase 1 (pre-2030) transmission headroom."
@@ -398,7 +398,7 @@
       "fixedCosts": "Higher",
       "breakEvenUtilization": "Higher",
       "availableHours": "Lower",
-      "residualHedgeRisk": "Availability \u00b7 Timing \u00b7 Volume",
+      "residualHedgeRisk": "Availability · Timing · Volume",
       "lenses": [
         "lender",
         "neocloud",
@@ -415,29 +415,29 @@
     {
       "id": "exp-ca-hq-tarif-cd",
       "region": "CA",
-      "development": "Qu\u00e9bec Hydro-Qu\u00e9bec Proposed Large Data Centre Rate (>5 MW, ~13\u00a2 CAD/kWh)",
+      "development": "Québec Hydro-Québec Proposed Large Data Centre Rate (>5 MW, ~13¢ CAD/kWh)",
       "docketId": "ca-hq-regie-tarif-cd-data-centres",
-      "regulatoryCertainty": "Proposed \u00b7 Pending R\u00e9gie Decision",
+      "regulatoryCertainty": "Proposed · Pending Régie Decision",
       "regulatoryCertaintyCategory": "pending",
       "analyticalConfidence": "High",
       "initialObligor": "Electricity customer (>5 MW data centre)",
       "ultimateRiskBearer": "Operator or colocation compute tenant (lease-dependent)",
-      "capitalReq": "\u2014",
+      "capitalReq": "—",
       "timeToPower": "Uncertain",
       "fixedCosts": "Higher",
       "breakEvenUtilization": "Higher",
-      "availableHours": "\u2014",
-      "residualHedgeRisk": "Price basis \u00b7 Counterparty",
+      "availableHours": "—",
+      "residualHedgeRisk": "Price basis · Counterparty",
       "lenses": [
         "lender",
         "neocloud"
       ],
-      "rationale": "Hydro-Qu\u00e9bec's proposed ~13\u00a2 CAD/kWh rate roughly doubles existing large-power industrial tariffs for >5 MW data centres (~190 MW currently connected), raising recurring power OpEx and testing lease pass-through clauses.",
+      "rationale": "Hydro-Québec's proposed ~13¢ CAD/kWh rate roughly doubles existing large-power industrial tariffs for >5 MW data centres (~190 MW currently connected), raising recurring power OpEx and testing lease pass-through clauses.",
       "lensAnalysis": {
-        "lender": "Stress-test Qu\u00e9bec DSCRs against a ~2x power tariff step-up (with 5-year transition for incumbents) and verify whether tenant leases pass through provincial rate-class reclassifications in full.",
-        "neocloud": "Model all-in CAD/kWh energy costs under ~13\u00a2 CAD/kWh (~9.5\u00a2 USD/kWh) alongside Qu\u00e9bec's >5 MW project selection gate; existing Montr\u00e9al/Beauharnois campuses have a 5-year transition runway."
+        "lender": "Stress-test Québec DSCRs against a ~2x power tariff step-up (with 5-year transition for incumbents) and verify whether tenant leases pass through provincial rate-class reclassifications in full.",
+        "neocloud": "Model all-in CAD/kWh energy costs under ~13¢ CAD/kWh (~9.5¢ USD/kWh) alongside Québec's >5 MW project selection gate; existing Montréal/Beauharnois campuses have a 5-year transition runway."
       },
-      "counterargument": "Remains pending before the R\u00e9gie de l'\u00e9nergie amid strong hyperscaler opposition; incumbents get a 5-year phase-in, and clean hydro reliability at ~13\u00a2 CAD/kWh may still remain cost-competitive versus congested US/EU hubs."
+      "counterargument": "Remains pending before the Régie de l'énergie amid strong hyperscaler opposition; incumbents get a 5-year phase-in, and clean hydro reliability at ~13¢ CAD/kWh may still remain cost-competitive versus congested US/EU hubs."
     },
     {
       "id": "exp-ca-bc-ontario-rationing",
@@ -462,9 +462,9 @@
       "capitalReq": "Potentially higher",
       "timeToPower": "Potentially longer",
       "fixedCosts": "Potentially higher",
-      "breakEvenUtilization": "\u2014",
+      "breakEvenUtilization": "—",
       "availableHours": "Conditional",
-      "residualHedgeRisk": "Timing \u00b7 Availability",
+      "residualHedgeRisk": "Timing · Availability",
       "lenses": [
         "lender",
         "neocloud"
@@ -475,15 +475,121 @@
         "neocloud": "With B.C.'s 2026 call ~2x oversubscribed (~800 MW vs. 400 MW cap) and Ontario requiring DCCA + digital-sovereignty SPA approval >50 MW, sub-50 MW Ontario sites or winning B.C. allocation bids become scarce strategic assets."
       },
       "counterargument": "Legacy B.C. projects with signed Facility Study Agreements / paid Design Deposits and Ontario campuses <=50 MW remain outside the new rationing gates, and sovereign-AI anchors align well with provincial scoring criteria."
+    },
+    {
+      "id": "exp-eu-ireland-cru-2025236",
+      "development": "Ireland CRU Large Energy Users Decision (CRU2025236: >=10 MVA Dispatchable + 80% Additional Renewables)",
+      "docketId": "eu-ie-cru-2025236-leu-data-centres",
+      "region": "EU",
+      "regulatoryCertainty": "Final Section 34 direction (Dec 12, 2025; legal challenges pending)",
+      "regulatoryCertaintyCategory": "adopted",
+      "analyticalConfidence": "High",
+      "lenses": [
+        "lender",
+        "neocloud",
+        "derivatives"
+      ],
+      "initialObligor": "Irish data centre applicant (>=10 MVA MIC)",
+      "ultimateRiskBearer": "Project sponsor / hyperscale tenant via bundled generation CapEx & PPA commitments",
+      "postHedgeRisks": [
+        "Timing",
+        "Availability",
+        "Liquidity"
+      ],
+      "capexUpfront": "Higher",
+      "timeToPower": "Longer",
+      "fixedFloor": "Higher",
+      "breakevenUtil": "Higher",
+      "availableHours": "Mixed",
+      "rationale": "Requires >=10 MVA Irish data centres to provide onsite or proximate dispatchable generation/storage matching de-rated MIC in the SEM plus 80% additional Irish renewables within 6 years, transforming grid access into bundled power-plant project finance.",
+      "lensAnalysis": {
+        "lender": "Bundling a de-rated dispatchable power plant/BESS with every >=10 MVA campus adds generation-asset permitting, fuel/merchant SEM dispatch, and 6-year renewable-additionality compliance covenants to data-centre debt underwriting.",
+        "neocloud": "Replaces Ireland's 2021 de facto moratorium with a defined pathway, but energization speed now hinges on permitting and delivering onsite/proximate dispatchable capacity alongside an 80% Irish renewable plan.",
+        "derivatives": "Tying campus availability to SEM-dispatched onsite generation introduces power-generation outage and fuel/carbon spark-spread risks that GPU-only rental hedges do not cover."
+      },
+      "counterargument": "Unlike pure grid moratoria, CRU2025236 gives well-capitalized sponsors a concrete route to connect in Dublin and a 6-year post-energization glide path to hit 80% renewable additionality, while SEM dispatch revenues can partially offset generation CapEx."
+    },
+    {
+      "id": "exp-eu-germany-enefg-mandates",
+      "development": "Germany EnEfG Data Centre Mandates (§§ 11-13: PUE <=1.2, 10-20% Waste Heat, 100% Renewables Jan 1, 2027)",
+      "docketId": "eu-de-enefg-data-centre-mandates",
+      "region": "EU",
+      "regulatoryCertainty": "Binding federal statute (Jul 2026 / Jan 2027 / Jul 2027 dates)",
+      "regulatoryCertaintyCategory": "adopted",
+      "analyticalConfidence": "High",
+      "lenses": [
+        "lender",
+        "neocloud"
+      ],
+      "initialObligor": "German data centre operator (>=300 kW connected load)",
+      "ultimateRiskBearer": "Colocation/neocloud operator or enterprise tenant via power/cooling pass-throughs",
+      "postHedgeRisks": [
+        "Liquidity",
+        "Timing"
+      ],
+      "capexUpfront": "Higher",
+      "timeToPower": "Longer",
+      "fixedFloor": "Higher",
+      "breakevenUtil": "Higher",
+      "availableHours": "Neutral",
+      "rationale": "Statutorily mandates PUE <=1.2 and >=10%-20% waste-heat reuse for new German data centres, 100% renewable electricity balance starting Jan 1, 2027, and PUE <=1.5 for existing sites from Jul 1, 2027, raising cooling/heat-export CapEx and green-power OpEx.",
+      "lensAnalysis": {
+        "lender": "Legacy German colocation assets with PUE >1.5 face mandatory retrofit CapEx ahead of Jul 1, 2027 (and <=1.3 by Jul 2030), while new builds must underwrite heat-transfer stations and 100% renewable power sourcing from Jan 1, 2027.",
+        "neocloud": "High-density liquid-cooled AI clusters naturally approach PUE <=1.2 and produce higher-grade waste heat, giving modern GPU builds a relative compliance edge over air-cooled legacy campuses in Frankfurt."
+      },
+      "counterargument": "EnEfG § 11(3) waives waste-heat reuse if nearby district-heating operators reject a cost-price heat offer within 6 months, and § 11(2) provides a 2-year post-commissioning ramp to reach annual-average compliance."
+    },
+    {
+      "id": "exp-eu-nl-acm-congestion-ec-mps",
+      "development": "Netherlands ACM Grid Congestion Priority & Non-Firm ATRs + EU Minimum Performance Standards",
+      "devLinks": [
+        {
+          "label": "ACM 2025 Priority / ATR",
+          "docketId": "eu-nl-acm-grid-congestion-priority-atr"
+        },
+        {
+          "label": "EC Rating & MPS",
+          "docketId": "eu-ec-data-centre-rating-mps"
+        }
+      ],
+      "docketId": "eu-nl-acm-grid-congestion-priority-atr",
+      "region": "EU",
+      "regulatoryCertainty": "ACM priority adopted (eff. Jan 2026); EC MPS consultation (closes Dec 14, 2026)",
+      "regulatoryCertaintyCategory": "pending",
+      "analyticalConfidence": "Medium",
+      "lenses": [
+        "lender",
+        "neocloud",
+        "derivatives"
+      ],
+      "initialObligor": "Dutch / EU data centre developer & grid customer",
+      "ultimateRiskBearer": "Campus developer & compute operator via non-firm curtailment or delayed energization",
+      "postHedgeRisks": [
+        "Availability",
+        "Timing",
+        "Volume"
+      ],
+      "capexUpfront": "Higher",
+      "timeToPower": "Longer",
+      "fixedFloor": "Mixed",
+      "breakevenUtil": "Higher",
+      "availableHours": "Lower",
+      "rationale": "Excluding commercial data centres from Dutch societal queue priority pushes Amsterdam-area expansion onto non-firm Alternative Transmission Rights (ATRs) with peak curtailment exposure and UIOLI/GOTORK clawback risk, while EU-wide Minimum Performance Standards could tighten design floors across all 27 member states.",
+      "lensAnalysis": {
+        "lender": "Non-firm Dutch ATR contracts introduce variable peak-hour availability risk that traditional 99.99% colocation SLAs struggle to finance without onsite BESS buffers, while UIOLI/GOTORK (2-year benchmark) penalizes idle land-banked grid reservations.",
+        "neocloud": "Flexible AI training clusters paired with batteries can exploit discounted off-peak ATR capacity to bypass multi-year Dutch firm-capacity queues, whereas latency-sensitive inference workloads face severe Amsterdam siting friction.",
+        "derivatives": "Non-firm ATR peak-hour restrictions create predictable availability/volume gaps during Dutch grid peaks that can break fixed-volume monthly GPU-hour short hedges if unbuffered by onsite storage."
+      },
+      "counterargument": "Discounted ATR transmission tariffs lower fixed grid charges for flexible workloads, UIOLI/GOTORK can free up hoarded grid capacity from stalled projects, and EU Minimum Performance Standards will not be proposed until Q2 2027."
     }
   ],
   "powerTariffsMatrix": [
     {
       "jurisdiction": "Texas (ERCOT)",
       "regulator": "PUCT",
-      "docket": "Project No. 58481 (SB 6 / 16 TAC \u00a725.194)",
+      "docket": "Project No. 58481 (SB 6 / 16 TAC §25.194)",
       "thresholdMw": "75 MW+",
-      "minimumDemand": "$100k study fee + $50k/MW intermediate security; at SLLIA: max($50k/MW, allocated system upgrade costs) + potential \u00a725.193 min-billing security + 100% cash CIAC",
+      "minimumDemand": "$100k study fee + $50k/MW intermediate security; at SLLIA: max($50k/MW, allocated system upgrade costs) + potential §25.193 min-billing security + 100% cash CIAC",
       "curtailmentColocation": "24-month energization trigger; 20% security deduction on withdrawal or non-utilization; staged 20% return; forfeiture for non-compliance",
       "status": "Final Rule Adopted",
       "statusCategory": "adopted",
@@ -491,8 +597,8 @@
       "trackForCompute": true,
       "reviewStatus": "needs_review",
       "docketId": "puct-58481-ercot-large-load-sb6",
-      "documentId": "16 TAC \u00a725.194",
-      "sourceName": "Texas Register (16 TAC \u00a725.194)",
+      "documentId": "16 TAC §25.194",
+      "sourceName": "Texas Register (16 TAC §25.194)",
       "sourceUrl": "https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html#66",
       "region": "US"
     },
@@ -523,8 +629,8 @@
         }
       ],
       "thresholdMw": "50 MW Large Load Registry / Co-Location",
-      "minimumDemand": "Nov 16 \u00a7205 package: Fast Energization (ER27-531), CLO ride-through (ER27-522), & TO cost allocation/15-yr upgrade recovery (ER27-520/-001)",
-      "curtailmentColocation": "Comments due Dec 28 (ER27-520-001) & Jan 15 (ER27-531); EL26-67 held in abeyance for \u00a7205 filers; proposed eff. Mar 16, 2027 (parts)",
+      "minimumDemand": "Nov 16 §205 package: Fast Energization (ER27-531), CLO ride-through (ER27-522), & TO cost allocation/15-yr upgrade recovery (ER27-520/-001)",
+      "curtailmentColocation": "Comments due Dec 28 (ER27-520-001) & Jan 15 (ER27-531); EL26-67 held in abeyance for §205 filers; proposed eff. Mar 16, 2027 (parts)",
       "status": "Section 205 Comment Period Open",
       "statusCategory": "pending",
       "lastChange": "2026-12-04",
@@ -543,7 +649,7 @@
       "region": "US"
     },
     {
-      "jurisdiction": "Virginia \u2014 GS-5 & Sec. XXVII (PJM)",
+      "jurisdiction": "Virginia — GS-5 & Sec. XXVII (PJM)",
       "regulator": "VA SCC",
       "docket": "PUR-2025-00058",
       "thresholdMw": "GS-5: 25 MW+ & >=75% LF; Sec. XXVII: all 25 MW+ (8 schedules)",
@@ -556,7 +662,7 @@
       "reviewStatus": "needs_review",
       "docketId": "va-scc-pur-2025-00058-dominion-gs5",
       "documentId": "261030057",
-      "sourceName": "VA SCC Tariff \u2014 Sec. XXVII Collateral (PDF p. 4)",
+      "sourceName": "VA SCC Tariff — Sec. XXVII Collateral (PDF p. 4)",
       "sourceUrl": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4",
       "companionLinks": [
         {
@@ -567,7 +673,7 @@
       "region": "US"
     },
     {
-      "jurisdiction": "Virginia \u2014 Rider T-1 (PJM)",
+      "jurisdiction": "Virginia — Rider T-1 (PJM)",
       "regulator": "VA SCC",
       "docket": "Dominion Rider T-1 / CIAC",
       "thresholdMw": "Direct-Connect Large Loads",
@@ -646,7 +752,7 @@
       "docket": "Large-Load Rule (ex IRP Docket 55378)",
       "thresholdMw": ">100 MW",
       "minimumDemand": "Authorizes Georgia Power to negotiate extended contracts (from 5 up to 15 years) & minimum billing terms; qualifying contracts require PSC review",
-      "curtailmentColocation": "Covers site-specific + upstream generation/T&D costs; Dec 19, 2025 order approved 9,885 MW with 2029\u20132031 utility backstop",
+      "curtailmentColocation": "Covers site-specific + upstream generation/T&D costs; Dec 19, 2025 order approved 9,885 MW with 2029–2031 utility backstop",
       "status": "Active Enforcement",
       "statusCategory": "adopted",
       "lastChange": "2025-12-19",
@@ -716,7 +822,7 @@
         }
       ],
       "thresholdMw": ">=40 MW (DCCF fee); >=10 MW IT load (milestones)",
-      "minimumDemand": "Proposed Option 1A DCCF: 2.5%-7.5% of \u00a39.5M/MW = \u00a3237.5k-\u00a3712.5k/MW (\u00a323.8M-\u00a371.3M per 100 MW), 100% secured via CUSC Sec. 15 (LOC/cash/parent bond) from Gate 2 acceptance; returned at energisation or forfeited on exit",
+      "minimumDemand": "Proposed Option 1A DCCF: 2.5%-7.5% of £9.5M/MW = £237.5k-£712.5k/MW (£23.8M-£71.3M per 100 MW), 100% secured via CUSC Sec. 15 (LOC/cash/parent bond) from Gate 2 acceptance; returned at energisation or forfeited on exit",
       "curtailmentColocation": "M0.5.Dc (6-mo pathway & MoU), M2.Dc (long-lead switchgear), M6.Dc (technical cert, BBB-/Baa3 rating or credit support, plus >=20% / 1-yr binding compute offtaker for Lease/Sale); 75.8 GW queue (only 8.2 GW by 2030)",
       "status": "Consultation Closed (Awaiting Decision)",
       "statusCategory": "pending",
@@ -793,21 +899,21 @@
       ]
     },
     {
-      "jurisdiction": "Qu\u00e9bec (Canada)",
+      "jurisdiction": "Québec (Canada)",
       "region": "CA",
-      "regulator": "Hydro-Qu\u00e9bec",
+      "regulator": "Hydro-Québec",
       "docket": "Proposed Tarif CD (>5 MW Data Centres)",
       "thresholdMw": ">5 MW",
-      "minimumDemand": "Proposed dedicated rate averaging ~13\u00a2 CAD/kWh (~2x large-power rate; 5-yr transition for connected incumbents); 19.5\u00a2 CAD/kWh for blockchains (3-yr transition)",
-      "curtailmentColocation": "All >5 MW projects remain subject to Qu\u00e9bec's provincial selection process; covers ~190 MW of current ~200 MW sector load (projected ~1,000 MW by 2035)",
-      "status": "Proposed \u00b7 Pending R\u00e9gie Approval",
+      "minimumDemand": "Proposed dedicated rate averaging ~13¢ CAD/kWh (~2x large-power rate; 5-yr transition for connected incumbents); 19.5¢ CAD/kWh for blockchains (3-yr transition)",
+      "curtailmentColocation": "All >5 MW projects remain subject to Québec's provincial selection process; covers ~190 MW of current ~200 MW sector load (projected ~1,000 MW by 2035)",
+      "status": "Proposed · Pending Régie Approval",
       "statusCategory": "pending",
       "lastChange": "2026-02-19",
       "trackForCompute": true,
       "reviewStatus": "needs_review",
       "docketId": "ca-hq-regie-tarif-cd-data-centres",
       "documentId": "",
-      "sourceName": "Hydro-Qu\u00e9bec Release (Feb 19, 2026)",
+      "sourceName": "Hydro-Québec Release (Feb 19, 2026)",
       "sourceUrl": "https://news.hydroquebec.com/news/press-releases/all-quebec/hydro-quebec-proposing-regie-energie-new-rate-large-data-centres-adjustment-rate-cryptographic-use-applied-blockchains.html"
     },
     {
@@ -818,7 +924,7 @@
       "thresholdMw": ">=10 MW (AI & Data Centres)",
       "minimumDemand": "2-year competitive allocation: 300 MW AI + 100 MW conventional data centres (plus 200 MW export hydrogen later); 2026 Call closed ~2x oversubscribed (15 apps / ~800 MW); bid security & non-refundable feasibility fee",
       "curtailmentColocation": "Ends BC Hydro statutory obligation to serve unselected >=10 MW AI/DC loads; applicants compete on bid price premium & curtailment willingness (legacy FSA/Design Deposit sites carved out)",
-      "status": "2026 Call Closed \u00b7 Awards Pending",
+      "status": "2026 Call Closed · Awards Pending",
       "statusCategory": "pending",
       "lastChange": "2026-09-09",
       "trackForCompute": true,
@@ -831,6 +937,106 @@
         {
           "url": "https://app.bchydro.com/accounts-billing/electrical-connections/large-load/emerging-industries-connections.html",
           "label": "BC Hydro 2026 Call"
+        }
+      ]
+    },
+    {
+      "jurisdiction": "European Union (EU-27)",
+      "regulator": "EC DG Energy",
+      "region": "EU",
+      "docket": "Reg. (EU) 2024/1364 / EED",
+      "docketId": "eu-ec-data-centre-rating-mps",
+      "status": "Rating scheme proposed Sep 2026; MPS consultation closes Dec 14, 2026",
+      "statusCategory": "pending",
+      "lastChange": "2026-09-21",
+      "thresholdMw": ">=500 kW IT power demand (EU database reporting)",
+      "minimumDemand": "No EU-wide tariff floor; mandatory EU database KPI reporting (PUE, WUE, ERF, REF) & proposed common rating scheme",
+      "curtailmentColocation": "Consultation on EU-wide Minimum Performance Standards closes Dec 14, 2026 (legislative proposal planned Q2 2027); emphasizes grid-flexible data centres",
+      "trackForCompute": true,
+      "reviewStatus": "needs_review",
+      "documentId": "Reg. (EU) 2024/1364",
+      "sourceName": "EC DG Energy — Data Centres",
+      "sourceUrl": "https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-targets-directive-and-rules/energy-efficiency-directive/energy-performance-data-centres_en"
+    },
+    {
+      "jurisdiction": "Ireland (Dublin / SEM)",
+      "regulator": "CRU",
+      "region": "EU",
+      "docket": "CRU2025236",
+      "docketId": "eu-ie-cru-2025236-leu-data-centres",
+      "status": "Final Section 34 decision (Dec 12, 2025)",
+      "statusCategory": "adopted",
+      "lastChange": "2025-12-12",
+      "thresholdMw": ">=1 MVA (80% additional renewables); >=10 MVA (dispatchable generation/storage)",
+      "minimumDemand": ">=10 MVA must fund onsite/proximate dispatchable generation/storage matching de-rated MIC; >=1 MVA must source >=80% additional Irish renewables (6-yr glide path)",
+      "curtailmentColocation": "Mandatory bring-your-own-dispatchable-power participating in SEM for >=10 MVA; autoproducer required for 1-<10 MVA; supersedes CRU/21/124",
+      "trackForCompute": true,
+      "reviewStatus": "needs_review",
+      "documentId": "CRU2025236",
+      "sourceName": "CRU Decision Page (CRU2025236)",
+      "sourceUrl": "https://www.cru.ie/publications/28906/",
+      "companionLinks": [
+        {
+          "label": "CRU2025236 PDF",
+          "url": "https://cruie-live-96ca64acab2247eca8a850a7e54b-5b34f62.divio-media.com/documents/CRU2025236_Large_Energy_User_connection_policy_decision_paper.pdf"
+        }
+      ]
+    },
+    {
+      "jurisdiction": "Netherlands (Amsterdam / TenneT)",
+      "regulator": "ACM",
+      "region": "EU",
+      "docket": "Codebesluit Prioriteringsruimte 2025 / ATR",
+      "docketId": "eu-nl-acm-grid-congestion-priority-atr",
+      "status": "Priority framework eff. Jan 1, 2026; ATR & UIOLI active",
+      "statusCategory": "adopted",
+      "lastChange": "2025-12-12",
+      "thresholdMw": "Congested MV/HV grid connections (no firm priority for commercial DCs)",
+      "minimumDemand": "UIOLI/GOTORK allows grid operators to cut unused reserved capacity (2-yr utilization benchmark); discounted tariffs for voluntary non-firm ATRs",
+      "curtailmentColocation": "Societal priority (congestion mitigators, safety, housing) bypasses FCFS queue; commercial DCs rely on non-firm off-peak ATR contracts or onsite storage",
+      "trackForCompute": true,
+      "reviewStatus": "needs_review",
+      "documentId": "Codebesluit 2025",
+      "sourceName": "ACM Prioritization Code Decision (2025)",
+      "sourceUrl": "https://www.acm.nl/nl/publicaties/codebesluit-prioriteringsruimte-transportverzoeken-2025",
+      "companionLinks": [
+        {
+          "label": "ACM ATR & UIOLI (EN)",
+          "url": "https://www.acm.nl/en/publications/acm-offers-more-opportunities-utilize-existing-grid-more-efficiently"
+        }
+      ]
+    },
+    {
+      "jurisdiction": "Germany (Frankfurt / Federal)",
+      "regulator": "BNetzA",
+      "region": "EU",
+      "docket": "EnEfG §§ 11-13 / AgNes (GBK-25-01-1#3)",
+      "docketId": "eu-de-enefg-data-centre-mandates",
+      "docketLinks": [
+        {
+          "label": "EnEfG §§ 11-13",
+          "docketId": "eu-de-enefg-data-centre-mandates"
+        },
+        {
+          "label": "BNetzA AgNes / NEP",
+          "docketId": "eu-de-bnetza-agnes-nep-grid"
+        }
+      ],
+      "status": "New DC PUE <=1.2 eff. Jul 2026; 100% renewables Jan 1, 2027",
+      "statusCategory": "adopted",
+      "lastChange": "2026-12-10",
+      "thresholdMw": ">=300 kW non-redundant connected load (EnEfG)",
+      "minimumDemand": "100% renewable electricity balance eff. Jan 1, 2027; annual registry filing Mar 31; BNetzA AgNes evaluating ordered-capacity grid tariffs for 2029",
+      "curtailmentColocation": "New DCs: PUE <=1.2 & >=10%/15%/20% waste-heat reuse (Jul 2026/2027/2028; 2-yr ramp); existing DCs: PUE <=1.5 (Jul 2027) & <=1.3 (Jul 2030)",
+      "trackForCompute": true,
+      "reviewStatus": "needs_review",
+      "documentId": "EnEfG § 11",
+      "sourceName": "EnEfG § 11 (gesetze-im-internet.de)",
+      "sourceUrl": "https://www.gesetze-im-internet.de/enefg/__11.html",
+      "companionLinks": [
+        {
+          "label": "BNetzA NDP 2025-2045 (EN)",
+          "url": "https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/EN/2026/20261210_NEP.html"
         }
       ]
     }

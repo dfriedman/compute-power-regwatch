@@ -973,7 +973,7 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         self.assertEqual(items[1].region, "UK")
         self.assertEqual(items[1].document_type, "Policy Statement")
 
-        # Verify regional RSS feeds (us.xml + uk.xml + ca.xml == all.xml) and Europe/London GMT & BST ICS timestamps
+        # Verify regional RSS feeds (us.xml + uk.xml + ca.xml + eu.xml == all.xml) and Europe/London GMT & BST ICS timestamps
         with tempfile.TemporaryDirectory() as tmp:
             tdir = Path(tmp)
             feeds_dir = tdir / "feeds"
@@ -981,8 +981,12 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             meta = generate_all(data_dir=tdir, feeds_dir=feeds_dir)
             self.assertGreaterEqual(meta["counts"]["ukEvents"], 7)
             self.assertGreaterEqual(meta["counts"]["caEvents"], 6)
+            self.assertGreaterEqual(meta["counts"]["euEvents"], 7)
             self.assertEqual(
-                meta["counts"]["usEvents"] + meta["counts"]["ukEvents"] + meta["counts"]["caEvents"],
+                meta["counts"]["usEvents"]
+                + meta["counts"]["ukEvents"]
+                + meta["counts"]["caEvents"]
+                + meta["counts"]["euEvents"],
                 meta["counts"]["events"],
             )
 
@@ -990,9 +994,11 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             us_n = len(ET.fromstring((feeds_dir / "us.xml").read_text(encoding="utf-8")).findall(".//item"))
             uk_n = len(ET.fromstring((feeds_dir / "uk.xml").read_text(encoding="utf-8")).findall(".//item"))
             ca_n = len(ET.fromstring((feeds_dir / "ca.xml").read_text(encoding="utf-8")).findall(".//item"))
-            self.assertEqual(us_n + uk_n + ca_n, all_n)
+            eu_n = len(ET.fromstring((feeds_dir / "eu.xml").read_text(encoding="utf-8")).findall(".//item"))
+            self.assertEqual(us_n + uk_n + ca_n + eu_n, all_n)
             self.assertGreaterEqual(uk_n, 7)
             self.assertGreaterEqual(ca_n, 6)
+            self.assertGreaterEqual(eu_n, 7)
 
             # Real UK Jan 8, 2027 23:59 GMT cutoff in deadlines.ics
             all_ics = (feeds_dir / "deadlines.ics").read_text(encoding="utf-8")
@@ -1145,6 +1151,86 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             )
             self.assertEqual(len(res["addedEvents"]), 1)
             self.assertEqual(res["addedEvents"][0].get("region"), "CA")
+
+    def test_eu_feeds_cet_cest_timezones_and_ec_esma_rss(self) -> None:
+        today_pub = datetime.now(timezone.utc).strftime("%a, %d %b %Y 10:00:00 GMT")
+        ec_rss = f"""<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0"><channel><title>EC DG Energy</title>
+          <item>
+            <title>Commission Publishes Update on EU Data Centre Minimum Performance Standards</title>
+            <link>https://energy.ec.europa.eu/news/eu-data-centre-mps-update-2026-12-13_en</link>
+            <pubDate>{today_pub}</pubDate>
+            <description>European Commission updates EED Reg. (EU) 2024/1364 rating scheme and minimum performance standards for data centres.</description>
+          </item>
+        </channel></rss>"""
+        ec_items = parse_rss_candidates(
+            ec_rss,
+            {
+                "id": "ec-dg-energy-rss",
+                "sourceName": "European Commission DG Energy RSS",
+                "agency": "EC DG Energy",
+                "region": "EU",
+                "jurisdiction": "European Union",
+                "hintSector": "power",
+            },
+            since_days=7,
+        )
+        self.assertEqual(len(ec_items), 1)
+        self.assertEqual(ec_items[0].agency, "EC DG Energy")
+        self.assertEqual(ec_items[0].region, "EU")
+
+        # Verify real Dec 14, 2026 23:59 CET (Europe/Brussels = UTC+1 -> 22:59Z) + summer CEST (UTC+2) & Dublin IST (UTC+1)
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            feeds_dir = tdir / "feeds"
+            _copy_data_dir(tdir)
+            generate_all(data_dir=tdir, feeds_dir=feeds_dir)
+            all_ics = (feeds_dir / "deadlines.ics").read_text(encoding="utf-8")
+            self.assertIn("DTSTART:20261214T225900Z", all_ics)
+
+            eu_summer_ics = build_ics_calendar(
+                "EU Summer TZ Test",
+                [
+                    {
+                        "id": "dl-2027-07-15-ec-cest-test",
+                        "title": "EC Summer Consultation Cutoff",
+                        "date": "2027-07-15",
+                        "cutoffTime": "17:00",
+                        "cutoffTimezone": "Europe/Brussels",
+                        "cutoffKind": "filing_cutoff",
+                        "dateCertainty": "hard",
+                        "agency": "EC DG Energy",
+                        "notes": "Summer CEST = UTC+2 (17:00 -> 15:00Z).",
+                        "sourceUrl": "https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-targets-directive-and-rules/energy-efficiency-directive/energy-performance-data-centres_en",
+                    },
+                    {
+                        "id": "dl-2027-07-15-cru-ist-test",
+                        "title": "CRU Ireland Summer Cutoff",
+                        "date": "2027-07-15",
+                        "cutoffTime": "17:00",
+                        "cutoffTimezone": "Europe/Dublin",
+                        "cutoffKind": "filing_cutoff",
+                        "dateCertainty": "hard",
+                        "agency": "CRU",
+                        "notes": "Summer IST = UTC+1 (17:00 -> 16:00Z).",
+                        "sourceUrl": "https://www.cru.ie/publications/28906/",
+                    },
+                ],
+                "2026-12-13T19:00:00Z",
+            ).decode("utf-8")
+            self.assertIn("DTSTART:20270715T150000Z", eu_summer_ics)
+            self.assertIn("DTSTART:20270715T160000Z", eu_summer_ics)
+
+            res = run_pipeline(
+                dry_run=False,
+                mock_llm=True,
+                allow_mock_write_for_test=True,
+                data_dir=tdir,
+                injected_candidates=ec_items,
+                llm_delay_seconds=0,
+            )
+            self.assertEqual(len(res["addedEvents"]), 1)
+            self.assertEqual(res["addedEvents"][0].get("region"), "EU")
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Developments explicitly connecting compute pricing, derivatives, or capacity to power-market regulation.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 13 Dec 2026 16:57:30 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 19:11:51 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/bridge.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[AESO] Alberta AESO Cuts Large Data Centre Threshold to 20 MW, Freezes Non-Tethered Contracts &amp; Sets BYOG1 Bridging to 0 MW</title>
@@ -212,6 +212,26 @@ Also reported by: Dominion Accepted Tariff Filing — Rate Schedule GS-5 (PDF p.
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[EC DG Energy] European Commission Proposes EU Data Centre Rating Scheme &amp; Opens Minimum Performance Standards Consultation (Closes Dec 14)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-21-ec-data-centre-rating-mps</link>
+      <guid isPermaLink="false">evt-2026-09-21-ec-data-centre-rating-mps</guid>
+      <pubDate>Mon, 21 Sep 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Sep 21, 2026, the European Commission proposed a common EU rating scheme for data centres, delivered its report to the European Parliament and Council assessing 2024 filings in the European data centre database (under Reg. (EU) 2024/1364), and opened a public consultation and call for evidence on mandatory Minimum Performance Standards for EU data centres. The Commission notes the EU aims to triple data centre capacity over the next 5-7 years; the consultation closes Dec 14, 2026, ahead of a legislative proposal planned for Q2 2027.
+
+Key Takeaways:
+- Proposed a common EU data centre rating scheme on Sep 21, 2026 alongside the Commission's Parliament/Council assessment of 2024 database filings.
+- Launched an open consultation and call for evidence on mandatory Minimum Performance Standards closing Dec 14, 2026, with a legislative proposal planned for Q2 2027.
+- Builds on mandatory reporting under Delegated Regulation (EU) 2024/1364 and a 24-month technical study started in early 2026.
+
+Why It Matters: Moves EU data-centre regulation from disclosure-only reporting under Reg. (EU) 2024/1364 toward public efficiency ratings and binding minimum performance standards, with the consultation closing Dec 14, 2026 before a Q2 2027 legislative proposal.
+
+Status: Automated summary
+Source (EC DG Energy — Data Centres): https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-targets-directive-and-rules/energy-efficiency-directive/energy-performance-data-centres_en
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[PUCT] PUCT Adopts Final Large-Load Financial Security &amp; SLLIA Rules (Project 58481 / 16 TAC §25.194)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-18-puct-58481-sb6-final-rule</link>
       <guid isPermaLink="false">evt-2026-09-18-puct-58481-sb6-final-rule</guid>
@@ -254,6 +274,26 @@ Also reported by: Ofgem Consultation Page: https://www.ofgem.gov.uk/consultation
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[DE Federal Law] Germany EnEfG § 11(2) Takes Effect for New Data Centres: PUE &lt;=1.2 &amp; &gt;=10% Waste-Heat Reuse Ahead of Jan 1, 2027 100% Renewable Mandate</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-07-01-de-enefg-pue-12-new-dcs</link>
+      <guid isPermaLink="false">evt-2026-07-01-de-enefg-pue-12-new-dcs</guid>
+      <pubDate>Wed, 01 Jul 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Jul 1, 2026, Germany's Energy Efficiency Act (EnEfG § 11(2)) entered into force for newly commissioned data centres (&gt;=300 kW non-redundant connected load), requiring an annual average PUE &lt;=1.2 and &gt;=10% reused energy (waste heat) per DIN EN 50600-4-6 within two years of commissioning (rising to &gt;=15% for starts from Jul 1, 2027 and &gt;=20% from Jul 1, 2028). Next statutory deadlines include 100% renewable electricity balance for all covered German data centres on Jan 1, 2027 (§ 11(5)), annual registry reporting on Mar 31, 2027 (§ 13(1)), and PUE &lt;=1.5 for existing data centres on Jul 1, 2027 (§ 11(1)).
+
+Key Takeaways:
+- New German data centres starting from Jul 1, 2026 must reach PUE &lt;=1.2 and &gt;=10% waste-heat reuse within 2 years of commissioning (rising to 15% in Jul 2027 and 20% in Jul 2028).
+- § 11(5) mandates 100% renewable electricity balance across all covered German data centres starting Jan 1, 2027 (up from 50% since Jan 1, 2024).
+- Existing facilities face PUE &lt;=1.5 from Jul 1, 2027 and &lt;=1.3 from Jul 1, 2030 (§ 11(1)), plus mandatory annual Energy Efficiency Register disclosures by Mar 31 (§ 13(1)).
+
+Why It Matters: Enforces Europe's strictest binding national PUE, waste-heat, and 100% renewable electricity statutory schedule in Frankfurt/Germany, with three hard 2027 compliance dates beginning Jan 1, 2027.
+
+Status: Automated summary
+Source (EnEfG § 11 (gesetze-im-internet.de)): https://www.gesetze-im-internet.de/enefg/__11.html
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[Hydro-Québec] Hydro-Québec Proposes ~13¢ CAD/kWh Rate for Large Data Centres (&gt;5 MW) &amp; 19.5¢ CAD/kWh Blockchain Rate</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-02-19-hydro-quebec-tarif-cd-13-cents</link>
       <guid isPermaLink="false">evt-2026-02-19-hydro-quebec-tarif-cd-13-cents</guid>
@@ -289,6 +329,46 @@ Why It Matters: Replaces utility obligation-to-serve in British Columbia with a 
 Status: Automated summary
 Source (BC Hydro 2026 Call for Demand): https://app.bchydro.com/accounts-billing/electrical-connections/large-load/emerging-industries-connections.html
 Also reported by: Province of B.C. Allocation Framework: https://www2.gov.bc.ca/gov/content/industry/electricity-alternative-energy/electricity/industrial-electricity-allocation-framework
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[CRU] Ireland CRU Publishes Final LEU Connection Policy (CRU2025236): &gt;=10 MVA Data Centres Must Bring Dispatchable Generation &amp; 80% Additional Renewables</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-12-12-cru-2025236-leu-decision</link>
+      <guid isPermaLink="false">evt-2025-12-12-cru-2025236-leu-decision</guid>
+      <pubDate>Fri, 12 Dec 2025 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Dec 12, 2025, Ireland's Commission for Regulation of Utilities (CRU) published Decision Paper CRU2025236 and issued a Section 34 direction to electricity system operators superseding Direction CRU/21/124. Applied to new or expanding data centre applications, the policy requires sites &gt;=10 MVA MIC to provide separately connected and metered onsite or proximate dispatchable generation/storage matching their de-rated MIC and participating in the Single Electricity Market (SEM), sites between 1 MVA and 10 MVA to provide autoproducer generation, and all sites &gt;=1 MVA to source at least 80% of annual electricity demand from additional renewable electricity in Ireland over a 6-year glide path.
+
+Key Takeaways:
+- Supersedes CRU/21/124 with a formal Section 34 direction to Irish system operators after Ireland's electricity demand grew 30% over 10 years, heavily driven by data centres.
+- &gt;=10 MVA MIC data centres must provide onsite or proximate dispatchable generation/storage matching de-rated MIC and participating in the SEM; 1-&lt;10 MVA sites require autoproducer units.
+- All covered sites &gt;=1 MVA must meet &gt;=80% of annual electricity demand via additional renewable electricity in Ireland within a 6-year glide path from energization.
+
+Why It Matters: Rewrites grid access in Europe's most constrained hyperscale hub (Dublin) into a bring-your-own-dispatchable-power plus 80% renewable additionality mandate, while leaving judicial review litigation and TSO queue execution as live risks.
+
+Status: Automated summary
+Source (CRU Decision Page (CRU2025236)): https://www.cru.ie/publications/28906/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[ACM] Netherlands ACM Adopts 2025 Grid Congestion Prioritization Code Decision (Mandatory After Jan 1, 2026) Alongside ATR &amp; UIOLI/GOTORK Rules</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-12-12-acm-prioritization-framework-2025</link>
+      <guid isPermaLink="false">evt-2025-12-12-acm-prioritization-framework-2025</guid>
+      <pubDate>Fri, 12 Dec 2025 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Dec 12, 2025, the Netherlands Authority for Consumers and Markets (ACM) published Codebesluit prioriteringsruimte transportverzoeken 2025 amending the Dutch Electricity Grid Code (Netcode elektriciteit), requiring grid operators in congested regions to apply the updated societal prioritization framework after Jan 1, 2026. Because standard commercial data centres do not qualify under congestion-mitigator, safety, or basic-needs priority tiers, Dutch expansion relies heavily on ACM's voluntary Alternative Transmission Rights (ATRs) for off-peak/non-firm grid access alongside use-it-or-lose-it (UIOLI/GOTORK) rules clawing back unused reserved capacity.
+
+Key Takeaways:
+- Amends Netcode elektriciteit so Dutch electricity grid operators must apply the revised societal prioritization framework in congested areas after Jan 1, 2026.
+- Prioritizes congestion mitigators, safety/security, and basic public needs (housing, schools, hospitals) ahead of first-come-first-served commercial queues.
+- Operates alongside ACM's Alternative Transmission Rights (ATRs) for non-firm off-peak access and UIOLI/GOTORK capacity clawback rules (2-year utilization benchmark).
+
+Why It Matters: Formalizes non-priority queue placement for commercial data centres in Amsterdam/Netherlands congested zones, shifting project viability onto non-firm ATR availability terms and active capacity utilization to avoid UIOLI/GOTORK clawback.
+
+Status: Automated summary
+Source (ACM Prioritization Code Decision (2025)): https://www.acm.nl/nl/publicaties/codebesluit-prioriteringsruimte-transportverzoeken-2025
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

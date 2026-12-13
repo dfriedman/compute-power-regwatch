@@ -39,16 +39,18 @@ function nextDayIso(dateStr) {
 
 function tzOffsetHours(tzName, year, month, day, hour) {
   if (tzName === "UTC") return 0;
-  if (tzName === "Europe/London") {
-    // UK BST: last Sunday in March 01:00 UTC -> last Sunday in October 01:00 UTC
+  if (["Europe/London", "Europe/Dublin", "Europe/Brussels", "Europe/Berlin", "Europe/Amsterdam", "Europe/Paris"].includes(tzName)) {
+    // European DST: last Sunday in March 01:00 UTC -> last Sunday in October 01:00 UTC
     const mar31 = new Date(Date.UTC(year, 2, 31));
-    const bstStartDay = 31 - mar31.getUTCDay();
+    const dstStartDay = 31 - mar31.getUTCDay();
     const oct31 = new Date(Date.UTC(year, 9, 31));
-    const bstEndDay = 31 - oct31.getUTCDay();
+    const dstEndDay = 31 - oct31.getUTCDay();
     const cur = Date.UTC(year, month - 1, day, hour);
-    const start = Date.UTC(year, 2, bstStartDay, 1);
-    const end = Date.UTC(year, 9, bstEndDay, 1);
-    return cur >= start && cur < end ? 1 : 0;
+    const start = Date.UTC(year, 2, dstStartDay, 1);
+    const end = Date.UTC(year, 9, dstEndDay, 1);
+    const inEuDst = cur >= start && cur < end;
+    const baseEu = tzName === "Europe/London" || tzName === "Europe/Dublin" ? 0 : 1;
+    return baseEu + (inEuDst ? 1 : 0);
   }
   // British Columbia & Alberta moved to permanent daylight time (UTC-7 / UTC-6) after Mar 8, 2026 (IANA tzdata 2026b/2026c)
   const cur = Date.UTC(year, month - 1, day, hour);

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — EnEfG §§ 11-13</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/eu-de-enefg-data-centre-mandates</link>
+    <description>Germany Energy Efficiency Act (EnEfG §§ 11-13) — Data Centre PUE, Waste-Heat &amp; 100% Renewable Mandates</description>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 13 Dec 2026 19:11:51 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/eu-de-enefg-data-centre-mandates.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[DE Federal Law] Germany EnEfG § 11(2) Takes Effect for New Data Centres: PUE &lt;=1.2 &amp; &gt;=10% Waste-Heat Reuse Ahead of Jan 1, 2027 100% Renewable Mandate</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-07-01-de-enefg-pue-12-new-dcs</link>
+      <guid isPermaLink="false">evt-2026-07-01-de-enefg-pue-12-new-dcs</guid>
+      <pubDate>Wed, 01 Jul 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Jul 1, 2026, Germany's Energy Efficiency Act (EnEfG § 11(2)) entered into force for newly commissioned data centres (&gt;=300 kW non-redundant connected load), requiring an annual average PUE &lt;=1.2 and &gt;=10% reused energy (waste heat) per DIN EN 50600-4-6 within two years of commissioning (rising to &gt;=15% for starts from Jul 1, 2027 and &gt;=20% from Jul 1, 2028). Next statutory deadlines include 100% renewable electricity balance for all covered German data centres on Jan 1, 2027 (§ 11(5)), annual registry reporting on Mar 31, 2027 (§ 13(1)), and PUE &lt;=1.5 for existing data centres on Jul 1, 2027 (§ 11(1)).
+
+Key Takeaways:
+- New German data centres starting from Jul 1, 2026 must reach PUE &lt;=1.2 and &gt;=10% waste-heat reuse within 2 years of commissioning (rising to 15% in Jul 2027 and 20% in Jul 2028).
+- § 11(5) mandates 100% renewable electricity balance across all covered German data centres starting Jan 1, 2027 (up from 50% since Jan 1, 2024).
+- Existing facilities face PUE &lt;=1.5 from Jul 1, 2027 and &lt;=1.3 from Jul 1, 2030 (§ 11(1)), plus mandatory annual Energy Efficiency Register disclosures by Mar 31 (§ 13(1)).
+
+Why It Matters: Enforces Europe's strictest binding national PUE, waste-heat, and 100% renewable electricity statutory schedule in Frankfurt/Germany, with three hard 2027 compliance dates beginning Jan 1, 2027.
+
+Status: Automated summary
+Source (EnEfG § 11 (gesetze-im-internet.de)): https://www.gesetze-im-internet.de/enefg/__11.html
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

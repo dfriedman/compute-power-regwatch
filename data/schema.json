@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0",
-  "regions": ["US", "UK", "CA"],
+  "regions": ["US", "UK", "CA", "EU"],
   "agencies": [
     "CFTC",
     "FERC",
@@ -32,6 +32,12 @@
     "Hydro-Québec",
     "BC Hydro",
     "BC Energy",
+    "EC DG Energy",
+    "CRU",
+    "ACM",
+    "DE Federal Law",
+    "BNetzA",
+    "ESMA",
     "Other"
   ],
   "agencyDomains": {
@@ -61,7 +67,13 @@
     "Ontario Energy": ["ontario.ca"],
     "Hydro-Québec": ["hydroquebec.com", "news.hydroquebec.com"],
     "BC Hydro": ["bchydro.com", "app.bchydro.com"],
-    "BC Energy": ["gov.bc.ca", "www2.gov.bc.ca", "news.gov.bc.ca"]
+    "BC Energy": ["gov.bc.ca", "www2.gov.bc.ca", "news.gov.bc.ca"],
+    "EC DG Energy": ["energy.ec.europa.eu", "ec.europa.eu", "eur-lex.europa.eu"],
+    "CRU": ["cru.ie", "cruie-live-96ca64acab2247eca8a850a7e54b-5b34f62.divio-media.com"],
+    "ACM": ["acm.nl"],
+    "DE Federal Law": ["gesetze-im-internet.de"],
+    "BNetzA": ["bundesnetzagentur.de"],
+    "ESMA": ["esma.europa.eu"]
   },
   "primaryDomains": [
     "cftc.gov",
@@ -103,7 +115,17 @@
     "gov.bc.ca",
     "bcuc.com",
     "oeb.ca",
-    "auc.ab.ca"
+    "auc.ab.ca",
+    "energy.ec.europa.eu",
+    "ec.europa.eu",
+    "eur-lex.europa.eu",
+    "esma.europa.eu",
+    "acer.europa.eu",
+    "cru.ie",
+    "cruie-live-96ca64acab2247eca8a850a7e54b-5b34f62.divio-media.com",
+    "acm.nl",
+    "gesetze-im-internet.de",
+    "bundesnetzagentur.de"
   ],
   "agencySelfTokens": {
     "CFTC": ["cftc"],
@@ -131,7 +153,13 @@
     "Ontario Energy": ["ontario"],
     "Hydro-Québec": ["hydro-quebec", "hydro-québec"],
     "BC Hydro": ["bc hydro"],
-    "BC Energy": ["bc energy"]
+    "BC Energy": ["bc energy"],
+    "EC DG Energy": ["european commission", "dg energy"],
+    "CRU": ["cru"],
+    "ACM": ["acm"],
+    "DE Federal Law": ["enefg"],
+    "BNetzA": ["bnetza", "bundesnetzagentur"],
+    "ESMA": ["esma"]
   },
   "sectors": ["compute", "power"],
   "impactLevels": ["high", "medium", "low"],

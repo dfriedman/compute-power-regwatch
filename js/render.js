@@ -3,10 +3,10 @@
  * Feed, Proceedings & Dockets, Deadlines, Venue & Tariff Board, and About & Changelog.
  */
 
-import { isLandingPageUrl, isPrimaryDocumentUrl, isPrimaryDomain, matchesRegion } from "./filters.js?v=20261213h";
-import { downloadDeadlineIcs } from "./ics.js?v=20261213h";
-import { appendWithGlossary } from "./glossary.js?v=20261213h";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261213h";
+import { isLandingPageUrl, isPrimaryDocumentUrl, isPrimaryDomain, matchesRegion } from "./filters.js?v=20261213i";
+import { downloadDeadlineIcs } from "./ics.js?v=20261213i";
+import { appendWithGlossary } from "./glossary.js?v=20261213i";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261213i";
 import { renderRolePlaybooksSection } from "./roles.js?v=20261213d";
 
 function el(tag, className, text) {
@@ -47,6 +47,11 @@ function regionBadge(record) {
   if (reg === "CA") {
     const b = el("span", "badge badge-region-ca", "CA");
     b.title = "Canada regulatory filing";
+    return b;
+  }
+  if (reg === "EU") {
+    const b = el("span", "badge badge-region-eu", "EU");
+    b.title = "European Union regulatory filing";
     return b;
   }
   return null;
@@ -680,18 +685,23 @@ const TZ_LABELS = {
   "America/Los_Angeles": "PT",
   "America/Vancouver": "PT",
   "Europe/London": "GMT",
+  "Europe/Dublin": "GMT",
+  "Europe/Brussels": "CET",
+  "Europe/Berlin": "CET",
+  "Europe/Amsterdam": "CET",
+  "Europe/Paris": "CET",
   UTC: "UTC",
 };
 
-function isUkBstDate(isoDate) {
+function isEuropeDstDate(isoDate) {
   if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return false;
   const [y, m, d] = isoDate.split("-").map(Number);
   const mar31 = new Date(Date.UTC(y, 2, 31));
-  const bstStartDay = 31 - mar31.getUTCDay();
+  const dstStartDay = 31 - mar31.getUTCDay();
   const oct31 = new Date(Date.UTC(y, 9, 31));
-  const bstEndDay = 31 - oct31.getUTCDay();
+  const dstEndDay = 31 - oct31.getUTCDay();
   const cur = Date.UTC(y, m - 1, d, 12);
-  return cur >= Date.UTC(y, 2, bstStartDay, 1) && cur < Date.UTC(y, 9, bstEndDay, 1);
+  return cur >= Date.UTC(y, 2, dstStartDay, 1) && cur < Date.UTC(y, 9, dstEndDay, 1);
 }
 
 function formatCutoffTime(cutoffTime, cutoffTimezone, cutoffKind = "", isoDate = "") {
@@ -702,12 +712,13 @@ function formatCutoffTime(cutoffTime, cutoffTimezone, cutoffKind = "", isoDate =
   const mm = m[2];
   const period = hh >= 12 ? "p.m." : "a.m.";
   const hr12 = hh % 12 === 0 ? 12 : hh % 12;
-  const tzLabel =
-    cutoffTimezone === "Europe/London"
-      ? isUkBstDate(isoDate)
-        ? "BST"
-        : "GMT"
-      : TZ_LABELS[cutoffTimezone] || cutoffTimezone;
+  const euSummer = isEuropeDstDate(isoDate);
+  let tzLabel = TZ_LABELS[cutoffTimezone] || cutoffTimezone;
+  if (cutoffTimezone === "Europe/London") tzLabel = euSummer ? "BST" : "GMT";
+  else if (cutoffTimezone === "Europe/Dublin") tzLabel = euSummer ? "IST" : "GMT";
+  else if (["Europe/Brussels", "Europe/Berlin", "Europe/Amsterdam", "Europe/Paris"].includes(cutoffTimezone)) {
+    tzLabel = euSummer ? "CEST" : "CET";
+  }
   const base = `${hr12}:${mm} ${period} ${tzLabel}`;
   if (cutoffKind === "watch") return `Watch after ${base}`;
   if (cutoffKind === "meeting") return `${base} meeting`;
@@ -1449,7 +1460,7 @@ export function renderAboutView(
     el(
       "p",
       "",
-      "Scope: United States (federal & state), United Kingdom, and Canada (Alberta, Ontario, Québec & British Columbia) regulatory filings. An automated GitHub Actions pipeline polls official US APIs (Federal Register for CFTC, FERC, and DOE; Regulations.gov), CFTC DCM Product Filings and CFTC RSS feeds, PJM Inside Lines, ERCOT News Releases, PUCT News Releases, ISO Newswire, official UK sources (GOV.UK Search API for DSIT & DESNZ, FCA News & Publications RSS), official Canadian sources (BC Gov News RSS alongside curated AESO, IESO, Ontario Energy, Hydro-Québec & BC Hydro filings), and secondary energy-trade RSS / news feeds daily at 12:00 UTC (7:00 AM EST / 8:00 AM EDT / 12:00 PM GMT). Automated summaries are drafted by Google Gemini from the collected source text (an official filing, extracted Federal Register, GOV.UK, or provincial passage, RSS excerpt, or headline—not always the full linked article); always verify against the primary filing for legal or trading decisions."
+      "Scope: United States (federal & state), United Kingdom, Canada (Alberta, Ontario, Québec & British Columbia), and European Union (EU-wide, Ireland, Netherlands & Germany) regulatory filings. An automated GitHub Actions pipeline polls official US APIs (Federal Register for CFTC, FERC, and DOE; Regulations.gov), CFTC DCM Product Filings and CFTC RSS feeds, PJM Inside Lines, ERCOT News Releases, PUCT News Releases, ISO Newswire, official UK sources (GOV.UK Search API for DSIT & DESNZ, FCA News & Publications RSS), official Canadian sources (BC Gov News RSS alongside curated AESO, IESO, Ontario Energy, Hydro-Québec & BC Hydro filings), official EU feeds (European Commission DG Energy RSS & ESMA News RSS alongside curated CRU, ACM, EnEfG & BNetzA filings), and secondary energy-trade RSS / news feeds daily at 12:00 UTC (7:00 AM EST / 12:00 PM GMT / 1:00 PM CET). Automated summaries are drafted by Google Gemini from the collected source text (an official filing, extracted Federal Register, GOV.UK, EU, or provincial passage, RSS excerpt, or headline—not always the full linked article); always verify against the primary filing for legal or trading decisions."
     )
   );
   methCard.appendChild(
@@ -1560,6 +1571,7 @@ export function renderAboutView(
     ["feeds/us.xml", "RSS: US"],
     ["feeds/uk.xml", "RSS: UK"],
     ["feeds/ca.xml", "RSS: Canada"],
+    ["feeds/eu.xml", "RSS: EU"],
     ["feeds/compute.xml", "RSS: Compute"],
     ["feeds/power.xml", "RSS: Power"],
     ["feeds/bridge.xml", "RSS: Bridge"],

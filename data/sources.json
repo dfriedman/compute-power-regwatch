@@ -126,7 +126,28 @@
       "bill 69",
       "data centre playbook",
       "electricity allocation framework",
-      "underutilized generating unit"
+      "underutilized generating unit",
+      "cru2025236",
+      "large energy users",
+      "2024/1364",
+      "minimum performance standards",
+      "data centre rating",
+      "prioriteringskader",
+      "prioritization framework",
+      "alternative transmission rights",
+      "gotork",
+      "uioli",
+      "tdtr",
+      "atr85",
+      "enefg",
+      "rechenzentren",
+      "bundesnetzagentur",
+      "agnes",
+      "netzentwicklungsplan",
+      "esma",
+      "rts 21a",
+      "position management controls",
+      "weekly commodity derivatives position reporting"
     ],
     "excludePatterns": [
       "combined notice of filings",
@@ -421,6 +442,30 @@
       "description": "Official Government of British Columbia newsroom RSS covering BC Hydro electricity allocation calls, Bill 31 regulations, and energy-sector policy."
     },
     {
+      "id": "ec-dg-energy-rss",
+      "type": "rss",
+      "enabled": true,
+      "region": "EU",
+      "agency": "EC DG Energy",
+      "jurisdiction": "European Union",
+      "hintSector": "power",
+      "url": "https://energy.ec.europa.eu/node/2/rss_en",
+      "sourceName": "European Commission DG Energy RSS",
+      "description": "Official European Commission DG Energy news feed covering EED data centre rating/MPS rules, European Grids Package, and TEN-E infrastructure policy."
+    },
+    {
+      "id": "esma-news-rss",
+      "type": "rss",
+      "enabled": true,
+      "region": "EU",
+      "agency": "ESMA",
+      "jurisdiction": "European Union",
+      "hintSector": "compute",
+      "url": "https://www.esma.europa.eu/rss.xml",
+      "sourceName": "ESMA News RSS",
+      "description": "Official European Securities and Markets Authority RSS covering MiFID II / MiFIR commodity derivatives position limits, position reporting, and EU venue rules."
+    },
+    {
       "id": "utility-dive-rss",
       "type": "rss",
       "enabled": true,
@@ -542,6 +587,13 @@
           "jurisdiction": "Canada",
           "hintSector": "power",
           "query": "(AESO OR IESO OR OEB OR AUC OR \"Hydro-Québec\" OR \"Hydro-Quebec\" OR \"BC Hydro\" OR BCUC) (\"data centre\" OR \"data center\" OR \"large load\" OR \"BYOG\" OR \"Tarif CD\" OR \"computational load\" OR \"electricity allocation\")"
+        },
+        {
+          "id": "eu-ec-cru-acm-bnetza-esma-news",
+          "region": "EU",
+          "jurisdiction": "European Union",
+          "hintSector": "power",
+          "query": "(CRU OR EirGrid OR ACM OR TenneT OR Bundesnetzagentur OR \"European Commission\" OR ESMA) (\"data centre\" OR \"data center\" OR \"EnEfG\" OR \"CRU2025236\" OR \"prioriteringskader\" OR \"TDTR\" OR \"AgNes\" OR \"2024/1364\" OR \"commodity derivatives\")"
         }
       ]
     }

@@ -119,8 +119,8 @@ def build_weekly_digest(
         lines.extend(["*No new primary regulator or exchange filings in the past 7 days.*", ""])
     else:
         for subheading, group in (
-            ("### Compute Derivatives (CFTC, FCA & Exchanges)", primary_compute),
-            ("### Power Markets & Large-Load Rules (US, UK & Canada)", primary_power),
+            ("### Compute Derivatives (CFTC, FCA, ESMA & Exchanges)", primary_compute),
+            ("### Power Markets & Large-Load Rules (US, UK, Canada & EU)", primary_power),
         ):
             if not group:
                 continue

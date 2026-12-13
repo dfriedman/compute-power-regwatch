@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — Reg. (EU) 2024/1364 / EED</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/eu-ec-data-centre-rating-mps</link>
+    <description>EU Data Centre Rating Scheme &amp; Minimum Performance Standards (EED / Reg. (EU) 2024/1364)</description>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 13 Dec 2026 19:11:51 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/eu-ec-data-centre-rating-mps.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[EC DG Energy] European Commission Proposes EU Data Centre Rating Scheme &amp; Opens Minimum Performance Standards Consultation (Closes Dec 14)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-21-ec-data-centre-rating-mps</link>
+      <guid isPermaLink="false">evt-2026-09-21-ec-data-centre-rating-mps</guid>
+      <pubDate>Mon, 21 Sep 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Sep 21, 2026, the European Commission proposed a common EU rating scheme for data centres, delivered its report to the European Parliament and Council assessing 2024 filings in the European data centre database (under Reg. (EU) 2024/1364), and opened a public consultation and call for evidence on mandatory Minimum Performance Standards for EU data centres. The Commission notes the EU aims to triple data centre capacity over the next 5-7 years; the consultation closes Dec 14, 2026, ahead of a legislative proposal planned for Q2 2027.
+
+Key Takeaways:
+- Proposed a common EU data centre rating scheme on Sep 21, 2026 alongside the Commission's Parliament/Council assessment of 2024 database filings.
+- Launched an open consultation and call for evidence on mandatory Minimum Performance Standards closing Dec 14, 2026, with a legislative proposal planned for Q2 2027.
+- Builds on mandatory reporting under Delegated Regulation (EU) 2024/1364 and a 24-month technical study started in early 2026.
+
+Why It Matters: Moves EU data-centre regulation from disclosure-only reporting under Reg. (EU) 2024/1364 toward public efficiency ratings and binding minimum performance standards, with the consultation closing Dec 14, 2026 before a Q2 2027 legislative proposal.
+
+Status: Automated summary
+Source (EC DG Energy — Data Centres): https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-targets-directive-and-rules/energy-efficiency-directive/energy-performance-data-centres_en
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

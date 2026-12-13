@@ -5,7 +5,7 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesRegion } from "./filters.js?v=20261213h";
+import { filterDeadlines, filterDockets, filterEvents, matchesRegion } from "./filters.js?v=20261213i";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -15,10 +15,10 @@ import {
   renderLoadError,
   renderMatrixView,
   renderSkeletons,
-} from "./render.js?v=20261213h";
-import { renderBriefingBand } from "./briefing.js?v=20261213h";
+} from "./render.js?v=20261213i";
+import { renderBriefingBand } from "./briefing.js?v=20261213i";
 import { initOnboarding } from "./tour.js?v=20261213f";
-import { initGlossary } from "./glossary.js?v=20261213h";
+import { initGlossary } from "./glossary.js?v=20261213i";
 
 const REGION_NAMES = {
   US: "United States",
@@ -101,7 +101,7 @@ const ABOUT_SECTION_IDS = {
 
 function getAvailableRegions() {
   const fromSchema = state.data.schema && Array.isArray(state.data.schema.regions) ? state.data.schema.regions : null;
-  return fromSchema && fromSchema.length ? fromSchema.map((r) => String(r).toUpperCase()) : ["US", "UK", "CA"];
+  return fromSchema && fromSchema.length ? fromSchema.map((r) => String(r).toUpperCase()) : ["US", "UK", "CA", "EU"];
 }
 
 function defaultFilters(preserveRegions = false) {
@@ -598,6 +598,7 @@ function renderActiveFilterChips() {
       "market:state-pucs": "US State PUCs",
       "market:uk": "United Kingdom",
       "market:ca": "Canada",
+      "market:eu": "European Union",
     };
     chips.push({
       label: `Agency: ${agencyLabelMap[state.filters.agency] || state.filters.agency}`,
@@ -720,7 +721,7 @@ function populateStatsAndAgencies() {
       const msg = document.createElement("span");
       msg.appendChild(
         document.createTextNode(
-          "US, UK & Canada regulatory tracker (US federal/state, UK & Canadian provincial filings): summaries are drafted by AI from collected agency filings, Federal Register, GOV.UK, or provincial passages, or RSS excerpts. Always check the primary source for legal or trading decisions. "
+          "US, UK, Canada & EU regulatory tracker (US federal/state, UK, Canadian provincial & EU/member-state filings): summaries are drafted by AI from collected agency filings, Federal Register, GOV.UK, EU, or provincial passages, or RSS excerpts. Always check the primary source for legal or trading decisions. "
         )
       );
       const howLink = document.createElement("a");
@@ -817,6 +818,9 @@ function populateStatsAndAgencies() {
   }
   if (!activeRegions.length || activeRegions.includes("CA")) {
     groupPresets.push({ value: "market:ca", label: "Canada (AESO, IESO, Hydro-Québec, BC Hydro)" });
+  }
+  if (!activeRegions.length || activeRegions.includes("EU")) {
+    groupPresets.push({ value: "market:eu", label: "European Union (EC, CRU, ACM, EnEfG, BNetzA, ESMA)" });
   }
   const optGroup = document.createElement("optgroup");
   optGroup.label = "Affected Markets";
