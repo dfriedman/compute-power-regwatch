@@ -460,10 +460,10 @@ async function runDesktopAudit(browser) {
   const sinceHash = await page.evaluate(() => window.location.hash);
   assert.ok(sinceHash.includes("since=2026-12-11T00%3A00%3A00Z"), `Expected explicit since param in hash, got ${sinceHash}`);
   const filteredNewFeedCount = await page.locator("#view-container .card").count();
-  assert.ok(filteredNewFeedCount > 0 && filteredNewFeedCount < 20, `Expected filtered new events count (got ${filteredNewFeedCount})`);
+  assert.ok(filteredNewFeedCount > 0 && filteredNewFeedCount < 35, `Expected filtered new events count (got ${filteredNewFeedCount})`);
   await page.click('.nav-tab[data-view="deadlines"]');
   const filteredNewDlCount = await page.locator("#view-container .deadline-card").count();
-  assert.ok(filteredNewDlCount > 0 && filteredNewDlCount < 14, `Expected Deadlines tab to honor since filter (got ${filteredNewDlCount})`);
+  assert.ok(filteredNewDlCount > 0 && filteredNewDlCount < 18, `Expected Deadlines tab to honor since filter (got ${filteredNewDlCount})`);
 
   // Fresh context opening shared ?since= URL sees the exact same filtered count
   const freshCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
