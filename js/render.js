@@ -7,7 +7,7 @@ import { isLandingPageUrl, isPrimaryDocumentUrl, isPrimaryDomain } from "./filte
 import { downloadDeadlineIcs } from "./ics.js";
 import { appendWithGlossary } from "./glossary.js";
 import { renderActivityPulsePanel } from "./briefing.js";
-import { renderRolePlaybooksSection } from "./roles.js";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261213d";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

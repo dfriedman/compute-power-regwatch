@@ -15,9 +15,9 @@ import {
   renderLoadError,
   renderMatrixView,
   renderSkeletons,
-} from "./render.js";
+} from "./render.js?v=20261213d";
 import { renderBriefingBand } from "./briefing.js";
-import { initOnboarding } from "./tour.js";
+import { initOnboarding } from "./tour.js?v=20261213d";
 import { initGlossary } from "./glossary.js";
 
 const state = {
