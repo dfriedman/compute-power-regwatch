@@ -3237,7 +3237,7 @@ table.matrix-table.venue-table {
   }
 }
 
-/* UK Region badge & multi-region filter pills */
+/* Region badges & multi-region filter pills */
 .badge-region-uk {
   background: #e0f2fe;
   color: #075985;
@@ -3250,6 +3250,20 @@ table.matrix-table.venue-table {
   background: #0c4a6e;
   color: #e0f2fe;
   border-color: #0369a1;
+}
+
+.badge-region-ca {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+[data-theme="dark"] .badge-region-ca {
+  background: #7f1d1d;
+  color: #fee2e2;
+  border-color: #b91c1c;
 }
 
 .exposure-controls-wrap {

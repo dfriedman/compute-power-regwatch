@@ -7,7 +7,7 @@
  * Strictly XSS-safe (createElement / textContent only).
  */
 
-import { isPrimaryDocumentUrl, matchesAgencyOrMarket } from "./filters.js?v=20261213e";
+import { isPrimaryDocumentUrl, matchesAgencyOrMarket } from "./filters.js?v=20261213h";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -218,7 +218,7 @@ export const PULSE_BUCKETS = [
     label: "State PUCs",
     sub: "VA, OH, GA, PA, IN tariffs",
     matchEvent: (ev) => matchesAgencyOrMarket(ev, "market:state-pucs"),
-    filterPatch: { region: "all", sector: "all", agency: "market:state-pucs" },
+    filterPatch: { regions: [], sector: "all", agency: "market:state-pucs" },
     isActive: (f) => f.agency === "market:state-pucs",
   },
   {
@@ -228,6 +228,14 @@ export const PULSE_BUCKETS = [
     matchEvent: (ev) => String(ev.region || "US").toUpperCase() === "UK",
     filterPatch: { regions: ["UK"], sector: "all", agency: "all" },
     isActive: (f) => Array.isArray(f.regions) && f.regions.length === 1 && f.regions[0] === "UK",
+  },
+  {
+    id: "ca",
+    label: "Canada (All)",
+    sub: "AESO, IESO, Hydro-Québec & BC Hydro",
+    matchEvent: (ev) => String(ev.region || "US").toUpperCase() === "CA",
+    filterPatch: { regions: ["CA"], sector: "all", agency: "all" },
+    isActive: (f) => Array.isArray(f.regions) && f.regions.length === 1 && f.regions[0] === "CA",
   },
 ];
 
@@ -272,7 +280,9 @@ export function renderBriefingBand(container, {
 
       const top = el("div");
       const meta = el("div", "signal-meta");
-      meta.appendChild(el("span", "signal-agency", ev.region === "UK" ? `UK · ${ev.agency}` : ev.agency));
+      meta.appendChild(
+        el("span", "signal-agency", ev.region && ev.region !== "US" ? `${ev.region} · ${ev.agency}` : ev.agency)
+      );
       meta.appendChild(el("span", info.urgent ? "signal-tag signal-tag-urgent" : "signal-tag", info.tag));
       top.appendChild(meta);
 

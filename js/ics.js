@@ -61,9 +61,12 @@ function tzOffsetHours(tzName, year, month, day, hour) {
   const inDst = cur >= start && cur < end;
   const std = {
     "America/New_York": -5,
+    "America/Toronto": -5,
     "America/Chicago": -6,
     "America/Denver": -7,
+    "America/Edmonton": -7,
     "America/Los_Angeles": -8,
+    "America/Vancouver": -8,
   };
   const base = std[tzName] !== undefined ? std[tzName] : -5;
   return base + (inDst ? 1 : 0);

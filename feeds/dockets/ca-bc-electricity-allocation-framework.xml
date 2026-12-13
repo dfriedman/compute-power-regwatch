@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — B.C. Bill 31 / 2026 Call for Demand (300 MW AI + 100 MW DC)</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ca-bc-electricity-allocation-framework</link>
+    <description>British Columbia Industrial Electricity Allocation Framework (Bill 31) &amp; BC Hydro 2026 Call for Demand</description>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 13 Dec 2026 16:57:30 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ca-bc-electricity-allocation-framework.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[BC Hydro] B.C. &amp; BC Hydro Launch Competitive Allocation Call (300 MW AI + 100 MW Data Centres; ~800 MW Requested)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-02-01-bc-hydro-allocation-framework-400mw</link>
+      <guid isPermaLink="false">evt-2026-02-01-bc-hydro-allocation-framework-400mw</guid>
+      <pubDate>Sun, 01 Feb 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Under Bill 31 (Energy Statutes Amendment Act, Nov 2025), B.C. and BC Hydro opened their two-year Industrial Electricity Allocation Framework competitive call on Feb 1, 2026 allocating 300 MW for AI projects and 100 MW for conventional data centres (plus 200 MW reserved for export hydrogen later) for all &gt;=10 MW requests without prior Facility Study Agreements or Design Deposits. BC Hydro closed intake with 15 applications requesting ~800 MW (~2x the 400 MW cap), advancing shortlisted bidders through feasibility studies and Supplemental Applications (closed Sep 9, 2026) competing on bid price premiums and curtailment commitments; BC Hydro has no statutory obligation to serve unselected &gt;=10 MW AI/data-centre projects.
+
+Key Takeaways:
+- Hard 2-year provincial cap: 300 MW AI + 100 MW conventional data centres for &gt;=10 MW loads; unselected projects lose BC Hydro's statutory obligation to serve.
+- 2026 Call for Demand closed ~2x oversubscribed (15 applications totaling ~800 MW); shortlisted bidders competed on bid price premiums and curtailment commitments before final awards.
+
+Why It Matters: Replaces utility obligation-to-serve in British Columbia with a competitive 400 MW ration (~2x oversubscribed at ~800 MW), making bid price premiums and curtailment tolerance decisive for grid access.
+
+Status: Automated summary
+Source (BC Hydro 2026 Call for Demand): https://app.bchydro.com/accounts-billing/electrical-connections/large-load/emerging-industries-connections.html
+Also reported by: Province of B.C. Allocation Framework: https://www2.gov.bc.ca/gov/content/industry/electricity-alternative-energy/electricity/industrial-electricity-allocation-framework
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

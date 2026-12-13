@@ -973,20 +973,26 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         self.assertEqual(items[1].region, "UK")
         self.assertEqual(items[1].document_type, "Policy Statement")
 
-        # Verify regional RSS feeds (us.xml + uk.xml == all.xml) and Europe/London GMT & BST ICS timestamps
+        # Verify regional RSS feeds (us.xml + uk.xml + ca.xml == all.xml) and Europe/London GMT & BST ICS timestamps
         with tempfile.TemporaryDirectory() as tmp:
             tdir = Path(tmp)
             feeds_dir = tdir / "feeds"
             _copy_data_dir(tdir)
             meta = generate_all(data_dir=tdir, feeds_dir=feeds_dir)
             self.assertGreaterEqual(meta["counts"]["ukEvents"], 7)
-            self.assertEqual(meta["counts"]["usEvents"] + meta["counts"]["ukEvents"], meta["counts"]["events"])
+            self.assertGreaterEqual(meta["counts"]["caEvents"], 6)
+            self.assertEqual(
+                meta["counts"]["usEvents"] + meta["counts"]["ukEvents"] + meta["counts"]["caEvents"],
+                meta["counts"]["events"],
+            )
 
             all_n = len(ET.fromstring((feeds_dir / "all.xml").read_text(encoding="utf-8")).findall(".//item"))
             us_n = len(ET.fromstring((feeds_dir / "us.xml").read_text(encoding="utf-8")).findall(".//item"))
             uk_n = len(ET.fromstring((feeds_dir / "uk.xml").read_text(encoding="utf-8")).findall(".//item"))
-            self.assertEqual(us_n + uk_n, all_n)
+            ca_n = len(ET.fromstring((feeds_dir / "ca.xml").read_text(encoding="utf-8")).findall(".//item"))
+            self.assertEqual(us_n + uk_n + ca_n, all_n)
             self.assertGreaterEqual(uk_n, 7)
+            self.assertGreaterEqual(ca_n, 6)
 
             # Real UK Jan 8, 2027 23:59 GMT cutoff in deadlines.ics
             all_ics = (feeds_dir / "deadlines.ics").read_text(encoding="utf-8")
@@ -1024,6 +1030,95 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             )
             self.assertEqual(len(res["addedEvents"]), 2)
             self.assertTrue(all(ev.get("region") == "UK" for ev in res["addedEvents"]))
+
+    def test_canada_feeds_timezones_and_bc_gov_rss(self) -> None:
+        today_pub = datetime.now(timezone.utc).strftime("%a, %d %b %Y 10:00:00 GMT")
+        rss_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0"><channel><title>BC Gov News</title>
+          <item>
+            <title>BC Hydro Announces Next Phase of AI Data Centre Power Allocation</title>
+            <link>https://news.gov.bc.ca/releases/2026ECS0099-001234</link>
+            <pubDate>{today_pub}</pubDate>
+            <description>British Columbia Ministry of Energy and Climate Solutions updates the 300 MW AI data centre power allocation call.</description>
+          </item>
+        </channel></rss>"""
+        items = parse_rss_candidates(
+            rss_xml,
+            {
+                "id": "bc-gov-news-rss",
+                "name": "BC Gov News RSS",
+                "agency": "BC Energy",
+                "region": "CA",
+                "jurisdiction": "British Columbia (Canada)",
+                "hintSector": "power",
+                "isPrimary": True,
+            },
+            since_days=7,
+        )
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0].agency, "BC Energy")
+        self.assertEqual(items[0].region, "CA")
+
+        # Canadian timezones (America/Vancouver PDT/PST & America/Edmonton MST) in ICS generation
+        ca_ics = build_ics_calendar(
+            "Canada TZ Test",
+            [
+                {
+                    "id": "dl-2026-09-09-bc-pdt-test",
+                    "title": "BC Hydro Summer Supplemental Cutoff",
+                    "date": "2026-09-09",
+                    "cutoffTime": "11:00",
+                    "cutoffTimezone": "America/Vancouver",
+                    "cutoffKind": "filing_cutoff",
+                    "dateCertainty": "hard",
+                    "agency": "BC Hydro",
+                    "notes": "Summer PDT = UTC-7 (11:00 -> 18:00Z).",
+                    "sourceUrl": "https://app.bchydro.com/accounts-billing/electrical-connections/large-load/emerging-industries-connections.html",
+                },
+                {
+                    "id": "dl-2027-01-15-bc-pst-test",
+                    "title": "BC Hydro Winter Cutoff",
+                    "date": "2027-01-15",
+                    "cutoffTime": "11:00",
+                    "cutoffTimezone": "America/Vancouver",
+                    "cutoffKind": "filing_cutoff",
+                    "dateCertainty": "hard",
+                    "agency": "BC Hydro",
+                    "notes": "Winter PST = UTC-8 (11:00 -> 19:00Z).",
+                    "sourceUrl": "https://app.bchydro.com/accounts-billing/electrical-connections/large-load/emerging-industries-connections.html",
+                },
+                {
+                    "id": "dl-2027-01-06-aeso-mst-test",
+                    "title": "AESO BYOG1 Winter Opening",
+                    "date": "2027-01-06",
+                    "cutoffTime": "09:00",
+                    "cutoffTimezone": "America/Edmonton",
+                    "cutoffKind": "filing_cutoff",
+                    "dateCertainty": "hard",
+                    "agency": "AESO",
+                    "notes": "Winter MST = UTC-7 (09:00 -> 16:00Z).",
+                    "sourceUrl": "https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/large-load-integration-phase-2a-byog-update-and-connection-process-changes/",
+                },
+            ],
+            "2026-12-13T16:00:00Z",
+        ).decode("utf-8")
+        self.assertIn("DTSTART:20260909T180000Z", ca_ics)
+        self.assertIn("DTSTART:20270115T190000Z", ca_ics)
+        self.assertIn("DTSTART:20270106T160000Z", ca_ics)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            _copy_data_dir(tdir)
+            res = run_pipeline(
+                dry_run=False,
+                mock_llm=True,
+                allow_mock_write_for_test=True,
+                data_dir=tdir,
+                injected_candidates=items,
+                llm_delay_seconds=0,
+            )
+            self.assertEqual(len(res["addedEvents"]), 1)
+            self.assertEqual(res["addedEvents"][0].get("region"), "CA")
 
 
 if __name__ == "__main__":

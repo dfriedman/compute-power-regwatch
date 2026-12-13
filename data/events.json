@@ -47,6 +47,62 @@
       "region": "US"
     },
     {
+      "id": "evt-2026-12-11-aeso-20mw-threshold-byog1-0mw-bridging",
+      "docketId": "ca-aeso-large-load-byog",
+      "title": "Alberta AESO Cuts Large Data Centre Threshold to 20 MW, Freezes Non-Tethered Contracts & Sets BYOG1 Bridging to 0 MW",
+      "publishedDate": "2026-12-11",
+      "updatedAt": "2026-12-13",
+      "firstSeen": "2026-12-13T17:00:00Z",
+      "ingestedAt": "2026-12-13T17:00:00Z",
+      "status": "active",
+      "region": "CA",
+      "agency": "AESO",
+      "jurisdiction": "Alberta (AESO)",
+      "sector": "power",
+      "crossMarket": true,
+      "eventType": "Agency Notice",
+      "impact": "high",
+      "summary": "On Dec 11, 2026 (responding to Alberta's Dec 10 GoA DC Letter after 1,400+ MW of sub-75 MW applications accumulated, including projects downsized to 74.9 MW), AESO lowered the Data Centre Regulation large data centre threshold from 75 MW to 20 MW effective immediately. Covered 20-75 MW sites must curtail ahead of other market participants during supply inadequacy and meet site-control, zoning, financing, and water-licence criteria. AESO also announced it will execute zero Demand Transmission Service (DTS) contracts for non-tethered large data centres until grid headroom is determined, set the BYOG1 bridging limit to 0 MW, capped Underutilized/Mothballed Generating Unit (UGU/MGU) tethering in BYOG1 at 1,250 MW, and scheduled BYOG1 to open Jan 6, 2027 for 6 weeks.",
+      "keyTakeaways": [
+        "Threshold lowered 75 MW -> 20 MW eff. Dec 11, 2026 to stop 74.9 MW downsizing (1,400+ MW of sub-75 MW requests already in queue); AESO flagged a potential future drop to 10 MW or capped Small DC queue.",
+        "Non-tethered DTS contracts frozen & BYOG1 bridging limit set to 0 MW: tethered campuses cannot draw interim grid power before their paired generation comes online.",
+        "BYOG1 opens Wednesday, Jan 6, 2027 for 6 weeks with a 1,250 MW aggregate cap for tethering to Underutilized/Mothballed Generating Units (UGUs/MGUs)."
+      ],
+      "whyItMatters": "Closes Alberta's 74.9 MW loophole effective immediately, halts non-tethered large-load DTS execution, and removes pre-generation grid bridging (0 MW) ahead of the Jan 6, 2027 BYOG1 window \u2014 leaving tethered generation or the 1,250 MW UGU/MGU pool as the sole near-term path to power.",
+      "bridgeMechanism": "Freezing non-tethered DTS contracts, setting BYOG1 bridging to 0 MW, and mandating first-to-curtail status for >=20 MW campuses directly shifts Alberta AI compute builds toward integrated generation CapEx (or bidding into the 1,250 MW UGU/MGU pool) and increases schedule and availability exposure.",
+      "bridgeCounterargument": "Existing Phase 1 contract holders (1,200 MW total: 970 MW Greenlight, 230 MW Keephills) are unaffected, AESO will reconsider bridging limits and additional UGU capacity in future BYOG intakes, and sites pairing dedicated on-site generation can bypass grid supply inadequacy.",
+      "sourceName": "AESO Dec 11 Phase 2A (BYOG) Update",
+      "sourceUrl": "https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/large-load-integration-phase-2a-byog-update-and-connection-process-changes/",
+      "companionLinks": [
+        {
+          "url": "https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/",
+          "label": "AESO Large Load Hub"
+        }
+      ],
+      "documentId": "",
+      "evidenceDepth": "full_document",
+      "sources": [
+        {
+          "url": "https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/large-load-integration-phase-2a-byog-update-and-connection-process-changes/",
+          "label": "AESO Phase 2A BYOG Update (Dec 11, 2026)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 97,
+      "tags": [
+        "canada",
+        "alberta",
+        "aeso",
+        "byog1",
+        "20mw",
+        "curtailment",
+        "ugu"
+      ]
+    },
+    {
       "id": "evt-2026-12-10-tx-ercot-audit-scheduled",
       "docketId": "tx-exec-data-center-audit-tceq",
       "secondaryDocketIds": [
@@ -1430,7 +1486,7 @@
       "secondaryDocketIds": [
         "uk-ofgem-neso-tmo4-connections-reform"
       ],
-      "title": "Ofgem Consults on £237.5k-£712.5k/MW Data Centre Commitment Fee & Queue Milestones (Curate)",
+      "title": "Ofgem Consults on \u00a3237.5k-\u00a3712.5k/MW Data Centre Commitment Fee & Queue Milestones (Curate)",
       "publishedDate": "2026-07-29",
       "updatedAt": "2026-12-13",
       "firstSeen": "2026-12-13T16:00:00Z",
@@ -1443,14 +1499,14 @@
       "crossMarket": true,
       "eventType": "Consultation",
       "impact": "high",
-      "summary": "On Jul 29, 2026, Ofgem published its 87-page Curate consultation proposing two binding reforms for Great Britain's electricity demand queue (after contracted demand jumped from 41 GW in Nov 2024 to 125 GW in Jun 2025, including ~73 GW of data centres vs. 45 GW GB peak demand). First, Option 1A proposes a Data Centre Commitment Fee (DCCF) of 2.5%-7.5% of a £9.5M/MW benchmark (£237,500-£712,500/MW, or £23.8M-£71.3M for 100 MW) for >=40 MW sites (transmission or distribution triggering a TEA), 100% secured from Gate 2 acceptance via CUSC Section 15 instruments (bank LOC, cash, or qualified parent bond) and forfeited upon termination or capacity reduction. Second, >=10 MW sites face new queue milestones (M0.5.Dc, M2.Dc, M6.Dc) requiring technical design certification, BBB-/Baa3 financial capability or credit support, and a binding >=20% / 1-year compute offtaker contract on the lease/sale pathway.",
+      "summary": "On Jul 29, 2026, Ofgem published its 87-page Curate consultation proposing two binding reforms for Great Britain's electricity demand queue (after contracted demand jumped from 41 GW in Nov 2024 to 125 GW in Jun 2025, including ~73 GW of data centres vs. 45 GW GB peak demand). First, Option 1A proposes a Data Centre Commitment Fee (DCCF) of 2.5%-7.5% of a \u00a39.5M/MW benchmark (\u00a3237,500-\u00a3712,500/MW, or \u00a323.8M-\u00a371.3M for 100 MW) for >=40 MW sites (transmission or distribution triggering a TEA), 100% secured from Gate 2 acceptance via CUSC Section 15 instruments (bank LOC, cash, or qualified parent bond) and forfeited upon termination or capacity reduction. Second, >=10 MW sites face new queue milestones (M0.5.Dc, M2.Dc, M6.Dc) requiring technical design certification, BBB-/Baa3 financial capability or credit support, and a binding >=20% / 1-year compute offtaker contract on the lease/sale pathway.",
       "keyTakeaways": [
-        "DCCF scale (pp. 6, 24-29): £237.5k-£712.5k/MW (2.5%-7.5% of £9.5M/MW capex benchmark) \u2014 explicitly benchmarked by Ofgem (p. 27) against Texas ($50k/MW), Georgia ($70k/MW), and Spain (€40k/MW) \u2014 with 20-170 bps unlevered IRR drag if posted in cash.",
+        "DCCF scale (pp. 6, 24-29): \u00a3237.5k-\u00a3712.5k/MW (2.5%-7.5% of \u00a39.5M/MW capex benchmark) \u2014 explicitly benchmarked by Ofgem (p. 27) against Texas ($50k/MW), Georgia ($70k/MW), and Spain (\u20ac40k/MW) \u2014 with 20-170 bps unlevered IRR drag if posted in cash.",
         "Queue milestones >=10 MW (pp. 47-66): M0.5.Dc (6 mo: pathway & MoU/HoT), M2.Dc (long-lead switchgear/transformers), and M6.Dc (EN 50600/TIA-942/Uptime TCDD certification, BBB-/Baa3 rating or credit support, plus >=20% / 1-yr binding compute offtake contract for Lease/Sale).",
         "Runs alongside CUSC modification CMP417 (recommended unanimously by the CUSC Panel in Jul 2026 to align demand securities with generation User Commitment Methodology)."
       ],
-      "whyItMatters": "Proposes the highest per-MW upfront grid commitment fee tracked in the US or UK (£23.8M-£71.3M per 100 MW, forfeited on exit) alongside binding compute-offtaker and investment-grade credit milestones; final fee percentage and grandfathering rules await Ofgem's decision.",
-      "bridgeMechanism": "If adopted at 2.5%-7.5% of £9.5M/MW alongside M6.Dc's >=20% binding compute offtaker and BBB-/Baa3 credit-support gates, UK developers without balance-sheet guarantors or pre-signed anchor compute leases face materially higher LOC/capital costs and queue-ejection risk \u2014 closely mirroring Texas 16 TAC \u00a725.194 and Virginia Section XXVII collateral regimes.",
+      "whyItMatters": "Proposes the highest per-MW upfront grid commitment fee tracked in the US or UK (\u00a323.8M-\u00a371.3M per 100 MW, forfeited on exit) alongside binding compute-offtaker and investment-grade credit milestones; final fee percentage and grandfathering rules await Ofgem's decision.",
+      "bridgeMechanism": "If adopted at 2.5%-7.5% of \u00a39.5M/MW alongside M6.Dc's >=20% binding compute offtaker and BBB-/Baa3 credit-support gates, UK developers without balance-sheet guarantors or pre-signed anchor compute leases face materially higher LOC/capital costs and queue-ejection risk \u2014 closely mirroring Texas 16 TAC \u00a725.194 and Virginia Section XXVII collateral regimes.",
       "bridgeCounterargument": "Remains a closed consultation awaiting Ofgem's decision; fees are fully returned at energisation and can be satisfied via CUSC Section 15 bank LOCs or qualified parent performance bonds rather than cash (avoiding Ofgem's 20-170 bps cash IRR drag), and Self-operation hyperscalers bypass the M6.Dc third-party offtaker contract requirement.",
       "sourceName": "Ofgem Curate Consultation PDF (p. 6)",
       "sourceUrl": "https://www.ofgem.gov.uk/sites/default/files/2026-07/Proposed-data-centre-connection-reforms-curate-consultation-document.pdf#page=6",
@@ -1680,6 +1736,69 @@
       "region": "US"
     },
     {
+      "id": "evt-2026-05-14-ieso-large-computational-load-tech-reqs",
+      "docketId": "ca-ieso-large-computational-loads",
+      "secondaryDocketIds": [
+        "ca-ontario-data-centre-playbook-50mw"
+      ],
+      "title": "Ontario IESO Posts Technical Requirements for Large Computational Loads Ahead of Market Rule Updates",
+      "publishedDate": "2026-05-14",
+      "updatedAt": "2026-12-13",
+      "firstSeen": "2026-12-13T17:00:00Z",
+      "ingestedAt": "2026-12-13T17:00:00Z",
+      "status": "active",
+      "region": "CA",
+      "agency": "IESO",
+      "jurisdiction": "Ontario (IESO)",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "Request for Comment",
+      "impact": "high",
+      "summary": "On May 14, 2026, Ontario's Independent Electricity System Operator (IESO) posted its Technical Requirements for Large Computational Loads Connecting to the Ontario Power System (targeting AI compute clusters, data centres, and cryptocurrency facilities) with written stakeholder feedback due May 28, 2026. IESO cited gaps in existing Market Rules for fast-ramping, power-electronic computational loads and plans to codify the new performance and disturbance ride-through requirements into Ontario Market Rules and Market Manuals.",
+      "keyTakeaways": [
+        "Addresses Market Rule technical performance gaps specifically for AI clusters, data centres, and cryptocurrency loads in Ontario.",
+        "Stakeholder feedback window closed May 28, 2026 ahead of formal Market Rule and Market Manual updates."
+      ],
+      "whyItMatters": "Establishes Ontario's provincial counterpart to NERC's proposed CLO reliability standards, adding engineering and disturbance ride-through compliance gates for new Ontario AI facilities.",
+      "sourceName": "IESO Technical Requirements PDF",
+      "sourceUrl": "https://ieso.ca/-/media/Files/IESO/Document-Library/engage/large-computational-loads/LargeComputationalLoads-20260501-Technical-Requirements.pdf",
+      "companionLinks": [
+        {
+          "url": "https://www.ieso.ca/en/Sector-Participants/IESO-News/2026/05/May-14---IESO-Technical-Requirements-for-Large-Computational-Loads-Now-Posted",
+          "label": "May 14 IESO Notice"
+        },
+        {
+          "url": "https://ieso.ca/en/Sector-Participants/Engagement-Initiatives/Engagements/Technical-Requirements-for-Large-Computational-Loads-Connecting-to-the-Ontario-Power-System",
+          "label": "IESO Engagement Hub"
+        }
+      ],
+      "documentId": "",
+      "evidenceDepth": "full_document",
+      "sources": [
+        {
+          "url": "https://ieso.ca/-/media/Files/IESO/Document-Library/engage/large-computational-loads/LargeComputationalLoads-20260501-Technical-Requirements.pdf",
+          "label": "IESO Technical Requirements PDF",
+          "documentId": ""
+        },
+        {
+          "url": "https://www.ieso.ca/en/Sector-Participants/IESO-News/2026/05/May-14---IESO-Technical-Requirements-for-Large-Computational-Loads-Now-Posted",
+          "label": "IESO News Release (May 14, 2026)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 84,
+      "tags": [
+        "canada",
+        "ontario",
+        "ieso",
+        "computational-load",
+        "ride-through"
+      ]
+    },
+    {
       "id": "evt-2026-05-13-pa-puc-model-tariff-final-order",
       "docketId": "pa-puc-large-load-model-tariff",
       "title": "Pennsylvania PUC Releases Final Order on Large-Load Model Tariff Framework (M-2025-3054271)",
@@ -1807,6 +1926,53 @@
       "region": "US"
     },
     {
+      "id": "evt-2026-02-19-hydro-quebec-tarif-cd-13-cents",
+      "docketId": "ca-hq-regie-tarif-cd-data-centres",
+      "title": "Hydro-Qu\u00e9bec Proposes ~13\u00a2 CAD/kWh Rate for Large Data Centres (>5 MW) & 19.5\u00a2 CAD/kWh Blockchain Rate",
+      "publishedDate": "2026-02-19",
+      "updatedAt": "2026-12-13",
+      "firstSeen": "2026-12-13T17:00:00Z",
+      "ingestedAt": "2026-12-13T17:00:00Z",
+      "status": "active",
+      "region": "CA",
+      "agency": "Hydro-Qu\u00e9bec",
+      "jurisdiction": "Qu\u00e9bec (Hydro-Qu\u00e9bec / R\u00e9gie)",
+      "sector": "power",
+      "crossMarket": true,
+      "eventType": "Proposed Rule",
+      "impact": "high",
+      "summary": "On Feb 19, 2026, Hydro-Qu\u00e9bec proposed to the R\u00e9gie de l'\u00e9nergie \u2014 backed by Qu\u00e9bec government Orders in Council \u2014 a new dedicated electricity rate for data centres exceeding 5 MW averaging 13\u00a2 CAD/kWh (roughly double what existing large-power industrial customers pay), alongside an adjusted 19.5\u00a2 CAD/kWh rate for cryptographic blockchain loads (~115 MW). Nearly 190 MW of Qu\u00e9bec's 200 MW existing data-centre peak load would be covered (with a 5-year transitional phase-in for connected incumbents), while all >5 MW new projects remain subject to Qu\u00e9bec's allocation selection process as sector demand is projected to climb to ~1,000 MW by 2035.",
+      "keyTakeaways": [
+        "Proposed >5 MW data-centre rate averages 13\u00a2 CAD/kWh (~2x large-power industrial tariffs), with a 5-year transition for existing connected facilities and 19.5\u00a2 CAD/kWh (3-year transition) for blockchains.",
+        "Applies to ~190 MW of Qu\u00e9bec's current ~200 MW data-centre load ahead of projected growth to ~1,000 MW by 2035; >5 MW projects also require provincial selection approval."
+      ],
+      "whyItMatters": "Would roughly double electricity operating costs for >5 MW Qu\u00e9bec AI campuses if approved by the R\u00e9gie de l'\u00e9nergie, compressing Qu\u00e9bec's long-standing low-cost hydro advantage while phasing in over 5 years for incumbents.",
+      "bridgeMechanism": "Moving >5 MW Qu\u00e9bec data centres to ~13\u00a2 CAD/kWh structurally lifts marginal operating cost per GPU-hour across Montr\u00e9al/Beauharnois campuses and tests whether existing colocation leases allow full tariff pass-through.",
+      "bridgeCounterargument": "Remains subject to R\u00e9gie de l'\u00e9nergie review and industry opposition; existing connected sites receive a 5-year transition, and Hydro-Qu\u00e9bec contends ~13\u00a2 CAD/kWh (~9.5\u00a2 USD/kWh) remains competitive with other North American data-centre markets.",
+      "sourceName": "Hydro-Qu\u00e9bec Press Release (Feb 19, 2026)",
+      "sourceUrl": "https://news.hydroquebec.com/news/press-releases/all-quebec/hydro-quebec-proposing-regie-energie-new-rate-large-data-centres-adjustment-rate-cryptographic-use-applied-blockchains.html",
+      "documentId": "",
+      "evidenceDepth": "full_document",
+      "sources": [
+        {
+          "url": "https://news.hydroquebec.com/news/press-releases/all-quebec/hydro-quebec-proposing-regie-energie-new-rate-large-data-centres-adjustment-rate-cryptographic-use-applied-blockchains.html",
+          "label": "Hydro-Qu\u00e9bec Press Release (Feb 19, 2026)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 91,
+      "tags": [
+        "canada",
+        "quebec",
+        "hydro-quebec",
+        "tarif-cd",
+        "pricing"
+      ]
+    },
+    {
       "id": "evt-2026-02-13-ofgem-demand-connections-cfi",
       "docketId": "uk-ofgem-demand-connections-curate",
       "title": "Ofgem Opens Demand Connections Reform Call for Input (Curate, Plan & Connect Pillars)",
@@ -1861,6 +2027,64 @@
         "curate",
         "plan",
         "connect"
+      ]
+    },
+    {
+      "id": "evt-2026-02-01-bc-hydro-allocation-framework-400mw",
+      "docketId": "ca-bc-electricity-allocation-framework",
+      "title": "B.C. & BC Hydro Launch Competitive Allocation Call (300 MW AI + 100 MW Data Centres; ~800 MW Requested)",
+      "publishedDate": "2026-02-01",
+      "updatedAt": "2026-12-13",
+      "firstSeen": "2026-12-13T17:00:00Z",
+      "ingestedAt": "2026-12-13T17:00:00Z",
+      "status": "active",
+      "region": "CA",
+      "agency": "BC Hydro",
+      "jurisdiction": "British Columbia (BC Hydro)",
+      "sector": "power",
+      "crossMarket": true,
+      "eventType": "Policy Statement",
+      "impact": "high",
+      "summary": "Under Bill 31 (Energy Statutes Amendment Act, Nov 2025), B.C. and BC Hydro opened their two-year Industrial Electricity Allocation Framework competitive call on Feb 1, 2026 allocating 300 MW for AI projects and 100 MW for conventional data centres (plus 200 MW reserved for export hydrogen later) for all >=10 MW requests without prior Facility Study Agreements or Design Deposits. BC Hydro closed intake with 15 applications requesting ~800 MW (~2x the 400 MW cap), advancing shortlisted bidders through feasibility studies and Supplemental Applications (closed Sep 9, 2026) competing on bid price premiums and curtailment commitments; BC Hydro has no statutory obligation to serve unselected >=10 MW AI/data-centre projects.",
+      "keyTakeaways": [
+        "Hard 2-year provincial cap: 300 MW AI + 100 MW conventional data centres for >=10 MW loads; unselected projects lose BC Hydro's statutory obligation to serve.",
+        "2026 Call for Demand closed ~2x oversubscribed (15 applications totaling ~800 MW); shortlisted bidders competed on bid price premiums and curtailment commitments before final awards."
+      ],
+      "whyItMatters": "Replaces utility obligation-to-serve in British Columbia with a competitive 400 MW ration (~2x oversubscribed at ~800 MW), making bid price premiums and curtailment tolerance decisive for grid access.",
+      "bridgeMechanism": "Explicitly rationing B.C. clean-hydro access to 400 MW via price-premium and curtailment bids creates binary entitlement risk for unsuccessful >=10 MW developers while embedding curtailment/availability exposure into winning sites.",
+      "bridgeCounterargument": "Projects that already held signed transmission Facility Study Agreements or paid distribution Design Deposits were carved out to proceed under legacy queue paths, and winning bidders receive lower price premiums and reduced curtailment relative to non-selected paths.",
+      "sourceName": "BC Hydro 2026 Call for Demand",
+      "sourceUrl": "https://app.bchydro.com/accounts-billing/electrical-connections/large-load/emerging-industries-connections.html",
+      "companionLinks": [
+        {
+          "url": "https://www2.gov.bc.ca/gov/content/industry/electricity-alternative-energy/electricity/industrial-electricity-allocation-framework",
+          "label": "Gov. B.C. Allocation Framework"
+        }
+      ],
+      "documentId": "",
+      "evidenceDepth": "full_document",
+      "sources": [
+        {
+          "url": "https://app.bchydro.com/accounts-billing/electrical-connections/large-load/emerging-industries-connections.html",
+          "label": "BC Hydro Emerging Industries Connections",
+          "documentId": ""
+        },
+        {
+          "url": "https://www2.gov.bc.ca/gov/content/industry/electricity-alternative-energy/electricity/industrial-electricity-allocation-framework",
+          "label": "Province of B.C. Allocation Framework",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 90,
+      "tags": [
+        "canada",
+        "british-columbia",
+        "bc-hydro",
+        "bill-31",
+        "allocation"
       ]
     },
     {
@@ -2209,6 +2433,113 @@
         "minimum-demand"
       ],
       "region": "US"
+    },
+    {
+      "id": "evt-2025-06-04-aeso-1200mw-interim-large-load-limit",
+      "docketId": "ca-aeso-large-load-byog",
+      "title": "AESO Sets 1,200 MW Interim Large-Load Limit Amid 16+ GW Queue (Fully Allocated to Greenlight 970 MW & Keephills 230 MW)",
+      "publishedDate": "2025-06-04",
+      "updatedAt": "2026-12-13",
+      "firstSeen": "2026-12-13T17:00:00Z",
+      "ingestedAt": "2026-12-13T17:00:00Z",
+      "status": "active",
+      "region": "CA",
+      "agency": "AESO",
+      "jurisdiction": "Alberta (AESO)",
+      "sector": "power",
+      "crossMarket": true,
+      "eventType": "Press Release",
+      "impact": "high",
+      "summary": "On Jun 4, 2025, responding to 29 proposed data-centre projects totaling 16+ GW of requested load (against Edmonton's ~1,400 MW load), AESO imposed a 1,200 MW interim connection limit through 2028 for >=75 MW large loads requiring municipal support, financial security, completed power-flow studies, and zero new transmission reinforcements. All 1,200 MW of Phase 1 capacity was subsequently allocated via executed Demand Transmission Service contracts to just two projects \u2014 P2936 Greenlight Data Centre (970 MW) and P3083 Keephills Data Centre Phase I (230 MW) \u2014 pushing all other large-load applicants into Phase 2 / BYOG.",
+      "keyTakeaways": [
+        "Capped near-term grid-supplied large-load additions at 1,200 MW out of 16+ GW requested (29 projects) to preserve Alberta grid reliability through 2028.",
+        "Entire 1,200 MW Phase 1 cap was exhausted by two executed DTS contracts: P2936 Greenlight (970 MW) and P3083 Keephills Phase I (230 MW)."
+      ],
+      "whyItMatters": "Demonstrated how quickly a hard regional MW ceiling can close open-grid access \u2014 exhausting Alberta's 1,200 MW interim allocation across just two campuses and forcing the rest of the 16+ GW queue into BYOG.",
+      "bridgeMechanism": "Capping grid-backed connections at 1,200 MW out of 16+ GW creates sharp scarcity value for Phase 1 DTS contract holders (Greenlight & Keephills) while delaying or raising capital costs for all remaining Alberta compute projects.",
+      "bridgeCounterargument": "Phase 1 targeted existing transmission headroom requiring zero reinforcements; developers willing to pair new or underutilized generation gain a separate Phase 2A BYOG pathway opening Jan 6, 2027.",
+      "sourceName": "AESO Newsroom (Jun 4, 2025)",
+      "sourceUrl": "https://www.aeso.ca/aeso/newsroom/aeso-announces-interim-approach-to-large-load-connections/",
+      "companionLinks": [
+        {
+          "url": "https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/",
+          "label": "AESO Large Load Hub (Phase 1 Results)"
+        }
+      ],
+      "documentId": "",
+      "evidenceDepth": "full_document",
+      "sources": [
+        {
+          "url": "https://www.aeso.ca/aeso/newsroom/aeso-announces-interim-approach-to-large-load-connections/",
+          "label": "AESO Interim Approach Release (Jun 4, 2025)",
+          "documentId": ""
+        },
+        {
+          "url": "https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/",
+          "label": "AESO Large Load Projects Hub",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 92,
+      "tags": [
+        "canada",
+        "alberta",
+        "aeso",
+        "1200mw",
+        "phase-1",
+        "large-load"
+      ]
+    },
+    {
+      "id": "evt-2025-06-03-ontario-data-centre-playbook-50mw-intake",
+      "docketId": "ca-ontario-data-centre-playbook-50mw",
+      "title": "Ontario Institutes >50 MW Data Centre Ministerial Grid-Connection Approval & Strategic Priority Assessment Intake",
+      "publishedDate": "2025-06-03",
+      "updatedAt": "2026-12-13",
+      "firstSeen": "2026-12-13T17:00:00Z",
+      "ingestedAt": "2026-12-13T17:00:00Z",
+      "status": "active",
+      "region": "CA",
+      "agency": "Ontario Energy",
+      "jurisdiction": "Ontario (Canada)",
+      "sector": "power",
+      "crossMarket": true,
+      "eventType": "Policy Statement",
+      "impact": "high",
+      "summary": "Applying to proposed data-centre connection or reconnection applications exceeding 50 MW (including combined demand of related projects) initiated on or after June 3, 2025, Ontario's Data Centre Playbook and forthcoming Electricity Act, 1998 regulation require conditional approval from the Minister of Energy and Mines. Proponents must first submit a Data Centre Connection Assessment (DCCA) to IESO and then a Strategic Priority Assessment (SPA) to MEDJCT across four pillars: economic development, digital sovereignty, community benefits, and environmental mitigation (while sites >=10 MW still require IESO approvals).",
+      "keyTakeaways": [
+        "Applies to >50 MW data centres (including related/aggregated projects) initiated on or after June 3, 2025; sites >=10 MW remain subject to IESO connection approvals.",
+        "Dual-track screening: IESO Data Centre Connection Assessment (DCCA) first, followed by MEDJCT Strategic Priority Assessment (SPA) before Ministerial conditional approval and binding conditions."
+      ],
+      "whyItMatters": "Adds a provincial Ministerial approval gate and digital-sovereignty / economic-benefit test on top of IESO engineering review for every >50 MW Ontario AI campus.",
+      "bridgeMechanism": "Conditioning >50 MW Ontario grid access on Ministerial Strategic Priority Assessments (and potential legally binding approval conditions) introduces policy-entitlement risk and favors sovereign-compute or anchor economic-benefit campuses over standalone merchant builds.",
+      "bridgeCounterargument": "Projects under 50 MW are exempt from Ministerial SPA review (remaining under standard IESO/utility rules >=10 MW), and hyperscalers delivering Canadian digital-sovereignty capacity may gain priority alignment.",
+      "sourceName": "Ontario.ca Data Centre Intake",
+      "sourceUrl": "https://www.ontario.ca/form/begin-data-centre-intake-process",
+      "documentId": "",
+      "evidenceDepth": "full_document",
+      "sources": [
+        {
+          "url": "https://www.ontario.ca/form/begin-data-centre-intake-process",
+          "label": "Ontario Data Centre Intake Process",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 89,
+      "tags": [
+        "canada",
+        "ontario",
+        "data-centre-playbook",
+        "dcca",
+        "spa",
+        "sovereignty"
+      ]
     },
     {
       "id": "evt-2025-04-15-neso-ofgem-tmo4-approved",

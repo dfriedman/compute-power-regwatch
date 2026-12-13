@@ -3,10 +3,10 @@
  * Feed, Proceedings & Dockets, Deadlines, Venue & Tariff Board, and About & Changelog.
  */
 
-import { isLandingPageUrl, isPrimaryDocumentUrl, isPrimaryDomain, matchesRegion } from "./filters.js?v=20261213e";
-import { downloadDeadlineIcs } from "./ics.js";
-import { appendWithGlossary } from "./glossary.js";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261213e";
+import { isLandingPageUrl, isPrimaryDocumentUrl, isPrimaryDomain, matchesRegion } from "./filters.js?v=20261213h";
+import { downloadDeadlineIcs } from "./ics.js?v=20261213h";
+import { appendWithGlossary } from "./glossary.js?v=20261213h";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261213h";
 import { renderRolePlaybooksSection } from "./roles.js?v=20261213d";
 
 function el(tag, className, text) {
@@ -39,10 +39,17 @@ function agencyBadge(agency, agenciesById) {
 
 function regionBadge(record) {
   const reg = String((record && record.region) || "US").toUpperCase();
-  if (reg !== "UK") return null;
-  const b = el("span", "badge badge-region-uk", "UK");
-  b.title = "United Kingdom regulatory filing";
-  return b;
+  if (reg === "UK") {
+    const b = el("span", "badge badge-region-uk", "UK");
+    b.title = "United Kingdom regulatory filing";
+    return b;
+  }
+  if (reg === "CA") {
+    const b = el("span", "badge badge-region-ca", "CA");
+    b.title = "Canada regulatory filing";
+    return b;
+  }
+  return null;
 }
 
 function sectorIndicator(sector) {
@@ -666,9 +673,12 @@ function daysUntil(dateStr) {
 
 const TZ_LABELS = {
   "America/New_York": "ET",
+  "America/Toronto": "ET",
   "America/Chicago": "CT",
   "America/Denver": "MT",
+  "America/Edmonton": "MT",
   "America/Los_Angeles": "PT",
+  "America/Vancouver": "PT",
   "Europe/London": "GMT",
   UTC: "UTC",
 };
@@ -1439,7 +1449,7 @@ export function renderAboutView(
     el(
       "p",
       "",
-      "Scope: United States (federal & state) and United Kingdom regulatory filings. An automated GitHub Actions pipeline polls official US APIs (Federal Register for CFTC, FERC, and DOE; Regulations.gov), CFTC DCM Product Filings and CFTC RSS feeds, PJM Inside Lines, ERCOT News Releases, PUCT News Releases, ISO Newswire, official UK sources (GOV.UK Search API for DSIT & DESNZ, FCA News & Publications RSS), and secondary energy-trade RSS / news feeds daily at 12:00 UTC (7:00 AM EST / 8:00 AM EDT / 12:00 PM GMT). Automated summaries are drafted by Google Gemini from the collected source text (an official filing, extracted Federal Register or GOV.UK passage, RSS excerpt, or headline—not always the full linked article); always verify against the primary filing for legal or trading decisions."
+      "Scope: United States (federal & state), United Kingdom, and Canada (Alberta, Ontario, Québec & British Columbia) regulatory filings. An automated GitHub Actions pipeline polls official US APIs (Federal Register for CFTC, FERC, and DOE; Regulations.gov), CFTC DCM Product Filings and CFTC RSS feeds, PJM Inside Lines, ERCOT News Releases, PUCT News Releases, ISO Newswire, official UK sources (GOV.UK Search API for DSIT & DESNZ, FCA News & Publications RSS), official Canadian sources (BC Gov News RSS alongside curated AESO, IESO, Ontario Energy, Hydro-Québec & BC Hydro filings), and secondary energy-trade RSS / news feeds daily at 12:00 UTC (7:00 AM EST / 8:00 AM EDT / 12:00 PM GMT). Automated summaries are drafted by Google Gemini from the collected source text (an official filing, extracted Federal Register, GOV.UK, or provincial passage, RSS excerpt, or headline—not always the full linked article); always verify against the primary filing for legal or trading decisions."
     )
   );
   methCard.appendChild(
@@ -1549,6 +1559,7 @@ export function renderAboutView(
     ["feeds/all.xml", "RSS: All"],
     ["feeds/us.xml", "RSS: US"],
     ["feeds/uk.xml", "RSS: UK"],
+    ["feeds/ca.xml", "RSS: Canada"],
     ["feeds/compute.xml", "RSS: Compute"],
     ["feeds/power.xml", "RSS: Power"],
     ["feeds/bridge.xml", "RSS: Bridge"],

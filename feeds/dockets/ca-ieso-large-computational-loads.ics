@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:RegWatch — IESO Large Computational Loads Technical Requirem
+ ents
+BEGIN:VEVENT
+UID:dl-2026-05-28-ca-ieso-computational-loads-feedback@compute-power-regwat
+ ch
+DTSTAMP:20261213T165730Z
+DTSTART;VALUE=DATE:20260528
+DTEND;VALUE=DATE:20260529
+SUMMARY:[IESO] IESO written feedback closed on Technical Requirements for L
+ arge Computational Loads
+DESCRIPTION:Certainty: hard. Stakeholder comment period closed May 28\, 202
+ 6 on IESO's proposed technical requirements for large computational loads 
+ connecting to Ontario's grid. Source: https://www.ieso.ca/en/Sector-Partic
+ ipants/IESO-News/2026/05/May-14---IESO-Technical-Requirements-for-Large-Co
+ mputational-Loads-Now-Posted
+URL:https://www.ieso.ca/en/Sector-Participants/IESO-News/2026/05/May-14---I
+ ESO-Technical-Requirements-for-Large-Computational-Loads-Now-Posted
+END:VEVENT
+END:VCALENDAR

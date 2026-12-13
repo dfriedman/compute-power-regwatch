@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0",
-  "regions": ["US", "UK"],
+  "regions": ["US", "UK", "CA"],
   "agencies": [
     "CFTC",
     "FERC",
@@ -26,6 +26,12 @@
     "DESNZ",
     "DSIT",
     "FCA",
+    "AESO",
+    "IESO",
+    "Ontario Energy",
+    "Hydro-Québec",
+    "BC Hydro",
+    "BC Energy",
     "Other"
   ],
   "agencyDomains": {
@@ -49,7 +55,13 @@
     "NESO": ["neso.energy"],
     "DESNZ": ["gov.uk"],
     "DSIT": ["gov.uk"],
-    "FCA": ["fca.org.uk"]
+    "FCA": ["fca.org.uk"],
+    "AESO": ["aeso.ca", "aesoengage.aeso.ca"],
+    "IESO": ["ieso.ca"],
+    "Ontario Energy": ["ontario.ca"],
+    "Hydro-Québec": ["hydroquebec.com", "news.hydroquebec.com"],
+    "BC Hydro": ["bchydro.com", "app.bchydro.com"],
+    "BC Energy": ["gov.bc.ca", "www2.gov.bc.ca", "news.gov.bc.ca"]
   },
   "primaryDomains": [
     "cftc.gov",
@@ -81,7 +93,17 @@
     "neso.energy",
     "gov.uk",
     "fca.org.uk",
-    "legislation.gov.uk"
+    "legislation.gov.uk",
+    "aeso.ca",
+    "aesoengage.aeso.ca",
+    "ieso.ca",
+    "ontario.ca",
+    "hydroquebec.com",
+    "bchydro.com",
+    "gov.bc.ca",
+    "bcuc.com",
+    "oeb.ca",
+    "auc.ab.ca"
   ],
   "agencySelfTokens": {
     "CFTC": ["cftc"],
@@ -103,7 +125,13 @@
     "NESO": ["neso", "national energy system operator"],
     "DESNZ": ["desnz"],
     "DSIT": ["dsit"],
-    "FCA": ["fca", "financial conduct authority"]
+    "FCA": ["fca", "financial conduct authority"],
+    "AESO": ["aeso"],
+    "IESO": ["ieso"],
+    "Ontario Energy": ["ontario"],
+    "Hydro-Québec": ["hydro-quebec", "hydro-québec"],
+    "BC Hydro": ["bc hydro"],
+    "BC Energy": ["bc energy"]
   },
   "sectors": ["compute", "power"],
   "impactLevels": ["high", "medium", "low"],

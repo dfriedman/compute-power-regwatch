@@ -111,7 +111,22 @@
       "ai growth zones",
       "national policy statement for data centres",
       "demand connections reform",
-      "gate 2"
+      "gate 2",
+      "aeso",
+      "ieso",
+      "hydro-quebec",
+      "hydro-québec",
+      "bc hydro",
+      "byog",
+      "byog1",
+      "data centre regulation",
+      "tarif cd",
+      "r-4333-2026",
+      "bill 31",
+      "bill 69",
+      "data centre playbook",
+      "electricity allocation framework",
+      "underutilized generating unit"
     ],
     "excludePatterns": [
       "combined notice of filings",
@@ -394,6 +409,18 @@
       "description": "Official UK Financial Conduct Authority policy statements, consultations, and market-structure publications."
     },
     {
+      "id": "bc-gov-news-rss",
+      "type": "rss",
+      "enabled": true,
+      "region": "CA",
+      "agency": "BC Energy",
+      "jurisdiction": "British Columbia (Canada)",
+      "hintSector": "power",
+      "url": "https://news.gov.bc.ca/feed",
+      "sourceName": "BC Gov News RSS",
+      "description": "Official Government of British Columbia newsroom RSS covering BC Hydro electricity allocation calls, Bill 31 regulations, and energy-sector policy."
+    },
+    {
       "id": "utility-dive-rss",
       "type": "rss",
       "enabled": true,
@@ -508,6 +535,13 @@
           "jurisdiction": "United Kingdom",
           "hintSector": "power",
           "query": "(Ofgem OR NESO OR DSIT OR DESNZ OR FCA) (\"data centre\" OR \"data centres\" OR \"demand connections\" OR \"commitment fee\" OR \"AI Growth Zone\" OR \"connections reform\" OR \"PS25/1\")"
+        },
+        {
+          "id": "ca-aeso-ieso-hq-bc-news",
+          "region": "CA",
+          "jurisdiction": "Canada",
+          "hintSector": "power",
+          "query": "(AESO OR IESO OR OEB OR AUC OR \"Hydro-Québec\" OR \"Hydro-Quebec\" OR \"BC Hydro\" OR BCUC) (\"data centre\" OR \"data center\" OR \"large load\" OR \"BYOG\" OR \"Tarif CD\" OR \"computational load\" OR \"electricity allocation\")"
         }
       ]
     }

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — Ontario Data Centre Playbook (&gt;50 MW Ministerial Approval)</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ca-ontario-data-centre-playbook-50mw</link>
+    <description>Ontario Data Centre Playbook &amp; &gt;50 MW Ministerial Grid-Connection Approval Intake (DCCA + SPA)</description>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 13 Dec 2026 16:57:30 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ca-ontario-data-centre-playbook-50mw.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[IESO] Ontario IESO Posts Technical Requirements for Large Computational Loads Ahead of Market Rule Updates</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-05-14-ieso-large-computational-load-tech-reqs</link>
+      <guid isPermaLink="false">evt-2026-05-14-ieso-large-computational-load-tech-reqs</guid>
+      <pubDate>Thu, 14 May 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On May 14, 2026, Ontario's Independent Electricity System Operator (IESO) posted its Technical Requirements for Large Computational Loads Connecting to the Ontario Power System (targeting AI compute clusters, data centres, and cryptocurrency facilities) with written stakeholder feedback due May 28, 2026. IESO cited gaps in existing Market Rules for fast-ramping, power-electronic computational loads and plans to codify the new performance and disturbance ride-through requirements into Ontario Market Rules and Market Manuals.
+
+Key Takeaways:
+- Addresses Market Rule technical performance gaps specifically for AI clusters, data centres, and cryptocurrency loads in Ontario.
+- Stakeholder feedback window closed May 28, 2026 ahead of formal Market Rule and Market Manual updates.
+
+Why It Matters: Establishes Ontario's provincial counterpart to NERC's proposed CLO reliability standards, adding engineering and disturbance ride-through compliance gates for new Ontario AI facilities.
+
+Status: Automated summary
+Source (IESO Technical Requirements PDF): https://ieso.ca/-/media/Files/IESO/Document-Library/engage/large-computational-loads/LargeComputationalLoads-20260501-Technical-Requirements.pdf
+Also reported by: IESO News Release (May 14, 2026): https://www.ieso.ca/en/Sector-Participants/IESO-News/2026/05/May-14---IESO-Technical-Requirements-for-Large-Computational-Loads-Now-Posted
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Ontario Energy] Ontario Institutes &gt;50 MW Data Centre Ministerial Grid-Connection Approval &amp; Strategic Priority Assessment Intake</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-06-03-ontario-data-centre-playbook-50mw-intake</link>
+      <guid isPermaLink="false">evt-2025-06-03-ontario-data-centre-playbook-50mw-intake</guid>
+      <pubDate>Tue, 03 Jun 2025 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Applying to proposed data-centre connection or reconnection applications exceeding 50 MW (including combined demand of related projects) initiated on or after June 3, 2025, Ontario's Data Centre Playbook and forthcoming Electricity Act, 1998 regulation require conditional approval from the Minister of Energy and Mines. Proponents must first submit a Data Centre Connection Assessment (DCCA) to IESO and then a Strategic Priority Assessment (SPA) to MEDJCT across four pillars: economic development, digital sovereignty, community benefits, and environmental mitigation (while sites &gt;=10 MW still require IESO approvals).
+
+Key Takeaways:
+- Applies to &gt;50 MW data centres (including related/aggregated projects) initiated on or after June 3, 2025; sites &gt;=10 MW remain subject to IESO connection approvals.
+- Dual-track screening: IESO Data Centre Connection Assessment (DCCA) first, followed by MEDJCT Strategic Priority Assessment (SPA) before Ministerial conditional approval and binding conditions.
+
+Why It Matters: Adds a provincial Ministerial approval gate and digital-sovereignty / economic-benefit test on top of IESO engineering review for every &gt;50 MW Ontario AI campus.
+
+Status: Automated summary
+Source (Ontario.ca Data Centre Intake): https://www.ontario.ca/form/begin-data-centre-intake-process
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

@@ -242,7 +242,7 @@ async function runDesktopAudit(browser) {
       assert.ok(await page.isVisible("#exposure-matrix-section"), "Expected standalone Exposure Matrix on #exposure");
       assert.ok(await page.isVisible(".risk-taxonomy-strip"), "Expected Post-Hedge Risk Taxonomy Key on #exposure");
       const allRows = await page.locator("#exposure-matrix-section tbody tr").count();
-      assert.equal(allRows, 10, `Expected 10 Exposure Matrix rows under All Exposures (8 US + 2 UK), found ${allRows}`);
+      assert.equal(allRows, 13, `Expected 13 Exposure Matrix rows under All Exposures (8 US + 2 UK + 3 CA), found ${allRows}`);
       const expTableOverflow = await page.evaluate(() => {
         const wrap = document.querySelector("#exposure-matrix-section .table-wrap");
         const tbl = document.querySelector("#exposure-matrix-section .exposure-table");
@@ -250,25 +250,36 @@ async function runDesktopAudit(browser) {
       });
       assert.ok(expTableOverflow <= 2, `Exposure table overflowed wrapper by ${expTableOverflow}px on desktop`);
 
-      // Test sticky Nav Jurisdiction Scope Popover on Exposure Matrix (UK / US / Both -> All)
+      // Test sticky Nav Jurisdiction Scope Popover on Exposure Matrix (3-region multi-select: CA, CA + UK, All, US)
       await page.click("#jurisdiction-btn");
       assert.ok(await page.isVisible("#jurisdiction-popover"), "Expected sticky Jurisdiction popover to open");
       assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="US"]'), true, "US should be checked when All regions active");
       assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="UK"]'), true, "UK should be checked when All regions active");
+      assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="CA"]'), true, "CA should be checked when All regions active");
       await runAxeCheck(page, "Desktop Jurisdiction Scope Popover");
-      await page.click('#jurisdiction-popover button[data-region-only="UK"]');
-      assert.equal(await page.evaluate(() => window.location.hash), "#exposure?region=uk");
-      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "UK");
-      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 2, "Expected 2 UK Exposure Matrix rows");
-      // Checking US while UK is checked selects BOTH (restoring All regions with both boxes checked!)
+      await page.click('#jurisdiction-popover button[data-region-only="CA"]');
+      assert.equal(await page.evaluate(() => window.location.hash), "#exposure?region=ca");
+      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "CA");
+      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 3, "Expected 3 Canada Exposure Matrix rows");
+      // True multi-select: checking UK while CA is selected produces CA + UK (5 rows), leaving US unchecked!
       await page.click("#jurisdiction-btn");
       assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="US"]'), false);
+      assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="UK"]'), false);
+      assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="CA"]'), true);
+      await page.click('#jurisdiction-popover input[data-region-id="UK"]');
+      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "CA + UK");
+      assert.equal(await page.evaluate(() => window.location.hash), "#exposure?region=ca%2Cuk");
+      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 5, "Expected 5 Exposure Matrix rows for CA + UK (3 CA + 2 UK)");
+      assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="US"]'), false);
       assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="UK"]'), true);
+      assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="CA"]'), true);
+      // Checking US as the 3rd region restores All regions with all 3 boxes checked!
       await page.click('#jurisdiction-popover input[data-region-id="US"]');
-      assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="US"]'), true, "Both US & UK checkboxes should stay checked");
-      assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="UK"]'), true, "Both US & UK checkboxes should stay checked");
       assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "All regions");
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure");
+      assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="US"]'), true);
+      assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="UK"]'), true);
+      assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="CA"]'), true);
       await page.click('#jurisdiction-popover button[data-region-only="US"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?region=us");
       assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "US");
@@ -297,7 +308,7 @@ async function runDesktopAudit(browser) {
       }
       await page.click('.exposure-lens-btn[data-lens-id="all"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure");
-      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 10, "Expected All Exposures to restore 10 rows");
+      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 13, "Expected All Exposures to restore 13 rows");
       await runAxeCheck(page, "Desktop #exposure Matrix");
     }
     if (view === "matrix") {
@@ -315,12 +326,17 @@ async function runDesktopAudit(browser) {
       await runAxeCheck(page, "Desktop #matrix Venues & Tariffs");
       await firstVenueBtn.click();
 
-      // Verify sticky Jurisdiction Scope Popover filters Power Tariff Board & Venue Board cleanly
+      // Verify sticky Jurisdiction Scope Popover filters Power Tariff Board & Venue Board cleanly (UK & Canada)
       await page.click("#jurisdiction-btn");
       await page.click('#jurisdiction-popover button[data-region-only="UK"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix?region=uk");
       const ukTariffRows = await page.locator("#view-container section.matrix-section").nth(1).locator("tbody tr").count();
       assert.equal(ukTariffRows, 1, `Expected 1 Great Britain (UK) tariff row, got ${ukTariffRows}`);
+      await page.click("#jurisdiction-btn");
+      await page.click('#jurisdiction-popover button[data-region-only="CA"]');
+      assert.equal(await page.evaluate(() => window.location.hash), "#matrix?region=ca");
+      const caTariffRows = await page.locator("#view-container section.matrix-section").nth(1).locator("tbody tr").count();
+      assert.equal(caTariffRows, 4, `Expected 4 Canadian provincial tariff rows, got ${caTariffRows}`);
       await page.click("#jurisdiction-btn");
       await page.click('#jurisdiction-popover button[data-region-id="all"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix");
@@ -339,22 +355,31 @@ async function runDesktopAudit(browser) {
       await page.click('.nav-tab[data-view="about"]');
 
       const aboutPulseCount = await page.locator("#activity-pulse-panel .pulse-card").count();
-      assert.equal(aboutPulseCount, 6, `Expected 6 Activity Pulse bars on #about (5 US + 1 UK), found ${aboutPulseCount}`);
+      assert.equal(aboutPulseCount, 7, `Expected 7 Activity Pulse bars on #about (5 US + 1 UK + 1 CA), found ${aboutPulseCount}`);
+      await page.click('#activity-pulse-panel .pulse-card[data-pulse-id="ca"]');
+      assert.equal(await page.evaluate(() => window.location.hash), "#feed?region=ca");
+      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "CA");
+      assert.ok(await page.locator("#jurisdiction-btn.is-scoped").isVisible(), "Scoped jurisdiction button should show active state");
+      assert.ok(await page.locator("#active-filters-strip .active-filter-chip").first().isVisible(), "Active filter chip should appear when scoped to CA");
+      const caSignalAgencies = await page.locator("#briefing-band .signal-agency").allTextContents();
+      assert.ok(caSignalAgencies.length > 0 && caSignalAgencies.every((s) => s.startsWith("CA ·")), `Expected CA-only Top Signals, got ${JSON.stringify(caSignalAgencies)}`);
+      assert.equal(await page.locator("#stat-events").textContent(), "6", "Tab count should scope to 6 Canada events");
+      assert.equal(await page.locator("#stat-dockets").textContent(), "5", "Tab count should scope to 5 Canada proceedings");
+      assert.equal(await page.locator("#stat-deadlines").textContent(), "2", "Tab count should scope to 2 upcoming Canada deadlines");
+      const caWireCount = await page.locator("#view-container .card").count();
+      assert.ok(caWireCount >= 6, `Expected >= 6 Canada cards on #feed?region=ca, got ${caWireCount}`);
+      await page.locator("#active-filters-strip .active-filter-chip").first().click();
+      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "All regions");
+      await page.click('.nav-tab[data-view="about"]');
+
       await page.click('#activity-pulse-panel .pulse-card[data-pulse-id="uk"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#feed?region=uk");
       assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "UK");
-      assert.ok(await page.locator("#jurisdiction-btn.is-scoped").isVisible(), "Scoped jurisdiction button should show active state");
-      // Verify Active Filter Chip appears and can clear jurisdiction cleanly!
-      assert.ok(await page.locator("#active-filters-strip .active-filter-chip").first().isVisible(), "Active filter chip should appear when scoped to UK");
-      // Verify Top Signals & Upcoming Catalysts also scope to UK!
       const ukSignalAgencies = await page.locator("#briefing-band .signal-agency").allTextContents();
       assert.ok(ukSignalAgencies.length > 0 && ukSignalAgencies.every((s) => s.startsWith("UK ·")), `Expected UK-only Top Signals, got ${JSON.stringify(ukSignalAgencies)}`);
       assert.equal(await page.locator("#stat-events").textContent(), "7", "Tab count should scope to 7 UK events");
       assert.equal(await page.locator("#stat-dockets").textContent(), "5", "Tab count should scope to 5 UK proceedings");
       assert.equal(await page.locator("#stat-deadlines").textContent(), "1", "Tab count should scope to 1 upcoming UK deadline");
-      const ukWireCount = await page.locator("#view-container .card").count();
-      assert.ok(ukWireCount >= 7, `Expected >= 7 UK cards on #feed?region=uk, got ${ukWireCount}`);
-      // Clicking the active UK filter chip clears the scope back to All regions!
       await page.locator("#active-filters-strip .active-filter-chip").first().click();
       assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "All regions");
       await page.click('.nav-tab[data-view="about"]');

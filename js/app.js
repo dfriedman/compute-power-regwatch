@@ -5,7 +5,7 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesRegion } from "./filters.js?v=20261213e";
+import { filterDeadlines, filterDockets, filterEvents, matchesRegion } from "./filters.js?v=20261213h";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -15,10 +15,10 @@ import {
   renderLoadError,
   renderMatrixView,
   renderSkeletons,
-} from "./render.js?v=20261213f";
-import { renderBriefingBand } from "./briefing.js?v=20261213e";
+} from "./render.js?v=20261213h";
+import { renderBriefingBand } from "./briefing.js?v=20261213h";
 import { initOnboarding } from "./tour.js?v=20261213f";
-import { initGlossary } from "./glossary.js";
+import { initGlossary } from "./glossary.js?v=20261213h";
 
 const REGION_NAMES = {
   US: "United States",
@@ -101,7 +101,7 @@ const ABOUT_SECTION_IDS = {
 
 function getAvailableRegions() {
   const fromSchema = state.data.schema && Array.isArray(state.data.schema.regions) ? state.data.schema.regions : null;
-  return fromSchema && fromSchema.length ? fromSchema.map((r) => String(r).toUpperCase()) : ["US", "UK"];
+  return fromSchema && fromSchema.length ? fromSchema.map((r) => String(r).toUpperCase()) : ["US", "UK", "CA"];
 }
 
 function defaultFilters(preserveRegions = false) {
@@ -597,6 +597,7 @@ function renderActiveFilterChips() {
       "market:ferc-nerc": "Federal Grid (FERC/NERC/DOE)",
       "market:state-pucs": "US State PUCs",
       "market:uk": "United Kingdom",
+      "market:ca": "Canada",
     };
     chips.push({
       label: `Agency: ${agencyLabelMap[state.filters.agency] || state.filters.agency}`,
@@ -719,7 +720,7 @@ function populateStatsAndAgencies() {
       const msg = document.createElement("span");
       msg.appendChild(
         document.createTextNode(
-          "US & UK regulatory tracker (US federal/state & UK filings): summaries are drafted by AI from collected agency filings, Federal Register or GOV.UK passages, or RSS excerpts. Always check the primary source for legal or trading decisions. "
+          "US, UK & Canada regulatory tracker (US federal/state, UK & Canadian provincial filings): summaries are drafted by AI from collected agency filings, Federal Register, GOV.UK, or provincial passages, or RSS excerpts. Always check the primary source for legal or trading decisions. "
         )
       );
       const howLink = document.createElement("a");
@@ -813,6 +814,9 @@ function populateStatsAndAgencies() {
   }
   if (!activeRegions.length || activeRegions.includes("UK")) {
     groupPresets.push({ value: "market:uk", label: "United Kingdom (Ofgem, NESO, DSIT, DESNZ, FCA)" });
+  }
+  if (!activeRegions.length || activeRegions.includes("CA")) {
+    groupPresets.push({ value: "market:ca", label: "Canada (AESO, IESO, Hydro-Québec, BC Hydro)" });
   }
   const optGroup = document.createElement("optgroup");
   optGroup.label = "Affected Markets";

@@ -3,6 +3,13 @@
   "entries": [
     {
       "date": "2026-12-13",
+      "recordId": "canada-jurisdiction-expansion",
+      "changeType": "added",
+      "description": "Expanded Compute & Power RegWatch to Canada (US + UK + CA): added 5 primary-sourced Canadian proceedings (Alberta AESO 1,200 MW cap, Dec 11 20 MW threshold drop, non-tethered DTS freeze & Jan 6, 2027 BYOG1 0 MW bridging / 1,250 MW UGU cap; Ontario >50 MW Data Centre Playbook DCCA/SPA intake; Ontario IESO Large Computational Loads technical requirements; Hydro-Qu\u00e9bec proposed ~13\u00a2 CAD/kWh >5 MW data-centre rate; and B.C. Bill 31 300 MW AI / 100 MW data-centre competitive allocation framework), 6 events, 4 deadlines (including Jan 6 & Feb 17, 2027 BYOG1 milestones and America/Vancouver timed cutoff support), 3 Exposure Matrix rows, 4 provincial Power Tariff Board rows, feeds/ca.xml RSS feed, and BC Gov News RSS + Canadian news monitoring.",
+      "previousWording": "US + UK regulatory coverage (no Canadian filings or feeds/ca.xml)."
+    },
+    {
+      "date": "2026-12-13",
       "recordId": "uk-jurisdiction-expansion",
       "changeType": "added",
       "description": "Expanded Compute & Power RegWatch from US-only to US + UK coverage: added 5 primary-sourced UK proceedings (Ofgem Demand Connections Reform / Curate DCCF & Dec 7 75.8 GW Queue Analysis, NESO/Ofgem TMO4+ Gate 2 / CMP434 & CMP435, UK DSIT Draft National Policy Statement for Data Centres & Data Centre Covenant, UK AI Growth Zones & CNI Designation, and FCA PS25/1 MAR 10 Commodity Derivatives Reform), 7 UK events, 3 UK deadlines (including the Jan 8, 2027 23:59 GMT / Europe/London consultation cutoff with BST/GMT .ics support), 2 UK Exposure Matrix rows, a Great Britain row on the Power & Large-Load Tariff Board, a shareable Region filter (All Regions / US / UK), dedicated feeds/us.xml and feeds/uk.xml RSS feeds, and automated GOV.UK Search JSON API + FCA RSS collectors.",

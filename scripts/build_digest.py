@@ -120,7 +120,7 @@ def build_weekly_digest(
     else:
         for subheading, group in (
             ("### Compute Derivatives (CFTC, FCA & Exchanges)", primary_compute),
-            ("### Power Markets & Large-Load Rules (US FERC/RTOs/PUCs & UK Ofgem/NESO/DSIT)", primary_power),
+            ("### Power Markets & Large-Load Rules (US, UK & Canada)", primary_power),
         ):
             if not group:
                 continue
@@ -129,7 +129,8 @@ def build_weekly_digest(
                 lead = ev.get("whyItMatters") or ev.get("summary") or ""
                 links_md = _event_links_md(ev)
                 bridge_tag = " · *Cross-Market Bridge*" if ev.get("crossMarket") else ""
-                reg_prefix = "UK · " if ev.get("region") == "UK" else ""
+                reg = ev.get("region") or "US"
+                reg_prefix = f"{reg} · " if reg != "US" else ""
                 lines.append(f"- **[{reg_prefix}{ev['agency']}] {ev['title']}** ({ev['publishedDate']}{bridge_tag})")
                 if lead:
                     lines.append(f"  {lead}")

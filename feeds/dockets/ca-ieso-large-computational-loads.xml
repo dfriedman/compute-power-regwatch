@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — IESO Large Computational Loads Technical Requirements</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ca-ieso-large-computational-loads</link>
+    <description>Ontario IESO Technical Requirements for Large Computational Loads Connecting to the Ontario Power System</description>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 13 Dec 2026 16:57:30 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ca-ieso-large-computational-loads.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[IESO] Ontario IESO Posts Technical Requirements for Large Computational Loads Ahead of Market Rule Updates</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-05-14-ieso-large-computational-load-tech-reqs</link>
+      <guid isPermaLink="false">evt-2026-05-14-ieso-large-computational-load-tech-reqs</guid>
+      <pubDate>Thu, 14 May 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On May 14, 2026, Ontario's Independent Electricity System Operator (IESO) posted its Technical Requirements for Large Computational Loads Connecting to the Ontario Power System (targeting AI compute clusters, data centres, and cryptocurrency facilities) with written stakeholder feedback due May 28, 2026. IESO cited gaps in existing Market Rules for fast-ramping, power-electronic computational loads and plans to codify the new performance and disturbance ride-through requirements into Ontario Market Rules and Market Manuals.
+
+Key Takeaways:
+- Addresses Market Rule technical performance gaps specifically for AI clusters, data centres, and cryptocurrency loads in Ontario.
+- Stakeholder feedback window closed May 28, 2026 ahead of formal Market Rule and Market Manual updates.
+
+Why It Matters: Establishes Ontario's provincial counterpart to NERC's proposed CLO reliability standards, adding engineering and disturbance ride-through compliance gates for new Ontario AI facilities.
+
+Status: Automated summary
+Source (IESO Technical Requirements PDF): https://ieso.ca/-/media/Files/IESO/Document-Library/engage/large-computational-loads/LargeComputationalLoads-20260501-Technical-Requirements.pdf
+Also reported by: IESO News Release (May 14, 2026): https://www.ieso.ca/en/Sector-Participants/IESO-News/2026/05/May-14---IESO-Technical-Requirements-for-Large-Computational-Loads-Now-Posted
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

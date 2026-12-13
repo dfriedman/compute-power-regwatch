@@ -73,6 +73,12 @@ export function matchesAgencyOrMarket(record, filterAgency) {
       String(record.region || "").toUpperCase() === "UK"
     );
   }
+  if (filterAgency === "market:ca") {
+    return (
+      ["AESO", "IESO", "Ontario Energy", "Hydro-Québec", "BC Hydro", "BC Energy"].includes(agency) ||
+      String(record.region || "").toUpperCase() === "CA"
+    );
+  }
   if (filterAgency === "market:pjm") {
     return agency === "PJM" || jur.includes("pjm") || tags.includes("pjm");
   }

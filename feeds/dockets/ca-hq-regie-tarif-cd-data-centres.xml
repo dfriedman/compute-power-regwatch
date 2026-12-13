@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — Hydro-Québec Tarif CD (&gt;5 MW Data Centres)</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ca-hq-regie-tarif-cd-data-centres</link>
+    <description>Hydro-Québec Proposed Dedicated Rate for Large Data Centres (&gt;5 MW, ~13¢ CAD/kWh) &amp; Blockchain Adjustment</description>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 13 Dec 2026 16:57:30 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ca-hq-regie-tarif-cd-data-centres.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Hydro-Québec] Hydro-Québec Proposes ~13¢ CAD/kWh Rate for Large Data Centres (&gt;5 MW) &amp; 19.5¢ CAD/kWh Blockchain Rate</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-02-19-hydro-quebec-tarif-cd-13-cents</link>
+      <guid isPermaLink="false">evt-2026-02-19-hydro-quebec-tarif-cd-13-cents</guid>
+      <pubDate>Thu, 19 Feb 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Feb 19, 2026, Hydro-Québec proposed to the Régie de l'énergie — backed by Québec government Orders in Council — a new dedicated electricity rate for data centres exceeding 5 MW averaging 13¢ CAD/kWh (roughly double what existing large-power industrial customers pay), alongside an adjusted 19.5¢ CAD/kWh rate for cryptographic blockchain loads (~115 MW). Nearly 190 MW of Québec's 200 MW existing data-centre peak load would be covered (with a 5-year transitional phase-in for connected incumbents), while all &gt;5 MW new projects remain subject to Québec's allocation selection process as sector demand is projected to climb to ~1,000 MW by 2035.
+
+Key Takeaways:
+- Proposed &gt;5 MW data-centre rate averages 13¢ CAD/kWh (~2x large-power industrial tariffs), with a 5-year transition for existing connected facilities and 19.5¢ CAD/kWh (3-year transition) for blockchains.
+- Applies to ~190 MW of Québec's current ~200 MW data-centre load ahead of projected growth to ~1,000 MW by 2035; &gt;5 MW projects also require provincial selection approval.
+
+Why It Matters: Would roughly double electricity operating costs for &gt;5 MW Québec AI campuses if approved by the Régie de l'énergie, compressing Québec's long-standing low-cost hydro advantage while phasing in over 5 years for incumbents.
+
+Status: Automated summary
+Source (Hydro-Québec Press Release (Feb 19, 2026)): https://news.hydroquebec.com/news/press-releases/all-quebec/hydro-quebec-proposing-regie-energie-new-rate-large-data-centres-adjustment-rate-cryptographic-use-applied-blockchains.html
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

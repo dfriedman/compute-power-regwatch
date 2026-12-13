@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:RegWatch — B.C. Bill 31 / 2026 Call for Demand (300 MW AI + 
+ 100 MW DC)
+BEGIN:VEVENT
+UID:dl-2026-09-09-ca-bc-hydro-cfd-supplemental@compute-power-regwatch
+DTSTAMP:20261213T165730Z
+DTSTART:20260909T180000Z
+DTEND:20260909T183000Z
+SUMMARY:[BC Hydro] BC Hydro 2026 Call for Demand Supplemental Application (
+ Schedule 7) deadline
+DESCRIPTION:Certainty: hard. Filing cutoff: 11:00 America/Vancouver. Shortl
+ isted applicants in BC Hydro's 400 MW AI/Data Centre Call for Demand submi
+ tted final revised bid prices and curtailment commitments by 11:00 a.m. PT
+  on Sep 9\, 2026. Source: https://app.bchydro.com/accounts-billing/electri
+ cal-connections/large-load/emerging-industries-connections.html
+URL:https://app.bchydro.com/accounts-billing/electrical-connections/large-l
+ oad/emerging-industries-connections.html
+END:VEVENT
+END:VCALENDAR

@@ -464,6 +464,8 @@ def collect_news_monitor(source_cfg: dict[str, Any], since_days: int = 7) -> tup
         q_region = q_cfg.get("region", "US")
         if q_region == "UK":
             feed_url = f"https://news.google.com/rss/search?q={encoded_q}&hl=en-GB&gl=GB&ceid=GB:en"
+        elif q_region == "CA":
+            feed_url = f"https://news.google.com/rss/search?q={encoded_q}&hl=en-CA&gl=CA&ceid=CA:en"
         else:
             feed_url = f"https://news.google.com/rss/search?q={encoded_q}&hl=en-US&gl=US&ceid=US:en"
         try:

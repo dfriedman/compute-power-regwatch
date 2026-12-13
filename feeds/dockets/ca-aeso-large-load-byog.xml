@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — AESO Large Load Integration (Phase 1 &amp; Phase 2A BYOG)</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ca-aeso-large-load-byog</link>
+    <description>Alberta AESO Large Load Integration — 1,200 MW Cap, 20 MW Threshold &amp; Bring Your Own Generation (BYOG1)</description>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 13 Dec 2026 16:57:30 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ca-aeso-large-load-byog.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[AESO] Alberta AESO Cuts Large Data Centre Threshold to 20 MW, Freezes Non-Tethered Contracts &amp; Sets BYOG1 Bridging to 0 MW</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-11-aeso-20mw-threshold-byog1-0mw-bridging</link>
+      <guid isPermaLink="false">evt-2026-12-11-aeso-20mw-threshold-byog1-0mw-bridging</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Dec 11, 2026 (responding to Alberta's Dec 10 GoA DC Letter after 1,400+ MW of sub-75 MW applications accumulated, including projects downsized to 74.9 MW), AESO lowered the Data Centre Regulation large data centre threshold from 75 MW to 20 MW effective immediately. Covered 20-75 MW sites must curtail ahead of other market participants during supply inadequacy and meet site-control, zoning, financing, and water-licence criteria. AESO also announced it will execute zero Demand Transmission Service (DTS) contracts for non-tethered large data centres until grid headroom is determined, set the BYOG1 bridging limit to 0 MW, capped Underutilized/Mothballed Generating Unit (UGU/MGU) tethering in BYOG1 at 1,250 MW, and scheduled BYOG1 to open Jan 6, 2027 for 6 weeks.
+
+Key Takeaways:
+- Threshold lowered 75 MW -&gt; 20 MW eff. Dec 11, 2026 to stop 74.9 MW downsizing (1,400+ MW of sub-75 MW requests already in queue); AESO flagged a potential future drop to 10 MW or capped Small DC queue.
+- Non-tethered DTS contracts frozen &amp; BYOG1 bridging limit set to 0 MW: tethered campuses cannot draw interim grid power before their paired generation comes online.
+- BYOG1 opens Wednesday, Jan 6, 2027 for 6 weeks with a 1,250 MW aggregate cap for tethering to Underutilized/Mothballed Generating Units (UGUs/MGUs).
+
+Why It Matters: Closes Alberta's 74.9 MW loophole effective immediately, halts non-tethered large-load DTS execution, and removes pre-generation grid bridging (0 MW) ahead of the Jan 6, 2027 BYOG1 window — leaving tethered generation or the 1,250 MW UGU/MGU pool as the sole near-term path to power.
+
+Status: Automated summary
+Source (AESO Dec 11 Phase 2A (BYOG) Update): https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/large-load-integration-phase-2a-byog-update-and-connection-process-changes/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[AESO] AESO Sets 1,200 MW Interim Large-Load Limit Amid 16+ GW Queue (Fully Allocated to Greenlight 970 MW &amp; Keephills 230 MW)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-06-04-aeso-1200mw-interim-large-load-limit</link>
+      <guid isPermaLink="false">evt-2025-06-04-aeso-1200mw-interim-large-load-limit</guid>
+      <pubDate>Wed, 04 Jun 2025 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Jun 4, 2025, responding to 29 proposed data-centre projects totaling 16+ GW of requested load (against Edmonton's ~1,400 MW load), AESO imposed a 1,200 MW interim connection limit through 2028 for &gt;=75 MW large loads requiring municipal support, financial security, completed power-flow studies, and zero new transmission reinforcements. All 1,200 MW of Phase 1 capacity was subsequently allocated via executed Demand Transmission Service contracts to just two projects — P2936 Greenlight Data Centre (970 MW) and P3083 Keephills Data Centre Phase I (230 MW) — pushing all other large-load applicants into Phase 2 / BYOG.
+
+Key Takeaways:
+- Capped near-term grid-supplied large-load additions at 1,200 MW out of 16+ GW requested (29 projects) to preserve Alberta grid reliability through 2028.
+- Entire 1,200 MW Phase 1 cap was exhausted by two executed DTS contracts: P2936 Greenlight (970 MW) and P3083 Keephills Phase I (230 MW).
+
+Why It Matters: Demonstrated how quickly a hard regional MW ceiling can close open-grid access — exhausting Alberta's 1,200 MW interim allocation across just two campuses and forcing the rest of the 16+ GW queue into BYOG.
+
+Status: Automated summary
+Source (AESO Newsroom (Jun 4, 2025)): https://www.aeso.ca/aeso/newsroom/aeso-announces-interim-approach-to-large-load-connections/
+Also reported by: AESO Large Load Projects Hub: https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

@@ -25,6 +25,12 @@
     { "id": "DESNZ", "name": "UK Department for Energy Security and Net Zero", "level": "UK Government", "region": "UK", "sector": "power", "url": "https://www.gov.uk/government/organisations/department-for-energy-security-and-net-zero" },
     { "id": "DSIT", "name": "UK Department for Science, Innovation and Technology", "level": "UK Government", "region": "UK", "sector": "power", "url": "https://www.gov.uk/government/organisations/department-for-science-innovation-and-technology" },
     { "id": "FCA", "name": "UK Financial Conduct Authority", "level": "UK Financial Regulator", "region": "UK", "sector": "compute", "url": "https://www.fca.org.uk/" },
+    { "id": "AESO", "name": "Alberta Electric System Operator", "level": "Canadian System Operator", "region": "CA", "sector": "power", "url": "https://www.aeso.ca/" },
+    { "id": "IESO", "name": "Independent Electricity System Operator (Ontario)", "level": "Canadian System Operator", "region": "CA", "sector": "power", "url": "https://www.ieso.ca/" },
+    { "id": "Ontario Energy", "name": "Ontario Ministry of Energy and Mines / MEDJCT", "level": "Canadian Provincial Ministry", "region": "CA", "sector": "power", "url": "https://www.ontario.ca/" },
+    { "id": "Hydro-Québec", "name": "Hydro-Québec (Régie de l'énergie Filings)", "level": "Canadian Provincial Utility", "region": "CA", "sector": "power", "url": "https://www.hydroquebec.com/" },
+    { "id": "BC Hydro", "name": "BC Hydro (British Columbia)", "level": "Canadian Provincial Utility", "region": "CA", "sector": "power", "url": "https://www.bchydro.com/" },
+    { "id": "BC Energy", "name": "B.C. Ministry of Energy and Climate Solutions", "level": "Canadian Provincial Ministry", "region": "CA", "sector": "power", "url": "https://www2.gov.bc.ca/" },
     { "id": "Other", "name": "Secondary / Other Regulatory Source", "level": "Other", "sector": "power", "url": "https://www.federalregister.gov/" }
   ]
 }

@@ -230,6 +230,56 @@ export const GLOSSARY_ENTRIES = [
     expansion: "UK Dept. for Energy Security and Net Zero",
     definition: "UK government department overseeing national energy policy, Clean Power 2030, and grid infrastructure coordination alongside Ofgem and NESO.",
   },
+  {
+    term: "AESO",
+    category: "power",
+    expansion: "Alberta Electric System Operator",
+    definition: "Independent grid operator managing Alberta's wholesale power market, the 1,200 MW interim large-load cap, and the Bring Your Own Generation (BYOG) integration framework.",
+  },
+  {
+    term: "BYOG",
+    category: "power",
+    expansion: "Bring Your Own Generation (Alberta AESO)",
+    definition: "AESO Phase 2A framework requiring >=20 MW Alberta data centres to tether to underutilized, mothballed, or new generation with 0 MW grid bridging in BYOG1.",
+  },
+  {
+    term: "UGU",
+    aliases: ["UGU/MGU"],
+    category: "power",
+    expansion: "Underutilized / Mothballed Generating Unit",
+    definition: "Existing Alberta generation units eligible for BYOG1 data-centre tethering under AESO's 1,250 MW system-wide cap.",
+  },
+  {
+    term: "IESO",
+    category: "power",
+    expansion: "Independent Electricity System Operator (Ontario)",
+    definition: "Ontario's grid operator administering Connection Assessments (CAA/DCCA) and Technical Requirements for Large Computational Loads.",
+  },
+  {
+    term: "DCCA",
+    category: "power",
+    expansion: "Data Centre Connection Assessment (Ontario)",
+    definition: "IESO technical system-impact review paired with Ontario's Strategic Priority Assessment (SPA) for >50 MW data-centre connection requests.",
+  },
+  {
+    term: "SPA",
+    category: "power",
+    expansion: "Strategic Priority Assessment (Ontario)",
+    definition: "Ontario Ministry of Economic Development, Job Creation and Trade (MEDJCT) evaluation required alongside IESO's DCCA for >50 MW data-centre ministerial approval.",
+  },
+  {
+    term: "Régie",
+    aliases: ["Régie de l'énergie"],
+    category: "power",
+    expansion: "Régie de l'énergie du Québec",
+    definition: "Québec's independent energy regulator reviewing Hydro-Québec's proposed >5 MW data-centre rate (~13¢ CAD/kWh) and blockchain tariff adjustments.",
+  },
+  {
+    term: "BC Hydro",
+    category: "power",
+    expansion: "British Columbia Hydro and Power Authority",
+    definition: "BC's provincial Crown electric utility administering competitive power allocation calls (300 MW AI + 100 MW conventional data centres) under Bill 31.",
+  },
 ];
 
 // Build lookup map & single compiled regex (longest tokens first)
@@ -458,7 +508,7 @@ export function initGlossary({ onClosePopovers } = {}) {
 
     for (const [cat, heading] of [
       ["compute", "Compute & Derivatives (CFTC / FCA / Exchanges)"],
-      ["power", "Power & Grid Markets (US FERC/RTOs/PUCs & UK Ofgem/NESO/DSIT)"],
+      ["power", "Power & Grid Markets (US, UK & Canada)"],
     ]) {
       const group = matches.filter((m) => m.category === cat);
       if (!group.length) continue;
