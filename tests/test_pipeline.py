@@ -1059,12 +1059,12 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         self.assertEqual(items[0].agency, "BC Energy")
         self.assertEqual(items[0].region, "CA")
 
-        # Canadian timezones (America/Vancouver PDT/PST & America/Edmonton MST) in ICS generation
+        # Canadian timezones (BC permanent UTC-7 & Alberta permanent UTC-6 since Mar 2026 + Ontario EST/EDT)
         ca_ics = build_ics_calendar(
             "Canada TZ Test",
             [
                 {
-                    "id": "dl-2026-09-09-bc-pdt-test",
+                    "id": "dl-2026-09-09-bc-pt-test",
                     "title": "BC Hydro Summer Supplemental Cutoff",
                     "date": "2026-09-09",
                     "cutoffTime": "11:00",
@@ -1072,11 +1072,11 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
                     "cutoffKind": "filing_cutoff",
                     "dateCertainty": "hard",
                     "agency": "BC Hydro",
-                    "notes": "Summer PDT = UTC-7 (11:00 -> 18:00Z).",
+                    "notes": "BC permanent Pacific Time = UTC-7 (11:00 -> 18:00Z).",
                     "sourceUrl": "https://app.bchydro.com/accounts-billing/electrical-connections/large-load/emerging-industries-connections.html",
                 },
                 {
-                    "id": "dl-2027-01-15-bc-pst-test",
+                    "id": "dl-2027-01-15-bc-perm-pt-test",
                     "title": "BC Hydro Winter Cutoff",
                     "date": "2027-01-15",
                     "cutoffTime": "11:00",
@@ -1084,11 +1084,11 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
                     "cutoffKind": "filing_cutoff",
                     "dateCertainty": "hard",
                     "agency": "BC Hydro",
-                    "notes": "Winter PST = UTC-8 (11:00 -> 19:00Z).",
+                    "notes": "BC permanent Pacific Time = UTC-7 year-round (11:00 -> 18:00Z).",
                     "sourceUrl": "https://app.bchydro.com/accounts-billing/electrical-connections/large-load/emerging-industries-connections.html",
                 },
                 {
-                    "id": "dl-2027-01-06-aeso-mst-test",
+                    "id": "dl-2027-01-06-aeso-perm-mt-test",
                     "title": "AESO BYOG1 Winter Opening",
                     "date": "2027-01-06",
                     "cutoffTime": "09:00",
@@ -1096,15 +1096,41 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
                     "cutoffKind": "filing_cutoff",
                     "dateCertainty": "hard",
                     "agency": "AESO",
-                    "notes": "Winter MST = UTC-7 (09:00 -> 16:00Z).",
+                    "notes": "Alberta permanent Mountain Time = UTC-6 year-round (09:00 -> 15:00Z).",
                     "sourceUrl": "https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/large-load-integration-phase-2a-byog-update-and-connection-process-changes/",
+                },
+                {
+                    "id": "dl-2027-01-15-ieso-est-test",
+                    "title": "IESO Winter Cutoff",
+                    "date": "2027-01-15",
+                    "cutoffTime": "17:00",
+                    "cutoffTimezone": "America/Toronto",
+                    "cutoffKind": "filing_cutoff",
+                    "dateCertainty": "hard",
+                    "agency": "IESO",
+                    "notes": "Ontario winter EST = UTC-5 (17:00 -> 22:00Z).",
+                    "sourceUrl": "https://ieso.ca/en/Sector-Participants/Engagement-Initiatives/Engagements/Technical-Requirements-for-Large-Computational-Loads-Connecting-to-the-Ontario-Power-System",
+                },
+                {
+                    "id": "dl-2027-07-15-ieso-edt-test",
+                    "title": "IESO Summer Cutoff",
+                    "date": "2027-07-15",
+                    "cutoffTime": "17:00",
+                    "cutoffTimezone": "America/Toronto",
+                    "cutoffKind": "filing_cutoff",
+                    "dateCertainty": "hard",
+                    "agency": "IESO",
+                    "notes": "Ontario summer EDT = UTC-4 (17:00 -> 21:00Z).",
+                    "sourceUrl": "https://ieso.ca/en/Sector-Participants/Engagement-Initiatives/Engagements/Technical-Requirements-for-Large-Computational-Loads-Connecting-to-the-Ontario-Power-System",
                 },
             ],
             "2026-12-13T16:00:00Z",
         ).decode("utf-8")
         self.assertIn("DTSTART:20260909T180000Z", ca_ics)
-        self.assertIn("DTSTART:20270115T190000Z", ca_ics)
-        self.assertIn("DTSTART:20270106T160000Z", ca_ics)
+        self.assertIn("DTSTART:20270115T180000Z", ca_ics)
+        self.assertIn("DTSTART:20270106T150000Z", ca_ics)
+        self.assertIn("DTSTART:20270115T220000Z", ca_ics)
+        self.assertIn("DTSTART:20270715T210000Z", ca_ics)
 
         with tempfile.TemporaryDirectory() as tmp:
             tdir = Path(tmp)

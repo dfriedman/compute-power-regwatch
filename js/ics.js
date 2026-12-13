@@ -50,12 +50,16 @@ function tzOffsetHours(tzName, year, month, day, hour) {
     const end = Date.UTC(year, 9, bstEndDay, 1);
     return cur >= start && cur < end ? 1 : 0;
   }
-  // US DST: 2nd Sunday in March 02:00 -> 1st Sunday in November 02:00
+  // British Columbia & Alberta moved to permanent daylight time (UTC-7 / UTC-6) after Mar 8, 2026 (IANA tzdata 2026b/2026c)
+  const cur = Date.UTC(year, month - 1, day, hour);
+  const permDst2026 = Date.UTC(2026, 2, 8, 2);
+  if (tzName === "America/Vancouver" && cur >= permDst2026) return -7;
+  if (tzName === "America/Edmonton" && cur >= permDst2026) return -6;
+  // North American DST: 2nd Sunday in March 02:00 -> 1st Sunday in November 02:00
   const mar1 = new Date(Date.UTC(year, 2, 1));
   const dstStartDay = 1 + ((7 - mar1.getUTCDay()) % 7) + 7;
   const nov1 = new Date(Date.UTC(year, 10, 1));
   const dstEndDay = 1 + ((7 - nov1.getUTCDay()) % 7);
-  const cur = Date.UTC(year, month - 1, day, hour);
   const start = Date.UTC(year, 2, dstStartDay, 2);
   const end = Date.UTC(year, 10, dstEndDay, 2);
   const inDst = cur >= start && cur < end;

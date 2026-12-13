@@ -73,6 +73,12 @@ def _escape_ics(value: str) -> str:
 
 def _tz_offset_hours(tz_name: str, dt_naive: datetime) -> int:
     """Return UTC offset in hours (e.g. -5 for EST, -4 for EDT, 0 for GMT, +1 for BST) with pure-Python DST fallback."""
+    # British Columbia & Alberta adopted permanent daylight time (UTC-7 / UTC-6) after Mar 8, 2026 (IANA tzdata 2026b/2026c);
+    # enforce explicitly before ZoneInfo so machines with pre-2026 tzdata wheels match current IANA rules.
+    if tz_name == "America/Vancouver" and dt_naive >= datetime(2026, 3, 8, 2):
+        return -7
+    if tz_name == "America/Edmonton" and dt_naive >= datetime(2026, 3, 8, 2):
+        return -6
     try:
         from zoneinfo import ZoneInfo
 
@@ -91,7 +97,7 @@ def _tz_offset_hours(tz_name: str, dt_naive: datetime) -> int:
         oct31 = datetime(y, 10, 31)
         bst_end = oct31 - timedelta(days=(oct31.weekday() + 1) % 7) + timedelta(hours=1)
         return 1 if (bst_start <= dt_naive < bst_end) else 0
-    # US DST rule (since 2007): 2nd Sunday in March 02:00 -> 1st Sunday in November 02:00
+    # North American DST rule (since 2007): 2nd Sunday in March 02:00 -> 1st Sunday in November 02:00
     mar1 = datetime(y, 3, 1)
     dst_start = mar1 + timedelta(days=(6 - mar1.weekday()) % 7 + 7, hours=2)
     nov1 = datetime(y, 11, 1)
