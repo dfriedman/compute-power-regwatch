@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — ERC0448 / ERC0456</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/au-aemc-erc0448-erc0456-network-cost-recovery</link>
+    <description>AEMC Cost Recovery for Network Augmentations — Packages 1 &amp; 2 (Data Centres &amp; Large Loads)</description>
+    <language>en-us</language>
+    <lastBuildDate>Mon, 14 Dec 2026 16:18:00 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/au-aemc-erc0448-erc0456-network-cost-recovery.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[AEMC] AEMC Consults on NEM Network Augmentation Cost Recovery &amp; Stranded-Asset Rules for Data Centres (ERC0448 &amp; ERC0456); Draft Due Apr 1, 2027</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-24-aemc-erc0448-erc0456-network-cost-recovery</link>
+      <guid isPermaLink="false">evt-2026-09-24-aemc-erc0448-erc0456-network-cost-recovery</guid>
+      <pubDate>Thu, 24 Sep 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Sep 24, 2026, the AEMC initiated consultation on two consolidated rule change requests—ERC0448 and ERC0456 (Cost Recovery for Network Augmentations, Packages 1 &amp; 2)—examining whether National Electricity Rules leave everyday consumers exposed to shared transmission/distribution augmentation costs, stranded-asset risk when large loads cancel or under-utilise capacity, and unpaid jurisdictional scheme costs for transmission-connected data centres. Submissions closed Nov 5, 2026 (attracting filings from Google, Microsoft, AirTrunk, Equinix, CDC, Transgrid, Ausgrid, AusNet, AEMO, and NSW DCCEEW). Citing complexity and interlinkages with upcoming ECMC contracting and co-location rule changes, the AEMC set a draft determination date of Thursday, Apr 1, 2027.
+
+Key Takeaways:
+- Reviews four core NER cost-allocation risks: shared network augmentation attribution, stranded-asset exposure on cancelled/under-utilised large loads, jurisdictional scheme charges on transmission-connected loads, and forecasting transparency.
+- Major hyperscalers (Google, Microsoft), operators (AirTrunk, Equinix, CDC), networks (Transgrid, Ausgrid, AusNet), and AEMO filed submissions ahead of the Apr 1, 2027 draft determination.
+- Coordinated with expected ECMC rule changes on data-centre contracting obligations and demand flexibility / co-location with generation and firming.
+
+Why It Matters: Sets the NEM-wide economic rulebook for who funds shared transmission/distribution upgrades and absorbs stranded-asset risk when data-centre loads scale down or withdraw; exact security and cost-allocation formulas remain open until AEMC's Apr 1, 2027 draft determination.
+
+Status: Automated summary
+Source (AEMC Rule Change Page (ERC0448 / ERC0456)): https://www.aemc.gov.au/rule-changes/cost-recovery-network-augmentations-package-1
+Also reported by: AEMC ERC0448 &amp; ERC0456 Information Sheet (PDF): https://www.aemc.gov.au/sites/default/files/2026-09/ERC0448%20%26%20ERC0456%20Initiation%20information%20sheet.pdf
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

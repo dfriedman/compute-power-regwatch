@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Compute &amp; Power RegWatch | US, UK, Canada &amp; EU Compute Derivatives &amp; Data-Center Power Regulation Tracker</title>
+  <title>Compute &amp; Power RegWatch | US, UK, Canada, EU &amp; Australia Compute Derivatives &amp; Data-Center Power Regulation Tracker</title>
   <meta
     name="description"
-    content="Tracker of US, UK, Canada &amp; EU compute-derivatives (CFTC, FCA, ESMA) and data-center power regulation (FERC, NERC, PJM, ERCOT, US PUCs, Ofgem, NESO, AESO, IESO, Hydro-Québec, BC Hydro, EC, CRU, ACM, BNetzA), with dockets, deadlines and source links."
+    content="Tracker of US, UK, Canada, EU &amp; Australia compute-derivatives (CFTC, FCA, ESMA, ASIC) and data-center power regulation (FERC, NERC, PJM, ERCOT, US PUCs, Ofgem, NESO, AESO, IESO, Hydro-Québec, BC Hydro, EC, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy), with dockets, deadlines and source links."
   />
   <meta name="theme-color" content="#18181b" />
   <link rel="canonical" href="https://dfriedman.github.io/compute-power-regwatch/" />
@@ -19,21 +19,21 @@
   <!-- Open Graph & Twitter -->
   <meta property="og:site_name" content="Compute &amp; Power RegWatch" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Compute &amp; Power RegWatch — US, UK, Canada &amp; EU compute derivatives &amp; power-market regulation" />
+  <meta property="og:title" content="Compute &amp; Power RegWatch — US, UK, Canada, EU &amp; Australia compute derivatives &amp; power-market regulation" />
   <meta
     property="og:description"
-    content="Tracker of US, UK, Canada &amp; EU compute-derivatives (CFTC, FCA, ESMA) and data-center power regulation (FERC, PJM, ERCOT, US PUCs, Ofgem, NESO, AESO, IESO, Hydro-Québec, BC Hydro, EC, CRU, ACM, BNetzA), with dockets, deadlines and source links."
+    content="Tracker of US, UK, Canada, EU &amp; Australia compute-derivatives (CFTC, FCA, ESMA, ASIC) and data-center power regulation (FERC, PJM, ERCOT, US PUCs, Ofgem, NESO, AESO, IESO, Hydro-Québec, BC Hydro, EC, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy), with dockets, deadlines and source links."
   />
   <meta property="og:url" content="https://dfriedman.github.io/compute-power-regwatch/" />
   <meta property="og:image" content="https://dfriedman.github.io/compute-power-regwatch/assets/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Compute & Power RegWatch — US, UK, Canada & EU regulatory tracker for compute derivatives and data-center power markets" />
+  <meta property="og:image:alt" content="Compute & Power RegWatch — US, UK, Canada, EU & Australia regulatory tracker for compute derivatives and data-center power markets" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Compute &amp; Power RegWatch — US, UK, Canada &amp; EU compute derivatives &amp; power-market regulation" />
+  <meta name="twitter:title" content="Compute &amp; Power RegWatch — US, UK, Canada, EU &amp; Australia compute derivatives &amp; power-market regulation" />
   <meta
     name="twitter:description"
-    content="Tracker of US, UK, Canada &amp; EU compute-derivatives (CFTC, FCA, ESMA) and data-center power regulation (FERC, PJM, ERCOT, US PUCs, Ofgem, NESO, AESO, IESO, Hydro-Québec, BC Hydro, EC, CRU, ACM, BNetzA), with dockets, deadlines and source links."
+    content="Tracker of US, UK, Canada, EU &amp; Australia compute-derivatives (CFTC, FCA, ESMA, ASIC) and data-center power regulation (FERC, PJM, ERCOT, US PUCs, Ofgem, NESO, AESO, IESO, Hydro-Québec, BC Hydro, EC, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy), with dockets, deadlines and source links."
   />
   <meta name="twitter:image" content="https://dfriedman.github.io/compute-power-regwatch/assets/og.png" />
 
@@ -46,15 +46,16 @@
   <link rel="alternate" type="application/rss+xml" title="United Kingdom Feed" href="feeds/uk.xml" />
   <link rel="alternate" type="application/rss+xml" title="Canada Feed" href="feeds/ca.xml" />
   <link rel="alternate" type="application/rss+xml" title="European Union Feed" href="feeds/eu.xml" />
+  <link rel="alternate" type="application/rss+xml" title="Australia Feed" href="feeds/au.xml" />
   <link rel="preload" href="data/events.json" as="fetch" crossorigin="anonymous" />
-  <link rel="modulepreload" href="js/app.js?v=20261214a" />
-  <link rel="modulepreload" href="js/render.js?v=20261214a" />
-  <link rel="modulepreload" href="js/filters.js?v=20261214a" />
-  <link rel="modulepreload" href="js/ics.js?v=20261214a" />
-  <link rel="modulepreload" href="js/briefing.js?v=20261214a" />
+  <link rel="modulepreload" href="js/app.js?v=20261214b" />
+  <link rel="modulepreload" href="js/render.js?v=20261214b" />
+  <link rel="modulepreload" href="js/filters.js?v=20261214b" />
+  <link rel="modulepreload" href="js/ics.js?v=20261214b" />
+  <link rel="modulepreload" href="js/briefing.js?v=20261214b" />
   <link rel="modulepreload" href="js/roles.js?v=20261213d" />
   <link rel="modulepreload" href="js/tour.js?v=20261213f" />
-  <link rel="modulepreload" href="js/glossary.js?v=20261214a" />
+  <link rel="modulepreload" href="js/glossary.js?v=20261214b" />
   <link rel="stylesheet" href="styles.css?v=20261213i" />
 
   <!-- Prevent dark-mode flash and flip no-js class before first paint -->
@@ -80,7 +81,7 @@
         "@type": "WebSite",
         "name": "Compute & Power RegWatch",
         "url": "https://dfriedman.github.io/compute-power-regwatch/",
-        "description": "Tracker of US, UK, Canada & EU compute-derivatives (CFTC, FCA, ESMA) and data-center power regulation (FERC, PJM, ERCOT, US PUCs, Ofgem, NESO, AESO, IESO, Hydro-Québec, BC Hydro, EC, CRU, ACM, BNetzA), with dockets, deadlines and source links.",
+        "description": "Tracker of US, UK, Canada, EU & Australia compute-derivatives (CFTC, FCA, ESMA, ASIC) and data-center power regulation (FERC, PJM, ERCOT, US PUCs, Ofgem, NESO, AESO, IESO, Hydro-Québec, BC Hydro, EC, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy), with dockets, deadlines and source links.",
         "author": {
           "@type": "Person",
           "name": "Dave Friedman"
@@ -89,7 +90,7 @@
       {
         "@type": "Dataset",
         "name": "Compute & Power RegWatch Regulatory Dataset",
-        "description": "Structured JSON and RSS dataset of US, UK, Canada & EU compute derivatives (CFTC, FCA, ESMA) and data-center power market proceedings, events, deadlines, and tariff boards.",
+        "description": "Structured JSON and RSS dataset of US, UK, Canada, EU & Australia compute derivatives (CFTC, FCA, ESMA, ASIC) and data-center power market proceedings, events, deadlines, and tariff boards.",
         "url": "https://dfriedman.github.io/compute-power-regwatch/",
         "isAccessibleForFree": true,
         "dateModified": "2026-12-14",
@@ -121,7 +122,7 @@
           <p class="brand-byline">
             By Dave Friedman · <a href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Buy the Rumor; Sell the News</a>
           </p>
-          <p class="brand-subtitle">Compute derivatives &amp; data-center power regulation — US, UK, Canada, EU &amp; expanding</p>
+          <p class="brand-subtitle">Compute derivatives &amp; data-center power regulation — US, UK, Canada, EU &amp; Australia</p>
         </div>
       </div>
 
@@ -157,6 +158,7 @@
                 <a class="popover-link" href="feeds/uk.xml" target="_blank" rel="noopener noreferrer">UK</a>
                 <a class="popover-link" href="feeds/ca.xml" target="_blank" rel="noopener noreferrer">Canada</a>
                 <a class="popover-link" href="feeds/eu.xml" target="_blank" rel="noopener noreferrer">EU</a>
+                <a class="popover-link" href="feeds/au.xml" target="_blank" rel="noopener noreferrer">Australia</a>
               </div>
             </div>
             <div class="popover-section">
@@ -233,13 +235,13 @@
     <div class="container nav-tabs-wrap">
       <div class="nav-tabs">
         <a href="#feed" class="nav-tab active" data-view="feed" aria-current="page">
-          Regulatory Feed <span class="nav-count" id="stat-events">75</span>
+          Regulatory Feed <span class="nav-count" id="stat-events">81</span>
         </a>
         <a href="#dockets" class="nav-tab" data-view="dockets">
-          Proceedings <span class="nav-count" id="stat-dockets">46</span>
+          Proceedings <span class="nav-count" id="stat-dockets">51</span>
         </a>
         <a href="#deadlines" class="nav-tab" data-view="deadlines">
-          Deadlines <span class="nav-count" id="stat-deadlines">23</span>
+          Deadlines <span class="nav-count" id="stat-deadlines">26</span>
         </a>
         <a href="#exposure" class="nav-tab" data-view="exposure">Exposure Matrix</a>
         <a href="#matrix" class="nav-tab" data-view="matrix">Venues &amp; Tariffs</a>
@@ -372,6 +374,7 @@
 <div class="card-list">
 <article class="card impact-high"><div class="card-top-line"><span class="badge badge-agency">Other</span> <span class="date-stamp">2026-12-13 · News Coverage</span></div><h3 class="card-title">Consumer Advocates Go to Court over RBP Proposal</h3><p class="card-summary">The Maryland Office of People&#x27;s Counsel, along with ratepayer advocates for D.C. and New Jersey, has filed a suit in the D.C. Circuit challenging FERC&#x27;s Reliability Backstop Procurement order. This legal action targets the regulatory framework associated with PJM&#x27;s backstop procurement mechanisms.</p><div class="card-footer"><span class="badge badge-needs_review">Automated summary</span> <div class="card-links"><span class="badge badge-secondary">Secondary</span> <a href="https://www.rtoinsider.com/153258-consumer-advocates-go-to-court-over-rbp-proposal/" rel="noopener noreferrer">News (secondary) ↗</a></div></div></article>
 <article class="card"><div class="card-top-line"><span class="badge badge-agency">Other</span> <span class="date-stamp">2026-12-11 · News Coverage</span></div><h3 class="card-title">ERCOT Batch Zero audit clears 180 GW of large load projects - Blockspace Media</h3><p class="card-summary">Secondary headline coverage from Blockspace Media reports 180 GW cleared in ERCOT&#x27;s Batch Zero audit. Reconciled against ERCOT&#x27;s Dec 10 Batch Zero Audit Report (Table 1): 180.1 GW (344 loads) is the entire qualified Batch Zero population including 110 already initially energized loads (24.5 GW); ERCOT&#x27;s Dec 10 release cites the 234 of 252 loads (155.6 GW) qualified in the verification exercise, of which 136 studied loads (107.3 GW) require further ERCOT study and allocation.</p><div class="card-footer"><span class="badge badge-needs_review">Automated summary</span> <div class="card-links"><span class="badge badge-secondary">Secondary</span> <a href="https://news.google.com/rss/articles/CBMilgFBVV95cUxNcUVfMzNiTVhLQldWU2dPaUZ6VEZET3VKR0FqRERPeDNGak5RSzZvWlhwMmFucmV6US0zbi1xaVowc25GZ252cklwZHo5LVYyeEZxUkI1VXQzUlFCaTNZVVpHaVFWcmZFeW43aHNLRWVjbjV5bmU2NnYxMHRtODRMNkJqZlZ5RjdaS25LMTNxR3JVQXYyMGc?oc=5" rel="noopener noreferrer">Blockspace Media (via Google News) ↗</a></div></div></article>
+<article class="card impact-high"><div class="card-top-line"><span class="badge badge-agency">NSW Energy</span> <span class="date-stamp">2026-12-11 · Final Rule</span></div><h3 class="card-title">NSW Finalises Mandatory Data-Centre Energy Regulations: New Renewables &amp; Storage, Grid-Stress Curtailment &amp; Full Network Costs</h3><p class="card-summary">On Dec 11, 2026, NSW Energy Minister Penny Sharpe announced finalised mandatory regulations converting the NSW Data Centre Policy Framework into binding energy rules. Covered NSW data centres (representing 66% of NEM data-centre demand) must execute supply agreements with new renewable energy and storage capacity, reduce electricity demand during grid stress events, pay the full network infrastructure costs required to connect and support them, and—for the largest facilities—contribute toward new electricity infrastructure delivered under the NSW Electricity Infrastructure Roadmap. A technical detail consultation opens the following week.</p><div class="card-footer"><span class="badge badge-needs_review">Automated summary</span> <div class="card-links"><a href="https://www.nsw.gov.au/ministerial-releases/data-centre-reforms-finalised" rel="noopener noreferrer">NSW Ministerial Release (Dec 11, 2026) ↗</a></div></div></article>
 <article class="card impact-high"><div class="card-top-line"><span class="badge badge-agency">AESO</span> <span class="date-stamp">2026-12-11 · Agency Notice</span></div><h3 class="card-title">Alberta AESO Cuts Large Data Centre Threshold to 20 MW, Freezes Non-Tethered Contracts &amp; Sets BYOG1 Bridging to 0 MW</h3><p class="card-summary">On Dec 11, 2026 (responding to Alberta&#x27;s Dec 10 GoA DC Letter after 1,400+ MW of sub-75 MW applications accumulated, including projects downsized to 74.9 MW), AESO lowered the Data Centre Regulation large data centre threshold from 75 MW to 20 MW effective immediately. Covered 20-75 MW sites must curtail ahead of other market participants during supply inadequacy and meet site-control, zoning, financing, and water-licence criteria. AESO also announced it will execute zero Demand Transmission Service (DTS) contracts for non-tethered large data centres until grid headroom is determined, set the BYOG1 bridging limit to 0 MW, capped Underutilized/Mothballed Generating Unit (UGU/MGU) tethering in BYOG1 at 1,250 MW, and scheduled BYOG1 to open Jan 6, 2027 for 6 weeks.</p><div class="card-footer"><span class="badge badge-needs_review">Automated summary</span> <div class="card-links"><a href="https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/large-load-integration-phase-2a-byog-update-and-connection-process-changes/" rel="noopener noreferrer">AESO Dec 11 Phase 2A (BYOG) Update ↗</a></div></div></article>
 <article class="card impact-high"><div class="card-top-line"><span class="badge badge-agency">ERCOT</span> <span class="date-stamp">2026-12-10 · Press Release</span></div><h3 class="card-title">ERCOT Says 107.3 GW Still Needs Batch Zero Study and Allocation</h3><p class="card-summary">On Dec 10, 2026, ERCOT published its Data Center State and Community Impact Report and Batch Zero Eligibility Verification &amp; Audit Report (§1.2, Table 1, §2.1). Of 180.1 GW (344 loads) total qualified Batch Zero capacity, 24.5 GW (110 loads) had already reached initial energization under Planning Guide §9.2.1.1(1)(a)-(b), leaving 155.6 GW (234 of 252 loads; 18 disqualified totaling 11.2 GW) qualified in the verification exercise. Within that verified pool, 107.3 GW (136 studied loads) requires further ERCOT study and transmission allocation when study work resumes in January 2027, while ~48.3 GW (98 loads) is non-energized base load.</p><div class="card-footer"><span class="badge badge-needs_review">Automated summary</span> <div class="card-links"><a href="https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf#page=7" rel="noopener noreferrer">ERCOT Batch Zero Audit Report (Table 1) ↗</a></div></div></article>
 <article class="card"><div class="card-top-line"><span class="badge badge-agency">BNetzA</span> <span class="date-stamp">2026-12-10 · Press Release</span></div><h3 class="card-title">BNetzA Confirms German Electricity Network Development Plan 2025-2037/2045 (2,850 km New Lines; 41 AC Measures Cut)</h3><p class="card-summary">On Dec 10, 2026, Germany&#x27;s Bundesnetzagentur confirmed the Electricity Network Development Plan (NDP) 2025-2037/2045, adding ~2,850 km of new transmission lines and 2,250 km of reinforced lines beyond the current Federal Requirements Plan. BNetzA confirmed 118 of 159 TSO alternating-current proposals, reconfirmed DC42 and DC42plus HVDC corridors while rejecting newly proposed HVDC lines as economically inferior, confirmed 8 North Sea offshore links (up to 53.8 GW by 2038), and approved two new interconnectors to the UK and Switzerland.</p><div class="card-footer"><span class="badge badge-needs_review">Automated summary</span> <div class="card-links"><a href="https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/EN/2026/20261210_NEP.html" rel="noopener noreferrer">Bundesnetzagentur Press Release (EN) ↗</a></div></div></article>
@@ -379,7 +382,6 @@
 <article class="card"><div class="card-top-line"><span class="badge badge-agency">Other</span> <span class="date-stamp">2026-12-07 · News Coverage</span></div><h3 class="card-title">Higher Hydro-Québec rates would ‘destroy’ data centre sector, tribunal told - BNN Bloomberg</h3><p class="card-summary">A tribunal was told that higher Hydro-Québec rates would destroy the data centre sector, according to secondary news coverage. The proceeding relates to proposed power rates for large data facilities.</p><div class="card-footer"><span class="badge badge-needs_review">Automated summary</span> <div class="card-links"><span class="badge badge-secondary">Secondary</span> <a href="https://news.google.com/rss/articles/CBMi6gFBVV95cUxQX2l5RVVxc1RIQXFTeHlsc08zR041TnFpLWNDbGVMMEVPdm5hQ2I0Y1NCc3dQYmtnQmF0N01lV1NmemxyTDJhZWlvOGMzZG5HcHNXTjduRUtZWFV1Z2l0blp5MW5OUEVUQ3pUYUcxM05IVm85c2djcF9uUnRxZjYwODE3RFhzbUltZDlRUFIxb1BKYVhUdzVBSG5UYXN3ay1TUW5ibWhEOU1PdzgtNlFZT3ZwdnpucjVEVm52UTYzVVZKYjZrLXROUk5WZElrcGVRRzFCcnZLajNSank3ZlFIYnp6bGdEM3hkemc?oc=5" rel="noopener noreferrer">News (secondary) ↗</a></div></div></article>
 <article class="card"><div class="card-top-line"><span class="badge badge-agency">Other</span> <span class="date-stamp">2026-12-07 · News Coverage</span></div><h3 class="card-title">ERCOT Ready to Energize Batch Zero Loads - RTO Insider</h3><p class="card-summary">News coverage reports that ERCOT is ready to energize Batch Zero loads, according to RTO Insider. The publication highlights ongoing developments regarding large-load interconnections within the ERCOT market framework.</p><div class="card-footer"><span class="badge badge-needs_review">Automated summary</span> <div class="card-links"><span class="badge badge-secondary">Secondary</span> <a href="https://news.google.com/rss/articles/CBMifEFVX3lxTE1sU1hCTFZqYVp5d1pHOHpWVk9HbjlpTkNEWDQ0ZWdYMDBGaVM2azV6bFFlSTFRQzlpYWVCNEJMWTM1SEZNbU1xd3FsNkxEblg0bDc3LVlrWDY5LUdQNXQ4Q1o5X3dYWXFmby1ObENMSF9GcGZKdXB5OUdnZkE?oc=5" rel="noopener noreferrer">RTO Insider (via Google News) ↗</a></div></div></article>
 <article class="card impact-high"><div class="card-top-line"><span class="badge badge-agency">Ofgem</span> <span class="date-stamp">2026-12-07 · Agency Notice</span></div><h3 class="card-title">Ofgem Data Centre Queue Analysis Maps 75.8 GW Across 373 GB Projects (Only 8.2 GW by 2030; 8 In Construction)</h3><p class="card-summary">On Dec 7, 2026, Ofgem published its Data Centre Queue Analysis (drawing on Sep 2026 NESO transmission data, Oct 2026 ENA/DNO distribution data, and NESO&#x27;s Mar 2026 IRN) alongside 145 stakeholder responses to the Curate consultation. The identified GB data-centre queue totals 75.8 GW across 373 projects: 58.3 GW (77%, 171 projects; median 299 MW; 38 projects &gt;=500 MW totaling ~29 GW) on transmission and 17.5 GW (23%, 202 projects; median 55 MW) on distribution. Only 8.2 GW is scheduled to connect in Phase 1 (by 2030), while ~65 GW extends across 2031-2042 (peaking in 2037 at 20.9 GW). Only 8 projects (1.7 GW / 3% of transmission capacity) report being in construction, while powered land developers and independent landowners represent 191 projects (51% of projects and ~50% of capacity).</p><div class="card-footer"><span class="badge badge-needs_review">Automated summary</span> <div class="card-links"><a href="https://www.ofgem.gov.uk/sites/default/files/2026-12/Queue-analysis-publication.pdf" rel="noopener noreferrer">Ofgem Data Centre Queue Analysis (Dec 7, 2026 PDF) ↗</a></div></div></article>
-<article class="card impact-high"><div class="card-top-line"><span class="badge badge-agency">FERC</span> <span class="date-stamp">2026-12-04 · Agency Notice</span></div><h3 class="card-title">PJM Transmission Owners File Tariff Amendment on Large-Load &amp; Co-Located Load Cost Allocation (ER27-520-001); Comments Due Dec 28</h3><p class="card-summary">On Dec 4, 2026, PECO Energy (on behalf of PJM Transmission Owners) filed a tariff amendment in Docket No. ER27-520-001 (Accession 20261204-5136; noticed in Federal Register FR Doc. 2026-24951 on Dec 9, 2026) modifying the Nov 16 PJM TOs cost-allocation and service revisions for co-located and large loads. Public comments are due 5:00 p.m. ET on Dec 28, 2026.</p><div class="card-footer"><span class="badge badge-needs_review">Automated summary</span> <div class="card-links"><a href="https://www.federalregister.gov/documents/2026/12/09/2026-24951/combined-notice-of-filings-1" rel="noopener noreferrer">Federal Register (FR Doc. 2026-24951) ↗</a></div></div></article>
 </div>
 <h2 class="section-heading" style="margin-top:1.75rem">Upcoming Deadlines</h2><div class="card-list">
 <article class="card"><div class="card-top-line"><span class="badge badge-agency">EC DG Energy</span> <span class="date-stamp">2026-12-14 · hard</span></div><h3 class="card-title">EU consultation closes on Minimum Performance Standards for Data Centres</h3><p class="card-summary">European Commission open public consultation and call for evidence (launched Sep 21, 2026) on mandatory Minimum Performance Standards for EU data centres closes Dec 14, 2026 (23:59 CET / Europe/Brussels).</p></article>
@@ -401,6 +403,9 @@
 <article class="card"><div class="card-top-line"><span class="badge badge-agency">CPUC</span> <span class="date-stamp">2027-02-26 · hard</span></div><h3 class="card-title">CPUC statutory deadline for PG&amp;E Electric Rule 30 proceeding (A.24-11-007 / D.26-09-016)</h3><p class="card-summary">Decision D.26-09-016 (adopted Sep 3, 2026; issued Sep 8, 2026) extended the statutory deadline in PG&amp;E&#x27;s Electric Rule No. 30 transmission-level retail service proceeding through Feb 26, 2027; PG&amp;E&#x27;s Nov 17, 2026 motion to hold the proceeding in abeyance remains pending.</p></article>
 <article class="card"><div class="card-top-line"><span class="badge badge-agency">FERC</span> <span class="date-stamp">2027-02-28 · hard</span></div><h3 class="card-title">PJM Reliability Backstop Procurement effective date</h3><p class="card-summary">Effective date set by FERC&#x27;s Sep 29, 2026 order accepting and suspending ER26-3380 alongside EL26-108.</p></article>
 <article class="card"><div class="card-top-line"><span class="badge badge-agency">DE Federal Law</span> <span class="date-stamp">2027-03-31 · hard</span></div><h3 class="card-title">Germany EnEfG § 13(1): Annual data centre reporting deadline to Federal Energy Efficiency Register</h3><p class="card-summary">Annual statutory filing deadline under EnEfG § 13(1): German data centre operators must publish and submit Annex 3 energy/efficiency disclosures for the prior calendar year by March 31.</p></article>
+<article class="card"><div class="card-top-line"><span class="badge badge-agency">AEMC</span> <span class="date-stamp">2027-04-01 · hard</span></div><h3 class="card-title">AEMC draft determination due on NEM Network Augmentation Cost Recovery for Data Centres (ERC0448 &amp; ERC0456)</h3><p class="card-summary">Extended statutory date set by AEMC (Sep 24, 2026 Initiation Information Sheet): draft determination scheduled for Thursday, April 1, 2027 on allocating shared network augmentation and stranded-asset costs for large loads across the NEM.</p></article>
+<article class="card"><div class="card-top-line"><span class="badge badge-agency">ASIC</span> <span class="date-stamp">~2027-04-01 · target</span></div><h3 class="card-title">Australia Digital Assets Framework Act 2026 commences (ASIC CP 392 licensing &amp; custody standards)</h3><p class="card-summary">ASIC Market Integrity Update Issue 179 (Oct 2026) states new laws under the Corporations Amendment (Digital Assets Framework) Act 2026 for Digital Assets Platforms (DAPs) and Tokenised Custody Platforms (TCPs) begin in April 2027.</p></article>
+<article class="card"><div class="card-top-line"><span class="badge badge-agency">AEMC</span> <span class="date-stamp">~2027-05-12 · target</span></div><h3 class="card-title">AEMC NEM Access Standards Package 2 (&gt;=30 MW IBL) 6-month transitional grace period ends</h3><p class="card-summary">Six months after the Nov 12, 2026 immediate effective date of Improving the NEM Access Standards — Package 2, the grace period ends for advanced connection applicants finalising legacy negotiated access standards.</p></article>
 <article class="card"><div class="card-top-line"><span class="badge badge-agency">EC DG Energy</span> <span class="date-stamp">~2027-06-30 · target</span></div><h3 class="card-title">European Commission legislative proposal on Data Centre Minimum Performance Standards (Q2 2027 target)</h3><p class="card-summary">EC DG Energy states final publication of the legislative proposal on EU Data Centre Minimum Performance Standards is planned for Q2 2027 following the Dec 14, 2026 consultation.</p></article>
 <article class="card"><div class="card-top-line"><span class="badge badge-agency">DE Federal Law</span> <span class="date-stamp">2027-07-01 · hard</span></div><h3 class="card-title">Germany EnEfG § 11(1)-(2): Existing DC PUE &lt;=1.5 &amp; new DC &gt;=15% waste-heat reuse take effect</h3><p class="card-summary">Statutory compliance step-up under EnEfG § 11: existing data centres (started before Jul 1, 2026) must reach PUE &lt;=1.5, and new data centres starting from Jul 1, 2027 must plan for &gt;=15% reused waste heat (up from 10%).</p></article>
 <article class="card"><div class="card-top-line"><span class="badge badge-agency">OPUC</span> <span class="date-stamp">2028-01-02 · hard</span></div><h3 class="card-title">Oregon POWER Act (HB 3546) Section 3 interim tariff exemption repealed</h3><p class="card-summary">Section 4 of Enrolled HB 3546 (Chapter 323, 2025) repeals Section 3 on Jan 2, 2028, ending the interim exemption for electric companies without an OPUC-approved &gt;=20 MW Large Energy Use Facility tariff class.</p></article>
@@ -414,9 +419,9 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p class="footer-copy">
-        US, UK, Canada &amp; EU regulatory tracker covering US federal/state, UK, Canadian provincial, and EU/member-state filings. Items are collected daily from official US, UK, Canadian &amp; EU
+        US, UK, Canada, EU &amp; Australia regulatory tracker covering US federal/state, UK, Canadian provincial, EU/member-state, and Australian filings. Items are collected daily from official US, UK, Canadian, EU &amp; Australian
         agency APIs, RSS feeds and news searches. Summaries are drafted automatically by Google Gemini from collected filings,
-        Federal Register, GOV.UK, EU, or provincial passages, or RSS excerpts; badges distinguish publisher provenance and evidence depth.
+        Federal Register, GOV.UK, EU, Australian, or provincial passages, or RSS excerpts; badges distinguish publisher provenance and evidence depth.
         News-sourced items are secondary coverage, not agency actions. Always check the linked primary source for legal or
         trading decisions. Not legal or investment advice. No completeness guarantee. Corrections: see
         <a href="#about/changelog">the changelog</a> · Missing a filing?
@@ -425,7 +430,7 @@
     </div>
   </footer>
 
-  <script type="module" src="js/app.js?v=20261214a"></script>
+  <script type="module" src="js/app.js?v=20261214b"></script>
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "88687ca3a4f34716a5b225280f01b1e8"}'></script>
   <!-- End Cloudflare Web Analytics -->

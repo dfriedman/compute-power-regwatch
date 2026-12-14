@@ -3,10 +3,10 @@
  * Feed, Proceedings & Dockets, Deadlines, Venue & Tariff Board, and About & Changelog.
  */
 
-import { isLandingPageUrl, isPrimaryDocumentUrl, isPrimaryDomain, matchesRegion } from "./filters.js?v=20261214a";
-import { downloadDeadlineIcs } from "./ics.js?v=20261214a";
-import { appendWithGlossary } from "./glossary.js?v=20261214a";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261214a";
+import { isLandingPageUrl, isPrimaryDocumentUrl, isPrimaryDomain, matchesRegion } from "./filters.js?v=20261214b";
+import { downloadDeadlineIcs } from "./ics.js?v=20261214b";
+import { appendWithGlossary } from "./glossary.js?v=20261214b";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261214b";
 import { renderRolePlaybooksSection } from "./roles.js?v=20261213d";
 
 function el(tag, className, text) {

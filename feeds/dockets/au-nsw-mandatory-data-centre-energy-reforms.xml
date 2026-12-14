@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — NSW Data Centre Energy Reforms (Dec 2026)</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/au-nsw-mandatory-data-centre-energy-reforms</link>
+    <description>New South Wales Mandatory Data Centre Energy Regulations &amp; Guidelines</description>
+    <language>en-us</language>
+    <lastBuildDate>Mon, 14 Dec 2026 16:18:00 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/au-nsw-mandatory-data-centre-energy-reforms.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[NSW Energy] NSW Finalises Mandatory Data-Centre Energy Regulations: New Renewables &amp; Storage, Grid-Stress Curtailment &amp; Full Network Costs</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-11-nsw-mandatory-data-centre-reforms-finalised</link>
+      <guid isPermaLink="false">evt-2026-12-11-nsw-mandatory-data-centre-reforms-finalised</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Dec 11, 2026, NSW Energy Minister Penny Sharpe announced finalised mandatory regulations converting the NSW Data Centre Policy Framework into binding energy rules. Covered NSW data centres (representing 66% of NEM data-centre demand) must execute supply agreements with new renewable energy and storage capacity, reduce electricity demand during grid stress events, pay the full network infrastructure costs required to connect and support them, and—for the largest facilities—contribute toward new electricity infrastructure delivered under the NSW Electricity Infrastructure Roadmap. A technical detail consultation opens the following week.
+
+Key Takeaways:
+- Mandates supply agreements with new renewable energy and storage capacity before operating in NSW—shifting policy expectations into legally binding regulations.
+- Requires grid-stress demand reduction, full payment of network connection/support infrastructure, and NSW Roadmap infrastructure contributions from the largest facilities.
+- Introduces improved network planning/information sharing to prioritise connection-ready projects, with technical implementation consultation opening mid-December 2026.
+
+Why It Matters: Turns NSW's voluntary policy expectations into binding energy regulations in the state holding 66% of Australia's NEM data-centre load—requiring dedicated renewable/storage contracts, grid-stress curtailment capability, and Roadmap contributions; technical compliance formulas remain subject to the mid-December consultation.
+
+Status: Automated summary
+Source (NSW Ministerial Release (Dec 11, 2026)): https://www.nsw.gov.au/ministerial-releases/data-centre-reforms-finalised
+Also reported by: Infrastructure NSW Data Centre Guidelines (Aug 2026 PDF): https://www.infrastructure.nsw.gov.au/media/4jlictae/id0073_nsw-data-centre_guidelines.pdf
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[NSW Energy] Infrastructure NSW Publishes August 2026 Data Centre Guidelines Setting Energy, Water &amp; Environmental Assessment Standards</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-08-15-nsw-data-centre-guidelines-id0073</link>
+      <guid isPermaLink="false">evt-2026-08-15-nsw-data-centre-guidelines-id0073</guid>
+      <pubDate>Sat, 15 Aug 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>In August 2026, the NSW Government (Infrastructure NSW) published the NSW Data Centre Guidelines (ID0073) supporting the NSW Data Centre Policy Framework. The guidelines establish energy, water-use (including drought/water-restriction contingency planning), air-quality (Clean Air Regulation 2022), acoustic, and community-benefit expectations for state-significant data-centre proposals—laying the groundwork for NSW's Dec 11, 2026 finalised mandatory energy regulations.
+
+Key Takeaways:
+- Published August 2026 by Infrastructure NSW as the operational companion to the NSW Data Centre Policy Framework.
+- Sets planning benchmarks covering energy efficiency, water servicing and water-restriction contingencies, Clean Air Regulation compliance for backup generation, and noise/community impact.
+- Followed on Dec 11, 2026 by finalised mandatory NSW energy regulations requiring new renewable/storage supply contracts and full network upgrade cost recovery.
+
+Why It Matters: Establishes NSW's site-permitting compliance checklist for backup generation emissions, water restrictions, and energy performance alongside December's binding renewable-contracting regulations; streamlined permitting hinges on meeting these benchmarks.
+
+Status: Automated summary
+Source (Infrastructure NSW Guidelines (PDF)): https://www.infrastructure.nsw.gov.au/media/4jlictae/id0073_nsw-data-centre_guidelines.pdf
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

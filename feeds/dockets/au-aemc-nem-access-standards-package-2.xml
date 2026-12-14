@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — NEM Access Standards — Package 2 &amp; OIV</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/au-aemc-nem-access-standards-package-2</link>
+    <description>AEMC Improving the NEM Access Standards — Package 2 (&gt;=30 MW Inverter-Based Loads) &amp; OIV Consultation</description>
+    <language>en-us</language>
+    <lastBuildDate>Mon, 14 Dec 2026 16:18:00 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/au-aemc-nem-access-standards-package-2.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[AEMC] AEMC Final Rule Sets 30 MW Threshold &amp; Mandatory Fault Ride-Through Standards for Large Data Centres (Package 2) &amp; Opens OIV Consultation</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-12-aemc-nem-access-standards-package-2-30mw</link>
+      <guid isPermaLink="false">evt-2026-11-12-aemc-nem-access-standards-package-2-30mw</guid>
+      <pubDate>Thu, 12 Nov 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Effective immediately on Nov 12, 2026, the AEMC published its final determination on Improving the NEM Access Standards — Package 2, setting a 30 MW threshold for large inverter-based loads (including large data centres) across Australia's National Electricity Market. Citing the July 2024 simultaneous 1,500 MW disconnection in Virginia, the rule requires covered loads to ride through power system disturbances rather than tripping off, directs network service providers to assess the combined cumulative impact of nearby large inverter-based loads, tasks AEMO with publishing large-load modelling guidance, and grants advanced applicants a 6-month grace period to finalise negotiated standards. AEMC simultaneously released a consultation paper on Operational Integration and Visibility of Large Inverter-Based Loads (OIV).
+
+Key Takeaways:
+- Establishes a clear 30 MW threshold for large inverter-based loads (including AI data centres) across the NEM, effective Nov 12, 2026.
+- Mandates disturbance ride-through technical standards and cumulative cluster impact assessment for nearby connections, plus proportionate AEMO modelling guidance.
+- Grants a 6-month grace period (~May 12, 2027) for advanced connection applicants close to finalising negotiated access standards; companion OIV consultation now open.
+
+Why It Matters: Applies binding grid-code ride-through and cluster-study obligations immediately to &gt;=30 MW NEM data centres (with a 6-month grace period for late-stage applicants)—adding electrical-engineering and modelling compliance costs while companion OIV operational visibility rules remain open for consultation.
+
+Status: Automated summary
+Source (AEMC Final Rule Media Release): https://www.aemc.gov.au/news-centre/media-releases/aemc-determination-strengthens-framework-address-anticipated-data-centre-impacts-national
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

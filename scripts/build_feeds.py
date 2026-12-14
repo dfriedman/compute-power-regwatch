@@ -91,6 +91,18 @@ def _tz_offset_hours(tz_name: str, dt_naive: datetime) -> int:
         return 0
     if tz_name == "America/Phoenix":
         return -7
+    if tz_name == "Australia/Brisbane":
+        return 10
+    if tz_name == "Australia/Perth":
+        return 8
+    if tz_name in ("Australia/Sydney", "Australia/Melbourne"):
+        # Australian Eastern DST: first Sunday in October 02:00 AEST -> first Sunday in April 03:00 AEDT
+        apr1 = datetime(dt_naive.year, 4, 1)
+        dst_end = apr1 + timedelta(days=(6 - apr1.weekday()) % 7, hours=3)
+        oct1 = datetime(dt_naive.year, 10, 1)
+        dst_start = oct1 + timedelta(days=(6 - oct1.weekday()) % 7, hours=2)
+        in_au_dst = dt_naive < dst_end or dt_naive >= dst_start
+        return 11 if in_au_dst else 10
     y = dt_naive.year
     if tz_name in ("Europe/London", "Europe/Dublin", "Europe/Brussels", "Europe/Berlin", "Europe/Amsterdam", "Europe/Paris"):
         # European DST rule: last Sunday in March 01:00 UTC -> last Sunday in October 01:00 UTC
@@ -387,12 +399,13 @@ def generate_all(
     uk_events = [e for e in events if e.get("region") == "UK"]
     ca_events = [e for e in events if e.get("region") == "CA"]
     eu_events = [e for e in events if e.get("region") == "EU"]
+    au_events = [e for e in events if e.get("region") == "AU"]
 
     feed_specs = [
         (
             "all.xml",
-            "Compute & Power RegWatch — All Regulatory Developments (US + UK + CA + EU)",
-            "US, UK, Canada & EU regulatory tracker covering compute derivatives (CFTC, FCA, ESMA) and data-center power markets (FERC, NERC, ERCOT, PJM, US PUCs, Ofgem, NESO, DSIT, AESO, IESO, Hydro-Québec, BC Hydro, EC DG Energy, CRU, ACM, BNetzA).",
+            "Compute & Power RegWatch — All Regulatory Developments (US + UK + CA + EU + AU)",
+            "US, UK, Canada, EU & Australia regulatory tracker covering compute derivatives (CFTC, FCA, ESMA, ASIC) and data-center power markets (FERC, NERC, ERCOT, PJM, US PUCs, Ofgem, NESO, DSIT, AESO, IESO, Hydro-Québec, BC Hydro, EC DG Energy, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy).",
             events,
         ),
         (
@@ -404,7 +417,7 @@ def generate_all(
         (
             "power.xml",
             "Compute & Power RegWatch — Power Markets & Large-Load Tariffs",
-            "US, UK, Canadian, and EU proceedings on co-location, large-load interconnection, grid congestion, efficiency mandates, and data-center tariffs.",
+            "US, UK, Canadian, EU, and Australian proceedings on co-location, large-load interconnection, grid congestion, efficiency mandates, and data-center tariffs.",
             [e for e in events if e.get("sector") == "power"],
         ),
         (
@@ -436,6 +449,12 @@ def generate_all(
             "Compute & Power RegWatch — European Union Regulatory Developments",
             "EU regulatory filings covering European Commission data-centre rating & minimum performance standards, Ireland CRU LEU policy, Netherlands ACM congestion/ATR rules, Germany EnEfG & BNetzA, and ESMA commodity derivatives.",
             eu_events,
+        ),
+        (
+            "au.xml",
+            "Compute & Power RegWatch — Australia Regulatory Developments",
+            "Australian regulatory filings covering AEMC NEM Access Standards Package 2 & ERC0448/ERC0456 network cost recovery, AEMO ESOO/ISP data-centre forecasts, NSW mandatory data-centre energy reforms, and ASIC futures/digital-asset rules.",
+            au_events,
         ),
     ]
 
@@ -506,6 +525,7 @@ def generate_all(
             "ukEvents": len(uk_events),
             "caEvents": len(ca_events),
             "euEvents": len(eu_events),
+            "auEvents": len(au_events),
             "upcomingDeadlines": len(upcoming_deadlines),
             "activeCollectors": sum(1 for c in sources.get("collectors", []) if c.get("enabled")),
         },
@@ -524,7 +544,7 @@ def generate_all(
 def main() -> int:
     meta = generate_all()
     print(
-        f"Generated RSS feeds (all/compute/power/bridge/us/uk/ca/eu + {meta['counts']['dockets']} per-docket), "
+        f"Generated RSS feeds (all/compute/power/bridge/us/uk/ca/eu/au + {meta['counts']['dockets']} per-docket), "
         f"deadlines.ics + {len(meta['docketIcsIds'])} docket ICS files, and meta.json ({meta['counts']['events']} events)."
     )
     return 0

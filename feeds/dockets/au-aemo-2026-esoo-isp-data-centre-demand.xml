@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — AEMO 2026 NEM ESOO &amp; 2026 ISP</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/au-aemo-2026-esoo-isp-data-centre-demand</link>
+    <description>AEMO 2026 Electricity Statement of Opportunities (ESOO) &amp; Integrated System Plan — Data Centre Demand Forecasts</description>
+    <language>en-us</language>
+    <lastBuildDate>Mon, 14 Dec 2026 16:18:00 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/au-aemo-2026-esoo-isp-data-centre-demand.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[AEMO] AEMO 2026 NEM ESOO &amp; ISP Project Sevenfold Data-Centre Electricity Surge (5 TWh to 34 TWh / 13% of NEM by 2035–36)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-08-31-aemo-2026-esoo-data-centre-demand-34twh</link>
+      <guid isPermaLink="false">evt-2026-08-31-aemo-2026-esoo-data-centre-demand-34twh</guid>
+      <pubDate>Mon, 31 Aug 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>In its 2026 Electricity Statement of Opportunities (ESOO), Data Centre Forecasting Overview, and 2026 Integrated System Plan (ISP), AEMO reported that ~165 operational data centres across the NEM consumed ~5 TWh (~3% of NEM operational electricity consumption), with average monthly demand rising from nearly 200 MW in January 2018 to more than 700 MW by June 2026 (66% in NSW, 30% in Victoria, 2% South Australia, 1% Queensland, &lt;1% Tasmania). Under AEMO's Step Change scenario, NEM data-centre demand is forecast to expand nearly sevenfold to ~34 TWh (~13% of NEM operational consumption) by 2035-36—providing the official demand baseline cited by AEMC and NSW regulators.
+
+Key Takeaways:
+- Observed baseline: ~165 NEM data centres (~5 TWh / ~3% of NEM consumption); average monthly load rose from ~200 MW (Jan 2018) to &gt;700 MW (Jun 2026).
+- Extreme geographic concentration: 96% of current NEM data-centre electricity demand sits in just two states—New South Wales (66%) and Victoria (30%).
+- Step Change forecast jumps sevenfold to ~34 TWh (~13% of NEM operational consumption) by 2035-36, with a High Data Centre Growth sensitivity testing localized grid constraints.
+
+Why It Matters: Establishes the official 5 TWh -&gt; 34 TWh (3% -&gt; 13% of NEM) planning baseline driving AEMC's 2026–2027 access/cost-recovery rule changes and NSW's mandatory renewable regulations; actual realization timing across NSW and Victoria remains uncertain.
+
+Status: Automated summary
+Source (AEMO 2026 ESOO Data Centre Overview (PDF)): https://www.aemo.com.au/-/media/files/electricity/nem/planning_and_forecasting/nem_esoo/2026/2026-esoo-data-centre-forecasting-overview.pdf
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

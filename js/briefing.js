@@ -7,7 +7,7 @@
  * Strictly XSS-safe (createElement / textContent only).
  */
 
-import { isPrimaryDocumentUrl, matchesAgencyOrMarket } from "./filters.js?v=20261214a";
+import { isPrimaryDocumentUrl, matchesAgencyOrMarket } from "./filters.js?v=20261214b";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -184,7 +184,7 @@ export const PULSE_BUCKETS = [
   {
     id: "compute",
     label: "Compute Derivatives",
-    sub: "CFTC, FCA, ESMA & exchanges",
+    sub: "CFTC, FCA, ESMA, ASIC & exchanges",
     matchEvent: (ev) => ev.sector === "compute",
     filterPatch: { regions: [], sector: "compute", agency: "all" },
     isActive: (f) => f.sector === "compute" && f.agency === "all",
@@ -244,6 +244,14 @@ export const PULSE_BUCKETS = [
     matchEvent: (ev) => String(ev.region || "US").toUpperCase() === "EU",
     filterPatch: { regions: ["EU"], sector: "all", agency: "all" },
     isActive: (f) => Array.isArray(f.regions) && f.regions.length === 1 && f.regions[0] === "EU",
+  },
+  {
+    id: "au",
+    label: "Australia (All)",
+    sub: "AEMC, AEMO, NSW Energy & ASIC",
+    matchEvent: (ev) => String(ev.region || "US").toUpperCase() === "AU",
+    filterPatch: { regions: ["AU"], sector: "all", agency: "all" },
+    isActive: (f) => Array.isArray(f.regions) && f.regions.length === 1 && f.regions[0] === "AU",
   },
 ];
 

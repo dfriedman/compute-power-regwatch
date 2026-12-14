@@ -408,6 +408,43 @@ export const GLOSSARY_ENTRIES = [
     expansion: "Power Usage Effectiveness",
     definition: "Ratio of total data-centre facility energy to IT equipment energy (1.0 is theoretical ideal; German EnEfG mandates <=1.2 for new builds and <=1.5 for existing sites from Jul 2027).",
   },
+  {
+    term: "AEMC",
+    category: "power",
+    expansion: "Australian Energy Market Commission",
+    definition: "Australia's independent energy market rule maker governing the National Electricity Rules, including Package 2 (>=30 MW inverter-based load standards) and ERC0448/ERC0456 network cost-recovery reforms.",
+  },
+  {
+    term: "AEMO",
+    category: "power",
+    expansion: "Australian Energy Market Operator",
+    definition: "Australia's independent grid and market operator for the NEM and WEM, publishing the 2026 ESOO & ISP projecting NEM data-centre demand to rise from 5 TWh to 34 TWh by 2035-36.",
+  },
+  {
+    term: "NEM",
+    category: "power",
+    expansion: "National Electricity Market (Australia)",
+    definition: "Eastern and south-eastern Australian interconnected wholesale electricity market spanning NSW, Victoria, Queensland, South Australia, Tasmania, and the ACT.",
+  },
+  {
+    term: "IBL",
+    aliases: ["IBLs"],
+    category: "power",
+    expansion: "Inverter-Based Load (Australia NEM)",
+    definition: "Large power-electronics load (such as a >=30 MW data centre) subject to AEMC Package 2 fault ride-through standards and cumulative cluster impact studies.",
+  },
+  {
+    term: "ESOO",
+    category: "power",
+    expansion: "Electricity Statement of Opportunities (AEMO)",
+    definition: "Annual 10-year reliability and load-forecast report published by AEMO quantifying emerging NEM demand drivers including hyperscale AI data centres.",
+  },
+  {
+    term: "ASIC",
+    category: "compute",
+    expansion: "Australian Securities and Investments Commission",
+    definition: "Australia's financial markets regulator overseeing securities/futures Market Integrity Rules (including 2028 AI/automated trading controls) and the Digital Assets Framework (CP 392).",
+  },
 ];
 
 // Build lookup map & single compiled regex (longest tokens first)

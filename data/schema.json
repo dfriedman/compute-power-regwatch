@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0",
-  "regions": ["US", "UK", "CA", "EU"],
+  "regions": ["US", "UK", "CA", "EU", "AU"],
   "agencies": [
     "CFTC",
     "FERC",
@@ -43,6 +43,10 @@
     "DE Federal Law",
     "BNetzA",
     "ESMA",
+    "AEMC",
+    "AEMO",
+    "NSW Energy",
+    "ASIC",
     "Other"
   ],
   "agencyDomains": {
@@ -83,7 +87,11 @@
     "ACM": ["acm.nl"],
     "DE Federal Law": ["gesetze-im-internet.de"],
     "BNetzA": ["bundesnetzagentur.de"],
-    "ESMA": ["esma.europa.eu"]
+    "ESMA": ["esma.europa.eu"],
+    "AEMC": ["aemc.gov.au"],
+    "AEMO": ["aemo.com.au"],
+    "NSW Energy": ["nsw.gov.au", "infrastructure.nsw.gov.au"],
+    "ASIC": ["asic.gov.au", "download.asic.gov.au"]
   },
   "primaryDomains": [
     "cftc.gov",
@@ -142,7 +150,13 @@
     "cruie-live-96ca64acab2247eca8a850a7e54b-5b34f62.divio-media.com",
     "acm.nl",
     "gesetze-im-internet.de",
-    "bundesnetzagentur.de"
+    "bundesnetzagentur.de",
+    "aemc.gov.au",
+    "aemo.com.au",
+    "nsw.gov.au",
+    "infrastructure.nsw.gov.au",
+    "asic.gov.au",
+    "download.asic.gov.au"
   ],
   "agencySelfTokens": {
     "CFTC": ["cftc"],
@@ -181,7 +195,11 @@
     "ACM": ["acm"],
     "DE Federal Law": ["enefg"],
     "BNetzA": ["bnetza", "bundesnetzagentur"],
-    "ESMA": ["esma"]
+    "ESMA": ["esma"],
+    "AEMC": ["aemc"],
+    "AEMO": ["aemo"],
+    "NSW Energy": ["nsw government", "nsw energy"],
+    "ASIC": ["asic"]
   },
   "sectors": ["compute", "power"],
   "impactLevels": ["high", "medium", "low"],

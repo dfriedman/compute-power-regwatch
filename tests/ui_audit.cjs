@@ -244,7 +244,7 @@ async function runDesktopAudit(browser) {
       assert.ok(await page.isVisible("#exposure-matrix-section"), "Expected standalone Exposure Matrix on #exposure");
       assert.ok(await page.isVisible(".risk-taxonomy-strip"), "Expected Post-Hedge Risk Taxonomy Key on #exposure");
       const allRows = await page.locator("#exposure-matrix-section tbody tr").count();
-      assert.equal(allRows, 18, `Expected 18 Exposure Matrix rows under All Exposures (10 US + 2 UK + 3 CA + 3 EU), found ${allRows}`);
+      assert.equal(allRows, 20, `Expected 20 Exposure Matrix rows under All Exposures (10 US + 2 UK + 3 CA + 3 EU + 2 AU), found ${allRows}`);
       const expTableOverflow = await page.evaluate(() => {
         const wrap = document.querySelector("#exposure-matrix-section .table-wrap");
         const tbl = document.querySelector("#exposure-matrix-section .exposure-table");
@@ -252,37 +252,39 @@ async function runDesktopAudit(browser) {
       });
       assert.ok(expTableOverflow <= 2, `Exposure table overflowed wrapper by ${expTableOverflow}px on desktop`);
 
-      // Test sticky Nav Jurisdiction Scope Popover on Exposure Matrix (4-region multi-select: EU, EU+UK, 3 regions, All, US)
+      // Test sticky Nav Jurisdiction Scope Popover on Exposure Matrix (5-region multi-select: AU, AU+EU, 3/4/All, US)
       await page.click("#jurisdiction-btn");
       assert.ok(await page.isVisible("#jurisdiction-popover"), "Expected sticky Jurisdiction popover to open");
-      for (const code of ["US", "UK", "CA", "EU"]) {
+      for (const code of ["US", "UK", "CA", "EU", "AU"]) {
         assert.equal(await page.isChecked(`#jurisdiction-popover input[data-region-id="${code}"]`), true, `${code} should be checked when All regions active`);
       }
       await runAxeCheck(page, "Desktop Jurisdiction Scope Popover");
-      await page.click('#jurisdiction-popover button[data-region-only="EU"]');
-      assert.equal(await page.evaluate(() => window.location.hash), "#exposure?region=eu");
-      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "EU");
-      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 3, "Expected 3 EU Exposure Matrix rows");
-      // True multi-select: checking UK while EU is selected produces EU + UK (5 rows), then adding CA produces "3 regions" (8 rows)!
+      await page.click('#jurisdiction-popover button[data-region-only="AU"]');
+      assert.equal(await page.evaluate(() => window.location.hash), "#exposure?region=au");
+      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "AU");
+      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 2, "Expected 2 AU Exposure Matrix rows");
+      // True multi-select: checking EU while AU is selected produces AU + EU (5 rows), adding UK produces "3 regions" (7 rows)!
       await page.click("#jurisdiction-btn");
       assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="US"]'), false);
       assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="UK"]'), false);
       assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="CA"]'), false);
-      assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="EU"]'), true);
+      assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="EU"]'), false);
+      assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="AU"]'), true);
+      await page.click('#jurisdiction-popover input[data-region-id="EU"]');
+      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "AU + EU");
+      assert.equal(await page.evaluate(() => window.location.hash), "#exposure?region=au%2Ceu");
+      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 5, "Expected 5 Exposure Matrix rows for AU + EU (2 AU + 3 EU)");
       await page.click('#jurisdiction-popover input[data-region-id="UK"]');
-      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "EU + UK");
-      assert.equal(await page.evaluate(() => window.location.hash), "#exposure?region=eu%2Cuk");
-      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 5, "Expected 5 Exposure Matrix rows for EU + UK (3 EU + 2 UK)");
-      await page.click('#jurisdiction-popover input[data-region-id="CA"]');
       assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "3 regions");
-      assert.equal(await page.evaluate(() => window.location.hash), "#exposure?region=eu%2Cuk%2Cca");
-      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 8, "Expected 8 Exposure Matrix rows for EU + UK + CA");
-      assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="US"]'), false);
-      // Checking US as the 4th region restores All regions with all 4 boxes checked!
+      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 7, "Expected 7 Exposure Matrix rows for AU + EU + UK");
+      await page.click('#jurisdiction-popover input[data-region-id="CA"]');
+      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "4 regions");
+      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 10, "Expected 10 Exposure Matrix rows for AU + EU + UK + CA");
+      // Checking US as the 5th region restores All regions with all 5 boxes checked!
       await page.click('#jurisdiction-popover input[data-region-id="US"]');
       assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "All regions");
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure");
-      for (const code of ["US", "UK", "CA", "EU"]) {
+      for (const code of ["US", "UK", "CA", "EU", "AU"]) {
         assert.equal(await page.isChecked(`#jurisdiction-popover input[data-region-id="${code}"]`), true);
       }
       await page.click('#jurisdiction-popover button[data-region-only="US"]');
@@ -313,7 +315,7 @@ async function runDesktopAudit(browser) {
       }
       await page.click('.exposure-lens-btn[data-lens-id="all"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure");
-      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 18, "Expected All Exposures to restore 18 rows");
+      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 20, "Expected All Exposures to restore 20 rows");
       await runAxeCheck(page, "Desktop #exposure Matrix");
     }
     if (view === "matrix") {
@@ -348,6 +350,11 @@ async function runDesktopAudit(browser) {
       const euTariffRows = await page.locator("#view-container section.matrix-section").nth(1).locator("tbody tr").count();
       assert.equal(euTariffRows, 4, `Expected 4 EU tariff rows, got ${euTariffRows}`);
       await page.click("#jurisdiction-btn");
+      await page.click('#jurisdiction-popover button[data-region-only="AU"]');
+      assert.equal(await page.evaluate(() => window.location.hash), "#matrix?region=au");
+      const auTariffRows = await page.locator("#view-container section.matrix-section").nth(1).locator("tbody tr").count();
+      assert.equal(auTariffRows, 3, `Expected 3 Australian tariff rows, got ${auTariffRows}`);
+      await page.click("#jurisdiction-btn");
       await page.click('#jurisdiction-popover button[data-region-id="all"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix");
     }
@@ -365,7 +372,19 @@ async function runDesktopAudit(browser) {
       await page.click('.nav-tab[data-view="about"]');
 
       const aboutPulseCount = await page.locator("#activity-pulse-panel .pulse-card").count();
-      assert.equal(aboutPulseCount, 8, `Expected 8 Activity Pulse bars on #about (5 US + 1 UK + 1 CA + 1 EU), found ${aboutPulseCount}`);
+      assert.equal(aboutPulseCount, 9, `Expected 9 Activity Pulse cards on #about (5 US + UK + CA + EU + AU), found ${aboutPulseCount}`);
+      await page.click('#activity-pulse-panel .pulse-card[data-pulse-id="au"]');
+      assert.equal(await page.evaluate(() => window.location.hash), "#feed?region=au");
+      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "AU");
+      const auSignalAgencies = await page.locator("#briefing-band .signal-agency").allTextContents();
+      assert.ok(auSignalAgencies.length > 0 && auSignalAgencies.every((s) => s.startsWith("AU ·")), `Expected AU-only Top Signals, got ${JSON.stringify(auSignalAgencies)}`);
+      assert.ok(Number(await page.locator("#stat-events").textContent()) >= 6, "Tab count should scope to >= 6 AU events");
+      assert.ok(Number(await page.locator("#stat-dockets").textContent()) >= 5, "Tab count should scope to >= 5 AU proceedings");
+      assert.ok(Number(await page.locator("#stat-deadlines").textContent()) >= 3, "Tab count should scope to >= 3 upcoming AU deadlines");
+      await page.locator("#active-filters-strip .active-filter-chip").first().click();
+      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "All regions");
+      await page.click('.nav-tab[data-view="about"]');
+
       await page.click('#activity-pulse-panel .pulse-card[data-pulse-id="eu"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#feed?region=eu");
       assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "EU");

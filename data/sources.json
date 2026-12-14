@@ -165,7 +165,21 @@
       "esma",
       "rts 21a",
       "position management controls",
-      "weekly commodity derivatives position reporting"
+      "weekly commodity derivatives position reporting",
+      "aemc",
+      "aemo",
+      "erc0448",
+      "erc0456",
+      "inverter-based load",
+      "inverter-based loads",
+      "nem access standards",
+      "nsw roadmap",
+      "dpue",
+      "dwue",
+      "asic",
+      "cp 392",
+      "rg 265",
+      "rg 266"
     ],
     "excludePatterns": [
       "combined notice of filings",
@@ -484,6 +498,18 @@
       "description": "Official European Securities and Markets Authority RSS covering MiFID II / MiFIR commodity derivatives position limits, position reporting, and EU venue rules."
     },
     {
+      "id": "aemc-news-rss",
+      "type": "rss",
+      "enabled": true,
+      "region": "AU",
+      "agency": "AEMC",
+      "jurisdiction": "Australia (NEM)",
+      "hintSector": "power",
+      "url": "https://www.aemc.gov.au/rss.xml",
+      "sourceName": "AEMC Official RSS",
+      "description": "Official Australian Energy Market Commission RSS covering NEM rule changes, large inverter-based load access standards, network augmentation cost recovery (ERC0448/ERC0456), and data-centre reforms."
+    },
+    {
       "id": "utility-dive-rss",
       "type": "rss",
       "enabled": true,
@@ -619,6 +645,13 @@
           "jurisdiction": "European Union",
           "hintSector": "power",
           "query": "(CRU OR EirGrid OR ACM OR TenneT OR Bundesnetzagentur OR \"European Commission\" OR ESMA) (\"data centre\" OR \"data center\" OR \"EnEfG\" OR \"CRU2025236\" OR \"prioriteringskader\" OR \"TDTR\" OR \"AgNes\" OR \"2024/1364\" OR \"commodity derivatives\")"
+        },
+        {
+          "id": "au-aemc-aemo-nsw-asic-news",
+          "region": "AU",
+          "jurisdiction": "Australia",
+          "hintSector": "power",
+          "query": "(AEMC OR AEMO OR AER OR \"NSW Government\" OR ASIC) (\"data centre\" OR \"data centres\" OR \"data center\" OR \"ERC0448\" OR \"ERC0456\" OR \"inverter-based load\" OR \"NSW Roadmap\" OR \"market integrity rules\" OR \"CP 392\")"
         }
       ]
     }

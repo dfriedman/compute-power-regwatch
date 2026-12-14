@@ -982,11 +982,13 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             self.assertGreaterEqual(meta["counts"]["ukEvents"], 7)
             self.assertGreaterEqual(meta["counts"]["caEvents"], 6)
             self.assertGreaterEqual(meta["counts"]["euEvents"], 7)
+            self.assertGreaterEqual(meta["counts"]["auEvents"], 6)
             self.assertEqual(
                 meta["counts"]["usEvents"]
                 + meta["counts"]["ukEvents"]
                 + meta["counts"]["caEvents"]
-                + meta["counts"]["euEvents"],
+                + meta["counts"]["euEvents"]
+                + meta["counts"]["auEvents"],
                 meta["counts"]["events"],
             )
 
@@ -995,10 +997,12 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             uk_n = len(ET.fromstring((feeds_dir / "uk.xml").read_text(encoding="utf-8")).findall(".//item"))
             ca_n = len(ET.fromstring((feeds_dir / "ca.xml").read_text(encoding="utf-8")).findall(".//item"))
             eu_n = len(ET.fromstring((feeds_dir / "eu.xml").read_text(encoding="utf-8")).findall(".//item"))
-            self.assertEqual(us_n + uk_n + ca_n + eu_n, all_n)
+            au_n = len(ET.fromstring((feeds_dir / "au.xml").read_text(encoding="utf-8")).findall(".//item"))
+            self.assertEqual(us_n + uk_n + ca_n + eu_n + au_n, all_n)
             self.assertGreaterEqual(uk_n, 7)
             self.assertGreaterEqual(ca_n, 6)
             self.assertGreaterEqual(eu_n, 7)
+            self.assertGreaterEqual(au_n, 6)
 
             # Real UK Jan 8, 2027 23:59 GMT cutoff in deadlines.ics
             all_ics = (feeds_dir / "deadlines.ics").read_text(encoding="utf-8")
@@ -1231,6 +1235,81 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             )
             self.assertEqual(len(res["addedEvents"]), 1)
             self.assertEqual(res["addedEvents"][0].get("region"), "EU")
+
+    def test_australia_feeds_aest_aedt_timezones_and_aemc_rss(self) -> None:
+        today_pub = datetime.now(timezone.utc).strftime("%a, %d %b %Y 05:00:00 +0000")
+        aemc_rss = f"""<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0"><channel><title>AEMC</title>
+          <item>
+            <title>ERC0448 Network Augmentation Cost Recovery Draft Update for Data Centres</title>
+            <link>https://www.aemc.gov.au/rule-changes/cost-recovery-network-augmentations-package-1-update</link>
+            <pubDate>{today_pub}</pubDate>
+            <description>AEMC updates ERC0448 and ERC0456 cost recovery arrangements for large inverter-based loads in the NEM.</description>
+          </item>
+        </channel></rss>"""
+        au_items = parse_rss_candidates(
+            aemc_rss,
+            {
+                "id": "aemc-news-rss",
+                "sourceName": "AEMC Official RSS",
+                "agency": "AEMC",
+                "region": "AU",
+                "jurisdiction": "Australia (NEM)",
+                "hintSector": "power",
+            },
+            since_days=7,
+        )
+        self.assertEqual(len(au_items), 1)
+        self.assertEqual(au_items[0].agency, "AEMC")
+        self.assertEqual(au_items[0].region, "AU")
+
+        # Southern Hemisphere DST: Sydney Jan (AEDT = UTC+11: 17:00 -> 06:00Z), Jul (AEST = UTC+10: 17:00 -> 07:00Z)
+        au_ics = build_ics_calendar(
+            "AU TZ Test",
+            [
+                {
+                    "id": "dl-2027-01-15-aemc-aedt-test",
+                    "title": "AEMC Summer AEDT Cutoff",
+                    "date": "2027-01-15",
+                    "cutoffTime": "17:00",
+                    "cutoffTimezone": "Australia/Sydney",
+                    "cutoffKind": "filing_cutoff",
+                    "dateCertainty": "hard",
+                    "agency": "AEMC",
+                    "notes": "AEDT = UTC+11 (17:00 -> 06:00Z).",
+                    "sourceUrl": "https://www.aemc.gov.au/rule-changes/cost-recovery-network-augmentations-package-1",
+                },
+                {
+                    "id": "dl-2027-07-15-aemc-aest-test",
+                    "title": "AEMC Winter AEST Cutoff",
+                    "date": "2027-07-15",
+                    "cutoffTime": "17:00",
+                    "cutoffTimezone": "Australia/Sydney",
+                    "cutoffKind": "filing_cutoff",
+                    "dateCertainty": "hard",
+                    "agency": "AEMC",
+                    "notes": "AEST = UTC+10 (17:00 -> 07:00Z).",
+                    "sourceUrl": "https://www.aemc.gov.au/rule-changes/cost-recovery-network-augmentations-package-1",
+                },
+            ],
+            "2026-12-14T16:15:00Z",
+        ).decode("utf-8")
+        self.assertIn("DTSTART:20270115T060000Z", au_ics)
+        self.assertIn("DTSTART:20270715T070000Z", au_ics)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            _copy_data_dir(tdir)
+            res = run_pipeline(
+                dry_run=False,
+                mock_llm=True,
+                allow_mock_write_for_test=True,
+                data_dir=tdir,
+                injected_candidates=au_items,
+                llm_delay_seconds=0,
+            )
+            self.assertEqual(len(res["addedEvents"]), 1)
+            self.assertEqual(res["addedEvents"][0].get("region"), "AU")
 
 
 if __name__ == "__main__":

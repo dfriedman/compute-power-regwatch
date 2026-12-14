@@ -1,0 +1,37 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:RegWatch — ERC0448 / ERC0456
+BEGIN:VEVENT
+UID:dl-2026-11-05-aemc-erc0448-submissions@compute-power-regwatch
+DTSTAMP:20261214T161800Z
+DTSTART;VALUE=DATE:20261105
+DTEND;VALUE=DATE:20261106
+SUMMARY:[AEMC] AEMC consultation submissions closed on NEM Network Augmenta
+ tion Cost Recovery (ERC0448 & ERC0456)
+DESCRIPTION:Certainty: hard. Submissions closed Thursday\, Nov 5\, 2026 on 
+ AEMC's Sep 24 consultation paper for ERC0448 and ERC0456 (Cost Recovery fo
+ r Network Augmentations\, Packages 1 & 2)\; late submissions accepted thro
+ ugh Nov 30. Source: https://www.aemc.gov.au/rule-changes/cost-recovery-net
+ work-augmentations-package-1
+URL:https://www.aemc.gov.au/rule-changes/cost-recovery-network-augmentation
+ s-package-1
+END:VEVENT
+BEGIN:VEVENT
+UID:dl-2027-04-01-aemc-erc0448-draft-determination@compute-power-regwatch
+DTSTAMP:20261214T161800Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:[AEMC] AEMC draft determination due on NEM Network Augmentation Cos
+ t Recovery for Data Centres (ERC0448 & ERC0456)
+DESCRIPTION:Certainty: hard. Extended statutory date set by AEMC (Sep 24\, 
+ 2026 Initiation Information Sheet): draft determination scheduled for Thur
+ sday\, April 1\, 2027 on allocating shared network augmentation and strand
+ ed-asset costs for large loads across the NEM. Source: https://www.aemc.go
+ v.au/sites/default/files/2026-09/ERC0448%20%26%20ERC0456%20Initiation%20in
+ formation%20sheet.pdf
+URL:https://www.aemc.gov.au/sites/default/files/2026-09/ERC0448%20%26%20ERC
+ 0456%20Initiation%20information%20sheet.pdf
+END:VEVENT
+END:VCALENDAR

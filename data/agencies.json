@@ -42,6 +42,10 @@
     { "id": "DE Federal Law", "name": "German Federal Energy Efficiency Act (EnEfG)", "level": "EU Member-State Statute", "region": "EU", "sector": "power", "url": "https://www.gesetze-im-internet.de/enefg/" },
     { "id": "BNetzA", "name": "Bundesnetzagentur (German Federal Network Agency)", "level": "EU Member-State Regulator", "region": "EU", "sector": "power", "url": "https://www.bundesnetzagentur.de/EN/Home/home_node.html" },
     { "id": "ESMA", "name": "European Securities and Markets Authority", "level": "EU Financial Regulator", "region": "EU", "sector": "compute", "url": "https://www.esma.europa.eu/" },
+    { "id": "AEMC", "name": "Australian Energy Market Commission", "level": "Australian Rule Maker", "region": "AU", "sector": "power", "url": "https://www.aemc.gov.au/" },
+    { "id": "AEMO", "name": "Australian Energy Market Operator", "level": "Australian System Operator", "region": "AU", "sector": "power", "url": "https://www.aemo.com.au/" },
+    { "id": "NSW Energy", "name": "New South Wales Government (Energy & Infrastructure)", "level": "Australian State Government", "region": "AU", "sector": "power", "url": "https://www.nsw.gov.au/" },
+    { "id": "ASIC", "name": "Australian Securities and Investments Commission", "level": "Australian Financial Regulator", "region": "AU", "sector": "compute", "url": "https://www.asic.gov.au/" },
     { "id": "Other", "name": "Secondary / Other Regulatory Source", "level": "Other", "sector": "power", "url": "https://www.federalregister.gov/" }
   ]
 }

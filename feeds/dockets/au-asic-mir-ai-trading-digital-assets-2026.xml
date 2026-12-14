@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — ASIC MIR 2026 / CP 392 / RG 265-266</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/au-asic-mir-ai-trading-digital-assets-2026</link>
+    <description>ASIC Market Integrity Rules (Automated &amp; AI Trading Controls) &amp; Digital Assets Framework (CP 392)</description>
+    <language>en-us</language>
+    <lastBuildDate>Mon, 14 Dec 2026 16:18:00 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/au-asic-mir-ai-trading-digital-assets-2026.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[ASIC] ASIC Strengthens AI &amp; Automated Trading Controls for Securities/Futures Markets (2028) &amp; Consults on Digital Assets Framework (CP 392)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-30-asic-miu179-ai-trading-daf-act-cp392</link>
+      <guid isPermaLink="false">evt-2026-10-30-asic-miu179-ai-trading-daf-act-cp392</guid>
+      <pubDate>Fri, 30 Oct 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>In Market Integrity Update Issue 179 (Oct 2026), ASIC announced strengthened Market Integrity Rules gatekeeper controls requiring Australian securities and futures market participants to test, monitor, and govern automated and AI-enabled trading algorithms alongside market operators' anomalous order thresholds and extreme trade ranges (taking effect in 2028 after an extended 18-month transition; updated RG 265 and RG 266 draft guidance consultation closed Nov 5, 2026). ASIC also published Consultation Paper 392 (CP 392) detailing proposed AFS licensing, custody, trading/settlement, and net tangible asset standards for Digital Assets Platforms (DAPs) and Tokenised Custody Platforms (TCPs) ahead of the Corporations Amendment (Digital Assets Framework) Act 2026 taking effect in April 2027 (submissions closed Nov 27, 2026).
+
+Key Takeaways:
+- Futures and securities market participants face strengthened automated/AI trading governance and testing obligations under updated ASIC Market Integrity Rules taking effect in 2028 (18-month transition).
+- CP 392 establishes AFS licensing, platform rules, settlement, and net tangible asset standards for Digital Assets Platforms and Tokenised Custody Platforms ahead of April 2027 statutory commencement.
+- Consolidated regulatory guidance (RG 265 / RG 266) aligns Australian futures/derivatives venue oversight more closely with IOSCO standards.
+
+Why It Matters: Sets Australia's 2027–2028 market-integrity baseline for licensed futures venues (such as ASX 24) and tokenised trading platforms under an 18-month algorithmic/AI governance transition; no Australian venue has yet filed a compute-specific futures contract.
+
+Status: Automated summary
+Source (ASIC Market Integrity Update Issue 179): https://www.asic.gov.au/about-asic/corporate-publications/newsletters/market-integrity-update/miu-issue-179-october-2026
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

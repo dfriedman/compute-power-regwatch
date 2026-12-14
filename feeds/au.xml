@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Compute &amp; Power RegWatch — Australia Regulatory Developments</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/</link>
+    <description>Australian regulatory filings covering AEMC NEM Access Standards Package 2 &amp; ERC0448/ERC0456 network cost recovery, AEMO ESOO/ISP data-centre forecasts, NSW mandatory data-centre energy reforms, and ASIC futures/digital-asset rules.</description>
+    <language>en-us</language>
+    <lastBuildDate>Mon, 14 Dec 2026 16:18:00 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/au.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[NSW Energy] NSW Finalises Mandatory Data-Centre Energy Regulations: New Renewables &amp; Storage, Grid-Stress Curtailment &amp; Full Network Costs</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-11-nsw-mandatory-data-centre-reforms-finalised</link>
+      <guid isPermaLink="false">evt-2026-12-11-nsw-mandatory-data-centre-reforms-finalised</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Dec 11, 2026, NSW Energy Minister Penny Sharpe announced finalised mandatory regulations converting the NSW Data Centre Policy Framework into binding energy rules. Covered NSW data centres (representing 66% of NEM data-centre demand) must execute supply agreements with new renewable energy and storage capacity, reduce electricity demand during grid stress events, pay the full network infrastructure costs required to connect and support them, and—for the largest facilities—contribute toward new electricity infrastructure delivered under the NSW Electricity Infrastructure Roadmap. A technical detail consultation opens the following week.
+
+Key Takeaways:
+- Mandates supply agreements with new renewable energy and storage capacity before operating in NSW—shifting policy expectations into legally binding regulations.
+- Requires grid-stress demand reduction, full payment of network connection/support infrastructure, and NSW Roadmap infrastructure contributions from the largest facilities.
+- Introduces improved network planning/information sharing to prioritise connection-ready projects, with technical implementation consultation opening mid-December 2026.
+
+Why It Matters: Turns NSW's voluntary policy expectations into binding energy regulations in the state holding 66% of Australia's NEM data-centre load—requiring dedicated renewable/storage contracts, grid-stress curtailment capability, and Roadmap contributions; technical compliance formulas remain subject to the mid-December consultation.
+
+Status: Automated summary
+Source (NSW Ministerial Release (Dec 11, 2026)): https://www.nsw.gov.au/ministerial-releases/data-centre-reforms-finalised
+Also reported by: Infrastructure NSW Data Centre Guidelines (Aug 2026 PDF): https://www.infrastructure.nsw.gov.au/media/4jlictae/id0073_nsw-data-centre_guidelines.pdf
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[AEMC] AEMC Final Rule Sets 30 MW Threshold &amp; Mandatory Fault Ride-Through Standards for Large Data Centres (Package 2) &amp; Opens OIV Consultation</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-12-aemc-nem-access-standards-package-2-30mw</link>
+      <guid isPermaLink="false">evt-2026-11-12-aemc-nem-access-standards-package-2-30mw</guid>
+      <pubDate>Thu, 12 Nov 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Effective immediately on Nov 12, 2026, the AEMC published its final determination on Improving the NEM Access Standards — Package 2, setting a 30 MW threshold for large inverter-based loads (including large data centres) across Australia's National Electricity Market. Citing the July 2024 simultaneous 1,500 MW disconnection in Virginia, the rule requires covered loads to ride through power system disturbances rather than tripping off, directs network service providers to assess the combined cumulative impact of nearby large inverter-based loads, tasks AEMO with publishing large-load modelling guidance, and grants advanced applicants a 6-month grace period to finalise negotiated standards. AEMC simultaneously released a consultation paper on Operational Integration and Visibility of Large Inverter-Based Loads (OIV).
+
+Key Takeaways:
+- Establishes a clear 30 MW threshold for large inverter-based loads (including AI data centres) across the NEM, effective Nov 12, 2026.
+- Mandates disturbance ride-through technical standards and cumulative cluster impact assessment for nearby connections, plus proportionate AEMO modelling guidance.
+- Grants a 6-month grace period (~May 12, 2027) for advanced connection applicants close to finalising negotiated access standards; companion OIV consultation now open.
+
+Why It Matters: Applies binding grid-code ride-through and cluster-study obligations immediately to &gt;=30 MW NEM data centres (with a 6-month grace period for late-stage applicants)—adding electrical-engineering and modelling compliance costs while companion OIV operational visibility rules remain open for consultation.
+
+Status: Automated summary
+Source (AEMC Final Rule Media Release): https://www.aemc.gov.au/news-centre/media-releases/aemc-determination-strengthens-framework-address-anticipated-data-centre-impacts-national
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[ASIC] ASIC Strengthens AI &amp; Automated Trading Controls for Securities/Futures Markets (2028) &amp; Consults on Digital Assets Framework (CP 392)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-30-asic-miu179-ai-trading-daf-act-cp392</link>
+      <guid isPermaLink="false">evt-2026-10-30-asic-miu179-ai-trading-daf-act-cp392</guid>
+      <pubDate>Fri, 30 Oct 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>In Market Integrity Update Issue 179 (Oct 2026), ASIC announced strengthened Market Integrity Rules gatekeeper controls requiring Australian securities and futures market participants to test, monitor, and govern automated and AI-enabled trading algorithms alongside market operators' anomalous order thresholds and extreme trade ranges (taking effect in 2028 after an extended 18-month transition; updated RG 265 and RG 266 draft guidance consultation closed Nov 5, 2026). ASIC also published Consultation Paper 392 (CP 392) detailing proposed AFS licensing, custody, trading/settlement, and net tangible asset standards for Digital Assets Platforms (DAPs) and Tokenised Custody Platforms (TCPs) ahead of the Corporations Amendment (Digital Assets Framework) Act 2026 taking effect in April 2027 (submissions closed Nov 27, 2026).
+
+Key Takeaways:
+- Futures and securities market participants face strengthened automated/AI trading governance and testing obligations under updated ASIC Market Integrity Rules taking effect in 2028 (18-month transition).
+- CP 392 establishes AFS licensing, platform rules, settlement, and net tangible asset standards for Digital Assets Platforms and Tokenised Custody Platforms ahead of April 2027 statutory commencement.
+- Consolidated regulatory guidance (RG 265 / RG 266) aligns Australian futures/derivatives venue oversight more closely with IOSCO standards.
+
+Why It Matters: Sets Australia's 2027–2028 market-integrity baseline for licensed futures venues (such as ASX 24) and tokenised trading platforms under an 18-month algorithmic/AI governance transition; no Australian venue has yet filed a compute-specific futures contract.
+
+Status: Automated summary
+Source (ASIC Market Integrity Update Issue 179): https://www.asic.gov.au/about-asic/corporate-publications/newsletters/market-integrity-update/miu-issue-179-october-2026
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[AEMC] AEMC Consults on NEM Network Augmentation Cost Recovery &amp; Stranded-Asset Rules for Data Centres (ERC0448 &amp; ERC0456); Draft Due Apr 1, 2027</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-24-aemc-erc0448-erc0456-network-cost-recovery</link>
+      <guid isPermaLink="false">evt-2026-09-24-aemc-erc0448-erc0456-network-cost-recovery</guid>
+      <pubDate>Thu, 24 Sep 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Sep 24, 2026, the AEMC initiated consultation on two consolidated rule change requests—ERC0448 and ERC0456 (Cost Recovery for Network Augmentations, Packages 1 &amp; 2)—examining whether National Electricity Rules leave everyday consumers exposed to shared transmission/distribution augmentation costs, stranded-asset risk when large loads cancel or under-utilise capacity, and unpaid jurisdictional scheme costs for transmission-connected data centres. Submissions closed Nov 5, 2026 (attracting filings from Google, Microsoft, AirTrunk, Equinix, CDC, Transgrid, Ausgrid, AusNet, AEMO, and NSW DCCEEW). Citing complexity and interlinkages with upcoming ECMC contracting and co-location rule changes, the AEMC set a draft determination date of Thursday, Apr 1, 2027.
+
+Key Takeaways:
+- Reviews four core NER cost-allocation risks: shared network augmentation attribution, stranded-asset exposure on cancelled/under-utilised large loads, jurisdictional scheme charges on transmission-connected loads, and forecasting transparency.
+- Major hyperscalers (Google, Microsoft), operators (AirTrunk, Equinix, CDC), networks (Transgrid, Ausgrid, AusNet), and AEMO filed submissions ahead of the Apr 1, 2027 draft determination.
+- Coordinated with expected ECMC rule changes on data-centre contracting obligations and demand flexibility / co-location with generation and firming.
+
+Why It Matters: Sets the NEM-wide economic rulebook for who funds shared transmission/distribution upgrades and absorbs stranded-asset risk when data-centre loads scale down or withdraw; exact security and cost-allocation formulas remain open until AEMC's Apr 1, 2027 draft determination.
+
+Status: Automated summary
+Source (AEMC Rule Change Page (ERC0448 / ERC0456)): https://www.aemc.gov.au/rule-changes/cost-recovery-network-augmentations-package-1
+Also reported by: AEMC ERC0448 &amp; ERC0456 Information Sheet (PDF): https://www.aemc.gov.au/sites/default/files/2026-09/ERC0448%20%26%20ERC0456%20Initiation%20information%20sheet.pdf
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[AEMO] AEMO 2026 NEM ESOO &amp; ISP Project Sevenfold Data-Centre Electricity Surge (5 TWh to 34 TWh / 13% of NEM by 2035–36)</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-08-31-aemo-2026-esoo-data-centre-demand-34twh</link>
+      <guid isPermaLink="false">evt-2026-08-31-aemo-2026-esoo-data-centre-demand-34twh</guid>
+      <pubDate>Mon, 31 Aug 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>In its 2026 Electricity Statement of Opportunities (ESOO), Data Centre Forecasting Overview, and 2026 Integrated System Plan (ISP), AEMO reported that ~165 operational data centres across the NEM consumed ~5 TWh (~3% of NEM operational electricity consumption), with average monthly demand rising from nearly 200 MW in January 2018 to more than 700 MW by June 2026 (66% in NSW, 30% in Victoria, 2% South Australia, 1% Queensland, &lt;1% Tasmania). Under AEMO's Step Change scenario, NEM data-centre demand is forecast to expand nearly sevenfold to ~34 TWh (~13% of NEM operational consumption) by 2035-36—providing the official demand baseline cited by AEMC and NSW regulators.
+
+Key Takeaways:
+- Observed baseline: ~165 NEM data centres (~5 TWh / ~3% of NEM consumption); average monthly load rose from ~200 MW (Jan 2018) to &gt;700 MW (Jun 2026).
+- Extreme geographic concentration: 96% of current NEM data-centre electricity demand sits in just two states—New South Wales (66%) and Victoria (30%).
+- Step Change forecast jumps sevenfold to ~34 TWh (~13% of NEM operational consumption) by 2035-36, with a High Data Centre Growth sensitivity testing localized grid constraints.
+
+Why It Matters: Establishes the official 5 TWh -&gt; 34 TWh (3% -&gt; 13% of NEM) planning baseline driving AEMC's 2026–2027 access/cost-recovery rule changes and NSW's mandatory renewable regulations; actual realization timing across NSW and Victoria remains uncertain.
+
+Status: Automated summary
+Source (AEMO 2026 ESOO Data Centre Overview (PDF)): https://www.aemo.com.au/-/media/files/electricity/nem/planning_and_forecasting/nem_esoo/2026/2026-esoo-data-centre-forecasting-overview.pdf
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[NSW Energy] Infrastructure NSW Publishes August 2026 Data Centre Guidelines Setting Energy, Water &amp; Environmental Assessment Standards</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-08-15-nsw-data-centre-guidelines-id0073</link>
+      <guid isPermaLink="false">evt-2026-08-15-nsw-data-centre-guidelines-id0073</guid>
+      <pubDate>Sat, 15 Aug 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>In August 2026, the NSW Government (Infrastructure NSW) published the NSW Data Centre Guidelines (ID0073) supporting the NSW Data Centre Policy Framework. The guidelines establish energy, water-use (including drought/water-restriction contingency planning), air-quality (Clean Air Regulation 2022), acoustic, and community-benefit expectations for state-significant data-centre proposals—laying the groundwork for NSW's Dec 11, 2026 finalised mandatory energy regulations.
+
+Key Takeaways:
+- Published August 2026 by Infrastructure NSW as the operational companion to the NSW Data Centre Policy Framework.
+- Sets planning benchmarks covering energy efficiency, water servicing and water-restriction contingencies, Clean Air Regulation compliance for backup generation, and noise/community impact.
+- Followed on Dec 11, 2026 by finalised mandatory NSW energy regulations requiring new renewable/storage supply contracts and full network upgrade cost recovery.
+
+Why It Matters: Establishes NSW's site-permitting compliance checklist for backup generation emissions, water restrictions, and energy performance alongside December's binding renewable-contracting regulations; streamlined permitting hinges on meeting these benchmarks.
+
+Status: Automated summary
+Source (Infrastructure NSW Guidelines (PDF)): https://www.infrastructure.nsw.gov.au/media/4jlictae/id0073_nsw-data-centre_guidelines.pdf
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

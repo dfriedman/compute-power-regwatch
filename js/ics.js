@@ -40,6 +40,19 @@ function nextDayIso(dateStr) {
 function tzOffsetHours(tzName, year, month, day, hour) {
   if (tzName === "UTC") return 0;
   if (tzName === "America/Phoenix") return -7;
+  if (tzName === "Australia/Brisbane") return 10;
+  if (tzName === "Australia/Perth") return 8;
+  if (tzName === "Australia/Sydney" || tzName === "Australia/Melbourne") {
+    // Southern Hemisphere DST: first Sunday in October 02:00 AEST -> first Sunday in April 03:00 AEDT
+    const apr1 = new Date(Date.UTC(year, 3, 1));
+    const dstEndDay = 1 + ((7 - apr1.getUTCDay()) % 7);
+    const oct1 = new Date(Date.UTC(year, 9, 1));
+    const dstStartDay = 1 + ((7 - oct1.getUTCDay()) % 7);
+    const cur = Date.UTC(year, month - 1, day, hour);
+    const end = Date.UTC(year, 3, dstEndDay, 3);
+    const start = Date.UTC(year, 9, dstStartDay, 2);
+    return cur < end || cur >= start ? 11 : 10;
+  }
   if (["Europe/London", "Europe/Dublin", "Europe/Brussels", "Europe/Berlin", "Europe/Amsterdam", "Europe/Paris"].includes(tzName)) {
     // European DST: last Sunday in March 01:00 UTC -> last Sunday in October 01:00 UTC
     const mar31 = new Date(Date.UTC(year, 2, 31));

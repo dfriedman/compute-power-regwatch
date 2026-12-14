@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:RegWatch — NEM Access Standards — Package 2 & OIV
+BEGIN:VEVENT
+UID:dl-2027-05-12-aemc-package2-grace-period-ends@compute-power-regwatch
+DTSTAMP:20261214T161800Z
+DTSTART;VALUE=DATE:20270512
+DTEND;VALUE=DATE:20270513
+SUMMARY:[AEMC] ~AEMC NEM Access Standards Package 2 (>=30 MW IBL) 6-month t
+ ransitional grace period ends
+DESCRIPTION:Certainty: target. Six months after the Nov 12\, 2026 immediate
+  effective date of Improving the NEM Access Standards — Package 2\, the 
+ grace period ends for advanced connection applicants finalising legacy neg
+ otiated access standards. Source: https://www.aemc.gov.au/news-centre/medi
+ a-releases/aemc-determination-strengthens-framework-address-anticipated-da
+ ta-centre-impacts-national
+URL:https://www.aemc.gov.au/news-centre/media-releases/aemc-determination-s
+ trengthens-framework-address-anticipated-data-centre-impacts-national
+END:VEVENT
+END:VCALENDAR

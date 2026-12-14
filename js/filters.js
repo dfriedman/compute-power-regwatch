@@ -85,6 +85,12 @@ export function matchesAgencyOrMarket(record, filterAgency) {
       String(record.region || "").toUpperCase() === "EU"
     );
   }
+  if (filterAgency === "market:au") {
+    return (
+      ["AEMC", "AEMO", "NSW Energy", "ASIC"].includes(agency) ||
+      String(record.region || "").toUpperCase() === "AU"
+    );
+  }
   if (filterAgency === "market:pjm") {
     return agency === "PJM" || jur.includes("pjm") || tags.includes("pjm");
   }

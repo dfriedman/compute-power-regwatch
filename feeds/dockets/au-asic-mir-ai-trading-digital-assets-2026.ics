@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:RegWatch — ASIC MIR 2026 / CP 392 / RG 265-266
+BEGIN:VEVENT
+UID:dl-2027-04-01-asic-daf-act-commencement@compute-power-regwatch
+DTSTAMP:20261214T161800Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:[ASIC] ~Australia Digital Assets Framework Act 2026 commences (ASIC
+  CP 392 licensing & custody standards)
+DESCRIPTION:Certainty: target. ASIC Market Integrity Update Issue 179 (Oct 
+ 2026) states new laws under the Corporations Amendment (Digital Assets Fra
+ mework) Act 2026 for Digital Assets Platforms (DAPs) and Tokenised Custody
+  Platforms (TCPs) begin in April 2027. Source: https://www.asic.gov.au/abo
+ ut-asic/corporate-publications/newsletters/market-integrity-update/miu-iss
+ ue-179-october-2026
+URL:https://www.asic.gov.au/about-asic/corporate-publications/newsletters/m
+ arket-integrity-update/miu-issue-179-october-2026
+END:VEVENT
+END:VCALENDAR

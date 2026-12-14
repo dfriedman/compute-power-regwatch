@@ -4,6 +4,12 @@
     {
       "date": "2026-12-14",
       "changeType": "expanded",
+      "recordId": "australia-jurisdiction-expansion",
+      "description": "Expanded Compute & Power RegWatch to Australia (US + UK + CA + EU + AU): added 5 verified Australian proceedings across AEMC (NEM Access Standards Package 2 >=30 MW inverter-based load rules eff. Nov 12, 2026 & ERC0448/ERC0456 network augmentation cost recovery draft due Apr 1, 2027), NSW Energy (Dec 11, 2026 finalised mandatory renewable/storage, grid-stress flexibility & full network cost regulations + Aug 2026 Guidelines ID0073), AEMO (2026 ESOO & ISP projecting 5 TWh -> 34 TWh / 13% of NEM by 2035-36), and ASIC (2028 automated/AI futures trading safeguards & Apr 2027 Digital Assets Framework CP 392); added 6 events, 4 deadlines, 2 Exposure Matrix rows, 3 Australian Power Tariff Board rows, feeds/au.xml RSS feed, Australia/Sydney AEST/AEDT ICS timezone handling, and official AEMC RSS + Australian news-monitor collectors."
+    },
+    {
+      "date": "2026-12-14",
+      "changeType": "expanded",
       "recordId": "us-five-state-puc-expansion",
       "description": "Expanded US State PUC coverage with 5 major AI data-center states: Louisiana (LPSC U-37425 Entergy/Meta Richland Parish, X-37921 Large-Load Guidelines & R-37905 Private Use Electrical Networks), California (CPUC A.24-11-007 PG&E Electric Rule 30, D.26-09-016 Feb 26, 2027 statutory deadline & Nov 17 abeyance notice), Arizona (ACC E-00000A-25-0069 inquiry, 4-1 TEP 10-yr data-center ESA approval & Dec 17, 2026 APS rate case vote), Oregon (OPUC UM 2377 PGE Schedule 96 ~29% DC rate increase & 1¢/kWh >=100 MW surcharge under HB 3546 POWER Act), and Wisconsin (PSCW 6630-TE-113 We Energies VLC overhaul: 100 MW threshold, 15-yr minimum term & 100% Full-Benefits cost responsibility). Added 5 proceedings, 5 primary-sourced events, 3 hard deadlines, 5 Power Tariff Board rows, 2 Exposure Matrix rows, state glossary terms, and automated news-monitor coverage."
     },
