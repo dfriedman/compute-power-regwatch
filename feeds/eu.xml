@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>EU regulatory filings covering European Commission data-centre rating &amp; minimum performance standards, Ireland CRU LEU policy, Netherlands ACM congestion/ATR rules, Germany EnEfG &amp; BNetzA, and ESMA commodity derivatives.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 13 Dec 2026 19:11:51 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 03:01:55 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/eu.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[BNetzA] BNetzA Confirms German Electricity Network Development Plan 2025-2037/2045 (2,850 km New Lines; 41 AC Measures Cut)</title>
@@ -28,6 +28,44 @@ Source (Bundesnetzagentur Press Release (EN)): https://www.bundesnetzagentur.de/
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[Other] European Commission Advances Data Center Sustainability Ratings And Consults On Minimum Performance Standards - Legal 500</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-09-other-european-commission-advances-data-ce</link>
+      <guid isPermaLink="false">evt-2026-10-09-other-european-commission-advances-data-ce</guid>
+      <pubDate>Fri, 09 Oct 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The European Commission has advanced data center sustainability ratings and is consulting on minimum performance standards as covered in legal and regulatory reports.
+
+Key Takeaways:
+- The European Commission advanced data center sustainability ratings.
+- The commission is consulting on minimum performance standards for data centers.
+
+Why It Matters: Sustainability ratings and performance standards advanced for data centers while final compliance obligations and threshold implementations remain under consultation.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMihAJBVV95cUxNbF9ncnRWU0dDd1BMTjZ2TU9STFctSmJRZnEwMW93VGFPcUJleTRxVkZRSFRjMkdQRHUzN20ycy1aUkwyV1E3TDJ3SkVieEU2Z0tjUUFSSlh3QmNvbDdMTUh3d0dQQkJwekZqdnhpZVVDZl9vYm1HbkxxU0t3RGxMbFNNOG9DS0dVekZIdXNjSEo2QmF2dVMzbUl4YUNtZ1VoOVhRLUNOOHpDbzJPVGs3RDYyRUJ6VERmUzQxb2NmM0FreEswNi1yTjBCdXVldmxjNzd0UnNITkh5MDVINGI5NC1TRUZia3FIY3l4QTl3c1BsaEkzSVRCQTdQbFJDTUx0T3I3dw?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] European Commission Advances Data Center Sustainability Ratings and Consults on Minimum Performance Standards - JD Supra</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-01-other-european-commission-advances-data-ce</link>
+      <guid isPermaLink="false">evt-2026-10-01-other-european-commission-advances-data-ce</guid>
+      <pubDate>Thu, 01 Oct 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The European Commission has advanced data center sustainability ratings and is consulting on minimum performance standards. The news highlights ongoing regulatory developments regarding energy efficiency and operational standards for European data centers.
+
+Key Takeaways:
+- The European Commission advanced data center sustainability ratings.
+- Consultations are being conducted on minimum performance standards for data centers.
+
+Why It Matters: Sustainability ratings and performance standards advanced for data centers while final compliance obligations and threshold implementations remain under consultation.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiggFBVV95cUxOX0h6bThvaWo0UUhxVXBkbGVyY05DQkFjVldkSkVkSjY0WndMMTRGLWRwZG5HZUM4UFFzNDdHcllUU0hQeEx6MXJWWG5wc25BNVV1TFM4WmtrVEpKWHA0MDZ3blJKUXhIbmoyb3N3empOWmdWRzNlTlE3LXB3ajBSeUFn?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[EC DG Energy] European Commission Proposes EU Data Centre Rating Scheme &amp; Opens Minimum Performance Standards Consultation (Closes Dec 14)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-21-ec-data-centre-rating-mps</link>
       <guid isPermaLink="false">evt-2026-09-21-ec-data-centre-rating-mps</guid>
@@ -44,6 +82,7 @@ Why It Matters: Moves EU data-centre regulation from disclosure-only reporting u
 
 Status: Automated summary
 Source (EC DG Energy — Data Centres): https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-targets-directive-and-rules/energy-efficiency-directive/energy-performance-data-centres_en
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMiwwFBVV95cUxObkhNWXoyU2JQOFZudW9ITmJ4NUx0OTZHQW93bEhUZ1lXS01UcXhObjhiWVdva1BoN01IWERfZm1nNkRvZkgta3djdlYtQThxZGpnUElpT2N4TFA5Slh4ZjBpQmlEOWdxdDJhN1h6ZkpNdXhPVDRCaW1RWVJvYjlyZVJEN184N0RoZ2hVZGZGYmMyZnNqOTVDTzc3MnpQOC1zQ0g2cm9NanJmYzgtb3A1VmNqRUZKWUQxVEx2TWdubVkxVGs?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

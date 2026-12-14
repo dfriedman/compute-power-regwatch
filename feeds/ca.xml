@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Canadian regulatory filings covering Alberta AESO Large Load / BYOG, Ontario IESO &amp; Data Centre Playbook, Hydro-Québec Tarif CD, and B.C. Industrial Electricity Allocation Framework.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 13 Dec 2026 19:11:51 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 03:01:55 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/ca.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[AESO] Alberta AESO Cuts Large Data Centre Threshold to 20 MW, Freezes Non-Tethered Contracts &amp; Sets BYOG1 Bridging to 0 MW</title>
@@ -24,6 +24,101 @@ Why It Matters: Closes Alberta's 74.9 MW loophole effective immediately, halts n
 
 Status: Automated summary
 Source (AESO Dec 11 Phase 2A (BYOG) Update): https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/large-load-integration-phase-2a-byog-update-and-connection-process-changes/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Higher Hydro-Québec rates would ‘destroy’ data centre sector, tribunal told - BNN Bloomberg</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-07-other-higher-hydro-qu-bec-rates-would-dest</link>
+      <guid isPermaLink="false">evt-2026-12-07-other-higher-hydro-qu-bec-rates-would-dest</guid>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>A tribunal was told that higher Hydro-Québec rates would destroy the data centre sector, according to secondary news coverage. The proceeding relates to proposed power rates for large data facilities.
+
+Key Takeaways:
+- A tribunal was told that higher Hydro-Québec rates would destroy the data centre sector.
+- The report highlights industry concerns regarding proposed power rates for data facilities.
+
+Why It Matters: The tribunal testimony highlighted industry opposition to proposed electricity rate increases, while the final rate structure and its ultimate impact on data centre operations remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMi6gFBVV95cUxQX2l5RVVxc1RIQXFTeHlsc08zR041TnFpLWNDbGVMMEVPdm5hQ2I0Y1NCc3dQYmtnQmF0N01lV1NmemxyTDJhZWlvOGMzZG5HcHNXTjduRUtZWFV1Z2l0blp5MW5OUEVUQ3pUYUcxM05IVm85c2djcF9uUnRxZjYwODE3RFhzbUltZDlRUFIxb1BKYVhUdzVBSG5UYXN3ay1TUW5ibWhEOU1PdzgtNlFZT3ZwdnpucjVEVm52UTYzVVZKYjZrLXROUk5WZElrcGVRRzFCcnZLajNSank3ZlFIYnp6bGdEM3hkemc?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Alberta approves 920-MW natural-gas power plant for AI data centre - St. Albert Gazette</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-09-other-alberta-approves-920-mw-natural-gas</link>
+      <guid isPermaLink="false">evt-2026-11-09-other-alberta-approves-920-mw-natural-gas</guid>
+      <pubDate>Mon, 09 Nov 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Alberta has approved a 920-megawatt natural-gas power plant dedicated to supplying an artificial intelligence data centre, according to secondary news reporting. The development highlights infrastructure planning for massive computational load requirements within the jurisdiction.
+
+Key Takeaways:
+- Alberta approved a 920-MW natural-gas power plant.
+- The power facility is designated to support an AI data centre.
+
+Why It Matters: The provincial approval of a 920-MW natural-gas generation facility for an AI data centre advanced regional energy infrastructure planning, while the long-term operational and interconnection terms remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiugFBVV95cUxNd0lEc1FKeDRFczc5cHJPXzcwMnNHcC1Za0djS1pVTnJxYTJNNFVJRS14MER5MG0xX2pEb1ZtQ05Hb29vYXdvVGhkcFpncUtISWJsbG1wdmg2aTZodm9yanN3TEdXTkxTd1R1M002NUwyOXV1TXh5NTVUVURCTlNjbkxTczRUeWxSVzdacjBVejFhT1RHREF1SkZQc1hucFdZN0NWR3RxY2FkRzZYc3JYNmlROTkyTzlLeEE?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Hydro-Québec wants to double data centre costs, Google and others prepare rebuttal - CBC</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-01-other-hydro-qu-bec-wants-to-double-data-ce</link>
+      <guid isPermaLink="false">evt-2026-10-01-other-hydro-qu-bec-wants-to-double-data-ce</guid>
+      <pubDate>Thu, 01 Oct 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Hydro-Québec is seeking to double electricity costs for data centres, prompting Google and other industry participants to prepare rebuttals.
+
+Key Takeaways:
+- Hydro-Québec is pursuing proposals to double data centre electricity costs.
+- Google and other affected industry stakeholders are preparing rebuttals to the proposed cost increases.
+
+Why It Matters: The proposed utility rate structure for large data centres advanced while the final approved rates and their ultimate impact on facility operating costs remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMilgFBVV95cUxQLXcwX3VjV0t2LWR2cFhERldZXzJsTGxaZmUwenhSd1VlWmpRMkhXY1dIN2tPYkE2dFZuaG03TlA1X2x6Q0d3XzlNWEdkejNSMWxONUYwWFFNRW45REliaDZoUWJCSEZkODU3RVhsaDI5VnpZcnhtQTFPTFptMGZDNHkwVkdaUURzdzRLTU56R3pfX3RNVmc?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Ontario's Data Centre Playbook: New rules for a new era of electricity demand - Dentons</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-17-other-ontario-s-data-centre-playbook-new-r</link>
+      <guid isPermaLink="false">evt-2026-09-17-other-ontario-s-data-centre-playbook-new-r</guid>
+      <pubDate>Thu, 17 Sep 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Secondary news coverage outlines Ontario's Data Centre Playbook and the introduction of new rules governing electricity demand for data centres.
+
+Key Takeaways:
+- Covers Ontario's Data Centre Playbook and new rules for electricity demand.
+- Reported by Dentons as news coverage regarding Canadian energy regulatory developments.
+
+Why It Matters: The commentary highlights Ontario's evolving policy framework for data centre electricity demand, while the specific operational and compliance impacts on individual connection applications remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMilwFBVV95cUxNbkI2UGE2ejB6TlhHcG44QnZOSzZBZUsxcXBURGJrakRkQWhjNGFBRDdra2oxOHp0VkdqS0dsaU9qZ091WUFMUnZxakoxOVJLeTZXd1FxNkZBYUx6cHhQWlhFcDJZdWpDaVV3Z0dzYV9DYXVqcU1vSjhGUzhJbFZKUVRmRmdGUnhDWHJ5M0h5UUNaSzhaSTFr?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Alberta’s data centre regulations: guidance on power generation for large load facilities - Osler, Hoskin &amp; Harcourt LLP</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-30-other-alberta-s-data-centre-regulations-gu</link>
+      <guid isPermaLink="false">evt-2026-06-30-other-alberta-s-data-centre-regulations-gu</guid>
+      <pubDate>Tue, 30 Jun 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Osler, Hoskin &amp; Harcourt LLP published news coverage regarding Alberta's data centre regulations and guidance on power generation for large load facilities.
+
+Key Takeaways:
+- Covers Alberta data centre regulations and power generation guidance.
+- Published by Osler, Hoskin &amp; Harcourt LLP.
+
+Why It Matters: The commentary outlines regulatory guidance governing power generation for large load facilities in Alberta, while the long-term impact on data centre deployment timelines remains unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiygFBVV95cUxQbXhKczdwRGhXcmVsRVdGenBfSmtVVGF6Uy1uSi1YRGw0WjNsSVJJR3Juc1hJRThIN180bU9uc3psQTFWWjRuMC16YkZ1LTBNMUxwdk5Cb0dONnZPeHI2ZWxoRFk0VEQ0UzRGVGp6dzZBc3ZuUU5BLU9GMjRlb2M5UUlQV05jMWpkcngxNkExSlh4WWx4eTJ1YnMxZ21ZY2MtOUJxQzFvNHJKSko1OUd1Nk92MG5wX0RjNzlSWmRsNDhXblA5Z29yMWtn?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

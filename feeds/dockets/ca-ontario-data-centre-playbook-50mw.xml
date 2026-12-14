@@ -5,8 +5,27 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ca-ontario-data-centre-playbook-50mw</link>
     <description>Ontario Data Centre Playbook &amp; &gt;50 MW Ministerial Grid-Connection Approval Intake (DCCA + SPA)</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 13 Dec 2026 19:11:51 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 03:01:55 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ca-ontario-data-centre-playbook-50mw.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] Ontario's Data Centre Playbook: New rules for a new era of electricity demand - Dentons</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-17-other-ontario-s-data-centre-playbook-new-r</link>
+      <guid isPermaLink="false">evt-2026-09-17-other-ontario-s-data-centre-playbook-new-r</guid>
+      <pubDate>Thu, 17 Sep 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Secondary news coverage outlines Ontario's Data Centre Playbook and the introduction of new rules governing electricity demand for data centres.
+
+Key Takeaways:
+- Covers Ontario's Data Centre Playbook and new rules for electricity demand.
+- Reported by Dentons as news coverage regarding Canadian energy regulatory developments.
+
+Why It Matters: The commentary highlights Ontario's evolving policy framework for data centre electricity demand, while the specific operational and compliance impacts on individual connection applications remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMilwFBVV95cUxNbkI2UGE2ejB6TlhHcG44QnZOSzZBZUsxcXBURGJrakRkQWhjNGFBRDdra2oxOHp0VkdqS0dsaU9qZ091WUFMUnZxakoxOVJLeTZXd1FxNkZBYUx6cHhQWlhFcDJZdWpDaVV3Z0dzYV9DYXVqcU1vSjhGUzhJbFZKUVRmRmdGUnhDWHJ5M0h5UUNaSzhaSTFr?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[IESO] Ontario IESO Posts Technical Requirements for Large Computational Loads Ahead of Market Rule Updates</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-05-14-ieso-large-computational-load-tech-reqs</link>

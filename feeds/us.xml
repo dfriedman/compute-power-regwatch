@@ -5,8 +5,27 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US federal and state regulatory filings covering CFTC compute derivatives and FERC, NERC, ERCOT, PJM, SPP, and state PUC power rules.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 13 Dec 2026 19:11:51 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 03:01:55 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/us.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] Consumer Advocates Go to Court over RBP Proposal</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-13-other-consumer-advocates-go-to-court-over</link>
+      <guid isPermaLink="false">evt-2026-12-13-other-consumer-advocates-go-to-court-over</guid>
+      <pubDate>Sun, 13 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Maryland Office of People's Counsel, along with ratepayer advocates for D.C. and New Jersey, has filed a suit in the D.C. Circuit challenging FERC's Reliability Backstop Procurement order. This legal action targets the regulatory framework associated with PJM's backstop procurement mechanisms.
+
+Key Takeaways:
+- Ratepayer advocates from Maryland, D.C., and New Jersey filed a lawsuit challenging FERC's Reliability Backstop Procurement order.
+- The suit was filed in the D.C. Circuit court.
+
+Why It Matters: Ratepayer advocates initiated a legal challenge in the D.C. Circuit against FERC's Reliability Backstop Procurement order, while the ultimate legal standing and outcome of the court proceeding remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153258-consumer-advocates-go-to-court-over-rbp-proposal/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[Other] ERCOT Batch Zero audit clears 180 GW of large load projects - Blockspace Media</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-11-other-ercot-batch-zero-audit-clears-180-gw</link>
@@ -23,6 +42,7 @@ Why It Matters: Reconciles the headline 180 GW figure against ERCOT's Dec 10 Aud
 
 Status: Automated summary
 Source (Blockspace Media (via Google News) [Secondary]): https://news.google.com/rss/articles/CBMilgFBVV95cUxNcUVfMzNiTVhLQldWU2dPaUZ6VEZET3VKR0FqRERPeDNGak5RSzZvWlhwMmFucmV6US0zbi1xaVowc25GZ252cklwZHo5LVYyeEZxUkI1VXQzUlFCaTNZVVpHaVFWcmZFeW43aHNLRWVjbjV5bmU2NnYxMHRtODRMNkJqZlZ5RjdaS25LMTNxR3JVQXYyMGc?oc=5
+Also reported by: RTO Insider (secondary): https://www.rtoinsider.com/153249-ercot-releases-batch-zero-verification-audit/
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -43,7 +63,7 @@ Why It Matters: Of 180.1 GW qualified, 24.5 GW had reached initial energization.
 
 Status: Automated summary
 Source (ERCOT Batch Zero Audit Report (Table 1)): https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf#page=7
-Also reported by: ERCOT News Release (Dec 10, 2026): https://www.ercot.com/news/release/12102026-ercot-publishes-data; Utility Dive (secondary): https://www.utilitydive.com/news/most-data-centers-planned-texas-no-end-use-customer-under-contract-ercot/877057/
+Also reported by: ERCOT News Release (Dec 10, 2026): https://www.ercot.com/news/release/12102026-ercot-publishes-data; Utility Dive (secondary): https://www.utilitydive.com/news/most-data-centers-planned-texas-no-end-use-customer-under-contract-ercot/877057/; News (secondary): https://news.google.com/rss/articles/CBMimAFBVV95cUxNWFg5YVYwUWpndlU3RVUzUTlWellxYUZlYmRtNVlFejRhVEZ6dWMtV2E4TFVPdTM0NmkxWUtnQTZjbG9PZk1DWVQyeWhXcXluWWgwb1pXamlvQmh2TG9OVG02eEVuN3Z1VUdsRDlZTEpRbVo0SWVSUVRNTlh6T0paS0ZDWnJmQUJpZERucGtVVDkwbjdWS1p5MQ?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

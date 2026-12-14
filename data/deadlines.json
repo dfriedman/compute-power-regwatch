@@ -119,7 +119,7 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "notes": "Ofgem's Curate consultation on the proposed £237.5k-£712.5k/MW Data Centre Commitment Fee and >=10 MW queue milestones closed with 145 responses (published alongside the Dec 7 queue analysis; awaiting final decision).",
+      "notes": "Ofgem's Curate consultation on the proposed \u00a3237.5k-\u00a3712.5k/MW Data Centre Commitment Fee and >=10 MW queue milestones closed with 145 responses (published alongside the Dec 7 queue analysis; awaiting final decision).",
       "sourceName": "Ofgem Curate Consultation",
       "sourceUrl": "https://www.ofgem.gov.uk/consultation/proposed-data-centre-connection-reforms",
       "documentId": ""
@@ -127,7 +127,7 @@
     {
       "id": "dl-2026-10-20-cftc-rfc-comments-closed",
       "docketId": "cftc-2026-compute-derivatives-rfc",
-      "title": "Public Comment Deadline — CFTC Compute Derivatives RFC (91 FR 54259)",
+      "title": "Public Comment Deadline \u2014 CFTC Compute Derivatives RFC (91 FR 54259)",
       "date": "2026-10-20",
       "firstSeen": "2026-12-10T00:00:00Z",
       "dateCertainty": "hard",
@@ -163,7 +163,7 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "notes": "European Commission open public consultation and call for evidence (launched Sep 21, 2026) on mandatory Minimum Performance Standards for EU data centres closes Dec 14, 2026 (23:59 CET / Europe/Brussels).",
-      "sourceName": "EC DG Energy — Data Centres",
+      "sourceName": "EC DG Energy \u2014 Data Centres",
       "sourceUrl": "https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-targets-directive-and-rules/energy-efficiency-directive/energy-performance-data-centres_en",
       "documentId": "Reg. (EU) 2024/1364"
     },
@@ -190,7 +190,7 @@
     {
       "id": "dl-2026-12-16-ferc-el26-67-pjm-answers",
       "docketId": "ferc-el26-67-six-rto-large-load-show-cause",
-      "title": "EL26-67 show-cause answers due (suspended for Nov 16 §205 filers)",
+      "title": "EL26-67 show-cause answers due (suspended for Nov 16 \u00a7205 filers)",
       "date": "2026-12-16",
       "firstSeen": "2026-12-10T00:00:00Z",
       "dateCertainty": "hard",
@@ -201,7 +201,7 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "notes": "Under FERC's Aug 14 abeyance / Sep 21 order (196 FERC ¶ 61,214 at P 5), PJM and PJM TOs' timely Nov 16 FPA §205 filings (ER27-531, ER27-522, ER27-520) suspended filing respondents' show-cause response obligations while holding EL26-67 in abeyance; Dec 16 remains operative only for any non-suspended show-cause answers.",
+      "notes": "Under FERC's Aug 14 abeyance / Sep 21 order (196 FERC \u00b6 61,214 at P 5), PJM and PJM TOs' timely Nov 16 FPA \u00a7205 filings (ER27-531, ER27-522, ER27-520) suspended filing respondents' show-cause response obligations while holding EL26-67 in abeyance; Dec 16 remains operative only for any non-suspended show-cause answers.",
       "sourceName": "FERC Order EL26-67-001 (PJM)",
       "sourceUrl": "https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-el26-67-001.pdf",
       "documentId": "",
@@ -225,7 +225,7 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "notes": "Public comments due 5:00 p.m. ET Dec 17, 2026 on NERC's Nov 17 petition in Docket No. RD27-3-000 (Accession 20261117-5143) for expedited approval of CLO-001-1, CLO-002-1, CLO-003-1, FAC-001-5, and FAC-002-5.",
-      "sourceName": "Federal Register (FR Doc. 2026-23672 — Nov 17 filing)",
+      "sourceName": "Federal Register (FR Doc. 2026-23672 \u2014 Nov 17 filing)",
       "sourceUrl": "https://www.federalregister.gov/documents/2026/11/20/2026-23672/combined-notice-of-filings-1",
       "documentId": "20261117-5143",
       "companionLinks": [
@@ -321,7 +321,7 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "notes": "Satisfied early on Nov 17, 2026: NERC filed its registration petition (Oct 21) and foundational CLO reliability standards package in Docket No. RD27-3-000 ahead of FERC's Dec 31 deadline.",
-      "sourceName": "Federal Register (FR Doc. 2026-23672 — Nov 17 filing)",
+      "sourceName": "Federal Register (FR Doc. 2026-23672 \u2014 Nov 17 filing)",
       "sourceUrl": "https://www.federalregister.gov/documents/2026/11/20/2026-23672/combined-notice-of-filings-1",
       "documentId": "20261117-5143",
       "companionLinks": [
@@ -335,7 +335,7 @@
     {
       "id": "dl-2027-01-01-de-enefg-100pct-renewables",
       "docketId": "eu-de-enefg-data-centre-mandates",
-      "title": "Germany EnEfG § 11(5): 100% renewable electricity balance mandate takes effect for data centres",
+      "title": "Germany EnEfG \u00a7 11(5): 100% renewable electricity balance mandate takes effect for data centres",
       "date": "2027-01-01",
       "firstSeen": "2026-12-13T19:00:00Z",
       "dateCertainty": "hard",
@@ -347,10 +347,10 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "notes": "Statutory effective date under Germany's Energy Efficiency Act (EnEfG § 11(5)): covered data centre operators must cover 100% of electricity consumption on a balance-sheet basis with renewable electricity (up from 50% since Jan 1, 2024).",
-      "sourceName": "EnEfG § 11 (gesetze-im-internet.de)",
+      "notes": "Statutory effective date under Germany's Energy Efficiency Act (EnEfG \u00a7 11(5)): covered data centre operators must cover 100% of electricity consumption on a balance-sheet basis with renewable electricity (up from 50% since Jan 1, 2024).",
+      "sourceName": "EnEfG \u00a7 11 (gesetze-im-internet.de)",
       "sourceUrl": "https://www.gesetze-im-internet.de/enefg/__11.html",
-      "documentId": "EnEfG § 11(5)"
+      "documentId": "EnEfG \u00a7 11(5)"
     },
     {
       "id": "dl-2027-01-01-va-gs5-effective",
@@ -367,7 +367,7 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "notes": "Rate Schedule GS-5 (>=25 MW & >=75% load factor) and Section XXVII High Load Terms (all >=25 MW customers: 14-yr contracts, 85% T&D / 60% generation minimums, $1.5M/MVA collateral with 70% BBB-/Baa3 or parental-guaranty exemption, MAC trigger, and exit fee) take effect under PUR-2025-00058.",
-      "sourceName": "VA SCC Tariff — Sec. XXVII Collateral (PDF p. 4)",
+      "sourceName": "VA SCC Tariff \u2014 Sec. XXVII Collateral (PDF p. 4)",
       "sourceUrl": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4",
       "documentId": "261030057",
       "companionLinks": [
@@ -530,7 +530,7 @@
     {
       "id": "dl-2027-03-31-de-enefg-annual-reporting",
       "docketId": "eu-de-enefg-data-centre-mandates",
-      "title": "Germany EnEfG § 13(1): Annual data centre reporting deadline to Federal Energy Efficiency Register",
+      "title": "Germany EnEfG \u00a7 13(1): Annual data centre reporting deadline to Federal Energy Efficiency Register",
       "date": "2027-03-31",
       "firstSeen": "2026-12-13T19:00:00Z",
       "dateCertainty": "hard",
@@ -542,10 +542,10 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "notes": "Annual statutory filing deadline under EnEfG § 13(1): German data centre operators must publish and submit Annex 3 energy/efficiency disclosures for the prior calendar year by March 31.",
-      "sourceName": "EnEfG § 13 (gesetze-im-internet.de)",
+      "notes": "Annual statutory filing deadline under EnEfG \u00a7 13(1): German data centre operators must publish and submit Annex 3 energy/efficiency disclosures for the prior calendar year by March 31.",
+      "sourceName": "EnEfG \u00a7 13 (gesetze-im-internet.de)",
       "sourceUrl": "https://www.gesetze-im-internet.de/enefg/__13.html",
-      "documentId": "EnEfG § 13(1)"
+      "documentId": "EnEfG \u00a7 13(1)"
     },
     {
       "id": "dl-2027-06-30-ec-dc-mps-proposal",
@@ -563,14 +563,14 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "notes": "EC DG Energy states final publication of the legislative proposal on EU Data Centre Minimum Performance Standards is planned for Q2 2027 following the Dec 14, 2026 consultation.",
-      "sourceName": "EC DG Energy — Data Centres",
+      "sourceName": "EC DG Energy \u2014 Data Centres",
       "sourceUrl": "https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-targets-directive-and-rules/energy-efficiency-directive/energy-performance-data-centres_en",
       "documentId": "Reg. (EU) 2024/1364"
     },
     {
       "id": "dl-2027-07-01-de-enefg-existing-pue-15",
       "docketId": "eu-de-enefg-data-centre-mandates",
-      "title": "Germany EnEfG § 11(1)-(2): Existing DC PUE <=1.5 & new DC >=15% waste-heat reuse take effect",
+      "title": "Germany EnEfG \u00a7 11(1)-(2): Existing DC PUE <=1.5 & new DC >=15% waste-heat reuse take effect",
       "date": "2027-07-01",
       "firstSeen": "2026-12-13T19:00:00Z",
       "dateCertainty": "hard",
@@ -582,10 +582,10 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "notes": "Statutory compliance step-up under EnEfG § 11: existing data centres (started before Jul 1, 2026) must reach PUE <=1.5, and new data centres starting from Jul 1, 2027 must plan for >=15% reused waste heat (up from 10%).",
-      "sourceName": "EnEfG § 11 (gesetze-im-internet.de)",
+      "notes": "Statutory compliance step-up under EnEfG \u00a7 11: existing data centres (started before Jul 1, 2026) must reach PUE <=1.5, and new data centres starting from Jul 1, 2027 must plan for >=15% reused waste heat (up from 10%).",
+      "sourceName": "EnEfG \u00a7 11 (gesetze-im-internet.de)",
       "sourceUrl": "https://www.gesetze-im-internet.de/enefg/__11.html",
-      "documentId": "EnEfG § 11(1)-(2)"
+      "documentId": "EnEfG \u00a7 11(1)-(2)"
     },
     {
       "id": "dl-2029-06-01-pjm-colocation-impl",

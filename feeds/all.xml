@@ -5,8 +5,27 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canada &amp; EU regulatory tracker covering compute derivatives (CFTC, FCA, ESMA) and data-center power markets (FERC, NERC, ERCOT, PJM, US PUCs, Ofgem, NESO, DSIT, AESO, IESO, Hydro-Québec, BC Hydro, EC DG Energy, CRU, ACM, BNetzA).</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 13 Dec 2026 19:11:51 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 03:01:55 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/all.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] Consumer Advocates Go to Court over RBP Proposal</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-13-other-consumer-advocates-go-to-court-over</link>
+      <guid isPermaLink="false">evt-2026-12-13-other-consumer-advocates-go-to-court-over</guid>
+      <pubDate>Sun, 13 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Maryland Office of People's Counsel, along with ratepayer advocates for D.C. and New Jersey, has filed a suit in the D.C. Circuit challenging FERC's Reliability Backstop Procurement order. This legal action targets the regulatory framework associated with PJM's backstop procurement mechanisms.
+
+Key Takeaways:
+- Ratepayer advocates from Maryland, D.C., and New Jersey filed a lawsuit challenging FERC's Reliability Backstop Procurement order.
+- The suit was filed in the D.C. Circuit court.
+
+Why It Matters: Ratepayer advocates initiated a legal challenge in the D.C. Circuit against FERC's Reliability Backstop Procurement order, while the ultimate legal standing and outcome of the court proceeding remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153258-consumer-advocates-go-to-court-over-rbp-proposal/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[Other] ERCOT Batch Zero audit clears 180 GW of large load projects - Blockspace Media</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-11-other-ercot-batch-zero-audit-clears-180-gw</link>
@@ -23,6 +42,7 @@ Why It Matters: Reconciles the headline 180 GW figure against ERCOT's Dec 10 Aud
 
 Status: Automated summary
 Source (Blockspace Media (via Google News) [Secondary]): https://news.google.com/rss/articles/CBMilgFBVV95cUxNcUVfMzNiTVhLQldWU2dPaUZ6VEZET3VKR0FqRERPeDNGak5RSzZvWlhwMmFucmV6US0zbi1xaVowc25GZ252cklwZHo5LVYyeEZxUkI1VXQzUlFCaTNZVVpHaVFWcmZFeW43aHNLRWVjbjV5bmU2NnYxMHRtODRMNkJqZlZ5RjdaS25LMTNxR3JVQXYyMGc?oc=5
+Also reported by: RTO Insider (secondary): https://www.rtoinsider.com/153249-ercot-releases-batch-zero-verification-audit/
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -63,7 +83,7 @@ Why It Matters: Of 180.1 GW qualified, 24.5 GW had reached initial energization.
 
 Status: Automated summary
 Source (ERCOT Batch Zero Audit Report (Table 1)): https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf#page=7
-Also reported by: ERCOT News Release (Dec 10, 2026): https://www.ercot.com/news/release/12102026-ercot-publishes-data; Utility Dive (secondary): https://www.utilitydive.com/news/most-data-centers-planned-texas-no-end-use-customer-under-contract-ercot/877057/
+Also reported by: ERCOT News Release (Dec 10, 2026): https://www.ercot.com/news/release/12102026-ercot-publishes-data; Utility Dive (secondary): https://www.utilitydive.com/news/most-data-centers-planned-texas-no-end-use-customer-under-contract-ercot/877057/; News (secondary): https://news.google.com/rss/articles/CBMimAFBVV95cUxNWFg5YVYwUWpndlU3RVUzUTlWellxYUZlYmRtNVlFejRhVEZ6dWMtV2E4TFVPdTM0NmkxWUtnQTZjbG9PZk1DWVQyeWhXcXluWWgwb1pXamlvQmh2TG9OVG02eEVuN3Z1VUdsRDlZTEpRbVo0SWVSUVRNTlh6T0paS0ZDWnJmQUJpZERucGtVVDkwbjdWS1p5MQ?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -105,6 +125,25 @@ Why It Matters: Proceeds with the 2029/30 capacity auction schedule across PJM w
 Status: Automated summary
 Source (PJM Inside Lines): https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/
 Also reported by: PJM Board Response Letter (Nov 25, 2026): https://www.pjm.com/-/media/DotCom/about-pjm/who-we-are/public-disclosures/2026/20261125-board-response-to-the-consumer-advocates-letter-urging-postponement-of-upcoming-bra.pdf; RTO Insider (secondary): https://www.rtoinsider.com/153170-pjm-begins-auction-as-scheduled-despite-requests-for-delay/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Higher Hydro-Québec rates would ‘destroy’ data centre sector, tribunal told - BNN Bloomberg</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-07-other-higher-hydro-qu-bec-rates-would-dest</link>
+      <guid isPermaLink="false">evt-2026-12-07-other-higher-hydro-qu-bec-rates-would-dest</guid>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>A tribunal was told that higher Hydro-Québec rates would destroy the data centre sector, according to secondary news coverage. The proceeding relates to proposed power rates for large data facilities.
+
+Key Takeaways:
+- A tribunal was told that higher Hydro-Québec rates would destroy the data centre sector.
+- The report highlights industry concerns regarding proposed power rates for data facilities.
+
+Why It Matters: The tribunal testimony highlighted industry opposition to proposed electricity rate increases, while the final rate structure and its ultimate impact on data centre operations remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMi6gFBVV95cUxQX2l5RVVxc1RIQXFTeHlsc08zR041TnFpLWNDbGVMMEVPdm5hQ2I0Y1NCc3dQYmtnQmF0N01lV1NmemxyTDJhZWlvOGMzZG5HcHNXTjduRUtZWFV1Z2l0blp5MW5OUEVUQ3pUYUcxM05IVm85c2djcF9uUnRxZjYwODE3RFhzbUltZDlRUFIxb1BKYVhUdzVBSG5UYXN3ay1TUW5ibWhEOU1PdzgtNlFZT3ZwdnpucjVEVm52UTYzVVZKYjZrLXROUk5WZElrcGVRRzFCcnZLajNSank3ZlFIYnp6bGdEM3hkemc?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -288,6 +327,25 @@ Also reported by: PJM Notice of Nov 16 Filings (Nov 18, 2026): https://www.pjm.c
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[Other] Alberta approves 920-MW natural-gas power plant for AI data centre - St. Albert Gazette</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-09-other-alberta-approves-920-mw-natural-gas</link>
+      <guid isPermaLink="false">evt-2026-11-09-other-alberta-approves-920-mw-natural-gas</guid>
+      <pubDate>Mon, 09 Nov 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Alberta has approved a 920-megawatt natural-gas power plant dedicated to supplying an artificial intelligence data centre, according to secondary news reporting. The development highlights infrastructure planning for massive computational load requirements within the jurisdiction.
+
+Key Takeaways:
+- Alberta approved a 920-MW natural-gas power plant.
+- The power facility is designated to support an AI data centre.
+
+Why It Matters: The provincial approval of a 920-MW natural-gas generation facility for an AI data centre advanced regional energy infrastructure planning, while the long-term operational and interconnection terms remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiugFBVV95cUxNd0lEc1FKeDRFczc5cHJPXzcwMnNHcC1Za0djS1pVTnJxYTJNNFVJRS14MER5MG0xX2pEb1ZtQ05Hb29vYXdvVGhkcFpncUtISWJsbG1wdmg2aTZodm9yanN3TEdXTkxTd1R1M002NUwyOXV1TXh5NTVUVURCTlNjbkxTczRUeWxSVzdacjBVejFhT1RHREF1SkZQc1hucFdZN0NWR3RxY2FkRzZYc3JYNmlROTkyTzlLeEE?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[CFTC] NYMEX Agrees to Extend CFTC Review of GPU Futures to Jan 8, 2027</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-04-nymex-gpu-futures-review-extended</link>
       <guid isPermaLink="false">evt-2026-11-04-nymex-gpu-futures-review-extended</guid>
@@ -389,6 +447,25 @@ Also reported by: Dominion Accepted Tariff Filing — Rate Schedule GS-5 (PDF p.
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[Other] European Commission Advances Data Center Sustainability Ratings And Consults On Minimum Performance Standards - Legal 500</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-09-other-european-commission-advances-data-ce</link>
+      <guid isPermaLink="false">evt-2026-10-09-other-european-commission-advances-data-ce</guid>
+      <pubDate>Fri, 09 Oct 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The European Commission has advanced data center sustainability ratings and is consulting on minimum performance standards as covered in legal and regulatory reports.
+
+Key Takeaways:
+- The European Commission advanced data center sustainability ratings.
+- The commission is consulting on minimum performance standards for data centers.
+
+Why It Matters: Sustainability ratings and performance standards advanced for data centers while final compliance obligations and threshold implementations remain under consultation.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMihAJBVV95cUxNbF9ncnRWU0dDd1BMTjZ2TU9STFctSmJRZnEwMW93VGFPcUJleTRxVkZRSFRjMkdQRHUzN20ycy1aUkwyV1E3TDJ3SkVieEU2Z0tjUUFSSlh3QmNvbDdMTUh3d0dQQkJwekZqdnhpZVVDZl9vYm1HbkxxU0t3RGxMbFNNOG9DS0dVekZIdXNjSEo2QmF2dVMzbUl4YUNtZ1VoOVhRLUNOOHpDbzJPVGs3RDYyRUJ6VERmUzQxb2NmM0FreEswNi1yTjBCdXVldmxjNzd0UnNITkh5MDVINGI5NC1TRUZia3FIY3l4QTl3c1BsaEkzSVRCQTdQbFJDTUx0T3I3dw?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[FERC] FERC Rejects PJM IRAS &amp; BYONC Proposals, Accepts 50 MW Large Load Registry (ER26-3515)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-09-ferc-er26-3515-pjm-iras-registry</link>
       <guid isPermaLink="false">evt-2026-10-09-ferc-er26-3515-pjm-iras-registry</guid>
@@ -404,6 +481,44 @@ Why It Matters: Establishes a formal 50 MW Large Load Registry in PJM while reje
 
 Status: Automated summary
 Source (FERC Order (ER26-3515-000)): https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9207/20261009-er26-3515-000.pdf
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Hydro-Québec wants to double data centre costs, Google and others prepare rebuttal - CBC</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-01-other-hydro-qu-bec-wants-to-double-data-ce</link>
+      <guid isPermaLink="false">evt-2026-10-01-other-hydro-qu-bec-wants-to-double-data-ce</guid>
+      <pubDate>Thu, 01 Oct 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Hydro-Québec is seeking to double electricity costs for data centres, prompting Google and other industry participants to prepare rebuttals.
+
+Key Takeaways:
+- Hydro-Québec is pursuing proposals to double data centre electricity costs.
+- Google and other affected industry stakeholders are preparing rebuttals to the proposed cost increases.
+
+Why It Matters: The proposed utility rate structure for large data centres advanced while the final approved rates and their ultimate impact on facility operating costs remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMilgFBVV95cUxQLXcwX3VjV0t2LWR2cFhERldZXzJsTGxaZmUwenhSd1VlWmpRMkhXY1dIN2tPYkE2dFZuaG03TlA1X2x6Q0d3XzlNWEdkejNSMWxONUYwWFFNRW45REliaDZoUWJCSEZkODU3RVhsaDI5VnpZcnhtQTFPTFptMGZDNHkwVkdaUURzdzRLTU56R3pfX3RNVmc?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] European Commission Advances Data Center Sustainability Ratings and Consults on Minimum Performance Standards - JD Supra</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-01-other-european-commission-advances-data-ce</link>
+      <guid isPermaLink="false">evt-2026-10-01-other-european-commission-advances-data-ce</guid>
+      <pubDate>Thu, 01 Oct 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The European Commission has advanced data center sustainability ratings and is consulting on minimum performance standards. The news highlights ongoing regulatory developments regarding energy efficiency and operational standards for European data centers.
+
+Key Takeaways:
+- The European Commission advanced data center sustainability ratings.
+- Consultations are being conducted on minimum performance standards for data centers.
+
+Why It Matters: Sustainability ratings and performance standards advanced for data centers while final compliance obligations and threshold implementations remain under consultation.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiggFBVV95cUxOX0h6bThvaWo0UUhxVXBkbGVyY05DQkFjVldkSkVkSjY0WndMMTRGLWRwZG5HZUM4UFFzNDdHcllUU0hQeEx6MXJWWG5wc25BNVV1TFM4WmtrVEpKWHA0MDZ3blJKUXhIbmoyb3N3empOWmdWRzNlTlE3LXB3ajBSeUFn?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -500,6 +615,7 @@ Why It Matters: Moves EU data-centre regulation from disclosure-only reporting u
 
 Status: Automated summary
 Source (EC DG Energy — Data Centres): https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-targets-directive-and-rules/energy-efficiency-directive/energy-performance-data-centres_en
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMiwwFBVV95cUxObkhNWXoyU2JQOFZudW9ITmJ4NUx0OTZHQW93bEhUZ1lXS01UcXhObjhiWVdva1BoN01IWERfZm1nNkRvZkgta3djdlYtQThxZGpnUElpT2N4TFA5Slh4ZjBpQmlEOWdxdDJhN1h6ZkpNdXhPVDRCaW1RWVJvYjlyZVJEN184N0RoZ2hVZGZGYmMyZnNqOTVDTzc3MnpQOC1zQ0g2cm9NanJmYzgtb3A1VmNqRUZKWUQxVEx2TWdubVkxVGs?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -521,6 +637,25 @@ Why It Matters: Ties ERCOT large-load SLLIA security to the greater of $50,000/M
 Status: Automated summary
 Source (Texas Register (16 TAC §25.194)): https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html#66
 Also reported by: White &amp; Case (Sep 2026): https://www.whitecase.com/insight-alert/puct-sets-financial-commitments-data-center-interconnection-governor-pauses-permit; PUCT Interchange Project 58481: https://interchange.puc.texas.gov/search/filings/?ControlNumber=58481
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Ontario's Data Centre Playbook: New rules for a new era of electricity demand - Dentons</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-17-other-ontario-s-data-centre-playbook-new-r</link>
+      <guid isPermaLink="false">evt-2026-09-17-other-ontario-s-data-centre-playbook-new-r</guid>
+      <pubDate>Thu, 17 Sep 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Secondary news coverage outlines Ontario's Data Centre Playbook and the introduction of new rules governing electricity demand for data centres.
+
+Key Takeaways:
+- Covers Ontario's Data Centre Playbook and new rules for electricity demand.
+- Reported by Dentons as news coverage regarding Canadian energy regulatory developments.
+
+Why It Matters: The commentary highlights Ontario's evolving policy framework for data centre electricity demand, while the specific operational and compliance impacts on individual connection applications remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMilwFBVV95cUxNbkI2UGE2ejB6TlhHcG44QnZOSzZBZUsxcXBURGJrakRkQWhjNGFBRDdra2oxOHp0VkdqS0dsaU9qZ091WUFMUnZxakoxOVJLeTZXd1FxNkZBYUx6cHhQWlhFcDJZdWpDaVV3Z0dzYV9DYXVqcU1vSjhGUzhJbFZKUVRmRmdGUnhDWHJ5M0h5UUNaSzhaSTFr?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -737,6 +872,25 @@ Why It Matters: Enforces Europe's strictest binding national PUE, waste-heat, an
 
 Status: Automated summary
 Source (EnEfG § 11 (gesetze-im-internet.de)): https://www.gesetze-im-internet.de/enefg/__11.html
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Alberta’s data centre regulations: guidance on power generation for large load facilities - Osler, Hoskin &amp; Harcourt LLP</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-30-other-alberta-s-data-centre-regulations-gu</link>
+      <guid isPermaLink="false">evt-2026-06-30-other-alberta-s-data-centre-regulations-gu</guid>
+      <pubDate>Tue, 30 Jun 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Osler, Hoskin &amp; Harcourt LLP published news coverage regarding Alberta's data centre regulations and guidance on power generation for large load facilities.
+
+Key Takeaways:
+- Covers Alberta data centre regulations and power generation guidance.
+- Published by Osler, Hoskin &amp; Harcourt LLP.
+
+Why It Matters: The commentary outlines regulatory guidance governing power generation for large load facilities in Alberta, while the long-term impact on data centre deployment timelines remains unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiygFBVV95cUxQbXhKczdwRGhXcmVsRVdGenBfSmtVVGF6Uy1uSi1YRGw0WjNsSVJJR3Juc1hJRThIN180bU9uc3psQTFWWjRuMC16YkZ1LTBNMUxwdk5Cb0dONnZPeHI2ZWxoRFk0VEQ0UzRGVGp6dzZBc3ZuUU5BLU9GMjRlb2M5UUlQV05jMWpkcngxNkExSlh4WWx4eTJ1YnMxZ21ZY2MtOUJxQzFvNHJKSko1OUd1Nk92MG5wX0RjNzlSWmRsNDhXblA5Z29yMWtn?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ca-aeso-large-load-byog</link>
     <description>Alberta AESO Large Load Integration — 1,200 MW Cap, 20 MW Threshold &amp; Bring Your Own Generation (BYOG1)</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 13 Dec 2026 19:11:51 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 03:01:55 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ca-aeso-large-load-byog.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[AESO] Alberta AESO Cuts Large Data Centre Threshold to 20 MW, Freezes Non-Tethered Contracts &amp; Sets BYOG1 Bridging to 0 MW</title>
@@ -24,6 +24,44 @@ Why It Matters: Closes Alberta's 74.9 MW loophole effective immediately, halts n
 
 Status: Automated summary
 Source (AESO Dec 11 Phase 2A (BYOG) Update): https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/large-load-integration-phase-2a-byog-update-and-connection-process-changes/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Alberta approves 920-MW natural-gas power plant for AI data centre - St. Albert Gazette</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-09-other-alberta-approves-920-mw-natural-gas</link>
+      <guid isPermaLink="false">evt-2026-11-09-other-alberta-approves-920-mw-natural-gas</guid>
+      <pubDate>Mon, 09 Nov 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Alberta has approved a 920-megawatt natural-gas power plant dedicated to supplying an artificial intelligence data centre, according to secondary news reporting. The development highlights infrastructure planning for massive computational load requirements within the jurisdiction.
+
+Key Takeaways:
+- Alberta approved a 920-MW natural-gas power plant.
+- The power facility is designated to support an AI data centre.
+
+Why It Matters: The provincial approval of a 920-MW natural-gas generation facility for an AI data centre advanced regional energy infrastructure planning, while the long-term operational and interconnection terms remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiugFBVV95cUxNd0lEc1FKeDRFczc5cHJPXzcwMnNHcC1Za0djS1pVTnJxYTJNNFVJRS14MER5MG0xX2pEb1ZtQ05Hb29vYXdvVGhkcFpncUtISWJsbG1wdmg2aTZodm9yanN3TEdXTkxTd1R1M002NUwyOXV1TXh5NTVUVURCTlNjbkxTczRUeWxSVzdacjBVejFhT1RHREF1SkZQc1hucFdZN0NWR3RxY2FkRzZYc3JYNmlROTkyTzlLeEE?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Alberta’s data centre regulations: guidance on power generation for large load facilities - Osler, Hoskin &amp; Harcourt LLP</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-30-other-alberta-s-data-centre-regulations-gu</link>
+      <guid isPermaLink="false">evt-2026-06-30-other-alberta-s-data-centre-regulations-gu</guid>
+      <pubDate>Tue, 30 Jun 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Osler, Hoskin &amp; Harcourt LLP published news coverage regarding Alberta's data centre regulations and guidance on power generation for large load facilities.
+
+Key Takeaways:
+- Covers Alberta data centre regulations and power generation guidance.
+- Published by Osler, Hoskin &amp; Harcourt LLP.
+
+Why It Matters: The commentary outlines regulatory guidance governing power generation for large load facilities in Alberta, while the long-term impact on data centre deployment timelines remains unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiygFBVV95cUxQbXhKczdwRGhXcmVsRVdGenBfSmtVVGF6Uy1uSi1YRGw0WjNsSVJJR3Juc1hJRThIN180bU9uc3psQTFWWjRuMC16YkZ1LTBNMUxwdk5Cb0dONnZPeHI2ZWxoRFk0VEQ0UzRGVGp6dzZBc3ZuUU5BLU9GMjRlb2M5UUlQV05jMWpkcngxNkExSlh4WWx4eTJ1YnMxZ21ZY2MtOUJxQzFvNHJKSko1OUd1Nk92MG5wX0RjNzlSWmRsNDhXblA5Z29yMWtn?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

@@ -2,11 +2,55 @@
   "schemaVersion": "2.0",
   "events": [
     {
+      "id": "evt-2026-12-13-other-consumer-advocates-go-to-court-over",
+      "docketId": "ferc-er26-3380-pjm-backstop",
+      "title": "Consumer Advocates Go to Court over RBP Proposal",
+      "publishedDate": "2026-12-13",
+      "updatedAt": "2026-12-14",
+      "firstSeen": "2026-12-14T02:59:35Z",
+      "ingestedAt": "2026-12-14T02:59:35Z",
+      "status": "active",
+      "region": "US",
+      "agency": "Other",
+      "jurisdiction": "US",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "high",
+      "summary": "The Maryland Office of People's Counsel, along with ratepayer advocates for D.C. and New Jersey, has filed a suit in the D.C. Circuit challenging FERC's Reliability Backstop Procurement order. This legal action targets the regulatory framework associated with PJM's backstop procurement mechanisms.",
+      "keyTakeaways": [
+        "Ratepayer advocates from Maryland, D.C., and New Jersey filed a lawsuit challenging FERC's Reliability Backstop Procurement order.",
+        "The suit was filed in the D.C. Circuit court."
+      ],
+      "whyItMatters": "Ratepayer advocates initiated a legal challenge in the D.C. Circuit against FERC's Reliability Backstop Procurement order, while the ultimate legal standing and outcome of the court proceeding remain unresolved.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://www.rtoinsider.com/153258-consumer-advocates-go-to-court-over-rbp-proposal/",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://www.rtoinsider.com/153258-consumer-advocates-go-to-court-over-rbp-proposal/",
+          "label": "RTO Insider (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "reliability-backstop",
+        "ferc",
+        "dc-circuit",
+        "ratepayer-advocates"
+      ]
+    },
+    {
       "id": "evt-2026-12-11-other-ercot-batch-zero-audit-clears-180-gw",
       "docketId": "ercot-llwg-pgrr145-batch-zero",
       "title": "ERCOT Batch Zero audit clears 180 GW of large load projects - Blockspace Media",
       "publishedDate": "2026-12-11",
-      "updatedAt": "2026-12-12",
+      "updatedAt": "2026-12-14",
       "firstSeen": "2026-12-12T04:53:57Z",
       "ingestedAt": "2026-12-12T04:53:57Z",
       "status": "corrected",
@@ -30,6 +74,11 @@
         {
           "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNcUVfMzNiTVhLQldWU2dPaUZ6VEZET3VKR0FqRERPeDNGak5RSzZvWlhwMmFucmV6US0zbi1xaVowc25GZ252cklwZHo5LVYyeEZxUkI1VXQzUlFCaTNZVVpHaVFWcmZFeW43aHNLRWVjbjV5bmU2NnYxMHRtODRMNkJqZlZ5RjdaS25LMTNxR3JVQXYyMGc?oc=5",
           "label": "Blockspace Media (via Google News)",
+          "documentId": ""
+        },
+        {
+          "url": "https://www.rtoinsider.com/153249-ercot-releases-batch-zero-verification-audit/",
+          "label": "RTO Insider (secondary)",
           "documentId": ""
         }
       ],
@@ -68,7 +117,7 @@
         "Non-tethered DTS contracts frozen & BYOG1 bridging limit set to 0 MW: tethered campuses cannot draw interim grid power before their paired generation comes online.",
         "BYOG1 opens Wednesday, Jan 6, 2027 for 6 weeks with a 1,250 MW aggregate cap for tethering to Underutilized/Mothballed Generating Units (UGUs/MGUs)."
       ],
-      "whyItMatters": "Closes Alberta's 74.9 MW loophole effective immediately, halts non-tethered large-load DTS execution, and removes pre-generation grid bridging (0 MW) ahead of the Jan 6, 2027 BYOG1 window — leaving tethered generation or the 1,250 MW UGU/MGU pool as the sole near-term path to power.",
+      "whyItMatters": "Closes Alberta's 74.9 MW loophole effective immediately, halts non-tethered large-load DTS execution, and removes pre-generation grid bridging (0 MW) ahead of the Jan 6, 2027 BYOG1 window \u2014 leaving tethered generation or the 1,250 MW UGU/MGU pool as the sole near-term path to power.",
       "bridgeMechanism": "Freezing non-tethered DTS contracts, setting BYOG1 bridging to 0 MW, and mandating first-to-curtail status for >=20 MW campuses directly shifts Alberta AI compute builds toward integrated generation CapEx (or bidding into the 1,250 MW UGU/MGU pool) and increases schedule and availability exposure.",
       "bridgeCounterargument": "Existing Phase 1 contract holders (1,200 MW total: 970 MW Greenlight, 230 MW Keephills) are unaffected, AESO will reconsider bridging limits and additional UGU capacity in future BYOG intakes, and sites pairing dedicated on-site generation can bypass grid supply inadequacy.",
       "sourceName": "AESO Dec 11 Phase 2A (BYOG) Update",
@@ -110,7 +159,7 @@
       ],
       "title": "ERCOT Says 107.3 GW Still Needs Batch Zero Study and Allocation",
       "publishedDate": "2026-12-10",
-      "updatedAt": "2026-12-12",
+      "updatedAt": "2026-12-14",
       "firstSeen": "2026-12-10T00:00:00Z",
       "ingestedAt": "2026-12-10T00:00:00Z",
       "status": "corrected",
@@ -120,15 +169,15 @@
       "crossMarket": true,
       "eventType": "Press Release",
       "impact": "high",
-      "summary": "On Dec 10, 2026, ERCOT published its Data Center State and Community Impact Report and Batch Zero Eligibility Verification & Audit Report (§1.2, Table 1, §2.1). Of 180.1 GW (344 loads) total qualified Batch Zero capacity, 24.5 GW (110 loads) had already reached initial energization under Planning Guide §9.2.1.1(1)(a)-(b), leaving 155.6 GW (234 of 252 loads; 18 disqualified totaling 11.2 GW) qualified in the verification exercise. Within that verified pool, 107.3 GW (136 studied loads) requires further ERCOT study and transmission allocation when study work resumes in January 2027, while ~48.3 GW (98 loads) is non-energized base load.",
+      "summary": "On Dec 10, 2026, ERCOT published its Data Center State and Community Impact Report and Batch Zero Eligibility Verification & Audit Report (\u00a71.2, Table 1, \u00a72.1). Of 180.1 GW (344 loads) total qualified Batch Zero capacity, 24.5 GW (110 loads) had already reached initial energization under Planning Guide \u00a79.2.1.1(1)(a)-(b), leaving 155.6 GW (234 of 252 loads; 18 disqualified totaling 11.2 GW) qualified in the verification exercise. Within that verified pool, 107.3 GW (136 studied loads) requires further ERCOT study and transmission allocation when study work resumes in January 2027, while ~48.3 GW (98 loads) is non-energized base load.",
       "keyTakeaways": [
         "Audit Table 1 population breakdown: 344 total qualified Batch Zero loads (180.1 GW) = 110 already initially energized (24.5 GW) + 234 of 252 verification-qualified (155.6 GW); 18 loads (11.2 GW) disqualified.",
         "Of the verified pool, 136 loads totaling 107.3 GW require further ERCOT Batch Zero study and allocation (study resumes in January 2027), while ~48.3 GW (98 loads) is non-energized base load not requiring further ERCOT study.",
         "ERCOT will present both the Batch Zero Audit and the Data Center State & Community Impact Report (400+ facilities, ~56,000 data points) at the Dec 17, 2026 PUCT open meeting."
       ],
       "whyItMatters": "Of 180.1 GW qualified, 24.5 GW had reached initial energization. Of the remaining 155.6 GW, 107.3 GW requires further study and allocation (study resuming in January 2027), leaving energization dates, upgrade costs, and AI share unresolved.",
-      "bridgeMechanism": "Separating 107.3 GW of studied load from already-energized and base-load capacity narrows the realistic ERCOT interconnection pipeline subject to 2027 transmission allocation and SLLIA upgrade security—informing forward US compute supply expectations.",
-      "bridgeCounterargument": "Batch Zero qualification (including the 107.3 GW studied-load pool) does not guarantee energization: projects still face SLLIA upgrade-cost security under 16 TAC §25.194, physical build timelines, and commercial contracting, and the pool mixes AI data centers with crypto mining and other large loads.",
+      "bridgeMechanism": "Separating 107.3 GW of studied load from already-energized and base-load capacity narrows the realistic ERCOT interconnection pipeline subject to 2027 transmission allocation and SLLIA upgrade security\u2014informing forward US compute supply expectations.",
+      "bridgeCounterargument": "Batch Zero qualification (including the 107.3 GW studied-load pool) does not guarantee energization: projects still face SLLIA upgrade-cost security under 16 TAC \u00a725.194, physical build timelines, and commercial contracting, and the pool mixes AI data centers with crypto mining and other large loads.",
       "sourceName": "ERCOT Batch Zero Audit Report (Table 1)",
       "sourceUrl": "https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf#page=7",
       "documentId": "",
@@ -136,7 +185,7 @@
       "sources": [
         {
           "url": "https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf#page=7",
-          "label": "ERCOT Batch Zero Verification & Audit Report, §1.2 & Table 1 (Dec 10, 2026)",
+          "label": "ERCOT Batch Zero Verification & Audit Report, \u00a71.2 & Table 1 (Dec 10, 2026)",
           "documentId": ""
         },
         {
@@ -147,6 +196,11 @@
         {
           "url": "https://www.utilitydive.com/news/most-data-centers-planned-texas-no-end-use-customer-under-contract-ercot/877057/",
           "label": "Utility Dive (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNWFg5YVYwUWpndlU3RVUzUTlWellxYUZlYmRtNVlFejRhVEZ6dWMtV2E4TFVPdTM0NmkxWUtnQTZjbG9PZk1DWVQyeWhXcXluWWgwb1pXamlvQmh2TG9OVG02eEVuN3Z1VUdsRDlZTEpRbVo0SWVSUVRNTlh6T0paS0ZDWnJmQUJpZERucGtVVDkwbjdWS1p5MQ?oc=5",
+          "label": "News (secondary)",
           "documentId": ""
         }
       ],
@@ -252,6 +306,50 @@
         "base-residual-auction"
       ],
       "region": "US"
+    },
+    {
+      "id": "evt-2026-12-07-other-higher-hydro-qu-bec-rates-would-dest",
+      "docketId": "ca-hq-regie-tarif-cd-data-centres",
+      "title": "Higher Hydro-Qu\u00e9bec rates would \u2018destroy\u2019 data centre sector, tribunal told - BNN Bloomberg",
+      "publishedDate": "2026-12-07",
+      "updatedAt": "2026-12-14",
+      "firstSeen": "2026-12-14T02:59:35Z",
+      "ingestedAt": "2026-12-14T02:59:35Z",
+      "status": "active",
+      "region": "CA",
+      "agency": "Other",
+      "jurisdiction": "Canada",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "medium",
+      "summary": "A tribunal was told that higher Hydro-Qu\u00e9bec rates would destroy the data centre sector, according to secondary news coverage. The proceeding relates to proposed power rates for large data facilities.",
+      "keyTakeaways": [
+        "A tribunal was told that higher Hydro-Qu\u00e9bec rates would destroy the data centre sector.",
+        "The report highlights industry concerns regarding proposed power rates for data facilities."
+      ],
+      "whyItMatters": "The tribunal testimony highlighted industry opposition to proposed electricity rate increases, while the final rate structure and its ultimate impact on data centre operations remain unresolved.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxQX2l5RVVxc1RIQXFTeHlsc08zR041TnFpLWNDbGVMMEVPdm5hQ2I0Y1NCc3dQYmtnQmF0N01lV1NmemxyTDJhZWlvOGMzZG5HcHNXTjduRUtZWFV1Z2l0blp5MW5OUEVUQ3pUYUcxM05IVm85c2djcF9uUnRxZjYwODE3RFhzbUltZDlRUFIxb1BKYVhUdzVBSG5UYXN3ay1TUW5ibWhEOU1PdzgtNlFZT3ZwdnpucjVEVm52UTYzVVZKYjZrLXROUk5WZElrcGVRRzFCcnZLajNSank3ZlFIYnp6bGdEM3hkemc?oc=5",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxQX2l5RVVxc1RIQXFTeHlsc08zR041TnFpLWNDbGVMMEVPdm5hQ2I0Y1NCc3dQYmtnQmF0N01lV1NmemxyTDJhZWlvOGMzZG5HcHNXTjduRUtZWFV1Z2l0blp5MW5OUEVUQ3pUYUcxM05IVm85c2djcF9uUnRxZjYwODE3RFhzbUltZDlRUFIxb1BKYVhUdzVBSG5UYXN3ay1TUW5ibWhEOU1PdzgtNlFZT3ZwdnpucjVEVm52UTYzVVZKYjZrLXROUk5WZElrcGVRRzFCcnZLajNSank3ZlFIYnp6bGdEM3hkemc?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "hydro-quebec",
+        "data-centres",
+        "power-rates",
+        "tribunal"
+      ]
     },
     {
       "id": "evt-2026-12-07-other-ercot-ready-to-energize-batch-zero-l",
@@ -472,7 +570,7 @@
       "summary": "On Nov 25, 2026, Polymarket debuted a compute forward-curve page (polymarket.com/tech/compute) displaying implied curves across Ornn H100, B200, and B300 GPU indexes. Separately, QCX LLC d/b/a Polymarket US self-certified $1.00 binary event contracts (100% collateralized, threshold/range payout on daily Ornn indexes) with the CFTC on Aug 20, 2026 (ptc08202618957) covering H100 SXM, H200, A100 SXM4, RTX 5090, B200, and Token Price Indexes (omitting B300).",
       "keyTakeaways": [
         "QCX filing ptc08202618957 covers $1.00 binary event contracts (100% margin), NOT linear monthly-settled futures like NYMEX (730 GPU-hrs) or ICE (calendar-month hours).",
-        "Enumerated eligible GPU series in the Aug 20 US DCM filing omit B300; Nov 25 B300 curve displays appear on Polymarket's international site (polymarket.com) — verify US DCM (polymarket.us) product scope separately."
+        "Enumerated eligible GPU series in the Aug 20 US DCM filing omit B300; Nov 25 B300 curve displays appear on Polymarket's international site (polymarket.com) \u2014 verify US DCM (polymarket.us) product scope separately."
       ],
       "whyItMatters": "Introduces live implied GPU forward pricing via binary event contracts while distinguishing binary US DCM event certifications from linear futures pending CFTC review at NYMEX and ICE.",
       "sourceName": "QCX US DCM Filing (ptc08202618957)",
@@ -534,7 +632,7 @@
         "Includes related facility connection updates (FAC-001-5 and FAC-002-5) and requests expedited FERC action.",
         "FERC's Federal Register notice (FR Doc. 2026-23672, published Nov 20, 2026) sets a 5:00 p.m. ET Dec 17, 2026 public comment deadline."
       ],
-      "whyItMatters": "If FERC approves the petition, covered AI data centers and computational load operators would become directly subject to federal bulk-power reliability standards—with comments closing 5:00 p.m. ET Dec 17, 2026 and final scope still pending.",
+      "whyItMatters": "If FERC approves the petition, covered AI data centers and computational load operators would become directly subject to federal bulk-power reliability standards\u2014with comments closing 5:00 p.m. ET Dec 17, 2026 and final scope still pending.",
       "bridgeMechanism": "If approved by FERC, proposed bulk-grid reliability standards (CLO-001 to CLO-003) for covered computational loads would raise electrical-design CapEx and compliance timelines, widening cost dispersion between compliant and non-compliant AI campuses.",
       "bridgeCounterargument": "Uniform federal ride-through and modeling rules could reduce utility interconnection friction over time, and major hyperscalers already design many campuses to comparable electrical standards.",
       "sourceName": "Federal Register (FR Doc. 2026-23672)",
@@ -544,7 +642,7 @@
       "sources": [
         {
           "url": "https://www.federalregister.gov/documents/2026/11/20/2026-23672/combined-notice-of-filings-1",
-          "label": "Federal Register — FERC Notice of Filing (RD27-3-000, Nov 20, 2026)",
+          "label": "Federal Register \u2014 FERC Notice of Filing (RD27-3-000, Nov 20, 2026)",
           "documentId": "20261117-5143"
         }
       ],
@@ -633,11 +731,11 @@
       "summary": "On Nov 16, 2026, PJM submitted FPA Section 205 Tariff revisions in Docket No. ER27-531-000 (Accession 20261116-5340; FR Doc. 2026-23765) proposing a Fast Energization Process and new transmission services for large and co-located loads in response to EL26-67 and partial compliance with EL25-49 (also moving to withdraw ER26-1479-002). PJM requested a Mar 16, 2027 effective date for parts; FERC set a Jan 15, 2027 (5:00 p.m. ET) comment deadline.",
       "keyTakeaways": [
         "Keystone filing of PJM's three-docket Nov 16 package (alongside ER27-522 operational requirements and PJM TOs' ER27-520 cost allocation).",
-        "Under FERC's Sep 21 order (196 FERC ¶ 61,214 at P 5), timely Section 205 filings suspend filing respondents' EL26-67 show-cause response obligations while holding EL26-67 in abeyance.",
+        "Under FERC's Sep 21 order (196 FERC \u00b6 61,214 at P 5), timely Section 205 filings suspend filing respondents' EL26-67 show-cause response obligations while holding EL26-67 in abeyance.",
         "Public comments on ER27-531-000 are due Jan 15, 2027 at 5:00 p.m. ET."
       ],
       "whyItMatters": "Shifts PJM's large-load and co-location rulemaking into live Section 205 tariff proposals governing interconnection speed and transmission service across the largest US data-center power market.",
-      "bridgeMechanism": "Fast-energization pathways and flexible or co-located transmission services govern Mid-Atlantic time-to-power—directly affecting regional compute supply elasticity and energization timing risk relative to forward compute hedges.",
+      "bridgeMechanism": "Fast-energization pathways and flexible or co-located transmission services govern Mid-Atlantic time-to-power\u2014directly affecting regional compute supply elasticity and energization timing risk relative to forward compute hedges.",
       "bridgeCounterargument": "Faster energization tiers may require curtailment or behind-the-meter generation commitments that trade lower timing risk for higher operational availability risk.",
       "sourceName": "Federal Register (FR Doc. 2026-23765)",
       "sourceUrl": "https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1",
@@ -724,6 +822,50 @@
       "region": "US"
     },
     {
+      "id": "evt-2026-11-09-other-alberta-approves-920-mw-natural-gas",
+      "docketId": "ca-aeso-large-load-byog",
+      "title": "Alberta approves 920-MW natural-gas power plant for AI data centre - St. Albert Gazette",
+      "publishedDate": "2026-11-09",
+      "updatedAt": "2026-12-14",
+      "firstSeen": "2026-12-14T02:59:35Z",
+      "ingestedAt": "2026-12-14T02:59:35Z",
+      "status": "active",
+      "region": "CA",
+      "agency": "Other",
+      "jurisdiction": "Canada",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "medium",
+      "summary": "Alberta has approved a 920-megawatt natural-gas power plant dedicated to supplying an artificial intelligence data centre, according to secondary news reporting. The development highlights infrastructure planning for massive computational load requirements within the jurisdiction.",
+      "keyTakeaways": [
+        "Alberta approved a 920-MW natural-gas power plant.",
+        "The power facility is designated to support an AI data centre."
+      ],
+      "whyItMatters": "The provincial approval of a 920-MW natural-gas generation facility for an AI data centre advanced regional energy infrastructure planning, while the long-term operational and interconnection terms remain unresolved.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNd0lEc1FKeDRFczc5cHJPXzcwMnNHcC1Za0djS1pVTnJxYTJNNFVJRS14MER5MG0xX2pEb1ZtQ05Hb29vYXdvVGhkcFpncUtISWJsbG1wdmg2aTZodm9yanN3TEdXTkxTd1R1M002NUwyOXV1TXh5NTVUVURCTlNjbkxTczRUeWxSVzdacjBVejFhT1RHREF1SkZQc1hucFdZN0NWR3RxY2FkRzZYc3JYNmlROTkyTzlLeEE?oc=5",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNd0lEc1FKeDRFczc5cHJPXzcwMnNHcC1Za0djS1pVTnJxYTJNNFVJRS14MER5MG0xX2pEb1ZtQ05Hb29vYXdvVGhkcFpncUtISWJsbG1wdmg2aTZodm9yanN3TEdXTkxTd1R1M002NUwyOXV1TXh5NTVUVURCTlNjbkxTczRUeWxSVzdacjBVejFhT1RHREF1SkZQc1hucFdZN0NWR3RxY2FkRzZYc3JYNmlROTkyTzlLeEE?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "alberta",
+        "natural-gas-plant",
+        "ai-data-centre",
+        "power-generation"
+      ]
+    },
+    {
       "id": "evt-2026-11-04-nymex-gpu-futures-review-extended",
       "docketId": "cftc-nymex-silicon-data-gpu-futures",
       "title": "NYMEX Agrees to Extend CFTC Review of GPU Futures to Jan 8, 2027",
@@ -743,7 +885,7 @@
         "Voluntary extension runs through Jan 8, 2027, ending earlier if a comparable contract is self-certified, approved, or listed elsewhere.",
         "Follows CFTC's Sep 21, 2026 letter issuing a 45-day extension to Nov 9 for novel or complex issues."
       ],
-      "whyItMatters": "Sets Jan 8, 2027 as the CFTC Regulation 40.3 review deadline for NYMEX's proposed GPU rental index futures—subject to early termination if a comparable contract is listed elsewhere.",
+      "whyItMatters": "Sets Jan 8, 2027 as the CFTC Regulation 40.3 review deadline for NYMEX's proposed GPU rental index futures\u2014subject to early termination if a comparable contract is listed elsewhere.",
       "bridgeMechanism": "Regulated linear GPU rental futures (730 GPU-hours) would let lenders, neoclouds, and hyperscalers transfer GPU rental-price risk alongside multi-year utility minimum-demand floors.",
       "bridgeCounterargument": "Listing approval leaves residual post-hedge risks untested: price basis risk vs. bespoke cluster leases, volume/utilization mismatches, and variation-margin liquidity risk if margin calls arrive before operating cash flows.",
       "sourceName": "CFTC Voluntary Extension Letter",
@@ -945,13 +1087,13 @@
       "summary": "On Oct 14, 2026, the Virginia SCC Division of Public Utility Regulation accepted Dominion Energy Virginia's Oct 5 compliance tariff sheets (effective Jan 1, 2027) establishing Rate Schedule GS-5 (>=25 MW demand and >=75% load factor, with narrow manufacturing/industrial opt-outs) and broader Section XXVII Special Terms for all >=25 MW High Load Customers across eight schedules. Section XXVII.D mandates $1.5 million per MVA of contracted capacity in collateral for new or incremental ESAs signed on or after Jan 1, 2027, with a 70% exemption for customers maintaining BBB-/Baa3 credit ratings, a qualifying Parental Guaranty, or >10x liquidity, alongside a Material Adverse Change replacement trigger and nominal remaining-minimums exit fees.",
       "keyTakeaways": [
         "Section XXVII.D requires $1.5M/MVA collateral ($150M per 100 MVA; $750M per 500 MVA) via Parental Guaranty, A-/A3 bank LOC, AM Best Excellent/Superior surety bond, or cash, releasing 1/14 annually over the 14-year term.",
-        "70% collateral exemption ($450k/MVA) applies to BBB-/Baa3 credit, qualifying Parental Guaranty, or >10x quarterly-certified liquidity — directly separating investment-grade hyperscalers from non-investment-grade neoclouds.",
+        "70% collateral exemption ($450k/MVA) applies to BBB-/Baa3 credit, qualifying Parental Guaranty, or >10x quarterly-certified liquidity \u2014 directly separating investment-grade hyperscalers from non-investment-grade neoclouds.",
         "Section XXVII.D.4 lets Dominion demand alternative full collateral after a Material Adverse Change (including a credit downgrade), with disconnection under XXVII.D.5 and nominal remaining-minimums exit fees under XXVII.E.4."
       ],
       "whyItMatters": "Imposes a credit-differentiated $1.5M/MVA collateral regime ($450k/MVA if the utility customer qualifies for the 70% exemption via BBB-/Baa3 rating, ultimate-parent/affiliate Parental Guaranty, or >10x liquidity) plus MAC triggers in Dominion territory starting Jan 1, 2027, leaving actual exposure dependent on ESA obligor and credit support.",
-      "bridgeMechanism": "Section XXVII.D differentiates utility collateral ($450k/MVA vs. $1.5M/MVA) by customer credit, qualifying parental/affiliate guaranty, or liquidity—widening financing gaps for non-exempt independent GPU operators and creating replacement-collateral risk under a MAC downgrade even if rental prices are stable.",
+      "bridgeMechanism": "Section XXVII.D differentiates utility collateral ($450k/MVA vs. $1.5M/MVA) by customer credit, qualifying parental/affiliate guaranty, or liquidity\u2014widening financing gaps for non-exempt independent GPU operators and creating replacement-collateral risk under a MAC downgrade even if rental prices are stable.",
       "bridgeCounterargument": "Collateral need not be cash (Parental Guaranty, A-/A3 LOC, or surety bond) and steps down 1/14 per year; an unaffiliated investment-grade tenant does not automatically qualify the utility customer for the 70% exemption unless the ESA obligor or an eligible parent/affiliate meets Section XXVII.D.",
-      "sourceName": "VA SCC Tariff — Sec. XXVII Collateral (PDF p. 4)",
+      "sourceName": "VA SCC Tariff \u2014 Sec. XXVII Collateral (PDF p. 4)",
       "sourceUrl": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4",
       "documentId": "261030057",
       "evidenceDepth": "full_document",
@@ -964,12 +1106,12 @@
       "sources": [
         {
           "url": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4",
-          "label": "Dominion Accepted Tariff Filing — Section XXVII Collateral (PDF p. 4, Oct 14, 2026)",
+          "label": "Dominion Accepted Tariff Filing \u2014 Section XXVII Collateral (PDF p. 4, Oct 14, 2026)",
           "documentId": "261030057"
         },
         {
           "url": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=164",
-          "label": "Dominion Accepted Tariff Filing — Rate Schedule GS-5 (PDF p. 164, Oct 14, 2026)",
+          "label": "Dominion Accepted Tariff Filing \u2014 Rate Schedule GS-5 (PDF p. 164, Oct 14, 2026)",
           "documentId": "261030057"
         }
       ],
@@ -985,6 +1127,50 @@
         "large-load-tariff"
       ],
       "region": "US"
+    },
+    {
+      "id": "evt-2026-10-09-other-european-commission-advances-data-ce",
+      "docketId": "eu-ec-data-centre-rating-mps",
+      "title": "European Commission Advances Data Center Sustainability Ratings And Consults On Minimum Performance Standards - Legal 500",
+      "publishedDate": "2026-10-09",
+      "updatedAt": "2026-12-14",
+      "firstSeen": "2026-12-14T02:59:35Z",
+      "ingestedAt": "2026-12-14T02:59:35Z",
+      "status": "active",
+      "region": "EU",
+      "agency": "Other",
+      "jurisdiction": "European Union",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "medium",
+      "summary": "The European Commission has advanced data center sustainability ratings and is consulting on minimum performance standards as covered in legal and regulatory reports.",
+      "keyTakeaways": [
+        "The European Commission advanced data center sustainability ratings.",
+        "The commission is consulting on minimum performance standards for data centers."
+      ],
+      "whyItMatters": "Sustainability ratings and performance standards advanced for data centers while final compliance obligations and threshold implementations remain under consultation.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMihAJBVV95cUxNbF9ncnRWU0dDd1BMTjZ2TU9STFctSmJRZnEwMW93VGFPcUJleTRxVkZRSFRjMkdQRHUzN20ycy1aUkwyV1E3TDJ3SkVieEU2Z0tjUUFSSlh3QmNvbDdMTUh3d0dQQkJwekZqdnhpZVVDZl9vYm1HbkxxU0t3RGxMbFNNOG9DS0dVekZIdXNjSEo2QmF2dVMzbUl4YUNtZ1VoOVhRLUNOOHpDbzJPVGs3RDYyRUJ6VERmUzQxb2NmM0FreEswNi1yTjBCdXVldmxjNzd0UnNITkh5MDVINGI5NC1TRUZia3FIY3l4QTl3c1BsaEkzSVRCQTdQbFJDTUx0T3I3dw?oc=5",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMihAJBVV95cUxNbF9ncnRWU0dDd1BMTjZ2TU9STFctSmJRZnEwMW93VGFPcUJleTRxVkZRSFRjMkdQRHUzN20ycy1aUkwyV1E3TDJ3SkVieEU2Z0tjUUFSSlh3QmNvbDdMTUh3d0dQQkJwekZqdnhpZVVDZl9vYm1HbkxxU0t3RGxMbFNNOG9DS0dVekZIdXNjSEo2QmF2dVMzbUl4YUNtZ1VoOVhRLUNOOHpDbzJPVGs3RDYyRUJ6VERmUzQxb2NmM0FreEswNi1yTjBCdXVldmxjNzd0UnNITkh5MDVINGI5NC1TRUZia3FIY3l4QTl3c1BsaEkzSVRCQTdQbFJDTUx0T3I3dw?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "european-commission",
+        "data-center",
+        "sustainability",
+        "performance-standards"
+      ]
     },
     {
       "id": "evt-2026-10-09-ferc-er26-3515-pjm-iras-registry",
@@ -1028,6 +1214,95 @@
         "er26-3515"
       ],
       "region": "US"
+    },
+    {
+      "id": "evt-2026-10-01-other-hydro-qu-bec-wants-to-double-data-ce",
+      "docketId": "ca-hq-regie-tarif-cd-data-centres",
+      "title": "Hydro-Qu\u00e9bec wants to double data centre costs, Google and others prepare rebuttal - CBC",
+      "publishedDate": "2026-10-01",
+      "updatedAt": "2026-12-14",
+      "firstSeen": "2026-12-14T02:59:35Z",
+      "ingestedAt": "2026-12-14T02:59:35Z",
+      "status": "active",
+      "region": "CA",
+      "agency": "Other",
+      "jurisdiction": "Canada",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "medium",
+      "summary": "Hydro-Qu\u00e9bec is seeking to double electricity costs for data centres, prompting Google and other industry participants to prepare rebuttals.",
+      "keyTakeaways": [
+        "Hydro-Qu\u00e9bec is pursuing proposals to double data centre electricity costs.",
+        "Google and other affected industry stakeholders are preparing rebuttals to the proposed cost increases."
+      ],
+      "whyItMatters": "The proposed utility rate structure for large data centres advanced while the final approved rates and their ultimate impact on facility operating costs remain unresolved.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQLXcwX3VjV0t2LWR2cFhERldZXzJsTGxaZmUwenhSd1VlWmpRMkhXY1dIN2tPYkE2dFZuaG03TlA1X2x6Q0d3XzlNWEdkejNSMWxONUYwWFFNRW45REliaDZoUWJCSEZkODU3RVhsaDI5VnpZcnhtQTFPTFptMGZDNHkwVkdaUURzdzRLTU56R3pfX3RNVmc?oc=5",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQLXcwX3VjV0t2LWR2cFhERldZXzJsTGxaZmUwenhSd1VlWmpRMkhXY1dIN2tPYkE2dFZuaG03TlA1X2x6Q0d3XzlNWEdkejNSMWxONUYwWFFNRW45REliaDZoUWJCSEZkODU3RVhsaDI5VnpZcnhtQTFPTFptMGZDNHkwVkdaUURzdzRLTU56R3pfX3RNVmc?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "hydro-quebec",
+        "data-centres",
+        "electricity-rates",
+        "utilities"
+      ]
+    },
+    {
+      "id": "evt-2026-10-01-other-european-commission-advances-data-ce",
+      "docketId": "eu-ec-data-centre-rating-mps",
+      "title": "European Commission Advances Data Center Sustainability Ratings and Consults on Minimum Performance Standards - JD Supra",
+      "publishedDate": "2026-10-01",
+      "updatedAt": "2026-12-14",
+      "firstSeen": "2026-12-14T02:59:35Z",
+      "ingestedAt": "2026-12-14T02:59:35Z",
+      "status": "active",
+      "region": "EU",
+      "agency": "Other",
+      "jurisdiction": "European Union",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "medium",
+      "summary": "The European Commission has advanced data center sustainability ratings and is consulting on minimum performance standards. The news highlights ongoing regulatory developments regarding energy efficiency and operational standards for European data centers.",
+      "keyTakeaways": [
+        "The European Commission advanced data center sustainability ratings.",
+        "Consultations are being conducted on minimum performance standards for data centers."
+      ],
+      "whyItMatters": "Sustainability ratings and performance standards advanced for data centers while final compliance obligations and threshold implementations remain under consultation.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOX0h6bThvaWo0UUhxVXBkbGVyY05DQkFjVldkSkVkSjY0WndMMTRGLWRwZG5HZUM4UFFzNDdHcllUU0hQeEx6MXJWWG5wc25BNVV1TFM4WmtrVEpKWHA0MDZ3blJKUXhIbmoyb3N3empOWmdWRzNlTlE3LXB3ajBSeUFn?oc=5",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOX0h6bThvaWo0UUhxVXBkbGVyY05DQkFjVldkSkVkSjY0WndMMTRGLWRwZG5HZUM4UFFzNDdHcllUU0hQeEx6MXJWWG5wc25BNVV1TFM4WmtrVEpKWHA0MDZ3blJKUXhIbmoyb3N3empOWmdWRzNlTlE3LXB3ajBSeUFn?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "european-commission",
+        "data-centres",
+        "sustainability",
+        "performance-standards",
+        "energy-efficiency"
+      ]
     },
     {
       "id": "evt-2026-09-29-ice-ornn-compute-futures-notice",
@@ -1173,7 +1448,7 @@
       "crossMarket": false,
       "eventType": "Commission Order",
       "impact": "medium",
-      "summary": "On Sep 21, 2026, FERC issued order EL26-67-001 (196 FERC ¶ 61,214) dismissing rehearing on the PJM large-load show cause order and reciting the Aug 14 abeyance terms: responses due Nov 16 and answers Dec 16, EXCEPT that timely Nov 16 FPA §205 filings suspend filing respondents' show-cause response obligation while holding EL26-67 in abeyance (triggered Nov 16 via ER27-531, ER27-522, and ER27-520).",
+      "summary": "On Sep 21, 2026, FERC issued order EL26-67-001 (196 FERC \u00b6 61,214) dismissing rehearing on the PJM large-load show cause order and reciting the Aug 14 abeyance terms: responses due Nov 16 and answers Dec 16, EXCEPT that timely Nov 16 FPA \u00a7205 filings suspend filing respondents' show-cause response obligation while holding EL26-67 in abeyance (triggered Nov 16 via ER27-531, ER27-522, and ER27-520).",
       "keyTakeaways": [
         "Dismissed rehearing requests as premature because the Jun 18 show cause order made only preliminary findings.",
         "Confirmed that timely Nov 16 Section 205 filings suspend filing respondents' EL26-67 response obligations while holding the show-cause proceeding in abeyance."
@@ -1229,7 +1504,7 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "status": "active",
-      "sourceName": "EC DG Energy — Data Centres",
+      "sourceName": "EC DG Energy \u2014 Data Centres",
       "sourceUrl": "https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-targets-directive-and-rules/energy-efficiency-directive/energy-performance-data-centres_en",
       "documentId": "",
       "tags": [
@@ -1239,12 +1514,20 @@
         "rating-scheme",
         "minimum-performance-standards",
         "cross-market"
-      ]
+      ],
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxObkhNWXoyU2JQOFZudW9ITmJ4NUx0OTZHQW93bEhUZ1lXS01UcXhObjhiWVdva1BoN01IWERfZm1nNkRvZkgta3djdlYtQThxZGpnUElpT2N4TFA5Slh4ZjBpQmlEOWdxdDJhN1h6ZkpNdXhPVDRCaW1RWVJvYjlyZVJEN184N0RoZ2hVZGZGYmMyZnNqOTVDTzc3MnpQOC1zQ0g2cm9NanJmYzgtb3A1VmNqRUZKWUQxVEx2TWdubVkxVGs?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "updatedAt": "2026-12-14"
     },
     {
       "id": "evt-2026-09-18-puct-58481-sb6-final-rule",
       "docketId": "puct-58481-ercot-large-load-sb6",
-      "title": "PUCT Adopts Final Large-Load Financial Security & SLLIA Rules (Project 58481 / 16 TAC §25.194)",
+      "title": "PUCT Adopts Final Large-Load Financial Security & SLLIA Rules (Project 58481 / 16 TAC \u00a725.194)",
       "publishedDate": "2026-09-18",
       "updatedAt": "2026-12-12",
       "firstSeen": "2026-12-10T00:00:00Z",
@@ -1256,24 +1539,24 @@
       "crossMarket": true,
       "eventType": "Final Rule",
       "impact": "high",
-      "summary": "The PUCT adopted final SB 6 large-load interconnection rules (16 TAC §25.194, published Oct 2, 2026) for ERCOT loads >=75 MW. The intermediate agreement requires a $100,000 flat study fee and $50,000/MW of requested peak demand in security; at SLLIA execution, required security rises to the greater of $50,000/MW of contracted peak demand or allocated system upgrade costs (plus potential §25.193 minimum-billing security), alongside 100% non-refundable cash CIAC for direct interconnection costs, 20% withdrawal/24-month non-utilization deductions, staged 20% returns, and forfeiture for SLLIA non-compliance.",
+      "summary": "The PUCT adopted final SB 6 large-load interconnection rules (16 TAC \u00a725.194, published Oct 2, 2026) for ERCOT loads >=75 MW. The intermediate agreement requires a $100,000 flat study fee and $50,000/MW of requested peak demand in security; at SLLIA execution, required security rises to the greater of $50,000/MW of contracted peak demand or allocated system upgrade costs (plus potential \u00a725.193 minimum-billing security), alongside 100% non-refundable cash CIAC for direct interconnection costs, 20% withdrawal/24-month non-utilization deductions, staged 20% returns, and forfeiture for SLLIA non-compliance.",
       "keyTakeaways": [
-        "Intermediate agreement sets a $100,000 study fee and $50,000/MW security, but SLLIA execution requires max($50,000/MW, allocated system upgrade costs) — which can multiply security several-fold on upgrade-heavy sites.",
-        "Direct interconnection costs must be paid 100% in non-refundable cash CIAC, and additional financial security may be required for §25.193 minimum billing demand.",
+        "Intermediate agreement sets a $100,000 study fee and $50,000/MW security, but SLLIA execution requires max($50,000/MW, allocated system upgrade costs) \u2014 which can multiply security several-fold on upgrade-heavy sites.",
+        "Direct interconnection costs must be paid 100% in non-refundable cash CIAC, and additional financial security may be required for \u00a725.193 minimum billing demand.",
         "Withdrawal or a 24-month phased energization miss draws down incurred/non-cancelable costs plus a 20% security deduction; energizing returns 20% upfront and 20% ratably per milestone."
       ],
       "whyItMatters": "Ties ERCOT large-load SLLIA security to the greater of $50,000/MW or site-specific allocated system upgrade costs (plus 100% cash CIAC and 20% withdrawal/delay deductions), leaving project capital obligations highly dependent on Batch Zero upgrade allocations.",
-      "bridgeMechanism": "Linking SLLIA security to allocated system upgrade costs rather than just $50k/MW can push site-specific collateral far above baseline levels—raising project-finance capital requirements and penalizing delayed or abandoned Texas AI campuses via 20% deductions and potential forfeiture.",
+      "bridgeMechanism": "Linking SLLIA security to allocated system upgrade costs rather than just $50k/MW can push site-specific collateral far above baseline levels\u2014raising project-finance capital requirements and penalizing delayed or abandoned Texas AI campuses via 20% deductions and potential forfeiture.",
       "bridgeCounterargument": "While the $50k/MW intermediate floor is modest relative to hyperscale CapEx (~$10M+/MW), allocated upgrade obligations vary dramatically by substation; investment-grade guaranties (BBB-/Baa3) and staged 20% returns upon energization mitigate cash drag for well-capitalized sponsors.",
-      "sourceName": "Texas Register (16 TAC §25.194)",
+      "sourceName": "Texas Register (16 TAC \u00a725.194)",
       "sourceUrl": "https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html#66",
-      "documentId": "16 TAC §25.194",
+      "documentId": "16 TAC \u00a725.194",
       "evidenceDepth": "full_document",
       "sources": [
         {
           "url": "https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html#66",
-          "label": "Texas Register Adopted Rules (Oct 2, 2026 — 16 TAC §25.194)",
-          "documentId": "16 TAC §25.194"
+          "label": "Texas Register Adopted Rules (Oct 2, 2026 \u2014 16 TAC \u00a725.194)",
+          "documentId": "16 TAC \u00a725.194"
         },
         {
           "url": "https://www.whitecase.com/insight-alert/puct-sets-financial-commitments-data-center-interconnection-governor-pauses-permit",
@@ -1297,6 +1580,50 @@
         "sb6"
       ],
       "region": "US"
+    },
+    {
+      "id": "evt-2026-09-17-other-ontario-s-data-centre-playbook-new-r",
+      "docketId": "ca-ontario-data-centre-playbook-50mw",
+      "title": "Ontario's Data Centre Playbook: New rules for a new era of electricity demand - Dentons",
+      "publishedDate": "2026-09-17",
+      "updatedAt": "2026-12-14",
+      "firstSeen": "2026-12-14T02:59:35Z",
+      "ingestedAt": "2026-12-14T02:59:35Z",
+      "status": "active",
+      "region": "CA",
+      "agency": "Other",
+      "jurisdiction": "Canada",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "medium",
+      "summary": "Secondary news coverage outlines Ontario's Data Centre Playbook and the introduction of new rules governing electricity demand for data centres.",
+      "keyTakeaways": [
+        "Covers Ontario's Data Centre Playbook and new rules for electricity demand.",
+        "Reported by Dentons as news coverage regarding Canadian energy regulatory developments."
+      ],
+      "whyItMatters": "The commentary highlights Ontario's evolving policy framework for data centre electricity demand, while the specific operational and compliance impacts on individual connection applications remain unresolved.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNbkI2UGE2ejB6TlhHcG44QnZOSzZBZUsxcXBURGJrakRkQWhjNGFBRDdra2oxOHp0VkdqS0dsaU9qZ091WUFMUnZxakoxOVJLeTZXd1FxNkZBYUx6cHhQWlhFcDJZdWpDaVV3Z0dzYV9DYXVqcU1vSjhGUzhJbFZKUVRmRmdGUnhDWHJ5M0h5UUNaSzhaSTFr?oc=5",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNbkI2UGE2ejB6TlhHcG44QnZOSzZBZUsxcXBURGJrakRkQWhjNGFBRDdra2oxOHp0VkdqS0dsaU9qZ091WUFMUnZxakoxOVJLeTZXd1FxNkZBYUx6cHhQWlhFcDJZdWpDaVV3Z0dzYV9DYXVqcU1vSjhGUzhJbFZKUVRmRmdGUnhDWHJ5M0h5UUNaSzhaSTFr?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "ontario",
+        "data-centre",
+        "electricity-demand",
+        "canada"
+      ]
     },
     {
       "id": "evt-2026-09-03-nodal-compute-desk-futures",
@@ -1608,7 +1935,7 @@
       "secondaryDocketIds": [
         "uk-ofgem-neso-tmo4-connections-reform"
       ],
-      "title": "Ofgem Consults on £237.5k-£712.5k/MW Data Centre Commitment Fee & Queue Milestones (Curate)",
+      "title": "Ofgem Consults on \u00a3237.5k-\u00a3712.5k/MW Data Centre Commitment Fee & Queue Milestones (Curate)",
       "publishedDate": "2026-07-29",
       "updatedAt": "2026-12-13",
       "firstSeen": "2026-12-13T16:00:00Z",
@@ -1621,14 +1948,14 @@
       "crossMarket": true,
       "eventType": "Consultation",
       "impact": "high",
-      "summary": "On Jul 29, 2026, Ofgem published its 87-page Curate consultation proposing two binding reforms for Great Britain's electricity demand queue (after contracted demand jumped from 41 GW in Nov 2024 to 125 GW in Jun 2025, including ~73 GW of data centres vs. 45 GW GB peak demand). First, Option 1A proposes a Data Centre Commitment Fee (DCCF) of 2.5%-7.5% of a £9.5M/MW benchmark (£237,500-£712,500/MW, or £23.8M-£71.3M for 100 MW) for >=40 MW sites (transmission or distribution triggering a TEA), 100% secured from Gate 2 acceptance via CUSC Section 15 instruments (bank LOC, cash, or qualified parent bond) and forfeited upon termination or capacity reduction. Second, >=10 MW sites face new queue milestones (M0.5.Dc, M2.Dc, M6.Dc) requiring technical design certification, BBB-/Baa3 financial capability or credit support, and a binding >=20% / 1-year compute offtaker contract on the lease/sale pathway.",
+      "summary": "On Jul 29, 2026, Ofgem published its 87-page Curate consultation proposing two binding reforms for Great Britain's electricity demand queue (after contracted demand jumped from 41 GW in Nov 2024 to 125 GW in Jun 2025, including ~73 GW of data centres vs. 45 GW GB peak demand). First, Option 1A proposes a Data Centre Commitment Fee (DCCF) of 2.5%-7.5% of a \u00a39.5M/MW benchmark (\u00a3237,500-\u00a3712,500/MW, or \u00a323.8M-\u00a371.3M for 100 MW) for >=40 MW sites (transmission or distribution triggering a TEA), 100% secured from Gate 2 acceptance via CUSC Section 15 instruments (bank LOC, cash, or qualified parent bond) and forfeited upon termination or capacity reduction. Second, >=10 MW sites face new queue milestones (M0.5.Dc, M2.Dc, M6.Dc) requiring technical design certification, BBB-/Baa3 financial capability or credit support, and a binding >=20% / 1-year compute offtaker contract on the lease/sale pathway.",
       "keyTakeaways": [
-        "DCCF scale (pp. 6, 24-29): £237.5k-£712.5k/MW (2.5%-7.5% of £9.5M/MW capex benchmark) — explicitly benchmarked by Ofgem (p. 27) against Texas ($50k/MW), Georgia ($70k/MW), and Spain (€40k/MW) — with 20-170 bps unlevered IRR drag if posted in cash.",
+        "DCCF scale (pp. 6, 24-29): \u00a3237.5k-\u00a3712.5k/MW (2.5%-7.5% of \u00a39.5M/MW capex benchmark) \u2014 explicitly benchmarked by Ofgem (p. 27) against Texas ($50k/MW), Georgia ($70k/MW), and Spain (\u20ac40k/MW) \u2014 with 20-170 bps unlevered IRR drag if posted in cash.",
         "Queue milestones >=10 MW (pp. 47-66): M0.5.Dc (6 mo: pathway & MoU/HoT), M2.Dc (long-lead switchgear/transformers), and M6.Dc (EN 50600/TIA-942/Uptime TCDD certification, BBB-/Baa3 rating or credit support, plus >=20% / 1-yr binding compute offtake contract for Lease/Sale).",
         "Runs alongside CUSC modification CMP417 (recommended unanimously by the CUSC Panel in Jul 2026 to align demand securities with generation User Commitment Methodology)."
       ],
-      "whyItMatters": "Proposes the highest per-MW upfront grid commitment fee tracked in the US or UK (£23.8M-£71.3M per 100 MW, forfeited on exit) alongside binding compute-offtaker and investment-grade credit milestones; final fee percentage and grandfathering rules await Ofgem's decision.",
-      "bridgeMechanism": "If adopted at 2.5%-7.5% of £9.5M/MW alongside M6.Dc's >=20% binding compute offtaker and BBB-/Baa3 credit-support gates, UK developers without balance-sheet guarantors or pre-signed anchor compute leases face materially higher LOC/capital costs and queue-ejection risk — closely mirroring Texas 16 TAC §25.194 and Virginia Section XXVII collateral regimes.",
+      "whyItMatters": "Proposes the highest per-MW upfront grid commitment fee tracked in the US or UK (\u00a323.8M-\u00a371.3M per 100 MW, forfeited on exit) alongside binding compute-offtaker and investment-grade credit milestones; final fee percentage and grandfathering rules await Ofgem's decision.",
+      "bridgeMechanism": "If adopted at 2.5%-7.5% of \u00a39.5M/MW alongside M6.Dc's >=20% binding compute offtaker and BBB-/Baa3 credit-support gates, UK developers without balance-sheet guarantors or pre-signed anchor compute leases face materially higher LOC/capital costs and queue-ejection risk \u2014 closely mirroring Texas 16 TAC \u00a725.194 and Virginia Section XXVII collateral regimes.",
       "bridgeCounterargument": "Remains a closed consultation awaiting Ofgem's decision; fees are fully returned at energisation and can be satisfied via CUSC Section 15 bank LOCs or qualified parent performance bonds rather than cash (avoiding Ofgem's 20-170 bps cash IRR drag), and Self-operation hyperscalers bypass the M6.Dc third-party offtaker contract requirement.",
       "sourceName": "Ofgem Curate Consultation PDF (p. 6)",
       "sourceUrl": "https://www.ofgem.gov.uk/sites/default/files/2026-07/Proposed-data-centre-connection-reforms-curate-consultation-document.pdf#page=6",
@@ -1769,7 +2096,7 @@
     {
       "id": "evt-2026-07-01-de-enefg-pue-12-new-dcs",
       "docketId": "eu-de-enefg-data-centre-mandates",
-      "title": "Germany EnEfG § 11(2) Takes Effect for New Data Centres: PUE <=1.2 & >=10% Waste-Heat Reuse Ahead of Jan 1, 2027 100% Renewable Mandate",
+      "title": "Germany EnEfG \u00a7 11(2) Takes Effect for New Data Centres: PUE <=1.2 & >=10% Waste-Heat Reuse Ahead of Jan 1, 2027 100% Renewable Mandate",
       "publishedDate": "2026-07-01",
       "firstSeen": "2026-12-13T19:00:00Z",
       "agency": "DE Federal Law",
@@ -1778,15 +2105,15 @@
       "sector": "power",
       "crossMarket": true,
       "bridgeMechanism": "Statutory PUE <=1.2 and 10%-20% waste-heat reuse mandates raise mechanical cooling and district-heating CapEx for new German AI campuses, while the Jan 1, 2027 100% renewable electricity balance mandate adds green-power procurement cost.",
-      "bridgeCounterargument": "EnEfG § 11(3) exempts waste-heat reuse if nearby district heating operators decline a cost-price heat offer within 6 months, and § 11(2) grants a 2-year post-commissioning ramp to achieve annual-average PUE and ERF compliance.",
+      "bridgeCounterargument": "EnEfG \u00a7 11(3) exempts waste-heat reuse if nearby district heating operators decline a cost-price heat offer within 6 months, and \u00a7 11(2) grants a 2-year post-commissioning ramp to achieve annual-average PUE and ERF compliance.",
       "eventType": "Final Rule",
       "impact": "high",
       "relevanceScore": 90,
-      "summary": "On Jul 1, 2026, Germany's Energy Efficiency Act (EnEfG § 11(2)) entered into force for newly commissioned data centres (>=300 kW non-redundant connected load), requiring an annual average PUE <=1.2 and >=10% reused energy (waste heat) per DIN EN 50600-4-6 within two years of commissioning (rising to >=15% for starts from Jul 1, 2027 and >=20% from Jul 1, 2028). Next statutory deadlines include 100% renewable electricity balance for all covered German data centres on Jan 1, 2027 (§ 11(5)), annual registry reporting on Mar 31, 2027 (§ 13(1)), and PUE <=1.5 for existing data centres on Jul 1, 2027 (§ 11(1)).",
+      "summary": "On Jul 1, 2026, Germany's Energy Efficiency Act (EnEfG \u00a7 11(2)) entered into force for newly commissioned data centres (>=300 kW non-redundant connected load), requiring an annual average PUE <=1.2 and >=10% reused energy (waste heat) per DIN EN 50600-4-6 within two years of commissioning (rising to >=15% for starts from Jul 1, 2027 and >=20% from Jul 1, 2028). Next statutory deadlines include 100% renewable electricity balance for all covered German data centres on Jan 1, 2027 (\u00a7 11(5)), annual registry reporting on Mar 31, 2027 (\u00a7 13(1)), and PUE <=1.5 for existing data centres on Jul 1, 2027 (\u00a7 11(1)).",
       "keyTakeaways": [
         "New German data centres starting from Jul 1, 2026 must reach PUE <=1.2 and >=10% waste-heat reuse within 2 years of commissioning (rising to 15% in Jul 2027 and 20% in Jul 2028).",
-        "§ 11(5) mandates 100% renewable electricity balance across all covered German data centres starting Jan 1, 2027 (up from 50% since Jan 1, 2024).",
-        "Existing facilities face PUE <=1.5 from Jul 1, 2027 and <=1.3 from Jul 1, 2030 (§ 11(1)), plus mandatory annual Energy Efficiency Register disclosures by Mar 31 (§ 13(1))."
+        "\u00a7 11(5) mandates 100% renewable electricity balance across all covered German data centres starting Jan 1, 2027 (up from 50% since Jan 1, 2024).",
+        "Existing facilities face PUE <=1.5 from Jul 1, 2027 and <=1.3 from Jul 1, 2030 (\u00a7 11(1)), plus mandatory annual Energy Efficiency Register disclosures by Mar 31 (\u00a7 13(1))."
       ],
       "whyItMatters": "Enforces Europe's strictest binding national PUE, waste-heat, and 100% renewable electricity statutory schedule in Frankfurt/Germany, with three hard 2027 compliance dates beginning Jan 1, 2027.",
       "reviewStatus": "needs_review",
@@ -1794,12 +2121,12 @@
       "verifiedBy": null,
       "verifiedAt": null,
       "status": "active",
-      "sourceName": "EnEfG § 11 (gesetze-im-internet.de)",
+      "sourceName": "EnEfG \u00a7 11 (gesetze-im-internet.de)",
       "sourceUrl": "https://www.gesetze-im-internet.de/enefg/__11.html",
-      "documentId": "EnEfG § 11",
+      "documentId": "EnEfG \u00a7 11",
       "companionLinks": [
         {
-          "label": "EnEfG § 13 Annual Reporting",
+          "label": "EnEfG \u00a7 13 Annual Reporting",
           "url": "https://www.gesetze-im-internet.de/enefg/__13.html"
         }
       ],
@@ -1813,9 +2140,53 @@
       ]
     },
     {
+      "id": "evt-2026-06-30-other-alberta-s-data-centre-regulations-gu",
+      "docketId": "ca-aeso-large-load-byog",
+      "title": "Alberta\u2019s data centre regulations: guidance on power generation for large load facilities - Osler, Hoskin & Harcourt LLP",
+      "publishedDate": "2026-06-30",
+      "updatedAt": "2026-12-14",
+      "firstSeen": "2026-12-14T02:59:35Z",
+      "ingestedAt": "2026-12-14T02:59:35Z",
+      "status": "active",
+      "region": "CA",
+      "agency": "Other",
+      "jurisdiction": "Canada",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "medium",
+      "summary": "Osler, Hoskin & Harcourt LLP published news coverage regarding Alberta's data centre regulations and guidance on power generation for large load facilities.",
+      "keyTakeaways": [
+        "Covers Alberta data centre regulations and power generation guidance.",
+        "Published by Osler, Hoskin & Harcourt LLP."
+      ],
+      "whyItMatters": "The commentary outlines regulatory guidance governing power generation for large load facilities in Alberta, while the long-term impact on data centre deployment timelines remains unresolved.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQbXhKczdwRGhXcmVsRVdGenBfSmtVVGF6Uy1uSi1YRGw0WjNsSVJJR3Juc1hJRThIN180bU9uc3psQTFWWjRuMC16YkZ1LTBNMUxwdk5Cb0dONnZPeHI2ZWxoRFk0VEQ0UzRGVGp6dzZBc3ZuUU5BLU9GMjRlb2M5UUlQV05jMWpkcngxNkExSlh4WWx4eTJ1YnMxZ21ZY2MtOUJxQzFvNHJKSko1OUd1Nk92MG5wX0RjNzlSWmRsNDhXblA5Z29yMWtn?oc=5",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQbXhKczdwRGhXcmVsRVdGenBfSmtVVGF6Uy1uSi1YRGw0WjNsSVJJR3Juc1hJRThIN180bU9uc3psQTFWWjRuMC16YkZ1LTBNMUxwdk5Cb0dONnZPeHI2ZWxoRFk0VEQ0UzRGVGp6dzZBc3ZuUU5BLU9GMjRlb2M5UUlQV05jMWpkcngxNkExSlh4WWx4eTJ1YnMxZ21ZY2MtOUJxQzFvNHJKSko1OUd1Nk92MG5wX0RjNzlSWmRsNDhXblA5Z29yMWtn?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "alberta-power",
+        "data-centre-regulation",
+        "large-load-facilities",
+        "power-generation"
+      ]
+    },
+    {
       "id": "evt-2026-06-18-ferc-six-rto-large-load-show-cause",
       "docketId": "ferc-el26-67-six-rto-large-load-show-cause",
-      "title": "FERC Issues FPA §206 Large-Load Show Cause Orders to All Six RTOs/ISOs (EL26-67 to EL26-72)",
+      "title": "FERC Issues FPA \u00a7206 Large-Load Show Cause Orders to All Six RTOs/ISOs (EL26-67 to EL26-72)",
       "publishedDate": "2026-06-18",
       "updatedAt": "2026-12-10",
       "firstSeen": "2026-12-10T00:00:00Z",
@@ -2096,35 +2467,35 @@
     {
       "id": "evt-2026-02-19-hydro-quebec-tarif-cd-13-cents",
       "docketId": "ca-hq-regie-tarif-cd-data-centres",
-      "title": "Hydro-Québec Proposes ~13¢ CAD/kWh Rate for Large Data Centres (>5 MW) & 19.5¢ CAD/kWh Blockchain Rate",
+      "title": "Hydro-Qu\u00e9bec Proposes ~13\u00a2 CAD/kWh Rate for Large Data Centres (>5 MW) & 19.5\u00a2 CAD/kWh Blockchain Rate",
       "publishedDate": "2026-02-19",
       "updatedAt": "2026-12-13",
       "firstSeen": "2026-12-13T17:00:00Z",
       "ingestedAt": "2026-12-13T17:00:00Z",
       "status": "active",
       "region": "CA",
-      "agency": "Hydro-Québec",
-      "jurisdiction": "Québec (Hydro-Québec / Régie)",
+      "agency": "Hydro-Qu\u00e9bec",
+      "jurisdiction": "Qu\u00e9bec (Hydro-Qu\u00e9bec / R\u00e9gie)",
       "sector": "power",
       "crossMarket": true,
       "eventType": "Proposed Rule",
       "impact": "high",
-      "summary": "On Feb 19, 2026, Hydro-Québec proposed to the Régie de l'énergie — backed by Québec government Orders in Council — a new dedicated electricity rate for data centres exceeding 5 MW averaging 13¢ CAD/kWh (roughly double what existing large-power industrial customers pay), alongside an adjusted 19.5¢ CAD/kWh rate for cryptographic blockchain loads (~115 MW). Nearly 190 MW of Québec's 200 MW existing data-centre peak load would be covered (with a 5-year transitional phase-in for connected incumbents), while all >5 MW new projects remain subject to Québec's allocation selection process as sector demand is projected to climb to ~1,000 MW by 2035.",
+      "summary": "On Feb 19, 2026, Hydro-Qu\u00e9bec proposed to the R\u00e9gie de l'\u00e9nergie \u2014 backed by Qu\u00e9bec government Orders in Council \u2014 a new dedicated electricity rate for data centres exceeding 5 MW averaging 13\u00a2 CAD/kWh (roughly double what existing large-power industrial customers pay), alongside an adjusted 19.5\u00a2 CAD/kWh rate for cryptographic blockchain loads (~115 MW). Nearly 190 MW of Qu\u00e9bec's 200 MW existing data-centre peak load would be covered (with a 5-year transitional phase-in for connected incumbents), while all >5 MW new projects remain subject to Qu\u00e9bec's allocation selection process as sector demand is projected to climb to ~1,000 MW by 2035.",
       "keyTakeaways": [
-        "Proposed >5 MW data-centre rate averages 13¢ CAD/kWh (~2x large-power industrial tariffs), with a 5-year transition for existing connected facilities and 19.5¢ CAD/kWh (3-year transition) for blockchains.",
-        "Applies to ~190 MW of Québec's current ~200 MW data-centre load ahead of projected growth to ~1,000 MW by 2035; >5 MW projects also require provincial selection approval."
+        "Proposed >5 MW data-centre rate averages 13\u00a2 CAD/kWh (~2x large-power industrial tariffs), with a 5-year transition for existing connected facilities and 19.5\u00a2 CAD/kWh (3-year transition) for blockchains.",
+        "Applies to ~190 MW of Qu\u00e9bec's current ~200 MW data-centre load ahead of projected growth to ~1,000 MW by 2035; >5 MW projects also require provincial selection approval."
       ],
-      "whyItMatters": "Would roughly double electricity operating costs for >5 MW Québec AI campuses if approved by the Régie de l'énergie, compressing Québec's long-standing low-cost hydro advantage while phasing in over 5 years for incumbents.",
-      "bridgeMechanism": "Moving >5 MW Québec data centres to ~13¢ CAD/kWh structurally lifts marginal operating cost per GPU-hour across Montréal/Beauharnois campuses and tests whether existing colocation leases allow full tariff pass-through.",
-      "bridgeCounterargument": "Remains subject to Régie de l'énergie review and industry opposition; existing connected sites receive a 5-year transition, and Hydro-Québec contends ~13¢ CAD/kWh (~9.5¢ USD/kWh) remains competitive with other North American data-centre markets.",
-      "sourceName": "Hydro-Québec Press Release (Feb 19, 2026)",
+      "whyItMatters": "Would roughly double electricity operating costs for >5 MW Qu\u00e9bec AI campuses if approved by the R\u00e9gie de l'\u00e9nergie, compressing Qu\u00e9bec's long-standing low-cost hydro advantage while phasing in over 5 years for incumbents.",
+      "bridgeMechanism": "Moving >5 MW Qu\u00e9bec data centres to ~13\u00a2 CAD/kWh structurally lifts marginal operating cost per GPU-hour across Montr\u00e9al/Beauharnois campuses and tests whether existing colocation leases allow full tariff pass-through.",
+      "bridgeCounterargument": "Remains subject to R\u00e9gie de l'\u00e9nergie review and industry opposition; existing connected sites receive a 5-year transition, and Hydro-Qu\u00e9bec contends ~13\u00a2 CAD/kWh (~9.5\u00a2 USD/kWh) remains competitive with other North American data-centre markets.",
+      "sourceName": "Hydro-Qu\u00e9bec Press Release (Feb 19, 2026)",
       "sourceUrl": "https://news.hydroquebec.com/news/press-releases/all-quebec/hydro-quebec-proposing-regie-energie-new-rate-large-data-centres-adjustment-rate-cryptographic-use-applied-blockchains.html",
       "documentId": "",
       "evidenceDepth": "full_document",
       "sources": [
         {
           "url": "https://news.hydroquebec.com/news/press-releases/all-quebec/hydro-quebec-proposing-regie-energie-new-rate-large-data-centres-adjustment-rate-cryptographic-use-applied-blockchains.html",
-          "label": "Hydro-Québec Press Release (Feb 19, 2026)",
+          "label": "Hydro-Qu\u00e9bec Press Release (Feb 19, 2026)",
           "documentId": ""
         }
       ],
@@ -2287,7 +2658,7 @@
         },
         {
           "url": "https://www.akingump.com/en/insights/blogs/speaking-energy/white-house-and-governors-call-for-pjm-emergency-procurement-auction",
-          "label": "Akin Gump (Jan 2026 — commentary)",
+          "label": "Akin Gump (Jan 2026 \u2014 commentary)",
           "documentId": ""
         }
       ],
@@ -2360,12 +2731,12 @@
       "crossMarket": false,
       "eventType": "Commission Order",
       "impact": "low",
-      "summary": "On Dec 19, 2025, the Georgia PSC voted unanimously (5-0) to approve a stipulated agreement allowing Georgia Power to certify 9,885 MW of new power production (primarily for projected data-center load growth), with Georgia Power financially backstopping projects in 2029–2031 beyond the existing rate freeze through 2028.",
+      "summary": "On Dec 19, 2025, the Georgia PSC voted unanimously (5-0) to approve a stipulated agreement allowing Georgia Power to certify 9,885 MW of new power production (primarily for projected data-center load growth), with Georgia Power financially backstopping projects in 2029\u20132031 beyond the existing rate freeze through 2028.",
       "keyTakeaways": [
         "Approves 9,885 MW of new Georgia Power capacity tied to projected data-center demand growth.",
-        "Georgia Power financially backstops 2029–2031 projects to protect existing ratepayers from stranded-asset cost shifting."
+        "Georgia Power financially backstops 2029\u20132031 projects to protect existing ratepayers from stranded-asset cost shifting."
       ],
-      "whyItMatters": "Approves 9,885 MW of utility generation additions in Georgia while placing 2029–2031 stranded-asset backstop risk on Georgia Power rather than existing ratepayers.",
+      "whyItMatters": "Approves 9,885 MW of utility generation additions in Georgia while placing 2029\u20132031 stranded-asset backstop risk on Georgia Power rather than existing ratepayers.",
       "sourceName": "Georgia PSC News Release (Dec 19, 2025)",
       "sourceUrl": "https://psc.ga.gov/site/assets/files/9176/media_advisory_dec_19_decision.pdf",
       "documentId": "",
@@ -2373,7 +2744,7 @@
       "sources": [
         {
           "url": "https://psc.ga.gov/site/assets/files/9176/media_advisory_dec_19_decision.pdf",
-          "label": "Georgia PSC News Release — 9,885 MW Stipulated Agreement (Dec 19, 2025)",
+          "label": "Georgia PSC News Release \u2014 9,885 MW Stipulated Agreement (Dec 19, 2025)",
           "documentId": ""
         },
         {
@@ -2551,7 +2922,7 @@
         "Compliance tariff sheets implementing the order (including Section XXVII.D collateral and XXVII.E exit fees) were filed Oct 5 and accepted Oct 14, 2026, effective Jan 1, 2027."
       ],
       "whyItMatters": "Established the biennial review order creating Northern Virginia's dedicated high-load tariff class and 14-year minimum-billing framework, implemented in Dominion's Oct 14, 2026 accepted tariff sheets.",
-      "sourceName": "VA SCC Tariff — Sec. XXVII Collateral (PDF p. 4)",
+      "sourceName": "VA SCC Tariff \u2014 Sec. XXVII Collateral (PDF p. 4)",
       "sourceUrl": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4",
       "documentId": "261030057",
       "companionLinks": [
@@ -2563,12 +2934,12 @@
       "sources": [
         {
           "url": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4",
-          "label": "Dominion Accepted Tariff Filing — Section XXVII Collateral (PDF p. 4, Oct 14, 2026)",
+          "label": "Dominion Accepted Tariff Filing \u2014 Section XXVII Collateral (PDF p. 4, Oct 14, 2026)",
           "documentId": "261030057"
         },
         {
           "url": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=164",
-          "label": "Dominion Accepted Tariff Filing — Rate Schedule GS-5 (PDF p. 164, Oct 14, 2026)",
+          "label": "Dominion Accepted Tariff Filing \u2014 Rate Schedule GS-5 (PDF p. 164, Oct 14, 2026)",
           "documentId": "261030057"
         }
       ],
@@ -2600,7 +2971,7 @@
       "crossMarket": false,
       "eventType": "Policy Statement",
       "impact": "medium",
-      "summary": "On Nov 13, 2025, DSIT published Delivering AI Growth Zones, detailing the UK Government's package to accelerate AI data-centre deployment through designated AI Growth Zones combining planning reform, energy-system readiness initiatives with DESNZ/NESO, and regional investor support — building on the Sep 2024 Critical National Infrastructure designation for UK data centres.",
+      "summary": "On Nov 13, 2025, DSIT published Delivering AI Growth Zones, detailing the UK Government's package to accelerate AI data-centre deployment through designated AI Growth Zones combining planning reform, energy-system readiness initiatives with DESNZ/NESO, and regional investor support \u2014 building on the Sep 2024 Critical National Infrastructure designation for UK data centres.",
       "keyTakeaways": [
         "Sets out the UK's site-level AI Growth Zone model coordinating planning acceleration and energy-network readiness for hyperscale AI campuses.",
         "Paired with the AI Energy Council and subsequent Oct 2026 Draft National Policy Statement for Data Centres."
@@ -2644,15 +3015,15 @@
       "crossMarket": true,
       "eventType": "Commission Order",
       "impact": "medium",
-      "summary": "PUCO approved AEP Ohio's Schedule DCT tariff on Jul 9, 2025 for new 25 MW+ data centers (1st Revised Sheet 223-4). During ramp-up, minimum demand is 85% of load ramp capacity; post-ramp, monthly billing demand is the greater of 85% of prior 11-month peak demand or the tiered contract floor (15 MW + 85% >25 MW up to 75 MW; 57.5 MW + >75 MW capped at 85%). Qualifying affiliated New Loads (>25 MW) in AEP Ohio territory are aggregated and stacked in energization order (existing load excluded)—so two affiliated 50 MW new loads produce an 82.5 MW aggregate floor at 100 MW vs. 72.5 MW modeled independently (+10 MW before the ratchet). Minimum initial term is ramp + 8 years; failure to energize defaults to billing on full contracted capacity for the initial term. Appealed by OMA Energy Group (Ohio Sup. Ct. No. 2025-1458).",
+      "summary": "PUCO approved AEP Ohio's Schedule DCT tariff on Jul 9, 2025 for new 25 MW+ data centers (1st Revised Sheet 223-4). During ramp-up, minimum demand is 85% of load ramp capacity; post-ramp, monthly billing demand is the greater of 85% of prior 11-month peak demand or the tiered contract floor (15 MW + 85% >25 MW up to 75 MW; 57.5 MW + >75 MW capped at 85%). Qualifying affiliated New Loads (>25 MW) in AEP Ohio territory are aggregated and stacked in energization order (existing load excluded)\u2014so two affiliated 50 MW new loads produce an 82.5 MW aggregate floor at 100 MW vs. 72.5 MW modeled independently (+10 MW before the ratchet). Minimum initial term is ramp + 8 years; failure to energize defaults to billing on full contracted capacity for the initial term. Appealed by OMA Energy Group (Ohio Sup. Ct. No. 2025-1458).",
       "keyTakeaways": [
         "Post-ramp contractual floor scales by size (36.25 MW / 72.5% at 50 MW; capped at 85% at 200 MW), subject to an 85% 11-month historical demand ratchet.",
         "Affiliated New Loads (>25 MW) aggregate and stack in energization order (Sheet 223-4): two affiliated 50 MW new loads produce an 82.5 MW floor vs. 72.5 MW standalone (+10 MW).",
         "Failure to energize defaults to 100% contract-capacity billing over the initial term (ramp + 8 years); appealed by OMA Energy Group (Ohio Sup. Ct. No. 2025-1458)."
       ],
-      "whyItMatters": "Establishes tiered minimum demand floors, affiliated new-load stacking in energization order, an 11-month ratchet, and full-contract failure-to-energize liability for 25 MW+ AEP Ohio data centers—currently under Ohio Supreme Court appeal.",
+      "whyItMatters": "Establishes tiered minimum demand floors, affiliated new-load stacking in energization order, an 11-month ratchet, and full-contract failure-to-energize liability for 25 MW+ AEP Ohio data centers\u2014currently under Ohio Supreme Court appeal.",
       "bridgeMechanism": "Tiered minimum demand obligations (up to 85%), affiliated-load stacking across a sponsor's AEP Ohio sites, an 11-month historical ratchet, and 100% failure-to-energize billing raise break-even utilization and create sharp fixed-cost asymmetry.",
-      "bridgeCounterargument": "Pending Ohio Supreme Court appeal (No. 2025-1458). While a take-or-pay lease can mitigate project exposure, the utility obligation can remain with the borrower—underwriting depends on lease charge coverage, term match, interruption clauses, and guarantor enforceability.",
+      "bridgeCounterargument": "Pending Ohio Supreme Court appeal (No. 2025-1458). While a take-or-pay lease can mitigate project exposure, the utility obligation can remain with the borrower\u2014underwriting depends on lease charge coverage, term match, interruption clauses, and guarantor enforceability.",
       "sourceName": "AEP Ohio Tariff Book (Schedule DCT, Sheet 223-4)",
       "sourceUrl": "https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116",
       "documentId": "Sheet 223-4",
@@ -2666,7 +3037,7 @@
       "sources": [
         {
           "url": "https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116",
-          "label": "AEP Ohio Tariff Book — Schedule DCT, Sheet 223-4 (Dec 2026)",
+          "label": "AEP Ohio Tariff Book \u2014 Schedule DCT, Sheet 223-4 (Dec 2026)",
           "documentId": ""
         },
         {
@@ -2681,7 +3052,7 @@
         },
         {
           "url": "https://www.ohiomfg.com/our-communities/oma-energy-group-to-appeal-discriminatory-puco-decision-to-ohio-supreme-court/",
-          "label": "OMA Energy Group announcement (Sep 12, 2025 — background)",
+          "label": "OMA Energy Group announcement (Sep 12, 2025 \u2014 background)",
           "documentId": ""
         }
       ],
@@ -2712,12 +3083,12 @@
       "crossMarket": true,
       "eventType": "Press Release",
       "impact": "high",
-      "summary": "On Jun 4, 2025, responding to 29 proposed data-centre projects totaling 16+ GW of requested load (against Edmonton's ~1,400 MW load), AESO imposed a 1,200 MW interim connection limit through 2028 for >=75 MW large loads requiring municipal support, financial security, completed power-flow studies, and zero new transmission reinforcements. All 1,200 MW of Phase 1 capacity was subsequently allocated via executed Demand Transmission Service contracts to just two projects — P2936 Greenlight Data Centre (970 MW) and P3083 Keephills Data Centre Phase I (230 MW) — pushing all other large-load applicants into Phase 2 / BYOG.",
+      "summary": "On Jun 4, 2025, responding to 29 proposed data-centre projects totaling 16+ GW of requested load (against Edmonton's ~1,400 MW load), AESO imposed a 1,200 MW interim connection limit through 2028 for >=75 MW large loads requiring municipal support, financial security, completed power-flow studies, and zero new transmission reinforcements. All 1,200 MW of Phase 1 capacity was subsequently allocated via executed Demand Transmission Service contracts to just two projects \u2014 P2936 Greenlight Data Centre (970 MW) and P3083 Keephills Data Centre Phase I (230 MW) \u2014 pushing all other large-load applicants into Phase 2 / BYOG.",
       "keyTakeaways": [
         "Capped near-term grid-supplied large-load additions at 1,200 MW out of 16+ GW requested (29 projects) to preserve Alberta grid reliability through 2028.",
         "Entire 1,200 MW Phase 1 cap was exhausted by two executed DTS contracts: P2936 Greenlight (970 MW) and P3083 Keephills Phase I (230 MW)."
       ],
-      "whyItMatters": "Demonstrated how quickly a hard regional MW ceiling can close open-grid access — exhausting Alberta's 1,200 MW interim allocation across just two campuses and forcing the rest of the 16+ GW queue into BYOG.",
+      "whyItMatters": "Demonstrated how quickly a hard regional MW ceiling can close open-grid access \u2014 exhausting Alberta's 1,200 MW interim allocation across just two campuses and forcing the rest of the 16+ GW queue into BYOG.",
       "bridgeMechanism": "Capping grid-backed connections at 1,200 MW out of 16+ GW creates sharp scarcity value for Phase 1 DTS contract holders (Greenlight & Keephills) while delaying or raising capital costs for all remaining Alberta compute projects.",
       "bridgeCounterargument": "Phase 1 targeted existing transmission headroom requiring zero reinforcements; developers willing to pair new or underutilized generation gain a separate Phase 2A BYOG pathway opening Jan 6, 2027.",
       "sourceName": "AESO Newsroom (Jun 4, 2025)",
@@ -2987,7 +3358,7 @@
       "crossMarket": false,
       "eventType": "Final Rule",
       "impact": "low",
-      "summary": "On Jan 23, 2025, the Georgia PSC unanimously approved a rule deriving from its April 2024 Interim IRP decision (Docket No. 55378), authorizing Georgia Power to bill new customers using more than 100 MW under non-standard terms—allowing longer contract lengths (extending from 5 years up to 15 years) and minimum billing requirements—with each qualifying contract submitted to the PSC for review.",
+      "summary": "On Jan 23, 2025, the Georgia PSC unanimously approved a rule deriving from its April 2024 Interim IRP decision (Docket No. 55378), authorizing Georgia Power to bill new customers using more than 100 MW under non-standard terms\u2014allowing longer contract lengths (extending from 5 years up to 15 years) and minimum billing requirements\u2014with each qualifying contract submitted to the PSC for review.",
       "keyTakeaways": [
         "Derives from the April 2024 Interim IRP decision (Docket No. 55378); applies to new Georgia Power customers exceeding 100 MW, recovering site-specific plus upstream generation, transmission, and distribution costs.",
         "Authorizes (rather than mandates uniformly) contract lengths up to 15 years and minimum billing requirements, subject to PSC review of each contract."
