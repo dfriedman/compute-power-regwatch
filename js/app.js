@@ -16,7 +16,7 @@ import {
   renderLoadError,
   renderMatrixView,
   renderSkeletons,
-} from "./render.js?v=20261214c";
+} from "./render.js?v=20261214d";
 import { renderBriefingBand } from "./briefing.js?v=20261214c";
 import { initOnboarding } from "./tour.js?v=20261213f";
 import { initGlossary } from "./glossary.js?v=20261214b";
@@ -34,8 +34,10 @@ const state = {
   density: "compact",
   deadlinesLayout: "list",
   exposureLens: "all",
+  exposureMode: "matrix",
   exposureStatus: "all",
   exposureRisk: "",
+  calcParams: {},
   matrixStatus: "all",
   focusDocketId: null,
   focusEventId: null,
@@ -203,11 +205,28 @@ function parseHash() {
   const parsedRegions = hasExplicitRegion ? parseRegionsParam(params.get("region")) : null;
 
   if (state.view === "exposure") {
-    const rawLens = (params.get("lens") || "all").toLowerCase();
-    state.exposureLens = ["all", "lender", "neocloud", "derivatives"].includes(rawLens) ? rawLens : "all";
-    const rawSt = (params.get("status") || "all").toLowerCase();
-    state.exposureStatus = ["all", "in_force", "pending"].includes(rawSt) ? rawSt : "all";
-    state.exposureRisk = (params.get("risk") || "").toLowerCase().trim();
+    const rawMode = (params.get("mode") || "matrix").toLowerCase();
+    state.exposureMode = rawMode === "calculator" ? "calculator" : "matrix";
+    if (state.exposureMode === "calculator") {
+      const cp = {};
+      if (params.get("jur")) cp.jurisdiction = params.get("jur");
+      if (params.get("mw")) cp.mw = Number(params.get("mw"));
+      if (params.get("credit")) cp.creditProfile = params.get("credit");
+      if (params.get("gpu")) cp.gpuProfile = params.get("gpu");
+      if (params.get("rate")) cp.powerRateMwh = Number(params.get("rate"));
+      if (params.get("pf")) cp.powerFactor = Number(params.get("pf"));
+      if (params.get("upg")) cp.ercotUpgradesM = Number(params.get("upg"));
+      if (params.get("ciac")) cp.ercotCiacM = Number(params.get("ciac"));
+      if (params.get("sites")) cp.ohioAffiliatedSites = Number(params.get("sites"));
+      if (params.get("dccf")) cp.ukDccfRatePct = Number(params.get("dccf"));
+      state.calcParams = cp;
+    } else {
+      const rawLens = (params.get("lens") || "all").toLowerCase();
+      state.exposureLens = ["all", "lender", "neocloud", "derivatives"].includes(rawLens) ? rawLens : "all";
+      const rawSt = (params.get("status") || "all").toLowerCase();
+      state.exposureStatus = ["all", "in_force", "pending"].includes(rawSt) ? rawSt : "all";
+      state.exposureRisk = (params.get("risk") || "").toLowerCase().trim();
+    }
     if (hasExplicitRegion) state.filters.regions = parsedRegions;
     return;
   }
@@ -275,10 +294,23 @@ function writeFiltersToHash() {
   }
   if (state.view === "exposure") {
     const eParams = new URLSearchParams();
-    if (state.exposureLens && state.exposureLens !== "all") eParams.set("lens", state.exposureLens);
-    if (state.exposureStatus && state.exposureStatus !== "all") eParams.set("status", state.exposureStatus);
-    if (state.exposureRisk) eParams.set("risk", state.exposureRisk);
-    if (regVal) eParams.set("region", regVal);
+    if (state.exposureMode === "calculator") {
+      eParams.set("mode", "calculator");
+      const cp = state.calcParams || {};
+      if (cp.jurisdiction && cp.jurisdiction !== "va_dominion") eParams.set("jur", cp.jurisdiction);
+      if (cp.mw && cp.mw !== 100) eParams.set("mw", String(cp.mw));
+      if (cp.creditProfile && cp.creditProfile !== "non_ig") eParams.set("credit", cp.creditProfile);
+      if (cp.gpuProfile && cp.gpuProfile !== "b200") eParams.set("gpu", cp.gpuProfile);
+      if (cp.powerRateMwh && cp.powerRateMwh !== 65) eParams.set("rate", String(cp.powerRateMwh));
+      if (cp.ercotUpgradesM !== undefined && cp.ercotUpgradesM !== 40) eParams.set("upg", String(cp.ercotUpgradesM));
+      if (cp.ohioAffiliatedSites === 2) eParams.set("sites", "2");
+      if (cp.ukDccfRatePct !== undefined && cp.ukDccfRatePct !== 5) eParams.set("dccf", String(cp.ukDccfRatePct));
+    } else {
+      if (state.exposureLens && state.exposureLens !== "all") eParams.set("lens", state.exposureLens);
+      if (state.exposureStatus && state.exposureStatus !== "all") eParams.set("status", state.exposureStatus);
+      if (state.exposureRisk) eParams.set("risk", state.exposureRisk);
+      if (regVal) eParams.set("region", regVal);
+    }
     const eqs = eParams.toString();
     const nextHash = `#exposure${eqs ? "?" + eqs : ""}`;
     if (window.location.hash !== nextHash) {
@@ -1192,10 +1224,21 @@ function render() {
     }
     container.appendChild(
       renderExposureView(state.data.matrix, state.data.docketsById, {
+        mode: state.exposureMode,
+        calcParams: state.calcParams,
         activeLens: state.exposureLens,
         statusFilter: state.exposureStatus,
         riskFilter: state.exposureRisk,
         selectedRegions: activeRegions,
+        onModeChange: (nextMode) => {
+          state.exposureMode = nextMode === "calculator" ? "calculator" : "matrix";
+          writeFiltersToHash();
+          render();
+        },
+        onCalcParamsChange: (nextParams) => {
+          state.calcParams = nextParams || {};
+          writeFiltersToHash();
+        },
         onLensChange: (nextLens) => {
           state.exposureLens = nextLens;
           writeFiltersToHash();
@@ -1275,6 +1318,7 @@ function applyRoleTarget(target = {}) {
   state.page = 1;
   if (target.lens) {
     state.exposureLens = target.lens;
+    state.exposureMode = "matrix";
   }
   state.filters = {
     query: target.query || "",

@@ -1,0 +1,119 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  computeAepOhioFloorMw,
+  computeAllJurisdictionsComparison,
+  computeJurisdictionStressTest,
+} from "../js/calculator.js";
+
+test("Dominion Virginia PUR-2025-00058 collateral & MAC downgrade shock", () => {
+  // 100 MW at PF=1.0 -> 100 MVA -> $150M Non-IG, $45M IG, +$105M downgrade shock
+  const nonIg = computeJurisdictionStressTest({
+    jurisdiction: "va_dominion",
+    mw: 100,
+    powerFactor: 1.0,
+    creditProfile: "non_ig",
+  });
+  assert.equal(nonIg.collateralUsd, 150_000_000);
+  assert.equal(nonIg.collateralIgUsd, 45_000_000);
+  assert.equal(nonIg.downgradeShockUsd, 0);
+  assert.equal(nonIg.termYears, 14);
+  assert.equal(nonIg.minFloorPct, 0.725);
+
+  const ig = computeJurisdictionStressTest({
+    jurisdiction: "va_dominion",
+    mw: 100,
+    powerFactor: 1.0,
+    creditProfile: "ig",
+  });
+  assert.equal(ig.collateralUsd, 45_000_000);
+  assert.equal(ig.downgradeShockUsd, 105_000_000);
+});
+
+test("ERCOT 16 TAC §25.194 max($50k/MW, upgrades) + cash CIAC + 20% withdrawal drawdown", () => {
+  const lowUpgrades = computeJurisdictionStressTest({
+    jurisdiction: "tx_ercot",
+    mw: 200,
+    ercotUpgradesM: 6,
+    ercotCiacM: 0,
+  });
+  // max($50k * 200 = $10M, $6M) = $10M; 20% drawdown = $2M
+  assert.equal(lowUpgrades.collateralUsd, 10_000_000);
+  assert.equal(lowUpgrades.exitExposureUsd, 2_000_000);
+
+  const highUpgrades = computeJurisdictionStressTest({
+    jurisdiction: "tx_ercot",
+    mw: 200,
+    ercotUpgradesM: 80,
+    ercotCiacM: 12,
+  });
+  // max($10M, $80M) + $12M CIAC = $92M; exit = 20% of $80M ($16M) + $12M CIAC = $28M
+  assert.equal(highUpgrades.collateralUsd, 92_000_000);
+  assert.equal(highUpgrades.exitExposureUsd, 28_000_000);
+});
+
+test("AEP Ohio Schedule DCT Sheet 223-4 exact piecewise floor & affiliated stacking", () => {
+  assert.equal(computeAepOhioFloorMw(20), 0);
+  assert.equal(computeAepOhioFloorMw(25), 15);
+  assert.equal(computeAepOhioFloorMw(50), 36.25); // 72.5%
+  assert.equal(computeAepOhioFloorMw(75), 57.5);
+  assert.equal(computeAepOhioFloorMw(100), 82.5);
+  assert.equal(computeAepOhioFloorMw(200), 170); // 85% cap
+
+  const stacked = computeJurisdictionStressTest({
+    jurisdiction: "oh_aep",
+    mw: 100,
+    ohioAffiliatedSites: 2,
+  });
+  assert.equal(stacked.minBillingMw, 82.5);
+  assert.equal(stacked.stackingPenaltyMw, 10); // 82.5 - (2 * 36.25) = +10 MW
+});
+
+test("Oregon PGE Schedule 96 >=100 MW 1-cent/kWh surcharge & Wisconsin 100% VLC", () => {
+  const or100 = computeJurisdictionStressTest({
+    jurisdiction: "or_pge",
+    mw: 100,
+    powerRateMwh: 65,
+  });
+  assert.equal(or100.termYears, 10);
+  assert.equal(or100.extraAnnualSurchargeUsdAt100, 8_760_000); // 100 MW * 8760h * $10/MWh
+  assert.ok(Math.abs(or100.effectiveRateMwh - 83.85) < 0.01);
+
+  const or50 = computeJurisdictionStressTest({
+    jurisdiction: "or_pge",
+    mw: 50,
+  });
+  assert.equal(or50.extraAnnualSurchargeUsdAt100, 0);
+
+  const wi100 = computeJurisdictionStressTest({
+    jurisdiction: "wi_we_energies",
+    mw: 100,
+  });
+  assert.equal(wi100.belowThreshold, false);
+  assert.equal(wi100.termYears, 15);
+  assert.equal(wi100.minFloorPct, 1.0);
+  assert.ok(wi100.gpuStress.floorPenalty > 0, "60% stress utilization vs 100% floor must create positive $/GPU-hr floor penalty");
+});
+
+test("UK Ofgem Curate Option 1A DCCF bounds & 6-jurisdiction comparison", () => {
+  const ukLow = computeJurisdictionStressTest({
+    jurisdiction: "uk_ofgem",
+    mw: 100,
+    ukDccfRatePct: 2.5,
+    gbpUsdRate: 1.25,
+  });
+  assert.equal(ukLow.collateralNativeGbp, 23_750_000);
+  assert.equal(ukLow.collateralUsd, 29_687_500);
+  assert.equal(ukLow.meta.isProposed, true);
+
+  const ukHigh = computeJurisdictionStressTest({
+    jurisdiction: "uk_ofgem",
+    mw: 100,
+    ukDccfRatePct: 7.5,
+  });
+  assert.equal(ukHigh.collateralNativeGbp, 71_250_000);
+
+  const all = computeAllJurisdictionsComparison({ mw: 100, creditProfile: "non_ig" });
+  assert.equal(all.length, 6);
+  assert.ok(all.every((r) => r.gpuStress.total >= r.gpuBase.total));
+});

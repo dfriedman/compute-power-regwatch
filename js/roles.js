@@ -18,7 +18,7 @@ export const ROLE_PLAYBOOKS = [
     watching:
       "Which grid-access fees, large-load tariffs, or connection-security rules create fixed, debt-like liabilities, collateral calls, or exit penalties—and what contract terms determine whether the borrower or a rated counterparty actually bears them.",
     workflow: [
-      "Open the Lender lens on Exposure Matrix and filter by Region to scan capital requirements, break-even utilization, and contract-dependent downstream bearers.",
+      "Open the Lender lens on Exposure Matrix — or switch to the Tariff & Credit Stress-Tester — to quantify MW collateral, IG vs. Non-IG credit gaps, and $/GPU-hr floors.",
       "Click through to Venues & Tariffs for exact security formulas, minimum-demand floors, and primary regulator PDFs across tracked jurisdictions.",
       "Track binding effective dates and timed consultation or comment cutoffs (in each regulator's local timezone) on Deadlines.",
     ],
@@ -40,7 +40,7 @@ export const ROLE_PLAYBOOKS = [
     watching:
       "Which grid-connection and planning rules affect time to power, which upfront security deposits, progression milestones, or curtailment rules alter site economics, and which grid-reliability standards apply to large compute campuses.",
     workflow: [
-      "Open the Neocloud lens on Exposure Matrix and toggle Region pills to compare Power speed, Break-even utilization, and Available hours across power markets.",
+      "Open the Neocloud lens on Exposure Matrix or run the 6-Jurisdiction Stress-Tester to compare upfront collateral, minimum-billing floors, and utilization squeeze across build markets.",
       "Filter Regulatory Feed by Region or Affected Market with Primary only enabled to isolate official filings in your target build zones.",
       "Subscribe to per-proceeding RSS or .ics feeds on Proceedings for the jurisdictions where you are developing or operating capacity.",
     ],

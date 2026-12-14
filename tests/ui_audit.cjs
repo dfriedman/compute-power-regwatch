@@ -352,6 +352,30 @@ async function runDesktopAudit(browser) {
       assert.ok(await page.isVisible("#export-exposure-csv-btn"), "Expected Export CSV button on Exposure Matrix");
 
       await runAxeCheck(page, "Desktop #exposure Matrix");
+
+      // Milestone 2: Tariff & Credit Liability Stress-Tester (6 Jurisdictions, live recalculation, URL round-trip & WCAG AA)
+      await page.click("#exposure-mode-calculator");
+      assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=calculator");
+      assert.ok(await page.isVisible("#stress-tester-section"), "Expected Stress-Tester section on mode=calculator");
+      assert.equal(await page.locator("#calc-comparison-table tbody tr").count(), 6, "Expected 6 jurisdictions in side-by-side table");
+      const vaNonIgCol = await page.locator("#calc-kpi-collateral .calc-kpi-val").textContent();
+      await page.click("#calc-credit-ig");
+      const vaIgCol = await page.locator("#calc-kpi-collateral .calc-kpi-val").textContent();
+      assert.notEqual(vaNonIgCol, vaIgCol, `Expected IG toggle to reduce Dominion collateral (${vaNonIgCol} vs ${vaIgCol})`);
+      assert.ok((await page.evaluate(() => window.location.hash)).includes("credit=ig"), "Expected credit=ig in shareable scenario URL");
+      await page.selectOption("#calc-jur-select", "oh_aep");
+      assert.ok(await page.isVisible("#calc-ohio-stacking"), "Expected Ohio Sheet 223-4 stacking toggle for AEP Ohio");
+      await page.selectOption("#calc-jur-select", "uk_ofgem");
+      assert.ok((await page.locator("#calc-kpi-collateral .calc-kpi-val").textContent() || "").includes("£"), "Expected GBP display for UK Ofgem DCCF");
+      await assertNoHorizontalOverflow(page, "Desktop #exposure Stress-Tester");
+      await runAxeCheck(page, "Desktop #exposure Stress-Tester Light");
+      await page.click("#theme-toggle");
+      await page.waitForTimeout(200);
+      await runAxeCheck(page, "Desktop #exposure Stress-Tester Dark");
+      await page.click("#theme-toggle");
+      await page.waitForTimeout(200);
+      await page.click("#exposure-mode-matrix");
+      assert.equal(await page.evaluate(() => window.location.hash), "#exposure");
     }
     if (view === "matrix") {
       assert.ok(await page.isVisible("#venue-board-section"), "Expected compact Venue Board on #matrix");
@@ -376,6 +400,8 @@ async function runDesktopAudit(browser) {
       await page.click('#venue-board-section button[data-venue-kind="all"]');
       assert.ok(await page.isVisible("#export-venues-csv-btn"), "Expected Export CSV button on Venue Board");
       assert.ok(await page.isVisible("#export-tariffs-csv-btn"), "Expected Export CSV button on Power Tariff Board");
+      const stressLinksCount = await page.locator("#power-tariff-section .tariff-stress-link").count();
+      assert.equal(stressLinksCount, 6, `Expected 6 'Stress-test' links on Power Tariff Board, found ${stressLinksCount}`);
 
       await page.click('#power-tariff-section button[data-tariff-status="in_force"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix?status=in_force");
@@ -658,6 +684,12 @@ async function runMobileAudit(browser) {
     await page.click(`.nav-tab[data-view="${view}"]`);
     await page.waitForTimeout(80);
     await assertNoHorizontalOverflow(page, `Mobile #${view}`);
+    if (view === "exposure") {
+      await page.click("#exposure-mode-calculator");
+      await page.waitForTimeout(80);
+      await assertNoHorizontalOverflow(page, "Mobile #exposure Stress-Tester");
+      await page.click("#exposure-mode-matrix");
+    }
   }
   await page.click('.nav-tab[data-view="feed"]');
   pass(

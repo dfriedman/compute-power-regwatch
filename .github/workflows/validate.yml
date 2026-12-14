@@ -31,3 +31,6 @@ jobs:
             echo "::error::UNITTEST FAILED: ${summary}"
             exit "$rc"
           fi
+
+      - name: Run JavaScript Stress-Tester unit tests
+        run: node --test tests/test_calculator.mjs

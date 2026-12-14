@@ -16,7 +16,8 @@ import { triggerCsvDownload } from "./csv.js?v=20261214c";
 import { downloadDeadlineIcs } from "./ics.js?v=20261214b";
 import { appendWithGlossary } from "./glossary.js?v=20261214b";
 import { renderActivityPulsePanel } from "./briefing.js?v=20261214c";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261213d";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261214d";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261214d";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -1089,6 +1090,56 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
  */
 export function renderExposureView(matrixData, docketsById, opts = {}) {
   const frag = document.createDocumentFragment();
+  const activeMode = opts.mode === "calculator" ? "calculator" : "matrix";
+
+  // Top 2-mode segmented bar: Regime Matrix | Tariff & Credit Stress-Tester (preserves 6-tab nav)
+  const modeBar = el("div", "exposure-mode-bar");
+  const modeGroup = el("div", "segmented-toggle");
+  modeGroup.setAttribute("role", "group");
+  modeGroup.setAttribute("aria-label", "Exposure workspace mode");
+
+  const matBtn = el("button", `segmented-btn${activeMode === "matrix" ? " active" : ""}`, "Regime Exposure Matrix");
+  matBtn.type = "button";
+  matBtn.id = "exposure-mode-matrix";
+  matBtn.setAttribute("aria-pressed", activeMode === "matrix" ? "true" : "false");
+
+  const calcBtn = el(
+    "button",
+    `segmented-btn${activeMode === "calculator" ? " active" : ""}`,
+    "Tariff & Credit Stress-Tester (6 Jurisdictions)"
+  );
+  calcBtn.type = "button";
+  calcBtn.id = "exposure-mode-calculator";
+  calcBtn.setAttribute("aria-pressed", activeMode === "calculator" ? "true" : "false");
+
+  matBtn.addEventListener("click", () => {
+    if (activeMode !== "matrix" && typeof opts.onModeChange === "function") opts.onModeChange("matrix");
+  });
+  calcBtn.addEventListener("click", () => {
+    if (activeMode !== "calculator" && typeof opts.onModeChange === "function") opts.onModeChange("calculator");
+  });
+
+  modeGroup.append(matBtn, calcBtn);
+  const modeHint = el(
+    "span",
+    "exposure-mode-hint",
+    activeMode === "calculator"
+      ? "Model MW load, IG vs. Non-IG collateral, min-billing floors & $/GPU-hr squeeze"
+      : "Switch to the Stress-Tester to quantify dollar collateral & $/GPU-hr floors"
+  );
+  modeBar.append(modeGroup, modeHint);
+  frag.appendChild(modeBar);
+
+  if (activeMode === "calculator") {
+    frag.appendChild(
+      renderStressTesterView(docketsById, {
+        initialInputs: opts.calcParams || {},
+        onParamsChange: opts.onCalcParamsChange,
+      })
+    );
+    return frag;
+  }
+
   const exposureRows = Array.isArray(matrixData.exposureMatrix) ? matrixData.exposureMatrix : [];
 
   const eSec = el("section", "matrix-section");
@@ -1567,10 +1618,14 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
     : `Auto-compiled ${matrixData.autoCompiledAt || "recently"}`;
 
   const crossBanner = el("div", "matrix-promo-bar");
-  const promoText = el("span", "", "Looking for directional market impact by Lender, Neocloud, or Derivatives lens?");
-  const promoLink = el("a", "btn btn-outline btn-sm", "Open Exposure Matrix →");
+  const promoText = el("span", "", "Want directional market impact by Lender / Neocloud / Derivatives lens or dollar tariff stress-testing?");
+  const promoActions = el("div", "card-links");
+  const promoLink = el("a", "btn btn-outline btn-sm", "Exposure Matrix →");
   promoLink.href = "#exposure";
-  crossBanner.append(promoText, promoLink);
+  const calcPromoLink = el("a", "btn btn-primary btn-sm", "Tariff Stress-Tester →");
+  calcPromoLink.href = "#exposure?mode=calculator";
+  promoActions.append(promoLink, calcPromoLink);
+  crossBanner.append(promoText, promoActions);
   frag.appendChild(crossBanner);
 
   // Board 1: Compact 5-column Compute Derivatives Venue & Framework Board with Expandable Rows
@@ -2069,6 +2124,20 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
       linkStack.appendChild(reviewBadge(row, row.sourceUrl, schema));
       linkStack.appendChild(buildSourceLinkGroup(row.sourceUrl, row.sourceName, row.documentId, schema));
       appendCompanionLinks(linkStack, row);
+      const STRESS_TEST_MAP = {
+        "va-scc-pur-2025-00058-dominion-gs5": "va_dominion",
+        "puct-58481-ercot-large-load-sb6": "tx_ercot",
+        "oh-puco-24-0508-aep-datacenter-tariff": "oh_aep",
+        "or-opuc-um2377-hb3546-power-act": "or_pge",
+        "wi-pscw-6630-te-113-we-energies-vlc": "wi_we_energies",
+        "uk-ofgem-demand-connections-curate": "uk_ofgem",
+      };
+      const stJur = STRESS_TEST_MAP[row.docketId];
+      if (stJur) {
+        const stLink = el("a", "tariff-stress-link", "Stress-test →");
+        stLink.href = `#exposure?mode=calculator&jur=${encodeURIComponent(stJur)}`;
+        linkStack.appendChild(stLink);
+      }
       tdSrc.appendChild(linkStack);
       tr.appendChild(tdSrc);
 
