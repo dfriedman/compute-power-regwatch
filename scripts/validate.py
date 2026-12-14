@@ -490,6 +490,43 @@ def validate_payloads_in_memory(
     return errors, warnings
 
 
+def validate_credit_deals(doc: dict[str, Any], docket_ids: set[str]) -> list[str]:
+    """Validate optional data/credit_deals.json (primary SEC EDGAR AI-infrastructure credit tape)."""
+    errors: list[str] = []
+    _check_text_fields(doc, "credit_deals", errors)
+    deals = doc.get("deals")
+    if not isinstance(deals, list) or not deals:
+        errors.append("credit_deals.json: 'deals' must be a non-empty list.")
+        return errors
+    seen: set[str] = set()
+    allowed_cats = {"Neocloud", "AI-HPC", "DC REIT", "Hyperscaler"}
+    allowed_collat = {"GPU Hardware", "Hyperscaler Lease-Backed", "Data-Center Real Estate", "Corporate / Unsecured"}
+    for idx, deal in enumerate(deals):
+        did = deal.get("id")
+        if not isinstance(did, str) or not ID_RE.match(did):
+            errors.append(f"credit_deals[{idx}]: invalid id '{did}'.")
+        elif did in seen:
+            errors.append(f"credit_deals[{idx}]: duplicate id '{did}'.")
+        else:
+            seen.add(did)
+        if not is_valid_iso_date(deal.get("date")):
+            errors.append(f"credit_deals[{idx}] ({did}): invalid date '{deal.get('date')}'.")
+        if deal.get("issuerCategory") not in allowed_cats:
+            errors.append(f"credit_deals[{idx}] ({did}): invalid issuerCategory '{deal.get('issuerCategory')}'.")
+        if deal.get("collateralType") not in allowed_collat:
+            errors.append(f"credit_deals[{idx}] ({did}): invalid collateralType '{deal.get('collateralType')}'.")
+        amt = deal.get("amountUsdM")
+        if not isinstance(amt, (int, float)) or isinstance(amt, bool) or amt < 0:
+            errors.append(f"credit_deals[{idx}] ({did}): amountUsdM must be a non-negative number.")
+        surl = deal.get("sourceUrl")
+        if not is_valid_https_url(surl) or "sec.gov/" not in str(surl).lower():
+            errors.append(f"credit_deals[{idx}] ({did}): sourceUrl must be a valid primary https://www.sec.gov/... URL.")
+        rel_d = deal.get("relatedDocketId")
+        if rel_d and rel_d not in docket_ids:
+            errors.append(f"credit_deals[{idx}] ({did}): dangling relatedDocketId '{rel_d}'.")
+    return errors
+
+
 def validate_data_dir(
     data_dir: Path = DATA_DIR,
     strict: bool = False,
@@ -531,6 +568,7 @@ def validate_data_dir(
     changelog_doc = _opt("changelog.json")
     meta_doc = _opt("meta.json")
     status_doc = _opt("status.json")
+    credit_deals_doc = _opt("credit_deals.json")
 
     mem_errors, mem_warnings = validate_payloads_in_memory(
         loaded["dockets.json"],
@@ -546,6 +584,10 @@ def validate_data_dir(
     )
     errors.extend(mem_errors)
     warnings.extend(mem_warnings)
+
+    if credit_deals_doc is not None:
+        docket_ids = {d.get("id") for d in loaded["dockets.json"].get("dockets", []) if d.get("id")}
+        errors.extend(validate_credit_deals(credit_deals_doc, docket_ids))
 
     # R0-8: Fail if TODO( appears in index.html
     target_index = index_path if index_path is not None else (data_dir.parent / "index.html")

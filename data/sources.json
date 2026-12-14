@@ -42,7 +42,13 @@
       "approved ic designer",
       "authorized ic designer",
       "super intelligence",
-      "country group d:5"
+      "country group d:5",
+      "delayed draw term loan",
+      "ddtl",
+      "gpu infrastructure",
+      "credit support agreement",
+      "senior secured notes",
+      "data center lease"
     ],
     "power": [
       "co-location",
@@ -300,6 +306,30 @@
       "documentTypes": ["RULE", "PRORULE", "NOTICE"],
       "searchTerm": "\"3A090\" | \"4A090\" | \"advanced computing\" | \"advanced semiconductors\" | \"high-bandwidth memory\" | \"remote access\" | \"AI Diffusion\" | \"integrated circuit designer\"",
       "description": "Official Federal Register API rules and notices from the Bureau of Industry and Security (BIS) on advanced AI semiconductors, remote compute access, and EAR export controls."
+    },
+    {
+      "id": "sec-edgar-ai-credit",
+      "type": "sec_edgar",
+      "enabled": true,
+      "agency": "SEC",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "compute",
+      "maxPerIssuer": 2,
+      "issuers": [
+        { "ticker": "CRWV", "cik": "0001769628", "name": "CoreWeave, Inc." },
+        { "ticker": "NBIS", "cik": "0001513845", "name": "Nebius Group N.V." },
+        { "ticker": "IREN", "cik": "0001878848", "name": "IREN Ltd" },
+        { "ticker": "APLD", "cik": "0001144879", "name": "Applied Digital Corp." },
+        { "ticker": "WULF", "cik": "0001083301", "name": "TeraWulf Inc." },
+        { "ticker": "CIFR", "cik": "0001819989", "name": "Cipher Digital Inc." },
+        { "ticker": "CORZ", "cik": "0001839341", "name": "Core Scientific, Inc." },
+        { "ticker": "HUT", "cik": "0001964789", "name": "Hut 8 Corp." },
+        { "ticker": "GLXY", "cik": "0001859392", "name": "Galaxy Digital Inc." },
+        { "ticker": "EQIX", "cik": "0001101239", "name": "Equinix, Inc." },
+        { "ticker": "DLR", "cik": "0001297996", "name": "Digital Realty Trust, Inc." },
+        { "ticker": "ORCL", "cik": "0001341439", "name": "Oracle Corp." }
+      ],
+      "description": "Official SEC EDGAR Submissions API polling 8-K/6-K/424B AI-infrastructure credit facilities, GPU-backed term loans, SPV notes, and hyperscaler lease backstops across 12 public issuers."
     },
     {
       "id": "regulations-gov-cftc",

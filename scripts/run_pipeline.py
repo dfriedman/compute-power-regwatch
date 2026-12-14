@@ -21,7 +21,7 @@ if str(ROOT_DIR) not in sys.path:
 
 from scripts.ai_processor import LLMServiceError, MalformedLLMOutputError, analyze_candidate, check_provider_key_ready
 from scripts.build_feeds import generate_all as build_feeds
-from scripts.collectors import RawCandidate, federal_register, gov_uk, pre_score_candidate, regulations_gov, rss_and_web
+from scripts.collectors import RawCandidate, federal_register, gov_uk, pre_score_candidate, regulations_gov, rss_and_web, sec_edgar
 from scripts.collectors.regulations_gov import CollectorSkipped
 from scripts.schema_loader import (
     date_appears_in_text,
@@ -94,6 +94,8 @@ def _run_collector(cfg: dict[str, Any], since_days: int) -> tuple[list[RawCandid
         return rss_and_web.collect_ferc_fr_docket_search(cfg, since_days=since_days), []
     if ctype == "gov_uk":
         return gov_uk.collect(cfg, since_days=since_days)
+    if ctype == "sec_edgar":
+        return sec_edgar.collect(cfg, since_days=since_days)
     if ctype == "news_monitor":
         return rss_and_web.collect_news_monitor(cfg, since_days=since_days)
     raise ValueError(f"Unknown collector type: {ctype}")

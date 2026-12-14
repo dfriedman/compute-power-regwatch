@@ -16,7 +16,7 @@ import {
   renderLoadError,
   renderMatrixView,
   renderSkeletons,
-} from "./render.js?v=20261214f";
+} from "./render.js?v=20261214g";
 import { renderBriefingBand } from "./briefing.js?v=20261214e";
 import { initOnboarding } from "./tour.js?v=20261213f";
 import { initGlossary } from "./glossary.js?v=20261214e";
@@ -71,6 +71,7 @@ const state = {
     events: [],
     deadlines: [],
     matrix: {},
+    creditDeals: { deals: [] },
     meta: {},
     status: {},
     changelog: [],
@@ -207,7 +208,7 @@ function parseHash() {
 
   if (state.view === "exposure") {
     const rawMode = (params.get("mode") || "matrix").toLowerCase();
-    state.exposureMode = rawMode === "calculator" ? "calculator" : "matrix";
+    state.exposureMode = ["matrix", "calculator", "credit"].includes(rawMode) ? rawMode : "matrix";
     if (state.exposureMode === "calculator") {
       const cp = {};
       if (params.get("jur")) cp.jurisdiction = params.get("jur");
@@ -306,6 +307,8 @@ function writeFiltersToHash() {
       if (cp.ercotUpgradesM !== undefined && cp.ercotUpgradesM !== 40) eParams.set("upg", String(cp.ercotUpgradesM));
       if (cp.ohioAffiliatedSites === 2) eParams.set("sites", "2");
       if (cp.ukDccfRatePct !== undefined && cp.ukDccfRatePct !== 5) eParams.set("dccf", String(cp.ukDccfRatePct));
+    } else if (state.exposureMode === "credit") {
+      eParams.set("mode", "credit");
     } else {
       if (state.exposureLens && state.exposureLens !== "all") eParams.set("lens", state.exposureLens);
       if (state.exposureStatus && state.exposureStatus !== "all") eParams.set("status", state.exposureStatus);
@@ -1227,12 +1230,13 @@ function render() {
       renderExposureView(state.data.matrix, state.data.docketsById, {
         mode: state.exposureMode,
         calcParams: state.calcParams,
+        creditDeals: state.data.creditDeals,
         activeLens: state.exposureLens,
         statusFilter: state.exposureStatus,
         riskFilter: state.exposureRisk,
         selectedRegions: activeRegions,
         onModeChange: (nextMode) => {
-          state.exposureMode = nextMode === "calculator" ? "calculator" : "matrix";
+          state.exposureMode = ["matrix", "calculator", "credit"].includes(nextMode) ? nextMode : "matrix";
           writeFiltersToHash();
           render();
         },
@@ -1610,12 +1614,13 @@ async function boot() {
     fetchJson("data/events.json"),
     fetchJson("data/deadlines.json"),
     fetchJson("data/matrix.json"),
+    fetchJson("data/credit_deals.json"),
     fetchJson("data/meta.json"),
     fetchJson("data/status.json"),
     fetchJson("data/changelog.json"),
   ]);
 
-  const [schemaR, agenciesR, docketsR, eventsR, deadlinesR, matrixR, metaR, statusR, changelogR] = results;
+  const [schemaR, agenciesR, docketsR, eventsR, deadlinesR, matrixR, creditR, metaR, statusR, changelogR] = results;
 
   if (schemaR.status === "fulfilled") state.data.schema = schemaR.value;
   if (agenciesR.status === "fulfilled") {
@@ -1654,6 +1659,10 @@ async function boot() {
   } else {
     state.loaded.matrix = false;
     state.errors.matrix = matrixR.reason?.message || "Failed";
+  }
+
+  if (creditR.status === "fulfilled") {
+    state.data.creditDeals = creditR.value || { deals: [] };
   }
 
   if (metaR.status === "fulfilled") state.data.meta = metaR.value || {};

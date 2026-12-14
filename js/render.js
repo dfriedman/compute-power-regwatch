@@ -18,6 +18,7 @@ import { appendWithGlossary } from "./glossary.js?v=20261214e";
 import { renderActivityPulsePanel } from "./briefing.js?v=20261214e";
 import { renderRolePlaybooksSection } from "./roles.js?v=20261214d";
 import { renderStressTesterView } from "./calculator_ui.js?v=20261214d";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261214g";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -1090,15 +1091,15 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
  */
 export function renderExposureView(matrixData, docketsById, opts = {}) {
   const frag = document.createDocumentFragment();
-  const activeMode = opts.mode === "calculator" ? "calculator" : "matrix";
+  const activeMode = ["matrix", "calculator", "credit"].includes(opts.mode) ? opts.mode : "matrix";
 
-  // Top 2-mode segmented bar: Regime Matrix | Tariff & Credit Stress-Tester (preserves 6-tab nav)
+  // Top 3-mode segmented bar: Regime Matrix | Stress-Tester | AI Credit Tape (SEC EDGAR)
   const modeBar = el("div", "exposure-mode-bar");
   const modeGroup = el("div", "segmented-toggle");
   modeGroup.setAttribute("role", "group");
-  modeGroup.setAttribute("aria-label", "Exposure workspace mode");
+  modeGroup.setAttribute("aria-label", "Credit and exposure workspace mode");
 
-  const matBtn = el("button", `segmented-btn${activeMode === "matrix" ? " active" : ""}`, "Regime Exposure Matrix");
+  const matBtn = el("button", `segmented-btn${activeMode === "matrix" ? " active" : ""}`, "Regime Matrix");
   matBtn.type = "button";
   matBtn.id = "exposure-mode-matrix";
   matBtn.setAttribute("aria-pressed", activeMode === "matrix" ? "true" : "false");
@@ -1106,11 +1107,20 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
   const calcBtn = el(
     "button",
     `segmented-btn${activeMode === "calculator" ? " active" : ""}`,
-    "Tariff & Credit Stress-Tester (6 Jurisdictions)"
+    "Tariff & Credit Stress-Tester"
   );
   calcBtn.type = "button";
   calcBtn.id = "exposure-mode-calculator";
   calcBtn.setAttribute("aria-pressed", activeMode === "calculator" ? "true" : "false");
+
+  const creditBtn = el(
+    "button",
+    `segmented-btn${activeMode === "credit" ? " active" : ""}`,
+    "AI Credit Tape (SEC EDGAR)"
+  );
+  creditBtn.type = "button";
+  creditBtn.id = "exposure-mode-credit";
+  creditBtn.setAttribute("aria-pressed", activeMode === "credit" ? "true" : "false");
 
   matBtn.addEventListener("click", () => {
     if (activeMode !== "matrix" && typeof opts.onModeChange === "function") opts.onModeChange("matrix");
@@ -1118,14 +1128,19 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
   calcBtn.addEventListener("click", () => {
     if (activeMode !== "calculator" && typeof opts.onModeChange === "function") opts.onModeChange("calculator");
   });
+  creditBtn.addEventListener("click", () => {
+    if (activeMode !== "credit" && typeof opts.onModeChange === "function") opts.onModeChange("credit");
+  });
 
-  modeGroup.append(matBtn, calcBtn);
+  modeGroup.append(matBtn, calcBtn, creditBtn);
   const modeHint = el(
     "span",
     "exposure-mode-hint",
     activeMode === "calculator"
       ? "Model MW load, IG vs. Non-IG collateral, min-billing floors & $/GPU-hr squeeze"
-      : "Switch to the Stress-Tester to quantify dollar collateral & $/GPU-hr floors"
+      : activeMode === "credit"
+        ? "Live 2026 SEC EDGAR GPU-backed debt, project SPV notes & hyperscaler lease backstops"
+        : "Switch to the Stress-Tester or SEC EDGAR Credit Tape for dollar underwriting data"
   );
   modeBar.append(modeGroup, modeHint);
   frag.appendChild(modeBar);
@@ -1137,6 +1152,11 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
         onParamsChange: opts.onCalcParamsChange,
       })
     );
+    return frag;
+  }
+
+  if (activeMode === "credit") {
+    frag.appendChild(renderCreditTapeView(opts.creditDeals || { deals: [] }, docketsById));
     return frag;
   }
 
@@ -2316,6 +2336,7 @@ export function renderAboutView(
     ["data/events.json", "events.json"],
     ["data/deadlines.json", "deadlines.json"],
     ["data/matrix.json", "matrix.json"],
+    ["data/credit_deals.json", "credit_deals.json"],
     ["data/agencies.json", "agencies.json"],
     ["data/schema.json", "schema.json"],
     ["data/status.json", "status.json"],
@@ -2345,6 +2366,7 @@ export function renderAboutView(
     ["data/dockets.json", "Tracked regulatory proceedings with procedural status, openedDate, relatedDockets, and primary PDFs."],
     ["data/deadlines.json", "Hard & target regulatory catalysts with local cutoffTime, cutoffTimezone, and calendar-ready dates."],
     ["data/matrix.json", "Structured computeDerivativesMatrix, powerTariffsMatrix (26 rows), and exposureMatrix (21 regimes)."],
+    ["data/credit_deals.json", "Primary SEC EDGAR 8-K/6-K/424B AI-infrastructure credit & GPU financing deal tape."],
   ]) {
     const li = el("li");
     li.appendChild(el("code", "open-data-code-inline", file));

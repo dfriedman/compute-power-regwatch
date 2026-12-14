@@ -1359,6 +1359,40 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         self.assertTrue(passed_ai, "BIS remote-access semiconductor IFR must pass pre-filter")
         self.assertFalse(passed_bio, f"BIS biotechnology noise must be excluded by pre-filter (got {reasons_bio})")
 
+    def test_sec_edgar_collector_and_credit_deals_validation(self) -> None:
+        from scripts.collectors.sec_edgar import parse_sec_submissions_payload
+        from scripts.validate import validate_credit_deals
+
+        repo_root = Path(__file__).resolve().parent.parent
+        credit_doc = json.loads((repo_root / "data" / "credit_deals.json").read_text(encoding="utf-8"))
+        dockets_doc = json.loads((repo_root / "data" / "dockets.json").read_text(encoding="utf-8"))
+        docket_ids = {d["id"] for d in dockets_doc["dockets"]}
+        self.assertEqual(validate_credit_deals(credit_doc, docket_ids), [])
+        self.assertGreaterEqual(len(credit_doc["deals"]), 14)
+
+        sample_sub = {
+            "name": "CoreWeave, Inc.",
+            "filings": {
+                "recent": {
+                    "form": ["8-K", "424B2"],
+                    "filingDate": ["2026-08-10", "2026-08-01"],
+                    "accessionNumber": ["0001769628-26-000357", "0001628280-26-000001"],
+                    "primaryDocument": ["crwv-20260807.htm", "exfilingfees.htm"],
+                    "items": [["1.01", "2.03"], []],
+                }
+            },
+        }
+        cands = parse_sec_submissions_payload(
+            sample_sub,
+            {"ticker": "CRWV", "cik": "0001769628", "name": "CoreWeave, Inc."},
+            since_date="2026-08-01",
+            doc_fetcher=lambda _url: "<p>Item 1.01 Entry into a Material Definitive Agreement. $2.6 billion delayed draw term loan credit facility for GPU servers.</p>",
+        )
+        self.assertEqual(len(cands), 1)
+        self.assertEqual(cands[0].agency, "SEC")
+        self.assertEqual(cands[0].document_id, "0001769628-26-000357")
+        self.assertIn("sec.gov/Archives/edgar/data/1769628/", cands[0].url)
+
 
 if __name__ == "__main__":
     unittest.main()

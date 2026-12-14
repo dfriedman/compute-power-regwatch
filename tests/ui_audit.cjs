@@ -380,6 +380,28 @@ async function runDesktopAudit(browser) {
       await runAxeCheck(page, "Desktop #exposure Stress-Tester Dark");
       await page.click("#theme-toggle");
       await page.waitForTimeout(200);
+
+      // Milestone 4: SEC EDGAR AI Credit & Financing Deal Tape
+      await page.click("#exposure-mode-credit");
+      assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=credit");
+      assert.ok(await page.isVisible("#credit-tape-section"), "Expected AI Credit Tape section on mode=credit");
+      const allDeals = await page.locator("#credit-tape-table .credit-summary-row").count();
+      assert.ok(allDeals >= 14, `Expected >= 14 verified SEC EDGAR AI credit deals, found ${allDeals}`);
+      await page.click('#credit-tape-section button[data-credit-cat="Neocloud"]');
+      const neoDeals = await page.locator("#credit-tape-table .credit-summary-row").count();
+      assert.ok(neoDeals > 0 && neoDeals < allDeals, `Expected Neocloud filter to narrow deals (${neoDeals}/${allDeals})`);
+      await page.click('#credit-tape-section button[data-credit-cat="all"]');
+      await page.locator("#credit-tape-table .credit-expand-btn").first().click();
+      assert.ok(await page.locator("#credit-tape-table .venue-detail-row").first().isVisible(), "Credit deal drawer should expand on click");
+      assert.ok(await page.isVisible("#export-credit-csv-btn"), "Expected Export CSV button on AI Credit Tape");
+      await assertNoHorizontalOverflow(page, "Desktop #exposure AI Credit Tape");
+      await runAxeCheck(page, "Desktop #exposure AI Credit Tape Light");
+      await page.click("#theme-toggle");
+      await page.waitForTimeout(200);
+      await runAxeCheck(page, "Desktop #exposure AI Credit Tape Dark");
+      await page.click("#theme-toggle");
+      await page.waitForTimeout(200);
+
       await page.click("#exposure-mode-matrix");
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure");
     }
@@ -697,6 +719,9 @@ async function runMobileAudit(browser) {
       await page.click("#exposure-mode-calculator");
       await page.waitForTimeout(80);
       await assertNoHorizontalOverflow(page, "Mobile #exposure Stress-Tester");
+      await page.click("#exposure-mode-credit");
+      await page.waitForTimeout(80);
+      await assertNoHorizontalOverflow(page, "Mobile #exposure AI Credit Tape");
       await page.click("#exposure-mode-matrix");
     }
   }
