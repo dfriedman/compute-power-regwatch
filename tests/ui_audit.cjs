@@ -565,8 +565,8 @@ async function runDesktopAudit(browser) {
       assert.ok(await page.locator('#about-data a[href="feeds/au.xml"]').isVisible(), "Expected Australia RSS link in #about-data");
       await runAxeCheck(page, "Desktop Research Open Data");
       await page.click("#sub-memos");
-      // Clicking live-scenario CTA jumps directly into configured Stress-Tester
-      await page.locator("#view-container .research-scenario-link").first().click();
+      // Clicking primary live-scenario CTA in card footer jumps directly into configured Stress-Tester
+      await page.locator("#view-container .research-footer .research-scenario-link").first().click();
       await page.waitForSelector("#stress-tester-section");
       assert.ok((await page.evaluate(() => window.location.hash)).includes("mode=calculator"), "Research scenario CTA should open Stress-Tester");
       await page.click('.nav-tab[data-pillar="research"]');
