@@ -2391,6 +2391,9 @@ export function renderAboutView(
   pyCard.appendChild(pyHead);
 
   const pre = el("pre", "open-data-pre");
+  pre.setAttribute("tabindex", "0");
+  pre.setAttribute("role", "region");
+  pre.setAttribute("aria-label", "Python pandas quickstart code");
   const code = el("code", "", pySnippet);
   pre.appendChild(code);
   pyCard.appendChild(pre);
