@@ -89,6 +89,8 @@ def _tz_offset_hours(tz_name: str, dt_naive: datetime) -> int:
         pass
     if tz_name == "UTC":
         return 0
+    if tz_name == "America/Phoenix":
+        return -7
     y = dt_naive.year
     if tz_name in ("Europe/London", "Europe/Dublin", "Europe/Brussels", "Europe/Berlin", "Europe/Amsterdam", "Europe/Paris"):
         # European DST rule: last Sunday in March 01:00 UTC -> last Sunday in October 01:00 UTC

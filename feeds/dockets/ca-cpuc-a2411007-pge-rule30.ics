@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:RegWatch — A.24-11-007
+BEGIN:VEVENT
+UID:dl-2027-02-26-cpuc-a2411007-statutory-deadline@compute-power-regwatch
+DTSTAMP:20261214T125006Z
+DTSTART;VALUE=DATE:20270226
+DTEND;VALUE=DATE:20270227
+SUMMARY:[CPUC] CPUC statutory deadline for PG&E Electric Rule 30 proceeding
+  (A.24-11-007 / D.26-09-016)
+DESCRIPTION:Certainty: hard. Decision D.26-09-016 (adopted Sep 3\, 2026\; i
+ ssued Sep 8\, 2026) extended the statutory deadline in PG&E's Electric Rul
+ e No. 30 transmission-level retail service proceeding through Feb 26\, 202
+ 7\; PG&E's Nov 17\, 2026 motion to hold the proceeding in abeyance remains
+  pending. Source: https://apps.cpuc.ca.gov/apex/f?p=401:59::::RP\,59\,RIR:
+ P5_PROCEEDING_SELECT:A2411007
+URL:https://apps.cpuc.ca.gov/apex/f?p=401:59::::RP,59,RIR:P5_PROCEEDING_SEL
+ ECT:A2411007
+END:VEVENT
+END:VCALENDAR

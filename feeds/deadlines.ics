@@ -5,7 +5,7 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:Compute & Power RegWatch — Upcoming Deadlines
 BEGIN:VEVENT
 UID:dl-2026-12-14-ec-dc-mps-consultation@compute-power-regwatch
-DTSTAMP:20261214T030155Z
+DTSTAMP:20261214T125006Z
 DTSTART:20261214T225900Z
 DTEND:20261214T232900Z
 SUMMARY:[EC DG Energy] EU consultation closes on Minimum Performance Standa
@@ -22,7 +22,7 @@ URL:https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-15-pjm-2029-30-bra-closes@compute-power-regwatch
-DTSTAMP:20261214T030155Z
+DTSTAMP:20261214T125006Z
 DTSTART;VALUE=DATE:20261215
 DTEND;VALUE=DATE:20261216
 SUMMARY:[PJM] PJM 2029/30 Base Residual Auction bidding window closes
@@ -34,7 +34,7 @@ URL:https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-16-ferc-el26-67-pjm-answers@compute-power-regwatch
-DTSTAMP:20261214T030155Z
+DTSTAMP:20261214T125006Z
 DTSTART;VALUE=DATE:20261216
 DTEND;VALUE=DATE:20261217
 SUMMARY:[FERC] EL26-67 show-cause answers due (suspended for Nov 16 §205 f
@@ -50,8 +50,24 @@ URL:https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-
  el26-67-001.pdf
 END:VEVENT
 BEGIN:VEVENT
+UID:dl-2026-12-17-acc-aps-rate-case-vote@compute-power-regwatch
+DTSTAMP:20261214T125006Z
+DTSTART;VALUE=DATE:20261217
+DTEND;VALUE=DATE:20261218
+SUMMARY:[ACC] Arizona ACC Open Meeting vote on APS Rate Case Recommended Op
+ inion and Order
+DESCRIPTION:Certainty: hard. Commissioners are scheduled to discuss\, amend
+ \, and vote on the ALJ's Recommended Opinion and Order in the Arizona Publ
+ ic Service (APS) rate case (11.15% recommended overall base revenue increa
+ se)\, with public comment taken during the Open Meeting. Source: https://w
+ ww.azcc.gov/news/home/2026/12/01/acc-to-vote-on-aps-rate-case-at-december-
+ 17--2026-open-meeting
+URL:https://www.azcc.gov/news/home/2026/12/01/acc-to-vote-on-aps-rate-case-
+ at-december-17--2026-open-meeting
+END:VEVENT
+BEGIN:VEVENT
 UID:dl-2026-12-17-ferc-rd27-3-nerc-clo-comments@compute-power-regwatch
-DTSTAMP:20261214T030155Z
+DTSTAMP:20261214T125006Z
 DTSTART:20261217T220000Z
 DTEND:20261217T223000Z
 SUMMARY:[FERC] Comments due on proposed NERC computational-load CLO reliabi
@@ -67,7 +83,7 @@ URL:https://www.federalregister.gov/documents/2026/11/20/2026-23672/combine
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-17-puct-open-meeting-audit@compute-power-regwatch
-DTSTAMP:20261214T030155Z
+DTSTAMP:20261214T125006Z
 DTSTART;VALUE=DATE:20261217
 DTEND;VALUE=DATE:20261218
 SUMMARY:[PUCT] PUCT open meeting: discussion of ERCOT large-load audit find
@@ -82,7 +98,7 @@ URL:https://www.ercot.com/news/release/12102026-ercot-publishes-data
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-22-pjm-2029-30-bra-results@compute-power-regwatch
-DTSTAMP:20261214T030155Z
+DTSTAMP:20261214T125006Z
 DTSTART:20261222T210000Z
 DTEND:20261222T213000Z
 SUMMARY:[PJM] PJM 2029/30 Base Residual Auction results (watch after 4:00 p
@@ -98,7 +114,7 @@ URL:https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-28-ferc-er27-520-001-comments@compute-power-regwatch
-DTSTAMP:20261214T030155Z
+DTSTAMP:20261214T125006Z
 DTSTART:20261228T220000Z
 DTEND:20261228T223000Z
 SUMMARY:[FERC] Comments due on PJM TOs large-load cost allocation amendment
@@ -114,7 +130,7 @@ URL:https://www.federalregister.gov/documents/2026/12/09/2026-24951/combine
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-01-de-enefg-100pct-renewables@compute-power-regwatch
-DTSTAMP:20261214T030155Z
+DTSTAMP:20261214T125006Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:[DE Federal Law] Germany EnEfG § 11(5): 100% renewable electricity
@@ -128,7 +144,7 @@ URL:https://www.gesetze-im-internet.de/enefg/__11.html
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-01-va-gs5-effective@compute-power-regwatch
-DTSTAMP:20261214T030155Z
+DTSTAMP:20261214T125006Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:[VA SCC] Dominion GS-5 rate class & Section XXVII $1.5M/MVA collate
@@ -143,7 +159,7 @@ URL:https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-06-ca-aeso-byog1-window-opens@compute-power-regwatch
-DTSTAMP:20261214T030155Z
+DTSTAMP:20261214T125006Z
 DTSTART;VALUE=DATE:20270106
 DTEND;VALUE=DATE:20270107
 SUMMARY:[AESO] ~Alberta AESO opens Bring Your Own Generation intake window 
@@ -159,7 +175,7 @@ URL:https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/lar
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-07-puco-curtailment-stakeholder@compute-power-regwatch
-DTSTAMP:20261214T030155Z
+DTSTAMP:20261214T125006Z
 DTSTART:20270107T150000Z
 DTEND:20270107T160000Z
 SUMMARY:[PUCO] PUCO stakeholder meeting: data-center curtailment inquiry
@@ -172,7 +188,7 @@ URL:https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-08-cftc-nymex-review-ends@compute-power-regwatch
-DTSTAMP:20261214T030155Z
+DTSTAMP:20261214T125006Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
 SUMMARY:[CFTC] CFTC review of NYMEX GPU futures ends (subject to early term
@@ -188,7 +204,7 @@ URL:https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.p
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-08-uk-dsit-nps-data-centres-closes@compute-power-regwatch
-DTSTAMP:20261214T030155Z
+DTSTAMP:20261214T125006Z
 DTSTART:20270108T235900Z
 DTEND:20270109T002900Z
 SUMMARY:[DSIT] UK consultation closes on Draft National Policy Statement fo
@@ -204,7 +220,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-15-ferc-er27-531-pjm-fast-energization-comments@compute-powe
  r-regwatch
-DTSTAMP:20261214T030155Z
+DTSTAMP:20261214T125006Z
 DTSTART:20270115T220000Z
 DTEND:20270115T223000Z
 SUMMARY:[FERC] Comments due on PJM Fast Energization & large-load tariff re
@@ -220,7 +236,7 @@ URL:https://www.federalregister.gov/documents/2026/11/23/2026-23765/combine
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-02-17-ca-aeso-byog1-window-closes@compute-power-regwatch
-DTSTAMP:20261214T030155Z
+DTSTAMP:20261214T125006Z
 DTSTART;VALUE=DATE:20270217
 DTEND;VALUE=DATE:20270218
 SUMMARY:[AESO] ~Alberta AESO BYOG1 6-week intake window target close
@@ -234,8 +250,24 @@ URL:https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/lar
  ge-load-integration-phase-2a-byog-update-and-connection-process-changes/
 END:VEVENT
 BEGIN:VEVENT
+UID:dl-2027-02-26-cpuc-a2411007-statutory-deadline@compute-power-regwatch
+DTSTAMP:20261214T125006Z
+DTSTART;VALUE=DATE:20270226
+DTEND;VALUE=DATE:20270227
+SUMMARY:[CPUC] CPUC statutory deadline for PG&E Electric Rule 30 proceeding
+  (A.24-11-007 / D.26-09-016)
+DESCRIPTION:Certainty: hard. Decision D.26-09-016 (adopted Sep 3\, 2026\; i
+ ssued Sep 8\, 2026) extended the statutory deadline in PG&E's Electric Rul
+ e No. 30 transmission-level retail service proceeding through Feb 26\, 202
+ 7\; PG&E's Nov 17\, 2026 motion to hold the proceeding in abeyance remains
+  pending. Source: https://apps.cpuc.ca.gov/apex/f?p=401:59::::RP\,59\,RIR:
+ P5_PROCEEDING_SELECT:A2411007
+URL:https://apps.cpuc.ca.gov/apex/f?p=401:59::::RP,59,RIR:P5_PROCEEDING_SEL
+ ECT:A2411007
+END:VEVENT
+BEGIN:VEVENT
 UID:dl-2027-02-28-pjm-backstop-effective@compute-power-regwatch
-DTSTAMP:20261214T030155Z
+DTSTAMP:20261214T125006Z
 DTSTART;VALUE=DATE:20270228
 DTEND;VALUE=DATE:20270301
 SUMMARY:[FERC] PJM Reliability Backstop Procurement effective date
@@ -248,7 +280,7 @@ URL:https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-03-31-de-enefg-annual-reporting@compute-power-regwatch
-DTSTAMP:20261214T030155Z
+DTSTAMP:20261214T125006Z
 DTSTART;VALUE=DATE:20270331
 DTEND;VALUE=DATE:20270401
 SUMMARY:[DE Federal Law] Germany EnEfG § 13(1): Annual data centre reporti
@@ -261,7 +293,7 @@ URL:https://www.gesetze-im-internet.de/enefg/__13.html
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-06-30-ec-dc-mps-proposal@compute-power-regwatch
-DTSTAMP:20261214T030155Z
+DTSTAMP:20261214T125006Z
 DTSTART;VALUE=DATE:20270630
 DTEND;VALUE=DATE:20270701
 SUMMARY:[EC DG Energy] ~European Commission legislative proposal on Data Ce
@@ -278,7 +310,7 @@ URL:https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-07-01-de-enefg-existing-pue-15@compute-power-regwatch
-DTSTAMP:20261214T030155Z
+DTSTAMP:20261214T125006Z
 DTSTART;VALUE=DATE:20270701
 DTEND;VALUE=DATE:20270702
 SUMMARY:[DE Federal Law] Germany EnEfG § 11(1)-(2): Existing DC PUE <=1.5 
@@ -291,8 +323,23 @@ DESCRIPTION:Certainty: hard. Statutory compliance step-up under EnEfG § 11
 URL:https://www.gesetze-im-internet.de/enefg/__11.html
 END:VEVENT
 BEGIN:VEVENT
+UID:dl-2028-01-02-or-hb3546-section3-repeal@compute-power-regwatch
+DTSTAMP:20261214T125006Z
+DTSTART;VALUE=DATE:20280102
+DTEND;VALUE=DATE:20280103
+SUMMARY:[OPUC] Oregon POWER Act (HB 3546) Section 3 interim tariff exemptio
+ n repealed
+DESCRIPTION:Certainty: hard. Section 4 of Enrolled HB 3546 (Chapter 323\, 2
+ 025) repeals Section 3 on Jan 2\, 2028\, ending the interim exemption for 
+ electric companies without an OPUC-approved >=20 MW Large Energy Use Facil
+ ity tariff class. Source: https://olis.oregonlegislature.gov/liz/2025R1/Do
+ wnloads/MeasureDocument/HB3546/Enrolled
+URL:https://olis.oregonlegislature.gov/liz/2025R1/Downloads/MeasureDocument
+ /HB3546/Enrolled
+END:VEVENT
+BEGIN:VEVENT
 UID:dl-2029-06-01-pjm-colocation-impl@compute-power-regwatch
-DTSTAMP:20261214T030155Z
+DTSTAMP:20261214T125006Z
 DTSTART;VALUE=DATE:20290601
 DTEND;VALUE=DATE:20290602
 SUMMARY:[FERC] ~PJM proposed implementation of co-location services

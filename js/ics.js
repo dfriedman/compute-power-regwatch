@@ -39,6 +39,7 @@ function nextDayIso(dateStr) {
 
 function tzOffsetHours(tzName, year, month, day, hour) {
   if (tzName === "UTC") return 0;
+  if (tzName === "America/Phoenix") return -7;
   if (["Europe/London", "Europe/Dublin", "Europe/Brussels", "Europe/Berlin", "Europe/Amsterdam", "Europe/Paris"].includes(tzName)) {
     // European DST: last Sunday in March 01:00 UTC -> last Sunday in October 01:00 UTC
     const mar31 = new Date(Date.UTC(year, 2, 31));

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — UM 2377 / HB 3546</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/or-opuc-um2377-hb3546-power-act</link>
+    <description>Oregon POWER Act (HB 3546) &amp; OPUC PGE Schedule 96 Data-Center Tariff (UM 2377)</description>
+    <language>en-us</language>
+    <lastBuildDate>Mon, 14 Dec 2026 12:50:06 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/or-opuc-um2377-hb3546-power-act.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[OPUC] Oregon PUC Approves PGE Schedule 96 Data-Center Rate Class (~29% Rate Increase) &amp; 1¢/kWh &gt;=100 MW Surcharge Under HB 3546</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-07-07-opuc-um2377-pge-schedule-96-power-act</link>
+      <guid isPermaLink="false">evt-2026-07-07-opuc-um2377-pge-schedule-96-power-act</guid>
+      <pubDate>Tue, 07 Jul 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Implementing Oregon's 2025 POWER Act (Enrolled HB 3546, Chapter 323, requiring a dedicated tariff class and &gt;=10-year minimum-billing contracts for &gt;=20 MW NAICS 518210 facilities), the Oregon PUC approved Portland General Electric's Schedule 96 in Docket UM 2377 (PR-202609 and PR-202615; Advice 26-39 accepted effective Oct 1, 2026). The order imposes an average ~29% rate increase on PGE data-center customers while lowering residential, commercial, and other industrial bills, mandates clean-energy resource availability before a large customer can take service, adopts predictable under-utilization charges, and imposes a 1-cent/kWh surcharge on Schedule 96 customers with &gt;=100 MW of allocated system capacity to fund residential and low-income bill-offset programs. Pacific Power's updated POWER Act tariff remains pending in Docket UE 463.
+
+Key Takeaways:
+- Creates PGE Schedule 96 under HB 3546 (POWER Act, &gt;=20 MW NAICS 518210, &gt;=10-year contracts) with an average ~29% rate increase for PGE data centers and rate decreases for residential, commercial, and other industrial classes.
+- Adopts a 1-cent/kWh surcharge on Schedule 96 customers with &gt;=100 MW of allocated system capacity to fund residential/low-income bill offsets, plus clean-energy resource availability gating before service.
+- Section 3 of HB 3546 is repealed Jan 2, 2028; Pacific Power's updated POWER Act data-center tariff is currently under OPUC review in Docket UE 463.
+
+Why It Matters: Moves Oregon from statutory mandate (HB 3546) to binding tariff enforcement—combining a ~29% data-center rate uplift, a 1-cent/kWh surcharge above 100 MW, &gt;=10-year minimum-billing contracts, and clean-energy resource gating; Pacific Power's parallel UE 463 terms remain pending.
+
+Status: Automated summary
+Source (Oregon PUC Media Release (PR-202609)): https://www.oregon.gov/puc/news-events/Documents/PR-202609.pdf
+Also reported by: OPUC Media Release PR-202615 (PDF): https://www.oregon.gov/puc/news-events/Documents/PR-202615.pdf; Oregon Enrolled HB 3546 (PDF): https://olis.oregonlegislature.gov/liz/2025R1/Downloads/MeasureDocument/HB3546/Enrolled
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

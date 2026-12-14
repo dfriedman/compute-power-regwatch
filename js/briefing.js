@@ -7,7 +7,7 @@
  * Strictly XSS-safe (createElement / textContent only).
  */
 
-import { isPrimaryDocumentUrl, matchesAgencyOrMarket } from "./filters.js?v=20261213i";
+import { isPrimaryDocumentUrl, matchesAgencyOrMarket } from "./filters.js?v=20261214a";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -216,7 +216,7 @@ export const PULSE_BUCKETS = [
   {
     id: "state-pucs",
     label: "State PUCs",
-    sub: "VA, OH, GA, PA, IN tariffs",
+    sub: "VA, OH, GA, PA, IN, LA, CA, AZ, OR, WI",
     matchEvent: (ev) => matchesAgencyOrMarket(ev, "market:state-pucs"),
     filterPatch: { regions: [], sector: "all", agency: "market:state-pucs" },
     isActive: (f) => f.agency === "market:state-pucs",

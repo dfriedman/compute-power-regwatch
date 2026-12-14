@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — U-37425 / X-37921 / R-37905</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/la-lpsc-u37425-entergy-meta-richland</link>
+    <description>Louisiana PSC Large-Load Guidelines, Entergy/Meta Richland Parish Approval &amp; Private-Network Rulemaking</description>
+    <language>en-us</language>
+    <lastBuildDate>Mon, 14 Dec 2026 12:50:06 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/la-lpsc-u37425-entergy-meta-richland.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[LPSC] Louisiana PSC Issues Large-Load Cost &amp; Exit-Risk Guidelines (X-37921) Following Entergy/Meta U-37425 Approval &amp; Opens Private-Network Docket R-37905</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-05-22-lpsc-large-load-guidelines-u37425-r37905</link>
+      <guid isPermaLink="false">evt-2026-05-22-lpsc-large-load-guidelines-u37425-r37905</guid>
+      <pubDate>Fri, 22 May 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Following its Aug 20, 2025 approval in Docket U-37425 clearing Entergy Louisiana to build three combined-cycle combustion turbine facilities (two in Richland Parish expected late 2028; one at Waterford in St. Charles Parish by end of 2029), transmission upgrades, and up to 1,500 MW of expedited solar for Meta's Richland Parish data center, the LPSC published Non-Binding Guidelines for Potential Large Load Customers (Docket X-37921, May 2026). The guidelines require utilities to demonstrate full incremental generation/transmission/ancillary cost recovery, contract-term alignment with asset lives or corporate guarantees against stranded-asset exit risk, contractually enforceable curtailment rights, and fuel-supply deliverability without shifting pipeline or firm-transport costs to existing ratepayers. On Dec 4, 2026 (Bulletin #1390), LPSC also updated the procedural schedule in Docket R-37905 evaluating private use electrical networks to serve new large loads.
+
+Key Takeaways:
+- LPSC Non-Binding Guidelines (X-37921) warn that failing to address cost-causation, stranded-asset exit security (including corporate guarantees), fuel-deliverability costs, and enforceable curtailment rights places regulatory recovery risk on the utility.
+- Follows LPSC's Aug 20, 2025 U-37425 approval of Entergy Louisiana's 3 combined-cycle gas plants (2 Richland Parish late 2028; 1 Waterford end of 2029), new transmission, and up to 1,500 MW expedited solar for Meta's Richland Parish campus.
+- Companion Docket R-37905 (procedural schedule updated Dec 4, 2026 in Bulletin #1390) evaluates private use electrical networks to enable dedicated generation for new Louisiana large loads.
+
+Why It Matters: Codifies Louisiana's post-U-37425 review checklist for multi-gigawatt MISO South utility builds—tying utility cost recovery to asset-life-aligned contracts, corporate guarantees, and curtailment enforceability—while R-37905 tests whether private-use electrical networks can serve large loads off the regulated rate base.
+
+Status: Automated summary
+Source (LPSC Large-Load Guidelines PDF): https://www.lpsc.louisiana.gov/docs/general/Non-Binding_Guidelines_for_Potential_Large_Load_Customers.pdf
+Also reported by: Entergy Louisiana U-37425 Release (Aug 20, 2025): https://www.entergy.com/news/entergy-louisiana-receives-lpsc-approval-for-major-infrastructure-investments-to-support-metas-data-center-and-improve-reliability
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

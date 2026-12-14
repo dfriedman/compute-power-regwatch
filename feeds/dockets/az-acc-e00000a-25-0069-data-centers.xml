@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — E-00000A-25-0069</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/az-acc-e00000a-25-0069-data-centers</link>
+    <description>Arizona ACC Data Center Rate Classification Inquiry, TEP Special-Contract ESA &amp; APS Rate Case</description>
+    <language>en-us</language>
+    <lastBuildDate>Mon, 14 Dec 2026 12:50:06 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/az-acc-e00000a-25-0069-data-centers.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[ACC] Arizona ACC Sets Dec 17 Vote on APS Rate Case Following 4-1 TEP Data-Center ESA Approval &amp; Generic Inquiry</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-01-acc-aps-rate-case-dec17-vote-tep-esa</link>
+      <guid isPermaLink="false">evt-2026-12-01-acc-aps-rate-case-dec17-vote-tep-esa</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Dec 1, 2026, the Arizona Corporation Commission announced it will discuss and vote on the Recommended Opinion and Order (ROO) in Arizona Public Service's rate case (recommending an 11.15% overall base revenue increase) at its Dec 17, 2026 Open Meeting. The vote follows the ACC's generic data-center rate-classification inquiry (Docket E-00000A-25-0069, opened Apr 2025) and its 4-1 Dec 3, 2025 approval of a 10-year Energy Supply Agreement between Tucson Electric Power and Humphrey's Peak Power LLC requiring 100% customer funding of dedicated line extensions and a new switchyard, an 18-month load ramp, minimum monthly billing, and early termination fees.
+
+Key Takeaways:
+- Dec 17, 2026 Open Meeting: ACC Commissioners will vote on amendments and the ALJ's Recommended Opinion and Order in the APS rate case (11.15% recommended base revenue increase), with public comment.
+- TEP special-contract benchmark (Dec 3, 2025, 4-1 vote): 10-year ESA with Humphrey's Peak Power LLC requires 100% customer funding of dedicated line extensions and switchyard, 18-month ramp, minimum monthly billing, and exit termination fees.
+- Commissioner Rachel Walden dissented on the TEP ESA, urging longer contract terms, upfront infrastructure offset requirements, and stronger make-whole exit terms—signaling continuing scrutiny under E-00000A-25-0069.
+
+Why It Matters: Establishes a near-term Dec 17 rate-design vote for Phoenix-area utility APS alongside Arizona's 10-year special-contract ESA precedent requiring upfront dedicated-infrastructure funding and exit fees; whether the ACC adopts standardized statewide large-load terms in E-00000A-25-0069 remains unresolved.
+
+Status: Automated summary
+Source (ACC Official News Release (Dec 1, 2026)): https://www.azcc.gov/news/home/2026/12/01/acc-to-vote-on-aps-rate-case-at-december-17--2026-open-meeting
+Also reported by: ACC TEP ESA Approval Release (Dec 5, 2025): https://www.azcc.gov/news/home/2025/12/05/acc-approves-tep-energy-supply-agreement--ensures-customer-protections-from-costs-related-to-data-center-project
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

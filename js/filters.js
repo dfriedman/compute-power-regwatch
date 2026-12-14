@@ -95,7 +95,7 @@ export function matchesAgencyOrMarket(record, filterAgency) {
     return agency === "FERC" || agency === "NERC" || agency === "DOE";
   }
   if (filterAgency === "market:state-pucs") {
-    return ["VA SCC", "PUCO", "GA PSC", "PA PUC", "IURC"].includes(agency);
+    return ["VA SCC", "PUCO", "GA PSC", "PA PUC", "IURC", "LPSC", "CPUC", "ACC", "OPUC", "PSCW"].includes(agency);
   }
   if (filterAgency.includes(",")) {
     const allowed = filterAgency.split(",").map((s) => s.trim());

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — A.24-11-007</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ca-cpuc-a2411007-pge-rule30</link>
+    <description>CPUC PG&amp;E Electric Rule No. 30 for Transmission-Level Retail Electric Service</description>
+    <language>en-us</language>
+    <lastBuildDate>Mon, 14 Dec 2026 12:50:06 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ca-cpuc-a2411007-pge-rule30.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[CPUC] CPUC Extends PG&amp;E Electric Rule 30 Statutory Deadline to Feb 26, 2027 (D.26-09-016) as PG&amp;E Moves for Abeyance</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-17-cpuc-a2411007-pge-rule30-abeyance-extension</link>
+      <guid isPermaLink="false">evt-2026-11-17-cpuc-a2411007-pge-rule30-abeyance-extension</guid>
+      <pubDate>Tue, 17 Nov 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>In CPUC Application A.24-11-007 (PG&amp;E's Electric Rule No. 30 for transmission-level retail electric service), Decision D.26-09-016 (adopted Sep 3, 2026; issued Sep 8, 2026) extended the proceeding's statutory deadline through Feb 26, 2027 following interim Rule 30 approval in D.25-07-039 (Jul 24, 2025). On Nov 17, 2026, PG&amp;E filed a Notice Regarding Motion to Hold Proceeding in Abeyance after Cal Advocates, Google LLC, TURN, Sierra Club, and the California Coalition of Large Energy Users (CLEU) filed responses on Oct 20, 2026.
+
+Key Takeaways:
+- Statutory deadline extended to Feb 26, 2027 via Decision D.26-09-016 while A.24-11-007 remains open after interim Rule 30 authorization in D.25-07-039.
+- On Nov 17, 2026 PG&amp;E filed a Notice Regarding Motion to Hold Proceeding in Abeyance following Oct 20, 2026 responses from Cal Advocates (in opposition), Google LLC, TURN, Sierra Club, and CLEU.
+- ALJ Garrett Toy and Commissioner John Reynolds oversee the permanent Rule 30 cost-allocation and refund structure for transmission-level retail customers.
+
+Why It Matters: Extends the statutory clock on permanent California transmission-level retail interconnection rules to Feb 26, 2027 while PG&amp;E seeks abeyance over stakeholder opposition—leaving final refund, credit, and cost-allocation mechanics unresolved for Silicon Valley and Northern California AI loads.
+
+Status: Automated summary
+Source (CPUC A.24-11-007 Decisions Docket): https://apps.cpuc.ca.gov/apex/f?p=401:59::::RP,59,RIR:P5_PROCEEDING_SELECT:A2411007
+Also reported by: CPUC A.24-11-007 Filings Log: https://apps.cpuc.ca.gov/apex/f?p=401:57::::RP,57,RIR:P5_PROCEEDING_SELECT:A2411007
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Developments explicitly connecting compute pricing, derivatives, or capacity to power-market regulation.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 14 Dec 2026 03:01:55 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 12:50:06 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/bridge.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[AESO] Alberta AESO Cuts Large Data Centre Threshold to 20 MW, Freezes Non-Tethered Contracts &amp; Sets BYOG1 Bridging to 0 MW</title>
@@ -89,6 +89,27 @@ Source (PUCO Bulletin): https://content.govdelivery.com/accounts/OHPUC/bulletins
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[ACC] Arizona ACC Sets Dec 17 Vote on APS Rate Case Following 4-1 TEP Data-Center ESA Approval &amp; Generic Inquiry</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-01-acc-aps-rate-case-dec17-vote-tep-esa</link>
+      <guid isPermaLink="false">evt-2026-12-01-acc-aps-rate-case-dec17-vote-tep-esa</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Dec 1, 2026, the Arizona Corporation Commission announced it will discuss and vote on the Recommended Opinion and Order (ROO) in Arizona Public Service's rate case (recommending an 11.15% overall base revenue increase) at its Dec 17, 2026 Open Meeting. The vote follows the ACC's generic data-center rate-classification inquiry (Docket E-00000A-25-0069, opened Apr 2025) and its 4-1 Dec 3, 2025 approval of a 10-year Energy Supply Agreement between Tucson Electric Power and Humphrey's Peak Power LLC requiring 100% customer funding of dedicated line extensions and a new switchyard, an 18-month load ramp, minimum monthly billing, and early termination fees.
+
+Key Takeaways:
+- Dec 17, 2026 Open Meeting: ACC Commissioners will vote on amendments and the ALJ's Recommended Opinion and Order in the APS rate case (11.15% recommended base revenue increase), with public comment.
+- TEP special-contract benchmark (Dec 3, 2025, 4-1 vote): 10-year ESA with Humphrey's Peak Power LLC requires 100% customer funding of dedicated line extensions and switchyard, 18-month ramp, minimum monthly billing, and exit termination fees.
+- Commissioner Rachel Walden dissented on the TEP ESA, urging longer contract terms, upfront infrastructure offset requirements, and stronger make-whole exit terms—signaling continuing scrutiny under E-00000A-25-0069.
+
+Why It Matters: Establishes a near-term Dec 17 rate-design vote for Phoenix-area utility APS alongside Arizona's 10-year special-contract ESA precedent requiring upfront dedicated-infrastructure funding and exit fees; whether the ACC adopts standardized statewide large-load terms in E-00000A-25-0069 remains unresolved.
+
+Status: Automated summary
+Source (ACC Official News Release (Dec 1, 2026)): https://www.azcc.gov/news/home/2026/12/01/acc-to-vote-on-aps-rate-case-at-december-17--2026-open-meeting
+Also reported by: ACC TEP ESA Approval Release (Dec 5, 2025): https://www.azcc.gov/news/home/2025/12/05/acc-approves-tep-energy-supply-agreement--ensures-customer-protections-from-costs-related-to-data-center-project
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[NERC] NERC Files Proposed Computational Load Reliability Standards at FERC (RD27-3); Comments Due Dec 17</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-17-nerc-rd27-3-clo-standards</link>
       <guid isPermaLink="false">evt-2026-11-17-nerc-rd27-3-clo-standards</guid>
@@ -105,6 +126,27 @@ Why It Matters: If FERC approves the petition, covered AI data centers and compu
 
 Status: Automated summary
 Source (Federal Register (FR Doc. 2026-23672)): https://www.federalregister.gov/documents/2026/11/20/2026-23672/combined-notice-of-filings-1
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[CPUC] CPUC Extends PG&amp;E Electric Rule 30 Statutory Deadline to Feb 26, 2027 (D.26-09-016) as PG&amp;E Moves for Abeyance</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-17-cpuc-a2411007-pge-rule30-abeyance-extension</link>
+      <guid isPermaLink="false">evt-2026-11-17-cpuc-a2411007-pge-rule30-abeyance-extension</guid>
+      <pubDate>Tue, 17 Nov 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>In CPUC Application A.24-11-007 (PG&amp;E's Electric Rule No. 30 for transmission-level retail electric service), Decision D.26-09-016 (adopted Sep 3, 2026; issued Sep 8, 2026) extended the proceeding's statutory deadline through Feb 26, 2027 following interim Rule 30 approval in D.25-07-039 (Jul 24, 2025). On Nov 17, 2026, PG&amp;E filed a Notice Regarding Motion to Hold Proceeding in Abeyance after Cal Advocates, Google LLC, TURN, Sierra Club, and the California Coalition of Large Energy Users (CLEU) filed responses on Oct 20, 2026.
+
+Key Takeaways:
+- Statutory deadline extended to Feb 26, 2027 via Decision D.26-09-016 while A.24-11-007 remains open after interim Rule 30 authorization in D.25-07-039.
+- On Nov 17, 2026 PG&amp;E filed a Notice Regarding Motion to Hold Proceeding in Abeyance following Oct 20, 2026 responses from Cal Advocates (in opposition), Google LLC, TURN, Sierra Club, and CLEU.
+- ALJ Garrett Toy and Commissioner John Reynolds oversee the permanent Rule 30 cost-allocation and refund structure for transmission-level retail customers.
+
+Why It Matters: Extends the statutory clock on permanent California transmission-level retail interconnection rules to Feb 26, 2027 while PG&amp;E seeks abeyance over stakeholder opposition—leaving final refund, credit, and cost-allocation mechanics unresolved for Silicon Valley and Northern California AI loads.
+
+Status: Automated summary
+Source (CPUC A.24-11-007 Decisions Docket): https://apps.cpuc.ca.gov/apex/f?p=401:59::::RP,59,RIR:P5_PROCEEDING_SELECT:A2411007
+Also reported by: CPUC A.24-11-007 Filings Log: https://apps.cpuc.ca.gov/apex/f?p=401:57::::RP,57,RIR:P5_PROCEEDING_SELECT:A2411007
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -275,6 +317,27 @@ Also reported by: Ofgem Consultation Page: https://www.ofgem.gov.uk/consultation
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[OPUC] Oregon PUC Approves PGE Schedule 96 Data-Center Rate Class (~29% Rate Increase) &amp; 1¢/kWh &gt;=100 MW Surcharge Under HB 3546</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-07-07-opuc-um2377-pge-schedule-96-power-act</link>
+      <guid isPermaLink="false">evt-2026-07-07-opuc-um2377-pge-schedule-96-power-act</guid>
+      <pubDate>Tue, 07 Jul 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Implementing Oregon's 2025 POWER Act (Enrolled HB 3546, Chapter 323, requiring a dedicated tariff class and &gt;=10-year minimum-billing contracts for &gt;=20 MW NAICS 518210 facilities), the Oregon PUC approved Portland General Electric's Schedule 96 in Docket UM 2377 (PR-202609 and PR-202615; Advice 26-39 accepted effective Oct 1, 2026). The order imposes an average ~29% rate increase on PGE data-center customers while lowering residential, commercial, and other industrial bills, mandates clean-energy resource availability before a large customer can take service, adopts predictable under-utilization charges, and imposes a 1-cent/kWh surcharge on Schedule 96 customers with &gt;=100 MW of allocated system capacity to fund residential and low-income bill-offset programs. Pacific Power's updated POWER Act tariff remains pending in Docket UE 463.
+
+Key Takeaways:
+- Creates PGE Schedule 96 under HB 3546 (POWER Act, &gt;=20 MW NAICS 518210, &gt;=10-year contracts) with an average ~29% rate increase for PGE data centers and rate decreases for residential, commercial, and other industrial classes.
+- Adopts a 1-cent/kWh surcharge on Schedule 96 customers with &gt;=100 MW of allocated system capacity to fund residential/low-income bill offsets, plus clean-energy resource availability gating before service.
+- Section 3 of HB 3546 is repealed Jan 2, 2028; Pacific Power's updated POWER Act data-center tariff is currently under OPUC review in Docket UE 463.
+
+Why It Matters: Moves Oregon from statutory mandate (HB 3546) to binding tariff enforcement—combining a ~29% data-center rate uplift, a 1-cent/kWh surcharge above 100 MW, &gt;=10-year minimum-billing contracts, and clean-energy resource gating; Pacific Power's parallel UE 463 terms remain pending.
+
+Status: Automated summary
+Source (Oregon PUC Media Release (PR-202609)): https://www.oregon.gov/puc/news-events/Documents/PR-202609.pdf
+Also reported by: OPUC Media Release PR-202615 (PDF): https://www.oregon.gov/puc/news-events/Documents/PR-202615.pdf; Oregon Enrolled HB 3546 (PDF): https://olis.oregonlegislature.gov/liz/2025R1/Downloads/MeasureDocument/HB3546/Enrolled
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[DE Federal Law] Germany EnEfG § 11(2) Takes Effect for New Data Centres: PUE &lt;=1.2 &amp; &gt;=10% Waste-Heat Reuse Ahead of Jan 1, 2027 100% Renewable Mandate</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-07-01-de-enefg-pue-12-new-dcs</link>
       <guid isPermaLink="false">evt-2026-07-01-de-enefg-pue-12-new-dcs</guid>
@@ -291,6 +354,48 @@ Why It Matters: Enforces Europe's strictest binding national PUE, waste-heat, an
 
 Status: Automated summary
 Source (EnEfG § 11 (gesetze-im-internet.de)): https://www.gesetze-im-internet.de/enefg/__11.html
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[LPSC] Louisiana PSC Issues Large-Load Cost &amp; Exit-Risk Guidelines (X-37921) Following Entergy/Meta U-37425 Approval &amp; Opens Private-Network Docket R-37905</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-05-22-lpsc-large-load-guidelines-u37425-r37905</link>
+      <guid isPermaLink="false">evt-2026-05-22-lpsc-large-load-guidelines-u37425-r37905</guid>
+      <pubDate>Fri, 22 May 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Following its Aug 20, 2025 approval in Docket U-37425 clearing Entergy Louisiana to build three combined-cycle combustion turbine facilities (two in Richland Parish expected late 2028; one at Waterford in St. Charles Parish by end of 2029), transmission upgrades, and up to 1,500 MW of expedited solar for Meta's Richland Parish data center, the LPSC published Non-Binding Guidelines for Potential Large Load Customers (Docket X-37921, May 2026). The guidelines require utilities to demonstrate full incremental generation/transmission/ancillary cost recovery, contract-term alignment with asset lives or corporate guarantees against stranded-asset exit risk, contractually enforceable curtailment rights, and fuel-supply deliverability without shifting pipeline or firm-transport costs to existing ratepayers. On Dec 4, 2026 (Bulletin #1390), LPSC also updated the procedural schedule in Docket R-37905 evaluating private use electrical networks to serve new large loads.
+
+Key Takeaways:
+- LPSC Non-Binding Guidelines (X-37921) warn that failing to address cost-causation, stranded-asset exit security (including corporate guarantees), fuel-deliverability costs, and enforceable curtailment rights places regulatory recovery risk on the utility.
+- Follows LPSC's Aug 20, 2025 U-37425 approval of Entergy Louisiana's 3 combined-cycle gas plants (2 Richland Parish late 2028; 1 Waterford end of 2029), new transmission, and up to 1,500 MW expedited solar for Meta's Richland Parish campus.
+- Companion Docket R-37905 (procedural schedule updated Dec 4, 2026 in Bulletin #1390) evaluates private use electrical networks to enable dedicated generation for new Louisiana large loads.
+
+Why It Matters: Codifies Louisiana's post-U-37425 review checklist for multi-gigawatt MISO South utility builds—tying utility cost recovery to asset-life-aligned contracts, corporate guarantees, and curtailment enforceability—while R-37905 tests whether private-use electrical networks can serve large loads off the regulated rate base.
+
+Status: Automated summary
+Source (LPSC Large-Load Guidelines PDF): https://www.lpsc.louisiana.gov/docs/general/Non-Binding_Guidelines_for_Potential_Large_Load_Customers.pdf
+Also reported by: Entergy Louisiana U-37425 Release (Aug 20, 2025): https://www.entergy.com/news/entergy-louisiana-receives-lpsc-approval-for-major-infrastructure-investments-to-support-metas-data-center-and-improve-reliability
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[PSCW] Wisconsin PSC Overhauls We Energies Very Large Customer Tariff (6630-TE-113): 100 MW Threshold, 15-Year Term &amp; 100% Cost Responsibility</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-04-24-pscw-6630-te-113-we-energies-vlc-tariff</link>
+      <guid isPermaLink="false">evt-2026-04-24-pscw-6630-te-113-we-energies-vlc-tariff</guid>
+      <pubDate>Fri, 24 Apr 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>At its April 24, 2026 open meeting in Docket 6630-TE-113, the Public Service Commission of Wisconsin overhauled We Energies' March 2025 Very Large Customer (VLC) and Bespoke Resources Tariff application to insulate existing ratepayers from data-center expansion costs. The Commission lowered VLC tariff eligibility from 500 MW to 100 MW, extended the minimum initial contract term to 15 years, eliminated We Energies' proposed capacity-only option that would have allowed data centers to pay only 75% of generating-facility costs (mandating the Full-Benefits model at 100% cost responsibility), required tariff revisions to mitigate transmission cost shifting, and ordered expanded contract-transparency reporting and future adjustment mechanisms.
+
+Key Takeaways:
+- Eligibility threshold dropped from 500 MW to 100 MW and minimum initial VLC contract term extended to 15 years.
+- Eliminated the proposed 75% capacity-only generating-facility payment option, adopting the Full-Benefits model requiring VLCs to pay 100% of their generation costs.
+- Directed transmission cost-shifting tariff revisions (with ATC/applicant engagement) plus ongoing reporting and a PSCW adjustment mechanism for utility-VLC agreements.
+
+Why It Matters: Eliminates the proposed 25% generation-cost discount (75% -&gt; 100% Full-Benefits), quintuples coverage down to 100 MW campuses, and locks Southeast Wisconsin AI sites into 15-year minimum commitments—setting a strict MISO cost-causation benchmark.
+
+Status: Automated summary
+Source (Wisconsin PSC Press Release (Apr 24, 2026)): https://psc.wi.gov/Documents/PressReleases/04.24.2026PressRelease.PDF
+Also reported by: PSCW CMS Docket Detail — 6630-TE-113: https://apps.psc.wi.gov/APPS/dockets/content/detail.aspx?id=6630&amp;case=TE&amp;num=113
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

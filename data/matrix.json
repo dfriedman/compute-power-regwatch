@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0",
   "lastManualReview": null,
-  "autoCompiledAt": "2026-12-13",
+  "autoCompiledAt": "2026-12-14",
   "computeDerivativesMatrix": [
     {
       "venue": "CME Group (NYMEX)",
@@ -317,6 +317,86 @@
         "derivatives": "Evaluate price basis risk between bespoke GPU cluster leases and spot Silicon Data / Ornn settlement indexes, plus contract liquidity across multi-quarter tenors."
       },
       "counterargument": "Hedge effectiveness remains conditional on CFTC clearance (NYMEX Jan 8 deadline), market depth, price basis tracking against bespoke cluster leases, and margin-call liquidity management.",
+      "region": "US"
+    },
+    {
+      "id": "exp-or-wi-power-act-vlc-tariffs",
+      "development": "Oregon POWER Act Schedule 96 (UM 2377) & Wisconsin We Energies VLC Tariff (6630-TE-113)",
+      "docketId": "or-opuc-um2377-hb3546-power-act",
+      "docketLinks": [
+        {
+          "label": "OPUC UM 2377 / HB 3546",
+          "docketId": "or-opuc-um2377-hb3546-power-act"
+        },
+        {
+          "label": "PSCW 6630-TE-113",
+          "docketId": "wi-pscw-6630-te-113-we-energies-vlc"
+        }
+      ],
+      "regulatoryCertainty": "Adopted",
+      "regulatoryCertaintyCategory": "adopted",
+      "analyticalConfidence": "High",
+      "initialObligor": "Large-load retail customer (>=20 MW OR / >=100 MW WI)",
+      "ultimateRiskBearer": "Hyperscaler, neocloud, or host landlord (contract-dependent)",
+      "capitalReq": "Potentially higher",
+      "timeToPower": "Slower (OR clean-energy gate)",
+      "fixedCosts": "Higher",
+      "breakEvenUtilization": "Higher",
+      "availableHours": "—",
+      "residualHedgeRisk": "Volume · Timing · Counterparty",
+      "lenses": [
+        "lender",
+        "neocloud"
+      ],
+      "rationale": "Oregon HB 3546 / UM 2377 imposes >=10-year minimum-billing contracts, an average ~29% PGE data-center rate increase, a 1-cent/kWh surcharge on >=100 MW Schedule 96 capacity, and clean-energy resource availability gating; Wisconsin PSCW 6630-TE-113 lowers We Energies' VLC threshold from 500 MW to 100 MW, sets a 15-year minimum term, and replaces a 75% capacity-only option with 100% Full-Benefits generation cost responsibility.",
+      "lensAnalysis": {
+        "lender": "Underwrite Oregon PGE campuses with ~29% higher energy tariff baselines plus the 1-cent/kWh surcharge above 100 MW (~$8.76M/yr per 100 MW at 100% load factor) under >=10-year minimum-billing obligations; in Southeast Wisconsin, model 15-year full-cost-causation obligations (100% Full-Benefits, no 75% capacity-only discount) for any facility >=100 MW.",
+        "neocloud": "Oregon's clean-energy availability prerequisite can gate energization timing even after substation work finishes, while Wisconsin's drop from 500 MW to 100 MW pulls mid-sized AI clusters into 15-year full-cost VLC contracts."
+      },
+      "counterargument": "Oregon Schedule 96 allows cost mitigation via grid flexibility and leaves BPA-served consumer-owned utilities outside IOU Schedule 96; Wisconsin's Full-Benefits framework applies to We Energies customers >=100 MW and provides clear cost allocation without retroactive cross-subsidy disputes.",
+      "region": "US"
+    },
+    {
+      "id": "exp-ca-la-az-transmission-esa-guardrails",
+      "development": "CA PG&E Rule 30 (A.24-11-007), LA Large-Load Guidelines (U-37425/X-37921) & AZ ESAs (E-00000A-25-0069)",
+      "docketId": "ca-cpuc-a2411007-pge-rule30",
+      "docketLinks": [
+        {
+          "label": "CPUC A.24-11-007",
+          "docketId": "ca-cpuc-a2411007-pge-rule30"
+        },
+        {
+          "label": "LPSC U-37425 / X-37921",
+          "docketId": "la-lpsc-u37425-entergy-meta-richland"
+        },
+        {
+          "label": "ACC E-00000A-25-0069",
+          "docketId": "az-acc-e00000a-25-0069-data-centers"
+        }
+      ],
+      "regulatoryCertainty": "Adopted · Pending",
+      "regulatoryCertaintyCategory": "pending",
+      "analyticalConfidence": "Medium",
+      "initialObligor": "Transmission / ESA retail customer",
+      "ultimateRiskBearer": "Sponsor equity, parent guarantor, or tenant (contract-dependent)",
+      "capitalReq": "Higher",
+      "timeToPower": "Uncertain",
+      "fixedCosts": "Potentially higher",
+      "breakEvenUtilization": "Potentially higher",
+      "availableHours": "Potentially lower (LA curtailment clauses)",
+      "residualHedgeRisk": "Liquidity · Timing · Availability · Counterparty",
+      "lenses": [
+        "lender",
+        "neocloud",
+        "derivatives"
+      ],
+      "rationale": "Across CA, LA, and AZ, state commissions are pairing upfront customer funding of transmission/switchyard infrastructure with corporate guarantees, 10-year minimum-billing/exit-fee ESAs, and enforceable curtailment terms—while permanent California Rule 30 refund terms remain unresolved ahead of CPUC's Feb 26, 2027 statutory deadline.",
+      "lensAnalysis": {
+        "lender": "Stress-test upfront transmission/switchyard CapEx (PG&E interim Rule 30; TEP Humphrey's Peak 10-yr ESA) and parent-guaranty sizing under LPSC X-37921 stranded-asset exit criteria; verify whether CPUC's abeyance motion delays permanent Rule 30 refundability.",
+        "neocloud": "Bespoke special-contract approvals (AZ TEP ESA, LA U-37425) unlock gigawatt-scale power faster than generic rate cases, but require parent-level balance sheets or 100% upfront line-extension funding that smaller neoclouds struggle to post.",
+        "derivatives": "Where LPSC X-37921 requires contractually enforceable utility curtailment rights for multi-hundred-MW campuses, physical compute output can drop during grid stress even when spot GPU benchmarks remain elevated, creating availability mismatch against linear GPU futures."
+      },
+      "counterargument": "Louisiana's X-37921 guidelines are non-binding and R-37905 is exploring private-use electrical networks; Arizona's ACC continues to approve project-specific ESAs; and municipal California territories (e.g., Santa Clara / SVP) sit outside PG&E Rule 30.",
       "region": "US"
     },
     {
@@ -804,6 +884,126 @@
       "documentId": "",
       "sourceName": "Troutman Energy Report",
       "sourceUrl": "https://www.troutmanenergyreport.com/2026/01/ferc-accepts-spps-large-load-interconnection-process/",
+      "region": "US"
+    },
+    {
+      "jurisdiction": "Louisiana (MISO South)",
+      "regulator": "LPSC",
+      "docket": "U-37425 / X-37921 / R-37905",
+      "thresholdMw": "Project-specific large loads",
+      "minimumDemand": "Full incremental gen/T&D/ancillary revenue recovery; contract terms aligned with asset lives or corporate guarantees against stranded-asset exit risk (X-37921)",
+      "curtailmentColocation": "Enforceable curtailment rights & fuel-deliverability cost assignment; U-37425 approved 3 CCCTs + <=1,500 MW solar for Meta; R-37905 evaluates private use electrical networks",
+      "status": "Active Guidelines & Rulemaking",
+      "statusCategory": "adopted",
+      "lastChange": "2026-12-04",
+      "trackForCompute": true,
+      "reviewStatus": "needs_review",
+      "docketId": "la-lpsc-u37425-entergy-meta-richland",
+      "documentId": "",
+      "sourceName": "LPSC Large-Load Guidelines PDF",
+      "sourceUrl": "https://www.lpsc.louisiana.gov/docs/general/Non-Binding_Guidelines_for_Potential_Large_Load_Customers.pdf",
+      "companionLinks": [
+        {
+          "url": "https://www.entergy.com/news/entergy-louisiana-receives-lpsc-approval-for-major-infrastructure-investments-to-support-metas-data-center-and-improve-reliability",
+          "label": "Entergy U-37425 Approval"
+        }
+      ],
+      "region": "US"
+    },
+    {
+      "jurisdiction": "California (CAISO)",
+      "regulator": "CPUC",
+      "docket": "A.24-11-007 (PG&E Rule 30)",
+      "thresholdMw": "Transmission-level retail (PG&E)",
+      "minimumDemand": "Interim Electric Rule 30 approved (D.25-07-039) for upfront transmission interconnection funding; permanent refund & cost-allocation rules pending",
+      "curtailmentColocation": "Statutory deadline extended to Feb 26, 2027 (D.26-09-016); PG&E Nov 17, 2026 motion to hold proceeding in abeyance opposed by Cal Advocates",
+      "status": "Interim Approved · Pending",
+      "statusCategory": "pending",
+      "lastChange": "2026-11-17",
+      "trackForCompute": true,
+      "reviewStatus": "needs_review",
+      "docketId": "ca-cpuc-a2411007-pge-rule30",
+      "documentId": "D.26-09-016",
+      "sourceName": "CPUC A.24-11-007 Decisions",
+      "sourceUrl": "https://apps.cpuc.ca.gov/apex/f?p=401:59::::RP,59,RIR:P5_PROCEEDING_SELECT:A2411007",
+      "companionLinks": [
+        {
+          "url": "https://apps.cpuc.ca.gov/apex/f?p=401:57::::RP,57,RIR:P5_PROCEEDING_SELECT:A2411007",
+          "label": "A.24-11-007 Filings Log"
+        }
+      ],
+      "region": "US"
+    },
+    {
+      "jurisdiction": "Arizona (WECC / Southwest)",
+      "regulator": "ACC",
+      "docket": "E-00000A-25-0069 / TEP ESA",
+      "thresholdMw": "Case-by-case large-load ESAs",
+      "minimumDemand": "TEP / Humphrey's Peak 10-yr ESA (approved 4-1 Dec 2025): minimum monthly billing, 18-mo load ramp, 100% customer-funded line extensions & switchyard, early exit fees",
+      "curtailmentColocation": "Generic inquiry E-00000A-25-0069 reviews rate classes & behind-the-meter options; ACC votes on APS rate case ROO Dec 17, 2026",
+      "status": "Inquiry Active · ESAs Approved",
+      "statusCategory": "pending",
+      "lastChange": "2026-12-01",
+      "trackForCompute": true,
+      "reviewStatus": "needs_review",
+      "docketId": "az-acc-e00000a-25-0069-data-centers",
+      "documentId": "",
+      "sourceName": "ACC TEP ESA Approval (Dec 5, 2025)",
+      "sourceUrl": "https://www.azcc.gov/news/home/2025/12/05/acc-approves-tep-energy-supply-agreement--ensures-customer-protections-from-costs-related-to-data-center-project",
+      "companionLinks": [
+        {
+          "url": "https://www.azcc.gov/news/home/2026/12/01/acc-to-vote-on-aps-rate-case-at-december-17--2026-open-meeting",
+          "label": "APS Dec 17 Vote Notice"
+        }
+      ],
+      "region": "US"
+    },
+    {
+      "jurisdiction": "Oregon (WECC / Northwest)",
+      "regulator": "OPUC",
+      "docket": "UM 2377 / HB 3546 (POWER Act)",
+      "thresholdMw": "20 MW+ (NAICS 518210)",
+      "minimumDemand": "Statutory >=10-yr contracts with minimum projected-usage billing (HB 3546); PGE Schedule 96 (~29% DC rate increase) + 1¢/kWh surcharge on >=100 MW allocated capacity",
+      "curtailmentColocation": "Requires clean-energy resource availability before taking service & predictable under-utilization charges; Pacific Power tariff pending in UE 463; HB 3546 Sec. 3 repealed Jan 2, 2028",
+      "status": "Adopted (PGE) · Pending (PacifiCorp)",
+      "statusCategory": "adopted",
+      "lastChange": "2026-07-07",
+      "trackForCompute": true,
+      "reviewStatus": "needs_review",
+      "docketId": "or-opuc-um2377-hb3546-power-act",
+      "documentId": "PR-202609",
+      "sourceName": "OPUC Release PR-202609 (PDF)",
+      "sourceUrl": "https://www.oregon.gov/puc/news-events/Documents/PR-202609.pdf",
+      "companionLinks": [
+        {
+          "url": "https://olis.oregonlegislature.gov/liz/2025R1/Downloads/MeasureDocument/HB3546/Enrolled",
+          "label": "Enrolled HB 3546 (PDF)"
+        }
+      ],
+      "region": "US"
+    },
+    {
+      "jurisdiction": "Wisconsin (MISO)",
+      "regulator": "PSCW",
+      "docket": "6630-TE-113 (We Energies VLC)",
+      "thresholdMw": "100 MW+ (lowered from 500 MW)",
+      "minimumDemand": "15-year minimum initial VLC term; 100% Full-Benefits generation cost responsibility (eliminated proposed 75% capacity-only option)",
+      "curtailmentColocation": "Mandated transmission cost-shifting tariff revisions, expanded utility-VLC contract reporting, and PSCW future adjustment mechanism (Apr 24, 2026 decision)",
+      "status": "Adopted (Modified)",
+      "statusCategory": "adopted",
+      "lastChange": "2026-04-24",
+      "trackForCompute": true,
+      "reviewStatus": "needs_review",
+      "docketId": "wi-pscw-6630-te-113-we-energies-vlc",
+      "documentId": "",
+      "sourceName": "PSCW Press Release (Apr 24, 2026)",
+      "sourceUrl": "https://psc.wi.gov/Documents/PressReleases/04.24.2026PressRelease.PDF",
+      "companionLinks": [
+        {
+          "url": "https://apps.psc.wi.gov/APPS/dockets/content/detail.aspx?id=6630&case=TE&num=113",
+          "label": "PSCW Docket 6630-TE-113"
+        }
+      ],
       "region": "US"
     },
     {

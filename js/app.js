@@ -5,7 +5,7 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesRegion } from "./filters.js?v=20261213i";
+import { filterDeadlines, filterDockets, filterEvents, matchesRegion } from "./filters.js?v=20261214a";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -15,8 +15,8 @@ import {
   renderLoadError,
   renderMatrixView,
   renderSkeletons,
-} from "./render.js?v=20261213j";
-import { renderBriefingBand } from "./briefing.js?v=20261213j";
+} from "./render.js?v=20261214a";
+import { renderBriefingBand } from "./briefing.js?v=20261214a";
 import { initOnboarding } from "./tour.js?v=20261213f";
 import { initGlossary } from "./glossary.js?v=20261213i";
 
@@ -810,7 +810,7 @@ function populateStatsAndAgencies() {
       { value: "market:pjm", label: "PJM Footprint (PJM + FERC & state orders)" },
       { value: "market:ercot", label: "Texas / ERCOT (ERCOT, PUCT, TCEQ)" },
       { value: "market:ferc-nerc", label: "Federal Grid (FERC, NERC, DOE)" },
-      { value: "market:state-pucs", label: "US State PUCs (VA, OH, GA, PA, IN)" }
+      { value: "market:state-pucs", label: "US State PUCs (VA, OH, GA, PA, IN, LA, CA, AZ, OR, WI)" }
     );
   }
   if (!activeRegions.length || activeRegions.includes("UK")) {

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — 6630-TE-113</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/wi-pscw-6630-te-113-we-energies-vlc</link>
+    <description>Wisconsin PSC We Energies Very Large Customer (VLC) &amp; Bespoke Resources Tariffs</description>
+    <language>en-us</language>
+    <lastBuildDate>Mon, 14 Dec 2026 12:50:06 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/wi-pscw-6630-te-113-we-energies-vlc.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[PSCW] Wisconsin PSC Overhauls We Energies Very Large Customer Tariff (6630-TE-113): 100 MW Threshold, 15-Year Term &amp; 100% Cost Responsibility</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-04-24-pscw-6630-te-113-we-energies-vlc-tariff</link>
+      <guid isPermaLink="false">evt-2026-04-24-pscw-6630-te-113-we-energies-vlc-tariff</guid>
+      <pubDate>Fri, 24 Apr 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>At its April 24, 2026 open meeting in Docket 6630-TE-113, the Public Service Commission of Wisconsin overhauled We Energies' March 2025 Very Large Customer (VLC) and Bespoke Resources Tariff application to insulate existing ratepayers from data-center expansion costs. The Commission lowered VLC tariff eligibility from 500 MW to 100 MW, extended the minimum initial contract term to 15 years, eliminated We Energies' proposed capacity-only option that would have allowed data centers to pay only 75% of generating-facility costs (mandating the Full-Benefits model at 100% cost responsibility), required tariff revisions to mitigate transmission cost shifting, and ordered expanded contract-transparency reporting and future adjustment mechanisms.
+
+Key Takeaways:
+- Eligibility threshold dropped from 500 MW to 100 MW and minimum initial VLC contract term extended to 15 years.
+- Eliminated the proposed 75% capacity-only generating-facility payment option, adopting the Full-Benefits model requiring VLCs to pay 100% of their generation costs.
+- Directed transmission cost-shifting tariff revisions (with ATC/applicant engagement) plus ongoing reporting and a PSCW adjustment mechanism for utility-VLC agreements.
+
+Why It Matters: Eliminates the proposed 25% generation-cost discount (75% -&gt; 100% Full-Benefits), quintuples coverage down to 100 MW campuses, and locks Southeast Wisconsin AI sites into 15-year minimum commitments—setting a strict MISO cost-causation benchmark.
+
+Status: Automated summary
+Source (Wisconsin PSC Press Release (Apr 24, 2026)): https://psc.wi.gov/Documents/PressReleases/04.24.2026PressRelease.PDF
+Also reported by: PSCW CMS Docket Detail — 6630-TE-113: https://apps.psc.wi.gov/APPS/dockets/content/detail.aspx?id=6630&amp;case=TE&amp;num=113
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

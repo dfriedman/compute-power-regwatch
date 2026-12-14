@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:RegWatch — UM 2377 / HB 3546
+BEGIN:VEVENT
+UID:dl-2028-01-02-or-hb3546-section3-repeal@compute-power-regwatch
+DTSTAMP:20261214T125006Z
+DTSTART;VALUE=DATE:20280102
+DTEND;VALUE=DATE:20280103
+SUMMARY:[OPUC] Oregon POWER Act (HB 3546) Section 3 interim tariff exemptio
+ n repealed
+DESCRIPTION:Certainty: hard. Section 4 of Enrolled HB 3546 (Chapter 323\, 2
+ 025) repeals Section 3 on Jan 2\, 2028\, ending the interim exemption for 
+ electric companies without an OPUC-approved >=20 MW Large Energy Use Facil
+ ity tariff class. Source: https://olis.oregonlegislature.gov/liz/2025R1/Do
+ wnloads/MeasureDocument/HB3546/Enrolled
+URL:https://olis.oregonlegislature.gov/liz/2025R1/Downloads/MeasureDocument
+ /HB3546/Enrolled
+END:VEVENT
+END:VCALENDAR
