@@ -4640,6 +4640,8 @@ table.matrix-table.venue-table {
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .research-meta-row {
@@ -4766,6 +4768,13 @@ table.matrix-table.venue-table {
   gap: 0.5rem;
 }
 
+.research-scenario-link {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  height: auto;
+}
+
 .research-memo-body {
   display: flex;
   flex-direction: column;
@@ -4823,6 +4832,14 @@ table.matrix-table.venue-table {
   align-items: center;
   gap: 0.45rem;
   flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.research-notebook-links .open-data-code-inline {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 @media (max-width: 900px) {
