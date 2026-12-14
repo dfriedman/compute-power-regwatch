@@ -1384,7 +1384,7 @@
       "status": "Published Planning Baseline",
       "statusCategory": "adopted",
       "lastChange": "2026-08-31",
-      "trackForCompute": false,
+      "trackForCompute": true,
       "reviewStatus": "needs_review",
       "docketId": "au-aemo-2026-esoo-isp-data-centre-demand",
       "documentId": "",

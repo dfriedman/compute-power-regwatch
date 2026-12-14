@@ -599,6 +599,7 @@ function renderActiveFilterChips() {
       "market:uk": "United Kingdom",
       "market:ca": "Canada",
       "market:eu": "European Union",
+      "market:au": "Australia",
     };
     chips.push({
       label: `Agency: ${agencyLabelMap[state.filters.agency] || state.filters.agency}`,
