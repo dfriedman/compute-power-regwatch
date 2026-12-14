@@ -16,7 +16,8 @@ import {
   renderLoadError,
   renderMatrixView,
   renderSkeletons,
-} from "./render.js?v=20261214i";
+} from "./render.js?v=20261214j";
+import { renderResearchView } from "./research_ui.js?v=20261214j";
 import { renderBriefingBand } from "./briefing.js?v=20261214e";
 import { initOnboarding } from "./tour.js?v=20261213f";
 import { initGlossary } from "./glossary.js?v=20261214e";
@@ -74,6 +75,7 @@ const state = {
     matrix: {},
     creditDeals: { deals: [] },
     marketSignals: {},
+    research: { memos: [] },
     meta: {},
     status: {},
     changelog: [],
@@ -197,7 +199,7 @@ function parseHash() {
   const [pathPart, queryPart] = raw.split("?");
   const segments = pathPart.split("/").filter(Boolean);
   const view = segments[0] || "feed";
-  const validViews = new Set(["feed", "dockets", "deadlines", "exposure", "matrix", "about"]);
+  const validViews = new Set(["feed", "dockets", "deadlines", "exposure", "matrix", "research", "about"]);
   state.view = validViews.has(view) ? view : "feed";
   state.focusDocketId = state.view === "dockets" && segments[1] ? decodeURIComponent(segments[1]) : null;
   state.focusEventId = state.view === "feed" && segments[1] ? decodeURIComponent(segments[1]) : null;
@@ -249,6 +251,11 @@ function parseHash() {
     return;
   }
 
+  if (state.view === "research") {
+    if (hasExplicitRegion) state.filters.regions = parsedRegions;
+    return;
+  }
+
   if (state.view === "deadlines") {
     const rawLayout = (params.get("layout") || "list").toLowerCase();
     state.deadlinesLayout = rawLayout === "timeline" ? "timeline" : "list";
@@ -289,6 +296,16 @@ function writeFiltersToHash() {
         : "#about";
     if (window.location.hash !== aboutHash) {
       history.replaceState(null, "", aboutHash);
+    }
+    return;
+  }
+  if (state.view === "research") {
+    const rParams = new URLSearchParams();
+    if (regVal) rParams.set("region", regVal);
+    const rqs = rParams.toString();
+    const rHash = `#research${rqs ? "?" + rqs : ""}`;
+    if (window.location.hash !== rHash) {
+      history.replaceState(null, "", rHash);
     }
     return;
   }
@@ -1044,7 +1061,7 @@ function syncNavAndDisabledControls() {
   }
 
   const filterBar = document.getElementById("filter-bar");
-  const hideFilters = state.view === "exposure" || state.view === "matrix" || state.view === "about";
+  const hideFilters = state.view === "exposure" || state.view === "matrix" || state.view === "research" || state.view === "about";
   filterBar.classList.toggle("hidden", hideFilters);
 
   const briefingBand = document.getElementById("briefing-band");
@@ -1290,6 +1307,12 @@ function render() {
           state.matrixStatus = nextStatus;
           writeFiltersToHash();
         },
+      })
+    );
+  } else if (state.view === "research") {
+    container.appendChild(
+      renderResearchView(state.data.research, state.data.docketsById, {
+        selectedRegions: activeRegions,
       })
     );
   } else if (state.view === "about") {
@@ -1636,12 +1659,13 @@ async function boot() {
     fetchJson("data/matrix.json"),
     fetchJson("data/credit_deals.json"),
     fetchJson("data/market_signals.json"),
+    fetchJson("data/research.json"),
     fetchJson("data/meta.json"),
     fetchJson("data/status.json"),
     fetchJson("data/changelog.json"),
   ]);
 
-  const [schemaR, agenciesR, docketsR, eventsR, deadlinesR, matrixR, creditR, signalsR, metaR, statusR, changelogR] = results;
+  const [schemaR, agenciesR, docketsR, eventsR, deadlinesR, matrixR, creditR, signalsR, researchR, metaR, statusR, changelogR] = results;
 
   if (schemaR.status === "fulfilled") state.data.schema = schemaR.value;
   if (agenciesR.status === "fulfilled") {
@@ -1687,6 +1711,9 @@ async function boot() {
   }
   if (signalsR.status === "fulfilled") {
     state.data.marketSignals = signalsR.value || {};
+  }
+  if (researchR.status === "fulfilled") {
+    state.data.research = researchR.value || { memos: [] };
   }
 
   if (metaR.status === "fulfilled") state.data.meta = metaR.value || {};

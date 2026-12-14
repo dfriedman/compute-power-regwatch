@@ -2379,6 +2379,8 @@ export function renderAboutView(
     ["data/matrix.json", "matrix.json"],
     ["data/credit_deals.json", "credit_deals.json"],
     ["data/market_signals.json", "market_signals.json"],
+    ["data/research.json", "research.json"],
+    ["https://github.com/dfriedman/compute-power-regwatch/tree/main/notebooks", "Jupyter Notebooks (3) ↗"],
     ["data/agencies.json", "agencies.json"],
     ["data/schema.json", "schema.json"],
     ["data/status.json", "status.json"],
@@ -2410,6 +2412,7 @@ export function renderAboutView(
     ["data/matrix.json", "Structured computeDerivativesMatrix, powerTariffsMatrix (26 rows), and exposureMatrix (21 regimes)."],
     ["data/credit_deals.json", "Primary SEC EDGAR 8-K/6-K/424B AI-infrastructure credit & GPU financing deal tape."],
     ["data/market_signals.json", "Official PJM BRA clearing prices, primary ISO queue realization audits & 12-hub siting scorecard."],
+    ["data/research.json", "Original quantitative research memos paired with 3 reproducible Python notebooks in notebooks/."],
   ]) {
     const li = el("li");
     li.appendChild(el("code", "open-data-code-inline", file));

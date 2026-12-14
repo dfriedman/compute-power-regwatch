@@ -1406,6 +1406,32 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         self.assertEqual(len(signals_doc["queueAudits"]), 4)
         self.assertEqual(len(signals_doc["sitingScorecard"]), 12)
 
+    def test_research_memos_and_notebooks_valid_json_and_python_ast(self) -> None:
+        import ast
+        from scripts.validate import validate_research
+
+        repo_root = Path(__file__).resolve().parent.parent
+        schema = load_schema(repo_root / "data" / "schema.json")
+        research_doc = json.loads((repo_root / "data" / "research.json").read_text(encoding="utf-8"))
+        dockets_doc = json.loads((repo_root / "data" / "dockets.json").read_text(encoding="utf-8"))
+        docket_ids = {d["id"] for d in dockets_doc["dockets"]}
+        self.assertEqual(validate_research(research_doc, docket_ids, schema, repo_root=repo_root), [])
+        self.assertEqual(len(research_doc["memos"]), 3)
+
+        for memo in research_doc["memos"]:
+            nb_path = repo_root / memo["notebookPath"]
+            self.assertTrue(nb_path.exists(), f"Missing notebook {nb_path}")
+            nb = json.loads(nb_path.read_text(encoding="utf-8"))
+            self.assertEqual(nb.get("nbformat"), 4)
+            code_cells = [c for c in nb.get("cells", []) if c.get("cell_type") == "code"]
+            self.assertGreaterEqual(len(code_cells), 3, f"{nb_path.name} should have >= 3 code cells")
+            combined_src = ""
+            for idx, cell in enumerate(code_cells):
+                src = "".join(cell.get("source", []))
+                combined_src += "\n" + src
+                ast.parse(src, filename=f"{nb_path.name}#cell{idx}")
+            self.assertIn("https://dfriedman.github.io/compute-power-regwatch/data", combined_src)
+
 
 if __name__ == "__main__":
     unittest.main()

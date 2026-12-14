@@ -95,7 +95,7 @@ async function runDesktopAudit(browser) {
   assert.ok(await page.isVisible("#launch-banner"), "Automated tracker banner should be visible on first visit");
   assert.ok(await page.locator("#onboarding-guide").isHidden(), "Quick Guide should be collapsed by default on first visit");
   assert.equal(await page.locator("#kpi-grid").count(), 0, "Duplicate KPI strip should be removed");
-  assert.equal(await page.locator(".primary-nav .nav-tab").count(), 6, "Expected 6 single-row primary nav tabs");
+  assert.equal(await page.locator(".primary-nav .nav-tab").count(), 7, "Expected 7 single-row primary nav tabs");
   assert.equal(await page.locator(".primary-nav .nav-count").count(), 3, "Expected 3 live count badges on primary nav tabs");
   const navBox = await page.locator(".primary-nav").boundingBox();
   assert.ok(navBox && navBox.height <= 52, `Primary nav should stay strictly 1 row (height=${Math.round(navBox?.height || 0)}px)`);
@@ -224,12 +224,13 @@ async function runDesktopAudit(browser) {
   assert.ok(await page.locator(".tour-dialog").isHidden(), "Tour dialog should close after clicking Done");
   pass("Desktop 5-step Spotlight Tour", "Steps 1–4 spotlighted cleanly; Step 5 shows 4 Goal Presets");
 
-  // All 6 tabs + synchronous results-meta update + Exposure Matrix v2 lenses/URLs + compact Venue Board (0px table overflow)
+  // All 7 tabs + synchronous results-meta update + Exposure Matrix v2 + Research Library + compact Venue Board (0px table overflow)
   for (const [view, expectedMeta] of [
     ["dockets", /tracked proceedings/],
     ["deadlines", /upcoming .* completed\/closed tracked deadlines/],
     ["exposure", null],
     ["matrix", null],
+    ["research", null],
     ["about", null],
     ["feed", /regulatory developments/],
   ]) {
@@ -498,6 +499,29 @@ async function runDesktopAudit(browser) {
       await page.click("#matrix-mode-boards");
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix");
     }
+    if (view === "research") {
+      const memoCards = await page.locator("#view-container .research-card").count();
+      assert.equal(memoCards, 3, `Expected 3 original research memo cards on #research, found ${memoCards}`);
+      const firstExpand = page.locator("#view-container .research-expand-btn").first();
+      await firstExpand.click();
+      assert.equal(await firstExpand.getAttribute("aria-expanded"), "true", "Expected full research brief to expand");
+      assert.ok(await page.locator("#view-container .research-memo-body").first().isVisible(), "Expanded brief drawer should be visible");
+      const nbLinks = await page.locator("#view-container .research-nb-link").count();
+      assert.ok(nbLinks >= 6, `Expected >= 6 notebook view/download links across 3 memos, found ${nbLinks}`);
+      await assertNoHorizontalOverflow(page, "Desktop #research");
+      await runAxeCheck(page, "Desktop #research Light");
+      await page.click("#theme-toggle");
+      await page.waitForTimeout(200);
+      await runAxeCheck(page, "Desktop #research Dark");
+      await page.click("#theme-toggle");
+      await page.waitForTimeout(200);
+      // Clicking live-scenario CTA jumps directly into configured Stress-Tester
+      await page.locator("#view-container .research-scenario-link").first().click();
+      await page.waitForSelector("#stress-tester-section");
+      assert.ok((await page.evaluate(() => window.location.hash)).includes("mode=calculator"), "Research scenario CTA should open Stress-Tester");
+      await page.click('.nav-tab[data-view="research"]');
+      pass("Desktop #research Library & Notebooks", "3 memos, expandable full briefs, live-scenario CTA navigation, 6 notebook links & Light/Dark axe-core passed");
+    }
     if (view === "about") {
       const jumpCount = await page.locator(".about-jump-bar .about-jump-link").count();
       assert.equal(jumpCount, 6, `Expected 6 About section jump links, found ${jumpCount}`);
@@ -583,7 +607,7 @@ async function runDesktopAudit(browser) {
       assert.match(immediateMeta || "", expectedMeta, `Stale results-meta on #${view}: "${immediateMeta}"`);
     }
   }
-  pass("Desktop 6-tab nav, Exposure Matrix v2 & compact Venue Board", "0px table overflow, shareable #exposure?lens= URLs, audience-swapped analysis & expandable venue specs");
+  pass("Desktop 7-tab nav, Exposure Matrix v2, Research Library & Venue Board", "0px table overflow, single-row 7-tab nav, shareable URLs, audience-swapped analysis & expandable specs");
 
   // Light Mode & Dark Mode axe-core accessibility audits (with first Bridge card expanded to verify Analytical Framing contrast)
   await page.locator("#view-container .card:has(.badge-bridge) .card-expand-btn").first().click();
@@ -741,7 +765,7 @@ async function runMobileAudit(browser) {
   assert.ok(await page.isVisible("#jurisdiction-popover"), "Mobile sticky Jurisdiction popover should open cleanly");
   await assertNoHorizontalOverflow(page, "Mobile sticky Jurisdiction popover open");
   await page.keyboard.press("Escape");
-  for (const view of ["feed", "dockets", "deadlines", "exposure", "matrix", "about"]) {
+  for (const view of ["feed", "dockets", "deadlines", "exposure", "matrix", "research", "about"]) {
     await page.click(`.nav-tab[data-view="${view}"]`);
     await page.waitForTimeout(80);
     await assertNoHorizontalOverflow(page, `Mobile #${view}`);
@@ -764,7 +788,7 @@ async function runMobileAudit(browser) {
   await page.click('.nav-tab[data-view="feed"]');
   pass(
     "Mobile 390px layout & overflow",
-    `0px horizontal overflow on all 6 tabs; Briefing at y=${Math.round(mobileBriefingBox.y)}px`
+    `0px horizontal overflow on all 7 tabs; Briefing at y=${Math.round(mobileBriefingBox.y)}px`
   );
 
   // Open mobile Quick Guide via menu (collapsed by default on first visit)

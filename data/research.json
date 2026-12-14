@@ -1,0 +1,259 @@
+{
+  "updatedAt": "2026-12-14",
+  "description": "Original quantitative research memos grounded in Compute & Power RegWatch's primary regulatory filings, SEC EDGAR AI credit tape, and tariff/hedge simulators. Every memo pairs an interactive RegWatch scenario with a reproducible Python (pandas/matplotlib) Jupyter notebook.",
+  "memos": [
+    {
+      "id": "memo-01-hidden-debt-utility-tariffs",
+      "number": "Research Note 01",
+      "publishedDate": "2026-12-14",
+      "category": "AI Credit & Project Finance",
+      "regions": ["US", "UK"],
+      "readingTime": "6 min read",
+      "title": "Hidden Debt on Neocloud Balance Sheets: Quantifying Utility Tariff Collateral & Take-or-Pay Floors Across 6 Grids",
+      "subtitle": "How utility collateral schedules, MAC downgrade triggers, and 80%-100% minimum billing floors behave like senior off-balance-sheet debt for GPU-backed borrowers.",
+      "catalystTag": "Dominion GS-5 & Sec. XXVII effective Jan 1, 2027",
+      "keyMetrics": [
+        {
+          "label": "Dominion VA Non-IG Collateral (100 MW)",
+          "value": "$157.9M",
+          "note": "$1.5M/MVA vs. $47.4M for IG/guaranty-qualified utility customers"
+        },
+        {
+          "label": "Dominion MAC Downgrade Call",
+          "value": "+$110.5M",
+          "note": "+$1.05M/MVA cash/LC call if qualifying credit support lapses"
+        },
+        {
+          "label": "Wisconsin VLC 15-Yr Floor",
+          "value": "$854.1M",
+          "note": "100% take-or-pay adds +$0.072/GPU-hr penalty at 60% utilization"
+        },
+        {
+          "label": "SEC EDGAR 2026 Tape",
+          "value": "$46.4B",
+          "note": "16 verified financings; hyperscaler-backed SPVs price 250-380 bps tighter"
+        }
+      ],
+      "keyFindings": [
+        "Across six primary-PDF-verified large-load tariffs modeled on a 100 MW B200 NVL72 cluster (~60,606 GPUs at 0.95 PF / 105.3 MVA), upfront collateral ranges from $0 (Ohio AEP, Oregon PGE, Wisconsin We Energies) to $157.9M (Dominion Virginia non-IG), while nominal multi-year minimum billing floors reach $375.8M-$854.1M.",
+        "Credit-gate wording creates asymmetric liquidity cliffs: under Dominion's accepted Section XXVII.D (PUR-2025-00058, effective Jan 1, 2027), the 70% collateral discount ($450k/MVA vs. $1.5M/MVA) applies only if the utility customer itself holds BBB-/Baa3 credit, delivers a qualifying ultimate-parent/affiliate Parental Guaranty, or maintains >10x liquidity. An unaffiliated investment-grade tenant lease does not automatically satisfy the utility customer test.",
+        "Splitting load across adjacent parcels does not escape AEP Ohio's Schedule DCT floor: Sheet 223-4 stacks affiliated loads into one tiered calculation, adding +10.0 MW of minimum billing demand when a 100 MW campus is split into two 50 MW affiliated sites.",
+        "Cross-referencing RegWatch's 16 live SEC EDGAR 2026 AI-infrastructure financings ($46.4B total) confirms debt markets are pricing these exact structural splits: investment-grade-leased SPVs (IREN Hardware 3 at 5.96% / SOFR+225; Hut 8 Beacon Point at 6.129%; Applied Digital ComputeCo 4 Meta-leased SPV at 8.500%) clear 250-380 bps tighter than merchant or non-IG-backed builds (Galaxy Helios II at 9.875%; CoreWeave DDTL at SOFR+550)."
+      ],
+      "sections": [
+        {
+          "heading": "1. Why Utility Tariffs Are Senior Project-Finance Covenants",
+          "paragraphs": [
+            "Traditional data-center underwriting treats electric power as a variable operating expense scaled by IT load and PUE. The wave of 2025-2026 large-load tariffs adopted across Virginia, Ohio, Oregon, Wisconsin, Texas, and proposed in Great Britain breaks that assumption. Utilities and state commissions are shifting stranded-transmission and generation-capacity risk onto large-load customers through three mechanisms: upfront collateral letters of credit ($50k/MW to $1.5M/MVA), 8-to-15-year minimum demand floors (72.5% to 100% of contract capacity), and exit fees equal to remaining minimum charges.",
+            "For a leveraged neocloud SPV financed against GPU hardware and colocation leases, a non-cancellable 14-year or 15-year minimum power commitment functions economically like a senior super-priority lease obligation. When cluster utilization falls from 85% to 60%, fixed demand floors cannot be shed: effective power cost rises from $0.107/GPU-hr variable-only to $0.144/GPU-hr in Virginia, $0.147/GPU-hr in Ohio, $0.179/GPU-hr in Wisconsin, and $0.206/GPU-hr in Oregon (including PGE Schedule 96's 1 cent/kWh >=100 MW surcharge)."
+          ]
+        },
+        {
+          "heading": "2. Comparing the Six Modeled Regimes Side by Side",
+          "paragraphs": [
+            "Jurisdictions diverge sharply between upfront liquidity barriers and long-duration take-or-pay liabilities. Virginia (Dominion PUR-2025-00058) combines both: $157.9M upfront collateral for a non-IG 100 MW customer plus a $577.9M nominal 14-year minimum commitment. Texas (ERCOT 16 TAC §25.194) imposes a $50.0M upfront security plus 100% cash CIAC and a 20% withdrawal drawdown, but imposes no retail take-or-pay demand floor. Great Britain's proposed Ofgem Curate Option 1A similarly concentrates friction upfront (~$60.3M at a 5% illustrative DCCF rate) without a long-term retail demand floor.",
+            "By contrast, Ohio (AEP Sheet 223-4), Oregon (PGE Schedule 96), and Wisconsin (We Energies 6630-TE-113) require minimal or zero upfront tariff collateral for qualifying customers but lock borrowers into $375.8M, $657.7M, and $854.1M in nominal multi-year minimum billing floors. Underwriting desks that compare headline $/MWh rates without normalizing collateral carry and minimum-bill leverage will misprice project credit risk."
+          ]
+        },
+        {
+          "heading": "3. Evidence from the Live 2026 SEC EDGAR AI Credit Tape",
+          "paragraphs": [
+            "RegWatch's live SEC EDGAR deal tape tracks 16 public-issuer AI-infrastructure financings filed in 2026 totaling $46.4B across neoclouds, converted miners, and listed data-center REITs. Deals backed by long-dated hyperscaler leases or parent credit enhancements (such as IREN's $3.6B Microsoft-backed GPU facility at 5.96% and Hut 8's $4.25B AA- tenant-backed Beacon Point financing at 6.129%) absorb utility collateral and minimum-bill covenants inside investment-grade wrappers.",
+            "Stand-alone neoclouds and merchant conversions without parent guaranties absorb both higher borrowing coupons (8.50%-9.88% fixed or SOFR+550) and full non-IG utility collateral calls, making utility tariff due diligence a first-order determinant of equity IRR and debt service coverage."
+          ]
+        }
+      ],
+      "liveScenarios": [
+        {
+          "label": "Stress-test Dominion VA 100 MW Non-IG ($157.9M collateral)",
+          "href": "#exposure?mode=calculator&jur=va_dominion&mw=100&credit=non_ig"
+        },
+        {
+          "label": "Test AEP Ohio 2-Site Affiliated Stacking (+10 MW floor)",
+          "href": "#exposure?mode=calculator&jur=oh_aep&mw=100&sites=2"
+        },
+        {
+          "label": "Open Live SEC EDGAR AI Credit Tape ($46.4B)",
+          "href": "#exposure?mode=credit"
+        }
+      ],
+      "docketIds": [
+        "va-scc-pur-2025-00058-dominion-gs5",
+        "oh-puco-24-0508-aep-datacenter-tariff",
+        "wi-pscw-6630-te-113-we-energies-vlc",
+        "or-opuc-um2377-hb3546-power-act"
+      ],
+      "notebookPath": "notebooks/01_utility_tariff_collateral_study.ipynb",
+      "notebookGithubUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/notebooks/01_utility_tariff_collateral_study.ipynb",
+      "notebookRawUrl": "https://raw.githubusercontent.com/dfriedman/compute-power-regwatch/main/notebooks/01_utility_tariff_collateral_study.ipynb"
+    },
+    {
+      "id": "memo-02-gpu-futures-curtailment-hedging",
+      "number": "Research Note 02",
+      "publishedDate": "2026-12-14",
+      "category": "Compute Derivatives & Risk",
+      "regions": ["US"],
+      "readingTime": "6 min read",
+      "title": "Why Linear GPU Futures Don't Hedge Grid Curtailment — And How GPU Credit Desks Should Size Liquidity Lines",
+      "subtitle": "Ahead of the Jan 8, 2027 CFTC Reg. 40.3 review deadline for NYMEX 730 GPU-hr futures, stress-testing when short compute hedges protect DSCR versus when curtailment turns them into a liquidity trap.",
+      "catalystTag": "NYMEX Silicon Data GPU Futures CFTC deadline Jan 8, 2027",
+      "keyMetrics": [
+        {
+          "label": "Spot Crash (-40%) Hedged DSCR",
+          "value": "2.30x",
+          "note": "Up from 1.59x unhedged via +$368.2M short futures gain (60% hedge)"
+        },
+        {
+          "label": "Curtailment + Rally (100% Hedge)",
+          "value": "1.46x",
+          "note": "Hedged DSCR drops below 2.93x unhedged; $230.1M excess-short loss"
+        },
+        {
+          "label": "Peak Liquidity (MAC + 35% Rally)",
+          "value": "$480.1M",
+          "note": "Combines $110.5M Dominion MAC call + $322.2M futures variation margin"
+        },
+        {
+          "label": "NYMEX Contract Sizing (60% Hedge)",
+          "value": "30,909 / mo",
+          "note": "Monthly 730 GPU-hr contracts for a 100 MW B200 cluster at 85% util."
+        }
+      ],
+      "keyFindings": [
+        "Under pure GPU spot-price deflation (-40% spot, 85% utilization), shorting 60% of expected output via NYMEX's proposed 730 GPU-hr monthly contracts (30,909 contracts/month on a 100 MW B200 cluster with 65% LTV / $522.0M annual debt service) generates +$368.2M in hedge gains and lifts DSCR from 1.59x to 2.30x.",
+        "When grid curtailment coincides with a GPU spot rally (-30% available hours and +50% spot price to $5.10/GPU-hr), linear short futures flip from shield to liability. At a 100% hedge ratio on AEP Ohio (51,515 monthly contracts), the operator is short 135.4 million GPU-hours it cannot physically deliver — incurring $230.1M in naked quantity-mismatch loss, $767.2M in variation margin outflow, and crushing Hedged DSCR to 1.46x versus 2.93x unhedged.",
+        "Wrong-way liquidity risk compounds across physical power and financial compute markets: for an investment-grade Dominion Virginia customer hedged at 60%, a simultaneous +35% GPU rally and utility MAC downgrade triggers $110.5M in replacement utility collateral alongside $322.2M in futures variation margin — $480.1M in peak liquidity demand (~92% of annual debt service).",
+        "GPU credit committees should prohibit 100% linear forward sales of nameplate capacity, cap linear futures hedge ratios to curtailment-adjusted firm hours (typically 50%-65%), and require dedicated revolving credit facilities sized jointly for utility MAC triggers and clearinghouse variation margin."
+      ],
+      "sections": [
+        {
+          "heading": "1. The Pre-Launch Structure of NYMEX 730 GPU-Hr Futures",
+          "paragraphs": [
+            "CME Group's NYMEX Submission 26-370 (under voluntary CFTC Regulation 40.3 review through Jan 8, 2027) proposes cash-settled monthly H100 and B200 rental-index futures referenced to Silicon Data benchmarks, sized at 730 GPU-hours per contract (one GPU running 24/7 for an average 30.4-day month). For lenders financing multi-billion-dollar GPU clusters, a listed linear futures strip solves the primary revenue-side underwriting gap: locking in $/GPU-hr margins against hardware obsolescence and spot rental deflation.",
+            "In RegWatch's DSCR & Hedge Simulator (100 MW B200 NVL72 cluster, 60,606 GPUs, $2.55B hardware CapEx, 65% LTV at 10% over 4 years = $522.0M/yr debt service), a 60% short hedge requires 30,909 monthly contracts. If spot B200 rental rates fall 40% from $3.40 to $2.04/GPU-hr while the grid remains available, the hedge pays +$368.2M and preserves a comfortable 2.30x DSCR versus 1.59x unhedged."
+          ]
+        },
+        {
+          "heading": "2. Quantity/Availability Mismatch Under Mandatory Curtailment",
+          "paragraphs": [
+            "The flaw in naive 100% revenue hedging is that GPU-hour futures settle financially on an index price regardless of whether a specific data center stayed energized. Across ERCOT (SB 6 / 16 TAC §25.194), Ohio (PUCO 26-1227 curtailment inquiry), Alberta (AESO 20 MW supply-inadequacy curtailment), and NSW Australia (Dec 11 mandatory grid-stress curtailment), regulators are conditioning large-load interconnection on mandatory or economic load reduction during grid emergencies.",
+            "If regional grid stress curtails a cluster's available hours by 30% while tightening compute supply lifts spot prices by 50%, a 100%-hedged operator must pay variation margin on 100% of contracted GPU-hours while earning physical revenue on only 70%. The unbacked 30% behaves like a naked short call on GPU prices, generating $230.1M in pure quantity-mismatch loss in our AEP Ohio benchmark while fixed utility demand floors remain payable."
+          ]
+        },
+        {
+          "heading": "3. Sizing Joint Utility + Clearinghouse Liquidity Reserves",
+          "paragraphs": [
+            "Credit desks must model utility tariff collateral and derivatives variation margin inside a single liquidity waterfall rather than in separate silos. Under a combined MAC downgrade and +35% spot rally in Virginia, the borrower faces $47.4M initial IG collateral, a +$110.5M MAC replacement call, and $322.2M in clearinghouse variation margin — $480.1M in peak liquidity demand even while the underlying cluster remains EBITDA-positive (2.80x hedged DSCR). Capping linear hedge ratios below curtailment-adjusted firm capacity and pairing linear shorts with upside call caps or liquidity backstops eliminates forced liquidation risk."
+          ]
+        }
+      ],
+      "liveScenarios": [
+        {
+          "label": "Run AEP Ohio Curtailment + Spot Rally (100% Hedged)",
+          "href": "#exposure?mode=calculator&jur=oh_aep&shock=curtailment_rally&hr=100"
+        },
+        {
+          "label": "Run Dominion VA MAC Downgrade + Rally ($480.1M Liquidity)",
+          "href": "#exposure?mode=calculator&jur=va_dominion&credit=ig&shock=mac_downgrade_rally&hr=60"
+        },
+        {
+          "label": "Run Spot Crash (-40%) Baseline (2.30x Hedged DSCR)",
+          "href": "#exposure?mode=calculator&jur=va_dominion&shock=spot_crash&hr=60"
+        }
+      ],
+      "docketIds": [
+        "cftc-nymex-silicon-data-gpu-futures",
+        "oh-puco-26-1227-curtailment-coi",
+        "va-scc-pur-2025-00058-dominion-gs5",
+        "nerc-rd26-7-computational-loads"
+      ],
+      "notebookPath": "notebooks/02_gpu_futures_curtailment_hedge_study.ipynb",
+      "notebookGithubUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/notebooks/02_gpu_futures_curtailment_hedge_study.ipynb",
+      "notebookRawUrl": "https://raw.githubusercontent.com/dfriedman/compute-power-regwatch/main/notebooks/02_gpu_futures_curtailment_hedge_study.ipynb"
+    },
+    {
+      "id": "memo-03-bis-remote-access-offshore-gpu",
+      "number": "Research Note 03",
+      "publishedDate": "2026-12-14",
+      "category": "Semiconductor Policy & Siting",
+      "regions": ["US", "UK", "CA", "EU", "AU"],
+      "readingTime": "5 min read",
+      "title": "From AI Diffusion to Remote Access: How BIS's Nov 19 Rule Reshapes Offshore GPU Supply",
+      "subtitle": "Ahead of the Jan 19, 2027 public comment deadline on 91 FR 74970, mapping how BIS's 2026 export-control triad redirects neocloud buildouts back into power-constrained US and allied grids.",
+      "catalystTag": "BIS Remote Access IFR comments due Jan 19, 2027",
+      "keyMetrics": [
+        {
+          "label": "Nov 19 Remote Access IFR",
+          "value": "91 FR 74970",
+          "note": "FR Doc 2026-23529; rescinds AI Diffusion Rule; comments due Jan 19, 2027"
+        },
+        {
+          "label": "Diversion Licensing Scope",
+          "value": "5 Countries",
+          "note": "ID, MY, SG, TH, BR face targeted semiconductor diversion licensing"
+        },
+        {
+          "label": "IC Designer Cutoff",
+          "value": "Dec 31, 2026",
+          "note": "FR Doc 2026-06851 (91 FR 17851) Approved IC Designer application deadline"
+        },
+        {
+          "label": "PJM 2028/29 Capacity Cap",
+          "value": "$325 / MW-d",
+          "note": "-6,831 MW shortfall as onshore demand collides with offshore export friction"
+        }
+      ],
+      "keyFindings": [
+        "Across three 2026 Federal Register rulemakings tracked in RegWatch — FR Doc 2026-00789 (91 FR 1684, Jan 15 H200 licensing review), FR Doc 2026-06851 (91 FR 17851, Apr 9 Approved IC Designer deadline of Dec 31, 2026), and FR Doc 2026-23529 (91 FR 74970, Nov 19 Remote Access IFR, comments due Jan 19, 2027) — BIS pivoted from country-cap quotas toward activity-based remote-access controls and five-country diversion licensing.",
+        "By extending export-control compliance to remote compute access offered from overseas data centers and targeting hardware transshipment through Indonesia, Malaysia, Singapore, Thailand, and Brazil, the Nov 19 IFR raises KYC, end-user auditing, and hardware-delivery uncertainty for offshore neocloud expansions.",
+        "For GPU credit and siting teams, export-control friction directly amplifies physical grid scarcity in US and allied hubs: onshore grids in PJM ($325/MW-day cap and -6,831 MW shortfall in the 2028/29 BRA), ERCOT (107.3 GW still needing Batch Zero study), and Great Britain (only 8.2 GW scheduled by 2030 out of a 75.8 GW queue) must absorb incremental compute demand that cannot easily clear Southeast Asian or Latin American diversion compliance.",
+        "Compute-index and derivatives providers tracking global H100/B200 rental benchmarks should monitor regional basis bifurcation between unrestricted Tier-1 allied hubs (US, UK, Canada, EU, Australia) and licensing-gated offshore clusters ahead of the Jan 19, 2027 comment close."
+      ],
+      "sections": [
+        {
+          "heading": "1. The 2026 BIS Export-Control Triad",
+          "paragraphs": [
+            "Semiconductor export policy moved through three concrete stages in 2026, all logged via RegWatch's automated Federal Register BIS collector. First, on Jan 15, 2026 (91 FR 1684 / FR Doc 2026-00789), BIS revised license review policy for Nvidia H200 and equivalent advanced computing commodities to a strict case-by-case framework. Second, on Apr 9, 2026 (91 FR 17851 / FR Doc 2026-06851), BIS extended authorized IC designer status while setting a hard Dec 31, 2026 deadline for Approved IC Designer applications.",
+            "Third, on Nov 19, 2026 (91 FR 74970 / FR Doc 2026-23529, RIN 0694-AK50), BIS rescinded the prior AI Diffusion Rule and replaced it with an Interim Final Rule targeting two pressure points: remote compute access to advanced semiconductors hosted in overseas data centers, and five-country diversion licensing covering Indonesia, Malaysia, Singapore, Thailand, and Brazil. Public comments close Jan 19, 2027."
+          ]
+        },
+        {
+          "heading": "2. Why Export Controls Feedback Into Onshore Power Tariffs",
+          "paragraphs": [
+            "Offshore data-center clusters in Southeast Asia and Latin America were widely modeled as a relief valve for US power-queue bottlenecks. When diversion licensing lengthens GPU delivery timelines and remote-access KYC obligations raise counterparty compliance costs for offshore SPVs, hyperscalers and neoclouds concentrate capital back into onshore US, UK, Canadian, EU, and Australian hubs.",
+            "RegWatch's 12-Hub Siting Scorecard pairs each hub's BIS export-control status alongside its utility collateral, minimum billing floor, and interconnection speed gate. Every one of our 12 modeled hubs sits inside Tier-1 US or allied jurisdictions with clean hardware access — but each now imposes steep physical-grid tolls, from PJM's $325/MW-day capacity cap to AESO's 0 MW non-tethered bridging freeze and Ireland's CRU 80% new-renewable dispatchability mandate."
+          ]
+        },
+        {
+          "heading": "3. Watchpoints Ahead of Dec 31, 2026 & Jan 19, 2027",
+          "paragraphs": [
+            "Chip designers and foundry supply chains face the Dec 31, 2026 Approved IC Designer application cutoff, while cloud operators, neocloud lenders, and GPU index desks should track industry comments filed before Jan 19, 2027 on remote-access compliance thresholds, verification obligations, and grandfathering for existing overseas GPU leases."
+          ]
+        }
+      ],
+      "liveScenarios": [
+        {
+          "label": "Open BIS Remote Access Docket (91 FR 74970)",
+          "href": "#dockets/bis-2026-remote-access-advanced-semiconductors"
+        },
+        {
+          "label": "Filter Regulatory Feed to BIS Filings",
+          "href": "#feed?agency=BIS"
+        },
+        {
+          "label": "Compare Export-Control & Grid Friction Across 12 Hubs",
+          "href": "#matrix?mode=signals"
+        }
+      ],
+      "docketIds": [
+        "bis-2026-remote-access-advanced-semiconductors",
+        "bis-2026-h200-advanced-computing-license-policy",
+        "bis-2026-approved-ic-designer-deadline",
+        "pjm-capacity-auctions-bra"
+      ],
+      "notebookPath": "notebooks/03_bis_remote_access_supply_study.ipynb",
+      "notebookGithubUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/notebooks/03_bis_remote_access_supply_study.ipynb",
+      "notebookRawUrl": "https://raw.githubusercontent.com/dfriedman/compute-power-regwatch/main/notebooks/03_bis_remote_access_supply_study.ipynb"
+    }
+  ]
+}

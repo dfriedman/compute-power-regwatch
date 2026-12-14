@@ -557,6 +557,51 @@ def validate_market_signals(doc: dict[str, Any], docket_ids: set[str], schema: d
     return errors
 
 
+def validate_research(
+    doc: dict[str, Any],
+    docket_ids: set[str],
+    schema: dict[str, Any],
+    repo_root: Path = ROOT_DIR,
+) -> list[str]:
+    """Validate optional data/research.json (original memos + reproducible notebook links)."""
+    errors: list[str] = []
+    _check_text_fields(doc, "research", errors)
+    regions = set(schema.get("regions", ["US", "UK", "CA", "EU", "AU"]))
+    memos = doc.get("memos")
+    if not isinstance(memos, list) or not memos:
+        return ["research.json: 'memos' must be a non-empty list."]
+
+    seen_ids: set[str] = set()
+    for idx, memo in enumerate(memos):
+        mid = memo.get("id")
+        if not isinstance(mid, str) or not ID_RE.match(mid):
+            errors.append(f"research.memos[{idx}]: invalid id '{mid}'.")
+        elif mid in seen_ids:
+            errors.append(f"research.memos[{idx}]: duplicate id '{mid}'.")
+        else:
+            seen_ids.add(mid)
+        for field in ("title", "subtitle", "category"):
+            if not isinstance(memo.get(field), str) or not memo[field].strip():
+                errors.append(f"research.memos[{idx}] ({mid}): missing '{field}'.")
+        if not is_valid_iso_date(memo.get("publishedDate")):
+            errors.append(f"research.memos[{idx}] ({mid}): invalid publishedDate '{memo.get('publishedDate')}'.")
+        for reg in memo.get("regions") or []:
+            if reg not in regions:
+                errors.append(f"research.memos[{idx}] ({mid}): invalid region '{reg}'.")
+        for did in memo.get("docketIds") or []:
+            if did not in docket_ids:
+                errors.append(f"research.memos[{idx}] ({mid}): dangling docketId '{did}'.")
+        nb_rel = memo.get("notebookPath")
+        if not isinstance(nb_rel, str) or not nb_rel.endswith(".ipynb"):
+            errors.append(f"research.memos[{idx}] ({mid}): notebookPath must end with .ipynb.")
+        elif not (repo_root / nb_rel).exists():
+            errors.append(f"research.memos[{idx}] ({mid}): notebook file '{nb_rel}' does not exist.")
+        for url_field in ("notebookGithubUrl", "notebookRawUrl"):
+            if not is_valid_https_url(memo.get(url_field)):
+                errors.append(f"research.memos[{idx}] ({mid}): invalid {url_field}.")
+    return errors
+
+
 def validate_data_dir(
     data_dir: Path = DATA_DIR,
     strict: bool = False,
@@ -600,6 +645,7 @@ def validate_data_dir(
     status_doc = _opt("status.json")
     credit_deals_doc = _opt("credit_deals.json")
     signals_doc = _opt("market_signals.json")
+    research_doc = _opt("research.json")
 
     mem_errors, mem_warnings = validate_payloads_in_memory(
         loaded["dockets.json"],
@@ -622,6 +668,9 @@ def validate_data_dir(
     if signals_doc is not None:
         docket_ids = {d.get("id") for d in loaded["dockets.json"].get("dockets", []) if d.get("id")}
         errors.extend(validate_market_signals(signals_doc, docket_ids, schema))
+    if research_doc is not None:
+        docket_ids = {d.get("id") for d in loaded["dockets.json"].get("dockets", []) if d.get("id")}
+        errors.extend(validate_research(research_doc, docket_ids, schema, repo_root=data_dir.parent))
 
     # R0-8: Fail if TODO( appears in index.html
     target_index = index_path if index_path is not None else (data_dir.parent / "index.html")
