@@ -35,13 +35,18 @@ const SITE_MAP_ITEMS = [
   },
   {
     view: "exposure",
-    title: "Exposure Matrix",
-    desc: "Market impact by Lender, Neocloud & Derivatives lens.",
+    title: "Credit & Exposure",
+    desc: "Exposure matrix, 6-grid tariff stress-tester, DSCR hedge simulator & SEC AI credit tape.",
   },
   {
     view: "matrix",
-    title: "Venues & Tariffs",
-    desc: "Side-by-side compute venues & regional power tariffs.",
+    title: "Markets & Tariffs",
+    desc: "Compute venues, power tariffs, PJM/ISO grid signals & 12-hub siting scorecard.",
+  },
+  {
+    view: "research",
+    title: "Research",
+    desc: "Original quantitative briefs paired with reproducible Python notebooks.",
   },
 ];
 
@@ -49,8 +54,8 @@ const SPOTLIGHT_STOPS = [
   {
     id: "views",
     selector: ".primary-nav",
-    title: "Six views & sticky jurisdiction scope",
-    body: "Switch between Regulatory Feed, Proceedings, Deadlines, Exposure Matrix, Venues & Tariffs, and About—and use the All regions switcher pinned on the right edge to scope the entire site (including Top Signals and tab counts) to one or more jurisdictions.",
+    title: "Seven views & sticky jurisdiction scope",
+    body: "Switch between Regulatory Feed, Proceedings, Deadlines, Credit & Exposure, Markets & Tariffs, Research, and About—and use the All regions switcher pinned on the right edge to scope the site to one or more jurisdictions.",
   },
   {
     id: "filters",
@@ -122,7 +127,7 @@ function buildTourSteps() {
         : "Jump straight to what you track",
     body:
       ONBOARDING_CONFIG.goalPresetsPosition === "start"
-        ? "This tracker pairs US & UK compute derivatives (CFTC, FCA) with the power-market rules shaping data-center supply (FERC, NERC, PJM, ERCOT, US PUCs, Ofgem, NESO, DSIT). Pick a shortcut below to jump right in, or click Start tour for a 60-second walkthrough."
+        ? "This tracker pairs US, UK, Canada, EU & Australia compute derivatives (CFTC, FCA, ESMA, ASIC) and BIS export controls with the power-market rules shaping data-center supply. Pick a shortcut below to jump right in, or click Start tour for a 60-second walkthrough."
         : "You're all set. Pick one of these shortcuts to jump straight into a filtered view, or click Done to keep browsing.",
   };
 
@@ -240,7 +245,7 @@ export function initOnboarding({ onApplyPreset, onNavigateView, onEnsureFeedView
       el(
         "p",
         "guide-subtitle",
-        "Tracks US & UK compute derivatives (CFTC, FCA) alongside the power-market rules shaping data-center supply (FERC, NERC, PJM, ERCOT, US PUCs, Ofgem, NESO, DSIT)."
+        "Tracks US, UK, Canada, EU & Australia compute derivatives, BIS export controls, SEC AI credit filings, and data-center power-market rules."
       )
     );
 

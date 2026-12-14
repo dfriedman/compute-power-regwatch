@@ -18,7 +18,7 @@ import {
   renderHorizontalBarChart,
   renderLineChart,
   renderWaterfallChart,
-} from "./charts.js?v=20261214h";
+} from "./charts.js?v=20261214l";
 import { triggerCsvDownload } from "./csv.js?v=20261214c";
 
 function el(tag, className, text) {
@@ -556,6 +556,7 @@ export function renderStressTesterView(docketsById, opts = {}) {
         {
           title: "Peak liquidity line components combining utility collateral, MAC calls, and futures variation margin",
           leftPad: 170,
+          dimZero: true,
         }
       )
     );

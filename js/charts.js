@@ -179,7 +179,7 @@ export function renderWaterfallChart(steps, opts = {}) {
     }
   });
 
-  // Dashed Debt Service covenant line
+  // Dashed Debt Service covenant line (with clean backdrop pill so label never collides with bars)
   if (refLine > 0) {
     const dy = yPos(refLine);
     svg.appendChild(
@@ -191,11 +191,25 @@ export function renderWaterfallChart(steps, opts = {}) {
         class: "chart-ref-line",
       })
     );
+    const refText = `Debt Service: ${fmtCompactDollar(refLine)}`;
+    const pillW = Math.max(118, refText.length * 6.4 + 14);
+    const pillX = pad.left + 6;
+    const pillY = Math.max(4, dy - 19);
+    svg.appendChild(
+      svgEl("rect", {
+        x: pillX,
+        y: pillY,
+        width: pillW,
+        height: 16,
+        rx: 4,
+        class: "chart-ref-pill",
+      })
+    );
     svg.appendChild(
       svgEl(
         "text",
-        { x: w - pad.right, y: dy - 5, "text-anchor": "end", class: "chart-ref-text" },
-        `Annual Debt Service (${fmtCompactDollar(refLine)})`
+        { x: pillX + 7, y: pillY + 11.5, "text-anchor": "start", class: "chart-ref-text" },
+        refText
       )
     );
   }
@@ -310,13 +324,20 @@ export function renderHorizontalBarChart(items, opts = {}) {
     svg.appendChild(
       svgEl("text", { x: pad.left - 8, y: y + 18, "text-anchor": "end", class: "chart-axis-text" }, d.label)
     );
-    svg.appendChild(svgEl("rect", { x: pad.left, y: y + 5, width: plotW, height: 18, rx: 4, class: "chart-track-bg" }));
-    if (barW > 0) {
-      svg.appendChild(svgEl("rect", { x: pad.left, y: y + 5, width: barW, height: 18, rx: 4, class: cls }));
+    if (opts.dimZero && val <= 0) {
+      svg.appendChild(svgEl("line", { x1: pad.left, y1: y + 14, x2: pad.left + plotW, y2: y + 14, class: "chart-grid-line" }));
+      svg.appendChild(
+        svgEl("text", { x: pad.left + plotW + 8, y: y + 18, "text-anchor": "start", class: "chart-sub-text" }, d.valueLabel || "$0")
+      );
+    } else {
+      svg.appendChild(svgEl("rect", { x: pad.left, y: y + 5, width: plotW, height: 18, rx: 4, class: "chart-track-bg" }));
+      if (barW > 0) {
+        svg.appendChild(svgEl("rect", { x: pad.left, y: y + 5, width: barW, height: 18, rx: 4, class: cls }));
+      }
+      svg.appendChild(
+        svgEl("text", { x: pad.left + plotW + 8, y: y + 18, "text-anchor": "start", class: "chart-val-text" }, d.valueLabel || String(val))
+      );
     }
-    svg.appendChild(
-      svgEl("text", { x: pad.left + plotW + 8, y: y + 18, "text-anchor": "start", class: "chart-val-text" }, d.valueLabel || String(val))
-    );
   });
 
   return svg;

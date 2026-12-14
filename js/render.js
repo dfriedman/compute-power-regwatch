@@ -14,10 +14,10 @@ import {
 } from "./filters.js?v=20261214c";
 import { triggerCsvDownload } from "./csv.js?v=20261214c";
 import { downloadDeadlineIcs } from "./ics.js?v=20261214b";
-import { appendWithGlossary } from "./glossary.js?v=20261214e";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261214e";
+import { appendWithGlossary } from "./glossary.js?v=20261214l";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261214l";
 import { renderRolePlaybooksSection } from "./roles.js?v=20261214d";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261214h";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261214l";
 import { renderCreditTapeView } from "./credit_tape.js?v=20261214g";
 import { renderMarketSignalsView } from "./signals_ui.js?v=20261214i";
 
@@ -167,6 +167,43 @@ function evidenceDepthBadge(record) {
   const b = el("span", `badge badge-depth badge-depth-${depth}`, info.label);
   b.title = info.title;
   return b;
+}
+
+function wireProvenanceMeta(ev, schema) {
+  const targetUrl = (ev && (ev.sourceUrl || ev.primaryUrl)) || "";
+  const rawDepth = ev && ev.evidenceDepth;
+  const depthKey = rawDepth && EVIDENCE_DEPTH_META[rawDepth] ? rawDepth : "unrecorded";
+  const depthLabels = {
+    full_document: "Full text",
+    extracted_passage: "Extracted passage",
+    rss_excerpt: "RSS excerpt",
+    headline_only: "Headline only",
+    unrecorded: "",
+  };
+
+  let pubLabel = "Secondary";
+  let pubClass = "wire-prov-secondary";
+  if (ev && ev.reviewStatus === "verified") {
+    pubLabel = ev.verifiedBy ? `Verified (${ev.verifiedBy})` : "Verified";
+    pubClass = "wire-prov-verified";
+  } else if (targetUrl && isPrimaryDocumentUrl(targetUrl, schema)) {
+    pubLabel = "Primary";
+    pubClass = "wire-prov-primary";
+  } else if (targetUrl && isPrimaryDomain(targetUrl, schema) && isLandingPageUrl(targetUrl, schema)) {
+    pubLabel = "Official portal";
+    pubClass = "wire-prov-caution";
+  }
+
+  const depthText = depthLabels[depthKey] || "";
+  const combined = depthText ? `${pubLabel} · ${depthText}` : pubLabel;
+  const isCaution = depthKey === "headline_only" || pubClass === "wire-prov-caution";
+  const span = el("span", `wire-provenance ${isCaution ? "wire-prov-caution" : pubClass}`, combined);
+  span.dataset.depth = depthKey;
+  span.title =
+    depthKey !== "unrecorded"
+      ? `${pubLabel} source. ${EVIDENCE_DEPTH_META[depthKey].title}`
+      : `${pubLabel} source. Summary drafted by AI; verify against the linked primary source.`;
+  return span;
 }
 
 function appendCompanionLinks(container, record) {
@@ -353,10 +390,14 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
 
     const grid = el("div", "wire-grid");
 
-    // Left editorial rail: date, agency, event type
+    // Left editorial rail: date, clean mono agency/region eyebrow, event type
     const rail = el("div", "wire-rail");
     rail.appendChild(el("span", "wire-date", ev.publishedDate));
-    rail.appendChild(agencyBadge(ev.agency, options.agenciesById));
+    const agencyInfo = options.agenciesById && options.agenciesById.get(ev.agency);
+    const eyebrowText = ev.region && ev.region !== "US" ? `${ev.region} · ${ev.agency}` : ev.agency;
+    const eyebrow = el("span", "wire-eyebrow", eyebrowText);
+    if (agencyInfo) eyebrow.title = `${agencyInfo.fullName} (${agencyInfo.jurisdiction})`;
+    rail.appendChild(eyebrow);
     rail.appendChild(el("span", "wire-type", ev.eventType));
     grid.appendChild(rail);
 
@@ -365,8 +406,6 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
 
     const topLine = el("div", "card-top-line");
     const leftMeta = el("div", "badge-row");
-    const regB = regionBadge(ev);
-    if (regB) leftMeta.appendChild(regB);
     leftMeta.appendChild(sectorIndicator(ev.sector));
     if (ev.crossMarket) leftMeta.appendChild(el("span", "badge badge-bridge", "Cross-Market Bridge"));
     if (options.showNewMarks && options.lastVisitIso && ev.firstSeen && ev.firstSeen > options.lastVisitIso) {
@@ -384,9 +423,6 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
     const leadText = ev.whyItMatters || ev.summary || "";
     if (leadText) {
       const leadP = el("p", "card-lead");
-      if (ev.whyItMatters) {
-        leadP.appendChild(el("span", "callout-label", "Why it matters:"));
-      }
       appendWithGlossary(leadP, leadText, seenTerms);
       body.appendChild(leadP);
     }
@@ -436,6 +472,15 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
     const relEl = renderRelatedPosts(ev);
     if (relEl) detailsWrap.appendChild(relEl);
 
+    if (ev.documentId || (Array.isArray(ev.companionLinks) && ev.companionLinks.length)) {
+      const docMetaRow = el("div", "wire-detail-docs");
+      if (ev.documentId) {
+        docMetaRow.appendChild(el("span", "doc-id-pill", ev.documentId));
+      }
+      appendCompanionLinks(docMetaRow, ev);
+      detailsWrap.appendChild(docMetaRow);
+    }
+
     const hasDetails = detailsWrap.childElementCount > 0;
     if (hasDetails) {
       body.appendChild(detailsWrap);
@@ -480,11 +525,8 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
         links.appendChild(secLink);
       }
     }
-    links.appendChild(reviewBadge(ev, ev.sourceUrl, schema));
-    const depthBadge = evidenceDepthBadge(ev);
-    if (depthBadge) links.appendChild(depthBadge);
-    links.appendChild(buildSourceLinkGroup(ev.sourceUrl, ev.sourceName, ev.documentId, schema));
-    appendCompanionLinks(links, ev);
+    links.appendChild(wireProvenanceMeta(ev, schema));
+    links.appendChild(buildSourceLinkGroup(ev.sourceUrl, ev.sourceName, null, schema));
     footer.appendChild(links);
 
     body.appendChild(footer);
@@ -669,7 +711,21 @@ export function renderDocketsView(dockets, events, schema, meta, agenciesById, f
       b.publishedDate.localeCompare(a.publishedDate)
     );
     if (linkedEvents.length) {
-      const timeline = el("div", "timeline");
+      const tlId = `docket-timeline-${d.id}`;
+      const startOpen = Boolean(isFocused);
+      const tlToggle = el(
+        "button",
+        "card-expand-btn docket-timeline-toggle",
+        startOpen
+          ? `Hide ${linkedEvents.length} filing${linkedEvents.length === 1 ? "" : "s"} ▴`
+          : `Show ${linkedEvents.length} filing${linkedEvents.length === 1 ? "" : "s"} in docket ▾`
+      );
+      tlToggle.type = "button";
+      tlToggle.setAttribute("aria-expanded", startOpen ? "true" : "false");
+      tlToggle.setAttribute("aria-controls", tlId);
+
+      const timeline = el("div", startOpen ? "timeline" : "timeline hidden");
+      timeline.id = tlId;
       for (const ev of linkedEvents) {
         const item = el("div", "timeline-item");
         const hdr = el("div", "timeline-header");
@@ -682,7 +738,14 @@ export function renderDocketsView(dockets, events, schema, meta, agenciesById, f
         item.appendChild(linkRow);
         timeline.appendChild(item);
       }
-      card.appendChild(timeline);
+      tlToggle.addEventListener("click", () => {
+        const isHidden = timeline.classList.toggle("hidden");
+        tlToggle.setAttribute("aria-expanded", isHidden ? "false" : "true");
+        tlToggle.textContent = isHidden
+          ? `Show ${linkedEvents.length} filing${linkedEvents.length === 1 ? "" : "s"} in docket ▾`
+          : `Hide ${linkedEvents.length} filing${linkedEvents.length === 1 ? "" : "s"} ▴`;
+      });
+      card.append(tlToggle, timeline);
     }
 
     const footer = el("div", "card-footer");
@@ -826,7 +889,7 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
 
   const topRow = el("div", "deadlines-header-row");
   const topLeft = el("div", "deadlines-header-left");
-  topLeft.appendChild(el("span", "deadlines-header-meta", `${upcoming.length} upcoming · ${inactive.length} completed/closed`));
+  topLeft.appendChild(el("span", "deadlines-header-meta", "View:"));
   const layoutGroup = el("div", "segmented-toggle");
   layoutGroup.setAttribute("role", "group");
   layoutGroup.setAttribute("aria-label", "Deadlines view layout");

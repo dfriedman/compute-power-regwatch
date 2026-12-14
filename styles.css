@@ -1857,23 +1857,9 @@ table.matrix-table {
   .brand-byline {
     font-size: 0.75rem;
   }
-  .nav-tabs-wrap::before,
-  .nav-tabs-wrap::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 18px;
-    pointer-events: none;
-    z-index: 2;
-  }
-  .nav-tabs-wrap::before {
-    left: 0;
-    background: linear-gradient(to right, var(--bg), transparent);
-  }
-  .nav-tabs-wrap::after {
-    right: 0;
-    background: linear-gradient(to left, var(--bg), transparent);
+  .nav-tabs {
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 18px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 18px), transparent 100%);
   }
   .nav-tab {
     padding: 0.62rem 0.75rem;
@@ -1881,11 +1867,6 @@ table.matrix-table {
   }
   .main-content {
     padding-top: 0.75rem;
-  }
-  .filter-bar {
-    padding: 0.6rem;
-    margin-bottom: 0.8rem;
-    gap: 0.45rem;
   }
   .filter-row {
     flex-direction: column;
@@ -2491,11 +2472,118 @@ table.matrix-table {
 }
 
 .wire-list .card-details {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.8rem 0.95rem;
+  background: transparent;
+  border: none;
+  border-left: 2px solid var(--border-strong);
+  border-radius: 0;
+  padding: 0.35rem 0 0.35rem 0.9rem;
   margin: 0.55rem 0 0.45rem;
+}
+
+.wire-list .bridge-analysis-box {
+  background: transparent;
+  border: none;
+  border-left: 2px solid var(--accent);
+  border-radius: 0;
+  padding: 0.25rem 0 0.25rem 0.75rem;
+}
+
+.wire-list .card.impact-high .wire-rail {
+  border-left: 2px solid var(--accent);
+  padding-left: 0.55rem;
+}
+
+.wire-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.wire-provenance {
+  font-size: 0.75rem;
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+
+.wire-prov-verified {
+  color: var(--verified-text, #166534);
+  font-weight: 600;
+}
+
+.wire-prov-caution {
+  color: var(--amber-text, #92400e);
+  font-weight: 600;
+}
+
+[data-theme="dark"] .wire-prov-caution {
+  color: #fbbf24;
+}
+
+.wire-detail-docs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.75rem;
+  margin-top: 0.5rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+}
+
+.briefing-kicker-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.briefing-collapse-btn {
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 6px;
+  padding: 0.16rem 0.5rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.briefing-collapse-btn:hover {
+  color: var(--text);
+  background: var(--surface-alt);
+}
+
+.briefing-body-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.catalyst-section {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+}
+
+.catalyst-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.docket-timeline-toggle {
+  margin: 0.25rem 0 0.5rem;
+}
+
+.chart-ref-pill {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 1;
 }
 
 /* Docket 4-Stage Visual Stepper */
@@ -2593,9 +2681,36 @@ table.matrix-table {
 }
 
 @media (max-width: 640px) {
+  .filter-bar {
+    padding: 0 0 0.65rem;
+    margin-bottom: 0.25rem;
+    gap: 0.45rem;
+  }
   .briefing-band {
-    margin-bottom: 1.1rem;
-    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+    gap: 0.55rem;
+  }
+  .signals-grid {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 0.65rem;
+    padding-bottom: 0.35rem;
+    -webkit-overflow-scrolling: touch;
+  }
+  .signal-card,
+  .signal-card:nth-child(2),
+  .signal-card:last-child {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  .signal-why {
+    display: none;
   }
   .briefing-panel {
     padding: 0.78rem 0.85rem;

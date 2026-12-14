@@ -16,11 +16,11 @@ import {
   renderLoadError,
   renderMatrixView,
   renderSkeletons,
-} from "./render.js?v=20261214j";
+} from "./render.js?v=20261214l";
 import { renderResearchView } from "./research_ui.js?v=20261214j";
-import { renderBriefingBand } from "./briefing.js?v=20261214e";
-import { initOnboarding } from "./tour.js?v=20261213f";
-import { initGlossary } from "./glossary.js?v=20261214e";
+import { renderBriefingBand } from "./briefing.js?v=20261214l";
+import { initOnboarding } from "./tour.js?v=20261214l";
+import { initGlossary } from "./glossary.js?v=20261214l";
 
 const REGION_NAMES = {
   US: "United States",
@@ -821,38 +821,9 @@ function populateStatsAndAgencies() {
   if (state.loaded.events) {
     const bridgeCount = events.filter((e) => e.crossMarket === true).length;
     if (optBridge) optBridge.textContent = `Cross-Market Bridge (${bridgeCount})`;
-
-    // Plain-English automated tracker notice (dismissible)
+    // Phase 1 UX simplification: keep #launch-banner hidden (provenance & AI disclaimer live cleanly in footer + #about/sources)
     const launchBanner = document.getElementById("launch-banner");
-    const dismissed = safeStorageGet("cprw-notice-dismissed") === "1";
-    if (launchBanner && !dismissed && events.length > 0) {
-      launchBanner.replaceChildren();
-      const msg = document.createElement("span");
-      msg.appendChild(
-        document.createTextNode(
-          "US, UK, Canada, EU & Australia regulatory tracker: summaries are drafted by AI from collected agency filings, Federal Register, GOV.UK, EU, Australian, or provincial passages, or RSS excerpts. Always check the primary source for legal or trading decisions. "
-        )
-      );
-      const howLink = document.createElement("a");
-      howLink.href = "#about/sources";
-      howLink.textContent = "How sources & labels work\u00A0→";
-      msg.appendChild(howLink);
-      msg.appendChild(document.createTextNode(" · "));
-      const rolesLink = document.createElement("a");
-      rolesLink.href = "#about/roles";
-      rolesLink.textContent = "Use by role\u00A0→";
-      msg.appendChild(rolesLink);
-      const dismissBtn = document.createElement("button");
-      dismissBtn.type = "button";
-      dismissBtn.className = "btn btn-subtle btn-sm";
-      dismissBtn.textContent = "Dismiss";
-      dismissBtn.addEventListener("click", () => {
-        launchBanner.classList.add("hidden");
-        safeStorageSet("cprw-notice-dismissed", "1");
-      });
-      launchBanner.append(msg, dismissBtn);
-      launchBanner.classList.remove("hidden");
-    }
+    if (launchBanner) launchBanner.classList.add("hidden");
   } else {
     if (optBridge) optBridge.textContent = "Cross-Market Bridge";
   }
@@ -1086,11 +1057,13 @@ function syncNavAndDisabledControls() {
   const optBridge = document.getElementById("opt-sector-bridge");
   if (impactSelect) {
     impactSelect.disabled = isDeadlines;
+    impactSelect.classList.toggle("hidden", isDeadlines);
     impactSelect.setAttribute("aria-disabled", isDeadlines ? "true" : "false");
     impactSelect.title = isDeadlines ? "Not applicable here" : "";
   }
   if (recencySelect) {
     recencySelect.disabled = !isFeed;
+    recencySelect.classList.toggle("hidden", !isFeed);
     recencySelect.setAttribute("aria-disabled", !isFeed ? "true" : "false");
     recencySelect.title = !isFeed ? "Applies to Regulatory Feed" : "Filter events published in the last 7 or 30 days";
   }

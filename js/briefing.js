@@ -272,25 +272,66 @@ export function renderBriefingBand(container, {
   const todayIso = new Date().toISOString().slice(0, 10);
   const scopeLabel = Array.isArray(selectedRegions) && selectedRegions.length ? selectedRegions.join(" + ") : "";
 
-  // 1. TOP 3 SIGNALS HERO BAND
+  let isCollapsed = false;
+  try {
+    isCollapsed = localStorage.getItem("cprw-briefing-collapsed") === "1";
+  } catch {
+    isCollapsed = false;
+  }
+
+  // 1. TOP 3 SIGNALS HERO BAND (collapsible briefing drawer)
   const topSignals = selectTopSignals(events, deadlines, schema, todayIso);
+  const upcomingAll = (deadlines || [])
+    .filter((d) => (d.status === "upcoming" || d.status === "extended") && d.date >= todayIso)
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  if (!topSignals.length && !upcomingAll.length) return;
+
+  const kickerRow = el("div", "briefing-kicker-row");
+  kickerRow.appendChild(
+    el("h2", "briefing-kicker", scopeLabel ? `Top Signals This Week · ${scopeLabel}` : "Top Signals This Week")
+  );
+
+  const kickerRight = el("div", "briefing-kicker-actions");
+  if (upcomingAll.length) {
+    const allDlLink = el("a", "briefing-panel-link", `All ${upcomingAll.length} upcoming →`);
+    allDlLink.href = "#deadlines";
+    allDlLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      onViewDeadlines();
+    });
+    kickerRight.appendChild(allDlLink);
+  }
+  const collapseBtn = el("button", "briefing-collapse-btn", isCollapsed ? "Show brief ▾" : "Hide brief ▴");
+  collapseBtn.type = "button";
+  collapseBtn.id = "briefing-collapse-btn";
+  collapseBtn.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
+  collapseBtn.setAttribute("aria-controls", "briefing-body-wrap");
+  kickerRight.appendChild(collapseBtn);
+  kickerRow.appendChild(kickerRight);
+  container.appendChild(kickerRow);
+
+  const bodyWrap = el("div", isCollapsed ? "briefing-body-wrap hidden" : "briefing-body-wrap");
+  bodyWrap.id = "briefing-body-wrap";
+
+  collapseBtn.addEventListener("click", () => {
+    const nextHidden = bodyWrap.classList.toggle("hidden");
+    collapseBtn.setAttribute("aria-expanded", nextHidden ? "false" : "true");
+    collapseBtn.textContent = nextHidden ? "Show brief ▾" : "Hide brief ▴";
+    try {
+      localStorage.setItem("cprw-briefing-collapsed", nextHidden ? "1" : "0");
+    } catch {
+      // ignore storage errors
+    }
+  });
+
+  const signalDocketIds = new Set();
   if (topSignals.length) {
     const signalsSec = el("div", "signals-section");
-    const kickerRow = el("div", "briefing-kicker-row");
-    kickerRow.appendChild(
-      el("h2", "briefing-kicker", scopeLabel ? `Top Signals This Week · ${scopeLabel}` : "Top Signals This Week")
-    );
-    kickerRow.appendChild(
-      el(
-        "span",
-        "briefing-kicker-note",
-        scopeLabel ? `Auto-selected from ${scopeLabel} primary filings` : "Auto-selected from direct primary filings"
-      )
-    );
-    signalsSec.appendChild(kickerRow);
-
     const grid = el("div", "signals-grid");
     for (const { ev, linkedDl } of topSignals) {
+      if (ev.docketId) signalDocketIds.add(ev.docketId);
+      if (linkedDl && linkedDl.docketId) signalDocketIds.add(linkedDl.docketId);
       const info = extractSignalStat(ev, linkedDl, todayIso);
       const card = el("article", "signal-card");
 
@@ -308,7 +349,7 @@ export function renderBriefingBand(container, {
       top.appendChild(statRow);
 
       const h3 = el("h3", "signal-title");
-      const titleLink = el("a", "signal-title-link", truncateText(ev.title, 96));
+      const titleLink = el("a", "signal-title-link", truncateText(ev.title, 92));
       titleLink.href = `#feed/${encodeURIComponent(ev.id)}`;
       titleLink.addEventListener("click", (e) => {
         e.preventDefault();
@@ -319,47 +360,37 @@ export function renderBriefingBand(container, {
 
       const whyText = ev.whyItMatters || ev.summary || "";
       if (whyText) {
-        top.appendChild(el("p", "signal-why", truncateText(whyText, 138)));
+        top.appendChild(el("p", "signal-why", truncateText(whyText, 128)));
       }
       card.appendChild(top);
-
-      const jumpBtn = el("button", "signal-action", "Read in wire →");
-      jumpBtn.type = "button";
-      jumpBtn.addEventListener("click", () => onSelectEvent(ev.id));
-      card.appendChild(jumpBtn);
-
       grid.appendChild(card);
     }
     signalsSec.appendChild(grid);
-    container.appendChild(signalsSec);
+    bodyWrap.appendChild(signalsSec);
   }
 
-  // 2. UPCOMING CATALYSTS TIMELINE (Clicking a milestone opens its linked proceeding directly!)
-  const upcoming = (deadlines || [])
-    .filter((d) => (d.status === "upcoming" || d.status === "extended") && d.date >= todayIso)
-    .sort((a, b) => a.date.localeCompare(b.date));
+  // 2. UPCOMING CATALYSTS TIMELINE (deduplicated against Top Signals where >5 deadlines exist, open hairline style)
+  if (upcomingAll.length) {
+    const distinct = upcomingAll.filter((dl) => !dl.docketId || !signalDocketIds.has(dl.docketId));
+    const chosen = distinct.slice(0, 5);
+    if (chosen.length < 5) {
+      const seen = new Set(chosen.map((d) => d.id));
+      for (const dl of upcomingAll) {
+        if (chosen.length >= 5) break;
+        if (!seen.has(dl.id)) {
+          chosen.push(dl);
+          seen.add(dl.id);
+        }
+      }
+    }
+    const shown = chosen.sort((a, b) => a.date.localeCompare(b.date));
+    const panel = el("div", "catalyst-section");
 
-  if (upcoming.length) {
-    const shown = upcoming.slice(0, 5);
-    const panel = el("div", "briefing-panel catalyst-panel");
-
-    const head = el("div", "briefing-panel-head");
-    const headLeft = el("div");
-    headLeft.appendChild(el("h2", "briefing-kicker", "Upcoming Catalysts — Next Milestones"));
-    headLeft.appendChild(el("p", "briefing-panel-sub", "Click any milestone to open its proceeding and source filings directly"));
-    head.appendChild(headLeft);
-
-    const headLinks = el("div", "card-links");
-    const allDlLink = el("a", "briefing-panel-link", `All ${upcoming.length} upcoming →`);
-    allDlLink.href = "#deadlines";
-    allDlLink.addEventListener("click", (e) => {
-      e.preventDefault();
-      onViewDeadlines();
-    });
+    const head = el("div", "catalyst-head");
+    head.appendChild(el("h3", "briefing-kicker", "Next Catalysts"));
     const icsLink = el("a", "briefing-panel-link", "Calendar (.ics)");
     icsLink.href = "webcal://dfriedman.github.io/compute-power-regwatch/feeds/deadlines.ics";
-    headLinks.append(allDlLink, icsLink);
-    head.appendChild(headLinks);
+    head.appendChild(icsLink);
     panel.appendChild(head);
 
     const scrollWrap = el("div", "catalyst-scroll");
@@ -397,8 +428,10 @@ export function renderBriefingBand(container, {
 
     scrollWrap.appendChild(track);
     panel.appendChild(scrollWrap);
-    container.appendChild(panel);
+    bodyWrap.appendChild(panel);
   }
+
+  container.appendChild(bodyWrap);
 }
 
 /**

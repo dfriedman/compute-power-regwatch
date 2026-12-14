@@ -91,8 +91,8 @@ async function runDesktopAudit(browser) {
 
   await assertNoHorizontalOverflow(page, "Desktop #feed");
 
-  // First-visit layout + Quick Guide collapsed by default + single-row nav & filter bar
-  assert.ok(await page.isVisible("#launch-banner"), "Automated tracker banner should be visible on first visit");
+  // Phase 1 layout: no launch banner clutter, Quick Guide collapsed by default, single-row 7-tab nav & collapsible Briefing
+  assert.ok(await page.locator("#launch-banner").isHidden(), "Launch banner should stay hidden by default (footer + About handle disclosure)");
   assert.ok(await page.locator("#onboarding-guide").isHidden(), "Quick Guide should be collapsed by default on first visit");
   assert.equal(await page.locator("#kpi-grid").count(), 0, "Duplicate KPI strip should be removed");
   assert.equal(await page.locator(".primary-nav .nav-tab").count(), 7, "Expected 7 single-row primary nav tabs");
@@ -115,24 +115,32 @@ async function runDesktopAudit(browser) {
   assert.ok(milestoneCount >= 3, `Expected >= 3 Catalyst Timeline milestones, found ${milestoneCount}`);
   assert.equal(homePulseCount, 0, "Activity Pulse should be moved off the homepage to About");
 
-  // Milestone click opens exact proceeding directly (Dec 17 NERC RD27-3 check)
-  const nercMilestone = page.locator('#briefing-band .catalyst-milestone[data-docket-id="nerc-rd26-7-computational-loads"]');
-  assert.equal(await nercMilestone.count(), 1, "Expected Dec 17 NERC CLO milestone in Catalyst Timeline");
-  await nercMilestone.click();
-  await page.waitForSelector("#docket-nerc-rd26-7-computational-loads.highlight-target");
+  // Collapsible Briefing Band toggle check
+  assert.ok(await page.isVisible("#briefing-collapse-btn"), "Expected collapsible Briefing toggle button");
+  await page.click("#briefing-collapse-btn");
+  assert.ok(await page.locator("#briefing-body-wrap").isHidden(), "Clicking Hide brief should collapse briefing body");
+  await page.click("#briefing-collapse-btn");
+  assert.ok(await page.isVisible("#briefing-body-wrap"), "Clicking Show brief should re-expand briefing body");
+
+  // Milestone click opens exact proceeding directly (deduplicated Catalyst Timeline)
+  const firstDocketMilestone = page.locator("#briefing-band .catalyst-milestone[data-docket-id]").first();
+  const targetDocketId = await firstDocketMilestone.getAttribute("data-docket-id");
+  assert.ok(targetDocketId, "Expected Catalyst Timeline milestone with linked docketId");
+  await firstDocketMilestone.click();
+  await page.waitForSelector(`#docket-${targetDocketId}.highlight-target`);
   await page.click('.nav-tab[data-view="feed"]');
   await page.waitForSelector("#view-container .card");
 
   pass(
-    "Desktop Briefing band, collapsed guide & direct milestone nav",
-    `Nav height=${Math.round(navBox.height)}px; Briefing at y=${Math.round(briefingBox.y)}px (${signalCount} signals, ${milestoneCount} milestones); Dec 17 milestone opened RD27-3 directly`
+    "Desktop Briefing band, collapsible drawer & direct milestone nav",
+    `Nav height=${Math.round(navBox.height)}px; Briefing at y=${Math.round(briefingBox.y)}px (${signalCount} signals, ${milestoneCount} milestones); milestone opened ${targetDocketId} directly`
   );
 
-  // Verify Compact default + per-card expand (including Bridge Analytical Framing box on Bridge card) + Evidence Depth badges + Detailed toggle
+  // Verify Compact default + quiet inline provenance metadata (no 'Depth unrecorded' noise) + per-card expand + Detailed toggle
   assert.equal(await page.getAttribute("#density-compact-btn", "aria-pressed"), "true", "Compact view should be default");
-  assert.ok(await page.locator("#view-container .badge-depth-headline_only").first().isVisible(), "Headline-only secondary card should display Evidence Depth badge");
-  assert.ok(await page.locator("#view-container .badge-depth-full_document").first().isVisible(), "Full-document primary card should display Evidence Depth badge");
-  assert.ok(await page.locator("#view-container .badge-depth-unrecorded").first().isVisible(), "Earlier untagged cards should display Depth unrecorded badge");
+  assert.ok(await page.locator('#view-container .wire-provenance[data-depth="headline_only"]').first().isVisible(), "Headline-only secondary card should display quiet provenance text");
+  assert.ok(await page.locator('#view-container .wire-provenance[data-depth="full_document"]').first().isVisible(), "Full-document primary card should display quiet provenance text");
+  assert.equal(await page.locator("#view-container .wire-provenance", { hasText: "Depth unrecorded" }).count(), 0, "Wire cards should not display 'Depth unrecorded' noise");
   const firstBridgeCard = page.locator("#view-container .card:has(.badge-bridge)").first();
   const bridgeExpandBtn = firstBridgeCard.locator(".card-expand-btn");
   assert.ok(await bridgeExpandBtn.isVisible(), "Compact Bridge card should show Details button");
@@ -237,12 +245,19 @@ async function runDesktopAudit(browser) {
     await page.click(`.nav-tab[data-view="${view}"]`);
     await assertNoHorizontalOverflow(page, `Desktop #${view}`);
     if (view === "dockets") {
+      assert.ok(await page.locator("#recency-select").isHidden(), "Inapplicable recency select should be hidden on #dockets");
       const stepperCount = await page.locator("#view-container .docket-stepper").count();
       const relCount = await page.locator("#view-container .related-docket-link").count();
       assert.ok(stepperCount > 0, "Expected 4-stage visual docket steppers on #dockets");
       assert.ok(relCount > 0, "Expected clickable related/successor docket links on #dockets");
+      const firstTlToggle = page.locator("#view-container .docket-timeline-toggle").first();
+      assert.equal(await firstTlToggle.getAttribute("aria-expanded"), "false", "Docket timelines should start collapsed by default");
+      await firstTlToggle.click();
+      assert.equal(await firstTlToggle.getAttribute("aria-expanded"), "true", "Clicking docket timeline toggle should expand filings");
     }
     if (view === "deadlines") {
+      assert.ok(await page.locator("#impact-select").isHidden(), "Inapplicable impact select should be hidden on #deadlines");
+      assert.ok(await page.locator("#recency-select").isHidden(), "Inapplicable recency select should be hidden on #deadlines");
       const earlyCount = await page.locator("#view-container .countdown-completed-early").count();
       assert.ok(earlyCount >= 1, "Expected completed_early pill for satisfied NERC Dec 31 deadline");
       const timedCutoffs = await page.locator("#view-container .deadline-countdown", { hasText: "5:00 p.m. ET cutoff" }).count();

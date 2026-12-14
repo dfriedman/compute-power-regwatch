@@ -703,8 +703,8 @@ export function initGlossary({ onClosePopovers } = {}) {
     }
 
     for (const [cat, heading] of [
-      ["compute", "Compute & Derivatives (CFTC / FCA / ESMA / Exchanges)"],
-      ["power", "Power & Grid Markets (US, UK, Canada & EU)"],
+      ["compute", "Compute, Export Controls & Derivatives (CFTC / FCA / ESMA / ASIC / BIS)"],
+      ["power", "Power & Grid Markets (US, UK, Canada, EU & Australia)"],
     ]) {
       const group = matches.filter((m) => m.category === cat);
       if (!group.length) continue;
