@@ -58,6 +58,40 @@ export function matchesRegion(record, filterRegions) {
 }
 
 /**
+ * Parses a human-readable threshold string (e.g. "25 MW+", ">=500 kW", ">=10 MVA", "100 MW+")
+ * into an approximate numeric MW value for sorting; non-numeric strings sort to the end.
+ */
+export function parseThresholdMw(raw) {
+  const s = String(raw || "");
+  const kwMatch = s.match(/(\d+(?:[.,]\d+)?)\s*kW\b/i);
+  if (kwMatch) return parseFloat(kwMatch[1].replace(/,/g, "")) / 1000;
+  const mwMatch = s.match(/(\d+(?:[.,]\d+)?)\s*(?:MW|MVA)\b/i);
+  if (mwMatch) return parseFloat(mwMatch[1].replace(/,/g, ""));
+  return Number.POSITIVE_INFINITY;
+}
+
+/**
+ * Classifies statusCategory into "in_force" (adopted, compliance, appeal) vs "pending" (pending, exploratory).
+ * Note: "appeal" (e.g., AEP Ohio Schedule DCT) is in-force while under judicial appeal.
+ */
+export function isInForceStatus(statusCategory) {
+  const c = String(statusCategory || "").toLowerCase();
+  return c === "adopted" || c === "compliance" || c === "appeal";
+}
+
+export function matchesRecencyDays(isoDate, daysFilter) {
+  const n = Number(daysFilter);
+  if (!n || Number.isNaN(n) || n <= 0) return true;
+  if (!isoDate || !/^\d{4}-\d{2}-\d{2}/.test(isoDate)) return false;
+  const [y, m, d] = isoDate.slice(0, 10).split("-").map(Number);
+  const target = Date.UTC(y, m - 1, d);
+  const now = new Date();
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const diffDays = Math.round((today - target) / 86400000);
+  return diffDays >= 0 && diffDays <= n;
+}
+
+/**
  * Supports both issuing-agency filtering (e.g. "PJM", "FERC") and affected-market groups
  * (e.g. "market:pjm" returns PJM + FERC/state proceedings affecting PJM).
  */
@@ -116,6 +150,7 @@ export function filterEvents(events, docketsById, filters, schema) {
       return false;
     }
     if (!matchesRegion(ev, filters.regions !== undefined ? filters.regions : filters.region)) return false;
+    if (filters.days && filters.days !== "all" && !matchesRecencyDays(ev.publishedDate, filters.days)) return false;
     if (filters.primaryOnly && !isPrimaryDocumentUrl(ev.sourceUrl, schema)) return false;
     if (filters.sector === "compute" && ev.sector !== "compute") return false;
     if (filters.sector === "power" && ev.sector !== "power") return false;

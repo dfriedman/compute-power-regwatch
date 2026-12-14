@@ -3,10 +3,19 @@
  * Feed, Proceedings & Dockets, Deadlines, Venue & Tariff Board, and About & Changelog.
  */
 
-import { isLandingPageUrl, isPrimaryDocumentUrl, isPrimaryDomain, matchesRegion } from "./filters.js?v=20261214b";
+import {
+  isInForceStatus,
+  isLandingPageUrl,
+  isPrimaryDocumentUrl,
+  isPrimaryDomain,
+  matchesRegion,
+  matchesSearch,
+  parseThresholdMw,
+} from "./filters.js?v=20261214c";
+import { triggerCsvDownload } from "./csv.js?v=20261214c";
 import { downloadDeadlineIcs } from "./ics.js?v=20261214b";
 import { appendWithGlossary } from "./glossary.js?v=20261214b";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261214b";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261214c";
 import { renderRolePlaybooksSection } from "./roles.js?v=20261213d";
 
 function el(tag, className, text) {
@@ -54,7 +63,41 @@ function regionBadge(record) {
     b.title = "European Union regulatory filing";
     return b;
   }
+  if (reg === "AU") {
+    const b = el("span", "badge badge-region-au", "AU");
+    b.title = "Australia regulatory filing";
+    return b;
+  }
   return null;
+}
+
+function createSortableTh(label, colKey, getSortState, onToggle) {
+  const th = el("th");
+  const btn = el("button", "sort-th-btn");
+  btn.type = "button";
+  btn.dataset.sortCol = colKey;
+  const labelSpan = el("span", "", label);
+  const arrowSpan = el("span", "sort-th-arrow", "↕");
+  arrowSpan.setAttribute("aria-hidden", "true");
+  btn.append(labelSpan, arrowSpan);
+
+  const syncAria = () => {
+    const st = getSortState();
+    if (st.col === colKey) {
+      th.setAttribute("aria-sort", st.dir === "asc" ? "ascending" : "descending");
+      arrowSpan.textContent = st.dir === "asc" ? "↑" : "↓";
+      btn.classList.add("is-sorted");
+    } else {
+      th.setAttribute("aria-sort", "none");
+      arrowSpan.textContent = "↕";
+      btn.classList.remove("is-sorted");
+    }
+  };
+  btn.addEventListener("click", () => onToggle(colKey));
+  th._syncSortAria = syncAria;
+  syncAria();
+  th.appendChild(btn);
+  return th;
 }
 
 function sectorIndicator(sector) {
@@ -726,10 +769,41 @@ function formatCutoffTime(cutoffTime, cutoffTimezone, cutoffKind = "", isoDate =
   return base;
 }
 
+const US_STATE_PUC_AGENCIES = new Set([
+  "VA SCC",
+  "PUCO",
+  "GA PSC",
+  "PA PUC",
+  "IURC",
+  "LPSC",
+  "CPUC",
+  "ACC",
+  "OPUC",
+  "PSCW",
+]);
+
+function classifyDeadlineLane(dl) {
+  if (dl.sector === "compute") return "compute";
+  const reg = String(dl.region || "US").toUpperCase();
+  if (reg === "UK") return "uk";
+  if (reg === "CA") return "ca";
+  if (reg === "EU") return "eu";
+  if (reg === "AU") return "au";
+  if (US_STATE_PUC_AGENCIES.has(dl.agency)) return "us_pucs";
+  return "us_fed";
+}
+
+function classifyHorizonBucket(diffDays) {
+  if (diffDays <= 30) return "d30";
+  if (diffDays <= 90) return "d90";
+  if (diffDays <= 180) return "d180";
+  return "d180p";
+}
+
 /**
- * View 3: Deadlines Calendar
+ * View 3: Deadlines Calendar (List | Swimlane Timeline)
  */
-export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById) {
+export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById, opts = {}) {
   const frag = document.createDocumentFragment();
   frag.appendChild(el("h2", "sr-only", "Deadlines Calendar"));
 
@@ -745,8 +819,34 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
     .filter((d) => d.status === "completed_early" || d.status === "passed" || d.status === "cancelled" || daysUntil(d.date) < 0)
     .sort((a, b) => b.date.localeCompare(a.date));
 
+  let activeLayout = opts.layout === "timeline" ? "timeline" : "list";
+
+  const topRow = el("div", "deadlines-header-row");
+  const topLeft = el("div", "deadlines-header-left");
+  topLeft.appendChild(el("span", "deadlines-header-meta", `${upcoming.length} upcoming · ${inactive.length} completed/closed`));
+  const layoutGroup = el("div", "segmented-toggle");
+  layoutGroup.setAttribute("role", "group");
+  layoutGroup.setAttribute("aria-label", "Deadlines view layout");
+
+  const listBtn = el("button", `segmented-btn${activeLayout === "list" ? " active" : ""}`, "List");
+  listBtn.type = "button";
+  listBtn.id = "deadlines-layout-list";
+  listBtn.setAttribute("aria-pressed", activeLayout === "list" ? "true" : "false");
+
+  const tlBtn = el("button", `segmented-btn${activeLayout === "timeline" ? " active" : ""}`, "Swimlane Timeline");
+  tlBtn.type = "button";
+  tlBtn.id = "deadlines-layout-timeline";
+  tlBtn.setAttribute("aria-pressed", activeLayout === "timeline" ? "true" : "false");
+
+  layoutGroup.append(listBtn, tlBtn);
+  topRow.append(topLeft, layoutGroup);
+  frag.appendChild(topRow);
+
+  const bodyHost = el("div", "deadlines-body-host");
+  frag.appendChild(bodyHost);
+
   const renderGroup = (headingText, items, isPastGroup) => {
-    if (!items.length) return;
+    if (!items.length) return null;
     const section = el("section", "matrix-section");
     section.appendChild(el("h3", "section-heading", `${headingText} (${items.length})`));
     const list = el("div", "card-list");
@@ -833,11 +933,151 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
     }
 
     section.appendChild(list);
-    frag.appendChild(section);
+    return section;
   };
 
-  renderGroup("Upcoming Deadlines & Dated Catalysts", upcoming, false);
-  renderGroup("Completed & Closed Milestones", inactive, true);
+  const renderSwimlaneSection = () => {
+    const section = el("section", "matrix-section swimlane-board");
+    section.id = "deadlines-swimlane-board";
+    section.appendChild(el("h3", "section-heading", `Upcoming Deadlines Swimlane (${upcoming.length})`));
+    section.appendChild(
+      el(
+        "p",
+        "matrix-intro",
+        "Upcoming regulatory milestones grouped by market/jurisdiction track and time horizon. Click any proceeding link to open the full docket or download an .ics calendar reminder."
+      )
+    );
+
+    if (!upcoming.length) {
+      section.appendChild(renderEmpty("No upcoming deadlines match the current filters."));
+      return section;
+    }
+
+    const LANES = [
+      { id: "compute", label: "Compute Derivatives & Venues" },
+      { id: "us_fed", label: "US Federal & RTOs" },
+      { id: "us_pucs", label: "US State PUCs" },
+      { id: "uk", label: "United Kingdom" },
+      { id: "ca", label: "Canada" },
+      { id: "eu", label: "European Union" },
+      { id: "au", label: "Australia" },
+    ];
+    const BUCKETS = [
+      { id: "d30", label: "Next 30 Days" },
+      { id: "d90", label: "31–90 Days" },
+      { id: "d180", label: "91–180 Days" },
+      { id: "d180p", label: "6+ Months" },
+    ];
+
+    const grouped = new Map();
+    for (const lane of LANES) {
+      const bMap = new Map(BUCKETS.map((b) => [b.id, []]));
+      grouped.set(lane.id, bMap);
+    }
+    for (const dl of upcoming) {
+      const laneId = classifyDeadlineLane(dl);
+      const bucketId = classifyHorizonBucket(daysUntil(dl.date));
+      const bMap = grouped.get(laneId);
+      if (bMap && bMap.has(bucketId)) bMap.get(bucketId).push(dl);
+    }
+
+    const grid = el("div", "swimlane-grid");
+    const headRow = el("div", "swimlane-row swimlane-head-row");
+    headRow.appendChild(el("div", "swimlane-label swimlane-head-cell", "Track / Jurisdiction"));
+    for (const b of BUCKETS) {
+      headRow.appendChild(el("div", "swimlane-cell swimlane-head-cell", b.label));
+    }
+    grid.appendChild(headRow);
+
+    for (const lane of LANES) {
+      const bMap = grouped.get(lane.id);
+      const laneTotal = Array.from(bMap.values()).reduce((acc, arr) => acc + arr.length, 0);
+      if (!laneTotal) continue;
+
+      const row = el("div", "swimlane-row");
+      row.dataset.laneId = lane.id;
+      const laneLabel = el("div", "swimlane-label");
+      laneLabel.appendChild(el("div", "swimlane-lane-title", lane.label));
+      laneLabel.appendChild(el("div", "swimlane-lane-count", `${laneTotal} upcoming`));
+      row.appendChild(laneLabel);
+
+      for (const b of BUCKETS) {
+        const cell = el("div", "swimlane-cell");
+        cell.dataset.bucketLabel = b.label;
+        const items = bMap.get(b.id) || [];
+        if (!items.length) {
+          cell.appendChild(el("span", "swimlane-empty-dash", "—"));
+        } else {
+          for (const dl of items) {
+            const diff = daysUntil(dl.date);
+            const certainty = dl.dateCertainty || "hard";
+            const isSoft = certainty === "target" || certainty === "estimated";
+            const pill = el("article", `swimlane-pill${!isSoft && diff <= 14 ? " swimlane-pill-urgent" : ""}`);
+
+            const pTop = el("div", "swimlane-pill-top");
+            const dateStr = isSoft ? `~${dl.date}` : dl.date;
+            pTop.appendChild(el("span", "swimlane-pill-date", `${dateStr} (${diff === 0 ? "today" : `in ${diff}d`})`));
+            pTop.appendChild(agencyBadge(dl.agency, agenciesById));
+            pill.appendChild(pTop);
+
+            const pTitle = el("div", "swimlane-pill-title");
+            if (dl.docketId && docketsById.has(dl.docketId)) {
+              const a = el("a", "", dl.title);
+              a.href = `#dockets/${encodeURIComponent(dl.docketId)}`;
+              pTitle.appendChild(a);
+            } else {
+              pTitle.textContent = dl.title;
+            }
+            pill.appendChild(pTitle);
+
+            const pFoot = el("div", "swimlane-pill-foot");
+            pFoot.appendChild(el("span", "swimlane-pill-type", dl.deadlineType));
+            const icsMini = el("button", "swimlane-ics-btn", "+ .ics");
+            icsMini.type = "button";
+            icsMini.title = `Add "${dl.title}" to calendar`;
+            icsMini.addEventListener("click", () => downloadDeadlineIcs(dl));
+            pFoot.appendChild(icsMini);
+            pill.appendChild(pFoot);
+
+            cell.appendChild(pill);
+          }
+        }
+        row.appendChild(cell);
+      }
+      grid.appendChild(row);
+    }
+
+    section.appendChild(grid);
+    return section;
+  };
+
+  const paintBody = () => {
+    bodyHost.replaceChildren();
+    if (activeLayout === "timeline") {
+      bodyHost.appendChild(renderSwimlaneSection());
+    } else {
+      const upSec = renderGroup("Upcoming Deadlines & Dated Catalysts", upcoming, false);
+      if (upSec) bodyHost.appendChild(upSec);
+    }
+    const pastSec = renderGroup("Completed & Closed Milestones", inactive, true);
+    if (pastSec) bodyHost.appendChild(pastSec);
+  };
+
+  const setLayout = (nextLayout) => {
+    if (activeLayout === nextLayout) return;
+    activeLayout = nextLayout;
+    listBtn.classList.toggle("active", activeLayout === "list");
+    listBtn.setAttribute("aria-pressed", activeLayout === "list" ? "true" : "false");
+    tlBtn.classList.toggle("active", activeLayout === "timeline");
+    tlBtn.setAttribute("aria-pressed", activeLayout === "timeline" ? "true" : "false");
+    if (typeof opts.onLayoutChange === "function") opts.onLayoutChange(activeLayout);
+    paintBody();
+  };
+
+  listBtn.addEventListener("click", () => setLayout("list"));
+  tlBtn.addEventListener("click", () => setLayout("timeline"));
+
+  paintBody();
   return frag;
 }
 
@@ -878,15 +1118,47 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
     ["Liquidity", "Margin or collateral calls precede cash flow"],
   ];
 
+  let activeLens = ["all", "lender", "neocloud", "derivatives"].includes(opts.activeLens)
+    ? opts.activeLens
+    : "all";
+  let activeStatus = ["all", "in_force", "pending"].includes(opts.statusFilter) ? opts.statusFilter : "all";
+  let activeRisk = typeof opts.riskFilter === "string" ? opts.riskFilter.toLowerCase() : "";
+  let searchQuery = "";
+  let sortState = { col: null, dir: "asc" };
+  const selectedRegions = Array.isArray(opts.selectedRegions) ? opts.selectedRegions : [];
+  const lensButtons = [];
+  const riskButtons = [];
+  const statusButtons = [];
+  const sortThs = [];
+
   const taxStrip = el("div", "risk-taxonomy-strip");
-  taxStrip.setAttribute("aria-label", "Post-hedge residual risk taxonomy");
-  const taxTitle = el("span", "risk-taxonomy-title", "Post-hedge risk key:");
+  taxStrip.setAttribute("aria-label", "Filter by post-hedge residual risk");
+  const taxTitle = el("span", "risk-taxonomy-title", "Post-hedge risk filter:");
   taxStrip.appendChild(taxTitle);
   for (const [term, def] of RISK_TAXONOMY) {
-    const item = el("span", "risk-taxonomy-item");
-    item.appendChild(el("strong", "", term));
-    item.appendChild(document.createTextNode(` — ${def}`));
-    taxStrip.appendChild(item);
+    const key = term.toLowerCase();
+    const isAct = activeRisk === key;
+    const rBtn = el("button", `risk-filter-pill${isAct ? " active" : ""}`);
+    rBtn.type = "button";
+    rBtn.dataset.riskKey = key;
+    rBtn.setAttribute("aria-pressed", isAct ? "true" : "false");
+    rBtn.title = `${term}: ${def} (click to filter)`;
+    rBtn.appendChild(el("strong", "", term));
+    rBtn.appendChild(document.createTextNode(` — ${def}`));
+    rBtn.addEventListener("click", () => {
+      activeRisk = activeRisk === key ? "" : key;
+      for (const b of riskButtons) {
+        const on = b.dataset.riskKey === activeRisk;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+      if (typeof opts.onFilterChange === "function") {
+        opts.onFilterChange({ status: activeStatus, risk: activeRisk });
+      }
+      renderExposureRows();
+    });
+    riskButtons.push(rBtn);
+    taxStrip.appendChild(rBtn);
   }
   eSec.appendChild(taxStrip);
 
@@ -913,21 +1185,74 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
       }, 2000);
     }
   });
-  lensRight.append(lensMeta, copyLinkBtn);
+  const exportExpBtn = el("button", "btn btn-outline btn-sm", "Export CSV");
+  exportExpBtn.type = "button";
+  exportExpBtn.id = "export-exposure-csv-btn";
+  lensRight.append(lensMeta, exportExpBtn, copyLinkBtn);
+
+  // Workbench toolbar: quick search + Rule Status toggle
+  const wbBar = el("div", "workbench-toolbar");
+  const expSearchLabel = el("label", "sr-only", "Filter exposure regimes");
+  expSearchLabel.htmlFor = "exposure-search-input";
+  const expSearch = document.createElement("input");
+  expSearch.id = "exposure-search-input";
+  expSearch.type = "search";
+  expSearch.className = "workbench-search";
+  expSearch.placeholder = "Filter regimes, obligors, analysis…";
+  expSearch.autocomplete = "off";
+  expSearch.addEventListener("input", () => {
+    searchQuery = expSearch.value;
+    renderExposureRows();
+  });
+
+  const expStatusGroup = el("div", "segmented-toggle");
+  expStatusGroup.setAttribute("role", "group");
+  expStatusGroup.setAttribute("aria-label", "Filter exposure regimes by legal status");
+  for (const [stId, stLabel] of [
+    ["all", "All rules"],
+    ["in_force", "In-Force / Adopted"],
+    ["pending", "Pending / Proposed"],
+  ]) {
+    const sb = el("button", `segmented-btn${activeStatus === stId ? " active" : ""}`, stLabel);
+    sb.type = "button";
+    sb.dataset.expStatus = stId;
+    sb.setAttribute("aria-pressed", activeStatus === stId ? "true" : "false");
+    sb.addEventListener("click", () => {
+      activeStatus = stId;
+      for (const b of statusButtons) {
+        const on = b.dataset.expStatus === activeStatus;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+      if (typeof opts.onFilterChange === "function") {
+        opts.onFilterChange({ status: activeStatus, risk: activeRisk });
+      }
+      renderExposureRows();
+    });
+    statusButtons.push(sb);
+    expStatusGroup.appendChild(sb);
+  }
+  wbBar.append(expSearchLabel, expSearch, expStatusGroup);
 
   const eWrap = el("div", "table-wrap");
   const eTable = el("table", "matrix-table exposure-table");
   const eHead = el("thead");
   const eHr = el("tr");
-  for (const h of [
-    "Development & Certainty",
-    "Risk Owner",
-    "Directional Impact",
-    "Post-Hedge Risk",
-    "Analysis & Counterargument",
-  ]) {
-    eHr.appendChild(el("th", "", h));
-  }
+
+  const onExposureSort = (colKey) => {
+    if (sortState.col === colKey) {
+      sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
+    } else {
+      sortState = { col: colKey, dir: "asc" };
+    }
+    for (const th of sortThs) th._syncSortAria();
+    renderExposureRows();
+  };
+
+  const thDev = createSortableTh("Development & Certainty", "development", () => sortState, onExposureSort);
+  const thOwner = createSortableTh("Risk Owner", "initialObligor", () => sortState, onExposureSort);
+  sortThs.push(thDev, thOwner);
+  eHr.append(thDev, thOwner, el("th", "", "Directional Impact"), el("th", "", "Post-Hedge Risk"), el("th", "", "Analysis & Counterargument"));
   eHead.appendChild(eHr);
   eTable.appendChild(eHead);
   const eBody = el("tbody");
@@ -942,26 +1267,109 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
     return "exp-neutral";
   };
 
-  let activeLens = ["all", "lender", "neocloud", "derivatives"].includes(opts.activeLens)
-    ? opts.activeLens
-    : "all";
-  const selectedRegions = Array.isArray(opts.selectedRegions) ? opts.selectedRegions : [];
-  const lensButtons = [];
+  let lastMatchedExposure = [];
 
-  const renderExposureRows = () => {
-    eBody.replaceChildren();
+  const getFilteredExposure = () => {
     const matched = exposureRows.filter((r) => {
       const lensOk = activeLens === "all" || (Array.isArray(r.lenses) && r.lenses.includes(activeLens));
       const regOk = matchesRegion(r, selectedRegions);
-      return lensOk && regOk;
+      const inForce = isInForceStatus(r.regulatoryCertaintyCategory);
+      const statusOk = activeStatus === "all" || (activeStatus === "in_force" ? inForce : !inForce);
+      const riskStr = String(r.residualHedgeRisk || r.hedgeBasisRisk || "").toLowerCase();
+      const riskOk = !activeRisk || riskStr.includes(activeRisk);
+      const activeText =
+        activeLens !== "all" && r.lensAnalysis && r.lensAnalysis[activeLens] ? r.lensAnalysis[activeLens] : r.rationale;
+      const searchOk = matchesSearch(
+        [
+          r.development,
+          r.regulatoryCertainty,
+          r.initialObligor,
+          r.ultimateRiskBearer,
+          r.residualHedgeRisk,
+          activeText,
+          r.counterargument,
+          r.region,
+        ],
+        searchQuery
+      );
+      return lensOk && regOk && statusOk && riskOk && searchOk;
     });
+
+    if (sortState.col) {
+      const mult = sortState.dir === "asc" ? 1 : -1;
+      matched.sort((a, b) => {
+        const av = String(a[sortState.col] || "").toLowerCase();
+        const bv = String(b[sortState.col] || "").toLowerCase();
+        return av.localeCompare(bv) * mult;
+      });
+    }
+    return matched;
+  };
+
+  exportExpBtn.addEventListener("click", () => {
+    const lensObj = LENSES.find((l) => l.id === activeLens) || LENSES[0];
+    const headers = [
+      "region",
+      "id",
+      "development",
+      "regulatoryCertainty",
+      "regulatoryCertaintyCategory",
+      "analyticalConfidence",
+      "initialObligor",
+      "ultimateRiskBearer",
+      "capitalReq",
+      "timeToPower",
+      "fixedCosts",
+      "breakEvenUtilization",
+      "availableHours",
+      "residualHedgeRisk",
+      "activeLens",
+      "analysis",
+      "counterargument",
+      "docketId",
+    ];
+    const rows = lastMatchedExposure.map((r) => {
+      const txt =
+        activeLens !== "all" && r.lensAnalysis && r.lensAnalysis[activeLens]
+          ? r.lensAnalysis[activeLens]
+          : r.rationale || "";
+      return [
+        r.region || "US",
+        r.id || "",
+        r.development || "",
+        r.regulatoryCertainty || "",
+        r.regulatoryCertaintyCategory || "",
+        r.analyticalConfidence || "",
+        r.initialObligor || "",
+        r.ultimateRiskBearer || "",
+        r.capitalReq || "",
+        r.timeToPower || "",
+        r.fixedCosts || "",
+        r.breakEvenUtilization || "",
+        r.availableHours || "",
+        r.residualHedgeRisk || "",
+        lensObj.label,
+        txt,
+        r.counterargument || "",
+        r.docketId || "",
+      ];
+    });
+    const stamp = new Date().toISOString().slice(0, 10);
+    triggerCsvDownload(headers, rows, `regwatch-exposure-matrix-${activeLens}-${stamp}.csv`);
+  });
+
+  const renderExposureRows = () => {
+    eBody.replaceChildren();
+    const matched = getFilteredExposure();
+    lastMatchedExposure = matched;
     const lensObj = LENSES.find((l) => l.id === activeLens) || LENSES[0];
     const regNote = selectedRegions.length ? ` · ${selectedRegions.join(" + ")}` : "";
-    lensMeta.textContent = `Showing ${matched.length} of ${exposureRows.length} regimes${regNote}${activeLens !== "all" ? ` · ${lensObj.hint}` : ""}`;
+    const riskNote = activeRisk ? ` · Risk: ${activeRisk}` : "";
+    lensMeta.textContent = `Showing ${matched.length} of ${exposureRows.length} regimes${regNote}${riskNote}${activeLens !== "all" ? ` · ${lensObj.hint}` : ""}`;
 
     if (!matched.length) {
       const emptyTr = el("tr");
-      const emptyTd = el("td", "date-stamp", `No exposure regimes match the current lens and jurisdiction filter (${selectedRegions.join(" + ") || "All"}).`);
+      const emptyTd = el("td", "date-stamp", `No exposure regimes match the current filters (${selectedRegions.join(" + ") || "All jurisdictions"}).`);
       emptyTd.colSpan = 5;
       emptyTr.appendChild(emptyTd);
       eBody.appendChild(emptyTr);
@@ -1132,7 +1540,7 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
 
   const lensRow = el("div", "exposure-lens-row");
   lensRow.append(lensBar, lensRight);
-  eSec.append(lensRow, eWrap);
+  eSec.append(lensRow, wbBar, eWrap);
 
   const crossLink = el("p", "matrix-crosslink");
   crossLink.appendChild(document.createTextNode("Need contract specifications or regional tariff & connection-fee formulas? "));
@@ -1165,7 +1573,7 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
   crossBanner.append(promoText, promoLink);
   frag.appendChild(crossBanner);
 
-  // Board 1: Compact 5-column Compute Derivatives Venue Board with Expandable Rows
+  // Board 1: Compact 5-column Compute Derivatives Venue & Framework Board with Expandable Rows
   const cSec = el("section", "matrix-section");
   cSec.id = "venue-board-section";
   cSec.appendChild(el("h2", "section-heading", "Compute Derivatives Venue & Regulatory Status Board"));
@@ -1173,9 +1581,91 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
     el(
       "p",
       "matrix-intro",
-      "Compact comparison of regulated compute derivative venues, distinguishing $1.00 binary event contracts from linear monthly futures. Click Details on any venue row for settlement specs, regulatory pathway, qualifications, and primary filings."
+      "Compact comparison of regulated compute derivative venues and international venue-oversight frameworks (US CFTC, UK FCA, EU ESMA, Australia ASIC), distinguishing $1.00 binary event contracts, linear monthly futures, and regulatory frameworks. Click Details on any row for settlement specs, regulatory pathway, and primary filings."
     )
   );
+
+  let activeVenueKind = "all";
+  const allVenueRows = (matrixData.computeDerivativesMatrix || []).filter(
+    (row) => isPrimaryDomain(row.sourceUrl, schema) && matchesRegion(row, selectedRegions)
+  );
+  let lastVenueRows = [];
+
+  const vToolbar = el("div", "workbench-toolbar");
+  const vKindGroup = el("div", "segmented-toggle");
+  vKindGroup.setAttribute("role", "group");
+  vKindGroup.setAttribute("aria-label", "Filter venues by contracts or regulatory frameworks");
+  const vKindBtns = [];
+  for (const [kId, kLabel] of [
+    ["all", "All entries"],
+    ["contract", "Contracts"],
+    ["framework", "Venue frameworks"],
+  ]) {
+    const kb = el("button", `segmented-btn${activeVenueKind === kId ? " active" : ""}`, kLabel);
+    kb.type = "button";
+    kb.dataset.venueKind = kId;
+    kb.setAttribute("aria-pressed", activeVenueKind === kId ? "true" : "false");
+    kb.addEventListener("click", () => {
+      activeVenueKind = kId;
+      for (const b of vKindBtns) {
+        const on = b.dataset.venueKind === activeVenueKind;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+      renderVenueRows();
+    });
+    vKindBtns.push(kb);
+    vKindGroup.appendChild(kb);
+  }
+  const vRight = el("div", "workbench-toolbar-right");
+  const vCountMeta = el("span", "exposure-lens-meta");
+  const vExportBtn = el("button", "btn btn-outline btn-sm", "Export CSV");
+  vExportBtn.type = "button";
+  vExportBtn.id = "export-venues-csv-btn";
+  vExportBtn.addEventListener("click", () => {
+    const headers = [
+      "region",
+      "venue",
+      "entryKind",
+      "instrumentType",
+      "product",
+      "benchmark",
+      "contractUnit",
+      "settlement",
+      "pathway",
+      "regulator",
+      "status",
+      "statusCategory",
+      "nextCheckpoint",
+      "lastChange",
+      "notes",
+      "sourceName",
+      "sourceUrl",
+    ];
+    const rows = lastVenueRows.map((r) => [
+      r.region || "US",
+      r.venue || "",
+      r.entryKind || "contract",
+      r.instrumentType || "",
+      r.product || "",
+      r.benchmark || "",
+      r.contractUnit || "",
+      r.settlement || "",
+      r.pathway || "",
+      r.regulator || "",
+      r.status || "",
+      r.statusCategory || "",
+      r.nextCheckpoint || "",
+      r.lastChange || "",
+      r.notes || "",
+      r.sourceName || "",
+      r.sourceUrl || "",
+    ]);
+    triggerCsvDownload(headers, rows, `regwatch-compute-venues-${new Date().toISOString().slice(0, 10)}.csv`);
+  });
+  vRight.append(vCountMeta, vExportBtn);
+  vToolbar.append(vKindGroup, vRight);
+  cSec.appendChild(vToolbar);
 
   const cWrap = el("div", "table-wrap");
   const cTable = el("table", "matrix-table venue-table");
@@ -1195,120 +1685,133 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
   cTable.appendChild(cHead);
 
   const cBody = el("tbody");
-  let venueIdx = 0;
-  const venueRows = (matrixData.computeDerivativesMatrix || []).filter(
-    (row) => isPrimaryDomain(row.sourceUrl, schema) && matchesRegion(row, selectedRegions)
-  );
-  if (!venueRows.length) {
-    const emptyTr = el("tr");
-    const emptyTd = el("td", "date-stamp");
-    emptyTd.colSpan = 6;
-    emptyTd.appendChild(
-      document.createTextNode(
-        `No active GPU compute-derivatives venues currently listed in ${selectedRegions.join(" + ") || "selected jurisdictions"}. `
-      )
-    );
-    if (selectedRegions.includes("UK") && docketsById.has("uk-fca-ps25-1-commodity-derivatives")) {
-      const fcaA = el("a", "", "See UK FCA PS25/1 (MAR 10) venue framework →");
-      fcaA.href = "#dockets/uk-fca-ps25-1-commodity-derivatives";
-      emptyTd.appendChild(fcaA);
-    } else {
-      emptyTd.appendChild(document.createTextNode("Switch Jurisdictions to All above to view US venues."));
-    }
-    emptyTr.appendChild(emptyTd);
-    cBody.appendChild(emptyTr);
-  }
-  for (const row of venueRows) {
-    const detailId = `venue-detail-${venueIdx}`;
-    venueIdx += 1;
 
-    const tr = el("tr", "venue-summary-row");
-
-    const tdVenue = el("td");
-    tdVenue.dataset.label = "Venue";
-    tdVenue.appendChild(el("div", "venue-name", row.venue));
-    if (row.nextCheckpoint && row.nextCheckpoint !== "TBD") {
-      tdVenue.appendChild(el("div", "venue-checkpoint", row.nextCheckpoint));
-    }
-    tr.appendChild(tdVenue);
-
-    const tdInst = el("td");
-    tdInst.dataset.label = "Instrument";
-    const isBinary = (row.instrumentType || "").toLowerCase().includes("binary");
-    tdInst.appendChild(
-      el("span", `badge ${isBinary ? "status-pending" : "status-compliance"}`, row.instrumentType || "Linear futures")
-    );
-    tr.appendChild(tdInst);
-
-    const tdBench = el("td", "venue-bench-cell", row.benchmark || "—");
-    tdBench.dataset.label = "Benchmark";
-    tr.appendChild(tdBench);
-
-    const tdUnit = el("td", "venue-unit-cell", row.contractUnit || "—");
-    tdUnit.dataset.label = "Contract Unit";
-    tr.appendChild(tdUnit);
-
-    const tdStatus = el("td");
-    tdStatus.dataset.label = "Status";
-    tdStatus.appendChild(el("span", `badge ${statusBadgeClass(row.statusCategory, row.status)}`, row.status));
-    tr.appendChild(tdStatus);
-
-    const tdAction = el("td", "venue-action-cell");
-    tdAction.dataset.label = "Specs";
-    const expandBtn = el("button", "card-expand-btn venue-expand-btn", "Details ▾");
-    expandBtn.type = "button";
-    expandBtn.setAttribute("aria-expanded", "false");
-    expandBtn.setAttribute("aria-controls", detailId);
-    tdAction.appendChild(expandBtn);
-    tr.appendChild(tdAction);
-
-    // Expandable detail drawer row
-    const detailTr = el("tr", "venue-detail-row hidden");
-    detailTr.id = detailId;
-    const detailTd = el("td", "venue-detail-cell");
-    detailTd.colSpan = 6;
-
-    const grid = el("div", "venue-detail-grid");
-    const addDetail = (label, text) => {
-      if (!text) return;
-      const box = el("div", "venue-detail-item");
-      box.appendChild(el("div", "venue-detail-label", label));
-      box.appendChild(el("div", "venue-detail-val", text));
-      grid.appendChild(box);
-    };
-    addDetail("Product & Settlement", `${row.product || "—"} (${row.settlement || "—"})`);
-    addDetail("Regulatory Pathway", row.pathway || "—");
-    addDetail("Next Checkpoint", row.nextCheckpoint || "TBD");
-    addDetail("Notes & Qualifications", row.notes || "—");
-
-    const srcRow = el("div", "venue-detail-links");
-    if (row.docketId && docketsById.has(row.docketId)) {
-      const a = el("a", "", "Open full docket →");
-      a.href = `#dockets/${encodeURIComponent(row.docketId)}`;
-      srcRow.appendChild(a);
-    }
-    srcRow.appendChild(reviewBadge(row, row.sourceUrl, schema));
-    srcRow.appendChild(buildSourceLinkGroup(row.sourceUrl, row.sourceName, row.documentId, schema));
-
-    detailTd.append(grid, srcRow);
-    detailTr.appendChild(detailTd);
-
-    expandBtn.addEventListener("click", () => {
-      const willOpen = detailTr.classList.contains("hidden");
-      detailTr.classList.toggle("hidden", !willOpen);
-      expandBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
-      expandBtn.textContent = willOpen ? "Hide ▴" : "Details ▾";
+  const renderVenueRows = () => {
+    cBody.replaceChildren();
+    const venueRows = allVenueRows.filter((row) => {
+      const kind = row.entryKind === "framework" ? "framework" : "contract";
+      return activeVenueKind === "all" || activeVenueKind === kind;
     });
+    lastVenueRows = venueRows;
+    vCountMeta.textContent = `Showing ${venueRows.length} of ${allVenueRows.length}`;
 
-    cBody.append(tr, detailTr);
-  }
+    if (!venueRows.length) {
+      const emptyTr = el("tr");
+      const emptyTd = el("td", "date-stamp");
+      emptyTd.colSpan = 6;
+      emptyTd.appendChild(
+        document.createTextNode(
+          `No matching compute-derivatives entries in ${selectedRegions.join(" + ") || "selected jurisdictions"}. Switch Jurisdictions to All above or toggle All entries to view global venues.`
+        )
+      );
+      emptyTr.appendChild(emptyTd);
+      cBody.appendChild(emptyTr);
+      return;
+    }
+
+    let venueIdx = 0;
+    for (const row of venueRows) {
+      const detailId = `venue-detail-${venueIdx}`;
+      venueIdx += 1;
+
+      const tr = el("tr", "venue-summary-row");
+
+      const tdVenue = el("td");
+      tdVenue.dataset.label = "Venue";
+      const vNameWrap = el("div", "venue-name");
+      const regB = regionBadge(row);
+      if (regB) {
+        vNameWrap.appendChild(regB);
+        vNameWrap.appendChild(document.createTextNode(" "));
+      }
+      vNameWrap.appendChild(document.createTextNode(row.venue));
+      tdVenue.appendChild(vNameWrap);
+      if (row.nextCheckpoint && row.nextCheckpoint !== "TBD") {
+        tdVenue.appendChild(el("div", "venue-checkpoint", row.nextCheckpoint));
+      }
+      tr.appendChild(tdVenue);
+
+      const tdInst = el("td");
+      tdInst.dataset.label = "Instrument";
+      const isBinary = (row.instrumentType || "").toLowerCase().includes("binary");
+      const isFramework = row.entryKind === "framework" || (row.instrumentType || "").toLowerCase().includes("framework");
+      const instBadgeCls = isFramework ? "status-exploratory" : isBinary ? "status-pending" : "status-compliance";
+      tdInst.appendChild(el("span", `badge ${instBadgeCls}`, row.instrumentType || "Linear futures"));
+      tr.appendChild(tdInst);
+
+      const tdBench = el("td", "venue-bench-cell", row.benchmark || "—");
+      tdBench.dataset.label = "Benchmark";
+      tr.appendChild(tdBench);
+
+      const tdUnit = el("td", "venue-unit-cell", row.contractUnit || "—");
+      tdUnit.dataset.label = "Contract Unit";
+      tr.appendChild(tdUnit);
+
+      const tdStatus = el("td");
+      tdStatus.dataset.label = "Status";
+      tdStatus.appendChild(el("span", `badge ${statusBadgeClass(row.statusCategory, row.status)}`, row.status));
+      tr.appendChild(tdStatus);
+
+      const tdAction = el("td", "venue-action-cell");
+      tdAction.dataset.label = "Specs";
+      const expandBtn = el("button", "card-expand-btn venue-expand-btn", "Details ▾");
+      expandBtn.type = "button";
+      expandBtn.setAttribute("aria-expanded", "false");
+      expandBtn.setAttribute("aria-controls", detailId);
+      tdAction.appendChild(expandBtn);
+      tr.appendChild(tdAction);
+
+      // Expandable detail drawer row
+      const detailTr = el("tr", "venue-detail-row hidden");
+      detailTr.id = detailId;
+      const detailTd = el("td", "venue-detail-cell");
+      detailTd.colSpan = 6;
+
+      const grid = el("div", "venue-detail-grid");
+      const addDetail = (label, text) => {
+        if (!text) return;
+        const box = el("div", "venue-detail-item");
+        box.appendChild(el("div", "venue-detail-label", label));
+        box.appendChild(el("div", "venue-detail-val", text));
+        grid.appendChild(box);
+      };
+      addDetail("Product & Settlement", `${row.product || "—"} (${row.settlement || "—"})`);
+      addDetail("Regulatory Pathway", row.pathway || "—");
+      addDetail("Next Checkpoint", row.nextCheckpoint || "TBD");
+      addDetail("Notes & Qualifications", row.notes || "—");
+
+      const srcRow = el("div", "venue-detail-links");
+      if (row.docketId && docketsById.has(row.docketId)) {
+        const a = el("a", "", "Open full docket →");
+        a.href = `#dockets/${encodeURIComponent(row.docketId)}`;
+        srcRow.appendChild(a);
+      }
+      srcRow.appendChild(reviewBadge(row, row.sourceUrl, schema));
+      srcRow.appendChild(buildSourceLinkGroup(row.sourceUrl, row.sourceName, row.documentId, schema));
+
+      detailTd.append(grid, srcRow);
+      detailTr.appendChild(detailTd);
+
+      expandBtn.addEventListener("click", () => {
+        const willOpen = detailTr.classList.contains("hidden");
+        detailTr.classList.toggle("hidden", !willOpen);
+        expandBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        expandBtn.textContent = willOpen ? "Hide ▴" : "Details ▾";
+      });
+
+      cBody.append(tr, detailTr);
+    }
+  };
+
+  renderVenueRows();
   cTable.appendChild(cBody);
   cWrap.appendChild(cTable);
   cSec.appendChild(cWrap);
   frag.appendChild(cSec);
 
-  // Board 2: Narrowed Power Tariffs Matrix + External Survey Links
+  // Board 2: Interactive Power Tariffs Matrix + External Survey Links
   const pSec = el("section", "matrix-section");
+  pSec.id = "power-tariff-section";
   pSec.appendChild(el("h2", "section-heading", "Compute-Relevant Power & Large-Load Tariff Board"));
   const pIntro = el("p", "matrix-intro");
   pIntro.appendChild(document.createTextNode("For comprehensive US state large-load tariff coverage, see the "));
@@ -1329,88 +1832,251 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
   pIntro.appendChild(document.createTextNode(`. Below are proceedings tracked specifically for compute impact (${provenanceStamp}).`));
   pSec.appendChild(pIntro);
 
+  const basePowerRows = (matrixData.powerTariffsMatrix || []).filter(
+    (r) => r.trackForCompute !== false && matchesRegion(r, selectedRegions)
+  );
+  let pStatusFilter = ["all", "in_force", "pending"].includes(opts.statusFilter) ? opts.statusFilter : "all";
+  let pSearchQuery = "";
+  let pSortState = { col: null, dir: "asc" };
+  let lastPowerRows = [];
+  const pStatusBtns = [];
+  const pSortThs = [];
+
+  const pToolbar = el("div", "workbench-toolbar");
+  const pSearchLabel = el("label", "sr-only", "Filter power and large-load tariffs");
+  pSearchLabel.htmlFor = "tariff-search-input";
+  const pSearch = document.createElement("input");
+  pSearch.id = "tariff-search-input";
+  pSearch.type = "search";
+  pSearch.className = "workbench-search";
+  pSearch.placeholder = "Search jurisdiction, regulator, docket, threshold…";
+  pSearch.autocomplete = "off";
+  pSearch.addEventListener("input", () => {
+    pSearchQuery = pSearch.value;
+    renderPowerRows();
+  });
+
+  const pStatusGroup = el("div", "segmented-toggle");
+  pStatusGroup.setAttribute("role", "group");
+  pStatusGroup.setAttribute("aria-label", "Filter tariffs by adoption status");
+  for (const [stId, stLabel] of [
+    ["all", "All rules"],
+    ["in_force", "In-Force / Adopted"],
+    ["pending", "Pending / Proposed"],
+  ]) {
+    const sb = el("button", `segmented-btn${pStatusFilter === stId ? " active" : ""}`, stLabel);
+    sb.type = "button";
+    sb.dataset.tariffStatus = stId;
+    sb.setAttribute("aria-pressed", pStatusFilter === stId ? "true" : "false");
+    sb.addEventListener("click", () => {
+      pStatusFilter = stId;
+      for (const b of pStatusBtns) {
+        const on = b.dataset.tariffStatus === pStatusFilter;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+      if (typeof opts.onStatusChange === "function") opts.onStatusChange(pStatusFilter);
+      renderPowerRows();
+    });
+    pStatusBtns.push(sb);
+    pStatusGroup.appendChild(sb);
+  }
+
+  const pRight = el("div", "workbench-toolbar-right");
+  const pCountMeta = el("span", "exposure-lens-meta");
+  pCountMeta.id = "tariff-count-meta";
+  const pExportBtn = el("button", "btn btn-outline btn-sm", "Export CSV");
+  pExportBtn.type = "button";
+  pExportBtn.id = "export-tariffs-csv-btn";
+  pExportBtn.addEventListener("click", () => {
+    const headers = [
+      "region",
+      "jurisdiction",
+      "regulator",
+      "docket",
+      "status",
+      "statusCategory",
+      "lastChange",
+      "thresholdMw",
+      "minimumDemand",
+      "curtailmentColocation",
+      "sourceName",
+      "sourceUrl",
+    ];
+    const rows = lastPowerRows.map((r) => [
+      r.region || "US",
+      r.jurisdiction || "",
+      r.regulator || "",
+      r.docket || "",
+      r.status || "",
+      r.statusCategory || "",
+      r.lastChange || "",
+      r.thresholdMw || "",
+      r.minimumDemand || "",
+      r.curtailmentColocation || "",
+      r.sourceName || "",
+      r.sourceUrl || "",
+    ]);
+    triggerCsvDownload(headers, rows, `regwatch-power-tariffs-${new Date().toISOString().slice(0, 10)}.csv`);
+  });
+  pRight.append(pCountMeta, pExportBtn);
+  pToolbar.append(pSearchLabel, pSearch, pStatusGroup, pRight);
+  pSec.appendChild(pToolbar);
+
   const pWrap = el("div", "table-wrap");
   const pTable = el("table", "matrix-table");
   const pHead = el("thead");
   const pHr = el("tr");
-  for (const h of ["Jurisdiction", "Status", "Docket", "Last Change", "Threshold", "Financial Security / Minimum Demand", "Interconnection / Co-Location", "Source"]) {
-    pHr.appendChild(el("th", "", h));
-  }
+
+  const onPowerSort = (colKey) => {
+    if (pSortState.col === colKey) {
+      pSortState.dir = pSortState.dir === "asc" ? "desc" : "asc";
+    } else {
+      pSortState = { col: colKey, dir: colKey === "lastChange" ? "desc" : "asc" };
+    }
+    for (const th of pSortThs) th._syncSortAria();
+    renderPowerRows();
+  };
+
+  const thJur = createSortableTh("Jurisdiction", "jurisdiction", () => pSortState, onPowerSort);
+  const thSt = createSortableTh("Status", "status", () => pSortState, onPowerSort);
+  const thChg = createSortableTh("Last Change", "lastChange", () => pSortState, onPowerSort);
+  const thMw = createSortableTh("Threshold", "thresholdMw", () => pSortState, onPowerSort);
+  pSortThs.push(thJur, thSt, thChg, thMw);
+  pHr.append(
+    thJur,
+    thSt,
+    el("th", "", "Docket"),
+    thChg,
+    thMw,
+    el("th", "", "Financial Security / Minimum Demand"),
+    el("th", "", "Interconnection / Co-Location"),
+    el("th", "", "Source")
+  );
   pHead.appendChild(pHr);
   pTable.appendChild(pHead);
 
   const pBody = el("tbody");
-  const powerRows = (matrixData.powerTariffsMatrix || []).filter(
-    (r) => r.trackForCompute !== false && matchesRegion(r, selectedRegions)
-  );
-  for (const row of powerRows) {
-    const tr = el("tr");
 
-    const tdJur = el("td");
-    tdJur.dataset.label = "Jurisdiction";
-    const regB = regionBadge(row);
-    if (regB) {
-      tdJur.appendChild(regB);
-      tdJur.appendChild(document.createTextNode(" "));
-    }
-    tdJur.appendChild(document.createTextNode(`${row.jurisdiction} (${row.regulator})`));
-    tr.appendChild(tdJur);
+  const renderPowerRows = () => {
+    pBody.replaceChildren();
+    const filtered = basePowerRows.filter((row) => {
+      const inForce = isInForceStatus(row.statusCategory);
+      const statusOk = pStatusFilter === "all" || (pStatusFilter === "in_force" ? inForce : !inForce);
+      const searchOk = matchesSearch(
+        [
+          row.jurisdiction,
+          row.regulator,
+          row.docket,
+          row.status,
+          row.thresholdMw,
+          row.minimumDemand,
+          row.curtailmentColocation,
+          row.region,
+        ],
+        pSearchQuery
+      );
+      return statusOk && searchOk;
+    });
 
-    const tdSt = el("td");
-    tdSt.dataset.label = "Status";
-    tdSt.appendChild(el("span", `badge ${statusBadgeClass(row.statusCategory, row.status)}`, row.status));
-    tr.appendChild(tdSt);
-
-    const tdDock = el("td", "docket-number");
-    tdDock.dataset.label = "Docket";
-    if (Array.isArray(row.docketLinks) && row.docketLinks.length) {
-      const dockStack = el("div", "matrix-docket-links");
-      for (const dlk of row.docketLinks) {
-        if (dlk.docketId && docketsById.has(dlk.docketId)) {
-          const a = el("a", "", dlk.label);
-          a.href = `#dockets/${encodeURIComponent(dlk.docketId)}`;
-          dockStack.appendChild(a);
-        } else if (dlk.label) {
-          dockStack.appendChild(el("span", "", dlk.label));
+    if (pSortState.col) {
+      const mult = pSortState.dir === "asc" ? 1 : -1;
+      filtered.sort((a, b) => {
+        if (pSortState.col === "thresholdMw") {
+          const na = parseThresholdMw(a.thresholdMw);
+          const nb = parseThresholdMw(b.thresholdMw);
+          if (na !== nb) return (na - nb) * mult;
+          return String(a.jurisdiction || "").localeCompare(String(b.jurisdiction || ""));
         }
-      }
-      tdDock.appendChild(dockStack);
-    } else if (row.docketId && docketsById.has(row.docketId)) {
-      const a = el("a", "", row.docket);
-      a.href = `#dockets/${encodeURIComponent(row.docketId)}`;
-      tdDock.appendChild(a);
-    } else {
-      tdDock.textContent = row.docket;
+        const av = String(a[pSortState.col] || "").toLowerCase();
+        const bv = String(b[pSortState.col] || "").toLowerCase();
+        return av.localeCompare(bv) * mult;
+      });
     }
-    tr.appendChild(tdDock);
 
-    const tdChg = el("td", "date-stamp", row.lastChange || "—");
-    tdChg.dataset.label = "Last Change";
-    tr.appendChild(tdChg);
+    lastPowerRows = filtered;
+    pCountMeta.textContent = `Showing ${filtered.length} of ${basePowerRows.length} tariffs`;
 
-    const tdMw = el("td", "", row.thresholdMw);
-    tdMw.dataset.label = "Threshold";
-    tr.appendChild(tdMw);
+    if (!filtered.length) {
+      const emptyTr = el("tr");
+      const emptyTd = el("td", "date-stamp", "No tariff proceedings match the current search and status filters.");
+      emptyTd.colSpan = 8;
+      emptyTr.appendChild(emptyTd);
+      pBody.appendChild(emptyTr);
+      return;
+    }
 
-    const tdMin = el("td", "", row.minimumDemand);
-    tdMin.dataset.label = "Security / Min. Demand";
-    tr.appendChild(tdMin);
+    for (const row of filtered) {
+      const tr = el("tr");
 
-    const tdCur = el("td", "", row.curtailmentColocation);
-    tdCur.dataset.label = "Interconnection / Co-Location";
-    tr.appendChild(tdCur);
+      const tdJur = el("td");
+      tdJur.dataset.label = "Jurisdiction";
+      const regB = regionBadge(row);
+      if (regB) {
+        tdJur.appendChild(regB);
+        tdJur.appendChild(document.createTextNode(" "));
+      }
+      tdJur.appendChild(document.createTextNode(`${row.jurisdiction} (${row.regulator})`));
+      tr.appendChild(tdJur);
 
-    const tdSrc = el("td");
-    tdSrc.dataset.label = "Source";
-    const linkStack = el("div", "card-links");
-    linkStack.appendChild(reviewBadge(row, row.sourceUrl, schema));
-    linkStack.appendChild(buildSourceLinkGroup(row.sourceUrl, row.sourceName, row.documentId, schema));
-    appendCompanionLinks(linkStack, row);
-    tdSrc.appendChild(linkStack);
-    tr.appendChild(tdSrc);
+      const tdSt = el("td");
+      tdSt.dataset.label = "Status";
+      tdSt.appendChild(el("span", `badge ${statusBadgeClass(row.statusCategory, row.status)}`, row.status));
+      tr.appendChild(tdSt);
 
-    pBody.appendChild(tr);
-  }
+      const tdDock = el("td", "docket-number");
+      tdDock.dataset.label = "Docket";
+      if (Array.isArray(row.docketLinks) && row.docketLinks.length) {
+        const dockStack = el("div", "matrix-docket-links");
+        for (const dlk of row.docketLinks) {
+          if (dlk.docketId && docketsById.has(dlk.docketId)) {
+            const a = el("a", "", dlk.label);
+            a.href = `#dockets/${encodeURIComponent(dlk.docketId)}`;
+            dockStack.appendChild(a);
+          } else if (dlk.label) {
+            dockStack.appendChild(el("span", "", dlk.label));
+          }
+        }
+        tdDock.appendChild(dockStack);
+      } else if (row.docketId && docketsById.has(row.docketId)) {
+        const a = el("a", "", row.docket);
+        a.href = `#dockets/${encodeURIComponent(row.docketId)}`;
+        tdDock.appendChild(a);
+      } else {
+        tdDock.textContent = row.docket;
+      }
+      tr.appendChild(tdDock);
+
+      const tdChg = el("td", "date-stamp", row.lastChange || "—");
+      tdChg.dataset.label = "Last Change";
+      tr.appendChild(tdChg);
+
+      const tdMw = el("td", "", row.thresholdMw);
+      tdMw.dataset.label = "Threshold";
+      tr.appendChild(tdMw);
+
+      const tdMin = el("td", "", row.minimumDemand);
+      tdMin.dataset.label = "Security / Min. Demand";
+      tr.appendChild(tdMin);
+
+      const tdCur = el("td", "", row.curtailmentColocation);
+      tdCur.dataset.label = "Interconnection / Co-Location";
+      tr.appendChild(tdCur);
+
+      const tdSrc = el("td");
+      tdSrc.dataset.label = "Source";
+      const linkStack = el("div", "card-links");
+      linkStack.appendChild(reviewBadge(row, row.sourceUrl, schema));
+      linkStack.appendChild(buildSourceLinkGroup(row.sourceUrl, row.sourceName, row.documentId, schema));
+      appendCompanionLinks(linkStack, row);
+      tdSrc.appendChild(linkStack);
+      tr.appendChild(tdSrc);
+
+      pBody.appendChild(tr);
+    }
+  };
+
+  renderPowerRows();
   pTable.appendChild(pBody);
   pWrap.appendChild(pTable);
   pSec.appendChild(pWrap);
@@ -1460,7 +2126,7 @@ export function renderAboutView(
     el(
       "p",
       "",
-      "Scope: United States (federal & state), United Kingdom, Canada (Alberta, Ontario, Québec & British Columbia), and European Union (EU-wide, Ireland, Netherlands & Germany) regulatory filings. An automated GitHub Actions pipeline polls official US APIs (Federal Register for CFTC, FERC, and DOE; Regulations.gov), CFTC DCM Product Filings and CFTC RSS feeds, PJM Inside Lines, ERCOT News Releases, PUCT News Releases, ISO Newswire, official UK sources (GOV.UK Search API for DSIT & DESNZ, FCA News & Publications RSS), official Canadian sources (BC Gov News RSS alongside curated AESO, IESO, Ontario Energy, Hydro-Québec & BC Hydro filings), official EU feeds (European Commission DG Energy RSS & ESMA News RSS alongside curated CRU, ACM, EnEfG & BNetzA filings), and secondary energy-trade RSS / news feeds daily at 12:00 UTC (7:00 AM EST / 12:00 PM GMT / 1:00 PM CET). Automated summaries are drafted by Google Gemini from the collected source text (an official filing, extracted Federal Register, GOV.UK, EU, or provincial passage, RSS excerpt, or headline—not always the full linked article); always verify against the primary filing for legal or trading decisions."
+      "Scope: United States (federal & state), United Kingdom, Canada (Alberta, Ontario, Québec & British Columbia), European Union (EU-wide, Ireland, Netherlands & Germany), and Australia (NEM / AEMC, AEMO, NSW Energy & ASIC) regulatory filings. An automated GitHub Actions pipeline polls official US APIs (Federal Register for CFTC, FERC, and DOE; Regulations.gov), CFTC DCM Product Filings and CFTC RSS feeds, PJM Inside Lines, ERCOT News Releases, PUCT News Releases, ISO Newswire, official UK sources (GOV.UK Search API for DSIT & DESNZ, FCA News & Publications RSS), official Canadian sources (BC Gov News RSS alongside curated AESO, IESO, Ontario Energy, Hydro-Québec & BC Hydro filings), official EU feeds (European Commission DG Energy RSS & ESMA News RSS alongside curated CRU, ACM, EnEfG & BNetzA filings), official Australian feeds (AEMC News RSS alongside curated AEMO, NSW Energy & ASIC filings), and secondary energy-trade RSS / news feeds daily at 12:00 UTC (7:00 AM EST / 12:00 PM GMT / 1:00 PM CET / 11:00 PM AEDT). Automated summaries are drafted by Google Gemini from the collected source text (an official filing, extracted Federal Register, GOV.UK, EU, Australian, or provincial passage, RSS excerpt, or headline—not always the full linked article); always verify against the primary filing for legal or trading decisions."
     )
   );
   methCard.appendChild(
@@ -1572,6 +2238,7 @@ export function renderAboutView(
     ["feeds/uk.xml", "RSS: UK"],
     ["feeds/ca.xml", "RSS: Canada"],
     ["feeds/eu.xml", "RSS: EU"],
+    ["feeds/au.xml", "RSS: Australia"],
     ["feeds/compute.xml", "RSS: Compute"],
     ["feeds/power.xml", "RSS: Power"],
     ["feeds/bridge.xml", "RSS: Bridge"],

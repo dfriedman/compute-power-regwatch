@@ -172,7 +172,16 @@ async function runDesktopAudit(browser) {
   assert.equal(secondaryVisible, 0, `Expected 0 Secondary badges with Primary only active, found ${secondaryVisible}`);
   assert.equal(portalVisible, 0, `Expected 0 portal-pending landing pages with Primary only active, found ${portalVisible}`);
   await page.click("#reset-filters-btn");
-  pass("Goal preset & Primary-only filter", "Preset + Primary-only hid Secondary and doc-pending portal cards cleanly");
+
+  // Milestone 1: Feed Recency filter (Last 7 Days / Last 30 Days)
+  await page.selectOption("#recency-select", "7");
+  assert.ok((await page.evaluate(() => window.location.hash)).includes("days=7"), "Expected days=7 in hash");
+  const last7Count = await page.locator("#view-container .card").count();
+  assert.ok(last7Count > 0, `Expected >0 events in Last 7 Days, found ${last7Count}`);
+  await page.click("#reset-filters-btn");
+  assert.equal(await page.inputValue("#recency-select"), "all", "Expected Reset to restore recency filter to all");
+
+  pass("Goal preset, Recency & Primary-only filter", "Preset, Recency (7d/30d), and Primary-only filter work cleanly");
 
   // Acronym glossary inline tooltips + modal (target visible glossary term in Compact mode)
   const visibleTerm = page.locator("#view-container .card-lead .glossary-term").first();
@@ -239,6 +248,17 @@ async function runDesktopAudit(browser) {
       assert.ok(ukTimedCutoffs >= 1, `Expected >= 1 timed UK 11:59 p.m. GMT cutoff, found ${ukTimedCutoffs}`);
       const euTimedCutoffs = await page.locator("#view-container .deadline-countdown", { hasText: "11:59 p.m. CET cutoff" }).count();
       assert.ok(euTimedCutoffs >= 1, `Expected >= 1 timed EU 11:59 p.m. CET cutoff, found ${euTimedCutoffs}`);
+
+      // Milestone 1: Deadlines Swimlane Timeline toggle & accessibility check
+      await page.click("#deadlines-layout-timeline");
+      assert.equal(await page.evaluate(() => window.location.hash), "#deadlines?layout=timeline");
+      assert.ok(await page.isVisible("#deadlines-swimlane-board"), "Expected Swimlane Timeline board on click");
+      const laneCount = await page.locator("#deadlines-swimlane-board .swimlane-row[data-lane-id]").count();
+      assert.ok(laneCount >= 4, `Expected >= 4 populated deadline swimlanes, found ${laneCount}`);
+      await assertNoHorizontalOverflow(page, "Desktop #deadlines Swimlane Timeline");
+      await runAxeCheck(page, "Desktop #deadlines Swimlane Timeline");
+      await page.click("#deadlines-layout-list");
+      assert.equal(await page.evaluate(() => window.location.hash), "#deadlines");
     }
     if (view === "exposure") {
       assert.ok(await page.isVisible("#exposure-matrix-section"), "Expected standalone Exposure Matrix on #exposure");
@@ -316,6 +336,21 @@ async function runDesktopAudit(browser) {
       await page.click('.exposure-lens-btn[data-lens-id="all"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure");
       assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 20, "Expected All Exposures to restore 20 rows");
+
+      // Milestone 1: Exposure Matrix status filter, risk filter pill, search & CSV export
+      await page.click('#exposure-matrix-section button[data-exp-status="in_force"]');
+      assert.equal(await page.evaluate(() => window.location.hash), "#exposure?status=in_force");
+      const inForceExpCount = await page.locator("#exposure-matrix-section tbody tr").count();
+      assert.ok(inForceExpCount > 0 && inForceExpCount < 20, `Expected In-Force exposure filter to narrow rows (got ${inForceExpCount}/20)`);
+      await page.click('#exposure-matrix-section button[data-exp-status="all"]');
+      await page.click('#exposure-matrix-section button.risk-filter-pill[data-risk-key="liquidity"]');
+      assert.equal(await page.evaluate(() => window.location.hash), "#exposure?risk=liquidity");
+      const liqCount = await page.locator("#exposure-matrix-section tbody tr").count();
+      assert.ok(liqCount > 0 && liqCount < 20, `Expected Liquidity risk filter to narrow rows (got ${liqCount}/20)`);
+      await page.click('#exposure-matrix-section button.risk-filter-pill[data-risk-key="liquidity"]');
+      assert.equal(await page.evaluate(() => window.location.hash), "#exposure");
+      assert.ok(await page.isVisible("#export-exposure-csv-btn"), "Expected Export CSV button on Exposure Matrix");
+
       await runAxeCheck(page, "Desktop #exposure Matrix");
     }
     if (view === "matrix") {
@@ -333,10 +368,29 @@ async function runDesktopAudit(browser) {
       await runAxeCheck(page, "Desktop #matrix Venues & Tariffs");
       await firstVenueBtn.click();
 
-      // Verify sticky Jurisdiction Scope Popover filters Power Tariff Board & Venue Board cleanly (UK, Canada & EU)
+      // Milestone 1: Venue Frameworks (UK FCA, EU ESMA, AU ASIC), Power Tariff sort/status/search & CSV export
+      const allVenueSummaries = await page.locator("#venue-board-section .venue-summary-row").count();
+      assert.equal(allVenueSummaries, 7, `Expected 7 venue entries (4 US contracts + 3 UK/EU/AU frameworks), got ${allVenueSummaries}`);
+      await page.click('#venue-board-section button[data-venue-kind="framework"]');
+      assert.equal(await page.locator("#venue-board-section .venue-summary-row").count(), 3, "Expected 3 international venue framework rows");
+      await page.click('#venue-board-section button[data-venue-kind="all"]');
+      assert.ok(await page.isVisible("#export-venues-csv-btn"), "Expected Export CSV button on Venue Board");
+      assert.ok(await page.isVisible("#export-tariffs-csv-btn"), "Expected Export CSV button on Power Tariff Board");
+
+      await page.click('#power-tariff-section button[data-tariff-status="in_force"]');
+      assert.equal(await page.evaluate(() => window.location.hash), "#matrix?status=in_force");
+      const inForceTariffs = await page.locator("#power-tariff-section tbody tr").count();
+      assert.ok(inForceTariffs > 5 && inForceTariffs < 26, `Expected In-Force tariff filter to narrow rows (got ${inForceTariffs}/26)`);
+      await page.click('#power-tariff-section button[data-tariff-status="all"]');
+      await page.click('#power-tariff-section button.sort-th-btn[data-sort-col="thresholdMw"]');
+      const mwAriaSort = await page.locator('#power-tariff-section th:has(button[data-sort-col="thresholdMw"])').getAttribute("aria-sort");
+      assert.equal(mwAriaSort, "ascending", "Expected Threshold column to set aria-sort=ascending on click");
+
+      // Verify sticky Jurisdiction Scope Popover filters Power Tariff Board & Venue Board cleanly (UK, Canada, EU & AU)
       await page.click("#jurisdiction-btn");
       await page.click('#jurisdiction-popover button[data-region-only="UK"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix?region=uk");
+      assert.equal(await page.locator("#venue-board-section .venue-summary-row").count(), 1, "Expected 1 UK FCA framework row on Venue Board");
       const ukTariffRows = await page.locator("#view-container section.matrix-section").nth(1).locator("tbody tr").count();
       assert.equal(ukTariffRows, 1, `Expected 1 Great Britain (UK) tariff row, got ${ukTariffRows}`);
       await page.click("#jurisdiction-btn");
@@ -347,11 +401,13 @@ async function runDesktopAudit(browser) {
       await page.click("#jurisdiction-btn");
       await page.click('#jurisdiction-popover button[data-region-only="EU"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix?region=eu");
+      assert.equal(await page.locator("#venue-board-section .venue-summary-row").count(), 1, "Expected 1 EU ESMA framework row on Venue Board");
       const euTariffRows = await page.locator("#view-container section.matrix-section").nth(1).locator("tbody tr").count();
       assert.equal(euTariffRows, 4, `Expected 4 EU tariff rows, got ${euTariffRows}`);
       await page.click("#jurisdiction-btn");
       await page.click('#jurisdiction-popover button[data-region-only="AU"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix?region=au");
+      assert.equal(await page.locator("#venue-board-section .venue-summary-row").count(), 1, "Expected 1 AU ASIC framework row on Venue Board");
       const auTariffRows = await page.locator("#view-container section.matrix-section").nth(1).locator("tbody tr").count();
       assert.equal(auTariffRows, 3, `Expected 3 Australian tariff rows, got ${auTariffRows}`);
       await page.click("#jurisdiction-btn");

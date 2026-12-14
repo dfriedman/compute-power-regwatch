@@ -5,7 +5,8 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesRegion } from "./filters.js?v=20261214b";
+import { filterDeadlines, filterDockets, filterEvents, matchesRegion } from "./filters.js?v=20261214c";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261214c";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -15,8 +16,8 @@ import {
   renderLoadError,
   renderMatrixView,
   renderSkeletons,
-} from "./render.js?v=20261214b";
-import { renderBriefingBand } from "./briefing.js?v=20261214b";
+} from "./render.js?v=20261214c";
+import { renderBriefingBand } from "./briefing.js?v=20261214c";
 import { initOnboarding } from "./tour.js?v=20261213f";
 import { initGlossary } from "./glossary.js?v=20261214b";
 
@@ -31,7 +32,11 @@ const REGION_NAMES = {
 const state = {
   view: "feed",
   density: "compact",
+  deadlinesLayout: "list",
   exposureLens: "all",
+  exposureStatus: "all",
+  exposureRisk: "",
+  matrixStatus: "all",
   focusDocketId: null,
   focusEventId: null,
   focusAboutSection: null,
@@ -44,6 +49,7 @@ const state = {
     sector: "all",
     agency: "all",
     impact: "all",
+    days: "all",
     onlyNew: false,
     sinceIso: null,
     primaryOnly: false,
@@ -111,6 +117,7 @@ function defaultFilters(preserveRegions = false) {
     sector: "all",
     agency: "all",
     impact: "all",
+    days: "all",
     onlyNew: false,
     sinceIso: null,
     primaryOnly: false,
@@ -198,13 +205,23 @@ function parseHash() {
   if (state.view === "exposure") {
     const rawLens = (params.get("lens") || "all").toLowerCase();
     state.exposureLens = ["all", "lender", "neocloud", "derivatives"].includes(rawLens) ? rawLens : "all";
+    const rawSt = (params.get("status") || "all").toLowerCase();
+    state.exposureStatus = ["all", "in_force", "pending"].includes(rawSt) ? rawSt : "all";
+    state.exposureRisk = (params.get("risk") || "").toLowerCase().trim();
     if (hasExplicitRegion) state.filters.regions = parsedRegions;
     return;
   }
 
   if (state.view === "matrix") {
+    const rawMSt = (params.get("status") || "all").toLowerCase();
+    state.matrixStatus = ["all", "in_force", "pending"].includes(rawMSt) ? rawMSt : "all";
     if (hasExplicitRegion) state.filters.regions = parsedRegions;
     return;
+  }
+
+  if (state.view === "deadlines") {
+    const rawLayout = (params.get("layout") || "list").toLowerCase();
+    state.deadlinesLayout = rawLayout === "timeline" ? "timeline" : "list";
   }
 
   if (state.focusDocketId || state.focusEventId) {
@@ -219,6 +236,8 @@ function parseHash() {
     state.filters.sector = params.get("sector") || "all";
     state.filters.agency = params.get("agency") || "all";
     state.filters.impact = params.get("impact") || "all";
+    const rawDays = (params.get("days") || "all").trim();
+    state.filters.days = ["7", "30"].includes(rawDays) ? rawDays : "all";
     const sinceParam = (params.get("since") || "").trim();
     state.filters.sinceIso = sinceParam || null;
     state.filters.onlyNew = params.get("new") === "1" || Boolean(sinceParam);
@@ -244,7 +263,11 @@ function writeFiltersToHash() {
     return;
   }
   if (state.view === "matrix") {
-    const mHash = regVal ? `#matrix?region=${encodeURIComponent(regVal)}` : "#matrix";
+    const mParams = new URLSearchParams();
+    if (state.matrixStatus && state.matrixStatus !== "all") mParams.set("status", state.matrixStatus);
+    if (regVal) mParams.set("region", regVal);
+    const mqs = mParams.toString();
+    const mHash = `#matrix${mqs ? "?" + mqs : ""}`;
     if (window.location.hash !== mHash) {
       history.replaceState(null, "", mHash);
     }
@@ -253,6 +276,8 @@ function writeFiltersToHash() {
   if (state.view === "exposure") {
     const eParams = new URLSearchParams();
     if (state.exposureLens && state.exposureLens !== "all") eParams.set("lens", state.exposureLens);
+    if (state.exposureStatus && state.exposureStatus !== "all") eParams.set("status", state.exposureStatus);
+    if (state.exposureRisk) eParams.set("risk", state.exposureRisk);
     if (regVal) eParams.set("region", regVal);
     const eqs = eParams.toString();
     const nextHash = `#exposure${eqs ? "?" + eqs : ""}`;
@@ -267,6 +292,8 @@ function writeFiltersToHash() {
   if (state.filters.sector !== "all") params.set("sector", state.filters.sector);
   if (state.filters.agency !== "all") params.set("agency", state.filters.agency);
   if (state.filters.impact !== "all") params.set("impact", state.filters.impact);
+  if (state.view === "feed" && state.filters.days && state.filters.days !== "all") params.set("days", state.filters.days);
+  if (state.view === "deadlines" && state.deadlinesLayout === "timeline") params.set("layout", "timeline");
   if (state.filters.onlyNew) {
     params.set("new", "1");
     const sinceIso = getEffectiveSinceIso();
@@ -285,10 +312,12 @@ function syncFilterInputsFromState() {
   const sectorSelect = document.getElementById("sector-select");
   const agencySelect = document.getElementById("agency-select");
   const impactSelect = document.getElementById("impact-select");
+  const recencySelect = document.getElementById("recency-select");
   if (searchInput) searchInput.value = state.filters.query;
   if (sectorSelect) sectorSelect.value = state.filters.sector;
   if (agencySelect) agencySelect.value = state.filters.agency;
   if (impactSelect) impactSelect.value = state.filters.impact;
+  if (recencySelect) recencySelect.value = state.filters.days || "all";
 
   const compactBtn = document.getElementById("density-compact-btn");
   const detailedBtn = document.getElementById("density-detailed-btn");
@@ -313,6 +342,7 @@ function updateMobileFilterCount() {
   if (state.filters.sector !== "all") activeCount += 1;
   if (state.filters.agency !== "all") activeCount += 1;
   if (state.filters.impact !== "all") activeCount += 1;
+  if (state.filters.days && state.filters.days !== "all") activeCount += 1;
   if (state.filters.onlyNew) activeCount += 1;
   if (state.filters.primaryOnly) activeCount += 1;
   btn.textContent = activeCount > 0 ? `Filters (${activeCount})` : "Filters";
@@ -617,6 +647,18 @@ function renderActiveFilterChips() {
       label: `Impact: ${state.filters.impact}`,
       onRemove: () => {
         state.filters.impact = "all";
+        state.page = 1;
+        syncFilterInputsFromState();
+        writeFiltersToHash();
+        render();
+      },
+    });
+  }
+  if (state.view === "feed" && state.filters.days && state.filters.days !== "all") {
+    chips.push({
+      label: `Last ${state.filters.days} days`,
+      onRemove: () => {
+        state.filters.days = "all";
         state.page = 1;
         syncFilterInputsFromState();
         writeFiltersToHash();
@@ -972,12 +1014,19 @@ function syncNavAndDisabledControls() {
   }
 
   const isDeadlines = state.view === "deadlines";
+  const isFeed = state.view === "feed";
   const impactSelect = document.getElementById("impact-select");
+  const recencySelect = document.getElementById("recency-select");
   const optBridge = document.getElementById("opt-sector-bridge");
   if (impactSelect) {
     impactSelect.disabled = isDeadlines;
     impactSelect.setAttribute("aria-disabled", isDeadlines ? "true" : "false");
     impactSelect.title = isDeadlines ? "Not applicable here" : "";
+  }
+  if (recencySelect) {
+    recencySelect.disabled = !isFeed;
+    recencySelect.setAttribute("aria-disabled", !isFeed ? "true" : "false");
+    recencySelect.title = !isFeed ? "Applies to Regulatory Feed" : "Filter events published in the last 7 or 30 days";
   }
   if (optBridge) {
     optBridge.disabled = isDeadlines;
@@ -1125,7 +1174,15 @@ function render() {
     const closedCount = filtered.length - upCount;
     const scopeSuffix = activeRegions.length ? ` (${activeRegions.join(" + ")})` : "";
     announceMeta(`Showing ${upCount} upcoming · ${closedCount} completed/closed tracked deadlines${scopeSuffix}`);
-    container.appendChild(renderDeadlinesView(filtered, state.data.docketsById, state.data.schema, state.data.agenciesById));
+    container.appendChild(
+      renderDeadlinesView(filtered, state.data.docketsById, state.data.schema, state.data.agenciesById, {
+        layout: state.deadlinesLayout,
+        onLayoutChange: (nextLayout) => {
+          state.deadlinesLayout = nextLayout;
+          writeFiltersToHash();
+        },
+      })
+    );
   } else if (state.view === "exposure") {
     if (!state.loaded.matrix) {
       container.appendChild(
@@ -1136,9 +1193,16 @@ function render() {
     container.appendChild(
       renderExposureView(state.data.matrix, state.data.docketsById, {
         activeLens: state.exposureLens,
+        statusFilter: state.exposureStatus,
+        riskFilter: state.exposureRisk,
         selectedRegions: activeRegions,
         onLensChange: (nextLens) => {
           state.exposureLens = nextLens;
+          writeFiltersToHash();
+        },
+        onFilterChange: ({ status, risk }) => {
+          if (status !== undefined) state.exposureStatus = status;
+          if (risk !== undefined) state.exposureRisk = risk;
           writeFiltersToHash();
         },
       })
@@ -1153,6 +1217,11 @@ function render() {
     container.appendChild(
       renderMatrixView(state.data.matrix, state.data.docketsById, state.data.schema, {
         selectedRegions: activeRegions,
+        statusFilter: state.matrixStatus,
+        onStatusChange: (nextStatus) => {
+          state.matrixStatus = nextStatus;
+          writeFiltersToHash();
+        },
       })
     );
   } else if (state.view === "about") {
@@ -1175,6 +1244,7 @@ function render() {
             sector: patch.sector !== undefined ? patch.sector : "all",
             agency: patch.agency !== undefined ? patch.agency : "all",
             impact: "all",
+            days: "all",
             onlyNew: false,
             sinceIso: null,
             primaryOnly: false,
@@ -1212,6 +1282,7 @@ function applyRoleTarget(target = {}) {
     sector: target.sector || "all",
     agency: target.agency || "all",
     impact: target.impact || "all",
+    days: target.days || "all",
     onlyNew: false,
     sinceIso: null,
     primaryOnly: Boolean(target.primaryOnly),
@@ -1244,11 +1315,6 @@ function exportJson() {
   closeAllPopovers(true);
 }
 
-function csvCell(v) {
-  const s = String(v ?? "").replace(/"/g, '""');
-  return `"${s}"`;
-}
-
 /**
  * R2: CSV export includes both events and deadlines.
  */
@@ -1275,79 +1341,55 @@ function exportCsv() {
     "notesOrWhyItMatters",
     "sourceUrl",
   ];
-  const rows = [header.join(",")];
+  const rows = [];
   for (const ev of events) {
-    rows.push(
-      [
-        "event",
-        ev.region || "US",
-        ev.id,
-        ev.docketId || "",
-        ev.status || "active",
-        ev.publishedDate,
-        "",
-        "",
-        "",
-        ev.agency,
-        ev.sector,
-        ev.crossMarket,
-        ev.eventType,
-        ev.impact,
-        ev.evidenceDepth || "unrecorded",
-        ev.reviewStatus,
-        ev.title,
-        ev.whyItMatters,
-        ev.sourceUrl,
-      ]
-        .map(csvCell)
-        .join(",")
-    );
+    rows.push([
+      "event",
+      ev.region || "US",
+      ev.id,
+      ev.docketId || "",
+      ev.status || "active",
+      ev.publishedDate,
+      "",
+      "",
+      "",
+      ev.agency,
+      ev.sector,
+      ev.crossMarket,
+      ev.eventType,
+      ev.impact,
+      ev.evidenceDepth || "unrecorded",
+      ev.reviewStatus,
+      ev.title,
+      ev.whyItMatters,
+      ev.sourceUrl,
+    ]);
   }
   for (const dl of deadlines) {
-    rows.push(
-      [
-        "deadline",
-        dl.region || "US",
-        dl.id,
-        dl.docketId || "",
-        dl.status || "upcoming",
-        dl.date,
-        dl.cutoffTime || "",
-        dl.cutoffTimezone || "",
-        dl.cutoffKind || "",
-        dl.agency,
-        dl.sector,
-        "",
-        dl.deadlineType,
-        dl.dateCertainty,
-        "",
-        dl.reviewStatus,
-        dl.title,
-        dl.notes,
-        dl.sourceUrl,
-      ]
-        .map(csvCell)
-        .join(",")
-    );
+    rows.push([
+      "deadline",
+      dl.region || "US",
+      dl.id,
+      dl.docketId || "",
+      dl.status || "upcoming",
+      dl.date,
+      dl.cutoffTime || "",
+      dl.cutoffTimezone || "",
+      dl.cutoffKind || "",
+      dl.agency,
+      dl.sector,
+      "",
+      dl.deadlineType,
+      dl.dateCertainty,
+      "",
+      dl.reviewStatus,
+      dl.title,
+      dl.notes,
+      dl.sourceUrl,
+    ]);
   }
-  triggerDownload(
-    rows.join("\r\n") + "\r\n",
-    `compute-power-regwatch-${new Date().toISOString().slice(0, 10)}.csv`,
-    "text/csv;charset=utf-8"
-  );
+  triggerCsvDownload(header, rows, `compute-power-regwatch-${new Date().toISOString().slice(0, 10)}.csv`);
   closeAllPopovers(true);
-}
-
-function triggerDownload(content, filename, mime) {
-  const blob = new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function wireControls() {
@@ -1355,6 +1397,7 @@ function wireControls() {
   const sectorSelect = document.getElementById("sector-select");
   const agencySelect = document.getElementById("agency-select");
   const impactSelect = document.getElementById("impact-select");
+  const recencySelect = document.getElementById("recency-select");
   const resetBtn = document.getElementById("reset-filters-btn");
   const mobileFilterBtn = document.getElementById("mobile-filters-toggle");
   const filterPanel = document.getElementById("filter-controls-panel");
@@ -1419,6 +1462,15 @@ function wireControls() {
   impactSelect.addEventListener("change", () => {
     clearFocusRecord();
     state.filters.impact = impactSelect.value;
+    state.page = 1;
+    updateMobileFilterCount();
+    writeFiltersToHash();
+    render();
+  });
+
+  recencySelect?.addEventListener("change", () => {
+    clearFocusRecord();
+    state.filters.days = recencySelect.value;
     state.page = 1;
     updateMobileFilterCount();
     writeFiltersToHash();
