@@ -15,11 +15,12 @@ import {
   renderFeedView,
   renderLoadError,
   renderMatrixView,
+  renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261214m";
+} from "./render.js?v=20261214n";
 import { renderResearchView } from "./research_ui.js?v=20261214m";
 import { renderBriefingBand } from "./briefing.js?v=20261214l";
-import { initOnboarding } from "./tour.js?v=20261214l";
+import { initOnboarding } from "./tour.js?v=20261214n";
 import { initGlossary } from "./glossary.js?v=20261214l";
 
 const REGION_NAMES = {
@@ -38,9 +39,12 @@ const state = {
   exposureMode: "matrix",
   exposureStatus: "all",
   exposureRisk: "",
+  calcSub: "tariff",
   calcParams: {},
-  matrixMode: "boards",
+  matrixMode: "tariffs",
   matrixStatus: "all",
+  researchSub: "memos",
+  aboutTab: "roles",
   focusDocketId: null,
   focusEventId: null,
   focusAboutSection: null,
@@ -204,7 +208,20 @@ function parseHash() {
   state.focusDocketId = state.view === "dockets" && segments[1] ? decodeURIComponent(segments[1]) : null;
   state.focusEventId = state.view === "feed" && segments[1] ? decodeURIComponent(segments[1]) : null;
   const aboutSec = state.view === "about" && segments[1] ? decodeURIComponent(segments[1]).toLowerCase() : null;
-  state.focusAboutSection = aboutSec && ABOUT_SECTION_IDS[aboutSec] ? aboutSec : null;
+  if (state.view === "about" && aboutSec === "data") {
+    // Legacy alias: #about/data now lives under Research & Data -> Open Data & Python API
+    state.view = "research";
+    state.researchSub = "data";
+    state.focusAboutSection = null;
+  } else if (state.view === "about") {
+    state.focusAboutSection = aboutSec && ABOUT_SECTION_IDS[aboutSec] ? aboutSec : null;
+    if (aboutSec === "pulse" || aboutSec === "health") state.aboutTab = "health";
+    else if (aboutSec === "sources") state.aboutTab = "sources";
+    else if (aboutSec === "changelog") state.aboutTab = "changelog";
+    else state.aboutTab = "roles";
+  } else {
+    state.focusAboutSection = null;
+  }
 
   const params = new URLSearchParams(queryPart || "");
   const hasExplicitRegion = params.has("region");
@@ -230,6 +247,12 @@ function parseHash() {
       if (params.get("hr")) cp.hedgeRatioPct = Number(params.get("hr"));
       if (params.get("spot")) cp.spotGpuHr = Number(params.get("spot"));
       if (params.get("drate")) cp.debtRatePct = Number(params.get("drate"));
+      const rawSub = (params.get("sub") || "").toLowerCase();
+      state.calcSub =
+        rawSub === "hedge" || cp.shockPreset || cp.hedgeRatioPct !== undefined || cp.debtLtvPct !== undefined
+          ? "hedge"
+          : "tariff";
+      cp.sub = state.calcSub;
       state.calcParams = cp;
     } else {
       const rawLens = (params.get("lens") || "all").toLowerCase();
@@ -243,8 +266,11 @@ function parseHash() {
   }
 
   if (state.view === "matrix") {
-    const rawMMode = (params.get("mode") || "boards").toLowerCase();
-    state.matrixMode = rawMMode === "signals" ? "signals" : "boards";
+    const rawMMode = (params.get("mode") || "").toLowerCase();
+    const rawMSub = (params.get("sub") || "").toLowerCase();
+    if (rawMMode === "signals" || rawMSub === "signals") state.matrixMode = "signals";
+    else if (rawMSub === "venues") state.matrixMode = "venues";
+    else state.matrixMode = "tariffs";
     const rawMSt = (params.get("status") || "all").toLowerCase();
     state.matrixStatus = ["all", "in_force", "pending"].includes(rawMSt) ? rawMSt : "all";
     if (hasExplicitRegion) state.filters.regions = parsedRegions;
@@ -252,6 +278,9 @@ function parseHash() {
   }
 
   if (state.view === "research") {
+    const rawRSub = (params.get("sub") || "").toLowerCase();
+    if (rawRSub === "data") state.researchSub = "data";
+    else if (aboutSec !== "data") state.researchSub = "memos";
     if (hasExplicitRegion) state.filters.regions = parsedRegions;
     return;
   }
@@ -290,10 +319,8 @@ function writeFiltersToHash() {
   if (state.focusDocketId || state.focusEventId) return;
   const regVal = regionsQueryValue();
   if (state.view === "about") {
-    const aboutHash =
-      state.focusAboutSection && ABOUT_SECTION_IDS[state.focusAboutSection]
-        ? `#about/${state.focusAboutSection}`
-        : "#about";
+    const secKey = state.focusAboutSection || (state.aboutTab && state.aboutTab !== "roles" ? state.aboutTab : null);
+    const aboutHash = secKey && ABOUT_SECTION_IDS[secKey] ? `#about/${secKey}` : "#about";
     if (window.location.hash !== aboutHash) {
       history.replaceState(null, "", aboutHash);
     }
@@ -301,7 +328,8 @@ function writeFiltersToHash() {
   }
   if (state.view === "research") {
     const rParams = new URLSearchParams();
-    if (regVal) rParams.set("region", regVal);
+    if (state.researchSub === "data") rParams.set("sub", "data");
+    if (regVal && state.researchSub !== "data") rParams.set("region", regVal);
     const rqs = rParams.toString();
     const rHash = `#research${rqs ? "?" + rqs : ""}`;
     if (window.location.hash !== rHash) {
@@ -312,6 +340,7 @@ function writeFiltersToHash() {
   if (state.view === "matrix") {
     const mParams = new URLSearchParams();
     if (state.matrixMode === "signals") mParams.set("mode", "signals");
+    else if (state.matrixMode === "venues") mParams.set("sub", "venues");
     else if (state.matrixStatus && state.matrixStatus !== "all") mParams.set("status", state.matrixStatus);
     if (regVal) mParams.set("region", regVal);
     const mqs = mParams.toString();
@@ -325,6 +354,7 @@ function writeFiltersToHash() {
     const eParams = new URLSearchParams();
     if (state.exposureMode === "calculator") {
       eParams.set("mode", "calculator");
+      if (state.calcSub === "hedge") eParams.set("sub", "hedge");
       const cp = state.calcParams || {};
       if (cp.jurisdiction && cp.jurisdiction !== "va_dominion") eParams.set("jur", cp.jurisdiction);
       if (cp.mw && cp.mw !== 100) eParams.set("mw", String(cp.mw));
@@ -446,6 +476,7 @@ function initTheme() {
 function closeAllPopovers(restoreFocus = false) {
   for (const [btnId, popId] of [
     ["updates-btn", "updates-popover"],
+    ["help-menu-btn", "help-popover"],
     ["mobile-menu-btn", "mobile-menu"],
     ["jurisdiction-btn", "jurisdiction-popover"],
   ]) {
@@ -463,6 +494,7 @@ function closeAllPopovers(restoreFocus = false) {
 function wirePopovers() {
   for (const [btnId, popId] of [
     ["updates-btn", "updates-popover"],
+    ["help-menu-btn", "help-popover"],
     ["mobile-menu-btn", "mobile-menu"],
     ["jurisdiction-btn", "jurisdiction-popover"],
   ]) {
@@ -1023,13 +1055,100 @@ function announceMeta(text) {
   if (el) el.textContent = text;
 }
 
+function getActivePillar() {
+  if (state.view === "feed" || state.view === "dockets" || state.view === "deadlines") return "monitor";
+  if (state.view === "matrix") return "markets";
+  if (state.view === "exposure") return "lab";
+  if (state.view === "research") return "research";
+  return "about";
+}
+
+function renderSubNav() {
+  const host = document.getElementById("sub-nav-inner");
+  if (!host) return;
+  host.replaceChildren();
+
+  const pillar = getActivePillar();
+  const activeRegions = state.filters.regions || [];
+  const evCount = state.loaded.events ? state.data.events.filter((e) => matchesRegion(e, activeRegions)).length : null;
+  const dkCount = state.loaded.dockets ? state.data.dockets.filter((d) => matchesRegion(d, activeRegions)).length : null;
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const dlCount = state.loaded.deadlines
+    ? state.data.deadlines.filter(
+        (d) => matchesRegion(d, activeRegions) && (d.status === "upcoming" || d.status === "extended") && d.date >= todayIso
+      ).length
+    : null;
+  const creditCount = Array.isArray(state.data.creditDeals?.deals) ? state.data.creditDeals.deals.length : null;
+
+  let items = [];
+  if (pillar === "monitor") {
+    items = [
+      { id: "sub-feed", label: "The Wire", href: "#feed", count: evCount, countId: "stat-events", active: state.view === "feed", onClick: () => { state.view = "feed"; clearFocusRecord(); state.page = 1; writeFiltersToHash(); render(); } },
+      { id: "sub-dockets", label: "Proceedings", href: "#dockets", count: dkCount, countId: "stat-dockets", active: state.view === "dockets", onClick: () => { state.view = "dockets"; clearFocusRecord(); state.page = 1; writeFiltersToHash(); render(); } },
+      { id: "sub-deadlines", label: "Deadlines", href: "#deadlines", count: dlCount, countId: "stat-deadlines", active: state.view === "deadlines", onClick: () => { state.view = "deadlines"; clearFocusRecord(); state.page = 1; writeFiltersToHash(); render(); } },
+    ];
+  } else if (pillar === "markets") {
+    items = [
+      { id: "sub-tariffs", label: "Power Tariffs", href: "#matrix", active: state.matrixMode === "tariffs", onClick: () => { state.view = "matrix"; state.matrixMode = "tariffs"; writeFiltersToHash(); render(); } },
+      { id: "sub-venues", label: "Compute Venues", href: "#matrix?sub=venues", active: state.matrixMode === "venues", onClick: () => { state.view = "matrix"; state.matrixMode = "venues"; writeFiltersToHash(); render(); } },
+      { id: "sub-signals", label: "12-Hub Siting & Grid Signals", href: "#matrix?mode=signals", active: state.matrixMode === "signals", onClick: () => { state.view = "matrix"; state.matrixMode = "signals"; writeFiltersToHash(); render(); } },
+    ];
+  } else if (pillar === "lab") {
+    items = [
+      { id: "sub-calc-tariff", label: "Tariff Stress-Tester", href: "#exposure?mode=calculator", active: state.exposureMode === "calculator" && state.calcSub !== "hedge", onClick: () => { state.view = "exposure"; state.exposureMode = "calculator"; state.calcSub = "tariff"; state.calcParams = { ...state.calcParams, sub: "tariff" }; writeFiltersToHash(); render(); } },
+      { id: "sub-calc-hedge", label: "GPU Hedge & DSCR Sim", href: "#exposure?mode=calculator&sub=hedge", active: state.exposureMode === "calculator" && state.calcSub === "hedge", onClick: () => { state.view = "exposure"; state.exposureMode = "calculator"; state.calcSub = "hedge"; state.calcParams = { ...state.calcParams, sub: "hedge" }; writeFiltersToHash(); render(); } },
+      { id: "sub-credit", label: "AI Credit Tape (SEC)", href: "#exposure?mode=credit", count: creditCount, active: state.exposureMode === "credit", onClick: () => { state.view = "exposure"; state.exposureMode = "credit"; writeFiltersToHash(); render(); } },
+      { id: "sub-exposure", label: "Exposure Matrix", href: "#exposure", active: state.exposureMode === "matrix", onClick: () => { state.view = "exposure"; state.exposureMode = "matrix"; writeFiltersToHash(); render(); } },
+    ];
+  } else if (pillar === "research") {
+    items = [
+      { id: "sub-memos", label: "Research Memos", href: "#research", count: (state.data.research?.memos || []).length || null, active: state.researchSub !== "data", onClick: () => { state.view = "research"; state.researchSub = "memos"; writeFiltersToHash(); render(); } },
+      { id: "sub-data", label: "Open Data & Python API", href: "#research?sub=data", active: state.researchSub === "data", onClick: () => { state.view = "research"; state.researchSub = "data"; writeFiltersToHash(); render(); } },
+    ];
+  } else {
+    items = [
+      { id: "sub-about-roles", label: "By Role", href: "#about/roles", active: state.aboutTab === "roles", onClick: () => { state.view = "about"; state.aboutTab = "roles"; state.focusAboutSection = null; writeFiltersToHash(); render(); } },
+      { id: "sub-about-sources", label: "Methodology & Labels", href: "#about/sources", active: state.aboutTab === "sources", onClick: () => { state.view = "about"; state.aboutTab = "sources"; state.focusAboutSection = null; writeFiltersToHash(); render(); } },
+      { id: "sub-about-health", label: "Source Health & Pulse", href: "#about/health", active: state.aboutTab === "health", onClick: () => { state.view = "about"; state.aboutTab = "health"; state.focusAboutSection = null; writeFiltersToHash(); render(); } },
+      { id: "sub-about-changelog", label: "Changelog", href: "#about/changelog", active: state.aboutTab === "changelog", onClick: () => { state.view = "about"; state.aboutTab = "changelog"; state.focusAboutSection = null; writeFiltersToHash(); render(); } },
+    ];
+  }
+
+  for (const item of items) {
+    const a = document.createElement("a");
+    a.href = item.href;
+    a.id = item.id;
+    a.className = `sub-nav-tab${item.active ? " active" : ""}`;
+    if (item.active) a.setAttribute("aria-current", "page");
+    a.appendChild(document.createTextNode(item.label));
+    if (item.count !== null && item.count !== undefined) {
+      const cnt = document.createElement("span");
+      cnt.className = "nav-count";
+      if (item.countId) cnt.id = item.countId;
+      cnt.textContent = String(item.count);
+      a.appendChild(cnt);
+    }
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      item.onClick();
+    });
+    host.appendChild(a);
+  }
+}
+
 function syncNavAndDisabledControls() {
+  const activePillar = getActivePillar();
   for (const tab of document.querySelectorAll(".nav-tab")) {
-    const active = tab.dataset.view === state.view;
+    const active = tab.dataset.pillar === activePillar;
     tab.classList.toggle("active", active);
     if (active) tab.setAttribute("aria-current", "page");
     else tab.removeAttribute("aria-current");
   }
+  const aboutHdr = document.getElementById("header-about-link");
+  if (aboutHdr) {
+    aboutHdr.classList.toggle("is-active", activePillar === "about");
+  }
+  renderSubNav();
 
   const filterBar = document.getElementById("filter-bar");
   const hideFilters = state.view === "exposure" || state.view === "matrix" || state.view === "research" || state.view === "about";
@@ -1232,7 +1351,7 @@ function render() {
     container.appendChild(
       renderExposureView(state.data.matrix, state.data.docketsById, {
         mode: state.exposureMode,
-        calcParams: state.calcParams,
+        calcParams: { ...state.calcParams, sub: state.calcSub },
         creditDeals: state.data.creditDeals,
         activeLens: state.exposureLens,
         statusFilter: state.exposureStatus,
@@ -1243,8 +1362,15 @@ function render() {
           writeFiltersToHash();
           render();
         },
+        onCalcSubChange: (nextSub) => {
+          state.calcSub = nextSub === "hedge" ? "hedge" : "tariff";
+          state.calcParams = { ...state.calcParams, sub: state.calcSub };
+          writeFiltersToHash();
+          renderSubNav();
+        },
         onCalcParamsChange: (nextParams) => {
           state.calcParams = nextParams || {};
+          if (nextParams && nextParams.sub) state.calcSub = nextParams.sub;
           writeFiltersToHash();
         },
         onLensChange: (nextLens) => {
@@ -1272,7 +1398,7 @@ function render() {
         selectedRegions: activeRegions,
         statusFilter: state.matrixStatus,
         onModeChange: (nextMode) => {
-          state.matrixMode = nextMode === "signals" ? "signals" : "boards";
+          state.matrixMode = ["tariffs", "venues", "signals"].includes(nextMode) ? nextMode : "tariffs";
           writeFiltersToHash();
           render();
         },
@@ -1283,14 +1409,19 @@ function render() {
       })
     );
   } else if (state.view === "research") {
-    container.appendChild(
-      renderResearchView(state.data.research, state.data.docketsById, {
-        selectedRegions: activeRegions,
-      })
-    );
+    if (state.researchSub === "data") {
+      container.appendChild(renderOpenDataView());
+    } else {
+      container.appendChild(
+        renderResearchView(state.data.research, state.data.docketsById, {
+          selectedRegions: activeRegions,
+        })
+      );
+    }
   } else if (state.view === "about") {
     container.appendChild(
       renderAboutView(state.data.status, state.data.changelog, {
+        activeTab: state.aboutTab,
         onOpenGuide: () => onboardingController?.openGuide(),
         onStartTour: (triggerEl) => onboardingController?.startTour(triggerEl),
         onOpenGlossary: (triggerEl) => glossaryController?.openGlossary(triggerEl),
@@ -1482,16 +1613,39 @@ function wireControls() {
     }
   });
 
-  // R1-6: Switching tabs rewrites active filters into the URL hash so shared links reproduce the view
+  // R1-6: Switching top-level 4-pillar tabs opens the pillar's default sub-view cleanly
   for (const tab of document.querySelectorAll(".nav-tab")) {
     tab.addEventListener("click", (e) => {
       e.preventDefault();
-      state.view = tab.dataset.view || "feed";
+      const pillar = tab.dataset.pillar;
       clearFocusRecord();
       state.page = 1;
+      if (pillar === "monitor") {
+        state.view = "feed";
+      } else if (pillar === "markets") {
+        state.view = "matrix";
+        state.matrixMode = "tariffs";
+      } else if (pillar === "lab") {
+        state.view = "exposure";
+        state.exposureMode = "calculator";
+        state.calcSub = "tariff";
+      } else if (pillar === "research") {
+        state.view = "research";
+        state.researchSub = "memos";
+      } else {
+        state.view = tab.dataset.view || "feed";
+      }
       writeFiltersToHash();
       render();
     });
+  }
+
+  document.getElementById("help-tour-btn")?.addEventListener("click", () => {
+    closeAllPopovers(false);
+    onboardingController?.startTour(document.getElementById("help-menu-btn"));
+  });
+  for (const link of document.querySelectorAll("#help-popover a, #mobile-menu a")) {
+    link.addEventListener("click", () => closeAllPopovers(false));
   }
 
   searchInput.addEventListener("input", () => {
@@ -1594,14 +1748,22 @@ function wireControls() {
   document.getElementById("export-csv-btn")?.addEventListener("click", exportCsv);
   document.getElementById("mobile-export-csv")?.addEventListener("click", exportCsv);
 
-  // Press "/" outside inputs to jump straight to search
+  // Press "/" outside inputs to jump straight to whichever search input is visible on the active view
   document.addEventListener("keydown", (e) => {
     if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = (document.activeElement?.tagName || "").toUpperCase();
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || document.activeElement?.isContentEditable) return;
-    if (!searchInput || document.getElementById("filter-bar")?.classList.contains("hidden")) return;
+    const candidates = [
+      document.getElementById("search-input"),
+      document.getElementById("exposure-search-input"),
+      document.getElementById("credit-search-input"),
+      document.getElementById("tariff-search-input"),
+      document.getElementById("siting-search-input"),
+    ];
+    const visibleInput = candidates.find((el) => el && el.offsetParent !== null);
+    if (!visibleInput) return;
     e.preventDefault();
-    searchInput.focus();
+    visibleInput.focus();
   });
 
   window.addEventListener("hashchange", () => {

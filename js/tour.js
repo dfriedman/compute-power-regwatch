@@ -25,28 +25,23 @@ export const GOAL_PRESETS = ROLE_PLAYBOOKS.map((role) => ({
 const SITE_MAP_ITEMS = [
   {
     view: "feed",
-    title: "Regulatory Feed",
-    desc: "Latest orders, filings & notices by market or agency.",
-  },
-  {
-    view: "dockets",
-    title: "Proceedings",
-    desc: "Grouped case histories with per-docket RSS & .ics.",
-  },
-  {
-    view: "exposure",
-    title: "Credit & Exposure",
-    desc: "Exposure matrix, 6-grid tariff stress-tester, DSCR hedge simulator & SEC AI credit tape.",
+    title: "Monitor",
+    desc: "The Wire, Proceedings & Deadlines across 5 regions.",
   },
   {
     view: "matrix",
     title: "Markets & Tariffs",
-    desc: "Compute venues, power tariffs, PJM/ISO grid signals & 12-hub siting scorecard.",
+    desc: "Power tariffs, compute venues, PJM/ISO signals & 12-hub siting.",
+  },
+  {
+    view: "exposure",
+    title: "Risk & Credit Lab",
+    desc: "Tariff stress-tester, GPU hedge simulator, SEC AI credit tape & Exposure Matrix.",
   },
   {
     view: "research",
-    title: "Research",
-    desc: "Original quantitative briefs paired with reproducible Python notebooks.",
+    title: "Research & Data",
+    desc: "Original quantitative briefs, 3 Jupyter notebooks & open JSON/Python API.",
   },
 ];
 
@@ -54,8 +49,8 @@ const SPOTLIGHT_STOPS = [
   {
     id: "views",
     selector: ".primary-nav",
-    title: "Seven views & sticky jurisdiction scope",
-    body: "Switch between Regulatory Feed, Proceedings, Deadlines, Credit & Exposure, Markets & Tariffs, Research, and About—and use the All regions switcher pinned on the right edge to scope the site to one or more jurisdictions.",
+    title: "Four pillars, 1-click sub-nav & jurisdiction scope",
+    body: "Switch between Monitor, Markets & Tariffs, Risk & Credit Lab, and Research & Data—every flagship tool is visibly named in the sub-nav strip below, and the All regions switcher scopes views to one or more jurisdictions.",
   },
   {
     id: "filters",
@@ -600,6 +595,7 @@ export function initOnboarding({ onApplyPreset, onNavigateView, onEnsureFeedView
 
   // Wire header & mobile triggers
   guideToggleBtn?.addEventListener("click", () => {
+    if (typeof onClosePopovers === "function") onClosePopovers();
     const isHidden = guideHost?.classList.contains("hidden");
     setGuideVisible(Boolean(isHidden), { persist: true, scrollIntoView: Boolean(isHidden) });
   });

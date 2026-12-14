@@ -78,7 +78,7 @@ export function renderStressTesterView(docketsById, opts = {}) {
 
   const emitChange = () => {
     if (typeof opts.onParamsChange === "function") {
-      opts.onParamsChange({ ...inputs });
+      opts.onParamsChange({ ...inputs, sub: activeSubTab });
     }
   };
 
@@ -174,23 +174,6 @@ export function renderStressTesterView(docketsById, opts = {}) {
     presetStrip.appendChild(b);
   }
   section.appendChild(presetStrip);
-
-  // 2-Tab Sub-Toggle splitting Tariff Stress-Tester vs. DSCR & Hedge Simulator
-  const subBar = el("div", "calc-sub-bar");
-  const subGroup = el("div", "segmented-toggle");
-  subGroup.setAttribute("role", "group");
-  subGroup.setAttribute("aria-label", "Stress-tester workspace view");
-  const subTariffBtn = el("button", `segmented-btn${activeSubTab === "tariff" ? " active" : ""}`, "1. Tariff Liability & 6-Grid Compare");
-  subTariffBtn.type = "button";
-  subTariffBtn.id = "calc-sub-tariff";
-  subTariffBtn.setAttribute("aria-pressed", activeSubTab === "tariff" ? "true" : "false");
-  const subHedgeBtn = el("button", `segmented-btn${activeSubTab === "hedge" ? " active" : ""}`, "2. Neocloud DSCR & GPU Futures Hedge");
-  subHedgeBtn.type = "button";
-  subHedgeBtn.id = "calc-sub-hedge";
-  subHedgeBtn.setAttribute("aria-pressed", activeSubTab === "hedge" ? "true" : "false");
-  subGroup.append(subTariffBtn, subHedgeBtn);
-  subBar.appendChild(subGroup);
-  section.appendChild(subBar);
 
   // Inputs Panel
   const inputsCard = el("div", "calc-inputs-card");
@@ -401,19 +384,8 @@ export function renderStressTesterView(docketsById, opts = {}) {
     const isTariff = activeSubTab === "tariff";
     tariffPane.classList.toggle("hidden", !isTariff);
     hedgeSimSection.classList.toggle("hidden", isTariff);
-    subTariffBtn.classList.toggle("active", isTariff);
-    subTariffBtn.setAttribute("aria-pressed", isTariff ? "true" : "false");
-    subHedgeBtn.classList.toggle("active", !isTariff);
-    subHedgeBtn.setAttribute("aria-pressed", !isTariff ? "true" : "false");
+    if (typeof opts.onSubChange === "function") opts.onSubChange(activeSubTab);
   };
-  subTariffBtn.addEventListener("click", () => {
-    activeSubTab = "tariff";
-    syncSubTabs();
-  });
-  subHedgeBtn.addEventListener("click", () => {
-    activeSubTab = "hedge";
-    syncSubTabs();
-  });
 
   // Build focused controls for Neocloud DSCR & NYMEX GPU Futures Hedge Simulator (2 primary controls + collapsed debt drawer)
   hedgeSimSection.appendChild(el("h3", "section-heading", "Neocloud DSCR & NYMEX GPU Futures Hedge Simulator"));

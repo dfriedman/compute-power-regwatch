@@ -48,22 +48,22 @@
   <link rel="alternate" type="application/rss+xml" title="European Union Feed" href="feeds/eu.xml" />
   <link rel="alternate" type="application/rss+xml" title="Australia Feed" href="feeds/au.xml" />
   <link rel="preload" href="data/events.json" as="fetch" crossorigin="anonymous" />
-  <link rel="modulepreload" href="js/app.js?v=20261214m" />
-  <link rel="modulepreload" href="js/render.js?v=20261214m" />
+  <link rel="modulepreload" href="js/app.js?v=20261214n" />
+  <link rel="modulepreload" href="js/render.js?v=20261214n" />
   <link rel="modulepreload" href="js/filters.js?v=20261214c" />
   <link rel="modulepreload" href="js/csv.js?v=20261214c" />
   <link rel="modulepreload" href="js/charts.js?v=20261214l" />
   <link rel="modulepreload" href="js/calculator.js?v=20261214h" />
-  <link rel="modulepreload" href="js/calculator_ui.js?v=20261214m" />
+  <link rel="modulepreload" href="js/calculator_ui.js?v=20261214n" />
   <link rel="modulepreload" href="js/credit_tape.js?v=20261214m" />
   <link rel="modulepreload" href="js/signals_ui.js?v=20261214m" />
   <link rel="modulepreload" href="js/research_ui.js?v=20261214m" />
   <link rel="modulepreload" href="js/ics.js?v=20261214b" />
   <link rel="modulepreload" href="js/briefing.js?v=20261214l" />
   <link rel="modulepreload" href="js/roles.js?v=20261214d" />
-  <link rel="modulepreload" href="js/tour.js?v=20261214l" />
+  <link rel="modulepreload" href="js/tour.js?v=20261214n" />
   <link rel="modulepreload" href="js/glossary.js?v=20261214l" />
-  <link rel="stylesheet" href="styles.css?v=20261214m" />
+  <link rel="stylesheet" href="styles.css?v=20261214n" />
 
   <!-- Prevent dark-mode flash and flip no-js class before first paint -->
   <script>
@@ -193,24 +193,29 @@
           </div>
         </div>
 
-        <button
-          id="glossary-btn"
-          class="btn btn-outline desktop-only"
-          type="button"
-          title="Look up compute & power market acronyms"
-        >
-          Glossary
-        </button>
+        <div class="popover-anchor desktop-only">
+          <button
+            id="help-menu-btn"
+            class="btn btn-outline"
+            type="button"
+            aria-expanded="false"
+            aria-controls="help-popover"
+            title="Quick Guide, 60-sec tour, Role Playbooks & Acronym Glossary"
+          >
+            Help &amp; Glossary ▾
+          </button>
+          <div id="help-popover" class="popover hidden" role="dialog" aria-label="Help, playbooks, and glossary">
+            <button id="guide-toggle" class="btn btn-subtle btn-block" type="button" aria-expanded="false" aria-controls="onboarding-guide">
+              Quick Guide
+            </button>
+            <button id="help-tour-btn" class="btn btn-subtle btn-block" type="button">Take 60-sec tour</button>
+            <button id="glossary-btn" class="btn btn-subtle btn-block" type="button">Acronym Glossary</button>
+            <a class="popover-link" href="#about/roles">Use by Role (Playbooks) →</a>
+            <a class="popover-link" href="#about/sources">Methodology &amp; Source Health →</a>
+          </div>
+        </div>
 
-        <button
-          id="guide-toggle"
-          class="btn btn-outline desktop-only"
-          type="button"
-          aria-expanded="false"
-          aria-controls="onboarding-guide"
-        >
-          ? Guide
-        </button>
+        <a id="header-about-link" class="btn btn-subtle desktop-only" href="#about">About</a>
 
         <button id="theme-toggle" class="btn btn-outline desktop-only" type="button" aria-pressed="false">☾ Dark</button>
 
@@ -229,6 +234,7 @@
             <button id="mobile-guide-btn" class="btn btn-subtle btn-block" type="button">Site Guide</button>
             <button id="mobile-tour-btn" class="btn btn-subtle btn-block" type="button">Take 60-sec tour</button>
             <button id="mobile-glossary-btn" class="btn btn-subtle btn-block" type="button">Acronym Glossary</button>
+            <a class="popover-link" href="#about">About &amp; Role Playbooks</a>
             <button id="mobile-theme-toggle" class="btn btn-subtle btn-block" type="button">Toggle Theme</button>
             <button id="mobile-export-json" class="btn btn-subtle btn-block" type="button">Download JSON</button>
             <button id="mobile-export-csv" class="btn btn-subtle btn-block" type="button">Download CSV</button>
@@ -238,22 +244,13 @@
     </div>
   </header>
 
-  <nav class="primary-nav" aria-label="Primary Views">
+  <nav class="primary-nav" aria-label="Primary Pillars">
     <div class="container nav-tabs-wrap">
       <div class="nav-tabs">
-        <a href="#feed" class="nav-tab active" data-view="feed" aria-current="page">
-          Regulatory Feed <span class="nav-count" id="stat-events">84</span>
-        </a>
-        <a href="#dockets" class="nav-tab" data-view="dockets">
-          Proceedings <span class="nav-count" id="stat-dockets">54</span>
-        </a>
-        <a href="#deadlines" class="nav-tab" data-view="deadlines">
-          Deadlines <span class="nav-count" id="stat-deadlines">28</span>
-        </a>
-        <a href="#exposure" class="nav-tab" data-view="exposure">Credit &amp; Exposure</a>
-        <a href="#matrix" class="nav-tab" data-view="matrix">Markets &amp; Tariffs</a>
-        <a href="#research" class="nav-tab" data-view="research">Research</a>
-        <a href="#about" class="nav-tab" data-view="about">About</a>
+        <a href="#feed" class="nav-tab active" data-pillar="monitor" data-view="feed" aria-current="page">Monitor</a>
+        <a href="#matrix" class="nav-tab" data-pillar="markets" data-view="matrix">Markets &amp; Tariffs</a>
+        <a href="#exposure?mode=calculator" class="nav-tab" data-pillar="lab" data-view="exposure">Risk &amp; Credit Lab</a>
+        <a href="#research" class="nav-tab" data-pillar="research" data-view="research">Research &amp; Data</a>
       </div>
       <div class="nav-scope-wrap popover-anchor" id="nav-scope-wrap">
         <button
@@ -262,7 +259,7 @@
           type="button"
           aria-expanded="false"
           aria-controls="jurisdiction-popover"
-          title="Filter all views by one or more jurisdictions"
+          title="Filter views by one or more jurisdictions"
         >
           <span class="nav-scope-label" id="jurisdiction-btn-label">All regions</span>
           <span class="nav-scope-caret" aria-hidden="true">▾</span>
@@ -275,6 +272,10 @@
         ></div>
       </div>
     </div>
+  </nav>
+
+  <nav id="sub-nav" class="sub-nav" aria-label="Section views">
+    <div class="container sub-nav-inner" id="sub-nav-inner"></div>
   </nav>
 
   <main id="main-content" class="container main-content" tabindex="-1">
@@ -444,7 +445,7 @@
     </div>
   </footer>
 
-  <script type="module" src="js/app.js?v=20261214m"></script>
+  <script type="module" src="js/app.js?v=20261214n"></script>
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "88687ca3a4f34716a5b225280f01b1e8"}'></script>
   <!-- End Cloudflare Web Analytics -->

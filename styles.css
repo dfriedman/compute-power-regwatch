@@ -5199,3 +5199,62 @@ table.matrix-table.venue-table {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ============================================================
+   Phase 3: Option B 4-Pillar Navigation & Persistent Sub-Nav
+   ============================================================ */
+
+.sub-nav {
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border);
+}
+
+.sub-nav-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-top: 0.28rem;
+  padding-bottom: 0.28rem;
+}
+
+.sub-nav-inner::-webkit-scrollbar {
+  display: none;
+}
+
+.sub-nav-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.34rem 0.72rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.sub-nav-tab:hover {
+  color: var(--text);
+  background: var(--surface);
+  text-decoration: none;
+}
+
+.sub-nav-tab.active {
+  color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.sub-nav-tab.active .nav-count {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+#header-about-link.is-active {
+  color: var(--accent);
+  font-weight: 700;
+}

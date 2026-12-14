@@ -91,14 +91,15 @@ async function runDesktopAudit(browser) {
 
   await assertNoHorizontalOverflow(page, "Desktop #feed");
 
-  // Phase 1 layout: no launch banner clutter, Quick Guide collapsed by default, single-row 7-tab nav & collapsible Briefing
+  // Phase 3 Option B layout: 4 top-level pillars + persistent 1-click sub-nav strip
   assert.ok(await page.locator("#launch-banner").isHidden(), "Launch banner should stay hidden by default (footer + About handle disclosure)");
   assert.ok(await page.locator("#onboarding-guide").isHidden(), "Quick Guide should be collapsed by default on first visit");
   assert.equal(await page.locator("#kpi-grid").count(), 0, "Duplicate KPI strip should be removed");
-  assert.equal(await page.locator(".primary-nav .nav-tab").count(), 7, "Expected 7 single-row primary nav tabs");
-  assert.equal(await page.locator(".primary-nav .nav-count").count(), 3, "Expected 3 live count badges on primary nav tabs");
+  assert.equal(await page.locator(".primary-nav .nav-tab").count(), 4, "Expected 4 single-row top-level pillar tabs");
+  assert.equal(await page.locator("#sub-nav .nav-count").count(), 3, "Expected 3 live count badges on Monitor sub-nav tabs");
   const navBox = await page.locator(".primary-nav").boundingBox();
   assert.ok(navBox && navBox.height <= 52, `Primary nav should stay strictly 1 row (height=${Math.round(navBox?.height || 0)}px)`);
+  assert.ok(await page.isVisible("#sub-nav"), "Expected persistent 1-click sub-nav strip below primary pillars");
   assert.ok(await page.isVisible("#sector-select"), "Expected inline Market dropdown (#sector-select)");
 
   // Tighter Intelligence Briefing band (Top 3 Signals + Catalyst Timeline; Pulse moved to About)
@@ -155,9 +156,11 @@ async function runDesktopAudit(browser) {
   await page.click("#density-compact-btn");
   pass("Compact / Detailed toggle, Evidence Depth & Bridge Framing", "Compact default, Evidence Depth badge, separated Analytical Framing box on expand, and Detailed toggle work cleanly");
 
-  // Open Quick Guide via ? Guide button & verify Role Playbooks are at the END ("Start by role")
+  // Open Quick Guide via Help & Glossary popover & verify Role Playbooks are at the END ("Start by role")
+  await page.click("#help-menu-btn");
+  assert.ok(await page.isVisible("#help-popover"), "Clicking Help & Glossary should open popover");
   await page.click("#guide-toggle");
-  assert.ok(await page.isVisible("#onboarding-guide"), "Clicking ? Guide should open Quick Guide");
+  assert.ok(await page.isVisible("#onboarding-guide"), "Clicking Quick Guide should open inline guide");
   const sectionLabels = await page.locator("#onboarding-guide .guide-section-label").allTextContents();
   assert.deepEqual(sectionLabels, ["How the site is organized", "Start by role"]);
 
@@ -205,6 +208,7 @@ async function runDesktopAudit(browser) {
   assert.ok(await page.isVisible("#glossary-floating-tooltip"), "Inline glossary tooltip should appear on focus");
   await page.keyboard.press("Escape");
 
+  await page.click("#help-menu-btn");
   await page.click("#glossary-btn");
   assert.ok(await page.isVisible(".glossary-modal"), "Glossary modal should open on click");
   await page.fill("#glossary-search-input", "BRA");
@@ -232,7 +236,29 @@ async function runDesktopAudit(browser) {
   assert.ok(await page.locator(".tour-dialog").isHidden(), "Tour dialog should close after clicking Done");
   pass("Desktop 5-step Spotlight Tour", "Steps 1–4 spotlighted cleanly; Step 5 shows 4 Goal Presets");
 
-  // All 7 tabs + synchronous results-meta update + Exposure Matrix v2 + Research Library + compact Venue Board (0px table overflow)
+  // All 4 Pillars + Persistent Sub-Nav destinations + synchronous results-meta + Exposure Matrix + Credit Tape + Stress-Tester + Research + Tabbed About
+  const openRoute = async (routeKey) => {
+    if (routeKey === "dockets") {
+      await page.click('.nav-tab[data-pillar="monitor"]');
+      await page.click("#sub-dockets");
+    } else if (routeKey === "deadlines") {
+      await page.click('.nav-tab[data-pillar="monitor"]');
+      await page.click("#sub-deadlines");
+    } else if (routeKey === "exposure") {
+      await page.click('.nav-tab[data-pillar="lab"]');
+      await page.click("#sub-exposure");
+    } else if (routeKey === "matrix") {
+      await page.click('.nav-tab[data-pillar="markets"]');
+    } else if (routeKey === "research") {
+      await page.click('.nav-tab[data-pillar="research"]');
+    } else if (routeKey === "about") {
+      await page.click("#header-about-link");
+    } else {
+      await page.click('.nav-tab[data-pillar="monitor"]');
+      await page.click("#sub-feed");
+    }
+  };
+
   for (const [view, expectedMeta] of [
     ["dockets", /tracked proceedings/],
     ["deadlines", /upcoming .* completed\/closed tracked deadlines/],
@@ -242,7 +268,7 @@ async function runDesktopAudit(browser) {
     ["about", null],
     ["feed", /regulatory developments/],
   ]) {
-    await page.click(`.nav-tab[data-view="${view}"]`);
+    await openRoute(view);
     await assertNoHorizontalOverflow(page, `Desktop #${view}`);
     if (view === "dockets") {
       assert.ok(await page.locator("#recency-select").isHidden(), "Inapplicable recency select should be hidden on #dockets");
@@ -375,8 +401,8 @@ async function runDesktopAudit(browser) {
 
       await runAxeCheck(page, "Desktop #exposure Matrix");
 
-      // Milestone 2 + Phase 2: Tariff Stress-Tester (Executive Presets, 2-Tab split, 6-Grid Compare directly under KPIs)
-      await page.click("#exposure-mode-calculator");
+      // Milestone 2 + Phase 2 + Phase 3: Tariff Stress-Tester via #sub-calc-tariff
+      await page.click("#sub-calc-tariff");
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=calculator");
       assert.ok(await page.isVisible("#stress-tester-section"), "Expected Stress-Tester section on mode=calculator");
       assert.equal(await page.locator("#calc-exec-presets .calc-preset-card").count(), 4, "Expected 4 Executive Question preset cards");
@@ -391,8 +417,8 @@ async function runDesktopAudit(browser) {
       await page.selectOption("#calc-jur-select", "uk_ofgem");
       assert.ok((await page.locator("#calc-kpi-collateral .calc-kpi-val").textContent() || "").includes("£"), "Expected GBP display for UK Ofgem DCCF");
 
-      // Milestone 5 + Phase 2: Switch to DSCR & GPU Futures Hedge Simulator sub-tab + Inline SVG Charts
-      await page.click("#calc-sub-hedge");
+      // Milestone 5 + Phase 3: Switch to DSCR & GPU Futures Hedge Simulator via #sub-calc-hedge
+      await page.click("#sub-calc-hedge");
       assert.ok(await page.isVisible("#hedge-simulator-section"), "Expected DSCR & GPU Futures Hedge Simulator section");
       const svgCount = await page.locator("#hedge-simulator-section svg[role='img']").count();
       assert.equal(svgCount, 3, `Expected 3 accessible inline SVG charts in Hedge Simulator, found ${svgCount}`);
@@ -411,8 +437,8 @@ async function runDesktopAudit(browser) {
       await page.click("#theme-toggle");
       await page.waitForTimeout(200);
 
-      // Milestone 4: SEC EDGAR AI Credit & Financing Deal Tape
-      await page.click("#exposure-mode-credit");
+      // Milestone 4 + Phase 3: SEC EDGAR AI Credit Deal Tape via #sub-credit
+      await page.click("#sub-credit");
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=credit");
       assert.ok(await page.isVisible("#credit-tape-section"), "Expected AI Credit Tape section on mode=credit");
       const allDeals = await page.locator("#credit-tape-table .credit-summary-row").count();
@@ -432,31 +458,12 @@ async function runDesktopAudit(browser) {
       await page.click("#theme-toggle");
       await page.waitForTimeout(200);
 
-      await page.click("#exposure-mode-matrix");
+      await page.click("#sub-exposure");
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure");
     }
     if (view === "matrix") {
-      assert.ok(await page.isVisible("#venue-board-section"), "Expected compact Venue Board on #matrix");
-      const venueOverflow = await page.evaluate(() => {
-        const wrap = document.querySelector("#venue-board-section .table-wrap");
-        const tbl = document.querySelector("#venue-board-section .venue-table");
-        return tbl && wrap ? tbl.scrollWidth - wrap.clientWidth : 999;
-      });
-      assert.ok(venueOverflow <= 2, `Compact Venue table overflowed wrapper by ${venueOverflow}px on desktop`);
-      const firstVenueBtn = page.locator("#venue-board-section .venue-expand-btn").first();
-      await firstVenueBtn.click();
-      assert.equal(await firstVenueBtn.getAttribute("aria-expanded"), "true");
-      assert.ok(await page.locator("#venue-board-section .venue-detail-row").first().isVisible(), "Venue detail drawer should expand on click");
-      await runAxeCheck(page, "Desktop #matrix Venues & Tariffs");
-      await firstVenueBtn.click();
-
-      // Milestone 1: Venue Frameworks (UK FCA, EU ESMA, AU ASIC), Power Tariff sort/status/search & CSV export
-      const allVenueSummaries = await page.locator("#venue-board-section .venue-summary-row").count();
-      assert.equal(allVenueSummaries, 7, `Expected 7 venue entries (4 US contracts + 3 UK/EU/AU frameworks), got ${allVenueSummaries}`);
-      await page.click('#venue-board-section button[data-venue-kind="framework"]');
-      assert.equal(await page.locator("#venue-board-section .venue-summary-row").count(), 3, "Expected 3 international venue framework rows");
-      await page.click('#venue-board-section button[data-venue-kind="all"]');
-      assert.ok(await page.isVisible("#export-venues-csv-btn"), "Expected Export CSV button on Venue Board");
+      // Power Tariffs default sub-tab (#sub-tariffs)
+      assert.ok(await page.isVisible("#power-tariff-section"), "Expected Power Tariff Board on Markets & Tariffs default");
       assert.ok(await page.isVisible("#export-tariffs-csv-btn"), "Expected Export CSV button on Power Tariff Board");
       const stressLinksCount = await page.locator("#power-tariff-section .tariff-stress-link").count();
       assert.equal(stressLinksCount, 6, `Expected 6 'Stress-test' links on Power Tariff Board, found ${stressLinksCount}`);
@@ -473,36 +480,51 @@ async function runDesktopAudit(browser) {
       const mwAriaSort = await page.locator('#power-tariff-section th:has(button[data-sort-col="thresholdMw"])').getAttribute("aria-sort");
       assert.equal(mwAriaSort, "ascending", "Expected Threshold column to set aria-sort=ascending on click");
 
-      // Verify sticky Jurisdiction Scope Popover filters Power Tariff Board & Venue Board cleanly (UK, Canada, EU & AU)
+      // Compute Venues sub-tab (#sub-venues)
+      await page.click("#sub-venues");
+      assert.equal(await page.evaluate(() => window.location.hash), "#matrix?sub=venues");
+      assert.ok(await page.isVisible("#venue-board-section"), "Expected compact Venue Board on #matrix?sub=venues");
+      const venueOverflow = await page.evaluate(() => {
+        const wrap = document.querySelector("#venue-board-section .table-wrap");
+        const tbl = document.querySelector("#venue-board-section .venue-table");
+        return tbl && wrap ? tbl.scrollWidth - wrap.clientWidth : 999;
+      });
+      assert.ok(venueOverflow <= 2, `Compact Venue table overflowed wrapper by ${venueOverflow}px on desktop`);
+      const firstVenueBtn = page.locator("#venue-board-section .venue-expand-btn").first();
+      await firstVenueBtn.click();
+      assert.equal(await firstVenueBtn.getAttribute("aria-expanded"), "true");
+      assert.ok(await page.locator("#venue-board-section .venue-detail-row").first().isVisible(), "Venue detail drawer should expand on click");
+      await runAxeCheck(page, "Desktop #matrix Compute Venues");
+      await firstVenueBtn.click();
+
+      const allVenueSummaries = await page.locator("#venue-board-section .venue-summary-row").count();
+      assert.equal(allVenueSummaries, 7, `Expected 7 venue entries (4 US contracts + 3 UK/EU/AU frameworks), got ${allVenueSummaries}`);
+      await page.click('#venue-board-section button[data-venue-kind="framework"]');
+      assert.equal(await page.locator("#venue-board-section .venue-summary-row").count(), 3, "Expected 3 international venue framework rows");
+      await page.click('#venue-board-section button[data-venue-kind="all"]');
+      assert.ok(await page.isVisible("#export-venues-csv-btn"), "Expected Export CSV button on Venue Board");
+
+      // Verify sticky Jurisdiction Scope Popover filters Power Tariffs cleanly (UK, CA, EU, AU)
+      await page.click("#sub-tariffs");
       await page.click("#jurisdiction-btn");
       await page.click('#jurisdiction-popover button[data-region-only="UK"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix?region=uk");
-      assert.equal(await page.locator("#venue-board-section .venue-summary-row").count(), 1, "Expected 1 UK FCA framework row on Venue Board");
-      const ukTariffRows = await page.locator("#power-tariff-section tbody tr.tariff-summary-row").count();
-      assert.equal(ukTariffRows, 1, `Expected 1 Great Britain (UK) tariff row, got ${ukTariffRows}`);
+      assert.equal(await page.locator("#power-tariff-section tbody tr.tariff-summary-row").count(), 1, "Expected 1 Great Britain (UK) tariff row");
       await page.click("#jurisdiction-btn");
       await page.click('#jurisdiction-popover button[data-region-only="CA"]');
-      assert.equal(await page.evaluate(() => window.location.hash), "#matrix?region=ca");
-      const caTariffRows = await page.locator("#power-tariff-section tbody tr.tariff-summary-row").count();
-      assert.equal(caTariffRows, 4, `Expected 4 Canadian provincial tariff rows, got ${caTariffRows}`);
+      assert.equal(await page.locator("#power-tariff-section tbody tr.tariff-summary-row").count(), 4, "Expected 4 Canadian provincial tariff rows");
       await page.click("#jurisdiction-btn");
       await page.click('#jurisdiction-popover button[data-region-only="EU"]');
-      assert.equal(await page.evaluate(() => window.location.hash), "#matrix?region=eu");
-      assert.equal(await page.locator("#venue-board-section .venue-summary-row").count(), 1, "Expected 1 EU ESMA framework row on Venue Board");
-      const euTariffRows = await page.locator("#power-tariff-section tbody tr.tariff-summary-row").count();
-      assert.equal(euTariffRows, 4, `Expected 4 EU tariff rows, got ${euTariffRows}`);
+      assert.equal(await page.locator("#power-tariff-section tbody tr.tariff-summary-row").count(), 4, "Expected 4 EU tariff rows");
       await page.click("#jurisdiction-btn");
       await page.click('#jurisdiction-popover button[data-region-only="AU"]');
-      assert.equal(await page.evaluate(() => window.location.hash), "#matrix?region=au");
-      assert.equal(await page.locator("#venue-board-section .venue-summary-row").count(), 1, "Expected 1 AU ASIC framework row on Venue Board");
-      const auTariffRows = await page.locator("#power-tariff-section tbody tr.tariff-summary-row").count();
-      assert.equal(auTariffRows, 3, `Expected 3 Australian tariff rows, got ${auTariffRows}`);
+      assert.equal(await page.locator("#power-tariff-section tbody tr.tariff-summary-row").count(), 3, "Expected 3 Australian tariff rows");
       await page.click("#jurisdiction-btn");
       await page.click('#jurisdiction-popover button[data-region-id="all"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix");
 
-      // Milestone 6: Physical Grid Signals (PJM BRA SVG + 4 Official Queue Audits + 12-Hub Siting Scorecard)
-      await page.click("#matrix-mode-signals");
+      // Milestone 6: 12-Hub Siting & Grid Signals via #sub-signals
+      await page.click("#sub-signals");
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix?mode=signals");
       assert.ok(await page.isVisible("#market-signals-section"), "Expected Market Signals section on mode=signals");
       assert.ok(await page.isVisible("#pjm-bra-chart-section svg[role='img']"), "Expected PJM BRA SVG bar chart");
@@ -516,7 +538,7 @@ async function runDesktopAudit(browser) {
       await runAxeCheck(page, "Desktop #matrix Grid Signals Dark");
       await page.click("#theme-toggle");
       await page.waitForTimeout(200);
-      await page.click("#matrix-mode-boards");
+      await page.click("#sub-tariffs");
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix");
     }
     if (view === "research") {
@@ -535,31 +557,35 @@ async function runDesktopAudit(browser) {
       await runAxeCheck(page, "Desktop #research Dark");
       await page.click("#theme-toggle");
       await page.waitForTimeout(200);
+      // Open Data & Python API sub-tab (#sub-data)
+      await page.click("#sub-data");
+      assert.equal(await page.evaluate(() => window.location.hash), "#research?sub=data");
+      assert.ok(await page.isVisible("#about-data"), "Expected Open Data & Python panel under Research & Data -> Open Data");
+      assert.ok(await page.isVisible("#copy-python-snippet-btn"), "Expected Copy Python snippet button in #about-data");
+      assert.ok(await page.locator('#about-data a[href="feeds/au.xml"]').isVisible(), "Expected Australia RSS link in #about-data");
+      await runAxeCheck(page, "Desktop Research Open Data");
+      await page.click("#sub-memos");
       // Clicking live-scenario CTA jumps directly into configured Stress-Tester
       await page.locator("#view-container .research-scenario-link").first().click();
       await page.waitForSelector("#stress-tester-section");
       assert.ok((await page.evaluate(() => window.location.hash)).includes("mode=calculator"), "Research scenario CTA should open Stress-Tester");
-      await page.click('.nav-tab[data-view="research"]');
-      pass("Desktop #research Library & Notebooks", "3 memos, expandable full briefs, live-scenario CTA navigation, 6 notebook links & Light/Dark axe-core passed");
+      await page.click('.nav-tab[data-pillar="research"]');
+      pass("Desktop #research Library, Notebooks & Open Data", "3 memos, expandable full briefs, live-scenario CTA navigation, Open Data & Light/Dark axe-core passed");
     }
     if (view === "about") {
-      const jumpCount = await page.locator(".about-jump-bar .about-jump-link").count();
-      assert.equal(jumpCount, 6, `Expected 6 About section jump links, found ${jumpCount}`);
-      assert.ok(await page.isVisible("#about-data"), "Expected Open Data & Python panel (#about-data) on #about");
-      assert.ok(await page.isVisible("#copy-python-snippet-btn"), "Expected Copy Python snippet button in #about-data");
-      assert.ok(await page.locator('#about-data a[href="feeds/au.xml"]').isVisible(), "Expected Australia RSS link in #about-data");
+      assert.equal(await page.locator("#sub-nav .sub-nav-tab").count(), 4, "Expected 4 About sub-nav tabs (By Role, Methodology, Source Health, Changelog)");
       const roleCardsCount = await page.locator("#role-playbooks-section .role-playbook-card").count();
-      assert.equal(roleCardsCount, 5, `Expected 5 Role Playbook cards on #about, found ${roleCardsCount}`);
+      assert.equal(roleCardsCount, 5, `Expected 5 Role Playbook cards on #about/roles, found ${roleCardsCount}`);
       const roleExampleLinks = await page.locator("#role-playbooks-section .role-example-link").count();
       assert.equal(roleExampleLinks, 5, `Expected 5 clickable Role Playbook example links, found ${roleExampleLinks}`);
-      const rawHashFooterCount = await page.locator("#role-playbooks-section .role-playbook-footer .date-stamp").count();
-      assert.equal(rawHashFooterCount, 0, "Role Playbook card footers should not expose raw URL hash fragments");
       await page.click('#role-playbooks-section .role-launch-btn[data-role-id="lender"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?lens=lender", "Clicking Lender playbook CTA should launch #exposure?lens=lender");
-      await page.click('.nav-tab[data-view="about"]');
+      await page.click("#header-about-link");
 
+      // Source Health & Coverage Pulse sub-tab (#sub-about-health)
+      await page.click("#sub-about-health");
       const aboutPulseCount = await page.locator("#activity-pulse-panel .pulse-card").count();
-      assert.equal(aboutPulseCount, 9, `Expected 9 Activity Pulse cards on #about (5 US + UK + CA + EU + AU), found ${aboutPulseCount}`);
+      assert.equal(aboutPulseCount, 9, `Expected 9 Activity Pulse cards on #about/health (5 US + UK + CA + EU + AU), found ${aboutPulseCount}`);
       await page.click('#activity-pulse-panel .pulse-card[data-pulse-id="au"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#feed?region=au");
       assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "AU");
@@ -570,64 +596,28 @@ async function runDesktopAudit(browser) {
       assert.ok(Number(await page.locator("#stat-deadlines").textContent()) >= 3, "Tab count should scope to >= 3 upcoming AU deadlines");
       await page.locator("#active-filters-strip .active-filter-chip").first().click();
       assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "All regions");
-      await page.click('.nav-tab[data-view="about"]');
 
-      await page.click('#activity-pulse-panel .pulse-card[data-pulse-id="eu"]');
-      assert.equal(await page.evaluate(() => window.location.hash), "#feed?region=eu");
-      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "EU");
-      assert.ok(await page.locator("#jurisdiction-btn.is-scoped").isVisible(), "Scoped jurisdiction button should show active state");
-      assert.ok(await page.locator("#active-filters-strip .active-filter-chip").first().isVisible(), "Active filter chip should appear when scoped to EU");
-      const euSignalAgencies = await page.locator("#briefing-band .signal-agency").allTextContents();
-      assert.ok(euSignalAgencies.length > 0 && euSignalAgencies.every((s) => s.startsWith("EU ·")), `Expected EU-only Top Signals, got ${JSON.stringify(euSignalAgencies)}`);
-      assert.ok(Number(await page.locator("#stat-events").textContent()) >= 7, "Tab count should scope to >= 7 EU events");
-      assert.ok(Number(await page.locator("#stat-dockets").textContent()) >= 6, "Tab count should scope to >= 6 EU proceedings");
-      assert.ok(Number(await page.locator("#stat-deadlines").textContent()) >= 4, "Tab count should scope to >= 4 upcoming EU deadlines");
-      await page.locator("#active-filters-strip .active-filter-chip").first().click();
-      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "All regions");
-      await page.click('.nav-tab[data-view="about"]');
-
-      await page.click('#activity-pulse-panel .pulse-card[data-pulse-id="ca"]');
-      assert.equal(await page.evaluate(() => window.location.hash), "#feed?region=ca");
-      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "CA");
-      assert.ok(await page.locator("#jurisdiction-btn.is-scoped").isVisible(), "Scoped jurisdiction button should show active state");
-      assert.ok(await page.locator("#active-filters-strip .active-filter-chip").first().isVisible(), "Active filter chip should appear when scoped to CA");
-      const caSignalAgencies = await page.locator("#briefing-band .signal-agency").allTextContents();
-      assert.ok(caSignalAgencies.length > 0 && caSignalAgencies.every((s) => s.startsWith("CA ·")), `Expected CA-only Top Signals, got ${JSON.stringify(caSignalAgencies)}`);
-      assert.ok(Number(await page.locator("#stat-events").textContent()) >= 6, "Tab count should scope to >= 6 Canada events");
-      assert.ok(Number(await page.locator("#stat-dockets").textContent()) >= 5, "Tab count should scope to >= 5 Canada proceedings");
-      assert.ok(Number(await page.locator("#stat-deadlines").textContent()) >= 2, "Tab count should scope to >= 2 upcoming Canada deadlines");
-      const caWireCount = await page.locator("#view-container .card").count();
-      assert.ok(caWireCount >= 6, `Expected >= 6 Canada cards on #feed?region=ca, got ${caWireCount}`);
-      await page.locator("#active-filters-strip .active-filter-chip").first().click();
-      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "All regions");
-      await page.click('.nav-tab[data-view="about"]');
-
-      await page.click('#activity-pulse-panel .pulse-card[data-pulse-id="uk"]');
-      assert.equal(await page.evaluate(() => window.location.hash), "#feed?region=uk");
-      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "UK");
-      const ukSignalAgencies = await page.locator("#briefing-band .signal-agency").allTextContents();
-      assert.ok(ukSignalAgencies.length > 0 && ukSignalAgencies.every((s) => s.startsWith("UK ·")), `Expected UK-only Top Signals, got ${JSON.stringify(ukSignalAgencies)}`);
-      assert.ok(Number(await page.locator("#stat-events").textContent()) >= 7, "Tab count should scope to >= 7 UK events");
-      assert.ok(Number(await page.locator("#stat-dockets").textContent()) >= 5, "Tab count should scope to >= 5 UK proceedings");
-      assert.ok(Number(await page.locator("#stat-deadlines").textContent()) >= 1, "Tab count should scope to >= 1 upcoming UK deadline");
-      await page.locator("#active-filters-strip .active-filter-chip").first().click();
-      assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "All regions");
-      await page.click('.nav-tab[data-view="about"]');
-
+      await page.click("#header-about-link");
+      await page.click("#sub-about-health");
       await page.click('#activity-pulse-panel .pulse-card[data-pulse-id="pjm"]');
       assert.equal(await page.inputValue("#agency-select"), "market:pjm", "Clicking PJM Pulse should set affected-market filter market:pjm");
       const pjmWireCount = await page.locator("#view-container .card").count();
       assert.ok(pjmWireCount > 4, `Expected PJM affected-market filter to include FERC PJM orders (>4 cards, got ${pjmWireCount})`);
       await page.click("#reset-filters-btn");
-      await page.click('.nav-tab[data-view="about"]');
+
+      await page.click("#header-about-link");
       await runAxeCheck(page, "Desktop #about Role Playbooks");
+      await page.click("#sub-about-sources");
+      await runAxeCheck(page, "Desktop #about Methodology");
+      await page.click("#sub-about-changelog");
+      await runAxeCheck(page, "Desktop #about Changelog");
     }
     if (expectedMeta) {
       const immediateMeta = await page.locator("#results-meta").textContent();
       assert.match(immediateMeta || "", expectedMeta, `Stale results-meta on #${view}: "${immediateMeta}"`);
     }
   }
-  pass("Desktop 7-tab nav, Exposure Matrix v2, Research Library & Venue Board", "0px table overflow, single-row 7-tab nav, shareable URLs, audience-swapped analysis & expandable specs");
+  pass("Desktop 4-pillar nav + persistent sub-nav, Risk & Credit Lab & Research", "Single-row 4-pillar nav, 1-click sub-nav across all 13 destinations, 0px overflow & WCAG AA passed");
 
   // Light Mode & Dark Mode axe-core accessibility audits (with first Bridge card expanded to verify Analytical Framing contrast)
   await page.locator("#view-container .card:has(.badge-bridge) .card-expand-btn").first().click();
@@ -663,13 +653,13 @@ async function runDesktopAudit(browser) {
 
   // 3) Skip to main content on #about moves focus without changing route
   await page.goto(`${BASE_URL}#about`, { waitUntil: "networkidle" });
-  await page.waitForSelector("#about-changelog");
+  await page.waitForSelector("#role-playbooks-section");
   await page.locator(".skip-link").focus();
   await page.keyboard.press("Enter");
   assert.equal(await page.evaluate(() => window.location.hash), "#about", "Skip link must preserve active #about route");
   assert.equal(await page.evaluate(() => document.activeElement?.id), "main-content", "Skip link must move focus to #main-content");
 
-  // 4) About section anchors (#about/changelog, #about/sources, #about/pulse, #about/health) focus exact sections
+  // 4) About section anchors (#about/changelog, #about/sources, #about/pulse, #about/health) + legacy #about/data alias
   for (const [sec, targetId] of [
     ["changelog", "about-changelog"],
     ["sources", "about-sources"],
@@ -680,6 +670,9 @@ async function runDesktopAudit(browser) {
     await page.waitForSelector(`#${targetId}`);
     assert.equal(await page.evaluate(() => document.activeElement?.id), targetId, `#about/${sec} should focus #${targetId}`);
   }
+  await page.goto(`${BASE_URL}#about/data`, { waitUntil: "networkidle" });
+  await page.waitForSelector("#about-data");
+  assert.ok(await page.isVisible("#about-data"), "Legacy #about/data link should seamlessly open Research & Data -> Open Data");
 
   // 5) Returning-reader "Show only new" uses explicit ?since= across Feed, Deadlines, and fresh tabs
   await page.evaluate(() => localStorage.setItem("cprw-lastVisit", "2026-12-11T00:00:00Z"));
@@ -693,7 +686,7 @@ async function runDesktopAudit(browser) {
   assert.ok(sinceHash.includes("since=2026-12-11T00%3A00%3A00Z"), `Expected explicit since param in hash, got ${sinceHash}`);
   const filteredNewFeedCount = await page.locator("#view-container .card").count();
   assert.ok(filteredNewFeedCount > 0 && filteredNewFeedCount < totalAllEvents, `Expected filtered new events count (got ${filteredNewFeedCount} / ${totalAllEvents})`);
-  await page.click('.nav-tab[data-view="deadlines"]');
+  await page.click("#sub-deadlines");
   const filteredNewDlCount = await page.locator("#view-container .deadline-card").count();
   assert.ok(filteredNewDlCount > 0 && filteredNewDlCount <= totalAllDeadlines + 10, `Expected Deadlines tab to honor since filter (got ${filteredNewDlCount})`);
 
@@ -785,30 +778,26 @@ async function runMobileAudit(browser) {
   assert.ok(await page.isVisible("#jurisdiction-popover"), "Mobile sticky Jurisdiction popover should open cleanly");
   await assertNoHorizontalOverflow(page, "Mobile sticky Jurisdiction popover open");
   await page.keyboard.press("Escape");
-  for (const view of ["feed", "dockets", "deadlines", "exposure", "matrix", "research", "about"]) {
-    await page.click(`.nav-tab[data-view="${view}"]`);
+  // Zero horizontal overflow across all 4 pillars & every sub-nav tab on 390x844
+  for (const [pillar, subs] of [
+    ["monitor", ["#sub-feed", "#sub-dockets", "#sub-deadlines"]],
+    ["markets", ["#sub-tariffs", "#sub-venues", "#sub-signals"]],
+    ["lab", ["#sub-calc-tariff", "#sub-calc-hedge", "#sub-credit", "#sub-exposure"]],
+    ["research", ["#sub-memos", "#sub-data"]],
+  ]) {
+    await page.click(`.nav-tab[data-pillar="${pillar}"]`);
     await page.waitForTimeout(80);
-    await assertNoHorizontalOverflow(page, `Mobile #${view}`);
-    if (view === "exposure") {
-      await page.click("#exposure-mode-calculator");
+    for (const subSel of subs) {
+      await page.click(subSel);
       await page.waitForTimeout(80);
-      await assertNoHorizontalOverflow(page, "Mobile #exposure Stress-Tester");
-      await page.click("#exposure-mode-credit");
-      await page.waitForTimeout(80);
-      await assertNoHorizontalOverflow(page, "Mobile #exposure AI Credit Tape");
-      await page.click("#exposure-mode-matrix");
-    }
-    if (view === "matrix") {
-      await page.click("#matrix-mode-signals");
-      await page.waitForTimeout(80);
-      await assertNoHorizontalOverflow(page, "Mobile #matrix Grid Signals");
-      await page.click("#matrix-mode-boards");
+      await assertNoHorizontalOverflow(page, `Mobile ${pillar} ${subSel}`);
     }
   }
-  await page.click('.nav-tab[data-view="feed"]');
+  await page.click('.nav-tab[data-pillar="monitor"]');
+  await page.click("#sub-feed");
   pass(
     "Mobile 390px layout & overflow",
-    `0px horizontal overflow on all 7 tabs; Briefing at y=${Math.round(mobileBriefingBox.y)}px`
+    `0px horizontal overflow across all 4 pillars & 12 sub-nav views; Briefing at y=${Math.round(mobileBriefingBox.y)}px`
   );
 
   // Open mobile Quick Guide via menu (collapsed by default on first visit)

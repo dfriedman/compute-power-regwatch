@@ -17,7 +17,7 @@ import { downloadDeadlineIcs } from "./ics.js?v=20261214b";
 import { appendWithGlossary } from "./glossary.js?v=20261214l";
 import { renderActivityPulsePanel } from "./briefing.js?v=20261214l";
 import { renderRolePlaybooksSection } from "./roles.js?v=20261214d";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261214m";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261214n";
 import { renderCreditTapeView } from "./credit_tape.js?v=20261214m";
 import { renderMarketSignalsView } from "./signals_ui.js?v=20261214m";
 
@@ -1157,54 +1157,12 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
   const frag = document.createDocumentFragment();
   const activeMode = ["matrix", "calculator", "credit"].includes(opts.mode) ? opts.mode : "matrix";
 
-  // Top 3-mode segmented bar: Regime Matrix | Stress-Tester | AI Credit Tape (SEC EDGAR)
-  const modeBar = el("div", "exposure-mode-bar");
-  const modeGroup = el("div", "segmented-toggle");
-  modeGroup.setAttribute("role", "group");
-  modeGroup.setAttribute("aria-label", "Credit and exposure workspace mode");
-
-  const matBtn = el("button", `segmented-btn${activeMode === "matrix" ? " active" : ""}`, "Regime Matrix");
-  matBtn.type = "button";
-  matBtn.id = "exposure-mode-matrix";
-  matBtn.setAttribute("aria-pressed", activeMode === "matrix" ? "true" : "false");
-
-  const calcBtn = el(
-    "button",
-    `segmented-btn${activeMode === "calculator" ? " active" : ""}`,
-    "Tariff & Credit Stress-Tester"
-  );
-  calcBtn.type = "button";
-  calcBtn.id = "exposure-mode-calculator";
-  calcBtn.setAttribute("aria-pressed", activeMode === "calculator" ? "true" : "false");
-
-  const creditBtn = el(
-    "button",
-    `segmented-btn${activeMode === "credit" ? " active" : ""}`,
-    "AI Credit Tape (SEC EDGAR)"
-  );
-  creditBtn.type = "button";
-  creditBtn.id = "exposure-mode-credit";
-  creditBtn.setAttribute("aria-pressed", activeMode === "credit" ? "true" : "false");
-
-  matBtn.addEventListener("click", () => {
-    if (activeMode !== "matrix" && typeof opts.onModeChange === "function") opts.onModeChange("matrix");
-  });
-  calcBtn.addEventListener("click", () => {
-    if (activeMode !== "calculator" && typeof opts.onModeChange === "function") opts.onModeChange("calculator");
-  });
-  creditBtn.addEventListener("click", () => {
-    if (activeMode !== "credit" && typeof opts.onModeChange === "function") opts.onModeChange("credit");
-  });
-
-  modeGroup.append(matBtn, calcBtn, creditBtn);
-  modeBar.append(modeGroup);
-  frag.appendChild(modeBar);
-
   if (activeMode === "calculator") {
     frag.appendChild(
       renderStressTesterView(docketsById, {
         initialInputs: opts.calcParams || {},
         onParamsChange: opts.onCalcParamsChange,
+        onSubChange: opts.onCalcSubChange,
       })
     );
     return frag;
@@ -1704,33 +1662,7 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
 export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
   const frag = document.createDocumentFragment();
   const selectedRegions = Array.isArray(opts.selectedRegions) ? opts.selectedRegions : [];
-  const activeMode = opts.mode === "signals" ? "signals" : "boards";
-
-  // Top 2-mode segmented bar: Venues & Tariffs | Grid Signals & 12-Hub Siting Scorecard
-  const modeBar = el("div", "exposure-mode-bar");
-  const modeGroup = el("div", "segmented-toggle");
-  modeGroup.setAttribute("role", "group");
-  modeGroup.setAttribute("aria-label", "Markets and tariffs workspace mode");
-
-  const boardsBtn = el("button", `segmented-btn${activeMode === "boards" ? " active" : ""}`, "Venues & Tariffs");
-  boardsBtn.type = "button";
-  boardsBtn.id = "matrix-mode-boards";
-  boardsBtn.setAttribute("aria-pressed", activeMode === "boards" ? "true" : "false");
-
-  const sigBtn = el("button", `segmented-btn${activeMode === "signals" ? " active" : ""}`, "Grid Signals & Siting Scorecard");
-  sigBtn.type = "button";
-  sigBtn.id = "matrix-mode-signals";
-  sigBtn.setAttribute("aria-pressed", activeMode === "signals" ? "true" : "false");
-
-  boardsBtn.addEventListener("click", () => {
-    if (activeMode !== "boards" && typeof opts.onModeChange === "function") opts.onModeChange("boards");
-  });
-  sigBtn.addEventListener("click", () => {
-    if (activeMode !== "signals" && typeof opts.onModeChange === "function") opts.onModeChange("signals");
-  });
-  modeGroup.append(boardsBtn, sigBtn);
-  modeBar.append(modeGroup);
-  frag.appendChild(modeBar);
+  const activeMode = ["tariffs", "venues", "signals"].includes(opts.mode) ? opts.mode : "tariffs";
 
   if (activeMode === "signals") {
     frag.appendChild(renderMarketSignalsView(opts.marketSignals || {}, docketsById, { selectedRegions }));
@@ -1741,7 +1673,8 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
     ? `Reviewed ${matrixData.lastManualReview}`
     : `Auto-compiled ${matrixData.autoCompiledAt || "recently"}`;
 
-  // Board 1: Compact 5-column Compute Derivatives Venue & Framework Board with Expandable Rows
+  if (activeMode === "venues") {
+    // Board 1: Compact 5-column Compute Derivatives Venue & Framework Board with Expandable Rows
   const cSec = el("section", "matrix-section");
   cSec.id = "venue-board-section";
   cSec.appendChild(el("h2", "section-heading", "Compute Derivatives Venue & Regulatory Status Board"));
@@ -1976,6 +1909,8 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
   cWrap.appendChild(cTable);
   cSec.appendChild(cWrap);
   frag.appendChild(cSec);
+  return frag;
+  }
 
   // Board 2: Compact Power Tariffs Board with Expandable Detail Drawers
   const pSec = el("section", "matrix-section");
@@ -2306,150 +2241,20 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
  * View 5: About, Methodology, Source Health (from status.json), Data & API, and Public Changelog
  * R0-8: Bio card hidden until Dave supplies text (zero public TODO strings).
  */
-export function renderAboutView(
-  statusData,
-  changelogEntries,
-  { onOpenGuide, onStartTour, onOpenGlossary, events, filters, onApplyMarketFilter, onLaunchRole } = {}
-) {
+/**
+ * Open Data, Python (pandas) & Excel Access Panel (hosted under Research & Data -> #research?sub=data, aliased from #about/data).
+ */
+export function renderOpenDataView() {
   const frag = document.createDocumentFragment();
-  frag.appendChild(el("h2", "sr-only", "About, Role Playbooks, Methodology, Source Health, and Changelog"));
-
-  // Compact in-page jump bar so all 5 About sections are 1 click away without scrolling 3,000px
-  const jumpNav = el("nav", "about-jump-bar");
-  jumpNav.setAttribute("aria-label", "About page sections");
-  jumpNav.appendChild(el("span", "about-jump-label", "Jump to:"));
-  for (const [href, label] of [
-    ["#about/roles", "Role Playbooks"],
-    ["#about/sources", "Methodology & Labels"],
-    ["#about/data", "Open Data & Python"],
-    ["#about/pulse", "Coverage Pulse"],
-    ["#about/health", "Source Health"],
-    ["#about/changelog", "Changelog"],
-  ]) {
-    const a = el("a", "about-jump-link", label);
-    a.href = href;
-    jumpNav.appendChild(a);
-  }
-  frag.appendChild(jumpNav);
-
-  // Role Playbooks Grid (directly linkable via #about/roles)
-  frag.appendChild(renderRolePlaybooksSection(onLaunchRole));
-
-  const grid = el("div", "about-grid");
-
-  // Sources & Grounding
-  const methCard = el("section", "about-card");
-  methCard.appendChild(el("h3", "", "Sources, Cadence & Grounding Rules"));
-  methCard.appendChild(
-    el(
-      "p",
-      "",
-      "Scope: United States (federal & state, including BIS semiconductor/AI export controls), United Kingdom, Canada (Alberta, Ontario, Québec & British Columbia), European Union (EU-wide, Ireland, Netherlands & Germany), and Australia (NEM / AEMC, AEMO, NSW Energy & ASIC) regulatory filings. An automated GitHub Actions pipeline polls official US APIs (Federal Register for CFTC, FERC, DOE, and BIS; Regulations.gov), CFTC DCM Product Filings and CFTC RSS feeds, PJM Inside Lines, ERCOT News Releases, PUCT News Releases, ISO Newswire, official UK sources (GOV.UK Search API for DSIT & DESNZ, FCA News & Publications RSS), official Canadian sources (BC Gov News RSS alongside curated AESO, IESO, Ontario Energy, Hydro-Québec & BC Hydro filings), official EU feeds (European Commission DG Energy RSS & ESMA News RSS alongside curated CRU, ACM, EnEfG & BNetzA filings), official Australian feeds (AEMC News RSS alongside curated AEMO, NSW Energy & ASIC filings), and secondary energy-trade RSS / news feeds daily at 12:00 UTC (7:00 AM EST / 12:00 PM GMT / 1:00 PM CET / 11:00 PM AEDT). Automated summaries are drafted by Google Gemini from the collected source text (an official filing, extracted Federal Register, GOV.UK, EU, Australian, or provincial passage, RSS excerpt, or headline—not always the full linked article); always verify against the primary filing for legal or trading decisions."
-    )
-  );
-  methCard.appendChild(
-    el(
-      "p",
-      "",
-      "Grounding rule: URLs, titles, and published dates come strictly from collectors—never generated by Gemini. Deadline dates extracted by the LLM are capped at 'estimated' and discarded unless the exact calendar date appears verbatim in the source text."
-    )
-  );
-  const subP = el("p");
-  subP.appendChild(document.createTextNode("More analysis: "));
-  subP.appendChild(safeExternalLink("https://davefriedman.substack.com", "Buy the Rumor; Sell the News ↗"));
-  subP.appendChild(document.createTextNode(" · Contact: "));
-  const mailLink = el("a", "", "dave@davefriedman.co");
-  mailLink.href = "mailto:dave@davefriedman.co";
-  subP.appendChild(mailLink);
-  subP.appendChild(document.createTextNode(" · "));
-  const tipLink = el("a", "", "Tip / Suggest a filing ↗");
-  tipLink.href =
-    "mailto:dave@davefriedman.co?subject=RegWatch%20Tip%3A%20Filing%20or%20Docket%20Suggestion&body=Docket%20or%20Agency%3A%0ALink%20to%20primary%20filing%3A%0AWhy%20it%20matters%3A";
-  subP.appendChild(tipLink);
-  methCard.appendChild(subP);
-
-  if (typeof onOpenGuide === "function" || typeof onStartTour === "function" || typeof onOpenGlossary === "function") {
-    const guideRow = el("div", "about-guide-actions");
-    if (typeof onOpenGuide === "function") {
-      const openBtn = el("button", "btn btn-outline btn-sm", "Open Quick Guide");
-      openBtn.type = "button";
-      openBtn.addEventListener("click", () => onOpenGuide());
-      guideRow.appendChild(openBtn);
-    }
-    if (typeof onStartTour === "function") {
-      const tourBtn = el("button", "btn btn-primary btn-sm", "Take 60-sec tour");
-      tourBtn.type = "button";
-      tourBtn.addEventListener("click", () => onStartTour(tourBtn));
-      guideRow.appendChild(tourBtn);
-    }
-    if (typeof onOpenGlossary === "function") {
-      const glossBtn = el("button", "btn btn-outline btn-sm", "Acronym Glossary");
-      glossBtn.type = "button";
-      glossBtn.addEventListener("click", () => onOpenGlossary(glossBtn));
-      guideRow.appendChild(glossBtn);
-    }
-    methCard.appendChild(guideRow);
-  }
-
-  grid.appendChild(methCard);
-
-  // Source & Provenance Labels
-  const provCard = el("section", "about-card");
-  provCard.id = "about-sources";
-  provCard.setAttribute("tabindex", "-1");
-  provCard.appendChild(el("h3", "", "Source Provenance & Impact Rubric"));
-  const ul = el("ul", "takeaways-list");
-  const p1 = el("li");
-  p1.appendChild(el("span", "badge badge-primary-doc", "Primary filing"));
-  p1.appendChild(
-    document.createTextNode(" — Links directly to an official regulator, Federal Register, or exchange document (included in 'Primary only').")
-  );
-  const p2 = el("li");
-  p2.appendChild(el("span", "badge badge-portal-pending", "Official portal · doc pending"));
-  p2.appendChild(
-    document.createTextNode(" — Links to an official agency portal while a direct document URL is pending (excluded from 'Primary only').")
-  );
-  const p3 = el("li");
-  p3.appendChild(el("span", "badge badge-secondary", "Secondary coverage"));
-  p3.appendChild(
-    document.createTextNode(" — Law-firm alert or energy/finance trade press rather than an official agency or exchange filing.")
-  );
-  ul.append(p1, p2, p3);
-  provCard.appendChild(ul);
-
-  const rubricHead = el("p", "");
-  rubricHead.style.marginTop = "0.75rem";
-  rubricHead.appendChild(el("strong", "", "Evidence depth (shown separately from publisher): "));
-  rubricHead.appendChild(
-    document.createTextNode(
-      "Full document = summarized from the full primary filing or codified rule text (describes input scope, not human verification); Extracted passage = parsed from a Federal Register filing block, abstract, or official filing table; RSS excerpt = summarized from a feed description snippet; Headline only = captured from headline/metadata only (secondary RSS/headline entries cannot auto-publish Cross-Market Bridge claims); Depth unrecorded = earlier entry recorded before depth tagging was added."
-    )
-  );
-  provCard.appendChild(rubricHead);
-
-  const impactHead = el("p", "");
-  impactHead.style.marginTop = "0.55rem";
-  impactHead.appendChild(el("strong", "", "Impact levels: "));
-  impactHead.appendChild(
-    document.createTextNode(
-      "High = binding orders, major tariff/rate-class approvals, new reliability standards, capacity auction results, major connection-fee consultations, or active derivatives product reviews; Medium = open inquiries, model-tariff or siting guidance, stakeholder filings, or exchange notices; Low = procedural orders, early policy statements, or background milestones."
-    )
-  );
-  provCard.appendChild(impactHead);
-  grid.appendChild(provCard);
-
-  frag.appendChild(grid);
-
-  // Dedicated Open Data, Python & Excel Access Panel (#about/data)
   const dataSec = el("section", "matrix-section open-data-panel");
   dataSec.id = "about-data";
   dataSec.setAttribute("tabindex", "-1");
-  dataSec.appendChild(el("h3", "section-heading", "Open Data, Python (pandas) & Excel Access"));
+  dataSec.appendChild(el("h2", "section-heading", "Open Data, Python (pandas) & Excel Access"));
   dataSec.appendChild(
     el(
       "p",
       "matrix-intro",
-      "Every underlying dataset, tariff matrix, RSS feed, and .ics calendar is served directly as static JSON/XML over HTTPS with zero authentication or rate limits — updated daily at 12:00 UTC. Export filtered Excel-ready CSVs directly from Regulatory Feed (Get updates), Exposure Matrix, Venues & Tariffs, or the Tariff Stress-Tester."
+      "Every underlying dataset, tariff matrix, SEC credit tape, RSS feed, and .ics calendar is served as static JSON/XML over HTTPS with zero authentication or rate limits — updated daily at 12:00 UTC."
     )
   );
 
@@ -2457,7 +2262,7 @@ export function renderAboutView(
 
   // Left: Direct Endpoints + Schema Table
   const endpointsCard = el("div", "about-card");
-  endpointsCard.appendChild(el("h4", "open-data-subhead", "Direct JSON, RSS & Calendar Endpoints"));
+  endpointsCard.appendChild(el("h3", "open-data-subhead", "Direct JSON, RSS & Calendar Endpoints"));
   const links = el("div", "card-links");
   for (const [href, label] of [
     ["data/dockets.json", "dockets.json"],
@@ -2511,18 +2316,18 @@ export function renderAboutView(
   // Right: Copy-paste Python (pandas) Quickstart
   const pyCard = el("div", "about-card");
   const pyHead = el("div", "open-data-py-head");
-  pyHead.appendChild(el("h4", "open-data-subhead", "Python (pandas) Quickstart"));
+  pyHead.appendChild(el("h3", "open-data-subhead", "Python (pandas) Quickstart"));
   const pySnippet = [
     "import pandas as pd, requests",
     "",
     'BASE = "https://dfriedman.github.io/compute-power-regwatch/data"',
     'events = pd.DataFrame(requests.get(f"{BASE}/events.json").json()["events"])',
-    'deadlines = pd.DataFrame(requests.get(f"{BASE}/deadlines.json").json()["deadlines"])',
+    'deals = pd.DataFrame(requests.get(f"{BASE}/credit_deals.json").json()["deals"])',
     'matrix = requests.get(f"{BASE}/matrix.json").json()',
     'tariffs = pd.DataFrame(matrix["powerTariffsMatrix"])',
     "",
-    '# Example: upcoming US & UK hard deadlines',
-    'print(deadlines.query("status == \'upcoming\' and dateCertainty == \'hard\'")[["date", "region", "agency", "title"]])',
+    '# Example: verified SEC EDGAR AI credit deals by collateral type',
+    'print(deals.groupby("collateralType")["amountUsdM"].agg(["count", "sum"]))',
   ].join("\n");
 
   const copyPyBtn = el("button", "btn btn-outline btn-sm", "Copy Python snippet");
@@ -2556,61 +2361,191 @@ export function renderAboutView(
   dataGrid.append(endpointsCard, pyCard);
   dataSec.appendChild(dataGrid);
   frag.appendChild(dataSec);
+  return frag;
+}
 
-  // Coverage Distribution / Activity Pulse (moved from homepage to About to keep Feed tight)
-  if (Array.isArray(events) && events.length) {
-    const pulseWrap = el("div", "about-pulse-wrap");
-    const pulsePanel = renderActivityPulsePanel(events, filters, onApplyMarketFilter);
-    pulsePanel.setAttribute("tabindex", "-1");
-    pulseWrap.appendChild(pulsePanel);
-    frag.appendChild(pulseWrap);
+/**
+ * Utility About View (tabbed via #sub-nav: By Role | Methodology & Labels | Source Health & Pulse | Changelog).
+ */
+export function renderAboutView(
+  statusData,
+  changelogEntries,
+  { activeTab = "roles", onOpenGuide, onStartTour, onOpenGlossary, events, filters, onApplyMarketFilter, onLaunchRole } = {}
+) {
+  const frag = document.createDocumentFragment();
+  const tab = ["roles", "sources", "health", "changelog"].includes(activeTab) ? activeTab : "roles";
+  frag.appendChild(el("h2", "sr-only", "About Compute & Power RegWatch"));
+
+  if (tab === "roles") {
+    frag.appendChild(renderRolePlaybooksSection(onLaunchRole));
+    return frag;
   }
 
-  // Source Health Table (read from status.json per R0-1)
-  const healthSec = el("section", "matrix-section");
-  healthSec.id = "about-health";
-  healthSec.setAttribute("tabindex", "-1");
-  healthSec.appendChild(el("h3", "section-heading", "Collector Source Health"));
-  const health = (statusData && statusData.collectorHealth) || {};
-  const healthKeys = Object.keys(health);
-  if (!healthKeys.length) {
-    healthSec.appendChild(
-      el("p", "matrix-intro", "No live automated pipeline run has been recorded yet. Collector status will populate after the first GitHub Actions run.")
+  if (tab === "sources") {
+    const grid = el("div", "about-grid");
+
+    // Sources & Grounding
+    const methCard = el("section", "about-card");
+    methCard.appendChild(el("h3", "", "Sources, Cadence & Grounding Rules"));
+    methCard.appendChild(
+      el(
+        "p",
+        "",
+        "Scope: US (federal, state PUCs, BIS export controls, SEC EDGAR across 12 public AI-infra issuers), UK, Canada (AB, ON, QC, BC), EU (EC, ESMA, IE, NL, DE), and Australia (AEMC, AEMO, NSW Energy, ASIC). An automated GitHub Actions pipeline polls official APIs and RSS feeds daily at 12:00 UTC."
+      )
     );
-  } else {
-    const hWrap = el("div", "table-wrap");
-    const hTable = el("table", "matrix-table");
-    const hHead = el("thead");
-    const hHr = el("tr");
-    for (const h of ["Collector", "Status", "Last Success (UTC)", "Items Last Run", "Detail"]) {
-      hHr.appendChild(el("th", "", h));
-    }
-    hHead.appendChild(hHr);
-    hTable.appendChild(hHead);
-    const hBody = el("tbody");
-    for (const key of healthKeys) {
-      const info = health[key] || {};
-      const tr = el("tr");
-      const td1 = el("td", "docket-number", key);
-      td1.dataset.label = "Collector";
-      const td2 = el("td", "", info.status || "unknown");
-      td2.dataset.label = "Status";
-      const td3 = el("td", "date-stamp", formatUtcStamp(info.lastSuccess));
-      td3.dataset.label = "Last Success";
-      const td4 = el("td", "date-stamp", String(info.itemsLastRun ?? 0));
-      td4.dataset.label = "Items Last Run";
-      const td5 = el("td", "", info.lastError || "");
-      td5.dataset.label = "Detail";
-      tr.append(td1, td2, td3, td4, td5);
-      hBody.appendChild(tr);
-    }
-    hTable.appendChild(hBody);
-    hWrap.appendChild(hTable);
-    healthSec.appendChild(hWrap);
-  }
-  frag.appendChild(healthSec);
+    methCard.appendChild(
+      el(
+        "p",
+        "",
+        "Grounding rule: URLs, titles, and published dates come strictly from collectors—never generated by Gemini. Automated summaries are drafted from collected source passages; always verify against the primary filing for legal or trading decisions. Deadline dates extracted by the LLM are capped at 'estimated' unless the exact calendar date appears verbatim in the source text."
+      )
+    );
+    const subP = el("p");
+    subP.appendChild(document.createTextNode("More analysis: "));
+    subP.appendChild(safeExternalLink("https://davefriedman.substack.com", "Buy the Rumor; Sell the News ↗"));
+    subP.appendChild(document.createTextNode(" · Contact: "));
+    const mailLink = el("a", "", "dave@davefriedman.co");
+    mailLink.href = "mailto:dave@davefriedman.co";
+    subP.appendChild(mailLink);
+    subP.appendChild(document.createTextNode(" · "));
+    const tipLink = el("a", "", "Tip / Suggest a filing ↗");
+    tipLink.href =
+      "mailto:dave@davefriedman.co?subject=RegWatch%20Tip%3A%20Filing%20or%20Docket%20Suggestion&body=Docket%20or%20Agency%3A%0ALink%20to%20primary%20filing%3A%0AWhy%20it%20matters%3A";
+    subP.appendChild(tipLink);
+    methCard.appendChild(subP);
 
-  // Corrections Policy & Public Changelog
+    if (typeof onOpenGuide === "function" || typeof onStartTour === "function" || typeof onOpenGlossary === "function") {
+      const guideRow = el("div", "about-guide-actions");
+      if (typeof onOpenGuide === "function") {
+        const openBtn = el("button", "btn btn-outline btn-sm", "Open Quick Guide");
+        openBtn.type = "button";
+        openBtn.addEventListener("click", () => onOpenGuide());
+        guideRow.appendChild(openBtn);
+      }
+      if (typeof onStartTour === "function") {
+        const tourBtn = el("button", "btn btn-primary btn-sm", "Take 60-sec tour");
+        tourBtn.type = "button";
+        tourBtn.addEventListener("click", () => onStartTour(tourBtn));
+        guideRow.appendChild(tourBtn);
+      }
+      if (typeof onOpenGlossary === "function") {
+        const glossBtn = el("button", "btn btn-outline btn-sm", "Acronym Glossary");
+        glossBtn.type = "button";
+        glossBtn.addEventListener("click", () => onOpenGlossary(glossBtn));
+        guideRow.appendChild(glossBtn);
+      }
+      methCard.appendChild(guideRow);
+    }
+
+    grid.appendChild(methCard);
+
+    // Source & Provenance Labels
+    const provCard = el("section", "about-card");
+    provCard.id = "about-sources";
+    provCard.setAttribute("tabindex", "-1");
+    provCard.appendChild(el("h3", "", "Source Provenance & Impact Rubric"));
+    const ul = el("ul", "takeaways-list");
+    const p1 = el("li");
+    p1.appendChild(el("span", "badge badge-primary-doc", "Primary"));
+    p1.appendChild(
+      document.createTextNode(" — Links directly to an official regulator, Federal Register, SEC EDGAR, or exchange document (included in 'Primary only').")
+    );
+    const p2 = el("li");
+    p2.appendChild(el("span", "badge badge-portal-pending", "Official portal"));
+    p2.appendChild(
+      document.createTextNode(" — Links to an official agency portal while a direct document URL is pending (excluded from 'Primary only').")
+    );
+    const p3 = el("li");
+    p3.appendChild(el("span", "badge badge-secondary", "Secondary"));
+    p3.appendChild(
+      document.createTextNode(" — Law-firm alert or energy/finance trade press rather than an official agency or exchange filing.")
+    );
+    ul.append(p1, p2, p3);
+    provCard.appendChild(ul);
+
+    const rubricHead = el("p", "");
+    rubricHead.style.marginTop = "0.75rem";
+    rubricHead.appendChild(el("strong", "", "Evidence depth: "));
+    rubricHead.appendChild(
+      document.createTextNode(
+        "Full text = summarized from the full primary filing; Extracted passage = parsed from an official notice block or filing table; RSS excerpt = feed description snippet; Headline only = captured from headline/metadata only (secondary headline entries cannot auto-publish Cross-Market Bridge claims)."
+      )
+    );
+    provCard.appendChild(rubricHead);
+
+    const impactHead = el("p", "");
+    impactHead.style.marginTop = "0.55rem";
+    impactHead.appendChild(el("strong", "", "Impact levels: "));
+    impactHead.appendChild(
+      document.createTextNode(
+        "High = binding orders, major tariff/rate-class approvals, new reliability standards, capacity auction results, major connection-fee consultations, or active derivatives product reviews; Medium = open inquiries, siting guidance, or exchange notices; Low = procedural orders or background milestones."
+      )
+    );
+    provCard.appendChild(impactHead);
+    grid.appendChild(provCard);
+
+    frag.appendChild(grid);
+    return frag;
+  }
+
+  if (tab === "health") {
+    // Coverage Distribution / Activity Pulse
+    if (Array.isArray(events) && events.length) {
+      const pulseWrap = el("div", "about-pulse-wrap");
+      const pulsePanel = renderActivityPulsePanel(events, filters, onApplyMarketFilter);
+      pulsePanel.setAttribute("tabindex", "-1");
+      pulseWrap.appendChild(pulsePanel);
+      frag.appendChild(pulseWrap);
+    }
+
+    // Source Health Table (read from status.json per R0-1)
+    const healthSec = el("section", "matrix-section");
+    healthSec.id = "about-health";
+    healthSec.setAttribute("tabindex", "-1");
+    healthSec.appendChild(el("h3", "section-heading", "Collector Source Health"));
+    const health = (statusData && statusData.collectorHealth) || {};
+    const healthKeys = Object.keys(health);
+    if (!healthKeys.length) {
+      healthSec.appendChild(
+        el("p", "matrix-intro", "No live automated pipeline run has been recorded yet. Collector status will populate after the first GitHub Actions run.")
+      );
+    } else {
+      const hWrap = el("div", "table-wrap");
+      const hTable = el("table", "matrix-table");
+      const hHead = el("thead");
+      const hHr = el("tr");
+      for (const h of ["Collector", "Status", "Last Success (UTC)", "Items Last Run", "Detail"]) {
+        hHr.appendChild(el("th", "", h));
+      }
+      hHead.appendChild(hHr);
+      hTable.appendChild(hHead);
+      const hBody = el("tbody");
+      for (const key of healthKeys) {
+        const info = health[key] || {};
+        const tr = el("tr");
+        const td1 = el("td", "docket-number", key);
+        td1.dataset.label = "Collector";
+        const td2 = el("td", "", info.status || "unknown");
+        td2.dataset.label = "Status";
+        const td3 = el("td", "date-stamp", formatUtcStamp(info.lastSuccess));
+        td3.dataset.label = "Last Success";
+        const td4 = el("td", "date-stamp", String(info.itemsLastRun ?? 0));
+        td4.dataset.label = "Items Last Run";
+        const td5 = el("td", "", info.lastError || "");
+        td5.dataset.label = "Detail";
+        tr.append(td1, td2, td3, td4, td5);
+        hBody.appendChild(tr);
+      }
+      hTable.appendChild(hBody);
+      hWrap.appendChild(hTable);
+      healthSec.appendChild(hWrap);
+    }
+    frag.appendChild(healthSec);
+    return frag;
+  }
+
+  // tab === "changelog": Corrections Policy & Public Changelog
   const clSec = el("section", "matrix-section");
   clSec.id = "about-changelog";
   clSec.setAttribute("tabindex", "-1");
