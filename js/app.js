@@ -1640,6 +1640,16 @@ function wireControls() {
     });
   }
 
+  document.getElementById("header-about-link")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    clearFocusRecord();
+    state.view = "about";
+    state.aboutTab = "roles";
+    state.page = 1;
+    writeFiltersToHash();
+    render();
+  });
+
   document.getElementById("help-tour-btn")?.addEventListener("click", () => {
     closeAllPopovers(false);
     onboardingController?.startTour(document.getElementById("help-menu-btn"));
