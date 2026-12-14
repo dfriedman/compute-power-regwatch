@@ -4337,3 +4337,197 @@ table.matrix-table.venue-table {
   font-size: 0.84rem;
   color: var(--text);
 }
+
+/* ============================================================
+   Milestone 5: DSCR & GPU Futures Hedge Simulator + SVG Charts
+   ============================================================ */
+
+.hedge-sim-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.2rem;
+  margin-bottom: 1.4rem;
+  box-shadow: var(--shadow);
+}
+
+.hedge-shock-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  margin-bottom: 0.55rem;
+}
+
+.hedge-shock-desc {
+  margin: 0 0 0.85rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.hedge-inputs-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.8rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.hedge-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 0.9rem;
+}
+
+.chart-card,
+.hedge-liq-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.85rem 0.95rem;
+  min-width: 0;
+}
+
+.chart-card-title {
+  margin: 0 0 0.5rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.rw-svg-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.chart-grid-line {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.chart-zero-line {
+  stroke: var(--border-strong);
+  stroke-width: 1.2;
+}
+
+.chart-ref-line {
+  stroke: #b45309;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+[data-theme="dark"] .chart-ref-line {
+  stroke: #fbbf24;
+}
+
+.chart-ref-text {
+  fill: #92400e;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-family: var(--font-sans);
+}
+
+[data-theme="dark"] .chart-ref-text {
+  fill: #fcd34d;
+}
+
+.chart-axis-text {
+  fill: var(--text-muted);
+  font-size: 11px;
+  font-family: var(--font-sans);
+}
+
+.chart-sub-text {
+  fill: var(--text-soft);
+  font-size: 10px;
+  font-family: var(--font-sans);
+}
+
+.chart-val-text {
+  fill: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+.chart-track-bg {
+  fill: var(--surface-alt);
+}
+
+.chart-bar-accent {
+  fill: var(--accent);
+}
+
+.chart-bar-good {
+  fill: #15803d;
+}
+
+[data-theme="dark"] .chart-bar-good {
+  fill: #4ade80;
+}
+
+.chart-bar-alert,
+.chart-bar-neg {
+  fill: #b91c1c;
+}
+
+[data-theme="dark"] .chart-bar-alert,
+[data-theme="dark"] .chart-bar-neg {
+  fill: #f87171;
+}
+
+.chart-bar-muted {
+  fill: var(--border-strong);
+}
+
+.chart-line-good {
+  stroke: #15803d;
+  stroke-width: 2.4;
+}
+
+.chart-dot-good {
+  fill: #15803d;
+}
+
+[data-theme="dark"] .chart-line-good {
+  stroke: #4ade80;
+}
+
+[data-theme="dark"] .chart-dot-good {
+  fill: #4ade80;
+}
+
+.chart-line-alert {
+  stroke: #b91c1c;
+  stroke-width: 2.4;
+}
+
+.chart-dot-alert {
+  fill: #b91c1c;
+}
+
+[data-theme="dark"] .chart-line-alert {
+  stroke: #f87171;
+}
+
+[data-theme="dark"] .chart-dot-alert {
+  fill: #f87171;
+}
+
+@media (max-width: 900px) {
+  .hedge-inputs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hedge-charts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 580px) {
+  .hedge-inputs-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

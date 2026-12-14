@@ -16,7 +16,7 @@ import {
   renderLoadError,
   renderMatrixView,
   renderSkeletons,
-} from "./render.js?v=20261214g";
+} from "./render.js?v=20261214h";
 import { renderBriefingBand } from "./briefing.js?v=20261214e";
 import { initOnboarding } from "./tour.js?v=20261213f";
 import { initGlossary } from "./glossary.js?v=20261214e";
@@ -221,6 +221,11 @@ function parseHash() {
       if (params.get("ciac")) cp.ercotCiacM = Number(params.get("ciac"));
       if (params.get("sites")) cp.ohioAffiliatedSites = Number(params.get("sites"));
       if (params.get("dccf")) cp.ukDccfRatePct = Number(params.get("dccf"));
+      if (params.get("shock")) cp.shockPreset = params.get("shock");
+      if (params.get("ltv")) cp.debtLtvPct = Number(params.get("ltv"));
+      if (params.get("hr")) cp.hedgeRatioPct = Number(params.get("hr"));
+      if (params.get("spot")) cp.spotGpuHr = Number(params.get("spot"));
+      if (params.get("drate")) cp.debtRatePct = Number(params.get("drate"));
       state.calcParams = cp;
     } else {
       const rawLens = (params.get("lens") || "all").toLowerCase();
@@ -307,6 +312,9 @@ function writeFiltersToHash() {
       if (cp.ercotUpgradesM !== undefined && cp.ercotUpgradesM !== 40) eParams.set("upg", String(cp.ercotUpgradesM));
       if (cp.ohioAffiliatedSites === 2) eParams.set("sites", "2");
       if (cp.ukDccfRatePct !== undefined && cp.ukDccfRatePct !== 5) eParams.set("dccf", String(cp.ukDccfRatePct));
+      if (cp.shockPreset && cp.shockPreset !== "spot_crash") eParams.set("shock", cp.shockPreset);
+      if (cp.debtLtvPct !== undefined && cp.debtLtvPct !== 65) eParams.set("ltv", String(cp.debtLtvPct));
+      if (cp.hedgeRatioPct !== undefined && cp.hedgeRatioPct !== 60) eParams.set("hr", String(cp.hedgeRatioPct));
     } else if (state.exposureMode === "credit") {
       eParams.set("mode", "credit");
     } else {

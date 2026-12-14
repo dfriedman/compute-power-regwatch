@@ -6,11 +6,19 @@
 import {
   DEFAULT_INPUTS,
   GPU_PROFILES,
+  HEDGE_SHOCK_PRESETS,
   JURISDICTION_MODELS,
   computeAllJurisdictionsComparison,
+  computeHedgeSensitivityCurve,
   computeJurisdictionStressTest,
+  computeNeocloudHedgeSimulation,
   normalizeInputs,
-} from "./calculator.js?v=20261214d";
+} from "./calculator.js?v=20261214h";
+import {
+  renderHorizontalBarChart,
+  renderLineChart,
+  renderWaterfallChart,
+} from "./charts.js?v=20261214h";
 import { triggerCsvDownload } from "./csv.js?v=20261214c";
 
 function el(tag, className, text) {
@@ -230,13 +238,15 @@ export function renderStressTesterView(docketsById, opts = {}) {
     gpuH100Btn.setAttribute("aria-pressed", isH100 ? "true" : "false");
   };
   gpuB200Btn.addEventListener("click", () => {
-    inputs = normalizeInputs({ ...inputs, gpuProfile: "b200" });
+    inputs = normalizeInputs({ ...inputs, gpuProfile: "b200", spotGpuHr: GPU_PROFILES.b200.defaultSpotGpuHrUsd });
+    if (hedgeSpotInput) hedgeSpotInput.value = String(inputs.spotGpuHr);
     syncGpuBtns();
     emitChange();
     renderOutputs();
   });
   gpuH100Btn.addEventListener("click", () => {
-    inputs = normalizeInputs({ ...inputs, gpuProfile: "h100" });
+    inputs = normalizeInputs({ ...inputs, gpuProfile: "h100", spotGpuHr: GPU_PROFILES.h100.defaultSpotGpuHrUsd });
+    if (hedgeSpotInput) hedgeSpotInput.value = String(inputs.spotGpuHr);
     syncGpuBtns();
     emitChange();
     renderOutputs();
@@ -298,8 +308,258 @@ export function renderStressTesterView(docketsById, opts = {}) {
   const statusBanner = el("div", "calc-status-banner hidden");
   const kpiGrid = el("div", "calc-kpi-grid");
   const breakdownCard = el("div", "calc-breakdown-card");
+  const hedgeSimSection = el("section", "hedge-sim-section");
+  hedgeSimSection.id = "hedge-simulator-section";
   const compSection = el("div", "calc-comparison-wrap");
-  section.append(statusBanner, kpiGrid, breakdownCard, compSection);
+  section.append(statusBanner, kpiGrid, breakdownCard, hedgeSimSection, compSection);
+
+  // Build persistent controls for Milestone 5: Neocloud DSCR & NYMEX GPU Futures Hedge Simulator
+  hedgeSimSection.appendChild(el("h3", "section-heading", "Neocloud DSCR & NYMEX GPU Futures Hedge Simulator"));
+  hedgeSimSection.appendChild(
+    el(
+      "p",
+      "matrix-intro",
+      "Stress-test GPU-backed project debt service (DSCR), NYMEX 730 GPU-hr linear futures P&L, grid-curtailment quantity mismatch, and variation-margin liquidity calls alongside your selected utility tariff above."
+    )
+  );
+
+  const shockBar = el("div", "hedge-shock-bar");
+  shockBar.setAttribute("role", "group");
+  shockBar.setAttribute("aria-label", "Select market or grid stress scenario");
+  const shockBtns = [];
+  for (const preset of Object.values(HEDGE_SHOCK_PRESETS)) {
+    const sb = el("button", `chip hedge-shock-btn${inputs.shockPreset === preset.id ? " active" : ""}`, preset.label);
+    sb.type = "button";
+    sb.dataset.shockId = preset.id;
+    sb.setAttribute("aria-pressed", inputs.shockPreset === preset.id ? "true" : "false");
+    sb.title = preset.desc;
+    sb.addEventListener("click", () => {
+      inputs = normalizeInputs({ ...inputs, shockPreset: preset.id });
+      syncShockBtns();
+      emitChange();
+      renderHedgeOutputs();
+    });
+    shockBtns.push(sb);
+    shockBar.appendChild(sb);
+  }
+  const syncShockBtns = () => {
+    for (const b of shockBtns) {
+      const on = b.dataset.shockId === inputs.shockPreset;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  };
+  const shockDescEl = el("p", "hedge-shock-desc");
+  hedgeSimSection.append(shockBar, shockDescEl);
+
+  const hedgeInputsGrid = el("div", "hedge-inputs-grid");
+  const makeHedgeNum = (id, label, key, min, max, step) => {
+    const box = el("div", "calc-field");
+    const lbl = el("label", "calc-label", label);
+    lbl.htmlFor = id;
+    const inp = document.createElement("input");
+    inp.id = id;
+    inp.type = "number";
+    inp.className = "calc-num-input";
+    inp.min = String(min);
+    inp.max = String(max);
+    inp.step = String(step);
+    inp.value = String(inputs[key]);
+    inp.addEventListener("input", () => {
+      const v = Number(inp.value);
+      if (!Number.isFinite(v)) return;
+      inputs = normalizeInputs({ ...inputs, [key]: v });
+      emitChange();
+      renderHedgeOutputs();
+    });
+    box.append(lbl, inp);
+    return { box, inp, key };
+  };
+
+  const hedgeLtvCtrl = makeHedgeNum("hedge-ltv-input", "GPU Debt LTV (%)", "debtLtvPct", 0, 85, 5);
+  const hedgeRateCtrl = makeHedgeNum("hedge-rate-input", "Debt Interest Rate (%)", "debtRatePct", 2, 22, 0.5);
+  const hedgeSpotCtrl = makeHedgeNum("hedge-spot-input", "Entry Spot Rate ($/GPU-hr)", "spotGpuHr", 0.5, 15, 0.1);
+  const hedgeSpotInput = hedgeSpotCtrl.inp;
+
+  const hrBox = el("div", "calc-field");
+  const hrHead = el("div", "calc-label-row");
+  const hrLbl = el("label", "calc-label", "NYMEX Futures Hedge Ratio (%)");
+  hrLbl.htmlFor = "hedge-ratio-range";
+  const hrValEl = el("span", "docket-number", `${inputs.hedgeRatioPct}%`);
+  hrHead.append(hrLbl, hrValEl);
+  const hrRange = document.createElement("input");
+  hrRange.id = "hedge-ratio-range";
+  hrRange.type = "range";
+  hrRange.className = "calc-range";
+  hrRange.min = "0";
+  hrRange.max = "100";
+  hrRange.step = "5";
+  hrRange.value = String(inputs.hedgeRatioPct);
+  hrRange.addEventListener("input", () => {
+    inputs = normalizeInputs({ ...inputs, hedgeRatioPct: Number(hrRange.value) });
+    hrValEl.textContent = `${inputs.hedgeRatioPct}%`;
+    emitChange();
+    renderHedgeOutputs();
+  });
+  hrBox.append(hrHead, hrRange);
+
+  hedgeInputsGrid.append(hedgeLtvCtrl.box, hedgeRateCtrl.box, hedgeSpotCtrl.box, hrBox);
+  hedgeSimSection.appendChild(hedgeInputsGrid);
+
+  const hedgeKpiGrid = el("div", "calc-kpi-grid");
+  const hedgeChartsGrid = el("div", "hedge-charts-grid");
+  const hedgeLiqWrap = el("div", "hedge-liq-card");
+  hedgeSimSection.append(hedgeKpiGrid, hedgeChartsGrid, hedgeLiqWrap);
+
+  const renderHedgeOutputs = () => {
+    const sim = computeNeocloudHedgeSimulation(inputs);
+    const curve = computeHedgeSensitivityCurve(inputs);
+
+    shockDescEl.textContent = `${sim.preset.label}: ${sim.preset.desc} (CapEx ${fmtUsdCompact(sim.totalCapexUsd)} · Debt ${fmtUsdCompact(sim.debtPrincipalUsd)} @ ${inputs.debtRatePct}% / ${inputs.debtTermYrs} yrs = ${fmtUsdCompact(sim.annualDebtServiceUsd)}/yr debt service).`;
+
+    hedgeKpiGrid.replaceChildren();
+    const addHKpi = (id, label, val, sub, accent = false) => {
+      const c = el("article", `calc-kpi-card${accent ? " calc-kpi-accent" : ""}`);
+      c.id = id;
+      c.appendChild(el("div", "calc-kpi-label", label));
+      c.appendChild(el("div", "calc-kpi-val", val));
+      c.appendChild(el("div", "calc-kpi-sub", sub));
+      hedgeKpiGrid.appendChild(c);
+    };
+
+    const dscrState =
+      sim.hedgedDscr >= 1.25 ? "Healthy (>=1.25x)" : sim.hedgedDscr >= 1.0 ? "Tight (1.0x–1.25x)" : "Covenant Breach (<1.0x)";
+    addHKpi(
+      "hedge-kpi-dscr",
+      "Hedged vs. Unhedged DSCR",
+      `${sim.hedgedDscr.toFixed(2)}x (vs. ${sim.unhedgedDscr.toFixed(2)}x)`,
+      `${dscrState} · Hedged EBITDA ${fmtUsdCompact(sim.hedgedEbitdaUsd)} vs. ${fmtUsdCompact(sim.annualDebtServiceUsd)} debt service`,
+      sim.hedgedDscr < 1.0
+    );
+    addHKpi(
+      "hedge-kpi-pnl",
+      "Annual NYMEX Futures P&L",
+      `${sim.futuresPnlUsd >= 0 ? "+" : ""}${fmtUsdCompact(sim.futuresPnlUsd)}`,
+      sim.quantityMismatchLossUsd > 0
+        ? `Includes ${fmtUsdCompact(sim.quantityMismatchLossUsd)} excess-short curtailment mismatch loss`
+        : `Entry $${sim.spotEntry.toFixed(2)} → Realized $${sim.realizedSpot.toFixed(2)}/GPU-hr`,
+      sim.futuresPnlUsd < 0
+    );
+    addHKpi(
+      "hedge-kpi-liq",
+      "Peak Liquidity / Margin Call",
+      fmtUsdCompact(sim.peakLiquidityRequiredUsd),
+      `Utility collateral ${fmtUsdCompact(sim.tariff.collateralUsd)} + MAC ${fmtUsdCompact(sim.macShockUsd)} + VM ${fmtUsdCompact(sim.variationMarginCallUsd)}`,
+      sim.peakLiquidityRequiredUsd >= 150_000_000
+    );
+    addHKpi(
+      "hedge-kpi-contracts",
+      "NYMEX Contracts / Month",
+      `${sim.nymexMonthlyContracts.toLocaleString("en-US")} lots`,
+      `730 GPU-hr monthly linear unit (${inputs.hedgeRatioPct}% of ${(sim.expectedAnnualGpuHrs / 1e6).toFixed(1)}M baseline GPU-hrs/yr)`,
+      false
+    );
+
+    // Chart 1: Cash-Flow & DSCR Waterfall SVG
+    hedgeChartsGrid.replaceChildren();
+    const wfCard = el("div", "chart-card");
+    wfCard.appendChild(el("h4", "chart-card-title", `Annual Cash-Flow Waterfall (${sim.preset.label})`));
+    const rev = sim.physicalRevenueUsd;
+    const pnl = sim.futuresPnlUsd;
+    const pwr = -sim.billedPowerUsd;
+    const opx = -(sim.annualOpexUsd + sim.tariff.annualCarryUsd);
+    const s1 = rev;
+    const s2 = s1 + pnl;
+    const s3 = s2 + pwr;
+    const s4 = s3 + opx;
+    wfCard.appendChild(
+      renderWaterfallChart(
+        [
+          { label: "Physical Rev", subLabel: `$${sim.realizedSpot.toFixed(2)}/hr`, start: 0, end: s1, delta: rev, kind: "step" },
+          { label: "Futures P&L", subLabel: `${inputs.hedgeRatioPct}% short`, start: s1, end: s2, delta: pnl, kind: "step" },
+          { label: "Billed Power", subLabel: `${(sim.tariff.minFloorPct * 100).toFixed(0)}% floor`, start: s2, end: s3, delta: pwr, kind: "step" },
+          { label: "OpEx & Carry", subLabel: "Site + LOC", start: s3, end: s4, delta: opx, kind: "step" },
+          { label: "Hedged EBITDA", subLabel: `${sim.hedgedDscr.toFixed(2)}x DSCR`, start: 0, end: s4, delta: s4, kind: "total" },
+        ],
+        {
+          title: `Annual Neocloud Cash-Flow Waterfall under ${sim.preset.label}`,
+          desc: `Physical revenue ${fmtUsdCompact(rev)}, futures P&L ${fmtUsdCompact(pnl)}, power ${fmtUsdCompact(pwr)}, resulting in ${fmtUsdCompact(s4)} EBITDA vs ${fmtUsdCompact(sim.annualDebtServiceUsd)} debt service.`,
+          debtServiceLine: sim.annualDebtServiceUsd,
+        }
+      )
+    );
+
+    // Chart 2: 0% -> 100% Hedge Ratio DSCR Sensitivity Curve
+    const sensCard = el("div", "chart-card");
+    sensCard.appendChild(el("h4", "chart-card-title", "Hedge Ratio Sensitivity: Spot Crash vs. Curtailment Rally"));
+    sensCard.appendChild(
+      renderLineChart(
+        [
+          {
+            label: "Spot Crash (-40%)",
+            values: curve.spotCrashDscr,
+            lineClass: "chart-line-good",
+            dotClass: "chart-dot-good",
+            legendClass: "chart-bar-good",
+          },
+          {
+            label: "Curtailment + Rally",
+            values: curve.curtailmentRallyDscr,
+            lineClass: "chart-line-alert",
+            dotClass: "chart-dot-alert",
+            legendClass: "chart-bar-alert",
+          },
+        ],
+        {
+          title: "DSCR sensitivity across 0% to 100% NYMEX GPU futures hedge ratios",
+          desc: "Shows how increasing short hedge ratio lifts DSCR in a pure spot crash while lowering DSCR if grid curtailment coincides with a spot rally.",
+          xLabels: curve.ratios.map((r) => `${r}%`),
+          xTitle: "NYMEX 730 GPU-hr Futures Short Hedge Ratio",
+          refLine: 1.0,
+          refLabel: "1.0x Debt Service Breakeven",
+        }
+      )
+    );
+    hedgeChartsGrid.append(wfCard, sensCard);
+
+    // Chart 3: Peak Liquidity & Collateral Stress Stack
+    hedgeLiqWrap.replaceChildren();
+    hedgeLiqWrap.appendChild(el("h4", "chart-card-title", `Peak Credit-Support & Margin Liquidity Stack (${sim.tariff.meta.shortName})`));
+    hedgeLiqWrap.appendChild(
+      renderHorizontalBarChart(
+        [
+          {
+            label: "Utility Upfront Collateral",
+            value: sim.tariff.collateralUsd,
+            valueLabel: fmtUsdCompact(sim.tariff.collateralUsd),
+            tone: "accent",
+          },
+          {
+            label: "MAC Downgrade Call",
+            value: sim.macShockUsd,
+            valueLabel: fmtUsdCompact(sim.macShockUsd),
+            tone: sim.macShockUsd > 0 ? "alert" : "muted",
+          },
+          {
+            label: "Futures Variation Margin",
+            value: sim.variationMarginCallUsd,
+            valueLabel: fmtUsdCompact(sim.variationMarginCallUsd),
+            tone: sim.variationMarginCallUsd > 0 ? "alert" : "muted",
+          },
+          {
+            label: "Total Peak Liquidity Line",
+            value: sim.peakLiquidityRequiredUsd,
+            valueLabel: fmtUsdCompact(sim.peakLiquidityRequiredUsd),
+            tone: sim.peakLiquidityRequiredUsd >= 150_000_000 ? "alert" : "good",
+          },
+        ],
+        {
+          title: "Peak liquidity line components combining utility collateral, MAC calls, and futures variation margin",
+          leftPad: 170,
+        }
+      )
+    );
+  };
 
   const renderContextualControls = () => {
     ctxRow.replaceChildren();
@@ -648,6 +908,8 @@ export function renderStressTesterView(docketsById, opts = {}) {
     tbl.appendChild(tbody);
     tWrap.appendChild(tbl);
     compSection.appendChild(tWrap);
+
+    renderHedgeOutputs();
   };
 
   exportBtn.addEventListener("click", () => {
@@ -712,6 +974,12 @@ export function renderStressTesterView(docketsById, opts = {}) {
     mwRange.value = String(inputs.mw);
     syncCreditBtns();
     syncGpuBtns();
+    syncShockBtns();
+    hedgeLtvCtrl.inp.value = String(inputs.debtLtvPct);
+    hedgeRateCtrl.inp.value = String(inputs.debtRatePct);
+    hedgeSpotCtrl.inp.value = String(inputs.spotGpuHr);
+    hrRange.value = String(inputs.hedgeRatioPct);
+    hrValEl.textContent = `${inputs.hedgeRatioPct}%`;
     for (const c of advControls) c.inp.value = String(inputs[c.key]);
     emitChange();
     renderOutputs();

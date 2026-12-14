@@ -13,6 +13,8 @@ export const GPU_PROFILES = {
     label: "H100 SXM Cluster",
     kwPerGpuAllIn: 1.15, // ~0.92 kW IT/GPU incl. host overhead × 1.25 PUE ≈ 1.15 kW/GPU (~870 GPUs/MW)
     pue: 1.25,
+    defaultCapexPerGpuUsd: 30000,
+    defaultSpotGpuHrUsd: 2.2,
     note: "Illustrative ~870 GPUs/MW all-in (1.15 kW/GPU incl. server/network overhead at 1.25 PUE)",
   },
   b200: {
@@ -20,7 +22,44 @@ export const GPU_PROFILES = {
     label: "B200 NVL72 Cluster",
     kwPerGpuAllIn: 1.65, // ~1.38 kW IT/GPU incl. NVLink/rack overhead × 1.20 liquid-cooled PUE ≈ 1.65 kW/GPU (~606 GPUs/MW)
     pue: 1.2,
+    defaultCapexPerGpuUsd: 42000,
+    defaultSpotGpuHrUsd: 3.4,
     note: "Illustrative ~606 GPUs/MW all-in (1.65 kW/GPU incl. NVL72 rack overhead at 1.20 liquid-cooled PUE)",
+  },
+};
+
+export const HEDGE_SHOCK_PRESETS = {
+  base: {
+    id: "base",
+    label: "Base Case",
+    spotShockPct: 0,
+    curtailmentPct: 0,
+    macDowngrade: false,
+    desc: "Normal grid availability, unchanged spot GPU rental benchmark, and baseline credit status.",
+  },
+  spot_crash: {
+    id: "spot_crash",
+    label: "GPU Spot Crash (-40%)",
+    spotShockPct: -40,
+    curtailmentPct: 0,
+    macDowngrade: false,
+    desc: "Spot GPU rental index falls 40% while physical availability holds — tests how short NYMEX 730 GPU-hr futures defend DSCR.",
+  },
+  curtailment_rally: {
+    id: "curtailment_rally",
+    label: "Curtailment + Spot Rally",
+    spotShockPct: 50,
+    curtailmentPct: 30,
+    macDowngrade: false,
+    desc: "Mandatory grid curtailment cuts deliverable GPU-hours by 30% while spot & index rally +50% — isolates excess-short loss and variation margin against fixed power floors.",
+  },
+  mac_downgrade_rally: {
+    id: "mac_downgrade_rally",
+    label: "MAC Downgrade + Rally",
+    spotShockPct: 35,
+    curtailmentPct: 10,
+    macDowngrade: true,
+    desc: "Utility MAC downgrade collateral call (e.g. Dominion +$1.05M/MVA) hits simultaneously with a +35% GPU futures variation-margin call.",
   },
 };
 
@@ -137,6 +176,14 @@ export const DEFAULT_INPUTS = {
   locFeeBpsNonIg: 300, // 3.00% p.a.
   baseUtilPct: 85,
   stressUtilPct: 60,
+  // Milestone 5: Neocloud DSCR & NYMEX GPU Futures Hedge Simulator inputs
+  shockPreset: "spot_crash",
+  debtLtvPct: 65,
+  debtRatePct: 10.0,
+  debtTermYrs: 4,
+  spotGpuHr: 3.4,
+  hedgeRatioPct: 60,
+  nonPowerOpexMwYrUsd: 350000,
 };
 
 function clampNum(val, min, max, fallback) {
@@ -148,11 +195,14 @@ function clampNum(val, min, max, fallback) {
 export function normalizeInputs(raw = {}) {
   const jurValid = JURISDICTION_MODELS.some((j) => j.id === raw.jurisdiction);
   const gpuValid = Object.prototype.hasOwnProperty.call(GPU_PROFILES, raw.gpuProfile);
+  const shockValid = Object.prototype.hasOwnProperty.call(HEDGE_SHOCK_PRESETS, raw.shockPreset);
+  const gpuId = gpuValid ? raw.gpuProfile : DEFAULT_INPUTS.gpuProfile;
+  const defaultSpot = GPU_PROFILES[gpuId].defaultSpotGpuHrUsd;
   return {
     jurisdiction: jurValid ? raw.jurisdiction : DEFAULT_INPUTS.jurisdiction,
     mw: clampNum(raw.mw, 10, 1000, DEFAULT_INPUTS.mw),
     creditProfile: raw.creditProfile === "ig" ? "ig" : "non_ig",
-    gpuProfile: gpuValid ? raw.gpuProfile : DEFAULT_INPUTS.gpuProfile,
+    gpuProfile: gpuId,
     powerRateMwh: clampNum(raw.powerRateMwh, 20, 250, DEFAULT_INPUTS.powerRateMwh),
     powerFactor: clampNum(raw.powerFactor, 0.85, 1.0, DEFAULT_INPUTS.powerFactor),
     ercotUpgradesM: clampNum(raw.ercotUpgradesM, 0, 500, DEFAULT_INPUTS.ercotUpgradesM),
@@ -164,6 +214,13 @@ export function normalizeInputs(raw = {}) {
     locFeeBpsNonIg: clampNum(raw.locFeeBpsNonIg, 0, 1500, DEFAULT_INPUTS.locFeeBpsNonIg),
     baseUtilPct: clampNum(raw.baseUtilPct, 20, 100, DEFAULT_INPUTS.baseUtilPct),
     stressUtilPct: clampNum(raw.stressUtilPct, 15, 95, DEFAULT_INPUTS.stressUtilPct),
+    shockPreset: shockValid ? raw.shockPreset : DEFAULT_INPUTS.shockPreset,
+    debtLtvPct: clampNum(raw.debtLtvPct, 0, 85, DEFAULT_INPUTS.debtLtvPct),
+    debtRatePct: clampNum(raw.debtRatePct, 2, 22, DEFAULT_INPUTS.debtRatePct),
+    debtTermYrs: clampNum(raw.debtTermYrs, 2, 10, DEFAULT_INPUTS.debtTermYrs),
+    spotGpuHr: clampNum(raw.spotGpuHr, 0.5, 15, defaultSpot),
+    hedgeRatioPct: clampNum(raw.hedgeRatioPct, 0, 100, DEFAULT_INPUTS.hedgeRatioPct),
+    nonPowerOpexMwYrUsd: clampNum(raw.nonPowerOpexMwYrUsd, 50000, 2000000, DEFAULT_INPUTS.nonPowerOpexMwYrUsd),
   };
 }
 
@@ -497,4 +554,114 @@ export function computeAllJurisdictionsComparison(rawInputs = {}) {
       jurisdiction: j.id,
     })
   );
+}
+
+/**
+ * Milestone 5: Full Neocloud DSCR & NYMEX 730 GPU-hr Linear Futures Hedge Simulator.
+ * Combines GPU-backed debt service, verified utility tariff take-or-pay floors/collateral,
+ * and short linear GPU futures P&L + variation-margin liquidity calls under market/grid shocks.
+ */
+export function computeNeocloudHedgeSimulation(rawInputs = {}) {
+  const inp = normalizeInputs(rawInputs);
+  const tariff = computeJurisdictionStressTest(inp);
+  const preset = HEDGE_SHOCK_PRESETS[inp.shockPreset] || HEDGE_SHOCK_PRESETS.spot_crash;
+  const hoursPerYear = 8760;
+
+  const capexPerGpuUsd = tariff.gpu.defaultCapexPerGpuUsd || 42000;
+  const totalCapexUsd = tariff.totalGpus * capexPerGpuUsd;
+  const debtPrincipalUsd = totalCapexUsd * (inp.debtLtvPct / 100);
+  const r = inp.debtRatePct / 100;
+  const n = inp.debtTermYrs;
+  const annualDebtServiceUsd =
+    debtPrincipalUsd <= 0
+      ? 0
+      : r <= 0
+        ? debtPrincipalUsd / n
+        : (debtPrincipalUsd * r) / (1 - Math.pow(1 + r, -n));
+
+  const expectedAnnualGpuHrs = tariff.totalGpus * hoursPerYear * (inp.baseUtilPct / 100);
+  const hedgedGpuHours = expectedAnnualGpuHrs * (inp.hedgeRatioPct / 100);
+  // NYMEX Silicon Data GPU Rental Index Futures contract unit = 730 GPU-hours / month
+  const nymexMonthlyContracts = Math.round(hedgedGpuHours / 12 / 730);
+
+  const realizedUtil = (inp.baseUtilPct / 100) * (1 - preset.curtailmentPct / 100);
+  const deliveredGpuHours = tariff.totalGpus * hoursPerYear * realizedUtil;
+  const spotEntry = inp.spotGpuHr;
+  const realizedSpot = spotEntry * (1 + preset.spotShockPct / 100);
+
+  const physicalRevenueUsd = deliveredGpuHours * realizedSpot;
+  // Short linear futures settle on (Entry - Realized Spot) × Hedged GPU-Hours
+  const futuresPnlUsd = hedgedGpuHours * (spotEntry - realizedSpot);
+  const variationMarginCallUsd = Math.max(0, -futuresPnlUsd);
+
+  // Quantity-mismatch loss: excess hedged hours above delivered hours × adverse price move
+  const excessShortHours = Math.max(0, hedgedGpuHours - deliveredGpuHours);
+  const quantityMismatchLossUsd =
+    realizedSpot > spotEntry ? excessShortHours * (realizedSpot - spotEntry) : 0;
+
+  const billedFactor = Math.max(realizedUtil, tariff.minFloorPct);
+  const billedPowerUsd =
+    inp.mw * hoursPerYear * billedFactor * tariff.effectiveRateMwh +
+    tariff.extraAnnualSurchargeUsdAt100 * billedFactor;
+  const annualOpexUsd = inp.mw * inp.nonPowerOpexMwYrUsd;
+
+  const unhedgedEbitdaUsd = physicalRevenueUsd - billedPowerUsd - annualOpexUsd - tariff.annualCarryUsd;
+  const hedgedEbitdaUsd = unhedgedEbitdaUsd + futuresPnlUsd;
+
+  const unhedgedDscr = annualDebtServiceUsd > 0 ? unhedgedEbitdaUsd / annualDebtServiceUsd : 0;
+  const hedgedDscr = annualDebtServiceUsd > 0 ? hedgedEbitdaUsd / annualDebtServiceUsd : 0;
+
+  const macShockUsd =
+    preset.macDowngrade && !tariff.belowThreshold
+      ? tariff.meta.id === "va_dominion"
+        ? Math.max(tariff.downgradeShockUsd, tariff.collateralNonIgUsd - tariff.collateralIgUsd)
+        : tariff.downgradeShockUsd
+      : 0;
+  const peakLiquidityRequiredUsd = tariff.collateralUsd + macShockUsd + variationMarginCallUsd;
+
+  return {
+    inputs: inp,
+    preset,
+    tariff,
+    totalCapexUsd,
+    debtPrincipalUsd,
+    annualDebtServiceUsd,
+    expectedAnnualGpuHrs,
+    deliveredGpuHours,
+    hedgedGpuHours,
+    nymexMonthlyContracts,
+    spotEntry,
+    realizedSpot,
+    realizedUtilPct: realizedUtil * 100,
+    physicalRevenueUsd,
+    futuresPnlUsd,
+    variationMarginCallUsd,
+    excessShortHours,
+    quantityMismatchLossUsd,
+    billedPowerUsd,
+    annualOpexUsd,
+    unhedgedEbitdaUsd,
+    hedgedEbitdaUsd,
+    unhedgedDscr,
+    hedgedDscr,
+    macShockUsd,
+    peakLiquidityRequiredUsd,
+  };
+}
+
+/**
+ * Evaluates Hedged DSCR across 0%, 20%, 40%, 60%, 80%, 100% NYMEX hedge ratios for Spot Crash vs. Curtailment Rally.
+ */
+export function computeHedgeSensitivityCurve(rawInputs = {}) {
+  const ratios = [0, 20, 40, 60, 80, 100];
+  const base = normalizeInputs(rawInputs);
+  return {
+    ratios,
+    spotCrashDscr: ratios.map(
+      (hr) => computeNeocloudHedgeSimulation({ ...base, shockPreset: "spot_crash", hedgeRatioPct: hr }).hedgedDscr
+    ),
+    curtailmentRallyDscr: ratios.map(
+      (hr) => computeNeocloudHedgeSimulation({ ...base, shockPreset: "curtailment_rally", hedgeRatioPct: hr }).hedgedDscr
+    ),
+  };
 }

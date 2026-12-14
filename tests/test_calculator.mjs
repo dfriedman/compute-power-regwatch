@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import {
   computeAepOhioFloorMw,
   computeAllJurisdictionsComparison,
+  computeHedgeSensitivityCurve,
   computeJurisdictionStressTest,
+  computeNeocloudHedgeSimulation,
 } from "../js/calculator.js";
 
 test("Dominion Virginia PUR-2025-00058 collateral & MAC downgrade shock", () => {
@@ -116,4 +118,53 @@ test("UK Ofgem Curate Option 1A DCCF bounds & 6-jurisdiction comparison", () => 
   const all = computeAllJurisdictionsComparison({ mw: 100, creditProfile: "non_ig" });
   assert.equal(all.length, 6);
   assert.ok(all.every((r) => r.gpuStress.total >= r.gpuBase.total));
+});
+
+test("Milestone 5: Neocloud DSCR & NYMEX 730 GPU-hr Futures Hedge Simulator", () => {
+  // Spot crash (-40%): short futures must lift Hedged DSCR above Unhedged DSCR
+  const crash = computeNeocloudHedgeSimulation({
+    jurisdiction: "va_dominion",
+    mw: 100,
+    gpuProfile: "b200",
+    debtLtvPct: 65,
+    debtRatePct: 10,
+    spotGpuHr: 3.4,
+    hedgeRatioPct: 70,
+    shockPreset: "spot_crash",
+  });
+  assert.ok(crash.nymexMonthlyContracts > 30000, `Expected >30k NYMEX 730-hr monthly contracts, got ${crash.nymexMonthlyContracts}`);
+  assert.ok(crash.futuresPnlUsd > 0, "Short futures must generate positive P&L in a -40% spot crash");
+  assert.ok(crash.hedgedDscr > crash.unhedgedDscr, "Short futures must improve DSCR in a spot crash");
+  assert.equal(crash.variationMarginCallUsd, 0);
+
+  // Grid curtailment (-30% hrs) + spot rally (+50%): 100% short hedge triggers quantity mismatch + variation margin call
+  const curt = computeNeocloudHedgeSimulation({
+    jurisdiction: "oh_aep",
+    mw: 100,
+    gpuProfile: "b200",
+    hedgeRatioPct: 100,
+    shockPreset: "curtailment_rally",
+  });
+  assert.ok(curt.excessShortHours > 0, "100% hedge with 30% curtailment must create excess short hours");
+  assert.ok(curt.quantityMismatchLossUsd > 0, "Excess short hours during a +50% rally must create quantity-mismatch loss");
+  assert.ok(curt.variationMarginCallUsd > 0, "Rallying spot must trigger variation margin liquidity call");
+  assert.ok(curt.hedgedDscr < curt.unhedgedDscr, "Over-hedging lowers DSCR during a curtailment + spot rally");
+
+  // MAC Downgrade + Rally in Virginia triggers Dominion +$1.05M/MVA MAC shock + variation margin
+  const mac = computeNeocloudHedgeSimulation({
+    jurisdiction: "va_dominion",
+    mw: 100,
+    powerFactor: 1.0,
+    creditProfile: "ig",
+    hedgeRatioPct: 60,
+    shockPreset: "mac_downgrade_rally",
+  });
+  assert.equal(mac.macShockUsd, 105_000_000);
+  assert.ok(mac.peakLiquidityRequiredUsd > 150_000_000);
+
+  // Sensitivity curve across 0% -> 100%
+  const curve = computeHedgeSensitivityCurve({ mw: 100, jurisdiction: "va_dominion" });
+  assert.equal(curve.ratios.length, 6);
+  assert.ok(curve.spotCrashDscr[5] > curve.spotCrashDscr[0], "Higher hedge ratio lifts Spot Crash DSCR");
+  assert.ok(curve.curtailmentRallyDscr[5] < curve.curtailmentRallyDscr[0], "Higher hedge ratio lowers Curtailment Rally DSCR");
 });

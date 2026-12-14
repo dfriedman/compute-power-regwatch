@@ -1,0 +1,323 @@
+/**
+ * Compute & Power RegWatch — Zero-dependency Accessible Inline SVG Chart Primitives.
+ * Uses document.createElementNS strictly (zero innerHTML), CSS variables for WCAG AA Light & Dark modes,
+ * and responsive viewBox scaling (0px horizontal overflow down to 320px).
+ */
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function svgEl(tag, attrs = {}, text = null) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+  }
+  if (text !== null && text !== undefined) node.textContent = String(text);
+  return node;
+}
+
+function makeBaseSvg(w, h, title, desc, className = "rw-svg-chart") {
+  const svg = svgEl("svg", {
+    viewBox: `0 0 ${w} ${h}`,
+    width: "100%",
+    role: "img",
+    "aria-label": title,
+    class: className,
+  });
+  svg.appendChild(svgEl("title", {}, title));
+  if (desc) svg.appendChild(svgEl("desc", {}, desc));
+  return svg;
+}
+
+function fmtCompactDollar(n) {
+  const v = Number(n) || 0;
+  const sign = v < 0 ? "-" : "";
+  const abs = Math.abs(v);
+  if (abs >= 1e9) return `${sign}$${(abs / 1e9).toFixed(2)}B`;
+  if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(0)}M`;
+  if (abs >= 1e3) return `${sign}$${(abs / 1e3).toFixed(0)}k`;
+  return `${sign}$${abs.toFixed(0)}`;
+}
+
+/**
+ * Vertical Bar Chart (used for PJM BRA $/MW-day clearing price history).
+ */
+export function renderVerticalBarChart(items, opts = {}) {
+  const w = opts.width || 620;
+  const h = opts.height || 240;
+  const pad = { top: 28, right: 20, bottom: 44, left: 54 };
+  const plotW = w - pad.left - pad.right;
+  const plotH = h - pad.top - pad.bottom;
+
+  const svg = makeBaseSvg(w, h, opts.title || "Bar chart", opts.desc || "");
+  const values = items.map((d) => Number(d.value) || 0);
+  const maxVal = Math.max(opts.minMax || 1, ...values) * 1.15;
+
+  // Grid lines
+  for (let i = 0; i <= 4; i += 1) {
+    const frac = i / 4;
+    const y = pad.top + plotH * (1 - frac);
+    const val = maxVal * frac;
+    svg.appendChild(svgEl("line", { x1: pad.left, y1: y, x2: w - pad.right, y2: y, class: "chart-grid-line" }));
+    const label = opts.formatY ? opts.formatY(val) : `$${Math.round(val)}`;
+    svg.appendChild(
+      svgEl("text", { x: pad.left - 8, y: y + 4, "text-anchor": "end", class: "chart-axis-text" }, label)
+    );
+  }
+
+  const slotW = plotW / Math.max(1, items.length);
+  const barW = Math.min(54, slotW * 0.58);
+
+  items.forEach((d, idx) => {
+    const val = Number(d.value) || 0;
+    const barH = Math.max(2, (val / maxVal) * plotH);
+    const x = pad.left + idx * slotW + (slotW - barW) / 2;
+    const y = pad.top + plotH - barH;
+    const toneClass = d.tone === "alert" ? "chart-bar-alert" : d.tone === "muted" ? "chart-bar-muted" : "chart-bar-accent";
+
+    svg.appendChild(svgEl("rect", { x, y, width: barW, height: barH, rx: 4, class: toneClass }));
+    svg.appendChild(
+      svgEl(
+        "text",
+        { x: x + barW / 2, y: y - 6, "text-anchor": "middle", class: "chart-val-text" },
+        d.valueLabel || String(val)
+      )
+    );
+    svg.appendChild(
+      svgEl(
+        "text",
+        { x: x + barW / 2, y: h - pad.bottom + 16, "text-anchor": "middle", class: "chart-axis-text" },
+        d.label
+      )
+    );
+    if (d.subLabel) {
+      svg.appendChild(
+        svgEl(
+          "text",
+          { x: x + barW / 2, y: h - pad.bottom + 31, "text-anchor": "middle", class: "chart-sub-text" },
+          d.subLabel
+        )
+      );
+    }
+  });
+
+  return svg;
+}
+
+/**
+ * Cash-Flow & DSCR Waterfall Chart (Milestone 5).
+ */
+export function renderWaterfallChart(steps, opts = {}) {
+  const w = opts.width || 560;
+  const h = opts.height || 245;
+  const pad = { top: 28, right: 18, bottom: 42, left: 60 };
+  const plotW = w - pad.left - pad.right;
+  const plotH = h - pad.top - pad.bottom;
+
+  const svg = makeBaseSvg(w, h, opts.title || "Cash-flow waterfall", opts.desc || "");
+  const refLine = Number(opts.debtServiceLine) || 0;
+
+  let minV = 0;
+  let maxV = Math.max(1, refLine * 1.15);
+  for (const s of steps) {
+    minV = Math.min(minV, s.start, s.end);
+    maxV = Math.max(maxV, s.start, s.end);
+  }
+  const span = Math.max(1, (maxV - minV) * 1.18);
+  const yMax = maxV * 1.12;
+  const yMin = minV < 0 ? minV * 1.15 : 0;
+  const totalRange = Math.max(1, yMax - yMin);
+  const yPos = (val) => pad.top + ((yMax - val) / totalRange) * plotH;
+
+  // Grid + zero axis
+  for (let i = 0; i <= 4; i += 1) {
+    const val = yMin + (totalRange * i) / 4;
+    const y = yPos(val);
+    svg.appendChild(svgEl("line", { x1: pad.left, y1: y, x2: w - pad.right, y2: y, class: "chart-grid-line" }));
+    svg.appendChild(
+      svgEl("text", { x: pad.left - 8, y: y + 4, "text-anchor": "end", class: "chart-axis-text" }, fmtCompactDollar(val))
+    );
+  }
+  const zeroY = yPos(0);
+  svg.appendChild(svgEl("line", { x1: pad.left, y1: zeroY, x2: w - pad.right, y2: zeroY, class: "chart-zero-line" }));
+
+  const slotW = plotW / Math.max(1, steps.length);
+  const barW = Math.min(62, slotW * 0.62);
+
+  steps.forEach((s, idx) => {
+    const topVal = Math.max(s.start, s.end);
+    const botVal = Math.min(s.start, s.end);
+    const yTop = yPos(topVal);
+    const yBot = yPos(botVal);
+    const barH = Math.max(3, yBot - yTop);
+    const x = pad.left + idx * slotW + (slotW - barW) / 2;
+
+    const cls =
+      s.kind === "total"
+        ? s.end >= refLine
+          ? "chart-bar-good"
+          : "chart-bar-alert"
+        : s.delta >= 0
+          ? "chart-bar-accent"
+          : "chart-bar-neg";
+
+    svg.appendChild(svgEl("rect", { x, y: yTop, width: barW, height: barH, rx: 3, class: cls }));
+    const valLabel = s.kind === "total" ? fmtCompactDollar(s.end) : `${s.delta >= 0 ? "+" : ""}${fmtCompactDollar(s.delta)}`;
+    svg.appendChild(
+      svgEl(
+        "text",
+        { x: x + barW / 2, y: yTop - 6, "text-anchor": "middle", class: "chart-val-text" },
+        valLabel
+      )
+    );
+    svg.appendChild(
+      svgEl("text", { x: x + barW / 2, y: h - pad.bottom + 16, "text-anchor": "middle", class: "chart-axis-text" }, s.label)
+    );
+    if (s.subLabel) {
+      svg.appendChild(
+        svgEl("text", { x: x + barW / 2, y: h - pad.bottom + 30, "text-anchor": "middle", class: "chart-sub-text" }, s.subLabel)
+      );
+    }
+  });
+
+  // Dashed Debt Service covenant line
+  if (refLine > 0) {
+    const dy = yPos(refLine);
+    svg.appendChild(
+      svgEl("line", {
+        x1: pad.left,
+        y1: dy,
+        x2: w - pad.right,
+        y2: dy,
+        class: "chart-ref-line",
+      })
+    );
+    svg.appendChild(
+      svgEl(
+        "text",
+        { x: w - pad.right, y: dy - 5, "text-anchor": "end", class: "chart-ref-text" },
+        `Annual Debt Service (${fmtCompactDollar(refLine)})`
+      )
+    );
+  }
+
+  return svg;
+}
+
+/**
+ * Multi-Series Line Chart (used for 0% -> 100% Hedge Ratio DSCR Sensitivity Curve).
+ */
+export function renderLineChart(seriesList, opts = {}) {
+  const w = opts.width || 560;
+  const h = opts.height || 245;
+  const pad = { top: 28, right: 20, bottom: 42, left: 48 };
+  const plotW = w - pad.left - pad.right;
+  const plotH = h - pad.top - pad.bottom;
+
+  const svg = makeBaseSvg(w, h, opts.title || "Sensitivity line chart", opts.desc || "");
+  const xLabels = opts.xLabels || [];
+  const allVals = seriesList.flatMap((s) => s.values.map((v) => Number(v) || 0));
+  const refVal = opts.refLine !== undefined ? Number(opts.refLine) : null;
+  if (refVal !== null) allVals.push(refVal);
+
+  const rawMin = Math.min(0, ...allVals);
+  const rawMax = Math.max(1.5, ...allVals);
+  const yMin = rawMin < 0 ? Math.floor(rawMin * 2) / 2 : 0;
+  const yMax = Math.ceil(rawMax * 1.12 * 2) / 2;
+  const ySpan = Math.max(0.5, yMax - yMin);
+
+  const xPos = (idx) => pad.left + (idx / Math.max(1, xLabels.length - 1)) * plotW;
+  const yPos = (val) => pad.top + ((yMax - val) / ySpan) * plotH;
+
+  for (let i = 0; i <= 4; i += 1) {
+    const val = yMin + (ySpan * i) / 4;
+    const y = yPos(val);
+    svg.appendChild(svgEl("line", { x1: pad.left, y1: y, x2: w - pad.right, y2: y, class: "chart-grid-line" }));
+    svg.appendChild(
+      svgEl("text", { x: pad.left - 8, y: y + 4, "text-anchor": "end", class: "chart-axis-text" }, `${val.toFixed(1)}x`)
+    );
+  }
+
+  xLabels.forEach((lbl, idx) => {
+    svg.appendChild(
+      svgEl("text", { x: xPos(idx), y: h - pad.bottom + 16, "text-anchor": "middle", class: "chart-axis-text" }, lbl)
+    );
+  });
+  if (opts.xTitle) {
+    svg.appendChild(
+      svgEl("text", { x: pad.left + plotW / 2, y: h - 6, "text-anchor": "middle", class: "chart-sub-text" }, opts.xTitle)
+    );
+  }
+
+  if (refVal !== null) {
+    const ry = yPos(refVal);
+    svg.appendChild(svgEl("line", { x1: pad.left, y1: ry, x2: w - pad.right, y2: ry, class: "chart-ref-line" }));
+    svg.appendChild(
+      svgEl("text", { x: w - pad.right, y: ry - 5, "text-anchor": "end", class: "chart-ref-text" }, opts.refLabel || "1.0x DSCR")
+    );
+  }
+
+  seriesList.forEach((ser) => {
+    const pts = ser.values.map((v, idx) => `${xPos(idx).toFixed(1)},${yPos(Number(v) || 0).toFixed(1)}`).join(" ");
+    svg.appendChild(
+      svgEl("polyline", {
+        points: pts,
+        fill: "none",
+        class: ser.lineClass || "chart-line-accent",
+      })
+    );
+    ser.values.forEach((v, idx) => {
+      svg.appendChild(
+        svgEl("circle", {
+          cx: xPos(idx),
+          cy: yPos(Number(v) || 0),
+          r: 3.8,
+          class: ser.dotClass || "chart-dot-accent",
+        })
+      );
+    });
+  });
+
+  // Compact top legend
+  let lx = pad.left;
+  seriesList.forEach((ser) => {
+    svg.appendChild(svgEl("rect", { x: lx, y: 8, width: 12, height: 4, rx: 2, class: ser.legendClass || "chart-bar-accent" }));
+    svg.appendChild(svgEl("text", { x: lx + 17, y: 13, class: "chart-sub-text" }, ser.label));
+    lx += Math.max(135, ser.label.length * 6.4 + 28);
+  });
+
+  return svg;
+}
+
+/**
+ * Horizontal Bar Chart (used for Liquidity Stress Breakdown & Official Queue Realization Funnels).
+ */
+export function renderHorizontalBarChart(items, opts = {}) {
+  const rowH = 34;
+  const pad = { top: 10, right: 78, bottom: 10, left: opts.leftPad || 148 };
+  const w = opts.width || 520;
+  const h = pad.top + pad.bottom + Math.max(1, items.length) * rowH;
+  const plotW = w - pad.left - pad.right;
+
+  const svg = makeBaseSvg(w, h, opts.title || "Horizontal bar chart", opts.desc || "");
+  const maxVal = Math.max(opts.minMax || 1, ...items.map((d) => Number(d.value) || 0));
+
+  items.forEach((d, idx) => {
+    const y = pad.top + idx * rowH;
+    const val = Number(d.value) || 0;
+    const barW = Math.max(val > 0 ? 4 : 0, (val / maxVal) * plotW);
+    const cls = d.tone === "alert" ? "chart-bar-alert" : d.tone === "good" ? "chart-bar-good" : d.tone === "muted" ? "chart-bar-muted" : "chart-bar-accent";
+
+    svg.appendChild(
+      svgEl("text", { x: pad.left - 8, y: y + 18, "text-anchor": "end", class: "chart-axis-text" }, d.label)
+    );
+    svg.appendChild(svgEl("rect", { x: pad.left, y: y + 5, width: plotW, height: 18, rx: 4, class: "chart-track-bg" }));
+    if (barW > 0) {
+      svg.appendChild(svgEl("rect", { x: pad.left, y: y + 5, width: barW, height: 18, rx: 4, class: cls }));
+    }
+    svg.appendChild(
+      svgEl("text", { x: pad.left + plotW + 8, y: y + 18, "text-anchor": "start", class: "chart-val-text" }, d.valueLabel || String(val))
+    );
+  });
+
+  return svg;
+}

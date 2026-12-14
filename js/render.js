@@ -17,7 +17,7 @@ import { downloadDeadlineIcs } from "./ics.js?v=20261214b";
 import { appendWithGlossary } from "./glossary.js?v=20261214e";
 import { renderActivityPulsePanel } from "./briefing.js?v=20261214e";
 import { renderRolePlaybooksSection } from "./roles.js?v=20261214d";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261214d";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261214h";
 import { renderCreditTapeView } from "./credit_tape.js?v=20261214g";
 
 function el(tag, className, text) {

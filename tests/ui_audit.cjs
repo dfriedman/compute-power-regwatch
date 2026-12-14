@@ -373,6 +373,18 @@ async function runDesktopAudit(browser) {
       assert.ok(await page.isVisible("#calc-ohio-stacking"), "Expected Ohio Sheet 223-4 stacking toggle for AEP Ohio");
       await page.selectOption("#calc-jur-select", "uk_ofgem");
       assert.ok((await page.locator("#calc-kpi-collateral .calc-kpi-val").textContent() || "").includes("£"), "Expected GBP display for UK Ofgem DCCF");
+
+      // Milestone 5: Neocloud DSCR & NYMEX GPU Futures Hedge Simulator + Inline SVG Charts
+      assert.ok(await page.isVisible("#hedge-simulator-section"), "Expected DSCR & GPU Futures Hedge Simulator section");
+      const svgCount = await page.locator("#hedge-simulator-section svg[role='img']").count();
+      assert.equal(svgCount, 3, `Expected 3 accessible inline SVG charts in Hedge Simulator, found ${svgCount}`);
+      const crashDscr = await page.locator("#hedge-kpi-dscr .calc-kpi-val").textContent();
+      await page.click('#hedge-simulator-section button[data-shock-id="curtailment_rally"]');
+      assert.ok((await page.evaluate(() => window.location.hash)).includes("shock=curtailment_rally"), "Expected shock=curtailment_rally in scenario URL");
+      const curtDscr = await page.locator("#hedge-kpi-dscr .calc-kpi-val").textContent();
+      assert.notEqual(crashDscr, curtDscr, `Expected Curtailment + Spot Rally shock to recalculate DSCR (${crashDscr} vs ${curtDscr})`);
+      await page.click('#hedge-simulator-section button[data-shock-id="spot_crash"]');
+
       await assertNoHorizontalOverflow(page, "Desktop #exposure Stress-Tester");
       await runAxeCheck(page, "Desktop #exposure Stress-Tester Light");
       await page.click("#theme-toggle");
