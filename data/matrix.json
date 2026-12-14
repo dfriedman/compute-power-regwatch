@@ -803,6 +803,33 @@
       },
       "counterargument": "Projects below 30 MW are exempt from the new threshold, advanced applicants retain a 6-month transitional window, and AEMO's large-load modelling guidance is required to remain proportionate to system impact.",
       "region": "AU"
+    },
+    {
+      "id": "exp-us-bis-remote-access-semiconductors",
+      "region": "US",
+      "development": "BIS Remote Compute Access & 5-Country Semiconductor Licensing (91 FR 74970)",
+      "docketId": "bis-2026-remote-access-advanced-semiconductors",
+      "regulatoryCertainty": "Interim Final Rule (Comments Open)",
+      "regulatoryCertaintyCategory": "adopted",
+      "analyticalConfidence": "Medium",
+      "initialObligor": "Chip exporters, foreign foundries & overseas data centers",
+      "ultimateRiskBearer": "Non-US neoclouds, compute tenants & global GPU supply chain",
+      "capitalReq": "Potentially higher",
+      "timeToPower": "—",
+      "fixedCosts": "Potentially higher",
+      "breakEvenUtilization": "—",
+      "availableHours": "Conditional",
+      "residualHedgeRisk": "Price basis · Counterparty · Timing",
+      "lenses": [
+        "neocloud",
+        "derivatives"
+      ],
+      "rationale": "Effective Nov 19, 2026 (comments due Jan 19, 2027), BIS imposes customer ownership/control due diligence on overseas data centers supplying significant remote compute to Country Group D:5 / Macau actors and adds advanced-chip export licenses for Indonesia, Malaysia, Singapore, Thailand, and Brazil (exempting US-headquartered parents with reporting).",
+      "lensAnalysis": {
+        "neocloud": "Non-US neoclouds building in Singapore, Malaysia, Indonesia, Thailand, or Brazil face new EAR export-license gates and customer KYC/ownership due diligence, while US-headquartered operators gain a reporting-based exemption—widening hardware procurement lead-time gaps across geographies.",
+        "derivatives": "Regional licensing bottlenecks and remote-access customer restrictions can fragment international vs. US spot GPU rental pools, widening price basis between global cluster leases and US-weighted GPU rental settlement indexes."
+      },
+      "counterargument": "US-headquartered hyperscalers and neoclouds qualify for a reporting exemption in the five newly licensed countries, commercial recommender workloads are excluded, and final compliance thresholds may shift after the Jan 19, 2027 comment deadline."
     }
   ],
   "powerTariffsMatrix": [

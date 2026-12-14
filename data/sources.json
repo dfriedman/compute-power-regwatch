@@ -29,7 +29,20 @@
       "benchmark",
       "ps25/1",
       "mar 10",
-      "commodity derivatives"
+      "commodity derivatives",
+      "3a090",
+      "4a090",
+      "advanced computing",
+      "advanced semiconductors",
+      "remote access",
+      "high-bandwidth memory",
+      "hbm",
+      "ai diffusion",
+      "export administration regulations",
+      "approved ic designer",
+      "authorized ic designer",
+      "super intelligence",
+      "country group d:5"
     ],
     "power": [
       "co-location",
@@ -200,7 +213,14 @@
       "coffee futures",
       "a trader just placed",
       "quiver quantitative",
-      "podcast picks"
+      "podcast picks",
+      "firearms",
+      "shotgun",
+      "chemical weapons",
+      "biological agents",
+      "biotechnology",
+      "unmanned aircraft",
+      "connected vehicles"
     ]
   },
   "collectors": [
@@ -268,6 +288,18 @@
       "documentTypes": ["RULE", "PRORULE", "NOTICE"],
       "searchTerm": "\"data center\" | \"data centers\" | \"large load\" | \"large loads\" | \"reliability\" | \"202(c)\" | \"computational load\" | \"computational loads\"",
       "description": "Official Federal Register API notices and orders from the U.S. Department of Energy on data-center load and grid reliability."
+    },
+    {
+      "id": "federal-register-bis",
+      "type": "federal_register",
+      "enabled": true,
+      "agency": "BIS",
+      "agencySlug": "industry-and-security-bureau",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "compute",
+      "documentTypes": ["RULE", "PRORULE", "NOTICE"],
+      "searchTerm": "\"3A090\" | \"4A090\" | \"advanced computing\" | \"advanced semiconductors\" | \"high-bandwidth memory\" | \"remote access\" | \"AI Diffusion\" | \"integrated circuit designer\"",
+      "description": "Official Federal Register API rules and notices from the Bureau of Industry and Security (BIS) on advanced AI semiconductors, remote compute access, and EAR export controls."
     },
     {
       "id": "regulations-gov-cftc",

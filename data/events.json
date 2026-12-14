@@ -740,6 +740,46 @@
       "region": "US"
     },
     {
+      "id": "evt-2026-11-19-bis-remote-access-semiconductors",
+      "docketId": "bis-2026-remote-access-advanced-semiconductors",
+      "title": "BIS Issues Interim Final Rule Restricting Remote Compute Access for Overseas Data Centers, Adding 5-Country Chip Licenses & Rescinding AI Diffusion Rule",
+      "publishedDate": "2026-11-19",
+      "firstSeen": "2026-12-14T16:30:00Z",
+      "region": "US",
+      "agency": "BIS",
+      "jurisdiction": "Federal (US)",
+      "sector": "compute",
+      "crossMarket": true,
+      "eventType": "Final Rule",
+      "impact": "high",
+      "relevanceScore": 96,
+      "status": "active",
+      "reviewStatus": "needs_review",
+      "evidenceDepth": "extracted_passage",
+      "documentId": "FR Doc 2026-23529",
+      "sourceName": "Federal Register (91 FR 74970)",
+      "sourceUrl": "https://www.federalregister.gov/documents/2026/11/19/2026-23529/addressing-remote-access-to-advanced-semiconductors",
+      "summary": "On Nov 19, 2026 (91 FR 74970, Docket No. 261116-0005, RIN 0694-AK50; comments close Jan 19, 2027), BIS issued an immediately effective Interim Final Rule imposing new EAR restrictions on exports, reexports, or transfers to overseas data centers remotely supplying significant compute to entities headquartered in Country Group D:5 or Macau (with robust ownership/control due diligence required and commercial recommender systems carved out). The IFR also adds advanced-semiconductor license requirements for Indonesia, Malaysia, Singapore, Thailand, and Brazil (exempting US-headquartered parents subject to reporting), narrows foundry/packager presumption pathways for advanced-node logic chips, and formally rescinds the unenforced Jan 2025 AI Diffusion Rule.",
+      "whyItMatters": "Replaces the rescinded AI Diffusion Rule with binding remote-compute compliance obligations for overseas data centers and five-country diversion licensing (ID, MY, SG, TH, BR), with public comments open through Jan 19, 2027.",
+      "bridgeMechanism": "Stricter export licensing across Southeast Asia and Brazil plus remote-access due diligence for overseas data centers can shift non-US AI cluster buildouts toward US-headquartered operators and alter regional GPU supply elasticity relative to US-anchored rental benchmarks.",
+      "bridgeCounterargument": "US-headquartered hyperscalers and neoclouds retain a reporting-based exemption in the five newly licensed countries, commercial recommender workloads are carved out, and final rule text remains subject to revision after the Jan 19, 2027 comment deadline.",
+      "keyTakeaways": [
+        "Effective Nov 19, 2026; public comments due Jan 19, 2027 (FR Doc 2026-23529, 91 FR 74970).",
+        "Restricts exports/transfers to overseas data centers remotely supplying significant compute to Country Group D:5 or Macau entities; mandates ownership/control due diligence.",
+        "Adds advanced-semiconductor license requirements for Indonesia, Malaysia, Singapore, Thailand, and Brazil (exemption for US-headquartered parents with reporting).",
+        "Formally rescinds the Jan 2025 Biden-era AI Diffusion Rule and tightens foundry/packager presumptions for advanced-node logic chips."
+      ],
+      "tags": [
+        "bis",
+        "ear",
+        "export-controls",
+        "remote-access",
+        "semiconductors",
+        "ai-diffusion",
+        "data-centers"
+      ]
+    },
+    {
       "id": "evt-2026-11-17-nerc-rd27-3-clo-standards",
       "docketId": "nerc-rd26-7-computational-loads",
       "title": "NERC Files Proposed Computational Load Reliability Standards at FERC (RD27-3); Comments Due Dec 17",
@@ -3135,6 +3175,41 @@
       "region": "US"
     },
     {
+      "id": "evt-2026-04-09-bis-ic-designer-extension",
+      "docketId": "bis-2026-approved-ic-designer-deadline",
+      "title": "BIS Extends Authorized IC Designer Status & Approved IC Designer Application Deadline to Dec 31, 2026",
+      "publishedDate": "2026-04-09",
+      "firstSeen": "2026-12-14T16:30:00Z",
+      "region": "US",
+      "agency": "BIS",
+      "jurisdiction": "Federal (US)",
+      "sector": "compute",
+      "crossMarket": false,
+      "eventType": "Final Rule",
+      "impact": "medium",
+      "relevanceScore": 82,
+      "status": "active",
+      "reviewStatus": "needs_review",
+      "evidenceDepth": "extracted_passage",
+      "documentId": "FR Doc 2026-06851",
+      "sourceName": "Federal Register (91 FR 17851)",
+      "sourceUrl": "https://www.federalregister.gov/documents/2026/04/09/2026-06851/extension-of-authorized-integrated-circuit-ic-designer-status-and-application-deadline-to-become-an",
+      "summary": "On Apr 9, 2026 (91 FR 17851, effective Apr 7, 2026; Docket No. 260406-0093, RIN 0694-AJ98), BIS revised the EAR to extend by approximately eight months the triggering date for authorized integrated circuit (IC) designer status and the submission deadline for applications to become an approved IC designer. Applications must be received by December 31, 2026, after which applicants may be considered authorized IC designers for 180 days.",
+      "whyItMatters": "Sets a hard Dec 31, 2026 filing cutoff for fabless AI/ASIC chip designers seeking approved IC designer status (and 180-day interim authorized status) under BIS foundry due-diligence rules.",
+      "keyTakeaways": [
+        "Approved IC Designer applications must be received by BIS by Dec 31, 2026 (91 FR 17851).",
+        "Timely applicants may be considered authorized IC designers for 180 days while BIS reviews applications."
+      ],
+      "tags": [
+        "bis",
+        "ear",
+        "export-controls",
+        "ic-designer",
+        "foundry",
+        "semiconductors"
+      ]
+    },
+    {
       "id": "evt-2026-02-19-hydro-quebec-tarif-cd-13-cents",
       "docketId": "ca-hq-regie-tarif-cd-data-centres",
       "title": "Hydro-Québec Proposes ~13¢ CAD/kWh Rate for Large Data Centres (>5 MW) & 19.5¢ CAD/kWh Blockchain Rate",
@@ -3342,6 +3417,41 @@
         "reliability-backstop"
       ],
       "region": "US"
+    },
+    {
+      "id": "evt-2026-01-15-bis-h200-case-by-case-review",
+      "docketId": "bis-2026-h200-advanced-computing-license-policy",
+      "title": "BIS Shifts China/Macau Export Policy for Nvidia H200 & Equivalents to Case-by-Case Review Subject to US Supply & Foundry Certifications",
+      "publishedDate": "2026-01-15",
+      "firstSeen": "2026-12-14T16:30:00Z",
+      "region": "US",
+      "agency": "BIS",
+      "jurisdiction": "Federal (US)",
+      "sector": "compute",
+      "crossMarket": false,
+      "eventType": "Final Rule",
+      "impact": "high",
+      "relevanceScore": 93,
+      "status": "active",
+      "reviewStatus": "needs_review",
+      "evidenceDepth": "extracted_passage",
+      "documentId": "FR Doc 2026-00789",
+      "sourceName": "Federal Register (91 FR 1684)",
+      "sourceUrl": "https://www.federalregister.gov/documents/2026/01/15/2026-00789/revision-to-license-review-policy-for-advanced-computing-commodities",
+      "summary": "Effective Jan 15, 2026 (91 FR 1684, Docket No. 260112-0028, RIN 0694-AK43), BIS revised its EAR license review policy for exports of Nvidia H200 and equivalent or less advanced semiconductors to China and Macau from a presumption of denial to case-by-case review. Eligibility requires US commercial availability at publication plus exporter certifications of sufficient US supply, no diversion of global foundry capacity from US end users, verified recipient security procedures, and independent third-party US performance testing.",
+      "whyItMatters": "Reopens a conditional export licensing channel for Nvidia H200-class accelerators while tying approvals directly to US domestic supply sufficiency and global foundry capacity non-diversion certifications.",
+      "keyTakeaways": [
+        "Changes China/Macau export review for Nvidia H200 & equivalent chips from presumption of denial to case-by-case review (eff. Jan 15, 2026).",
+        "Requires US commercial availability, sufficient US supply certification, no foundry-capacity diversion from US end users, recipient security controls, and independent third-party US testing."
+      ],
+      "tags": [
+        "bis",
+        "ear",
+        "export-controls",
+        "h200",
+        "semiconductors",
+        "advanced-computing"
+      ]
     },
     {
       "id": "evt-2026-01-14-ferc-er26-247-spp-hill-accepted",

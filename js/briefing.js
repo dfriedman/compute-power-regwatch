@@ -183,8 +183,8 @@ function selectTopSignals(events, deadlines, schema, todayIso) {
 export const PULSE_BUCKETS = [
   {
     id: "compute",
-    label: "Compute Derivatives",
-    sub: "CFTC, FCA, ESMA, ASIC & exchanges",
+    label: "Compute Markets & BIS",
+    sub: "CFTC, BIS export controls, FCA, ESMA & ASIC",
     matchEvent: (ev) => ev.sector === "compute",
     filterPatch: { regions: [], sector: "compute", agency: "all" },
     isActive: (f) => f.sector === "compute" && f.agency === "all",

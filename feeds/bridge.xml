@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Developments explicitly connecting compute pricing, derivatives, or capacity to power-market regulation.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 14 Dec 2026 16:18:00 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 17:15:02 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/bridge.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[NSW Energy] NSW Finalises Mandatory Data-Centre Energy Regulations: New Renewables &amp; Storage, Grid-Stress Curtailment &amp; Full Network Costs</title>
@@ -127,6 +127,27 @@ Why It Matters: Establishes a near-term Dec 17 rate-design vote for Phoenix-area
 Status: Automated summary
 Source (ACC Official News Release (Dec 1, 2026)): https://www.azcc.gov/news/home/2026/12/01/acc-to-vote-on-aps-rate-case-at-december-17--2026-open-meeting
 Also reported by: ACC TEP ESA Approval Release (Dec 5, 2025): https://www.azcc.gov/news/home/2025/12/05/acc-approves-tep-energy-supply-agreement--ensures-customer-protections-from-costs-related-to-data-center-project
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[BIS] BIS Issues Interim Final Rule Restricting Remote Compute Access for Overseas Data Centers, Adding 5-Country Chip Licenses &amp; Rescinding AI Diffusion Rule</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-19-bis-remote-access-semiconductors</link>
+      <guid isPermaLink="false">evt-2026-11-19-bis-remote-access-semiconductors</guid>
+      <pubDate>Thu, 19 Nov 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>On Nov 19, 2026 (91 FR 74970, Docket No. 261116-0005, RIN 0694-AK50; comments close Jan 19, 2027), BIS issued an immediately effective Interim Final Rule imposing new EAR restrictions on exports, reexports, or transfers to overseas data centers remotely supplying significant compute to entities headquartered in Country Group D:5 or Macau (with robust ownership/control due diligence required and commercial recommender systems carved out). The IFR also adds advanced-semiconductor license requirements for Indonesia, Malaysia, Singapore, Thailand, and Brazil (exempting US-headquartered parents subject to reporting), narrows foundry/packager presumption pathways for advanced-node logic chips, and formally rescinds the unenforced Jan 2025 AI Diffusion Rule.
+
+Key Takeaways:
+- Effective Nov 19, 2026; public comments due Jan 19, 2027 (FR Doc 2026-23529, 91 FR 74970).
+- Restricts exports/transfers to overseas data centers remotely supplying significant compute to Country Group D:5 or Macau entities; mandates ownership/control due diligence.
+- Adds advanced-semiconductor license requirements for Indonesia, Malaysia, Singapore, Thailand, and Brazil (exemption for US-headquartered parents with reporting).
+- Formally rescinds the Jan 2025 Biden-era AI Diffusion Rule and tightens foundry/packager presumptions for advanced-node logic chips.
+
+Why It Matters: Replaces the rescinded AI Diffusion Rule with binding remote-compute compliance obligations for overseas data centers and five-country diversion licensing (ID, MY, SG, TH, BR), with public comments open through Jan 19, 2027.
+
+Status: Automated summary
+Source (Federal Register (91 FR 74970)): https://www.federalregister.gov/documents/2026/11/19/2026-23529/addressing-remote-access-to-advanced-semiconductors
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

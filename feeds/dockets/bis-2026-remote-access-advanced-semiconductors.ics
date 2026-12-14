@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:RegWatch — BIS Docket No. 261116-0005 (91 FR 74970)
+BEGIN:VEVENT
+UID:dl-2027-01-19-bis-remote-access-comments@compute-power-regwatch
+DTSTAMP:20261214T171502Z
+DTSTART;VALUE=DATE:20270119
+DTEND;VALUE=DATE:20270120
+SUMMARY:[BIS] Comments due on BIS Remote Access to Advanced Semiconductors 
+ Interim Final Rule (91 FR 74970)
+DESCRIPTION:Certainty: hard. Public comments close Jan 19\, 2027 on BIS Int
+ erim Final Rule 91 FR 74970 (Docket No. 261116-0005\, RIN 0694-AK50) gover
+ ning overseas data-center remote compute restrictions\, five-country semic
+ onductor diversion licensing (ID\, MY\, SG\, TH\, BR)\, and AI Diffusion R
+ ule rescission. Source: https://www.federalregister.gov/documents/2026/11/
+ 19/2026-23529/addressing-remote-access-to-advanced-semiconductors
+URL:https://www.federalregister.gov/documents/2026/11/19/2026-23529/address
+ ing-remote-access-to-advanced-semiconductors
+END:VEVENT
+END:VCALENDAR

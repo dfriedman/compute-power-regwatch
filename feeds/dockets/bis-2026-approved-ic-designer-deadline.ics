@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:RegWatch — BIS Docket No. 260406-0093 (91 FR 17851)
+BEGIN:VEVENT
+UID:dl-2026-12-31-bis-approved-ic-designer@compute-power-regwatch
+DTSTAMP:20261214T171502Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:[BIS] BIS Approved Integrated Circuit (IC) Designer application dea
+ dline (91 FR 17851)
+DESCRIPTION:Certainty: hard. Under BIS Final Rule 91 FR 17851 (Docket No. 2
+ 60406-0093)\, applications to become an approved IC designer must be recei
+ ved by December 31\, 2026\, after which applicants may be considered autho
+ rized IC designers for 180 days. Source: https://www.federalregister.gov/d
+ ocuments/2026/04/09/2026-06851/extension-of-authorized-integrated-circuit-
+ ic-designer-status-and-application-deadline-to-become-an
+URL:https://www.federalregister.gov/documents/2026/04/09/2026-06851/extensi
+ on-of-authorized-integrated-circuit-ic-designer-status-and-application-dea
+ dline-to-become-an
+END:VEVENT
+END:VCALENDAR

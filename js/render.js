@@ -14,8 +14,8 @@ import {
 } from "./filters.js?v=20261214c";
 import { triggerCsvDownload } from "./csv.js?v=20261214c";
 import { downloadDeadlineIcs } from "./ics.js?v=20261214b";
-import { appendWithGlossary } from "./glossary.js?v=20261214b";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261214c";
+import { appendWithGlossary } from "./glossary.js?v=20261214e";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261214e";
 import { renderRolePlaybooksSection } from "./roles.js?v=20261214d";
 import { renderStressTesterView } from "./calculator_ui.js?v=20261214d";
 
@@ -2173,6 +2173,7 @@ export function renderAboutView(
   for (const [href, label] of [
     ["#about/roles", "Role Playbooks"],
     ["#about/sources", "Methodology & Labels"],
+    ["#about/data", "Open Data & Python"],
     ["#about/pulse", "Coverage Pulse"],
     ["#about/health", "Source Health"],
     ["#about/changelog", "Changelog"],
@@ -2195,7 +2196,7 @@ export function renderAboutView(
     el(
       "p",
       "",
-      "Scope: United States (federal & state), United Kingdom, Canada (Alberta, Ontario, Québec & British Columbia), European Union (EU-wide, Ireland, Netherlands & Germany), and Australia (NEM / AEMC, AEMO, NSW Energy & ASIC) regulatory filings. An automated GitHub Actions pipeline polls official US APIs (Federal Register for CFTC, FERC, and DOE; Regulations.gov), CFTC DCM Product Filings and CFTC RSS feeds, PJM Inside Lines, ERCOT News Releases, PUCT News Releases, ISO Newswire, official UK sources (GOV.UK Search API for DSIT & DESNZ, FCA News & Publications RSS), official Canadian sources (BC Gov News RSS alongside curated AESO, IESO, Ontario Energy, Hydro-Québec & BC Hydro filings), official EU feeds (European Commission DG Energy RSS & ESMA News RSS alongside curated CRU, ACM, EnEfG & BNetzA filings), official Australian feeds (AEMC News RSS alongside curated AEMO, NSW Energy & ASIC filings), and secondary energy-trade RSS / news feeds daily at 12:00 UTC (7:00 AM EST / 12:00 PM GMT / 1:00 PM CET / 11:00 PM AEDT). Automated summaries are drafted by Google Gemini from the collected source text (an official filing, extracted Federal Register, GOV.UK, EU, Australian, or provincial passage, RSS excerpt, or headline—not always the full linked article); always verify against the primary filing for legal or trading decisions."
+      "Scope: United States (federal & state, including BIS semiconductor/AI export controls), United Kingdom, Canada (Alberta, Ontario, Québec & British Columbia), European Union (EU-wide, Ireland, Netherlands & Germany), and Australia (NEM / AEMC, AEMO, NSW Energy & ASIC) regulatory filings. An automated GitHub Actions pipeline polls official US APIs (Federal Register for CFTC, FERC, DOE, and BIS; Regulations.gov), CFTC DCM Product Filings and CFTC RSS feeds, PJM Inside Lines, ERCOT News Releases, PUCT News Releases, ISO Newswire, official UK sources (GOV.UK Search API for DSIT & DESNZ, FCA News & Publications RSS), official Canadian sources (BC Gov News RSS alongside curated AESO, IESO, Ontario Energy, Hydro-Québec & BC Hydro filings), official EU feeds (European Commission DG Energy RSS & ESMA News RSS alongside curated CRU, ACM, EnEfG & BNetzA filings), official Australian feeds (AEMC News RSS alongside curated AEMO, NSW Energy & ASIC filings), and secondary energy-trade RSS / news feeds daily at 12:00 UTC (7:00 AM EST / 12:00 PM GMT / 1:00 PM CET / 11:00 PM AEDT). Automated summaries are drafted by Google Gemini from the collected source text (an official filing, extracted Federal Register, GOV.UK, EU, Australian, or provincial passage, RSS excerpt, or headline—not always the full linked article); always verify against the primary filing for legal or trading decisions."
     )
   );
   methCard.appendChild(
@@ -2289,16 +2290,33 @@ export function renderAboutView(
   provCard.appendChild(impactHead);
   grid.appendChild(provCard);
 
-  // Data & API
-  const apiCard = el("section", "about-card");
-  apiCard.appendChild(el("h3", "", "Data & API"));
-  apiCard.appendChild(el("p", "", "All underlying datasets, schema enums, RSS feeds, and ICS calendars are publicly accessible:"));
+  frag.appendChild(grid);
+
+  // Dedicated Open Data, Python & Excel Access Panel (#about/data)
+  const dataSec = el("section", "matrix-section open-data-panel");
+  dataSec.id = "about-data";
+  dataSec.setAttribute("tabindex", "-1");
+  dataSec.appendChild(el("h3", "section-heading", "Open Data, Python (pandas) & Excel Access"));
+  dataSec.appendChild(
+    el(
+      "p",
+      "matrix-intro",
+      "Every underlying dataset, tariff matrix, RSS feed, and .ics calendar is served directly as static JSON/XML over HTTPS with zero authentication or rate limits — updated daily at 12:00 UTC. Export filtered Excel-ready CSVs directly from Regulatory Feed (Get updates), Exposure Matrix, Venues & Tariffs, or the Tariff Stress-Tester."
+    )
+  );
+
+  const dataGrid = el("div", "open-data-grid");
+
+  // Left: Direct Endpoints + Schema Table
+  const endpointsCard = el("div", "about-card");
+  endpointsCard.appendChild(el("h4", "open-data-subhead", "Direct JSON, RSS & Calendar Endpoints"));
   const links = el("div", "card-links");
   for (const [href, label] of [
     ["data/dockets.json", "dockets.json"],
     ["data/events.json", "events.json"],
     ["data/deadlines.json", "deadlines.json"],
     ["data/matrix.json", "matrix.json"],
+    ["data/agencies.json", "agencies.json"],
     ["data/schema.json", "schema.json"],
     ["data/status.json", "status.json"],
     ["data/changelog.json", "changelog.json"],
@@ -2319,10 +2337,67 @@ export function renderAboutView(
     a.rel = "noopener noreferrer";
     links.appendChild(a);
   }
-  apiCard.appendChild(links);
-  grid.appendChild(apiCard);
+  endpointsCard.appendChild(links);
 
-  frag.appendChild(grid);
+  const schemaList = el("ul", "open-data-schema-list");
+  for (const [file, desc] of [
+    ["data/events.json", "Chronological filings & news (region, agency, sector, crossMarket, impact, evidenceDepth, sourceUrl)."],
+    ["data/dockets.json", "Tracked regulatory proceedings with procedural status, openedDate, relatedDockets, and primary PDFs."],
+    ["data/deadlines.json", "Hard & target regulatory catalysts with local cutoffTime, cutoffTimezone, and calendar-ready dates."],
+    ["data/matrix.json", "Structured computeDerivativesMatrix, powerTariffsMatrix (26 rows), and exposureMatrix (21 regimes)."],
+  ]) {
+    const li = el("li");
+    li.appendChild(el("code", "open-data-code-inline", file));
+    li.appendChild(document.createTextNode(` — ${desc}`));
+    schemaList.appendChild(li);
+  }
+  endpointsCard.appendChild(schemaList);
+
+  // Right: Copy-paste Python (pandas) Quickstart
+  const pyCard = el("div", "about-card");
+  const pyHead = el("div", "open-data-py-head");
+  pyHead.appendChild(el("h4", "open-data-subhead", "Python (pandas) Quickstart"));
+  const pySnippet = [
+    "import pandas as pd, requests",
+    "",
+    'BASE = "https://dfriedman.github.io/compute-power-regwatch/data"',
+    'events = pd.DataFrame(requests.get(f"{BASE}/events.json").json()["events"])',
+    'deadlines = pd.DataFrame(requests.get(f"{BASE}/deadlines.json").json()["deadlines"])',
+    'matrix = requests.get(f"{BASE}/matrix.json").json()',
+    'tariffs = pd.DataFrame(matrix["powerTariffsMatrix"])',
+    "",
+    '# Example: upcoming US & UK hard deadlines',
+    'print(deadlines.query("status == \'upcoming\' and dateCertainty == \'hard\'")[["date", "region", "agency", "title"]])',
+  ].join("\n");
+
+  const copyPyBtn = el("button", "btn btn-outline btn-sm", "Copy Python snippet");
+  copyPyBtn.type = "button";
+  copyPyBtn.id = "copy-python-snippet-btn";
+  copyPyBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(pySnippet);
+      copyPyBtn.textContent = "Snippet copied";
+      setTimeout(() => {
+        copyPyBtn.textContent = "Copy Python snippet";
+      }, 1800);
+    } catch {
+      copyPyBtn.textContent = "Select & copy below";
+      setTimeout(() => {
+        copyPyBtn.textContent = "Copy Python snippet";
+      }, 1800);
+    }
+  });
+  pyHead.appendChild(copyPyBtn);
+  pyCard.appendChild(pyHead);
+
+  const pre = el("pre", "open-data-pre");
+  const code = el("code", "", pySnippet);
+  pre.appendChild(code);
+  pyCard.appendChild(pre);
+
+  dataGrid.append(endpointsCard, pyCard);
+  dataSec.appendChild(dataGrid);
+  frag.appendChild(dataSec);
 
   // Coverage Distribution / Activity Pulse (moved from homepage to About to keep Feed tight)
   if (Array.isArray(events) && events.length) {

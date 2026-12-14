@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — BIS Docket No. 260112-0028 (91 FR 1684)</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/bis-2026-h200-advanced-computing-license-policy</link>
+    <description>BIS Final Rule: Revision to License Review Policy for Advanced Computing Commodities (Nvidia H200 &amp; Equivalents)</description>
+    <language>en-us</language>
+    <lastBuildDate>Mon, 14 Dec 2026 17:15:02 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/bis-2026-h200-advanced-computing-license-policy.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[BIS] BIS Shifts China/Macau Export Policy for Nvidia H200 &amp; Equivalents to Case-by-Case Review Subject to US Supply &amp; Foundry Certifications</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-01-15-bis-h200-case-by-case-review</link>
+      <guid isPermaLink="false">evt-2026-01-15-bis-h200-case-by-case-review</guid>
+      <pubDate>Thu, 15 Jan 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>Effective Jan 15, 2026 (91 FR 1684, Docket No. 260112-0028, RIN 0694-AK43), BIS revised its EAR license review policy for exports of Nvidia H200 and equivalent or less advanced semiconductors to China and Macau from a presumption of denial to case-by-case review. Eligibility requires US commercial availability at publication plus exporter certifications of sufficient US supply, no diversion of global foundry capacity from US end users, verified recipient security procedures, and independent third-party US performance testing.
+
+Key Takeaways:
+- Changes China/Macau export review for Nvidia H200 &amp; equivalent chips from presumption of denial to case-by-case review (eff. Jan 15, 2026).
+- Requires US commercial availability, sufficient US supply certification, no foundry-capacity diversion from US end users, recipient security controls, and independent third-party US testing.
+
+Why It Matters: Reopens a conditional export licensing channel for Nvidia H200-class accelerators while tying approvals directly to US domestic supply sufficiency and global foundry capacity non-diversion certifications.
+
+Status: Automated summary
+Source (Federal Register (91 FR 1684)): https://www.federalregister.gov/documents/2026/01/15/2026-00789/revision-to-license-review-policy-for-advanced-computing-commodities
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

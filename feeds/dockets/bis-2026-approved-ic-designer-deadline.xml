@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — BIS Docket No. 260406-0093 (91 FR 17851)</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/bis-2026-approved-ic-designer-deadline</link>
+    <description>BIS Final Rule: Extension of Authorized Integrated Circuit (IC) Designer Status &amp; Approved IC Designer Application Deadline</description>
+    <language>en-us</language>
+    <lastBuildDate>Mon, 14 Dec 2026 17:15:02 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/bis-2026-approved-ic-designer-deadline.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[BIS] BIS Extends Authorized IC Designer Status &amp; Approved IC Designer Application Deadline to Dec 31, 2026</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-04-09-bis-ic-designer-extension</link>
+      <guid isPermaLink="false">evt-2026-04-09-bis-ic-designer-extension</guid>
+      <pubDate>Thu, 09 Apr 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>On Apr 9, 2026 (91 FR 17851, effective Apr 7, 2026; Docket No. 260406-0093, RIN 0694-AJ98), BIS revised the EAR to extend by approximately eight months the triggering date for authorized integrated circuit (IC) designer status and the submission deadline for applications to become an approved IC designer. Applications must be received by December 31, 2026, after which applicants may be considered authorized IC designers for 180 days.
+
+Key Takeaways:
+- Approved IC Designer applications must be received by BIS by Dec 31, 2026 (91 FR 17851).
+- Timely applicants may be considered authorized IC designers for 180 days while BIS reviews applications.
+
+Why It Matters: Sets a hard Dec 31, 2026 filing cutoff for fabless AI/ASIC chip designers seeking approved IC designer status (and 180-day interim authorized status) under BIS foundry due-diligence rules.
+
+Status: Automated summary
+Source (Federal Register (91 FR 17851)): https://www.federalregister.gov/documents/2026/04/09/2026-06851/extension-of-authorized-integrated-circuit-ic-designer-status-and-application-deadline-to-become-an
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

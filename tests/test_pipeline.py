@@ -1311,6 +1311,54 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             self.assertEqual(len(res["addedEvents"]), 1)
             self.assertEqual(res["addedEvents"][0].get("region"), "AU")
 
+    def test_bis_federal_register_collector_and_noise_filter(self) -> None:
+        repo_root = Path(__file__).resolve().parent.parent
+        sources_cfg = json.loads((repo_root / "data" / "sources.json").read_text(encoding="utf-8"))
+        keywords_cfg = sources_cfg["keywords"]
+        bis_collectors = [c for c in sources_cfg["collectors"] if c.get("id") == "federal-register-bis"]
+        self.assertEqual(len(bis_collectors), 1)
+        self.assertEqual(bis_collectors[0]["agencySlug"], "industry-and-security-bureau")
+
+        payload = {
+            "results": [
+                {
+                    "document_number": "2026-23529",
+                    "title": "Addressing Remote Access to Advanced Semiconductors",
+                    "type": "Rule",
+                    "publication_date": "2026-11-19",
+                    "comments_close_on": "2027-01-19",
+                    "html_url": "https://www.federalregister.gov/documents/2026/11/19/2026-23529/addressing-remote-access-to-advanced-semiconductors",
+                    "docket_ids": ["Docket No. 261116-0005"],
+                    "action": "Interim final rule.",
+                    "abstract": "Establishes Export Administration Regulations controls on remote access to advanced semiconductors for overseas data centers and rescinds the AI Diffusion Rule.",
+                },
+                {
+                    "document_number": "2025-00723",
+                    "title": "Controls on Certain Laboratory Equipment and Related Technology To Address Dual Use Concerns About Biotechnology",
+                    "type": "Rule",
+                    "publication_date": "2025-01-16",
+                    "html_url": "https://www.federalregister.gov/documents/2025/01/16/2025-00723/controls-on-certain-laboratory-equipment",
+                    "docket_ids": ["Docket No. 250108-0012"],
+                    "action": "Interim final rule.",
+                    "abstract": "Controls on certain biotechnology laboratory equipment.",
+                },
+            ]
+        }
+        cands = parse_federal_register_payload(
+            payload=payload,
+            agency="BIS",
+            jurisdiction="Federal (US)",
+            hint_sector="compute",
+        )
+        self.assertEqual(len(cands), 2)
+        self.assertEqual(cands[0].comment_deadline, "2027-01-19")
+        self.assertEqual(cands[0].document_id, "FR Doc 2026-23529")
+
+        passed_ai, _, _ = pre_score_candidate(cands[0], keywords_cfg)
+        passed_bio, _, reasons_bio = pre_score_candidate(cands[1], keywords_cfg)
+        self.assertTrue(passed_ai, "BIS remote-access semiconductor IFR must pass pre-filter")
+        self.assertFalse(passed_bio, f"BIS biotechnology noise must be excluded by pre-filter (got {reasons_bio})")
+
 
 if __name__ == "__main__":
     unittest.main()

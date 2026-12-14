@@ -179,6 +179,7 @@
     "PSCW": ["pscw", "psc"],
     "ISO-NE": ["iso-ne", "iso new england"],
     "DOE": ["doe", "department of energy"],
+    "BIS": ["bis", "bureau of industry and security"],
     "Ofgem": ["ofgem"],
     "NESO": ["neso", "national energy system operator"],
     "DESNZ": ["desnz"],

@@ -16,10 +16,10 @@ import {
   renderLoadError,
   renderMatrixView,
   renderSkeletons,
-} from "./render.js?v=20261214d";
-import { renderBriefingBand } from "./briefing.js?v=20261214c";
+} from "./render.js?v=20261214e";
+import { renderBriefingBand } from "./briefing.js?v=20261214e";
 import { initOnboarding } from "./tour.js?v=20261213f";
-import { initGlossary } from "./glossary.js?v=20261214b";
+import { initGlossary } from "./glossary.js?v=20261214e";
 
 const REGION_NAMES = {
   US: "United States",
@@ -102,6 +102,7 @@ function safeStorageSet(key, val) {
 const ABOUT_SECTION_IDS = {
   roles: "role-playbooks-section",
   sources: "about-sources",
+  data: "about-data",
   pulse: "activity-pulse-panel",
   health: "about-health",
   changelog: "about-changelog",

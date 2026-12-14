@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canada, EU &amp; Australia regulatory tracker covering compute derivatives (CFTC, FCA, ESMA, ASIC) and data-center power markets (FERC, NERC, ERCOT, PJM, US PUCs, Ofgem, NESO, DSIT, AESO, IESO, Hydro-Québec, BC Hydro, EC DG Energy, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy).</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 14 Dec 2026 16:18:00 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 17:15:02 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/all.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[Other] Consumer Advocates Go to Court over RBP Proposal</title>
@@ -284,6 +284,27 @@ Why It Matters: Introduces live implied GPU forward pricing via binary event con
 Status: Automated summary
 Source (QCX US DCM Filing (ptc08202618957)): https://www.cftc.gov/filings/ptc/ptc08202618957.pdf
 Also reported by: Polymarket Compute Curve Page (polymarket.com): https://polymarket.com/tech/compute; Finance Magnates (Nov 25, 2026): https://financemagnates.com/fintech/polymarket-turns-gpu-price-bets-into-a-compute-forward-curve
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[BIS] BIS Issues Interim Final Rule Restricting Remote Compute Access for Overseas Data Centers, Adding 5-Country Chip Licenses &amp; Rescinding AI Diffusion Rule</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-19-bis-remote-access-semiconductors</link>
+      <guid isPermaLink="false">evt-2026-11-19-bis-remote-access-semiconductors</guid>
+      <pubDate>Thu, 19 Nov 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>On Nov 19, 2026 (91 FR 74970, Docket No. 261116-0005, RIN 0694-AK50; comments close Jan 19, 2027), BIS issued an immediately effective Interim Final Rule imposing new EAR restrictions on exports, reexports, or transfers to overseas data centers remotely supplying significant compute to entities headquartered in Country Group D:5 or Macau (with robust ownership/control due diligence required and commercial recommender systems carved out). The IFR also adds advanced-semiconductor license requirements for Indonesia, Malaysia, Singapore, Thailand, and Brazil (exempting US-headquartered parents subject to reporting), narrows foundry/packager presumption pathways for advanced-node logic chips, and formally rescinds the unenforced Jan 2025 AI Diffusion Rule.
+
+Key Takeaways:
+- Effective Nov 19, 2026; public comments due Jan 19, 2027 (FR Doc 2026-23529, 91 FR 74970).
+- Restricts exports/transfers to overseas data centers remotely supplying significant compute to Country Group D:5 or Macau entities; mandates ownership/control due diligence.
+- Adds advanced-semiconductor license requirements for Indonesia, Malaysia, Singapore, Thailand, and Brazil (exemption for US-headquartered parents with reporting).
+- Formally rescinds the Jan 2025 Biden-era AI Diffusion Rule and tightens foundry/packager presumptions for advanced-node logic chips.
+
+Why It Matters: Replaces the rescinded AI Diffusion Rule with binding remote-compute compliance obligations for overseas data centers and five-country diversion licensing (ID, MY, SG, TH, BR), with public comments open through Jan 19, 2027.
+
+Status: Automated summary
+Source (Federal Register (91 FR 74970)): https://www.federalregister.gov/documents/2026/11/19/2026-23529/addressing-remote-access-to-advanced-semiconductors
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1238,6 +1259,25 @@ Source (Willkie [Secondary]): https://www.willkie.com/publications/2026/07/ferc-
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[BIS] BIS Extends Authorized IC Designer Status &amp; Approved IC Designer Application Deadline to Dec 31, 2026</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-04-09-bis-ic-designer-extension</link>
+      <guid isPermaLink="false">evt-2026-04-09-bis-ic-designer-extension</guid>
+      <pubDate>Thu, 09 Apr 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>On Apr 9, 2026 (91 FR 17851, effective Apr 7, 2026; Docket No. 260406-0093, RIN 0694-AJ98), BIS revised the EAR to extend by approximately eight months the triggering date for authorized integrated circuit (IC) designer status and the submission deadline for applications to become an approved IC designer. Applications must be received by December 31, 2026, after which applicants may be considered authorized IC designers for 180 days.
+
+Key Takeaways:
+- Approved IC Designer applications must be received by BIS by Dec 31, 2026 (91 FR 17851).
+- Timely applicants may be considered authorized IC designers for 180 days while BIS reviews applications.
+
+Why It Matters: Sets a hard Dec 31, 2026 filing cutoff for fabless AI/ASIC chip designers seeking approved IC designer status (and 180-day interim authorized status) under BIS foundry due-diligence rules.
+
+Status: Automated summary
+Source (Federal Register (91 FR 17851)): https://www.federalregister.gov/documents/2026/04/09/2026-06851/extension-of-authorized-integrated-circuit-ic-designer-status-and-application-deadline-to-become-an
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[Hydro-Québec] Hydro-Québec Proposes ~13¢ CAD/kWh Rate for Large Data Centres (&gt;5 MW) &amp; 19.5¢ CAD/kWh Blockchain Rate</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-02-19-hydro-quebec-tarif-cd-13-cents</link>
       <guid isPermaLink="false">evt-2026-02-19-hydro-quebec-tarif-cd-13-cents</guid>
@@ -1313,6 +1353,25 @@ Why It Matters: Joint executive statement urging emergency reliability procureme
 Status: Automated summary
 Source (DOE / White House Statement of Principles): https://www.energy.gov/documents/statement-principles-regarding-pjm
 Also reported by: Akin Gump (Jan 2026 — commentary): https://www.akingump.com/en/insights/blogs/speaking-energy/white-house-and-governors-call-for-pjm-emergency-procurement-auction
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[BIS] BIS Shifts China/Macau Export Policy for Nvidia H200 &amp; Equivalents to Case-by-Case Review Subject to US Supply &amp; Foundry Certifications</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-01-15-bis-h200-case-by-case-review</link>
+      <guid isPermaLink="false">evt-2026-01-15-bis-h200-case-by-case-review</guid>
+      <pubDate>Thu, 15 Jan 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>Effective Jan 15, 2026 (91 FR 1684, Docket No. 260112-0028, RIN 0694-AK43), BIS revised its EAR license review policy for exports of Nvidia H200 and equivalent or less advanced semiconductors to China and Macau from a presumption of denial to case-by-case review. Eligibility requires US commercial availability at publication plus exporter certifications of sufficient US supply, no diversion of global foundry capacity from US end users, verified recipient security procedures, and independent third-party US performance testing.
+
+Key Takeaways:
+- Changes China/Macau export review for Nvidia H200 &amp; equivalent chips from presumption of denial to case-by-case review (eff. Jan 15, 2026).
+- Requires US commercial availability, sufficient US supply certification, no foundry-capacity diversion from US end users, recipient security controls, and independent third-party US testing.
+
+Why It Matters: Reopens a conditional export licensing channel for Nvidia H200-class accelerators while tying approvals directly to US domestic supply sufficiency and global foundry capacity non-diversion certifications.
+
+Status: Automated summary
+Source (Federal Register (91 FR 1684)): https://www.federalregister.gov/documents/2026/01/15/2026-00789/revision-to-license-review-policy-for-advanced-computing-commodities
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

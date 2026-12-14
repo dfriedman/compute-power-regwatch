@@ -373,6 +373,24 @@
       "region": "US"
     },
     {
+      "id": "dl-2026-12-31-bis-approved-ic-designer",
+      "docketId": "bis-2026-approved-ic-designer-deadline",
+      "title": "BIS Approved Integrated Circuit (IC) Designer application deadline (91 FR 17851)",
+      "date": "2026-12-31",
+      "dateCertainty": "hard",
+      "deadlineType": "Filing Deadline",
+      "region": "US",
+      "agency": "BIS",
+      "sector": "compute",
+      "status": "upcoming",
+      "firstSeen": "2026-12-14T16:30:00Z",
+      "reviewStatus": "needs_review",
+      "documentId": "FR Doc 2026-06851",
+      "sourceName": "Federal Register (91 FR 17851)",
+      "sourceUrl": "https://www.federalregister.gov/documents/2026/04/09/2026-06851/extension-of-authorized-integrated-circuit-ic-designer-status-and-application-deadline-to-become-an",
+      "notes": "Under BIS Final Rule 91 FR 17851 (Docket No. 260406-0093), applications to become an approved IC designer must be received by December 31, 2026, after which applicants may be considered authorized IC designers for 180 days."
+    },
+    {
       "id": "dl-2027-01-01-de-enefg-100pct-renewables",
       "docketId": "eu-de-enefg-data-centre-mandates",
       "title": "Germany EnEfG § 11(5): 100% renewable electricity balance mandate takes effect for data centres",
@@ -526,6 +544,24 @@
       "sourceUrl": "https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1",
       "documentId": "20261116-5340",
       "region": "US"
+    },
+    {
+      "id": "dl-2027-01-19-bis-remote-access-comments",
+      "docketId": "bis-2026-remote-access-advanced-semiconductors",
+      "title": "Comments due on BIS Remote Access to Advanced Semiconductors Interim Final Rule (91 FR 74970)",
+      "date": "2027-01-19",
+      "dateCertainty": "hard",
+      "deadlineType": "Comment Deadline",
+      "region": "US",
+      "agency": "BIS",
+      "sector": "compute",
+      "status": "upcoming",
+      "firstSeen": "2026-12-14T16:30:00Z",
+      "reviewStatus": "needs_review",
+      "documentId": "FR Doc 2026-23529",
+      "sourceName": "Federal Register (91 FR 74970)",
+      "sourceUrl": "https://www.federalregister.gov/documents/2026/11/19/2026-23529/addressing-remote-access-to-advanced-semiconductors",
+      "notes": "Public comments close Jan 19, 2027 on BIS Interim Final Rule 91 FR 74970 (Docket No. 261116-0005, RIN 0694-AK50) governing overseas data-center remote compute restrictions, five-country semiconductor diversion licensing (ID, MY, SG, TH, BR), and AI Diffusion Rule rescission."
     },
     {
       "id": "dl-2027-02-17-ca-aeso-byog1-window-closes",

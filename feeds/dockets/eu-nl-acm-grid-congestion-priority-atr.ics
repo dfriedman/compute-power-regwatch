@@ -5,7 +5,7 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:RegWatch — Codebesluit Prioriteringsruimte 2025 / ATR
 BEGIN:VEVENT
 UID:dl-2026-01-01-acm-prioritization-effective@compute-power-regwatch
-DTSTAMP:20261214T161800Z
+DTSTAMP:20261214T171502Z
 DTSTART;VALUE=DATE:20260101
 DTEND;VALUE=DATE:20260102
 SUMMARY:[ACM] Netherlands ACM 2025 Grid Congestion Prioritization Framework

@@ -66,6 +66,37 @@ export const GLOSSARY_ENTRIES = [
     expansion: "MiFID II Commodity Derivatives Position-Limits Technical Standard",
     definition: "EU Commission Delegated Regulation (EU) 2022/1302 targeting position limits to agricultural and critical/significant (>=300,000 lots) commodity derivatives alongside venue position-management controls.",
   },
+  {
+    term: "BIS",
+    category: "compute",
+    expansion: "U.S. Bureau of Industry and Security (Department of Commerce)",
+    definition: "Federal agency administering Export Administration Regulations (EAR) controls on advanced computing semiconductors, AI accelerators, foundry due diligence, and remote compute access.",
+  },
+  {
+    term: "EAR",
+    category: "compute",
+    expansion: "Export Administration Regulations (15 CFR Parts 730–774)",
+    definition: "U.S. Commerce Department export-control rules governing dual-use items including ECCN 3A090/4A090 advanced computing chips, HBM, and overseas data-center remote access.",
+  },
+  {
+    term: "3A090",
+    aliases: ["ECCN 3A090"],
+    category: "compute",
+    expansion: "Export Control Classification Number 3A090",
+    definition: "EAR classification covering high-performance advanced computing integrated circuits (AI GPUs/accelerators) based on Total Processing Performance (TPP) and performance density thresholds.",
+  },
+  {
+    term: "HBM",
+    category: "compute",
+    expansion: "High-Bandwidth Memory",
+    definition: "Stacked DRAM memory essential for AI training and inference accelerators, subject to BIS semiconductor export-control rules.",
+  },
+  {
+    term: "IFR",
+    category: "compute",
+    expansion: "Interim Final Rule",
+    definition: "A federal rule that takes legal effect immediately upon publication (or shortly thereafter) while still opening a post-publication public comment period for potential revisions.",
+  },
 
   // Power & Grid Markets
   {
