@@ -19,6 +19,7 @@ import { renderActivityPulsePanel } from "./briefing.js?v=20261214e";
 import { renderRolePlaybooksSection } from "./roles.js?v=20261214d";
 import { renderStressTesterView } from "./calculator_ui.js?v=20261214h";
 import { renderCreditTapeView } from "./credit_tape.js?v=20261214g";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261214i";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -1633,6 +1634,46 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
 export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
   const frag = document.createDocumentFragment();
   const selectedRegions = Array.isArray(opts.selectedRegions) ? opts.selectedRegions : [];
+  const activeMode = opts.mode === "signals" ? "signals" : "boards";
+
+  // Top 2-mode segmented bar: Venues & Tariffs | Grid Signals & 12-Hub Siting Scorecard
+  const modeBar = el("div", "exposure-mode-bar");
+  const modeGroup = el("div", "segmented-toggle");
+  modeGroup.setAttribute("role", "group");
+  modeGroup.setAttribute("aria-label", "Markets and tariffs workspace mode");
+
+  const boardsBtn = el("button", `segmented-btn${activeMode === "boards" ? " active" : ""}`, "Venues & Tariffs");
+  boardsBtn.type = "button";
+  boardsBtn.id = "matrix-mode-boards";
+  boardsBtn.setAttribute("aria-pressed", activeMode === "boards" ? "true" : "false");
+
+  const sigBtn = el("button", `segmented-btn${activeMode === "signals" ? " active" : ""}`, "Grid Signals & Siting Scorecard");
+  sigBtn.type = "button";
+  sigBtn.id = "matrix-mode-signals";
+  sigBtn.setAttribute("aria-pressed", activeMode === "signals" ? "true" : "false");
+
+  boardsBtn.addEventListener("click", () => {
+    if (activeMode !== "boards" && typeof opts.onModeChange === "function") opts.onModeChange("boards");
+  });
+  sigBtn.addEventListener("click", () => {
+    if (activeMode !== "signals" && typeof opts.onModeChange === "function") opts.onModeChange("signals");
+  });
+  modeGroup.append(boardsBtn, sigBtn);
+  const modeHint = el(
+    "span",
+    "exposure-mode-hint",
+    activeMode === "signals"
+      ? "Official PJM capacity clearing prices, ISO queue realization audits & 12-hub siting scorecard"
+      : "Switch to Grid Signals for PJM BRA charts, ERCOT/Ofgem/AESO/AEMO audits & 12-hub scorecard"
+  );
+  modeBar.append(modeGroup, modeHint);
+  frag.appendChild(modeBar);
+
+  if (activeMode === "signals") {
+    frag.appendChild(renderMarketSignalsView(opts.marketSignals || {}, docketsById, { selectedRegions }));
+    return frag;
+  }
+
   const provenanceStamp = matrixData.lastManualReview
     ? `Reviewed ${matrixData.lastManualReview}`
     : `Auto-compiled ${matrixData.autoCompiledAt || "recently"}`;
@@ -2337,6 +2378,7 @@ export function renderAboutView(
     ["data/deadlines.json", "deadlines.json"],
     ["data/matrix.json", "matrix.json"],
     ["data/credit_deals.json", "credit_deals.json"],
+    ["data/market_signals.json", "market_signals.json"],
     ["data/agencies.json", "agencies.json"],
     ["data/schema.json", "schema.json"],
     ["data/status.json", "status.json"],
@@ -2367,6 +2409,7 @@ export function renderAboutView(
     ["data/deadlines.json", "Hard & target regulatory catalysts with local cutoffTime, cutoffTimezone, and calendar-ready dates."],
     ["data/matrix.json", "Structured computeDerivativesMatrix, powerTariffsMatrix (26 rows), and exposureMatrix (21 regimes)."],
     ["data/credit_deals.json", "Primary SEC EDGAR 8-K/6-K/424B AI-infrastructure credit & GPU financing deal tape."],
+    ["data/market_signals.json", "Official PJM BRA clearing prices, primary ISO queue realization audits & 12-hub siting scorecard."],
   ]) {
     const li = el("li");
     li.appendChild(el("code", "open-data-code-inline", file));

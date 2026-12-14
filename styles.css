@@ -4531,3 +4531,68 @@ table.matrix-table.venue-table {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ============================================================
+   Milestone 6: Grid Signals & 12-Hub Siting Scorecard
+   ============================================================ */
+
+.signals-bra-card {
+  background: var(--surface);
+  padding: 1rem 1.15rem;
+}
+
+.signals-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.9rem;
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border);
+}
+
+.signals-watch-note {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.signals-audit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.95rem;
+}
+
+.signals-audit-card {
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.signals-audit-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.signals-audit-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.signals-audit-links {
+  margin-top: auto;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 860px) {
+  .signals-audit-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

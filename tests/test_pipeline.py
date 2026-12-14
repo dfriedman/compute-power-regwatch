@@ -1393,6 +1393,19 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         self.assertEqual(cands[0].document_id, "0001769628-26-000357")
         self.assertIn("sec.gov/Archives/edgar/data/1769628/", cands[0].url)
 
+    def test_market_signals_schema_and_sources(self) -> None:
+        from scripts.validate import validate_market_signals
+
+        repo_root = Path(__file__).resolve().parent.parent
+        schema = load_schema(repo_root / "data" / "schema.json")
+        signals_doc = json.loads((repo_root / "data" / "market_signals.json").read_text(encoding="utf-8"))
+        dockets_doc = json.loads((repo_root / "data" / "dockets.json").read_text(encoding="utf-8"))
+        docket_ids = {d["id"] for d in dockets_doc["dockets"]}
+        self.assertEqual(validate_market_signals(signals_doc, docket_ids, schema), [])
+        self.assertGreaterEqual(len(signals_doc["pjmBra"]["series"]), 5)
+        self.assertEqual(len(signals_doc["queueAudits"]), 4)
+        self.assertEqual(len(signals_doc["sitingScorecard"]), 12)
+
 
 if __name__ == "__main__":
     unittest.main()

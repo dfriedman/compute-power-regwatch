@@ -16,7 +16,7 @@ import {
   renderLoadError,
   renderMatrixView,
   renderSkeletons,
-} from "./render.js?v=20261214h";
+} from "./render.js?v=20261214i";
 import { renderBriefingBand } from "./briefing.js?v=20261214e";
 import { initOnboarding } from "./tour.js?v=20261213f";
 import { initGlossary } from "./glossary.js?v=20261214e";
@@ -38,6 +38,7 @@ const state = {
   exposureStatus: "all",
   exposureRisk: "",
   calcParams: {},
+  matrixMode: "boards",
   matrixStatus: "all",
   focusDocketId: null,
   focusEventId: null,
@@ -72,6 +73,7 @@ const state = {
     deadlines: [],
     matrix: {},
     creditDeals: { deals: [] },
+    marketSignals: {},
     meta: {},
     status: {},
     changelog: [],
@@ -239,6 +241,8 @@ function parseHash() {
   }
 
   if (state.view === "matrix") {
+    const rawMMode = (params.get("mode") || "boards").toLowerCase();
+    state.matrixMode = rawMMode === "signals" ? "signals" : "boards";
     const rawMSt = (params.get("status") || "all").toLowerCase();
     state.matrixStatus = ["all", "in_force", "pending"].includes(rawMSt) ? rawMSt : "all";
     if (hasExplicitRegion) state.filters.regions = parsedRegions;
@@ -290,7 +294,8 @@ function writeFiltersToHash() {
   }
   if (state.view === "matrix") {
     const mParams = new URLSearchParams();
-    if (state.matrixStatus && state.matrixStatus !== "all") mParams.set("status", state.matrixStatus);
+    if (state.matrixMode === "signals") mParams.set("mode", "signals");
+    else if (state.matrixStatus && state.matrixStatus !== "all") mParams.set("status", state.matrixStatus);
     if (regVal) mParams.set("region", regVal);
     const mqs = mParams.toString();
     const mHash = `#matrix${mqs ? "?" + mqs : ""}`;
@@ -1272,8 +1277,15 @@ function render() {
     }
     container.appendChild(
       renderMatrixView(state.data.matrix, state.data.docketsById, state.data.schema, {
+        mode: state.matrixMode,
+        marketSignals: state.data.marketSignals,
         selectedRegions: activeRegions,
         statusFilter: state.matrixStatus,
+        onModeChange: (nextMode) => {
+          state.matrixMode = nextMode === "signals" ? "signals" : "boards";
+          writeFiltersToHash();
+          render();
+        },
         onStatusChange: (nextStatus) => {
           state.matrixStatus = nextStatus;
           writeFiltersToHash();
@@ -1623,12 +1635,13 @@ async function boot() {
     fetchJson("data/deadlines.json"),
     fetchJson("data/matrix.json"),
     fetchJson("data/credit_deals.json"),
+    fetchJson("data/market_signals.json"),
     fetchJson("data/meta.json"),
     fetchJson("data/status.json"),
     fetchJson("data/changelog.json"),
   ]);
 
-  const [schemaR, agenciesR, docketsR, eventsR, deadlinesR, matrixR, creditR, metaR, statusR, changelogR] = results;
+  const [schemaR, agenciesR, docketsR, eventsR, deadlinesR, matrixR, creditR, signalsR, metaR, statusR, changelogR] = results;
 
   if (schemaR.status === "fulfilled") state.data.schema = schemaR.value;
   if (agenciesR.status === "fulfilled") {
@@ -1671,6 +1684,9 @@ async function boot() {
 
   if (creditR.status === "fulfilled") {
     state.data.creditDeals = creditR.value || { deals: [] };
+  }
+  if (signalsR.status === "fulfilled") {
+    state.data.marketSignals = signalsR.value || {};
   }
 
   if (metaR.status === "fulfilled") state.data.meta = metaR.value || {};

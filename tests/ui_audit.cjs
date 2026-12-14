@@ -479,6 +479,24 @@ async function runDesktopAudit(browser) {
       await page.click("#jurisdiction-btn");
       await page.click('#jurisdiction-popover button[data-region-id="all"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix");
+
+      // Milestone 6: Physical Grid Signals (PJM BRA SVG + 4 Official Queue Audits + 12-Hub Siting Scorecard)
+      await page.click("#matrix-mode-signals");
+      assert.equal(await page.evaluate(() => window.location.hash), "#matrix?mode=signals");
+      assert.ok(await page.isVisible("#market-signals-section"), "Expected Market Signals section on mode=signals");
+      assert.ok(await page.isVisible("#pjm-bra-chart-section svg[role='img']"), "Expected PJM BRA SVG bar chart");
+      assert.equal(await page.locator("#queue-audits-section .signals-audit-card").count(), 4, "Expected 4 official queue audit cards");
+      assert.equal(await page.locator("#siting-scorecard-table tbody tr").count(), 12, "Expected 12 global hubs in Siting Scorecard");
+      assert.ok(await page.isVisible("#export-siting-csv-btn"), "Expected Export CSV button on Siting Scorecard");
+      await assertNoHorizontalOverflow(page, "Desktop #matrix Grid Signals");
+      await runAxeCheck(page, "Desktop #matrix Grid Signals Light");
+      await page.click("#theme-toggle");
+      await page.waitForTimeout(200);
+      await runAxeCheck(page, "Desktop #matrix Grid Signals Dark");
+      await page.click("#theme-toggle");
+      await page.waitForTimeout(200);
+      await page.click("#matrix-mode-boards");
+      assert.equal(await page.evaluate(() => window.location.hash), "#matrix");
     }
     if (view === "about") {
       const jumpCount = await page.locator(".about-jump-bar .about-jump-link").count();
@@ -735,6 +753,12 @@ async function runMobileAudit(browser) {
       await page.waitForTimeout(80);
       await assertNoHorizontalOverflow(page, "Mobile #exposure AI Credit Tape");
       await page.click("#exposure-mode-matrix");
+    }
+    if (view === "matrix") {
+      await page.click("#matrix-mode-signals");
+      await page.waitForTimeout(80);
+      await assertNoHorizontalOverflow(page, "Mobile #matrix Grid Signals");
+      await page.click("#matrix-mode-boards");
     }
   }
   await page.click('.nav-tab[data-view="feed"]');

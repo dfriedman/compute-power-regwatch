@@ -1,0 +1,259 @@
+{
+  "schemaVersion": "2.0",
+  "lastUpdated": "2026-12-14",
+  "pjmBra": {
+    "title": "PJM Base Residual Auction (BRA) RTO Clearing Prices ($/MW-day UCAP)",
+    "subtitle": "Step-function jump from $28.92 (2024/25) to three consecutive FERC price-cap prints ($329.17 → $333.44 → $325.00), with the 2028/29 auction finishing 6,831 MW short of reliability requirements.",
+    "nextAuctionNote": "2029/30 Delivery Year BRA bidding window closes Dec 15, 2026; results scheduled after 4:00 p.m. ET on Dec 22, 2026.",
+    "docketId": "pjm-capacity-auctions-bra",
+    "sourceName": "PJM Inside Lines (2028/29 Results & 2029/30 Opening)",
+    "sourceUrl": "https://insidelines.pjm.com/pjm-capacity-auction-procures-138318-mw-of-generation-resources-as-work-continues-to-address-growing-electricity-demand/",
+    "companionUrl": "https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/",
+    "series": [
+      {
+        "deliveryYear": "2024/25",
+        "priceUsdMwDay": 28.92,
+        "note": "Pre-surge baseline",
+        "atCap": false
+      },
+      {
+        "deliveryYear": "2025/26",
+        "priceUsdMwDay": 269.92,
+        "note": "+833% jump (BGE/Dom $466)",
+        "atCap": false
+      },
+      {
+        "deliveryYear": "2026/27",
+        "priceUsdMwDay": 329.17,
+        "note": "FERC collar cap",
+        "atCap": true
+      },
+      {
+        "deliveryYear": "2027/28",
+        "priceUsdMwDay": 333.44,
+        "note": "Cap · 1st shortfall",
+        "atCap": true
+      },
+      {
+        "deliveryYear": "2028/29",
+        "priceUsdMwDay": 325.0,
+        "note": "Cap · -6,831 MW short",
+        "atCap": true
+      }
+    ]
+  },
+  "queueAudits": [
+    {
+      "id": "audit-ercot-batch-zero",
+      "region": "US",
+      "title": "Texas ERCOT Batch Zero Audit (Dec 10, 2026)",
+      "methodologyNote": "ERCOT Eligibility Verification & Audit Report Table 1 (GW). Separate methodology from GB/Canada; not directly additive.",
+      "docketId": "ercot-llwg-pgrr145-batch-zero",
+      "sourceName": "ERCOT Batch Zero Audit Report (Table 1)",
+      "sourceUrl": "https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf#page=7",
+      "bars": [
+        { "label": "Total Qualified (344)", "value": 180.1, "valueLabel": "180.1 GW", "tone": "muted" },
+        { "label": "Verified Pool (234)", "value": 155.6, "valueLabel": "155.6 GW", "tone": "accent" },
+        { "label": "Needs Study/Alloc.", "value": 107.3, "valueLabel": "107.3 GW", "tone": "alert" },
+        { "label": "Initially Energized", "value": 24.5, "valueLabel": "24.5 GW", "tone": "good" }
+      ]
+    },
+    {
+      "id": "audit-uk-ofgem-queue",
+      "region": "UK",
+      "title": "Great Britain Ofgem Queue Analysis (Dec 7, 2026)",
+      "methodologyNote": "Ofgem Data Centre Queue Analysis (373 GB projects: 58.3 GW transmission + 17.5 GW distribution; ~50% held by powered-land developers).",
+      "docketId": "uk-ofgem-demand-connections-curate",
+      "sourceName": "Ofgem Queue Analysis PDF",
+      "sourceUrl": "https://www.ofgem.gov.uk/sites/default/files/2026-12/Queue-analysis-publication.pdf",
+      "bars": [
+        { "label": "Total GB Queue (373)", "value": 75.8, "valueLabel": "75.8 GW", "tone": "muted" },
+        { "label": "Transmission (171)", "value": 58.3, "valueLabel": "58.3 GW", "tone": "accent" },
+        { "label": "Phase 1 (by 2030)", "value": 8.2, "valueLabel": "8.2 GW", "tone": "alert" },
+        { "label": "In Construction (8)", "value": 1.7, "valueLabel": "1.7 GW", "tone": "good" }
+      ]
+    },
+    {
+      "id": "audit-ca-aeso-caps",
+      "region": "CA",
+      "title": "Alberta AESO Allocation & BYOG1 Caps (Dec 11, 2026)",
+      "methodologyNote": "AESO Phase 2A Update (MW): 1,200 MW Phase 1 cap exhausted; threshold cut 75 -> 20 MW after 1,400+ MW sub-75 MW surge; non-tethered DTS frozen.",
+      "docketId": "ca-aeso-large-load-byog",
+      "sourceName": "AESO Dec 11 Phase 2A Update",
+      "sourceUrl": "https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/large-load-integration-phase-2a-byog-update-and-connection-process-changes/",
+      "bars": [
+        { "label": "Sub-75 MW Surge", "value": 1400, "valueLabel": "1,400+ MW", "tone": "muted" },
+        { "label": "BYOG1 UGU/MGU Cap", "value": 1250, "valueLabel": "1,250 MW", "tone": "accent" },
+        { "label": "Phase 1 Exhausted", "value": 1200, "valueLabel": "1,200 MW", "tone": "good" },
+        { "label": "BYOG1 Grid Bridging", "value": 0, "valueLabel": "0 MW", "tone": "alert" }
+      ]
+    },
+    {
+      "id": "audit-au-aemo-esoo",
+      "region": "AU",
+      "title": "Australia NEM Data-Centre Load Trajectory (2026 ESOO)",
+      "methodologyNote": "AEMO 2026 ESOO (~165 sites: 66% NSW, 30% VIC). Annual consumption forecast (TWh/yr) alongside >700 MW Jun 2026 metered load.",
+      "docketId": "au-aemo-2026-esoo-isp-data-centre-demand",
+      "sourceName": "AEMO 2026 ESOO Overview PDF",
+      "sourceUrl": "https://www.aemo.com.au/-/media/files/electricity/nem/planning_and_forecasting/nem_esoo/2026/2026-esoo-data-centre-forecasting-overview.pdf",
+      "bars": [
+        { "label": "2035-36 Forecast (~13%)", "value": 34.0, "valueLabel": "34.0 TWh", "tone": "alert" },
+        { "label": "NSW Share (66%)", "value": 22.4, "valueLabel": "~22.4 TWh", "tone": "accent" },
+        { "label": "VIC Share (30%)", "value": 10.2, "valueLabel": "~10.2 TWh", "tone": "accent" },
+        { "label": "Current Baseline", "value": 5.0, "valueLabel": "5.0 TWh", "tone": "good" }
+      ]
+    }
+  ],
+  "sitingScorecard": [
+    {
+      "id": "hub-va-dominion",
+      "hub": "Northern Virginia (Dominion)",
+      "region": "US",
+      "grid": "PJM",
+      "collateralFriction": "Very High ($1.5M/MVA; $450k IG)",
+      "minBillTerm": "14 yrs (85% T&D / 60% Gen)",
+      "curtailmentGate": "MAC downgrade trigger; 36-mo cut notice",
+      "queueRealism": "Tight (PJM $325 cap; Rider T-1 CIAC)",
+      "exportControlNote": "US domestic (no BIS destination license)",
+      "docketId": "va-scc-pur-2025-00058-dominion-gs5",
+      "stressJurisdiction": "va_dominion"
+    },
+    {
+      "id": "hub-tx-ercot",
+      "hub": "Texas (ERCOT)",
+      "region": "US",
+      "grid": "ERCOT",
+      "collateralFriction": "High (max $50k/MW or upgrades + CIAC)",
+      "minBillTerm": "24-mo energization window (§25.194)",
+      "curtailmentGate": "20% forfeiture drawdown; SB 6 telemetry",
+      "queueRealism": "107.3 GW Batch Zero needs study Jan 2027",
+      "exportControlNote": "US domestic (no BIS destination license)",
+      "docketId": "puct-58481-ercot-large-load-sb6",
+      "stressJurisdiction": "tx_ercot"
+    },
+    {
+      "id": "hub-oh-aep",
+      "hub": "Central Ohio (AEP Ohio)",
+      "region": "US",
+      "grid": "PJM",
+      "collateralFriction": "Medium (credit review; full-cap exit)",
+      "minBillTerm": "Ramp + 8 yrs (72.5%–85% stacked)",
+      "curtailmentGate": "PUCO 26-1227 curtailment COI active",
+      "queueRealism": "Moderating (on Ohio Sup. Ct. appeal)",
+      "exportControlNote": "US domestic (no BIS destination license)",
+      "docketId": "oh-puco-24-0508-aep-datacenter-tariff",
+      "stressJurisdiction": "oh_aep"
+    },
+    {
+      "id": "hub-or-pge",
+      "hub": "Oregon (PGE / Hillsboro)",
+      "region": "US",
+      "grid": "WECC",
+      "collateralFriction": "High (+29% rate + 1¢/kWh >=100 MW)",
+      "minBillTerm": ">=10 yrs statutory (HB 3546)",
+      "curtailmentGate": "Clean-energy availability prerequisite",
+      "queueRealism": "Gated by clean-energy supply rules",
+      "exportControlNote": "US domestic (no BIS destination license)",
+      "docketId": "or-opuc-um2377-hb3546-power-act",
+      "stressJurisdiction": "or_pge"
+    },
+    {
+      "id": "hub-wi-we",
+      "hub": "SE Wisconsin (We Energies)",
+      "region": "US",
+      "grid": "MISO",
+      "collateralFriction": "High (100% Full-Benefits >=100 MW)",
+      "minBillTerm": "15 yrs minimum initial VLC term",
+      "curtailmentGate": "Cost-causation & expanded reporting",
+      "queueRealism": "Structured (threshold cut 500 -> 100 MW)",
+      "exportControlNote": "US domestic (no BIS destination license)",
+      "docketId": "wi-pscw-6630-te-113-we-energies-vlc",
+      "stressJurisdiction": "wi_we_energies"
+    },
+    {
+      "id": "hub-la-miso",
+      "hub": "Louisiana (Entergy / MISO South)",
+      "region": "US",
+      "grid": "MISO South",
+      "collateralFriction": "Bespoke (asset-life / parent guaranty)",
+      "minBillTerm": "Aligned with new CCCT asset lives",
+      "curtailmentGate": "Enforceable curtailment (X-37921)",
+      "queueRealism": "Fast for hyperscale ESAs (U-37425)",
+      "exportControlNote": "US domestic (no BIS destination license)",
+      "docketId": "la-lpsc-u37425-entergy-meta-richland"
+    },
+    {
+      "id": "hub-ca-pge",
+      "hub": "Northern California (PG&E)",
+      "region": "US",
+      "grid": "CAISO",
+      "collateralFriction": "High (upfront Rule 30 TX funding)",
+      "minBillTerm": "Permanent refund rules pending Feb 2027",
+      "curtailmentGate": "Abeyance motion contested (Cal Adv.)",
+      "queueRealism": "Constrained (except muni SVP pockets)",
+      "exportControlNote": "US domestic (no BIS destination license)",
+      "docketId": "ca-cpuc-a2411007-pge-rule30"
+    },
+    {
+      "id": "hub-uk-gb",
+      "hub": "Great Britain (London / Slough)",
+      "region": "UK",
+      "grid": "NESO / GB",
+      "collateralFriction": "Very High (£238k–£713k/MW proposed)",
+      "minBillTerm": ">=20% / 1-yr offtaker gate (M6.Dc)",
+      "curtailmentGate": "100% DCCF forfeiture on exit/cut",
+      "queueRealism": "75.8 GW queue; only 8.2 GW by 2030",
+      "exportControlNote": "Allied destination; remote-access KYC applies",
+      "docketId": "uk-ofgem-demand-connections-curate",
+      "stressJurisdiction": "uk_ofgem"
+    },
+    {
+      "id": "hub-ca-ab",
+      "hub": "Alberta (AESO)",
+      "region": "CA",
+      "grid": "AESO",
+      "collateralFriction": "Strict BYOG cap (0 MW bridging)",
+      "minBillTerm": "Tethered UGU/MGU (1,250 MW cap)",
+      "curtailmentGate": "First-to-curtail priority (>=20 MW)",
+      "queueRealism": "Non-tethered DTS frozen; BYOG1 Jan 6",
+      "exportControlNote": "Allied destination; remote-access KYC applies",
+      "docketId": "ca-aeso-large-load-byog"
+    },
+    {
+      "id": "hub-eu-ie",
+      "hub": "Dublin / Ireland (SEM)",
+      "region": "EU",
+      "grid": "EirGrid / SEM",
+      "collateralFriction": "High (>=10 MVA BYO dispatchable gen)",
+      "minBillTerm": ">=80% additional Irish renewables (6-yr)",
+      "curtailmentGate": "Mandatory SEM dispatchable participation",
+      "queueRealism": "Tight; CRU2025236 sets strict entry bar",
+      "exportControlNote": "Allied destination; remote-access KYC applies",
+      "docketId": "eu-ie-cru-2025236-leu-data-centres"
+    },
+    {
+      "id": "hub-eu-nl",
+      "hub": "Amsterdam / Netherlands",
+      "region": "EU",
+      "grid": "TenneT",
+      "collateralFriction": "UIOLI capacity clawback (2-yr benchmark)",
+      "minBillTerm": "Discounted non-firm ATR contracts",
+      "curtailmentGate": "No societal priority for commercial DCs",
+      "queueRealism": "Severely congested MV/HV grid",
+      "exportControlNote": "Allied destination; remote-access KYC applies",
+      "docketId": "eu-nl-acm-grid-congestion-priority-atr"
+    },
+    {
+      "id": "hub-au-nsw",
+      "hub": "Sydney / New South Wales",
+      "region": "AU",
+      "grid": "NEM / AEMO",
+      "collateralFriction": "Full network upgrade + Roadmap fees",
+      "minBillTerm": "Mandatory new renewables & storage PPAs",
+      "curtailmentGate": "Mandatory grid-stress demand reduction",
+      "queueRealism": "66% of NEM DC load; prioritised ready queue",
+      "exportControlNote": "Allied destination; remote-access KYC applies",
+      "docketId": "au-nsw-mandatory-data-centre-energy-reforms"
+    }
+  ]
+}

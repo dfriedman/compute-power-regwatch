@@ -527,6 +527,36 @@ def validate_credit_deals(doc: dict[str, Any], docket_ids: set[str]) -> list[str
     return errors
 
 
+def validate_market_signals(doc: dict[str, Any], docket_ids: set[str], schema: dict[str, Any]) -> list[str]:
+    """Validate optional data/market_signals.json (PJM BRA series, queue audits, siting scorecard)."""
+    errors: list[str] = []
+    _check_text_fields(doc, "market_signals", errors)
+    regions = set(schema.get("regions", ["US", "UK", "CA", "EU", "AU"]))
+
+    pjm = doc.get("pjmBra") or {}
+    if not isinstance(pjm.get("series"), list) or not pjm["series"]:
+        errors.append("market_signals.json: pjmBra.series must be a non-empty list.")
+    if pjm.get("sourceUrl") and not is_valid_https_url(pjm["sourceUrl"]):
+        errors.append("market_signals.json: invalid pjmBra.sourceUrl.")
+    if pjm.get("docketId") and pjm["docketId"] not in docket_ids:
+        errors.append(f"market_signals.json: dangling pjmBra.docketId '{pjm['docketId']}'.")
+
+    for idx, aud in enumerate(doc.get("queueAudits") or []):
+        if aud.get("region") not in regions:
+            errors.append(f"market_signals.queueAudits[{idx}]: invalid region '{aud.get('region')}'.")
+        if not is_valid_https_url(aud.get("sourceUrl")):
+            errors.append(f"market_signals.queueAudits[{idx}]: invalid sourceUrl.")
+        if aud.get("docketId") and aud["docketId"] not in docket_ids:
+            errors.append(f"market_signals.queueAudits[{idx}]: dangling docketId '{aud['docketId']}'.")
+
+    for idx, hub in enumerate(doc.get("sitingScorecard") or []):
+        if hub.get("region") not in regions:
+            errors.append(f"market_signals.sitingScorecard[{idx}]: invalid region '{hub.get('region')}'.")
+        if hub.get("docketId") and hub["docketId"] not in docket_ids:
+            errors.append(f"market_signals.sitingScorecard[{idx}]: dangling docketId '{hub['docketId']}'.")
+    return errors
+
+
 def validate_data_dir(
     data_dir: Path = DATA_DIR,
     strict: bool = False,
@@ -569,6 +599,7 @@ def validate_data_dir(
     meta_doc = _opt("meta.json")
     status_doc = _opt("status.json")
     credit_deals_doc = _opt("credit_deals.json")
+    signals_doc = _opt("market_signals.json")
 
     mem_errors, mem_warnings = validate_payloads_in_memory(
         loaded["dockets.json"],
@@ -588,6 +619,9 @@ def validate_data_dir(
     if credit_deals_doc is not None:
         docket_ids = {d.get("id") for d in loaded["dockets.json"].get("dockets", []) if d.get("id")}
         errors.extend(validate_credit_deals(credit_deals_doc, docket_ids))
+    if signals_doc is not None:
+        docket_ids = {d.get("id") for d in loaded["dockets.json"].get("dockets", []) if d.get("id")}
+        errors.extend(validate_market_signals(signals_doc, docket_ids, schema))
 
     # R0-8: Fail if TODO( appears in index.html
     target_index = index_path if index_path is not None else (data_dir.parent / "index.html")
