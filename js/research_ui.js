@@ -1,5 +1,7 @@
 /**
  * Compute & Power RegWatch — Original Research Library & Reproducible Notebooks (#research).
+ * Phase 2 progressive disclosure: compact 3-column executive index grid above the fold;
+ * clicking Read Brief expands the card full-width with Key Findings, full brief, extra scenarios & Python notebooks.
  * Strictly XSS-safe DOM construction (createElement / textContent only, zero innerHTML).
  */
 
@@ -43,8 +45,7 @@ export function renderResearchView(researchData, docketsById, opts = {}) {
     el(
       "p",
       "matrix-intro",
-      researchData?.description ||
-        "Original quantitative research memos grounded in RegWatch primary filings, the SEC EDGAR AI credit tape, and interactive stress-test simulators. Every brief ships with live scenario presets and a reproducible Python (pandas/matplotlib) Jupyter notebook."
+      "Three quantitative briefs grounded in RegWatch filings, SEC EDGAR credit deals, and live simulators — each backed by a reproducible Python (pandas/matplotlib) notebook."
     )
   );
   titleRow.appendChild(titleWrap);
@@ -61,64 +62,69 @@ export function renderResearchView(researchData, docketsById, opts = {}) {
       "p",
       "research-scope-note",
       filteredMemos.length
-        ? `Region filter active (${selectedRegions.join(" + ")}): showing ${filteredMemos.length} of ${allMemos.length} research briefs covering your selected jurisdiction(s).`
-        : `Region filter active (${selectedRegions.join(" + ")}): showing all ${allMemos.length} cross-jurisdiction research briefs.`
+        ? `Region filter active (${selectedRegions.join(" + ")}): showing ${filteredMemos.length} of ${allMemos.length} briefs.`
+        : `Region filter active (${selectedRegions.join(" + ")}): showing all ${allMemos.length} cross-jurisdiction briefs.`
     );
     headerSec.appendChild(scopeNote);
   }
   frag.appendChild(headerSec);
 
-  const listWrap = el("div", "research-list");
+  const listWrap = el("div", "research-index-grid");
 
   for (const memo of memosToShow) {
     const card = el("article", "research-card");
     card.id = `research-${memo.id}`;
 
-    // Top metadata line
+    // Compact top metadata line
     const metaRow = el("div", "research-meta-row");
     const metaLeft = el("div", "research-meta-left");
     metaLeft.appendChild(el("span", "badge badge-research-num", memo.number || "Research Note"));
-    metaLeft.appendChild(el("span", "badge badge-research-cat", memo.category || "Analysis"));
-    for (const reg of memo.regions || []) {
-      metaLeft.appendChild(el("span", `badge badge-region-${String(reg).toLowerCase()}`, reg));
-    }
+    metaLeft.appendChild(el("span", "calc-row-status", memo.category || "Analysis"));
     metaRow.appendChild(metaLeft);
-
-    const metaRight = el("div", "research-meta-right");
-    metaRight.appendChild(
-      el("span", "date-stamp", `${memo.publishedDate || ""}${memo.readingTime ? ` · ${memo.readingTime}` : ""}`)
-    );
-    metaRow.appendChild(metaRight);
+    metaRow.appendChild(el("span", "date-stamp", memo.readingTime || memo.publishedDate || ""));
     card.appendChild(metaRow);
 
-    // Catalyst banner pill
     if (memo.catalystTag) {
       const catLine = el("div", "research-catalyst-line");
-      catLine.appendChild(el("span", "research-catalyst-label", "Upcoming Catalyst: "));
+      catLine.appendChild(el("span", "research-catalyst-label", "Catalyst: "));
       catLine.appendChild(document.createTextNode(memo.catalystTag));
       card.appendChild(catLine);
     }
 
-    // Editorial headline + deck
     card.appendChild(el("h3", "research-title", memo.title));
     if (memo.subtitle) {
       card.appendChild(el("p", "research-subtitle", memo.subtitle));
     }
 
-    // 4-card quantitative KPI strip
+    // Compact 2-headline KPI preview on collapsed card
     if (Array.isArray(memo.keyMetrics) && memo.keyMetrics.length) {
-      const kpiGrid = el("div", "research-kpi-grid");
+      const kpiPreview = el("div", "research-kpi-preview");
+      for (const km of memo.keyMetrics.slice(0, 2)) {
+        const box = el("div", "research-kpi-box");
+        box.appendChild(el("div", "research-kpi-label", km.label));
+        box.appendChild(el("div", "research-kpi-value", km.value));
+        kpiPreview.appendChild(box);
+      }
+      card.appendChild(kpiPreview);
+    }
+
+    // Expandable Full Analytical Brief (all 4 KPIs, Key Findings, sections, extra scenarios, dockets & notebooks)
+    const drawerId = `memo-body-${memo.id}`;
+    const bodyDrawer = el("div", "research-memo-body hidden");
+    bodyDrawer.id = drawerId;
+
+    if (Array.isArray(memo.keyMetrics) && memo.keyMetrics.length) {
+      const fullKpis = el("div", "research-kpi-grid");
       for (const km of memo.keyMetrics) {
         const box = el("div", "research-kpi-box");
         box.appendChild(el("div", "research-kpi-label", km.label));
         box.appendChild(el("div", "research-kpi-value", km.value));
         if (km.note) box.appendChild(el("div", "research-kpi-note", km.note));
-        kpiGrid.appendChild(box);
+        fullKpis.appendChild(box);
       }
-      card.appendChild(kpiGrid);
+      bodyDrawer.appendChild(fullKpis);
     }
 
-    // Key findings bullets
     if (Array.isArray(memo.keyFindings) && memo.keyFindings.length) {
       const kfWrap = el("div", "research-findings");
       kfWrap.appendChild(el("h4", "research-subhead", "Key Findings"));
@@ -127,31 +133,8 @@ export function renderResearchView(researchData, docketsById, opts = {}) {
         ul.appendChild(el("li", "", item));
       }
       kfWrap.appendChild(ul);
-      card.appendChild(kfWrap);
+      bodyDrawer.appendChild(kfWrap);
     }
-
-    // Interactive live-scenario CTA buttons
-    if (Array.isArray(memo.liveScenarios) && memo.liveScenarios.length) {
-      const scenWrap = el("div", "research-scenarios");
-      scenWrap.appendChild(el("span", "research-scenarios-label", "Run Live in RegWatch:"));
-      const btnRow = el("div", "research-scenario-btns");
-      memo.liveScenarios.forEach((sc, idx) => {
-        const a = el(
-          "a",
-          idx === 0 ? "btn btn-primary btn-sm research-scenario-link" : "btn btn-outline btn-sm research-scenario-link",
-          `${sc.label} →`
-        );
-        a.href = typeof sc.href === "string" && sc.href.startsWith("#") ? sc.href : "#exposure";
-        btnRow.appendChild(a);
-      });
-      scenWrap.appendChild(btnRow);
-      card.appendChild(scenWrap);
-    }
-
-    // Expandable Full Analytical Brief
-    const drawerId = `memo-body-${memo.id}`;
-    const bodyDrawer = el("div", "research-memo-body hidden");
-    bodyDrawer.id = drawerId;
 
     for (const sec of memo.sections || []) {
       const secBlock = el("div", "research-memo-section");
@@ -160,6 +143,19 @@ export function renderResearchView(researchData, docketsById, opts = {}) {
         secBlock.appendChild(el("p", "research-memo-p", pText));
       }
       bodyDrawer.appendChild(secBlock);
+    }
+
+    if (Array.isArray(memo.liveScenarios) && memo.liveScenarios.length > 1) {
+      const extraScen = el("div", "research-scenarios");
+      extraScen.appendChild(el("span", "research-scenarios-label", "Additional Live Scenarios:"));
+      const btnRow = el("div", "research-scenario-btns");
+      for (const sc of memo.liveScenarios.slice(1)) {
+        const a = el("a", "btn btn-outline btn-sm research-scenario-link", `${sc.label} →`);
+        a.href = typeof sc.href === "string" && sc.href.startsWith("#") ? sc.href : "#exposure";
+        btnRow.appendChild(a);
+      }
+      extraScen.appendChild(btnRow);
+      bodyDrawer.appendChild(extraScen);
     }
 
     if (Array.isArray(memo.docketIds) && memo.docketIds.length) {
@@ -176,26 +172,11 @@ export function renderResearchView(researchData, docketsById, opts = {}) {
       bodyDrawer.appendChild(dockWrap);
     }
 
-    // Footer bar: Read Full Brief toggle + Reproducible Jupyter Notebook links
-    const footer = el("div", "research-footer");
-    const toggleBtn = el("button", "btn btn-outline btn-sm research-expand-btn", "Read Full Analytical Brief ▾");
-    toggleBtn.type = "button";
-    toggleBtn.setAttribute("aria-expanded", "false");
-    toggleBtn.setAttribute("aria-controls", drawerId);
-    toggleBtn.addEventListener("click", () => {
-      const willOpen = bodyDrawer.classList.contains("hidden");
-      bodyDrawer.classList.toggle("hidden", !willOpen);
-      toggleBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
-      toggleBtn.textContent = willOpen ? "Hide Full Analytical Brief ▴" : "Read Full Analytical Brief ▾";
-    });
-
+    // Notebook bar inside expanded brief
     const nbLinks = el("div", "research-notebook-links");
-    if (memo.notebookPath) {
-      nbLinks.appendChild(el("code", "open-data-code-inline", memo.notebookPath));
-    }
     if (memo.notebookGithubUrl) {
       nbLinks.appendChild(
-        safeExternalLink(memo.notebookGithubUrl, "View Notebook on GitHub ↗", "btn btn-subtle btn-sm research-nb-link")
+        safeExternalLink(memo.notebookGithubUrl, "Python Notebook on GitHub ↗", "btn btn-outline btn-sm research-nb-link")
       );
     }
     if (memo.notebookRawUrl) {
@@ -203,8 +184,31 @@ export function renderResearchView(researchData, docketsById, opts = {}) {
         safeExternalLink(memo.notebookRawUrl, "Download .ipynb ↗", "btn btn-subtle btn-sm research-nb-link")
       );
     }
+    bodyDrawer.appendChild(nbLinks);
 
-    footer.append(toggleBtn, nbLinks);
+    // Clean 2-button card footer: Read Brief + Primary Live Scenario CTA
+    const footer = el("div", "research-footer");
+    const toggleBtn = el("button", "btn btn-outline btn-sm research-expand-btn", "Read Brief ▾");
+    toggleBtn.type = "button";
+    toggleBtn.setAttribute("aria-expanded", "false");
+    toggleBtn.setAttribute("aria-controls", drawerId);
+    toggleBtn.addEventListener("click", () => {
+      const willOpen = bodyDrawer.classList.contains("hidden");
+      bodyDrawer.classList.toggle("hidden", !willOpen);
+      card.classList.toggle("is-expanded", willOpen);
+      toggleBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      toggleBtn.textContent = willOpen ? "Close Brief ▴" : "Read Brief ▾";
+    });
+    footer.appendChild(toggleBtn);
+
+    const primaryScen = Array.isArray(memo.liveScenarios) && memo.liveScenarios[0];
+    if (primaryScen) {
+      const primaryA = el("a", "btn btn-primary btn-sm research-scenario-link", "Run Live Scenario →");
+      primaryA.href = typeof primaryScen.href === "string" && primaryScen.href.startsWith("#") ? primaryScen.href : "#exposure";
+      primaryA.title = primaryScen.label;
+      footer.appendChild(primaryA);
+    }
+
     card.append(bodyDrawer, footer);
     listWrap.appendChild(card);
   }

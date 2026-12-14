@@ -67,6 +67,14 @@ export function renderStressTesterView(docketsById, opts = {}) {
   section.id = "stress-tester-section";
 
   let inputs = normalizeInputs(opts.initialInputs || {});
+  const initRaw = opts.initialInputs || {};
+  let activeSubTab =
+    initRaw.sub === "hedge" ||
+    initRaw.shockPreset ||
+    initRaw.hedgeRatioPct !== undefined ||
+    initRaw.debtLtvPct !== undefined
+      ? "hedge"
+      : "tariff";
 
   const emitChange = () => {
     if (typeof opts.onParamsChange === "function") {
@@ -74,15 +82,15 @@ export function renderStressTesterView(docketsById, opts = {}) {
     }
   };
 
-  // Header & Actions
+  // Header & Actions (crisp 1-line intro)
   const headRow = el("div", "calc-head-row");
   const headText = el("div");
-  headText.appendChild(el("h2", "section-heading", "Data-Center Tariff & Credit Liability Stress-Tester"));
+  headText.appendChild(el("h2", "section-heading", "Tariff Liability & Neocloud Hedge Stress-Tester"));
   headText.appendChild(
     el(
       "p",
       "matrix-intro",
-      "Primary-PDF-grounded underwriting calculator translating adopted (and proposed UK) utility tariffs into upfront collateral, contracted minimum-billing floors, exit liabilities, and implied fixed power floors per delivered GPU-hour. Mandated tariff rules are explicitly separated from user-adjustable site and market assumptions — illustrative analysis, not legal or investment advice."
+      "Pick a quick question below or adjust load, grid, and credit profile to quantify primary-PDF collateral, take-or-pay floors, and NYMEX 730 GPU-hr futures stress."
     )
   );
 
@@ -116,6 +124,73 @@ export function renderStressTesterView(docketsById, opts = {}) {
   headActions.append(exportBtn, copyBtn, resetBtn);
   headRow.append(headText, headActions);
   section.appendChild(headRow);
+
+  // 4 One-Click Executive Question Presets (10-second answer first)
+  const EXEC_PRESETS = [
+    {
+      id: "va_mac",
+      kicker: "Downgrade Shock",
+      question: "What if a 100 MW Virginia neocloud loses IG status?",
+      metric: "+$110.5M MAC call · $480.1M peak liquidity",
+      subTab: "hedge",
+      patch: { jurisdiction: "va_dominion", mw: 100, creditProfile: "ig", shockPreset: "mac_downgrade_rally", hedgeRatioPct: 60 },
+    },
+    {
+      id: "oh_curt",
+      kicker: "Curtailment Trap",
+      question: "What if Ohio curtails a 100%-hedged cluster in a rally?",
+      metric: "1.46x hedged DSCR (vs 2.93x) · -$230.1M mismatch",
+      subTab: "hedge",
+      patch: { jurisdiction: "oh_aep", mw: 100, creditProfile: "non_ig", shockPreset: "curtailment_rally", hedgeRatioPct: 100 },
+    },
+    {
+      id: "oh_stack",
+      kicker: "Affiliated Stacking",
+      question: "Does splitting 100 MW across 2 Ohio sites dodge DCT?",
+      metric: "+10.0 MW stacked floor penalty · $375.8M min",
+      subTab: "tariff",
+      patch: { jurisdiction: "oh_aep", mw: 100, creditProfile: "non_ig", ohioAffiliatedSites: 2 },
+    },
+    {
+      id: "six_grid",
+      kicker: "6-Grid Benchmark",
+      question: "Where is 100 MW cheapest vs. most punitive across 6 grids?",
+      metric: "$0–$157.9M collateral · $0–$854.1M floors",
+      subTab: "tariff",
+      patch: { jurisdiction: "va_dominion", mw: 100, creditProfile: "non_ig", ohioAffiliatedSites: 1 },
+    },
+  ];
+  const presetStrip = el("div", "calc-exec-presets");
+  presetStrip.id = "calc-exec-presets";
+  const presetBtns = [];
+  for (const p of EXEC_PRESETS) {
+    const b = el("button", "calc-preset-card");
+    b.type = "button";
+    b.dataset.execPreset = p.id;
+    b.appendChild(el("span", "calc-preset-kicker", p.kicker));
+    b.appendChild(el("span", "calc-preset-q", p.question));
+    b.appendChild(el("span", "calc-preset-metric", p.metric));
+    presetBtns.push({ btn: b, preset: p });
+    presetStrip.appendChild(b);
+  }
+  section.appendChild(presetStrip);
+
+  // 2-Tab Sub-Toggle splitting Tariff Stress-Tester vs. DSCR & Hedge Simulator
+  const subBar = el("div", "calc-sub-bar");
+  const subGroup = el("div", "segmented-toggle");
+  subGroup.setAttribute("role", "group");
+  subGroup.setAttribute("aria-label", "Stress-tester workspace view");
+  const subTariffBtn = el("button", `segmented-btn${activeSubTab === "tariff" ? " active" : ""}`, "1. Tariff Liability & 6-Grid Compare");
+  subTariffBtn.type = "button";
+  subTariffBtn.id = "calc-sub-tariff";
+  subTariffBtn.setAttribute("aria-pressed", activeSubTab === "tariff" ? "true" : "false");
+  const subHedgeBtn = el("button", `segmented-btn${activeSubTab === "hedge" ? " active" : ""}`, "2. Neocloud DSCR & GPU Futures Hedge");
+  subHedgeBtn.type = "button";
+  subHedgeBtn.id = "calc-sub-hedge";
+  subHedgeBtn.setAttribute("aria-pressed", activeSubTab === "hedge" ? "true" : "false");
+  subGroup.append(subTariffBtn, subHedgeBtn);
+  subBar.appendChild(subGroup);
+  section.appendChild(subBar);
 
   // Inputs Panel
   const inputsCard = el("div", "calc-inputs-card");
@@ -255,18 +330,19 @@ export function renderStressTesterView(docketsById, opts = {}) {
   gpuToggle.append(gpuB200Btn, gpuH100Btn);
   gpuWrap.appendChild(gpuToggle);
 
-  primaryGrid.append(jurWrap, mwWrap, credWrap, gpuWrap);
+  primaryGrid.append(jurWrap, mwWrap, credWrap);
   inputsCard.appendChild(primaryGrid);
 
   // Jurisdiction-specific contextual controls row
   const ctxRow = el("div", "calc-context-row");
   inputsCard.appendChild(ctxRow);
 
-  // Collapsible Advanced Assumptions
+  // Collapsible Advanced Assumptions (includes GPU Cluster Profile + 6 site/market assumptions)
   const advDetails = el("details", "calc-advanced");
   advDetails.id = "calc-advanced-assumptions";
-  advDetails.appendChild(el("summary", "calc-advanced-summary", "Edit Site & Market Assumptions (Power rate, PF, LOC fee bps, Utilization)"));
+  advDetails.appendChild(el("summary", "calc-advanced-summary", "Customize GPU profile, power rate, PF, LOC bps & utilization"));
   const advGrid = el("div", "calc-adv-grid");
+  advGrid.appendChild(gpuWrap);
 
   const makeAdvNum = (id, labelText, key, min, max, step) => {
     const box = el("div", "calc-field");
@@ -304,22 +380,48 @@ export function renderStressTesterView(docketsById, opts = {}) {
   inputsCard.appendChild(advDetails);
   section.appendChild(inputsCard);
 
-  // Output containers
+  // Output containers split cleanly into Tariff Pane (Answer -> 6-Grid Compare -> Collapsed Formulas) vs. Hedge Pane
+  const tariffPane = el("div", activeSubTab === "tariff" ? "calc-pane" : "calc-pane hidden");
+  tariffPane.id = "calc-tariff-pane";
   const statusBanner = el("div", "calc-status-banner hidden");
   const kpiGrid = el("div", "calc-kpi-grid");
-  const breakdownCard = el("div", "calc-breakdown-card");
-  const hedgeSimSection = el("section", "hedge-sim-section");
-  hedgeSimSection.id = "hedge-simulator-section";
   const compSection = el("div", "calc-comparison-wrap");
-  section.append(statusBanner, kpiGrid, breakdownCard, hedgeSimSection, compSection);
+  const breakdownDetails = el("details", "calc-advanced calc-formula-details");
+  breakdownDetails.id = "calc-formula-details";
+  const breakdownSummary = el("summary", "calc-advanced-summary", "Show exact tariff formulas, credit-gate rules & primary PDF citations");
+  const breakdownCard = el("div", "calc-breakdown-card");
+  breakdownDetails.append(breakdownSummary, breakdownCard);
+  tariffPane.append(statusBanner, kpiGrid, compSection, breakdownDetails);
 
-  // Build persistent controls for Milestone 5: Neocloud DSCR & NYMEX GPU Futures Hedge Simulator
+  const hedgeSimSection = el("section", activeSubTab === "hedge" ? "hedge-sim-section" : "hedge-sim-section hidden");
+  hedgeSimSection.id = "hedge-simulator-section";
+  section.append(tariffPane, hedgeSimSection);
+
+  const syncSubTabs = () => {
+    const isTariff = activeSubTab === "tariff";
+    tariffPane.classList.toggle("hidden", !isTariff);
+    hedgeSimSection.classList.toggle("hidden", isTariff);
+    subTariffBtn.classList.toggle("active", isTariff);
+    subTariffBtn.setAttribute("aria-pressed", isTariff ? "true" : "false");
+    subHedgeBtn.classList.toggle("active", !isTariff);
+    subHedgeBtn.setAttribute("aria-pressed", !isTariff ? "true" : "false");
+  };
+  subTariffBtn.addEventListener("click", () => {
+    activeSubTab = "tariff";
+    syncSubTabs();
+  });
+  subHedgeBtn.addEventListener("click", () => {
+    activeSubTab = "hedge";
+    syncSubTabs();
+  });
+
+  // Build focused controls for Neocloud DSCR & NYMEX GPU Futures Hedge Simulator (2 primary controls + collapsed debt drawer)
   hedgeSimSection.appendChild(el("h3", "section-heading", "Neocloud DSCR & NYMEX GPU Futures Hedge Simulator"));
   hedgeSimSection.appendChild(
     el(
       "p",
       "matrix-intro",
-      "Stress-test GPU-backed project debt service (DSCR), NYMEX 730 GPU-hr linear futures P&L, grid-curtailment quantity mismatch, and variation-margin liquidity calls alongside your selected utility tariff above."
+      "Pick a shock scenario and hedge ratio below to test how NYMEX 730 GPU-hr linear futures behave alongside your selected grid tariff."
     )
   );
 
@@ -403,8 +505,20 @@ export function renderStressTesterView(docketsById, opts = {}) {
   });
   hrBox.append(hrHead, hrRange);
 
-  hedgeInputsGrid.append(hedgeLtvCtrl.box, hedgeRateCtrl.box, hedgeSpotCtrl.box, hrBox);
-  hedgeSimSection.appendChild(hedgeInputsGrid);
+  const hedgePrimaryRow = el("div", "hedge-primary-row");
+  hedgePrimaryRow.appendChild(hrBox);
+  hedgeSimSection.appendChild(hedgePrimaryRow);
+
+  const hedgeAdvDetails = el("details", "calc-advanced");
+  hedgeAdvDetails.id = "hedge-debt-assumptions";
+  const hedgeAdvSummary = el(
+    "summary",
+    "calc-advanced-summary",
+    `Customize debt & spot assumptions (${inputs.debtLtvPct}% LTV · ${inputs.debtRatePct}% rate · $${inputs.spotGpuHr.toFixed(2)}/GPU-hr)`
+  );
+  hedgeInputsGrid.append(hedgeLtvCtrl.box, hedgeRateCtrl.box, hedgeSpotCtrl.box);
+  hedgeAdvDetails.append(hedgeAdvSummary, hedgeInputsGrid);
+  hedgeSimSection.appendChild(hedgeAdvDetails);
 
   const hedgeKpiGrid = el("div", "calc-kpi-grid");
   const hedgeChartsGrid = el("div", "hedge-charts-grid");
@@ -416,6 +530,7 @@ export function renderStressTesterView(docketsById, opts = {}) {
     const curve = computeHedgeSensitivityCurve(inputs);
 
     shockDescEl.textContent = `${sim.preset.label}: ${sim.preset.desc} (CapEx ${fmtUsdCompact(sim.totalCapexUsd)} · Debt ${fmtUsdCompact(sim.debtPrincipalUsd)} @ ${inputs.debtRatePct}% / ${inputs.debtTermYrs} yrs = ${fmtUsdCompact(sim.annualDebtServiceUsd)}/yr debt service).`;
+    hedgeAdvSummary.textContent = `Customize debt & spot assumptions (${inputs.debtLtvPct}% LTV · ${inputs.debtRatePct}% rate · $${Number(inputs.spotGpuHr).toFixed(2)}/GPU-hr)`;
 
     hedgeKpiGrid.replaceChildren();
     const addHKpi = (id, label, val, sub, accent = false) => {
@@ -985,6 +1100,30 @@ export function renderStressTesterView(docketsById, opts = {}) {
     emitChange();
     renderOutputs();
   });
+
+  for (const { btn, preset } of presetBtns) {
+    btn.addEventListener("click", () => {
+      inputs = normalizeInputs({ ...DEFAULT_INPUTS, ...preset.patch });
+      jurSelect.value = inputs.jurisdiction;
+      mwNum.value = String(inputs.mw);
+      mwRange.value = String(Math.min(500, Math.max(25, inputs.mw)));
+      syncCreditBtns();
+      syncGpuBtns();
+      syncShockBtns();
+      hedgeLtvCtrl.inp.value = String(inputs.debtLtvPct);
+      hedgeRateCtrl.inp.value = String(inputs.debtRatePct);
+      hedgeSpotCtrl.inp.value = String(inputs.spotGpuHr);
+      hrRange.value = String(inputs.hedgeRatioPct);
+      hrValEl.textContent = `${inputs.hedgeRatioPct}%`;
+      activeSubTab = preset.subTab;
+      syncSubTabs();
+      for (const pb of presetBtns) {
+        pb.btn.classList.toggle("is-active", pb.preset.id === preset.id);
+      }
+      emitChange();
+      renderOutputs();
+    });
+  }
 
   renderOutputs();
   return section;

@@ -17,9 +17,9 @@ import { downloadDeadlineIcs } from "./ics.js?v=20261214b";
 import { appendWithGlossary } from "./glossary.js?v=20261214l";
 import { renderActivityPulsePanel } from "./briefing.js?v=20261214l";
 import { renderRolePlaybooksSection } from "./roles.js?v=20261214d";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261214l";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261214g";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261214i";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261214m";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261214m";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261214m";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -1197,16 +1197,7 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
   });
 
   modeGroup.append(matBtn, calcBtn, creditBtn);
-  const modeHint = el(
-    "span",
-    "exposure-mode-hint",
-    activeMode === "calculator"
-      ? "Model MW load, IG vs. Non-IG collateral, min-billing floors & $/GPU-hr squeeze"
-      : activeMode === "credit"
-        ? "Live 2026 SEC EDGAR GPU-backed debt, project SPV notes & hyperscaler lease backstops"
-        : "Switch to the Stress-Tester or SEC EDGAR Credit Tape for dollar underwriting data"
-  );
-  modeBar.append(modeGroup, modeHint);
+  modeBar.append(modeGroup);
   frag.appendChild(modeBar);
 
   if (activeMode === "calculator") {
@@ -1220,7 +1211,11 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
   }
 
   if (activeMode === "credit") {
-    frag.appendChild(renderCreditTapeView(opts.creditDeals || { deals: [] }, docketsById));
+    frag.appendChild(
+      renderCreditTapeView(opts.creditDeals || { deals: [] }, docketsById, {
+        selectedRegions: opts.selectedRegions || [],
+      })
+    );
     return frag;
   }
 
@@ -1233,7 +1228,7 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
     el(
       "p",
       "matrix-intro",
-      "Conditional analytical framing of how tracked power and derivatives regimes transmit into compute-infrastructure CapEx, time to power, fixed costs, utilization, and post-hedge risk. Regulatory Certainty reflects the filing's legal status; Analytical Confidence reflects how directly the economic mechanism is established—not legal or investment advice."
+      "How tracked power, export-control, and derivatives regimes transmit into CapEx, time to power, fixed costs, and post-hedge risk. Hover any risk chip for definitions; click Full analysis on a row for complete mechanism & counterarguments."
     )
   );
 
@@ -1266,20 +1261,18 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
   const statusButtons = [];
   const sortThs = [];
 
-  const taxStrip = el("div", "risk-taxonomy-strip");
+  const taxStrip = el("div", "risk-taxonomy-strip risk-taxonomy-compact");
   taxStrip.setAttribute("aria-label", "Filter by post-hedge residual risk");
-  const taxTitle = el("span", "risk-taxonomy-title", "Post-hedge risk filter:");
+  const taxTitle = el("span", "risk-taxonomy-title", "Post-hedge risk:");
   taxStrip.appendChild(taxTitle);
   for (const [term, def] of RISK_TAXONOMY) {
     const key = term.toLowerCase();
     const isAct = activeRisk === key;
-    const rBtn = el("button", `risk-filter-pill${isAct ? " active" : ""}`);
+    const rBtn = el("button", `risk-filter-pill${isAct ? " active" : ""}`, term);
     rBtn.type = "button";
     rBtn.dataset.riskKey = key;
     rBtn.setAttribute("aria-pressed", isAct ? "true" : "false");
-    rBtn.title = `${term}: ${def} (click to filter)`;
-    rBtn.appendChild(el("strong", "", term));
-    rBtn.appendChild(document.createTextNode(` — ${def}`));
+    rBtn.title = `${term} — ${def} (click to filter)`;
     rBtn.addEventListener("click", () => {
       activeRisk = activeRisk === key ? "" : key;
       for (const b of riskButtons) {
@@ -1548,45 +1541,39 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
 
       const certStack = el("div", "exp-certainty-stack");
       if (row.regulatoryCertainty) {
-        const regWrap = el("div", "exp-cert-line");
-        regWrap.appendChild(el("span", "exp-cert-label", "Rule:"));
-        regWrap.appendChild(
+        certStack.appendChild(
           el(
             "span",
             `badge ${statusBadgeClass(row.regulatoryCertaintyCategory, row.regulatoryCertainty)}`,
             row.regulatoryCertainty
           )
         );
-        certStack.appendChild(regWrap);
       }
       const confVal = row.analyticalConfidence || row.confidence || "Medium";
-      const confWrap = el("div", "exp-cert-line");
-      confWrap.appendChild(el("span", "exp-cert-label", "Analysis:"));
-      confWrap.appendChild(el("span", "badge badge-secondary", `${confVal} confidence`));
-      certStack.appendChild(confWrap);
+      certStack.appendChild(el("span", "exp-conf-muted", `${confVal} confidence`));
       tdDev.appendChild(certStack);
       tr.appendChild(tdDev);
 
-      // Col 2: Risk Owner (Initial Obligor -> Ultimate Risk Bearer)
+      // Col 2: Risk Owner (Initial Obligor -> Downstream Bearer)
       const tdOwner = el("td");
       tdOwner.dataset.label = "Risk Owner";
       const ownerBox = el("div", "exp-owner-box");
       if (row.initialObligor) {
         const initDiv = el("div", "exp-owner-line");
-        initDiv.appendChild(el("span", "exp-owner-kicker", "Initial obligor: "));
+        initDiv.appendChild(el("span", "exp-owner-kicker", "Initial: "));
         initDiv.appendChild(document.createTextNode(row.initialObligor));
         ownerBox.appendChild(initDiv);
       }
       if (row.ultimateRiskBearer) {
         const ultDiv = el("div", "exp-owner-line exp-owner-ultimate");
-        ultDiv.appendChild(el("span", "exp-owner-kicker", "Potential downstream bearer (contract-dependent): "));
+        ultDiv.appendChild(el("span", "exp-owner-kicker", "Downstream: "));
         ultDiv.appendChild(document.createTextNode(row.ultimateRiskBearer));
         ownerBox.appendChild(ultDiv);
       }
       tdOwner.appendChild(ownerBox);
       tr.appendChild(tdOwner);
 
-      // Col 3: Compact Directional Impact signals (omits empty dashes)
+      // Col 3: Clean Typographic Directional Impact signals (no box borders)
       const tdImpact = el("td");
       tdImpact.dataset.label = "Directional Impact";
       const sigList = el("div", "exp-signal-list");
@@ -1594,8 +1581,8 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
         ["Capital", row.capitalReq],
         ["Power speed", row.timeToPower],
         ["Fixed costs", row.fixedCosts],
-        ["Break-even util.", row.breakEvenUtilization],
-        ["Available hours", row.availableHours],
+        ["Break-even", row.breakEvenUtilization],
+        ["Hours", row.availableHours],
       ];
       let hasAnySig = false;
       for (const [label, val] of dims) {
@@ -1604,7 +1591,7 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
         hasAnySig = true;
         const item = el("div", "exp-signal-item");
         item.appendChild(el("span", "exp-signal-dim", label));
-        item.appendChild(el("span", `badge ${cls}`, val));
+        item.appendChild(el("span", `exp-sig-txt ${cls}-txt`, val));
         sigList.appendChild(item);
       }
       if (!hasAnySig) {
@@ -1628,24 +1615,44 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
       }
       tr.appendChild(tdRisk);
 
-      // Col 5: Audience-Specific Analysis + Counterargument
+      // Col 5: Concise 1-line lens takeaway + expandable full mechanism & counterargument drawer
       const tdNotes = el("td");
       tdNotes.dataset.label = "Analysis & Counterargument";
       const audienceText =
         activeLens !== "all" && row.lensAnalysis && row.lensAnalysis[activeLens]
           ? row.lensAnalysis[activeLens]
           : row.rationale;
+      const isLong = Boolean((audienceText && audienceText.length > 130) || row.counterargument);
+      const previewText = audienceText && audienceText.length > 130 ? `${audienceText.slice(0, 127).trimEnd()}…` : audienceText;
       if (audienceText) {
         const rDiv = el("div", `exp-rationale${activeLens !== "all" ? " exp-rationale-lens" : ""}`);
         rDiv.appendChild(el("strong", "", `${lensObj.kicker}: `));
-        rDiv.appendChild(document.createTextNode(audienceText));
+        const txtSpan = el("span", "exp-rat-text", isLong ? previewText : audienceText);
+        rDiv.appendChild(txtSpan);
         tdNotes.appendChild(rDiv);
-      }
-      if (row.counterargument) {
-        const cDiv = el("div", "exp-counter");
-        cDiv.appendChild(el("strong", "", "Counterargument: "));
-        cDiv.appendChild(document.createTextNode(row.counterargument));
-        tdNotes.appendChild(cDiv);
+
+        if (isLong) {
+          const fullDrawer = el("div", "exp-full-drawer hidden");
+          const fullP = el("p", "exp-drawer-p", audienceText);
+          fullDrawer.appendChild(fullP);
+          if (row.counterargument) {
+            const cDiv = el("div", "exp-counter");
+            cDiv.appendChild(el("strong", "", "Counterargument: "));
+            cDiv.appendChild(document.createTextNode(row.counterargument));
+            fullDrawer.appendChild(cDiv);
+          }
+          const toggleA = el("button", "exp-more-btn", "Full analysis ▾");
+          toggleA.type = "button";
+          toggleA.setAttribute("aria-expanded", "false");
+          toggleA.addEventListener("click", () => {
+            const opening = fullDrawer.classList.contains("hidden");
+            fullDrawer.classList.toggle("hidden", !opening);
+            txtSpan.classList.toggle("hidden", opening);
+            toggleA.setAttribute("aria-expanded", opening ? "true" : "false");
+            toggleA.textContent = opening ? "Hide analysis ▴" : "Full analysis ▾";
+          });
+          tdNotes.append(fullDrawer, toggleA);
+        }
       }
       tr.appendChild(tdNotes);
 
@@ -1722,14 +1729,7 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
     if (activeMode !== "signals" && typeof opts.onModeChange === "function") opts.onModeChange("signals");
   });
   modeGroup.append(boardsBtn, sigBtn);
-  const modeHint = el(
-    "span",
-    "exposure-mode-hint",
-    activeMode === "signals"
-      ? "Official PJM capacity clearing prices, ISO queue realization audits & 12-hub siting scorecard"
-      : "Switch to Grid Signals for PJM BRA charts, ERCOT/Ofgem/AESO/AEMO audits & 12-hub scorecard"
-  );
-  modeBar.append(modeGroup, modeHint);
+  modeBar.append(modeGroup);
   frag.appendChild(modeBar);
 
   if (activeMode === "signals") {
@@ -1740,17 +1740,6 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
   const provenanceStamp = matrixData.lastManualReview
     ? `Reviewed ${matrixData.lastManualReview}`
     : `Auto-compiled ${matrixData.autoCompiledAt || "recently"}`;
-
-  const crossBanner = el("div", "matrix-promo-bar");
-  const promoText = el("span", "", "Want directional market impact by Lender / Neocloud / Derivatives lens or dollar tariff stress-testing?");
-  const promoActions = el("div", "card-links");
-  const promoLink = el("a", "btn btn-outline btn-sm", "Exposure Matrix →");
-  promoLink.href = "#exposure";
-  const calcPromoLink = el("a", "btn btn-primary btn-sm", "Tariff Stress-Tester →");
-  calcPromoLink.href = "#exposure?mode=calculator";
-  promoActions.append(promoLink, calcPromoLink);
-  crossBanner.append(promoText, promoActions);
-  frag.appendChild(crossBanner);
 
   // Board 1: Compact 5-column Compute Derivatives Venue & Framework Board with Expandable Rows
   const cSec = el("section", "matrix-section");
@@ -1988,28 +1977,17 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
   cSec.appendChild(cWrap);
   frag.appendChild(cSec);
 
-  // Board 2: Interactive Power Tariffs Matrix + External Survey Links
+  // Board 2: Compact Power Tariffs Board with Expandable Detail Drawers
   const pSec = el("section", "matrix-section");
   pSec.id = "power-tariff-section";
   pSec.appendChild(el("h2", "section-heading", "Compute-Relevant Power & Large-Load Tariff Board"));
-  const pIntro = el("p", "matrix-intro");
-  pIntro.appendChild(document.createTextNode("For comprehensive US state large-load tariff coverage, see the "));
-  pIntro.appendChild(
-    safeExternalLink("https://sepapower.org/large-load-tariffs-database/what-is-a-large-load-tariff/", "SEPA/NCCETC DELTa database")
-  );
-  pIntro.appendChild(document.createTextNode(", the "));
-  pIntro.appendChild(
-    safeExternalLink("https://www.steptoe.com/en/data-center-regulation-tracker.html", "Steptoe Data Center Regulation Tracker")
-  );
-  pIntro.appendChild(document.createTextNode(" and the "));
-  pIntro.appendChild(
-    safeExternalLink(
-      "https://www.gtlaw.com/ar/general/large-load-data-center-electric-cost-allocation-tariffs-50-state-survey",
-      "Greenberg Traurig 50-state survey"
+  pSec.appendChild(
+    el(
+      "p",
+      "matrix-intro",
+      `Large-load tariff proceedings tracked for compute credit & siting impact (${provenanceStamp}). Click Details on any row for full collateral, minimum-billing, and curtailment clauses.`
     )
   );
-  pIntro.appendChild(document.createTextNode(`. Below are proceedings tracked specifically for compute impact (${provenanceStamp}).`));
-  pSec.appendChild(pIntro);
 
   const basePowerRows = (matrixData.powerTariffsMatrix || []).filter(
     (r) => r.trackForCompute !== false && matchesRegion(r, selectedRegions)
@@ -2125,17 +2103,24 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
   pHr.append(
     thJur,
     thSt,
-    el("th", "", "Docket"),
-    thChg,
     thMw,
-    el("th", "", "Financial Security / Minimum Demand"),
-    el("th", "", "Interconnection / Co-Location"),
-    el("th", "", "Source")
+    el("th", "", "Key Collateral / Floor Rule"),
+    thChg,
+    el("th", "", "Actions")
   );
   pHead.appendChild(pHr);
   pTable.appendChild(pHead);
 
   const pBody = el("tbody");
+
+  const STRESS_TEST_MAP = {
+    "va-scc-pur-2025-00058-dominion-gs5": "va_dominion",
+    "puct-58481-ercot-large-load-sb6": "tx_ercot",
+    "oh-puco-24-0508-aep-datacenter-tariff": "oh_aep",
+    "or-opuc-um2377-hb3546-power-act": "or_pge",
+    "wi-pscw-6630-te-113-we-energies-vlc": "wi_we_energies",
+    "uk-ofgem-demand-connections-curate": "uk_ofgem",
+  };
 
   const renderPowerRows = () => {
     pBody.replaceChildren();
@@ -2179,23 +2164,33 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
     if (!filtered.length) {
       const emptyTr = el("tr");
       const emptyTd = el("td", "date-stamp", "No tariff proceedings match the current search and status filters.");
-      emptyTd.colSpan = 8;
+      emptyTd.colSpan = 6;
       emptyTr.appendChild(emptyTd);
       pBody.appendChild(emptyTr);
       return;
     }
 
+    let tIdx = 0;
     for (const row of filtered) {
-      const tr = el("tr");
+      const detailId = `tariff-detail-${tIdx}`;
+      tIdx += 1;
+      const tr = el("tr", "tariff-summary-row");
 
       const tdJur = el("td");
       tdJur.dataset.label = "Jurisdiction";
-      const regB = regionBadge(row);
-      if (regB) {
-        tdJur.appendChild(regB);
-        tdJur.appendChild(document.createTextNode(" "));
+      const jurTop = el("div", "venue-name");
+      const regPrefix = row.region && row.region !== "US" ? `${row.region} · ` : "";
+      jurTop.textContent = `${regPrefix}${row.jurisdiction} (${row.regulator})`;
+      tdJur.appendChild(jurTop);
+      const dockLine = el("div", "calc-row-status");
+      if (row.docketId && docketsById.has(row.docketId)) {
+        const a = el("a", "", row.docket);
+        a.href = `#dockets/${encodeURIComponent(row.docketId)}`;
+        dockLine.appendChild(a);
+      } else {
+        dockLine.textContent = row.docket || "";
       }
-      tdJur.appendChild(document.createTextNode(`${row.jurisdiction} (${row.regulator})`));
+      tdJur.appendChild(dockLine);
       tr.appendChild(tdJur);
 
       const tdSt = el("td");
@@ -2203,69 +2198,79 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
       tdSt.appendChild(el("span", `badge ${statusBadgeClass(row.statusCategory, row.status)}`, row.status));
       tr.appendChild(tdSt);
 
-      const tdDock = el("td", "docket-number");
-      tdDock.dataset.label = "Docket";
-      if (Array.isArray(row.docketLinks) && row.docketLinks.length) {
-        const dockStack = el("div", "matrix-docket-links");
-        for (const dlk of row.docketLinks) {
-          if (dlk.docketId && docketsById.has(dlk.docketId)) {
-            const a = el("a", "", dlk.label);
-            a.href = `#dockets/${encodeURIComponent(dlk.docketId)}`;
-            dockStack.appendChild(a);
-          } else if (dlk.label) {
-            dockStack.appendChild(el("span", "", dlk.label));
-          }
-        }
-        tdDock.appendChild(dockStack);
-      } else if (row.docketId && docketsById.has(row.docketId)) {
-        const a = el("a", "", row.docket);
-        a.href = `#dockets/${encodeURIComponent(row.docketId)}`;
-        tdDock.appendChild(a);
-      } else {
-        tdDock.textContent = row.docket;
-      }
-      tr.appendChild(tdDock);
-
-      const tdChg = el("td", "date-stamp", row.lastChange || "—");
-      tdChg.dataset.label = "Last Change";
-      tr.appendChild(tdChg);
-
-      const tdMw = el("td", "", row.thresholdMw);
+      const tdMw = el("td", "date-stamp", row.thresholdMw || "—");
       tdMw.dataset.label = "Threshold";
       tr.appendChild(tdMw);
 
-      const tdMin = el("td", "", row.minimumDemand);
-      tdMin.dataset.label = "Security / Min. Demand";
-      tr.appendChild(tdMin);
+      const tdRule = el("td");
+      tdRule.dataset.label = "Key Collateral / Floor Rule";
+      const rawRule = row.minimumDemand || row.curtailmentColocation || "—";
+      tdRule.textContent = rawRule.length > 98 ? `${rawRule.slice(0, 95).trimEnd()}…` : rawRule;
+      tr.appendChild(tdRule);
 
-      const tdCur = el("td", "", row.curtailmentColocation);
-      tdCur.dataset.label = "Interconnection / Co-Location";
-      tr.appendChild(tdCur);
+      const tdChg = el("td", "date-stamp", row.lastChange || "—");
+      tdChg.dataset.label = "Updated";
+      tr.appendChild(tdChg);
 
-      const tdSrc = el("td");
-      tdSrc.dataset.label = "Source";
-      const linkStack = el("div", "card-links");
-      linkStack.appendChild(reviewBadge(row, row.sourceUrl, schema));
-      linkStack.appendChild(buildSourceLinkGroup(row.sourceUrl, row.sourceName, row.documentId, schema));
-      appendCompanionLinks(linkStack, row);
-      const STRESS_TEST_MAP = {
-        "va-scc-pur-2025-00058-dominion-gs5": "va_dominion",
-        "puct-58481-ercot-large-load-sb6": "tx_ercot",
-        "oh-puco-24-0508-aep-datacenter-tariff": "oh_aep",
-        "or-opuc-um2377-hb3546-power-act": "or_pge",
-        "wi-pscw-6630-te-113-we-energies-vlc": "wi_we_energies",
-        "uk-ofgem-demand-connections-curate": "uk_ofgem",
-      };
+      const tdAct = el("td", "venue-action-cell");
+      tdAct.dataset.label = "Actions";
+      const actStack = el("div", "credit-act-stack");
       const stJur = STRESS_TEST_MAP[row.docketId];
       if (stJur) {
         const stLink = el("a", "tariff-stress-link", "Stress-test →");
         stLink.href = `#exposure?mode=calculator&jur=${encodeURIComponent(stJur)}`;
-        linkStack.appendChild(stLink);
+        actStack.appendChild(stLink);
       }
-      tdSrc.appendChild(linkStack);
-      tr.appendChild(tdSrc);
+      const expBtn = el("button", "card-expand-btn tariff-expand-btn", "Details ▾");
+      expBtn.type = "button";
+      expBtn.setAttribute("aria-expanded", "false");
+      expBtn.setAttribute("aria-controls", detailId);
+      actStack.appendChild(expBtn);
+      tdAct.appendChild(actStack);
+      tr.appendChild(tdAct);
 
-      pBody.appendChild(tr);
+      // Expandable full tariff clause drawer
+      const detailTr = el("tr", "venue-detail-row hidden");
+      detailTr.id = detailId;
+      const detailTd = el("td", "venue-detail-cell");
+      detailTd.colSpan = 6;
+
+      const dGrid = el("div", "venue-detail-grid");
+      const addDItem = (lbl, txt) => {
+        if (!txt) return;
+        const box = el("div", "venue-detail-item");
+        box.appendChild(el("div", "venue-detail-label", lbl));
+        box.appendChild(el("div", "venue-detail-val", txt));
+        dGrid.appendChild(box);
+      };
+      addDItem("Financial Security / Minimum Demand", row.minimumDemand);
+      addDItem("Interconnection / Co-Location & Curtailment", row.curtailmentColocation);
+
+      const linkRow = el("div", "venue-detail-links");
+      if (Array.isArray(row.docketLinks) && row.docketLinks.length) {
+        for (const dlk of row.docketLinks) {
+          if (dlk.docketId && docketsById.has(dlk.docketId)) {
+            const a = el("a", "", `${dlk.label} →`);
+            a.href = `#dockets/${encodeURIComponent(dlk.docketId)}`;
+            linkRow.appendChild(a);
+          }
+        }
+      }
+      linkRow.appendChild(reviewBadge(row, row.sourceUrl, schema));
+      linkRow.appendChild(buildSourceLinkGroup(row.sourceUrl, row.sourceName, row.documentId, schema));
+      appendCompanionLinks(linkRow, row);
+
+      detailTd.append(dGrid, linkRow);
+      detailTr.appendChild(detailTd);
+
+      expBtn.addEventListener("click", () => {
+        const willOpen = detailTr.classList.contains("hidden");
+        detailTr.classList.toggle("hidden", !willOpen);
+        expBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        expBtn.textContent = willOpen ? "Hide ▴" : "Details ▾";
+      });
+
+      pBody.append(tr, detailTr);
     }
   };
 
@@ -2273,6 +2278,25 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
   pTable.appendChild(pBody);
   pWrap.appendChild(pTable);
   pSec.appendChild(pWrap);
+
+  const extRef = el("p", "matrix-crosslink");
+  extRef.appendChild(document.createTextNode("External 50-state tariff surveys: "));
+  extRef.appendChild(
+    safeExternalLink("https://sepapower.org/large-load-tariffs-database/what-is-a-large-load-tariff/", "SEPA/NCCETC DELTa ↗")
+  );
+  extRef.appendChild(document.createTextNode(" · "));
+  extRef.appendChild(
+    safeExternalLink("https://www.steptoe.com/en/data-center-regulation-tracker.html", "Steptoe Tracker ↗")
+  );
+  extRef.appendChild(document.createTextNode(" · "));
+  extRef.appendChild(
+    safeExternalLink(
+      "https://www.gtlaw.com/ar/general/large-load-data-center-electric-cost-allocation-tariffs-50-state-survey",
+      "Greenberg Traurig 50-State Survey ↗"
+    )
+  );
+  pSec.appendChild(extRef);
+
   frag.appendChild(pSec);
 
   return frag;

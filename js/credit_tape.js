@@ -13,8 +13,9 @@ function el(tag, className, text) {
   return node;
 }
 
-function safeExternalLink(url, label) {
+function safeExternalLink(url, label, className = "") {
   const a = document.createElement("a");
+  if (className) a.className = className;
   a.href = typeof url === "string" && url.startsWith("https://") ? url : "#";
   a.target = "_blank";
   a.rel = "noopener noreferrer";
@@ -29,46 +30,92 @@ function fmtSizeM(amtM) {
   return `$${n.toLocaleString("en-US")}M`;
 }
 
-export function renderCreditTapeView(creditDoc, docketsById) {
+function extractBackstopTag(deal) {
+  const raw = `${deal.creditBackstop || ""} ${deal.summary || ""}`.toLowerCase();
+  if (raw.includes("microsoft")) return { label: "Microsoft Wrap", cls: "status-adopted" };
+  if (raw.includes("google") || raw.includes("alphabet")) return { label: "Google Backstop", cls: "status-adopted" };
+  if (raw.includes("meta")) return { label: "Meta Lease", cls: "status-adopted" };
+  if (raw.includes("aa-") || raw.includes("investment-grade tenant")) return { label: "IG Tenant Wrap", cls: "status-adopted" };
+  if (deal.issuerCategory === "Hyperscaler" || deal.issuerCategory === "DC REIT") {
+    return { label: "Corporate IG", cls: "status-compliance" };
+  }
+  if (deal.collateralType === "GPU Hardware") return { label: "GPU-Backed SPV", cls: "status-pending" };
+  return { label: "Unbacked / Corp", cls: "status-exploratory" };
+}
+
+function parseFixedCouponRange(list) {
+  const rates = [];
+  for (const d of list) {
+    const txt = String(d.couponOrSpread || "");
+    if (/sofr|euribor/i.test(txt) && !/\d+\.\d+%\s*(fixed|eff)/i.test(txt)) continue;
+    const matches = txt.match(/(\d+(?:\.\d+)?)\s*%/g);
+    if (!matches) continue;
+    for (const m of matches) {
+      const v = parseFloat(m);
+      if (Number.isFinite(v) && v >= 2.0 && v <= 18.0) rates.push(v);
+    }
+  }
+  if (!rates.length) return null;
+  const lo = Math.min(...rates);
+  const hi = Math.max(...rates);
+  return lo === hi ? `${lo.toFixed(2)}%` : `${lo.toFixed(2)}% – ${hi.toFixed(2)}%`;
+}
+
+export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
   const section = el("section", "matrix-section credit-tape-section");
   section.id = "credit-tape-section";
 
   const deals = Array.isArray(creditDoc && creditDoc.deals) ? creditDoc.deals : [];
+  const selectedRegions = Array.isArray(opts.selectedRegions) ? opts.selectedRegions : [];
 
   section.appendChild(el("h2", "section-heading", "AI Infrastructure Credit & Financing Deal Tape (SEC EDGAR)"));
   section.appendChild(
     el(
       "p",
       "matrix-intro",
-      "Primary-source capital structure tape compiled directly from SEC EDGAR 8-K, 6-K, and 424B filings across public neoclouds, AI-HPC builders, data-center REITs, and hyperscalers. Click Details on any transaction for collateral structure, hyperscaler credit wraps, direct SEC EDGAR filings, and Stress-Tester links."
+      "Primary SEC EDGAR 8-K, 6-K, and 424B financings across 12 public AI-infra issuers. Compare hyperscaler-wrapped SPVs (~6%–8.5%) against unbacked GPU/HPC builds (~8.5%–9.9%)."
     )
   );
+  if (selectedRegions.length && !selectedRegions.includes("US")) {
+    section.appendChild(
+      el(
+        "p",
+        "research-scope-note",
+        `Note: SEC EDGAR filings track US-listed public issuers (region filter ${selectedRegions.join(" + ")} does not filter US SEC filings).`
+      )
+    );
+  }
 
-  // 4-Card Summary KPI Strip
-  const totalVolM = deals.reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
-  const securedSpvM = deals
-    .filter((d) => d.instrumentType === "GPU-Backed Term Loan" || d.instrumentType === "Project Finance / SPV")
-    .reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
-  const uniqueIssuers = new Set(deals.map((d) => d.ticker)).size;
-  const latestDate = deals.length ? deals.map((d) => d.date).sort().reverse()[0] : "—";
-
+  // Reactive 4-Card Summary KPI Strip
   const kpiGrid = el("div", "calc-kpi-grid credit-kpi-grid");
-  const addKpi = (label, val, sub) => {
-    const card = el("article", "calc-kpi-card");
-    card.appendChild(el("div", "calc-kpi-label", label));
-    card.appendChild(el("div", "calc-kpi-val", val));
-    card.appendChild(el("div", "calc-kpi-sub", sub));
-    kpiGrid.appendChild(card);
-  };
-  addKpi("Tracked SEC Deal Volume", `$${(totalVolM / 1000).toFixed(1)}B`, `${deals.length} primary EDGAR filings (2026 tape)`);
-  addKpi(
-    "GPU-Backed & Project SPV Debt",
-    `$${(securedSpvM / 1000).toFixed(1)}B`,
-    `${totalVolM > 0 ? Math.round((securedSpvM / totalVolM) * 100) : 0}% of tracked dollar volume`
-  );
-  addKpi("Spread Spectrum (2026 SPVs)", "5.96% – 9.88%", "AA-/Microsoft wraps ~6.0% vs. unbacked SPVs 8.5%–9.9%");
-  addKpi("Public Issuers Tracked", `${uniqueIssuers} active`, `Latest SEC filing: ${latestDate}`);
   section.appendChild(kpiGrid);
+
+  const renderKpis = (filtered) => {
+    kpiGrid.replaceChildren();
+    const totalVolM = filtered.reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
+    const securedSpvM = filtered
+      .filter((d) => d.instrumentType === "GPU-Backed Term Loan" || d.instrumentType === "Project Finance / SPV")
+      .reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
+    const uniqueIssuers = new Set(filtered.map((d) => d.ticker)).size;
+    const latestDate = filtered.length ? filtered.map((d) => d.date).sort().reverse()[0] : "—";
+    const rangeStr = parseFixedCouponRange(filtered) || "Floating / Lease";
+
+    const addKpi = (label, val, sub) => {
+      const card = el("article", "calc-kpi-card");
+      card.appendChild(el("div", "calc-kpi-label", label));
+      card.appendChild(el("div", "calc-kpi-val", val));
+      card.appendChild(el("div", "calc-kpi-sub", sub));
+      kpiGrid.appendChild(card);
+    };
+    addKpi("Filtered SEC Volume", `$${(totalVolM / 1000).toFixed(1)}B`, `${filtered.length} of ${deals.length} verified EDGAR filings`);
+    addKpi(
+      "GPU-Backed & Project SPVs",
+      `$${(securedSpvM / 1000).toFixed(1)}B`,
+      `${totalVolM > 0 ? Math.round((securedSpvM / totalVolM) * 100) : 0}% of filtered dollar volume`
+    );
+    addKpi("Fixed Coupon Range", rangeStr, "Hyperscaler wraps ~6.0% vs. unbacked SPVs 8.5%–9.9%");
+    addKpi("Public Issuers", `${uniqueIssuers} active`, `Latest SEC filing: ${latestDate}`);
+  };
 
   // Filters Toolbar
   let activeCategory = "all";
@@ -79,6 +126,11 @@ export function renderCreditTapeView(creditDoc, docketsById) {
   const catBtns = [];
   const sortThs = [];
 
+  const catCounts = new Map();
+  for (const d of deals) {
+    catCounts.set(d.issuerCategory, (catCounts.get(d.issuerCategory) || 0) + 1);
+  }
+
   const wbBar = el("div", "workbench-toolbar");
   const sLbl = el("label", "sr-only", "Search SEC EDGAR credit deals");
   sLbl.htmlFor = "credit-search-input";
@@ -86,7 +138,7 @@ export function renderCreditTapeView(creditDoc, docketsById) {
   sInp.id = "credit-search-input";
   sInp.type = "search";
   sInp.className = "workbench-search";
-  sInp.placeholder = "Search issuer, ticker, spread, tenant, Texas…";
+  sInp.placeholder = "Search issuer, ticker, spread, Microsoft, Meta…";
   sInp.autocomplete = "off";
   sInp.addEventListener("input", () => {
     searchQuery = sInp.value;
@@ -97,11 +149,11 @@ export function renderCreditTapeView(creditDoc, docketsById) {
   catGroup.setAttribute("role", "group");
   catGroup.setAttribute("aria-label", "Filter credit deals by issuer category");
   for (const [cid, clabel] of [
-    ["all", "All issuers"],
-    ["Neocloud", "Neocloud"],
-    ["AI-HPC", "AI-HPC"],
-    ["DC REIT", "DC REIT"],
-    ["Hyperscaler", "Hyperscaler"],
+    ["all", `All (${deals.length})`],
+    ["Neocloud", `Neocloud (${catCounts.get("Neocloud") || 0})`],
+    ["AI-HPC", `AI-HPC (${catCounts.get("AI-HPC") || 0})`],
+    ["DC REIT", `DC REIT (${catCounts.get("DC REIT") || 0})`],
+    ["Hyperscaler", `Hyperscaler (${catCounts.get("Hyperscaler") || 0})`],
   ]) {
     const b = el("button", `segmented-btn${activeCategory === cid ? " active" : ""}`, clabel);
     b.type = "button";
@@ -166,25 +218,24 @@ export function renderCreditTapeView(creditDoc, docketsById) {
       "sourceUrl",
     ];
     const rows = lastFiltered.map((d) => [
-      d.date || "",
-      d.ticker || "",
-      d.issuer || "",
-      d.issuerCategory || "",
-      d.instrumentType || "",
-      d.amountUsdM ?? "",
-      d.couponOrSpread || "",
+      d.date,
+      d.ticker,
+      d.issuer,
+      d.issuerCategory,
+      d.instrumentType,
+      d.amountUsdM,
+      d.couponOrSpread,
       d.maturityDate || "",
-      d.collateralType || "",
-      d.collateralSummary || "",
+      d.collateralType,
+      d.collateralSummary,
       d.creditBackstop || "",
-      d.formType || "",
-      d.accessionNumber || "",
-      d.sourceUrl || "",
+      d.formType,
+      d.accessionNumber,
+      d.sourceUrl,
     ]);
     triggerCsvDownload(headers, rows, `regwatch-ai-credit-tape-${new Date().toISOString().slice(0, 10)}.csv`);
   });
   rightBox.append(countMeta, exportBtn);
-
   wbBar.append(sLbl, sInp, catGroup, colLbl, colSel, rightBox);
   section.appendChild(wbBar);
 
@@ -200,20 +251,15 @@ export function renderCreditTapeView(creditDoc, docketsById) {
     const btn = el("button", "sort-th-btn");
     btn.type = "button";
     btn.dataset.sortCol = colKey;
-    const sp = el("span", "", label);
-    const ar = el("span", "sort-th-arrow", "↕");
-    ar.setAttribute("aria-hidden", "true");
-    btn.append(sp, ar);
+    const lblSpan = el("span", "", label);
+    const arrow = el("span", "sort-arrow", "");
+    arrow.setAttribute("aria-hidden", "true");
+    btn.append(lblSpan, arrow);
     const sync = () => {
-      if (sortState.col === colKey) {
-        th.setAttribute("aria-sort", sortState.dir === "asc" ? "ascending" : "descending");
-        ar.textContent = sortState.dir === "asc" ? "↑" : "↓";
-        btn.classList.add("is-sorted");
-      } else {
-        th.setAttribute("aria-sort", "none");
-        ar.textContent = "↕";
-        btn.classList.remove("is-sorted");
-      }
+      const isAct = sortState.col === colKey;
+      th.setAttribute("aria-sort", isAct ? (sortState.dir === "asc" ? "ascending" : "descending") : "none");
+      btn.classList.toggle("is-sorted", isAct);
+      arrow.textContent = isAct ? (sortState.dir === "asc" ? "▲" : "▼") : "⇅";
     };
     btn.addEventListener("click", () => {
       if (sortState.col === colKey) sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
@@ -232,9 +278,9 @@ export function renderCreditTapeView(creditDoc, docketsById) {
     makeSortTh("Date", "date"),
     makeSortTh("Issuer / Vehicle", "issuer"),
     makeSortTh("Size", "amountUsdM"),
-    el("th", "", "Pricing / Structure"),
+    el("th", "", "Pricing & Maturity"),
+    el("th", "", "Credit Wrap / Backstop"),
     el("th", "", "Collateral"),
-    makeSortTh("Maturity", "maturityDate"),
     el("th", "", "Filing")
   );
   thead.appendChild(hr);
@@ -275,6 +321,7 @@ export function renderCreditTapeView(creditDoc, docketsById) {
     });
 
     lastFiltered = matched;
+    renderKpis(matched);
     const filtVolM = matched.reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
     countMeta.textContent = `Showing ${matched.length} of ${deals.length} deals ($${(filtVolM / 1000).toFixed(1)}B)`;
 
@@ -302,7 +349,7 @@ export function renderCreditTapeView(creditDoc, docketsById) {
       tdIss.dataset.label = "Issuer / Vehicle";
       const issTop = el("div", "credit-issuer-top");
       issTop.appendChild(el("span", "badge badge-agency", d.ticker));
-      issTop.appendChild(el("span", "badge badge-secondary", d.issuerCategory));
+      issTop.appendChild(el("span", "calc-row-status", d.issuerCategory));
       tdIss.appendChild(issTop);
       tdIss.appendChild(el("div", "venue-name", d.issuer));
       tr.appendChild(tdIss);
@@ -312,33 +359,33 @@ export function renderCreditTapeView(creditDoc, docketsById) {
       tr.appendChild(tdAmt);
 
       const tdPrice = el("td");
-      tdPrice.dataset.label = "Pricing / Structure";
+      tdPrice.dataset.label = "Pricing & Maturity";
       tdPrice.appendChild(el("div", "credit-price-main", d.couponOrSpread));
-      tdPrice.appendChild(el("div", "calc-row-status", d.instrumentType));
+      const matStr = d.maturityDate ? ` · due ${d.maturityDate.slice(0, 7)}` : "";
+      tdPrice.appendChild(el("div", "calc-row-status", `${d.instrumentType}${matStr}`));
       tr.appendChild(tdPrice);
+
+      const tdWrap = el("td");
+      tdWrap.dataset.label = "Credit Wrap / Backstop";
+      const wrapTag = extractBackstopTag(d);
+      tdWrap.appendChild(el("span", `badge ${wrapTag.cls}`, wrapTag.label));
+      tr.appendChild(tdWrap);
 
       const tdCol = el("td");
       tdCol.dataset.label = "Collateral";
-      const colCls =
-        d.collateralType === "GPU Hardware"
-          ? "status-pending"
-          : d.collateralType === "Hyperscaler Lease-Backed"
-            ? "status-adopted"
-            : "status-exploratory";
-      tdCol.appendChild(el("span", `badge ${colCls}`, d.collateralType));
+      tdCol.appendChild(el("span", "calc-row-status", d.collateralType));
       tr.appendChild(tdCol);
-
-      const tdMat = el("td", "date-stamp", d.maturityDate ? d.maturityDate.slice(0, 7) : "—");
-      tdMat.dataset.label = "Maturity";
-      tr.appendChild(tdMat);
 
       const tdAct = el("td", "venue-action-cell");
       tdAct.dataset.label = "Filing";
+      const actStack = el("div", "credit-act-stack");
+      actStack.appendChild(safeExternalLink(d.sourceUrl, "EDGAR ↗", "credit-edgar-link"));
       const expBtn = el("button", "card-expand-btn credit-expand-btn", "Details ▾");
       expBtn.type = "button";
       expBtn.setAttribute("aria-expanded", "false");
       expBtn.setAttribute("aria-controls", detailId);
-      tdAct.appendChild(expBtn);
+      actStack.appendChild(expBtn);
+      tdAct.appendChild(actStack);
       tr.appendChild(tdAct);
 
       // Expandable details row

@@ -375,10 +375,11 @@ async function runDesktopAudit(browser) {
 
       await runAxeCheck(page, "Desktop #exposure Matrix");
 
-      // Milestone 2: Tariff & Credit Liability Stress-Tester (6 Jurisdictions, live recalculation, URL round-trip & WCAG AA)
+      // Milestone 2 + Phase 2: Tariff Stress-Tester (Executive Presets, 2-Tab split, 6-Grid Compare directly under KPIs)
       await page.click("#exposure-mode-calculator");
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=calculator");
       assert.ok(await page.isVisible("#stress-tester-section"), "Expected Stress-Tester section on mode=calculator");
+      assert.equal(await page.locator("#calc-exec-presets .calc-preset-card").count(), 4, "Expected 4 Executive Question preset cards");
       assert.equal(await page.locator("#calc-comparison-table tbody tr").count(), 6, "Expected 6 jurisdictions in side-by-side table");
       const vaNonIgCol = await page.locator("#calc-kpi-collateral .calc-kpi-val").textContent();
       await page.click("#calc-credit-ig");
@@ -390,7 +391,8 @@ async function runDesktopAudit(browser) {
       await page.selectOption("#calc-jur-select", "uk_ofgem");
       assert.ok((await page.locator("#calc-kpi-collateral .calc-kpi-val").textContent() || "").includes("£"), "Expected GBP display for UK Ofgem DCCF");
 
-      // Milestone 5: Neocloud DSCR & NYMEX GPU Futures Hedge Simulator + Inline SVG Charts
+      // Milestone 5 + Phase 2: Switch to DSCR & GPU Futures Hedge Simulator sub-tab + Inline SVG Charts
+      await page.click("#calc-sub-hedge");
       assert.ok(await page.isVisible("#hedge-simulator-section"), "Expected DSCR & GPU Futures Hedge Simulator section");
       const svgCount = await page.locator("#hedge-simulator-section svg[role='img']").count();
       assert.equal(svgCount, 3, `Expected 3 accessible inline SVG charts in Hedge Simulator, found ${svgCount}`);
@@ -461,9 +463,12 @@ async function runDesktopAudit(browser) {
 
       await page.click('#power-tariff-section button[data-tariff-status="in_force"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix?status=in_force");
-      const inForceTariffs = await page.locator("#power-tariff-section tbody tr").count();
+      const inForceTariffs = await page.locator("#power-tariff-section tbody tr.tariff-summary-row").count();
       assert.ok(inForceTariffs > 5 && inForceTariffs < 26, `Expected In-Force tariff filter to narrow rows (got ${inForceTariffs}/26)`);
       await page.click('#power-tariff-section button[data-tariff-status="all"]');
+      await page.locator("#power-tariff-section .tariff-expand-btn").first().click();
+      assert.ok(await page.locator("#power-tariff-section .venue-detail-row").first().isVisible(), "Power Tariff drawer should expand on click");
+      await page.locator("#power-tariff-section .tariff-expand-btn").first().click();
       await page.click('#power-tariff-section button.sort-th-btn[data-sort-col="thresholdMw"]');
       const mwAriaSort = await page.locator('#power-tariff-section th:has(button[data-sort-col="thresholdMw"])').getAttribute("aria-sort");
       assert.equal(mwAriaSort, "ascending", "Expected Threshold column to set aria-sort=ascending on click");
@@ -473,24 +478,24 @@ async function runDesktopAudit(browser) {
       await page.click('#jurisdiction-popover button[data-region-only="UK"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix?region=uk");
       assert.equal(await page.locator("#venue-board-section .venue-summary-row").count(), 1, "Expected 1 UK FCA framework row on Venue Board");
-      const ukTariffRows = await page.locator("#view-container section.matrix-section").nth(1).locator("tbody tr").count();
+      const ukTariffRows = await page.locator("#power-tariff-section tbody tr.tariff-summary-row").count();
       assert.equal(ukTariffRows, 1, `Expected 1 Great Britain (UK) tariff row, got ${ukTariffRows}`);
       await page.click("#jurisdiction-btn");
       await page.click('#jurisdiction-popover button[data-region-only="CA"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix?region=ca");
-      const caTariffRows = await page.locator("#view-container section.matrix-section").nth(1).locator("tbody tr").count();
+      const caTariffRows = await page.locator("#power-tariff-section tbody tr.tariff-summary-row").count();
       assert.equal(caTariffRows, 4, `Expected 4 Canadian provincial tariff rows, got ${caTariffRows}`);
       await page.click("#jurisdiction-btn");
       await page.click('#jurisdiction-popover button[data-region-only="EU"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix?region=eu");
       assert.equal(await page.locator("#venue-board-section .venue-summary-row").count(), 1, "Expected 1 EU ESMA framework row on Venue Board");
-      const euTariffRows = await page.locator("#view-container section.matrix-section").nth(1).locator("tbody tr").count();
+      const euTariffRows = await page.locator("#power-tariff-section tbody tr.tariff-summary-row").count();
       assert.equal(euTariffRows, 4, `Expected 4 EU tariff rows, got ${euTariffRows}`);
       await page.click("#jurisdiction-btn");
       await page.click('#jurisdiction-popover button[data-region-only="AU"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix?region=au");
       assert.equal(await page.locator("#venue-board-section .venue-summary-row").count(), 1, "Expected 1 AU ASIC framework row on Venue Board");
-      const auTariffRows = await page.locator("#view-container section.matrix-section").nth(1).locator("tbody tr").count();
+      const auTariffRows = await page.locator("#power-tariff-section tbody tr.tariff-summary-row").count();
       assert.equal(auTariffRows, 3, `Expected 3 Australian tariff rows, got ${auTariffRows}`);
       await page.click("#jurisdiction-btn");
       await page.click('#jurisdiction-popover button[data-region-id="all"]');
