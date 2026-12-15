@@ -59,7 +59,7 @@ const EXPECTED_VENUE_FRAMEWORKS = VENUE_ROWS.filter((r) => r.entryKind === "fram
 const EXPECTED_QUEUE_AUDITS = (SIGNALS_DATA.queueAudits || []).length;
 const EXPECTED_SITING_HUBS = (SIGNALS_DATA.sitingScorecard || []).length;
 const EXPECTED_CREDIT_DEALS = (CREDIT_DATA.deals || []).length;
-const EXPECTED_PUBLIC_MEMOS = (RESEARCH_DATA.memos || []).filter((m) => !m.hidden).length;
+const EXPECTED_PUBLIC_MEMOS = (RESEARCH_DATA.memos || []).filter((m) => m && m.visibility !== "hidden").length;
 
 const findings = [];
 function pass(label, detail = "") {
