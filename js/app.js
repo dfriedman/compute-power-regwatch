@@ -17,7 +17,7 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261215a";
+} from "./render.js?v=20261215b";
 import { getPublicResearchMemos, renderResearchView } from "./research_ui.js?v=20261215a";
 import { renderBriefingBand } from "./briefing.js?v=20261215a";
 import { initOnboarding } from "./tour.js?v=20261215a";

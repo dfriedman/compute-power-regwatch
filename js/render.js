@@ -2424,11 +2424,47 @@ function renderHowItsBuiltSection({ meta = {}, sources = {}, rawEvents = [], raw
   const enabledCollectors = Array.isArray(sources?.collectors)
     ? sources.collectors.filter((c) => c && c.enabled !== false)
     : [];
-  const primaryCollectors = enabledCollectors.filter((c) => c.type !== "google_news_rss");
-  const secondaryCollectors = enabledCollectors.filter((c) => c.type === "google_news_rss");
+  const isSecondaryCollector = (c) =>
+    c.type === "news_monitor" ||
+    c.type === "google_news_rss" ||
+    c.agency === "Other" ||
+    /^secondary\b/i.test(String(c.description || ""));
+  const COLLECTOR_LABELS = {
+    "federal-register-cftc": "Federal Register (CFTC)",
+    "federal-register-ferc": "Federal Register (FERC)",
+    "federal-register-docket-search": "Federal Register (FERC watched dockets)",
+    "federal-register-doe": "Federal Register (DOE)",
+    "federal-register-bis": "Federal Register (BIS)",
+    "sec-edgar-ai-credit": "SEC EDGAR (AI credit)",
+    "regulations-gov-cftc": "Regulations.gov (CFTC)",
+    "cftc-press-rss": "CFTC Press",
+    "cftc-speeches-rss": "CFTC Speeches",
+    "cftc-enforcement-rss": "CFTC Enforcement",
+    "cftc-general-rss": "CFTC General",
+    "cftc-dcm-product-filings": "CFTC DCM Product Filings",
+    "pjm-rss-news": "PJM Inside Lines",
+    "ercot-news-releases": "ERCOT News",
+    "puct-news-releases": "Texas PUCT",
+    "isone-rss-news": "ISO-NE",
+    "gov-uk-desnz-dsit": "GOV.UK (DSIT/DESNZ)",
+    "fca-news-rss": "UK FCA News",
+    "fca-publications-rss": "UK FCA Publications",
+    "bc-gov-news-rss": "BC Gov News",
+    "ec-dg-energy-rss": "EC DG Energy",
+    "esma-news-rss": "ESMA",
+    "aemc-news-rss": "AEMC",
+  };
+  const labelCollector = (c) =>
+    c.name ||
+    COLLECTOR_LABELS[c.id] ||
+    (c.agency && c.agency !== "Other" ? `${c.agency} (${c.id})` : c.id || "collector");
+
+  const primaryCollectors = enabledCollectors.filter((c) => !isSecondaryCollector(c));
+  const secondaryCollectors = enabledCollectors.filter((c) => isSecondaryCollector(c));
   const collectorPreview = primaryCollectors
     .slice(0, 10)
-    .map((c) => c.name)
+    .map(labelCollector)
+    .filter(Boolean)
     .join(", ");
   const extraCount = Math.max(0, primaryCollectors.length - 10);
   const modelName = (meta && meta.pipelineModel) || "gemini-3.5-flash-lite";

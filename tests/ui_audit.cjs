@@ -625,6 +625,8 @@ async function runDesktopAudit(browser) {
       assert.ok(howTxt.includes("auto/regwatch-pending"), "How it's built should show PR branch");
       assert.ok(howTxt.includes("Cloudflare Web Analytics"), "How it's built should document Cloudflare Web Analytics");
       assert.ok(howTxt.includes("Verified:"), "How it's built should show live review stats");
+      assert.ok(!howTxt.includes(", ,"), `Collector list on How it's built rendered empty names: ${howTxt}`);
+      assert.ok(howTxt.includes("Federal Register") && howTxt.includes("SEC EDGAR"), "How it's built should render named official collectors from sources.json");
       await runAxeCheck(page, "Desktop #about/how-its-built Light");
       await page.click("#theme-toggle");
       await page.waitForTimeout(200);
