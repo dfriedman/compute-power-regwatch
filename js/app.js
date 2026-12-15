@@ -325,7 +325,7 @@ function writeFiltersToHash() {
   if (state.focusDocketId || state.focusEventId) return;
   const regVal = regionsQueryValue();
   if (state.view === "about") {
-    const secKey = state.focusAboutSection || (state.aboutTab && state.aboutTab !== "how-its-built" ? state.aboutTab : "how-its-built");
+    const secKey = state.focusAboutSection || (state.aboutTab && state.aboutTab !== "how-its-built" ? state.aboutTab : null);
     const aboutHash = secKey && ABOUT_SECTION_IDS[secKey] ? `#about/${secKey}` : "#about";
     if (window.location.hash !== aboutHash) {
       history.replaceState(null, "", aboutHash);
