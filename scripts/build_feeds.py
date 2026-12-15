@@ -367,6 +367,38 @@ def _inject_snapshot_into_index(index_path: Path, snapshot_html: str, meta: dict
     index_path.write_text(src, encoding="utf-8")
 
 
+def _detect_pipeline_model(repo_root: Path = ROOT_DIR) -> str:
+    wf_path = repo_root / ".github" / "workflows" / "daily-update.yml"
+    if wf_path.exists():
+        txt = wf_path.read_text(encoding="utf-8")
+        m = re.search(r"GEMINI_MODEL:\s*\$\{\{\s*vars\.GEMINI_MODEL\s*\|\|\s*'([^']+)'", txt)
+        if m:
+            return m.group(1).strip()
+    return "gemini-3.5-flash-lite"
+
+
+def _compute_review_stats(
+    all_events: list[dict[str, Any]],
+    all_deadlines: list[dict[str, Any]],
+) -> dict[str, Any]:
+    def _tally(items: list[dict[str, Any]]) -> dict[str, int]:
+        verified = sum(1 for x in items if x.get("reviewStatus") == "verified")
+        rejected = sum(1 for x in items if x.get("reviewStatus") == "rejected")
+        unverified = len(items) - verified - rejected
+        return {"verified": verified, "unverified": unverified, "rejected": rejected}
+
+    verified_dates = [
+        str(x.get("verifiedAt"))
+        for x in (*all_events, *all_deadlines)
+        if x.get("reviewStatus") == "verified" and x.get("verifiedAt")
+    ]
+    return {
+        "events": _tally(all_events),
+        "deadlines": _tally(all_deadlines),
+        "lastHumanReview": max(verified_dates) if verified_dates else None,
+    }
+
+
 def generate_all(
     data_dir: Path = DATA_DIR,
     feeds_dir: Path = FEEDS_DIR,
@@ -375,13 +407,40 @@ def generate_all(
 ) -> dict[str, Any]:
     schema = load_schema(data_dir / "schema.json")
     dockets = json.loads((data_dir / "dockets.json").read_text(encoding="utf-8")).get("dockets", [])
-    events = json.loads((data_dir / "events.json").read_text(encoding="utf-8")).get("events", [])
-    deadlines = json.loads((data_dir / "deadlines.json").read_text(encoding="utf-8")).get("deadlines", [])
+    raw_events = json.loads((data_dir / "events.json").read_text(encoding="utf-8")).get("events", [])
+    raw_deadlines = json.loads((data_dir / "deadlines.json").read_text(encoding="utf-8")).get("deadlines", [])
     sources = json.loads((data_dir / "sources.json").read_text(encoding="utf-8"))
+
+    # Exclude rejected records from all public feeds, ICS calendars, counts, and static snapshot
+    events = [e for e in raw_events if e.get("reviewStatus") != "rejected"]
+    deadlines = [d for d in raw_deadlines if d.get("reviewStatus") != "rejected"]
+    review_stats = _compute_review_stats(raw_events, raw_deadlines)
+
+    # Export public-only scenario analysis JSON (hidden memos never appear in exports/feeds)
+    research_path = data_dir / "research.json"
+    public_scenarios_payload: dict[str, Any] | None = None
+    if research_path.exists():
+        research_doc = json.loads(research_path.read_text(encoding="utf-8"))
+        public_memos = [
+            m for m in (research_doc.get("memos") or []) if isinstance(m, dict) and m.get("visibility") != "hidden"
+        ]
+        public_scenarios_payload = {
+            "updatedAt": research_doc.get("updatedAt"),
+            "description": research_doc.get("description", ""),
+            "memos": public_memos,
+        }
 
     meta_path = data_dir / "meta.json"
     prev_meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
-    content_fp = _content_fingerprint({"dockets": dockets, "events": events, "deadlines": deadlines})
+    content_fp = _content_fingerprint(
+        {
+            "dockets": dockets,
+            "events": events,
+            "deadlines": deadlines,
+            "reviewStats": review_stats,
+            "publicScenarios": public_scenarios_payload,
+        }
+    )
 
     if prev_meta.get("contentFingerprint") == content_fp and prev_meta.get("generatedAt"):
         generated_at = prev_meta["generatedAt"]
@@ -500,6 +559,12 @@ def generate_all(
         elif ics_path.exists():
             ics_path.unlink()
 
+    if public_scenarios_payload is not None:
+        (feeds_dir / "scenarios.json").write_text(
+            json.dumps(public_scenarios_payload, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+
     latest_dev_date = max((e.get("publishedDate", "") for e in events), default="")
     agencies = sorted(
         {e["agency"] for e in events} | {d["agency"] for d in dockets} | {dl["agency"] for dl in deadlines}
@@ -509,15 +574,18 @@ def generate_all(
         "schemaVersion": "2.0",
         "siteTitle": "Compute & Power RegWatch",
         "launchDate": LAUNCH_DATE,
+        "pipelineModel": _detect_pipeline_model(data_dir.parent),
+        "publishBranch": "auto/regwatch-pending",
         "contentFingerprint": content_fp,
         "generatedAt": generated_at,
         "lastBuildDateRfc2822": last_build_rfc,
         "latestDevelopmentDate": latest_dev_date,
         "docketIcsIds": sorted(docket_ics_ids),
+        "reviewStats": review_stats,
         "counts": {
             "dockets": len(dockets),
             "events": len(events),
-            "verifiedEvents": sum(1 for e in events if e.get("reviewStatus") == "verified"),
+            "verifiedEvents": review_stats["events"]["verified"],
             "computeEvents": sum(1 for e in events if e.get("sector") == "compute"),
             "powerEvents": sum(1 for e in events if e.get("sector") == "power"),
             "crossMarketEvents": sum(1 for e in events if e.get("crossMarket") is True),

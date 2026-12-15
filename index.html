@@ -48,22 +48,22 @@
   <link rel="alternate" type="application/rss+xml" title="European Union Feed" href="feeds/eu.xml" />
   <link rel="alternate" type="application/rss+xml" title="Australia Feed" href="feeds/au.xml" />
   <link rel="preload" href="data/events.json" as="fetch" crossorigin="anonymous" />
-  <link rel="modulepreload" href="js/app.js?v=20261214o" />
-  <link rel="modulepreload" href="js/render.js?v=20261214n" />
+  <link rel="modulepreload" href="js/app.js?v=20261215a" />
+  <link rel="modulepreload" href="js/render.js?v=20261215a" />
   <link rel="modulepreload" href="js/filters.js?v=20261214c" />
   <link rel="modulepreload" href="js/csv.js?v=20261214c" />
   <link rel="modulepreload" href="js/charts.js?v=20261214l" />
   <link rel="modulepreload" href="js/calculator.js?v=20261214h" />
-  <link rel="modulepreload" href="js/calculator_ui.js?v=20261214n" />
+  <link rel="modulepreload" href="js/calculator_ui.js?v=20261215a" />
   <link rel="modulepreload" href="js/credit_tape.js?v=20261214m" />
   <link rel="modulepreload" href="js/signals_ui.js?v=20261214m" />
-  <link rel="modulepreload" href="js/research_ui.js?v=20261214m" />
+  <link rel="modulepreload" href="js/research_ui.js?v=20261215a" />
   <link rel="modulepreload" href="js/ics.js?v=20261214b" />
-  <link rel="modulepreload" href="js/briefing.js?v=20261214l" />
+  <link rel="modulepreload" href="js/briefing.js?v=20261215a" />
   <link rel="modulepreload" href="js/roles.js?v=20261214d" />
-  <link rel="modulepreload" href="js/tour.js?v=20261214n" />
+  <link rel="modulepreload" href="js/tour.js?v=20261215a" />
   <link rel="modulepreload" href="js/glossary.js?v=20261214l" />
-  <link rel="stylesheet" href="styles.css?v=20261214n" />
+  <link rel="stylesheet" href="styles.css?v=20261215a" />
 
   <!-- Prevent dark-mode flash and flip no-js class before first paint -->
   <script>
@@ -100,7 +100,7 @@
         "description": "Structured JSON and RSS dataset of US, UK, Canada, EU & Australia compute derivatives (CFTC, FCA, ESMA, ASIC) and data-center power market proceedings, events, deadlines, and tariff boards.",
         "url": "https://dfriedman.github.io/compute-power-regwatch/",
         "isAccessibleForFree": true,
-        "dateModified": "2026-12-14",
+        "dateModified": "2026-12-15",
         "creator": {
           "@type": "Person",
           "name": "Dave Friedman"
@@ -129,7 +129,7 @@
           <p class="brand-byline">
             By Dave Friedman · <a href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Buy the Rumor; Sell the News</a>
           </p>
-          <p class="brand-subtitle">Compute derivatives &amp; data-center power regulation — US, UK, Canada, EU &amp; Australia</p>
+          <p class="brand-subtitle">Regulatory and credit research tool for compute markets and data-center power. US-led, with UK, Canada, EU and Australia coverage.</p>
         </div>
       </div>
 
@@ -204,13 +204,13 @@
           >
             Help &amp; Glossary ▾
           </button>
-          <div id="help-popover" class="popover hidden" role="dialog" aria-label="Help, playbooks, and glossary">
+          <div id="help-popover" class="popover hidden" role="dialog" aria-label="Help and glossary">
             <button id="guide-toggle" class="btn btn-subtle btn-block" type="button" aria-expanded="false" aria-controls="onboarding-guide">
               Quick Guide
             </button>
             <button id="help-tour-btn" class="btn btn-subtle btn-block" type="button">Take 60-sec tour</button>
             <button id="glossary-btn" class="btn btn-subtle btn-block" type="button">Acronym Glossary</button>
-            <a class="popover-link" href="#about/roles">Use by Role (Playbooks) →</a>
+            <a class="popover-link" href="#about/how-its-built">How this is built →</a>
             <a class="popover-link" href="#about/sources">Methodology &amp; Source Health →</a>
           </div>
         </div>
@@ -234,7 +234,8 @@
             <button id="mobile-guide-btn" class="btn btn-subtle btn-block" type="button">Site Guide</button>
             <button id="mobile-tour-btn" class="btn btn-subtle btn-block" type="button">Take 60-sec tour</button>
             <button id="mobile-glossary-btn" class="btn btn-subtle btn-block" type="button">Acronym Glossary</button>
-            <a class="popover-link" href="#about">About &amp; Role Playbooks</a>
+            <a class="popover-link" href="#about/how-its-built">How this is built</a>
+            <a class="popover-link" href="#about/roles">Playbooks &amp; About</a>
             <button id="mobile-theme-toggle" class="btn btn-subtle btn-block" type="button">Toggle Theme</button>
             <button id="mobile-export-json" class="btn btn-subtle btn-block" type="button">Download JSON</button>
             <button id="mobile-export-csv" class="btn btn-subtle btn-block" type="button">Download CSV</button>
@@ -249,8 +250,8 @@
       <div class="nav-tabs">
         <a href="#feed" class="nav-tab active" data-pillar="monitor" data-view="feed" aria-current="page">Monitor</a>
         <a href="#matrix" class="nav-tab" data-pillar="markets" data-view="matrix">Markets &amp; Tariffs</a>
-        <a href="#exposure?mode=calculator" class="nav-tab" data-pillar="lab" data-view="exposure">Risk &amp; Credit Lab</a>
-        <a href="#research" class="nav-tab" data-pillar="research" data-view="research">Research &amp; Data</a>
+        <a href="#exposure?mode=credit" class="nav-tab" data-pillar="lab" data-view="exposure">Credit</a>
+        <a href="#research" class="nav-tab" data-pillar="research" data-view="research">Research</a>
       </div>
       <div class="nav-scope-wrap popover-anchor" id="nav-scope-wrap">
         <button
@@ -438,6 +439,7 @@
     <div class="container footer-inner">
       <p class="footer-copy">
         Daily automated tracker across US, UK, Canada, EU &amp; Australia regulatory filings. Summaries are AI-drafted; verify primary sources for legal or trading decisions. Not legal or investment advice.
+        <a href="#about/how-its-built">How this is built</a> ·
         <a href="#about/sources">Methodology</a> ·
         <a href="#about/changelog">Changelog</a> ·
         <a href="mailto:dave@davefriedman.co?subject=RegWatch%20Tip%3A%20Filing%20or%20Docket%20Suggestion&amp;body=Docket%20or%20Agency%3A%0ALink%20to%20primary%20filing%3A%0AWhy%20it%20matters%3A">Suggest a filing</a>
@@ -445,7 +447,7 @@
     </div>
   </footer>
 
-  <script type="module" src="js/app.js?v=20261214o"></script>
+  <script type="module" src="js/app.js?v=20261215a"></script>
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "88687ca3a4f34716a5b225280f01b1e8"}'></script>
   <!-- End Cloudflare Web Analytics -->

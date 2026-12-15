@@ -15,9 +15,9 @@ import {
 import { triggerCsvDownload } from "./csv.js?v=20261214c";
 import { downloadDeadlineIcs } from "./ics.js?v=20261214b";
 import { appendWithGlossary } from "./glossary.js?v=20261214l";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261214l";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261215a";
 import { renderRolePlaybooksSection } from "./roles.js?v=20261214d";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261214n";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261215a";
 import { renderCreditTapeView } from "./credit_tape.js?v=20261214m";
 import { renderMarketSignalsView } from "./signals_ui.js?v=20261214m";
 
@@ -956,6 +956,14 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
         pillText = diff === 0 ? `${dateStamp} · Today (hard)` : `${dateStamp} · in ${diff}d`;
       }
       badges.appendChild(el("span", `deadline-countdown ${pillClass}`, pillText));
+      const isDlVerified = dl.reviewStatus === "verified";
+      badges.appendChild(
+        el(
+          "span",
+          isDlVerified ? "badge badge-verified deadline-review-marker" : "badge badge-needs_review deadline-review-marker",
+          isDlVerified ? `Verified${dl.verifiedBy ? ` · ${dl.verifiedBy}` : ""}` : "Unreviewed"
+        )
+      );
 
       left.appendChild(badges);
       const titleEl = el("h4", "card-title", dl.title);
@@ -1098,6 +1106,14 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
 
             const pFoot = el("div", "swimlane-pill-foot");
             pFoot.appendChild(el("span", "swimlane-pill-type", dl.deadlineType));
+            const isSwVerified = dl.reviewStatus === "verified";
+            pFoot.appendChild(
+              el(
+                "span",
+                isSwVerified ? "catalyst-review-marker is-verified" : "catalyst-review-marker is-unreviewed",
+                isSwVerified ? `Verified${dl.verifiedBy ? ` · ${dl.verifiedBy}` : ""}` : "Unreviewed"
+              )
+            );
             const icsMini = el("button", "swimlane-ics-btn", "+ .ics");
             icsMini.type = "button";
             icsMini.title = `Add "${dl.title}" to calendar`;
@@ -2271,8 +2287,8 @@ export function renderOpenDataView() {
     ["data/matrix.json", "matrix.json"],
     ["data/credit_deals.json", "credit_deals.json"],
     ["data/market_signals.json", "market_signals.json"],
-    ["data/research.json", "research.json"],
-    ["https://github.com/dfriedman/compute-power-regwatch/tree/main/notebooks", "Jupyter Notebooks (3) ↗"],
+    ["feeds/scenarios.json", "scenarios.json (public)"],
+    ["https://github.com/dfriedman/compute-power-regwatch/tree/main/notebooks", "Jupyter Notebooks ↗"],
     ["data/agencies.json", "agencies.json"],
     ["data/schema.json", "schema.json"],
     ["data/status.json", "status.json"],
@@ -2304,7 +2320,7 @@ export function renderOpenDataView() {
     ["data/matrix.json", "Structured computeDerivativesMatrix, powerTariffsMatrix (26 rows), and exposureMatrix (21 regimes)."],
     ["data/credit_deals.json", "Primary SEC EDGAR 8-K/6-K/424B AI-infrastructure credit & GPU financing deal tape."],
     ["data/market_signals.json", "Official PJM BRA clearing prices, primary ISO queue realization audits & 12-hub siting scorecard."],
-    ["data/research.json", "Original quantitative research memos paired with 3 reproducible Python notebooks in notebooks/."],
+    ["feeds/scenarios.json", "Public scenario analysis entries paired with reproducible Python notebooks in notebooks/."],
   ]) {
     const li = el("li");
     li.appendChild(el("code", "open-data-code-inline", file));
@@ -2364,17 +2380,213 @@ export function renderOpenDataView() {
   return frag;
 }
 
+function computeReviewStatsFallback(meta, rawEvents, rawDeadlines) {
+  if (meta && meta.reviewStats && meta.reviewStats.events && meta.reviewStats.deadlines) {
+    return meta.reviewStats;
+  }
+  const tally = (arr) => {
+    const list = Array.isArray(arr) ? arr : [];
+    const verified = list.filter((x) => x.reviewStatus === "verified").length;
+    const rejected = list.filter((x) => x.reviewStatus === "rejected").length;
+    return { verified, unverified: Math.max(0, list.length - verified - rejected), rejected };
+  };
+  const all = [...(Array.isArray(rawEvents) ? rawEvents : []), ...(Array.isArray(rawDeadlines) ? rawDeadlines : [])];
+  const dates = all
+    .filter((x) => x.reviewStatus === "verified" && x.verifiedAt)
+    .map((x) => String(x.verifiedAt))
+    .sort();
+  return {
+    events: tally(rawEvents),
+    deadlines: tally(rawDeadlines),
+    lastHumanReview: dates.length ? dates[dates.length - 1] : null,
+  };
+}
+
+function renderHowItsBuiltSection({ meta = {}, sources = {}, rawEvents = [], rawDeadlines = [] }) {
+  const sec = el("section", "matrix-section how-built-section");
+  sec.id = "about-how-its-built";
+  sec.setAttribute("tabindex", "-1");
+  sec.appendChild(el("h2", "section-heading", "How this is built"));
+  sec.appendChild(
+    el(
+      "p",
+      "matrix-intro",
+      "Agents collect filings and draft summaries; Dave Friedman sets the analytical framing and verifies the deadlines and signals readers act on."
+    )
+  );
+
+  const grid = el("div", "how-built-grid");
+
+  // Left column: Section 1 (The Pipeline)
+  const pipeCard = el("section", "about-card");
+  pipeCard.appendChild(el("h3", "", "1. The Daily Pipeline"));
+
+  const enabledCollectors = Array.isArray(sources?.collectors)
+    ? sources.collectors.filter((c) => c && c.enabled !== false)
+    : [];
+  const primaryCollectors = enabledCollectors.filter((c) => c.type !== "google_news_rss");
+  const secondaryCollectors = enabledCollectors.filter((c) => c.type === "google_news_rss");
+  const collectorPreview = primaryCollectors
+    .slice(0, 10)
+    .map((c) => c.name)
+    .join(", ");
+  const extraCount = Math.max(0, primaryCollectors.length - 10);
+  const modelName = (meta && meta.pipelineModel) || "gemini-3.5-flash-lite";
+  const publishBranch = (meta && meta.publishBranch) || "auto/regwatch-pending";
+
+  const ol = el("ol", "how-built-ol");
+
+  const li1 = el("li");
+  li1.appendChild(
+    document.createTextNode(
+      `Collectors poll ${primaryCollectors.length || "official"} official APIs and agency feeds daily at 12:00 UTC, plus ${secondaryCollectors.length || "labeled"} secondary news monitor${secondaryCollectors.length === 1 ? "" : "s"}.`
+    )
+  );
+  if (collectorPreview) {
+    li1.appendChild(
+      el(
+        "div",
+        "how-built-collectors",
+        `Enabled official collectors (${primaryCollectors.length}): ${collectorPreview}${extraCount > 0 ? `, plus ${extraCount} more in data/sources.json` : ""}.`
+      )
+    );
+  }
+  ol.appendChild(li1);
+
+  const li2 = el("li");
+  li2.appendChild(document.createTextNode("An LLM ("));
+  li2.appendChild(el("code", "open-data-code-inline", modelName));
+  li2.appendChild(
+    document.createTextNode(
+      ") triages relevance and drafts summaries. URLs, titles, and published dates come strictly from collectors; extracted dates are discarded unless they appear verbatim in the source."
+    )
+  );
+  ol.appendChild(li2);
+
+  const li3 = el("li");
+  li3.appendChild(document.createTextNode("New content lands in a pull request on "));
+  li3.appendChild(el("code", "open-data-code-inline", publishBranch));
+  li3.appendChild(document.createTextNode(" alongside an updated "));
+  li3.appendChild(el("code", "open-data-code-inline", "data/REVIEW_QUEUE.md"));
+  li3.appendChild(document.createTextNode("; nothing merges to main unreviewed."));
+  ol.appendChild(li3);
+
+  const li4 = el("li");
+  li4.appendChild(document.createTextNode("Dave verifies the items people act on (upcoming deadlines and top signals) with "));
+  li4.appendChild(el("code", "open-data-code-inline", "scripts/verify.py"));
+  li4.appendChild(document.createTextNode(". Verified records are never overwritten back to unreviewed by later collector runs."));
+  ol.appendChild(li4);
+
+  const li5 = el("li");
+  li5.appendChild(
+    document.createTextNode(
+      "The static site publishes on GitHub Pages with a provenance badge on every record and zero client build step."
+    )
+  );
+  ol.appendChild(li5);
+
+  pipeCard.appendChild(ol);
+
+  // Section 4 placeholder (HTML comment only — no drafted text in Dave's voice)
+  const daveNoteHost = el("div", "how-built-dave-note");
+  daveNoteHost.appendChild(document.createComment(" DAVE: 2–3 sentences on why this exists and how to use it "));
+  pipeCard.appendChild(daveNoteHost);
+
+  // Right column: Section 2 (Human vs. Model) + Section 3 (Live Review Stats)
+  const rightCol = el("div", "how-built-right");
+
+  const splitCard = el("section", "about-card");
+  splitCard.appendChild(el("h3", "", "2. What Is Human and What Is Not"));
+  const tbl = el("table", "how-built-table");
+  const thead = el("thead");
+  const thr = el("tr");
+  thr.append(el("th", "", "Component"), el("th", "", "Owner / Generator"));
+  thead.appendChild(thr);
+  tbl.appendChild(thead);
+
+  const tbody = el("tbody");
+  for (const [comp, owner] of [
+    ["Site code & collectors", "Built with Gemini Neon in Antigravity"],
+    ["Daily summaries", `Model (${modelName})`],
+    ["Verification of deadlines & signals", "Dave Friedman (scripts/verify.py)"],
+    ["Scenario Analysis", "Per-memo authorship badge (model-generated drafts until reviewed)"],
+    ["Framing & editorial choices", "Dave Friedman"],
+  ]) {
+    const tr = el("tr");
+    tr.append(el("td", "", comp), el("td", "", owner));
+    tbody.appendChild(tr);
+  }
+  tbl.appendChild(tbody);
+  splitCard.appendChild(tbl);
+
+  const analyticsNote = el(
+    "p",
+    "how-built-collectors",
+    "Analytics: Cloudflare Web Analytics (static.cloudflareinsights.com) is the site's only analytics script — measuring visits, page views, and load times without cookies or ad tracking."
+  );
+  splitCard.appendChild(analyticsNote);
+
+  const statsCard = el("section", "about-card");
+  statsCard.style.marginTop = "1rem";
+  statsCard.appendChild(el("h3", "", "3. Live Review Stats"));
+  const rStats = computeReviewStatsFallback(meta, rawEvents, rawDeadlines);
+  const statsGrid = el("div", "review-stats-grid");
+
+  for (const [label, bucket] of [
+    ["Events (The Wire)", rStats.events],
+    ["Deadlines", rStats.deadlines],
+  ]) {
+    const box = el("div", "review-stat-box");
+    box.appendChild(el("div", "review-stat-title", label));
+    const pills = el("div", "review-stat-pills");
+    pills.appendChild(el("span", "badge badge-verified", `Verified: ${bucket.verified}`));
+    pills.appendChild(el("span", "badge badge-needs_review", `Unverified: ${bucket.unverified}`));
+    pills.appendChild(el("span", "badge badge-secondary", `Rejected: ${bucket.rejected}`));
+    box.appendChild(pills);
+    statsGrid.appendChild(box);
+  }
+  statsCard.appendChild(statsGrid);
+
+  const lastRevStr = rStats.lastHumanReview ? formatUtcStamp(rStats.lastHumanReview) : "None recorded yet";
+  statsCard.appendChild(el("p", "how-built-collectors", `Last human review: ${lastRevStr}`));
+
+  rightCol.append(splitCard, statsCard);
+  grid.append(pipeCard, rightCol);
+  sec.appendChild(grid);
+  return sec;
+}
+
 /**
- * Utility About View (tabbed via #sub-nav: By Role | Methodology & Labels | Source Health & Pulse | Changelog).
+ * Utility About View (tabbed via #sub-nav: How it's built | Playbooks | Methodology & Labels | Source Health & Pulse | Changelog).
  */
 export function renderAboutView(
   statusData,
   changelogEntries,
-  { activeTab = "roles", onOpenGuide, onStartTour, onOpenGlossary, events, filters, onApplyMarketFilter, onLaunchRole } = {}
+  {
+    activeTab = "how-its-built",
+    meta = {},
+    sources = {},
+    rawEvents = [],
+    rawDeadlines = [],
+    onOpenGuide,
+    onStartTour,
+    onOpenGlossary,
+    events,
+    filters,
+    onApplyMarketFilter,
+    onLaunchRole,
+  } = {}
 ) {
   const frag = document.createDocumentFragment();
-  const tab = ["roles", "sources", "health", "changelog"].includes(activeTab) ? activeTab : "roles";
+  const tab = ["how-its-built", "roles", "sources", "health", "changelog"].includes(activeTab)
+    ? activeTab
+    : "how-its-built";
   frag.appendChild(el("h2", "sr-only", "About Compute & Power RegWatch"));
+
+  if (tab === "how-its-built") {
+    frag.appendChild(renderHowItsBuiltSection({ meta, sources, rawEvents, rawDeadlines }));
+    return frag;
+  }
 
   if (tab === "roles") {
     frag.appendChild(renderRolePlaybooksSection(onLaunchRole));
@@ -2566,21 +2778,48 @@ export function renderAboutView(
     clSec.appendChild(renderEmpty("No changelog entries recorded yet."));
   } else {
     const list = el("div", "card-list");
-    for (const entry of changelogEntries) {
+    changelogEntries.forEach((entry, idx) => {
       const card = el("article", "card");
       const top = el("div", "card-top-line");
       const badges = el("div", "badge-row");
-      badges.appendChild(el("span", "badge badge-corrected", entry.changeType || "updated"));
-      badges.appendChild(el("span", "doc-id-pill", entry.recordId || ""));
+      badges.appendChild(el("span", "badge badge-corrected", entry.changeType || entry.category || "updated"));
+      if (entry.recordId) badges.appendChild(el("span", "doc-id-pill", entry.recordId));
       top.appendChild(badges);
       top.appendChild(el("span", "date-stamp", entry.date || ""));
       card.appendChild(top);
-      card.appendChild(el("p", "card-summary", entry.description || ""));
-      if (entry.previousWording) {
-        card.appendChild(el("p", "strike-old", `Previous wording: ${entry.previousWording}`));
+
+      const hasFullDetails = Boolean(entry.summary && entry.description && entry.description !== entry.summary) || Boolean(entry.previousWording);
+      const summaryRow = el("div", "changelog-summary-row");
+      summaryRow.appendChild(el("p", "card-summary", entry.summary || entry.description || ""));
+
+      if (hasFullDetails) {
+        const detailId = `changelog-detail-${idx}`;
+        const toggleBtn = el("button", "exp-more-btn changelog-details-btn", "Details ▾");
+        toggleBtn.type = "button";
+        toggleBtn.setAttribute("aria-expanded", "false");
+        toggleBtn.setAttribute("aria-controls", detailId);
+
+        const detailBox = el("div", "changelog-details-body hidden");
+        detailBox.id = detailId;
+        if (entry.description && entry.description !== entry.summary) {
+          detailBox.appendChild(el("p", "card-summary", entry.description));
+        }
+        if (entry.previousWording) {
+          detailBox.appendChild(el("p", "strike-old", `Previous wording: ${entry.previousWording}`));
+        }
+        toggleBtn.addEventListener("click", () => {
+          const opening = detailBox.classList.contains("hidden");
+          detailBox.classList.toggle("hidden", !opening);
+          toggleBtn.setAttribute("aria-expanded", opening ? "true" : "false");
+          toggleBtn.textContent = opening ? "Hide details ▴" : "Details ▾";
+        });
+        summaryRow.appendChild(toggleBtn);
+        card.append(summaryRow, detailBox);
+      } else {
+        card.appendChild(summaryRow);
       }
       list.appendChild(card);
-    }
+    });
     clSec.appendChild(list);
   }
   frag.appendChild(clSec);

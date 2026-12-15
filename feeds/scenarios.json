@@ -1,0 +1,97 @@
+{
+  "updatedAt": "2026-12-15",
+  "description": "Model-generated scenario analysis grounded in Compute & Power RegWatch's tracked regulatory filings, SEC EDGAR AI credit tape, and collateral calculator. Scenarios are model output built from tracked filings and are not investment, trading or hedging advice.",
+  "memos": [
+    {
+      "id": "memo-01-hidden-debt-utility-tariffs",
+      "number": "Scenario 01",
+      "authorship": "model",
+      "visibility": "public",
+      "status": "draft",
+      "publishedDate": "2026-12-14",
+      "category": "AI Credit & Project Finance",
+      "regions": [
+        "US",
+        "UK"
+      ],
+      "readingTime": "6 min read",
+      "title": "Hidden Debt on Neocloud Balance Sheets: Quantifying Utility Tariff Collateral & Take-or-Pay Floors Across 6 Grids",
+      "subtitle": "How utility collateral schedules, MAC downgrade triggers, and 80%-100% minimum billing floors behave like senior off-balance-sheet debt for GPU-backed borrowers.",
+      "catalystTag": "Dominion GS-5 & Sec. XXVII effective Jan 1, 2027",
+      "keyMetrics": [
+        {
+          "label": "Dominion VA Non-IG Collateral (100 MW)",
+          "value": "$157.9M",
+          "note": "$1.5M/MVA vs. $47.4M for IG/guaranty-qualified utility customers"
+        },
+        {
+          "label": "Dominion MAC Downgrade Call",
+          "value": "+$110.5M",
+          "note": "+$1.05M/MVA cash/LC call if qualifying credit support lapses"
+        },
+        {
+          "label": "Wisconsin VLC 15-Yr Floor",
+          "value": "$854.1M",
+          "note": "100% take-or-pay adds +$0.072/GPU-hr penalty at 60% utilization"
+        },
+        {
+          "label": "SEC EDGAR 2026 Tape",
+          "value": "$46.4B",
+          "note": "16 verified financings; hyperscaler-backed SPVs price 250-380 bps tighter"
+        }
+      ],
+      "keyFindings": [
+        "Across six primary-PDF-verified large-load tariffs modeled on a 100 MW B200 NVL72 cluster (~60,606 GPUs at 0.95 PF / 105.3 MVA), upfront collateral ranges from $0 (Ohio AEP, Oregon PGE, Wisconsin We Energies) to $157.9M (Dominion Virginia non-IG), while nominal multi-year minimum billing floors reach $375.8M-$854.1M.",
+        "Credit-gate wording creates asymmetric liquidity cliffs: under Dominion's accepted Section XXVII.D (PUR-2025-00058, effective Jan 1, 2027), the 70% collateral discount ($450k/MVA vs. $1.5M/MVA) applies only if the utility customer itself holds BBB-/Baa3 credit, delivers a qualifying ultimate-parent/affiliate Parental Guaranty, or maintains >10x liquidity. An unaffiliated investment-grade tenant lease does not automatically satisfy the utility customer test.",
+        "Splitting load across adjacent parcels does not escape AEP Ohio's Schedule DCT floor: Sheet 223-4 stacks affiliated loads into one tiered calculation, adding +10.0 MW of minimum billing demand when a 100 MW campus is split into two 50 MW affiliated sites.",
+        "Cross-referencing RegWatch's 16 live SEC EDGAR 2026 AI-infrastructure financings ($46.4B total) confirms debt markets are pricing these exact structural splits: investment-grade-leased SPVs (IREN Hardware 3 at 5.96% / SOFR+225; Hut 8 Beacon Point at 6.129%; Applied Digital ComputeCo 4 Meta-leased SPV at 8.500%) clear 250-380 bps tighter than merchant or non-IG-backed builds (Galaxy Helios II at 9.875%; CoreWeave DDTL at SOFR+550)."
+      ],
+      "sections": [
+        {
+          "heading": "1. Why Utility Tariffs Are Senior Project-Finance Covenants",
+          "paragraphs": [
+            "Traditional data-center underwriting treats electric power as a variable operating expense scaled by IT load and PUE. The wave of 2025-2026 large-load tariffs adopted across Virginia, Ohio, Oregon, Wisconsin, Texas, and proposed in Great Britain breaks that assumption. Utilities and state commissions are shifting stranded-transmission and generation-capacity risk onto large-load customers through three mechanisms: upfront collateral letters of credit ($50k/MW to $1.5M/MVA), 8-to-15-year minimum demand floors (72.5% to 100% of contract capacity), and exit fees equal to remaining minimum charges.",
+            "For a leveraged neocloud SPV financed against GPU hardware and colocation leases, a non-cancellable 14-year or 15-year minimum power commitment functions economically like a senior super-priority lease obligation. When cluster utilization falls from 85% to 60%, fixed demand floors cannot be shed: effective power cost rises from $0.107/GPU-hr variable-only to $0.144/GPU-hr in Virginia, $0.147/GPU-hr in Ohio, $0.179/GPU-hr in Wisconsin, and $0.206/GPU-hr in Oregon (including PGE Schedule 96's 1 cent/kWh >=100 MW surcharge)."
+          ]
+        },
+        {
+          "heading": "2. Comparing the Six Modeled Regimes Side by Side",
+          "paragraphs": [
+            "Jurisdictions diverge sharply between upfront liquidity barriers and long-duration take-or-pay liabilities. Virginia (Dominion PUR-2025-00058) combines both: $157.9M upfront collateral for a non-IG 100 MW customer plus a $577.9M nominal 14-year minimum commitment. Texas (ERCOT 16 TAC §25.194) imposes a $50.0M upfront security plus 100% cash CIAC and a 20% withdrawal drawdown, but imposes no retail take-or-pay demand floor. Great Britain's proposed Ofgem Curate Option 1A similarly concentrates friction upfront (~$60.3M at a 5% illustrative DCCF rate) without a long-term retail demand floor.",
+            "By contrast, Ohio (AEP Sheet 223-4), Oregon (PGE Schedule 96), and Wisconsin (We Energies 6630-TE-113) require minimal or zero upfront tariff collateral for qualifying customers but lock borrowers into $375.8M, $657.7M, and $854.1M in nominal multi-year minimum billing floors. Underwriting desks that compare headline $/MWh rates without normalizing collateral carry and minimum-bill leverage will misprice project credit risk."
+          ]
+        },
+        {
+          "heading": "3. Evidence from the Live 2026 SEC EDGAR AI Credit Tape",
+          "paragraphs": [
+            "RegWatch's live SEC EDGAR deal tape tracks 16 public-issuer AI-infrastructure financings filed in 2026 totaling $46.4B across neoclouds, converted miners, and listed data-center REITs. Deals backed by long-dated hyperscaler leases or parent credit enhancements (such as IREN's $3.6B Microsoft-backed GPU facility at 5.96% and Hut 8's $4.25B AA- tenant-backed Beacon Point financing at 6.129%) absorb utility collateral and minimum-bill covenants inside investment-grade wrappers.",
+            "Stand-alone neoclouds and merchant conversions without parent guaranties absorb both higher borrowing coupons (8.50%-9.88% fixed or SOFR+550) and full non-IG utility collateral calls, making utility tariff due diligence a first-order determinant of equity IRR and debt service coverage."
+          ]
+        }
+      ],
+      "liveScenarios": [
+        {
+          "label": "Stress-test Dominion VA 100 MW Non-IG ($157.9M collateral)",
+          "href": "#exposure?mode=calculator&jur=va_dominion&mw=100&credit=non_ig"
+        },
+        {
+          "label": "Test AEP Ohio 2-Site Affiliated Stacking (+10 MW floor)",
+          "href": "#exposure?mode=calculator&jur=oh_aep&mw=100&sites=2"
+        },
+        {
+          "label": "Open Live SEC EDGAR AI Credit Tape ($46.4B)",
+          "href": "#exposure?mode=credit"
+        }
+      ],
+      "docketIds": [
+        "va-scc-pur-2025-00058-dominion-gs5",
+        "oh-puco-24-0508-aep-datacenter-tariff",
+        "wi-pscw-6630-te-113-we-energies-vlc",
+        "or-opuc-um2377-hb3546-power-act"
+      ],
+      "notebookPath": "notebooks/01_utility_tariff_collateral_study.ipynb",
+      "notebookGithubUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/notebooks/01_utility_tariff_collateral_study.ipynb",
+      "notebookRawUrl": "https://raw.githubusercontent.com/dfriedman/compute-power-regwatch/main/notebooks/01_utility_tariff_collateral_study.ipynb"
+    }
+  ]
+}

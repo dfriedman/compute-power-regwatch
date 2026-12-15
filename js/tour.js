@@ -26,7 +26,7 @@ const SITE_MAP_ITEMS = [
   {
     view: "feed",
     title: "Monitor",
-    desc: "The Wire, Proceedings & Deadlines across 5 regions.",
+    desc: "The Wire, Proceedings & Deadlines across US and 4 international markets.",
   },
   {
     view: "matrix",
@@ -35,13 +35,13 @@ const SITE_MAP_ITEMS = [
   },
   {
     view: "exposure",
-    title: "Risk & Credit Lab",
-    desc: "Tariff stress-tester, GPU hedge simulator, SEC AI credit tape & Exposure Matrix.",
+    title: "Credit",
+    desc: "SEC EDGAR AI Credit Tape, Exposure Matrix & Collateral Calculator.",
   },
   {
     view: "research",
-    title: "Research & Data",
-    desc: "Original quantitative briefs, 3 Jupyter notebooks & open JSON/Python API.",
+    title: "Research",
+    desc: "Model-generated Scenario Analysis briefs & open JSON/Python data.",
   },
 ];
 
@@ -50,7 +50,7 @@ const SPOTLIGHT_STOPS = [
     id: "views",
     selector: ".primary-nav",
     title: "Four pillars, 1-click sub-nav & jurisdiction scope",
-    body: "Switch between Monitor, Markets & Tariffs, Risk & Credit Lab, and Research & Data—every flagship tool is visibly named in the sub-nav strip below, and the All regions switcher scopes views to one or more jurisdictions.",
+    body: "Switch between Monitor, Markets & Tariffs, Credit, and Research—every view is visibly named in the sub-nav strip below, and the All regions switcher scopes views across US (primary) and International (secondary) jurisdictions.",
   },
   {
     id: "filters",

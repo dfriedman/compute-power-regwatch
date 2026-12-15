@@ -27,22 +27,36 @@ ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,100}$")
 VERIFIED_BY_RE = re.compile(r"^[A-Z]{2,4}$")
 PSEUDO_DOC_ID_RE = re.compile(r"^[A-Z]+-\d{8}$")
 TODO_RE = re.compile(r"TODO\(")
+TODO_DAVE_RE = re.compile(r"TODO_DAVE")
+ISO_UTC_TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|\+00:00)$")
 
 
-def _check_text_fields(obj: Any, path: str, errors: list[str]) -> None:
+def is_valid_iso_date_or_timestamp(val: Any) -> bool:
+    if not isinstance(val, str):
+        return False
+    if is_valid_iso_date(val):
+        return True
+    if ISO_UTC_TS_RE.match(val):
+        return is_valid_iso_date(val[:10])
+    return False
+
+
+def _check_text_fields(obj: Any, path: str, errors: list[str], allow_todo_dave: bool = False) -> None:
     if isinstance(obj, str):
         if HTML_ANGLE_TAG_RE.search(obj):
             errors.append(f"{path}: contains forbidden '<tag' markup.")
         if TODO_RE.search(obj):
             errors.append(f"{path}: contains forbidden public 'TODO(' placeholder.")
+        if not allow_todo_dave and TODO_DAVE_RE.search(obj):
+            errors.append(f"{path}: contains forbidden public 'TODO_DAVE' placeholder (allowed on hidden records only).")
     elif isinstance(obj, list):
         for idx, item in enumerate(obj):
-            _check_text_fields(item, f"{path}[{idx}]", errors)
+            _check_text_fields(item, f"{path}[{idx}]", errors, allow_todo_dave=allow_todo_dave)
     elif isinstance(obj, dict):
         for k, v in obj.items():
             if k in ("sourceUrl", "primaryUrl", "url"):
                 continue
-            _check_text_fields(v, f"{path}.{k}", errors)
+            _check_text_fields(v, f"{path}.{k}", errors, allow_todo_dave=allow_todo_dave)
 
 
 def _check_verified_fields(rec: dict[str, Any], label: str, errors: list[str]) -> None:
@@ -51,8 +65,15 @@ def _check_verified_fields(rec: dict[str, Any], label: str, errors: list[str]) -
         vat = rec.get("verifiedAt")
         if not isinstance(vby, str) or not VERIFIED_BY_RE.match(vby):
             errors.append(f"{label}: verified record requires verifiedBy matching ^[A-Z]{{2,4}}$.")
-        if not is_valid_iso_date(vat):
-            errors.append(f"{label}: verified record requires valid ISO verifiedAt date.")
+        if not is_valid_iso_date_or_timestamp(vat):
+            errors.append(f"{label}: verified record requires valid ISO verifiedAt date or UTC timestamp.")
+    elif rec.get("reviewStatus") == "rejected":
+        reason = rec.get("rejectedReason")
+        if reason is not None and (not isinstance(reason, str) or not reason.strip()):
+            errors.append(f"{label}: rejectedReason must be a non-empty string when present.")
+        rat = rec.get("rejectedAt")
+        if rat is not None and not is_valid_iso_date_or_timestamp(rat):
+            errors.append(f"{label}: rejectedAt must be a valid ISO date or UTC timestamp.")
 
 
 def _check_document_id_warning(
@@ -97,7 +118,7 @@ def validate_single_event(
     if isinstance(ev.get("whyItMatters"), str) and len(ev["whyItMatters"]) > 600:
         errors.append(f"{prefix} ({eid}): whyItMatters exceeds 600 characters.")
 
-    _check_text_fields(ev, f"{prefix}({eid})", errors)
+    _check_text_fields(ev, f"{prefix}({eid})", errors, allow_todo_dave=(ev.get("reviewStatus") == "rejected"))
     _check_verified_fields(ev, f"{prefix} ({eid})", errors)
 
     if ev.get("agency") not in schema["agencies"]:
@@ -211,7 +232,7 @@ def validate_single_deadline(
     if isinstance(dl.get("title"), str) and len(dl["title"]) > 300:
         errors.append(f"{prefix} ({dlid}): title exceeds 300 characters.")
 
-    _check_text_fields(dl, f"{prefix}({dlid})", errors)
+    _check_text_fields(dl, f"{prefix}({dlid})", errors, allow_todo_dave=(dl.get("reviewStatus") == "rejected"))
     _check_verified_fields(dl, f"{prefix} ({dlid})", errors)
 
     if not is_valid_iso_date(dl.get("date")):
@@ -563,10 +584,21 @@ def validate_research(
     schema: dict[str, Any],
     repo_root: Path = ROOT_DIR,
 ) -> list[str]:
-    """Validate optional data/research.json (original memos + reproducible notebook links)."""
+    """Validate optional data/research.json (scenario analysis memos + reproducible notebook links)."""
     errors: list[str] = []
-    _check_text_fields(doc, "research", errors)
+    # Check top-level fields strictly (no TODO_DAVE in public description)
+    for k, v in doc.items():
+        if k == "memos":
+            continue
+        _check_text_fields(v, f"research.{k}", errors, allow_todo_dave=False)
+    desc = str(doc.get("description") or "")
+    if "original research" in desc.lower() or "original quantitative research memos" in desc.lower():
+        errors.append("research.json: description must not claim 'Original Research' or 'Original quantitative research memos'.")
+
     regions = set(schema.get("regions", ["US", "UK", "CA", "EU", "AU"]))
+    authorships = set(schema.get("researchAuthorships", ["model", "dave", "model_reviewed"]))
+    visibilities = set(schema.get("researchVisibilities", ["public", "hidden"]))
+    statuses = set(schema.get("researchStatuses", ["draft", "published"]))
     memos = doc.get("memos")
     if not isinstance(memos, list) or not memos:
         return ["research.json: 'memos' must be a non-empty list."]
@@ -574,6 +606,8 @@ def validate_research(
     seen_ids: set[str] = set()
     for idx, memo in enumerate(memos):
         mid = memo.get("id")
+        is_hidden = memo.get("visibility") == "hidden"
+        _check_text_fields(memo, f"research.memos[{idx}]({mid})", errors, allow_todo_dave=is_hidden)
         if not isinstance(mid, str) or not ID_RE.match(mid):
             errors.append(f"research.memos[{idx}]: invalid id '{mid}'.")
         elif mid in seen_ids:
@@ -583,6 +617,12 @@ def validate_research(
         for field in ("title", "subtitle", "category"):
             if not isinstance(memo.get(field), str) or not memo[field].strip():
                 errors.append(f"research.memos[{idx}] ({mid}): missing '{field}'.")
+        if memo.get("authorship") not in authorships:
+            errors.append(f"research.memos[{idx}] ({mid}): invalid or missing authorship '{memo.get('authorship')}'.")
+        if memo.get("visibility") not in visibilities:
+            errors.append(f"research.memos[{idx}] ({mid}): invalid or missing visibility '{memo.get('visibility')}'.")
+        if memo.get("status") not in statuses:
+            errors.append(f"research.memos[{idx}] ({mid}): invalid or missing status '{memo.get('status')}'.")
         if not is_valid_iso_date(memo.get("publishedDate")):
             errors.append(f"research.memos[{idx}] ({mid}): invalid publishedDate '{memo.get('publishedDate')}'.")
         for reg in memo.get("regions") or []:

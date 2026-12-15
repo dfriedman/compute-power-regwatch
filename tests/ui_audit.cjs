@@ -259,6 +259,29 @@ async function runDesktopAudit(browser) {
     }
   };
 
+  // Acceptance criterion: Top-level nav shows exactly Monitor, Markets & Tariffs, Credit, Research
+  const topNavLabels = (await page.locator(".primary-nav .nav-tab").allTextContents()).map((s) => s.trim());
+  assert.deepEqual(
+    topNavLabels,
+    ["Monitor", "Markets & Tariffs", "Credit", "Research"],
+    `Expected exact 4 top-level nav tabs, got ${JSON.stringify(topNavLabels)}`
+  );
+
+  // Check Top Signals review badge & Next Catalysts review marker on landing #feed
+  const sigReviewBadges = await page.locator("#briefing-band .signal-review-badge").count();
+  assert.ok(sigReviewBadges >= 1, "Expected verification/unreviewed badge on Top Signals cards");
+  const catReviewMarkers = await page.locator("#briefing-band .catalyst-review-marker").count();
+  assert.ok(catReviewMarkers >= 1, "Expected verified/unreviewed markers on Next Catalysts strip");
+
+  const assertNoOriginalResearch = async (label) => {
+    const bodyTxt = await page.evaluate(() => document.body.innerText || "");
+    assert.ok(
+      !/original research/i.test(bodyTxt),
+      `Forbidden phrase 'Original Research' appeared on ${label}`
+    );
+  };
+  await assertNoOriginalResearch("Desktop #feed");
+
   for (const [view, expectedMeta] of [
     ["dockets", /tracked proceedings/],
     ["deadlines", /upcoming .* completed\/closed tracked deadlines/],
@@ -270,6 +293,7 @@ async function runDesktopAudit(browser) {
   ]) {
     await openRoute(view);
     await assertNoHorizontalOverflow(page, `Desktop #${view}`);
+    await assertNoOriginalResearch(`Desktop #${view}`);
     if (view === "dockets") {
       assert.ok(await page.locator("#recency-select").isHidden(), "Inapplicable recency select should be hidden on #dockets");
       const stepperCount = await page.locator("#view-container .docket-stepper").count();
@@ -296,6 +320,8 @@ async function runDesktopAudit(browser) {
       assert.ok(ukTimedCutoffs >= 1, `Expected >= 1 timed UK 11:59 p.m. GMT cutoff, found ${ukTimedCutoffs}`);
       const euTimedCutoffs = await page.locator("#view-container .deadline-countdown", { hasText: "11:59 p.m. CET cutoff" }).count();
       assert.ok(euTimedCutoffs >= 1, `Expected >= 1 timed EU 11:59 p.m. CET cutoff, found ${euTimedCutoffs}`);
+      const dlReviewMarkers = await page.locator("#view-container .deadline-review-marker").count();
+      assert.ok(dlReviewMarkers >= 10, `Expected verified/unreviewed markers on Deadlines tab, found ${dlReviewMarkers}`);
 
       // Milestone 1: Deadlines Swimlane Timeline toggle & accessibility check
       await page.click("#deadlines-layout-timeline");
@@ -320,9 +346,11 @@ async function runDesktopAudit(browser) {
       });
       assert.ok(expTableOverflow <= 2, `Exposure table overflowed wrapper by ${expTableOverflow}px on desktop`);
 
-      // Test sticky Nav Jurisdiction Scope Popover on Exposure Matrix (5-region multi-select: AU, AU+EU, 3/4/All, US)
+      // Test sticky Nav Jurisdiction Scope Popover on Exposure Matrix (5-region multi-select + International secondary group label)
       await page.click("#jurisdiction-btn");
       assert.ok(await page.isVisible("#jurisdiction-popover"), "Expected sticky Jurisdiction popover to open");
+      const intlGroupLabel = await page.locator("#jurisdiction-popover .jurisdiction-group-label").textContent();
+      assert.equal((intlGroupLabel || "").trim(), "International (secondary)", "Expected International (secondary) label in region filter");
       for (const code of ["US", "UK", "CA", "EU", "AU"]) {
         assert.equal(await page.isChecked(`#jurisdiction-popover input[data-region-id="${code}"]`), true, `${code} should be checked when All regions active`);
       }
@@ -401,11 +429,12 @@ async function runDesktopAudit(browser) {
 
       await runAxeCheck(page, "Desktop #exposure Matrix");
 
-      // Milestone 2 + Phase 2 + Phase 3: Tariff Stress-Tester via #sub-calc-tariff
+      // Milestone 2 + P1-1: Collateral Calculator via #sub-calc-tariff (GPU Hedge hidden from sub-nav, still loads via direct hash)
+      assert.equal(await page.locator("#sub-calc-hedge").count(), 0, "GPU Hedge & DSCR Sim must be hidden from sub-nav");
       await page.click("#sub-calc-tariff");
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=calculator");
-      assert.ok(await page.isVisible("#stress-tester-section"), "Expected Stress-Tester section on mode=calculator");
-      assert.equal(await page.locator("#calc-exec-presets .calc-preset-card").count(), 4, "Expected 4 Executive Question preset cards");
+      assert.ok(await page.isVisible("#stress-tester-section"), "Expected Collateral Calculator section on mode=calculator");
+      assert.equal(await page.locator("#calc-exec-presets .calc-preset-card").count(), 3, "Expected 3 collateral Executive Question preset cards");
       assert.equal(await page.locator("#calc-comparison-table tbody tr").count(), 6, "Expected 6 jurisdictions in side-by-side table");
       const vaNonIgCol = await page.locator("#calc-kpi-collateral .calc-kpi-val").textContent();
       await page.click("#calc-credit-ig");
@@ -417,9 +446,11 @@ async function runDesktopAudit(browser) {
       await page.selectOption("#calc-jur-select", "uk_ofgem");
       assert.ok((await page.locator("#calc-kpi-collateral .calc-kpi-val").textContent() || "").includes("£"), "Expected GBP display for UK Ofgem DCCF");
 
-      // Milestone 5 + Phase 3: Switch to DSCR & GPU Futures Hedge Simulator via #sub-calc-hedge
-      await page.click("#sub-calc-hedge");
-      assert.ok(await page.isVisible("#hedge-simulator-section"), "Expected DSCR & GPU Futures Hedge Simulator section");
+      // Direct route to hidden GPU Hedge & DSCR Sim must still load cleanly
+      await page.evaluate(() => {
+        window.location.hash = "#exposure?mode=calculator&sub=hedge";
+      });
+      await page.waitForSelector("#hedge-simulator-section");
       const svgCount = await page.locator("#hedge-simulator-section svg[role='img']").count();
       assert.equal(svgCount, 3, `Expected 3 accessible inline SVG charts in Hedge Simulator, found ${svgCount}`);
       const crashDscr = await page.locator("#hedge-kpi-dscr .calc-kpi-val").textContent();
@@ -428,6 +459,7 @@ async function runDesktopAudit(browser) {
       const curtDscr = await page.locator("#hedge-kpi-dscr .calc-kpi-val").textContent();
       assert.notEqual(crashDscr, curtDscr, `Expected Curtailment + Spot Rally shock to recalculate DSCR (${crashDscr} vs ${curtDscr})`);
       await page.click('#hedge-simulator-section button[data-shock-id="spot_crash"]');
+      await assertNoOriginalResearch("Desktop #exposure direct hedge route");
 
       await assertNoHorizontalOverflow(page, "Desktop #exposure Stress-Tester");
       await runAxeCheck(page, "Desktop #exposure Stress-Tester Light");
@@ -542,14 +574,24 @@ async function runDesktopAudit(browser) {
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix");
     }
     if (view === "research") {
+      // P0-1: Only public Scenario 01 renders; hidden memos 02 & 03 never appear; every card has an authorship badge and Draft stamp
       const memoCards = await page.locator("#view-container .research-card").count();
-      assert.equal(memoCards, 3, `Expected 3 original research memo cards on #research, found ${memoCards}`);
+      assert.equal(memoCards, 1, `Expected 1 public Scenario card on #research (2 hidden), found ${memoCards}`);
+      const authorshipBadges = await page.locator("#view-container .research-card .badge-authorship").count();
+      assert.equal(authorshipBadges, memoCards, "Every Scenario card must show an authorship badge");
+      const researchTxt = await page.locator("#view-container").textContent();
+      assert.ok(researchTxt.includes("Model-generated scenario"), "Expected Model-generated scenario authorship badge");
+      assert.ok(researchTxt.includes("Draft"), "Expected Draft status on draft scenario instead of publish date");
+      assert.ok(!researchTxt.includes("30,909"), "Hidden Scenario 02 content must not appear in #research DOM");
+      assert.ok(!researchTxt.includes("From AI Diffusion to Remote Access"), "Hidden Scenario 03 content must not appear in #research DOM");
+      await assertNoOriginalResearch("Desktop #research");
+
       const firstExpand = page.locator("#view-container .research-expand-btn").first();
       await firstExpand.click();
-      assert.equal(await firstExpand.getAttribute("aria-expanded"), "true", "Expected full research brief to expand");
+      assert.equal(await firstExpand.getAttribute("aria-expanded"), "true", "Expected full scenario brief to expand");
       assert.ok(await page.locator("#view-container .research-memo-body").first().isVisible(), "Expanded brief drawer should be visible");
       const nbLinks = await page.locator("#view-container .research-nb-link").count();
-      assert.ok(nbLinks >= 6, `Expected >= 6 notebook view/download links across 3 memos, found ${nbLinks}`);
+      assert.ok(nbLinks >= 2, `Expected >= 2 notebook view/download links on Scenario 01, found ${nbLinks}`);
       await assertNoHorizontalOverflow(page, "Desktop #research");
       await runAxeCheck(page, "Desktop #research Light");
       await page.click("#theme-toggle");
@@ -557,23 +599,41 @@ async function runDesktopAudit(browser) {
       await runAxeCheck(page, "Desktop #research Dark");
       await page.click("#theme-toggle");
       await page.waitForTimeout(200);
-      // Open Data & Python API sub-tab (#sub-data)
+      // Open Data sub-tab (#sub-data)
       await page.click("#sub-data");
       assert.equal(await page.evaluate(() => window.location.hash), "#research?sub=data");
-      assert.ok(await page.isVisible("#about-data"), "Expected Open Data & Python panel under Research & Data -> Open Data");
+      assert.ok(await page.isVisible("#about-data"), "Expected Open Data panel under Research -> Open Data");
       assert.ok(await page.isVisible("#copy-python-snippet-btn"), "Expected Copy Python snippet button in #about-data");
+      assert.ok(await page.locator('#about-data a[href="feeds/scenarios.json"]').isVisible(), "Expected public feeds/scenarios.json export link in #about-data");
+      assert.equal(await page.locator('#about-data a[href="data/research.json"]').count(), 0, "Raw data/research.json should not be linked as public export");
       assert.ok(await page.locator('#about-data a[href="feeds/au.xml"]').isVisible(), "Expected Australia RSS link in #about-data");
+      await assertNoOriginalResearch("Desktop Research Open Data");
       await runAxeCheck(page, "Desktop Research Open Data");
       await page.click("#sub-memos");
-      // Clicking primary live-scenario CTA in card footer jumps directly into configured Stress-Tester
+      // Clicking primary live-scenario CTA in card footer jumps directly into configured Collateral Calculator
       await page.locator("#view-container .research-footer .research-scenario-link").first().click();
       await page.waitForSelector("#stress-tester-section");
-      assert.ok((await page.evaluate(() => window.location.hash)).includes("mode=calculator"), "Research scenario CTA should open Stress-Tester");
+      assert.ok((await page.evaluate(() => window.location.hash)).includes("mode=calculator"), "Scenario CTA should open Collateral Calculator");
       await page.click('.nav-tab[data-pillar="research"]');
-      pass("Desktop #research Library, Notebooks & Open Data", "3 memos, expandable full briefs, live-scenario CTA navigation, Open Data & Light/Dark axe-core passed");
+      pass("Desktop #research Scenario Analysis & Open Data", "1 public scenario with authorship badge, hidden memos excluded, Open Data scenarios.json & Light/Dark axe-core passed");
     }
     if (view === "about") {
-      assert.equal(await page.locator("#sub-nav .sub-nav-tab").count(), 4, "Expected 4 About sub-nav tabs (By Role, Methodology, Source Health, Changelog)");
+      assert.equal(await page.locator("#sub-nav .sub-nav-tab").count(), 5, "Expected 5 About sub-nav tabs (How it's built, Playbooks, Methodology, Source Health, Changelog)");
+      assert.ok(await page.isVisible("#about-how-its-built"), "Expected #about/how-its-built as default About view");
+      const howTxt = await page.locator("#about-how-its-built").textContent();
+      assert.ok(howTxt.includes("gemini-3.5-flash-lite"), "How it's built should show workflow model name");
+      assert.ok(howTxt.includes("auto/regwatch-pending"), "How it's built should show PR branch");
+      assert.ok(howTxt.includes("Cloudflare Web Analytics"), "How it's built should document Cloudflare Web Analytics");
+      assert.ok(howTxt.includes("Verified:"), "How it's built should show live review stats");
+      await runAxeCheck(page, "Desktop #about/how-its-built Light");
+      await page.click("#theme-toggle");
+      await page.waitForTimeout(200);
+      await runAxeCheck(page, "Desktop #about/how-its-built Dark");
+      await page.click("#theme-toggle");
+      await page.waitForTimeout(200);
+
+      // Playbooks sub-tab (#sub-about-roles)
+      await page.click("#sub-about-roles");
       const roleCardsCount = await page.locator("#role-playbooks-section .role-playbook-card").count();
       assert.equal(roleCardsCount, 5, `Expected 5 Role Playbook cards on #about/roles, found ${roleCardsCount}`);
       const roleExampleLinks = await page.locator("#role-playbooks-section .role-example-link").count();
@@ -606,10 +666,18 @@ async function runDesktopAudit(browser) {
       await page.click("#reset-filters-btn");
 
       await page.click("#header-about-link");
+      await page.click("#sub-about-roles");
+      await assertNoOriginalResearch("Desktop #about/roles");
       await runAxeCheck(page, "Desktop #about Role Playbooks");
       await page.click("#sub-about-sources");
+      await assertNoOriginalResearch("Desktop #about/sources");
       await runAxeCheck(page, "Desktop #about Methodology");
       await page.click("#sub-about-changelog");
+      await assertNoOriginalResearch("Desktop #about/changelog");
+      const firstClToggle = page.locator("#about-changelog .changelog-details-btn").first();
+      assert.equal(await firstClToggle.getAttribute("aria-expanded"), "false", "Changelog full details should start collapsed behind Details toggle");
+      await firstClToggle.click();
+      assert.equal(await firstClToggle.getAttribute("aria-expanded"), "true", "Clicking changelog Details toggle should expand full entry");
       await runAxeCheck(page, "Desktop #about Changelog");
     }
     if (expectedMeta) {
@@ -653,14 +721,16 @@ async function runDesktopAudit(browser) {
 
   // 3) Skip to main content on #about moves focus without changing route
   await page.goto(`${BASE_URL}#about`, { waitUntil: "networkidle" });
-  await page.waitForSelector("#role-playbooks-section");
+  await page.waitForSelector("#about-how-its-built");
   await page.locator(".skip-link").focus();
   await page.keyboard.press("Enter");
   assert.equal(await page.evaluate(() => window.location.hash), "#about", "Skip link must preserve active #about route");
   assert.equal(await page.evaluate(() => document.activeElement?.id), "main-content", "Skip link must move focus to #main-content");
 
-  // 4) About section anchors (#about/changelog, #about/sources, #about/pulse, #about/health) + legacy #about/data alias
+  // 4) About section anchors (#about/how-its-built, #about/roles, #about/changelog, #about/sources, #about/pulse, #about/health) + legacy #about/data alias
   for (const [sec, targetId] of [
+    ["how-its-built", "about-how-its-built"],
+    ["roles", "role-playbooks-section"],
     ["changelog", "about-changelog"],
     ["sources", "about-sources"],
     ["pulse", "activity-pulse-panel"],
@@ -672,7 +742,7 @@ async function runDesktopAudit(browser) {
   }
   await page.goto(`${BASE_URL}#about/data`, { waitUntil: "networkidle" });
   await page.waitForSelector("#about-data");
-  assert.ok(await page.isVisible("#about-data"), "Legacy #about/data link should seamlessly open Research & Data -> Open Data");
+  assert.ok(await page.isVisible("#about-data"), "Legacy #about/data link should seamlessly open Research -> Open Data");
 
   // 5) Returning-reader "Show only new" uses explicit ?since= across Feed, Deadlines, and fresh tabs
   await page.evaluate(() => localStorage.setItem("cprw-lastVisit", "2026-12-11T00:00:00Z"));
@@ -782,7 +852,7 @@ async function runMobileAudit(browser) {
   for (const [pillar, subs] of [
     ["monitor", ["#sub-feed", "#sub-dockets", "#sub-deadlines"]],
     ["markets", ["#sub-tariffs", "#sub-venues", "#sub-signals"]],
-    ["lab", ["#sub-calc-tariff", "#sub-calc-hedge", "#sub-credit", "#sub-exposure"]],
+    ["lab", ["#sub-credit", "#sub-exposure", "#sub-calc-tariff"]],
     ["research", ["#sub-memos", "#sub-data"]],
   ]) {
     await page.click(`.nav-tab[data-pillar="${pillar}"]`);
@@ -797,7 +867,7 @@ async function runMobileAudit(browser) {
   await page.click("#sub-feed");
   pass(
     "Mobile 390px layout & overflow",
-    `0px horizontal overflow across all 4 pillars & 12 sub-nav views; Briefing at y=${Math.round(mobileBriefingBox.y)}px`
+    `0px horizontal overflow across all 4 pillars & 11 sub-nav views; Briefing at y=${Math.round(mobileBriefingBox.y)}px`
   );
 
   // Open mobile Quick Guide via menu (collapsed by default on first visit)

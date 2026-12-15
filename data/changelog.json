@@ -5,201 +5,230 @@
       "date": "2026-12-14",
       "changeType": "expanded",
       "recordId": "australia-jurisdiction-expansion",
-      "description": "Expanded Compute & Power RegWatch to Australia (US + UK + CA + EU + AU): added 5 verified Australian proceedings across AEMC (NEM Access Standards Package 2 >=30 MW inverter-based load rules eff. Nov 12, 2026 & ERC0448/ERC0456 network augmentation cost recovery draft due Apr 1, 2027), NSW Energy (Dec 11, 2026 finalised mandatory renewable/storage, grid-stress flexibility & full network cost regulations + Aug 2026 Guidelines ID0073), AEMO (2026 ESOO & ISP projecting 5 TWh -> 34 TWh / 13% of NEM by 2035-36), and ASIC (2028 automated/AI futures trading safeguards & Apr 2027 Digital Assets Framework CP 392); added 6 events, 4 deadlines, 2 Exposure Matrix rows, 3 Australian Power Tariff Board rows, feeds/au.xml RSS feed, Australia/Sydney AEST/AEDT ICS timezone handling, and official AEMC RSS + Australian news-monitor collectors."
+      "description": "Expanded Compute & Power RegWatch to Australia (US + UK + CA + EU + AU): added 5 verified Australian proceedings across AEMC (NEM Access Standards Package 2 >=30 MW inverter-based load rules eff. Nov 12, 2026 & ERC0448/ERC0456 network augmentation cost recovery draft due Apr 1, 2027), NSW Energy (Dec 11, 2026 finalised mandatory renewable/storage, grid-stress flexibility & full network cost regulations + Aug 2026 Guidelines ID0073), AEMO (2026 ESOO & ISP projecting 5 TWh -> 34 TWh / 13% of NEM by 2035-36), and ASIC (2028 automated/AI futures trading safeguards & Apr 2027 Digital Assets Framework CP 392); added 6 events, 4 deadlines, 2 Exposure Matrix rows, 3 Australian Power Tariff Board rows, feeds/au.xml RSS feed, Australia/Sydney AEST/AEDT ICS timezone handling, and official AEMC RSS + Australian news-monitor collectors.",
+      "summary": "Added Australia regulatory coverage across AEMC, AEMO, NSW Energy, and ASIC with dedicated RSS and ICS timezone support."
     },
     {
       "date": "2026-12-14",
       "changeType": "expanded",
       "recordId": "us-five-state-puc-expansion",
-      "description": "Expanded US State PUC coverage with 5 major AI data-center states: Louisiana (LPSC U-37425 Entergy/Meta Richland Parish, X-37921 Large-Load Guidelines & R-37905 Private Use Electrical Networks), California (CPUC A.24-11-007 PG&E Electric Rule 30, D.26-09-016 Feb 26, 2027 statutory deadline & Nov 17 abeyance notice), Arizona (ACC E-00000A-25-0069 inquiry, 4-1 TEP 10-yr data-center ESA approval & Dec 17, 2026 APS rate case vote), Oregon (OPUC UM 2377 PGE Schedule 96 ~29% DC rate increase & 1¢/kWh >=100 MW surcharge under HB 3546 POWER Act), and Wisconsin (PSCW 6630-TE-113 We Energies VLC overhaul: 100 MW threshold, 15-yr minimum term & 100% Full-Benefits cost responsibility). Added 5 proceedings, 5 primary-sourced events, 3 hard deadlines, 5 Power Tariff Board rows, 2 Exposure Matrix rows, state glossary terms, and automated news-monitor coverage."
+      "description": "Expanded US State PUC coverage with 5 major AI data-center states: Louisiana (LPSC U-37425 Entergy/Meta Richland Parish, X-37921 Large-Load Guidelines & R-37905 Private Use Electrical Networks), California (CPUC A.24-11-007 PG&E Electric Rule 30, D.26-09-016 Feb 26, 2027 statutory deadline & Nov 17 abeyance notice), Arizona (ACC E-00000A-25-0069 inquiry, 4-1 TEP 10-yr data-center ESA approval & Dec 17, 2026 APS rate case vote), Oregon (OPUC UM 2377 PGE Schedule 96 ~29% DC rate increase & 1¢/kWh >=100 MW surcharge under HB 3546 POWER Act), and Wisconsin (PSCW 6630-TE-113 We Energies VLC overhaul: 100 MW threshold, 15-yr minimum term & 100% Full-Benefits cost responsibility). Added 5 proceedings, 5 primary-sourced events, 3 hard deadlines, 5 Power Tariff Board rows, 2 Exposure Matrix rows, state glossary terms, and automated news-monitor coverage.",
+      "summary": "Added five major AI data-center state PUCs: Louisiana, California, Arizona, Oregon, and Wisconsin."
     },
     {
       "date": "2026-12-13",
       "changeType": "expanded",
       "recordId": "eu-expansion",
-      "description": "Expanded Compute & Power RegWatch to the European Union (EU): added 6 verified proceedings, 7 events, 7 deadlines (including the Dec 14, 2026 EC Data Centre Minimum Performance Standards consultation and Jan 1 / Mar 31 / Jul 1, 2027 German EnEfG statutory deadlines), 3 Exposure Matrix rows, 4 EU Power Tariff Board rows (EC DG Energy, Ireland CRU CRU2025236, Netherlands ACM Prioritization/ATR, Germany EnEfG/BNetzA), dedicated feeds/eu.xml RSS feed, European CET/CEST/IST timezone ICS handling, and official EC DG Energy + ESMA RSS collectors."
+      "description": "Expanded Compute & Power RegWatch to the European Union (EU): added 6 verified proceedings, 7 events, 7 deadlines (including the Dec 14, 2026 EC Data Centre Minimum Performance Standards consultation and Jan 1 / Mar 31 / Jul 1, 2027 German EnEfG statutory deadlines), 3 Exposure Matrix rows, 4 EU Power Tariff Board rows (EC DG Energy, Ireland CRU CRU2025236, Netherlands ACM Prioritization/ATR, Germany EnEfG/BNetzA), dedicated feeds/eu.xml RSS feed, European CET/CEST/IST timezone ICS handling, and official EC DG Energy + ESMA RSS collectors.",
+      "summary": "Expanded coverage to the European Union across EC DG Energy, CRU, ACM, EnEfG, BNetzA, and ESMA."
     },
     {
       "date": "2026-12-13",
       "recordId": "canada-jurisdiction-expansion",
       "changeType": "added",
       "description": "Expanded Compute & Power RegWatch to Canada (US + UK + CA): added 5 primary-sourced Canadian proceedings (Alberta AESO 1,200 MW cap, Dec 11 20 MW threshold drop, non-tethered DTS freeze & Jan 6, 2027 BYOG1 0 MW bridging / 1,250 MW UGU cap; Ontario >50 MW Data Centre Playbook DCCA/SPA intake; Ontario IESO Large Computational Loads technical requirements; Hydro-Québec proposed ~13¢ CAD/kWh >5 MW data-centre rate; and B.C. Bill 31 300 MW AI / 100 MW data-centre competitive allocation framework), 6 events, 4 deadlines (including Jan 6 & Feb 17, 2027 BYOG1 milestones and America/Vancouver timed cutoff support), 3 Exposure Matrix rows, 4 provincial Power Tariff Board rows, feeds/ca.xml RSS feed, and BC Gov News RSS + Canadian news monitoring.",
-      "previousWording": "US + UK regulatory coverage (no Canadian filings or feeds/ca.xml)."
+      "previousWording": "US + UK regulatory coverage (no Canadian filings or feeds/ca.xml).",
+      "summary": "Expanded coverage to Canada across Alberta AESO, Ontario IESO, Hydro-Québec, and B.C. Energy."
     },
     {
       "date": "2026-12-13",
       "recordId": "uk-jurisdiction-expansion",
       "changeType": "added",
       "description": "Expanded Compute & Power RegWatch from US-only to US + UK coverage: added 5 primary-sourced UK proceedings (Ofgem Demand Connections Reform / Curate DCCF & Dec 7 75.8 GW Queue Analysis, NESO/Ofgem TMO4+ Gate 2 / CMP434 & CMP435, UK DSIT Draft National Policy Statement for Data Centres & Data Centre Covenant, UK AI Growth Zones & CNI Designation, and FCA PS25/1 MAR 10 Commodity Derivatives Reform), 7 UK events, 3 UK deadlines (including the Jan 8, 2027 23:59 GMT / Europe/London consultation cutoff with BST/GMT .ics support), 2 UK Exposure Matrix rows, a Great Britain row on the Power & Large-Load Tariff Board, a shareable Region filter (All Regions / US / UK), dedicated feeds/us.xml and feeds/uk.xml RSS feeds, and automated GOV.UK Search JSON API + FCA RSS collectors.",
-      "previousWording": "US-only regulatory coverage (no UK filings, Region filter, or UK automated collectors)."
+      "previousWording": "US-only regulatory coverage (no UK filings, Region filter, or UK automated collectors).",
+      "summary": "Expanded coverage from US-only to US + UK across Ofgem, NESO, DSIT, DESNZ, and FCA."
     },
     {
       "date": "2026-12-13",
       "recordId": "link-audit-and-workflow-fixes",
       "changeType": "corrected",
       "description": "Completed full 153-destination link and workflow audit fixes: cited the official Supreme Court of Ohio docket (Case 2025-1458) for the AEP Ohio Schedule DCT appeal; added direct PDF/HTML anchors for Texas 16 TAC §25.194 (#66) and Virginia Dominion Section XXVII (#page=4) & Schedule GS-5 (#page=164); added companion citations for PJM FR Doc. 2026-24951, FERC's Jul 16 RD26-7 order, PJM's Dec 9 BRA opening notice, Polymarket's compute curve, DOE's signed PJM Statement of Principles, and Georgia PSC's Dec 19, 2025 9,885 MW backstop release (clarifying the Jan 2025 rule derives from April 2024 IRP Docket 55378); split multi-docket matrix/exposure links; added #about/changelog, #about/sources, and #about/health deep links; unified filter, Deadlines, ?since=, JSON/CSV export, Skip-link, and focused-record behavior; added auto-pagination past 50 feed entries and event-level RSS links (#feed/{id}); and fixed mobile tour Step 2 dropdown overflow across 320–430px viewports.",
-      "previousWording": "Ohio appeal linked OMA's announcement as appeal notice; Texas/Virginia links lacked section anchors; RSS items shared docket URLs; filter/export/skip-link and >50 pagination could drift; mobile tour Step 2 select overflowed narrow screens."
+      "previousWording": "Ohio appeal linked OMA's announcement as appeal notice; Texas/Virginia links lacked section anchors; RSS items shared docket URLs; filter/export/skip-link and >50 pagination could drift; mobile tour Step 2 select overflowed narrow screens.",
+      "summary": "Fixed citations, section anchors, deep links, event-level RSS URLs, and mobile layout after a 153-link audit."
     },
     {
       "date": "2026-12-12",
       "recordId": "pre-launch-factual-and-pipeline-parity",
       "changeType": "corrected",
       "description": "Pre-launch factual and pipeline parity pass: untangled NERC RD27-3-000 (Dec 17) from PJM's Nov 16 Section 205 filings (ER27-520-001 Dec 28, ER27-531 Jan 15) in the Counsel playbook; reframed NERC RD27-3 across the Exposure Matrix, feed, and playbooks as Proposed NERC standards pending FERC approval (separating registration criteria from standard applicability); distinguished timed filing cutoffs, meetings (upgraded Ohio PUCO Jan 7 to 10:00 a.m. ET / 15:00 UTC), and publication watches (PJM Dec 22 BRA 'Watch after 4:00 p.m. ET'); cited ERCOT's release for the Dec 17 PUCT meeting and led ERCOT's homepage card with 107.3 GW still needing study and allocation; and wired parsed FERC cutoff times and secondaryDocketIds through the automated collector/pipeline with winter EST (22:00 UTC) and summer EDT (21:00 UTC) regression tests.",
-      "previousWording": "Counsel playbook grouped Dec 17 NERC with PJM's Nov 16 package; NERC heading read Mandatory CLO Standards; PJM Dec 22 BRA was unlabeled as a watch and PUCO Jan 7 was date-only; automated pipeline did not emit structured cutoff times or secondaryDocketIds."
+      "previousWording": "Counsel playbook grouped Dec 17 NERC with PJM's Nov 16 package; NERC heading read Mandatory CLO Standards; PJM Dec 22 BRA was unlabeled as a watch and PUCO Jan 7 was date-only; automated pipeline did not emit structured cutoff times or secondaryDocketIds.",
+      "summary": "Untangled NERC RD27-3 from PJM filings and wired structured cutoff times and multi-docket routing through the pipeline."
     },
     {
       "date": "2026-12-12",
       "recordId": "ercot-audit-pdf-multi-docket-ics-polish",
       "changeType": "corrected",
       "description": "Verified ERCOT's Dec 10 Batch Zero Audit PDF (Table 1) and AEP Ohio Schedule DCT 1st Revised Sheet 223-4 directly: reconciled ERCOT Batch Zero totals (180.1 GW / 344 loads qualified = 24.5 GW / 110 initially energized + 155.6 GW / 234 of 252 verified; 107.3 GW / 136 studied loads needing Jan 2027 ERCOT study vs. ~48.3 GW non-energized base load), linked ERCOT's Audit PDF directly on both Texas dockets, added multi-docket routing (secondaryDocketIds) for RSS/ICS feeds and Proceedings timelines, updated tx-exec-data-center-audit-tceq status to Published Dec 10, added AEP Ohio affiliated New Load stacking (>25 MW) and direct tariff PDF link (#page=116), encoded timed UTC filing cutoffs (5:00 p.m. / 4:00 p.m. ET) in .ics exports, added docketId/status/cutoff/evidenceDepth columns to CSV exports, separated Evidence Depth input-scope wording from human verification (backfilling all Bridge events and showing 'Depth unrecorded' on older entries), and upgraded Role Playbooks with worked numerical examples and clickable links.",
-      "previousWording": "ERCOT Dec 10 entry cited only the press release (155.6 GW advancing into studies without the 180.1 GW / 107.3 GW Table 1 split); Texas audit status still read Scheduled; ICS deadlines were all-day only; Evidence Depth tooltip described full_document as verified."
+      "previousWording": "ERCOT Dec 10 entry cited only the press release (155.6 GW advancing into studies without the 180.1 GW / 107.3 GW Table 1 split); Texas audit status still read Scheduled; ICS deadlines were all-day only; Evidence Depth tooltip described full_document as verified.",
+      "summary": "Reconciled ERCOT Batch Zero Table 1 totals, added AEP Ohio affiliated stacking, and encoded timed UTC cutoffs in ICS."
     },
     {
       "date": "2026-12-12",
       "recordId": "role-playbooks-guide",
       "changeType": "added",
       "description": "Added 5 Role Playbooks (Project Finance & Private Credit Lenders, Neocloud Operators & Data-Center Developers, Compute Derivatives Exchanges & Trading Desks, Hyperscaler Energy Teams & Regulatory Counsel, and Macro/Utilities/AI Infrastructure Analysts) directly into the Quick Guide (? Guide), Spotlight Tour Step 5, and a dedicated How to Use RegWatch by Role section on About (#about/roles) with one-click deep links into each workflow.",
-      "previousWording": "Four generic topic shortcuts in Quick Guide without role-specific workflows or live filing examples."
+      "previousWording": "Four generic topic shortcuts in Quick Guide without role-specific workflows or live filing examples.",
+      "summary": "Added five role playbooks with one-click filtered workflows across the Quick Guide, tour, and About page."
     },
     {
       "date": "2026-12-12",
       "recordId": "evt-2026-12-11-other-ercot-batch-zero-audit-clears-180-gw",
       "changeType": "corrected",
       "description": "Removed unsupported Cross-Market Bridge text ('compute infrastructure financed in derivatives markets') from Dec 11 Blockspace Media secondary coverage and replaced its summary with an explicit scope-reconciliation note (180 GW secondary headline vs. 155.6 GW advancing in ERCOT's Dec 10 release). Added evidenceDepth tracking (Full document, Extracted passage, RSS excerpt, Headline only) separately from publisher provenance, updated methodology disclosures, provided tracked docket summaries to Gemini for numeric reconciliation, and structurally blocked RSS/headline-only secondary items from auto-publishing Cross-Market Bridge claims.",
-      "previousWording": "Tagged Cross-Market Bridge with unsupported derivatives-financing language and adopted 180 GW without reconciling ERCOT's 155.6 GW release."
+      "previousWording": "Tagged Cross-Market Bridge with unsupported derivatives-financing language and adopted 180 GW without reconciling ERCOT's 155.6 GW release.",
+      "summary": "Removed unsupported Bridge text from secondary ERCOT coverage and added separate evidenceDepth tracking."
     },
     {
       "date": "2026-12-12",
       "recordId": "exposure-matrix-precision-round3",
       "changeType": "corrected",
       "description": "Tightened Exposure Matrix analytical precision: clarified Virginia Section XXVII.D's 70% collateral exemption ($450k/MVA vs. $1.5M/MVA) depends on the utility customer's credit, qualifying ultimate-parent/affiliate Parental Guaranty, or >10x liquidity (not an unaffiliated tenant's rating alone); qualified Ohio contractual risk transfer and relabeled 'Ultimate bearer' as 'Potential downstream bearer (contract-dependent)'; replaced ambiguous 'Utilization: Higher' with 'Break-even util.' and 'Available hours'; clarified shock direction for hedge-related liquidity stress; and expanded the PJM blind replay unit test to verify all 5 pipeline stages (collector retrieval, blind parsing/retention, pipeline publication, EL26-67 linkage, and deadline + status-flag updates).",
-      "previousWording": "Implied investment-grade tenants automatically capture Dominion's 70% exemption, used ambiguous 'Utilization: Higher' labels, and did not specify shock direction for short-hedge liquidity stress."
+      "previousWording": "Implied investment-grade tenants automatically capture Dominion's 70% exemption, used ambiguous 'Utilization: Higher' labels, and did not specify shock direction for short-hedge liquidity stress.",
+      "summary": "Clarified Dominion credit-gate wording, contract-dependent downstream risk bearers, and utilization metrics in the Exposure Matrix."
     },
     {
       "date": "2026-12-12",
       "recordId": "exposure-matrix-v2-and-venue-board",
       "changeType": "added",
       "description": "Promoted the Compute Market Exposure Matrix to a standalone top-level tab (#exposure) in a clean 6-tab single-row navigation bar with shareable audience URLs (#exposure?lens=lender|neocloud|derivatives). Separated Regulatory Certainty from Analytical Confidence, added a Risk Owner column (initial obligor -> ultimate risk bearer), added audience-specific row analysis that updates dynamically per lens, tightened post-hedge risk taxonomy (Price basis, Volume, Availability, Timing, Counterparty, Liquidity), and redesigned the Compute Venue Board into a compact 5-column table with expandable spec drawers to eliminate desktop horizontal overflow.",
-      "previousWording": "Exposure Matrix nested inside Venue & Tariff Board with single confidence column, non-shareable lenses, and 357px horizontal overflow on the 8-column Venue table."
+      "previousWording": "Exposure Matrix nested inside Venue & Tariff Board with single confidence column, non-shareable lenses, and 357px horizontal overflow on the 8-column Venue table.",
+      "summary": "Promoted Exposure Matrix to a standalone view with shareable role lenses and compacted the Compute Venue Board."
     },
     {
       "date": "2026-12-12",
       "recordId": "va-scc-pur-2025-00058-dominion-gs5",
       "changeType": "corrected",
       "description": "Replaced Virginia SCC Case Information portal link with Dominion's SCC-accepted compliance tariff filing (8f5h01!.PDF, filed Oct 5, accepted Oct 14, 2026; eff. Jan 1, 2027). Distinguished Rate Schedule GS-5 (>=25 MW & >=75% load factor) from Section XXVII Special Terms (all >=25 MW High Load Customers across eight schedules), added the Section XXVII.D $1.5M/MVA collateral requirement (70% exemption for BBB-/Baa3, Parental Guaranty, or >10x liquidity; 1/14 annual release), MAC downgrade replacement trigger, and Section XXVII.E exit fee.",
-      "previousWording": "Portal landing page only; omitted Section XXVII.D $1.5M/MVA collateral, 70% credit-rating/parent-guaranty exemption, MAC trigger, exit fee, and GS-5 75% load-factor criterion."
+      "previousWording": "Portal landing page only; omitted Section XXVII.D $1.5M/MVA collateral, 70% credit-rating/parent-guaranty exemption, MAC trigger, exit fee, and GS-5 75% load-factor criterion.",
+      "summary": "Linked Dominion compliance tariff PDF directly and detailed GS-5 and Section XXVII collateral, MAC, and exit-fee rules."
     },
     {
       "date": "2026-12-12",
       "recordId": "puct-58481-ercot-large-load-sb6",
       "changeType": "corrected",
       "description": "Upgraded Texas SB 6 / Project 58481 records to cite the adopted Texas Register rule (16 TAC §25.194, published Oct 2, 2026) directly and clarified SLLIA financial security equals the greater of $50,000/MW of contracted peak demand or allocated system upgrade costs (plus potential §25.193 minimum-billing security, 100% cash CIAC, 20% withdrawal/24-month non-utilization deductions, staged 20% returns, and forfeiture).",
-      "previousWording": "Cited White & Case summary and described financial security solely as $50,000/MW on contracted peak demand."
+      "previousWording": "Cited White & Case summary and described financial security solely as $50,000/MW on contracted peak demand.",
+      "summary": "Upgraded Texas SB 6 records to cite adopted 16 TAC §25.194 directly with SLLIA security and CIAC terms."
     },
     {
       "date": "2026-12-12",
       "recordId": "federal-register-ferc",
       "changeType": "corrected",
       "description": "Added plural and inflected large-load/co-located terms ('large loads', 'co-located', 'data centers', 'computational loads') to Federal Register API queries, Combined Notice parser, and pre-scorer after a blind Nov 15–Dec 10 PJM historical replay benchmark revealed that exact-phrase singular queries missed FR 2026-24951 (ER27-520-001) and plural 'Large Loads' blocks without watched-docket fallback.",
-      "previousWording": "Singular-only Federal Register search terms ('large load', 'co-location') missed FR 2026-24951 in blind replay."
+      "previousWording": "Singular-only Federal Register search terms ('large load', 'co-location') missed FR 2026-24951 in blind replay.",
+      "summary": "Added plural large-load and co-located terms to Federal Register queries after a blind historical replay audit."
     },
     {
       "date": "2026-12-11",
       "recordId": "exposure-matrix-and-bridge-upgrade",
       "changeType": "added",
       "description": "Tightened Cross-Market Bridge to 9 high-signal compute-to-power linkages with visibly separated conditional Analytical Framing (Mechanism + Risk / Counterargument) boxes, added the 8-regime Compute Market Exposure Matrix with Lender, Neocloud, and Derivatives role lenses on the Venue & Tariff Board, and upgraded the automated summarization prompt to prevent headline paraphrasing.",
-      "previousWording": "14 events tagged Cross-Market Bridge (including purely procedural milestones) without separated mechanism/counterargument framing or role-filtered exposure matrix."
+      "previousWording": "14 events tagged Cross-Market Bridge (including purely procedural milestones) without separated mechanism/counterargument framing or role-filtered exposure matrix.",
+      "summary": "Tightened Cross-Market Bridge to nine high-signal links with conditional mechanism boxes and added the Exposure Matrix."
     },
     {
       "date": "2026-12-11",
       "recordId": "ferc-er27-531-pjm-fast-energization",
       "changeType": "added",
       "description": "Added PJM and PJM Transmission Owners' Nov 16, 2026 FPA Section 205 large-load filings (ER27-531-000, ER27-522-000, ER27-520-000) and Dec 4 tariff amendment (ER27-520-001) with Federal Register comment deadlines (Dec 28, 2026 and Jan 15, 2027), linked to EL26-67 and EL25-49, and reconciled the Dec 16 EL26-67 deadline against FERC's Sep 21 abeyance order (196 FERC ¶ 61,214 at P 5).",
-      "previousWording": "EL26-67 listed as 'Responses pending (PJM answers due 2026-12-16)' without successor Section 205 filings ER27-531, ER27-522, and ER27-520."
+      "previousWording": "EL26-67 listed as 'Responses pending (PJM answers due 2026-12-16)' without successor Section 205 filings ER27-531, ER27-522, and ER27-520.",
+      "summary": "Added PJM and PJM TOs Nov 16 Section 205 large-load filings (ER27-531, ER27-522, ER27-520) and reconciled EL26-67."
     },
     {
       "date": "2026-12-11",
       "recordId": "oh-puco-24-0508-aep-datacenter-tariff",
       "changeType": "corrected",
       "description": "Updated AEP Ohio Schedule DCT summary and tariff board to reflect the verified Sheet 223-4 tiered post-ramp floor (15 MW + 85% >25 MW up to 75 MW; 57.5 MW + >75 MW capped at 85%), 11-month historical ratchet, ramp + 8-year minimum initial term, and full-contract-capacity billing upon failure to energize.",
-      "previousWording": "85% minimum monthly demand charges for up to 12 years."
+      "previousWording": "85% minimum monthly demand charges for up to 12 years.",
+      "summary": "Updated AEP Ohio Schedule DCT summary to match Sheet 223-4 tiered demand floors and 8-year post-ramp term."
     },
     {
       "date": "2026-12-11",
       "recordId": "evt-2026-11-25-polymarket-ornn-curve-live",
       "changeType": "corrected",
       "description": "Distinguished Polymarket US (QCX LLC) Aug 20, 2026 self-certified $1.00 binary event contracts (ptc08202618957; H100 SXM, H200, A100 SXM4, RTX 5090, B200 & OTPI — omitting B300) from CME/NYMEX & ICE linear monthly futures and from the Nov 25 polymarket.com/tech/compute forward-curve display (which includes B300 on the international platform). Added Instrument Type, Contract Unit, and Pathway columns to the Venue Board.",
-      "previousWording": "Polymarket US (QCX LLC) went live with H100, B200, and B300 curve markets on Nov 25, 2026 following Aug 2026 self-certification."
+      "previousWording": "Polymarket US (QCX LLC) went live with H100, B200, and B300 curve markets on Nov 25, 2026 following Aug 2026 self-certification.",
+      "summary": "Distinguished Polymarket US binary contracts from linear GPU futures and added instrument metadata columns to the Venue Board."
     },
     {
       "date": "2026-12-11",
       "recordId": "evt-2025-01-23-ga-psc-55378-large-load-rule",
       "changeType": "corrected",
       "description": "Aligned Georgia PSC Docket 55378 feed summary with the Jan 23, 2025 media advisory: rule authorizes Georgia Power to negotiate extended contract lengths (from 5 up to 15 years) and minimum billing terms for new customers exceeding 100 MW, subject to PSC review.",
-      "previousWording": "Establishes 15-year minimum billing rules for 100 MW+ customers in Georgia Power territory."
+      "previousWording": "Establishes 15-year minimum billing rules for 100 MW+ customers in Georgia Power territory.",
+      "summary": "Aligned Georgia PSC Docket 55378 summary with the official media advisory authorizing negotiated up-to-15-year large-load contracts."
     },
     {
       "date": "2026-12-11",
       "recordId": "dl-2026-12-31-nerc-registry-criteria-filing",
       "changeType": "corrected",
       "description": "Updated Dec 31, 2026 NERC standards filing deadline from 'passed' to 'completed_early' (satisfied Nov 17, 2026 via RD27-3-000) and added ERCOT's Dec 10 release as the primary source for the Dec 17 PUCT open meeting.",
-      "previousWording": "status: passed (Dec 31, 2026)"
+      "previousWording": "status: passed (Dec 31, 2026)",
+      "summary": "Marked NERC Dec 31 standards filing deadline completed early via RD27-3 and cited ERCOT release for PUCT Dec 17."
     },
     {
       "date": "2026-12-10",
       "recordId": "regwatch-relaunch",
       "changeType": "corrected",
       "description": "Dec 10, 2026: Relaunch. Corrected dates and dockets against primary sources, added 11 proceedings, and labelled entries as automated summaries.",
-      "previousWording": ""
+      "previousWording": "",
+      "summary": "Relaunched tracker with primary-source corrections, 11 added proceedings, and explicit automated-summary provenance labels."
     },
     {
       "date": "2026-12-10",
       "recordId": "evt-2026-07-14-pjm-2028-29-bra-cap-shortfall",
       "changeType": "corrected",
       "description": "Corrected 2028/29 BRA results date to 2026-07-14 (from 2026-07-22).",
-      "previousWording": "2026-07-22"
+      "previousWording": "2026-07-22",
+      "summary": "Corrected PJM 2028/29 Base Residual Auction results date from 2026-07-22 to 2026-07-14."
     },
     {
       "date": "2026-12-10",
       "recordId": "evt-2026-12-09-pjm-2029-30-bra-opens",
       "changeType": "corrected",
       "description": "Replaced Board rationale takeaway with actual Board letter reasons (only FERC can delay; delay disrupts market; cost allocation is for retail regulators).",
-      "previousWording": "Board response cited the urgency of sending timely forward capacity price signals."
+      "previousWording": "Board response cited the urgency of sending timely forward capacity price signals.",
+      "summary": "Replaced PJM Board rationale takeaway with the actual reasons stated in the Board letter."
     },
     {
       "date": "2026-12-10",
       "recordId": "evt-2026-11-04-nymex-gpu-futures-review-extended",
       "changeType": "corrected",
       "description": "Removed unsupported Core Principle 3 / manipulation attribution from Sep 21 CFTC extension notice (Sep 21 letter cites 45-day extension to Nov 9 for novel or complex issues).",
-      "previousWording": "Follows CFTC's Sep 21, 2026 extension order citing novel benchmark and manipulation review."
+      "previousWording": "Follows CFTC's Sep 21, 2026 extension order citing novel benchmark and manipulation review.",
+      "summary": "Removed unsupported manipulation attribution from the Sep 21 CFTC extension notice for NYMEX GPU futures."
     },
     {
       "date": "2026-12-10",
       "recordId": "evt-2026-08-05-puco-sso-180-day-return-order",
       "changeType": "corrected",
       "description": "Moved Aug 5, 2026 PUCO SSO return order to its own docket record (Case No. 26-113-EL-ATA) with direct PUCO bulletin source; added Ohio Supreme Court Case No. 2025-1458 to 24-0508-EL-ATA.",
-      "previousWording": "Filed under 24-0508-EL-ATA."
+      "previousWording": "Filed under 24-0508-EL-ATA.",
+      "summary": "Moved the Aug 5 PUCO SSO return order to its own docket (26-113-EL-ATA) and added Ohio Supreme Court appeal."
     },
     {
       "date": "2026-12-10",
       "recordId": "evt-2025-02-19-iurc-46097-indiana-im-settlement",
       "changeType": "corrected",
       "description": "Corrected Indiana I&M settlement description: defers cost allocation to later proceedings.",
-      "previousWording": "Negotiated with major hyperscalers to allocate incremental grid investment costs."
+      "previousWording": "Negotiated with major hyperscalers to allocate incremental grid investment costs.",
+      "summary": "Corrected Indiana I&M settlement summary to note that cost allocation is deferred to later proceedings."
     },
     {
       "date": "2026-12-10",
       "recordId": "ferc-el25-49-pjm-colocation",
       "changeType": "corrected",
       "description": "Restored consolidation list (AD24-11-001, EL25-20-001, ER26-1479-000), relabeled Aug 14 PJM PDF as extension notice, and attributed Jun 18 order and 2029-06-01 target to Willkie.",
-      "previousWording": "Aug 14 PDF cited as Jun 18 order and 2029 implementation source."
+      "previousWording": "Aug 14 PDF cited as Jun 18 order and 2029 implementation source.",
+      "summary": "Restored EL25-49 consolidation dockets, relabeled Aug 14 PJM PDF as an extension notice, and attributed Willkie citations."
     },
     {
       "date": "2026-12-10",
       "recordId": "ferc-el26-67-six-rto-large-load-show-cause",
       "changeType": "corrected",
       "description": "Updated status to Responses pending (PJM answers due 2026-12-16) and added Sep 21, 2026 order EL26-67-001.",
-      "previousWording": "Active Show Cause / Responses Filed."
+      "previousWording": "Active Show Cause / Responses Filed.",
+      "summary": "Updated EL26-67 status to Responses pending and added FERC Sep 21 order EL26-67-001."
     }
   ]
 }

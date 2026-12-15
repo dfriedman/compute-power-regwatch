@@ -17,10 +17,10 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261214n";
-import { renderResearchView } from "./research_ui.js?v=20261214m";
-import { renderBriefingBand } from "./briefing.js?v=20261214l";
-import { initOnboarding } from "./tour.js?v=20261214n";
+} from "./render.js?v=20261215a";
+import { getPublicResearchMemos, renderResearchView } from "./research_ui.js?v=20261215a";
+import { renderBriefingBand } from "./briefing.js?v=20261215a";
+import { initOnboarding } from "./tour.js?v=20261215a";
 import { initGlossary } from "./glossary.js?v=20261214l";
 
 const REGION_NAMES = {
@@ -82,6 +82,9 @@ const state = {
     research: { memos: [] },
     meta: {},
     status: {},
+    sources: {},
+    rawEvents: [],
+    rawDeadlines: [],
     changelog: [],
   },
 };
@@ -109,6 +112,7 @@ function safeStorageSet(key, val) {
 }
 
 const ABOUT_SECTION_IDS = {
+  "how-its-built": "about-how-its-built",
   roles: "role-playbooks-section",
   sources: "about-sources",
   data: "about-data",
@@ -215,10 +219,12 @@ function parseHash() {
     state.focusAboutSection = null;
   } else if (state.view === "about") {
     state.focusAboutSection = aboutSec && ABOUT_SECTION_IDS[aboutSec] ? aboutSec : null;
-    if (aboutSec === "pulse" || aboutSec === "health") state.aboutTab = "health";
+    if (aboutSec === "how-its-built") state.aboutTab = "how-its-built";
+    else if (aboutSec === "pulse" || aboutSec === "health") state.aboutTab = "health";
     else if (aboutSec === "sources") state.aboutTab = "sources";
     else if (aboutSec === "changelog") state.aboutTab = "changelog";
-    else state.aboutTab = "roles";
+    else if (aboutSec === "roles") state.aboutTab = "roles";
+    else state.aboutTab = "how-its-built";
   } else {
     state.focusAboutSection = null;
   }
@@ -319,7 +325,7 @@ function writeFiltersToHash() {
   if (state.focusDocketId || state.focusEventId) return;
   const regVal = regionsQueryValue();
   if (state.view === "about") {
-    const secKey = state.focusAboutSection || (state.aboutTab && state.aboutTab !== "roles" ? state.aboutTab : null);
+    const secKey = state.focusAboutSection || (state.aboutTab && state.aboutTab !== "how-its-built" ? state.aboutTab : "how-its-built");
     const aboutHash = secKey && ABOUT_SECTION_IDS[secKey] ? `#about/${secKey}` : "#about";
     if (window.location.hash !== aboutHash) {
       history.replaceState(null, "", aboutHash);
@@ -630,7 +636,7 @@ function renderJurisdictionPopover() {
   const list = document.createElement("div");
   list.className = "jurisdiction-check-list";
 
-  for (const code of avail) {
+  const appendRegionRow = (code) => {
     const isSel = isAll || active.includes(code);
     const fullName = REGION_NAMES[code] || code;
     const count = allEvents.filter((ev) => String(ev.region || "US").toUpperCase() === code).length;
@@ -675,6 +681,18 @@ function renderJurisdictionPopover() {
 
     row.append(label, onlyBtn);
     list.appendChild(row);
+  };
+
+  // P1-1: US stays primary; UK, Canada, EU & Australia grouped under "International (secondary)"
+  const primaryCodes = avail.filter((c) => c === "US");
+  const secondaryCodes = avail.filter((c) => c !== "US");
+  for (const code of primaryCodes) appendRegionRow(code);
+  if (secondaryCodes.length) {
+    const groupLbl = document.createElement("div");
+    groupLbl.className = "jurisdiction-group-label";
+    groupLbl.textContent = "International (secondary)";
+    list.appendChild(groupLbl);
+    for (const code of secondaryCodes) appendRegionRow(code);
   }
 
   pop.appendChild(list);
@@ -1095,19 +1113,20 @@ function renderSubNav() {
     ];
   } else if (pillar === "lab") {
     items = [
-      { id: "sub-calc-tariff", label: "Tariff Stress-Tester", href: "#exposure?mode=calculator", active: state.exposureMode === "calculator" && state.calcSub !== "hedge", onClick: () => { state.view = "exposure"; state.exposureMode = "calculator"; state.calcSub = "tariff"; state.calcParams = { ...state.calcParams, sub: "tariff" }; writeFiltersToHash(); render(); } },
-      { id: "sub-calc-hedge", label: "GPU Hedge & DSCR Sim", href: "#exposure?mode=calculator&sub=hedge", active: state.exposureMode === "calculator" && state.calcSub === "hedge", onClick: () => { state.view = "exposure"; state.exposureMode = "calculator"; state.calcSub = "hedge"; state.calcParams = { ...state.calcParams, sub: "hedge" }; writeFiltersToHash(); render(); } },
-      { id: "sub-credit", label: "AI Credit Tape (SEC)", href: "#exposure?mode=credit", count: creditCount, active: state.exposureMode === "credit", onClick: () => { state.view = "exposure"; state.exposureMode = "credit"; writeFiltersToHash(); render(); } },
+      { id: "sub-credit", label: "Credit Tape", href: "#exposure?mode=credit", count: creditCount, active: state.exposureMode === "credit", onClick: () => { state.view = "exposure"; state.exposureMode = "credit"; writeFiltersToHash(); render(); } },
       { id: "sub-exposure", label: "Exposure Matrix", href: "#exposure", active: state.exposureMode === "matrix", onClick: () => { state.view = "exposure"; state.exposureMode = "matrix"; writeFiltersToHash(); render(); } },
+      { id: "sub-calc-tariff", label: "Collateral Calculator", href: "#exposure?mode=calculator", active: state.exposureMode === "calculator", onClick: () => { state.view = "exposure"; state.exposureMode = "calculator"; state.calcSub = "tariff"; state.calcParams = { ...state.calcParams, sub: "tariff" }; writeFiltersToHash(); render(); } },
     ];
   } else if (pillar === "research") {
+    const publicMemoCount = getPublicResearchMemos(state.data.research).length;
     items = [
-      { id: "sub-memos", label: "Research Memos", href: "#research", count: (state.data.research?.memos || []).length || null, active: state.researchSub !== "data", onClick: () => { state.view = "research"; state.researchSub = "memos"; writeFiltersToHash(); render(); } },
-      { id: "sub-data", label: "Open Data & Python API", href: "#research?sub=data", active: state.researchSub === "data", onClick: () => { state.view = "research"; state.researchSub = "data"; writeFiltersToHash(); render(); } },
+      { id: "sub-memos", label: "Scenario Analysis", href: "#research", count: publicMemoCount || null, active: state.researchSub !== "data", onClick: () => { state.view = "research"; state.researchSub = "memos"; writeFiltersToHash(); render(); } },
+      { id: "sub-data", label: "Open Data", href: "#research?sub=data", active: state.researchSub === "data", onClick: () => { state.view = "research"; state.researchSub = "data"; writeFiltersToHash(); render(); } },
     ];
   } else {
     items = [
-      { id: "sub-about-roles", label: "By Role", href: "#about/roles", active: state.aboutTab === "roles", onClick: () => { state.view = "about"; state.aboutTab = "roles"; state.focusAboutSection = null; writeFiltersToHash(); render(); } },
+      { id: "sub-about-how", label: "How it's built", href: "#about/how-its-built", active: state.aboutTab === "how-its-built", onClick: () => { state.view = "about"; state.aboutTab = "how-its-built"; state.focusAboutSection = null; writeFiltersToHash(); render(); } },
+      { id: "sub-about-roles", label: "Playbooks", href: "#about/roles", active: state.aboutTab === "roles", onClick: () => { state.view = "about"; state.aboutTab = "roles"; state.focusAboutSection = null; writeFiltersToHash(); render(); } },
       { id: "sub-about-sources", label: "Methodology & Labels", href: "#about/sources", active: state.aboutTab === "sources", onClick: () => { state.view = "about"; state.aboutTab = "sources"; state.focusAboutSection = null; writeFiltersToHash(); render(); } },
       { id: "sub-about-health", label: "Source Health & Pulse", href: "#about/health", active: state.aboutTab === "health", onClick: () => { state.view = "about"; state.aboutTab = "health"; state.focusAboutSection = null; writeFiltersToHash(); render(); } },
       { id: "sub-about-changelog", label: "Changelog", href: "#about/changelog", active: state.aboutTab === "changelog", onClick: () => { state.view = "about"; state.aboutTab = "changelog"; state.focusAboutSection = null; writeFiltersToHash(); render(); } },
@@ -1422,6 +1441,10 @@ function render() {
     container.appendChild(
       renderAboutView(state.data.status, state.data.changelog, {
         activeTab: state.aboutTab,
+        meta: state.data.meta,
+        sources: state.data.sources,
+        rawEvents: state.data.rawEvents,
+        rawDeadlines: state.data.rawDeadlines,
         onOpenGuide: () => onboardingController?.openGuide(),
         onStartTour: (triggerEl) => onboardingController?.startTour(triggerEl),
         onOpenGlossary: (triggerEl) => glossaryController?.openGlossary(triggerEl),
@@ -1627,8 +1650,7 @@ function wireControls() {
         state.matrixMode = "tariffs";
       } else if (pillar === "lab") {
         state.view = "exposure";
-        state.exposureMode = "calculator";
-        state.calcSub = "tariff";
+        state.exposureMode = "credit";
       } else if (pillar === "research") {
         state.view = "research";
         state.researchSub = "memos";
@@ -1644,7 +1666,7 @@ function wireControls() {
     e.preventDefault();
     clearFocusRecord();
     state.view = "about";
-    state.aboutTab = "roles";
+    state.aboutTab = "how-its-built";
     state.page = 1;
     writeFiltersToHash();
     render();
@@ -1807,10 +1829,11 @@ async function boot() {
     fetchJson("data/research.json"),
     fetchJson("data/meta.json"),
     fetchJson("data/status.json"),
+    fetchJson("data/sources.json"),
     fetchJson("data/changelog.json"),
   ]);
 
-  const [schemaR, agenciesR, docketsR, eventsR, deadlinesR, matrixR, creditR, signalsR, researchR, metaR, statusR, changelogR] = results;
+  const [schemaR, agenciesR, docketsR, eventsR, deadlinesR, matrixR, creditR, signalsR, researchR, metaR, statusR, sourcesR, changelogR] = results;
 
   if (schemaR.status === "fulfilled") state.data.schema = schemaR.value;
   if (agenciesR.status === "fulfilled") {
@@ -1828,7 +1851,9 @@ async function boot() {
   }
 
   if (eventsR.status === "fulfilled") {
-    state.data.events = (eventsR.value.events || []).sort((a, b) => b.publishedDate.localeCompare(a.publishedDate));
+    const rawEv = (eventsR.value.events || []).sort((a, b) => b.publishedDate.localeCompare(a.publishedDate));
+    state.data.rawEvents = rawEv;
+    state.data.events = rawEv.filter((e) => e.reviewStatus !== "rejected");
     state.loaded.events = true;
   } else {
     state.loaded.events = false;
@@ -1836,7 +1861,9 @@ async function boot() {
   }
 
   if (deadlinesR.status === "fulfilled") {
-    state.data.deadlines = deadlinesR.value.deadlines || [];
+    const rawDl = deadlinesR.value.deadlines || [];
+    state.data.rawDeadlines = rawDl;
+    state.data.deadlines = rawDl.filter((d) => d.reviewStatus !== "rejected");
     state.loaded.deadlines = true;
   } else {
     state.loaded.deadlines = false;
@@ -1863,6 +1890,7 @@ async function boot() {
 
   if (metaR.status === "fulfilled") state.data.meta = metaR.value || {};
   if (statusR.status === "fulfilled") state.data.status = statusR.value || {};
+  if (sourcesR.status === "fulfilled") state.data.sources = sourcesR.value || {};
   if (changelogR.status === "fulfilled") state.data.changelog = changelogR.value.entries || [];
 
   state.filters.regions = loadSavedRegions();

@@ -114,11 +114,11 @@ jobs:
             git push origin HEAD:main
           else
             # 1. Stage ONLY content files on auto/regwatch-pending (state.json + status.json live exclusively on main -> zero merge conflicts)
-            git add -A -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/meta.json data/changelog.json data/rejected.json feeds digests index.html
+            git add -A -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/meta.json data/changelog.json data/rejected.json data/REVIEW_QUEUE.md feeds digests index.html
             if ! git diff --cached --quiet -- data/dockets.json data/events.json data/deadlines.json data/matrix.json digests/; then
               python scripts/build_feeds.py
               python scripts/validate.py --strict
-              git add -A -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/meta.json data/changelog.json data/rejected.json feeds digests index.html
+              git add -A -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/meta.json data/changelog.json data/rejected.json data/REVIEW_QUEUE.md feeds digests index.html
               git commit -m "chore(data): pending regulatory update ($(date -u +%Y-%m-%d))"
               git push origin auto/regwatch-pending
 

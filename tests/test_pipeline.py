@@ -1432,6 +1432,197 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
                 ast.parse(src, filename=f"{nb_path.name}#cell{idx}")
             self.assertIn("https://dfriedman.github.io/compute-power-regwatch/data", combined_src)
 
+    def test_hidden_memos_excluded_from_feeds_exports_and_snapshot(self) -> None:
+        import shutil
+        from scripts.build_feeds import generate_all as build_feeds
+        from scripts.validate import validate_research
+
+        repo_root = Path(__file__).resolve().parent.parent
+        schema = load_schema(repo_root / "data" / "schema.json")
+        research_doc = json.loads((repo_root / "data" / "research.json").read_text(encoding="utf-8"))
+        dockets_doc = json.loads((repo_root / "data" / "dockets.json").read_text(encoding="utf-8"))
+        docket_ids = {d["id"] for d in dockets_doc["dockets"]}
+
+        hidden_memos = [m for m in research_doc["memos"] if m.get("visibility") == "hidden"]
+        public_memos = [m for m in research_doc["memos"] if m.get("visibility") == "public"]
+        self.assertEqual(len(public_memos), 1)
+        self.assertEqual(len(hidden_memos), 2)
+
+        # Validate TODO_DAVE tolerance on hidden memos ONLY (rejected on public memos)
+        hidden_copy = copy.deepcopy(research_doc)
+        hidden_copy["memos"][1]["subtitle"] = "TODO_DAVE"
+        self.assertEqual(validate_research(hidden_copy, docket_ids, schema, repo_root=repo_root), [])
+
+        public_copy = copy.deepcopy(research_doc)
+        public_copy["memos"][0]["subtitle"] = "TODO_DAVE"
+        pub_errs = validate_research(public_copy, docket_ids, schema, repo_root=repo_root)
+        self.assertTrue(any("TODO_DAVE" in e for e in pub_errs), f"Expected TODO_DAVE error on public memo, got {pub_errs}")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp)
+            tmp_data = tmp_root / "data"
+            tmp_feeds = tmp_root / "feeds"
+            shutil.copytree(repo_root / "data", tmp_data)
+            tmp_index = tmp_root / "index.html"
+            shutil.copy2(repo_root / "index.html", tmp_index)
+
+            build_feeds(data_dir=tmp_data, feeds_dir=tmp_feeds, index_path=tmp_index)
+
+            scenarios_export = json.loads((tmp_feeds / "scenarios.json").read_text(encoding="utf-8"))
+            export_ids = [m["id"] for m in scenarios_export["memos"]]
+            self.assertEqual(export_ids, [public_memos[0]["id"]])
+
+            # Ensure hidden memo IDs / titles appear nowhere in feeds/*.xml, scenarios.json, or index.html snapshot
+            snapshot_text = tmp_index.read_text(encoding="utf-8")
+            all_feed_texts = [p.read_text(encoding="utf-8") for p in tmp_feeds.rglob("*.xml")]
+            all_feed_texts.append((tmp_feeds / "scenarios.json").read_text(encoding="utf-8"))
+            for hm in hidden_memos:
+                for blob in [*all_feed_texts, snapshot_text]:
+                    self.assertNotIn(hm["id"], blob)
+                    self.assertNotIn(hm["title"], blob)
+
+    def test_verify_queue_contains_upcoming_deadlines_top_signals_and_p03_high(self) -> None:
+        from scripts.verify import P03_HIGH_PRIORITY_IDS, build_review_queue, select_top_signals
+
+        repo_root = Path(__file__).resolve().parent.parent
+        data_dir = repo_root / "data"
+        today = "2026-12-15"
+        queue = build_review_queue(data_dir=data_dir, today_iso=today)
+        self.assertGreater(len(queue), 0)
+
+        schema = load_schema(data_dir / "schema.json")
+        events = json.loads((data_dir / "events.json").read_text(encoding="utf-8"))["events"]
+        deadlines = json.loads((data_dir / "deadlines.json").read_text(encoding="utf-8"))["deadlines"]
+
+        queued_dl_ids = {q["id"] for q in queue if q["recordType"] == "deadline"}
+        expected_dl_ids = {
+            d["id"]
+            for d in deadlines
+            if d.get("reviewStatus") != "rejected"
+            and d.get("status") in ("upcoming", "extended")
+            and d.get("date", "") >= today
+        }
+        self.assertEqual(expected_dl_ids, queued_dl_ids)
+
+        top_sig_ids = {s["ev"]["id"] for s in select_top_signals(events, deadlines, schema, today)}
+        queued_sig_ids = {q["id"] for q in queue if q["recordType"] == "signal"}
+        self.assertTrue(top_sig_ids.issubset(queued_sig_ids), f"Missing Top Signals in queue: {top_sig_ids - queued_sig_ids}")
+
+        by_id = {q["id"]: q for q in queue}
+        for p03_id in P03_HIGH_PRIORITY_IDS:
+            self.assertIn(p03_id, by_id)
+            self.assertEqual(by_id[p03_id]["priority"], "high")
+
+    def test_verify_persists_across_unchanged_run_and_flags_changed_date_as_pending_revision(self) -> None:
+        import shutil
+        from scripts.verify import build_review_queue, verify_record
+
+        repo_root = Path(__file__).resolve().parent.parent
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp)
+            tmp_data = tmp_root / "data"
+            shutil.copytree(repo_root / "data", tmp_data)
+            shutil.copy2(repo_root / "index.html", tmp_root / "index.html")
+
+            dl_id = "dl-2027-01-19-bis-remote-access-comments"
+            res = verify_record(dl_id, "DF", data_dir=tmp_data, rebuild_feeds=True)
+            self.assertEqual(res["reviewStatus"], "verified")
+
+            deadlines_before = json.loads((tmp_data / "deadlines.json").read_text(encoding="utf-8"))["deadlines"]
+            target_dl = next(d for d in deadlines_before if d["id"] == dl_id)
+            orig_url = target_dl["sourceUrl"]
+            orig_date = target_dl["date"]
+
+            # 1. Pipeline run on UNCHANGED source leaves record verified
+            unchanged_cand = RawCandidate(
+                source_id="fr:2026-23529",
+                title=target_dl["title"],
+                url=orig_url,
+                published_date="2026-11-19",
+                agency="BIS",
+                jurisdiction="Federal (US)",
+                raw_text="Comments due January 19, 2027.",
+                source_name="Federal Register (BIS)",
+                document_id=target_dl.get("documentId", ""),
+                comment_deadline=orig_date,
+                hint_sector="compute",
+            )
+            run_pipeline(
+                data_dir=tmp_data,
+                dry_run=False,
+                mock_llm=True,
+                allow_mock_write_for_test=True,
+                injected_candidates=[unchanged_cand],
+                llm_delay_seconds=0,
+            )
+            deadlines_after_unchanged = json.loads((tmp_data / "deadlines.json").read_text(encoding="utf-8"))["deadlines"]
+            dl_after = next(d for d in deadlines_after_unchanged if d["id"] == dl_id)
+            self.assertEqual(dl_after["reviewStatus"], "verified")
+            self.assertEqual(dl_after["verifiedBy"], "DF")
+            self.assertEqual(dl_after["date"], orig_date)
+
+            # 2. Collector reporting a CHANGED date creates a pending revision and does NOT overwrite the verified record
+            changed_cand = RawCandidate(
+                source_id="fr:2026-23529",
+                title=target_dl["title"],
+                url=orig_url,
+                published_date="2026-11-19",
+                agency="BIS",
+                jurisdiction="Federal (US)",
+                raw_text="Extended comment deadline January 29, 2027.",
+                source_name="Federal Register (BIS)",
+                document_id=target_dl.get("documentId", ""),
+                comment_deadline="2027-01-29",
+                hint_sector="compute",
+            )
+            summary = run_pipeline(
+                data_dir=tmp_data,
+                dry_run=False,
+                mock_llm=True,
+                allow_mock_write_for_test=True,
+                injected_candidates=[changed_cand],
+                llm_delay_seconds=0,
+            )
+            self.assertEqual(len(summary["pendingRevisions"]), 1)
+            deadlines_after_changed = json.loads((tmp_data / "deadlines.json").read_text(encoding="utf-8"))["deadlines"]
+            dl_after2 = next(d for d in deadlines_after_changed if d["id"] == dl_id)
+            self.assertEqual(dl_after2["reviewStatus"], "verified")
+            self.assertEqual(dl_after2["date"], orig_date)
+
+            state_after = json.loads((tmp_data / "state.json").read_text(encoding="utf-8"))
+            self.assertTrue(
+                any(r["recordId"] == dl_id and r["proposedDate"] == "2027-01-29" for r in state_after.get("pendingRevisions", []))
+            )
+            q = build_review_queue(data_dir=tmp_data, today_iso="2026-12-15")
+            rev_rows = [r for r in q if r["recordType"] == "revision" and r["id"] == dl_id]
+            self.assertEqual(len(rev_rows), 1)
+            self.assertEqual(rev_rows[0]["priority"], "high")
+            self.assertTrue((tmp_data / "REVIEW_QUEUE.md").exists())
+
+            # 3. --correct-date updates date, verifies, and logs previousWording to changelog.json
+            verify_record(dl_id, "DF", data_dir=tmp_data, correct_date="2027-01-20", rebuild_feeds=True)
+            cl = json.loads((tmp_data / "changelog.json").read_text(encoding="utf-8"))["entries"]
+            self.assertEqual(cl[0]["recordId"], dl_id)
+            self.assertIn(orig_date, cl[0]["previousWording"])
+
+            # 4. --reject hides record from feeds/ICS/snapshot and updates reviewStats
+            ev_id = "evt-2026-12-09-pjm-2029-30-bra-opens"
+            verify_record(ev_id, "DF", data_dir=tmp_data, reject_reason="Test rejection", rebuild_feeds=True)
+            meta = json.loads((tmp_data / "meta.json").read_text(encoding="utf-8"))
+            self.assertEqual(meta["reviewStats"]["events"]["rejected"], 1)
+            all_xml = (tmp_data / "feeds" / "all.xml").read_text(encoding="utf-8")
+            self.assertNotIn(ev_id, all_xml)
+
+    def test_changelog_summaries_present_and_under_25_words(self) -> None:
+        repo_root = Path(__file__).resolve().parent.parent
+        cl = json.loads((repo_root / "data" / "changelog.json").read_text(encoding="utf-8"))
+        for entry in cl["entries"]:
+            summary = entry.get("summary")
+            self.assertIsInstance(summary, str, f"Missing summary on changelog entry {entry.get('recordId')}")
+            words = summary.strip().split()
+            self.assertGreater(len(words), 3)
+            self.assertLess(len(words), 25, f"Summary >= 25 words on {entry.get('recordId')}: {summary}")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -6,7 +6,7 @@ X-WR-CALNAME:RegWatch — AESO Large Load Integration (Phase 1 & Phase 2A B
  YOG)
 BEGIN:VEVENT
 UID:dl-2027-01-06-ca-aeso-byog1-window-opens@compute-power-regwatch
-DTSTAMP:20261214T171502Z
+DTSTAMP:20261215T193332Z
 DTSTART;VALUE=DATE:20270106
 DTEND;VALUE=DATE:20270107
 SUMMARY:[AESO] ~Alberta AESO opens Bring Your Own Generation intake window 
@@ -22,7 +22,7 @@ URL:https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/lar
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-02-17-ca-aeso-byog1-window-closes@compute-power-regwatch
-DTSTAMP:20261214T171502Z
+DTSTAMP:20261215T193332Z
 DTSTART;VALUE=DATE:20270217
 DTEND;VALUE=DATE:20270218
 SUMMARY:[AESO] ~Alberta AESO BYOG1 6-week intake window target close

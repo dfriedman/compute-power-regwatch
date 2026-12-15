@@ -66,6 +66,7 @@ def build_weekly_digest(
             ev
             for ev in events
             if ev.get("status", "active") != "retracted"
+            and ev.get("reviewStatus") != "rejected"
             and (ev.get("publishedDate") or "") >= since_iso
         ],
         key=lambda e: (e.get("publishedDate", ""), e.get("relevanceScore", 0)),
@@ -82,7 +83,9 @@ def build_weekly_digest(
         [
             d
             for d in deadlines
-            if d.get("status") in ("upcoming", "extended") and (d.get("date") or "") >= today_iso
+            if d.get("status") in ("upcoming", "extended")
+            and d.get("reviewStatus") != "rejected"
+            and (d.get("date") or "") >= today_iso
         ],
         key=lambda d: d.get("date", ""),
     )

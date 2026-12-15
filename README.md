@@ -1,38 +1,46 @@
 # Compute & Power RegWatch
 
-A public U.S. regulatory tracker by **Dave Friedman** (*[Buy the Rumor; Sell the News](https://davefriedman.substack.com)*) covering **compute markets & derivatives (CFTC)** and **related power markets (FERC, NERC, PJM, ERCOT, SPP, and key state PUCs)**—focused on tracked dockets, dated deadlines, venue status, and direct source links.
+Regulatory and credit research tool for compute markets and data-center power by **Dave Friedman** (*[Buy the Rumor; Sell the News](https://davefriedman.substack.com)*) — **US-led, with UK, Canada, EU and Australia coverage** across compute derivatives (CFTC, FCA, ESMA, ASIC), BIS semiconductor export controls, SEC EDGAR AI-infrastructure credit filings, and data-center power markets (FERC, NERC, PJM, ERCOT, SPP, 10 US state PUCs, Ofgem, NESO, AESO, IESO, Hydro-Québec, BC Hydro, EC, CRU, ACM, BNetzA, AEMC, AEMO, and NSW Energy).
 
-Built as a **zero-build static site on GitHub Pages** backed by a **Python 3.11 standard-library ingestion and Google Gemini pipeline** with **pull-request review enabled by default**.
+Built as a **zero-build static site on GitHub Pages** backed by a **Python 3.11 standard-library ingestion and Google Gemini pipeline** with **pull-request review (`auto/regwatch-pending`) enabled by default**.
 
 ---
 
 ## Architecture & Source Honesty
 
-- **Direct federal APIs & official feeds:** Federal Register API (CFTC & filtered FERC Rule/Proposed Rule/Notice), Federal Register docket search for watched FERC dockets, Regulations.gov v4 API (CFTC when `REGULATIONS_GOV_API_KEY` is set), CFTC Press RSS, CFTC DCM product & organization rule filing pages, FERC news releases (`/news-events/news/` with parsed dates), and PJM Inside Lines RSS.
-- **State PUC & trade coverage:** State utility commission coverage (TX PUCT, VA SCC, OH PUCO, GA PSC, PA PUC, IN IURC) and trade developments are monitored via **secondary news search (`News Monitor`)**. News-sourced items are labelled `News (secondary)` / `News Coverage`, tagged `reviewStatus: "needs_review"`, and assigned `agency: "Other"` unless the link domain belongs to the regulator itself.
-- **Provenance & grounding:** Every record displays one of three states: `Verified · {initials} · {date}`, `AI summary · unreviewed`, or `Unverified`. Links outside official regulator/exchange `primaryDomains` show a `Secondary` badge. Collector scripts supply all URLs, titles, and published dates; LLM-extracted deadlines are capped at `estimated` and discarded unless the exact date appears verbatim in the source text.
-- **Split run state vs. content:** Daily runs commit `data/state.json` and `data/status.json` directly to `main` (which keeps the site's freshness indicator accurate on quiet days and prevents GitHub's 60-day schedule disablement). New regulatory content goes through a single reusable pull request on branch `auto/regwatch-pending`.
+- **Direct official APIs & feeds (`data/sources.json`):** Federal Register API (CFTC, BIS & filtered FERC Rule/Proposed Rule/Notice plus watched FERC dockets), Regulations.gov v4 API (CFTC when `REGULATIONS_GOV_API_KEY` is set), SEC EDGAR submissions, CFTC Press RSS & DCM product/rule filing pages, FERC news releases, PJM Inside Lines RSS, GOV.UK Search JSON API, FCA RSS, BC Gov News RSS, EC DG Energy & ESMA RSS, and AEMC RSS.
+- **Secondary news monitoring:** State utility commission coverage and international trade developments are monitored via labeled secondary news feeds (`News (secondary)` / `News Coverage`), tagged `reviewStatus: "needs_review"`, and assigned `agency: "Other"` unless the link domain belongs to the regulator itself.
+- **Provenance & human verification:** Collectors supply all URLs, titles, and published dates; LLM-extracted deadlines are capped at `estimated` and discarded unless the exact date appears verbatim in the source text. New records enter as `needs_review`; human verification via `scripts/verify.py` is preserved across future runs (collector changes to verified dates or titles are logged as pending revisions rather than overwriting verified records).
+- **Split run state vs. content:** Daily runs commit `data/state.json` and `data/status.json` directly to `main` (which keeps the site's freshness indicator accurate on quiet days and prevents GitHub's 60-day schedule disablement). New regulatory content and `data/REVIEW_QUEUE.md` go through a single reusable pull request on branch `auto/regwatch-pending`.
 
 ---
 
 ## Local Verification
 
-Requires **Python 3.11+** only (no Node.js, no runtime pip packages):
+Requires **Python 3.11+** only (no Node.js required for the data pipeline, no runtime pip packages):
 
 ```powershell
-# 1. Strict schema, calendar-date, URL, TODO(, XSS, and verified-link validation
+# 1. Inspect the human review queue (upcoming deadlines + Top Signals, soonest first)
+python scripts/verify.py --queue
+
+# 2. Verify a record, correct a deadline date, or reject and hide a record
+python scripts/verify.py --id <record-id> --by DF
+python scripts/verify.py --id <deadline-id> --by DF --correct-date YYYY-MM-DD
+python scripts/verify.py --id <record-id> --by DF --reject "<reason>"
+
+# 3. Strict schema, calendar-date, URL, TODO(, XSS, and verified-link validation
 python scripts/validate.py --strict
 
-# 2. Rebuild RSS feeds (all/compute/power/bridge + per-docket), CRLF deadlines.ics, meta.json, and static HTML snapshot
+# 4. Rebuild RSS feeds (all/compute/power/bridge/us/uk/ca/eu/au + per-docket), CRLF deadlines.ics, public scenarios.json, meta.json, and static HTML snapshot
 python scripts/build_feeds.py
 
-# 3. Run unit tests (collectors, Drupal fixture, malformed LLM, outage safety, quarantine, idempotency, ICS)
+# 5. Run unit tests (collectors, verification workflow, hidden-memo exclusion, ICS, outage safety, idempotency)
 python -m unittest discover -s tests -v
 
-# 4. Run workflow simulation test (Day 1, Day 2, quiet day for both PR and auto_commit modes)
+# 6. Run workflow simulation test (Day 1, Day 2, quiet day for both PR and auto_commit modes)
 & "C:\Program Files\Git\bin\bash.exe" tests/sim_workflow.sh
 
-# 5. Preview locally at http://localhost:8000
+# 7. Preview locally at http://localhost:8000
 python -m http.server 8000
 ```
 

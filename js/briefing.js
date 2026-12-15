@@ -131,6 +131,7 @@ function extractSignalStat(ev, linkedDeadline, todayIso) {
 function selectTopSignals(events, deadlines, schema, todayIso) {
   const upcomingByDocket = new Map();
   for (const dl of deadlines || []) {
+    if (dl.reviewStatus === "rejected") continue;
     if (dl.status !== "upcoming" && dl.status !== "extended") continue;
     if (!dl.date || dl.date < todayIso) continue;
     if (!dl.docketId) continue;
@@ -142,7 +143,9 @@ function selectTopSignals(events, deadlines, schema, todayIso) {
 
   const scored = [];
   for (const ev of events || []) {
+    if (ev.reviewStatus === "rejected") continue;
     if (ev.status === "superseded" || ev.status === "retracted") continue;
+    if (ev.demotedFromTopSignals === true) continue;
     if (!isPrimaryDocumentUrl(ev.sourceUrl, schema)) continue;
 
     const age = daysBetweenIso(ev.publishedDate, todayIso);
@@ -160,10 +163,16 @@ function selectTopSignals(events, deadlines, schema, todayIso) {
     if (ev.crossMarket) score += 12;
     score += Math.round((Number(ev.relevanceScore) || 0) / 10);
 
-    scored.push({ ev, linkedDl, score });
+    scored.push({ ev, linkedDl, score, verified: ev.reviewStatus === "verified" });
   }
 
-  scored.sort((a, b) => b.score - a.score || b.ev.publishedDate.localeCompare(a.ev.publishedDate));
+  // P0-2: Prefer human-verified items; fill remaining slots with unverified primary filings
+  scored.sort(
+    (a, b) =>
+      (b.verified ? 1 : 0) - (a.verified ? 1 : 0) ||
+      b.score - a.score ||
+      b.ev.publishedDate.localeCompare(a.ev.publishedDate)
+  );
 
   const picked = [];
   const usedAgencies = new Set();
@@ -282,7 +291,7 @@ export function renderBriefingBand(container, {
   // 1. TOP 3 SIGNALS HERO BAND (collapsible briefing drawer)
   const topSignals = selectTopSignals(events, deadlines, schema, todayIso);
   const upcomingAll = (deadlines || [])
-    .filter((d) => (d.status === "upcoming" || d.status === "extended") && d.date >= todayIso)
+    .filter((d) => d.reviewStatus !== "rejected" && (d.status === "upcoming" || d.status === "extended") && d.date >= todayIso)
     .sort((a, b) => a.date.localeCompare(b.date));
 
   if (!topSignals.length && !upcomingAll.length) return;
@@ -362,7 +371,16 @@ export function renderBriefingBand(container, {
       if (whyText) {
         top.appendChild(el("p", "signal-why", truncateText(whyText, 128)));
       }
-      card.appendChild(top);
+      const revFoot = el("div", "signal-review-row");
+      if (ev.reviewStatus === "verified") {
+        const vLabel = ev.verifiedBy ? `Verified · ${ev.verifiedBy}` : "Verified";
+        revFoot.appendChild(el("span", "badge badge-verified signal-review-badge", vLabel));
+      } else {
+        const uBadge = el("span", "badge badge-ai_generated signal-review-badge", "AI summary · unreviewed");
+        uBadge.title = "Auto-selected from primary filing; summary drafted by AI and awaiting human verification.";
+        revFoot.appendChild(uBadge);
+      }
+      card.append(top, revFoot);
       grid.appendChild(card);
     }
     signalsSec.appendChild(grid);
@@ -414,6 +432,14 @@ export function renderBriefingBand(container, {
       btn.appendChild(el("span", "catalyst-date", `${formatShortDate(dl.date)}${dLeft !== null && dLeft <= 14 ? ` (${dLeft}d)` : ""}`));
       btn.appendChild(el("span", "catalyst-title", truncateText(dl.title, 44)));
       btn.appendChild(el("span", "catalyst-agency", `${dl.agency} · ${dl.deadlineType}`));
+      const isVerifiedDl = dl.reviewStatus === "verified";
+      btn.appendChild(
+        el(
+          "span",
+          isVerifiedDl ? "catalyst-review-marker is-verified" : "catalyst-review-marker is-unreviewed",
+          isVerifiedDl ? `Verified${dl.verifiedBy ? ` · ${dl.verifiedBy}` : ""}` : "Unreviewed"
+        )
+      );
 
       btn.addEventListener("click", () => {
         if (dl.docketId && typeof onSelectDocket === "function") {

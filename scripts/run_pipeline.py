@@ -30,6 +30,7 @@ from scripts.schema_loader import (
     load_schema,
 )
 from scripts.validate import validate_payloads_in_memory, validate_single_deadline, validate_single_event
+from scripts.verify import write_review_queue
 
 DATA_DIR = ROOT_DIR / "data"
 SEEN_RETENTION_DAYS = 365
@@ -305,12 +306,87 @@ def run_pipeline(
                 }
 
     # Deduplicate & handle undated items cleanly (mark seen so rejected.json stays idempotent!)
+    # Also enforce P0-2 pipeline rule: never overwrite verified records; flag date/title changes as pending revisions.
+    existing_pending_revisions: list[dict[str, Any]] = list(state_doc.get("pendingRevisions") or [])
+    pending_rev_keys: set[tuple[str, str, str, str]] = {
+        (
+            str(r.get("recordType") or ""),
+            str(r.get("recordId") or ""),
+            str(r.get("proposedDate") or ""),
+            str(r.get("proposedTitle") or ""),
+        )
+        for r in existing_pending_revisions
+        if r.get("status", "pending") == "pending"
+    }
+    new_pending_revisions: list[dict[str, Any]] = []
+
+    def _record_pending_revision(
+        record_type: str,
+        rec: dict[str, Any],
+        proposed_date: str | None,
+        proposed_title: str | None,
+        source_url: str,
+    ) -> bool:
+        cur_date = str(rec.get("date") if record_type == "deadline" else rec.get("publishedDate") or "")
+        cur_title = str(rec.get("title") or "")
+        prop_d = str(proposed_date or cur_date)
+        prop_t = str(proposed_title or cur_title).strip()
+        if prop_d == cur_date and prop_t == cur_title.strip():
+            return False
+        rev_key = (record_type, str(rec.get("id") or ""), prop_d, prop_t)
+        if rev_key in pending_rev_keys:
+            return False
+        pending_rev_keys.add(rev_key)
+        entry = {
+            "recordType": record_type,
+            "recordId": rec.get("id"),
+            "agency": rec.get("agency", ""),
+            "currentDate": cur_date,
+            "proposedDate": prop_d,
+            "currentTitle": cur_title,
+            "proposedTitle": prop_t,
+            "sourceUrl": source_url,
+            "detectedAt": now_iso,
+            "status": "pending",
+        }
+        existing_pending_revisions.append(entry)
+        new_pending_revisions.append(entry)
+        return True
+
+    verified_events = [e for e in events_doc["events"] if e.get("reviewStatus") == "verified"]
+    verified_deadlines = [d for d in deadlines_doc["deadlines"] if d.get("reviewStatus") == "verified"]
+
     fresh_candidates: list[RawCandidate] = []
     batch_urls: set[str] = set()
     batch_hashes: set[str] = set()
     quarantined: list[dict[str, Any]] = []
 
     for cand in raw_candidates:
+        # Check whether this candidate matches an already-verified event or deadline and reports a changed date/title
+        matched_verified = False
+        for vev in verified_events:
+            same_url = bool(cand.url and cand.url == vev.get("sourceUrl"))
+            same_doc = bool(cand.document_id and cand.document_id == vev.get("documentId"))
+            if same_url or same_doc:
+                matched_verified = True
+                prop_d = cand.published_date or vev.get("publishedDate")
+                prop_t = cand.title.strip() if cand.title else vev.get("title")
+                _record_pending_revision("event", vev, prop_d, prop_t, cand.url)
+        for vdl in verified_deadlines:
+            same_url = bool(cand.url and cand.url == vdl.get("sourceUrl"))
+            same_doc = bool(cand.document_id and cand.document_id == vdl.get("documentId"))
+            if same_url or same_doc:
+                matched_verified = True
+                if cand.comment_deadline and cand.comment_deadline != vdl.get("date"):
+                    _record_pending_revision("deadline", vdl, cand.comment_deadline, vdl.get("title"), cand.url)
+                elif cand.title and cand.title.strip() != str(vdl.get("title") or "").strip() and cand.comment_deadline:
+                    _record_pending_revision("deadline", vdl, cand.comment_deadline, cand.title.strip(), cand.url)
+
+        if matched_verified:
+            # Never overwrite or duplicate an already-verified record
+            seen_urls[cand.url] = today_iso
+            continue
+
         chash = cand.content_hash()
         if (
             cand.url in seen_urls
@@ -400,6 +476,19 @@ def run_pipeline(
                 existing_is_primary = is_primary_domain(existing_ev.get("sourceUrl", ""), schema)
 
                 if same_doc or (cand.is_secondary_news and near_window) or (cand_is_primary and not existing_is_primary and near_window):
+                    if existing_ev.get("reviewStatus") == "verified":
+                        # P0-2: Never overwrite a verified record's date/title/reviewStatus; flag changes as pending revision
+                        if cand_is_primary and (
+                            cand.published_date != existing_ev.get("publishedDate")
+                            or cand.title.strip() != str(existing_ev.get("title") or "").strip()
+                        ):
+                            _record_pending_revision("event", existing_ev, cand.published_date, cand.title.strip(), cand.url)
+                        src_list = existing_ev.setdefault("sources", [])
+                        if not any(s.get("url") == cand.url for s in src_list):
+                            src_list.append({"url": cand.url, "label": cand.source_name, "documentId": cand.document_id})
+                            merged_sources_count += 1
+                        merged = True
+                        break
                     src_list = existing_ev.setdefault("sources", [])
                     if cand_is_primary and not existing_is_primary:
                         # Promote primary source over secondary news!
@@ -460,7 +549,7 @@ def run_pipeline(
                 "documentId": cand.document_id,
                 "evidenceDepth": cand.evidence_depth,
                 "sources": [{"url": cand.url, "label": cand.source_name, "documentId": cand.document_id}],
-                "reviewStatus": "needs_review" if cand.is_secondary_news else analysis["reviewStatus"],
+                "reviewStatus": "needs_review",
                 "verifiedBy": None,
                 "verifiedAt": None,
                 "relevanceScore": analysis["relevanceScore"],
@@ -540,6 +629,21 @@ def run_pipeline(
                 discarded_deadlines.append({"url": cand.url, "date": dl["date"], "title": dl["title"]})
 
         for dl in candidate_deadlines:
+            # P0-2: Check if a verified deadline already exists for this docket + deadlineType (or sourceUrl + deadlineType)
+            verified_conflict = False
+            for vdl in verified_deadlines:
+                same_scope = (
+                    (matched_docket and vdl.get("docketId") == matched_docket)
+                    or (cand.url and vdl.get("sourceUrl") == cand.url)
+                )
+                if same_scope and vdl.get("deadlineType") == dl["deadlineType"]:
+                    if dl["date"] != vdl.get("date"):
+                        _record_pending_revision("deadline", vdl, dl["date"], dl["title"], cand.url)
+                    verified_conflict = True
+                    break
+            if verified_conflict:
+                continue
+
             dedup_key = (matched_docket or cand.url, dl["date"], dl["deadlineType"])
             if dedup_key in existing_dl_keys:
                 continue
@@ -558,7 +662,7 @@ def run_pipeline(
                 "agency": analysis["agency"],
                 "sector": analysis["sector"],
                 "status": "upcoming" if dl["date"] >= today_iso else "passed",
-                "reviewStatus": "needs_review" if cand.is_secondary_news else "ai_generated",
+                "reviewStatus": "needs_review",
                 "verifiedBy": None,
                 "verifiedAt": None,
                 "notes": dl.get("notes", ""),
@@ -600,6 +704,7 @@ def run_pipeline(
         "addedEvents": added_events,
         "addedDeadlines": added_deadlines,
         "docketStatusFlags": docket_status_flags,
+        "pendingRevisions": new_pending_revisions,
         "mergedSourcesCount": merged_sources_count,
         "quarantined": quarantined,
         "discardedDeadlines": discarded_deadlines,
@@ -632,6 +737,7 @@ def run_pipeline(
         state_doc["seenUrls"] = seen_urls
         state_doc["seenHashes"] = seen_hashes
         state_doc["collectorHealth"] = collector_health
+        state_doc["pendingRevisions"] = existing_pending_revisions
 
         status_doc = {
             "schemaVersion": "2.0",
@@ -669,6 +775,9 @@ def run_pipeline(
             target_feeds = ROOT_DIR / "feeds" if data_dir.resolve() == DATA_DIR.resolve() else data_dir / "feeds"
             target_index = ROOT_DIR / "index.html" if data_dir.resolve() == DATA_DIR.resolve() else data_dir / "index.html"
             build_feeds(data_dir=data_dir, feeds_dir=target_feeds, index_path=target_index)
+
+        # P0-2: Always write REVIEW_QUEUE.md on every pipeline run so it is visible in the PR
+        write_review_queue(data_dir=data_dir, today_iso=today_iso)
 
     return summary
 

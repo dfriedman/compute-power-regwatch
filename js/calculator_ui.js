@@ -85,12 +85,17 @@ export function renderStressTesterView(docketsById, opts = {}) {
   // Header & Actions (crisp 1-line intro)
   const headRow = el("div", "calc-head-row");
   const headText = el("div");
-  headText.appendChild(el("h2", "section-heading", "Tariff Liability & Neocloud Hedge Stress-Tester"));
+  const isHedgeRoute = activeSubTab === "hedge";
+  headText.appendChild(
+    el("h2", "section-heading", isHedgeRoute ? "GPU Hedge & DSCR Simulator (Direct Route)" : "Collateral Calculator")
+  );
   headText.appendChild(
     el(
       "p",
       "matrix-intro",
-      "Pick a quick question below or adjust load, grid, and credit profile to quantify primary-PDF collateral, take-or-pay floors, and NYMEX 730 GPU-hr futures stress."
+      isHedgeRoute
+        ? "Direct-link sensitivity model comparing utility tariff collateral against hypothetical NYMEX 730 GPU-hr futures stress. Model output only; not investment, trading or hedging advice."
+        : "Pick a scenario below or adjust load, grid, and credit profile to quantify primary-PDF utility collateral, MAC triggers, and take-or-pay floors across 6 jurisdictions."
     )
   );
 
@@ -125,8 +130,34 @@ export function renderStressTesterView(docketsById, opts = {}) {
   headRow.append(headText, headActions);
   section.appendChild(headRow);
 
-  // 4 One-Click Executive Question Presets (10-second answer first)
-  const EXEC_PRESETS = [
+  // One-Click Executive Question Presets (only collateral presets on default Collateral Calculator; hedge presets only when accessed directly on &sub=hedge)
+  const TARIFF_EXEC_PRESETS = [
+    {
+      id: "va_non_ig",
+      kicker: "Credit-Gate Cliff",
+      question: "What does a 100 MW non-IG neocloud post in Virginia?",
+      metric: "$157.9M collateral · +$110.5M MAC call · $577.9M floor",
+      subTab: "tariff",
+      patch: { jurisdiction: "va_dominion", mw: 100, creditProfile: "non_ig", ohioAffiliatedSites: 1 },
+    },
+    {
+      id: "oh_stack",
+      kicker: "Affiliated Stacking",
+      question: "Does splitting 100 MW across 2 Ohio sites dodge DCT?",
+      metric: "+10.0 MW stacked floor penalty · $375.8M min",
+      subTab: "tariff",
+      patch: { jurisdiction: "oh_aep", mw: 100, creditProfile: "non_ig", ohioAffiliatedSites: 2 },
+    },
+    {
+      id: "six_grid",
+      kicker: "6-Grid Benchmark",
+      question: "Where is 100 MW cheapest vs. most punitive across 6 grids?",
+      metric: "$0–$157.9M collateral · $0–$854.1M floors",
+      subTab: "tariff",
+      patch: { jurisdiction: "wi_we", mw: 100, creditProfile: "non_ig", ohioAffiliatedSites: 1 },
+    },
+  ];
+  const HEDGE_EXEC_PRESETS = [
     {
       id: "va_mac",
       kicker: "Downgrade Shock",
@@ -143,23 +174,9 @@ export function renderStressTesterView(docketsById, opts = {}) {
       subTab: "hedge",
       patch: { jurisdiction: "oh_aep", mw: 100, creditProfile: "non_ig", shockPreset: "curtailment_rally", hedgeRatioPct: 100 },
     },
-    {
-      id: "oh_stack",
-      kicker: "Affiliated Stacking",
-      question: "Does splitting 100 MW across 2 Ohio sites dodge DCT?",
-      metric: "+10.0 MW stacked floor penalty · $375.8M min",
-      subTab: "tariff",
-      patch: { jurisdiction: "oh_aep", mw: 100, creditProfile: "non_ig", ohioAffiliatedSites: 2 },
-    },
-    {
-      id: "six_grid",
-      kicker: "6-Grid Benchmark",
-      question: "Where is 100 MW cheapest vs. most punitive across 6 grids?",
-      metric: "$0–$157.9M collateral · $0–$854.1M floors",
-      subTab: "tariff",
-      patch: { jurisdiction: "va_dominion", mw: 100, creditProfile: "non_ig", ohioAffiliatedSites: 1 },
-    },
+    ...TARIFF_EXEC_PRESETS.slice(1),
   ];
+  const EXEC_PRESETS = isHedgeRoute ? HEDGE_EXEC_PRESETS : TARIFF_EXEC_PRESETS;
   const presetStrip = el("div", "calc-exec-presets");
   presetStrip.id = "calc-exec-presets";
   const presetBtns = [];

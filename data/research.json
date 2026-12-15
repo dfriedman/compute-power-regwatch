@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-12-14",
-  "description": "Original quantitative research memos grounded in Compute & Power RegWatch's primary regulatory filings, SEC EDGAR AI credit tape, and tariff/hedge simulators. Every memo pairs an interactive RegWatch scenario with a reproducible Python (pandas/matplotlib) Jupyter notebook.",
+  "updatedAt": "2026-12-15",
+  "description": "Model-generated scenario analysis grounded in Compute & Power RegWatch's tracked regulatory filings, SEC EDGAR AI credit tape, and collateral calculator. Scenarios are model output built from tracked filings and are not investment, trading or hedging advice.",
   "memos": [
     {
       "id": "memo-01-hidden-debt-utility-tariffs",
-      "number": "Research Note 01",
+      "number": "Scenario 01",
+      "authorship": "model",
+      "visibility": "public",
+      "status": "draft",
       "publishedDate": "2026-12-14",
       "category": "AI Credit & Project Finance",
       "regions": ["US", "UK"],
@@ -89,7 +92,10 @@
     },
     {
       "id": "memo-02-gpu-futures-curtailment-hedging",
-      "number": "Research Note 02",
+      "number": "Scenario 02",
+      "authorship": "model",
+      "visibility": "hidden",
+      "status": "draft",
       "publishedDate": "2026-12-14",
       "category": "Compute Derivatives & Risk",
       "regions": ["US"],
@@ -173,7 +179,10 @@
     },
     {
       "id": "memo-03-bis-remote-access-offshore-gpu",
-      "number": "Research Note 03",
+      "number": "Scenario 03",
+      "authorship": "model",
+      "visibility": "hidden",
+      "status": "draft",
       "publishedDate": "2026-12-14",
       "category": "Semiconductor Policy & Siting",
       "regions": ["US", "UK", "CA", "EU", "AU"],
