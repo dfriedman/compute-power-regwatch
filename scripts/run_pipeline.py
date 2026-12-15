@@ -262,6 +262,8 @@ def run_pipeline(
                     "lastError": "",
                     "consecutiveFailures": 0,
                     "itemsLastRun": 0,
+                    "consecutiveZeroRuns": int(prev.get("consecutiveZeroRuns", 0)),
+                    "lastNonZeroRun": prev.get("lastNonZeroRun"),
                 }
                 continue
             enabled_count += 1
@@ -276,14 +278,19 @@ def run_pipeline(
                         "lastError": "; ".join(query_errs)[:220],
                         "consecutiveFailures": int(prev.get("consecutiveFailures", 0)) + 1,
                         "itemsLastRun": 0,
+                        "consecutiveZeroRuns": int(prev.get("consecutiveZeroRuns", 0)) + 1,
+                        "lastNonZeroRun": prev.get("lastNonZeroRun"),
                     }
                 else:
+                    n_items = len(items)
                     collector_health[cid] = {
                         "status": "partial" if query_errs else "ok",
                         "lastSuccess": now_iso,
                         "lastError": "; ".join(query_errs)[:220] if query_errs else "",
                         "consecutiveFailures": 0,
-                        "itemsLastRun": len(items),
+                        "itemsLastRun": n_items,
+                        "consecutiveZeroRuns": 0 if n_items > 0 else int(prev.get("consecutiveZeroRuns", 0)) + 1,
+                        "lastNonZeroRun": now_iso if n_items > 0 else prev.get("lastNonZeroRun"),
                     }
             except CollectorSkipped as skip_exc:
                 collector_health[cid] = {
@@ -292,6 +299,8 @@ def run_pipeline(
                     "lastError": "",
                     "consecutiveFailures": 0,
                     "itemsLastRun": 0,
+                    "consecutiveZeroRuns": int(prev.get("consecutiveZeroRuns", 0)),
+                    "lastNonZeroRun": prev.get("lastNonZeroRun"),
                 }
             except Exception as exc:
                 failed_count += 1
@@ -303,6 +312,8 @@ def run_pipeline(
                     "lastError": err_str,
                     "consecutiveFailures": int(prev.get("consecutiveFailures", 0)) + 1,
                     "itemsLastRun": 0,
+                    "consecutiveZeroRuns": int(prev.get("consecutiveZeroRuns", 0)) + 1,
+                    "lastNonZeroRun": prev.get("lastNonZeroRun"),
                 }
 
     # Deduplicate & handle undated items cleanly (mark seen so rejected.json stays idempotent!)

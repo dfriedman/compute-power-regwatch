@@ -27,6 +27,8 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from scripts.check_links import run_link_check
+from scripts.health_check import run_health_check
 from scripts.validate import validate_data_dir
 from scripts.verify import build_review_queue, verify_record
 
@@ -71,6 +73,8 @@ def build_console_state(data_dir: Path = DATA_DIR, repo_root: Path = ROOT_DIR) -
         if rc == 0 and out:
             git_changes = [ln for ln in out.splitlines() if ln.strip()]
 
+    health = run_health_check(data_dir=data_dir, repo_root=repo_root)
+
     return {
         "today": today,
         "stats": stats,
@@ -78,6 +82,7 @@ def build_console_state(data_dir: Path = DATA_DIR, repo_root: Path = ROOT_DIR) -
         "events": events,
         "deadlines": deadlines,
         "gitChanges": git_changes,
+        "health": health,
     }
 
 
@@ -382,6 +387,103 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
       text-align: center;
       color: var(--muted);
     }}
+    .health-toolbar {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.75rem 1rem;
+    }}
+    .health-grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.7rem;
+    }}
+    .health-dim-card {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ok);
+      border-radius: var(--radius);
+      padding: 0.75rem 0.9rem;
+    }}
+    .health-dim-card.st-warn {{ border-left-color: #d97706; }}
+    .health-dim-card.st-critical {{ border-left-color: var(--danger); }}
+    .health-dim-head {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.3rem;
+    }}
+    .health-dim-title {{
+      font-weight: 700;
+      font-size: 0.88rem;
+    }}
+    .health-dim-summary {{
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 0;
+    }}
+    .health-section-title {{
+      margin: 0.5rem 0 0.15rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }}
+    .finding-card {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.75rem 0.95rem;
+    }}
+    .finding-card.sev-critical {{ border-left-color: var(--danger); }}
+    .finding-card.sev-warn {{ border-left-color: #d97706; }}
+    .finding-card.sev-info {{ border-left-color: var(--accent); }}
+    .finding-title {{
+      margin: 0.3rem 0 0.25rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }}
+    .finding-detail {{
+      margin: 0 0 0.3rem;
+      font-size: 0.82rem;
+      color: var(--text);
+    }}
+    .finding-rec {{
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }}
+    .health-table-wrap {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }}
+    .health-table {{
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }}
+    .health-table th, .health-table td {{
+      text-align: left;
+      padding: 0.48rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }}
+    .health-table th {{
+      background: var(--surface-alt);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }}
+    .health-table tr:last-child td {{ border-bottom: none; }}
+    .err-cell {{ color: var(--danger); max-width: 280px; word-break: break-word; }}
   </style>
 </head>
 <body>
@@ -422,6 +524,7 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
     let appState = null;
     let activeTab = "queue";
     let searchQuery = "";
+    let liveLinkReport = null;
 
     const byInput = document.getElementById("reviewer-by");
     byInput.value = DEFAULT_BY;
@@ -499,6 +602,27 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
       }}
       qCard.appendChild(qPills);
       host.appendChild(qCard);
+
+      const h = appState.health;
+      if (h) {{
+        const hCard = el("div", "stat-card");
+        hCard.appendChild(el("div", "stat-kicker", "System Health"));
+        const hPills = el("div", "stat-pills");
+        const ovCls = h.overallStatus === "critical" ? "pill pill-danger" : h.overallStatus === "warn" ? "pill pill-high" : "pill pill-ok";
+        const ovLbl = h.overallStatus === "critical" ? "ACTION NEEDED" : h.overallStatus === "warn" ? "WATCH" : "HEALTHY";
+        hPills.appendChild(el("span", ovCls, ovLbl));
+        if (h.counts.critical > 0) hPills.appendChild(el("span", "pill pill-danger", "Critical: " + h.counts.critical));
+        if (h.counts.warn > 0) hPills.appendChild(el("span", "pill pill-high", "Warnings: " + h.counts.warn));
+        const openH = el("button", "btn btn-sm", "Inspect →");
+        openH.type = "button";
+        openH.addEventListener("click", () => {{
+          activeTab = "health";
+          render();
+        }});
+        hPills.appendChild(openH);
+        hCard.appendChild(hPills);
+        host.appendChild(hCard);
+      }}
     }}
 
     function renderTabs() {{
@@ -510,12 +634,15 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
         ...appState.events.filter((e) => e.reviewStatus === "verified" || e.reviewStatus === "rejected"),
         ...appState.deadlines.filter((d) => d.reviewStatus === "verified" || d.reviewStatus === "rejected"),
       ];
+      const h = appState.health || {{ counts: {{ critical: 0, warn: 0 }} }};
+      const healthIssues = (h.counts.critical || 0) + (h.counts.warn || 0);
 
       const defs = [
         ["queue", "Priority Queue (" + appState.queue.length + ")"],
         ["events", "Unreviewed Events (" + unrevEvents.length + ")"],
         ["deadlines", "Unreviewed Deadlines (" + unrevDeadlines.length + ")"],
         ["done", "Verified & Rejected (" + reviewed.length + ")"],
+        ["health", "System Health" + (healthIssues > 0 ? " (" + healthIssues + ")" : " ✓")],
       ];
       for (const [id, label] of defs) {{
         const btn = el("button", "tab-btn" + (activeTab === id ? " active" : ""), label);
@@ -660,9 +787,184 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
       return card;
     }}
 
+    function renderHealthTab(host) {{
+      const h = appState.health;
+      if (!h) {{
+        host.appendChild(el("div", "empty", "Health diagnostics unavailable."));
+        return;
+      }}
+
+      const bar = el("div", "health-toolbar");
+      const left = el("div", "badge-row");
+      const ovCls = h.overallStatus === "critical" ? "pill pill-danger" : h.overallStatus === "warn" ? "pill pill-high" : "pill pill-ok";
+      left.appendChild(el("span", ovCls, "OVERALL: " + h.overallStatus.toUpperCase()));
+      left.appendChild(el("span", "mono", "Checked " + h.generatedAt));
+      bar.appendChild(left);
+
+      const right = el("div", "action-group");
+      const refreshBtn = el("button", "btn btn-sm", "↻ Re-run Diagnostics");
+      refreshBtn.type = "button";
+      refreshBtn.addEventListener("click", async () => {{
+        refreshBtn.disabled = true;
+        try {{
+          await refresh();
+          showToast("System health diagnostics refreshed.");
+        }} catch (err) {{
+          showToast(err.message, true);
+        }} finally {{
+          refreshBtn.disabled = false;
+        }}
+      }});
+      const linkBtn = el("button", "btn btn-primary btn-sm", "Run Live Link Check (~15s)");
+      linkBtn.type = "button";
+      linkBtn.addEventListener("click", async () => {{
+        linkBtn.disabled = true;
+        linkBtn.textContent = "Checking external URLs…";
+        try {{
+          const res = await apiPost("/api/health/links", {{}});
+          appState.health = res.health;
+          liveLinkReport = res.linkReport;
+          showToast(
+            "Link check complete: " + res.linkReport.okCount + " OK, " +
+            res.linkReport.warnCount + " WAF/timeout, " + res.linkReport.brokenCount + " broken."
+          );
+          render();
+        }} catch (err) {{
+          showToast("Link check failed: " + err.message, true);
+          linkBtn.disabled = false;
+          linkBtn.textContent = "Run Live Link Check (~15s)";
+        }}
+      }});
+      right.append(refreshBtn, linkBtn);
+      bar.appendChild(right);
+      host.appendChild(bar);
+
+      // Dimension scorecard grid
+      const grid = el("div", "health-grid");
+      for (const dim of h.dimensions || []) {{
+        const dc = el("div", "health-dim-card st-" + dim.status);
+        const head = el("div", "health-dim-head");
+        head.appendChild(el("span", "health-dim-title", dim.title));
+        const pCls = dim.status === "critical" ? "pill pill-danger" : dim.status === "warn" ? "pill pill-high" : "pill pill-ok";
+        head.appendChild(el("span", pCls, dim.status.toUpperCase()));
+        dc.appendChild(head);
+        dc.appendChild(el("p", "health-dim-summary", dim.summary));
+        grid.appendChild(dc);
+      }}
+      host.appendChild(grid);
+
+      // Findings list
+      const allFindings = (h.findings || []).filter((f) => {{
+        if (!searchQuery) return true;
+        const hay = [f.code, f.dimension, f.title, f.detail, f.recommendation, ...(f.ids || [])]
+          .filter(Boolean).join(" ").toLowerCase();
+        return hay.includes(searchQuery);
+      }});
+      host.appendChild(el("h3", "health-section-title", "Diagnostic Findings (" + allFindings.length + ")"));
+      if (!allFindings.length) {{
+        host.appendChild(el("div", "empty", "No diagnostic warnings or alerts match this filter."));
+      }} else {{
+        for (const f of allFindings) {{
+          const fc = el("article", "finding-card sev-" + f.severity);
+          const badges = el("div", "badge-row");
+          const sCls = f.severity === "critical" ? "pill pill-danger" : f.severity === "warn" ? "pill pill-high" : "pill pill-accent";
+          badges.appendChild(el("span", sCls, f.severity.toUpperCase()));
+          badges.appendChild(el("span", "pill", f.dimension));
+          badges.appendChild(el("span", "mono", f.code));
+          if (f.actionableAlert) badges.appendChild(el("span", "pill pill-danger", "CI ALERT"));
+          fc.appendChild(badges);
+          fc.appendChild(el("h4", "finding-title", f.title));
+          fc.appendChild(el("p", "finding-detail", f.detail));
+          if (f.recommendation) {{
+            fc.appendChild(el("p", "finding-rec", "Next step: " + f.recommendation));
+          }}
+          host.appendChild(fc);
+        }}
+      }}
+
+      // Optional live link check broken/warn detail
+      if (liveLinkReport && ((liveLinkReport.broken || []).length || (liveLinkReport.warn || []).length)) {{
+        host.appendChild(
+          el("h3", "health-section-title",
+            "Live Link Check Details (" + liveLinkReport.brokenCount + " broken · " + liveLinkReport.warnCount + " WAF/timeout)")
+        );
+        const lWrap = el("div", "health-table-wrap");
+        const lTbl = el("table", "health-table");
+        const lHead = el("thead");
+        const lHr = el("tr");
+        for (const col of ["Category", "Status", "URL", "Referenced By"]) lHr.appendChild(el("th", "", col));
+        lHead.appendChild(lHr);
+        lTbl.appendChild(lHead);
+        const lBody = el("tbody");
+        for (const row of [...(liveLinkReport.broken || []), ...(liveLinkReport.warn || [])]) {{
+          const tr = el("tr");
+          tr.appendChild(el("td", "", row.category.toUpperCase()));
+          tr.appendChild(el("td", "", row.status));
+          const uTd = el("td");
+          const a = el("a", "", row.url);
+          a.href = row.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          uTd.appendChild(a);
+          tr.appendChild(uTd);
+          tr.appendChild(el("td", "mono", (row.refs || []).slice(0, 3).join(", ")));
+          lBody.appendChild(tr);
+        }}
+        lTbl.appendChild(lBody);
+        lWrap.appendChild(lTbl);
+        host.appendChild(lWrap);
+      }}
+
+      // Collector health matrix
+      const collectors = (h.collectors || []).filter((c) => {{
+        if (!searchQuery) return true;
+        const hay = [c.id, c.agency, c.status, c.lastError].filter(Boolean).join(" ").toLowerCase();
+        return hay.includes(searchQuery);
+      }});
+      host.appendChild(el("h3", "health-section-title", "Collector Telemetry (" + collectors.length + ")"));
+      const wrap = el("div", "health-table-wrap");
+      const tbl = el("table", "health-table");
+      const thead = el("thead");
+      const hr = el("tr");
+      for (const col of ["Collector", "Agency", "Status", "Items", "Fail Streak", "Zero Streak", "Last Success", "Last Error"]) {{
+        hr.appendChild(el("th", "", col));
+      }}
+      thead.appendChild(hr);
+      tbl.appendChild(thead);
+      const tbody = el("tbody");
+      for (const c of collectors) {{
+        const tr = el("tr");
+        tr.appendChild(el("td", "mono", c.id));
+        tr.appendChild(el("td", "", c.agency || "—"));
+        const stTd = el("td");
+        const stCls = (c.status === "ok" || c.status === "partial")
+          ? "pill pill-ok"
+          : (c.status === "error" || c.status === "empty_parse")
+          ? "pill pill-danger"
+          : c.status === "awaiting_first_run"
+          ? "pill pill-accent"
+          : "pill";
+        stTd.appendChild(el("span", stCls, c.status));
+        tr.appendChild(stTd);
+        tr.appendChild(el("td", "", String(c.itemsLastRun)));
+        tr.appendChild(el("td", "", String(c.consecutiveFailures)));
+        tr.appendChild(el("td", "", String(c.consecutiveZeroRuns)));
+        tr.appendChild(el("td", "mono", c.lastSuccess ? c.lastSuccess.slice(0, 16).replace("T", " ") + "Z" : "—"));
+        tr.appendChild(el("td", c.lastError ? "err-cell" : "mono", c.lastError || "—"));
+        tbody.appendChild(tr);
+      }}
+      tbl.appendChild(tbody);
+      wrap.appendChild(tbl);
+      host.appendChild(wrap);
+    }}
+
     function renderList() {{
       const host = document.getElementById("cards");
       host.replaceChildren();
+      if (activeTab === "health") {{
+        renderHealthTab(host);
+        return;
+      }}
       let rows = [];
       if (activeTab === "queue") {{
         rows = appState.queue.map((q) => ({{ item: q, kind: q.recordType }}));
@@ -794,6 +1096,12 @@ class ReviewRequestHandler(SimpleHTTPRequestHandler):
             except Exception as exc:
                 self._send_json({"error": str(exc)}, status=HTTPStatus.INTERNAL_SERVER_ERROR)
             return
+        if parsed.path == "/api/health":
+            try:
+                self._send_json(run_health_check(data_dir=self.data_dir, repo_root=self.repo_root))
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, status=HTTPStatus.INTERNAL_SERVER_ERROR)
+            return
         super().do_GET()
 
     def do_POST(self) -> None:
@@ -825,6 +1133,15 @@ class ReviewRequestHandler(SimpleHTTPRequestHandler):
                 self._send_json({"ok": True, "result": res})
             except (ValueError, KeyError) as exc:
                 self._send_json({"error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, status=HTTPStatus.INTERNAL_SERVER_ERROR)
+            return
+
+        if parsed.path == "/api/health/links":
+            try:
+                link_rep = run_link_check(data_dir=self.data_dir)
+                health = run_health_check(data_dir=self.data_dir, repo_root=self.repo_root, link_report=link_rep)
+                self._send_json({"ok": True, "linkReport": link_rep, "health": health})
             except Exception as exc:
                 self._send_json({"error": str(exc)}, status=HTTPStatus.INTERNAL_SERVER_ERROR)
             return

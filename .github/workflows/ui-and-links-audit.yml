@@ -22,12 +22,13 @@ on:
       - "scripts/check_links.py"
       - ".github/workflows/ui-and-links-audit.yml"
   schedule:
-    # Weekly source link health audit every Monday at 13:00 UTC
+    # Weekly source link & system health audit every Monday at 13:00 UTC
     - cron: "0 13 * * 1"
   workflow_dispatch:
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
   ui-and-a11y:
@@ -67,7 +68,7 @@ jobs:
           NODE_PATH=/tmp/ui-audit/node_modules SITE_URL=http://127.0.0.1:8765/ node tests/ui_audit.cjs
 
   link-check:
-    name: External Source Link Health Check
+    name: External Source Link & System Health Audit
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
@@ -80,4 +81,43 @@ jobs:
           python-version: "3.11"
 
       - name: Check external primary source URLs in data/*.json
-        run: python scripts/check_links.py
+        id: link_audit
+        continue-on-error: true
+        run: python scripts/check_links.py --json-out /tmp/link-report.json
+
+      - name: Run unified system health diagnostics
+        id: health_audit
+        continue-on-error: true
+        run: |
+          python scripts/health_check.py \
+            --link-report /tmp/link-report.json \
+            --markdown-out /tmp/health-report.md \
+            --alert-out /tmp/health-alert.json \
+            --append-step-summary \
+            --fail-on-critical
+
+      - name: Open or update weekly health alert issue when actionable issues exist
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f /tmp/health-alert.json ]; then
+            echo "No actionable health alerts to open an issue for."
+            exit 0
+          fi
+          gh label create health-alert --color D97706 --description "Weekly RegWatch system health or broken link alert" --force
+          EXISTING_ISSUE=$(gh issue list --label health-alert --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING_ISSUE" ]; then
+            gh issue comment "$EXISTING_ISSUE" --body-file /tmp/health-report.md
+          else
+            gh issue create \
+              --title "Health alert: RegWatch weekly diagnostic ($(date -u +%Y-%m-%d))" \
+              --label health-alert \
+              --body-file /tmp/health-report.md
+          fi
+
+      - name: Fail job if broken links or critical health findings exist
+        if: steps.link_audit.outcome == 'failure' || steps.health_audit.outcome == 'failure'
+        run: |
+          echo "::error::Weekly link or system health audit detected critical issues or broken links."
+          exit 1

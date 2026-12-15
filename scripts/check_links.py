@@ -148,12 +148,43 @@ def write_step_summary(results: list[dict[str, Any]]) -> None:
         fh.write("\n".join(lines) + "\n")
 
 
+def run_link_check(
+    data_dir: Path = DATA_DIR,
+    timeout: float = 15.0,
+    workers: int = 6,
+) -> dict[str, Any]:
+    """Run HTTPS checks across all unique external source URLs in data/*.json and return structured summary."""
+    url_map = collect_urls(data_dir)
+    results: list[dict[str, Any]] = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = {pool.submit(check_one_url, u, timeout): u for u in sorted(url_map)}
+        for fut in concurrent.futures.as_completed(futures):
+            u = futures[fut]
+            cat, status, detail = fut.result()
+            results.append({"url": u, "category": cat, "status": status, "detail": detail, "refs": url_map[u]})
+
+    results.sort(key=lambda r: ({"broken": 0, "warn": 1, "ok": 2}[r["category"]], r["url"]))
+    broken = [r for r in results if r["category"] == "broken"]
+    warn = [r for r in results if r["category"] == "warn"]
+    ok = [r for r in results if r["category"] == "ok"]
+    return {
+        "totalChecked": len(results),
+        "okCount": len(ok),
+        "warnCount": len(warn),
+        "brokenCount": len(broken),
+        "broken": broken,
+        "warn": warn,
+        "results": results,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Check external source links in data/*.json")
     parser.add_argument("--data-dir", type=Path, default=DATA_DIR)
     parser.add_argument("--dry-run", action="store_true", help="List extracted URLs without making HTTP requests")
     parser.add_argument("--timeout", type=float, default=15.0)
     parser.add_argument("--workers", type=int, default=6)
+    parser.add_argument("--json-out", type=Path, default=None, help="Write structured JSON link check report")
     args = parser.parse_args()
 
     url_map = collect_urls(args.data_dir)
@@ -163,22 +194,19 @@ def main() -> int:
             print(f"  {u}  ({', '.join(url_map[u][:3])})")
         return 0
 
-    results: list[dict[str, Any]] = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
-        futures = {pool.submit(check_one_url, u, args.timeout): u for u in sorted(url_map)}
-        for fut in concurrent.futures.as_completed(futures):
-            u = futures[fut]
-            cat, status, detail = fut.result()
-            results.append({"url": u, "category": cat, "status": status, "detail": detail, "refs": url_map[u]})
-
-    results.sort(key=lambda r: ({"broken": 0, "warn": 1, "ok": 2}[r["category"]], r["url"]))
+    report = run_link_check(data_dir=args.data_dir, timeout=args.timeout, workers=args.workers)
+    results = report["results"]
     write_step_summary(results)
 
-    broken = [r for r in results if r["category"] == "broken"]
-    warn = [r for r in results if r["category"] == "warn"]
-    ok = [r for r in results if r["category"] == "ok"]
+    if args.json_out:
+        args.json_out.parent.mkdir(parents=True, exist_ok=True)
+        args.json_out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    print(f"Link check summary: {len(ok)} OK, {len(warn)} warnings (WAF/timeout), {len(broken)} broken.")
+    broken = report["broken"]
+    warn = report["warn"]
+    ok_count = report["okCount"]
+
+    print(f"Link check summary: {ok_count} OK, {len(warn)} warnings (WAF/timeout), {len(broken)} broken.")
     for r in warn:
         print(f"  WARN   [{r['status']}] {r['url']} ({', '.join(r['refs'][:2])})")
     for r in broken:

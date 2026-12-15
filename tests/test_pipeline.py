@@ -1668,6 +1668,23 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
                 st = json.loads(opener.open(f"{base}/api/state", timeout=5).read().decode("utf-8"))
                 self.assertGreater(len(st["queue"]), 0)
                 self.assertIn("events", st["stats"])
+                self.assertIn("health", st)
+                self.assertGreaterEqual(len(st["health"]["dimensions"]), 5)
+
+                health_api = json.loads(opener.open(f"{base}/api/health", timeout=5).read().decode("utf-8"))
+                self.assertIn(health_api["overallStatus"], ("ok", "warn", "critical"))
+                self.assertGreater(len(health_api["collectors"]), 10)
+
+                # Missing CSRF token on /api/health/links must also be rejected with 403
+                bad_links_req = urllib.request.Request(
+                    f"{base}/api/health/links",
+                    data=b"{}",
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with self.assertRaises(urllib.error.HTTPError) as links_ctx:
+                    opener.open(bad_links_req, timeout=5)
+                self.assertEqual(links_ctx.exception.code, 403)
 
                 # Missing CSRF token must be rejected with 403
                 bad_req = urllib.request.Request(
@@ -1756,6 +1773,67 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         ics_txt = build_ics_calendar("BPA & SPP TZ Test", dls, "2026-12-15T21:00:00Z").decode("utf-8")
         self.assertIn("DTSTART:20261216T170000Z", ics_txt)
         self.assertIn("DTSTART:20261221T220000Z", ics_txt)
+
+    def test_health_check_detects_entropy_signals_and_renders_markdown(self) -> None:
+        import shutil
+        from scripts.health_check import render_health_markdown, run_health_check
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp)
+            tmp_data = tmp_root / "data"
+            tmp_data.mkdir()
+            _copy_data_dir(tmp_data)
+            shutil.copy2(ROOT_DIR / "index.html", tmp_root / "index.html")
+
+            # Inject synthetic entropy signals: stale pipeline (>72h), silent-zero collector (15 runs),
+            # overdue active deadline, passed venue checkpoint, and a broken link report.
+            status_path = tmp_data / "status.json"
+            status_doc = json.loads(status_path.read_text(encoding="utf-8"))
+            status_doc["lastPipelineRun"] = "2026-12-10T12:00:00Z"
+            status_doc["collectorHealth"]["pjm-rss-news"]["consecutiveZeroRuns"] = 15
+            status_path.write_text(json.dumps(status_doc, indent=2) + "\n", encoding="utf-8")
+
+            dl_path = tmp_data / "deadlines.json"
+            dl_doc = json.loads(dl_path.read_text(encoding="utf-8"))
+            dl_doc["deadlines"][0]["date"] = "2026-12-01"
+            dl_doc["deadlines"][0]["status"] = "upcoming"
+            dl_path.write_text(json.dumps(dl_doc, indent=2) + "\n", encoding="utf-8")
+
+            mat_path = tmp_data / "matrix.json"
+            mat_doc = json.loads(mat_path.read_text(encoding="utf-8"))
+            mat_doc["computeDerivativesMatrix"][0]["nextCheckpoint"] = "2026-12-01"
+            mat_doc["computeDerivativesMatrix"][0]["statusCategory"] = "pending"
+            mat_path.write_text(json.dumps(mat_doc, indent=2) + "\n", encoding="utf-8")
+
+            fake_links = {
+                "totalChecked": 50,
+                "okCount": 48,
+                "warnCount": 1,
+                "brokenCount": 1,
+                "broken": [{"url": "https://example.gov/dead.pdf", "status": "HTTP 404", "refs": ["evt-1"]}],
+                "warn": [{"url": "https://example.gov/waf.pdf", "status": "HTTP 403 (WAF/bot-block)", "refs": ["evt-2"]}],
+            }
+
+            report = run_health_check(
+                data_dir=tmp_data,
+                repo_root=tmp_root,
+                as_of=datetime(2026, 12, 15, 18, 0, 0, tzinfo=timezone.utc),
+                link_report=fake_links,
+            )
+            codes = {f["code"] for f in report["findings"]}
+            self.assertEqual(report["overallStatus"], "critical")
+            self.assertTrue(report["alertRecommended"])
+            self.assertIn("PIPELINE_STALE_CRITICAL", codes)
+            self.assertIn("COLLECTOR_SILENT_ZERO", codes)
+            self.assertIn("DEADLINE_OVERDUE", codes)
+            self.assertIn("PASSED_VENUE_CHECKPOINT", codes)
+            self.assertIn("BROKEN_EXTERNAL_LINKS", codes)
+            self.assertEqual(len(report["dimensions"]), 6)
+
+            md = render_health_markdown(report)
+            self.assertIn("RegWatch System Health Scorecard — RED (Action Needed)", md)
+            self.assertIn("External Source Links", md)
+            self.assertIn("https://example.gov/dead.pdf", md)
 
 
 if __name__ == "__main__":

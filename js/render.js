@@ -2260,7 +2260,7 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
 /**
  * Open Data, Python (pandas) & Excel Access Panel (hosted under Research & Data -> #research?sub=data, aliased from #about/data).
  */
-export function renderOpenDataView() {
+export function renderOpenDataView(data = {}) {
   const frag = document.createDocumentFragment();
   const dataSec = el("section", "matrix-section open-data-panel");
   dataSec.id = "about-data";
@@ -2273,6 +2273,24 @@ export function renderOpenDataView() {
       "Every underlying dataset, tariff matrix, SEC credit tape, RSS feed, and .ics calendar is served as static JSON/XML over HTTPS with zero authentication or rate limits — updated daily at 12:00 UTC."
     )
   );
+
+  const matrix = data.matrix || {};
+  const powerCount = (matrix.powerTariffsMatrix || []).filter((r) => r.trackForCompute !== false).length;
+  const exposureCount = (matrix.exposureMatrix || []).length;
+  const venueCount = (matrix.computeDerivativesMatrix || []).length;
+  const dealCount = (data.creditDeals?.deals || []).length;
+  const queueCount = (data.marketSignals?.queueAudits || []).length;
+  const hubCount = (data.marketSignals?.sitingScorecard || []).length;
+
+  const matrixDesc = powerCount && exposureCount
+    ? `Structured computeDerivativesMatrix (${venueCount} entries), powerTariffsMatrix (${powerCount} rows), and exposureMatrix (${exposureCount} regimes).`
+    : "Structured computeDerivativesMatrix, powerTariffsMatrix, and exposureMatrix tables.";
+  const creditDesc = dealCount
+    ? `Primary SEC EDGAR 8-K/6-K/424B AI-infrastructure credit & GPU financing deal tape (${dealCount} filings).`
+    : "Primary SEC EDGAR 8-K/6-K/424B AI-infrastructure credit & GPU financing deal tape.";
+  const signalsDesc = queueCount && hubCount
+    ? `Official PJM BRA clearing prices, ${queueCount} primary ISO queue realization audits & ${hubCount}-hub siting scorecard.`
+    : "Official PJM BRA clearing prices, primary ISO queue realization audits & global siting scorecard.";
 
   const dataGrid = el("div", "open-data-grid");
 
@@ -2317,9 +2335,9 @@ export function renderOpenDataView() {
     ["data/events.json", "Chronological filings & news (region, agency, sector, crossMarket, impact, evidenceDepth, sourceUrl)."],
     ["data/dockets.json", "Tracked regulatory proceedings with procedural status, openedDate, relatedDockets, and primary PDFs."],
     ["data/deadlines.json", "Hard & target regulatory catalysts with local cutoffTime, cutoffTimezone, and calendar-ready dates."],
-    ["data/matrix.json", "Structured computeDerivativesMatrix, powerTariffsMatrix (27 rows), and exposureMatrix (22 regimes)."],
-    ["data/credit_deals.json", "Primary SEC EDGAR 8-K/6-K/424B AI-infrastructure credit & GPU financing deal tape."],
-    ["data/market_signals.json", "Official PJM BRA clearing prices, primary ISO queue realization audits & 12-hub siting scorecard."],
+    ["data/matrix.json", matrixDesc],
+    ["data/credit_deals.json", creditDesc],
+    ["data/market_signals.json", signalsDesc],
     ["feeds/scenarios.json", "Public scenario analysis entries paired with reproducible Python notebooks in notebooks/."],
   ]) {
     const li = el("li");

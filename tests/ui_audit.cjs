@@ -8,12 +8,58 @@
 
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const path = require("node:path");
 const { chromium } = require("playwright");
 const AxeModule = require("@axe-core/playwright");
 const AxeBuilder = AxeModule.default || AxeModule.AxeBuilder || AxeModule;
 
 const BASE_URL = process.env.SITE_URL || "http://127.0.0.1:8765/";
 const SUMMARY_FILE = process.env.GITHUB_STEP_SUMMARY || "";
+const DATA_DIR = path.resolve(__dirname, "..", "data");
+
+// Compute expected dataset counts dynamically from data/*.json so UI tests verify
+// exact DOM/JSON parity without breaking on hard-coded magic numbers when new rows are added.
+const MATRIX_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "matrix.json"), "utf8"));
+const SIGNALS_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "market_signals.json"), "utf8"));
+const CREDIT_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "credit_deals.json"), "utf8"));
+const RESEARCH_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "research.json"), "utf8"));
+
+const countByRegion = (rows, region) => rows.filter((r) => (r.region || "US") === region).length;
+const EXP_ROWS = MATRIX_DATA.exposureMatrix || [];
+const EXPECTED_EXP_TOTAL = EXP_ROWS.length;
+const EXPECTED_EXP_BY_REGION = {
+  US: countByRegion(EXP_ROWS, "US"),
+  UK: countByRegion(EXP_ROWS, "UK"),
+  CA: countByRegion(EXP_ROWS, "CA"),
+  EU: countByRegion(EXP_ROWS, "EU"),
+  AU: countByRegion(EXP_ROWS, "AU"),
+};
+const TARIFF_ROWS = (MATRIX_DATA.powerTariffsMatrix || []).filter((r) => r.trackForCompute !== false);
+const EXPECTED_TARIFFS_TOTAL = TARIFF_ROWS.length;
+const EXPECTED_TARIFFS_BY_REGION = {
+  US: countByRegion(TARIFF_ROWS, "US"),
+  UK: countByRegion(TARIFF_ROWS, "UK"),
+  CA: countByRegion(TARIFF_ROWS, "CA"),
+  EU: countByRegion(TARIFF_ROWS, "EU"),
+  AU: countByRegion(TARIFF_ROWS, "AU"),
+};
+const SCHEMA_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "schema.json"), "utf8"));
+const PRIMARY_DOMAINS = (SCHEMA_DATA.primaryDomains || []).map((d) => d.toLowerCase());
+const isPrimaryUrl = (u) => {
+  try {
+    const h = new URL(u).hostname.toLowerCase();
+    return PRIMARY_DOMAINS.some((d) => h === d || h.endsWith(`.${d}`));
+  } catch {
+    return false;
+  }
+};
+const VENUE_ROWS = (MATRIX_DATA.computeDerivativesMatrix || []).filter((r) => isPrimaryUrl(r.sourceUrl));
+const EXPECTED_VENUES_TOTAL = VENUE_ROWS.length;
+const EXPECTED_VENUE_FRAMEWORKS = VENUE_ROWS.filter((r) => r.entryKind === "framework").length;
+const EXPECTED_QUEUE_AUDITS = (SIGNALS_DATA.queueAudits || []).length;
+const EXPECTED_SITING_HUBS = (SIGNALS_DATA.sitingScorecard || []).length;
+const EXPECTED_CREDIT_DEALS = (CREDIT_DATA.deals || []).length;
+const EXPECTED_PUBLIC_MEMOS = (RESEARCH_DATA.memos || []).filter((m) => !m.hidden).length;
 
 const findings = [];
 function pass(label, detail = "") {
@@ -338,7 +384,7 @@ async function runDesktopAudit(browser) {
       assert.ok(await page.isVisible("#exposure-matrix-section"), "Expected standalone Exposure Matrix on #exposure");
       assert.ok(await page.isVisible(".risk-taxonomy-strip"), "Expected Post-Hedge Risk Taxonomy Key on #exposure");
       const allRows = await page.locator("#exposure-matrix-section tbody tr").count();
-      assert.equal(allRows, 22, `Expected 22 Exposure Matrix rows under All Exposures (12 US + 2 UK + 3 CA + 3 EU + 2 AU), found ${allRows}`);
+      assert.equal(allRows, EXPECTED_EXP_TOTAL, `Expected ${EXPECTED_EXP_TOTAL} Exposure Matrix rows under All Exposures, found ${allRows}`);
       const expTableOverflow = await page.evaluate(() => {
         const wrap = document.querySelector("#exposure-matrix-section .table-wrap");
         const tbl = document.querySelector("#exposure-matrix-section .exposure-table");
@@ -358,8 +404,8 @@ async function runDesktopAudit(browser) {
       await page.click('#jurisdiction-popover button[data-region-only="AU"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?region=au");
       assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "AU");
-      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 2, "Expected 2 AU Exposure Matrix rows");
-      // True multi-select: checking EU while AU is selected produces AU + EU (5 rows), adding UK produces "3 regions" (7 rows)!
+      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), EXPECTED_EXP_BY_REGION.AU, `Expected ${EXPECTED_EXP_BY_REGION.AU} AU Exposure Matrix rows`);
+      // True multi-select: checking EU while AU is selected produces AU + EU, adding UK produces "3 regions"
       await page.click("#jurisdiction-btn");
       assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="US"]'), false);
       assert.equal(await page.isChecked('#jurisdiction-popover input[data-region-id="UK"]'), false);
@@ -369,13 +415,16 @@ async function runDesktopAudit(browser) {
       await page.click('#jurisdiction-popover input[data-region-id="EU"]');
       assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "AU + EU");
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?region=au%2Ceu");
-      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 5, "Expected 5 Exposure Matrix rows for AU + EU (2 AU + 3 EU)");
+      const expAuEu = EXPECTED_EXP_BY_REGION.AU + EXPECTED_EXP_BY_REGION.EU;
+      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), expAuEu, `Expected ${expAuEu} Exposure Matrix rows for AU + EU`);
       await page.click('#jurisdiction-popover input[data-region-id="UK"]');
       assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "3 regions");
-      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 7, "Expected 7 Exposure Matrix rows for AU + EU + UK");
+      const expAuEuUk = expAuEu + EXPECTED_EXP_BY_REGION.UK;
+      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), expAuEuUk, `Expected ${expAuEuUk} Exposure Matrix rows for AU + EU + UK`);
       await page.click('#jurisdiction-popover input[data-region-id="CA"]');
       assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "4 regions");
-      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 10, "Expected 10 Exposure Matrix rows for AU + EU + UK + CA");
+      const expAuEuUkCa = expAuEuUk + EXPECTED_EXP_BY_REGION.CA;
+      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), expAuEuUkCa, `Expected ${expAuEuUkCa} Exposure Matrix rows for AU + EU + UK + CA`);
       // Checking US as the 5th region restores All regions with all 5 boxes checked!
       await page.click('#jurisdiction-popover input[data-region-id="US"]');
       assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "All regions");
@@ -386,7 +435,7 @@ async function runDesktopAudit(browser) {
       await page.click('#jurisdiction-popover button[data-region-only="US"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?region=us");
       assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "US");
-      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 12, "Expected 12 US Exposure Matrix rows (incl. BIS & BPA)");
+      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), EXPECTED_EXP_BY_REGION.US, `Expected ${EXPECTED_EXP_BY_REGION.US} US Exposure Matrix rows`);
       await page.click("#jurisdiction-btn");
       await page.click('#jurisdiction-popover button[data-region-id="all"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure");
@@ -411,18 +460,18 @@ async function runDesktopAudit(browser) {
       }
       await page.click('.exposure-lens-btn[data-lens-id="all"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure");
-      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), 22, "Expected All Exposures to restore 22 rows");
+      assert.equal(await page.locator("#exposure-matrix-section tbody tr").count(), EXPECTED_EXP_TOTAL, `Expected All Exposures to restore ${EXPECTED_EXP_TOTAL} rows`);
 
       // Milestone 1: Exposure Matrix status filter, risk filter pill, search & CSV export
       await page.click('#exposure-matrix-section button[data-exp-status="in_force"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?status=in_force");
       const inForceExpCount = await page.locator("#exposure-matrix-section tbody tr").count();
-      assert.ok(inForceExpCount > 0 && inForceExpCount < 22, `Expected In-Force exposure filter to narrow rows (got ${inForceExpCount}/22)`);
+      assert.ok(inForceExpCount > 0 && inForceExpCount < EXPECTED_EXP_TOTAL, `Expected In-Force exposure filter to narrow rows (got ${inForceExpCount}/${EXPECTED_EXP_TOTAL})`);
       await page.click('#exposure-matrix-section button[data-exp-status="all"]');
       await page.click('#exposure-matrix-section button.risk-filter-pill[data-risk-key="liquidity"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?risk=liquidity");
       const liqCount = await page.locator("#exposure-matrix-section tbody tr").count();
-      assert.ok(liqCount > 0 && liqCount < 22, `Expected Liquidity risk filter to narrow rows (got ${liqCount}/22)`);
+      assert.ok(liqCount > 0 && liqCount < EXPECTED_EXP_TOTAL, `Expected Liquidity risk filter to narrow rows (got ${liqCount}/${EXPECTED_EXP_TOTAL})`);
       await page.click('#exposure-matrix-section button.risk-filter-pill[data-risk-key="liquidity"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure");
       assert.ok(await page.isVisible("#export-exposure-csv-btn"), "Expected Export CSV button on Exposure Matrix");
@@ -474,7 +523,7 @@ async function runDesktopAudit(browser) {
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=credit");
       assert.ok(await page.isVisible("#credit-tape-section"), "Expected AI Credit Tape section on mode=credit");
       const allDeals = await page.locator("#credit-tape-table .credit-summary-row").count();
-      assert.ok(allDeals >= 14, `Expected >= 14 verified SEC EDGAR AI credit deals, found ${allDeals}`);
+      assert.equal(allDeals, EXPECTED_CREDIT_DEALS, `Expected ${EXPECTED_CREDIT_DEALS} verified SEC EDGAR AI credit deals, found ${allDeals}`);
       await page.click('#credit-tape-section button[data-credit-cat="Neocloud"]');
       const neoDeals = await page.locator("#credit-tape-table .credit-summary-row").count();
       assert.ok(neoDeals > 0 && neoDeals < allDeals, `Expected Neocloud filter to narrow deals (${neoDeals}/${allDeals})`);
@@ -503,7 +552,7 @@ async function runDesktopAudit(browser) {
       await page.click('#power-tariff-section button[data-tariff-status="in_force"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix?status=in_force");
       const inForceTariffs = await page.locator("#power-tariff-section tbody tr.tariff-summary-row").count();
-      assert.ok(inForceTariffs > 5 && inForceTariffs < 27, `Expected In-Force tariff filter to narrow rows (got ${inForceTariffs}/27)`);
+      assert.ok(inForceTariffs > 5 && inForceTariffs < EXPECTED_TARIFFS_TOTAL, `Expected In-Force tariff filter to narrow rows (got ${inForceTariffs}/${EXPECTED_TARIFFS_TOTAL})`);
       await page.click('#power-tariff-section button[data-tariff-status="all"]');
       await page.locator("#power-tariff-section .tariff-expand-btn").first().click();
       assert.ok(await page.locator("#power-tariff-section .venue-detail-row").first().isVisible(), "Power Tariff drawer should expand on click");
@@ -530,9 +579,9 @@ async function runDesktopAudit(browser) {
       await firstVenueBtn.click();
 
       const allVenueSummaries = await page.locator("#venue-board-section .venue-summary-row").count();
-      assert.equal(allVenueSummaries, 7, `Expected 7 venue entries (4 US contracts + 3 UK/EU/AU frameworks), got ${allVenueSummaries}`);
+      assert.equal(allVenueSummaries, EXPECTED_VENUES_TOTAL, `Expected ${EXPECTED_VENUES_TOTAL} venue entries, got ${allVenueSummaries}`);
       await page.click('#venue-board-section button[data-venue-kind="framework"]');
-      assert.equal(await page.locator("#venue-board-section .venue-summary-row").count(), 3, "Expected 3 international venue framework rows");
+      assert.equal(await page.locator("#venue-board-section .venue-summary-row").count(), EXPECTED_VENUE_FRAMEWORKS, `Expected ${EXPECTED_VENUE_FRAMEWORKS} international venue framework rows`);
       await page.click('#venue-board-section button[data-venue-kind="all"]');
       assert.ok(await page.isVisible("#export-venues-csv-btn"), "Expected Export CSV button on Venue Board");
 
@@ -541,27 +590,27 @@ async function runDesktopAudit(browser) {
       await page.click("#jurisdiction-btn");
       await page.click('#jurisdiction-popover button[data-region-only="UK"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix?region=uk");
-      assert.equal(await page.locator("#power-tariff-section tbody tr.tariff-summary-row").count(), 1, "Expected 1 Great Britain (UK) tariff row");
+      assert.equal(await page.locator("#power-tariff-section tbody tr.tariff-summary-row").count(), EXPECTED_TARIFFS_BY_REGION.UK, `Expected ${EXPECTED_TARIFFS_BY_REGION.UK} Great Britain (UK) tariff row(s)`);
       await page.click("#jurisdiction-btn");
       await page.click('#jurisdiction-popover button[data-region-only="CA"]');
-      assert.equal(await page.locator("#power-tariff-section tbody tr.tariff-summary-row").count(), 4, "Expected 4 Canadian provincial tariff rows");
+      assert.equal(await page.locator("#power-tariff-section tbody tr.tariff-summary-row").count(), EXPECTED_TARIFFS_BY_REGION.CA, `Expected ${EXPECTED_TARIFFS_BY_REGION.CA} Canadian provincial tariff rows`);
       await page.click("#jurisdiction-btn");
       await page.click('#jurisdiction-popover button[data-region-only="EU"]');
-      assert.equal(await page.locator("#power-tariff-section tbody tr.tariff-summary-row").count(), 4, "Expected 4 EU tariff rows");
+      assert.equal(await page.locator("#power-tariff-section tbody tr.tariff-summary-row").count(), EXPECTED_TARIFFS_BY_REGION.EU, `Expected ${EXPECTED_TARIFFS_BY_REGION.EU} EU tariff rows`);
       await page.click("#jurisdiction-btn");
       await page.click('#jurisdiction-popover button[data-region-only="AU"]');
-      assert.equal(await page.locator("#power-tariff-section tbody tr.tariff-summary-row").count(), 3, "Expected 3 Australian tariff rows");
+      assert.equal(await page.locator("#power-tariff-section tbody tr.tariff-summary-row").count(), EXPECTED_TARIFFS_BY_REGION.AU, `Expected ${EXPECTED_TARIFFS_BY_REGION.AU} Australian tariff rows`);
       await page.click("#jurisdiction-btn");
       await page.click('#jurisdiction-popover button[data-region-id="all"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix");
 
-      // Milestone 6: 12-Hub Siting & Grid Signals via #sub-signals
+      // Milestone 6: Siting & Grid Signals via #sub-signals
       await page.click("#sub-signals");
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix?mode=signals");
       assert.ok(await page.isVisible("#market-signals-section"), "Expected Market Signals section on mode=signals");
       assert.ok(await page.isVisible("#pjm-bra-chart-section svg[role='img']"), "Expected PJM BRA SVG bar chart");
-      assert.equal(await page.locator("#queue-audits-section .signals-audit-card").count(), 5, "Expected 5 official queue audit cards (incl. BPA 47.8 GW queue)");
-      assert.equal(await page.locator("#siting-scorecard-table tbody tr").count(), 12, "Expected 12 global hubs in Siting Scorecard");
+      assert.equal(await page.locator("#queue-audits-section .signals-audit-card").count(), EXPECTED_QUEUE_AUDITS, `Expected ${EXPECTED_QUEUE_AUDITS} official queue audit cards`);
+      assert.equal(await page.locator("#siting-scorecard-table tbody tr").count(), EXPECTED_SITING_HUBS, `Expected ${EXPECTED_SITING_HUBS} global hubs in Siting Scorecard`);
       assert.ok(await page.isVisible("#export-siting-csv-btn"), "Expected Export CSV button on Siting Scorecard");
       await assertNoHorizontalOverflow(page, "Desktop #matrix Grid Signals");
       await runAxeCheck(page, "Desktop #matrix Grid Signals Light");
@@ -576,7 +625,7 @@ async function runDesktopAudit(browser) {
     if (view === "research") {
       // P0-1: Only public Scenario 01 renders; hidden memos 02 & 03 never appear; every card has an authorship badge and Draft stamp
       const memoCards = await page.locator("#view-container .research-card").count();
-      assert.equal(memoCards, 1, `Expected 1 public Scenario card on #research (2 hidden), found ${memoCards}`);
+      assert.equal(memoCards, EXPECTED_PUBLIC_MEMOS, `Expected ${EXPECTED_PUBLIC_MEMOS} public Scenario card(s) on #research, found ${memoCards}`);
       const authorshipBadges = await page.locator("#view-container .research-card .badge-authorship").count();
       assert.equal(authorshipBadges, memoCards, "Every Scenario card must show an authorship badge");
       const researchTxt = await page.locator("#view-container").textContent();
