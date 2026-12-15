@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Developments explicitly connecting compute pricing, derivatives, or capacity to power-market regulation.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 15 Dec 2026 20:16:57 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 20:48:16 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/bridge.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[NSW Energy] NSW Finalises Mandatory Data-Centre Energy Regulations: New Renewables &amp; Storage, Grid-Stress Curtailment &amp; Full Network Costs</title>
@@ -43,7 +43,7 @@ Key Takeaways:
 
 Why It Matters: Closes Alberta's 74.9 MW loophole effective immediately, halts non-tethered large-load DTS execution, and removes pre-generation grid bridging (0 MW) ahead of the Jan 6, 2027 BYOG1 window — leaving tethered generation or the 1,250 MW UGU/MGU pool as the sole near-term path to power.
 
-Status: Automated summary
+Status: Verified
 Source (AESO Dec 11 Phase 2A (BYOG) Update): https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/large-load-integration-phase-2a-byog-update-and-connection-process-changes/
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
@@ -63,7 +63,7 @@ Key Takeaways:
 
 Why It Matters: Of 180.1 GW qualified, 24.5 GW had reached initial energization. Of the remaining 155.6 GW, 107.3 GW requires further study and allocation (study resuming in January 2027), leaving energization dates, upgrade costs, and AI share unresolved.
 
-Status: Automated summary
+Status: Verified
 Source (ERCOT Batch Zero Audit Report (Table 1)): https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf#page=7
 Also reported by: ERCOT News Release (Dec 10, 2026): https://www.ercot.com/news/release/12102026-ercot-publishes-data; Utility Dive (secondary): https://www.utilitydive.com/news/most-data-centers-planned-texas-no-end-use-customer-under-contract-ercot/877057/; News (secondary): https://news.google.com/rss/articles/CBMimAFBVV95cUxNWFg5YVYwUWpndlU3RVUzUTlWellxYUZlYmRtNVlFejRhVEZ6dWMtV2E4TFVPdTM0NmkxWUtnQTZjbG9PZk1DWVQyeWhXcXluWWgwb1pXamlvQmh2TG9OVG02eEVuN3Z1VUdsRDlZTEpRbVo0SWVSUVRNTlh6T0paS0ZDWnJmQUJpZERucGtVVDkwbjdWS1p5MQ?oc=5
 
