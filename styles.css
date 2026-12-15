@@ -2512,17 +2512,13 @@ table.matrix-table {
 }
 
 .wire-prov-verified {
-  color: var(--verified-text, #166534);
+  color: var(--verified);
   font-weight: 600;
 }
 
 .wire-prov-caution {
-  color: var(--amber-text, #92400e);
+  color: var(--amber);
   font-weight: 600;
-}
-
-[data-theme="dark"] .wire-prov-caution {
-  color: #fbbf24;
 }
 
 .wire-detail-docs {
