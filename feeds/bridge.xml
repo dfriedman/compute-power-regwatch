@@ -5,8 +5,30 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Developments explicitly connecting compute pricing, derivatives, or capacity to power-market regulation.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 15 Dec 2026 20:48:16 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 21:05:13 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/bridge.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[BPA] BPA Posts Dec 16-17 BP/TC-27R Pre-Proceeding Deck Detailing SPRINT, PLAID &amp; $2.043/kW-mo Non-Firm Large-Load Transmission</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-15-bpa-rapid-sprint-plaid-bp-tc27r-deck</link>
+      <guid isPermaLink="false">evt-2026-12-15-bpa-rapid-sprint-plaid-bp-tc27r-deck</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Ahead of its Dec 16-17, 2026 BP/TC-27R pre-proceeding workshops, Bonneville Power Administration published its RAPID (SPRINT &amp; PLAID) and Transmission Open Season presentation deck alongside its 47.8 GW active Line &amp; Load interconnection queue (203 requests). BPA proposes Long-Term Non-Firm Point-to-Point (LT-NF-PTP) transmission priced at $2.043/kW-month (matching Long-Term Firm PTP) for large loads winning through SPRINT or PLAID—curtailed at NERC Priority 5 with interruptible interconnection, no OASIS booking, no redirect or deferral rights, and a mandatory LLIR path to firm service. BPA plans a late-January 2027 workshop and anticipates publishing a Federal Register Notice in mid-February 2027.
+
+Key Takeaways:
+- Proposed LT-NF-PTP rate is $2.043/kW-month (identical to Long-Term Firm PTP), offered exclusively to qualifying large loads selected via SPRINT Open Season or PLAID (co-located generation fast-track).
+- LT-NF-PTP is curtailed at NERC Priority 5 with interruptible interconnection, cannot be requested on OASIS, carries no redirect or deferral rights, and requires an active LLIR pursuing firm service in the Transmission Open Season.
+- BPA's live official Interconnection Queue workbook (InterconnectionQueueOutput.xlsx) shows 47.8 GW across 203 active Line &amp; Load requests (30.3 GW in study, 11.4 GW received, only 3.9 GW with executed construction agreements or BPA build complete) versus 3.6 GW historically energized.
+- Next milestones: Dec 16-17, 2026 pre-proceeding workshop (9:00 a.m. PT), follow-up 2-day workshop in late January 2027, and anticipated mid-February 2027 Federal Register Notice initiating expedited BP-27R / TC-27R proceedings.
+
+Why It Matters: BPA controls ~75% of Pacific Northwest high-voltage transmission feeding Oregon and Washington AI clusters; paying firm-equivalent transmission rates ($2.043/kW-mo) for NERC Priority 5 interruptible service directly affects neocloud curtailment risk and project-finance underwriting.
+
+Status: Automated summary
+Source (BPA Dec 16-17 BP/TC-27R Workshop Deck (PDF)): https://www.bpa.gov/-/media/Aep/transmission/grid-access-transformation/Dec16-17-Workshop-Presentation.pdf
+Also reported by: BPA GAT Project Page: https://www.bpa.gov/energy-and-services/transmission/grid-access-transformation-project; BPA Official Interconnection Queue (XLSX): https://www.bpa.gov/-/media/Aep/transmission-media-documents/InterconnectionQueueOutput.xlsx
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[NSW Energy] NSW Finalises Mandatory Data-Centre Energy Regulations: New Renewables &amp; Storage, Grid-Stress Curtailment &amp; Full Network Costs</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-11-nsw-mandatory-data-centre-reforms-finalised</link>
@@ -127,6 +149,27 @@ Why It Matters: Establishes a near-term Dec 17 rate-design vote for Phoenix-area
 Status: Automated summary
 Source (ACC Official News Release (Dec 1, 2026)): https://www.azcc.gov/news/home/2026/12/01/acc-to-vote-on-aps-rate-case-at-december-17--2026-open-meeting
 Also reported by: ACC TEP ESA Approval Release (Dec 5, 2025): https://www.azcc.gov/news/home/2025/12/05/acc-approves-tep-energy-supply-agreement--ensures-customer-protections-from-costs-related-to-data-center-project
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[SPP] SPP Show-Cause Response Filed in FERC Docket No. EL26-68-000; Stakeholder Answers Due Dec 21, 2026</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-20-spp-el26-68-show-cause-response-dec21-answers</link>
+      <guid isPermaLink="false">evt-2026-11-20-spp-el26-68-show-cause-response-dec21-answers</guid>
+      <pubDate>Fri, 20 Nov 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Following FERC's Jun 18, 2026 FPA Section 206 show-cause order (195 FERC ¶ 61,213; 91 FR 37973) and Aug 14, 2026 95-day abeyance order (196 FERC ¶ 61,128), Southwest Power Pool submitted its large-load show-cause response on Nov 20, 2026. Stakeholder answers and comments—focusing on bankable curtailment distributions, Conditional HILL Service (CHILLS), and alternative transmission rules—are due Dec 21, 2026.
+
+Key Takeaways:
+- FERC instituted EL26-68-000 on Jun 18, 2026 (91 FR 37973) examining SPP's OATT for large loads and co-located loads, then granted a 95-day abeyance on Aug 14, 2026 (196 FERC ¶ 61,128).
+- SPP's show-cause response was due Nov 20, 2026; responsive stakeholder answers and comments are due Dec 21, 2026 (5:00 p.m. ET).
+- Key issues include whether SPP's HILL / CHILLS curtailment and flexibility structures give project lenders a bankable distribution of curtailment exposure across time, MW, and MWh.
+
+Why It Matters: Establishes the next live FERC RTO large-load comment window (Dec 21, 2026) directly testing bankable curtailment and flexibility rules in the SPP footprint.
+
+Status: Automated summary
+Source (Federal Register (91 FR 37973 / EL26-68)): https://www.federalregister.gov/documents/2026/06/24/2026-12704/southwest-power-pool-inc-aep-oklahoma-transmission-company-inc-aep-southwestern-transmission-company
+Also reported by: FR Doc 2026-16174 (EL26-68 95-Day Abeyance Motion Notice): https://www.federalregister.gov/documents/2026/08/07/2026-16174/southwest-power-pool-inc-aep-oklahoma-transmission-company-inc-aep-southwestern-transmission-company
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

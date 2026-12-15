@@ -4,9 +4,9 @@
   "launchDate": "2026-12-10",
   "pipelineModel": "gemini-3.5-flash-lite",
   "publishBranch": "auto/regwatch-pending",
-  "contentFingerprint": "d2f5e00dabd00af0",
-  "generatedAt": "2026-12-15T20:48:16Z",
-  "lastBuildDateRfc2822": "Tue, 15 Dec 2026 20:48:16 +0000",
+  "contentFingerprint": "204fab50bf9e87fc",
+  "generatedAt": "2026-12-15T21:05:13Z",
+  "lastBuildDateRfc2822": "Tue, 15 Dec 2026 21:05:13 +0000",
   "latestDevelopmentDate": "2026-12-15",
   "docketIcsIds": [
     "au-aemc-erc0448-erc0456-network-cost-recovery",
@@ -15,6 +15,7 @@
     "az-acc-e00000a-25-0069-data-centers",
     "bis-2026-approved-ic-designer-deadline",
     "bis-2026-remote-access-advanced-semiconductors",
+    "bpa-gat-rapid-sprint-plaid",
     "ca-aeso-large-load-byog",
     "ca-bc-electricity-allocation-framework",
     "ca-cpuc-a2411007-pge-rule30",
@@ -28,6 +29,8 @@
     "eu-nl-acm-grid-congestion-priority-atr",
     "ferc-el25-49-pjm-colocation",
     "ferc-el26-67-six-rto-large-load-show-cause",
+    "ferc-el26-68-spp-large-load-show-cause",
+    "ferc-er26-247-spp-hill",
     "ferc-er26-3380-pjm-backstop",
     "ferc-er27-520-pjm-tos-cost-allocation",
     "ferc-er27-531-pjm-fast-energization",
@@ -44,30 +47,30 @@
   "reviewStats": {
     "events": {
       "verified": 3,
-      "unverified": 92,
+      "unverified": 95,
       "rejected": 0
     },
     "deadlines": {
       "verified": 30,
-      "unverified": 10,
+      "unverified": 13,
       "rejected": 0
     },
     "lastHumanReview": "2026-12-15T20:48:16Z"
   },
   "counts": {
-    "dockets": 54,
-    "events": 95,
+    "dockets": 57,
+    "events": 98,
     "verifiedEvents": 3,
     "computeEvents": 16,
-    "powerEvents": 79,
-    "crossMarketEvents": 30,
-    "usEvents": 57,
+    "powerEvents": 82,
+    "crossMarketEvents": 32,
+    "usEvents": 60,
     "ukEvents": 7,
     "caEvents": 11,
     "euEvents": 9,
     "auEvents": 11,
-    "upcomingDeadlines": 30,
-    "activeCollectors": 29
+    "upcomingDeadlines": 33,
+    "activeCollectors": 30
   },
   "agencies": [
     "ACC",
@@ -80,6 +83,7 @@
     "BC Hydro",
     "BIS",
     "BNetzA",
+    "BPA",
     "CFTC",
     "CPUC",
     "CRU",

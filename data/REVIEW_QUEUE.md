@@ -1,21 +1,23 @@
 # RegWatch Human Review Queue
 
-Generated: `2026-12-15T20:48:16Z` · Total queued: **33** (17 high-priority, 0 awaiting review).
+Generated: `2026-12-15T21:05:13Z` · Total queued: **36** (19 high-priority, 3 awaiting review).
 
 Quick commands:
 - Verify a record: `python scripts/verify.py --id <record-id> --by DF`
 - Correct a deadline date and verify: `python scripts/verify.py --id <deadline-id> --by DF --correct-date YYYY-MM-DD`
 - Reject and hide a record: `python scripts/verify.py --id <record-id> --by DF --reject "<reason>"`
 
-## High Priority (P0-3 & Pending Revisions) (17)
+## High Priority (P0-3 & Pending Revisions) (19)
 
 | Priority | Type | Date | Status | ID | Title | Claim to Check | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `high` | `deadline` | `2026-12-15` | `verified` | `dl-2026-12-15-pjm-2029-30-bra-closes` | PJM 2029/30 Base Residual Auction bidding window closes | PJM Inside Lines (Dec 9) confirms: 'bidding window will close on Dec. 15' (no clock cutoff stated). | [Source](https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/) |
+| `high` | `deadline` | `2026-12-16` | `needs_review` | `dl-2026-12-16-bpa-bp-tc27r-rapid-workshop` | BPA BP/TC-27R Pre-Proceeding Workshop: RAPID (SPRINT & PLAID), Transition Planning & Transmission Open Season (Dec 16-17) | BPA event notice confirms verbatim: 'Wednesday, December 16, 2026 9:00 AM to 4:00 PM' PT (Portland / Webex) & Dec 17 9:00 AM PT. | [Source](https://www.bpa.gov/learn-and-participate/public-involvement-decisions/event-calendar/event-details?pageid=%7BD564AB9B-9EF8-4F4A-9393-DB31AD4B72E7%7D) |
 | `high` | `deadline` | `2026-12-16` | `verified` | `dl-2026-12-16-ferc-el26-67-pjm-answers` | EL26-67 show-cause answers due (suspended for Nov 16 §205 filers) | FERC EL26-67-001 order PDF (HTTP 200, 242 KB) — visually confirm Dec 16, 2026 answer date in PDF. | [Source](https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-el26-67-001.pdf) |
 | `high` | `deadline` | `2026-12-17` | `verified` | `dl-2026-12-17-acc-aps-rate-case-vote` | Arizona ACC Open Meeting vote on APS Rate Case Recommended Opinion and Order | Arizona ACC Dec 1 release confirms: 'ACC to Vote on APS Rate Case at December 17, 2026 Open Meeting'. | [Source](https://www.azcc.gov/news/home/2026/12/01/acc-to-vote-on-aps-rate-case-at-december-17--2026-open-meeting) |
 | `high` | `deadline` | `2026-12-17` | `verified` | `dl-2026-12-17-ferc-rd27-3-nerc-clo-comments` | Comments due on proposed NERC computational-load CLO reliability standards (RD27-3) | FR Doc 2026-23672 confirms verbatim: 'RD27-3-000 ... Comment Date: 5 p.m. ET 12/17/26'. | [Source](https://www.federalregister.gov/documents/2026/11/20/2026-23672/combined-notice-of-filings-1) |
 | `high` | `deadline` | `2026-12-17` | `verified` | `dl-2026-12-17-puct-open-meeting-audit` | PUCT open meeting: discussion of ERCOT large-load audit findings | ERCOT Dec 10 release confirms verbatim: 'ERCOT will discuss the reports with the PUCT at its December 17 open meeting'. | [Source](https://www.ercot.com/news/release/12102026-ercot-publishes-data) |
+| `high` | `deadline` | `2026-12-21` | `needs_review` | `dl-2026-12-21-ferc-el26-68-spp-show-cause-answers` | Answers & comments due on SPP large-load show cause proceeding (FERC Docket No. EL26-68-000) | Confirm Dec 21, 2026 (5:00 p.m. ET) EL26-68-000 answer deadline following SPP's Nov 20 response under FERC 95-day abeyance order (196 FERC ¶ 61,128). | [Source](https://www.federalregister.gov/documents/2026/06/24/2026-12704/southwest-power-pool-inc-aep-oklahoma-transmission-company-inc-aep-southwestern-transmission-company) |
 | `high` | `deadline` | `2026-12-22` | `verified` | `dl-2026-12-22-pjm-2029-30-bra-results` | PJM 2029/30 Base Residual Auction results (watch after 4:00 p.m. ET) | PJM Inside Lines (Dec 9) confirms verbatim: 'results will be reported on Dec. 22 after 4 p.m. Eastern'. | [Source](https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/) |
 | `high` | `deadline` | `2026-12-28` | `verified` | `dl-2026-12-28-ferc-er27-520-001-comments` | Comments due on PJM TOs large-load cost allocation amendment (ER27-520-001) | FR Doc 2026-24951 confirms verbatim: 'ER27-520-001 ... Comment Date: 5 p.m. ET 12/28/26'. | [Source](https://www.federalregister.gov/documents/2026/12/09/2026-24951/combined-notice-of-filings-1) |
 | `high` | `deadline` | `2026-12-31` | `verified` | `dl-2026-12-31-bis-approved-ic-designer` | BIS Approved Integrated Circuit (IC) Designer application deadline (91 FR 17851) | FR Doc 2026-06851 confirms verbatim: 'Applications must be received by December 31, 2026'. | [Source](https://www.federalregister.gov/documents/2026/04/09/2026-06851/extension-of-authorized-integrated-circuit-ic-designer-status-and-application-deadline-to-become-an) |
@@ -29,12 +31,13 @@ Quick commands:
 | `high` | `deadline` | `2027-01-15` | `verified` | `dl-2027-01-15-ferc-er27-531-pjm-fast-energization-comments` | Comments due on PJM Fast Energization & large-load tariff revisions (ER27-531) | FR Doc 2026-23765 confirms verbatim: 'ER27-531-000 ... Comment Date: 5 p.m. ET 1/15/27'. | [Source](https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1) |
 | `high` | `deadline` | `2027-01-19` | `verified` | `dl-2027-01-19-bis-remote-access-comments` | Comments due on BIS Remote Access to Advanced Semiconductors Interim Final Rule (91 FR 74970) | Federal Register API & body (FR Doc 2026-23529, 91 FR 74970) confirm verbatim: comments_close_on=2027-01-19 ('must be received by BIS no later than January 19, 2027'; Jan 18 is MLK Day). No clock cutoff stated. | [Source](https://www.federalregister.gov/documents/2026/11/19/2026-23529/addressing-remote-access-to-advanced-semiconductors) |
 
-## Upcoming Deadlines & Top Signals (16)
+## Upcoming Deadlines & Top Signals (17)
 
 | Priority | Type | Date | Status | ID | Title | Claim to Check | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `normal` | `signal` | `2026-12-15` | `verified` | `evt-2026-12-09-pjm-2029-30-bra-opens` | PJM 2029/30 Base Residual Auction Window Opens | Verify headline action & linked 2026-12-15 deadline (Agency Notice) | [Source](https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/) |
 | `normal` | `signal` | `2026-12-17` | `verified` | `evt-2026-12-10-tx-ercot-audit-scheduled` | ERCOT Says 107.3 GW Still Needs Batch Zero Study and Allocation | Verify headline action & linked 2026-12-17 deadline (Press Release) | [Source](https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf#page=7) |
+| `normal` | `deadline` | `2027-02-15` | `needs_review` | `dl-2027-02-15-bpa-bp-tc27r-frn-target` | BPA anticipated Federal Register Notice initiating expedited BP-27R / TC-27R proceedings (SPRINT, PLAID & TOS) | Verify date 2027-02-15 (target) | [Source](https://www.bpa.gov/-/media/Aep/transmission/grid-access-transformation/Dec16-17-Workshop-Presentation.pdf) |
 | `normal` | `deadline` | `2027-02-16` | `verified` | `dl-2027-02-16-bis-comment-deadline-implementation` | Comment Deadline: Implementation of Certain Controls on Critical Quantum and Semiconductor Technol | Verify date 2027-02-16 (hard) | [Source](https://www.federalregister.gov/documents/2026/12/15/2026-25447/implementation-of-certain-controls-on-critical-quantum-and-semiconductor-technologies) |
 | `normal` | `deadline` | `2027-02-17` | `verified` | `dl-2027-02-17-ca-aeso-byog1-window-closes` | Alberta AESO BYOG1 6-week intake window target close | Verify date 2027-02-17 (target) | [Source](https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/large-load-integration-phase-2a-byog-update-and-connection-process-changes/) |
 | `normal` | `deadline` | `2027-02-26` | `verified` | `dl-2027-02-26-cpuc-a2411007-statutory-deadline` | CPUC statutory deadline for PG&E Electric Rule 30 proceeding (A.24-11-007 / D.26-09-016) | Verify date 2027-02-26 (hard) | [Source](https://apps.cpuc.ca.gov/apex/f?p=401:59::::RP,59,RIR:P5_PROCEEDING_SELECT:A2411007) |

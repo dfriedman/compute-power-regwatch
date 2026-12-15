@@ -23,6 +23,7 @@
     { "id": "TX Gov / TCEQ", "name": "Texas Governor / TCEQ", "level": "State Executive", "region": "US", "sector": "power", "url": "https://www.tceq.texas.gov/" },
     { "id": "White House / Governors", "name": "White House & PJM State Governors", "level": "Executive / Multistate", "region": "US", "sector": "power", "url": "https://www.whitehouse.gov/" },
     { "id": "DOE", "name": "U.S. Department of Energy", "level": "Federal", "region": "US", "sector": "power", "url": "https://www.energy.gov/" },
+    { "id": "BPA", "name": "Bonneville Power Administration (DOE PMA)", "level": "Federal PMA", "region": "US", "sector": "power", "url": "https://www.bpa.gov/" },
     { "id": "BIS", "name": "Bureau of Industry and Security", "level": "Federal", "region": "US", "sector": "compute", "url": "https://www.bis.gov/" },
     { "id": "SEC", "name": "Securities and Exchange Commission", "level": "Federal", "region": "US", "sector": "compute", "url": "https://www.sec.gov/" },
     { "id": "Ofgem", "name": "Office of Gas and Electricity Markets (Great Britain)", "level": "UK Regulator", "region": "UK", "sector": "power", "url": "https://www.ofgem.gov.uk/" },

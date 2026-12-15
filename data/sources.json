@@ -198,7 +198,16 @@
       "asic",
       "cp 392",
       "rg 265",
-      "rg 266"
+      "rg 266",
+      "bonneville power",
+      "grid access transformation",
+      "tc-27",
+      "tc-27r",
+      "bp-27r",
+      "sprint open season",
+      "paired load and integrated dispatch",
+      "lt-nf-ptp",
+      "el26-68"
     ],
     "excludePatterns": [
       "combined notice of filings",
@@ -294,6 +303,18 @@
       "documentTypes": ["RULE", "PRORULE", "NOTICE"],
       "searchTerm": "\"data center\" | \"data centers\" | \"large load\" | \"large loads\" | \"reliability\" | \"202(c)\" | \"computational load\" | \"computational loads\"",
       "description": "Official Federal Register API notices and orders from the U.S. Department of Energy on data-center load and grid reliability."
+    },
+    {
+      "id": "federal-register-bpa",
+      "type": "federal_register",
+      "enabled": true,
+      "agency": "BPA",
+      "agencySlug": "bonneville-power-administration",
+      "jurisdiction": "Federal / Pacific Northwest",
+      "hintSector": "power",
+      "documentTypes": ["RULE", "PRORULE", "NOTICE"],
+      "searchTerm": "\"large load\" | \"large loads\" | \"data center\" | \"data centers\" | \"TC-27\" | \"TC-27R\" | \"BP-27R\" | \"Grid Access Transformation\" | \"SPRINT\" | \"PLAID\" | \"non-firm\" | \"open access transmission tariff\"",
+      "description": "Official Federal Register API notices for Bonneville Power Administration (BPA) transmission tariff, rate case (BP-27R/TC-27R), and large-load interconnection proceedings."
     },
     {
       "id": "federal-register-bis",
@@ -685,7 +706,7 @@
           "id": "rto-puc-discovery-news",
           "jurisdiction": "US State / RTO",
           "hintSector": "power",
-          "query": "(MISO OR SPP OR CAISO OR NYISO OR \"ISO-NE\" OR PUC OR PSC) (\"large load\" OR \"data center\") (tariff OR interconnection OR curtailment OR \"minimum demand\" OR \"cost allocation\")"
+          "query": "(MISO OR SPP OR CAISO OR NYISO OR \"ISO-NE\" OR BPA OR \"Bonneville Power\" OR PUC OR PSC) (\"large load\" OR \"data center\" OR \"TC-27R\" OR \"BP-27R\" OR \"EL26-68\" OR SPRINT OR PLAID) (tariff OR interconnection OR curtailment OR \"minimum demand\" OR \"cost allocation\" OR \"open season\")"
         },
         {
           "id": "uk-ofgem-neso-dsit-news",

@@ -5,8 +5,30 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/or-opuc-um2377-hb3546-power-act</link>
     <description>Oregon POWER Act (HB 3546) &amp; OPUC PGE Schedule 96 Data-Center Tariff (UM 2377)</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 15 Dec 2026 20:48:16 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 21:05:13 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/or-opuc-um2377-hb3546-power-act.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[BPA] BPA Posts Dec 16-17 BP/TC-27R Pre-Proceeding Deck Detailing SPRINT, PLAID &amp; $2.043/kW-mo Non-Firm Large-Load Transmission</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-15-bpa-rapid-sprint-plaid-bp-tc27r-deck</link>
+      <guid isPermaLink="false">evt-2026-12-15-bpa-rapid-sprint-plaid-bp-tc27r-deck</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Ahead of its Dec 16-17, 2026 BP/TC-27R pre-proceeding workshops, Bonneville Power Administration published its RAPID (SPRINT &amp; PLAID) and Transmission Open Season presentation deck alongside its 47.8 GW active Line &amp; Load interconnection queue (203 requests). BPA proposes Long-Term Non-Firm Point-to-Point (LT-NF-PTP) transmission priced at $2.043/kW-month (matching Long-Term Firm PTP) for large loads winning through SPRINT or PLAID—curtailed at NERC Priority 5 with interruptible interconnection, no OASIS booking, no redirect or deferral rights, and a mandatory LLIR path to firm service. BPA plans a late-January 2027 workshop and anticipates publishing a Federal Register Notice in mid-February 2027.
+
+Key Takeaways:
+- Proposed LT-NF-PTP rate is $2.043/kW-month (identical to Long-Term Firm PTP), offered exclusively to qualifying large loads selected via SPRINT Open Season or PLAID (co-located generation fast-track).
+- LT-NF-PTP is curtailed at NERC Priority 5 with interruptible interconnection, cannot be requested on OASIS, carries no redirect or deferral rights, and requires an active LLIR pursuing firm service in the Transmission Open Season.
+- BPA's live official Interconnection Queue workbook (InterconnectionQueueOutput.xlsx) shows 47.8 GW across 203 active Line &amp; Load requests (30.3 GW in study, 11.4 GW received, only 3.9 GW with executed construction agreements or BPA build complete) versus 3.6 GW historically energized.
+- Next milestones: Dec 16-17, 2026 pre-proceeding workshop (9:00 a.m. PT), follow-up 2-day workshop in late January 2027, and anticipated mid-February 2027 Federal Register Notice initiating expedited BP-27R / TC-27R proceedings.
+
+Why It Matters: BPA controls ~75% of Pacific Northwest high-voltage transmission feeding Oregon and Washington AI clusters; paying firm-equivalent transmission rates ($2.043/kW-mo) for NERC Priority 5 interruptible service directly affects neocloud curtailment risk and project-finance underwriting.
+
+Status: Automated summary
+Source (BPA Dec 16-17 BP/TC-27R Workshop Deck (PDF)): https://www.bpa.gov/-/media/Aep/transmission/grid-access-transformation/Dec16-17-Workshop-Presentation.pdf
+Also reported by: BPA GAT Project Page: https://www.bpa.gov/energy-and-services/transmission/grid-access-transformation-project; BPA Official Interconnection Queue (XLSX): https://www.bpa.gov/-/media/Aep/transmission-media-documents/InterconnectionQueueOutput.xlsx
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[OPUC] Oregon PUC Approves PGE Schedule 96 Data-Center Rate Class (~29% Rate Increase) &amp; 1¢/kWh &gt;=100 MW Surcharge Under HB 3546</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-07-07-opuc-um2377-pge-schedule-96-power-act</link>

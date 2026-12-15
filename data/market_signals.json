@@ -52,10 +52,65 @@
       "sourceName": "ERCOT Batch Zero Audit Report (Table 1)",
       "sourceUrl": "https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf#page=7",
       "bars": [
-        { "label": "Total Qualified (344)", "value": 180.1, "valueLabel": "180.1 GW", "tone": "muted" },
-        { "label": "Verified Pool (234)", "value": 155.6, "valueLabel": "155.6 GW", "tone": "accent" },
-        { "label": "Needs Study/Alloc.", "value": 107.3, "valueLabel": "107.3 GW", "tone": "alert" },
-        { "label": "Initially Energized", "value": 24.5, "valueLabel": "24.5 GW", "tone": "good" }
+        {
+          "label": "Total Qualified (344)",
+          "value": 180.1,
+          "valueLabel": "180.1 GW",
+          "tone": "muted"
+        },
+        {
+          "label": "Verified Pool (234)",
+          "value": 155.6,
+          "valueLabel": "155.6 GW",
+          "tone": "accent"
+        },
+        {
+          "label": "Needs Study/Alloc.",
+          "value": 107.3,
+          "valueLabel": "107.3 GW",
+          "tone": "alert"
+        },
+        {
+          "label": "Initially Energized",
+          "value": 24.5,
+          "valueLabel": "24.5 GW",
+          "tone": "good"
+        }
+      ]
+    },
+    {
+      "id": "audit-us-bpa-lli-queue",
+      "region": "US",
+      "title": "Pacific Northwest BPA Line & Load Queue (Dec 2026)",
+      "methodologyNote": "BPA official InterconnectionQueueOutput.xlsx (LL requests, GW): 47.8 GW active across 203 requests (only 3.9 GW with executed construction agreements or BPA build complete) vs. 3.6 GW historically energized & 22.5 GW withdrawn.",
+      "docketId": "bpa-gat-rapid-sprint-plaid",
+      "sourceName": "BPA Official Interconnection Queue (XLSX)",
+      "sourceUrl": "https://www.bpa.gov/-/media/Aep/transmission-media-documents/InterconnectionQueueOutput.xlsx",
+      "bars": [
+        {
+          "label": "Active LL Queue (203)",
+          "value": 47.8,
+          "valueLabel": "47.8 GW",
+          "tone": "muted"
+        },
+        {
+          "label": "In Study / Received (107)",
+          "value": 41.7,
+          "valueLabel": "41.7 GW",
+          "tone": "alert"
+        },
+        {
+          "label": "Const. Agrmt / Built (64)",
+          "value": 3.9,
+          "valueLabel": "3.9 GW",
+          "tone": "accent"
+        },
+        {
+          "label": "Hist. Energized (87)",
+          "value": 3.6,
+          "valueLabel": "3.6 GW",
+          "tone": "good"
+        }
       ]
     },
     {
@@ -67,10 +122,30 @@
       "sourceName": "Ofgem Queue Analysis PDF",
       "sourceUrl": "https://www.ofgem.gov.uk/sites/default/files/2026-12/Queue-analysis-publication.pdf",
       "bars": [
-        { "label": "Total GB Queue (373)", "value": 75.8, "valueLabel": "75.8 GW", "tone": "muted" },
-        { "label": "Transmission (171)", "value": 58.3, "valueLabel": "58.3 GW", "tone": "accent" },
-        { "label": "Phase 1 (by 2030)", "value": 8.2, "valueLabel": "8.2 GW", "tone": "alert" },
-        { "label": "In Construction (8)", "value": 1.7, "valueLabel": "1.7 GW", "tone": "good" }
+        {
+          "label": "Total GB Queue (373)",
+          "value": 75.8,
+          "valueLabel": "75.8 GW",
+          "tone": "muted"
+        },
+        {
+          "label": "Transmission (171)",
+          "value": 58.3,
+          "valueLabel": "58.3 GW",
+          "tone": "accent"
+        },
+        {
+          "label": "Phase 1 (by 2030)",
+          "value": 8.2,
+          "valueLabel": "8.2 GW",
+          "tone": "alert"
+        },
+        {
+          "label": "In Construction (8)",
+          "value": 1.7,
+          "valueLabel": "1.7 GW",
+          "tone": "good"
+        }
       ]
     },
     {
@@ -82,10 +157,30 @@
       "sourceName": "AESO Dec 11 Phase 2A Update",
       "sourceUrl": "https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/large-load-integration-phase-2a-byog-update-and-connection-process-changes/",
       "bars": [
-        { "label": "Sub-75 MW Surge", "value": 1400, "valueLabel": "1,400+ MW", "tone": "muted" },
-        { "label": "BYOG1 UGU/MGU Cap", "value": 1250, "valueLabel": "1,250 MW", "tone": "accent" },
-        { "label": "Phase 1 Exhausted", "value": 1200, "valueLabel": "1,200 MW", "tone": "good" },
-        { "label": "BYOG1 Grid Bridging", "value": 0, "valueLabel": "0 MW", "tone": "alert" }
+        {
+          "label": "Sub-75 MW Surge",
+          "value": 1400,
+          "valueLabel": "1,400+ MW",
+          "tone": "muted"
+        },
+        {
+          "label": "BYOG1 UGU/MGU Cap",
+          "value": 1250,
+          "valueLabel": "1,250 MW",
+          "tone": "accent"
+        },
+        {
+          "label": "Phase 1 Exhausted",
+          "value": 1200,
+          "valueLabel": "1,200 MW",
+          "tone": "good"
+        },
+        {
+          "label": "BYOG1 Grid Bridging",
+          "value": 0,
+          "valueLabel": "0 MW",
+          "tone": "alert"
+        }
       ]
     },
     {
@@ -97,10 +192,30 @@
       "sourceName": "AEMO 2026 ESOO Overview PDF",
       "sourceUrl": "https://www.aemo.com.au/-/media/files/electricity/nem/planning_and_forecasting/nem_esoo/2026/2026-esoo-data-centre-forecasting-overview.pdf",
       "bars": [
-        { "label": "2035-36 Forecast (~13%)", "value": 34.0, "valueLabel": "34.0 TWh", "tone": "alert" },
-        { "label": "NSW Share (66%)", "value": 22.4, "valueLabel": "~22.4 TWh", "tone": "accent" },
-        { "label": "VIC Share (30%)", "value": 10.2, "valueLabel": "~10.2 TWh", "tone": "accent" },
-        { "label": "Current Baseline", "value": 5.0, "valueLabel": "5.0 TWh", "tone": "good" }
+        {
+          "label": "2035-36 Forecast (~13%)",
+          "value": 34.0,
+          "valueLabel": "34.0 TWh",
+          "tone": "alert"
+        },
+        {
+          "label": "NSW Share (66%)",
+          "value": 22.4,
+          "valueLabel": "~22.4 TWh",
+          "tone": "accent"
+        },
+        {
+          "label": "VIC Share (30%)",
+          "value": 10.2,
+          "valueLabel": "~10.2 TWh",
+          "tone": "accent"
+        },
+        {
+          "label": "Current Baseline",
+          "value": 5.0,
+          "valueLabel": "5.0 TWh",
+          "tone": "good"
+        }
       ]
     }
   ],

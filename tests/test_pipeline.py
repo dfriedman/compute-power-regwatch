@@ -1402,7 +1402,7 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         docket_ids = {d["id"] for d in dockets_doc["dockets"]}
         self.assertEqual(validate_market_signals(signals_doc, docket_ids, schema), [])
         self.assertGreaterEqual(len(signals_doc["pjmBra"]["series"]), 5)
-        self.assertEqual(len(signals_doc["queueAudits"]), 4)
+        self.assertEqual(len(signals_doc["queueAudits"]), 5)
         self.assertEqual(len(signals_doc["sitingScorecard"]), 12)
 
     def test_research_memos_and_notebooks_valid_json_and_python_ast(self) -> None:
@@ -1522,6 +1522,15 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             tmp_data = tmp_root / "data"
             shutil.copytree(repo_root / "data", tmp_data)
             shutil.copy2(repo_root / "index.html", tmp_root / "index.html")
+            # Ensure target test deadline starts unverified regardless of live repo verification state
+            dl_path = tmp_data / "deadlines.json"
+            dl_doc = json.loads(dl_path.read_text(encoding="utf-8"))
+            for item in dl_doc["deadlines"]:
+                if item["id"] == "dl-2027-01-19-bis-remote-access-comments":
+                    item["reviewStatus"] = "needs_review"
+                    item["verifiedBy"] = None
+                    item["verifiedAt"] = None
+            dl_path.write_text(json.dumps(dl_doc, indent=2) + "\n", encoding="utf-8")
 
             dl_id = "dl-2027-01-19-bis-remote-access-comments"
             res = verify_record(dl_id, "DF", data_dir=tmp_data, rebuild_feeds=True)
@@ -1635,6 +1644,15 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             tmp_data = tmp_root / "data"
             shutil.copytree(repo_root / "data", tmp_data)
             shutil.copy2(repo_root / "index.html", tmp_root / "index.html")
+            # Ensure target test deadline starts unverified regardless of live repo verification state
+            dl_path = tmp_data / "deadlines.json"
+            dl_doc = json.loads(dl_path.read_text(encoding="utf-8"))
+            for item in dl_doc["deadlines"]:
+                if item["id"] == "dl-2027-01-19-bis-remote-access-comments":
+                    item["reviewStatus"] = "needs_review"
+                    item["verifiedBy"] = None
+                    item["verifiedAt"] = None
+            dl_path.write_text(json.dumps(dl_doc, indent=2) + "\n", encoding="utf-8")
 
             server, token = create_server(port=0, repo_root=tmp_root, data_dir=tmp_data, default_by="DF")
             port = server.server_address[1]
@@ -1696,6 +1714,48 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             finally:
                 server.shutdown()
                 server.server_close()
+
+    def test_bpa_federal_register_collector_and_spp_el26_68_ics(self) -> None:
+        from scripts.build_feeds import build_ics_calendar
+
+        sources_doc = json.loads((DATA_DIR / "sources.json").read_text(encoding="utf-8"))
+        keywords_cfg = sources_doc["keywords"]
+        bpa_collectors = [c for c in sources_doc["collectors"] if c.get("id") == "federal-register-bpa"]
+        self.assertEqual(len(bpa_collectors), 1)
+        bpa_cfg = bpa_collectors[0]
+        self.assertEqual(bpa_cfg.get("agencySlug"), "bonneville-power-administration")
+        self.assertEqual(bpa_cfg.get("agency"), "BPA")
+
+        fake_fr = {
+            "results": [
+                {
+                    "document_number": "2027-03110",
+                    "title": "BP-27R Rate Case and TC-27R Tariff Proceeding; SPRINT and PLAID Large-Load Non-Firm Service",
+                    "publication_date": "2027-02-15",
+                    "html_url": "https://www.federalregister.gov/documents/2027/02/15/2027-03110/bp-27r-tc-27r-sprint-plaid",
+                    "abstract": "Bonneville Power Administration initiates expedited TC-27R and BP-27R proceedings for SPRINT and PLAID large load interconnection.",
+                    "type": "Notice",
+                    "comments_close_on": "2027-03-17",
+                }
+            ]
+        }
+        cands = parse_federal_register_payload(
+            payload=fake_fr,
+            agency="BPA",
+            jurisdiction="Federal / Pacific Northwest",
+            hint_sector="power",
+        )
+        self.assertEqual(len(cands), 1)
+        self.assertEqual(cands[0].agency, "BPA")
+        self.assertEqual(cands[0].comment_deadline, "2027-03-17")
+        passed_bpa, _, _ = pre_score_candidate(cands[0], keywords_cfg)
+        self.assertTrue(passed_bpa, "BPA SPRINT/PLAID TC-27R notice must pass pre-filter")
+
+        # Verify BPA Dec 16 09:00 PT -> 17:00Z and SPP EL26-68 Dec 21 17:00 ET -> 22:00Z in ICS
+        dls = json.loads((DATA_DIR / "deadlines.json").read_text(encoding="utf-8"))["deadlines"]
+        ics_txt = build_ics_calendar("BPA & SPP TZ Test", dls, "2026-12-15T21:00:00Z").decode("utf-8")
+        self.assertIn("DTSTART:20261216T170000Z", ics_txt)
+        self.assertIn("DTSTART:20261221T220000Z", ics_txt)
 
 
 if __name__ == "__main__":

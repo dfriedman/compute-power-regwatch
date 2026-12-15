@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:RegWatch — FERC Docket No. ER26-247
+BEGIN:VEVENT
+UID:dl-2026-12-21-ferc-el26-68-spp-show-cause-answers@compute-power-regwatc
+ h
+DTSTAMP:20261215T210513Z
+DTSTART:20261221T220000Z
+DTEND:20261221T223000Z
+SUMMARY:[SPP] Answers & comments due on SPP large-load show cause proceedin
+ g (FERC Docket No. EL26-68-000)
+DESCRIPTION:Certainty: hard. Filing cutoff: 17:00 America/New_York. Respons
+ ive answers and comments due 5:00 p.m. ET Dec 21\, 2026 following SPP's No
+ v 20\, 2026 response under FERC's Aug 14\, 2026 95-day abeyance order (196
+  FERC ¶ 61\,128) in Docket No. EL26-68-000. Source: https://www.federalre
+ gister.gov/documents/2026/06/24/2026-12704/southwest-power-pool-inc-aep-ok
+ lahoma-transmission-company-inc-aep-southwestern-transmission-company
+URL:https://www.federalregister.gov/documents/2026/06/24/2026-12704/southwe
+ st-power-pool-inc-aep-oklahoma-transmission-company-inc-aep-southwestern-t
+ ransmission-company
+END:VEVENT
+END:VCALENDAR

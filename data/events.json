@@ -47,6 +47,71 @@
       ]
     },
     {
+      "id": "evt-2026-12-15-bpa-rapid-sprint-plaid-bp-tc27r-deck",
+      "docketId": "bpa-gat-rapid-sprint-plaid",
+      "secondaryDocketIds": [
+        "or-opuc-um2377-hb3546-power-act"
+      ],
+      "title": "BPA Posts Dec 16-17 BP/TC-27R Pre-Proceeding Deck Detailing SPRINT, PLAID & $2.043/kW-mo Non-Firm Large-Load Transmission",
+      "publishedDate": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "firstSeen": "2026-12-15T21:00:00Z",
+      "ingestedAt": "2026-12-15T21:00:00Z",
+      "status": "active",
+      "region": "US",
+      "agency": "BPA",
+      "jurisdiction": "Federal / Pacific Northwest",
+      "sector": "power",
+      "crossMarket": true,
+      "eventType": "Agency Notice",
+      "impact": "high",
+      "summary": "Ahead of its Dec 16-17, 2026 BP/TC-27R pre-proceeding workshops, Bonneville Power Administration published its RAPID (SPRINT & PLAID) and Transmission Open Season presentation deck alongside its 47.8 GW active Line & Load interconnection queue (203 requests). BPA proposes Long-Term Non-Firm Point-to-Point (LT-NF-PTP) transmission priced at $2.043/kW-month (matching Long-Term Firm PTP) for large loads winning through SPRINT or PLAID—curtailed at NERC Priority 5 with interruptible interconnection, no OASIS booking, no redirect or deferral rights, and a mandatory LLIR path to firm service. BPA plans a late-January 2027 workshop and anticipates publishing a Federal Register Notice in mid-February 2027.",
+      "keyTakeaways": [
+        "Proposed LT-NF-PTP rate is $2.043/kW-month (identical to Long-Term Firm PTP), offered exclusively to qualifying large loads selected via SPRINT Open Season or PLAID (co-located generation fast-track).",
+        "LT-NF-PTP is curtailed at NERC Priority 5 with interruptible interconnection, cannot be requested on OASIS, carries no redirect or deferral rights, and requires an active LLIR pursuing firm service in the Transmission Open Season.",
+        "BPA's live official Interconnection Queue workbook (InterconnectionQueueOutput.xlsx) shows 47.8 GW across 203 active Line & Load requests (30.3 GW in study, 11.4 GW received, only 3.9 GW with executed construction agreements or BPA build complete) versus 3.6 GW historically energized.",
+        "Next milestones: Dec 16-17, 2026 pre-proceeding workshop (9:00 a.m. PT), follow-up 2-day workshop in late January 2027, and anticipated mid-February 2027 Federal Register Notice initiating expedited BP-27R / TC-27R proceedings."
+      ],
+      "whyItMatters": "BPA controls ~75% of Pacific Northwest high-voltage transmission feeding Oregon and Washington AI clusters; paying firm-equivalent transmission rates ($2.043/kW-mo) for NERC Priority 5 interruptible service directly affects neocloud curtailment risk and project-finance underwriting.",
+      "bridgeMechanism": "If BPA adopts LT-NF-PTP at $2.043/kW-month with NERC Priority 5 curtailment for SPRINT/PLAID large loads, Pacific Northwest AI operators gain faster time-to-power than 5-6+ year firm transmission builds but absorb uncompensated non-firm interruption risk unless paired with co-located generation (PLAID) or flexible compute workloads.",
+      "bridgeCounterargument": "Proposals remain at the pre-proceeding workshop stage (FRN not expected until mid-Feb 2027), stakeholder comments from utilities and hyperscalers (including Google and PGE) are actively pushing for clearer curtailment bounds and rollover rights, and PLAID offers a co-located generation pathway.",
+      "sourceName": "BPA Dec 16-17 BP/TC-27R Workshop Deck (PDF)",
+      "sourceUrl": "https://www.bpa.gov/-/media/Aep/transmission/grid-access-transformation/Dec16-17-Workshop-Presentation.pdf",
+      "documentId": "",
+      "evidenceDepth": "full_document",
+      "sources": [
+        {
+          "url": "https://www.bpa.gov/-/media/Aep/transmission/grid-access-transformation/Dec16-17-Workshop-Presentation.pdf",
+          "label": "BPA Dec 16-17 Workshop Presentation (PDF)",
+          "documentId": ""
+        },
+        {
+          "url": "https://www.bpa.gov/energy-and-services/transmission/grid-access-transformation-project",
+          "label": "BPA GAT Project Page",
+          "documentId": ""
+        },
+        {
+          "url": "https://www.bpa.gov/-/media/Aep/transmission-media-documents/InterconnectionQueueOutput.xlsx",
+          "label": "BPA Official Interconnection Queue (XLSX)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 94,
+      "tags": [
+        "bpa",
+        "sprint",
+        "plaid",
+        "rapid",
+        "tc-27r",
+        "bp-27r",
+        "curtailment",
+        "large-load"
+      ]
+    },
+    {
       "id": "evt-2026-12-15-bis-implementation-of-certain-controls-o",
       "docketId": null,
       "title": "Implementation of Certain Controls on Critical Quantum and Semiconductor Technologies",
@@ -1014,6 +1079,65 @@
       "region": "US"
     },
     {
+      "id": "evt-2026-11-20-spp-el26-68-show-cause-response-dec21-answers",
+      "docketId": "ferc-el26-68-spp-large-load-show-cause",
+      "secondaryDocketIds": [
+        "ferc-er26-247-spp-hill",
+        "ferc-el26-67-six-rto-large-load-show-cause"
+      ],
+      "title": "SPP Show-Cause Response Filed in FERC Docket No. EL26-68-000; Stakeholder Answers Due Dec 21, 2026",
+      "publishedDate": "2026-11-20",
+      "updatedAt": "2026-12-15",
+      "firstSeen": "2026-12-15T21:00:00Z",
+      "ingestedAt": "2026-12-15T21:00:00Z",
+      "status": "active",
+      "region": "US",
+      "agency": "SPP",
+      "jurisdiction": "Federal / SPP",
+      "sector": "power",
+      "crossMarket": true,
+      "eventType": "Commission Order",
+      "impact": "high",
+      "summary": "Following FERC's Jun 18, 2026 FPA Section 206 show-cause order (195 FERC ¶ 61,213; 91 FR 37973) and Aug 14, 2026 95-day abeyance order (196 FERC ¶ 61,128), Southwest Power Pool submitted its large-load show-cause response on Nov 20, 2026. Stakeholder answers and comments—focusing on bankable curtailment distributions, Conditional HILL Service (CHILLS), and alternative transmission rules—are due Dec 21, 2026.",
+      "keyTakeaways": [
+        "FERC instituted EL26-68-000 on Jun 18, 2026 (91 FR 37973) examining SPP's OATT for large loads and co-located loads, then granted a 95-day abeyance on Aug 14, 2026 (196 FERC ¶ 61,128).",
+        "SPP's show-cause response was due Nov 20, 2026; responsive stakeholder answers and comments are due Dec 21, 2026 (5:00 p.m. ET).",
+        "Key issues include whether SPP's HILL / CHILLS curtailment and flexibility structures give project lenders a bankable distribution of curtailment exposure across time, MW, and MWh."
+      ],
+      "whyItMatters": "Establishes the next live FERC RTO large-load comment window (Dec 21, 2026) directly testing bankable curtailment and flexibility rules in the SPP footprint.",
+      "bridgeMechanism": "If stakeholder filings in EL26-68-000 push SPP toward standardized, financeable curtailment caps and flexible large-load tariffs, SPP data-center developers can underwrite non-firm capacity with clearer availability bounds than open-ended interruption terms.",
+      "bridgeCounterargument": "FERC has not yet ruled on SPP's Nov 20 response or stakeholder answers; further compliance proceedings or technical conferences could push binding tariff changes deep into 2027.",
+      "sourceName": "Federal Register (91 FR 37973 / EL26-68)",
+      "sourceUrl": "https://www.federalregister.gov/documents/2026/06/24/2026-12704/southwest-power-pool-inc-aep-oklahoma-transmission-company-inc-aep-southwestern-transmission-company",
+      "documentId": "FR Doc 2026-12704",
+      "evidenceDepth": "extracted_passage",
+      "sources": [
+        {
+          "url": "https://www.federalregister.gov/documents/2026/06/24/2026-12704/southwest-power-pool-inc-aep-oklahoma-transmission-company-inc-aep-southwestern-transmission-company",
+          "label": "FR Doc 2026-12704 (EL26-68 Institution)",
+          "documentId": "FR Doc 2026-12704"
+        },
+        {
+          "url": "https://www.federalregister.gov/documents/2026/08/07/2026-16174/southwest-power-pool-inc-aep-oklahoma-transmission-company-inc-aep-southwestern-transmission-company",
+          "label": "FR Doc 2026-16174 (EL26-68 95-Day Abeyance Motion Notice)",
+          "documentId": "FR Doc 2026-16174"
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 91,
+      "tags": [
+        "spp",
+        "ferc",
+        "el26-68",
+        "show-cause",
+        "curtailment",
+        "chills",
+        "large-load"
+      ]
+    },
+    {
       "id": "evt-2026-11-19-bis-remote-access-semiconductors",
       "docketId": "bis-2026-remote-access-advanced-semiconductors",
       "title": "BIS Issues Interim Final Rule Restricting Remote Compute Access for Overseas Data Centers, Adding 5-Country Chip Licenses & Rescinding AI Diffusion Rule",
@@ -1572,6 +1696,59 @@
         "ai-trading",
         "cp-392",
         "derivatives"
+      ]
+    },
+    {
+      "id": "evt-2026-10-29-bpa-declines-tc27-pivots-bp-tc27r",
+      "docketId": "bpa-tc27-transition-settlement-inactive",
+      "secondaryDocketIds": [
+        "bpa-gat-rapid-sprint-plaid"
+      ],
+      "title": "BPA Declines to Initiate TC-27 Settlement After 17 Objections; Pivots to Expedited BP-27R / TC-27R",
+      "publishedDate": "2026-10-29",
+      "updatedAt": "2026-12-15",
+      "firstSeen": "2026-12-15T21:00:00Z",
+      "ingestedAt": "2026-12-15T21:00:00Z",
+      "status": "active",
+      "region": "US",
+      "agency": "BPA",
+      "jurisdiction": "Federal / Pacific Northwest",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "Agency Notice",
+      "impact": "medium",
+      "summary": "After posting the proposed TC-27 transition settlement agreement on Oct 2, 2026 and receiving objections from 17 entities by Oct 16, 2026, BPA announced on Oct 29, 2026 that it would not move forward with the TC-27 settlement or initiate the TC-27 tariff proceeding, instead advancing SPRINT, PLAID, and Transmission Open Season reforms through expedited BP-27R and TC-27R workshops.",
+      "keyTakeaways": [
+        "17 entities filed formal objections by the Oct 16, 2026 deadline against the Oct 2 TC-27 transmission transition settlement.",
+        "BPA declined to initiate TC-27 on Oct 29, 2026 and shifted large-load access reforms into expedited BP-27R / TC-27R pre-proceeding workshops under FPA §212(i)(2)(A) and NWPA §7(i)."
+      ],
+      "whyItMatters": "Ended the contested TC-27 settlement track and reset Pacific Northwest transmission queue reform around the expedited SPRINT/PLAID/TOS framework.",
+      "sourceName": "BPA TC-27 Proceeding Page",
+      "sourceUrl": "https://www.bpa.gov/energy-and-services/rate-and-tariff-proceedings/tc-27-tariff-proceeding",
+      "documentId": "",
+      "evidenceDepth": "full_document",
+      "sources": [
+        {
+          "url": "https://www.bpa.gov/energy-and-services/rate-and-tariff-proceedings/tc-27-tariff-proceeding",
+          "label": "BPA TC-27 Tariff Proceeding (Inactive)",
+          "documentId": ""
+        },
+        {
+          "url": "https://www.bpa.gov/energy-and-services/rate-and-tariff-proceedings/bp-27r-rate-case-and-tc-27r-tariff-proceeding",
+          "label": "BPA BP-27R / TC-27R Page",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 82,
+      "tags": [
+        "bpa",
+        "tc-27",
+        "tc-27r",
+        "bp-27r",
+        "oatt"
       ]
     },
     {

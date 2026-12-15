@@ -830,6 +830,49 @@
         "derivatives": "Regional licensing bottlenecks and remote-access customer restrictions can fragment international vs. US spot GPU rental pools, widening price basis between global cluster leases and US-weighted GPU rental settlement indexes."
       },
       "counterargument": "US-headquartered hyperscalers and neoclouds qualify for a reporting exemption in the five newly licensed countries, commercial recommender workloads are excluded, and final compliance thresholds may shift after the Jan 19, 2027 comment deadline."
+    },
+    {
+      "id": "exp-us-bpa-rapid-sprint-plaid-curtailment",
+      "development": "BPA RAPID (SPRINT & PLAID) Non-Firm Transmission & NERC Priority 5 Curtailment (BP-27R / TC-27R)",
+      "docketId": "bpa-gat-rapid-sprint-plaid",
+      "devLinks": [
+        {
+          "label": "BPA GAT / BP-27R & TC-27R",
+          "docketId": "bpa-gat-rapid-sprint-plaid"
+        },
+        {
+          "label": "Oregon OPUC UM 2377",
+          "docketId": "or-opuc-um2377-hb3546-power-act"
+        }
+      ],
+      "region": "US",
+      "regulatoryCertainty": "Proposed (Pre-Proceeding Workshops; FRN targeted mid-Feb 2027)",
+      "regulatoryCertaintyCategory": "pending",
+      "analyticalConfidence": "Medium",
+      "lenses": [
+        "lender",
+        "neocloud",
+        "derivatives"
+      ],
+      "initialObligor": "Pacific Northwest transmission customer / utility serving qualifying large load",
+      "ultimateRiskBearer": "Data-center developer & neocloud operator (via interruptible delivery & firm-upgrade path)",
+      "postHedgeRisks": [
+        "Availability",
+        "Volume",
+        "Timing"
+      ],
+      "capexUpfront": "Mixed (co-located gen for PLAID)",
+      "timeToPower": "Faster (interim non-firm)",
+      "fixedFloor": "Higher ($2.043/kW-mo firm-equivalent rate)",
+      "breakevenUtil": "Higher",
+      "availableHours": "Lower (NERC Priority 5 curtailment)",
+      "rationale": "Facing a 47.8 GW active Line & Load queue across 203 requests, BPA's Dec 2026 RAPID proposal offers faster interim access via SPRINT and PLAID using Long-Term Non-Firm PTP priced at $2.043/kW-month (same as firm PTP) but subject to NERC Priority 5 curtailment with no redirect or deferral rights and a required path to firm service in TOS.",
+      "lensAnalysis": {
+        "lender": "Paying firm-equivalent transmission charges ($2.043/kW-mo) for NERC Priority 5 interruptible delivery without redirect/deferral rights creates curtailment-driven DSCR risk unless backed by co-located generation (PLAID), onsite BESS, or firm-transition milestones.",
+        "neocloud": "SPRINT offers a near-term speed-to-power bridge at candidate Pacific Northwest substations ahead of 5-6 year transmission builds, favoring interruptible training clusters or PLAID co-located deployments over strict 99.99% inference SLAs.",
+        "derivatives": "NERC Priority 5 transmission curtailment introduces localized Pacific Northwest physical availability risk that can break fixed-volume monthly GPU-hour hedges during regional hydro or transmission bottlenecks."
+      },
+      "counterargument": "Terms remain pre-proceeding proposals ahead of a mid-February 2027 Federal Register Notice; stakeholder comments (including hyperscalers and regional utilities) are pushing for clearer curtailment frequency bounds and rollover rights before TC-27R/BP-27R finalization."
     }
   ],
   "powerTariffsMatrix": [
@@ -1484,6 +1527,34 @@
       "sourceName": "AEMO 2026 ESOO Data Centre Overview",
       "sourceUrl": "https://www.aemo.com.au/-/media/files/electricity/nem/planning_and_forecasting/nem_esoo/2026/2026-esoo-data-centre-forecasting-overview.pdf",
       "region": "AU"
+    },
+    {
+      "jurisdiction": "Pacific Northwest (BPA Federal Grid)",
+      "regulator": "BPA",
+      "docket": "GAT / BP-27R & TC-27R (SPRINT & PLAID)",
+      "thresholdMw": "Qualifying Large Loads (47.8 GW active LL queue)",
+      "minimumDemand": "Proposed LT-NF-PTP priced at $2.043/kW-month (identical to Long-Term Firm PTP); mandatory LLIR and active path to firm service in Transmission Open Season (TOS)",
+      "curtailmentColocation": "SPRINT offers interim non-firm transmission curtailed at NERC Priority 5 (interruptible interconnection; no OASIS, redirect, or deferral rights); PLAID fast-tracks large loads paired with co-located generation",
+      "status": "Pre-Proceeding Proposal (FRN ~Feb 2027)",
+      "statusCategory": "pending",
+      "lastChange": "2026-12-15",
+      "trackForCompute": true,
+      "reviewStatus": "needs_review",
+      "docketId": "bpa-gat-rapid-sprint-plaid",
+      "documentId": "",
+      "sourceName": "BPA Dec 16-17 BP/TC-27R Workshop Deck (PDF)",
+      "sourceUrl": "https://www.bpa.gov/-/media/Aep/transmission/grid-access-transformation/Dec16-17-Workshop-Presentation.pdf",
+      "companionLinks": [
+        {
+          "url": "https://www.bpa.gov/energy-and-services/transmission/grid-access-transformation-project",
+          "label": "BPA GAT Project Page"
+        },
+        {
+          "url": "https://www.bpa.gov/-/media/Aep/transmission-media-documents/InterconnectionQueueOutput.xlsx",
+          "label": "BPA Live Queue (XLSX)"
+        }
+      ],
+      "region": "US"
     }
   ]
 }

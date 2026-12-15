@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — BPA TC-27 (Inactive)</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/bpa-tc27-transition-settlement-inactive</link>
+    <description>BPA TC-27 Transmission Transition Tariff Settlement (Declined After 17 Objections)</description>
+    <language>en-us</language>
+    <lastBuildDate>Tue, 15 Dec 2026 21:05:13 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/bpa-tc27-transition-settlement-inactive.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[BPA] BPA Declines to Initiate TC-27 Settlement After 17 Objections; Pivots to Expedited BP-27R / TC-27R</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-29-bpa-declines-tc27-pivots-bp-tc27r</link>
+      <guid isPermaLink="false">evt-2026-10-29-bpa-declines-tc27-pivots-bp-tc27r</guid>
+      <pubDate>Thu, 29 Oct 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>After posting the proposed TC-27 transition settlement agreement on Oct 2, 2026 and receiving objections from 17 entities by Oct 16, 2026, BPA announced on Oct 29, 2026 that it would not move forward with the TC-27 settlement or initiate the TC-27 tariff proceeding, instead advancing SPRINT, PLAID, and Transmission Open Season reforms through expedited BP-27R and TC-27R workshops.
+
+Key Takeaways:
+- 17 entities filed formal objections by the Oct 16, 2026 deadline against the Oct 2 TC-27 transmission transition settlement.
+- BPA declined to initiate TC-27 on Oct 29, 2026 and shifted large-load access reforms into expedited BP-27R / TC-27R pre-proceeding workshops under FPA §212(i)(2)(A) and NWPA §7(i).
+
+Why It Matters: Ended the contested TC-27 settlement track and reset Pacific Northwest transmission queue reform around the expedited SPRINT/PLAID/TOS framework.
+
+Status: Automated summary
+Source (BPA TC-27 Proceeding Page): https://www.bpa.gov/energy-and-services/rate-and-tariff-proceedings/tc-27-tariff-proceeding
+Also reported by: BPA BP-27R / TC-27R Page: https://www.bpa.gov/energy-and-services/rate-and-tariff-proceedings/bp-27r-rate-case-and-tc-27r-tariff-proceeding
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

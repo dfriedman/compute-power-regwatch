@@ -1,0 +1,39 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:RegWatch — BPA GAT / BP-27R & TC-27R
+BEGIN:VEVENT
+UID:dl-2026-12-16-bpa-bp-tc27r-rapid-workshop@compute-power-regwatch
+DTSTAMP:20261215T210513Z
+DTSTART:20261216T170000Z
+DTEND:20261216T180000Z
+SUMMARY:[BPA] BPA BP/TC-27R Pre-Proceeding Workshop: RAPID (SPRINT & PLAID)
+ \, Transition Planning & Transmission Open Season (Dec 16-17)
+DESCRIPTION:Certainty: hard. Meeting start: 09:00 America/Los_Angeles. Two-
+ day BPA pre-proceeding workshop (Dec 16-17\, 2026\, 9:00 a.m.-4:00 p.m. PT
+ \, Portland Rates Hearing Room & Webex) reviewing SPRINT Open Season\, PLA
+ ID\, $2.043/kW-mo LT-NF-PTP terms (NERC Priority 5 curtailment)\, and Tran
+ smission Open Season. Source: https://www.bpa.gov/learn-and-participate/pu
+ blic-involvement-decisions/event-calendar/event-details?pageid=%7BD564AB9B
+ -9EF8-4F4A-9393-DB31AD4B72E7%7D
+URL:https://www.bpa.gov/learn-and-participate/public-involvement-decisions/
+ event-calendar/event-details?pageid=%7BD564AB9B-9EF8-4F4A-9393-DB31AD4B72E
+ 7%7D
+END:VEVENT
+BEGIN:VEVENT
+UID:dl-2027-02-15-bpa-bp-tc27r-frn-target@compute-power-regwatch
+DTSTAMP:20261215T210513Z
+DTSTART;VALUE=DATE:20270215
+DTEND;VALUE=DATE:20270216
+SUMMARY:[BPA] ~BPA anticipated Federal Register Notice initiating expedited
+  BP-27R / TC-27R proceedings (SPRINT\, PLAID & TOS)
+DESCRIPTION:Certainty: target. Slide 36 of BPA's Dec 16-17 workshop present
+ ation targets a late-January 2027 follow-up workshop and mid-February 2027
+  Federal Register Notice formally opening the expedited BP-27R rate case a
+ nd TC-27R tariff proceeding. Source: https://www.bpa.gov/-/media/Aep/trans
+ mission/grid-access-transformation/Dec16-17-Workshop-Presentation.pdf
+URL:https://www.bpa.gov/-/media/Aep/transmission/grid-access-transformation
+ /Dec16-17-Workshop-Presentation.pdf
+END:VEVENT
+END:VCALENDAR

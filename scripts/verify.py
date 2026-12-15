@@ -52,7 +52,9 @@ P03_CHECK_NOTES: dict[str, str] = {
         "'further 60-day extension of the review period until January 8, 2027' (conditional on no competing listing)."
     ),
     "dl-2026-12-15-pjm-2029-30-bra-closes": "PJM Inside Lines (Dec 9) confirms: 'bidding window will close on Dec. 15' (no clock cutoff stated).",
+    "dl-2026-12-16-bpa-bp-tc27r-rapid-workshop": "BPA event notice confirms verbatim: 'Wednesday, December 16, 2026 9:00 AM to 4:00 PM' PT (Portland / Webex) & Dec 17 9:00 AM PT.",
     "dl-2026-12-16-ferc-el26-67-pjm-answers": "FERC EL26-67-001 order PDF (HTTP 200, 242 KB) — visually confirm Dec 16, 2026 answer date in PDF.",
+    "dl-2026-12-21-ferc-el26-68-spp-show-cause-answers": "Confirm Dec 21, 2026 (5:00 p.m. ET) EL26-68-000 answer deadline following SPP's Nov 20 response under FERC 95-day abeyance order (196 FERC ¶ 61,128).",
     "dl-2026-12-17-acc-aps-rate-case-vote": "Arizona ACC Dec 1 release confirms: 'ACC to Vote on APS Rate Case at December 17, 2026 Open Meeting'.",
     "dl-2026-12-17-ferc-rd27-3-nerc-clo-comments": "FR Doc 2026-23672 confirms verbatim: 'RD27-3-000 ... Comment Date: 5 p.m. ET 12/17/26'.",
     "dl-2026-12-17-puct-open-meeting-audit": "ERCOT Dec 10 release confirms verbatim: 'ERCOT will discuss the reports with the PUCT at its December 17 open meeting'.",

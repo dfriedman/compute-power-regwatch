@@ -629,14 +629,14 @@ def run_pipeline(
                 discarded_deadlines.append({"url": cand.url, "date": dl["date"], "title": dl["title"]})
 
         for dl in candidate_deadlines:
-            # P0-2: Check if a verified deadline already exists for this docket + deadlineType (or sourceUrl + deadlineType)
+            # P0-2: Check if a verified deadline already exists for this same sourceUrl or documentId + deadlineType
             verified_conflict = False
             for vdl in verified_deadlines:
-                same_scope = (
-                    (matched_docket and vdl.get("docketId") == matched_docket)
-                    or (cand.url and vdl.get("sourceUrl") == cand.url)
+                same_source = bool(
+                    (cand.url and vdl.get("sourceUrl") == cand.url)
+                    or (cand.document_id and vdl.get("documentId") == cand.document_id)
                 )
-                if same_scope and vdl.get("deadlineType") == dl["deadlineType"]:
+                if same_source and vdl.get("deadlineType") == dl["deadlineType"]:
                     if dl["date"] != vdl.get("date"):
                         _record_pending_revision("deadline", vdl, dl["date"], dl["title"], cand.url)
                     verified_conflict = True

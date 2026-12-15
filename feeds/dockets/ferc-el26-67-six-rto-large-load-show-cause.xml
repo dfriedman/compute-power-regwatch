@@ -5,8 +5,29 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-el26-67-six-rto-large-load-show-cause</link>
     <description>FERC Section 206 Large-Load Show Cause Orders to All Six RTOs/ISOs</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 15 Dec 2026 20:48:16 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 21:05:13 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ferc-el26-67-six-rto-large-load-show-cause.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[SPP] SPP Show-Cause Response Filed in FERC Docket No. EL26-68-000; Stakeholder Answers Due Dec 21, 2026</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-20-spp-el26-68-show-cause-response-dec21-answers</link>
+      <guid isPermaLink="false">evt-2026-11-20-spp-el26-68-show-cause-response-dec21-answers</guid>
+      <pubDate>Fri, 20 Nov 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Following FERC's Jun 18, 2026 FPA Section 206 show-cause order (195 FERC ¶ 61,213; 91 FR 37973) and Aug 14, 2026 95-day abeyance order (196 FERC ¶ 61,128), Southwest Power Pool submitted its large-load show-cause response on Nov 20, 2026. Stakeholder answers and comments—focusing on bankable curtailment distributions, Conditional HILL Service (CHILLS), and alternative transmission rules—are due Dec 21, 2026.
+
+Key Takeaways:
+- FERC instituted EL26-68-000 on Jun 18, 2026 (91 FR 37973) examining SPP's OATT for large loads and co-located loads, then granted a 95-day abeyance on Aug 14, 2026 (196 FERC ¶ 61,128).
+- SPP's show-cause response was due Nov 20, 2026; responsive stakeholder answers and comments are due Dec 21, 2026 (5:00 p.m. ET).
+- Key issues include whether SPP's HILL / CHILLS curtailment and flexibility structures give project lenders a bankable distribution of curtailment exposure across time, MW, and MWh.
+
+Why It Matters: Establishes the next live FERC RTO large-load comment window (Dec 21, 2026) directly testing bankable curtailment and flexibility rules in the SPP footprint.
+
+Status: Automated summary
+Source (Federal Register (91 FR 37973 / EL26-68)): https://www.federalregister.gov/documents/2026/06/24/2026-12704/southwest-power-pool-inc-aep-oklahoma-transmission-company-inc-aep-southwestern-transmission-company
+Also reported by: FR Doc 2026-16174 (EL26-68 95-Day Abeyance Motion Notice): https://www.federalregister.gov/documents/2026/08/07/2026-16174/southwest-power-pool-inc-aep-oklahoma-transmission-company-inc-aep-southwestern-transmission-company
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[FERC] FERC Dismisses Rehearing in PJM Large-Load Show Cause (EL26-67-001); Recites Section 205 Abeyance Terms</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-21-ferc-el26-67-001-rehearing-dismissed</link>

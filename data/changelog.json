@@ -2,6 +2,13 @@
   "schemaVersion": "2.0",
   "entries": [
     {
+      "date": "2026-12-15",
+      "changeType": "expanded",
+      "recordId": "bpa-and-spp-el26-68-expansion",
+      "summary": "Added Bonneville Power Administration (GAT/RAPID SPRINT, PLAID, BP-27R/TC-27R, 47.8 GW queue audit, Federal Register collector) and SPP EL26-68-000 Dec 21 deadline.",
+      "description": "Added U.S. federal Power Marketing Administration coverage for Bonneville Power Administration (BPA): enabled automated Federal Register API collector (bonneville-power-administration), added BPA Grid Access Transformation / RAPID (SPRINT & PLAID) and inactive TC-27 proceedings, logged BPA's Dec 16-17 BP/TC-27R workshop deck ($2.043/kW-mo LT-NF-PTP, NERC Priority 5 curtailment, mid-Feb 2027 FRN target), added BPA's official 47.8 GW active Line & Load queue audit from InterconnectionQueueOutput.xlsx alongside Power Tariff Board and Exposure Matrix rows, and added a dedicated FERC Docket No. EL26-68-000 proceeding and Dec 21, 2026 (5:00 p.m. ET) answer deadline for Southwest Power Pool."
+    },
+    {
       "date": "2026-12-14",
       "changeType": "expanded",
       "recordId": "australia-jurisdiction-expansion",
