@@ -85,7 +85,7 @@ def _post_json_with_retry(
     headers: dict[str, str],
     model_name: str,
     timeout: int = 45,
-    max_retries: int = 3,
+    max_retries: int = 5,
 ) -> dict[str, Any]:
     data = json.dumps(payload).encode("utf-8")
     last_err: Exception | None = None
@@ -102,15 +102,15 @@ def _post_json_with_retry(
                 ) from exc
             if exc.code in (401, 403):
                 raise LLMServiceError(f"LLM authentication failed (HTTP {exc.code}): {err_body}") from exc
-            if exc.code in (429, 503) and attempt < max_retries - 1:
-                time.sleep(2.0 * (2**attempt))
+            if exc.code in (429, 500, 502, 503, 504) and attempt < max_retries - 1:
+                time.sleep(3.0 * (2**attempt))
                 last_err = exc
                 continue
             raise LLMServiceError(f"LLM HTTP {exc.code}: {err_body}") from exc
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             last_err = exc
             if attempt < max_retries - 1:
-                time.sleep(2.0 * (2**attempt))
+                time.sleep(3.0 * (2**attempt))
                 continue
             raise LLMServiceError(f"LLM transport error: {exc}") from exc
     raise LLMServiceError(f"LLM call failed after {max_retries} attempts: {last_err}")
