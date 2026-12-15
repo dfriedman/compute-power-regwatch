@@ -1622,6 +1622,81 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             self.assertGreater(len(words), 3)
             self.assertLess(len(words), 25, f"Summary >= 25 words on {entry.get('recordId')}: {summary}")
 
+    def test_local_review_console_endpoints_and_csrf_guard(self) -> None:
+        import shutil
+        import threading
+        import urllib.error
+        import urllib.request
+        from scripts.review_server import create_server
+
+        repo_root = Path(__file__).resolve().parent.parent
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp)
+            tmp_data = tmp_root / "data"
+            shutil.copytree(repo_root / "data", tmp_data)
+            shutil.copy2(repo_root / "index.html", tmp_root / "index.html")
+
+            server, token = create_server(port=0, repo_root=tmp_root, data_dir=tmp_data, default_by="DF")
+            port = server.server_address[1]
+            t = threading.Thread(target=server.serve_forever, daemon=True)
+            t.start()
+            try:
+                base = f"http://127.0.0.1:{port}"
+                opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+                html_resp = opener.open(f"{base}/review", timeout=5).read().decode("utf-8")
+                self.assertIn("RegWatch Local Review Console", html_resp)
+                self.assertIn(token, html_resp)
+
+                st = json.loads(opener.open(f"{base}/api/state", timeout=5).read().decode("utf-8"))
+                self.assertGreater(len(st["queue"]), 0)
+                self.assertIn("events", st["stats"])
+
+                # Missing CSRF token must be rejected with 403
+                bad_req = urllib.request.Request(
+                    f"{base}/api/verify",
+                    data=json.dumps({"id": "dl-2027-01-19-bis-remote-access-comments", "by": "DF"}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with self.assertRaises(urllib.error.HTTPError) as ctx:
+                    opener.open(bad_req, timeout=5)
+                self.assertEqual(ctx.exception.code, 403)
+
+                # Valid token verifies deadline and updates stats
+                ok_req = urllib.request.Request(
+                    f"{base}/api/verify",
+                    data=json.dumps({"id": "dl-2027-01-19-bis-remote-access-comments", "by": "DF"}).encode("utf-8"),
+                    headers={"Content-Type": "application/json", "X-Review-Token": token},
+                    method="POST",
+                )
+                res = json.loads(opener.open(ok_req, timeout=10).read().decode("utf-8"))
+                self.assertTrue(res["ok"])
+                self.assertEqual(res["result"]["reviewStatus"], "verified")
+
+                st2 = json.loads(opener.open(f"{base}/api/state", timeout=5).read().decode("utf-8"))
+                self.assertEqual(st2["stats"]["deadlines"]["verified"], st["stats"]["deadlines"]["verified"] + 1)
+
+                # Rejecting an event hides it and increments rejected count
+                rej_req = urllib.request.Request(
+                    f"{base}/api/verify",
+                    data=json.dumps(
+                        {
+                            "id": "evt-2026-12-09-pjm-2029-30-bra-opens",
+                            "by": "DF",
+                            "rejectReason": "Local console test rejection",
+                        }
+                    ).encode("utf-8"),
+                    headers={"Content-Type": "application/json", "X-Review-Token": token},
+                    method="POST",
+                )
+                res_rej = json.loads(opener.open(rej_req, timeout=10).read().decode("utf-8"))
+                self.assertEqual(res_rej["result"]["reviewStatus"], "rejected")
+                st3 = json.loads(opener.open(f"{base}/api/state", timeout=5).read().decode("utf-8"))
+                self.assertEqual(st3["stats"]["events"]["rejected"], st["stats"]["events"]["rejected"] + 1)
+            finally:
+                server.shutdown()
+                server.server_close()
+
 
 if __name__ == "__main__":
     unittest.main()

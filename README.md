@@ -20,27 +20,30 @@ Built as a **zero-build static site on GitHub Pages** backed by a **Python 3.11 
 Requires **Python 3.11+** only (no Node.js required for the data pipeline, no runtime pip packages):
 
 ```powershell
-# 1. Inspect the human review queue (upcoming deadlines + Top Signals, soonest first)
+# 1. Open the localhost-only browser Review Console (Verify / Fix Date / Reject / Preview / Commit & Push)
+python scripts/review_server.py
+
+# 2. Or use the CLI directly to inspect the human review queue (upcoming deadlines + Top Signals, soonest first)
 python scripts/verify.py --queue
 
-# 2. Verify a record, correct a deadline date, or reject and hide a record
+# 3. Verify a record, correct a deadline date, or reject and hide a record via CLI
 python scripts/verify.py --id <record-id> --by DF
 python scripts/verify.py --id <deadline-id> --by DF --correct-date YYYY-MM-DD
 python scripts/verify.py --id <record-id> --by DF --reject "<reason>"
 
-# 3. Strict schema, calendar-date, URL, TODO(, XSS, and verified-link validation
+# 4. Strict schema, calendar-date, URL, TODO(, XSS, and verified-link validation
 python scripts/validate.py --strict
 
-# 4. Rebuild RSS feeds (all/compute/power/bridge/us/uk/ca/eu/au + per-docket), CRLF deadlines.ics, public scenarios.json, meta.json, and static HTML snapshot
+# 5. Rebuild RSS feeds (all/compute/power/bridge/us/uk/ca/eu/au + per-docket), CRLF deadlines.ics, public scenarios.json, meta.json, and static HTML snapshot
 python scripts/build_feeds.py
 
-# 5. Run unit tests (collectors, verification workflow, hidden-memo exclusion, ICS, outage safety, idempotency)
+# 6. Run unit tests (collectors, verification workflow, local review console, hidden-memo exclusion, ICS, outage safety, idempotency)
 python -m unittest discover -s tests -v
 
-# 6. Run workflow simulation test (Day 1, Day 2, quiet day for both PR and auto_commit modes)
+# 7. Run workflow simulation test (Day 1, Day 2, quiet day for both PR and auto_commit modes)
 & "C:\Program Files\Git\bin\bash.exe" tests/sim_workflow.sh
 
-# 7. Preview locally at http://localhost:8000
+# 8. Preview locally at http://localhost:8000
 python -m http.server 8000
 ```
 
