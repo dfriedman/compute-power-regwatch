@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/au-aemo-2026-esoo-isp-data-centre-demand</link>
     <description>AEMO 2026 Electricity Statement of Opportunities (ESOO) &amp; Integrated System Plan — Data Centre Demand Forecasts</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 15 Dec 2026 19:33:32 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 20:16:57 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/au-aemo-2026-esoo-isp-data-centre-demand.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[AEMO] AEMO 2026 NEM ESOO &amp; ISP Project Sevenfold Data-Centre Electricity Surge (5 TWh to 34 TWh / 13% of NEM by 2035–36)</title>
@@ -24,6 +24,44 @@ Why It Matters: Establishes the official 5 TWh -&gt; 34 TWh (3% -&gt; 13% of NEM
 
 Status: Automated summary
 Source (AEMO 2026 ESOO Data Centre Overview (PDF)): https://www.aemo.com.au/-/media/files/electricity/nem/planning_and_forecasting/nem_esoo/2026/2026-esoo-data-centre-forecasting-overview.pdf
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] AEMO's data centre queue hits 9GW as South Australia joins - Certified Strategic</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-07-29-other-aemo-s-data-centre-queue-hits-9gw-as</link>
+      <guid isPermaLink="false">evt-2026-07-29-other-aemo-s-data-centre-queue-hits-9gw-as</guid>
+      <pubDate>Wed, 29 Jul 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>AEMO's data centre connection queue has reached 9 GW as South Australia joins the Certified Strategic initiative. The report highlights the expanding geographic scope of data center infrastructure demand within Australia's National Electricity Market.
+
+Key Takeaways:
+- AEMO's data centre queue has reached 9 GW total capacity.
+- South Australia has joined the Certified Strategic framework.
+
+Why It Matters: The reported 9 GW aggregate queue volume establishes the expanding scale of national data center connection demand, while specific regional allocation and grid upgrade costs remain unelaborated in the excerpt.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMijgFBVV95cUxQT05USmE0YjZNTjVnVEhWLVhnN3NPZFY4bm9oQTZ2a2o4MG1oX1hSVkhUdFo5VEMtbzR5TlNUaGVaWG1yRmtXM29xNFdfeTBBU0lZSENFTzBQVHNFa2tkTnh3RXFfcHFzUXFvaVlaMjZpbDFucnlOamF4VVgxSDg0VEE0aUp5SDREUzBRNUJR?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] AEMO discloses 5.4GW Australian data centre pipeline, June 2026 - Certified Strategic</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-02-other-aemo-discloses-5-4gw-australian-data</link>
+      <guid isPermaLink="false">evt-2026-06-02-other-aemo-discloses-5-4gw-australian-data</guid>
+      <pubDate>Tue, 02 Jun 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>AEMO disclosed a 5.4GW Australian data centre pipeline in June 2026. The secondary news coverage highlights the reported scale of the data centre infrastructure pipeline across Australia.
+
+Key Takeaways:
+- AEMO disclosed an Australian data centre pipeline totaling 5.4 GW in June 2026.
+- The report highlights the expanding scale of grid connection demand from data centres.
+
+Why It Matters: The reported 5.4 GW pipeline size underscores the scale of impending grid demand, while the specific regional allocation and connection timelines across the National Electricity Market remain unelaborated.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMilwFBVV95cUxNYnNhOEctdmZleUNndmFJcW9zWXg0YkdjMkZiR0RYUTMxV1RXaXpYcE5qdzU0VTNzTzBLQm0tNEg1TXdnOU5lQko1VUV3bERrRW95b25zTTQxQkNWTmlFR0R5UGFxR1pCWTVMc3lQSHNiRktoTUtlMk9RcjVURndIck1VMHRYQlZ5VHY3SXVXM0xNQUJKWHdJ?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

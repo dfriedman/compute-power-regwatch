@@ -2,6 +2,12 @@
   "schemaVersion": "2.0",
   "rejected": [
     {
+      "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNZTQzMkx1cmRuak1VRXBqc241M3RzeXpCck4xQkdFbUJ3YUJMOTB3NVR3N2dyVzBhaExwNUdhM1V2QkRSS0x0QndZaTA0UDUwckhaSjJPRmlhcTJoNlhTdkxoZE9fT1dGdzZtM0xCTGlucmptMXo0NlBNRFdjZW44Ym5nT1NUck9RMUFvU1p0Uml3aVRTV2VjUEFJVGJyZlc1WElnbGtsSC1GVkJzSTVsMW9ya1Q5cDFq?oc=5",
+      "title": "Texas' power use could triple by 2032 due to data centers, ERCOT audit finds - Texas Public Radio | TPR",
+      "reason": "Malformed AI output: Invalid JSON from LLM: Expecting ':' delimiter: line 10 column 8 (char 354)",
+      "timestamp": "2026-12-15T20:12:58Z"
+    },
+    {
       "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOa1VHREpadEF1U1B2Rnlwby1OMjJmVFRjV3d0UTJ0ZTlyaVJNbXAxS2d1SUI0SmNjRlpuNzQ5SkZGSkViOHBxN1c2RGtjUURpaFhEa0R4ZWhRdlA4bk9BTE9OX0oyTk4wVkVqM0NMQUlGV25mS3pDZ2tmSHZWS3dCOUd4Q3hrRUVsLXNIdV9tOFU5Wmk3XzRITzFhQ2hPTFhPZ3JTdUdjTTdFUVIzajZoak1XUQ?oc=5",
       "title": "Most data centers planned in Texas \u2018have no end-use customer under contract\u2019 - Utility Dive",
       "reason": "Malformed AI output: Invalid JSON from LLM: Expecting ':' delimiter: line 10 column 8 (char 422)",

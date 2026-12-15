@@ -5,8 +5,27 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ca-aeso-large-load-byog</link>
     <description>Alberta AESO Large Load Integration — 1,200 MW Cap, 20 MW Threshold &amp; Bring Your Own Generation (BYOG1)</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 15 Dec 2026 19:33:32 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 20:16:57 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ca-aeso-large-load-byog.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] AESO Cuts Large Data Center Threshold to 20 MW</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-15-other-aeso-cuts-large-data-center-threshol</link>
+      <guid isPermaLink="false">evt-2026-12-15-other-aeso-cuts-large-data-center-threshol</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>AESO has lowered its threshold for classifying facilities as large data centers from 75 MW to 20 MW. Additionally, the system operator set a 0-MW limit on temporary grid service for projects participating in its first bring-your-own-generation application window.
+
+Key Takeaways:
+- AESO lowered the large data center classification threshold from 75 MW to 20 MW.
+- A 0-MW limit was established on temporary grid service for projects in the first bring-your-own-generation application window.
+
+Why It Matters: The threshold for classifying large data centers was lowered to 20 MW and temporary grid service was capped at 0 MW, while the long-term impact on pending project pipelines remains unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153259-aeso-cuts-large-data-center-threshold/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[AESO] Alberta AESO Cuts Large Data Centre Threshold to 20 MW, Freezes Non-Tethered Contracts &amp; Sets BYOG1 Bridging to 0 MW</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-11-aeso-20mw-threshold-byog1-0mw-bridging</link>

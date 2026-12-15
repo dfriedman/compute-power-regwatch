@@ -5,8 +5,46 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canadian, EU, and Australian proceedings on co-location, large-load interconnection, grid congestion, efficiency mandates, and data-center tariffs.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 15 Dec 2026 19:33:32 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 20:16:57 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/power.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] AESO Cuts Large Data Center Threshold to 20 MW</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-15-other-aeso-cuts-large-data-center-threshol</link>
+      <guid isPermaLink="false">evt-2026-12-15-other-aeso-cuts-large-data-center-threshol</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>AESO has lowered its threshold for classifying facilities as large data centers from 75 MW to 20 MW. Additionally, the system operator set a 0-MW limit on temporary grid service for projects participating in its first bring-your-own-generation application window.
+
+Key Takeaways:
+- AESO lowered the large data center classification threshold from 75 MW to 20 MW.
+- A 0-MW limit was established on temporary grid service for projects in the first bring-your-own-generation application window.
+
+Why It Matters: The threshold for classifying large data centers was lowered to 20 MW and temporary grid service was capped at 0 MW, while the long-term impact on pending project pipelines remains unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153259-aeso-cuts-large-data-center-threshold/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Needham says ERCOT audit de-risks Texas data centers, but financing costs are now the top concern - Blockspace Media</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-14-other-needham-says-ercot-audit-de-risks-te</link>
+      <guid isPermaLink="false">evt-2026-12-14-other-needham-says-ercot-audit-de-risks-te</guid>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Needham reports that the ERCOT audit has de-risked Texas data centers, while noting that financing costs have become the top concern for the sector.
+
+Key Takeaways:
+- Needham states that the ERCOT audit de-risks Texas data centers.
+- Financing costs are identified as the top concern following the audit.
+
+Why It Matters: The market perception of regulatory de-risking shifted industry focus toward capital expenses, while the exact impact on individual project financing terms remains unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMicEFVX3lxTE1YTVc5STlWMkxOWmpDeFBvVWNTbm1mNTVvaENDQlJNNU1RNUQ5SlQtNmJOb092anZ6VlNiVUQ4R1ZoRWNVR0VpRm8xMWtWanhoaXdUTmNTMHpMc3JlbU1ZOVhyNFZZbzhTNzFabHAzdTQ?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[Other] Consumer Advocates Go to Court over RBP Proposal</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-13-other-consumer-advocates-go-to-court-over</link>
@@ -42,7 +80,7 @@ Why It Matters: Reconciles the headline 180 GW figure against ERCOT's Dec 10 Aud
 
 Status: Automated summary
 Source (Blockspace Media (via Google News) [Secondary]): https://news.google.com/rss/articles/CBMilgFBVV95cUxNcUVfMzNiTVhLQldWU2dPaUZ6VEZET3VKR0FqRERPeDNGak5RSzZvWlhwMmFucmV6US0zbi1xaVowc25GZ252cklwZHo5LVYyeEZxUkI1VXQzUlFCaTNZVVpHaVFWcmZFeW43aHNLRWVjbjV5bmU2NnYxMHRtODRMNkJqZlZ5RjdaS25LMTNxR3JVQXYyMGc?oc=5
-Also reported by: RTO Insider (secondary): https://www.rtoinsider.com/153249-ercot-releases-batch-zero-verification-audit/
+Also reported by: RTO Insider (secondary): https://www.rtoinsider.com/153249-ercot-releases-batch-zero-verification-audit/; News (secondary): https://news.google.com/rss/articles/CBMiqwFBVV95cUxNT05GQzYzVXU0bUtXR1hEZy1FaHFiVW9JYjFTRXVLS0NkT2Q0eDFZWDcxWDRrSkhJRndUQlZuaGk2eXlTeVJtX2VENml5VExleW5OZjN4bXBrZXFMYS1kdG5QTmlsTnkzMFlSZ3FxTWZwU2VnM1VNNTZyYkZqRUhqMEctb0xSSWNHTlNpZ3BwaExINExIQjEwV0h5R2Fkcjl4RlVDeDdTWmd2cVU?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -105,6 +143,25 @@ Why It Matters: Of 180.1 GW qualified, 24.5 GW had reached initial energization.
 Status: Automated summary
 Source (ERCOT Batch Zero Audit Report (Table 1)): https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf#page=7
 Also reported by: ERCOT News Release (Dec 10, 2026): https://www.ercot.com/news/release/12102026-ercot-publishes-data; Utility Dive (secondary): https://www.utilitydive.com/news/most-data-centers-planned-texas-no-end-use-customer-under-contract-ercot/877057/; News (secondary): https://news.google.com/rss/articles/CBMimAFBVV95cUxNWFg5YVYwUWpndlU3RVUzUTlWellxYUZlYmRtNVlFejRhVEZ6dWMtV2E4TFVPdTM0NmkxWUtnQTZjbG9PZk1DWVQyeWhXcXluWWgwb1pXamlvQmh2TG9OVG02eEVuN3Z1VUdsRDlZTEpRbVo0SWVSUVRNTlh6T0paS0ZDWnJmQUJpZERucGtVVDkwbjdWS1p5MQ?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] AEMC consults on mandatory firming obligation for Australia’s data centres - W.Media</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-10-other-aemc-consults-on-mandatory-firming-o</link>
+      <guid isPermaLink="false">evt-2026-12-10-other-aemc-consults-on-mandatory-firming-o</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>W.Media reports that the Australian Energy Market Commission (AEMC) is consulting on mandatory firming obligations for data centres in Australia. The excerpt provides brief secondary news coverage regarding ongoing regulatory developments for large compute loads.
+
+Key Takeaways:
+- AEMC is consulting on a mandatory firming obligation for Australian data centres.
+- The report is highlighted through secondary news coverage by W.Media.
+
+Why It Matters: The notice reports that AEMC initiated consultations regarding mandatory firming obligations for data centres, while the specific rules, implementation timeline, and final requirements remain unelaborated in the excerpt.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMilAFBVV95cUxNZEJBT19aaVJWdmFBZTJIR0U5ak03azBwR2x2bkJzbVlLeFdlbDMxeGtwaUxGYVFQWVJoX3JQMUJ3NjJaSHA4TGQwU0tBdTBtUm45NTVxVlVRVGhqWURncEltZ3ByRGRkRVhPNzRKTEhzbDMyOGtCdHhyRHlhZ3I1NkJmRVpLVG9hOTNOUmJ5RFdyTW5s?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -386,6 +443,7 @@ Why It Matters: Applies binding grid-code ride-through and cluster-study obligat
 
 Status: Automated summary
 Source (AEMC Final Rule Media Release): https://www.aemc.gov.au/news-centre/media-releases/aemc-determination-strengthens-framework-address-anticipated-data-centre-impacts-national
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMiiwFBVV95cUxQbkl6X2lEQnk2NzduN1dMaUFMdlZHVUU1X3pVQkJIZGU2U0lFMWNib01LajI2N2tkdkszT2lra2FuNTlyREZOX29xTkpYbkNkcEVHTm52ZUFLMU8wV21BR0NRc0NUaG5sVDItN2ZIb3Yzbkl4STJob3VNb25NS05xeHR5UGxJNGlWWURV?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -405,6 +463,25 @@ Why It Matters: The provincial approval of a 920-MW natural-gas generation facil
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiugFBVV95cUxNd0lEc1FKeDRFczc5cHJPXzcwMnNHcC1Za0djS1pVTnJxYTJNNFVJRS14MER5MG0xX2pEb1ZtQ05Hb29vYXdvVGhkcFpncUtISWJsbG1wdmg2aTZodm9yanN3TEdXTkxTd1R1M002NUwyOXV1TXh5NTVUVURCTlNjbkxTczRUeWxSVzdacjBVejFhT1RHREF1SkZQc1hucFdZN0NWR3RxY2FkRzZYc3JYNmlROTkyTzlLeEE?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Australia’s energy minister seeks AEMC rule change forcing data centres to contract new firmed energy - PV Tech</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-30-other-australia-s-energy-minister-seeks-ae</link>
+      <guid isPermaLink="false">evt-2026-10-30-other-australia-s-energy-minister-seeks-ae</guid>
+      <pubDate>Fri, 30 Oct 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Australia's energy minister has sought an Australian Energy Market Commission (AEMC) rule change to require data centres to contract new firmed energy. The proposed policy targets growing computational load demands on the National Electricity Market.
+
+Key Takeaways:
+- Australia's energy minister seeks an AEMC rule change regarding data centre energy contracting.
+- The proposed rule targets mandatory contracting of new firmed energy for data centres.
+
+Why It Matters: The regulatory proposal introduces mandatory firmed energy contracting obligations for data centres, while the specific rule text and final implementation requirements remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiwwFBVV95cUxOWWRrc0pyZjVQc284cjNKMG96TVVIYnZKR21UbjVzQlRaYTh2X0k3dW1xbzY2UGM1Tm1MeVAxVmxTLUVXMmdRcHQ2Q3AyeTAxZTc1eXNDNUFkbFlSMWw3WFVZMk54UmRMN3NiVm8xOGVpYTJBeVZTZzlEUGV4dmVaN1kwdi02WEZhbjdsclVlQ2hGaE15azFub3ZqMFM5YmVqMWI1b0JxT1BBcnc3SE9yLWszRG5FcnViQTh3U3ZGenpyU1E?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -581,7 +658,7 @@ Why It Matters: Sets the NEM-wide economic rulebook for who funds shared transmi
 
 Status: Automated summary
 Source (AEMC Rule Change Page (ERC0448 / ERC0456)): https://www.aemc.gov.au/rule-changes/cost-recovery-network-augmentations-package-1
-Also reported by: AEMC ERC0448 &amp; ERC0456 Information Sheet (PDF): https://www.aemc.gov.au/sites/default/files/2026-09/ERC0448%20%26%20ERC0456%20Initiation%20information%20sheet.pdf
+Also reported by: AEMC ERC0448 &amp; ERC0456 Information Sheet (PDF): https://www.aemc.gov.au/sites/default/files/2026-09/ERC0448%20%26%20ERC0456%20Initiation%20information%20sheet.pdf; News (secondary): https://news.google.com/rss/articles/CBMigwFBVV95cUxOZU5kUjlxUEZMWG9JbVdmdGhMQTJQTTlDSkd6SW1IdFdoX3phN3VyUVZNVS1iOW1CeXlnV2dKTm5TNW5ScE8zNFhIYmtLWnNfYXcwZGhpa1BnZDBsOHRBQkxycmZBTUtCdF9BM2JsRUVpLWVoTmFYZE5rWWFfYWpXMHJQSQ?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -782,6 +859,25 @@ Source (Virginia Mercury [Secondary]): https://virginiamercury.com/2026/08/05/sc
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[Other] AEMO's data centre queue hits 9GW as South Australia joins - Certified Strategic</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-07-29-other-aemo-s-data-centre-queue-hits-9gw-as</link>
+      <guid isPermaLink="false">evt-2026-07-29-other-aemo-s-data-centre-queue-hits-9gw-as</guid>
+      <pubDate>Wed, 29 Jul 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>AEMO's data centre connection queue has reached 9 GW as South Australia joins the Certified Strategic initiative. The report highlights the expanding geographic scope of data center infrastructure demand within Australia's National Electricity Market.
+
+Key Takeaways:
+- AEMO's data centre queue has reached 9 GW total capacity.
+- South Australia has joined the Certified Strategic framework.
+
+Why It Matters: The reported 9 GW aggregate queue volume establishes the expanding scale of national data center connection demand, while specific regional allocation and grid upgrade costs remain unelaborated in the excerpt.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMijgFBVV95cUxQT05USmE0YjZNTjVnVEhWLVhnN3NPZFY4bm9oQTZ2a2o4MG1oX1hSVkhUdFo5VEMtbzR5TlNUaGVaWG1yRmtXM29xNFdfeTBBU0lZSENFTzBQVHNFa2tkTnh3RXFfcHFzUXFvaVlaMjZpbDFucnlOamF4VVgxSDg0VEE0aUp5SDREUzBRNUJR?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[Ofgem] Ofgem Consults on £237.5k-£712.5k/MW Data Centre Commitment Fee &amp; Queue Milestones (Curate)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-07-29-ofgem-curate-dccf-consultation</link>
       <guid isPermaLink="false">evt-2026-07-29-ofgem-curate-dccf-consultation</guid>
@@ -917,6 +1013,63 @@ Why It Matters: Defines the ongoing tariff compliance requirements for behind-th
 Status: Automated summary
 Source (Willkie [Secondary]): https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates
 Also reported by: FERC notice of extension of time (Aug 14, 2026): https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260814-el25-49-002-et-al.pdf
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] AEMC advances data centre grid rules as chair warns consumers must not bear cost - W.Media</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-15-other-aemc-advances-data-centre-grid-rules</link>
+      <guid isPermaLink="false">evt-2026-06-15-other-aemc-advances-data-centre-grid-rules</guid>
+      <pubDate>Mon, 15 Jun 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>W.Media reports that the Australian Energy Market Commission (AEMC) is advancing data centre grid rules while the agency's chair warns that consumers must not bear the cost.
+
+Key Takeaways:
+- AEMC is advancing grid rules specifically targeting data centres.
+- The AEMC chair emphasized that consumers must not bear the cost of grid expansion.
+
+Why It Matters: The regulatory proceedings advanced by the AEMC regarding grid connection rules and consumer cost protection changed, while the specific final rule provisions and cost allocation mechanisms remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMingFBVV95cUxPN3dwbl9yMVpNTnkyN1dwMzNMbmY3WXI2di1yakc0SHVjUFF6bjNLeUJrZVRXQjBORnE2LS1BZTE1TlRVRXpPMk5uN3NhWVpSM3JvSXZzdG0zdEpsWDhpM05hTU40UUxtS0dzWW1JSEpWVl9ZS0ZlRjNuempCRk1MUUJreGc3NmM2X3Z2bGt2Q0JlaEswdzEtbTcxZmk0QQ?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] AEMO discloses 5.4GW Australian data centre pipeline, June 2026 - Certified Strategic</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-02-other-aemo-discloses-5-4gw-australian-data</link>
+      <guid isPermaLink="false">evt-2026-06-02-other-aemo-discloses-5-4gw-australian-data</guid>
+      <pubDate>Tue, 02 Jun 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>AEMO disclosed a 5.4GW Australian data centre pipeline in June 2026. The secondary news coverage highlights the reported scale of the data centre infrastructure pipeline across Australia.
+
+Key Takeaways:
+- AEMO disclosed an Australian data centre pipeline totaling 5.4 GW in June 2026.
+- The report highlights the expanding scale of grid connection demand from data centres.
+
+Why It Matters: The reported 5.4 GW pipeline size underscores the scale of impending grid demand, while the specific regional allocation and connection timelines across the National Electricity Market remain unelaborated.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMilwFBVV95cUxNYnNhOEctdmZleUNndmFJcW9zWXg0YkdjMkZiR0RYUTMxV1RXaXpYcE5qdzU0VTNzTzBLQm0tNEg1TXdnOU5lQko1VUV3bERrRW95b25zTTQxQkNWTmlFR0R5UGFxR1pCWTVMc3lQSHNiRktoTUtlMk9RcjVURndIck1VMHRYQlZ5VHY3SXVXM0xNQUJKWHdJ?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Oregon PUC approves PGE’s large-load tariff framework for data centers - Utility Dive</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-05-28-other-oregon-puc-approves-pge-s-large-load</link>
+      <guid isPermaLink="false">evt-2026-05-28-other-oregon-puc-approves-pge-s-large-load</guid>
+      <pubDate>Thu, 28 May 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Oregon PUC approved Portland General Electric's large-load tariff framework for data centers. The update provides structural changes to utility services for large energy users in the region.
+
+Key Takeaways:
+- The Oregon Public Utility Commission approved PGE's large-load tariff framework for data centers.
+- The decision establishes specific regulatory terms for large energy users within PGE's utility service area.
+
+Why It Matters: The regulatory approval establishes a formal large-load tariff framework for data centers in Oregon, while the specific long-term rate impacts and individual customer contract executions remain unelaborated.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMirwFBVV95cUxOZHp4Ti1xSlpqRmtMV1pWYnkwZEhqQmluQXpWT2xpVFpFcEl4dmJZUjZ5UktvOGFacU5POVlDVzZMVVJiQVcxQ3NPZmRjT052cGY2MnY0NnNNMGlrOVdIVzdIdWRjUmVLc1Z3YmZsaFM4Q1VyeFc2aGlkcW41Y1d4MXJzSGo1OWNINVcxUDlxQmdLNXA2cktZdmlJbTExVjBZYjRBUDNGZ1VIM3FoOXVJ?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/or-opuc-um2377-hb3546-power-act</link>
     <description>Oregon POWER Act (HB 3546) &amp; OPUC PGE Schedule 96 Data-Center Tariff (UM 2377)</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 15 Dec 2026 19:33:32 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 20:16:57 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/or-opuc-um2377-hb3546-power-act.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[OPUC] Oregon PUC Approves PGE Schedule 96 Data-Center Rate Class (~29% Rate Increase) &amp; 1¢/kWh &gt;=100 MW Surcharge Under HB 3546</title>
@@ -25,6 +25,25 @@ Why It Matters: Moves Oregon from statutory mandate (HB 3546) to binding tariff 
 Status: Automated summary
 Source (Oregon PUC Media Release (PR-202609)): https://www.oregon.gov/puc/news-events/Documents/PR-202609.pdf
 Also reported by: OPUC Media Release PR-202615 (PDF): https://www.oregon.gov/puc/news-events/Documents/PR-202615.pdf; Oregon Enrolled HB 3546 (PDF): https://olis.oregonlegislature.gov/liz/2025R1/Downloads/MeasureDocument/HB3546/Enrolled
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Oregon PUC approves PGE’s large-load tariff framework for data centers - Utility Dive</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-05-28-other-oregon-puc-approves-pge-s-large-load</link>
+      <guid isPermaLink="false">evt-2026-05-28-other-oregon-puc-approves-pge-s-large-load</guid>
+      <pubDate>Thu, 28 May 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Oregon PUC approved Portland General Electric's large-load tariff framework for data centers. The update provides structural changes to utility services for large energy users in the region.
+
+Key Takeaways:
+- The Oregon Public Utility Commission approved PGE's large-load tariff framework for data centers.
+- The decision establishes specific regulatory terms for large energy users within PGE's utility service area.
+
+Why It Matters: The regulatory approval establishes a formal large-load tariff framework for data centers in Oregon, while the specific long-term rate impacts and individual customer contract executions remain unelaborated.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMirwFBVV95cUxOZHp4Ti1xSlpqRmtMV1pWYnkwZEhqQmluQXpWT2xpVFpFcEl4dmJZUjZ5UktvOGFacU5POVlDVzZMVVJiQVcxQ3NPZmRjT052cGY2MnY0NnNNMGlrOVdIVzdIdWRjUmVLc1Z3YmZsaFM4Q1VyeFc2aGlkcW41Y1d4MXJzSGo1OWNINVcxUDlxQmdLNXA2cktZdmlJbTExVjBZYjRBUDNGZ1VIM3FoOXVJ?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Australian regulatory filings covering AEMC NEM Access Standards Package 2 &amp; ERC0448/ERC0456 network cost recovery, AEMO ESOO/ISP data-centre forecasts, NSW mandatory data-centre energy reforms, and ASIC futures/digital-asset rules.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 15 Dec 2026 19:33:32 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 20:16:57 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/au.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[NSW Energy] NSW Finalises Mandatory Data-Centre Energy Regulations: New Renewables &amp; Storage, Grid-Stress Curtailment &amp; Full Network Costs</title>
@@ -29,6 +29,25 @@ Also reported by: Infrastructure NSW Data Centre Guidelines (Aug 2026 PDF): http
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[Other] AEMC consults on mandatory firming obligation for Australia’s data centres - W.Media</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-10-other-aemc-consults-on-mandatory-firming-o</link>
+      <guid isPermaLink="false">evt-2026-12-10-other-aemc-consults-on-mandatory-firming-o</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>W.Media reports that the Australian Energy Market Commission (AEMC) is consulting on mandatory firming obligations for data centres in Australia. The excerpt provides brief secondary news coverage regarding ongoing regulatory developments for large compute loads.
+
+Key Takeaways:
+- AEMC is consulting on a mandatory firming obligation for Australian data centres.
+- The report is highlighted through secondary news coverage by W.Media.
+
+Why It Matters: The notice reports that AEMC initiated consultations regarding mandatory firming obligations for data centres, while the specific rules, implementation timeline, and final requirements remain unelaborated in the excerpt.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMilAFBVV95cUxNZEJBT19aaVJWdmFBZTJIR0U5ak03azBwR2x2bkJzbVlLeFdlbDMxeGtwaUxGYVFQWVJoX3JQMUJ3NjJaSHA4TGQwU0tBdTBtUm45NTVxVlVRVGhqWURncEltZ3ByRGRkRVhPNzRKTEhzbDMyOGtCdHhyRHlhZ3I1NkJmRVpLVG9hOTNOUmJ5RFdyTW5s?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[AEMC] AEMC Final Rule Sets 30 MW Threshold &amp; Mandatory Fault Ride-Through Standards for Large Data Centres (Package 2) &amp; Opens OIV Consultation</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-12-aemc-nem-access-standards-package-2-30mw</link>
       <guid isPermaLink="false">evt-2026-11-12-aemc-nem-access-standards-package-2-30mw</guid>
@@ -45,6 +64,26 @@ Why It Matters: Applies binding grid-code ride-through and cluster-study obligat
 
 Status: Automated summary
 Source (AEMC Final Rule Media Release): https://www.aemc.gov.au/news-centre/media-releases/aemc-determination-strengthens-framework-address-anticipated-data-centre-impacts-national
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMiiwFBVV95cUxQbkl6X2lEQnk2NzduN1dMaUFMdlZHVUU1X3pVQkJIZGU2U0lFMWNib01LajI2N2tkdkszT2lra2FuNTlyREZOX29xTkpYbkNkcEVHTm52ZUFLMU8wV21BR0NRc0NUaG5sVDItN2ZIb3Yzbkl4STJob3VNb25NS05xeHR5UGxJNGlWWURV?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Australia’s energy minister seeks AEMC rule change forcing data centres to contract new firmed energy - PV Tech</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-30-other-australia-s-energy-minister-seeks-ae</link>
+      <guid isPermaLink="false">evt-2026-10-30-other-australia-s-energy-minister-seeks-ae</guid>
+      <pubDate>Fri, 30 Oct 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Australia's energy minister has sought an Australian Energy Market Commission (AEMC) rule change to require data centres to contract new firmed energy. The proposed policy targets growing computational load demands on the National Electricity Market.
+
+Key Takeaways:
+- Australia's energy minister seeks an AEMC rule change regarding data centre energy contracting.
+- The proposed rule targets mandatory contracting of new firmed energy for data centres.
+
+Why It Matters: The regulatory proposal introduces mandatory firmed energy contracting obligations for data centres, while the specific rule text and final implementation requirements remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiwwFBVV95cUxOWWRrc0pyZjVQc284cjNKMG96TVVIYnZKR21UbjVzQlRaYTh2X0k3dW1xbzY2UGM1Tm1MeVAxVmxTLUVXMmdRcHQ2Q3AyeTAxZTc1eXNDNUFkbFlSMWw3WFVZMk54UmRMN3NiVm8xOGVpYTJBeVZTZzlEUGV4dmVaN1kwdi02WEZhbjdsclVlQ2hGaE15azFub3ZqMFM5YmVqMWI1b0JxT1BBcnc3SE9yLWszRG5FcnViQTh3U3ZGenpyU1E?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -85,7 +124,7 @@ Why It Matters: Sets the NEM-wide economic rulebook for who funds shared transmi
 
 Status: Automated summary
 Source (AEMC Rule Change Page (ERC0448 / ERC0456)): https://www.aemc.gov.au/rule-changes/cost-recovery-network-augmentations-package-1
-Also reported by: AEMC ERC0448 &amp; ERC0456 Information Sheet (PDF): https://www.aemc.gov.au/sites/default/files/2026-09/ERC0448%20%26%20ERC0456%20Initiation%20information%20sheet.pdf
+Also reported by: AEMC ERC0448 &amp; ERC0456 Information Sheet (PDF): https://www.aemc.gov.au/sites/default/files/2026-09/ERC0448%20%26%20ERC0456%20Initiation%20information%20sheet.pdf; News (secondary): https://news.google.com/rss/articles/CBMigwFBVV95cUxOZU5kUjlxUEZMWG9JbVdmdGhMQTJQTTlDSkd6SW1IdFdoX3phN3VyUVZNVS1iOW1CeXlnV2dKTm5TNW5ScE8zNFhIYmtLWnNfYXcwZGhpa1BnZDBsOHRBQkxycmZBTUtCdF9BM2JsRUVpLWVoTmFYZE5rWWFfYWpXMHJQSQ?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -126,6 +165,63 @@ Why It Matters: Establishes NSW's site-permitting compliance checklist for backu
 
 Status: Automated summary
 Source (Infrastructure NSW Guidelines (PDF)): https://www.infrastructure.nsw.gov.au/media/4jlictae/id0073_nsw-data-centre_guidelines.pdf
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] AEMO's data centre queue hits 9GW as South Australia joins - Certified Strategic</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-07-29-other-aemo-s-data-centre-queue-hits-9gw-as</link>
+      <guid isPermaLink="false">evt-2026-07-29-other-aemo-s-data-centre-queue-hits-9gw-as</guid>
+      <pubDate>Wed, 29 Jul 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>AEMO's data centre connection queue has reached 9 GW as South Australia joins the Certified Strategic initiative. The report highlights the expanding geographic scope of data center infrastructure demand within Australia's National Electricity Market.
+
+Key Takeaways:
+- AEMO's data centre queue has reached 9 GW total capacity.
+- South Australia has joined the Certified Strategic framework.
+
+Why It Matters: The reported 9 GW aggregate queue volume establishes the expanding scale of national data center connection demand, while specific regional allocation and grid upgrade costs remain unelaborated in the excerpt.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMijgFBVV95cUxQT05USmE0YjZNTjVnVEhWLVhnN3NPZFY4bm9oQTZ2a2o4MG1oX1hSVkhUdFo5VEMtbzR5TlNUaGVaWG1yRmtXM29xNFdfeTBBU0lZSENFTzBQVHNFa2tkTnh3RXFfcHFzUXFvaVlaMjZpbDFucnlOamF4VVgxSDg0VEE0aUp5SDREUzBRNUJR?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] AEMC advances data centre grid rules as chair warns consumers must not bear cost - W.Media</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-15-other-aemc-advances-data-centre-grid-rules</link>
+      <guid isPermaLink="false">evt-2026-06-15-other-aemc-advances-data-centre-grid-rules</guid>
+      <pubDate>Mon, 15 Jun 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>W.Media reports that the Australian Energy Market Commission (AEMC) is advancing data centre grid rules while the agency's chair warns that consumers must not bear the cost.
+
+Key Takeaways:
+- AEMC is advancing grid rules specifically targeting data centres.
+- The AEMC chair emphasized that consumers must not bear the cost of grid expansion.
+
+Why It Matters: The regulatory proceedings advanced by the AEMC regarding grid connection rules and consumer cost protection changed, while the specific final rule provisions and cost allocation mechanisms remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMingFBVV95cUxPN3dwbl9yMVpNTnkyN1dwMzNMbmY3WXI2di1yakc0SHVjUFF6bjNLeUJrZVRXQjBORnE2LS1BZTE1TlRVRXpPMk5uN3NhWVpSM3JvSXZzdG0zdEpsWDhpM05hTU40UUxtS0dzWW1JSEpWVl9ZS0ZlRjNuempCRk1MUUJreGc3NmM2X3Z2bGt2Q0JlaEswdzEtbTcxZmk0QQ?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] AEMO discloses 5.4GW Australian data centre pipeline, June 2026 - Certified Strategic</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-02-other-aemo-discloses-5-4gw-australian-data</link>
+      <guid isPermaLink="false">evt-2026-06-02-other-aemo-discloses-5-4gw-australian-data</guid>
+      <pubDate>Tue, 02 Jun 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>AEMO disclosed a 5.4GW Australian data centre pipeline in June 2026. The secondary news coverage highlights the reported scale of the data centre infrastructure pipeline across Australia.
+
+Key Takeaways:
+- AEMO disclosed an Australian data centre pipeline totaling 5.4 GW in June 2026.
+- The report highlights the expanding scale of grid connection demand from data centres.
+
+Why It Matters: The reported 5.4 GW pipeline size underscores the scale of impending grid demand, while the specific regional allocation and connection timelines across the National Electricity Market remain unelaborated.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMilwFBVV95cUxNYnNhOEctdmZleUNndmFJcW9zWXg0YkdjMkZiR0RYUTMxV1RXaXpYcE5qdzU0VTNzTzBLQm0tNEg1TXdnOU5lQko1VUV3bERrRW95b25zTTQxQkNWTmlFR0R5UGFxR1pCWTVMc3lQSHNiRktoTUtlMk9RcjVURndIck1VMHRYQlZ5VHY3SXVXM0xNQUJKWHdJ?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/au-aemc-erc0448-erc0456-network-cost-recovery</link>
     <description>AEMC Cost Recovery for Network Augmentations — Packages 1 &amp; 2 (Data Centres &amp; Large Loads)</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 15 Dec 2026 19:33:32 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 20:16:57 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/au-aemc-erc0448-erc0456-network-cost-recovery.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[AEMC] AEMC Consults on NEM Network Augmentation Cost Recovery &amp; Stranded-Asset Rules for Data Centres (ERC0448 &amp; ERC0456); Draft Due Apr 1, 2027</title>
@@ -24,7 +24,26 @@ Why It Matters: Sets the NEM-wide economic rulebook for who funds shared transmi
 
 Status: Automated summary
 Source (AEMC Rule Change Page (ERC0448 / ERC0456)): https://www.aemc.gov.au/rule-changes/cost-recovery-network-augmentations-package-1
-Also reported by: AEMC ERC0448 &amp; ERC0456 Information Sheet (PDF): https://www.aemc.gov.au/sites/default/files/2026-09/ERC0448%20%26%20ERC0456%20Initiation%20information%20sheet.pdf
+Also reported by: AEMC ERC0448 &amp; ERC0456 Information Sheet (PDF): https://www.aemc.gov.au/sites/default/files/2026-09/ERC0448%20%26%20ERC0456%20Initiation%20information%20sheet.pdf; News (secondary): https://news.google.com/rss/articles/CBMigwFBVV95cUxOZU5kUjlxUEZMWG9JbVdmdGhMQTJQTTlDSkd6SW1IdFdoX3phN3VyUVZNVS1iOW1CeXlnV2dKTm5TNW5ScE8zNFhIYmtLWnNfYXcwZGhpa1BnZDBsOHRBQkxycmZBTUtCdF9BM2JsRUVpLWVoTmFYZE5rWWFfYWpXMHJQSQ?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] AEMC advances data centre grid rules as chair warns consumers must not bear cost - W.Media</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-15-other-aemc-advances-data-centre-grid-rules</link>
+      <guid isPermaLink="false">evt-2026-06-15-other-aemc-advances-data-centre-grid-rules</guid>
+      <pubDate>Mon, 15 Jun 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>W.Media reports that the Australian Energy Market Commission (AEMC) is advancing data centre grid rules while the agency's chair warns that consumers must not bear the cost.
+
+Key Takeaways:
+- AEMC is advancing grid rules specifically targeting data centres.
+- The AEMC chair emphasized that consumers must not bear the cost of grid expansion.
+
+Why It Matters: The regulatory proceedings advanced by the AEMC regarding grid connection rules and consumer cost protection changed, while the specific final rule provisions and cost allocation mechanisms remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMingFBVV95cUxPN3dwbl9yMVpNTnkyN1dwMzNMbmY3WXI2di1yakc0SHVjUFF6bjNLeUJrZVRXQjBORnE2LS1BZTE1TlRVRXpPMk5uN3NhWVpSM3JvSXZzdG0zdEpsWDhpM05hTU40UUxtS0dzWW1JSEpWVl9ZS0ZlRjNuempCRk1MUUJreGc3NmM2X3Z2bGt2Q0JlaEswdzEtbTcxZmk0QQ?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

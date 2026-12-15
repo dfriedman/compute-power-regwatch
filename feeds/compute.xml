@@ -5,8 +5,68 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Regulatory filings, RFCs, and venue actions affecting compute derivatives, GPU indices, and market structure.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 15 Dec 2026 19:33:32 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 20:16:57 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/compute.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[BIS] Implementation of Certain Controls on Critical Quantum and Semiconductor Technologies</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-15-bis-implementation-of-certain-controls-o</link>
+      <guid isPermaLink="false">evt-2026-12-15-bis-implementation-of-certain-controls-o</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>The Bureau of Industry and Security (BIS) issued an interim final rule implementing a worldwide licensing requirement on certain critical quantum and semiconductor commodities, software, and technologies essential to U.S. national security. This rule adds four new Export Control Classification Numbers (ECCNs) to the Commerce Control List and revises four existing ECCNs to cover items such as large-scale helium refrigeration systems, cryogenic electronic computer design automation software, ultra-stable resonator cavities, and backside power delivery software.
+
+Key Takeaways:
+- BIS added four new ECCNs to the Commerce Control List and revised four existing ECCNs.
+- Covered items include large-scale helium refrigeration systems, Cryo-ECAD software, ultra-stable resonator cavities, and backside power delivery (BSPD) software and technology.
+- The interim final rule is effective December 15, 2026, with public comments due by February 16, 2027.
+
+Why It Matters: The export control classification parameters changed to include worldwide licensing requirements for critical quantum and semiconductor technologies under Docket No. 260918-0010, while the final scope of public comments and ultimate licensing determinations remain unresolved.
+
+Status: Automated summary
+Source (Federal Register): https://www.federalregister.gov/documents/2026/12/15/2026-25447/implementation-of-certain-controls-on-critical-quantum-and-semiconductor-technologies
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[SEC] CoreWeave, Inc. (CRWV) SEC Form 8-K (Items 1.01, 2.03, 7.01, 9.01) — Financing / Material Agreement</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-14-sec-coreweave-inc-crwv-sec-form-8-k-item</link>
+      <guid isPermaLink="false">evt-2026-12-14-sec-coreweave-inc-crwv-sec-form-8-k-item</guid>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>On December 14, 2026, CoreWeave filed an SEC Form 8-K reporting that its indirect subsidiary CoreWeave Financing DDTL IV-V, LLC entered into a credit agreement on December 11, 2026. The agreement with Morgan Stanley Senior Funding, U.S. Bank, and other lenders provides a $4.347 billion delayed draw term loan facility designated as the DDTL 4.5 Facility. The facility is intended primarily to finance capital expenditures required for a customer contract, including acquiring GPU servers and related infrastructure, with a commitment termination date of September 30, 2027 and a maturity date of December 11, 2032.
+
+Key Takeaways:
+- CoreWeave's subsidiary entered into a credit agreement on December 11, 2026 for a $4.347 billion delayed draw term loan facility (DDTL 4.5 Facility).
+- The facility is established to finance capital expenditures for a customer contract, specifically for acquiring GPU servers and related infrastructure.
+- The facility provides term loans with a commitment termination date of September 30, 2027 and a final maturity date of December 11, 2032.
+
+Why It Matters: The filing establishes a $4.347 billion GPU-backed financing facility for CoreWeave to execute customer contracts, while specific interest rates and fee structures remain unelaborated in the excerpt.
+
+Status: Automated summary
+Source (SEC EDGAR (8-K)): https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv-20261211.htm
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[SEC] Applied Digital Corp. (APLD) SEC Form 8-K (Items 1.01, 2.03, 9.01) — Financing / Material Agreement</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-14-sec-applied-digital-corp-apld-sec-form-8</link>
+      <guid isPermaLink="false">evt-2026-12-14-sec-applied-digital-corp-apld-sec-form-8</guid>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>Applied Digital Corp. subsidiary APLD ComputeCo 4 LLC completed a private offering of $1.49 billion in 8.500% Senior Secured Notes due 2031 under a purchase agreement with Goldman Sachs &amp; Co. LLC. The notes were sold at 95.607% of principal amount to qualified institutional buyers under Rule 144A and Regulation S. Net proceeds will be used to fund the development and construction of a 150 MW critical IT load data center building.
+
+Key Takeaways:
+- APLD ComputeCo 4 LLC completed a $1.49 billion private offering of 8.500% Senior Secured Notes due 2031 on December 11, 2026.
+- Goldman Sachs &amp; Co. LLC acted as the representative for the initial purchasers.
+- Net proceeds are intended to fund the development and construction of a 150 MW critical IT load data center facility.
+
+Why It Matters: The financing provides $1.49 billion in senior secured notes for data center construction, while the specific long-term debt servicing costs and project completion milestones remain unelaborated in the excerpt.
+
+Status: Automated summary
+Source (SEC EDGAR (8-K)): https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[CFTC] Polymarket Launches Ornn Compute Curve Display (Following Aug 20 QCX US Binary Event Contract Self-Certification)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-25-polymarket-ornn-curve-live</link>

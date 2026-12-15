@@ -1,6 +1,6 @@
 # RegWatch Human Review Queue
 
-Generated: `2026-12-15T19:36:02Z` · Total queued: **30** (17 high-priority, 30 awaiting review).
+Generated: `2026-12-15T20:16:57Z` · Total queued: **33** (17 high-priority, 33 awaiting review).
 
 Quick commands:
 - Verify a record: `python scripts/verify.py --id <record-id> --by DF`
@@ -29,12 +29,13 @@ Quick commands:
 | `high` | `deadline` | `2027-01-15` | `needs_review` | `dl-2027-01-15-ferc-er27-531-pjm-fast-energization-comments` | Comments due on PJM Fast Energization & large-load tariff revisions (ER27-531) | FR Doc 2026-23765 confirms verbatim: 'ER27-531-000 ... Comment Date: 5 p.m. ET 1/15/27'. | [Source](https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1) |
 | `high` | `deadline` | `2027-01-19` | `needs_review` | `dl-2027-01-19-bis-remote-access-comments` | Comments due on BIS Remote Access to Advanced Semiconductors Interim Final Rule (91 FR 74970) | Federal Register API & body (FR Doc 2026-23529, 91 FR 74970) confirm verbatim: comments_close_on=2027-01-19 ('must be received by BIS no later than January 19, 2027'; Jan 18 is MLK Day). No clock cutoff stated. | [Source](https://www.federalregister.gov/documents/2026/11/19/2026-23529/addressing-remote-access-to-advanced-semiconductors) |
 
-## Upcoming Deadlines & Top Signals (13)
+## Upcoming Deadlines & Top Signals (16)
 
 | Priority | Type | Date | Status | ID | Title | Claim to Check | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `normal` | `signal` | `2026-12-15` | `needs_review` | `evt-2026-12-09-pjm-2029-30-bra-opens` | PJM 2029/30 Base Residual Auction Window Opens | Verify headline action & linked 2026-12-15 deadline (Agency Notice) | [Source](https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/) |
 | `normal` | `signal` | `2026-12-17` | `needs_review` | `evt-2026-12-10-tx-ercot-audit-scheduled` | ERCOT Says 107.3 GW Still Needs Batch Zero Study and Allocation | Verify headline action & linked 2026-12-17 deadline (Press Release) | [Source](https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf#page=7) |
+| `normal` | `deadline` | `2027-02-16` | `needs_review` | `dl-2027-02-16-bis-comment-deadline-implementation` | Comment Deadline: Implementation of Certain Controls on Critical Quantum and Semiconductor Technol | Verify date 2027-02-16 (hard) | [Source](https://www.federalregister.gov/documents/2026/12/15/2026-25447/implementation-of-certain-controls-on-critical-quantum-and-semiconductor-technologies) |
 | `normal` | `deadline` | `2027-02-17` | `needs_review` | `dl-2027-02-17-ca-aeso-byog1-window-closes` | Alberta AESO BYOG1 6-week intake window target close | Verify date 2027-02-17 (target) | [Source](https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/large-load-integration-phase-2a-byog-update-and-connection-process-changes/) |
 | `normal` | `deadline` | `2027-02-26` | `needs_review` | `dl-2027-02-26-cpuc-a2411007-statutory-deadline` | CPUC statutory deadline for PG&E Electric Rule 30 proceeding (A.24-11-007 / D.26-09-016) | Verify date 2027-02-26 (hard) | [Source](https://apps.cpuc.ca.gov/apex/f?p=401:59::::RP,59,RIR:P5_PROCEEDING_SELECT:A2411007) |
 | `normal` | `deadline` | `2027-02-28` | `needs_review` | `dl-2027-02-28-pjm-backstop-effective` | PJM Reliability Backstop Procurement effective date | Verify date 2027-02-28 (hard) | [Source](https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929-er26-3380-000.pdf) |
@@ -44,5 +45,7 @@ Quick commands:
 | `normal` | `deadline` | `2027-05-12` | `needs_review` | `dl-2027-05-12-aemc-package2-grace-period-ends` | AEMC NEM Access Standards Package 2 (>=30 MW IBL) 6-month transitional grace period ends | Verify date 2027-05-12 (target) | [Source](https://www.aemc.gov.au/news-centre/media-releases/aemc-determination-strengthens-framework-address-anticipated-data-centre-impacts-national) |
 | `normal` | `deadline` | `2027-06-30` | `needs_review` | `dl-2027-06-30-ec-dc-mps-proposal` | European Commission legislative proposal on Data Centre Minimum Performance Standards (Q2 2027 target) | Verify date 2027-06-30 (target) | [Source](https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-targets-directive-and-rules/energy-efficiency-directive/energy-performance-data-centres_en) |
 | `normal` | `deadline` | `2027-07-01` | `needs_review` | `dl-2027-07-01-de-enefg-existing-pue-15` | Germany EnEfG § 11(1)-(2): Existing DC PUE <=1.5 & new DC >=15% waste-heat reuse take effect | Verify date 2027-07-01 (hard) | [Source](https://www.gesetze-im-internet.de/enefg/__11.html) |
+| `normal` | `deadline` | `2027-09-30` | `needs_review` | `dl-2027-09-30-sec-commitment-termination-date` | Commitment Termination Date | Verify date 2027-09-30 (estimated) | [Source](https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv-20261211.htm) |
 | `normal` | `deadline` | `2028-01-02` | `needs_review` | `dl-2028-01-02-or-hb3546-section3-repeal` | Oregon POWER Act (HB 3546) Section 3 interim tariff exemption repealed | Verify date 2028-01-02 (hard) | [Source](https://olis.oregonlegislature.gov/liz/2025R1/Downloads/MeasureDocument/HB3546/Enrolled) |
 | `normal` | `deadline` | `2029-06-01` | `needs_review` | `dl-2029-06-01-pjm-colocation-impl` | PJM proposed implementation of co-location services | Verify date 2029-06-01 (target) | [Source](https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates) |
+| `normal` | `deadline` | `2032-12-11` | `needs_review` | `dl-2032-12-11-sec-facility-maturity-date` | Facility Maturity Date | Verify date 2032-12-11 (estimated) | [Source](https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv-20261211.htm) |

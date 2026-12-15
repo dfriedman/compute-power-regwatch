@@ -5,8 +5,106 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US federal and state regulatory filings covering CFTC compute derivatives and FERC, NERC, ERCOT, PJM, SPP, and state PUC power rules.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 15 Dec 2026 19:33:32 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 20:16:57 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/us.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] AESO Cuts Large Data Center Threshold to 20 MW</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-15-other-aeso-cuts-large-data-center-threshol</link>
+      <guid isPermaLink="false">evt-2026-12-15-other-aeso-cuts-large-data-center-threshol</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>AESO has lowered its threshold for classifying facilities as large data centers from 75 MW to 20 MW. Additionally, the system operator set a 0-MW limit on temporary grid service for projects participating in its first bring-your-own-generation application window.
+
+Key Takeaways:
+- AESO lowered the large data center classification threshold from 75 MW to 20 MW.
+- A 0-MW limit was established on temporary grid service for projects in the first bring-your-own-generation application window.
+
+Why It Matters: The threshold for classifying large data centers was lowered to 20 MW and temporary grid service was capped at 0 MW, while the long-term impact on pending project pipelines remains unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153259-aeso-cuts-large-data-center-threshold/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[BIS] Implementation of Certain Controls on Critical Quantum and Semiconductor Technologies</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-15-bis-implementation-of-certain-controls-o</link>
+      <guid isPermaLink="false">evt-2026-12-15-bis-implementation-of-certain-controls-o</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>The Bureau of Industry and Security (BIS) issued an interim final rule implementing a worldwide licensing requirement on certain critical quantum and semiconductor commodities, software, and technologies essential to U.S. national security. This rule adds four new Export Control Classification Numbers (ECCNs) to the Commerce Control List and revises four existing ECCNs to cover items such as large-scale helium refrigeration systems, cryogenic electronic computer design automation software, ultra-stable resonator cavities, and backside power delivery software.
+
+Key Takeaways:
+- BIS added four new ECCNs to the Commerce Control List and revised four existing ECCNs.
+- Covered items include large-scale helium refrigeration systems, Cryo-ECAD software, ultra-stable resonator cavities, and backside power delivery (BSPD) software and technology.
+- The interim final rule is effective December 15, 2026, with public comments due by February 16, 2027.
+
+Why It Matters: The export control classification parameters changed to include worldwide licensing requirements for critical quantum and semiconductor technologies under Docket No. 260918-0010, while the final scope of public comments and ultimate licensing determinations remain unresolved.
+
+Status: Automated summary
+Source (Federal Register): https://www.federalregister.gov/documents/2026/12/15/2026-25447/implementation-of-certain-controls-on-critical-quantum-and-semiconductor-technologies
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[SEC] CoreWeave, Inc. (CRWV) SEC Form 8-K (Items 1.01, 2.03, 7.01, 9.01) — Financing / Material Agreement</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-14-sec-coreweave-inc-crwv-sec-form-8-k-item</link>
+      <guid isPermaLink="false">evt-2026-12-14-sec-coreweave-inc-crwv-sec-form-8-k-item</guid>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>On December 14, 2026, CoreWeave filed an SEC Form 8-K reporting that its indirect subsidiary CoreWeave Financing DDTL IV-V, LLC entered into a credit agreement on December 11, 2026. The agreement with Morgan Stanley Senior Funding, U.S. Bank, and other lenders provides a $4.347 billion delayed draw term loan facility designated as the DDTL 4.5 Facility. The facility is intended primarily to finance capital expenditures required for a customer contract, including acquiring GPU servers and related infrastructure, with a commitment termination date of September 30, 2027 and a maturity date of December 11, 2032.
+
+Key Takeaways:
+- CoreWeave's subsidiary entered into a credit agreement on December 11, 2026 for a $4.347 billion delayed draw term loan facility (DDTL 4.5 Facility).
+- The facility is established to finance capital expenditures for a customer contract, specifically for acquiring GPU servers and related infrastructure.
+- The facility provides term loans with a commitment termination date of September 30, 2027 and a final maturity date of December 11, 2032.
+
+Why It Matters: The filing establishes a $4.347 billion GPU-backed financing facility for CoreWeave to execute customer contracts, while specific interest rates and fee structures remain unelaborated in the excerpt.
+
+Status: Automated summary
+Source (SEC EDGAR (8-K)): https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv-20261211.htm
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[SEC] Applied Digital Corp. (APLD) SEC Form 8-K (Items 1.01, 2.03, 9.01) — Financing / Material Agreement</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-14-sec-applied-digital-corp-apld-sec-form-8</link>
+      <guid isPermaLink="false">evt-2026-12-14-sec-applied-digital-corp-apld-sec-form-8</guid>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>Applied Digital Corp. subsidiary APLD ComputeCo 4 LLC completed a private offering of $1.49 billion in 8.500% Senior Secured Notes due 2031 under a purchase agreement with Goldman Sachs &amp; Co. LLC. The notes were sold at 95.607% of principal amount to qualified institutional buyers under Rule 144A and Regulation S. Net proceeds will be used to fund the development and construction of a 150 MW critical IT load data center building.
+
+Key Takeaways:
+- APLD ComputeCo 4 LLC completed a $1.49 billion private offering of 8.500% Senior Secured Notes due 2031 on December 11, 2026.
+- Goldman Sachs &amp; Co. LLC acted as the representative for the initial purchasers.
+- Net proceeds are intended to fund the development and construction of a 150 MW critical IT load data center facility.
+
+Why It Matters: The financing provides $1.49 billion in senior secured notes for data center construction, while the specific long-term debt servicing costs and project completion milestones remain unelaborated in the excerpt.
+
+Status: Automated summary
+Source (SEC EDGAR (8-K)): https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Needham says ERCOT audit de-risks Texas data centers, but financing costs are now the top concern - Blockspace Media</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-14-other-needham-says-ercot-audit-de-risks-te</link>
+      <guid isPermaLink="false">evt-2026-12-14-other-needham-says-ercot-audit-de-risks-te</guid>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Needham reports that the ERCOT audit has de-risked Texas data centers, while noting that financing costs have become the top concern for the sector.
+
+Key Takeaways:
+- Needham states that the ERCOT audit de-risks Texas data centers.
+- Financing costs are identified as the top concern following the audit.
+
+Why It Matters: The market perception of regulatory de-risking shifted industry focus toward capital expenses, while the exact impact on individual project financing terms remains unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMicEFVX3lxTE1YTVc5STlWMkxOWmpDeFBvVWNTbm1mNTVvaENDQlJNNU1RNUQ5SlQtNmJOb092anZ6VlNiVUQ4R1ZoRWNVR0VpRm8xMWtWanhoaXdUTmNTMHpMc3JlbU1ZOVhyNFZZbzhTNzFabHAzdTQ?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[Other] Consumer Advocates Go to Court over RBP Proposal</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-13-other-consumer-advocates-go-to-court-over</link>
@@ -42,7 +140,7 @@ Why It Matters: Reconciles the headline 180 GW figure against ERCOT's Dec 10 Aud
 
 Status: Automated summary
 Source (Blockspace Media (via Google News) [Secondary]): https://news.google.com/rss/articles/CBMilgFBVV95cUxNcUVfMzNiTVhLQldWU2dPaUZ6VEZET3VKR0FqRERPeDNGak5RSzZvWlhwMmFucmV6US0zbi1xaVowc25GZ252cklwZHo5LVYyeEZxUkI1VXQzUlFCaTNZVVpHaVFWcmZFeW43aHNLRWVjbjV5bmU2NnYxMHRtODRMNkJqZlZ5RjdaS25LMTNxR3JVQXYyMGc?oc=5
-Also reported by: RTO Insider (secondary): https://www.rtoinsider.com/153249-ercot-releases-batch-zero-verification-audit/
+Also reported by: RTO Insider (secondary): https://www.rtoinsider.com/153249-ercot-releases-batch-zero-verification-audit/; News (secondary): https://news.google.com/rss/articles/CBMiqwFBVV95cUxNT05GQzYzVXU0bUtXR1hEZy1FaHFiVW9JYjFTRXVLS0NkT2Q0eDFZWDcxWDRrSkhJRndUQlZuaGk2eXlTeVJtX2VENml5VExleW5OZjN4bXBrZXFMYS1kdG5QTmlsTnkzMFlSZ3FxTWZwU2VnM1VNNTZyYkZqRUhqMEctb0xSSWNHTlNpZ3BwaExINExIQjEwV0h5R2Fkcjl4RlVDeDdTWmd2cVU?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -696,6 +794,25 @@ Why It Matters: Defines the ongoing tariff compliance requirements for behind-th
 Status: Automated summary
 Source (Willkie [Secondary]): https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates
 Also reported by: FERC notice of extension of time (Aug 14, 2026): https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260814-el25-49-002-et-al.pdf
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Oregon PUC approves PGE’s large-load tariff framework for data centers - Utility Dive</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-05-28-other-oregon-puc-approves-pge-s-large-load</link>
+      <guid isPermaLink="false">evt-2026-05-28-other-oregon-puc-approves-pge-s-large-load</guid>
+      <pubDate>Thu, 28 May 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Oregon PUC approved Portland General Electric's large-load tariff framework for data centers. The update provides structural changes to utility services for large energy users in the region.
+
+Key Takeaways:
+- The Oregon Public Utility Commission approved PGE's large-load tariff framework for data centers.
+- The decision establishes specific regulatory terms for large energy users within PGE's utility service area.
+
+Why It Matters: The regulatory approval establishes a formal large-load tariff framework for data centers in Oregon, while the specific long-term rate impacts and individual customer contract executions remain unelaborated.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMirwFBVV95cUxOZHp4Ti1xSlpqRmtMV1pWYnkwZEhqQmluQXpWT2xpVFpFcEl4dmJZUjZ5UktvOGFacU5POVlDVzZMVVJiQVcxQ3NPZmRjT052cGY2MnY0NnNNMGlrOVdIVzdIdWRjUmVLc1Z3YmZsaFM4Q1VyeFc2aGlkcW41Y1d4MXJzSGo1OWNINVcxUDlxQmdLNXA2cktZdmlJbTExVjBZYjRBUDNGZ1VIM3FoOXVJ?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

@@ -4,10 +4,10 @@
   "launchDate": "2026-12-10",
   "pipelineModel": "gemini-3.5-flash-lite",
   "publishBranch": "auto/regwatch-pending",
-  "contentFingerprint": "ddbb051e71fc38b5",
-  "generatedAt": "2026-12-15T19:33:32Z",
-  "lastBuildDateRfc2822": "Tue, 15 Dec 2026 19:33:32 +0000",
-  "latestDevelopmentDate": "2026-12-13",
+  "contentFingerprint": "37d2b1e100036504",
+  "generatedAt": "2026-12-15T20:16:57Z",
+  "lastBuildDateRfc2822": "Tue, 15 Dec 2026 20:16:57 +0000",
+  "latestDevelopmentDate": "2026-12-15",
   "docketIcsIds": [
     "au-aemc-erc0448-erc0456-network-cost-recovery",
     "au-aemc-nem-access-standards-package-2",
@@ -44,29 +44,29 @@
   "reviewStats": {
     "events": {
       "verified": 0,
-      "unverified": 84,
+      "unverified": 95,
       "rejected": 0
     },
     "deadlines": {
       "verified": 0,
-      "unverified": 37,
+      "unverified": 40,
       "rejected": 0
     },
     "lastHumanReview": null
   },
   "counts": {
     "dockets": 54,
-    "events": 84,
+    "events": 95,
     "verifiedEvents": 0,
-    "computeEvents": 13,
-    "powerEvents": 71,
+    "computeEvents": 16,
+    "powerEvents": 79,
     "crossMarketEvents": 30,
-    "usEvents": 51,
+    "usEvents": 57,
     "ukEvents": 7,
     "caEvents": 11,
     "euEvents": 9,
-    "auEvents": 6,
-    "upcomingDeadlines": 28,
+    "auEvents": 11,
+    "upcomingDeadlines": 30,
     "activeCollectors": 29
   },
   "agencies": [
@@ -107,6 +107,7 @@
     "PSCW",
     "PUCO",
     "PUCT",
+    "SEC",
     "SPP",
     "TX Gov / TCEQ",
     "VA SCC",
