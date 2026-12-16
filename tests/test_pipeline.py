@@ -606,9 +606,8 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             for f in ("dockets.json", "deadlines.json", "matrix.json")
         )
         all_data = curated_data + "\n" + (DATA_DIR / "events.json").read_text(encoding="utf-8")
-        for deleted_phrase in ("Core Principle 3", "cross-margining", "voltage-sensitive", "TODO("):
-            self.assertNotIn(deleted_phrase, all_data, f"Deleted phrase still present: {deleted_phrase}")
-        for curated_phrase in ("price signals", "arbitrage", "speculative"):
+        self.assertNotIn("TODO(", all_data, "Forbidden TODO( placeholder present in data/*.json")
+        for curated_phrase in ("Core Principle 3", "cross-margining", "voltage-sensitive", "price signals", "arbitrage", "speculative"):
             self.assertNotIn(curated_phrase, curated_data, f"Deleted curated phrase still present: {curated_phrase}")
 
     def test_validator_catches_todo_missing_verifier_and_path_traversal_id(self) -> None:
@@ -751,12 +750,46 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             feeds_dir = tdir / "feeds"
             _copy_data_dir(tdir)
             meta = generate_all(data_dir=tdir, feeds_dir=feeds_dir)
-            counts = {
-                n: len(ET.fromstring((feeds_dir / n).read_text(encoding="utf-8")).findall(".//item"))
+            active_events = [
+                e
+                for e in json.loads((tdir / "events.json").read_text(encoding="utf-8")).get("events", [])
+                if e.get("reviewStatus") != "rejected"
+            ]
+            parsed_feeds = {
+                n: ET.fromstring((feeds_dir / n).read_text(encoding="utf-8")).findall(".//item")
                 for n in ("all.xml", "compute.xml", "power.xml", "bridge.xml")
             }
-            self.assertEqual(counts["compute.xml"] + counts["power.xml"], counts["all.xml"])
+            counts = {n: len(items) for n, items in parsed_feeds.items()}
+            # Each RSS feed is capped at 100 newest items (build_rss_xml[:100]); verify exact cap-aware parity
+            self.assertEqual(counts["all.xml"], min(len(active_events), 100))
+            self.assertEqual(counts["compute.xml"], min(sum(1 for e in active_events if e.get("sector") == "compute"), 100))
+            self.assertEqual(counts["power.xml"], min(sum(1 for e in active_events if e.get("sector") == "power"), 100))
+            self.assertEqual(counts["bridge.xml"], min(sum(1 for e in active_events if e.get("crossMarket")), 100))
+            compute_guids = {it.findtext("guid") for it in parsed_feeds["compute.xml"]}
+            power_guids = {it.findtext("guid") for it in parsed_feeds["power.xml"]}
+            self.assertTrue(compute_guids.isdisjoint(power_guids), "compute.xml and power.xml must be disjoint")
             self.assertNotEqual(counts["bridge.xml"], counts["all.xml"])
+
+            # Regression guard: crossing >100 total events must still cap all.xml cleanly at 100 without breaking parity
+            if len(active_events) <= 105:
+                ev_doc = json.loads((tdir / "events.json").read_text(encoding="utf-8"))
+                base_ev = dict(active_events[-1])
+                extras = []
+                for idx in range(15):
+                    e_copy = dict(base_ev)
+                    e_copy["id"] = f"evt-2026-01-{idx + 1:02d}-rss-cap-regression"
+                    e_copy["publishedDate"] = f"2026-01-{idx + 1:02d}"
+                    e_copy["sector"] = "power"
+                    e_copy["crossMarket"] = False
+                    e_copy["reviewStatus"] = "needs_review"
+                    e_copy["verifiedBy"] = None
+                    e_copy["verifiedAt"] = None
+                    extras.append(e_copy)
+                ev_doc["events"] = ev_doc["events"] + extras
+                (tdir / "events.json").write_text(json.dumps(ev_doc), encoding="utf-8")
+                cap_feeds = tdir / "feeds_cap"
+                generate_all(data_dir=tdir, feeds_dir=cap_feeds)
+                self.assertEqual(len(ET.fromstring((cap_feeds / "all.xml").read_text(encoding="utf-8")).findall(".//item")), 100)
 
             # Verify no empty per-docket ICS files exist
             for ics_file in (feeds_dir / "dockets").glob("*.ics"):

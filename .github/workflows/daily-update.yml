@@ -84,8 +84,17 @@ jobs:
       - name: Run strict validation and unit tests before publishing
         if: ${{ inputs.dry_run != true }}
         run: |
-          python scripts/validate.py --strict
-          python -m unittest discover -s tests -v
+          set -o pipefail
+          if ! (python scripts/validate.py --strict && python -m unittest discover -s tests -v) 2>&1 | tee /tmp/regwatch-test-output.txt; then
+            {
+              echo ""
+              echo "## Validation / Unit Test Failure (tail)"
+              echo '```'
+              tail -n 60 /tmp/regwatch-test-output.txt
+              echo '```'
+            } >> /tmp/regwatch-summary.md
+            exit 1
+          fi
 
       - name: Publish content PR/commit and save state.json + status.json to main
         if: ${{ inputs.dry_run != true }}
