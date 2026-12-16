@@ -2,7 +2,7 @@ name: Daily Regulatory Update
 
 on:
   schedule:
-    - cron: "0 12 * * *" # Daily at 12:00 UTC (7:00 AM EST / 8:00 AM EDT)
+    - cron: "0 12,22 * * *" # Twice daily at 12:00 UTC (7:00 AM EST) & 22:00 UTC (5:00 PM EST)
   workflow_dispatch:
     inputs:
       since_days:

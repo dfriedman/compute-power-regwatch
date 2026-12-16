@@ -190,7 +190,7 @@ def run_health_check(
                 "pipeline",
                 "PIPELINE_STALE_WARN",
                 f"Daily pipeline overdue ({hours_since_run:.0f} hours since last run)",
-                f"Last recorded run was {last_run_raw} (expected daily at 12:00 UTC).",
+                f"Last recorded run was {last_run_raw} (expected twice daily at 12:00 & 22:00 UTC).",
                 "Check recent Daily Regulatory Update runs in GitHub Actions.",
                 actionable_alert=True,
             )
@@ -314,7 +314,7 @@ def run_health_check(
             "COLLECTOR_AWAITING_FIRST_RUN",
             f"{len(awaiting_first_run)} newly enabled collector(s) awaiting first scheduled run",
             f"Not yet recorded in data/status.json: {', '.join(awaiting_first_run)}.",
-            "Will populate automatically at the next 12:00 UTC Daily Regulatory Update run.",
+            "Will populate automatically at the next scheduled Regulatory Update run (12:00 or 22:00 UTC).",
             ids=awaiting_first_run,
             actionable_alert=False,
         )

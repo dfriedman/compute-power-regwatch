@@ -2270,7 +2270,7 @@ export function renderOpenDataView(data = {}) {
     el(
       "p",
       "matrix-intro",
-      "Every underlying dataset, tariff matrix, SEC credit tape, RSS feed, and .ics calendar is served as static JSON/XML over HTTPS with zero authentication or rate limits — updated daily at 12:00 UTC."
+      "Every underlying dataset, tariff matrix, SEC credit tape, RSS feed, and .ics calendar is served as static JSON/XML over HTTPS with zero authentication or rate limits — updated twice daily at 12:00 & 22:00 UTC."
     )
   );
 
@@ -2494,7 +2494,7 @@ function renderHowItsBuiltSection({ meta = {}, sources = {}, rawEvents = [], raw
   const li1 = el("li");
   li1.appendChild(
     document.createTextNode(
-      `Collectors poll ${primaryCollectors.length || "official"} official APIs and agency feeds daily at 12:00 UTC, plus ${secondaryCollectors.length || "labeled"} secondary news monitor${secondaryCollectors.length === 1 ? "" : "s"}.`
+      `Collectors poll ${primaryCollectors.length || "official"} official APIs and agency feeds twice daily at 12:00 & 22:00 UTC, plus ${secondaryCollectors.length || "labeled"} secondary news monitor${secondaryCollectors.length === 1 ? "" : "s"}.`
     )
   );
   if (collectorPreview) {
@@ -2658,7 +2658,7 @@ export function renderAboutView(
       el(
         "p",
         "",
-        "Scope: US (federal, state PUCs, BIS export controls, SEC EDGAR across 12 public AI-infra issuers), UK, Canada (AB, ON, QC, BC), EU (EC, ESMA, IE, NL, DE), and Australia (AEMC, AEMO, NSW Energy, ASIC). An automated GitHub Actions pipeline polls official APIs and RSS feeds daily at 12:00 UTC."
+        "Scope: US (federal, state PUCs, BIS export controls, SEC EDGAR across 12 public AI-infra issuers), UK, Canada (AB, ON, QC, BC), EU (EC, ESMA, IE, NL, DE), and Australia (AEMC, AEMO, NSW Energy, ASIC). An automated GitHub Actions pipeline polls official APIs and RSS feeds twice daily at 12:00 & 22:00 UTC."
       )
     );
     methCard.appendChild(
