@@ -583,14 +583,14 @@
     {
       "id": "aemc-news-rss",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
       "region": "AU",
       "agency": "AEMC",
       "jurisdiction": "Australia (NEM)",
       "hintSector": "power",
       "url": "https://www.aemc.gov.au/rss.xml",
       "sourceName": "AEMC Official RSS",
-      "description": "Official Australian Energy Market Commission RSS covering NEM rule changes, large inverter-based load access standards, network augmentation cost recovery (ERC0448/ERC0456), and data-centre reforms."
+      "description": "Disabled (AEMC does not expose a public RSS feed; /rss.xml returns HTTP 403 Forbidden from GitHub Actions). Australian coverage continues via news-monitor (au-aemc-aemo-nsw-asic-news)."
     },
     {
       "id": "utility-dive-rss",
@@ -643,14 +643,14 @@
     {
       "id": "appa-publicpower-rss",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
       "isSecondary": true,
       "agency": "Other",
       "jurisdiction": "US",
       "hintSector": "power",
       "url": "https://www.publicpower.org/rss.xml",
       "sourceName": "APPA Public Power (secondary)",
-      "description": "Secondary American Public Power Association RSS covering FERC, NERC reliability standards, and wholesale grid policy."
+      "description": "Disabled (publicpower.org/rss.xml returns HTTP 403 Forbidden from GitHub Actions; US FERC/NERC/wholesale coverage is already covered by Federal Register, Utility Dive, RTO Insider, Troutman Energy, Canary Media & news-monitor)."
     },
     {
       "id": "news-monitor",
