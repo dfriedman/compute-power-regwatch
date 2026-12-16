@@ -313,11 +313,11 @@ async function runDesktopAudit(browser) {
     `Expected exact 4 top-level nav tabs, got ${JSON.stringify(topNavLabels)}`
   );
 
-  // Check Top Signals review badge & Next Catalysts review marker on landing #feed
+  // Public aggregator mode: no human-verification or 'Unreviewed' badges appear on Top Signals or Next Catalysts
   const sigReviewBadges = await page.locator("#briefing-band .signal-review-badge").count();
-  assert.ok(sigReviewBadges >= 1, "Expected verification/unreviewed badge on Top Signals cards");
+  assert.equal(sigReviewBadges, 0, "Top Signals should not render human-verification badges");
   const catReviewMarkers = await page.locator("#briefing-band .catalyst-review-marker").count();
-  assert.ok(catReviewMarkers >= 1, "Expected verified/unreviewed markers on Next Catalysts strip");
+  assert.equal(catReviewMarkers, 0, "Next Catalysts should not render verification/unreviewed markers");
 
   const assertNoOriginalResearch = async (label) => {
     const bodyTxt = await page.evaluate(() => document.body.innerText || "");
@@ -367,7 +367,7 @@ async function runDesktopAudit(browser) {
       const euTimedCutoffs = await page.locator("#view-container .deadline-countdown", { hasText: "11:59 p.m. CET cutoff" }).count();
       assert.ok(euTimedCutoffs >= 1, `Expected >= 1 timed EU 11:59 p.m. CET cutoff, found ${euTimedCutoffs}`);
       const dlReviewMarkers = await page.locator("#view-container .deadline-review-marker").count();
-      assert.ok(dlReviewMarkers >= 10, `Expected verified/unreviewed markers on Deadlines tab, found ${dlReviewMarkers}`);
+      assert.equal(dlReviewMarkers, 0, `Deadlines tab should not render verification/unreviewed markers, found ${dlReviewMarkers}`);
 
       // Milestone 1: Deadlines Swimlane Timeline toggle & accessibility check
       await page.click("#deadlines-layout-timeline");
@@ -673,7 +673,8 @@ async function runDesktopAudit(browser) {
       assert.ok(howTxt.includes("gemini-3.5-flash-lite"), "How it's built should show workflow model name");
       assert.ok(howTxt.includes("auto/regwatch-pending"), "How it's built should show PR branch");
       assert.ok(howTxt.includes("Cloudflare Web Analytics"), "How it's built should document Cloudflare Web Analytics");
-      assert.ok(howTxt.includes("Verified:"), "How it's built should show live review stats");
+      assert.ok(howTxt.includes("Primary filings:"), "How it's built should show live Primary vs. Secondary source mix");
+      assert.ok(!howTxt.includes("Verified:"), "How it's built should not show legacy Verified review stats");
       assert.ok(!howTxt.includes(", ,"), `Collector list on How it's built rendered empty names: ${howTxt}`);
       assert.ok(howTxt.includes("Federal Register") && howTxt.includes("SEC EDGAR"), "How it's built should render named official collectors from sources.json");
       await runAxeCheck(page, "Desktop #about/how-its-built Light");

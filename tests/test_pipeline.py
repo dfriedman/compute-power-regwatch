@@ -1638,7 +1638,6 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             rev_rows = [r for r in q if r["recordType"] == "revision" and r["id"] == dl_id]
             self.assertEqual(len(rev_rows), 1)
             self.assertEqual(rev_rows[0]["priority"], "high")
-            self.assertTrue((tmp_data / "REVIEW_QUEUE.md").exists())
 
             # 3. --correct-date updates date, verifies, and logs previousWording to changelog.json
             verify_record(dl_id, "DF", data_dir=tmp_data, correct_date="2027-01-20", rebuild_feeds=True)
@@ -1695,20 +1694,19 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
                 base = f"http://127.0.0.1:{port}"
                 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
                 html_resp = opener.open(f"{base}/review", timeout=5).read().decode("utf-8")
-                self.assertIn("RegWatch Local Review Console", html_resp)
+                self.assertIn("RegWatch Local Admin &amp; Health Console", html_resp)
                 self.assertIn(token, html_resp)
 
                 st = json.loads(opener.open(f"{base}/api/state", timeout=5).read().decode("utf-8"))
-                self.assertGreater(len(st["queue"]), 0)
-                self.assertIn("events", st["stats"])
+                self.assertGreater(st["stats"]["eventsActive"], 0)
                 self.assertIn("health", st)
-                self.assertGreaterEqual(len(st["health"]["dimensions"]), 5)
+                self.assertEqual(len(st["health"]["dimensions"]), 4)
 
                 health_api = json.loads(opener.open(f"{base}/api/health", timeout=5).read().decode("utf-8"))
                 self.assertIn(health_api["overallStatus"], ("ok", "warn", "critical"))
                 self.assertGreater(len(health_api["collectors"]), 10)
 
-                # Missing CSRF token on /api/health/links must also be rejected with 403
+                # Missing CSRF token on /api/health/links must be rejected with 403
                 bad_links_req = urllib.request.Request(
                     f"{base}/api/health/links",
                     data=b"{}",
@@ -1719,10 +1717,10 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
                     opener.open(bad_links_req, timeout=5)
                 self.assertEqual(links_ctx.exception.code, 403)
 
-                # Missing CSRF token must be rejected with 403
+                # Missing CSRF token on /api/moderate must be rejected with 403
                 bad_req = urllib.request.Request(
-                    f"{base}/api/verify",
-                    data=json.dumps({"id": "dl-2027-01-19-bis-remote-access-comments", "by": "DF"}).encode("utf-8"),
+                    f"{base}/api/moderate",
+                    data=json.dumps({"id": "dl-2027-01-19-bis-remote-access-comments", "action": "fix_date", "date": "2027-01-22"}).encode("utf-8"),
                     headers={"Content-Type": "application/json"},
                     method="POST",
                 )
@@ -1730,37 +1728,46 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
                     opener.open(bad_req, timeout=5)
                 self.assertEqual(ctx.exception.code, 403)
 
-                # Valid token verifies deadline and updates stats
-                ok_req = urllib.request.Request(
-                    f"{base}/api/verify",
-                    data=json.dumps({"id": "dl-2027-01-19-bis-remote-access-comments", "by": "DF"}).encode("utf-8"),
+                # Valid token fixes deadline date without setting a public 'verified' status
+                fix_req = urllib.request.Request(
+                    f"{base}/api/moderate",
+                    data=json.dumps({"id": "dl-2027-01-19-bis-remote-access-comments", "action": "fix_date", "date": "2027-01-22"}).encode("utf-8"),
                     headers={"Content-Type": "application/json", "X-Review-Token": token},
                     method="POST",
                 )
-                res = json.loads(opener.open(ok_req, timeout=10).read().decode("utf-8"))
-                self.assertTrue(res["ok"])
-                self.assertEqual(res["result"]["reviewStatus"], "verified")
+                res_fix = json.loads(opener.open(fix_req, timeout=10).read().decode("utf-8"))
+                self.assertTrue(res_fix["ok"])
+                self.assertEqual(res_fix["result"]["date"], "2027-01-22")
+                self.assertNotEqual(res_fix["result"]["reviewStatus"], "verified")
 
-                st2 = json.loads(opener.open(f"{base}/api/state", timeout=5).read().decode("utf-8"))
-                self.assertEqual(st2["stats"]["deadlines"]["verified"], st["stats"]["deadlines"]["verified"] + 1)
-
-                # Rejecting an event hides it and increments rejected count
-                rej_req = urllib.request.Request(
-                    f"{base}/api/verify",
+                # Hiding an event increments eventsHidden, and restoring brings it back
+                hide_req = urllib.request.Request(
+                    f"{base}/api/moderate",
                     data=json.dumps(
                         {
                             "id": "evt-2026-12-09-pjm-2029-30-bra-opens",
-                            "by": "DF",
-                            "rejectReason": "Local console test rejection",
+                            "action": "hide",
+                            "reason": "Local console test hide",
                         }
                     ).encode("utf-8"),
                     headers={"Content-Type": "application/json", "X-Review-Token": token},
                     method="POST",
                 )
-                res_rej = json.loads(opener.open(rej_req, timeout=10).read().decode("utf-8"))
-                self.assertEqual(res_rej["result"]["reviewStatus"], "rejected")
+                res_hide = json.loads(opener.open(hide_req, timeout=10).read().decode("utf-8"))
+                self.assertEqual(res_hide["result"]["reviewStatus"], "rejected")
+                st2 = json.loads(opener.open(f"{base}/api/state", timeout=5).read().decode("utf-8"))
+                self.assertEqual(st2["stats"]["eventsHidden"], st["stats"]["eventsHidden"] + 1)
+
+                restore_req = urllib.request.Request(
+                    f"{base}/api/moderate",
+                    data=json.dumps({"id": "evt-2026-12-09-pjm-2029-30-bra-opens", "action": "restore"}).encode("utf-8"),
+                    headers={"Content-Type": "application/json", "X-Review-Token": token},
+                    method="POST",
+                )
+                res_rest = json.loads(opener.open(restore_req, timeout=10).read().decode("utf-8"))
+                self.assertEqual(res_rest["result"]["reviewStatus"], "needs_review")
                 st3 = json.loads(opener.open(f"{base}/api/state", timeout=5).read().decode("utf-8"))
-                self.assertEqual(st3["stats"]["events"]["rejected"], st["stats"]["events"]["rejected"] + 1)
+                self.assertEqual(st3["stats"]["eventsHidden"], st["stats"]["eventsHidden"])
             finally:
                 server.shutdown()
                 server.server_close()
@@ -1861,7 +1868,7 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             self.assertIn("DEADLINE_OVERDUE", codes)
             self.assertIn("PASSED_VENUE_CHECKPOINT", codes)
             self.assertIn("BROKEN_EXTERNAL_LINKS", codes)
-            self.assertEqual(len(report["dimensions"]), 6)
+            self.assertEqual(len(report["dimensions"]), 5)
 
             md = render_health_markdown(report)
             self.assertIn("RegWatch System Health Scorecard — RED (Action Needed)", md)

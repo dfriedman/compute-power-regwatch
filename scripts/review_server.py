@@ -1,9 +1,12 @@
-"""Local browser-based Review Console for Compute & Power RegWatch (Python 3.11 stdlib only).
+"""Local browser-based Admin & Health Console for Compute & Power RegWatch (Python 3.11 stdlib only).
 
 Runs strictly on 127.0.0.1 (localhost) — zero admin code is shipped to the public GitHub Pages site.
+Default view is System Health (with 1-click Live Link Check); optional tabs allow hiding noisy items,
+restoring hidden items, or correcting mistyped deadline dates without adding public verification stamps.
+
 Usage:
   python scripts/review_server.py
-  python scripts/review_server.py --port 8787 --by DF --no-open
+  python scripts/review_server.py --port 8787 --no-open
 """
 
 from __future__ import annotations
@@ -11,6 +14,7 @@ from __future__ import annotations
 import argparse
 import functools
 import json
+import os
 import secrets
 import subprocess
 import sys
@@ -27,12 +31,19 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from scripts.build_feeds import generate_all as build_feeds
 from scripts.check_links import run_link_check
 from scripts.health_check import run_health_check
+from scripts.schema_loader import is_valid_iso_date
 from scripts.validate import validate_data_dir
-from scripts.verify import build_review_queue, verify_record
 
 DATA_DIR = ROOT_DIR / "data"
+
+
+def _atomic_write_json(path: Path, payload: Any) -> None:
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
 
 
 def _run_git(args: list[str], cwd: Path = ROOT_DIR) -> tuple[int, str]:
@@ -47,24 +58,117 @@ def _run_git(args: list[str], cwd: Path = ROOT_DIR) -> tuple[int, str]:
     return proc.returncode, out.strip()
 
 
+def moderate_record(
+    record_id: str,
+    action: str,
+    data_dir: Path = DATA_DIR,
+    repo_root: Path | None = None,
+    reason: str | None = None,
+    new_date: str | None = None,
+    rebuild_feeds: bool = True,
+) -> dict[str, Any]:
+    """Apply an optional local moderation action ('hide', 'restore', or 'fix_date') and rebuild feeds."""
+    if not record_id:
+        raise ValueError("Missing record id.")
+    if action not in ("hide", "restore", "fix_date"):
+        raise ValueError(f"Unsupported moderation action: {action}")
+
+    resolved_root = repo_root if repo_root is not None else (data_dir.parent if data_dir.name == "data" else ROOT_DIR)
+    events_path = data_dir / "events.json"
+    deadlines_path = data_dir / "deadlines.json"
+    events_doc = json.loads(events_path.read_text(encoding="utf-8"))
+    deadlines_doc = json.loads(deadlines_path.read_text(encoding="utf-8"))
+
+    target: dict[str, Any] | None = None
+    target_kind = ""
+    target_path: Path | None = None
+    target_doc: dict[str, Any] | None = None
+
+    for ev in events_doc.get("events", []):
+        if ev.get("id") == record_id:
+            target = ev
+            target_kind = "event"
+            target_path = events_path
+            target_doc = events_doc
+            break
+
+    if target is None:
+        for dl in deadlines_doc.get("deadlines", []):
+            if dl.get("id") == record_id:
+                target = dl
+                target_kind = "deadline"
+                target_path = deadlines_path
+                target_doc = deadlines_doc
+                break
+
+    if target is None or target_path is None or target_doc is None:
+        raise KeyError(f"Record '{record_id}' not found in events.json or deadlines.json.")
+
+    if action == "hide":
+        clean_reason = (reason or "").strip()
+        if not clean_reason:
+            raise ValueError("Enter a short reason before hiding an item.")
+        target["reviewStatus"] = "rejected"
+        target["rejectedReason"] = clean_reason
+        target["verifiedBy"] = None
+        target["verifiedAt"] = None
+    elif action == "restore":
+        target["reviewStatus"] = "needs_review"
+        target.pop("rejectedReason", None)
+        target["verifiedBy"] = None
+        target["verifiedAt"] = None
+    elif action == "fix_date":
+        if target_kind != "deadline":
+            raise ValueError("fix_date is only supported on deadline records.")
+        clean_date = (new_date or "").strip()
+        if not is_valid_iso_date(clean_date):
+            raise ValueError(f"Invalid YYYY-MM-DD date: '{clean_date}'")
+        target["date"] = clean_date
+        today_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        if clean_date >= today_iso and target.get("status") == "passed":
+            target["status"] = "upcoming"
+
+    _atomic_write_json(target_path, target_doc)
+
+    if rebuild_feeds:
+        target_feeds = resolved_root / "feeds" if data_dir.resolve() == (resolved_root / "data").resolve() else data_dir / "feeds"
+        target_index = resolved_root / "index.html"
+        build_feeds(
+            data_dir=data_dir,
+            feeds_dir=target_feeds,
+            index_path=target_index if target_index.exists() else None,
+        )
+
+    return {
+        "id": record_id,
+        "kind": target_kind,
+        "action": action,
+        "reviewStatus": target.get("reviewStatus"),
+        "date": target.get("date") or target.get("publishedDate"),
+    }
+
+
 def build_console_state(data_dir: Path = DATA_DIR, repo_root: Path = ROOT_DIR) -> dict[str, Any]:
-    """Assemble live review queue, all events/deadlines, review stats, and git working-tree status."""
+    """Assemble live System Health diagnostics, active/hidden events & deadlines, and git working-tree status."""
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    queue = build_review_queue(data_dir=data_dir, today_iso=today)
     events = json.loads((data_dir / "events.json").read_text(encoding="utf-8")).get("events", [])
     deadlines = json.loads((data_dir / "deadlines.json").read_text(encoding="utf-8")).get("deadlines", [])
-    meta_path = data_dir / "meta.json"
-    meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+    status_path = data_dir / "status.json"
+    status_doc = json.loads(status_path.read_text(encoding="utf-8")) if status_path.exists() else {}
 
-    def _tally(items: list[dict[str, Any]]) -> dict[str, int]:
-        v = sum(1 for x in items if x.get("reviewStatus") == "verified")
-        r = sum(1 for x in items if x.get("reviewStatus") == "rejected")
-        return {"verified": v, "unverified": len(items) - v - r, "rejected": r}
+    active_events = [e for e in events if e.get("reviewStatus") != "rejected"]
+    hidden_events = [e for e in events if e.get("reviewStatus") == "rejected"]
+    active_deadlines = [d for d in deadlines if d.get("reviewStatus") != "rejected"]
+    hidden_deadlines = [d for d in deadlines if d.get("reviewStatus") == "rejected"]
+    upcoming_deadlines = [d for d in active_deadlines if d.get("status") in ("upcoming", "extended")]
 
     stats = {
-        "events": _tally(events),
-        "deadlines": _tally(deadlines),
-        "lastHumanReview": (meta.get("reviewStats") or {}).get("lastHumanReview"),
+        "eventsActive": len(active_events),
+        "eventsHidden": len(hidden_events),
+        "deadlinesUpcoming": len(upcoming_deadlines),
+        "deadlinesTotalActive": len(active_deadlines),
+        "deadlinesHidden": len(hidden_deadlines),
+        "lastPipelineRun": status_doc.get("lastPipelineRun"),
     }
 
     git_changes: list[str] = []
@@ -78,7 +182,6 @@ def build_console_state(data_dir: Path = DATA_DIR, repo_root: Path = ROOT_DIR) -
     return {
         "today": today,
         "stats": stats,
-        "queue": queue,
         "events": events,
         "deadlines": deadlines,
         "gitChanges": git_changes,
@@ -86,16 +189,15 @@ def build_console_state(data_dir: Path = DATA_DIR, repo_root: Path = ROOT_DIR) -
     }
 
 
-def _render_review_html(csrf_token: str, default_by: str) -> str:
-    """Self-contained, XSS-safe local review console HTML (DOM constructed via createElement/textContent)."""
+def _render_console_html(csrf_token: str) -> str:
+    """Self-contained, XSS-safe local Admin & Health Console HTML (createElement/textContent only)."""
     tok_json = json.dumps(csrf_token)
-    by_json = json.dumps(default_by)
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RegWatch Local Review Console</title>
+  <title>RegWatch Local Admin &amp; Health Console</title>
   <style>
     :root {{
       --bg: #f6f7f9;
@@ -168,24 +270,6 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
       gap: 0.5rem;
       flex-wrap: wrap;
     }}
-    .by-wrap {{
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      font-size: 0.8rem;
-      color: #cbd5e1;
-    }}
-    .by-input {{
-      width: 56px;
-      padding: 0.28rem 0.4rem;
-      border-radius: 5px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #fff;
-      font-weight: 700;
-      text-transform: uppercase;
-      text-align: center;
-    }}
     .btn {{
       display: inline-flex;
       align-items: center;
@@ -216,7 +300,7 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
     }}
     .stats-bar {{
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 0.75rem;
       margin-bottom: 1rem;
     }}
@@ -224,7 +308,7 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 0.7rem 0.9rem;
+      padding: 0.75rem 0.95rem;
     }}
     .stat-kicker {{
       font-size: 0.72rem;
@@ -238,6 +322,7 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
       display: flex;
       gap: 0.4rem;
       flex-wrap: wrap;
+      align-items: center;
     }}
     .pill {{
       display: inline-block;
@@ -311,9 +396,6 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
       border-radius: var(--radius);
       padding: 0.95rem 1.05rem;
     }}
-    .card.is-high {{
-      border-left: 4px solid #d97706;
-    }}
     .card-top {{
       display: flex;
       align-items: center;
@@ -332,14 +414,6 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
       margin: 0 0 0.35rem;
       font-size: 1rem;
       font-weight: 700;
-    }}
-    .card-claim {{
-      margin: 0 0 0.5rem;
-      font-size: 0.84rem;
-      color: var(--text);
-      background: var(--surface-alt);
-      padding: 0.42rem 0.6rem;
-      border-radius: 6px;
     }}
     .card-summary {{
       margin: 0 0 0.55rem;
@@ -492,15 +566,11 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
       <div class="brand">
         <span class="brand-badge">RW</span>
         <div>
-          <h1>RegWatch Local Review Console</h1>
-          <div class="brand-sub">localhost-only · runs scripts/verify.py &amp; validate.py --strict</div>
+          <h1>RegWatch Local Admin &amp; Health Console</h1>
+          <div class="brand-sub">localhost-only · System Health, Live Link Check &amp; Optional Moderation</div>
         </div>
       </div>
       <div class="hdr-actions">
-        <label class="by-wrap">
-          Reviewer
-          <input id="reviewer-by" class="by-input" maxlength="4" value="" />
-        </label>
         <a class="btn btn-dark" href="/" target="_blank" rel="noopener">Preview Site ↗</a>
         <button id="pull-btn" class="btn btn-dark" type="button">Pull Latest</button>
         <button id="publish-btn" class="btn btn-primary" type="button">Commit &amp; Push (0)</button>
@@ -513,21 +583,17 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
     <div id="stats-bar" class="stats-bar"></div>
     <div class="toolbar">
       <div class="tabs" id="tabs"></div>
-      <input id="search-input" class="search-box" type="search" placeholder="Filter by title, agency, ID…" />
+      <input id="search-input" class="search-box" type="search" placeholder="Filter findings, collectors, events, deadlines…" />
     </div>
     <div id="cards" class="cards"></div>
   </main>
 
   <script>
     const CSRF_TOKEN = {tok_json};
-    const DEFAULT_BY = {by_json};
     let appState = null;
-    let activeTab = "queue";
+    let activeTab = "health";
     let searchQuery = "";
     let liveLinkReport = null;
-
-    const byInput = document.getElementById("reviewer-by");
-    byInput.value = DEFAULT_BY;
 
     function el(tag, cls = "", text = null) {{
       const node = document.createElement(tag);
@@ -564,46 +630,17 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
       render();
     }}
 
-    function getBy() {{
-      return (byInput.value || "DF").trim().toUpperCase();
-    }}
-
     function renderStats() {{
       const host = document.getElementById("stats-bar");
       host.replaceChildren();
       const st = appState.stats;
+      const h = appState.health;
       const pubBtn = document.getElementById("publish-btn");
       const dirtyCount = (appState.gitChanges || []).length;
       pubBtn.textContent = "Commit & Push (" + dirtyCount + ")";
       pubBtn.disabled = dirtyCount === 0;
 
-      for (const [label, b] of [
-        ["Events (The Wire)", st.events],
-        ["Deadlines", st.deadlines],
-      ]) {{
-        const card = el("div", "stat-card");
-        card.appendChild(el("div", "stat-kicker", label));
-        const pills = el("div", "stat-pills");
-        pills.appendChild(el("span", "pill pill-ok", "Verified: " + b.verified));
-        pills.appendChild(el("span", "pill pill-high", "Unreviewed: " + b.unverified));
-        pills.appendChild(el("span", "pill pill-danger", "Rejected: " + b.rejected));
-        card.appendChild(pills);
-        host.appendChild(card);
-      }}
-
-      const qCard = el("div", "stat-card");
-      qCard.appendChild(el("div", "stat-kicker", "Queue & Git Status"));
-      const qPills = el("div", "stat-pills");
-      const highCnt = appState.queue.filter((x) => x.priority === "high" && x.reviewStatus !== "verified").length;
-      qPills.appendChild(el("span", "pill pill-high", "High-priority awaiting: " + highCnt));
-      qPills.appendChild(el("span", "pill pill-accent", "Modified files: " + dirtyCount));
-      if (st.lastHumanReview) {{
-        qPills.appendChild(el("span", "pill", "Last review: " + st.lastHumanReview.slice(0, 16).replace("T", " ") + "Z"));
-      }}
-      qCard.appendChild(qPills);
-      host.appendChild(qCard);
-
-      const h = appState.health;
+      // 1. System Health
       if (h) {{
         const hCard = el("div", "stat-card");
         hCard.appendChild(el("div", "stat-kicker", "System Health"));
@@ -613,36 +650,55 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
         hPills.appendChild(el("span", ovCls, ovLbl));
         if (h.counts.critical > 0) hPills.appendChild(el("span", "pill pill-danger", "Critical: " + h.counts.critical));
         if (h.counts.warn > 0) hPills.appendChild(el("span", "pill pill-high", "Warnings: " + h.counts.warn));
-        const openH = el("button", "btn btn-sm", "Inspect →");
-        openH.type = "button";
-        openH.addEventListener("click", () => {{
-          activeTab = "health";
-          render();
-        }});
-        hPills.appendChild(openH);
+        if (h.counts.critical === 0 && h.counts.warn === 0) {{
+          hPills.appendChild(el("span", "pill pill-ok", "0 issues"));
+        }}
         hCard.appendChild(hPills);
         host.appendChild(hCard);
       }}
+
+      // 2. Aggregated Dataset
+      const cCard = el("div", "stat-card");
+      cCard.appendChild(el("div", "stat-kicker", "Live Dataset"));
+      const cPills = el("div", "stat-pills");
+      cPills.appendChild(el("span", "pill pill-accent", "Events: " + st.eventsActive));
+      cPills.appendChild(el("span", "pill pill-accent", "Upcoming deadlines: " + st.deadlinesUpcoming));
+      const hiddenTotal = (st.eventsHidden || 0) + (st.deadlinesHidden || 0);
+      if (hiddenTotal > 0) {{
+        cPills.appendChild(el("span", "pill", "Hidden: " + hiddenTotal));
+      }}
+      cCard.appendChild(cPills);
+      host.appendChild(cCard);
+
+      // 3. Pipeline & Git Status
+      const gCard = el("div", "stat-card");
+      gCard.appendChild(el("div", "stat-kicker", "Pipeline & Git Status"));
+      const gPills = el("div", "stat-pills");
+      gPills.appendChild(el("span", dirtyCount > 0 ? "pill pill-high" : "pill pill-ok", "Modified files: " + dirtyCount));
+      if (st.lastPipelineRun) {{
+        gPills.appendChild(el("span", "pill", "Last run: " + st.lastPipelineRun.slice(0, 16).replace("T", " ") + "Z"));
+      }}
+      gCard.appendChild(gPills);
+      host.appendChild(gCard);
     }}
 
     function renderTabs() {{
       const host = document.getElementById("tabs");
       host.replaceChildren();
-      const unrevEvents = appState.events.filter((e) => e.reviewStatus !== "verified" && e.reviewStatus !== "rejected");
-      const unrevDeadlines = appState.deadlines.filter((d) => d.reviewStatus !== "verified" && d.reviewStatus !== "rejected");
-      const reviewed = [
-        ...appState.events.filter((e) => e.reviewStatus === "verified" || e.reviewStatus === "rejected"),
-        ...appState.deadlines.filter((d) => d.reviewStatus === "verified" || d.reviewStatus === "rejected"),
+      const activeEvents = appState.events.filter((e) => e.reviewStatus !== "rejected");
+      const activeDeadlines = appState.deadlines.filter((d) => d.reviewStatus !== "rejected");
+      const hidden = [
+        ...appState.events.filter((e) => e.reviewStatus === "rejected"),
+        ...appState.deadlines.filter((d) => d.reviewStatus === "rejected"),
       ];
       const h = appState.health || {{ counts: {{ critical: 0, warn: 0 }} }};
       const healthIssues = (h.counts.critical || 0) + (h.counts.warn || 0);
 
       const defs = [
-        ["queue", "Priority Queue (" + appState.queue.length + ")"],
-        ["events", "Unreviewed Events (" + unrevEvents.length + ")"],
-        ["deadlines", "Unreviewed Deadlines (" + unrevDeadlines.length + ")"],
-        ["done", "Verified & Rejected (" + reviewed.length + ")"],
         ["health", "System Health" + (healthIssues > 0 ? " (" + healthIssues + ")" : " ✓")],
+        ["events", "Moderate Events (" + activeEvents.length + ")"],
+        ["deadlines", "Deadlines & Dates (" + activeDeadlines.length + ")"],
+        ["hidden", "Hidden Items (" + hidden.length + ")"],
       ];
       for (const [id, label] of defs) {{
         const btn = el("button", "tab-btn" + (activeTab === id ? " active" : ""), label);
@@ -657,30 +713,24 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
 
     function matchesQuery(item) {{
       if (!searchQuery) return true;
-      const hay = [item.id, item.title, item.agency, item.claimToCheck, item.summary, item.notes]
+      const hay = [item.id, item.title, item.agency, item.summary, item.notes, item.rejectedReason]
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
       return hay.includes(searchQuery);
     }}
 
-    function buildCard(item, kind) {{
-      const card = el("article", "card" + (item.priority === "high" ? " is-high" : ""));
+    function buildModerationCard(item, kind) {{
+      const card = el("article", "card");
       const top = el("div", "card-top");
       const badges = el("div", "badge-row");
-      if (item.priority === "high") badges.appendChild(el("span", "pill pill-high", "HIGH PRIORITY"));
       badges.appendChild(el("span", "pill pill-accent", kind.toUpperCase()));
       if (item.agency) badges.appendChild(el("span", "pill", item.agency));
       if (item.region && item.region !== "US") badges.appendChild(el("span", "pill", item.region));
-
-      const rStatus = item.reviewStatus || "needs_review";
-      const stCls = rStatus === "verified" ? "pill pill-ok" : rStatus === "rejected" ? "pill pill-danger" : "pill";
-      const stLabel = rStatus === "verified"
-        ? ("Verified" + (item.verifiedBy ? " · " + item.verifiedBy : ""))
-        : rStatus === "rejected"
-        ? ("Rejected" + (item.rejectedReason ? ": " + item.rejectedReason : ""))
-        : rStatus;
-      badges.appendChild(el("span", stCls, stLabel));
+      if (kind === "deadline" && item.status) badges.appendChild(el("span", "pill", item.status));
+      if (item.reviewStatus === "rejected") {{
+        badges.appendChild(el("span", "pill pill-danger", "Hidden" + (item.rejectedReason ? ": " + item.rejectedReason : "")));
+      }}
 
       const dateVal = item.date || item.publishedDate || "";
       top.append(badges, el("span", "mono", dateVal + " · " + item.id));
@@ -688,9 +738,6 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
 
       card.appendChild(el("h3", "card-title", item.title || item.id));
 
-      if (item.claimToCheck) {{
-        card.appendChild(el("p", "card-claim", "Check: " + item.claimToCheck));
-      }}
       const bodyText = item.summary || item.notes || "";
       if (bodyText) {{
         card.appendChild(el("p", "card-summary", bodyText.length > 320 ? bodyText.slice(0, 320) + "…" : bodyText));
@@ -699,7 +746,7 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
       const actions = el("div", "card-actions");
       const left = el("div", "action-group");
       if (item.sourceUrl && item.sourceUrl.startsWith("https://")) {{
-        const a = el("a", "btn btn-sm", "Open Primary Source ↗");
+        const a = el("a", "btn btn-sm", "Open Source ↗");
         a.href = item.sourceUrl;
         a.target = "_blank";
         a.rel = "noopener noreferrer";
@@ -709,36 +756,19 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
 
       const right = el("div", "action-group");
 
-      // Verify button
-      const verBtn = el("button", "btn btn-ok btn-sm", rStatus === "verified" ? "Re-verify" : "✓ Verify");
-      verBtn.type = "button";
-      verBtn.addEventListener("click", async () => {{
-        verBtn.disabled = true;
-        try {{
-          await apiPost("/api/verify", {{ id: item.id, by: getBy() }});
-          showToast("Verified " + item.id + " (" + getBy() + ").");
-          await refresh();
-        }} catch (err) {{
-          showToast(err.message, true);
-          verBtn.disabled = false;
-        }}
-      }});
-      right.appendChild(verBtn);
-
-      // Correct date control for deadlines
-      if (kind === "deadline" || kind === "revision") {{
+      if (kind === "deadline" && item.reviewStatus !== "rejected") {{
         const dateInp = document.createElement("input");
         dateInp.type = "date";
         dateInp.className = "date-input";
         dateInp.value = (item.date || "").slice(0, 10);
-        const fixBtn = el("button", "btn btn-sm", "Fix Date & Verify");
+        const fixBtn = el("button", "btn btn-sm", "Fix Date");
         fixBtn.type = "button";
         fixBtn.addEventListener("click", async () => {{
           if (!dateInp.value) return showToast("Pick a valid YYYY-MM-DD date first.", true);
           fixBtn.disabled = true;
           try {{
-            await apiPost("/api/verify", {{ id: item.id, by: getBy(), correctDate: dateInp.value }});
-            showToast("Corrected date on " + item.id + " to " + dateInp.value + " and verified.");
+            await apiPost("/api/moderate", {{ id: item.id, action: "fix_date", date: dateInp.value }});
+            showToast("Updated date on " + item.id + " to " + dateInp.value + ".");
             await refresh();
           }} catch (err) {{
             showToast(err.message, true);
@@ -748,38 +778,52 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
         right.append(dateInp, fixBtn);
       }}
 
-      // Reject toggle + inline reason form
-      if (rStatus !== "rejected") {{
-        const rejBtn = el("button", "btn btn-danger btn-sm", "✕ Reject");
-        rejBtn.type = "button";
-        const rejForm = el("div", "action-group");
-        rejForm.style.display = "none";
-        const reasonInp = document.createElement("input");
-        reasonInp.type = "text";
-        reasonInp.className = "reason-input";
-        reasonInp.placeholder = "Reason (e.g. duplicate, not relevant)…";
-        const confirmRej = el("button", "btn btn-danger btn-sm", "Confirm Reject");
-        confirmRej.type = "button";
-        confirmRej.addEventListener("click", async () => {{
-          const reason = reasonInp.value.trim();
-          if (!reason) return showToast("Enter a short rejection reason first.", true);
-          confirmRej.disabled = true;
+      if (item.reviewStatus === "rejected") {{
+        const restBtn = el("button", "btn btn-ok btn-sm", "Restore Item");
+        restBtn.type = "button";
+        restBtn.addEventListener("click", async () => {{
+          restBtn.disabled = true;
           try {{
-            await apiPost("/api/verify", {{ id: item.id, by: getBy(), rejectReason: reason }});
-            showToast("Rejected and hidden " + item.id + ".");
+            await apiPost("/api/moderate", {{ id: item.id, action: "restore" }});
+            showToast("Restored " + item.id + " to the live site.");
             await refresh();
           }} catch (err) {{
             showToast(err.message, true);
-            confirmRej.disabled = false;
+            restBtn.disabled = false;
           }}
         }});
-        rejForm.append(reasonInp, confirmRej);
-        rejBtn.addEventListener("click", () => {{
-          const open = rejForm.style.display === "none";
-          rejForm.style.display = open ? "flex" : "none";
+        right.appendChild(restBtn);
+      }} else {{
+        const hideBtn = el("button", "btn btn-danger btn-sm", "✕ Hide Item");
+        hideBtn.type = "button";
+        const hideForm = el("div", "action-group");
+        hideForm.style.display = "none";
+        const reasonInp = document.createElement("input");
+        reasonInp.type = "text";
+        reasonInp.className = "reason-input";
+        reasonInp.placeholder = "Reason (e.g. duplicate, off-topic)…";
+        const confirmHide = el("button", "btn btn-danger btn-sm", "Confirm Hide");
+        confirmHide.type = "button";
+        confirmHide.addEventListener("click", async () => {{
+          const reason = reasonInp.value.trim();
+          if (!reason) return showToast("Enter a short reason first.", true);
+          confirmHide.disabled = true;
+          try {{
+            await apiPost("/api/moderate", {{ id: item.id, action: "hide", reason }});
+            showToast("Hidden " + item.id + " from the live site.");
+            await refresh();
+          }} catch (err) {{
+            showToast(err.message, true);
+            confirmHide.disabled = false;
+          }}
+        }});
+        hideForm.append(reasonInp, confirmHide);
+        hideBtn.addEventListener("click", () => {{
+          const open = hideForm.style.display === "none";
+          hideForm.style.display = open ? "flex" : "none";
           if (open) reasonInp.focus();
         }});
-        right.append(rejBtn, rejForm);
+        right.append(hideBtn, hideForm);
       }}
 
       actions.appendChild(right);
@@ -966,26 +1010,24 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
         return;
       }}
       let rows = [];
-      if (activeTab === "queue") {{
-        rows = appState.queue.map((q) => ({{ item: q, kind: q.recordType }}));
-      }} else if (activeTab === "events") {{
+      if (activeTab === "events") {{
         rows = appState.events
-          .filter((e) => e.reviewStatus !== "verified" && e.reviewStatus !== "rejected")
+          .filter((e) => e.reviewStatus !== "rejected")
           .sort((a, b) => (b.publishedDate || "").localeCompare(a.publishedDate || ""))
           .map((e) => ({{ item: e, kind: "event" }}));
       }} else if (activeTab === "deadlines") {{
         rows = appState.deadlines
-          .filter((d) => d.reviewStatus !== "verified" && d.reviewStatus !== "rejected")
+          .filter((d) => d.reviewStatus !== "rejected")
           .sort((a, b) => (a.date || "").localeCompare(b.date || ""))
           .map((d) => ({{ item: d, kind: "deadline" }}));
       }} else {{
-        const evDone = appState.events
-          .filter((e) => e.reviewStatus === "verified" || e.reviewStatus === "rejected")
+        const evHidden = appState.events
+          .filter((e) => e.reviewStatus === "rejected")
           .map((e) => ({{ item: e, kind: "event" }}));
-        const dlDone = appState.deadlines
-          .filter((d) => d.reviewStatus === "verified" || d.reviewStatus === "rejected")
+        const dlHidden = appState.deadlines
+          .filter((d) => d.reviewStatus === "rejected")
           .map((d) => ({{ item: d, kind: "deadline" }}));
-        rows = [...dlDone, ...evDone];
+        rows = [...dlHidden, ...evHidden];
       }}
 
       const filtered = rows.filter((r) => matchesQuery(r.item));
@@ -994,7 +1036,7 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
         return;
       }}
       for (const r of filtered) {{
-        host.appendChild(buildCard(r.item, r.kind));
+        host.appendChild(buildModerationCard(r.item, r.kind));
       }}
     }}
 
@@ -1028,7 +1070,7 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
       const btn = document.getElementById("publish-btn");
       btn.disabled = true;
       try {{
-        const res = await apiPost("/api/git/publish", {{ by: getBy() }});
+        const res = await apiPost("/api/git/publish", {{}});
         showToast("Validated, committed, and pushed: " + res.commitMessage);
         await refresh();
       }} catch (err) {{
@@ -1037,7 +1079,7 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
       }}
     }});
 
-    refresh().catch((err) => showToast("Failed to load review state: " + err.message, true));
+    refresh().catch((err) => showToast("Failed to load console state: " + err.message, true));
   </script>
 </body>
 </html>
@@ -1045,7 +1087,7 @@ def _render_review_html(csrf_token: str, default_by: str) -> str:
 
 
 class ReviewRequestHandler(SimpleHTTPRequestHandler):
-    """Serves static RegWatch preview at / and localhost-only review UI + JSON API at /review & /api/*."""
+    """Serves static RegWatch preview at / and localhost-only Admin & Health UI + JSON API at /review & /api/*."""
 
     def __init__(
         self,
@@ -1081,8 +1123,8 @@ class ReviewRequestHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
-        if parsed.path in ("/review", "/review/"):
-            html_bytes = _render_review_html(self.csrf_token, self.default_by).encode("utf-8")
+        if parsed.path in ("/review", "/review/", "/admin", "/admin/"):
+            html_bytes = _render_console_html(self.csrf_token).encode("utf-8")
             self.send_response(HTTPStatus.OK)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
@@ -1116,18 +1158,19 @@ class ReviewRequestHandler(SimpleHTTPRequestHandler):
             self._send_json({"error": f"Invalid JSON body: {exc}"}, status=HTTPStatus.BAD_REQUEST)
             return
 
-        if parsed.path == "/api/verify":
+        if parsed.path == "/api/moderate":
             rec_id = str(body.get("id") or "").strip()
-            by = str(body.get("by") or self.default_by).strip().upper()
-            reject_reason = body.get("rejectReason")
-            correct_date = body.get("correctDate")
+            action = str(body.get("action") or "").strip()
+            reason = body.get("reason")
+            new_date = body.get("date")
             try:
-                res = verify_record(
+                res = moderate_record(
                     record_id=rec_id,
-                    by=by,
+                    action=action,
                     data_dir=self.data_dir,
-                    reject_reason=str(reject_reason).strip() if reject_reason else None,
-                    correct_date=str(correct_date).strip() if correct_date else None,
+                    repo_root=self.repo_root,
+                    reason=str(reason).strip() if reason else None,
+                    new_date=str(new_date).strip() if new_date else None,
                     rebuild_feeds=True,
                 )
                 self._send_json({"ok": True, "result": res})
@@ -1155,7 +1198,6 @@ class ReviewRequestHandler(SimpleHTTPRequestHandler):
             return
 
         if parsed.path == "/api/git/publish":
-            by = str(body.get("by") or self.default_by).strip().upper()
             errors, _warnings = validate_data_dir(self.data_dir, strict=True, index_path=self.repo_root / "index.html")
             if errors:
                 self._send_json(
@@ -1172,7 +1214,7 @@ class ReviewRequestHandler(SimpleHTTPRequestHandler):
                 self._send_json({"error": "No staged data/feed changes to commit."}, status=HTTPStatus.BAD_REQUEST)
                 return
             today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-            msg = f"chore(review): human verification updates ({by}, {today})"
+            msg = f"chore(admin): local moderation updates ({today})"
             rc_c, out_c = _run_git(["commit", "-m", msg], cwd=self.repo_root)
             if rc_c != 0:
                 self._send_json({"error": f"git commit failed: {out_c}"}, status=HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -1207,17 +1249,17 @@ def create_server(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Start the local RegWatch Review Console on 127.0.0.1.")
+    parser = argparse.ArgumentParser(description="Start the local RegWatch Admin & Health Console on 127.0.0.1.")
     parser.add_argument("--port", type=int, default=8787, help="Localhost port (default: 8787).")
-    parser.add_argument("--by", default="DF", help="Default reviewer initials (default: DF).")
+    parser.add_argument("--by", default="DF", help="Deprecated compatibility flag (ignored).")
     parser.add_argument("--no-open", action="store_true", help="Do not auto-open the browser.")
     args = parser.parse_args(argv)
 
     server, _token = create_server(port=args.port, default_by=args.by.strip().upper())
     actual_port = server.server_address[1]
     url = f"http://127.0.0.1:{actual_port}/review"
-    print(f"RegWatch Local Review Console listening on {url}")
-    print(f"Live static site preview available at       http://127.0.0.1:{actual_port}/")
+    print(f"RegWatch Local Admin & Health Console listening on {url}")
+    print(f"Live static site preview available at             http://127.0.0.1:{actual_port}/")
     print("Press Ctrl+C to stop.")
     if not args.no_open:
         threading.Timer(0.4, lambda: webbrowser.open(url)).start()

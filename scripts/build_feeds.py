@@ -284,20 +284,14 @@ def _render_static_snapshot_html(
         '<div class="card-list">',
     ]
     for ev in newest:
-        prov = ev.get("reviewStatus", "needs_review")
-        prov_label = (
-            f"Verified · {ev.get('verifiedBy') or ''} · {ev.get('verifiedAt') or ''}"
-            if prov == "verified"
-            else "AI summary"
-            if prov == "ai_generated"
-            else "Automated summary"
-        )
         surl = ev.get("sourceUrl") or ""
         sname = ev.get("sourceName") or "Source"
+        is_prim = is_valid_https_url(surl) and is_primary_domain(surl, schema) and not is_landing_page_url(surl, schema)
+        prov_cls = "primary-doc" if is_prim else "secondary"
+        prov_label = "Primary filing" if is_prim else "Secondary coverage"
         if is_valid_https_url(surl):
             link_label = "Agency site ↗ (document link pending)" if is_landing_page_url(surl, schema) else f"{sname} ↗"
-            sec_badge = "" if is_primary_domain(surl, schema) else '<span class="badge badge-secondary">Secondary</span> '
-            link_html = f'{sec_badge}<a href="{e(surl)}" rel="noopener noreferrer">{e(link_label)}</a>'
+            link_html = f'<a href="{e(surl)}" rel="noopener noreferrer">{e(link_label)}</a>'
         else:
             link_html = '<span class="date-stamp">Source link pending</span>'
 
@@ -308,7 +302,7 @@ def _render_static_snapshot_html(
             f'<span class="date-stamp">{e(ev["publishedDate"])} · {e(ev.get("eventType", ""))}</span></div>'
             f'<h3 class="card-title">{e(ev["title"])}</h3>'
             f'<p class="card-summary">{e(ev["summary"])}</p>'
-            f'<div class="card-footer"><span class="badge badge-{e(prov)}">{e(prov_label)}</span> '
+            f'<div class="card-footer"><span class="badge badge-{prov_cls}">{e(prov_label)}</span> '
             f'<div class="card-links">{link_html}</div></div>'
             f"</article>"
         )

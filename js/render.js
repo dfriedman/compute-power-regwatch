@@ -116,15 +116,9 @@ function sectorIndicator(sector) {
  */
 export function reviewBadge(record, url = "", schema = null) {
   const targetUrl = url || (record && (record.sourceUrl || record.primaryUrl)) || "";
-  if (record && record.reviewStatus === "verified") {
-    const parts = ["Verified"];
-    if (record.verifiedBy) parts.push(record.verifiedBy);
-    if (record.verifiedAt) parts.push(record.verifiedAt);
-    return el("span", "badge badge-verified", parts.join(" · "));
-  }
   if (targetUrl && isPrimaryDocumentUrl(targetUrl, schema)) {
     const b = el("span", "badge badge-primary-doc", "Primary filing");
-    b.title = "Links directly to an official regulator, Federal Register, or exchange document. Summary drafted by AI; verify against the linked source.";
+    b.title = "Links directly to an official regulator, Federal Register, or exchange document. Summary drafted by AI; inspect the linked primary source directly.";
     return b;
   }
   if (targetUrl && isPrimaryDomain(targetUrl, schema) && isLandingPageUrl(targetUrl, schema)) {
@@ -183,10 +177,7 @@ function wireProvenanceMeta(ev, schema) {
 
   let pubLabel = "Secondary";
   let pubClass = "wire-prov-secondary";
-  if (ev && ev.reviewStatus === "verified") {
-    pubLabel = ev.verifiedBy ? `Verified (${ev.verifiedBy})` : "Verified";
-    pubClass = "wire-prov-verified";
-  } else if (targetUrl && isPrimaryDocumentUrl(targetUrl, schema)) {
+  if (targetUrl && isPrimaryDocumentUrl(targetUrl, schema)) {
     pubLabel = "Primary";
     pubClass = "wire-prov-primary";
   } else if (targetUrl && isPrimaryDomain(targetUrl, schema) && isLandingPageUrl(targetUrl, schema)) {
@@ -956,14 +947,6 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
         pillText = diff === 0 ? `${dateStamp} · Today (hard)` : `${dateStamp} · in ${diff}d`;
       }
       badges.appendChild(el("span", `deadline-countdown ${pillClass}`, pillText));
-      const isDlVerified = dl.reviewStatus === "verified";
-      badges.appendChild(
-        el(
-          "span",
-          isDlVerified ? "badge badge-verified deadline-review-marker" : "badge badge-needs_review deadline-review-marker",
-          isDlVerified ? `Verified${dl.verifiedBy ? ` · ${dl.verifiedBy}` : ""}` : "Unreviewed"
-        )
-      );
 
       left.appendChild(badges);
       const titleEl = el("h4", "card-title", dl.title);
@@ -1106,14 +1089,6 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
 
             const pFoot = el("div", "swimlane-pill-foot");
             pFoot.appendChild(el("span", "swimlane-pill-type", dl.deadlineType));
-            const isSwVerified = dl.reviewStatus === "verified";
-            pFoot.appendChild(
-              el(
-                "span",
-                isSwVerified ? "catalyst-review-marker is-verified" : "catalyst-review-marker is-unreviewed",
-                isSwVerified ? `Verified${dl.verifiedBy ? ` · ${dl.verifiedBy}` : ""}` : "Unreviewed"
-              )
-            );
             const icsMini = el("button", "swimlane-ics-btn", "+ .ics");
             icsMini.type = "button";
             icsMini.title = `Add "${dl.title}" to calendar`;
@@ -2398,29 +2373,7 @@ export function renderOpenDataView(data = {}) {
   return frag;
 }
 
-function computeReviewStatsFallback(meta, rawEvents, rawDeadlines) {
-  if (meta && meta.reviewStats && meta.reviewStats.events && meta.reviewStats.deadlines) {
-    return meta.reviewStats;
-  }
-  const tally = (arr) => {
-    const list = Array.isArray(arr) ? arr : [];
-    const verified = list.filter((x) => x.reviewStatus === "verified").length;
-    const rejected = list.filter((x) => x.reviewStatus === "rejected").length;
-    return { verified, unverified: Math.max(0, list.length - verified - rejected), rejected };
-  };
-  const all = [...(Array.isArray(rawEvents) ? rawEvents : []), ...(Array.isArray(rawDeadlines) ? rawDeadlines : [])];
-  const dates = all
-    .filter((x) => x.reviewStatus === "verified" && x.verifiedAt)
-    .map((x) => String(x.verifiedAt))
-    .sort();
-  return {
-    events: tally(rawEvents),
-    deadlines: tally(rawDeadlines),
-    lastHumanReview: dates.length ? dates[dates.length - 1] : null,
-  };
-}
-
-function renderHowItsBuiltSection({ meta = {}, sources = {}, rawEvents = [], rawDeadlines = [] }) {
+function renderHowItsBuiltSection({ meta = {}, sources = {}, rawEvents = [], rawDeadlines = [], schema = null }) {
   const sec = el("section", "matrix-section how-built-section");
   sec.id = "about-how-its-built";
   sec.setAttribute("tabindex", "-1");
@@ -2429,7 +2382,7 @@ function renderHowItsBuiltSection({ meta = {}, sources = {}, rawEvents = [], raw
     el(
       "p",
       "matrix-intro",
-      "Agents collect filings and draft summaries; Dave Friedman sets the analytical framing and verifies the deadlines and signals readers act on."
+      "Automated collectors aggregate primary regulatory filings and draft summaries; Dave Friedman curates the scope, tariff models, and analytical framing so readers can inspect and judge each primary source directly."
     )
   );
 
@@ -2519,23 +2472,27 @@ function renderHowItsBuiltSection({ meta = {}, sources = {}, rawEvents = [], raw
   ol.appendChild(li2);
 
   const li3 = el("li");
-  li3.appendChild(document.createTextNode("New content lands in a pull request on "));
+  li3.appendChild(document.createTextNode("Modified datasets are strictly schema-validated in memory ("));
+  li3.appendChild(el("code", "open-data-code-inline", "scripts/validate.py --strict"));
+  li3.appendChild(document.createTextNode(") and unit-tested before publishing to "));
+  li3.appendChild(el("code", "open-data-code-inline", "main"));
+  li3.appendChild(document.createTextNode(" (or staged on "));
   li3.appendChild(el("code", "open-data-code-inline", publishBranch));
-  li3.appendChild(document.createTextNode(" alongside an updated "));
-  li3.appendChild(el("code", "open-data-code-inline", "data/REVIEW_QUEUE.md"));
-  li3.appendChild(document.createTextNode("; nothing merges to main unreviewed."));
+  li3.appendChild(document.createTextNode(" when PR-review mode is enabled)."));
   ol.appendChild(li3);
 
   const li4 = el("li");
-  li4.appendChild(document.createTextNode("Dave verifies the items people act on (upcoming deadlines and top signals) with "));
-  li4.appendChild(el("code", "open-data-code-inline", "scripts/verify.py"));
-  li4.appendChild(document.createTextNode(". Verified records are never overwritten back to unreviewed by later collector runs."));
+  li4.appendChild(
+    document.createTextNode(
+      "RegWatch aggregates and indexes primary research resources rather than certifying individual filings — every item links straight to its underlying agency PDF or news source so readers can inspect and judge it directly."
+    )
+  );
   ol.appendChild(li4);
 
   const li5 = el("li");
   li5.appendChild(
     document.createTextNode(
-      "The static site publishes on GitHub Pages with a provenance badge on every record and zero client build step."
+      "The static site publishes on GitHub Pages with clear Primary vs. Secondary source labels, open JSON/RSS/ICS endpoints, and zero client build step."
     )
   );
   ol.appendChild(li5);
@@ -2547,7 +2504,7 @@ function renderHowItsBuiltSection({ meta = {}, sources = {}, rawEvents = [], raw
   daveNoteHost.appendChild(document.createComment(" DAVE: 2–3 sentences on why this exists and how to use it "));
   pipeCard.appendChild(daveNoteHost);
 
-  // Right column: Section 2 (Human vs. Model) + Section 3 (Live Review Stats)
+  // Right column: Section 2 (Human vs. Model) + Section 3 (Live Source Mix)
   const rightCol = el("div", "how-built-right");
 
   const splitCard = el("section", "about-card");
@@ -2562,10 +2519,10 @@ function renderHowItsBuiltSection({ meta = {}, sources = {}, rawEvents = [], raw
   const tbody = el("tbody");
   for (const [comp, owner] of [
     ["Site code & collectors", "Built with Gemini Neon in Antigravity"],
-    ["Daily summaries", `Model (${modelName})`],
-    ["Verification of deadlines & signals", "Dave Friedman (scripts/verify.py)"],
+    ["Automated feed summaries", `Model (${modelName})`],
+    ["Source selection, tariffs & editorial moderation", "Dave Friedman"],
     ["Scenario Analysis", "Per-memo authorship badge (model-generated drafts until reviewed)"],
-    ["Framing & editorial choices", "Dave Friedman"],
+    ["Framing & product direction", "Dave Friedman"],
   ]) {
     const tr = el("tr");
     tr.append(el("td", "", comp), el("td", "", owner));
@@ -2583,27 +2540,41 @@ function renderHowItsBuiltSection({ meta = {}, sources = {}, rawEvents = [], raw
 
   const statsCard = el("section", "about-card");
   statsCard.style.marginTop = "1rem";
-  statsCard.appendChild(el("h3", "", "3. Live Review Stats"));
-  const rStats = computeReviewStatsFallback(meta, rawEvents, rawDeadlines);
+  statsCard.appendChild(el("h3", "", "3. Live Source Mix"));
+  const activeEv = (rawEvents || []).filter((e) => e.reviewStatus !== "rejected");
+  const activeDl = (rawDeadlines || []).filter((d) => d.reviewStatus !== "rejected");
+  const primaryEvCount = activeEv.filter((e) => isPrimaryDocumentUrl(e.sourceUrl, schema)).length;
+  const secondaryEvCount = activeEv.length - primaryEvCount;
+  const upcomingDl = activeDl.filter((d) => d.status === "upcoming" || d.status === "extended");
+  const hardDlCount = upcomingDl.filter((d) => d.dateCertainty === "hard").length;
+  const softDlCount = upcomingDl.length - hardDlCount;
+
   const statsGrid = el("div", "review-stats-grid");
 
-  for (const [label, bucket] of [
-    ["Events (The Wire)", rStats.events],
-    ["Deadlines", rStats.deadlines],
-  ]) {
-    const box = el("div", "review-stat-box");
-    box.appendChild(el("div", "review-stat-title", label));
-    const pills = el("div", "review-stat-pills");
-    pills.appendChild(el("span", "badge badge-verified", `Verified: ${bucket.verified}`));
-    pills.appendChild(el("span", "badge badge-needs_review", `Unverified: ${bucket.unverified}`));
-    pills.appendChild(el("span", "badge badge-secondary", `Rejected: ${bucket.rejected}`));
-    box.appendChild(pills);
-    statsGrid.appendChild(box);
-  }
-  statsCard.appendChild(statsGrid);
+  const evBox = el("div", "review-stat-box");
+  evBox.appendChild(el("div", "review-stat-title", `Events (The Wire · ${activeEv.length})`));
+  const evPills = el("div", "review-stat-pills");
+  evPills.appendChild(el("span", "badge badge-primary-doc", `Primary filings: ${primaryEvCount}`));
+  evPills.appendChild(el("span", "badge badge-secondary", `Secondary / portal: ${secondaryEvCount}`));
+  evBox.appendChild(evPills);
+  statsGrid.appendChild(evBox);
 
-  const lastRevStr = rStats.lastHumanReview ? formatUtcStamp(rStats.lastHumanReview) : "None recorded yet";
-  statsCard.appendChild(el("p", "how-built-collectors", `Last human review: ${lastRevStr}`));
+  const dlBox = el("div", "review-stat-box");
+  dlBox.appendChild(el("div", "review-stat-title", `Upcoming Deadlines (${upcomingDl.length})`));
+  const dlPills = el("div", "review-stat-pills");
+  dlPills.appendChild(el("span", "badge badge-primary-doc", `Hard dates: ${hardDlCount}`));
+  dlPills.appendChild(el("span", "badge badge-secondary", `Target / est.: ${softDlCount}`));
+  dlBox.appendChild(dlPills);
+  statsGrid.appendChild(dlBox);
+
+  statsCard.appendChild(statsGrid);
+  statsCard.appendChild(
+    el(
+      "p",
+      "how-built-collectors",
+      "Use the 'Primary filings only' toggle on the Wire to filter strictly to direct regulator, Federal Register, SEC, and exchange documents."
+    )
+  );
 
   rightCol.append(splitCard, statsCard);
   grid.append(pipeCard, rightCol);
@@ -2623,6 +2594,7 @@ export function renderAboutView(
     sources = {},
     rawEvents = [],
     rawDeadlines = [],
+    schema = null,
     onOpenGuide,
     onStartTour,
     onOpenGlossary,
@@ -2639,7 +2611,7 @@ export function renderAboutView(
   frag.appendChild(el("h2", "sr-only", "About Compute & Power RegWatch"));
 
   if (tab === "how-its-built") {
-    frag.appendChild(renderHowItsBuiltSection({ meta, sources, rawEvents, rawDeadlines }));
+    frag.appendChild(renderHowItsBuiltSection({ meta, sources, rawEvents, rawDeadlines, schema }));
     return frag;
   }
 

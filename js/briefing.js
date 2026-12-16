@@ -163,13 +163,12 @@ function selectTopSignals(events, deadlines, schema, todayIso) {
     if (ev.crossMarket) score += 12;
     score += Math.round((Number(ev.relevanceScore) || 0) / 10);
 
-    scored.push({ ev, linkedDl, score, verified: ev.reviewStatus === "verified" });
+    scored.push({ ev, linkedDl, score });
   }
 
-  // P0-2: Prefer human-verified items; fill remaining slots with unverified primary filings
+  // Rank strictly by objective primary-source relevance, deadline proximity, and recency
   scored.sort(
     (a, b) =>
-      (b.verified ? 1 : 0) - (a.verified ? 1 : 0) ||
       b.score - a.score ||
       b.ev.publishedDate.localeCompare(a.ev.publishedDate)
   );
@@ -371,16 +370,7 @@ export function renderBriefingBand(container, {
       if (whyText) {
         top.appendChild(el("p", "signal-why", truncateText(whyText, 128)));
       }
-      const revFoot = el("div", "signal-review-row");
-      if (ev.reviewStatus === "verified") {
-        const vLabel = ev.verifiedBy ? `Verified · ${ev.verifiedBy}` : "Verified";
-        revFoot.appendChild(el("span", "badge badge-verified signal-review-badge", vLabel));
-      } else {
-        const uBadge = el("span", "badge badge-ai_generated signal-review-badge", "AI summary · unreviewed");
-        uBadge.title = "Auto-selected from primary filing; summary drafted by AI and awaiting human verification.";
-        revFoot.appendChild(uBadge);
-      }
-      card.append(top, revFoot);
+      card.append(top);
       grid.appendChild(card);
     }
     signalsSec.appendChild(grid);
@@ -432,14 +422,6 @@ export function renderBriefingBand(container, {
       btn.appendChild(el("span", "catalyst-date", `${formatShortDate(dl.date)}${dLeft !== null && dLeft <= 14 ? ` (${dLeft}d)` : ""}`));
       btn.appendChild(el("span", "catalyst-title", truncateText(dl.title, 44)));
       btn.appendChild(el("span", "catalyst-agency", `${dl.agency} · ${dl.deadlineType}`));
-      const isVerifiedDl = dl.reviewStatus === "verified";
-      btn.appendChild(
-        el(
-          "span",
-          isVerifiedDl ? "catalyst-review-marker is-verified" : "catalyst-review-marker is-unreviewed",
-          isVerifiedDl ? `Verified${dl.verifiedBy ? ` · ${dl.verifiedBy}` : ""}` : "Unreviewed"
-        )
-      );
 
       btn.addEventListener("click", () => {
         if (dl.docketId && typeof onSelectDocket === "function") {

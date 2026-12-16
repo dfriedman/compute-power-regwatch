@@ -30,7 +30,6 @@ from scripts.schema_loader import (
     load_schema,
 )
 from scripts.validate import validate_payloads_in_memory, validate_single_deadline, validate_single_event
-from scripts.verify import write_review_queue
 
 DATA_DIR = ROOT_DIR / "data"
 SEEN_RETENTION_DAYS = 365
@@ -786,9 +785,6 @@ def run_pipeline(
             target_feeds = ROOT_DIR / "feeds" if data_dir.resolve() == DATA_DIR.resolve() else data_dir / "feeds"
             target_index = ROOT_DIR / "index.html" if data_dir.resolve() == DATA_DIR.resolve() else data_dir / "index.html"
             build_feeds(data_dir=data_dir, feeds_dir=target_feeds, index_path=target_index)
-
-        # P0-2: Always write REVIEW_QUEUE.md on every pipeline run so it is visible in the PR
-        write_review_queue(data_dir=data_dir, today_iso=today_iso)
 
     return summary
 

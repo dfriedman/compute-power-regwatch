@@ -17,9 +17,9 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261216a";
+} from "./render.js?v=20261216b";
 import { getPublicResearchMemos, renderResearchView } from "./research_ui.js?v=20261215a";
-import { renderBriefingBand } from "./briefing.js?v=20261215a";
+import { renderBriefingBand } from "./briefing.js?v=20261216b";
 import { initOnboarding } from "./tour.js?v=20261215a";
 import { initGlossary } from "./glossary.js?v=20261214l";
 
@@ -1445,6 +1445,7 @@ function render() {
         sources: state.data.sources,
         rawEvents: state.data.rawEvents,
         rawDeadlines: state.data.rawDeadlines,
+        schema: state.data.schema,
         onOpenGuide: () => onboardingController?.openGuide(),
         onStartTour: (triggerEl) => onboardingController?.startTour(triggerEl),
         onOpenGlossary: (triggerEl) => glossaryController?.openGlossary(triggerEl),

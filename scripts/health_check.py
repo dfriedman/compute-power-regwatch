@@ -33,7 +33,6 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from scripts.validate import validate_data_dir
-from scripts.verify import build_review_queue
 
 DATA_DIR = ROOT_DIR / "data"
 
@@ -349,97 +348,11 @@ def run_health_check(
     if skipped_collectors:
         dim1_summary += f" · {skipped_collectors} skipped"
 
-    # ------------------------------------------------------------------
-    # 2. Human Review Queue & Verification Coverage
-    # ------------------------------------------------------------------
-    dim2_statuses: list[str] = []
-    queue = build_review_queue(data_dir=data_dir, today_iso=today_iso)
-    high_awaiting = [q for q in queue if q.get("priority") == "high" and q.get("reviewStatus") != "verified"]
-
     active_events = [e for e in events if e.get("reviewStatus") != "rejected"]
     active_deadlines = [d for d in deadlines if d.get("reviewStatus") != "rejected"]
-    ver_events = sum(1 for e in active_events if e.get("reviewStatus") == "verified")
-    ver_deadlines = sum(1 for d in active_deadlines if d.get("reviewStatus") == "verified")
-    total_active = len(active_events) + len(active_deadlines)
-    total_verified = ver_events + ver_deadlines
-    coverage_pct = round((100.0 * total_verified / total_active), 1) if total_active else 100.0
-
-    # Compute age of oldest unverified high-priority event (by publishedDate) or deadline (by firstSeen/date)
-    oldest_high_age_days = 0
-    oldest_high_id = ""
-    events_by_id = {e.get("id"): e for e in events}
-    deadlines_by_id = {d.get("id"): d for d in deadlines}
-    for q in high_awaiting:
-        qid = str(q.get("id") or "")
-        rec = events_by_id.get(qid) or deadlines_by_id.get(qid) or {}
-        ref_dt = _parse_iso_date(rec.get("publishedDate")) or _parse_iso_date(rec.get("addedDate"))
-        if ref_dt and ref_dt <= today:
-            age = (today - ref_dt).days
-            if age > oldest_high_age_days:
-                oldest_high_age_days = age
-                oldest_high_id = qid
-
-    if len(high_awaiting) >= QUEUE_HIGH_CRIT:
-        dim2_statuses.append("critical")
-        add_finding(
-            "critical",
-            "review",
-            "REVIEW_QUEUE_HIGH_BACKLOG",
-            f"{len(high_awaiting)} high-priority items awaiting human verification",
-            f"Threshold is {QUEUE_HIGH_CRIT}. Unverified near-term deadlines or primary filings are accumulating on the live site.",
-            "Open the Local Review Console (Desktop shortcut) and verify or reject Priority Queue items.",
-            ids=[str(q.get("id")) for q in high_awaiting[:8]],
-            actionable_alert=True,
-        )
-    elif len(high_awaiting) >= QUEUE_HIGH_WARN:
-        dim2_statuses.append("warn")
-        add_finding(
-            "warn",
-            "review",
-            "REVIEW_QUEUE_ELEVATED",
-            f"{len(high_awaiting)} high-priority items awaiting verification",
-            f"Priority Queue has {len(high_awaiting)} unverified high-priority items ({ver_events}/{len(active_events)} events & {ver_deadlines}/{len(active_deadlines)} deadlines verified).",
-            "Open the Local Review Console to clear the Priority Queue.",
-            ids=[str(q.get("id")) for q in high_awaiting[:8]],
-            actionable_alert=False,
-        )
-
-    if oldest_high_age_days >= QUEUE_AGE_CRIT_DAYS:
-        dim2_statuses.append("warn")
-        add_finding(
-            "warn",
-            "review",
-            "REVIEW_ITEM_OLD",
-            f"Oldest unverified high-priority item is {oldest_high_age_days} days old",
-            f"Record `{oldest_high_id}` has been unverified for {oldest_high_age_days} days.",
-            "Verify or reject aging Priority Queue items so primary-source claims stay audited.",
-            ids=[oldest_high_id] if oldest_high_id else [],
-            actionable_alert=False,
-        )
-    elif oldest_high_age_days >= QUEUE_AGE_WARN_DAYS:
-        add_finding(
-            "info",
-            "review",
-            "REVIEW_ITEM_AGING",
-            f"Oldest unverified high-priority item is {oldest_high_age_days} days old",
-            f"Record `{oldest_high_id}` is waiting in the Priority Queue.",
-            "Review on your next weekly pass in the Local Review Console.",
-            ids=[oldest_high_id] if oldest_high_id else [],
-            actionable_alert=False,
-        )
-
-    rejected_pipeline_cnt = len(rejected_doc.get("rejected", []))
-    rejected_human_cnt = sum(1 for e in events if e.get("reviewStatus") == "rejected") + sum(
-        1 for d in deadlines if d.get("reviewStatus") == "rejected"
-    )
-    last_human_review = (meta_doc.get("reviewStats") or {}).get("lastHumanReview")
-    dim2_status = _worst_status(dim2_statuses)
-    dim2_summary = (
-        f"{len(high_awaiting)} high-priority awaiting · {total_verified}/{total_active} verified ({coverage_pct}%)"
-    )
 
     # ------------------------------------------------------------------
-    # 3. Curated Dataset Freshness ("Truth Rot" Guard)
+    # 2. Curated Dataset Freshness ("Truth Rot" Guard)
     # ------------------------------------------------------------------
     dim3_statuses: list[str] = []
 
@@ -575,12 +488,12 @@ def run_health_check(
     )
 
     # ------------------------------------------------------------------
-    # 4. Deadlines Lifecycle Integrity
+    # 3. Deadlines Lifecycle Integrity
     # ------------------------------------------------------------------
     dim4_statuses: list[str] = []
     overdue_deadlines: list[str] = []
-    imminent_unverified: list[str] = []
     upcoming_count = 0
+    due_soon_count = 0
 
     for dl in active_deadlines:
         st = str(dl.get("status") or "upcoming").lower()
@@ -595,8 +508,8 @@ def run_health_check(
             overdue_deadlines.append(f"{dl_id} ({dl.get('date')})")
         else:
             upcoming_count += 1
-            if 0 <= delta_days <= 7 and dl.get("reviewStatus") != "verified":
-                imminent_unverified.append(f"{dl_id} ({dl.get('date')})")
+            if 0 <= delta_days <= 7:
+                due_soon_count += 1
 
     if overdue_deadlines:
         dim4_statuses.append("warn")
@@ -611,21 +524,8 @@ def run_health_check(
             actionable_alert=True,
         )
 
-    if imminent_unverified:
-        dim4_statuses.append("warn")
-        add_finding(
-            "warn",
-            "deadlines",
-            "IMMINENT_UNVERIFIED_DEADLINES",
-            f"{len(imminent_unverified)} deadline(s) due within 7 days are still unverified",
-            f"Near-term unverified catalysts: {', '.join(imminent_unverified[:6])}.",
-            "Verify exact date, cutoff time, and primary source in the Local Review Console before the deadline hits.",
-            ids=imminent_unverified[:10],
-            actionable_alert=False,
-        )
-
     dim4_status = _worst_status(dim4_statuses)
-    dim4_summary = f"{upcoming_count} upcoming · {len(overdue_deadlines)} overdue · {len(imminent_unverified)} due <=7d unverified"
+    dim4_summary = f"{upcoming_count} upcoming · {due_soon_count} due <=7d · {len(overdue_deadlines)} overdue"
 
     # ------------------------------------------------------------------
     # 5. Schema, Feeds & Snapshot Integrity
@@ -681,24 +581,6 @@ def run_health_check(
             },
         },
         {
-            "id": "review",
-            "title": "Human Review & Provenance",
-            "status": dim2_status,
-            "summary": dim2_summary,
-            "metrics": {
-                "highPriorityAwaiting": len(high_awaiting),
-                "verifiedEvents": ver_events,
-                "activeEvents": len(active_events),
-                "verifiedDeadlines": ver_deadlines,
-                "activeDeadlines": len(active_deadlines),
-                "coveragePct": coverage_pct,
-                "oldestHighAgeDays": oldest_high_age_days,
-                "lastHumanReview": last_human_review,
-                "rejectedPipelineCount": rejected_pipeline_cnt,
-                "rejectedHumanCount": rejected_human_cnt,
-            },
-        },
-        {
             "id": "freshness",
             "title": "Curated Data Freshness",
             "status": dim3_status,
@@ -721,8 +603,8 @@ def run_health_check(
             "summary": dim4_summary,
             "metrics": {
                 "upcomingDeadlines": upcoming_count,
+                "dueSoonDeadlines": due_soon_count,
                 "overdueDeadlines": len(overdue_deadlines),
-                "imminentUnverified": len(imminent_unverified),
             },
         },
         {
