@@ -31,16 +31,20 @@ function fmtSizeM(amtM) {
 }
 
 function extractBackstopTag(deal) {
+  const tenant = String(deal.tenant_name || "").toLowerCase();
+  const rating = String(deal.tenant_rating_disclosed || "").toLowerCase();
   const raw = `${deal.creditBackstop || ""} ${deal.summary || ""}`.toLowerCase();
-  if (raw.includes("microsoft")) return { label: "Microsoft Wrap", cls: "status-adopted" };
+  if (tenant.includes("microsoft")) return { label: "Microsoft Contract", cls: "status-adopted" };
   if (raw.includes("google") || raw.includes("alphabet")) return { label: "Google Backstop", cls: "status-adopted" };
-  if (raw.includes("meta")) return { label: "Meta Lease", cls: "status-adopted" };
-  if (raw.includes("aa-") || raw.includes("investment-grade tenant")) return { label: "IG Tenant Wrap", cls: "status-adopted" };
+  if (tenant.includes("meta")) return { label: "Meta Sub. Lease", cls: "status-adopted" };
+  if (rating.includes("aa-")) return { label: "AA- Tenant Lease", cls: "status-adopted" };
+  if (tenant.includes("coreweave")) return { label: "CoreWeave Lease", cls: "status-pending" };
+  if (deal.collateralType === "Lease-Backed (Other / Undisclosed)") return { label: "Tenant Undisclosed", cls: "status-exploratory" };
   if (deal.issuerCategory === "Hyperscaler" || deal.issuerCategory === "DC REIT") {
     return { label: "Corporate IG", cls: "status-compliance" };
   }
   if (deal.collateralType === "GPU Hardware") return { label: "GPU-Backed SPV", cls: "status-pending" };
-  return { label: "Unbacked / Corp", cls: "status-exploratory" };
+  return { label: "Corporate / Secured", cls: "status-exploratory" };
 }
 
 function parseFixedCouponRange(list) {
@@ -68,12 +72,13 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
   const deals = Array.isArray(creditDoc && creditDoc.deals) ? creditDoc.deals : [];
   const selectedRegions = Array.isArray(opts.selectedRegions) ? opts.selectedRegions : [];
 
+  const totalIssuers = new Set(deals.map((d) => d.ticker)).size;
   section.appendChild(el("h2", "section-heading", "AI Infrastructure Credit & Financing Deal Tape (SEC EDGAR)"));
   section.appendChild(
     el(
       "p",
       "matrix-intro",
-      "Primary SEC EDGAR 8-K, 6-K, and 424B financings across 12 public AI-infra issuers. Compare hyperscaler-wrapped SPVs (~6%–8.5%) against unbacked GPU/HPC builds (~8.5%–9.9%)."
+      `Primary SEC EDGAR 8-K, 6-K, and 424B2 financings across ${totalIssuers} public AI-infra issuers. Compare tenant credit quality, OID pricing, parent guarantees, and DSCR covenants directly against primary filings.`
     )
   );
   if (selectedRegions.length && !selectedRegions.includes("US")) {
@@ -107,13 +112,13 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       card.appendChild(el("div", "calc-kpi-sub", sub));
       kpiGrid.appendChild(card);
     };
-    addKpi("Filtered SEC Volume", `$${(totalVolM / 1000).toFixed(1)}B`, `${filtered.length} of ${deals.length} verified EDGAR filings`);
+    addKpi("Filtered SEC Volume", `$${(totalVolM / 1000).toFixed(1)}B`, `${filtered.length} of ${deals.length} SEC EDGAR filings`);
     addKpi(
       "GPU-Backed & Project SPVs",
       `$${(securedSpvM / 1000).toFixed(1)}B`,
       `${totalVolM > 0 ? Math.round((securedSpvM / totalVolM) * 100) : 0}% of filtered dollar volume`
     );
-    addKpi("Fixed Coupon Range", rangeStr, "Hyperscaler wraps ~6.0% vs. unbacked SPVs 8.5%–9.9%");
+    addKpi("Fixed Coupon Range", rangeStr, "Straight fixed notes & convertibles (see Details for OID / currency)");
     addKpi("Public Issuers", `${uniqueIssuers} active`, `Latest SEC filing: ${latestDate}`);
   };
 
@@ -181,6 +186,7 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     ["all", "All Collateral"],
     ["GPU Hardware", "GPU Hardware"],
     ["Hyperscaler Lease-Backed", "Hyperscaler Lease-Backed"],
+    ["Lease-Backed (Other / Undisclosed)", "Lease-Backed (Other / Undisclosed)"],
     ["Data-Center Real Estate", "Data-Center Real Estate"],
     ["Corporate / Unsecured", "Corporate / Unsecured"],
   ]) {
@@ -203,14 +209,27 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
   exportBtn.addEventListener("click", () => {
     const headers = [
       "date",
+      "issue_date",
       "ticker",
       "issuer",
       "issuerCategory",
       "instrumentType",
+      "instrument_type",
+      "currency",
+      "principal_local_m",
       "amountUsdM",
+      "issue_price",
       "couponOrSpread",
+      "benchmark",
       "maturityDate",
       "collateralType",
+      "tenant_name",
+      "tenant_disclosure",
+      "grid_region",
+      "it_mw",
+      "utility_mw",
+      "parent_guarantee",
+      "min_dscr",
       "collateralSummary",
       "creditBackstop",
       "formType",
@@ -219,14 +238,27 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     ];
     const rows = lastFiltered.map((d) => [
       d.date,
+      d.issue_date || "",
       d.ticker,
       d.issuer,
       d.issuerCategory,
       d.instrumentType,
+      d.instrument_type || "",
+      d.currency || "USD",
+      d.principal_local_m ?? d.amountUsdM,
       d.amountUsdM,
+      d.issue_price ?? "not_disclosed",
       d.couponOrSpread,
+      d.benchmark || "",
       d.maturityDate || "",
       d.collateralType,
+      d.tenant_name || "",
+      d.tenant_disclosure || "",
+      d.grid_region || "",
+      d.it_mw ?? "",
+      d.utility_mw ?? "",
+      d.parent_guarantee || "",
+      d.min_dscr ?? "",
       d.collateralSummary,
       d.creditBackstop || "",
       d.formType,

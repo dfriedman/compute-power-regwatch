@@ -521,7 +521,40 @@ def validate_credit_deals(doc: dict[str, Any], docket_ids: set[str]) -> list[str
         return errors
     seen: set[str] = set()
     allowed_cats = {"Neocloud", "AI-HPC", "DC REIT", "Hyperscaler"}
-    allowed_collat = {"GPU Hardware", "Hyperscaler Lease-Backed", "Data-Center Real Estate", "Corporate / Unsecured"}
+    allowed_collat = {
+        "GPU Hardware",
+        "Hyperscaler Lease-Backed",
+        "Lease-Backed (Other / Undisclosed)",
+        "Data-Center Real Estate",
+        "Corporate / Unsecured",
+    }
+    allowed_currencies = {"USD", "EUR"}
+    allowed_tenant_disc = {"named", "described", "undisclosed"}
+    allowed_inst_types = {
+        "project_notes",
+        "term_loan",
+        "ddtl",
+        "revolver",
+        "convertible",
+        "corporate_notes",
+        "lease_credit_support",
+    }
+    allowed_parent_guar = {
+        "unconditional",
+        "limited_bad_acts",
+        "limited_other",
+        "completion_only",
+        "none",
+        "not_stated",
+    }
+    allowed_benchmarks = {
+        "term_sofr",
+        "daily_compounded_sofr",
+        "fixed",
+        "floating_other",
+        "mixed_fixed_floating",
+        "not_applicable",
+    }
     for idx, deal in enumerate(deals):
         did = deal.get("id")
         if not isinstance(did, str) or not ID_RE.match(did):
@@ -532,6 +565,8 @@ def validate_credit_deals(doc: dict[str, Any], docket_ids: set[str]) -> list[str
             seen.add(did)
         if not is_valid_iso_date(deal.get("date")):
             errors.append(f"credit_deals[{idx}] ({did}): invalid date '{deal.get('date')}'.")
+        if deal.get("issue_date") is not None and not is_valid_iso_date(deal.get("issue_date")):
+            errors.append(f"credit_deals[{idx}] ({did}): invalid issue_date '{deal.get('issue_date')}'.")
         if deal.get("issuerCategory") not in allowed_cats:
             errors.append(f"credit_deals[{idx}] ({did}): invalid issuerCategory '{deal.get('issuerCategory')}'.")
         if deal.get("collateralType") not in allowed_collat:
@@ -542,9 +577,66 @@ def validate_credit_deals(doc: dict[str, Any], docket_ids: set[str]) -> list[str
         surl = deal.get("sourceUrl")
         if not is_valid_https_url(surl) or "sec.gov/" not in str(surl).lower():
             errors.append(f"credit_deals[{idx}] ({did}): sourceUrl must be a valid primary https://www.sec.gov/... URL.")
+        for supp_url in deal.get("supplemental_source_urls") or []:
+            if not is_valid_https_url(supp_url) or "sec.gov/" not in str(supp_url).lower():
+                errors.append(f"credit_deals[{idx}] ({did}): supplemental_source_urls entry must be a valid https://www.sec.gov/... URL.")
         rel_d = deal.get("relatedDocketId")
         if rel_d and rel_d not in docket_ids:
             errors.append(f"credit_deals[{idx}] ({did}): dangling relatedDocketId '{rel_d}'.")
+
+        # Quote-locked structured schema checks (v2.1+)
+        if deal.get("currency") not in allowed_currencies:
+            errors.append(f"credit_deals[{idx}] ({did}): invalid currency '{deal.get('currency')}'.")
+        ploc = deal.get("principal_local_m")
+        if not isinstance(ploc, (int, float)) or isinstance(ploc, bool) or ploc < 0:
+            errors.append(f"credit_deals[{idx}] ({did}): principal_local_m must be a non-negative number.")
+        ip = deal.get("issue_price")
+        if ip is not None and (not isinstance(ip, (int, float)) or isinstance(ip, bool) or not (50 <= ip <= 120)):
+            errors.append(f"credit_deals[{idx}] ({did}): issue_price must be null or a percentage between 50 and 120.")
+        tdisc = deal.get("tenant_disclosure")
+        if tdisc not in allowed_tenant_disc:
+            errors.append(f"credit_deals[{idx}] ({did}): invalid tenant_disclosure '{tdisc}'.")
+        tname = deal.get("tenant_name")
+        if tdisc == "named" and not (isinstance(tname, str) and tname.strip()):
+            errors.append(f"credit_deals[{idx}] ({did}): tenant_disclosure='named' requires non-empty tenant_name.")
+        if tdisc == "undisclosed" and tname is not None:
+            errors.append(f"credit_deals[{idx}] ({did}): tenant_disclosure='undisclosed' must have tenant_name=null.")
+        if deal.get("instrument_type") not in allowed_inst_types:
+            errors.append(f"credit_deals[{idx}] ({did}): invalid instrument_type '{deal.get('instrument_type')}'.")
+        sites = deal.get("site_locations")
+        if not isinstance(sites, list) or not all(isinstance(s, str) and s.strip() for s in sites):
+            errors.append(f"credit_deals[{idx}] ({did}): site_locations must be a list of non-empty strings.")
+        for mw_field in ("it_mw", "utility_mw"):
+            mw_val = deal.get(mw_field)
+            if mw_val is not None and (not isinstance(mw_val, (int, float)) or isinstance(mw_val, bool) or mw_val <= 0):
+                errors.append(f"credit_deals[{idx}] ({did}): {mw_field} must be null or a positive number.")
+        if deal.get("parent_guarantee") not in allowed_parent_guar:
+            errors.append(f"credit_deals[{idx}] ({did}): invalid parent_guarantee '{deal.get('parent_guarantee')}'.")
+        mdscr = deal.get("min_dscr")
+        if mdscr is not None and (not isinstance(mdscr, (int, float)) or isinstance(mdscr, bool) or mdscr <= 0):
+            errors.append(f"credit_deals[{idx}] ({did}): min_dscr must be null or a positive number.")
+        if deal.get("benchmark") not in allowed_benchmarks:
+            errors.append(f"credit_deals[{idx}] ({did}): invalid benchmark '{deal.get('benchmark')}'.")
+
+        quotes = deal.get("source_quotes")
+        if not isinstance(quotes, dict) or not quotes:
+            errors.append(f"credit_deals[{idx}] ({did}): source_quotes must be a non-empty object mapping populated fields to verbatim quotes.")
+        else:
+            for qk, qv in quotes.items():
+                if not isinstance(qv, str) or len(qv.strip()) < 10:
+                    errors.append(f"credit_deals[{idx}] ({did}): source_quotes['{qk}'] must be a verbatim quote (>=10 chars).")
+            if ip is not None and "issue_price" not in quotes:
+                errors.append(f"credit_deals[{idx}] ({did}): populated issue_price requires source_quotes['issue_price'].")
+            if mdscr is not None and "min_dscr" not in quotes:
+                errors.append(f"credit_deals[{idx}] ({did}): populated min_dscr requires source_quotes['min_dscr'].")
+            if (tname is not None or deal.get("tenant_rating_disclosed") is not None) and "tenant" not in quotes:
+                errors.append(f"credit_deals[{idx}] ({did}): populated tenant field requires source_quotes['tenant'].")
+            if sites and "site_locations" not in quotes:
+                errors.append(f"credit_deals[{idx}] ({did}): non-empty site_locations requires source_quotes['site_locations'].")
+            if (deal.get("it_mw") is not None or deal.get("utility_mw") is not None) and "capacity_mw" not in quotes:
+                errors.append(f"credit_deals[{idx}] ({did}): populated MW capacity requires source_quotes['capacity_mw'].")
+            if deal.get("use_of_proceeds_quote") and "use_of_proceeds" not in quotes:
+                errors.append(f"credit_deals[{idx}] ({did}): populated use_of_proceeds_quote requires source_quotes['use_of_proceeds'].")
     return errors
 
 

@@ -7,3 +7,4 @@ venv/
 .DS_Store
 Thumbs.db
 UPDATE_REPORT.md
+.cache/

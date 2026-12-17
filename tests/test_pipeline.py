@@ -1881,6 +1881,75 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             self.assertIn("External Source Links", md)
             self.assertIn("https://example.gov/dead.pdf", md)
 
+    def test_verification_harness_quote_auditor_and_credit_analyzer(self) -> None:
+        from scripts.analyze_credit_tape import analyze_credit_tape, compute_dominion_collateral, compute_ytm_pct
+        from scripts.audit_quotes import audit_deal_quotes, normalize_text
+        from scripts.validate import validate_credit_deals
+
+        deals_doc = json.loads((DATA_DIR / "credit_deals.json").read_text(encoding="utf-8"))
+        dockets_doc = json.loads((DATA_DIR / "dockets.json").read_text(encoding="utf-8"))
+        docket_ids = {d["id"] for d in dockets_doc["dockets"]}
+
+        # 1. Upgraded quote-locked schema validates cleanly on real data
+        self.assertEqual(validate_credit_deals(deals_doc, docket_ids), [])
+
+        # 2. Schema validator catches silent defaults & missing source_quotes
+        bad_doc = copy.deepcopy(deals_doc)
+        bad_doc["deals"][1]["source_quotes"].pop("issue_price", None)
+        bad_doc["deals"][0]["tenant_name"] = "Phantom Tenant"  # tenant_disclosure is 'undisclosed'
+        bad_errs = validate_credit_deals(bad_doc, docket_ids)
+        self.assertTrue(any("issue_price" in e for e in bad_errs), f"Expected missing issue_price quote error: {bad_errs}")
+        self.assertTrue(any("tenant_disclosure='undisclosed'" in e for e in bad_errs), f"Expected tenant conflict error: {bad_errs}")
+
+        # 3. Quote auditor matches verbatim quotes with curly/straight quote & whitespace normalization, rejects fabricated quotes
+        sample_deal = {
+            "id": "deal-test-1",
+            "ticker": "TEST",
+            "source_quotes": {
+                "issue_price": "The Notes were issued at a price equal to 99.250% of their principal amount.",
+                "fabricated": "This sentence does not appear in the SEC filing.",
+            },
+            "use_of_proceeds_quote": "to fund a debt service reserve account",
+        }
+        filing_text = normalize_text(
+            "On May 6, 2026, the Issuer closed its offering. The Notes were issued at a price\n"
+            "equal to  99.250%  of their principal amount. Proceeds will be used to fund a debt service reserve account."
+        )
+        audit_res = audit_deal_quotes(sample_deal, [("https://www.sec.gov/test.htm", filing_text)])
+        self.assertEqual(audit_res["passed"], 2)
+        self.assertEqual(audit_res["failed"], 1)
+
+        # 4. Deterministic analysis packet verifies key invariants and currency/unit guards
+        packet = analyze_credit_tape(deals_doc)
+        self.assertEqual(packet["headline"]["total_filings"], 17)
+        self.assertEqual(packet["headline"]["unique_issuers"], 11)
+        self.assertAlmostEqual(packet["headline"]["total_volume_usd_m"], 51489.0, places=2)
+        self.assertAlmostEqual(packet["geography"]["strict_ercot_single_project"]["amount_usd_m"], 12167.0, places=2)
+        self.assertEqual(packet["geography"]["strict_ercot_single_project"]["count"], 4)
+
+        # EUR DLR deal is segregated from USD project yield ladder; IREN is marked issue_price_not_disclosed
+        self.assertEqual(len(packet["eur_corporate_yield_ladder"]), 1)
+        self.assertAlmostEqual(packet["eur_corporate_yield_ladder"][0]["ytm_pct"], 5.22, places=2)
+        self.assertEqual(len(packet["undisclosed_issue_price_fixed_tranches"]), 1)
+        self.assertEqual(packet["undisclosed_issue_price_fixed_tranches"][0]["ytm_status"], "issue_price_not_disclosed")
+
+        # CoreWeave DDTL 5.5 -> 4.5 comparison explicitly records weaker lender protections
+        cw = packet["coreweave_ddtl_comparison"]
+        self.assertEqual(cw["spread_delta_bps"], -250)
+        self.assertEqual(cw["guarantee_direction_for_lenders"], "weaker_for_lenders")
+        self.assertEqual(cw["dscr_direction_for_lenders"], "weaker_for_lenders_looser_for_borrower")
+        self.assertAlmostEqual(cw["hypothetical_annual_interest_diff_usd_m"], 108.675, places=3)
+
+        # Unit-safety guard: refusing to treat IT MW as utility MW without explicit PUE
+        with self.assertRaises(ValueError):
+            compute_dominion_collateral(basis="order_mw", it_mw=150)
+        dom_order = compute_dominion_collateral(basis="order_mw", utility_mw=150)
+        self.assertAlmostEqual(dom_order["non_exempt_collateral_usd_m"], 225.0, places=2)
+        self.assertAlmostEqual(dom_order["exempt_70pct_collateral_usd_m"], 67.5, places=2)
+        dom_tariff = compute_dominion_collateral(basis="tariff_mva", utility_mw=150, power_factor=0.95)
+        self.assertAlmostEqual(dom_tariff["non_exempt_collateral_usd_m"], 236.84, places=2)
+        self.assertAlmostEqual(compute_ytm_pct(7.75, 99.25, 5.024, freq=2), 7.9339, places=3)
+
 
 if __name__ == "__main__":
     unittest.main()
