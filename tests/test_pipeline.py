@@ -1950,6 +1950,90 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         self.assertAlmostEqual(dom_tariff["non_exempt_collateral_usd_m"], 236.84, places=2)
         self.assertAlmostEqual(compute_ytm_pct(7.75, 99.25, 5.024, freq=2), 7.9339, places=3)
 
+    def test_harness_v2_value_consistency_dual_diff_causal_lint_and_redteam_bundle(self) -> None:
+        from scripts.audit_quotes import audit_value_quote_consistency
+        from scripts.diff_extractions import build_blind_template, diff_extractions
+        from scripts.lint_report import lint_markdown_report
+
+        deals_doc = json.loads((DATA_DIR / "credit_deals.json").read_text(encoding="utf-8"))
+
+        # 1. Layer 2 Value-vs-Quote Consistency catches mismatched numbers even when quote is verbatim
+        good_deal = copy.deepcopy(deals_doc["deals"][0])  # CoreWeave DDTL 4.5 (min_dscr=1.15)
+        v_checks, _ = audit_value_quote_consistency(good_deal)
+        self.assertTrue(all(c["passed"] for c in v_checks), f"Expected all value checks to pass: {v_checks}")
+
+        bad_val_deal = copy.deepcopy(good_deal)
+        bad_val_deal["min_dscr"] = 1.35  # Quote says 1.15x!
+        bad_checks, _ = audit_value_quote_consistency(bad_val_deal)
+        self.assertTrue(
+            any(c["field"] == "min_dscr" and not c["passed"] for c in bad_checks),
+            f"Expected min_dscr value mismatch to fail: {bad_checks}",
+        )
+
+        # 2. Blind extraction template strips all Model A values; dual-extraction differ catches omissions & conflicts
+        tpl = build_blind_template(deals_doc)
+        self.assertEqual(len(tpl["deals"]), len(deals_doc["deals"]))
+        self.assertIsNone(tpl["deals"][0]["min_dscr"])
+        self.assertIsNone(tpl["deals"][0]["tenant_name"])
+
+        primary_stub = {
+            "deals": [
+                {
+                    "id": "deal-1",
+                    "ticker": "GLXY",
+                    "tenant_name": None,
+                    "tenant_disclosure": "undisclosed",
+                    "min_dscr": None,
+                    "issue_price": 100.0,
+                    "site_locations": [],
+                }
+            ]
+        }
+        secondary_stub = {
+            "deals": [
+                {
+                    "id": "deal-1",
+                    "ticker": "GLXY",
+                    "tenant_name": "CoreWeave, Inc.",
+                    "tenant_disclosure": "named",
+                    "min_dscr": 1.35,
+                    "issue_price": 99.5,
+                    "site_locations": ["Dickens County, Texas"],
+                }
+            ]
+        }
+        diff_res = diff_extractions(primary_stub, secondary_stub)
+        self.assertFalse(diff_res["all_agreed"])
+        self.assertEqual(diff_res["summary"]["OMISSION_PRIMARY"], 4)  # tenant_name, tenant_disclosure, min_dscr, site_locations
+        self.assertEqual(diff_res["summary"]["VALUE_CONFLICT"], 1)  # issue_price 100.0 vs 99.5
+
+        # 3. Mechanical causal-language linter flags uncited causal prose, dangling Claim IDs, and premature bylines
+        bad_md = (
+            "DRAFT — UNVERIFIED\n\n"
+            "By Dave Friedman\n\n"
+            "Spreads compressed because the covenants got tighter.\n\n"
+            "Fake citation [Q:nonexistent-deal:min_dscr] fails.\n"
+        )
+        lint_bad = lint_markdown_report(bad_md, deals_doc, published=False)
+        self.assertFalse(lint_bad["passed"])
+        self.assertEqual(lint_bad["uncited_causal_count"], 1)
+        self.assertEqual(lint_bad["dangling_claim_count"], 1)
+        self.assertTrue(any(v["kind"] == "SELF_CERT_OR_BYLINE" for v in lint_bad["violations"]))
+
+        good_md = (
+            "> DRAFT — UNVERIFIED MODEL OUTPUT\n\n"
+            "DDTL 4.5 carries a 1.15x floor because the filing states a 1.15x covenant "
+            "[Q:deal-2026-12-14-crwv-ddtl-45-4347m:min_dscr].\n\n"
+            "<!-- HYPOTHESIS_START -->\n"
+            "Spreads may have compressed because of a stronger redacted customer contract.\n"
+            "<!-- HYPOTHESIS_END -->\n"
+        )
+        lint_good = lint_markdown_report(good_md, deals_doc, published=False)
+        self.assertTrue(lint_good["passed"], f"Expected clean report to pass lint: {lint_good}")
+        self.assertEqual(lint_good["valid_claim_ids"], 1)
+        self.assertEqual(lint_good["causal_with_claim_id"], 1)
+        self.assertEqual(lint_good["causal_in_hypothesis_block"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
