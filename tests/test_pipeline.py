@@ -2023,7 +2023,7 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         good_md = (
             "> DRAFT — UNVERIFIED MODEL OUTPUT\n\n"
             "DDTL 4.5 carries a 1.15x floor because the filing states a 1.15x covenant "
-            "[Q:deal-2026-12-14-crwv-ddtl-45-4347m:min_dscr].\n\n"
+            "([8-K](https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv-20261211.htm)<!-- [Q:deal-2026-12-14-crwv-ddtl-45-4347m:min_dscr] -->).\n\n"
             "<!-- HYPOTHESIS_START -->\n"
             "Spreads may have compressed because of a stronger redacted customer contract.\n"
             "<!-- HYPOTHESIS_END -->\n"

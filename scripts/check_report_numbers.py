@@ -170,7 +170,7 @@ def check_report_numbers(
             continue
         # Remove markdown links/URLs, HTML comments, and Claim IDs before scanning numbers
         clean = re.sub(r"<!--.*?-->", " ", stripped)
-        clean = re.sub(r"https?://\S+", " ", clean)
+        clean = re.sub(r"https?://[^\s)]+", " ", clean)
         clean = re.sub(r"\[(Q|REG):[^\]]+\]", " ", clean)
 
         # 1. Money tokens
