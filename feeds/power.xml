@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canadian, EU, and Australian proceedings on co-location, large-load interconnection, grid congestion, efficiency mandates, and data-center tariffs.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 17 Dec 2026 02:04:58 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 17:42:43 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/power.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[Other] Ontario Rate Proposal Could Cost Some Existing Data Centers Their Peak Hour Savings</title>
@@ -23,6 +23,65 @@ Why It Matters: The regulatory rate structure for peak-demand participation shif
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153425-ontario-rate-proposal-could-cost-existing-data-centers-peak-hour-savings/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] LPSC approves Entergy’s 16-billion dollar plan to supply power to Meta data center in Richland Parish - louisianaradionetwork.com</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-17-other-lpsc-approves-entergy-s-16-billion-d</link>
+      <guid isPermaLink="false">evt-2026-12-17-other-lpsc-approves-entergy-s-16-billion-d</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Louisiana Public Service Commission approved Entergy's 16-billion dollar plan to supply power to a Meta data center located in Richland Parish. The decision advances large-load power supply arrangements within the state.
+
+Key Takeaways:
+- The LPSC approved Entergy's 16-billion dollar power supply plan for a Meta data center.
+- The project is situated in Richland Parish, Louisiana.
+
+Why It Matters: The regulatory approval parameters for large-load energy supply in Louisiana shifted with the greenlighting of Entergy's plan, while final infrastructure construction schedules and rate recovery terms remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiYEFVX3lxTE16Ui1XbFFPRDBMemFoNnRMeTlNb1VsZkNxQVRGS1pYVFhnQXJ1akFjRXRPX2F1OHhPckRkZE9XOHR5YU5mRUpIRUZMZmdmRmNfVFhIMEd6UVdSYmJmVlRKVw?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMiqwFBVV95cUxNTklULWVTV2R1WUdfeHduZG9qLTlCNFNSSUFqakdRT1M2aS15bUFMNk1uZlZ2M3NCSEhSUnk3SVdDbF9VWmVMM051TVNBU0VrRlp4SzkyeDFpSG1aLWJsaGl5c3lfTDhvb2ZzREdDczV4eUdOSnRLc3Etam1NWFM1UW8xM3BqYzl1VzQwd0NsWDJueGtzS3lxQ1VsR2QtSF9CZDJTbnZCSi1ReDg?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Hut 8 confirms Beacon Point’s base load designation under ERCOT’s Batch Zero process - Crypto Briefing</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-17-other-hut-8-confirms-beacon-point-s-base-l</link>
+      <guid isPermaLink="false">evt-2026-12-17-other-hut-8-confirms-beacon-point-s-base-l</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Hut 8 has confirmed the base load designation for Beacon Point under ERCOT's Batch Zero process, according to secondary news reporting.
+
+Key Takeaways:
+- Hut 8 confirms Beacon Point's base load designation.
+- The designation occurs under ERCOT's Batch Zero process.
+
+Why It Matters: The regulatory designation status for Beacon Point under ERCOT's Batch Zero process shifted, while the full operational impacts and final interconnection terms remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMib0FVX3lxTFBzcVFWb2x4RXh0bmQ1WURHY3VPRXpWRFE2cDFLOE1pNVNmVnBrbXpKZEN0VXM2UzFPMUFheVowYUhFTl92a21naTlkMlYtZE9zMkFITy1OdTJBWDZmUi05bUdaNW54cVlXQUJLZlJTYw?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[FERC] FERC Filing (ER27-529-001): Tariff Amendment: New York Independent System Operator, Inc. submits tariff filing per 35.17(b): NYTOs' Effective Date Amendment re: Integration of Large Loads to be effective 4/1/2027.</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-17-ferc-ferc-filing-er27-529-001-tariff-amen</link>
+      <guid isPermaLink="false">evt-2026-12-17-ferc-ferc-filing-er27-529-001-tariff-amen</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Federal Register notice details a tariff amendment filing by the New York Independent System Operator, Inc. on behalf of multiple New York transmission owners under Docket Number ER27-529-001. The filing proposes an effective date of April 1, 2027, for the integration of large loads.
+
+Key Takeaways:
+- Docket Number: ER27-529-001 involves the New York Independent System Operator, Inc. and several New York transmission owners.
+- The filing submits a tariff amendment per section 35.17(b) concerning the integration of large loads.
+- The proposed effective date for the tariff amendment is April 1, 2027, with comments due by January 4, 2027.
+
+Why It Matters: The procedural schedule for large load integration in New York was formally updated with a target implementation date, while final approval of the tariff terms remains subject to commission review.
+
+Status: Automated summary
+Source (Federal Register): https://www.federalregister.gov/documents/2026/12/17/2026-25689/combined-notice-of-filings-1
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -123,6 +182,7 @@ Why It Matters: The market perception of regulatory de-risking shifted industry 
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMicEFVX3lxTE1YTVc5STlWMkxOWmpDeFBvVWNTbm1mNTVvaENDQlJNNU1RNUQ5SlQtNmJOb092anZ6VlNiVUQ4R1ZoRWNVR0VpRm8xMWtWanhoaXdUTmNTMHpMc3JlbU1ZOVhyNFZZbzhTNzFabHAzdTQ?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMixgFBVV95cUxOc1cxZUZ4ZTEyODJqLWdjVXQ0WEVlZGFDcmRvd185eEhjZWcwZTd5bW13OHdtNmlQeWRXSUU0MmJITUV0Q2pLQUhjQUUwMVhOR21xb1hwYzk5enBWUlRENm1IOTg1NmRRd19tTUZfNUF1TkpMVHNXZW02T3hzanF4SGZnQW1tVlRqZ3p0YVBMX0lLYVRFLVk2VWhuTkFaRVQwbXlnTG5NNG9kbXI0RG92RjNTS3NmR01kUHc2cmJKYnJrODBrelE?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -943,6 +1003,24 @@ Source (Infrastructure NSW Guidelines (PDF)): https://www.infrastructure.nsw.gov
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[Other] LPSC downvotes recommendation for greater transparency In Meta Data Center plans - louisianaradionetwork.com</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-08-13-other-lpsc-downvotes-recommendation-for-gr</link>
+      <guid isPermaLink="false">evt-2026-08-13-other-lpsc-downvotes-recommendation-for-gr</guid>
+      <pubDate>Thu, 13 Aug 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Louisiana Public Service Commission (LPSC) voted down a recommendation concerning greater transparency in Meta's data center plans. The excerpt details the commission's action on transparency measures without providing additional structural particulars.
+
+Key Takeaways:
+- The LPSC downvoted a recommendation for greater transparency in Meta's data center plans.
+
+Why It Matters: The regulatory disclosure parameters for data center plans shifted with the LPSC's vote, while the final level of public transparency and subsequent reporting requirements remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiYEFVX3lxTE9PQXpJZE9SdW9vd0dnR3lDSm5LbFFLcFg4YXYzNXduUThOOU15QVJWMjB5YXpCRG1vdUpkWlBlOGNTWHZjaUs0ME9MNEcxYjZ0ajVESkdUWm1XSVJnSFJsUQ?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[PUCO] Ohio PUCO Requires 180 Days' Notice &amp; Direct Cost Assignment for Data-Center SSO Return (26-113-EL-ATA)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-08-05-puco-sso-180-day-return-order</link>
       <guid isPermaLink="false">evt-2026-08-05-puco-sso-180-day-return-order</guid>
@@ -1055,6 +1133,25 @@ Why It Matters: Documents a 6,831 MW capacity shortfall at the price cap in PJM'
 
 Status: Automated summary
 Source (PJM Inside Lines): https://insidelines.pjm.com/pjm-capacity-auction-procures-138318-mw-of-generation-resources-as-work-continues-to-address-growing-electricity-demand/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Wisconsin regulators refuse to loosen data center credit rules, setting up Oracle court fight - Wisconsin Watch</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-07-09-other-wisconsin-regulators-refuse-to-loose</link>
+      <guid isPermaLink="false">evt-2026-07-09-other-wisconsin-regulators-refuse-to-loose</guid>
+      <pubDate>Thu, 09 Jul 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Wisconsin regulators have refused to loosen data center credit rules, setting up a legal dispute with Oracle according to Wisconsin Watch news coverage.
+
+Key Takeaways:
+- Wisconsin regulators declined to ease credit standards for data centers.
+- The decision sets up an impending court fight involving Oracle.
+
+Why It Matters: The regulatory parameters regarding data center credit rules in Wisconsin were confirmed without easing, while the final outcome of the upcoming court dispute with Oracle remains unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMixwFBVV95cUxQN0MwNlRZOEdTRllITl9MSEpkSi1PY0lNREJGM2gwTmZnLXZRdU9PaktCaDhwWi02eVhUdjlPWVBfa1J1YkppS01uU1N3WGZVRzBINm54U0E3SXpIeVVfaHFyMzdzd1FiNWJxaVBPamZ4RlE3REtzSlFMYmVYRlZkQnRIVnRVbmdrNVJuVEhwS3Q4aFRobThYUmx3MUJDVkZfbUpFZm1BblRNelc1eDJWYkJJa0JncFhJZHBnRUltbEljdlpOd09r?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1177,6 +1274,25 @@ Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMi
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[Other] We Energies asks Wisconsin regulators to ease data center credit standards - Wisconsin Watch</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-12-other-we-energies-asks-wisconsin-regulator</link>
+      <guid isPermaLink="false">evt-2026-06-12-other-we-energies-asks-wisconsin-regulator</guid>
+      <pubDate>Fri, 12 Jun 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>We Energies has asked Wisconsin regulators to ease credit standards for data centers. The request relates to ongoing regulatory oversight of hyperscale data center credit requirements in the state.
+
+Key Takeaways:
+- We Energies petitioned Wisconsin regulators to ease credit standards for data centers.
+- The utility's request follows previous regulatory proceedings examining very large customer tariffs and financial protections.
+
+Why It Matters: The regulatory credit standards for data centers under utility review shifted with We Energies' petition, while the final commission determination on credit easing remains unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMitwFBVV95cUxNeUdJVzNWQ3VLZkh3T1MtUjJPVGNxYjRySlZlTXR2Q1F5S1NZRDJVaGdtQTZ3cGhkZWNpQzFQR2FqUFB4TExvM0pTRUF3UVo1dWNGdkVabXg5WjNteE1scjAwZkRFNkV5RW9HMFJBNjNKYjdCWTZBYm40X29YSTNkSTFjWFRBZEhSNTBCNjJqbjJfNGIzOTl0M0s4S2YtS0U1eW14cTQxZFpSTklOWm5qMGI1bjF1N1U?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[Other] AEMO discloses 5.4GW Australian data centre pipeline, June 2026 - Certified Strategic</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-02-other-aemo-discloses-5-4gw-australian-data</link>
       <guid isPermaLink="false">evt-2026-06-02-other-aemo-discloses-5-4gw-australian-data</guid>
@@ -1291,7 +1407,7 @@ Why It Matters: Eliminates the proposed 25% generation-cost discount (75% -&gt; 
 
 Status: Automated summary
 Source (Wisconsin PSC Press Release (Apr 24, 2026)): https://psc.wi.gov/Documents/PressReleases/04.24.2026PressRelease.PDF
-Also reported by: PSCW CMS Docket Detail — 6630-TE-113: https://apps.psc.wi.gov/APPS/dockets/content/detail.aspx?id=6630&amp;case=TE&amp;num=113
+Also reported by: PSCW CMS Docket Detail — 6630-TE-113: https://apps.psc.wi.gov/APPS/dockets/content/detail.aspx?id=6630&amp;case=TE&amp;num=113; News (secondary): https://news.google.com/rss/articles/CBMijwFBVV95cUxOdjU3eUc5RmRJT3Y2WkRvM0JvdnJrNWR0Y1JTQS1sNndFaEhxdjlZWmtkQndzbGdIdS11aWtibm1aNDBweHM0ejgxaTNBU3dPZ3I5cDBUc0dDZmxIX1E5dmJyUmJrS1Y2aU1kd2tBSkQ4VEpfd1Bkc2FsNFBwN29IOGthem9MS2dJTmRGQW1RTQ?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1330,6 +1446,25 @@ Why It Matters: Intermediate FERC order in PJM's co-location compliance sequence
 
 Status: Automated summary
 Source (Willkie [Secondary]): https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Wisconsin PSC orders details on Alliant–Meta data center deal - Finance &amp; Commerce</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-03-09-other-wisconsin-psc-orders-details-on-alli</link>
+      <guid isPermaLink="false">evt-2026-03-09-other-wisconsin-psc-orders-details-on-alli</guid>
+      <pubDate>Mon, 09 Mar 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Wisconsin Public Service Commission has ordered details on the Alliant-Meta data center deal, according to secondary news coverage from Finance &amp; Commerce.
+
+Key Takeaways:
+- Wisconsin PSC orders details on the Alliant-Meta data center deal.
+- Coverage reported by Finance &amp; Commerce.
+
+Why It Matters: The regulatory scrutiny parameters for the Alliant-Meta data center deal shifted with the Wisconsin PSC's order for details, while the ultimate filing terms and commission evaluation outcomes remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMijgFBVV95cUxOM19mcEJtejgwRGFkN3FwSHZWaG9odmJ6Y2wzcjR4Wkd6Ukc5a0hVZ0c3Y0FxS3VLSWs2ZkVkaVJyd0J5Ny1VRlA5enBPc1dkUTluLXFPUGdqVVVvN1VYLWM3VjBCb3V0bGRST3g2eDNndlhCV2ladjFjWnczZEJzRDNvVGRsTWVncjhVVjhn?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canada, EU &amp; Australia regulatory tracker covering compute derivatives (CFTC, FCA, ESMA, ASIC) and data-center power markets (FERC, NERC, ERCOT, PJM, US PUCs, Ofgem, NESO, DSIT, AESO, IESO, Hydro-Québec, BC Hydro, EC DG Energy, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy).</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 17 Dec 2026 02:04:58 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 17:42:43 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/all.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[Other] Ontario Rate Proposal Could Cost Some Existing Data Centers Their Peak Hour Savings</title>
@@ -23,6 +23,65 @@ Why It Matters: The regulatory rate structure for peak-demand participation shif
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153425-ontario-rate-proposal-could-cost-existing-data-centers-peak-hour-savings/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] LPSC approves Entergy’s 16-billion dollar plan to supply power to Meta data center in Richland Parish - louisianaradionetwork.com</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-17-other-lpsc-approves-entergy-s-16-billion-d</link>
+      <guid isPermaLink="false">evt-2026-12-17-other-lpsc-approves-entergy-s-16-billion-d</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Louisiana Public Service Commission approved Entergy's 16-billion dollar plan to supply power to a Meta data center located in Richland Parish. The decision advances large-load power supply arrangements within the state.
+
+Key Takeaways:
+- The LPSC approved Entergy's 16-billion dollar power supply plan for a Meta data center.
+- The project is situated in Richland Parish, Louisiana.
+
+Why It Matters: The regulatory approval parameters for large-load energy supply in Louisiana shifted with the greenlighting of Entergy's plan, while final infrastructure construction schedules and rate recovery terms remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiYEFVX3lxTE16Ui1XbFFPRDBMemFoNnRMeTlNb1VsZkNxQVRGS1pYVFhnQXJ1akFjRXRPX2F1OHhPckRkZE9XOHR5YU5mRUpIRUZMZmdmRmNfVFhIMEd6UVdSYmJmVlRKVw?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMiqwFBVV95cUxNTklULWVTV2R1WUdfeHduZG9qLTlCNFNSSUFqakdRT1M2aS15bUFMNk1uZlZ2M3NCSEhSUnk3SVdDbF9VWmVMM051TVNBU0VrRlp4SzkyeDFpSG1aLWJsaGl5c3lfTDhvb2ZzREdDczV4eUdOSnRLc3Etam1NWFM1UW8xM3BqYzl1VzQwd0NsWDJueGtzS3lxQ1VsR2QtSF9CZDJTbnZCSi1ReDg?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Hut 8 confirms Beacon Point’s base load designation under ERCOT’s Batch Zero process - Crypto Briefing</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-17-other-hut-8-confirms-beacon-point-s-base-l</link>
+      <guid isPermaLink="false">evt-2026-12-17-other-hut-8-confirms-beacon-point-s-base-l</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Hut 8 has confirmed the base load designation for Beacon Point under ERCOT's Batch Zero process, according to secondary news reporting.
+
+Key Takeaways:
+- Hut 8 confirms Beacon Point's base load designation.
+- The designation occurs under ERCOT's Batch Zero process.
+
+Why It Matters: The regulatory designation status for Beacon Point under ERCOT's Batch Zero process shifted, while the full operational impacts and final interconnection terms remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMib0FVX3lxTFBzcVFWb2x4RXh0bmQ1WURHY3VPRXpWRFE2cDFLOE1pNVNmVnBrbXpKZEN0VXM2UzFPMUFheVowYUhFTl92a21naTlkMlYtZE9zMkFITy1OdTJBWDZmUi05bUdaNW54cVlXQUJLZlJTYw?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[FERC] FERC Filing (ER27-529-001): Tariff Amendment: New York Independent System Operator, Inc. submits tariff filing per 35.17(b): NYTOs' Effective Date Amendment re: Integration of Large Loads to be effective 4/1/2027.</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-17-ferc-ferc-filing-er27-529-001-tariff-amen</link>
+      <guid isPermaLink="false">evt-2026-12-17-ferc-ferc-filing-er27-529-001-tariff-amen</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Federal Register notice details a tariff amendment filing by the New York Independent System Operator, Inc. on behalf of multiple New York transmission owners under Docket Number ER27-529-001. The filing proposes an effective date of April 1, 2027, for the integration of large loads.
+
+Key Takeaways:
+- Docket Number: ER27-529-001 involves the New York Independent System Operator, Inc. and several New York transmission owners.
+- The filing submits a tariff amendment per section 35.17(b) concerning the integration of large loads.
+- The proposed effective date for the tariff amendment is April 1, 2027, with comments due by January 4, 2027.
+
+Why It Matters: The procedural schedule for large load integration in New York was formally updated with a target implementation date, while final approval of the tariff terms remains subject to commission review.
+
+Status: Automated summary
+Source (Federal Register): https://www.federalregister.gov/documents/2026/12/17/2026-25689/combined-notice-of-filings-1
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -183,6 +242,7 @@ Why It Matters: The market perception of regulatory de-risking shifted industry 
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMicEFVX3lxTE1YTVc5STlWMkxOWmpDeFBvVWNTbm1mNTVvaENDQlJNNU1RNUQ5SlQtNmJOb092anZ6VlNiVUQ4R1ZoRWNVR0VpRm8xMWtWanhoaXdUTmNTMHpMc3JlbU1ZOVhyNFZZbzhTNzFabHAzdTQ?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMixgFBVV95cUxOc1cxZUZ4ZTEyODJqLWdjVXQ0WEVlZGFDcmRvd185eEhjZWcwZTd5bW13OHdtNmlQeWRXSUU0MmJITUV0Q2pLQUhjQUUwMVhOR21xb1hwYzk5enBWUlRENm1IOTg1NmRRd19tTUZfNUF1TkpMVHNXZW02T3hzanF4SGZnQW1tVlRqZ3p0YVBMX0lLYVRFLVk2VWhuTkFaRVQwbXlnTG5NNG9kbXI0RG92RjNTS3NmR01kUHc2cmJKYnJrODBrelE?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1181,6 +1241,24 @@ Source (ESMA Press Release): https://www.esma.europa.eu/press-news/esma-news/esm
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[Other] LPSC downvotes recommendation for greater transparency In Meta Data Center plans - louisianaradionetwork.com</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-08-13-other-lpsc-downvotes-recommendation-for-gr</link>
+      <guid isPermaLink="false">evt-2026-08-13-other-lpsc-downvotes-recommendation-for-gr</guid>
+      <pubDate>Thu, 13 Aug 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Louisiana Public Service Commission (LPSC) voted down a recommendation concerning greater transparency in Meta's data center plans. The excerpt details the commission's action on transparency measures without providing additional structural particulars.
+
+Key Takeaways:
+- The LPSC downvoted a recommendation for greater transparency in Meta's data center plans.
+
+Why It Matters: The regulatory disclosure parameters for data center plans shifted with the LPSC's vote, while the final level of public transparency and subsequent reporting requirements remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiYEFVX3lxTE9PQXpJZE9SdW9vd0dnR3lDSm5LbFFLcFg4YXYzNXduUThOOU15QVJWMjB5YXpCRG1vdUpkWlBlOGNTWHZjaUs0ME9MNEcxYjZ0ajVESkdUWm1XSVJnSFJsUQ?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[CFTC] CME/NYMEX File Silicon Data GPU Rental Futures for Oct 5 Launch</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-08-11-nymex-silicon-data-futures-filed</link>
       <guid isPermaLink="false">evt-2026-08-11-nymex-silicon-data-futures-filed</guid>
@@ -1313,6 +1391,25 @@ Why It Matters: Documents a 6,831 MW capacity shortfall at the price cap in PJM'
 
 Status: Automated summary
 Source (PJM Inside Lines): https://insidelines.pjm.com/pjm-capacity-auction-procures-138318-mw-of-generation-resources-as-work-continues-to-address-growing-electricity-demand/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Wisconsin regulators refuse to loosen data center credit rules, setting up Oracle court fight - Wisconsin Watch</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-07-09-other-wisconsin-regulators-refuse-to-loose</link>
+      <guid isPermaLink="false">evt-2026-07-09-other-wisconsin-regulators-refuse-to-loose</guid>
+      <pubDate>Thu, 09 Jul 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Wisconsin regulators have refused to loosen data center credit rules, setting up a legal dispute with Oracle according to Wisconsin Watch news coverage.
+
+Key Takeaways:
+- Wisconsin regulators declined to ease credit standards for data centers.
+- The decision sets up an impending court fight involving Oracle.
+
+Why It Matters: The regulatory parameters regarding data center credit rules in Wisconsin were confirmed without easing, while the final outcome of the upcoming court dispute with Oracle remains unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMixwFBVV95cUxQN0MwNlRZOEdTRllITl9MSEpkSi1PY0lNREJGM2gwTmZnLXZRdU9PaktCaDhwWi02eVhUdjlPWVBfa1J1YkppS01uU1N3WGZVRzBINm54U0E3SXpIeVVfaHFyMzdzd1FiNWJxaVBPamZ4RlE3REtzSlFMYmVYRlZkQnRIVnRVbmdrNVJuVEhwS3Q4aFRobThYUmx3MUJDVkZfbUpFZm1BblRNelc1eDJWYkJJa0JncFhJZHBnRUltbEljdlpOd09r?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1456,6 +1553,25 @@ Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMi
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[Other] We Energies asks Wisconsin regulators to ease data center credit standards - Wisconsin Watch</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-12-other-we-energies-asks-wisconsin-regulator</link>
+      <guid isPermaLink="false">evt-2026-06-12-other-we-energies-asks-wisconsin-regulator</guid>
+      <pubDate>Fri, 12 Jun 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>We Energies has asked Wisconsin regulators to ease credit standards for data centers. The request relates to ongoing regulatory oversight of hyperscale data center credit requirements in the state.
+
+Key Takeaways:
+- We Energies petitioned Wisconsin regulators to ease credit standards for data centers.
+- The utility's request follows previous regulatory proceedings examining very large customer tariffs and financial protections.
+
+Why It Matters: The regulatory credit standards for data centers under utility review shifted with We Energies' petition, while the final commission determination on credit easing remains unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMitwFBVV95cUxNeUdJVzNWQ3VLZkh3T1MtUjJPVGNxYjRySlZlTXR2Q1F5S1NZRDJVaGdtQTZ3cGhkZWNpQzFQR2FqUFB4TExvM0pTRUF3UVo1dWNGdkVabXg5WjNteE1scjAwZkRFNkV5RW9HMFJBNjNKYjdCWTZBYm40X29YSTNkSTFjWFRBZEhSNTBCNjJqbjJfNGIzOTl0M0s4S2YtS0U1eW14cTQxZFpSTklOWm5qMGI1bjF1N1U?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[Other] AEMO discloses 5.4GW Australian data centre pipeline, June 2026 - Certified Strategic</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-02-other-aemo-discloses-5-4gw-australian-data</link>
       <guid isPermaLink="false">evt-2026-06-02-other-aemo-discloses-5-4gw-australian-data</guid>
@@ -1570,7 +1686,7 @@ Why It Matters: Eliminates the proposed 25% generation-cost discount (75% -&gt; 
 
 Status: Automated summary
 Source (Wisconsin PSC Press Release (Apr 24, 2026)): https://psc.wi.gov/Documents/PressReleases/04.24.2026PressRelease.PDF
-Also reported by: PSCW CMS Docket Detail — 6630-TE-113: https://apps.psc.wi.gov/APPS/dockets/content/detail.aspx?id=6630&amp;case=TE&amp;num=113
+Also reported by: PSCW CMS Docket Detail — 6630-TE-113: https://apps.psc.wi.gov/APPS/dockets/content/detail.aspx?id=6630&amp;case=TE&amp;num=113; News (secondary): https://news.google.com/rss/articles/CBMijwFBVV95cUxOdjU3eUc5RmRJT3Y2WkRvM0JvdnJrNWR0Y1JTQS1sNndFaEhxdjlZWmtkQndzbGdIdS11aWtibm1aNDBweHM0ejgxaTNBU3dPZ3I5cDBUc0dDZmxIX1E5dmJyUmJrS1Y2aU1kd2tBSkQ4VEpfd1Bkc2FsNFBwN29IOGthem9MS2dJTmRGQW1RTQ?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1628,6 +1744,25 @@ Why It Matters: Sets a hard Dec 31, 2026 filing cutoff for fabless AI/ASIC chip 
 
 Status: Automated summary
 Source (Federal Register (91 FR 17851)): https://www.federalregister.gov/documents/2026/04/09/2026-06851/extension-of-authorized-integrated-circuit-ic-designer-status-and-application-deadline-to-become-an
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Wisconsin PSC orders details on Alliant–Meta data center deal - Finance &amp; Commerce</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-03-09-other-wisconsin-psc-orders-details-on-alli</link>
+      <guid isPermaLink="false">evt-2026-03-09-other-wisconsin-psc-orders-details-on-alli</guid>
+      <pubDate>Mon, 09 Mar 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Wisconsin Public Service Commission has ordered details on the Alliant-Meta data center deal, according to secondary news coverage from Finance &amp; Commerce.
+
+Key Takeaways:
+- Wisconsin PSC orders details on the Alliant-Meta data center deal.
+- Coverage reported by Finance &amp; Commerce.
+
+Why It Matters: The regulatory scrutiny parameters for the Alliant-Meta data center deal shifted with the Wisconsin PSC's order for details, while the ultimate filing terms and commission evaluation outcomes remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMijgFBVV95cUxOM19mcEJtejgwRGFkN3FwSHZWaG9odmJ6Y2wzcjR4Wkd6Ukc5a0hVZ0c3Y0FxS3VLSWs2ZkVkaVJyd0J5Ny1VRlA5enBPc1dkUTluLXFPUGdqVVVvN1VYLWM3VjBCb3V0bGRST3g2eDNndlhCV2ladjFjWnczZEJzRDNvVGRsTWVncjhVVjhn?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1844,143 +1979,6 @@ Why It Matters: Established the biennial review order creating Northern Virginia
 Status: Automated summary
 Source (VA SCC Tariff — Sec. XXVII Collateral (PDF p. 4)): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4
 Also reported by: Dominion Accepted Tariff Filing — Rate Schedule GS-5 (PDF p. 164, Oct 14, 2026): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=164
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[DSIT] UK DSIT Publishes Delivering AI Growth Zones Policy Package</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-11-13-dsit-delivering-ai-growth-zones</link>
-      <guid isPermaLink="false">evt-2025-11-13-dsit-delivering-ai-growth-zones</guid>
-      <pubDate>Thu, 13 Nov 2025 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On Nov 13, 2025, DSIT published Delivering AI Growth Zones, detailing the UK Government's package to accelerate AI data-centre deployment through designated AI Growth Zones combining planning reform, energy-system readiness initiatives with DESNZ/NESO, and regional investor support — building on the Sep 2024 Critical National Infrastructure designation for UK data centres.
-
-Key Takeaways:
-- Sets out the UK's site-level AI Growth Zone model coordinating planning acceleration and energy-network readiness for hyperscale AI campuses.
-- Paired with the AI Energy Council and subsequent Oct 2026 Draft National Policy Statement for Data Centres.
-
-Why It Matters: Establishes the UK Government's geographic targeting policy for priority AI compute clusters, though specific zone-level grid priority depends on alignment with Ofgem and NESO connections reform.
-
-Status: Automated summary
-Source (GOV.UK (DSIT)): https://www.gov.uk/government/publications/delivering-ai-growth-zones
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[PUCO] Ohio PUCO Approves AEP Ohio Data Center Tariff (Schedule DCT, Case No. 24-0508-EL-ATA)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-07-09-puco-aep-ohio-tariff-order</link>
-      <guid isPermaLink="false">evt-2025-07-09-puco-aep-ohio-tariff-order</guid>
-      <pubDate>Wed, 09 Jul 2025 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>PUCO approved AEP Ohio's Schedule DCT tariff on Jul 9, 2025 for new 25 MW+ data centers (1st Revised Sheet 223-4). During ramp-up, minimum demand is 85% of load ramp capacity; post-ramp, monthly billing demand is the greater of 85% of prior 11-month peak demand or the tiered contract floor (15 MW + 85% &gt;25 MW up to 75 MW; 57.5 MW + &gt;75 MW capped at 85%). Qualifying affiliated New Loads (&gt;25 MW) in AEP Ohio territory are aggregated and stacked in energization order (existing load excluded)—so two affiliated 50 MW new loads produce an 82.5 MW aggregate floor at 100 MW vs. 72.5 MW modeled independently (+10 MW before the ratchet). Minimum initial term is ramp + 8 years; failure to energize defaults to billing on full contracted capacity for the initial term. Appealed by OMA Energy Group (Ohio Sup. Ct. No. 2025-1458).
-
-Key Takeaways:
-- Post-ramp contractual floor scales by size (36.25 MW / 72.5% at 50 MW; capped at 85% at 200 MW), subject to an 85% 11-month historical demand ratchet.
-- Affiliated New Loads (&gt;25 MW) aggregate and stack in energization order (Sheet 223-4): two affiliated 50 MW new loads produce an 82.5 MW floor vs. 72.5 MW standalone (+10 MW).
-- Failure to energize defaults to 100% contract-capacity billing over the initial term (ramp + 8 years); appealed by OMA Energy Group (Ohio Sup. Ct. No. 2025-1458).
-
-Why It Matters: Establishes tiered minimum demand floors, affiliated new-load stacking in energization order, an 11-month ratchet, and full-contract failure-to-energize liability for 25 MW+ AEP Ohio data centers—currently under Ohio Supreme Court appeal.
-
-Status: Automated summary
-Source (AEP Ohio Tariff Book (Schedule DCT, Sheet 223-4)): https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116
-Also reported by: Ohio Supreme Court docket and notice of appeal (Case 2025-1458): https://www.supremecourt.ohio.gov/Clerk/ecms/#/caseinfo/2025/1458; PUCO Case Record (24-0508-EL-ATA): https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA; OMA Energy Group announcement (Sep 12, 2025 — background): https://www.ohiomfg.com/our-communities/oma-energy-group-to-appeal-discriminatory-puco-decision-to-ohio-supreme-court/
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[AESO] AESO Sets 1,200 MW Interim Large-Load Limit Amid 16+ GW Queue (Fully Allocated to Greenlight 970 MW &amp; Keephills 230 MW)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-06-04-aeso-1200mw-interim-large-load-limit</link>
-      <guid isPermaLink="false">evt-2025-06-04-aeso-1200mw-interim-large-load-limit</guid>
-      <pubDate>Wed, 04 Jun 2025 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On Jun 4, 2025, responding to 29 proposed data-centre projects totaling 16+ GW of requested load (against Edmonton's ~1,400 MW load), AESO imposed a 1,200 MW interim connection limit through 2028 for &gt;=75 MW large loads requiring municipal support, financial security, completed power-flow studies, and zero new transmission reinforcements. All 1,200 MW of Phase 1 capacity was subsequently allocated via executed Demand Transmission Service contracts to just two projects — P2936 Greenlight Data Centre (970 MW) and P3083 Keephills Data Centre Phase I (230 MW) — pushing all other large-load applicants into Phase 2 / BYOG.
-
-Key Takeaways:
-- Capped near-term grid-supplied large-load additions at 1,200 MW out of 16+ GW requested (29 projects) to preserve Alberta grid reliability through 2028.
-- Entire 1,200 MW Phase 1 cap was exhausted by two executed DTS contracts: P2936 Greenlight (970 MW) and P3083 Keephills Phase I (230 MW).
-
-Why It Matters: Demonstrated how quickly a hard regional MW ceiling can close open-grid access — exhausting Alberta's 1,200 MW interim allocation across just two campuses and forcing the rest of the 16+ GW queue into BYOG.
-
-Status: Automated summary
-Source (AESO Newsroom (Jun 4, 2025)): https://www.aeso.ca/aeso/newsroom/aeso-announces-interim-approach-to-large-load-connections/
-Also reported by: AESO Large Load Projects Hub: https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[Ontario Energy] Ontario Institutes &gt;50 MW Data Centre Ministerial Grid-Connection Approval &amp; Strategic Priority Assessment Intake</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-06-03-ontario-data-centre-playbook-50mw-intake</link>
-      <guid isPermaLink="false">evt-2025-06-03-ontario-data-centre-playbook-50mw-intake</guid>
-      <pubDate>Tue, 03 Jun 2025 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>Applying to proposed data-centre connection or reconnection applications exceeding 50 MW (including combined demand of related projects) initiated on or after June 3, 2025, Ontario's Data Centre Playbook and forthcoming Electricity Act, 1998 regulation require conditional approval from the Minister of Energy and Mines. Proponents must first submit a Data Centre Connection Assessment (DCCA) to IESO and then a Strategic Priority Assessment (SPA) to MEDJCT across four pillars: economic development, digital sovereignty, community benefits, and environmental mitigation (while sites &gt;=10 MW still require IESO approvals).
-
-Key Takeaways:
-- Applies to &gt;50 MW data centres (including related/aggregated projects) initiated on or after June 3, 2025; sites &gt;=10 MW remain subject to IESO connection approvals.
-- Dual-track screening: IESO Data Centre Connection Assessment (DCCA) first, followed by MEDJCT Strategic Priority Assessment (SPA) before Ministerial conditional approval and binding conditions.
-
-Why It Matters: Adds a provincial Ministerial approval gate and digital-sovereignty / economic-benefit test on top of IESO engineering review for every &gt;50 MW Ontario AI campus.
-
-Status: Automated summary
-Source (Ontario.ca Data Centre Intake): https://www.ontario.ca/form/begin-data-centre-intake-process
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[BNetzA] Germany BNetzA Launches AgNes Electricity Network Tariff Overhaul (GBK-25-01-1#3) Evaluating Capacity Pricing &amp; Storage Tariffs</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-05-12-bnetza-launches-agnes-tariff-reform</link>
-      <guid isPermaLink="false">evt-2025-05-12-bnetza-launches-agnes-tariff-reform</guid>
-      <pubDate>Mon, 12 May 2025 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On May 12, 2025, Germany's Bundesnetzagentur opened the AgNes general electricity network tariff determination (GBK-25-01-1#3) with a discussion paper evaluating structural replacements for StromNEV tariffs. Options include broadening network financing via generator feed-in tariffs, introducing standing charges or direct capacity pricing for ordered network connection capacity, deploying static/dynamic time-of-use tariffs, and setting dedicated rules for storage facilities.
-
-Key Takeaways:
-- Opens formal framework proceeding GBK-25-01-1#3 to overhaul Germany's electricity network tariff methodology ahead of StromNEV's post-2028 expiry.
-- Evaluates direct pricing of ordered network connection capacity and flat-rate standing charges above low-voltage levels, directly affecting high-load industrial and data-centre customers.
-- Considers dynamic/time-of-use network tariffs, generator feed-in contributions, and separate tariff treatment for energy storage facilities.
-
-Why It Matters: Signals a shift in Germany's multi-billion-euro network tariff system from purely consumption-based charges toward ordered-capacity pricing and time-of-use flexibility incentives for large loads starting in 2029.
-
-Status: Automated summary
-Source (Bundesnetzagentur Press Release (EN)): https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/EN/2025/20250512_AgNes.html
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[NESO] Ofgem Approves TMO4+ Connections Reform Package (CMP434 &amp; CMP435) Replacing First-Come-First-Served Queue</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-04-15-neso-ofgem-tmo4-approved</link>
-      <guid isPermaLink="false">evt-2025-04-15-neso-ofgem-tmo4-approved</guid>
-      <pubDate>Tue, 15 Apr 2025 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On Apr 15, 2025, Ofgem approved the TMO4+ Connections Reform code modifications (CMP434 WACM2 and CMP435 Original Proposal) administered by NESO, replacing Great Britain's first-come-first-served transmission queue with a 'First Ready, First Needed' Gate 1 / Gate 2 framework. Projects must meet land-rights and planning readiness criteria to secure a firm Gate 2 connection date and transmission queue place.
-
-Key Takeaways:
-- Replaces first-come-first-served GB transmission queueing with Gate 1 (indicative) and Gate 2 (ready &amp; strategically aligned) connection offers.
-- Provides the CUSC and Gate 2 offer architecture onto which Ofgem's 2026 Data Centre Commitment Fee and demand milestones attach.
-
-Why It Matters: Restructures Great Britain's transmission connection queue around project readiness and Gate 2 offers, creating the procedural foundation for Ofgem's 2026 data-centre demand queue reforms.
-
-Status: Automated summary
-Source (NESO Connections Reform): https://www.neso.energy/industry-information/connections/connections-reform
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[FERC] FERC Initiates Section 206 Show Cause Proceeding on PJM Co-Location (EL25-49)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-02-20-ferc-el25-49-initial-show-cause</link>
-      <guid isPermaLink="false">evt-2025-02-20-ferc-el25-49-initial-show-cause</guid>
-      <pubDate>Thu, 20 Feb 2025 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On Feb 20, 2025, FERC opened FPA Section 206 Docket No. EL25-49 ordering PJM and transmission owners to show cause regarding behind-the-meter co-location of large loads.
-
-Key Takeaways:
-- Launched FERC's Section 206 investigation into co-located large loads in PJM.
-- Led to the Dec 18, 2025 order directing tariff reforms.
-
-Why It Matters: Opened the Section 206 proceeding governing generator co-location rules in PJM.
-
-Status: Automated summary
-Source (Morgan Lewis [Secondary]): https://www.morganlewis.com/pubs/2025/12/ferc-directs-co-location-reforms-in-pjm
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

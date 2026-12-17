@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0",
-  "lastRunAt": "2026-12-17T02:01:59Z",
+  "lastRunAt": "2026-12-17T17:38:43Z",
   "seenUrls": {
     "https://news.google.com/rss/articles/CBMi1wFBVV95cUxPS3F2Sm9ZYk91blh3eXVkS013akZIZTFLYmp3TkExamlmVHJHQTMzLXh2aGpTXzVBRVZPbXVrVDBsVGs5VTFDV2pKUkphcVNRX0pPZTlJRUNPeGQtLTlrWkFaVTN5c1FpNnBMTWlqSkpxWWVFSlMwaHNVekp4aTZ6THVGZWVvWlo4azluYjBEbUtXVU9fdjBQRldodzNfanZjei1NS3piRmg3LVQyQ2l5OHpHd1k4ZjNoV19JVHJ3NlI4aG4wRk9hcUUwSUhQdjZVSHZsYkhXaw?oc=5": "2026-12-10",
     "https://news.google.com/rss/articles/CBMi3wFBVV95cUxNSW8yS094TC1lMnl0OHQ2SWJ0SEZZX0wyd1A5UGNMTk1wZDRHSG5JY1lQWkYwelpqdGotWnlYSmFyY2NpZTRqTThiTkRiRmQ4M1QtZ2JoekdPU0MxOHZRcTRRa0lQa3NRMTR1NFJIWkx6M1BabDE4Yks1Yk1fbEgwOElEZ3Z6bjdOMnl6aUJtQUlMMEpub0ljV0FzWkE1OXM0SGlMbC1nMHZEcDdTMW1ZMWpkZGVJZnpCam1Sa0NpWmhlV3VXbWw5bHd1RHIxYTlEcng4aVFjeFhuVmxRN0pr?oc=5": "2026-12-10",
@@ -130,7 +130,32 @@
     "https://news.google.com/rss/articles/CBMipwFBVV95cUxQb2l2UkloSkdVUkpEVU9FWXdMUlZ2OVcxRDVUckxvbnM2blhPbElMVXYxZHlLNnJRNHc5Y3RTRE5TRkdDSmVHdVZUMDE3Q1AxZ1B5a3F2YXRrVDhseXRwWUpZbW9vckY0cjFtTmdvdTVadl82cXhhRVVZWnBqckl1MmQzNHpIMVdzWWpJX3MwOTAyak1xUks2Wm04S2tZbFFLb1RjMW1zWQ?oc=5": "2026-12-17",
     "https://news.google.com/rss/articles/CBMitgJBVV95cUxPbHdEcEdRTGlEYWNsLVQ0RUZhaGNndkJhd0tRT3Q0Y0RJOWhRWjlMTTFvMzcyU1VfOHhaOGhSc3JLbnQtMVZ0ZEx0TGJQNmQ5TWFOY1dlU1NqSzBKNFo1cGlhSktlazdQeUVMQmRrOW9YY1hOZGNQVjNBazNUUnEtRXMwQW1ZWVZTdlhBNlVtWnJVeGdsR0dWdWtfdzhMSkpRVTVJSkRYNjZGemRuemp2WV9DaTFDVnViNWFMTzFrWVlnbG0tN2pyUVZtVURyNWkyTTItUGJESjNWQzlydjRmX1k3NFNtZHpsX2lyMUdNc09sZkRsMjJzNzZ1TEZNdk1weVdEOEZwN2c5b1JLYjBmS0x0THZuVnZydWdTVk5QMy1IYzJfdVNaQXFqX3JaMjVaTVQ2NHRB?oc=5": "2026-12-17",
     "https://news.google.com/rss/articles/CBMijwFBVV95cUxNai1WQTl1SUdsYmhpckJsY1lOTEdhOHM5MGp1YWNpTGZWUndmNFVOOGp2WkMtVDFjOHV6NEtxckJ0VTJ0bW9peFotQ25LSDAwdnJIVDBfa3BKVVdjWlRieTh4U0FLV0JLRTV6VTV3NmpncDJKWWJrNkNYVTBhcVpyRG5MdWNWUWhNaUYySGNOcw?oc=5": "2026-12-17",
-    "https://news.google.com/rss/articles/CBMizgFBVV95cUxOSjRnTm5vSXFhVW1ucHVSVTJFc1RLdEVCUlg4NWt0WUlqMjJYam00bzVSWEdiYVUxMEhBRVBfZ3dOaDZ4d1RmZXVUeXBfOFlQb0NqNHg1a1UzUDNpcmtrUTJuSnR1NG1lclQxaHVFcmZuTHJoYV9COWR5SEdKS1FaWEJCTUstV3FDLWhWVDZjRm41WjNCTGFUdUdZeEljaXdkeGFzMDdnUG8xckkwSDBUSEdkeFpTNHdCLUFwampoMDBUOHhjY1dsam1nVHB1UQ?oc=5": "2026-12-17"
+    "https://news.google.com/rss/articles/CBMizgFBVV95cUxOSjRnTm5vSXFhVW1ucHVSVTJFc1RLdEVCUlg4NWt0WUlqMjJYam00bzVSWEdiYVUxMEhBRVBfZ3dOaDZ4d1RmZXVUeXBfOFlQb0NqNHg1a1UzUDNpcmtrUTJuSnR1NG1lclQxaHVFcmZuTHJoYV9COWR5SEdKS1FaWEJCTUstV3FDLWhWVDZjRm41WjNCTGFUdUdZeEljaXdkeGFzMDdnUG8xckkwSDBUSEdkeFpTNHdCLUFwampoMDBUOHhjY1dsam1nVHB1UQ?oc=5": "2026-12-17",
+    "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQclVEanNiRDdTVXNucTFHdzRVRUNWYzlrRnBiTk44Z0hqdjFueW9VUno0WndDWEE2ZG84MUN3TnVCUllpYjZBeC1IV0xIT25UbzRMbmRGZVM0VlJnc1hOSnhJTmFoQjJQWml6NWJNVkNoS09mZXNJVGxKSFh0V3NoMG5seW1GOHZu?oc=5": "2026-12-17",
+    "https://news.google.com/rss/articles/CBMivwFBVV95cUxQdkFlTGg1WlBuTzh4U3Z5TUI2M251dlk0OWQxVkx2elc2UXB3WGNoNGc0c05pNkRNVDV6WWVzLUk3TV9zY2RnNXpoNVgwS1dodDR5Z3ZkcHQyM2xFSzZVNnlIZjBrbWxtUmRiWF9ZenU4SWtXZGFmU19LaFozRDJTVnZHaUZBZTJzRE9TNGlwNlk1UVk5RENnN0Z6bmlWbi1id0s3VlhnOUJFVVBHb0dkQ01LMC13bUZPUWZlZEVnZw?oc=5": "2026-12-17",
+    "https://www.federalregister.gov/documents/2026/12/17/2026-25689/combined-notice-of-filings-1": "2026-12-17",
+    "https://www.utilitydive.com/news/new-power-plants-wait-years-to-connect-to-the-grid-one-overlooked-provisio/875834/": "2026-12-17",
+    "https://news.google.com/rss/articles/CBMixgFBVV95cUxOc1cxZUZ4ZTEyODJqLWdjVXQ0WEVlZGFDcmRvd185eEhjZWcwZTd5bW13OHdtNmlQeWRXSUU0MmJITUV0Q2pLQUhjQUUwMVhOR21xb1hwYzk5enBWUlRENm1IOTg1NmRRd19tTUZfNUF1TkpMVHNXZW02T3hzanF4SGZnQW1tVlRqZ3p0YVBMX0lLYVRFLVk2VWhuTkFaRVQwbXlnTG5NNG9kbXI0RG92RjNTS3NmR01kUHc2cmJKYnJrODBrelE?oc=5": "2026-12-17",
+    "https://news.google.com/rss/articles/CBMib0FVX3lxTFBIZ0hFZ2hOb29NQ3J5NG1oVkFldUY4N2wwVy1Tc0tyRmZHc1hKMGZSU0x4czktNHBPNDZCSXRBSVpaV3JyckxPUF9ZYVFWOGpGSFdMbWVoZ0hsbVMxMlEtNlo0T2hZYTRTa2M3TFRFTQ?oc=5": "2026-12-17",
+    "https://news.google.com/rss/articles/CBMimAFBVV95cUxNWTNhbjdYZHFSNGQ4UGRqdzZfaTh4cGlUU2JkM3ZzN0YtR0ZiaU51SlNCWXNBQ2RmUFpISmJfWVFZTE5CbjZtWUdVUEpGRFNvWkR6NkZBb19zYWZuVkpzdHczOWY2Z2ptdDRNb3JiQ1N3eTg3R1gwTlQtM09LbV93UUxsLTVVWVY0ZFpxNzNPeDJLN1Y5V2Y4Vg?oc=5": "2026-12-17",
+    "https://news.google.com/rss/articles/CBMib0FVX3lxTFBzcVFWb2x4RXh0bmQ1WURHY3VPRXpWRFE2cDFLOE1pNVNmVnBrbXpKZEN0VXM2UzFPMUFheVowYUhFTl92a21naTlkMlYtZE9zMkFITy1OdTJBWDZmUi05bUdaNW54cVlXQUJLZlJTYw?oc=5": "2026-12-17",
+    "https://news.google.com/rss/articles/CBMiYEFVX3lxTE16Ui1XbFFPRDBMemFoNnRMeTlNb1VsZkNxQVRGS1pYVFhnQXJ1akFjRXRPX2F1OHhPckRkZE9XOHR5YU5mRUpIRUZMZmdmRmNfVFhIMEd6UVdSYmJmVlRKVw?oc=5": "2026-12-17",
+    "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNTklULWVTV2R1WUdfeHduZG9qLTlCNFNSSUFqakdRT1M2aS15bUFMNk1uZlZ2M3NCSEhSUnk3SVdDbF9VWmVMM051TVNBU0VrRlp4SzkyeDFpSG1aLWJsaGl5c3lfTDhvb2ZzREdDczV4eUdOSnRLc3Etam1NWFM1UW8xM3BqYzl1VzQwd0NsWDJueGtzS3lxQ1VsR2QtSF9CZDJTbnZCSi1ReDg?oc=5": "2026-12-17",
+    "https://news.google.com/rss/articles/CBMihgFBVV95cUxQMnBxdW84Q1ZUd2dHblNmVWRJU2d5VmdielJ3WHZUVmVBdHV1Ujl1bm5pYlR5eGFTM1lENTV3Zk5iMHAzN2p4S0ZWNXdsWU03bmYyMHpTR1g4enROUVZYSXFDamU0aDFwQ0tSZmhieFdWWDFTU3ZzS3hLdWlrb3JrWVRRWnF3Zw?oc=5": "2026-12-17",
+    "https://news.google.com/rss/articles/CBMijwFBVV95cUxOdjU3eUc5RmRJT3Y2WkRvM0JvdnJrNWR0Y1JTQS1sNndFaEhxdjlZWmtkQndzbGdIdS11aWtibm1aNDBweHM0ejgxaTNBU3dPZ3I5cDBUc0dDZmxIX1E5dmJyUmJrS1Y2aU1kd2tBSkQ4VEpfd1Bkc2FsNFBwN29IOGthem9MS2dJTmRGQW1RTQ?oc=5": "2026-12-17",
+    "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPZ0lUMkZ1SjRWUDVDTDdOTTdXeG53aWFIZGRyNFU5RG9DdW9iUjB1OEVCNk8wU1ItXzE2eHZKTGRvY1FNSDFlbTlNQ005WEs4eXg0UHZ2OEVCaV8yZGNvdFd1MWozbHQ2WUpzaGxoNVVxLUstY01XYzJZazJ6c1hzU3FpUGdoRHptTEVKS25kTWxsY0d5dkJzaHpqanRWOFJWemV1ZzdURGV4WFdZYTFIZHk3dkd0aUZ6MmFFTkpyQkc?oc=5": "2026-12-17",
+    "https://news.google.com/rss/articles/CBMijgFBVV95cUxOM19mcEJtejgwRGFkN3FwSHZWaG9odmJ6Y2wzcjR4Wkd6Ukc5a0hVZ0c3Y0FxS3VLSWs2ZkVkaVJyd0J5Ny1VRlA5enBPc1dkUTluLXFPUGdqVVVvN1VYLWM3VjBCb3V0bGRST3g2eDNndlhCV2ladjFjWnczZEJzRDNvVGRsTWVncjhVVjhn?oc=5": "2026-12-17",
+    "https://news.google.com/rss/articles/CBMitwFBVV95cUxNeUdJVzNWQ3VLZkh3T1MtUjJPVGNxYjRySlZlTXR2Q1F5S1NZRDJVaGdtQTZ3cGhkZWNpQzFQR2FqUFB4TExvM0pTRUF3UVo1dWNGdkVabXg5WjNteE1scjAwZkRFNkV5RW9HMFJBNjNKYjdCWTZBYm40X29YSTNkSTFjWFRBZEhSNTBCNjJqbjJfNGIzOTl0M0s4S2YtS0U1eW14cTQxZFpSTklOWm5qMGI1bjF1N1U?oc=5": "2026-12-17",
+    "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9PQXpJZE9SdW9vd0dnR3lDSm5LbFFLcFg4YXYzNXduUThOOU15QVJWMjB5YXpCRG1vdUpkWlBlOGNTWHZjaUs0ME9MNEcxYjZ0ajVESkdUWm1XSVJnSFJsUQ?oc=5": "2026-12-17",
+    "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOa3lFRUlYTElvUVdLclNFZl9HS1R5V3R6ZERVamtqLVZ0WFBwbVZ1VF8wd2FmRHpVNC10RUUybnl5OHg4cGgtVlZfWlFoXzc2RHJ2blRXbXJHMVVQckVvQnJmZVVWOExwdGI3UEpuR1p6UlQ4WUtxTVUyTEkzNWN5aG5KSWxMY0hQ?oc=5": "2026-12-17",
+    "https://news.google.com/rss/articles/CBMixwFBVV95cUxQN0MwNlRZOEdTRllITl9MSEpkSi1PY0lNREJGM2gwTmZnLXZRdU9PaktCaDhwWi02eVhUdjlPWVBfa1J1YkppS01uU1N3WGZVRzBINm54U0E3SXpIeVVfaHFyMzdzd1FiNWJxaVBPamZ4RlE3REtzSlFMYmVYRlZkQnRIVnRVbmdrNVJuVEhwS3Q4aFRobThYUmx3MUJDVkZfbUpFZm1BblRNelc1eDJWYkJJa0JncFhJZHBnRUltbEljdlpOd09r?oc=5": "2026-12-17",
+    "https://news.google.com/rss/articles/CBMitAFBVV95cUxPTjZ1QjQxOUs2NkowaXY3b3VGR3IxZ2FYRGlzTVhzeHR4ZGRhQ09PV0tyTndDTEV4N190NFlxM2Nuc1V2ek1DZVVxVFJweXF1SkNBOTFXZ21EUzJXMEpKV3dmRzdwQ25EVVZ2MmVMbHVIMlE5RmV6RFN2RTB6TWJVLTFJTUtrU2RyYVFzUG5KRXluZ01JWnNmUUhBZ2RSTHFPQjlSUkw3ZDRpWUJBX0dSUTN3M2M?oc=5": "2026-12-17",
+    "https://news.google.com/rss/articles/CBMimAFBVV95cUxOWTJ4NFVJLXROREotRlVlYWtPcElsdXFFd05QYU8tRU1YRHdLVmtaUURtb3c0SWt6OTNHRGJJRFRkMXhPYnlJVjlSTFhKNEs0c0F6WnFycldnMUl6ZExqN1VYaUdUemVqeFY5Mjdlbjh0UmxzVy1YTUFxS2Nua011Y1pmdk9ISjEzckwyWF80NndVNnlpU0Zvdg?oc=5": "2026-12-17",
+    "https://news.google.com/rss/articles/CBMitgFBVV95cUxNQWtEa0VsY0p6VkJBTmx1dWVFVnR5SVdLSzFzTU03TGswZW9EYlJEcE1NYkh3RFl5QkJKaWhBSUpzdDhyREJqRU5CZlpMQW1Zbm1xTF8ta1lMS08wQVBaZWlKNUNsTndGN1VTeUFCRVRwU2xMd1p1SU1YcHJvSUhWblQzQk1nTjh0UVhZWXUwSkg4WmFaZHNvT0JYOUJSSTFjS3dvdDFHSUJBQllUZmlTX3drdk1WZw?oc=5": "2026-12-17",
+    "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOWk92RjRVd1FOZHVTZk9hUWtDX3doMDgtajZ6MFZwTFBMSTRjeVIyMW1vRzRJNjhjYkRsS2FaZUFObFJNUDJIcnhIekN1M2lYTXVUQTR3VXF6ZlNTY3FqS0RzT1dhMXRBUFVxLUxhMkZtZ3hIeFJSOERTalZSY2xpUWhqME5CcFladXBhNUFRanh6anFINl8zMGttWTVmd1RLRzVLUnVDQ3FFbjBXdU5FSVZQb3drMmRYaDE0?oc=5": "2026-12-17",
+    "https://news.google.com/rss/articles/CBMifEFVX3lxTFAzQ2R4ZkszLThISDJDVk82eC1BWEVuOUZ1ZFMxN19QZ0pTRHNNNU0wTHRmWEFHdHdXSnlhcTIxOG1OVGNOTWdZWEdXWTgtS19zR1Y3eUZOMFdfQ3BJRHNEVGh3cm00X0prSzdOdV8yel9SdktHOHRrMHZnWEM?oc=5": "2026-12-17",
+    "https://news.google.com/rss/articles/CBMi8gFBVV95cUxPSU42UFMtQjhITXNjZ3B1SzBpR0dfMjdmWDFmQUpqU1N4Tm9PS3o3N1YwMk9KLUZhWExiRFd3bTRxd2xlZlZHM2V6WFB6YnU5bUlTMUwtazFJR19pOUlKV2N4U2wwZVplaEVaYnpmVTFULVBFWHhaSERoMW9XQU9zTXQ5Q25rTVVidFV2My1DY3ZUZHJFYjU4QUxSTFBrLWRDeWZ4S2tsbVlSUE56WGtYWUVOZ2xNOXU4V0IxcFBGcGxHTUVHNWEtWTJUd3RBUnRTcU5qNTBybE9seDhWM3IyVzBrVW1KRUNEVTJKZFBQTzB1Zw?oc=5": "2026-12-17",
+    "https://news.google.com/rss/articles/CBMi1wFBVV95cUxPaFJXMXpWVExyOEQ4TnFDaUpZVmlpTjRNanozRzNWaDhoQnBHc1pBM09VeHZKcEkxbTBJOTQ5OW5TbG84OGozMGVSVjFFREZWcS1SR0l5V3ExR2VKWjRlWkVqalBoTmpjcnR4bTZnMVJUWWpMTTFiRldCYVRNVDEtZjFOcmZmQVBuazdfV0tZQ3pBaW1vbE9MZkFKQWZubVZNMnVreWItdGpIOGdFVjJIWTRXcTd0bVU4NUw1Zkg4OW45OWdxM3lSZGg1WUxlcVR6aGF4cnpMdw?oc=5": "2026-12-17"
   },
   "seenHashes": {
     "e3610ea57a317f3a": "2026-12-10",
@@ -261,71 +286,96 @@
     "acc4cdf455320f3a": "2026-12-17",
     "87862dd32788d1ce": "2026-12-17",
     "25dc8c689fbf8631": "2026-12-17",
-    "41238e055bfb6ef9": "2026-12-17"
+    "41238e055bfb6ef9": "2026-12-17",
+    "d7d5d9f14176a65e": "2026-12-17",
+    "03dd6e4ddd3b1945": "2026-12-17",
+    "56a5c63c56462916": "2026-12-17",
+    "7381ab9abff3dafe": "2026-12-17",
+    "1ed05849cc188e65": "2026-12-17",
+    "898f8dcee4658d90": "2026-12-17",
+    "24ca974c80d267ac": "2026-12-17",
+    "d403b648b926dc4a": "2026-12-17",
+    "351b7f7ef166ef1d": "2026-12-17",
+    "22e478976d6e83e7": "2026-12-17",
+    "10f55dad8f1afb9f": "2026-12-17",
+    "af28b8f9f3bef899": "2026-12-17",
+    "7667e88de13d2d1e": "2026-12-17",
+    "dc00fd0b23edc4af": "2026-12-17",
+    "5302d9c9d2aa3167": "2026-12-17",
+    "6ce4d2dc7145bf82": "2026-12-17",
+    "e40f812985e1d946": "2026-12-17",
+    "8cd151c674288b1d": "2026-12-17",
+    "f84767032d91ac98": "2026-12-17",
+    "1c5636b865538de9": "2026-12-17",
+    "99beba87a054e39d": "2026-12-17",
+    "eb063a4f31b48eba": "2026-12-17",
+    "e7c6687e4e4abbe5": "2026-12-17",
+    "be0c07900c7246a3": "2026-12-17",
+    "86cb63f37cfd3704": "2026-12-17"
   },
   "collectorHealth": {
     "federal-register-cftc": {
       "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
+      "lastSuccess": "2026-12-17T17:38:43Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 2,
       "consecutiveZeroRuns": 0,
-      "lastNonZeroRun": "2026-12-17T02:01:59Z"
+      "lastNonZeroRun": "2026-12-17T17:38:43Z"
     },
     "federal-register-ferc": {
       "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
-      "lastError": "",
-      "consecutiveFailures": 0,
-      "itemsLastRun": 2,
-      "consecutiveZeroRuns": 0,
-      "lastNonZeroRun": "2026-12-17T02:01:59Z"
-    },
-    "federal-register-docket-search": {
-      "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
-      "lastError": "",
-      "consecutiveFailures": 0,
-      "itemsLastRun": 1,
-      "consecutiveZeroRuns": 0,
-      "lastNonZeroRun": "2026-12-17T02:01:59Z"
-    },
-    "federal-register-doe": {
-      "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
+      "lastSuccess": "2026-12-17T17:38:43Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 3,
       "consecutiveZeroRuns": 0,
-      "lastNonZeroRun": "2026-12-17T02:01:59Z"
+      "lastNonZeroRun": "2026-12-17T17:38:43Z"
     },
-    "federal-register-bpa": {
+    "federal-register-docket-search": {
       "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
-      "lastError": "",
-      "consecutiveFailures": 0,
-      "itemsLastRun": 0,
-      "consecutiveZeroRuns": 1,
-      "lastNonZeroRun": null
-    },
-    "federal-register-bis": {
-      "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
+      "lastSuccess": "2026-12-17T17:38:43Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 1,
       "consecutiveZeroRuns": 0,
-      "lastNonZeroRun": "2026-12-17T02:01:59Z"
+      "lastNonZeroRun": "2026-12-17T17:38:43Z"
+    },
+    "federal-register-doe": {
+      "status": "ok",
+      "lastSuccess": "2026-12-17T17:38:43Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 4,
+      "consecutiveZeroRuns": 0,
+      "lastNonZeroRun": "2026-12-17T17:38:43Z"
+    },
+    "federal-register-bpa": {
+      "status": "ok",
+      "lastSuccess": "2026-12-17T17:38:43Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 0,
+      "consecutiveZeroRuns": 2,
+      "lastNonZeroRun": null
+    },
+    "federal-register-bis": {
+      "status": "ok",
+      "lastSuccess": "2026-12-17T17:38:43Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 1,
+      "consecutiveZeroRuns": 0,
+      "lastNonZeroRun": "2026-12-17T17:38:43Z"
     },
     "sec-edgar-ai-credit": {
       "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
+      "lastSuccess": "2026-12-17T17:38:43Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 2,
       "consecutiveZeroRuns": 0,
-      "lastNonZeroRun": "2026-12-17T02:01:59Z"
+      "lastNonZeroRun": "2026-12-17T17:38:43Z"
     },
     "regulations-gov-cftc": {
       "status": "skipped (no API key)",
@@ -338,48 +388,48 @@
     },
     "cftc-press-rss": {
       "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
+      "lastSuccess": "2026-12-17T17:38:43Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 2,
       "consecutiveZeroRuns": 0,
-      "lastNonZeroRun": "2026-12-17T02:01:59Z"
+      "lastNonZeroRun": "2026-12-17T17:38:43Z"
     },
     "cftc-speeches-rss": {
       "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
+      "lastSuccess": "2026-12-17T17:38:43Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 1,
       "consecutiveZeroRuns": 0,
-      "lastNonZeroRun": "2026-12-17T02:01:59Z"
+      "lastNonZeroRun": "2026-12-17T17:38:43Z"
     },
     "cftc-enforcement-rss": {
       "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
+      "lastSuccess": "2026-12-17T17:38:43Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 0,
-      "consecutiveZeroRuns": 1,
+      "consecutiveZeroRuns": 2,
       "lastNonZeroRun": null
     },
     "cftc-general-rss": {
       "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
+      "lastSuccess": "2026-12-17T17:38:43Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 1,
       "consecutiveZeroRuns": 0,
-      "lastNonZeroRun": "2026-12-17T02:01:59Z"
+      "lastNonZeroRun": "2026-12-17T17:38:43Z"
     },
     "cftc-dcm-product-filings": {
       "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
+      "lastSuccess": "2026-12-17T17:38:43Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 50,
       "consecutiveZeroRuns": 0,
-      "lastNonZeroRun": "2026-12-17T02:01:59Z"
+      "lastNonZeroRun": "2026-12-17T17:38:43Z"
     },
     "cftc-org-rules": {
       "status": "disabled",
@@ -401,92 +451,92 @@
     },
     "pjm-rss-news": {
       "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
-      "lastError": "",
-      "consecutiveFailures": 0,
-      "itemsLastRun": 1,
-      "consecutiveZeroRuns": 0,
-      "lastNonZeroRun": "2026-12-17T02:01:59Z"
-    },
-    "ercot-news-releases": {
-      "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
-      "lastError": "",
-      "consecutiveFailures": 0,
-      "itemsLastRun": 0,
-      "consecutiveZeroRuns": 1,
-      "lastNonZeroRun": null
-    },
-    "puct-news-releases": {
-      "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
-      "lastError": "",
-      "consecutiveFailures": 0,
-      "itemsLastRun": 0,
-      "consecutiveZeroRuns": 1,
-      "lastNonZeroRun": null
-    },
-    "isone-rss-news": {
-      "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
+      "lastSuccess": "2026-12-17T17:38:43Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 2,
       "consecutiveZeroRuns": 0,
-      "lastNonZeroRun": "2026-12-17T02:01:59Z"
+      "lastNonZeroRun": "2026-12-17T17:38:43Z"
     },
-    "gov-uk-desnz-dsit": {
+    "ercot-news-releases": {
       "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
+      "lastSuccess": "2026-12-17T17:38:43Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 0,
-      "consecutiveZeroRuns": 1,
+      "consecutiveZeroRuns": 2,
+      "lastNonZeroRun": null
+    },
+    "puct-news-releases": {
+      "status": "ok",
+      "lastSuccess": "2026-12-17T17:38:43Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 0,
+      "consecutiveZeroRuns": 2,
+      "lastNonZeroRun": null
+    },
+    "isone-rss-news": {
+      "status": "ok",
+      "lastSuccess": "2026-12-17T17:38:43Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 3,
+      "consecutiveZeroRuns": 0,
+      "lastNonZeroRun": "2026-12-17T17:38:43Z"
+    },
+    "gov-uk-desnz-dsit": {
+      "status": "ok",
+      "lastSuccess": "2026-12-17T17:38:43Z",
+      "lastError": "",
+      "consecutiveFailures": 0,
+      "itemsLastRun": 0,
+      "consecutiveZeroRuns": 2,
       "lastNonZeroRun": null
     },
     "fca-news-rss": {
       "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
+      "lastSuccess": "2026-12-17T17:38:43Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 0,
-      "consecutiveZeroRuns": 1,
+      "consecutiveZeroRuns": 2,
       "lastNonZeroRun": null
     },
     "fca-publications-rss": {
       "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
+      "lastSuccess": "2026-12-17T17:38:43Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 0,
-      "consecutiveZeroRuns": 1,
+      "consecutiveZeroRuns": 2,
       "lastNonZeroRun": null
     },
     "bc-gov-news-rss": {
       "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
+      "lastSuccess": "2026-12-17T17:38:43Z",
       "lastError": "",
       "consecutiveFailures": 0,
-      "itemsLastRun": 8,
+      "itemsLastRun": 9,
       "consecutiveZeroRuns": 0,
-      "lastNonZeroRun": "2026-12-17T02:01:59Z"
+      "lastNonZeroRun": "2026-12-17T17:38:43Z"
     },
     "ec-dg-energy-rss": {
       "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
+      "lastSuccess": "2026-12-17T17:38:43Z",
       "lastError": "",
       "consecutiveFailures": 0,
-      "itemsLastRun": 7,
+      "itemsLastRun": 9,
       "consecutiveZeroRuns": 0,
-      "lastNonZeroRun": "2026-12-17T02:01:59Z"
+      "lastNonZeroRun": "2026-12-17T17:38:43Z"
     },
     "esma-news-rss": {
       "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
+      "lastSuccess": "2026-12-17T17:38:43Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 0,
-      "consecutiveZeroRuns": 1,
+      "consecutiveZeroRuns": 2,
       "lastNonZeroRun": null
     },
     "aemc-news-rss": {
@@ -500,39 +550,39 @@
     },
     "utility-dive-rss": {
       "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
+      "lastSuccess": "2026-12-17T17:38:43Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 10,
       "consecutiveZeroRuns": 0,
-      "lastNonZeroRun": "2026-12-17T02:01:59Z"
+      "lastNonZeroRun": "2026-12-17T17:38:43Z"
     },
     "troutman-energy-rss": {
       "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
+      "lastSuccess": "2026-12-17T17:38:43Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 3,
       "consecutiveZeroRuns": 0,
-      "lastNonZeroRun": "2026-12-17T02:01:59Z"
+      "lastNonZeroRun": "2026-12-17T17:38:43Z"
     },
     "rto-insider-rss": {
       "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
+      "lastSuccess": "2026-12-17T17:38:43Z",
       "lastError": "",
       "consecutiveFailures": 0,
       "itemsLastRun": 10,
       "consecutiveZeroRuns": 0,
-      "lastNonZeroRun": "2026-12-17T02:01:59Z"
+      "lastNonZeroRun": "2026-12-17T17:38:43Z"
     },
     "canary-media-rss": {
       "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
+      "lastSuccess": "2026-12-17T17:38:43Z",
       "lastError": "",
       "consecutiveFailures": 0,
-      "itemsLastRun": 8,
+      "itemsLastRun": 9,
       "consecutiveZeroRuns": 0,
-      "lastNonZeroRun": "2026-12-17T02:01:59Z"
+      "lastNonZeroRun": "2026-12-17T17:38:43Z"
     },
     "appa-publicpower-rss": {
       "status": "disabled",
@@ -545,12 +595,12 @@
     },
     "news-monitor": {
       "status": "ok",
-      "lastSuccess": "2026-12-17T02:01:59Z",
+      "lastSuccess": "2026-12-17T17:38:43Z",
       "lastError": "",
       "consecutiveFailures": 0,
-      "itemsLastRun": 127,
+      "itemsLastRun": 128,
       "consecutiveZeroRuns": 0,
-      "lastNonZeroRun": "2026-12-17T02:01:59Z"
+      "lastNonZeroRun": "2026-12-17T17:38:43Z"
     }
   },
   "pendingRevisions": [
