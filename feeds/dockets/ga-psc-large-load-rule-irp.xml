@@ -5,8 +5,28 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ga-psc-large-load-rule-irp</link>
     <description>Georgia PSC Large-Load Rule (&gt;100 MW) &amp; Georgia Power Capacity Certification</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 15 Dec 2026 21:05:13 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 02:04:58 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ga-psc-large-load-rule-irp.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] Georgia PSC orders large load customers to cover additional fuel costs</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-16-other-georgia-psc-orders-large-load-custom</link>
+      <guid isPermaLink="false">evt-2026-12-16-other-georgia-psc-orders-large-load-custom</guid>
+      <pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Georgia Public Service Commission stated that data centers must cover additional fuel costs to ensure costs are not shifted to existing customers. Tom Krause served as the public information officer for the Commission.
+
+Key Takeaways:
+- Georgia PSC public information officer Tom Krause stated the policy ensures data centers cover their own fuel costs.
+- The regulation aims to prevent data centers from shifting fuel costs to existing customers.
+
+Why It Matters: The cost-allocation parameters for data center fuel expenses shifted to require direct customer coverage, while the exact tariff implementation mechanisms and final rate schedules remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.utilitydive.com/news/georgia-psc-orders-large-load-customers-to-cover-additional-fuel-costs/886040/
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMisAFBVV95cUxPRWpxQkxBS0ZuaWdPbDhTdDF6YXNGZHF6YWJpU3FXSU53Y051dklES3dBazhlazRUekUwdjB6RkFTVGd2ZjNlaWdPYUwySkxQNHdNWDhULWJka3RvZzB1Y0ZzS19KMy1HVVJ4WnlISmR2WkM2Sl9oZk16TkJVbTBodXBrallpUmR6Vl85b2VYaWxUQnpxZ2ZLWEszMVRwSmlxMFBDb2hOc2dobGZ2N0F0Zw?oc=5; News (secondary): https://news.google.com/rss/articles/CBMihAFBVV95cUxPdHlYRFZleElyUjJsdzJ6SXRQWnd6U1VkbXhCU3hCa2JEaW5VOWtnSllsbVhYZEFUd2lFSnFLX0tDYjBQQ2FORXY4UmZnRlQ4Sjd1TDJVZUljMnp1LXRFV1lpUmtveVg1Q21nZlZ2bEF1cXp5eTg3RkNNQmpPdlFvVVNObmrSAYQBQVVfeXFMT1RjVWxBT2VEYlJBa0N5Q0pmNHYtenJESDgwaU9yWWVJRjU2MGlPOU80Nkd2X3BGRXF3NzdlUHNNMWlTR2htclVaX2NHdjNaeVFTU3hjUEM3V0JVM2tQczJfeU14bXA3eHRta1ZGMFFiUWxDd2FzbTdBRlNxZ1ZTdURXVVN1?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[GA PSC] Georgia PSC Approves Georgia Power Data-Center Generation Expansion</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-12-19-ga-psc-georgia-power-capacity</link>

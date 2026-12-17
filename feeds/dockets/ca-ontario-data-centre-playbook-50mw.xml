@@ -5,8 +5,27 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ca-ontario-data-centre-playbook-50mw</link>
     <description>Ontario Data Centre Playbook &amp; &gt;50 MW Ministerial Grid-Connection Approval Intake (DCCA + SPA)</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 15 Dec 2026 21:05:13 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 02:04:58 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ca-ontario-data-centre-playbook-50mw.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] Ontario Rate Proposal Could Cost Some Existing Data Centers Their Peak Hour Savings</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-17-other-ontario-rate-proposal-could-cost-som</link>
+      <guid isPermaLink="false">evt-2026-12-17-other-ontario-rate-proposal-could-cost-som</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Some Ontario data centers could lose financial incentives to cut electricity use during highest-demand hours under a proposed government rate for the industry. The potential change affects existing data center operational cost structures.
+
+Key Takeaways:
+- Ontario is considering a proposed rate for the data center industry.
+- The change could eliminate financial incentives for existing data centers to reduce electricity use during peak demand hours.
+
+Why It Matters: The regulatory rate structure for peak-demand participation shifted to potentially remove existing data center incentives, while the final terms and implementation timeline of the proposed rate remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153425-ontario-rate-proposal-could-cost-existing-data-centers-peak-hour-savings/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[Other] Ontario's Data Centre Playbook: New rules for a new era of electricity demand - Dentons</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-17-other-ontario-s-data-centre-playbook-new-r</link>

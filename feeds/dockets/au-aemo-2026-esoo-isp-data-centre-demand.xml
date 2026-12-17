@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/au-aemo-2026-esoo-isp-data-centre-demand</link>
     <description>AEMO 2026 Electricity Statement of Opportunities (ESOO) &amp; Integrated System Plan — Data Centre Demand Forecasts</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 15 Dec 2026 21:05:13 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 02:04:58 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/au-aemo-2026-esoo-isp-data-centre-demand.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[AEMO] AEMO 2026 NEM ESOO &amp; ISP Project Sevenfold Data-Centre Electricity Surge (5 TWh to 34 TWh / 13% of NEM by 2035–36)</title>
@@ -24,6 +24,25 @@ Why It Matters: Establishes the official 5 TWh -&gt; 34 TWh (3% -&gt; 13% of NEM
 
 Status: Automated summary
 Source (AEMO 2026 ESOO Data Centre Overview (PDF)): https://www.aemo.com.au/-/media/files/electricity/nem/planning_and_forecasting/nem_esoo/2026/2026-esoo-data-centre-forecasting-overview.pdf
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] AEMO predicts seven-fold rise in data centre power use over next decade - iTnews</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-08-25-other-aemo-predicts-seven-fold-rise-in-dat</link>
+      <guid isPermaLink="false">evt-2026-08-25-other-aemo-predicts-seven-fold-rise-in-dat</guid>
+      <pubDate>Tue, 25 Aug 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>AEMO has published secondary news coverage predicting a seven-fold increase in data center power usage over the next decade across Australia.
+
+Key Takeaways:
+- AEMO projects a seven-fold rise in data center power use over the next decade.
+- The report highlights the rapid escalation of computational load demands on the Australian power grid.
+
+Why It Matters: The projected long-term power demand scale shifted significantly in public forecasts, while the exact localized network buildout and regional allocation mechanisms remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMirgFBVV95cUxPLTlSSmhMUTNDNnRHbWowbXZuX2xuQnhqZHlyV09reGV5SjVMeHZPbnk1YlR1Q1J1MkZYYU8xTFRrMmNVYXZrNWhKdWVydHJUZUc0X01Ua1pfbDgyNGlibDVYaWdUVjE0QjFfOUdpYzNLLWtvcTl5SnJIWkxkNWlRQlU5eG11MTI1bkhlNnBlUjlfcUdjRHJEdkMwSlFGYXQzY001eVdVUkh2Nml0a2c?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

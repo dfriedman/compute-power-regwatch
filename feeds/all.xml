@@ -5,8 +5,67 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canada, EU &amp; Australia regulatory tracker covering compute derivatives (CFTC, FCA, ESMA, ASIC) and data-center power markets (FERC, NERC, ERCOT, PJM, US PUCs, Ofgem, NESO, DSIT, AESO, IESO, Hydro-Québec, BC Hydro, EC DG Energy, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy).</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 15 Dec 2026 21:05:13 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 02:04:58 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/all.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] Ontario Rate Proposal Could Cost Some Existing Data Centers Their Peak Hour Savings</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-17-other-ontario-rate-proposal-could-cost-som</link>
+      <guid isPermaLink="false">evt-2026-12-17-other-ontario-rate-proposal-could-cost-som</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Some Ontario data centers could lose financial incentives to cut electricity use during highest-demand hours under a proposed government rate for the industry. The potential change affects existing data center operational cost structures.
+
+Key Takeaways:
+- Ontario is considering a proposed rate for the data center industry.
+- The change could eliminate financial incentives for existing data centers to reduce electricity use during peak demand hours.
+
+Why It Matters: The regulatory rate structure for peak-demand participation shifted to potentially remove existing data center incentives, while the final terms and implementation timeline of the proposed rate remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153425-ontario-rate-proposal-could-cost-existing-data-centers-peak-hour-savings/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Georgia PSC orders large load customers to cover additional fuel costs</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-16-other-georgia-psc-orders-large-load-custom</link>
+      <guid isPermaLink="false">evt-2026-12-16-other-georgia-psc-orders-large-load-custom</guid>
+      <pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Georgia Public Service Commission stated that data centers must cover additional fuel costs to ensure costs are not shifted to existing customers. Tom Krause served as the public information officer for the Commission.
+
+Key Takeaways:
+- Georgia PSC public information officer Tom Krause stated the policy ensures data centers cover their own fuel costs.
+- The regulation aims to prevent data centers from shifting fuel costs to existing customers.
+
+Why It Matters: The cost-allocation parameters for data center fuel expenses shifted to require direct customer coverage, while the exact tariff implementation mechanisms and final rate schedules remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.utilitydive.com/news/georgia-psc-orders-large-load-customers-to-cover-additional-fuel-costs/886040/
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMisAFBVV95cUxPRWpxQkxBS0ZuaWdPbDhTdDF6YXNGZHF6YWJpU3FXSU53Y051dklES3dBazhlazRUekUwdjB6RkFTVGd2ZjNlaWdPYUwySkxQNHdNWDhULWJka3RvZzB1Y0ZzS19KMy1HVVJ4WnlISmR2WkM2Sl9oZk16TkJVbTBodXBrallpUmR6Vl85b2VYaWxUQnpxZ2ZLWEszMVRwSmlxMFBDb2hOc2dobGZ2N0F0Zw?oc=5; News (secondary): https://news.google.com/rss/articles/CBMihAFBVV95cUxPdHlYRFZleElyUjJsdzJ6SXRQWnd6U1VkbXhCU3hCa2JEaW5VOWtnSllsbVhYZEFUd2lFSnFLX0tDYjBQQ2FORXY4UmZnRlQ4Sjd1TDJVZUljMnp1LXRFV1lpUmtveVg1Q21nZlZ2bEF1cXp5eTg3RkNNQmpPdlFvVVNObmrSAYQBQVVfeXFMT1RjVWxBT2VEYlJBa0N5Q0pmNHYtenJESDgwaU9yWWVJRjU2MGlPOU80Nkd2X3BGRXF3NzdlUHNNMWlTR2htclVaX2NHdjNaeVFTU3hjUEM3V0JVM2tQczJfeU14bXA3eHRta1ZGMFFiUWxDd2FzbTdBRlNxZ1ZTdURXVVN1?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] BAAJA’s Federal Power Act Amendments: What Takes Effect Now and What Comes Next</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-16-other-baaja-s-federal-power-act-amendments</link>
+      <guid isPermaLink="false">evt-2026-12-16-other-baaja-s-federal-power-act-amendments</guid>
+      <pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On December 3, 2026, President Trump signed the Bipartisan American Affordability and Jobs Act of 2026 into law, enacting significant changes to Part II of the Federal Power Act. Division B, Title I and Title II include provisions shifting transmission siting, planning, and cost allocation toward FERC, strengthening beneficiary-pays principles, imposing new obligations on large loads, and reforming hydropower licensing.
+
+Key Takeaways:
+- President Trump signed the Bipartisan American Affordability and Jobs Act of 2026 on December 3, 2026.
+- FPA amendments shift transmission siting, planning, and cost allocation toward FERC while introducing new obligations for utilities and large loads.
+- Certain FPA provisions took effect immediately upon enactment, while others depend on upcoming FERC, DOE, and RTO/ISO actions.
+
+Why It Matters: The statutory framework governing transmission siting and FERC authority underwent immediate modification under the Act, while the practical application of many provisions remains subject to subsequent regulatory rulemakings.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.troutmanenergyreport.com/2026/12/baajas-federal-power-act-amendments-what-takes-effect-now-and-what-comes-next/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[Other] AESO Cuts Large Data Center Threshold to 20 MW</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-15-other-aeso-cuts-large-data-center-threshol</link>
@@ -1044,6 +1103,25 @@ Source (AEMO 2026 ESOO Data Centre Overview (PDF)): https://www.aemo.com.au/-/me
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[Other] AEMO predicts seven-fold rise in data centre power use over next decade - iTnews</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-08-25-other-aemo-predicts-seven-fold-rise-in-dat</link>
+      <guid isPermaLink="false">evt-2026-08-25-other-aemo-predicts-seven-fold-rise-in-dat</guid>
+      <pubDate>Tue, 25 Aug 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>AEMO has published secondary news coverage predicting a seven-fold increase in data center power usage over the next decade across Australia.
+
+Key Takeaways:
+- AEMO projects a seven-fold rise in data center power use over the next decade.
+- The report highlights the rapid escalation of computational load demands on the Australian power grid.
+
+Why It Matters: The projected long-term power demand scale shifted significantly in public forecasts, while the exact localized network buildout and regional allocation mechanisms remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMirgFBVV95cUxPLTlSSmhMUTNDNnRHbWowbXZuX2xuQnhqZHlyV09reGV5SjVMeHZPbnk1YlR1Q1J1MkZYYU8xTFRrMmNVYXZrNWhKdWVydHJUZUc0X01Ua1pfbDgyNGlibDVYaWdUVjE0QjFfOUdpYzNLLWtvcTl5SnJIWkxkNWlRQlU5eG11MTI1bkhlNnBlUjlfcUdjRHJEdkMwSlFGYXQzY001eVdVUkh2Nml0a2c?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[CFTC] CFTC Publishes Request for Comment on Listing of Compute Derivatives Contracts (91 FR 54259)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-08-21-cftc-compute-rfc-published</link>
       <guid isPermaLink="false">evt-2026-08-21-cftc-compute-rfc-published</guid>
@@ -1903,44 +1981,6 @@ Why It Matters: Opened the Section 206 proceeding governing generator co-locatio
 
 Status: Automated summary
 Source (Morgan Lewis [Secondary]): https://www.morganlewis.com/pubs/2025/12/ferc-directs-co-location-reforms-in-pjm
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[IURC] Indiana IURC Approves I&amp;M Large-Load Tariff Settlement (Cause No. 46097)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-02-19-iurc-46097-indiana-im-settlement</link>
-      <guid isPermaLink="false">evt-2025-02-19-iurc-46097-indiana-im-settlement</guid>
-      <pubDate>Wed, 19 Feb 2025 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On Feb 19, 2025, the Indiana Utility Regulatory Commission approved Indiana Michigan Power's large-load tariff settlement in Cause No. 46097 applying to loads of 70 MW individually or 150 MW aggregate, deferring cost allocation to later proceedings.
-
-Key Takeaways:
-- Sets 70 MW single-site and 150 MW aggregate thresholds in Indiana Michigan Power territory.
-- Defers cost allocation to later proceedings.
-
-Why It Matters: Establishes Indiana's large-load thresholds while deferring cost allocation to later proceedings.
-
-Status: Automated summary
-Source (Utility Dive [Secondary]): https://utilitydive.com/news/indiana-iurc-large-load-interconnection-data-center-aep-amazon-google/740452
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[GA PSC] Georgia PSC Approves Rule Authorizing Extended Terms for &gt;100 MW Data Centers (ex IRP Docket 55378)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-01-23-ga-psc-55378-large-load-rule</link>
-      <guid isPermaLink="false">evt-2025-01-23-ga-psc-55378-large-load-rule</guid>
-      <pubDate>Thu, 23 Jan 2025 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On Jan 23, 2025, the Georgia PSC unanimously approved a rule deriving from its April 2024 Interim IRP decision (Docket No. 55378), authorizing Georgia Power to bill new customers using more than 100 MW under non-standard terms—allowing longer contract lengths (extending from 5 years up to 15 years) and minimum billing requirements—with each qualifying contract submitted to the PSC for review.
-
-Key Takeaways:
-- Derives from the April 2024 Interim IRP decision (Docket No. 55378); applies to new Georgia Power customers exceeding 100 MW, recovering site-specific plus upstream generation, transmission, and distribution costs.
-- Authorizes (rather than mandates uniformly) contract lengths up to 15 years and minimum billing requirements, subject to PSC review of each contract.
-
-Why It Matters: Authorizes Georgia Power to negotiate up to 15-year contracts and minimum billing terms for new customers exceeding 100 MW, subject to PSC review.
-
-Status: Automated summary
-Source (Georgia PSC News Release (Jan 23, 2025)): https://psc.ga.gov/site/assets/files/8617/media_advisory_data_centers_rule_1-23-2025.pdf
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

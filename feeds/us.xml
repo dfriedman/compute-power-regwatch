@@ -5,8 +5,67 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US federal and state regulatory filings covering CFTC compute derivatives and FERC, NERC, ERCOT, PJM, SPP, and state PUC power rules.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 15 Dec 2026 21:05:13 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 02:04:58 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/us.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] Ontario Rate Proposal Could Cost Some Existing Data Centers Their Peak Hour Savings</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-17-other-ontario-rate-proposal-could-cost-som</link>
+      <guid isPermaLink="false">evt-2026-12-17-other-ontario-rate-proposal-could-cost-som</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Some Ontario data centers could lose financial incentives to cut electricity use during highest-demand hours under a proposed government rate for the industry. The potential change affects existing data center operational cost structures.
+
+Key Takeaways:
+- Ontario is considering a proposed rate for the data center industry.
+- The change could eliminate financial incentives for existing data centers to reduce electricity use during peak demand hours.
+
+Why It Matters: The regulatory rate structure for peak-demand participation shifted to potentially remove existing data center incentives, while the final terms and implementation timeline of the proposed rate remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153425-ontario-rate-proposal-could-cost-existing-data-centers-peak-hour-savings/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Georgia PSC orders large load customers to cover additional fuel costs</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-16-other-georgia-psc-orders-large-load-custom</link>
+      <guid isPermaLink="false">evt-2026-12-16-other-georgia-psc-orders-large-load-custom</guid>
+      <pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Georgia Public Service Commission stated that data centers must cover additional fuel costs to ensure costs are not shifted to existing customers. Tom Krause served as the public information officer for the Commission.
+
+Key Takeaways:
+- Georgia PSC public information officer Tom Krause stated the policy ensures data centers cover their own fuel costs.
+- The regulation aims to prevent data centers from shifting fuel costs to existing customers.
+
+Why It Matters: The cost-allocation parameters for data center fuel expenses shifted to require direct customer coverage, while the exact tariff implementation mechanisms and final rate schedules remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.utilitydive.com/news/georgia-psc-orders-large-load-customers-to-cover-additional-fuel-costs/886040/
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMisAFBVV95cUxPRWpxQkxBS0ZuaWdPbDhTdDF6YXNGZHF6YWJpU3FXSU53Y051dklES3dBazhlazRUekUwdjB6RkFTVGd2ZjNlaWdPYUwySkxQNHdNWDhULWJka3RvZzB1Y0ZzS19KMy1HVVJ4WnlISmR2WkM2Sl9oZk16TkJVbTBodXBrallpUmR6Vl85b2VYaWxUQnpxZ2ZLWEszMVRwSmlxMFBDb2hOc2dobGZ2N0F0Zw?oc=5; News (secondary): https://news.google.com/rss/articles/CBMihAFBVV95cUxPdHlYRFZleElyUjJsdzJ6SXRQWnd6U1VkbXhCU3hCa2JEaW5VOWtnSllsbVhYZEFUd2lFSnFLX0tDYjBQQ2FORXY4UmZnRlQ4Sjd1TDJVZUljMnp1LXRFV1lpUmtveVg1Q21nZlZ2bEF1cXp5eTg3RkNNQmpPdlFvVVNObmrSAYQBQVVfeXFMT1RjVWxBT2VEYlJBa0N5Q0pmNHYtenJESDgwaU9yWWVJRjU2MGlPOU80Nkd2X3BGRXF3NzdlUHNNMWlTR2htclVaX2NHdjNaeVFTU3hjUEM3V0JVM2tQczJfeU14bXA3eHRta1ZGMFFiUWxDd2FzbTdBRlNxZ1ZTdURXVVN1?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] BAAJA’s Federal Power Act Amendments: What Takes Effect Now and What Comes Next</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-16-other-baaja-s-federal-power-act-amendments</link>
+      <guid isPermaLink="false">evt-2026-12-16-other-baaja-s-federal-power-act-amendments</guid>
+      <pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On December 3, 2026, President Trump signed the Bipartisan American Affordability and Jobs Act of 2026 into law, enacting significant changes to Part II of the Federal Power Act. Division B, Title I and Title II include provisions shifting transmission siting, planning, and cost allocation toward FERC, strengthening beneficiary-pays principles, imposing new obligations on large loads, and reforming hydropower licensing.
+
+Key Takeaways:
+- President Trump signed the Bipartisan American Affordability and Jobs Act of 2026 on December 3, 2026.
+- FPA amendments shift transmission siting, planning, and cost allocation toward FERC while introducing new obligations for utilities and large loads.
+- Certain FPA provisions took effect immediately upon enactment, while others depend on upcoming FERC, DOE, and RTO/ISO actions.
+
+Why It Matters: The statutory framework governing transmission siting and FERC authority underwent immediate modification under the Act, while the practical application of many provisions remains subject to subsequent regulatory rulemakings.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.troutmanenergyreport.com/2026/12/baajas-federal-power-act-amendments-what-takes-effect-now-and-what-comes-next/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[Other] AESO Cuts Large Data Center Threshold to 20 MW</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-15-other-aeso-cuts-large-data-center-threshol</link>
