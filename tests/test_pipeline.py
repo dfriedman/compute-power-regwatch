@@ -2034,6 +2034,39 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         self.assertEqual(lint_good["causal_with_claim_id"], 1)
         self.assertEqual(lint_good["causal_in_hypothesis_block"], 1)
 
+        # 4. Heading causal lint ('anchors'), local file:/// ban, editorial fluff ban, and prose-number checker
+        from scripts.analyze_credit_tape import analyze_credit_tape
+        from scripts.check_report_numbers import check_report_numbers
+
+        packet = analyze_credit_tape(deals_doc)
+        # Verify fixed ex-Oracle Corporate/Unsecured share ($11,890M / $41,489M = 28.66%, NOT 52.76%!)
+        corp_bucket = packet["breakdowns"]["by_collateral_type"]["Corporate / Unsecured"]
+        self.assertAlmostEqual(corp_bucket["amount_ex_oracle_usd_m"], 11890.0, places=2)
+        self.assertAlmostEqual(corp_bucket["share_of_non_oracle_pct"], 28.66, places=2)
+
+        heading_bad_md = (
+            "> DRAFT — UNVERIFIED\n\n"
+            "### 1. Tenant Credit Quality Anchors Yield Dispersion\n\n"
+            "See [local](file:///C:/Users/dave/test.md) for a remarkable 52.76% ex-Oracle share.\n"
+        )
+        lint_hdg = lint_markdown_report(heading_bad_md, deals_doc, published=False)
+        self.assertFalse(lint_hdg["passed"])
+        kinds = {v["kind"] for v in lint_hdg["violations"]}
+        self.assertIn("UNCITED_CAUSAL_CLAIM", kinds)
+        self.assertIn("LOCAL_FILESYSTEM_LINK", kinds)
+        self.assertIn("EDITORIAL_FLUFF", kinds)
+
+        num_bad = check_report_numbers(heading_bad_md, packet, deals_doc)
+        self.assertFalse(num_bad["passed"])
+        self.assertTrue(any(v["token"] == "52.76%" for v in num_bad["violations"]))
+
+        num_good = check_report_numbers(
+            "Corporate / Unsecured debt ex-Oracle totals $11.89B (28.66% of the $41.489B ex-Oracle tape).",
+            packet,
+            deals_doc,
+        )
+        self.assertTrue(num_good["passed"], f"Expected accurate packet numbers to pass: {num_good}")
+
 
 if __name__ == "__main__":
     unittest.main()

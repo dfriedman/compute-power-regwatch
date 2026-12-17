@@ -29,6 +29,7 @@ if str(ROOT_DIR) not in sys.path:
 
 from scripts.analyze_credit_tape import analyze_credit_tape
 from scripts.audit_quotes import DEFAULT_CACHE_DIR, audit_credit_deals
+from scripts.check_report_numbers import check_report_numbers
 from scripts.diff_extractions import build_blind_template
 from scripts.lint_report import lint_markdown_report
 
@@ -196,6 +197,7 @@ def build_redteam_bundle(
     analysis_packet = analyze_credit_tape(deals_doc)
     blind_template = build_blind_template(deals_doc)
     lint_result = lint_markdown_report(report_text, deals_doc, published=False)
+    number_check = check_report_numbers(report_text, analysis_packet, deals_doc)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     sec_dir = out_dir / "05_full_sec_filings"
@@ -207,6 +209,7 @@ def build_redteam_bundle(
     (out_dir / "03_quote_audit_report.json").write_text(json.dumps(quote_report, indent=2) + "\n", encoding="utf-8")
     (out_dir / "04_blind_extraction_template.json").write_text(json.dumps(blind_template, indent=2) + "\n", encoding="utf-8")
     (out_dir / "07_report_lint_result.json").write_text(json.dumps(lint_result, indent=2) + "\n", encoding="utf-8")
+    (out_dir / "08_number_check_result.json").write_text(json.dumps(number_check, indent=2) + "\n", encoding="utf-8")
 
     # Package full saved SEC filings (individual + single concatenated file for easy upload)
     concat_parts: list[str] = []
@@ -267,7 +270,11 @@ def build_redteam_bundle(
     reg_extracts = _extract_regulatory_sources(cache_dir)
     (out_dir / "06_regulatory_primary_extracts.txt").write_text(reg_extracts, encoding="utf-8")
 
-    all_gates_ok = quote_report["all_passed"] and (lint_result["passed"] if strict_lint else True)
+    all_gates_ok = (
+        quote_report["all_passed"]
+        and (lint_result["passed"] if strict_lint else True)
+        and (number_check["passed"] if strict_lint else True)
+    )
     manifest = {
         "bundle_dir": str(out_dir),
         "quote_audit_passed": quote_report["all_passed"],
@@ -275,6 +282,8 @@ def build_redteam_bundle(
         "value_checks_passed": f"{quote_report['passed_value_checks']}/{quote_report['total_value_checks']}",
         "report_lint_passed": lint_result["passed"],
         "uncited_causal_count": lint_result["uncited_causal_count"],
+        "number_check_passed": number_check["passed"],
+        "unbacked_number_count": number_check["violation_count"],
         "sec_files_packaged": len(packaged_sec_files),
         "all_gates_passed": all_gates_ok,
     }

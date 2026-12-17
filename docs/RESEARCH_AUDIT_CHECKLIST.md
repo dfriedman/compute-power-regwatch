@@ -24,15 +24,16 @@ This document defines the **4-Stage Verification Harness** required for every an
    ```
 2. **Strict guards:** Never blend EUR and USD yields, never compute YTM when `issue_price` is `null`, never equate `it_mw` with `utility_mw` or `MVA`, never attribute corporate convertibles/revolvers/multi-region debt to single-site ERCOT, and never equate convertible coupons to straight-debt yields.
 
-### Stage 3 — Draft Generation + Mechanical Causal-Language & Claim-ID Linting
+### Stage 3 — Draft Generation + Mechanical Causal, Fluff, Local-Link & Prose-Number Linting
 1. Draft the report strictly from `analysis_packet.json` and audited quotes. Attach verifiable Claim IDs (`[Q:<deal_id>:<quote_key>]` or `[REG:<doc_id>:<ref>]`) to factual/causal statements grounded in primary text, and place all interpretive explanations inside explicit `<!-- HYPOTHESIS_START --> ... <!-- HYPOTHESIS_END -->` fences.
-2. Run the **mechanical causal linter** (zero reliance on model self-labeling):
+2. Run BOTH Stage 3 mechanical gates:
    ```bash
    python scripts/lint_report.py --report path/to/report.md --extract-hypotheses
+   python scripts/check_report_numbers.py --report path/to/report.md --packet .cache/filings/analysis_packet.json
    ```
-   - Flags every sentence containing causal/explanatory cues (`because`, `driven by`, `which is why`, `therefore`, `explains`, `proves`, `reflects`, etc.) that lacks a verified Claim ID and is outside a fenced Hypothesis block.
-   - Rejects any dangling/fabricated `[Q:...]` Claim ID, missing `DRAFT` banner, premature author byline (`By Dave Friedman`), or unbacked self-certification badge (`Primary-Source Verified`).
-   - **Gate:** Must exit `0` (`0` uncited causal claims, `0` dangling claims).
+   - `lint_report.py` scans **headings and prose** for causal/framing verbs (`because`, `anchors`, `drives`, `explains`, `creates`, `proves`, `reflects`, etc.) lacking a valid Claim ID outside a fenced Hypothesis block, bans local `file:///` paths, flags breathless AI-fluff adjectives, and blocks premature bylines / self-certification badges.
+   - `check_report_numbers.py` verifies every dollar/euro figure, percentage, bps figure, and multiple in the report appears in `analysis_packet.json`, `data/credit_deals.json`, or the verified primary regulatory constants registry (catching base-mixing math bugs mechanically).
+   - **Gate:** Both scripts must exit `0`.
 
 ### Stage 4 — Blind Dual-Extraction, Full-Source Red-Team & Author Sign-Off
 1. Package a complete **Full-Source Red-Team Bundle** (so the second model sees ALL full saved SEC filings and primary regulatory extracts—never just cherry-picked quotes):

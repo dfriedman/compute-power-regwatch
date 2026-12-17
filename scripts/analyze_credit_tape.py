@@ -147,19 +147,24 @@ def analyze_credit_tape(deals_doc: dict[str, Any]) -> dict[str, Any]:
     date_min = min(d["date"] for d in deals)
     date_max = max(d["date"] for d in deals)
 
-    # 2. Groupings strictly from structured fields
+    # 2. Groupings strictly from structured fields (with true ex-Oracle numerators!)
     def group_sum(key: str) -> dict[str, dict[str, Any]]:
-        buckets: dict[str, dict[str, Any]] = defaultdict(lambda: {"count": 0, "amount_usd_m": 0.0, "deal_ids": []})
+        buckets: dict[str, dict[str, Any]] = defaultdict(
+            lambda: {"count": 0, "amount_usd_m": 0.0, "amount_ex_oracle_usd_m": 0.0, "deal_ids": []}
+        )
         for d in deals:
             val = d.get(key)
             label = str(val) if val is not None else "undisclosed_or_none"
+            amt = float(d["amountUsdM"])
             buckets[label]["count"] += 1
-            buckets[label]["amount_usd_m"] = round(buckets[label]["amount_usd_m"] + float(d["amountUsdM"]), 2)
+            buckets[label]["amount_usd_m"] = round(buckets[label]["amount_usd_m"] + amt, 2)
+            if d["ticker"] != "ORCL":
+                buckets[label]["amount_ex_oracle_usd_m"] = round(buckets[label]["amount_ex_oracle_usd_m"] + amt, 2)
             buckets[label]["deal_ids"].append(d["id"])
         for b in buckets.values():
             b["share_of_total_pct"] = round((b["amount_usd_m"] / total_usd_m) * 100.0, 2) if total_usd_m else 0.0
             b["share_of_non_oracle_pct"] = (
-                round((b["amount_usd_m"] / non_oracle_usd_m) * 100.0, 2) if non_oracle_usd_m else 0.0
+                round((b["amount_ex_oracle_usd_m"] / non_oracle_usd_m) * 100.0, 2) if non_oracle_usd_m else 0.0
             )
         return dict(sorted(buckets.items(), key=lambda kv: (-kv[1]["amount_usd_m"], kv[0])))
 
@@ -188,6 +193,9 @@ def analyze_credit_tape(deals_doc: dict[str, Any]) -> dict[str, Any]:
 
     corporate_no_site_deals = [d for d in deals if d.get("grid_region") is None]
     corporate_no_site_m = round(sum(float(d["amountUsdM"]) for d in corporate_no_site_deals), 2)
+    corporate_no_site_ex_oracle_m = round(
+        sum(float(d["amountUsdM"]) for d in corporate_no_site_deals if d["ticker"] != "ORCL"), 2
+    )
 
     # Sanity conservation check
     geo_sum = round(strict_ercot_m + multi_region_m + other_single_site_m + corporate_no_site_m, 2)
@@ -273,12 +281,27 @@ def analyze_credit_tape(deals_doc: dict[str, Any]) -> dict[str, Any]:
     if len(computed_usd_ytms) >= 2:
         lo_row = computed_usd_ytms[0]
         hi_row = computed_usd_ytms[-1]
+        by_ytm_id = {r["deal_id"]: r["ytm_exact_pct"] for r in computed_usd_ytms}
+        pairwise: dict[str, float] = {}
+        if "deal-2026-06-10-hut-beacon-point-4250m" in by_ytm_id and "deal-2026-07-28-glxy-helios-ii-3507m" in by_ytm_id:
+            pairwise["hut_vs_galaxy_bps"] = round(
+                (by_ytm_id["deal-2026-07-28-glxy-helios-ii-3507m"] - by_ytm_id["deal-2026-06-10-hut-beacon-point-4250m"]) * 100.0, 1
+            )
+        if "deal-2026-06-10-hut-beacon-point-4250m" in by_ytm_id and "deal-2026-12-14-apld-computeco4-notes" in by_ytm_id:
+            pairwise["hut_vs_apld_bps"] = round(
+                (by_ytm_id["deal-2026-12-14-apld-computeco4-notes"] - by_ytm_id["deal-2026-06-10-hut-beacon-point-4250m"]) * 100.0, 1
+            )
+        if "deal-2026-12-14-apld-computeco4-notes" in by_ytm_id and "deal-2026-07-28-glxy-helios-ii-3507m" in by_ytm_id:
+            pairwise["apld_vs_galaxy_bps"] = round(
+                (by_ytm_id["deal-2026-07-28-glxy-helios-ii-3507m"] - by_ytm_id["deal-2026-12-14-apld-computeco4-notes"]) * 100.0, 1
+            )
         usd_yield_span = {
             "lowest_deal_id": lo_row["deal_id"],
             "lowest_ytm_pct": lo_row["ytm_pct"],
             "highest_deal_id": hi_row["deal_id"],
             "highest_ytm_pct": hi_row["ytm_pct"],
             "span_bps": round((hi_row["ytm_exact_pct"] - lo_row["ytm_exact_pct"]) * 100.0, 1),
+            "pairwise_bps": pairwise,
             "note": "Strictly USD fixed-rate project notes with disclosed issue prices (excludes EUR corporate notes and IREN 5.96% notes whose issue price is not disclosed).",
         }
 
@@ -330,6 +353,7 @@ def analyze_credit_tape(deals_doc: dict[str, Any]) -> dict[str, Any]:
             "ddtl_45_id": cw45["id"],
             "ddtl_55_amount_usd_m": cw55["amountUsdM"],
             "ddtl_45_amount_usd_m": cw45["amountUsdM"],
+            "size_increase_pct": round(((float(cw45["amountUsdM"]) - float(cw55["amountUsdM"])) / float(cw55["amountUsdM"])) * 100.0, 2),
             "ddtl_55_spread_bps": cw55["spread_bps_initial"],
             "ddtl_45_spread_bps": cw45["spread_bps_initial"],
             "spread_delta_bps": spread_delta,
@@ -344,6 +368,16 @@ def analyze_credit_tape(deals_doc: dict[str, Any]) -> dict[str, Any]:
             "dscr_direction_for_lenders": "weaker_for_lenders_looser_for_borrower",
             "hypothetical_annual_interest_diff_usd_m": hypo_annual_diff,
             "note": "Hypothetical annual interest difference applying 250 bps to the $4,347M DDTL 4.5 notional; not realized savings (spread compression occurred despite weaker lender covenants/guarantee and different SOFR benchmark).",
+        }
+
+    apld = by_id.get("deal-2026-12-14-apld-computeco4-notes")
+    apld_escrow_metrics = None
+    if apld:
+        apld_escrow_metrics = {
+            "deal_id": apld["id"],
+            "gross_principal_usd_m": apld["amountUsdM"],
+            "escrow_usd_m": 989.0,
+            "escrow_share_of_gross_pct": round((989.0 / float(apld["amountUsdM"])) * 100.0, 2),
         }
 
     # 7. Convertible Notes Summary (explicitly separated from straight-debt yields)
@@ -436,17 +470,23 @@ def analyze_credit_tape(deals_doc: dict[str, Any]) -> dict[str, Any]:
             "multi_region_with_partial_ercot": {
                 "count": len(multi_region_deals),
                 "amount_usd_m": multi_region_m,
+                "share_of_total_pct": round((multi_region_m / total_usd_m) * 100.0, 2),
                 "share_of_non_oracle_pct": round((multi_region_m / non_oracle_usd_m) * 100.0, 2),
                 "deal_ids": [d["id"] for d in multi_region_deals],
             },
             "other_single_site": {
                 "count": len(other_single_site_deals),
                 "amount_usd_m": other_single_site_m,
+                "share_of_total_pct": round((other_single_site_m / total_usd_m) * 100.0, 2),
+                "share_of_non_oracle_pct": round((other_single_site_m / non_oracle_usd_m) * 100.0, 2),
                 "deal_ids": [d["id"] for d in other_single_site_deals],
             },
             "corporate_or_site_undisclosed": {
                 "count": len(corporate_no_site_deals),
                 "amount_usd_m": corporate_no_site_m,
+                "amount_ex_oracle_usd_m": corporate_no_site_ex_oracle_m,
+                "share_of_total_pct": round((corporate_no_site_m / total_usd_m) * 100.0, 2),
+                "share_of_non_oracle_pct": round((corporate_no_site_ex_oracle_m / non_oracle_usd_m) * 100.0, 2),
                 "deal_ids": [d["id"] for d in corporate_no_site_deals],
             },
         },
@@ -456,6 +496,7 @@ def analyze_credit_tape(deals_doc: dict[str, Any]) -> dict[str, Any]:
         "undisclosed_issue_price_fixed_tranches": undisclosed_price_fixed_tranches,
         "floating_spread_ladder": floating_ladder,
         "coreweave_ddtl_comparison": coreweave_comparison,
+        "apld_escrow_metrics": apld_escrow_metrics,
         "convertibles": {
             "count": len(convertibles),
             "total_usd_m": convertibles_total_m,

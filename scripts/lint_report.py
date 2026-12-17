@@ -37,11 +37,21 @@ DATA_DIR = ROOT_DIR / "data"
 CAUSAL_CUES: tuple[str, ...] = (
     r"\bbecause\b",
     r"\bdriven by\b",
+    r"\bdrives\b",
+    r"\bdriving\b",
+    r"\banchors\b",
+    r"\banchoring\b",
     r"\bwhich is why\b",
     r"\btherefore\b",
     r"\bas a result\b",
     r"\bexplains\b",
+    r"\bexplain\b",
     r"\bexplaining\b",
+    r"\bcreates\b",
+    r"\bcreating\b",
+    r"\bsets\b",
+    r"\bdetermines\b",
+    r"\bdismantles\b",
     r"\bcaused by\b",
     r"\bcauses\b",
     r"\battributed to\b",
@@ -51,6 +61,7 @@ CAUSAL_CUES: tuple[str, ...] = (
     r"\bdemonstrates that\b",
     r"\bshows that\b",
     r"\bconfirms that\b",
+    r"\breveals that\b",
     r"\bmeans that\b",
     r"\bimplies that\b",
     r"\bindicates that\b",
@@ -59,6 +70,13 @@ CAUSAL_CUES: tuple[str, ...] = (
     r"\bforces\b",
     r"\breflects\b",
 )
+
+AI_FLUFF_RE = re.compile(
+    r"\b(remarkable|sobering|dismantles|jaw-dropping|landmark|crucially|enormously|starkest|standout anomaly)\b",
+    re.IGNORECASE,
+)
+
+LOCAL_LINK_RE = re.compile(r"file:///|[A-Za-z]:\\Users\\", re.IGNORECASE)
 
 CAUSAL_RE = re.compile("|".join(CAUSAL_CUES), re.IGNORECASE)
 CLAIM_ID_RE = re.compile(r"\[(Q|REG):([a-zA-Z0-9._-]+):([a-zA-Z0-9._-]+)\]")
@@ -128,7 +146,29 @@ def lint_markdown_report(
                 line_no = markdown_text[: m.start()].count("\n") + 1
                 violations.append({"line": line_no, "kind": "SELF_CERT_OR_BYLINE", "detail": msg})
 
-    # 2. Line-by-line scan respecting code fences, tables, headings, and HYPOTHESIS_START/END fences
+    # 1b. Ban local filesystem links (file:/// or C:\Users\...) in any report
+    for m in LOCAL_LINK_RE.finditer(markdown_text):
+        line_no = markdown_text[: m.start()].count("\n") + 1
+        violations.append(
+            {
+                "line": line_no,
+                "kind": "LOCAL_FILESYSTEM_LINK",
+                "detail": f"Local machine path/link ('{m.group(0)}') must be removed before sharing or publishing.",
+            }
+        )
+
+    # 1c. Flag breathless AI-ism fluff words
+    for m in AI_FLUFF_RE.finditer(markdown_text):
+        line_no = markdown_text[: m.start()].count("\n") + 1
+        violations.append(
+            {
+                "line": line_no,
+                "kind": "EDITORIAL_FLUFF",
+                "detail": f"Avoid breathless/AI-ish phrasing ('{m.group(0)}'); use plain institutional prose.",
+            }
+        )
+
+    # 2. Line-by-line scan respecting code fences, tables, and HYPOTHESIS_START/END fences (HEADINGS ARE NOW LINTED!)
     in_code_block = False
     in_hypothesis_block = False
     lines = markdown_text.splitlines()
@@ -140,13 +180,13 @@ def lint_markdown_report(
             continue
         if in_code_block:
             continue
-        if "<!-- HYPOTHESIS_START -->" in stripped:
+        if stripped == "<!-- HYPOTHESIS_START -->":
             in_hypothesis_block = True
             continue
-        if "<!-- HYPOTHESIS_END -->" in stripped:
+        if stripped == "<!-- HYPOTHESIS_END -->":
             in_hypothesis_block = False
             continue
-        if not stripped or stripped.startswith("#") or stripped.startswith("|") or stripped.startswith("---"):
+        if not stripped or stripped.startswith("|") or stripped.startswith("---"):
             continue
         if stripped.startswith("> [!"):
             continue
@@ -181,8 +221,8 @@ def lint_markdown_report(
                     valid_ids_on_line.append(full_tag)
                     valid_claim_count += 1
 
-        # Strip leading blockquote/list markers for sentence splitting
-        prose = re.sub(r"^(?:>\s*)*(?:[-*+]|\d+\.)\s+", "", stripped)
+        # Strip leading heading/blockquote/list markers for sentence splitting
+        prose = re.sub(r"^(?:#+\s+|(?:>\s*)*(?:[-*+]|\d+\.)\s+)", "", stripped)
         for sent in _split_sentences(prose):
             cues = [m.group(0) for m in CAUSAL_RE.finditer(sent)]
             if not cues:
