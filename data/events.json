@@ -46,6 +46,50 @@
       ]
     },
     {
+      "id": "evt-2026-12-17-other-nerc-moves-to-bring-large-data-cente",
+      "docketId": "nerc-rd26-7-computational-loads",
+      "title": "NERC Moves To Bring Large Data Center Loads Within Mandatory Reliability Framework - Legal 500",
+      "publishedDate": "2026-12-17",
+      "updatedAt": "2026-12-18",
+      "firstSeen": "2026-12-18T01:12:53Z",
+      "ingestedAt": "2026-12-18T01:12:53Z",
+      "status": "active",
+      "region": "US",
+      "agency": "Other",
+      "jurisdiction": "US State / NERC",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "high",
+      "summary": "Legal 500 published news coverage regarding NERC moving to bring large data center loads within its mandatory reliability framework.",
+      "keyTakeaways": [
+        "NERC is taking steps to incorporate large data center loads into the mandatory reliability framework.",
+        "The news coverage highlights regulatory developments concerning data center energy infrastructure."
+      ],
+      "whyItMatters": "The regulatory framework for integrating large data center loads expanded under NERC oversight, while the specific compliance enforcement mechanisms remain unresolved.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxOZnpVWUYzcDFjaTlCWk5wX2NRV04zVm5Wd0RIZjdBeXd1bVAxbnE1a3luZWlEMW9CajVON1FJbTB4Tno3OFpuVk0wc21FZkk3cXdEUUlmTDJ6WWJKQ1RpWndpSkRvcmlBMXl3OEtjMG1vNnFGVmlZRlpJQjBlVWE5LU5pS2h1d2hTUnl4MTY1OVpFYWZEQUw0Y1lBc2lXcVB5N19sUy1iRjJsQ2J2a1FLMHgzTzVhRWlRNDRJNkZTUUpfOWpfbm52RmlsQmdNZjZxbXQ4SURvdk5xcnNsQjBQM0lJN2tkcHNMV2d6NklyN3Y?oc=5",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxOZnpVWUYzcDFjaTlCWk5wX2NRV04zVm5Wd0RIZjdBeXd1bVAxbnE1a3luZWlEMW9CajVON1FJbTB4Tno3OFpuVk0wc21FZkk3cXdEUUlmTDJ6WWJKQ1RpWndpSkRvcmlBMXl3OEtjMG1vNnFGVmlZRlpJQjBlVWE5LU5pS2h1d2hTUnl4MTY1OVpFYWZEQUw0Y1lBc2lXcVB5N19sUy1iRjJsQ2J2a1FLMHgzTzVhRWlRNDRJNkZTUUpfOWpfbm52RmlsQmdNZjZxbXQ4SURvdk5xcnNsQjBQM0lJN2tkcHNMV2d6NklyN3Y?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "nerc",
+        "data-center",
+        "reliability-framework",
+        "power-grid"
+      ]
+    },
+    {
       "id": "evt-2026-12-17-other-lpsc-approves-entergy-s-16-billion-d",
       "docketId": "la-lpsc-u37425-entergy-meta-richland",
       "title": "LPSC approves Entergy\u2019s 16-billion dollar plan to supply power to Meta data center in Richland Parish - louisianaradionetwork.com",
@@ -100,7 +144,7 @@
       "docketId": "ercot-llwg-pgrr145-batch-zero",
       "title": "Hut 8 confirms Beacon Point\u2019s base load designation under ERCOT\u2019s Batch Zero process - Crypto Briefing",
       "publishedDate": "2026-12-17",
-      "updatedAt": "2026-12-17",
+      "updatedAt": "2026-12-18",
       "firstSeen": "2026-12-17T17:38:43Z",
       "ingestedAt": "2026-12-17T17:38:43Z",
       "status": "active",
@@ -124,6 +168,11 @@
       "sources": [
         {
           "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBzcVFWb2x4RXh0bmQ1WURHY3VPRXpWRFE2cDFLOE1pNVNmVnBrbXpKZEN0VXM2UzFPMUFheVowYUhFTl92a21naTlkMlYtZE9zMkFITy1OdTJBWDZmUi05bUdaNW54cVlXQUJLZlJTYw?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMiwAJBVV95cUxOZFZZSDJ6dUMtMTFTa21nbjdwdkFtSWlTZDJiWnRuZTlZMmRFaGFBem5PUDNocjRlNGM1UFo4YU01c1NBam9feEtDU3RCY1o4TzkyU2FJZ3RCbnEwYkI0Ny13dG5DWEpqOWloTGZlclJpZjN6ekR5WDNWYk5ScnIxYjlHaDlaRUgxV0JpNTN1b1NONU5IY3FNTS16aWR0amlvZkgzZzYwZ3VjVlV1SkQzZVdEVUhrS1FxalRYcThZMmRzdW9NVW1JQUVKUzR2VTVzMXpXYW94aXdVV2tmSzJCMUhuSW8tcjdUQXBzMlFfYzRGVTI2ZTllT09IQTl1X1lSdDdNNEJJQTR6QnVWaVdZcjdNZ0NSUEZtMmlweWpGZkg3Z2RDR3I4ME5uakV5NTZydWFFMFVETWF1MEtJYTIxdtIBxgJBVV95cUxOWU9oWFRrU1JuSDdQSVNiUUZtRmg5M3ZJM29JX0t3cHpMdW1uODU3NWlOM0ZrZ1d1ZGQ3c214dE5IQVJLeV8tZUkwazJZcUFhZC15Zk9CcVlnUmlxMlBRR3Zlem5LZXF4NEx4TVJna1ZiNUZQZEJmbGpqT3FsempYckdxOWpWZWtpU2FUcFZqNUJteUoyQ19QMzNyUmdpMjNwQWdGZEE4R1ZYMlRLa2tpVmJGQVFyN3NSTjVCZFgyc0lkOEI1NXNDVnEtcTNlbEZsVXBwTXg5bEhrS0lUZXFEWkd1SXFyUURlNHRLTzJsdmVscm1LX0hPSl9BS2FJandoR0w1dEF6T2RkWnN2OUhIQ3gxeTFNWk56Mnp4akxuLWx4UUVFVklsNnFLQnhIeU1QeDR2MzIzT0VDOUlfaFBlREI2UnZ0dw?oc=5",
           "label": "News (secondary)",
           "documentId": ""
         }
@@ -4180,7 +4229,7 @@
       "docketId": "wi-pscw-6630-te-113-we-energies-vlc",
       "title": "Wisconsin PSC Overhauls We Energies Very Large Customer Tariff (6630-TE-113): 100 MW Threshold, 15-Year Term & 100% Cost Responsibility",
       "publishedDate": "2026-04-24",
-      "updatedAt": "2026-12-17",
+      "updatedAt": "2026-12-18",
       "firstSeen": "2026-12-14T12:45:00Z",
       "ingestedAt": "2026-12-14T12:45:00Z",
       "status": "active",
@@ -4223,6 +4272,11 @@
         },
         {
           "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOdjU3eUc5RmRJT3Y2WkRvM0JvdnJrNWR0Y1JTQS1sNndFaEhxdjlZWmtkQndzbGdIdS11aWtibm1aNDBweHM0ejgxaTNBU3dPZ3I5cDBUc0dDZmxIX1E5dmJyUmJrS1Y2aU1kd2tBSkQ4VEpfd1Bkc2FsNFBwN29IOGthem9MS2dJTmRGQW1RTQ?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPQ25tcTlVeW1SMkVRM3ljem5yN1ZwelNuOXVmajdmNWdzenRSd0hqUzNyeVpLZGVodjl2ZFNGRnNRWWRETWpWYmhUM1VzNGk4ZXRVa2JjNzU4anRLOUxhaDd2bUF4MmpmN1JtX1RzeWF5eVR5WDctM1p2cFVmMGMxYlJieFVoUjVHRlhzNU93d2tHUlBUaFdmaHpRSV90WTZxU283OHQ2SHRaOUE?oc=5",
           "label": "News (secondary)",
           "documentId": ""
         }

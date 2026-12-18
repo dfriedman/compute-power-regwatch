@@ -2,6 +2,12 @@
   "schemaVersion": "2.0",
   "rejected": [
     {
+      "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNdEtBcW1RQnR0eDdTekZsNHV0YkYzRWxyYmhlX1FabHdLZTVrS2w3UnBMRXI1YUlySEM5NzZmZkJrSlhrQ2xGTzdoSzBMdWxKanJXLVoycjJIUGxNS241RVBzMFV2XzZlbktoMFpMejJfY1NNS1FvUmpyTDlrOG5LSDB1ZTJIc0lpTjJpcEx2VDh2YjNiU2c?oc=5",
+      "title": "Calif. Lawmakers Pass Data Center, Transmission Bills - RTO Insider",
+      "reason": "Malformed AI output: Invalid JSON from LLM: Expecting ':' delimiter: line 10 column 8 (char 372)",
+      "timestamp": "2026-12-18T01:12:53Z"
+    },
+    {
       "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNZTQzMkx1cmRuak1VRXBqc241M3RzeXpCck4xQkdFbUJ3YUJMOTB3NVR3N2dyVzBhaExwNUdhM1V2QkRSS0x0QndZaTA0UDUwckhaSjJPRmlhcTJoNlhTdkxoZE9fT1dGdzZtM0xCTGlucmptMXo0NlBNRFdjZW44Ym5nT1NUck9RMUFvU1p0Uml3aVRTV2VjUEFJVGJyZlc1WElnbGtsSC1GVkJzSTVsMW9ya1Q5cDFq?oc=5",
       "title": "Texas' power use could triple by 2032 due to data centers, ERCOT audit finds - Texas Public Radio | TPR",
       "reason": "Malformed AI output: Invalid JSON from LLM: Expecting ':' delimiter: line 10 column 8 (char 354)",

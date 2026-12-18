@@ -5,8 +5,27 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/nerc-rd26-7-computational-loads</link>
     <description>NERC Large Computational Loads Registration &amp; CLO Reliability Standards (RD26-7 / RD27-3)</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 17 Dec 2026 17:42:43 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 18 Dec 2026 01:15:38 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/nerc-rd26-7-computational-loads.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] NERC Moves To Bring Large Data Center Loads Within Mandatory Reliability Framework - Legal 500</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-17-other-nerc-moves-to-bring-large-data-cente</link>
+      <guid isPermaLink="false">evt-2026-12-17-other-nerc-moves-to-bring-large-data-cente</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Legal 500 published news coverage regarding NERC moving to bring large data center loads within its mandatory reliability framework.
+
+Key Takeaways:
+- NERC is taking steps to incorporate large data center loads into the mandatory reliability framework.
+- The news coverage highlights regulatory developments concerning data center energy infrastructure.
+
+Why It Matters: The regulatory framework for integrating large data center loads expanded under NERC oversight, while the specific compliance enforcement mechanisms remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMi8AFBVV95cUxOZnpVWUYzcDFjaTlCWk5wX2NRV04zVm5Wd0RIZjdBeXd1bVAxbnE1a3luZWlEMW9CajVON1FJbTB4Tno3OFpuVk0wc21FZkk3cXdEUUlmTDJ6WWJKQ1RpWndpSkRvcmlBMXl3OEtjMG1vNnFGVmlZRlpJQjBlVWE5LU5pS2h1d2hTUnl4MTY1OVpFYWZEQUw0Y1lBc2lXcVB5N19sUy1iRjJsQ2J2a1FLMHgzTzVhRWlRNDRJNkZTUUpfOWpfbm52RmlsQmdNZjZxbXQ4SURvdk5xcnNsQjBQM0lJN2tkcHNMV2d6NklyN3Y?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[NERC] NERC Files Proposed Computational Load Reliability Standards at FERC (RD27-3); Comments Due Dec 17</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-17-nerc-rd27-3-clo-standards</link>

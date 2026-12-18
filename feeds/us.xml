@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US federal and state regulatory filings covering CFTC compute derivatives and FERC, NERC, ERCOT, PJM, SPP, and state PUC power rules.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 17 Dec 2026 17:42:43 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 18 Dec 2026 01:15:38 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/us.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[Other] Ontario Rate Proposal Could Cost Some Existing Data Centers Their Peak Hour Savings</title>
@@ -23,6 +23,25 @@ Why It Matters: The regulatory rate structure for peak-demand participation shif
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153425-ontario-rate-proposal-could-cost-existing-data-centers-peak-hour-savings/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] NERC Moves To Bring Large Data Center Loads Within Mandatory Reliability Framework - Legal 500</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-17-other-nerc-moves-to-bring-large-data-cente</link>
+      <guid isPermaLink="false">evt-2026-12-17-other-nerc-moves-to-bring-large-data-cente</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Legal 500 published news coverage regarding NERC moving to bring large data center loads within its mandatory reliability framework.
+
+Key Takeaways:
+- NERC is taking steps to incorporate large data center loads into the mandatory reliability framework.
+- The news coverage highlights regulatory developments concerning data center energy infrastructure.
+
+Why It Matters: The regulatory framework for integrating large data center loads expanded under NERC oversight, while the specific compliance enforcement mechanisms remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMi8AFBVV95cUxOZnpVWUYzcDFjaTlCWk5wX2NRV04zVm5Wd0RIZjdBeXd1bVAxbnE1a3luZWlEMW9CajVON1FJbTB4Tno3OFpuVk0wc21FZkk3cXdEUUlmTDJ6WWJKQ1RpWndpSkRvcmlBMXl3OEtjMG1vNnFGVmlZRlpJQjBlVWE5LU5pS2h1d2hTUnl4MTY1OVpFYWZEQUw0Y1lBc2lXcVB5N19sUy1iRjJsQ2J2a1FLMHgzTzVhRWlRNDRJNkZTUUpfOWpfbm52RmlsQmdNZjZxbXQ4SURvdk5xcnNsQjBQM0lJN2tkcHNMV2d6NklyN3Y?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -62,6 +81,7 @@ Why It Matters: The regulatory designation status for Beacon Point under ERCOT's
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMib0FVX3lxTFBzcVFWb2x4RXh0bmQ1WURHY3VPRXpWRFE2cDFLOE1pNVNmVnBrbXpKZEN0VXM2UzFPMUFheVowYUhFTl92a21naTlkMlYtZE9zMkFITy1OdTJBWDZmUi05bUdaNW54cVlXQUJLZlJTYw?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMiwAJBVV95cUxOZFZZSDJ6dUMtMTFTa21nbjdwdkFtSWlTZDJiWnRuZTlZMmRFaGFBem5PUDNocjRlNGM1UFo4YU01c1NBam9feEtDU3RCY1o4TzkyU2FJZ3RCbnEwYkI0Ny13dG5DWEpqOWloTGZlclJpZjN6ekR5WDNWYk5ScnIxYjlHaDlaRUgxV0JpNTN1b1NONU5IY3FNTS16aWR0amlvZkgzZzYwZ3VjVlV1SkQzZVdEVUhrS1FxalRYcThZMmRzdW9NVW1JQUVKUzR2VTVzMXpXYW94aXdVV2tmSzJCMUhuSW8tcjdUQXBzMlFfYzRGVTI2ZTllT09IQTl1X1lSdDdNNEJJQTR6QnVWaVdZcjdNZ0NSUEZtMmlweWpGZkg3Z2RDR3I4ME5uakV5NTZydWFFMFVETWF1MEtJYTIxdtIBxgJBVV95cUxOWU9oWFRrU1JuSDdQSVNiUUZtRmg5M3ZJM29JX0t3cHpMdW1uODU3NWlOM0ZrZ1d1ZGQ3c214dE5IQVJLeV8tZUkwazJZcUFhZC15Zk9CcVlnUmlxMlBRR3Zlem5LZXF4NEx4TVJna1ZiNUZQZEJmbGpqT3FsempYckdxOWpWZWtpU2FUcFZqNUJteUoyQ19QMzNyUmdpMjNwQWdGZEE4R1ZYMlRLa2tpVmJGQVFyN3NSTjVCZFgyc0lkOEI1NXNDVnEtcTNlbEZsVXBwTXg5bEhrS0lUZXFEWkd1SXFyUURlNHRLTzJsdmVscm1LX0hPSl9BS2FJandoR0w1dEF6T2RkWnN2OUhIQ3gxeTFNWk56Mnp4akxuLWx4UUVFVklsNnFLQnhIeU1QeDR2MzIzT0VDOUlfaFBlREI2UnZ0dw?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1111,7 +1131,7 @@ Why It Matters: Eliminates the proposed 25% generation-cost discount (75% -&gt; 
 
 Status: Automated summary
 Source (Wisconsin PSC Press Release (Apr 24, 2026)): https://psc.wi.gov/Documents/PressReleases/04.24.2026PressRelease.PDF
-Also reported by: PSCW CMS Docket Detail — 6630-TE-113: https://apps.psc.wi.gov/APPS/dockets/content/detail.aspx?id=6630&amp;case=TE&amp;num=113; News (secondary): https://news.google.com/rss/articles/CBMijwFBVV95cUxOdjU3eUc5RmRJT3Y2WkRvM0JvdnJrNWR0Y1JTQS1sNndFaEhxdjlZWmtkQndzbGdIdS11aWtibm1aNDBweHM0ejgxaTNBU3dPZ3I5cDBUc0dDZmxIX1E5dmJyUmJrS1Y2aU1kd2tBSkQ4VEpfd1Bkc2FsNFBwN29IOGthem9MS2dJTmRGQW1RTQ?oc=5
+Also reported by: PSCW CMS Docket Detail — 6630-TE-113: https://apps.psc.wi.gov/APPS/dockets/content/detail.aspx?id=6630&amp;case=TE&amp;num=113; News (secondary): https://news.google.com/rss/articles/CBMijwFBVV95cUxOdjU3eUc5RmRJT3Y2WkRvM0JvdnJrNWR0Y1JTQS1sNndFaEhxdjlZWmtkQndzbGdIdS11aWtibm1aNDBweHM0ejgxaTNBU3dPZ3I5cDBUc0dDZmxIX1E5dmJyUmJrS1Y2aU1kd2tBSkQ4VEpfd1Bkc2FsNFBwN29IOGthem9MS2dJTmRGQW1RTQ?oc=5; News (secondary): https://news.google.com/rss/articles/CBMiqwFBVV95cUxPQ25tcTlVeW1SMkVRM3ljem5yN1ZwelNuOXVmajdmNWdzenRSd0hqUzNyeVpLZGVodjl2ZFNGRnNRWWRETWpWYmhUM1VzNGk4ZXRVa2JjNzU4anRLOUxhaDd2bUF4MmpmN1JtX1RzeWF5eVR5WDctM1p2cFVmMGMxYlJieFVoUjVHRlhzNU93d2tHUlBUaFdmaHpRSV90WTZxU283OHQ2SHRaOUE?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
