@@ -69,6 +69,10 @@ CAUSAL_CUES: tuple[str, ...] = (
     r"\bleads to\b",
     r"\bforces\b",
     r"\breflects\b",
+    r"\bpaused\b",
+    r"\bpitched\b",
+    r"\bkeeps\b.*\baligned\b",
+    r"\bmandatory conditions?\b",
 )
 
 AI_FLUFF_RE = re.compile(

@@ -4,9 +4,9 @@ Large language models can read dozens of SEC filings and utility tariffs in minu
 
 Asking a model to "be careful," "cite your sources," or "double-check your numbers" does not fix this. A model checking its own prose suffers from the same blind spots that produced the draft.
 
-To make AI-assisted research usable on [Compute & Power RegWatch](https://dfriedman.github.io/compute-power-regwatch/)—an open tracker of power-grid regulation, compute derivatives, and AI infrastructure credit filings—we built a **4-Stage Verification Harness**: `2,276` lines of zero-dependency Python (`scripts/`) paired with an adversarial cross-model workflow. Its core rule is simple: **no model grades its own homework.** Deterministic code verifies quotes, values, math, prose numbers, and causal framing; a second independent model reads the full raw primary documents blind to catch omissions; and the human author owns the thesis, framing, and final sign-off.
+To make AI-assisted research usable on [Compute & Power RegWatch](https://dfriedman.github.io/compute-power-regwatch/)—an open tracker of power-grid regulation, compute derivatives, and AI infrastructure credit filings—we built a **4-Stage Verification Harness (v2.1, including an automated Stage 3.5 Cold-Start Red-Team)**: `2,280` lines of zero-dependency Python (`scripts/`) paired with an adversarial cross-model workflow. Its core rule is simple: **no model grades its own homework.** Deterministic code verifies quotes, values, math, prose numbers, tariff scale eligibility, and causal/attribution framing; an isolated cold-start subagent attacks the draft before external review; a second independent model reads the full raw primary documents blind to catch omissions; and the human author owns the thesis, framing, and final sign-off.
 
-This report explains what broke in our first unverified draft, how each stage of the harness works, what happened when we tested it live across 17 SEC filings (\$51.49B of 2026 AI infrastructure financings), and what automation still cannot do.
+This report explains what broke in our first unverified draft, how each stage of the harness works, what happened when we tested it live across two distinct domains—**Test Case #1** (17 SEC filings, \$51.49B of 2026 AI infrastructure financings) and **Test Case #2** (18 CFTC, exchange, ISO, and utility filings on GPU compute futures and power tariffs)—and what automation still cannot do.
 
 ---
 
@@ -31,28 +31,32 @@ The pipeline separates **source capture**, **computation**, **prose linting**, a
 
 ```mermaid
 flowchart TD
-    S0["Raw Primary Sources: SEC EDGAR 8-K / 6-K / 424B2 / 10-K + Utility Orders and Tariffs"] --> S1
+    S0["Raw Primary Sources: SEC EDGAR / CFTC / FERC / ISO / Utility Tariffs"] --> S1
 
     subgraph Stage1["Stage 1: Primary-Source Lock and Value Check"]
-        S1["Structured Extraction: data/credit_deals.json (v2.1) with verbatim quotes"]
+        S1["Structured Extraction with Verbatim Quotes (Primary-Source Precedence)"]
         S1A["scripts/audit_quotes.py: Layer 1 Substring Lock + Layer 2 Value Consistency"]
         S1 --> S1A
     end
 
     subgraph Stage2["Stage 2: Pure-Code Computation"]
-        S2["scripts/analyze_credit_tape.py -> analysis_packet.json (Zero Prose Math)"]
+        S2["Deterministic Python Model -> analysis_packet.json (Scale + Calendar Guards)"]
     end
 
     subgraph Stage3["Stage 3: Draft and Mechanical Lints"]
         S3["Model Drafts Report: Inline Links + Hidden Claim IDs + HYPOTHESIS Fences"]
-        S3A["scripts/lint_report.py: Headings + Prose Causal Verbs, No Local Links or Fluff"]
-        S3B["scripts/check_report_numbers.py: Every $, €, %, bps, and x Verified vs Packet"]
+        S3A["scripts/lint_report.py: Causal, Attribution and Mandate Verbs, No Local Links or Fluff"]
+        S3B["scripts/check_report_numbers.py: Every $, €, %, bps, and x Verified vs Active Bundle"]
         S3 --> S3A
         S3 --> S3B
     end
 
+    subgraph Stage35["Stage 3.5: Automated Cold-Start Subagent Red-Team"]
+        S35["Isolated Fresh Subagent (Zero Drafting Memory): Audits Scale, Tariff Clauses, and Caveats"]
+    end
+
     subgraph Stage4["Stage 4: Independent Cross-Model and Human Sign-Off"]
-        S4A["scripts/build_redteam_bundle.py: Packages All 19 Full Raw SEC Filings + Blank Template"]
+        S4A["scripts/build_redteam_bundle.py: Packages All Full Raw Primary Filings + Blank Template"]
         S4B["Second Model (e.g., Claude): Pass A Blind Extraction, Pass B Descriptive Check, Pass C Full Audit"]
         S4C["scripts/diff_extractions.py: Flags OMISSION_PRIMARY, OMISSION_SECONDARY, VALUE_CONFLICT"]
         S4D["Human Author Review: Framing, Voice, and Final Sign-Off"]
@@ -63,8 +67,9 @@ flowchart TD
 
     S1A -->|"Exit 0 Required"| S2
     S2 --> S3
-    S3A -->|"Exit 0 Required"| S4A
-    S3B -->|"Exit 0 Required"| S4A
+    S3A -->|"Exit 0 Required"| S35
+    S3B -->|"Exit 0 Required"| S35
+    S35 -->|"Critical and Major Resolved"| S4A
 ```
 
 ### The Six Harness Scripts (Zero Third-Party Dependencies)
@@ -75,11 +80,11 @@ All six verification scripts run on standard Python 3.11 (`stdlib` only) and are
 |---|---:|---|---|
 | [`scripts/audit_quotes.py`](https://github.com/dfriedman/compute-power-regwatch/blob/main/scripts/audit_quotes.py) | 543 | Stage 1 | Verifies every quote is a verbatim substring of the cached primary filing **and** checks that extracted numeric/entity values appear inside their supporting quotes. |
 | [`scripts/analyze_credit_tape.py`](https://github.com/dfriedman/compute-power-regwatch/blob/main/scripts/analyze_credit_tape.py) | 538 | Stage 2 | Emits `analysis_packet.json` with deterministic totals, ex-outlier shares, currency-segregated YTMs, strict geography buckets, and unit-safe tariff collateral tables. |
-| [`scripts/lint_report.py`](https://github.com/dfriedman/compute-power-regwatch/blob/main/scripts/lint_report.py) | 308 | Stage 3 | Flags uncited causal/framing verbs in both headings and prose outside `HYPOTHESIS` fences; blocks local `file:///` links, AI-fluff adjectives, and premature bylines/self-certification. |
+| [`scripts/lint_report.py`](https://github.com/dfriedman/compute-power-regwatch/blob/main/scripts/lint_report.py) | 312 | Stage 3 | Flags uncited causal, attribution, and mandate-overstatement cues (`anchors`, `drives`, `paused`, `pitched`, `mandatory conditions`, etc.) in headings and prose outside `HYPOTHESIS` fences; blocks local `file:///` links, AI-fluff adjectives, and premature bylines/self-certification. |
 | [`scripts/check_report_numbers.py`](https://github.com/dfriedman/compute-power-regwatch/blob/main/scripts/check_report_numbers.py) | 284 | Stage 3 | Parses every dollar/euro figure, percentage, basis-point spread, and covenant multiple in the Markdown report and fails the build if any number is absent from `analysis_packet.json`, `credit_deals.json`, or the verified regulatory constants table. |
 | [`scripts/build_redteam_bundle.py`](https://github.com/dfriedman/compute-power-regwatch/blob/main/scripts/build_redteam_bundle.py) | 315 | Stage 4 | Runs every gate automatically and packages the draft, computed packet, audit logs, blank blind-extraction template, and **all full raw primary filings** into a single review bundle. |
 | [`scripts/diff_extractions.py`](https://github.com/dfriedman/compute-power-regwatch/blob/main/scripts/diff_extractions.py) | 288 | Stage 4 | Compares the primary dataset against a second model's blind extraction field-by-field, classifying every discrepancy as `OMISSION_PRIMARY`, `OMISSION_SECONDARY`, or `VALUE_CONFLICT`. |
-| **Total** | **2,276** | — | End-to-end deterministic verification layer. |
+| **Total** | **2,280** | — | End-to-end deterministic verification layer. |
 
 ---
 
@@ -122,7 +127,13 @@ Even with `analysis_packet.json` sitting right in front of it, an LLM can still 
 
 If the prose prints `52.76%` when the packet contains `28.66%`, the build fails immediately with the exact line number and offending token.
 
-### Stage 4: Blind Dual-Extraction & Full-Source Red-Teaming
+### Stage 3.5: Automated Cold-Start Subagent Red-Team (Added in v2.1)
+
+Mechanical checks in Stages 1–3 eliminate fabricated quotes, arithmetic bugs, and uncited causal claims—but a Python script still cannot tell whether a modeled `1,000`-GPU cluster (`1.5 MW`) is too small to trigger a `25 MW` utility tariff, or whether a tariff clause about a customer *"choosing to curtail"* was miscategorized next to utility-ordered grid outages.
+
+In Harness v2.1, before the human author spends time uploading a bundle to an external model in Stage 4, the pipeline automatically launches an **isolated, cold-start subagent** with zero memory of the drafting conversation. Handed only `01_draft_report.md`, `02_analysis_packet.json`, `03_quote_audit_report.json`, and the full raw primary documents, that subagent plays hostile prosecutor—hunting for scale/unit mismatches, misread tariff clauses, omitted customer-relief or clawback provisions, strong attribution verbs, and out-of-bundle numeric leaks. Every Critical and Major Stage 3.5 finding is fixed and re-verified through Stages 1–3 before Stage 4 begins.
+
+### Stage 4: Blind Dual-Extraction & Full-Source Cross-Model Red-Teaming
 
 Quote-locking, deterministic math, and prose linting solve hallucination, bad math, and uncited causality. They still leave **one fundamental gap: omissions.**
 
@@ -173,6 +184,19 @@ In Stage 4 Pass A, Claude independently extracted **19 fields across all 17 SEC 
   2. **2 parent-guarantee classifications tightened (`"unconditional"` → `"not_stated"`):** On Hut 8's corporate revolver and Nebius's GPU bridge loan, the parent entity is itself the borrower or co-borrower (with upstream subsidiary guarantees), not an external parent guarantor of an SPV. Both `credit_deals.json` and the Section 4 credit table in the report were corrected accordingly.
 
 Notice what this proves about the architecture: **Stage 1 quote-locking couldn't catch the 3 unstated maturity placeholders because dates aren't always quote-locked, and couldn't flag the parent-is-borrower nuance.** Blind second-model extraction caught all five in one pass.
+
+### Test Case #2: Compute Derivatives × Power Tariffs (How Harness v2.1 Evolved)
+
+Testing the harness on a second, non-SEC domain—**18 primary CFTC, exchange, benchmark, FERC, ISO, and utility tariff filings** examining GPU compute futures ahead of NYMEX's January 8, 2027 review milestone—showed both how well Stages 1–3 held up and what the next layer of errors looks like:
+
+- **Stages 1–3 eliminated the Report #1 failure modes completely:** When Claude ran Stage 4 Pass A blind extraction across all `102` structured fields (`16` initial primary filings) and independently recomputed `02_analysis_packet.json` in Python, it found **`0` arithmetic mismatches**, **`0` numeric conflicts**, and **`0` field omissions** (`98/102` exact matches, with `4` string-formatting differences).
+- **What Stage 4 Pass C and Stage 3.5 caught instead:** Every remaining error was a *reasoning, scale, legal-scope, or sourcing* defect that quote-matching and number-checking alone cannot see:
+  1. **Scale-eligibility blindness:** Draft v1 stacked variation margin for a `1,000`-GPU cluster (`1.5 MW`) next to Dominion collateral for a `100 MVA` ESA—even though `1.5 MW` sits below every large-load tariff threshold (`>=25 MW` Dominion, `>25,000 kW` AEP Ohio, `>=20 MW` AESO). Resized in v2 to a tariff-eligible `100 MW` (`66,667`-GPU) facility and a `25 MW` threshold benchmark on January 2027's actual `744` calendar hours.
+  2. **Shortcut sourcing:** When an exchange website returned `403`, Draft v1 cited the benchmark administrator's blog rather than pulling the public primary CFTC filing (`NYMEX Submission 26-370`, `ptc08112615405.pdf`) directly from `cftc.gov`.
+  3. **Legal-clause & attribution overreach:** Draft v1 grouped AEP Ohio's *"customer choosing to curtail"* clause under grid curtailment, conflated PJM ride-through (`ER27-522`) with curtailment, and attributed a *"spark spread"* framing to Nodal Exchange's co-listing release.
+  4. **Deep tariff traps caught by Stage 3.5:** When our new automated **Stage 3.5 cold-start subagent** audited the v2.0 rebuild against all `18` full primary texts (`107/107` quotes, `45/45` value checks, `357/357` prose numbers backed), it immediately caught **2 Critical and 6 Major** remaining issues—including an intermediate-rounding bug (`$0.00412` vs. `$0.00413`), **Dominion Section XXVII.E.4's retroactive exit-fee clawback** on customers who later terminate after taking the `20%` capacity reduction, **AEP Ohio Sheet 223-8's unilateral curtailment/load-cycling disconnection clause**, and Dominion GS-5's `<69 kV` Distribution Demand boundary.
+
+Every class of edge case surfaced in Test Case #2 was codified directly into **Harness v2.1** (`docs/RESEARCH_AUDIT_CHECKLIST.md`, `scripts/lint_report.py`, and the global `regwatch-verified-research` skill): **Primary-Source Precedence**, **Tariff Scale-Eligibility & Calendar-Hour Guards**, **Strict Bundle Self-Containment & Attribution/Mandate Verb Linting**, and **Stage 3.5 Automated Cold-Start Subagent Red-Teaming**.
 
 ---
 
