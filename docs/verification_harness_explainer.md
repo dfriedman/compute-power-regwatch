@@ -1,9 +1,3 @@
-> [!NOTE]
-> **DRAFT METHODOLOGY REPORT — READY FOR AUTHOR REVIEW & VOICE PASS**
-> Prepared for publication or sharing alongside [Compute & Power RegWatch](https://dfriedman.github.io/compute-power-regwatch/). All file links point directly to the public GitHub repository so the document can be published without path edits.
-
----
-
 # How to Keep AI Research Honest: Inside the Compute & Power RegWatch 4-Stage Verification Harness
 
 Large language models can read dozens of SEC filings and utility tariffs in minutes, synthesize patterns across jurisdictions, and draft polished analytical memos. They can also—quietly, fluently, and in the very same paragraph—default an undisclosed bond price to par, miss a tenant named two pages deeper in an 8-K, mix two denominators in a percentage, and invent a confident causal story that runs backward from the actual contract terms.
