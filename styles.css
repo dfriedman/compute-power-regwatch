@@ -5685,6 +5685,12 @@ table.matrix-table.venue-table {
   color: var(--text);
 }
 
+.report-prose a,
+.report-meta-bar a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .report-prose ul,
 .report-prose ol {
   margin: 0 0 1rem;

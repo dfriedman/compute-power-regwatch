@@ -59,6 +59,7 @@ const EXPECTED_VENUE_FRAMEWORKS = VENUE_ROWS.filter((r) => r.entryKind === "fram
 const EXPECTED_QUEUE_AUDITS = (SIGNALS_DATA.queueAudits || []).length;
 const EXPECTED_SITING_HUBS = (SIGNALS_DATA.sitingScorecard || []).length;
 const EXPECTED_CREDIT_DEALS = (CREDIT_DATA.deals || []).length;
+const EXPECTED_PUBLIC_REPORTS = (RESEARCH_DATA.reports || []).filter((r) => r && r.visibility !== "hidden").length;
 const EXPECTED_PUBLIC_MEMOS = (RESEARCH_DATA.memos || []).filter((m) => m && m.visibility !== "hidden").length;
 
 const findings = [];
@@ -623,10 +624,12 @@ async function runDesktopAudit(browser) {
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix");
     }
     if (view === "research") {
-      // P0-1: Only public Scenario 01 renders; hidden memos 02 & 03 never appear; every card has an authorship badge and Draft stamp
-      const memoCards = await page.locator("#view-container .research-card").count();
+      // Research Reports + P0-1 Scenario Analysis: verify published reports render above public scenarios, hidden memos never appear, and every scenario card has an authorship badge
+      const reportCards = await page.locator("#view-container .research-report-card").count();
+      assert.equal(reportCards, EXPECTED_PUBLIC_REPORTS, `Expected ${EXPECTED_PUBLIC_REPORTS} public Research Report card(s) on #research, found ${reportCards}`);
+      const memoCards = await page.locator("#view-container .research-index-grid .research-card").count();
       assert.equal(memoCards, EXPECTED_PUBLIC_MEMOS, `Expected ${EXPECTED_PUBLIC_MEMOS} public Scenario card(s) on #research, found ${memoCards}`);
-      const authorshipBadges = await page.locator("#view-container .research-card .badge-authorship").count();
+      const authorshipBadges = await page.locator("#view-container .research-index-grid .research-card .badge-authorship").count();
       assert.equal(authorshipBadges, memoCards, "Every Scenario card must show an authorship badge");
       const researchTxt = await page.locator("#view-container").textContent();
       assert.ok(researchTxt.includes("Model-generated scenario"), "Expected Model-generated scenario authorship badge");
@@ -664,7 +667,7 @@ async function runDesktopAudit(browser) {
       await page.waitForSelector("#stress-tester-section");
       assert.ok((await page.evaluate(() => window.location.hash)).includes("mode=calculator"), "Scenario CTA should open Collateral Calculator");
       await page.click('.nav-tab[data-pillar="research"]');
-      pass("Desktop #research Scenario Analysis & Open Data", "1 public scenario with authorship badge, hidden memos excluded, Open Data scenarios.json & Light/Dark axe-core passed");
+      pass("Desktop #research Reports, Scenario Analysis & Open Data", `${reportCards} report(s), ${memoCards} public scenario(s) with authorship badge, hidden memos excluded, Open Data scenarios.json & Light/Dark axe-core passed`);
     }
     if (view === "about") {
       assert.equal(await page.locator("#sub-nav .sub-nav-tab").count(), 5, "Expected 5 About sub-nav tabs (How it's built, Playbooks, Methodology, Source Health, Changelog)");
@@ -864,6 +867,30 @@ async function runDesktopAudit(browser) {
   }
   await pageCtx.close();
   pass("Filter, Skip-link, About anchors, ?since= & >50 pagination", "All workflow consistency & position 1/50/51/101 pagination checks passed");
+
+  // 7) Published Research Report page (/reports/ai-credit-grid-risk.html) — Light/Dark WCAG AA, 0 overflow, no WARNING draft banner
+  if (EXPECTED_PUBLIC_REPORTS > 0) {
+    const repCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await repCtx.route("https://static.cloudflareinsights.com/**", (route) =>
+      route.fulfill({ status: 200, contentType: "application/javascript", body: "" })
+    );
+    const repPage = await repCtx.newPage();
+    const repErrors = [];
+    repPage.on("pageerror", (err) => repErrors.push(err.message));
+    await repPage.goto(`${BASE_URL}reports/ai-credit-grid-risk.html`, { waitUntil: "networkidle" });
+    await repPage.waitForSelector(".report-h1");
+    assert.equal(repErrors.length, 0, `Report page errors: ${repErrors.join("; ")}`);
+    const repBody = await repPage.evaluate(() => document.body.innerText || "");
+    assert.ok(!repBody.includes("UNVERIFIED MODEL OUTPUT"), "Published report must not include stripped WARNING draft banner");
+    assert.ok(repBody.includes("verification_harness_explainer.md"), "Published report Appendix must link to verification_harness_explainer.md");
+    await assertNoHorizontalOverflow(repPage, "Desktop Published Report");
+    await runAxeCheck(repPage, "Desktop Published Report Light");
+    await repPage.click("#report-theme-toggle");
+    await repPage.waitForTimeout(200);
+    await runAxeCheck(repPage, "Desktop Published Report Dark");
+    await repCtx.close();
+    pass("Published Research Report page", "Loaded cleanly with 0 overflow, stripped WARNING banner, Appendix explainer link & Light/Dark axe-core passed");
+  }
 
   await context.close();
 }
