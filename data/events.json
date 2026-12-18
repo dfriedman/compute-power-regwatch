@@ -2,6 +2,50 @@
   "schemaVersion": "2.0",
   "events": [
     {
+      "id": "evt-2026-12-18-other-customers-as-metaphorical-batteries",
+      "docketId": null,
+      "title": "Customers as \u2018Metaphorical Batteries\u2019: CPUC Sets Stage for Data Center Tariff",
+      "publishedDate": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "firstSeen": "2026-12-18T17:23:26Z",
+      "ingestedAt": "2026-12-18T17:23:26Z",
+      "status": "active",
+      "region": "US",
+      "agency": "Other",
+      "jurisdiction": "US",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "medium",
+      "summary": "The California Public Utilities Commission has set the stage for a new data center tariff. One commissioner during the proceedings compared the situation to 'The Matrix.'",
+      "keyTakeaways": [
+        "The CPUC is actively preparing a new data center tariff.",
+        "Commissioners have used metaphorical framing to describe the ongoing data center load situation in California."
+      ],
+      "whyItMatters": "The regulatory parameters for data center tariffs in California moved closer to establishment, while the specific rate structures and final implementation terms remain unresolved.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://www.rtoinsider.com/153552-cpuc-voting-meeting-data-center-decision/",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://www.rtoinsider.com/153552-cpuc-voting-meeting-data-center-decision/",
+          "label": "RTO Insider (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "cpuc",
+        "data-center",
+        "tariff",
+        "california"
+      ]
+    },
+    {
       "id": "evt-2026-12-17-other-ontario-rate-proposal-could-cost-som",
       "docketId": "ca-ontario-data-centre-playbook-50mw",
       "title": "Ontario Rate Proposal Could Cost Some Existing Data Centers Their Peak Hour Savings",
@@ -94,7 +138,7 @@
       "docketId": "la-lpsc-u37425-entergy-meta-richland",
       "title": "LPSC approves Entergy\u2019s 16-billion dollar plan to supply power to Meta data center in Richland Parish - louisianaradionetwork.com",
       "publishedDate": "2026-12-17",
-      "updatedAt": "2026-12-17",
+      "updatedAt": "2026-12-18",
       "firstSeen": "2026-12-17T17:38:43Z",
       "ingestedAt": "2026-12-17T17:38:43Z",
       "status": "active",
@@ -124,6 +168,11 @@
         {
           "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNTklULWVTV2R1WUdfeHduZG9qLTlCNFNSSUFqakdRT1M2aS15bUFMNk1uZlZ2M3NCSEhSUnk3SVdDbF9VWmVMM051TVNBU0VrRlp4SzkyeDFpSG1aLWJsaGl5c3lfTDhvb2ZzREdDczV4eUdOSnRLc3Etam1NWFM1UW8xM3BqYzl1VzQwd0NsWDJueGtzS3lxQ1VsR2QtSF9CZDJTbnZCSi1ReDg?oc=5",
           "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://www.rtoinsider.com/153629-louisiana-regulators-approve-new-gas-plants-tied-to-data-center-project/",
+          "label": "RTO Insider (secondary)",
           "documentId": ""
         }
       ],
@@ -175,6 +224,21 @@
           "url": "https://news.google.com/rss/articles/CBMiwAJBVV95cUxOZFZZSDJ6dUMtMTFTa21nbjdwdkFtSWlTZDJiWnRuZTlZMmRFaGFBem5PUDNocjRlNGM1UFo4YU01c1NBam9feEtDU3RCY1o4TzkyU2FJZ3RCbnEwYkI0Ny13dG5DWEpqOWloTGZlclJpZjN6ekR5WDNWYk5ScnIxYjlHaDlaRUgxV0JpNTN1b1NONU5IY3FNTS16aWR0amlvZkgzZzYwZ3VjVlV1SkQzZVdEVUhrS1FxalRYcThZMmRzdW9NVW1JQUVKUzR2VTVzMXpXYW94aXdVV2tmSzJCMUhuSW8tcjdUQXBzMlFfYzRGVTI2ZTllT09IQTl1X1lSdDdNNEJJQTR6QnVWaVdZcjdNZ0NSUEZtMmlweWpGZkg3Z2RDR3I4ME5uakV5NTZydWFFMFVETWF1MEtJYTIxdtIBxgJBVV95cUxOWU9oWFRrU1JuSDdQSVNiUUZtRmg5M3ZJM29JX0t3cHpMdW1uODU3NWlOM0ZrZ1d1ZGQ3c214dE5IQVJLeV8tZUkwazJZcUFhZC15Zk9CcVlnUmlxMlBRR3Zlem5LZXF4NEx4TVJna1ZiNUZQZEJmbGpqT3FsempYckdxOWpWZWtpU2FUcFZqNUJteUoyQ19QMzNyUmdpMjNwQWdGZEE4R1ZYMlRLa2tpVmJGQVFyN3NSTjVCZFgyc0lkOEI1NXNDVnEtcTNlbEZsVXBwTXg5bEhrS0lUZXFEWkd1SXFyUURlNHRLTzJsdmVscm1LX0hPSl9BS2FJandoR0w1dEF6T2RkWnN2OUhIQ3gxeTFNWk56Mnp4akxuLWx4UUVFVklsNnFLQnhIeU1QeDR2MzIzT0VDOUlfaFBlREI2UnZ0dw?oc=5",
           "label": "News (secondary)",
           "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBWT3F1Tmw2VTNjMGtPQnI0b0V3VHhKMG1mRGtKMWQ1QzJqTWpQY1B5dUE2MVhoOGdPOGs0QVBLUWRrRlA4WkVzZGpzUFdzNmVhYXZVazZ5Mld1QmZaVUVOdE4yb1NBMUI0d0hITU1mUWstV1VzakE?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPZ29ZZ3Q0TUJ6aHBBZ0QwSGlrM0JpUGJuWVc0THdiSHh5ZHY1ZkFxcHI3eThZM0dGVGV3Uk9xOWhVZENwNVd0dEpxVjl5REVDRHR0c1piNGQ3MVNhc2ZFNVFhTTFfazVMa01TX3pibHQzd1YyRktHRjFiV2tkbUV3UmswZHhCNW5HdFFOSw?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPNVlHZXg5cHJDckN5dVpndTEyeVlTbUdKNnh5M004MFpWbnAwaTU3YTVRNWEwVEM4TTFhSzVFM3ItdjNGbkpmbEVoQVJlZUJNWjVPaVVrVzYyVlJxdGNVMFpCVm5TbWxHbHRYanF5b25mb3EwOTNWTVRFVnNQeXR0TzlCZVdKUDdVdmtvV0RfRlZSdkRjQW03eDlic1lJXzV4WEdUbkNn?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
@@ -186,6 +250,50 @@
         "batch-zero",
         "base-load",
         "hut-8"
+      ]
+    },
+    {
+      "id": "evt-2026-12-17-other-ferc-approves-pjm-plan-for-powering",
+      "docketId": "ferc-el25-49-pjm-colocation",
+      "title": "FERC Approves PJM Plan for Powering Co-Located Data Centers (1) - Bloomberg Law News",
+      "publishedDate": "2026-12-17",
+      "updatedAt": "2026-12-18",
+      "firstSeen": "2026-12-18T17:23:26Z",
+      "ingestedAt": "2026-12-18T17:23:26Z",
+      "status": "active",
+      "region": "US",
+      "agency": "Other",
+      "jurisdiction": "Federal (US)",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "high",
+      "summary": "Bloomberg Law News reports that FERC has approved a PJM plan concerning the powering of co-located data centers. The news coverage highlights ongoing regulatory developments regarding large-load co-location frameworks within the PJM market.",
+      "keyTakeaways": [
+        "FERC approved a PJM plan for powering co-located data centers.",
+        "The news was reported by Bloomberg Law News on December 17, 2026."
+      ],
+      "whyItMatters": "The regulatory approval parameters for PJM co-located data center power plans shifted with FERC's action, while the precise implementation details and subsequent compliance impacts remain unresolved.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQLUpQSjdza0QyUG02OXptS3AwRlRJOVJBRTNBc3diS3FTR1VCS3JKWndIbk9TTEN0Um9sRnNad01aSmgwS0duTWdBcUIxUS1KcFZfTkpBTWtFckUzLVd4eGNhOGN6VDFkaEExVFRYY3JqQmMwakJZa09ZWk9LX2xsOWZUR09YcTVBU3FPTHdPaGFIUFZCWE5ZNl9iSU5PcjdTX0V3SzdSdjFUbEw3VThnMVpn?oc=5",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQLUpQSjdza0QyUG02OXptS3AwRlRJOVJBRTNBc3diS3FTR1VCS3JKWndIbk9TTEN0Um9sRnNad01aSmgwS0duTWdBcUIxUS1KcFZfTkpBTWtFckUzLVd4eGNhOGN6VDFkaEExVFRYY3JqQmMwakJZa09ZWk9LX2xsOWZUR09YcTVBU3FPTHdPaGFIUFZCWE5ZNl9iSU5PcjdTX0V3SzdSdjFUbEw3VThnMVpn?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "ferc",
+        "pjm",
+        "co-location",
+        "data-centers"
       ]
     },
     {
@@ -4009,6 +4117,51 @@
         "australia",
         "data-centre",
         "grid-pipeline"
+      ]
+    },
+    {
+      "id": "evt-2026-05-29-other-bess-tariff-update-bundesnetzagentur",
+      "docketId": "eu-de-bnetza-agnes-nep-grid",
+      "title": "BESS tariff update: Bundesnetzagentur issues update on reform of network tariff system (AgNes) - Gleiss Lutz",
+      "publishedDate": "2026-05-29",
+      "updatedAt": "2026-12-18",
+      "firstSeen": "2026-12-18T17:23:26Z",
+      "ingestedAt": "2026-12-18T17:23:26Z",
+      "status": "active",
+      "region": "EU",
+      "agency": "Other",
+      "jurisdiction": "European Union",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "medium",
+      "summary": "Bundesnetzagentur has issued an update regarding the reform of the network tariff system (AgNes) concerning BESS tariffs, as reported by Gleiss Lutz.",
+      "keyTakeaways": [
+        "Bundesnetzagentur issued an update on the reform of the network tariff system known as AgNes.",
+        "The update specifically addresses BESS tariff developments in Germany."
+      ],
+      "whyItMatters": "The regulatory parameters for German network tariff reform were updated, while the final implementation and economic impact on energy storage systems remain unresolved.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQdTVOWWd1cTFvTXlpRmpEZUZET0F2Z3JrZDV5dlRmQkVVODR2eGxKZ0hDTXdQUkRLQjRQX200bjY5amZOZzNFNmVmaDJQcGNaZU5yVFQydnliZmozREFlZWl1NVNxZElScXBHQ0tCdklvR2Q0bDRsTEFIQTQ2T2pxMlhKOXhLcWdWWnNFSmstN1pDbjEtdlloNVBnd2NRTWpaTWxnQ0dQSFg2NW1iTGlSTVFxUy1FdmZWaXBJeWI4V3Y3Zw?oc=5",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQdTVOWWd1cTFvTXlpRmpEZUZET0F2Z3JrZDV5dlRmQkVVODR2eGxKZ0hDTXdQUkRLQjRQX200bjY5amZOZzNFNmVmaDJQcGNaZU5yVFQydnliZmozREFlZWl1NVNxZElScXBHQ0tCdklvR2Q0bDRsTEFIQTQ2T2pxMlhKOXhLcWdWWnNFSmstN1pDbjEtdlloNVBnd2NRTWpaTWxnQ0dQSFg2NW1iTGlSTVFxUy1FdmZWaXBJeWI4V3Y3Zw?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "germany",
+        "bnetza",
+        "network-tariff",
+        "bess",
+        "agnes"
       ]
     },
     {

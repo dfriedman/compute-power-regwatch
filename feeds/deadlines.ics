@@ -6,7 +6,7 @@ X-WR-CALNAME:Compute & Power RegWatch — Upcoming Deadlines
 BEGIN:VEVENT
 UID:dl-2026-12-21-ferc-el26-68-spp-show-cause-answers@compute-power-regwatc
  h
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART:20261221T220000Z
 DTEND:20261221T223000Z
 SUMMARY:[SPP] Answers & comments due on SPP large-load show cause proceedin
@@ -23,7 +23,7 @@ URL:https://www.federalregister.gov/documents/2026/06/24/2026-12704/southwe
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-22-pjm-2029-30-bra-results@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART:20261222T210000Z
 DTEND:20261222T213000Z
 SUMMARY:[PJM] PJM 2029/30 Base Residual Auction results (watch after 4:00 p
@@ -39,7 +39,7 @@ URL:https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-28-ferc-er27-520-001-comments@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART:20261228T220000Z
 DTEND:20261228T223000Z
 SUMMARY:[FERC] Comments due on PJM TOs large-load cost allocation amendment
@@ -55,7 +55,7 @@ URL:https://www.federalregister.gov/documents/2026/12/09/2026-24951/combine
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-31-bis-approved-ic-designer@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:[BIS] BIS Approved Integrated Circuit (IC) Designer application dea
@@ -72,7 +72,7 @@ URL:https://www.federalregister.gov/documents/2026/04/09/2026-06851/extensi
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-01-de-enefg-100pct-renewables@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:[DE Federal Law] Germany EnEfG § 11(5): 100% renewable electricity
@@ -86,7 +86,7 @@ URL:https://www.gesetze-im-internet.de/enefg/__11.html
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-01-va-gs5-effective@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:[VA SCC] Dominion GS-5 rate class & Section XXVII $1.5M/MVA collate
@@ -102,7 +102,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-04-ferc-comment-deadline-ferc-filing-er2@compute-power-regwa
  tch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART:20270104T220000Z
 DTEND:20270104T223000Z
 SUMMARY:[FERC] Comment Deadline: FERC Filing (ER27-529-001): Tariff Amendme
@@ -115,7 +115,7 @@ URL:https://www.federalregister.gov/documents/2026/12/17/2026-25689/combine
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-06-ca-aeso-byog1-window-opens@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART;VALUE=DATE:20270106
 DTEND;VALUE=DATE:20270107
 SUMMARY:[AESO] ~Alberta AESO opens Bring Your Own Generation intake window 
@@ -131,7 +131,7 @@ URL:https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/lar
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-07-puco-curtailment-stakeholder@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART:20270107T150000Z
 DTEND:20270107T160000Z
 SUMMARY:[PUCO] PUCO stakeholder meeting: data-center curtailment inquiry
@@ -144,7 +144,7 @@ URL:https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-08-cftc-nymex-review-ends@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
 SUMMARY:[CFTC] CFTC review of NYMEX GPU futures ends (subject to early term
@@ -160,7 +160,7 @@ URL:https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.p
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-08-uk-dsit-nps-data-centres-closes@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART:20270108T235900Z
 DTEND:20270109T002900Z
 SUMMARY:[DSIT] UK consultation closes on Draft National Policy Statement fo
@@ -176,7 +176,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-15-ferc-er27-531-pjm-fast-energization-comments@compute-powe
  r-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART:20270115T220000Z
 DTEND:20270115T223000Z
 SUMMARY:[FERC] Comments due on PJM Fast Energization & large-load tariff re
@@ -192,7 +192,7 @@ URL:https://www.federalregister.gov/documents/2026/11/23/2026-23765/combine
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-01-19-bis-remote-access-comments@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART;VALUE=DATE:20270119
 DTEND;VALUE=DATE:20270120
 SUMMARY:[BIS] Comments due on BIS Remote Access to Advanced Semiconductors 
@@ -208,7 +208,7 @@ URL:https://www.federalregister.gov/documents/2026/11/19/2026-23529/address
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-02-15-bpa-bp-tc27r-frn-target@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART;VALUE=DATE:20270215
 DTEND;VALUE=DATE:20270216
 SUMMARY:[BPA] ~BPA anticipated Federal Register Notice initiating expedited
@@ -224,7 +224,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-02-16-bis-comment-deadline-implementation@compute-power-regwatc
  h
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART;VALUE=DATE:20270216
 DTEND;VALUE=DATE:20270217
 SUMMARY:[BIS] Comment Deadline: Implementation of Certain Controls on Criti
@@ -239,7 +239,7 @@ URL:https://www.federalregister.gov/documents/2026/12/15/2026-25447/impleme
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-02-17-ca-aeso-byog1-window-closes@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART;VALUE=DATE:20270217
 DTEND;VALUE=DATE:20270218
 SUMMARY:[AESO] ~Alberta AESO BYOG1 6-week intake window target close
@@ -254,7 +254,7 @@ URL:https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/lar
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-02-26-cpuc-a2411007-statutory-deadline@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART;VALUE=DATE:20270226
 DTEND;VALUE=DATE:20270227
 SUMMARY:[CPUC] CPUC statutory deadline for PG&E Electric Rule 30 proceeding
@@ -270,7 +270,7 @@ URL:https://apps.cpuc.ca.gov/apex/f?p=401:59::::RP,59,RIR:P5_PROCEEDING_SEL
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-02-28-pjm-backstop-effective@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART;VALUE=DATE:20270228
 DTEND;VALUE=DATE:20270301
 SUMMARY:[FERC] PJM Reliability Backstop Procurement effective date
@@ -283,7 +283,7 @@ URL:https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/9154/20260929
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-03-31-de-enefg-annual-reporting@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART;VALUE=DATE:20270331
 DTEND;VALUE=DATE:20270401
 SUMMARY:[DE Federal Law] Germany EnEfG § 13(1): Annual data centre reporti
@@ -296,7 +296,7 @@ URL:https://www.gesetze-im-internet.de/enefg/__13.html
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-04-01-aemc-erc0448-draft-determination@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART;VALUE=DATE:20270401
 DTEND;VALUE=DATE:20270402
 SUMMARY:[AEMC] AEMC draft determination due on NEM Network Augmentation Cos
@@ -312,7 +312,7 @@ URL:https://www.aemc.gov.au/sites/default/files/2026-09/ERC0448%20%26%20ERC
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-04-01-asic-daf-act-commencement@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART;VALUE=DATE:20270401
 DTEND;VALUE=DATE:20270402
 SUMMARY:[ASIC] ~Australia Digital Assets Framework Act 2026 commences (ASIC
@@ -328,7 +328,7 @@ URL:https://www.asic.gov.au/about-asic/corporate-publications/newsletters/m
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-04-01-ferc-effective-date@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART;VALUE=DATE:20270401
 DTEND;VALUE=DATE:20270402
 SUMMARY:[FERC] ~Effective Date
@@ -341,7 +341,7 @@ URL:https://www.federalregister.gov/documents/2026/12/17/2026-25689/combine
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-05-12-aemc-package2-grace-period-ends@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART;VALUE=DATE:20270512
 DTEND;VALUE=DATE:20270513
 SUMMARY:[AEMC] ~AEMC NEM Access Standards Package 2 (>=30 MW IBL) 6-month t
@@ -357,7 +357,7 @@ URL:https://www.aemc.gov.au/news-centre/media-releases/aemc-determination-s
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-06-30-ec-dc-mps-proposal@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART;VALUE=DATE:20270630
 DTEND;VALUE=DATE:20270701
 SUMMARY:[EC DG Energy] ~European Commission legislative proposal on Data Ce
@@ -374,7 +374,7 @@ URL:https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-07-01-de-enefg-existing-pue-15@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART;VALUE=DATE:20270701
 DTEND;VALUE=DATE:20270702
 SUMMARY:[DE Federal Law] Germany EnEfG § 11(1)-(2): Existing DC PUE <=1.5 
@@ -388,7 +388,7 @@ URL:https://www.gesetze-im-internet.de/enefg/__11.html
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-09-30-sec-commitment-termination-date@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART;VALUE=DATE:20270930
 DTEND;VALUE=DATE:20271001
 SUMMARY:[SEC] ~Commitment Termination Date
@@ -400,7 +400,7 @@ URL:https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2028-01-02-or-hb3546-section3-repeal@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART;VALUE=DATE:20280102
 DTEND;VALUE=DATE:20280103
 SUMMARY:[OPUC] Oregon POWER Act (HB 3546) Section 3 interim tariff exemptio
@@ -415,7 +415,7 @@ URL:https://olis.oregonlegislature.gov/liz/2025R1/Downloads/MeasureDocument
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2029-06-01-pjm-colocation-impl@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART;VALUE=DATE:20290601
 DTEND;VALUE=DATE:20290602
 SUMMARY:[FERC] ~PJM proposed implementation of co-location services
@@ -428,7 +428,7 @@ URL:https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-lo
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2032-12-11-sec-facility-maturity-date@compute-power-regwatch
-DTSTAMP:20261218T011538Z
+DTSTAMP:20261218T172903Z
 DTSTART;VALUE=DATE:20321211
 DTEND;VALUE=DATE:20321212
 SUMMARY:[SEC] ~Facility Maturity Date

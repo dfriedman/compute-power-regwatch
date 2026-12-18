@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>EU regulatory filings covering European Commission data-centre rating &amp; minimum performance standards, Ireland CRU LEU policy, Netherlands ACM congestion/ATR rules, Germany EnEfG &amp; BNetzA, and ESMA commodity derivatives.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 18 Dec 2026 01:15:38 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 18 Dec 2026 17:29:03 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/eu.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[BNetzA] BNetzA Confirms German Electricity Network Development Plan 2025-2037/2045 (2,850 km New Lines; 41 AC Measures Cut)</title>
@@ -123,6 +123,25 @@ Why It Matters: Enforces Europe's strictest binding national PUE, waste-heat, an
 
 Status: Automated summary
 Source (EnEfG § 11 (gesetze-im-internet.de)): https://www.gesetze-im-internet.de/enefg/__11.html
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] BESS tariff update: Bundesnetzagentur issues update on reform of network tariff system (AgNes) - Gleiss Lutz</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-05-29-other-bess-tariff-update-bundesnetzagentur</link>
+      <guid isPermaLink="false">evt-2026-05-29-other-bess-tariff-update-bundesnetzagentur</guid>
+      <pubDate>Fri, 29 May 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Bundesnetzagentur has issued an update regarding the reform of the network tariff system (AgNes) concerning BESS tariffs, as reported by Gleiss Lutz.
+
+Key Takeaways:
+- Bundesnetzagentur issued an update on the reform of the network tariff system known as AgNes.
+- The update specifically addresses BESS tariff developments in Germany.
+
+Why It Matters: The regulatory parameters for German network tariff reform were updated, while the final implementation and economic impact on energy storage systems remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiwgFBVV95cUxQdTVOWWd1cTFvTXlpRmpEZUZET0F2Z3JrZDV5dlRmQkVVODR2eGxKZ0hDTXdQUkRLQjRQX200bjY5amZOZzNFNmVmaDJQcGNaZU5yVFQydnliZmozREFlZWl1NVNxZElScXBHQ0tCdklvR2Q0bDRsTEFIQTQ2T2pxMlhKOXhLcWdWWnNFSmstN1pDbjEtdlloNVBnd2NRTWpaTWxnQ0dQSFg2NW1iTGlSTVFxUy1FdmZWaXBJeWI4V3Y3Zw?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

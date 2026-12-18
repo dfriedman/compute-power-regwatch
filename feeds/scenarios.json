@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-15",
-  "description": "Model-generated scenario analysis grounded in Compute & Power RegWatch's tracked regulatory filings, SEC EDGAR AI credit tape, and collateral calculator. Scenarios are model output built from tracked filings and are not investment, trading or hedging advice.",
+  "updatedAt": "2026-12-18",
+  "description": "Model-generated scenario analysis and verification-harness research reports grounded in Compute & Power RegWatch's tracked regulatory filings, SEC EDGAR AI credit tape, and collateral calculator. Outputs are built from tracked filings and are not investment, trading or hedging advice.",
   "memos": [
     {
       "id": "memo-01-hidden-debt-utility-tariffs",

@@ -5,8 +5,27 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-el25-49-pjm-colocation</link>
     <description>FERC Section 206 Proceeding on Co-Location of Large Loads in PJM</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 18 Dec 2026 01:15:38 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 18 Dec 2026 17:29:03 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ferc-el25-49-pjm-colocation.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] FERC Approves PJM Plan for Powering Co-Located Data Centers (1) - Bloomberg Law News</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-17-other-ferc-approves-pjm-plan-for-powering</link>
+      <guid isPermaLink="false">evt-2026-12-17-other-ferc-approves-pjm-plan-for-powering</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Bloomberg Law News reports that FERC has approved a PJM plan concerning the powering of co-located data centers. The news coverage highlights ongoing regulatory developments regarding large-load co-location frameworks within the PJM market.
+
+Key Takeaways:
+- FERC approved a PJM plan for powering co-located data centers.
+- The news was reported by Bloomberg Law News on December 17, 2026.
+
+Why It Matters: The regulatory approval parameters for PJM co-located data center power plans shifted with FERC's action, while the precise implementation details and subsequent compliance impacts remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMisgFBVV95cUxQLUpQSjdza0QyUG02OXptS3AwRlRJOVJBRTNBc3diS3FTR1VCS3JKWndIbk9TTEN0Um9sRnNad01aSmgwS0duTWdBcUIxUS1KcFZfTkpBTWtFckUzLVd4eGNhOGN6VDFkaEExVFRYY3JqQmMwakJZa09ZWk9LX2xsOWZUR09YcTVBU3FPTHdPaGFIUFZCWE5ZNl9iSU5PcjdTX0V3SzdSdjFUbEw3VThnMVpn?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[FERC] FERC Issues Order on Rehearing and Compliance in PJM Co-Location Proceeding (EL25-49-002)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-18-ferc-el25-49-002-rehearing-compliance</link>

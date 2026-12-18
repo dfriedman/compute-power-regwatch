@@ -2,6 +2,12 @@
   "schemaVersion": "2.0",
   "rejected": [
     {
+      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNX1k1MFpTVWtaWUtwdzlNQkoyLXJvWUo1dE8zSHVUbUpHMVdtYl9YT2c2ZjAxRHVzdzFIREZXZDVLcDBVYlJYSUx0Tk9sVEZHWkkzZUxTa2dsT1Jhdm9IU2FTWHJQZjBSajBCUkFfcW1ST0xpMWNMOEE5Z3JNdm1BaVpYRlFVa3NSQXVhVWpRMEF6Wm5wN204WFJUd28tTlp0MDhQdEltSEU?oc=5",
+      "title": "UK set to freeze post-2030 grid hook-ups, delaying data centres by years - Dealroom",
+      "reason": "Malformed AI output: Invalid JSON from LLM: Expecting ':' delimiter: line 10 column 8 (char 337)",
+      "timestamp": "2026-12-18T17:23:26Z"
+    },
+    {
       "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNdEtBcW1RQnR0eDdTekZsNHV0YkYzRWxyYmhlX1FabHdLZTVrS2w3UnBMRXI1YUlySEM5NzZmZkJrSlhrQ2xGTzdoSzBMdWxKanJXLVoycjJIUGxNS241RVBzMFV2XzZlbktoMFpMejJfY1NNS1FvUmpyTDlrOG5LSDB1ZTJIc0lpTjJpcEx2VDh2YjNiU2c?oc=5",
       "title": "Calif. Lawmakers Pass Data Center, Transmission Bills - RTO Insider",
       "reason": "Malformed AI output: Invalid JSON from LLM: Expecting ':' delimiter: line 10 column 8 (char 372)",
