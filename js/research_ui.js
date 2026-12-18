@@ -41,14 +41,127 @@ function authorshipBadge(authorship) {
   return b;
 }
 
+export function getPublicResearchReports(researchData) {
+  const raw = Array.isArray(researchData?.reports) ? researchData.reports : [];
+  return raw.filter((r) => r && r.visibility !== "hidden");
+}
+
 export function getPublicResearchMemos(researchData) {
   const raw = Array.isArray(researchData?.memos) ? researchData.memos : [];
   return raw.filter((m) => m && m.visibility !== "hidden");
 }
 
+function renderResearchReportsSection(reports, selectedRegions) {
+  const filtered = selectedRegions.length
+    ? reports.filter((r) => {
+        const rRegs = Array.isArray(r.regions) ? r.regions : ["US"];
+        return rRegs.some((reg) => selectedRegions.includes(reg));
+      })
+    : reports;
+  const toShow = filtered.length ? filtered : reports;
+  if (!toShow.length) return null;
+
+  const sec = el("section", "research-reports-section");
+  const head = el("div", "research-header-top research-reports-head");
+  const titleWrap = el("div");
+  titleWrap.appendChild(el("h2", "section-heading", "Research Reports"));
+  titleWrap.appendChild(
+    el(
+      "p",
+      "matrix-intro",
+      "Long-form empirical reports built from primary SEC EDGAR and utility tariff filings under RegWatch's 4-stage verification harness. Not legal or investment advice."
+    )
+  );
+  head.appendChild(titleWrap);
+
+  const headActions = el("div", "research-header-actions");
+  const dataLink = el("a", "btn btn-outline btn-sm", "Open Data →");
+  dataLink.href = "#research?sub=data";
+  headActions.appendChild(dataLink);
+  head.appendChild(headActions);
+  sec.appendChild(head);
+
+  const list = el("div", "research-reports-list");
+  for (const rep of toShow) {
+    const card = el("article", "research-card research-report-card");
+    card.id = `research-${rep.id}`;
+
+    const metaRow = el("div", "research-meta-row");
+    const metaLeft = el("div", "research-meta-left");
+    metaLeft.appendChild(el("span", "badge badge-research-num", rep.number || "Report"));
+    if (rep.statusLabel) {
+      metaLeft.appendChild(el("span", "badge badge-research-cat", rep.statusLabel));
+    }
+    metaLeft.appendChild(el("span", "calc-row-status", rep.category || "Research"));
+    metaRow.appendChild(metaLeft);
+
+    const stampParts = [];
+    if (rep.datasetAsOf) stampParts.push(`Data as of ${rep.datasetAsOf}`);
+    if (rep.readingTime) stampParts.push(rep.readingTime);
+    metaRow.appendChild(el("span", "date-stamp", stampParts.join(" · ") || rep.publishedDate || ""));
+    card.appendChild(metaRow);
+
+    const h3 = el("h3", "research-title");
+    const titleLink = el("a", "research-report-title-link", rep.title);
+    if (typeof rep.reportPath === "string" && !rep.reportPath.includes("://")) {
+      titleLink.href = rep.reportPath;
+    } else {
+      titleLink.href = "#research";
+    }
+    h3.appendChild(titleLink);
+    card.appendChild(h3);
+
+    if (rep.subtitle) {
+      card.appendChild(el("p", "research-subtitle", rep.subtitle));
+    }
+    if (rep.summary) {
+      card.appendChild(el("p", "research-report-summary", rep.summary));
+    }
+
+    if (Array.isArray(rep.keyMetrics) && rep.keyMetrics.length) {
+      const kpiGrid = el("div", "research-kpi-grid");
+      for (const km of rep.keyMetrics.slice(0, 4)) {
+        const box = el("div", "research-kpi-box");
+        box.appendChild(el("div", "research-kpi-label", km.label));
+        box.appendChild(el("div", "research-kpi-value", km.value));
+        if (km.note) box.appendChild(el("div", "research-kpi-note", km.note));
+        kpiGrid.appendChild(box);
+      }
+      card.appendChild(kpiGrid);
+    }
+
+    const footer = el("div", "research-footer research-report-footer");
+    const readBtn = el("a", "btn btn-primary btn-sm", "Read Full Report →");
+    readBtn.href = typeof rep.reportPath === "string" && !rep.reportPath.includes("://") ? rep.reportPath : "#research";
+    footer.appendChild(readBtn);
+
+    if (rep.liveAppHref) {
+      const appBtn = el("a", "btn btn-outline btn-sm", rep.liveAppLabel || "Open Live Tool");
+      appBtn.href = typeof rep.liveAppHref === "string" && rep.liveAppHref.startsWith("#") ? rep.liveAppHref : "#exposure";
+      footer.appendChild(appBtn);
+    }
+    if (rep.methodologyUrl) {
+      footer.appendChild(
+        safeExternalLink(rep.methodologyUrl, "Verification Methodology ↗", "btn btn-subtle btn-sm")
+      );
+    }
+
+    card.appendChild(footer);
+    list.appendChild(card);
+  }
+  sec.appendChild(list);
+  return sec;
+}
+
 export function renderResearchView(researchData, docketsById, opts = {}) {
   const frag = document.createDocumentFragment();
   const selectedRegions = Array.isArray(opts.selectedRegions) ? opts.selectedRegions : [];
+  const allReports = getPublicResearchReports(researchData);
+  const reportsSection = renderResearchReportsSection(allReports, selectedRegions);
+  if (reportsSection) {
+    frag.appendChild(reportsSection);
+  }
+
   const allMemos = getPublicResearchMemos(researchData);
 
   const filteredMemos = selectedRegions.length
@@ -59,7 +172,7 @@ export function renderResearchView(researchData, docketsById, opts = {}) {
     : allMemos;
   const memosToShow = filteredMemos.length ? filteredMemos : allMemos;
 
-  const headerSec = el("section", "research-header");
+  const headerSec = el("section", reportsSection ? "research-header research-header-secondary" : "research-header");
   const titleRow = el("div", "research-header-top");
   const titleWrap = el("div");
   titleWrap.appendChild(el("h2", "section-heading", "Scenario Analysis"));
@@ -72,11 +185,13 @@ export function renderResearchView(researchData, docketsById, opts = {}) {
   );
   titleRow.appendChild(titleWrap);
 
-  const headerActions = el("div", "research-header-actions");
-  const dataLink = el("a", "btn btn-outline btn-sm", "Open Data →");
-  dataLink.href = "#research?sub=data";
-  headerActions.appendChild(dataLink);
-  titleRow.appendChild(headerActions);
+  if (!reportsSection) {
+    const headerActions = el("div", "research-header-actions");
+    const dataLink = el("a", "btn btn-outline btn-sm", "Open Data →");
+    dataLink.href = "#research?sub=data";
+    headerActions.appendChild(dataLink);
+    titleRow.appendChild(headerActions);
+  }
   headerSec.appendChild(titleRow);
 
   if (selectedRegions.length && allMemos.length > 0) {

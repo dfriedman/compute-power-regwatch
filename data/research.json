@@ -1,6 +1,49 @@
 {
-  "updatedAt": "2026-12-15",
-  "description": "Model-generated scenario analysis grounded in Compute & Power RegWatch's tracked regulatory filings, SEC EDGAR AI credit tape, and collateral calculator. Scenarios are model output built from tracked filings and are not investment, trading or hedging advice.",
+  "updatedAt": "2026-12-18",
+  "description": "Model-generated scenario analysis and verification-harness research reports grounded in Compute & Power RegWatch's tracked regulatory filings, SEC EDGAR AI credit tape, and collateral calculator. Outputs are built from tracked filings and are not investment, trading or hedging advice.",
+  "reports": [
+    {
+      "id": "report-01-ai-credit-grid-risk-2026",
+      "number": "Report 01",
+      "visibility": "public",
+      "status": "draft",
+      "statusLabel": "Model Draft · Harness Test Case #1",
+      "publishedDate": "2026-12-18",
+      "datasetAsOf": "2026-12-17",
+      "category": "AI Credit & Power Markets",
+      "regions": ["US"],
+      "readingTime": "10 min read",
+      "title": "Counterparty Spreads, Structural Escrows, and Grid Friction",
+      "subtitle": "What $51.49B of 2026 SEC Filings Show: Credit Markets Price Counterparty Risk, While Grid Risk Appears in Escrows and Forward Tariff Conditions.",
+      "summary": "Cross-references 17 primary 2026 SEC EDGAR financings (11 public issuers) against Dominion Virginia PUR-2025-00058, ERCOT Batch Zero / 16 TAC §25.194, PJM BRA capacity prices, and BPA BP/TC-27R. Built under RegWatch's 4-stage mechanical quote-lock, pure-code math, prose-number lint, and blind dual-extraction harness.",
+      "reportPath": "reports/ai-credit-grid-risk.html",
+      "methodologyUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md",
+      "liveAppHref": "#exposure?mode=credit",
+      "liveAppLabel": "Open Live Credit Tape",
+      "keyMetrics": [
+        {
+          "label": "2026 SEC Tape",
+          "value": "$51.49B",
+          "note": "$41.49B ex-Oracle across 17 filings"
+        },
+        {
+          "label": "USD Note YTM Span",
+          "value": "394.6 bps",
+          "note": "6.06% (Cipher) to 10.00% (Galaxy)"
+        },
+        {
+          "label": "APLD ESA Escrow",
+          "value": "$989.0M",
+          "note": "66.4% of gross proceeds held by GS"
+        },
+        {
+          "label": "Strict ERCOT Projects",
+          "value": "$12.17B",
+          "note": "29.33% ex-Oracle (4 single-site TX)"
+        }
+      ]
+    }
+  ],
   "memos": [
     {
       "id": "memo-01-hidden-debt-utility-tariffs",

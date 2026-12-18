@@ -680,7 +680,7 @@ def validate_research(
     errors: list[str] = []
     # Check top-level fields strictly (no TODO_DAVE in public description)
     for k, v in doc.items():
-        if k == "memos":
+        if k in ("memos", "reports"):
             continue
         _check_text_fields(v, f"research.{k}", errors, allow_todo_dave=False)
     desc = str(doc.get("description") or "")
@@ -731,6 +731,42 @@ def validate_research(
         for url_field in ("notebookGithubUrl", "notebookRawUrl"):
             if not is_valid_https_url(memo.get(url_field)):
                 errors.append(f"research.memos[{idx}] ({mid}): invalid {url_field}.")
+
+    reports = doc.get("reports")
+    if reports is not None:
+        if not isinstance(reports, list):
+            errors.append("research.json: 'reports' must be a list when present.")
+        else:
+            seen_rids: set[str] = set()
+            for ridx, rep in enumerate(reports):
+                rid = rep.get("id")
+                is_hidden = rep.get("visibility") == "hidden"
+                _check_text_fields(rep, f"research.reports[{ridx}]({rid})", errors, allow_todo_dave=is_hidden)
+                if not isinstance(rid, str) or not ID_RE.match(rid):
+                    errors.append(f"research.reports[{ridx}]: invalid id '{rid}'.")
+                elif rid in seen_rids:
+                    errors.append(f"research.reports[{ridx}]: duplicate id '{rid}'.")
+                else:
+                    seen_rids.add(rid)
+                for field in ("title", "subtitle", "category"):
+                    if not isinstance(rep.get(field), str) or not rep[field].strip():
+                        errors.append(f"research.reports[{ridx}] ({rid}): missing '{field}'.")
+                if rep.get("visibility") not in visibilities:
+                    errors.append(f"research.reports[{ridx}] ({rid}): invalid visibility '{rep.get('visibility')}'.")
+                if rep.get("status") not in statuses:
+                    errors.append(f"research.reports[{ridx}] ({rid}): invalid status '{rep.get('status')}'.")
+                if not is_valid_iso_date(rep.get("publishedDate")):
+                    errors.append(f"research.reports[{ridx}] ({rid}): invalid publishedDate '{rep.get('publishedDate')}'.")
+                for reg in rep.get("regions") or []:
+                    if reg not in regions:
+                        errors.append(f"research.reports[{ridx}] ({rid}): invalid region '{reg}'.")
+                rep_rel = rep.get("reportPath")
+                if not isinstance(rep_rel, str) or not rep_rel.endswith(".html"):
+                    errors.append(f"research.reports[{ridx}] ({rid}): reportPath must end with .html.")
+                elif not (repo_root / rep_rel).exists():
+                    errors.append(f"research.reports[{ridx}] ({rid}): report file '{rep_rel}' does not exist.")
+                if rep.get("methodologyUrl") and not is_valid_https_url(rep.get("methodologyUrl")):
+                    errors.append(f"research.reports[{ridx}] ({rid}): invalid methodologyUrl.")
     return errors
 
 

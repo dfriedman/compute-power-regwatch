@@ -18,7 +18,7 @@ import {
   renderOpenDataView,
   renderSkeletons,
 } from "./render.js?v=20261216b";
-import { getPublicResearchMemos, renderResearchView } from "./research_ui.js?v=20261215a";
+import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261218a";
 import { renderBriefingBand } from "./briefing.js?v=20261216b";
 import { initOnboarding } from "./tour.js?v=20261215a";
 import { initGlossary } from "./glossary.js?v=20261214l";
@@ -1119,8 +1119,10 @@ function renderSubNav() {
     ];
   } else if (pillar === "research") {
     const publicMemoCount = getPublicResearchMemos(state.data.research).length;
+    const publicReportCount = getPublicResearchReports(state.data.research).length;
+    const researchTotalCount = publicMemoCount + publicReportCount;
     items = [
-      { id: "sub-memos", label: "Scenario Analysis", href: "#research", count: publicMemoCount || null, active: state.researchSub !== "data", onClick: () => { state.view = "research"; state.researchSub = "memos"; writeFiltersToHash(); render(); } },
+      { id: "sub-memos", label: "Reports & Scenarios", href: "#research", count: researchTotalCount || null, active: state.researchSub !== "data", onClick: () => { state.view = "research"; state.researchSub = "memos"; writeFiltersToHash(); render(); } },
       { id: "sub-data", label: "Open Data", href: "#research?sub=data", active: state.researchSub === "data", onClick: () => { state.view = "research"; state.researchSub = "data"; writeFiltersToHash(); render(); } },
     ];
   } else {

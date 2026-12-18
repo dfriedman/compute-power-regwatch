@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Counterparty Spreads, Structural Escrows, and Grid Friction | Compute &amp; Power RegWatch</title>
+  <meta
+    name="description"
+    content="What $51.49B of 2026 SEC filings show: credit markets price counterparty risk, while grid risk appears in escrows and forward utility tariff conditions."
+  />
+  <meta name="theme-color" content="#18181b" />
+  <link rel="canonical" href="https://dfriedman.github.io/compute-power-regwatch/reports/ai-credit-grid-risk.html" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f172a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='system-ui,sans-serif' font-weight='800' font-size='28'%3ERW%3C/text%3E%3C/svg%3E"
+  />
+
+  <!-- Open Graph & Twitter -->
+  <meta property="og:site_name" content="Compute &amp; Power RegWatch" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Counterparty Spreads, Structural Escrows, and Grid Friction" />
+  <meta
+    property="og:description"
+    content="What $51.49B of 2026 SEC filings show: credit markets price counterparty risk, while grid risk appears in escrows and forward tariff conditions."
+  />
+  <meta property="og:url" content="https://dfriedman.github.io/compute-power-regwatch/reports/ai-credit-grid-risk.html" />
+  <meta property="og:image" content="https://dfriedman.github.io/compute-power-regwatch/assets/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Counterparty Spreads, Structural Escrows, and Grid Friction" />
+  <meta
+    name="twitter:description"
+    content="What $51.49B of 2026 SEC filings show: credit markets price counterparty risk, while grid risk appears in escrows and forward tariff conditions."
+  />
+  <meta name="twitter:image" content="https://dfriedman.github.io/compute-power-regwatch/assets/og.png" />
+
+  <link rel="stylesheet" href="../styles.css?v=20261218a" />
+
+  <!-- Prevent dark-mode flash and sync theme with main RegWatch app -->
+  <script>
+    (function () {
+      document.documentElement.classList.remove("no-js");
+      try {
+        var saved = localStorage.getItem("cprw-theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+</head>
+<body class="report-page-body">
+  <a class="skip-link" href="#report-main">Skip to report</a>
+
+  <header class="site-header report-site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <a class="brand-home-link" href="../index.html" aria-label="Compute &amp; Power RegWatch Home">
+          <div class="brand-mark" aria-hidden="true">RW</div>
+        </a>
+        <div>
+          <p class="report-brand-kicker">
+            <a href="../index.html">Compute &amp; Power RegWatch</a>
+            <span aria-hidden="true"> / </span>
+            <a href="../index.html#research">Research</a>
+          </p>
+          <p class="brand-byline">
+            <a href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Buy the Rumor; Sell the News</a>
+            · Automated Regulatory &amp; Credit Intelligence
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <a class="btn btn-subtle btn-sm" href="../index.html#research">← All Research</a>
+        <a class="btn btn-outline btn-sm desktop-only" href="../index.html#exposure?mode=credit">Live Credit Tape</a>
+        <button id="report-theme-toggle" class="btn btn-outline btn-sm" type="button" aria-pressed="false">☾ Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="report-main" class="container report-shell" tabindex="-1">
+    <header class="report-hero">
+      <div class="report-eyebrow-row">
+        <span class="badge badge-research-num">Research Report</span>
+        <span class="badge badge-research-cat">AI Credit &amp; Power Markets</span>
+        <span class="date-stamp">Dataset As-Of: December 17, 2026</span>
+      </div>
+
+      <h1 class="report-h1">Counterparty Spreads, Structural Escrows, and Grid Friction</h1>
+      <p class="report-deck">
+        What $51.49B of 2026 SEC Filings Show: Credit Markets Price Counterparty Risk, While Grid Risk Appears in Escrows and Forward Tariff Conditions
+      </p>
+
+      <div class="report-meta-bar">
+        <span><strong>Status:</strong> Model Draft (RegWatch Verification Harness — Test Case #1)</span>
+        <span class="report-meta-sep" aria-hidden="true">·</span>
+        <span>
+          <strong>Primary Data Source:</strong>
+          <a href="../index.html">Compute &amp; Power RegWatch</a>
+          (<a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/data/credit_deals.json" target="_blank" rel="noopener noreferrer">credit_deals.json</a> + primary utility orders and compliance tariffs)
+        </span>
+      </div>
+
+      <div class="report-kpi-strip" aria-label="Headline dataset figures">
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">2026 SEC Tape (17 Filings)</div>
+          <div class="report-kpi-val">$51.49B</div>
+          <div class="report-kpi-sub">$41.49B ex-Oracle · 11 public issuers</div>
+        </div>
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">USD Project-Note YTM Span</div>
+          <div class="report-kpi-val">394.6 bps</div>
+          <div class="report-kpi-sub">6.06% (Cipher) to 10.00% (Galaxy)</div>
+        </div>
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">Applied Digital ESA Escrow</div>
+          <div class="report-kpi-val">$989.0M</div>
+          <div class="report-kpi-sub">66.4% of gross proceeds held by GS</div>
+        </div>
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">Strict Single-Site ERCOT</div>
+          <div class="report-kpi-val">$12.17B</div>
+          <div class="report-kpi-sub">29.33% ex-Oracle across 4 TX projects</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="report-layout">
+      <aside class="report-toc" aria-label="Table of contents">
+        <div class="report-toc-inner">
+          <div class="report-toc-title">On This Page</div>
+          <nav>
+            <ol class="report-toc-list">
+              <li><a href="#executive-summary">Executive Summary</a></li>
+              <li><a href="#dataset-methodology">1. Dataset &amp; Methodology</a></li>
+              <li><a href="#capital-stack">2. Capital Stack Breakdown</a></li>
+              <li><a href="#yield-ladder">3. Fixed-Rate Yield Ladder</a></li>
+              <li><a href="#floating-debt">4. Floating-Rate GPU &amp; Bridge Debt</a></li>
+              <li><a href="#grid-conditions">5. Forward Grid Conditions</a></li>
+              <li><a href="#wraps-checklist">6. Credit Wraps &amp; Diligence Checklist</a></li>
+              <li><a href="#appendix">Appendix: Verification Artifacts</a></li>
+            </ol>
+          </nav>
+          <div class="report-toc-links">
+            <a class="btn btn-outline btn-sm btn-block" href="../index.html#exposure?mode=credit">Open Live Credit Tape →</a>
+            <a class="btn btn-subtle btn-sm btn-block" href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">How Verification Works ↗</a>
+          </div>
+        </div>
+      </aside>
+
+      <article class="report-prose">
+        <!-- EXECUTIVE SUMMARY -->
+        <section id="executive-summary" class="report-section">
+          <h2>Executive Summary</h2>
+          <p>
+            Between May 6 and December 14, 2026, eleven public issuers spanning hyperscalers, data-center REITs, neoclouds, and converted Bitcoin-mining AI-HPC developers filed <strong>17 primary SEC EDGAR transactions</strong> totaling <strong>$51.489 billion</strong> in gross debt and financing commitments&mdash;or <strong>$41.489 billion</strong> excluding Oracle Corporation&rsquo;s preliminary November 2, 2026 Rule 424(b)(2) prospectus supplement for $10.00 billion of senior unsecured notes (<a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526442722/d181336d424b2.htm" target="_blank" rel="noopener noreferrer">424B2</a>).
+          </p>
+          <p>
+            Read alongside 2026 utility tariff filings in Virginia, Texas, PJM, and the Pacific Northwest, the tape does <strong>not</strong> show lenders pricing grid risk directly into bond spreads. No deal on the 2026 tape isolates a pure utility-tariff spread penalty, and none discloses a single-site Dominion Virginia campus. Instead, <strong>credit markets are pricing counterparty and guarantor quality in spreads, while grid risk shows up as structural conditions, escrows, and forward tariff collateral rules</strong> that govern whether and where capacity can be financed.
+          </p>
+          <p>Four findings&mdash;and two unresolved pricing puzzles&mdash;stand out from the primary filings:</p>
+
+          <h3>1. USD Project-Note Yields Span 394.6 bps&mdash;With One Clean Tenant-Credit Comparison</h3>
+          <p>
+            Across the five U.S.-dollar fixed-rate project-finance bond offerings with disclosed issue prices (totaling <strong>$13.357 billion</strong>), yields-to-maturity span <strong>394.6 basis points</strong>, from <strong>6.06%</strong> (Cipher Digital&rsquo;s $810M Stingray Compute notes at <code>99.750%</code>, <a href="https://www.sec.gov/Archives/edgar/data/1819989/000095010326008994/dp248453_8k.htm" target="_blank" rel="noopener noreferrer">8-K</a>) and <strong>6.13%</strong> (Hut 8&rsquo;s $4.250B Beacon Point notes at <code>100.000%</code>, <a href="https://www.sec.gov/Archives/edgar/data/1964789/000110465926071952/tm2617190d1_8k.htm" target="_blank" rel="noopener noreferrer">8-K</a>) to <strong>9.63%</strong> (Applied Digital&rsquo;s $1.490B ComputeCo 4 notes at <code>95.607%</code>, <a href="https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm" target="_blank" rel="noopener noreferrer">8-K</a>) and <strong>10.00%</strong> (Galaxy Digital&rsquo;s $3.507B Helios II notes at <code>99.500%</code>, <a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/glxy-20260728.htm" target="_blank" rel="noopener noreferrer">8-K</a>). Digital Realty&rsquo;s &euro;1.0B (<code>~$1.09B</code>) senior unsecured Euro notes due October 9, 2036&mdash;issued at <code>99.289%</code> with an annual <code>5.125%</code> coupon (<a href="https://www.sec.gov/Archives/edgar/data/1297996/000119312526419168/d368817d8k.htm" target="_blank" rel="noopener noreferrer">8-K</a>)&mdash;yield <strong>5.22% in EUR</strong> and are segregated from the USD ladder; IREN&rsquo;s $2.10B <code>5.96%</code> notes tranche (<a href="https://www.sec.gov/Archives/edgar/data/1878848/000114036126023427/ef20075181_8k.htm" target="_blank" rel="noopener noreferrer">8-K</a>) is excluded due to an undisclosed issue price.
+          </p>
+          <p>
+            Both Hut 8 Beacon Point (<code>6.13%</code>) and Galaxy Helios II (<code>10.00%</code>) finance greenfield Texas construction&mdash;Hut 8 explicitly funds six data halls and an on-site substation (<a href="https://www.sec.gov/Archives/edgar/data/1964789/000110465926071952/tm2617190d1_8k.htm" target="_blank" rel="noopener noreferrer">8-K</a>). The clearest disclosed difference between those two deals (<code>387.5 bps</code> apart) is tenant credit: Hut 8 leases to an unnamed tenant <em>&ldquo;rated AA- or higher&rdquo;</em> (<a href="https://www.sec.gov/Archives/edgar/data/1964789/000110465926071952/tm2617190d1_8k.htm" target="_blank" rel="noopener noreferrer">8-K</a>), while Galaxy leases to <strong>CoreWeave, Inc.</strong> (<a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/glxy-20260728.htm" target="_blank" rel="noopener noreferrer">8-K</a>).
+          </p>
+          <p>
+            Yet the full five-deal ladder does <strong>not</strong> reduce to a single tenant-credit rule. Cipher Stingray (<code>6.06%</code>) and Core Scientific Finance I (<code>7.93%</code>, <a href="https://www.sec.gov/Archives/edgar/data/1839341/000119312526208905/d47435d8k.htm" target="_blank" rel="noopener noreferrer">8-K</a>) name no customer in their 8-Ks, leaving Hut 8 vs. Galaxy as the lone clean tenant comparison. Applied Digital ComputeCo 4 (<code>9.63%</code>) cuts against any simple &ldquo;hyperscaler label = 6% yield&rdquo; heuristic: it names a <em>&ldquo;subsidiary of Meta Platforms, Inc.&rdquo;</em> as lessee (<a href="https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm" target="_blank" rel="noopener noreferrer">8-K</a>), yet cleared <code>349.7 bps</code> wide of Hut 8 and only <code>37.9 bps</code> inside Galaxy.
+          </p>
+
+          <aside class="report-callout" aria-label="Open Question on Applied Digital 9.63% YTM">
+            <div class="report-callout-label">Open Question &mdash; Applied Digital 9.63% YTM</div>
+            <p>
+              Four disclosed or omitted factors in the December 14 <a href="https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm" target="_blank" rel="noopener noreferrer">8-K</a> may contribute to the <code>95.607%</code> OID: (i) the only guarantee disclosed in the filing is a <strong>completion guarantee from Applied Digital (a non-IG sponsor)</strong>&mdash;the filing is silent on whether Meta Platforms guarantees its subsidiary&rsquo;s lease; (ii) <strong>$989.0M (66.4% of gross proceeds)</strong> is held in a Goldman Sachs escrow pending satisfaction of the <strong>ESA Condition</strong>; (iii) tenor is 5.01 years vs. Hut 8&rsquo;s 16.48 years; and (iv) pricing occurred in December rather than June 2026.
+            </p>
+          </aside>
+
+          <h3>2. CoreWeave&rsquo;s 250 bps DDTL Compression Occurred Alongside Weaker Lender Protections</h3>
+          <p>
+            CoreWeave&rsquo;s two 2026 GPU-backed delayed-draw term loans present an unresolved structural puzzle. In August 2026, <strong>DDTL 5.5</strong> (<code>$2.600B</code>, due September 1, 2031) priced at <strong>Term SOFR + 550 bps</strong> with an <strong>unconditional</strong> parent guarantee and a <strong>1.35x</strong> minimum DSCR covenant (<a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000357/crwv-20260807.htm" target="_blank" rel="noopener noreferrer">8-K</a>). Four months later, <strong>DDTL 4.5</strong> (<code>$4.347B</code>, due December 11, 2032) priced at <strong>Daily Compounded SOFR + 300 bps</strong>&mdash;<code>250 bps</code> tighter (a hypothetical <strong>$108.675M</strong> annual interest differential on the DDTL 4.5 notional)&mdash;even though <strong>both disclosed lender protections weakened</strong>: the parent guarantee shifted to <strong>limited-recourse for &ldquo;bad acts&rdquo; only</strong> and the minimum DSCR loosened from <strong>1.35x to 1.15x</strong> (three-month trailing) (<a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv-20261211.htm" target="_blank" rel="noopener noreferrer">8-K</a>).
+          </p>
+
+          <aside class="report-callout" aria-label="Open Question on CoreWeave Spread Compression">
+            <div class="report-callout-label">Open Question &mdash; CoreWeave Spread Compression</div>
+            <p>
+              Because lender protections moved weaker rather than tighter, covenant structure cannot explain the 250 bps tightening. Both Credit Agreements redact customer identities (<code>Exhibit 10.1&dagger;</code>). Candidate hypotheses include: (1) a stronger investment-grade counterparty behind DDTL 4.5&rsquo;s singular <em>&ldquo;a customer contract&rdquo;</em> (similar to IREN&rsquo;s Microsoft-backed <code>Term SOFR + 225 bps</code> DDTL with a <code>1.05x</code> DSCR and mandatory rate/power hedges, <a href="https://www.sec.gov/Archives/edgar/data/1878848/000114036126023427/ef20075181_8k.htm" target="_blank" rel="noopener noreferrer">8-K</a>); (2) broad credit spread tightening between August and December 2026; or (3) deeper bank syndication appetite (Morgan Stanley / MUFG).
+            </p>
+          </aside>
+
+          <p>
+            Separately, two 1-year step-up bridge loans introduce near-term 2027 refinancing deadlines: <strong>Nebius Group ($3.500B</strong>, <code>Term SOFR + 2.75%</code> stepping to <code>3.50%</code>, due October 16, 2027, <a href="https://www.sec.gov/Archives/edgar/data/1513845/000110465926117978/tm2628078d1_6k.htm" target="_blank" rel="noopener noreferrer">6-K</a>) and <strong>Core Scientific ($1.125B</strong>, <code>Term SOFR + 3.50%</code> stepping up <code>+0.25%</code> at 90d, <code>+0.50%</code> at 180d, and <code>+0.50%</code> at 270d to <code>4.75%</code>, due November 22, 2027, with a <code>$150M</code> liquidity floor and <code>$3.0B</code> market-cap draw condition, <a href="https://www.sec.gov/Archives/edgar/data/1839341/000183934126000033/core-20261123.htm" target="_blank" rel="noopener noreferrer">8-K</a>).
+          </p>
+
+          <h3>3. Grid Risk Appears in Escrows and 2027 Tariff Conditions, Not 2026 Spreads</h3>
+          <p>
+            The clearest grid-risk mechanism inside any 2026 SEC filing is <strong>Applied Digital&rsquo;s $989.0M ESA-condition escrow</strong> (<code>66.4%</code> of gross proceeds held by Goldman Sachs Bank USA until Energy Service Agreement conditions are met, <a href="https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm" target="_blank" rel="noopener noreferrer">8-K</a>). Outside that escrow, no filing on the 2026 tape links utility collateral directly to deal proceeds: Hut 8&rsquo;s $1.070B revolver is for <em>&ldquo;general corporate purposes and working capital needs&rdquo;</em> (<a href="https://www.sec.gov/Archives/edgar/data/1964789/000110465926111154/tm2625691d1_8k.htm" target="_blank" rel="noopener noreferrer">8-K</a>), and Core Scientific&rsquo;s $1.125B bridge lists <em>&ldquo;energy and commodity deposits&rdquo;</em> as one of several general data-center development uses (<code>&lt;=50%</code> in Pecos County, Texas, <a href="https://www.sec.gov/Archives/edgar/data/1839341/000183934126000033/core-20261123.htm" target="_blank" rel="noopener noreferrer">8-K</a>).
+          </p>
+          <p>
+            Looking into 2027, however, primary utility tariff filings tighten upfront capital gates&mdash;most sharply in <strong>Dominion Energy Virginia (<code>PUR-2025-00058</code>, effective January 1, 2027 for new ESAs or incremental capacity)</strong>. Direct review of both VA SCC filings reveals a unit shift between the <strong>November 25, 2025 Final Order</strong> (<code>$1.5M per MW</code>, <a href="https://npr.brightspotcdn.com/b6/ac/706130b64d2b8eee6a9832b97e48/20251125-virginiascc-dominionenergyruling.pdf" target="_blank" rel="noopener noreferrer">Final Order p. 25</a>) and the <strong>October 14, 2026 SCC-Accepted Compliance Tariff</strong> (<a href="https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4" target="_blank" rel="noopener noreferrer">Section XXVII.D, pp. 4&ndash;6</a>, <strong><code>$1.5M per MVA of contracted for capacity</code></strong>). The accepted tariff grants a 70% exemption (<code>$450k/MVA</code> net) only if the <em>High Load Customer</em> holds <code>BBB-/Baa3</code>, maintains quarterly <code>&gt;10x</code> liquidity, or delivers a <strong>Parental Guaranty from its ultimate parent or corporate affiliate</strong>&mdash;and allows Dominion to demand full alternative collateral upon a Material Adverse Change (Section XXVII.D.4). For a <strong>150 MW utility load</strong>, non-exempt collateral is <strong>$225.00M</strong> (<code>Order /MW</code>) or <strong>$236.84M</strong> (<code>Tariff /MVA</code> at <code>0.95</code> PF), dropping to <strong>$67.50M / $71.05M</strong> with the 70% exemption.
+          </p>
+
+          <h3>4. Credit Wraps, Convertibles, and Strict ERCOT Exposure ($12.17B)</h3>
+          <ul>
+            <li>
+              <strong>TeraWulf / Anthropic / Google Backstop (<a href="https://www.sec.gov/Archives/edgar/data/1083301/000162828026069810/wulf-20261104.htm" target="_blank" rel="noopener noreferrer">8-K</a>):</strong> Three Google Credit Support Agreements backstop Anthropic&rsquo;s 20-year, <code>~401 MW</code> critical IT lease at Hawesville, Kentucky. Each wrap takes effect only <strong>upon commencement of the final data hall under the corresponding lease</strong>; upon default or insolvency, Google holds an <strong>option</strong> to either assume the lease and pay rent OR pay an amortizing termination fee to acquire equity in Raylan; and the wrap terminates if Anthropic <strong>or a guaranteeing affiliate</strong> maintains IG ratings for at least three months.
+            </li>
+            <li>
+              <strong>Convertible Notes ($10.800B = 26.03% Ex-Oracle):</strong> Nebius ($5.750B closed per <a href="https://www.sec.gov/Archives/edgar/data/1513845/000110465926100347/tm2623863d1_ex99-1.htm" target="_blank" rel="noopener noreferrer">6-K Ex. 99.1</a>), CoreWeave ($4.200B <code>2.875%</code> due April 1, 2033, <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000432/crwv-20260917.htm" target="_blank" rel="noopener noreferrer">8-K</a>), and Cipher ($850M <code>0.00%</code> due November 1, 2032, plus $89.7M for capped calls, <a href="https://www.sec.gov/Archives/edgar/data/1819989/000119312526424297/d313847d8k.htm" target="_blank" rel="noopener noreferrer">8-K</a>). Cash coupons (<code>0.00%&ndash;4.50%</code>) are <strong>not comparable</strong> to straight-debt yields given embedded equity call options.
+            </li>
+            <li>
+              <strong>Strict ERCOT Single-Project Exposure ($12.167B = 29.33% Ex-Oracle):</strong> Excluding corporate convertibles, general corporate revolvers, and multi-region facilities (<code>$4.425B</code> across Core Scientific Finance I in TX/GA/NC/OK per its <a href="https://www.sec.gov/Archives/edgar/data/1839341/000162828026013305/core-20251231.htm" target="_blank" rel="noopener noreferrer">2025 10-K</a> and Core Scientific&rsquo;s bridge), four single-site Texas projects total <strong>$12.167B</strong> inside ERCOT&rsquo;s <strong>PUCT Project No. 59142</strong> Batch Zero audit (<code>180,072 MW</code> qualified; <code>24,518 MW</code> energized; <code>107,296 MW</code> studied, <a href="https://www.ercot.com/files/docs/2026/12/10/Cover-Letter-for-PUC-Filing-of-Batch-Zero-Eligibility-Verification-and-Audit-Report.pdf" target="_blank" rel="noopener noreferrer">ERCOT Cover Letter</a>) and <strong>PUCT Project No. 58481 / 16 TAC &sect;25.194</strong> (<a href="https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html#66" target="_blank" rel="noopener noreferrer">Adopted Rule</a>: <code>max($50,000/MW, allocated system upgrades)</code>, non-refundable direct cash CIAC, <code>20%</code> withdrawal subtraction, <code>24</code>-month energization reallocation).
+            </li>
+          </ul>
+        </section>
+
+        <!-- SECTION 1 -->
+        <section id="dataset-methodology" class="report-section">
+          <h2>1. About the Dataset &amp; Methodology</h2>
+          <p>
+            This report is built from <a href="../index.html"><strong>Compute &amp; Power RegWatch</strong></a>, an open regulatory and credit intelligence tracker covering power-grid regulation, compute derivatives, and AI infrastructure financing across the US, UK, Canada, EU, and Australia.
+          </p>
+          <p>
+            The 2026 credit dataset (<a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/data/credit_deals.json" target="_blank" rel="noopener noreferrer">credit_deals.json</a>, schema v2.1, as of December 17, 2026) tracks <strong>17 SEC EDGAR filings</strong> across <strong>11 public issuers</strong> (<code>APLD</code>, <code>CIFR</code>, <code>CORZ</code>, <code>CRWV</code>, <code>DLR</code>, <code>GLXY</code>, <code>HUT</code>, <code>IREN</code>, <code>NBIS</code>, <code>ORCL</code>, <code>WULF</code>) filed from <strong>May 6 to December 14, 2026</strong>.
+          </p>
+
+          <div class="report-table-wrap">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th class="num">Value (<code>analysis_packet.json</code>)</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>SEC Filings / Unique Issuers</td>
+                  <td class="num"><strong>17 / 11</strong></td>
+                  <td>14 Form 8-K, 2 Form 6-K (+ Ex. 99.1), 1 preliminary Form 424B2</td>
+                </tr>
+                <tr>
+                  <td>Total Gross Financing Volume</td>
+                  <td class="num"><strong>$51.489B</strong></td>
+                  <td>Includes &euro;1.0B DLR (~$1.09B) and $0 WULF credit wrap</td>
+                </tr>
+                <tr>
+                  <td>Ex-Oracle Curated Volume</td>
+                  <td class="num"><strong>$41.489B</strong></td>
+                  <td>Excludes Oracle&rsquo;s $10.0B preliminary Nov 2, 2026 424B2</td>
+                </tr>
+                <tr>
+                  <td>Strict Single-Site ERCOT Project Debt</td>
+                  <td class="num"><strong>$12.167B</strong></td>
+                  <td><strong>29.33%</strong> ex-Oracle (<strong>23.63%</strong> total) across 4 Texas projects</td>
+                </tr>
+                <tr>
+                  <td>Multi-Region Partial-ERCOT Debt</td>
+                  <td class="num"><strong>$4.425B</strong></td>
+                  <td><strong>10.67%</strong> ex-Oracle (CORZ Finance I + CORZ Bridge)</td>
+                </tr>
+                <tr>
+                  <td>Convertible Senior Notes Volume</td>
+                  <td class="num"><strong>$10.800B</strong></td>
+                  <td><strong>26.03%</strong> ex-Oracle (<strong>20.98%</strong> total); NBIS $5.75B, CRWV $4.20B, CIFR $0.85B</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <strong>Source Controls:</strong> Every SEC filing (including Nebius Exhibit 99.1 and Core Scientific&rsquo;s 2025 Form 10-K) and primary regulatory PDF was cached locally. Populated fields carry verbatim quotes audited by <code>scripts/audit_quotes.py</code> (<code>120/120</code> quotes; <code>71/71</code> value consistency checks); undisclosed fields stay <code>null</code> / <code>&quot;undisclosed&quot;</code>. All aggregates, YTMs, and collateral tables are emitted strictly by <code>scripts/analyze_credit_tape.py</code>, and every prose number and causal claim is checked mechanically by <code>scripts/check_report_numbers.py</code> and <code>scripts/lint_report.py</code>.
+          </p>
+        </section>
+
+        <!-- SECTION 2 -->
+        <section id="capital-stack" class="report-section">
+          <h2>2. Capital Stack Breakdown ($51.489B Total / $41.489B Ex-Oracle)</h2>
+          <p>
+            Every ex-Oracle percentage below divides strictly by ex-Oracle dollars in that bucket (never mixing Oracle-inclusive numerators with ex-Oracle denominators):
+          </p>
+
+          <div class="report-table-wrap">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Instrument Type</th>
+                  <th class="num">Filings</th>
+                  <th class="num">Total ($M)</th>
+                  <th class="num">Share of Total</th>
+                  <th class="num">Ex-Oracle ($M)</th>
+                  <th class="num">Share of Ex-Oracle</th>
+                  <th>Deals</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>project_notes</code></td>
+                  <td class="num">5</td>
+                  <td class="num">$13,357</td>
+                  <td class="num">25.94%</td>
+                  <td class="num">$13,357</td>
+                  <td class="num">32.19%</td>
+                  <td>HUT ($4,250M), GLXY ($3,507M), CORZ ($3,300M), APLD ($1,490M), CIFR ($810M)</td>
+                </tr>
+                <tr>
+                  <td><code>ddtl</code></td>
+                  <td class="num">4</td>
+                  <td class="num">$11,672</td>
+                  <td class="num">22.67%</td>
+                  <td class="num">$11,672</td>
+                  <td class="num">28.13%</td>
+                  <td>CRWV 4.5 ($4,347M), IREN ($3,600M hybrid), CRWV 5.5 ($2,600M), CORZ Bridge ($1,125M)</td>
+                </tr>
+                <tr>
+                  <td><code>corporate_notes</code></td>
+                  <td class="num">2</td>
+                  <td class="num">$11,090</td>
+                  <td class="num">21.54%</td>
+                  <td class="num">$1,090</td>
+                  <td class="num"><strong>2.63%</strong></td>
+                  <td>ORCL Prelim. 424B2 ($10,000M), DLR &euro;1.0B (~$1,090M)</td>
+                </tr>
+                <tr>
+                  <td><code>convertible</code></td>
+                  <td class="num">3</td>
+                  <td class="num">$10,800</td>
+                  <td class="num">20.98%</td>
+                  <td class="num">$10,800</td>
+                  <td class="num">26.03%</td>
+                  <td>NBIS ($5,750M), CRWV ($4,200M), CIFR ($850M)</td>
+                </tr>
+                <tr>
+                  <td><code>term_loan</code></td>
+                  <td class="num">1</td>
+                  <td class="num">$3,500</td>
+                  <td class="num">6.80%</td>
+                  <td class="num">$3,500</td>
+                  <td class="num">8.44%</td>
+                  <td>NBIS 1-Yr GPU Bridge ($3,500M)</td>
+                </tr>
+                <tr>
+                  <td><code>revolver</code></td>
+                  <td class="num">1</td>
+                  <td class="num">$1,070</td>
+                  <td class="num">2.08%</td>
+                  <td class="num">$1,070</td>
+                  <td class="num">2.58%</td>
+                  <td>HUT 4-Yr Secured Corporate Revolver + L/C ($1,070M)</td>
+                </tr>
+                <tr>
+                  <td><code>lease_credit_support</code></td>
+                  <td class="num">1</td>
+                  <td class="num">$0</td>
+                  <td class="num">0.00%</td>
+                  <td class="num">$0</td>
+                  <td class="num">0.00%</td>
+                  <td>WULF / Google Backstop for Anthropic 401 MW Lease</td>
+                </tr>
+                <tr class="report-total-row">
+                  <td><strong>Total</strong></td>
+                  <td class="num"><strong>17</strong></td>
+                  <td class="num"><strong>$51,489</strong></td>
+                  <td class="num"><strong>100.00%</strong></td>
+                  <td class="num"><strong>$41,489</strong></td>
+                  <td class="num"><strong>100.00%</strong></td>
+                  <td><strong>11 Unique Issuers</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <ul>
+            <li>
+              <strong>By Collateral Bucket:</strong> Corporate / Unsecured totals <strong>$21.890B</strong> (<code>42.51%</code> of total) and <strong>$11.890B</strong> ex-Oracle (<strong>28.66%</strong> of ex-Oracle). GPU Hardware SPVs total <strong>$14.047B</strong> (<code>33.86%</code> ex-Oracle), Lease-Backed (Non-IG / Undisclosed Tenant) totals <strong>$7.617B</strong> (<code>18.36%</code> ex-Oracle), Hyperscaler Lease-Backed totals <strong>$5.740B</strong> (<code>13.83%</code> ex-Oracle), and Data-Center Real Estate corporate/bridge facilities total <strong>$2.195B</strong> (<code>5.29%</code> ex-Oracle).
+            </li>
+            <li>
+              <strong>By Issuer Category:</strong> Neoclouds (<code>CRWV</code>, <code>NBIS</code>) total <strong>$20.397B</strong> (<code>49.16%</code> ex-Oracle); AI-HPC developers total <strong>$20.002B</strong> (<code>48.21%</code> ex-Oracle); Digital Realty totals <strong>$1.090B</strong> (<code>2.63%</code> ex-Oracle); Oracle&rsquo;s preliminary 424B2 is <strong>$10.000B</strong> (<code>19.42%</code> of total).
+            </li>
+            <li>
+              <strong>Tenant Disclosure:</strong> <code>12</code> filings (<code>$38.642B</code>, <code>75.05%</code> of total) disclose no tenant; <code>4</code> filings (<code>$8.597B</code>) name the tenant (<code>Microsoft</code>, <code>Meta Platforms subsidiary</code>, <code>CoreWeave</code>, <code>Anthropic</code>); <code>1</code> filing (<code>$4.250B</code>) describes the tenant by rating (<code>AA- or higher</code>).
+            </li>
+          </ul>
+        </section>
+
+        <!-- SECTION 3 -->
+        <section id="yield-ladder" class="report-section">
+          <h2>3. Fixed-Rate Yield Ladder: Counterparty Pricing &amp; Unresolved Factors</h2>
+
+          <div class="report-table-wrap">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Issuer / Vehicle</th>
+                  <th>Filing</th>
+                  <th class="num">Currency &amp; Principal</th>
+                  <th>Coupon (Freq.)</th>
+                  <th class="num">Issue Price</th>
+                  <th class="num">Tenor (Yrs)</th>
+                  <th class="num">Exact YTM</th>
+                  <th>Disclosed Tenant / Sponsor Terms</th>
+                  <th>Grid / Sites</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Cipher (Stingray Compute)</strong></td>
+                  <td><a href="https://www.sec.gov/Archives/edgar/data/1819989/000095010326008994/dp248453_8k.htm" target="_blank" rel="noopener noreferrer">8-K</a></td>
+                  <td class="num">USD $810M</td>
+                  <td>6.000% (2x)</td>
+                  <td class="num"><strong>99.750%</strong></td>
+                  <td class="num">5.00</td>
+                  <td class="num"><strong>6.06%</strong></td>
+                  <td><em>Undisclosed in 8-K</em>; Cipher completion guar.</td>
+                  <td>ERCOT (Andrews, TX)</td>
+                </tr>
+                <tr>
+                  <td><strong>Hut 8 (Beacon Point DC)</strong></td>
+                  <td><a href="https://www.sec.gov/Archives/edgar/data/1964789/000110465926071952/tm2617190d1_8k.htm" target="_blank" rel="noopener noreferrer">8-K</a></td>
+                  <td class="num">USD $4,250M</td>
+                  <td>6.129% (2x)</td>
+                  <td class="num"><strong>100.000%</strong></td>
+                  <td class="num">16.48</td>
+                  <td class="num"><strong>6.13%</strong></td>
+                  <td>Tenant rated <strong>AA- or higher</strong>; greenfield build + substation</td>
+                  <td>ERCOT (Nueces County, TX)</td>
+                </tr>
+                <tr>
+                  <td><strong>Core Scientific (Finance I)</strong></td>
+                  <td><a href="https://www.sec.gov/Archives/edgar/data/1839341/000119312526208905/d47435d8k.htm" target="_blank" rel="noopener noreferrer">8-K</a></td>
+                  <td class="num">USD $3,300M</td>
+                  <td>7.750% (2x)</td>
+                  <td class="num"><strong>99.250%</strong></td>
+                  <td class="num">5.02</td>
+                  <td class="num"><strong>7.93%</strong></td>
+                  <td><em>Undisclosed in 8-K</em>; CORZ completion guar. (not notes guar.)</td>
+                  <td>Multi (TX, GA, NC, OK)</td>
+                </tr>
+                <tr>
+                  <td><strong>Applied Digital (ComputeCo 4)</strong></td>
+                  <td><a href="https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm" target="_blank" rel="noopener noreferrer">8-K</a></td>
+                  <td class="num">USD $1,490M</td>
+                  <td>8.500% (2x)</td>
+                  <td class="num"><strong>95.607%</strong></td>
+                  <td class="num">5.01</td>
+                  <td class="num"><strong>9.63%</strong></td>
+                  <td><strong>Meta Platforms sub.</strong>; APLD completion guar. only; $989M ESA escrow</td>
+                  <td>MISO South (Boyce, LA)</td>
+                </tr>
+                <tr>
+                  <td><strong>Galaxy (Helios II)</strong></td>
+                  <td><a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/glxy-20260728.htm" target="_blank" rel="noopener noreferrer">8-K</a></td>
+                  <td class="num">USD $3,507M</td>
+                  <td>9.875% (2x)</td>
+                  <td class="num"><strong>99.500%</strong></td>
+                  <td class="num">5.01</td>
+                  <td class="num"><strong>10.00%</strong></td>
+                  <td><strong>CoreWeave, Inc.</strong> (Aug 8, 2025 lease); Galaxy LP completion guar.</td>
+                  <td>ERCOT (Dickens County, TX)</td>
+                </tr>
+                <tr class="report-muted-row">
+                  <td><em>EUR Benchmark:</em> <strong>Digital Realty</strong></td>
+                  <td><a href="https://www.sec.gov/Archives/edgar/data/1297996/000119312526419168/d368817d8k.htm" target="_blank" rel="noopener noreferrer">8-K</a></td>
+                  <td class="num"><strong>EUR &euro;1,000M</strong></td>
+                  <td>5.125% <strong>(1x)</strong></td>
+                  <td class="num"><strong>99.289%</strong></td>
+                  <td class="num">10.00</td>
+                  <td class="num"><strong>5.22% (EUR)</strong></td>
+                  <td>Unconditional REIT + OP guarantee</td>
+                  <td>Corporate / Unsecured</td>
+                </tr>
+                <tr class="report-muted-row">
+                  <td><em>Excluded:</em> <strong>IREN Hardware 3</strong></td>
+                  <td><a href="https://www.sec.gov/Archives/edgar/data/1878848/000114036126023427/ef20075181_8k.htm" target="_blank" rel="noopener noreferrer">8-K</a></td>
+                  <td class="num">USD $2,100M tranche</td>
+                  <td>5.960%</td>
+                  <td class="num"><strong>Not disclosed</strong></td>
+                  <td class="num">5.59</td>
+                  <td class="num"><strong>N/A</strong></td>
+                  <td><strong>Microsoft Corporation</strong> GPU contract</td>
+                  <td>ERCOT (Childress, TX)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>Key factual boundaries from the filings:</p>
+          <ul>
+            <li>
+              <strong>Construction Status Is Held Constant Across the Spread:</strong> Both Hut 8 (<code>6.13%</code>) and Galaxy (<code>10.00%</code>) finance greenfield construction in ERCOT&mdash;Hut 8 explicitly includes six data halls (<code>352 MW</code> critical IT) and an on-site substation (<a href="https://www.sec.gov/Archives/edgar/data/1964789/000110465926071952/tm2617190d1_8k.htm" target="_blank" rel="noopener noreferrer">8-K</a>), while Galaxy funds eight data halls (<code>260 MW</code> critical IT / <code>400 MW</code> utility, <a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/glxy-20260728.htm" target="_blank" rel="noopener noreferrer">8-K</a>).
+            </li>
+            <li>
+              <strong>Only One Clean Tenant-Credit Pair Exists:</strong> Hut 8 (<code>AA- or higher</code>, <code>6.13%</code>) vs. Galaxy (<code>CoreWeave, Inc.</code>, <code>10.00%</code>) spans <code>387.5 bps</code>. Cipher (<code>6.06%</code>) and Core Scientific Finance I (<code>7.93%</code>) disclose no customer, so their yields cannot be assigned to a hyperscaler from the 8-Ks.
+            </li>
+            <li>
+              <strong>Applied Digital&rsquo;s Non-IG Guarantor &amp; ESA Escrow:</strong> The Applied Digital <a href="https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm" target="_blank" rel="noopener noreferrer">8-K</a> names a Meta Platforms subsidiary as lessee, discloses a <strong>completion guarantee solely from Applied Digital</strong> (with no mention of a Meta parent guarantee), and escrows <strong>$989.0M (66.38% of gross proceeds)</strong> pending the <strong>ESA Condition</strong>.
+            </li>
+          </ul>
+        </section>
+
+        <!-- SECTION 4 -->
+        <section id="floating-debt" class="report-section">
+          <h2>4. Floating-Rate GPU &amp; Bridge Debt: The CoreWeave Puzzle &amp; 2027 Refinancing Clocks</h2>
+
+          <div class="report-table-wrap">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Issuer / Facility</th>
+                  <th>Filing</th>
+                  <th>Maturity (Tenor)</th>
+                  <th class="num">Floating ($M)</th>
+                  <th>Benchmark</th>
+                  <th>Initial &rarr; Max Spread</th>
+                  <th>Parent Guarantee</th>
+                  <th>Min DSCR</th>
+                  <th>Step-Up Bridge?</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Hut 8 Corporate Revolver</strong></td>
+                  <td><a href="https://www.sec.gov/Archives/edgar/data/1964789/000110465926111154/tm2625691d1_8k.htm" target="_blank" rel="noopener noreferrer">8-K</a></td>
+                  <td>2030-09-24 (4.00y)</td>
+                  <td class="num">$1,070</td>
+                  <td>Adjusted Term SOFR</td>
+                  <td><strong>+175 bps</strong> (150&ndash;200)</td>
+                  <td>None (parent is borrower; sub. guar.)</td>
+                  <td>None (40%/25% Liq.)</td>
+                  <td>No</td>
+                </tr>
+                <tr>
+                  <td><strong>IREN Hardware 3 DDTL</strong> <em>(Microsoft)</em></td>
+                  <td><a href="https://www.sec.gov/Archives/edgar/data/1878848/000114036126023427/ef20075181_8k.htm" target="_blank" rel="noopener noreferrer">8-K</a></td>
+                  <td>2031-12-31 (5.59y)</td>
+                  <td class="num">$1,500</td>
+                  <td>Term SOFR</td>
+                  <td><strong>+225 bps</strong></td>
+                  <td>Limited <em>(mgr/term.)</em></td>
+                  <td><strong>1.05x</strong> <em>(quarterly)</em></td>
+                  <td>No</td>
+                </tr>
+                <tr>
+                  <td><strong>Nebius GPU Bridge Loan</strong></td>
+                  <td><a href="https://www.sec.gov/Archives/edgar/data/1513845/000110465926117978/tm2628078d1_6k.htm" target="_blank" rel="noopener noreferrer">6-K</a></td>
+                  <td>2027-10-16 (1.00y)</td>
+                  <td class="num">$3,500</td>
+                  <td>Term SOFR</td>
+                  <td><strong>+275 &rarr; +350 bps</strong></td>
+                  <td>None (parent is co-borrower)</td>
+                  <td>None (Min Liq.)</td>
+                  <td><strong>Yes</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>CoreWeave DDTL 4.5</strong></td>
+                  <td><a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv-20261211.htm" target="_blank" rel="noopener noreferrer">8-K</a></td>
+                  <td>2032-12-11 (6.00y)</td>
+                  <td class="num">$4,347</td>
+                  <td><strong>Daily Compounded SOFR</strong></td>
+                  <td><strong>+300 bps</strong></td>
+                  <td><strong>Limited (&ldquo;bad acts&rdquo;)</strong></td>
+                  <td><strong>1.15x</strong> <em>(3-mo)</em></td>
+                  <td>No</td>
+                </tr>
+                <tr>
+                  <td><strong>Core Scientific Bridge DDTL</strong></td>
+                  <td><a href="https://www.sec.gov/Archives/edgar/data/1839341/000183934126000033/core-20261123.htm" target="_blank" rel="noopener noreferrer">8-K</a></td>
+                  <td>2027-11-22 (1.00y)</td>
+                  <td class="num">$1,125</td>
+                  <td>Term SOFR</td>
+                  <td><strong>+350 &rarr; +475 bps</strong></td>
+                  <td>Unconditional</td>
+                  <td>None ($150M / $3.0B)</td>
+                  <td><strong>Yes</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>CoreWeave DDTL 5.5</strong></td>
+                  <td><a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000357/crwv-20260807.htm" target="_blank" rel="noopener noreferrer">8-K</a></td>
+                  <td>2031-09-01 (5.07y)</td>
+                  <td class="num">$2,600</td>
+                  <td><strong>Term SOFR</strong></td>
+                  <td><strong>+550 bps</strong></td>
+                  <td><strong>Unconditional</strong></td>
+                  <td><strong>1.35x</strong> <em>(monthly)</em></td>
+                  <td>No</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>CoreWeave DDTL 5.5 vs. DDTL 4.5 Side-by-Side</h3>
+          <ul>
+            <li>
+              <strong>Pricing &amp; Benchmark:</strong> Margin dropped <code>250 bps</code> (<code>+550 bps</code> over Term SOFR to <code>+300 bps</code> over Daily Compounded SOFR), equivalent to a <strong>hypothetical $108.675M annual interest differential</strong> on the $4.347B DDTL 4.5 notional (not realized savings, given different SPVs, tenors, and SOFR conventions).
+            </li>
+            <li>
+              <strong>Lender Protections Loosened:</strong> Facility size grew <code>67.19%</code> (<code>$2.600B</code> to <code>$4.347B</code>) and maturity extended by ~1 year, while the parent guarantee shifted from <strong>unconditional</strong> to <strong>limited-recourse (&ldquo;bad acts&rdquo; only)</strong> and the minimum DSCR moved from <strong>1.35x down to 1.15x</strong> (less cushion for lenders).
+            </li>
+          </ul>
+
+          <aside class="report-callout" aria-label="Open Question on CoreWeave DDTL comparison">
+            <div class="report-callout-label">Open Question</div>
+            <p>
+              With customer agreements redacted in both filings (<code>Exhibit 10.1&dagger;</code>), three competing hypotheses remain open: (1) a higher-credit single counterparty behind DDTL 4.5&rsquo;s <em>&ldquo;a customer contract&rdquo;</em> (echoing IREN&rsquo;s Microsoft-backed <code>Term SOFR + 225 bps</code>, <code>1.05x</code> DSCR, and required rate/power hedges with JPMorgan and J. Aron); (2) general GPU-credit spread compression from August to December 2026; or (3) broader syndicated lender appetite.
+            </p>
+          </aside>
+
+          <h3>Short-Dated Step-Up Bridges (2027 Refinancing Clocks)</h3>
+          <ul>
+            <li>
+              <strong>Nebius Group ($3.500B, due Oct 16, 2027, <a href="https://www.sec.gov/Archives/edgar/data/1513845/000110465926117978/tm2628078d1_6k.htm" target="_blank" rel="noopener noreferrer">6-K</a>):</strong> <code>Term SOFR + 2.75%</code> stepping <code>+0.25%</code> every 90 days to <code>3.50%</code>, prepayable without penalty, minimum liquidity covenant.
+            </li>
+            <li>
+              <strong>Core Scientific ($1.125B, due Nov 22, 2027, <a href="https://www.sec.gov/Archives/edgar/data/1839341/000183934126000033/core-20261123.htm" target="_blank" rel="noopener noreferrer">8-K</a>):</strong> <code>$925M</code> drawn at close (<code>$200M</code> available); <code>Term SOFR + 3.50%</code> stepping <code>+0.25%</code> at 90d, <code>+0.50%</code> at 180d, and <code>+0.50%</code> at 270d to <code>4.75%</code>; delayed syndication fees after 3 months; 100% debt/equity/asset-sale cash sweeps; <code>$150M</code> liquidity floor and <code>$3.0B</code> minimum market-cap draw condition.
+            </li>
+          </ul>
+        </section>
+
+        <!-- SECTION 5 -->
+        <section id="grid-conditions" class="report-section">
+          <h2>5. Forward Grid Conditions: Virginia Collateral Rules &amp; Strict ERCOT Exposure</h2>
+
+          <h3>5.1 Dominion Energy Virginia (<code>PUR-2025-00058</code>, Effective January 1, 2027)</h3>
+          <p>
+            No deal on the 2026 tape discloses a Dominion Virginia campus, and Dominion&rsquo;s collateral rules apply prospectively to High Load Customers <em>&ldquo;taking initial service and signing an ESA on and after January 1, 2027&rdquo;</em> (or incremental capacity added via new/amended ESAs). Primary review of both VA SCC filings documents a unit shift between the Order and the Accepted Compliance Tariff:
+          </p>
+
+          <div class="report-table-wrap">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Provision</th>
+                  <th><a href="https://npr.brightspotcdn.com/b6/ac/706130b64d2b8eee6a9832b97e48/20251125-virginiascc-dominionenergyruling.pdf" target="_blank" rel="noopener noreferrer">Nov 25, 2025 VA SCC Final Order (p. 25)</a></th>
+                  <th><a href="https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4" target="_blank" rel="noopener noreferrer">Oct 14, 2026 Accepted Compliance Tariff (Sec. XXVII.D, pp. 4&ndash;6)</a></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Collateral Basis</strong></td>
+                  <td><strong>$1.5M / MW</strong></td>
+                  <td><strong>$1.5M / MVA</strong> of contracted capacity</td>
+                </tr>
+                <tr>
+                  <td><strong>70% Credit Reduction</strong></td>
+                  <td><em>&ldquo;a reduction up to 70% based on the customer&rsquo;s established credit&rdquo;</em></td>
+                  <td><strong>70% exemption</strong> (<code>$450k/MVA</code> net) if High Load Customer has: (i) <code>BBB-</code> (S&amp;P) &amp; <code>Baa3</code> (Moody&rsquo;s), (ii) <strong>Parental Guaranty</strong> from <em>ultimate parent or corporate affiliate</em> meeting (i) or (iii), or (iii) quarterly certified <strong>Liquidity &gt; 10x</strong> Collateral Requirement</td>
+                </tr>
+                <tr>
+                  <td><strong>Downgrade / MAC Trigger</strong></td>
+                  <td>Not detailed on p. 25</td>
+                  <td><strong>Sec. XXVII.D.4:</strong> Upon Material Adverse Change in Dominion&rsquo;s sole judgment (including downgrade), Dominion may require full alternative collateral; <strong>Sec. XXVII.D.5:</strong> disconnection under <code>Sec. XVI.A.2</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Term, Minimums &amp; Release</strong></td>
+                  <td>14-yr term; 85% D&amp;T / 60% Gen minimums; 1/14th annual release; interest on cash</td>
+                  <td>Same (+ up to 4-yr ramp, min 20%/yr; remaining-minimums exit fee under <code>GS-5 XII</code>)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <strong>Unit-Safe Collateral Sensitivity (<code>analysis_packet.json</code>):</strong> Collateral is charged on contracted utility demand at the meter, never critical IT MW:
+          </p>
+
+          <div class="report-table-wrap">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Load Basis</th>
+                  <th class="num">Utility MW</th>
+                  <th class="num">Contracted MVA (@ 0.95 PF)</th>
+                  <th class="num">Order (<code>$1.5M/MW</code>) Non-Exempt / 70%-Exempt</th>
+                  <th class="num">Compliance Tariff (<code>$1.5M/MVA</code>) Non-Exempt / 70%-Exempt</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>100 MW utility load</strong> <em>(direct)</em></td>
+                  <td class="num">100.0</td>
+                  <td class="num">105.26</td>
+                  <td class="num"><strong>$150.00M</strong> / <strong>$45.00M</strong></td>
+                  <td class="num"><strong>$157.89M</strong> / <strong>$47.37M</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>150 MW utility load</strong> <em>(direct)</em></td>
+                  <td class="num">150.0</td>
+                  <td class="num">157.89</td>
+                  <td class="num"><strong>$225.00M</strong> / <strong>$67.50M</strong></td>
+                  <td class="num"><strong>$236.84M</strong> / <strong>$71.05M</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>300 MW utility load</strong> <em>(direct)</em></td>
+                  <td class="num">300.0</td>
+                  <td class="num">315.79</td>
+                  <td class="num"><strong>$450.00M</strong> / <strong>$135.00M</strong></td>
+                  <td class="num"><strong>$473.68M</strong> / <strong>$142.10M</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>400 MW utility load</strong> <em>(Galaxy scale)</em></td>
+                  <td class="num">400.0</td>
+                  <td class="num">421.05</td>
+                  <td class="num"><strong>$600.00M</strong> / <strong>$180.00M</strong></td>
+                  <td class="num"><strong>$631.58M</strong> / <strong>$189.47M</strong></td>
+                </tr>
+                <tr class="report-muted-row">
+                  <td><em>Illustrative:</em> <strong>150 MW IT @ 1.35x PUE</strong></td>
+                  <td class="num">202.5</td>
+                  <td class="num">213.16</td>
+                  <td class="num"><strong>$303.75M</strong> / <strong>$91.12M</strong></td>
+                  <td class="num"><strong>$319.74M</strong> / <strong>$95.92M</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            Because <a href="https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=5" target="_blank" rel="noopener noreferrer">Section XXVII.D.3.a</a> limits a qualifying Parental Guaranty to <em>&ldquo;the ultimate parent or a corporate affiliate of the High Load Customer&rdquo;</em>, an unaffiliated IG tenant leasing from a non-IG project SPV does not automatically qualify the SPV for the 70% exemption (<code>$157.50M&ndash;$165.79M</code> swing at 150 MW utility load).
+          </p>
+
+          <h3>5.2 Strict Geographic Exposure &amp; Verified Grid Catalysts</h3>
+
+          <div class="report-table-wrap">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Geographic Bucket</th>
+                  <th class="num">Filings</th>
+                  <th class="num">Total ($M)</th>
+                  <th class="num">Share of Total</th>
+                  <th class="num">Ex-Oracle ($M)</th>
+                  <th class="num">Share of Ex-Oracle</th>
+                  <th>Deals</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Strict Single-Site ERCOT Projects</strong></td>
+                  <td class="num"><strong>4</strong></td>
+                  <td class="num"><strong>$12,167</strong></td>
+                  <td class="num"><strong>23.63%</strong></td>
+                  <td class="num"><strong>$12,167</strong></td>
+                  <td class="num"><strong>29.33%</strong></td>
+                  <td>HUT ($4,250M), IREN ($3,600M), GLXY ($3,507M), CIFR ($810M)</td>
+                </tr>
+                <tr>
+                  <td><strong>Multi-Region (Partial ERCOT)</strong></td>
+                  <td class="num">2</td>
+                  <td class="num">$4,425</td>
+                  <td class="num">8.59%</td>
+                  <td class="num">$4,425</td>
+                  <td class="num">10.67%</td>
+                  <td>CORZ Finance I ($3,300M: TX/GA/NC/OK), CORZ Bridge ($1,125M: &lt;=50% Pecos, TX)</td>
+                </tr>
+                <tr>
+                  <td><strong>Other Single-Site US (LA &amp; KY)</strong></td>
+                  <td class="num">2</td>
+                  <td class="num">$1,490</td>
+                  <td class="num">2.89%</td>
+                  <td class="num">$1,490</td>
+                  <td class="num">3.59%</td>
+                  <td>APLD ComputeCo 4 ($1,490M, Boyce, LA), WULF ($0 wrap, Hawesville, KY)</td>
+                </tr>
+                <tr>
+                  <td><strong>Corporate / Site-Undisclosed</strong></td>
+                  <td class="num">9</td>
+                  <td class="num">$33,407</td>
+                  <td class="num">64.88%</td>
+                  <td class="num">$23,407</td>
+                  <td class="num"><strong>56.42%</strong></td>
+                  <td>ORCL ($10B), NBIS ($9.25B), CRWV ($11.15B), DLR ($1.09B), HUT Rev. ($1.07B), CIFR Conv. ($850M)</td>
+                </tr>
+                <tr class="report-total-row">
+                  <td><strong>Total</strong></td>
+                  <td class="num"><strong>17</strong></td>
+                  <td class="num"><strong>$51,489</strong></td>
+                  <td class="num"><strong>100.00%</strong></td>
+                  <td class="num"><strong>$41,489</strong></td>
+                  <td class="num"><strong>100.00%</strong></td>
+                  <td>Exact conservation in code</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>Verified regulatory checkpoints across active US footprints:</p>
+          <ul>
+            <li>
+              <strong>ERCOT Batch Zero (<code>PUCT Project No. 59142</code>, <a href="https://www.ercot.com/files/docs/2026/12/10/Cover-Letter-for-PUC-Filing-of-Batch-Zero-Eligibility-Verification-and-Audit-Report.pdf" target="_blank" rel="noopener noreferrer">Dec 10, 2026 Cover Letter, p. 3</a>):</strong> <code>344</code> projects / <strong>180,072 MW (180.1 GW)</strong> qualified (<code>18</code> / <code>11,237 MW</code> disqualified); <code>110</code> / <strong>24,518 MW (24.5 GW)</strong> energized; <code>136</code> / <strong>107,296 MW (107.3 GW)</strong> in Studied Load awaiting reliability study and allocation.
+            </li>
+            <li>
+              <strong>Texas SB 6 (<code>PUCT Project No. 58481</code>, <a href="https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html#66" target="_blank" rel="noopener noreferrer">16 TAC &sect;25.194</a>, eff. Oct 8, 2026):</strong> <code>$100,000</code> study fee + <code>$50,000/MW</code> intermediate security; SLLIA security = <code>max($50,000/MW, allocated system upgrade costs)</code>, non-refundable direct cash CIAC, <code>20%</code> security subtraction on withdrawal after allocation, and <code>24</code>-month phased-energization reallocation authority.
+            </li>
+            <li>
+              <strong>PJM Capacity Prices:</strong> BRA clearing prices held at <strong>$329.17 &rarr; $333.44 &rarr; $325/MW-day</strong>.
+            </li>
+            <li>
+              <strong>BPA (<code>BP/TC-27R</code> <a href="https://www.bpa.gov/-/media/Aep/transmission/grid-access-transformation/Dec16-17-Workshop-Presentation.pdf" target="_blank" rel="noopener noreferrer">Dec 16&ndash;17 Workshop, pp. 21, 24</a>):</strong> Proposed Long-Term Firm/Non-Firm PTP rate of <strong>$2.043/kW-month</strong>; <code>LT-NF-PTP</code> via <code>SPRINT OS</code> / <code>PLAID</code> is interruptible at NERC Priority 5 with mandatory path to firm.
+            </li>
+            <li>
+              <strong>Federal Proceedings:</strong> <strong>NERC <code>RD27-3-000</code></strong> (<a href="https://www.federalregister.gov/documents/2026/11/20/2026-23672/combined-notice-of-filings-1" target="_blank" rel="noopener noreferrer">FR 2026-23672</a>, comments due Dec 17, 2026) on Computational Load reliability standards; <strong>SPP <code>EL26-68-000</code></strong> (<a href="https://www.federalregister.gov/documents/2026/06/24/2026-12704/southwest-power-pool-inc-aep-oklahoma-transmission-company-inc-aep-southwestern-transmission-company" target="_blank" rel="noopener noreferrer">FR 2026-12704</a>, <code>195 FERC &para; 61,213</code>) Section 206 OATT investigation.
+            </li>
+          </ul>
+        </section>
+
+        <!-- SECTION 6 -->
+        <section id="wraps-checklist" class="report-section">
+          <h2>6. Credit Wraps, Convertibles &amp; Underwriting Checklist</h2>
+
+          <h3>6.1 TeraWulf / Anthropic / Google Credit Support &amp; Convertible Notes</h3>
+          <ul>
+            <li>
+              <strong>TeraWulf / Google (<a href="https://www.sec.gov/Archives/edgar/data/1083301/000162828026069810/wulf-20261104.htm" target="_blank" rel="noopener noreferrer">8-K</a>):</strong> Effective upon commencement of the final data hall per lease; upon Anthropic default or insolvency, Google holds an option to assume the lease and pay rent OR pay an amortizing termination fee for Raylan equity (with an interim rent-paying deferral option); falls away after 3 months of IG ratings by Anthropic or a guaranteeing affiliate.
+            </li>
+            <li>
+              <strong>Convertible Notes (<code>$10.800B</code> = <code>26.03%</code> ex-Oracle):</strong> Nebius <code>$5.750B</code> (<code>$3.45B</code> <code>0.50%</code> 2030 + <code>$2.30B</code> <code>4.50%</code> 2034 per <a href="https://www.sec.gov/Archives/edgar/data/1513845/000110465926100347/tm2623863d1_ex99-1.htm" target="_blank" rel="noopener noreferrer">6-K Ex. 99.1</a>), CoreWeave <code>$4.200B</code> (<code>2.875%</code> due April 1, 2033; <code>~$97.85</code> conversion price, <code>22.50%</code> premium; <code>$4,137.0M</code> net proceeds, <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000432/crwv-20260917.htm" target="_blank" rel="noopener noreferrer">8-K</a>), Cipher <code>$850M</code> (<code>0.00%</code> due November 1, 2032; <code>~$15.31</code> conversion price; <code>$89.7M</code> capped calls to <code>$28.35</code>, <a href="https://www.sec.gov/Archives/edgar/data/1819989/000119312526424297/d313847d8k.htm" target="_blank" rel="noopener noreferrer">8-K</a>). Because issuers convey embedded equity call options (e.g., Cipher&rsquo;s <code>65.3211</code> shares per <code>$1,000</code>, <a href="https://www.sec.gov/Archives/edgar/data/1819989/000119312526424297/d313847d8k.htm" target="_blank" rel="noopener noreferrer">8-K</a>), convertible cash coupons are not comparable to straight-debt yields.
+            </li>
+          </ul>
+
+          <h3>6.2 Five Diligence Checks for 2027 AI Infrastructure Credit</h3>
+          <ol class="report-checklist">
+            <li>
+              <strong>Check ESA Status &amp; Escrow Gates:</strong> Applied Digital&rsquo;s <code>$989.0M</code> escrow (<code>66.38%</code> of gross proceeds, <a href="https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm" target="_blank" rel="noopener noreferrer">8-K</a>) illustrates bondholders gating construction proceeds on utility ESA execution; confirm whether an ESA is signed pre- or post-January 1, 2027 and what triggers escrow release.
+            </li>
+            <li>
+              <strong>Separate Subsidiary Lessees from Parent Guarantees:</strong> Verify whether a hyperscaler parent guarantees its subsidiary lessee (unconfirmed in APLD&rsquo;s <a href="https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm" target="_blank" rel="noopener noreferrer">8-K</a>, where only Applied Digital provides a completion guarantee).
+            </li>
+            <li>
+              <strong>Model Metered Utility MW &amp; MVA&mdash;Not Critical IT MW:</strong> Keep <code>it_mw</code>, <code>pue_ratio</code>, <code>utility_mw</code>, and <code>power_factor</code> separate, and confirm whether the <em>ESA customer of record</em> satisfies Dominion Section XXVII.D&rsquo;s 70% exemption.
+            </li>
+            <li>
+              <strong>Track Covenant Directionality &amp; SOFR Convention on GPU DDTLs:</strong> Record guarantee scope (<code>unconditional</code> vs. <code>limited_bad_acts</code>), DSCR cushion (<code>1.35x</code> tighter vs. <code>1.15x</code> looser), SOFR basis (<code>Term SOFR</code> vs. <code>Daily Compounded SOFR</code>), and mandatory power/rate hedges (<code>IREN</code>).
+            </li>
+            <li>
+              <strong>Map 2027 Bridge Refinancing Clocks:</strong> Track step-up margins and draw covenants on Nebius (<code>$3.500B</code>, Oct 16, 2027) and Core Scientific (<code>$1.125B</code>, Nov 22, 2027; <code>$3.0B</code> market-cap gate).
+            </li>
+          </ol>
+        </section>
+
+        <!-- APPENDIX -->
+        <section id="appendix" class="report-section report-appendix">
+          <h2>Appendix: Repository Verification Artifacts</h2>
+          <ul>
+            <li>
+              <strong>Live RegWatch Site:</strong>
+              <a href="https://dfriedman.github.io/compute-power-regwatch/">https://dfriedman.github.io/compute-power-regwatch/</a>
+            </li>
+            <li>
+              <strong>Quote-Locked Dataset:</strong>
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/data/credit_deals.json" target="_blank" rel="noopener noreferrer">data/credit_deals.json</a>
+            </li>
+            <li>
+              <strong>Verification Harness Scripts:</strong>
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/scripts/audit_quotes.py" target="_blank" rel="noopener noreferrer">scripts/audit_quotes.py</a> &middot;
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/scripts/analyze_credit_tape.py" target="_blank" rel="noopener noreferrer">scripts/analyze_credit_tape.py</a> &middot;
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/scripts/diff_extractions.py" target="_blank" rel="noopener noreferrer">scripts/diff_extractions.py</a> &middot;
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/scripts/lint_report.py" target="_blank" rel="noopener noreferrer">scripts/lint_report.py</a> &middot;
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/scripts/check_report_numbers.py" target="_blank" rel="noopener noreferrer">scripts/check_report_numbers.py</a> &middot;
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/scripts/build_redteam_bundle.py" target="_blank" rel="noopener noreferrer">scripts/build_redteam_bundle.py</a>
+            </li>
+            <li>
+              <strong>Audit Protocol:</strong>
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/RESEARCH_AUDIT_CHECKLIST.md" target="_blank" rel="noopener noreferrer">docs/RESEARCH_AUDIT_CHECKLIST.md</a>
+            </li>
+            <li>
+              <strong>Verification Methodology Explainer:</strong>
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">docs/verification_harness_explainer.md</a>
+            </li>
+          </ul>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">
+        Published on <a href="../index.html">Compute &amp; Power RegWatch</a>. Inspect primary SEC EDGAR and utility tariff filings directly and rely on your own judgment. Not legal or investment advice.
+        <a href="../index.html#research">All Research</a> &middot;
+        <a href="../index.html#exposure?mode=credit">Live Credit Tape</a> &middot;
+        <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">Verification Methodology</a>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("report-theme-toggle");
+      if (!btn) return;
+      function sync() {
+        var dark = document.documentElement.getAttribute("data-theme") === "dark";
+        btn.textContent = dark ? "☀ Light" : "☾ Dark";
+        btn.setAttribute("aria-pressed", dark ? "true" : "false");
+      }
+      sync();
+      btn.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("cprw-theme", next); } catch (e) {}
+        sync();
+      });
+    })();
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "88687ca3a4f34716a5b225280f01b1e8"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>
