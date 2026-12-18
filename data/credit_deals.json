@@ -177,7 +177,7 @@
       "spread_bps_max": null,
       "benchmark": "not_applicable",
       "couponOrSpread": "20-Yr 401 MW HPC Lease + Google Backstop",
-      "maturityDate": "2048-06-30",
+      "maturityDate": null,
       "collateralType": "Hyperscaler Lease-Backed",
       "collateralSummary": "20-year HPC lease for ~401 MW critical IT load (halls CB-1 to CB-3, Hawesville, KY; phased delivery late 2027–Q2 2028) backed by three Google LLC Credit Support Agreements effective upon commencement of the final data hall under each lease.",
       "creditBackstop": "Upon Anthropic payment default or insolvency, Google has the option to (i) pay rent and assume the lease or (ii) in certain circumstances pay an amortizing termination fee and acquire equity in Raylan; terminates if Anthropic (or a guaranteeing affiliate) maintains IG ratings for >=3 months.",
@@ -227,7 +227,7 @@
       "spread_bps_max": null,
       "benchmark": "mixed_fixed_floating",
       "couponOrSpread": "Preliminary Multi-Tranche IG Notes (FRN 2029 + 2029–2046)",
-      "maturityDate": "2046-11-15",
+      "maturityDate": null,
       "collateralType": "Corporate / Unsecured",
       "collateralSummary": "Preliminary prospectus supplement for $10.0B senior unsecured multi-tranche notes (Compounded SOFR FRN due 2029 + fixed tranches due 2029, 2031, 2033, 2037, 2046; coupons/issue prices blank in preliminary 424B2); separate concurrent $10.0B common stock offering (not mutually conditioned).",
       "creditBackstop": "Senior unsecured corporate obligation of Oracle Corporation (concurrent $10.0B common stock offering disclosed, closing not conditioned on either offering).",
@@ -285,7 +285,7 @@
       "site_locations": [],
       "it_mw": null,
       "utility_mw": null,
-      "parent_guarantee": "unconditional",
+      "parent_guarantee": "not_stated",
       "min_dscr": null,
       "use_of_proceeds_quote": "for the purpose of financing the buildout of the Borrowers’ GPU infrastructure capacity and for other general corporate purposes.",
       "relatedDocketId": "cftc-nymex-silicon-data-gpu-futures",
@@ -429,7 +429,7 @@
       "site_locations": [],
       "it_mw": null,
       "utility_mw": null,
-      "parent_guarantee": "unconditional",
+      "parent_guarantee": "not_stated",
       "min_dscr": null,
       "use_of_proceeds_quote": "The proceeds of borrowings under the Credit Agreement may be used for general corporate purposes and working capital needs.",
       "relatedDocketId": "puct-58481-ercot-large-load-sb6",
@@ -508,7 +508,7 @@
       "amountUsdM": 5750,
       "issue_price": null,
       "coupon_rate_pct": null,
-      "coupon_frequency": 2,
+      "coupon_frequency": null,
       "spread_bps_initial": null,
       "spread_bps_max": null,
       "benchmark": "fixed",
@@ -519,7 +519,7 @@
           "principal_local_m": 3450,
           "coupon_rate_pct": 0.5,
           "issue_price": null,
-          "maturityDate": "2030-08-15"
+          "maturityDate": null
         },
         {
           "name": "4.50% Convertible Senior Notes due 2034",
@@ -527,11 +527,11 @@
           "principal_local_m": 2300,
           "coupon_rate_pct": 4.5,
           "issue_price": null,
-          "maturityDate": "2034-08-15"
+          "maturityDate": null
         }
       ],
       "couponOrSpread": "$3.45B 0.50% (2030) & $2.30B 4.50% (2034) Converts",
-      "maturityDate": "2034-08-15",
+      "maturityDate": null,
       "collateralType": "Corporate / Unsecured",
       "collateralSummary": "Closed $5.75B aggregate original principal dual-tranche Rule 144A convertible senior notes ($3.45B of 0.50% due 2030 + $2.30B of 4.50% due 2034, including full $750M greenshoe exercise per Exhibit 99.1) alongside an $800M existing-notes equity exchange.",
       "creditBackstop": "Corporate senior unsecured obligations of Nebius Group N.V.; U.S. Bank Trust Company, N.A. trustee.",
