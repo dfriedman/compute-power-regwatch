@@ -2128,6 +2128,27 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         res_opt_out = lint_markdown_report(bloated_md, deals_doc, published=False, enforce_budget=False)
         self.assertTrue(res_opt_out["passed"], f"Expected enforce_budget=False to skip concision checks: {res_opt_out}")
 
+        # Topic --evidence-json validation & em-dash word splitting
+        from scripts.lint_report import _rendered_word_count
+
+        self.assertEqual(_rendered_word_count("alpha\u2014beta gamma"), 3)
+        ev_doc = {"documents": [{"doc_id": "custom_10q", "quotes": {"valid_key": "exact text"}}]}
+        ev_ok = lint_markdown_report(
+            "> [!WARNING]\n> **DRAFT**\n\n# Topic\n\n## Executive Summary\n\nResult driven by contract<!-- [REG:custom_10q:valid_key] -->.\n",
+            deals_doc,
+            evidence_doc=ev_doc,
+            published=False,
+        )
+        self.assertTrue(ev_ok["passed"], f"Expected valid evidence_doc claim to pass: {ev_ok}")
+        ev_bad = lint_markdown_report(
+            "> [!WARNING]\n> **DRAFT**\n\n# Topic\n\n## Executive Summary\n\nResult<!-- [REG:custom_10q:missing_key] -->.\n",
+            deals_doc,
+            evidence_doc=ev_doc,
+            published=False,
+        )
+        self.assertFalse(ev_bad["passed"])
+        self.assertEqual(ev_bad["dangling_claim_count"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

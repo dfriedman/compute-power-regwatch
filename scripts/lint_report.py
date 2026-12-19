@@ -153,7 +153,7 @@ def _rendered_word_count(text: str) -> int:
     clean = re.sub(r"<!--.*?-->", "", text, flags=re.S)
     clean = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", clean)
     lines = [l for l in clean.splitlines() if not re.match(r"^\s*\|?[-:| ]+\|?\s*$", l)]
-    plain = "\n".join(lines).replace("|", " ")
+    plain = "\n".join(lines).replace("|", " ").replace("\u2014", " ")
     return len(plain.split())
 
 
@@ -199,6 +199,7 @@ def lint_markdown_report(
     markdown_text: str,
     deals_doc: dict[str, Any],
     *,
+    evidence_doc: dict[str, Any] | None = None,
     published: bool = False,
     enforce_budget: bool = True,
     max_words: int = 2500,
@@ -214,6 +215,13 @@ def lint_markdown_report(
         if d.get("use_of_proceeds_quote"):
             qkeys.add("use_of_proceeds")
         quotes_by_deal[d["id"]] = qkeys
+
+    quotes_by_evidence_doc: dict[str, set[str]] = {}
+    if evidence_doc:
+        for doc in evidence_doc.get("documents") or []:
+            did = doc.get("doc_id")
+            if did:
+                quotes_by_evidence_doc[did] = set((doc.get("quotes") or {}).keys())
 
     violations: list[dict[str, Any]] = []
     dangling_claims: list[dict[str, Any]] = []
@@ -305,7 +313,19 @@ def lint_markdown_report(
                     valid_ids_on_line.append(full_tag)
                     valid_claim_count += 1
             elif prefix == "REG":
-                if target_id not in ALLOWED_REG_DOCS:
+                if target_id in quotes_by_evidence_doc:
+                    if field_ref not in quotes_by_evidence_doc[target_id]:
+                        dangling_claims.append(
+                            {
+                                "line": line_no,
+                                "claim_id": full_tag,
+                                "reason": f"Quote key '{field_ref}' not found in evidence document '{target_id}'",
+                            }
+                        )
+                    else:
+                        valid_ids_on_line.append(full_tag)
+                        valid_claim_count += 1
+                elif target_id not in ALLOWED_REG_DOCS:
                     dangling_claims.append(
                         {"line": line_no, "claim_id": full_tag, "reason": f"Unknown regulatory source '{target_id}'"}
                     )
@@ -323,7 +343,13 @@ def lint_markdown_report(
             sent_claims = CLAIM_ID_RE.findall(sent)
             has_valid_claim = any(
                 (p == "Q" and tid in quotes_by_deal and fk in quotes_by_deal[tid])
-                or (p == "REG" and tid in ALLOWED_REG_DOCS)
+                or (
+                    p == "REG"
+                    and (
+                        (tid in quotes_by_evidence_doc and fk in quotes_by_evidence_doc[tid])
+                        or tid in ALLOWED_REG_DOCS
+                    )
+                )
                 for p, tid, fk in sent_claims
             )
             if has_valid_claim:
@@ -552,6 +578,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Lint a Markdown report for uncited causal claims, Claim-ID validity, and concision budgets.")
     parser.add_argument("--report", type=Path, required=True, help="Path to Markdown report")
     parser.add_argument("--deals", type=Path, default=DATA_DIR / "credit_deals.json", help="Path to credit_deals.json")
+    parser.add_argument("--evidence-json", type=Path, default=None, help="Optional topic Stage 1 evidence JSON with documents[].doc_id and quotes")
     parser.add_argument("--published", action="store_true", help="Allow author byline / omit DRAFT requirement (post-Stage-4)")
     parser.add_argument("--no-budget", action="store_true", help="Disable concision budget checks (for non-report explainers/docs)")
     parser.add_argument("--max-words", type=int, default=2500, help="Max total rendered words (default: 2500)")
@@ -564,9 +591,11 @@ def main(argv: list[str] | None = None) -> int:
 
     md_text = args.report.read_text(encoding="utf-8")
     deals_doc = json.loads(args.deals.read_text(encoding="utf-8"))
+    evidence_doc = json.loads(args.evidence_json.read_text(encoding="utf-8")) if args.evidence_json else None
     res = lint_markdown_report(
         md_text,
         deals_doc,
+        evidence_doc=evidence_doc,
         published=args.published,
         enforce_budget=not args.no_budget,
         max_words=args.max_words,
