@@ -42,6 +42,47 @@
           "note": "29% ex-Oracle (4 single-site TX)"
         }
       ]
+    },
+    {
+      "id": "report-02-compute-spark-spread-2026",
+      "number": "Report 02",
+      "visibility": "public",
+      "status": "draft",
+      "statusLabel": "Model Draft (v2.1)",
+      "publishedDate": "2026-12-19",
+      "datasetAsOf": "2026-12-18",
+      "category": "Compute Derivatives & Power Markets",
+      "regions": ["US", "CA", "UK", "EU"],
+      "readingTime": "14 min read",
+      "title": "Why the Compute Spark Spread Analogy Breaks Down",
+      "subtitle": "Contract Mechanics, Power-Tariff Lock-In, and Volumetric Risk Ahead of the January 8, 2027 End of NYMEX's CFTC Review Period.",
+      "summary": "Audits 18 primary CFTC, exchange, benchmark, FERC, ISO, and utility filings—comparing NYMEX GPU1/GPU2, ICE HPR/BKL, Nodal/Compute Desk, and QCX/Polymarket CIVC against Dominion Virginia Sec. XXVII, AEP Ohio Schedule DCT, BPA BP/TC-27R, and Alberta AESO Phase 2A, plus a 16-scenario 100 MW curtailment and variation-margin stress test.",
+      "reportPath": "reports/compute-spark-spread.html",
+      "methodologyUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md",
+      "liveAppHref": "#matrix?mode=venues",
+      "liveAppLabel": "Open Derivatives & Tariffs",
+      "keyMetrics": [
+        {
+          "label": "NYMEX CFTC Review",
+          "value": "Jan 8, 2027",
+          "note": "Voluntary 60-day Reg. 40.3 extension"
+        },
+        {
+          "label": "Tenor Mismatch",
+          "value": "2.67x–7.00x",
+          "note": "8–14 yr tariffs vs. 2–3 yr futures"
+        },
+        {
+          "label": "100 MW Annual Var. Margin",
+          "value": "$292.00M",
+          "note": "+$0.50/GPU-hr vs. $150M Dominion"
+        },
+        {
+          "label": "20% Outage + $1 Spike",
+          "value": "-$33.39M",
+          "note": "Single-month shortfall (-27.37%)"
+        }
+      ]
     }
   ],
   "memos": [

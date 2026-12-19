@@ -868,8 +868,9 @@ async function runDesktopAudit(browser) {
   await pageCtx.close();
   pass("Filter, Skip-link, About anchors, ?since= & >50 pagination", "All workflow consistency & position 1/50/51/101 pagination checks passed");
 
-  // 7) Published Research Report page (/reports/ai-credit-grid-risk.html) — Light/Dark WCAG AA, 0 overflow, no WARNING draft banner
-  if (EXPECTED_PUBLIC_REPORTS > 0) {
+  // 7) Published Research Report pages — Light/Dark WCAG AA, 0 overflow, no WARNING draft banner
+  const publicReports = (RESEARCH_DATA.reports || []).filter((r) => r && r.visibility !== "hidden" && r.reportPath);
+  for (const rep of publicReports) {
     const repCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     await repCtx.route("https://static.cloudflareinsights.com/**", (route) =>
       route.fulfill({ status: 200, contentType: "application/javascript", body: "" })
@@ -877,19 +878,19 @@ async function runDesktopAudit(browser) {
     const repPage = await repCtx.newPage();
     const repErrors = [];
     repPage.on("pageerror", (err) => repErrors.push(err.message));
-    await repPage.goto(`${BASE_URL}reports/ai-credit-grid-risk.html`, { waitUntil: "networkidle" });
+    await repPage.goto(`${BASE_URL}${rep.reportPath}`, { waitUntil: "networkidle" });
     await repPage.waitForSelector(".report-h1");
-    assert.equal(repErrors.length, 0, `Report page errors: ${repErrors.join("; ")}`);
+    assert.equal(repErrors.length, 0, `${rep.reportPath} errors: ${repErrors.join("; ")}`);
     const repBody = await repPage.evaluate(() => document.body.innerText || "");
-    assert.ok(!repBody.includes("UNVERIFIED MODEL OUTPUT"), "Published report must not include stripped WARNING draft banner");
-    assert.ok(repBody.includes("verification_harness_explainer.md"), "Published report Appendix must link to verification_harness_explainer.md");
-    await assertNoHorizontalOverflow(repPage, "Desktop Published Report");
-    await runAxeCheck(repPage, "Desktop Published Report Light");
+    assert.ok(!repBody.includes("UNVERIFIED MODEL OUTPUT"), `${rep.reportPath} must not include stripped WARNING draft banner`);
+    assert.ok(repBody.includes("verification_harness_explainer.md"), `${rep.reportPath} Appendix must link to verification_harness_explainer.md`);
+    await assertNoHorizontalOverflow(repPage, `Desktop Published Report (${rep.reportPath})`);
+    await runAxeCheck(repPage, `Desktop Published Report Light (${rep.reportPath})`);
     await repPage.click("#report-theme-toggle");
     await repPage.waitForTimeout(200);
-    await runAxeCheck(repPage, "Desktop Published Report Dark");
+    await runAxeCheck(repPage, `Desktop Published Report Dark (${rep.reportPath})`);
     await repCtx.close();
-    pass("Published Research Report page", "Loaded cleanly with 0 overflow, stripped WARNING banner, Appendix explainer link & Light/Dark axe-core passed");
+    pass(`Published Research Report (${rep.reportPath})`, "Loaded cleanly with 0 overflow, stripped WARNING banner, Appendix explainer link & Light/Dark axe-core passed");
   }
 
   await context.close();
