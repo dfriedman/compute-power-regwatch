@@ -176,15 +176,24 @@ def check_report_numbers(
         # 1. Money tokens
         for m in MONEY_RE.finditer(clean):
             raw_tok = m.group(0)
-            num = float(m.group(1).replace(",", ""))
+            num_str = m.group(1).replace(",", "")
+            num = float(num_str)
             unit = (m.group(2) or "").lower()
             checked += 1
             if unit in ("b", "billion"):
                 val_m = num * 1000.0
-                # Allow rounding to 2 decimals in billions (e.g. $51.49B for 51489M -> tol 6M; $3.51B for 3507M -> tol 6M)
+                # Exact 2-decimal rounding in billions (tol=6M) OR 1-decimal / integer prose rounding (half-up or half-even)
+                dec_places = len(num_str.split(".")[1]) if "." in num_str else 0
                 ok = _approx_in(val_m, auth_money_m, tol=6.0)
+                if not ok and dec_places == 1:
+                    ok = any(abs((a / 1000.0) - num) <= 0.05 + 1e-9 for a in auth_money_m if a >= 50.0)
+                elif not ok and dec_places == 0:
+                    ok = any(abs((a / 1000.0) - num) <= 0.5 + 1e-9 for a in auth_money_m if a >= 500.0)
             elif unit in ("m", "million"):
+                dec_places = len(num_str.split(".")[1]) if "." in num_str else 0
                 ok = _approx_in(num, auth_money_m, tol=0.15)
+                if not ok and dec_places == 0:
+                    ok = any(abs(a - num) <= 0.5 + 1e-9 for a in auth_money_m)
             elif unit == "k":
                 val_m = num / 1000.0
                 ok = _approx_in(val_m, auth_money_m, tol=0.01) or _approx_in(num, auth_raw_money, tol=0.5)
@@ -200,13 +209,16 @@ def check_report_numbers(
                     }
                 )
 
-        # 2. Percentage tokens (allow 0.06 tolerance for 1-decimal rounding like 66.4% vs 66.38%, or 2-decimal exact)
+        # 2. Percentage tokens (allow 0.06 tolerance for decimal rounding, or integer prose rounding like 66% for 66.38%)
         for m in PCT_RE.finditer(clean):
             raw_tok = m.group(0)
-            val = float(m.group(1))
+            val_str = m.group(1)
+            val = float(val_str)
             checked += 1
-            # Skip known structural rate ranges / percentages that appear verbatim in packet or deal quotes
-            if not _approx_in(val, auth_pcts, tol=0.06):
+            ok = _approx_in(val, auth_pcts, tol=0.06)
+            if not ok and "." not in val_str:
+                ok = any(abs(a - val) <= 0.5 + 1e-9 for a in auth_pcts)
+            if not ok:
                 violations.append(
                     {
                         "line": line_no,
@@ -219,9 +231,13 @@ def check_report_numbers(
         # 3. Basis-point tokens
         for m in BPS_RE.finditer(clean):
             raw_tok = m.group(0)
-            val = float(m.group(1))
+            val_str = m.group(1)
+            val = float(val_str)
             checked += 1
-            if not _approx_in(val, auth_bps, tol=0.6):
+            ok = _approx_in(val, auth_bps, tol=0.6)
+            if not ok and "." not in val_str:
+                ok = any(abs(a - val) <= 0.5 + 1e-9 for a in auth_bps)
+            if not ok:
                 violations.append(
                     {
                         "line": line_no,

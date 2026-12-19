@@ -2067,6 +2067,21 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         )
         self.assertTrue(num_good["passed"], f"Expected accurate packet numbers to pass: {num_good}")
 
+        # Prose-rounding whitelist: accept rounded $51.5B, 66%, 395 bps while still rejecting unbacked 53% / $55.0B
+        num_rounded = check_report_numbers(
+            "The $51.5B tape ($41.5B ex-Oracle) spans 395 bps with a 66% ($989M) escrow and $12.2B (29%) in ERCOT.",
+            packet,
+            deals_doc,
+        )
+        self.assertTrue(num_rounded["passed"], f"Expected rounded prose figures to pass: {num_rounded}")
+        num_rounded_bad = check_report_numbers(
+            "Corporate share is 53% totaling $55.0B.",
+            packet,
+            deals_doc,
+        )
+        self.assertFalse(num_rounded_bad["passed"])
+        self.assertEqual(num_rounded_bad["violation_count"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()
