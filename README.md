@@ -49,6 +49,28 @@ python -m http.server 8000
 
 ---
 
+## Research Verification Harness (CLI)
+
+Analytical reports built from RegWatch filings run through the zero-dependency Python 3.11 verification harness documented in [`docs/verification_harness_explainer.md`](docs/verification_harness_explainer.md) and [`docs/RESEARCH_AUDIT_CHECKLIST.md`](docs/RESEARCH_AUDIT_CHECKLIST.md):
+
+```bash
+# Stage 1 — Fetch primary SEC EDGAR filings (.cache/filings/ is gitignored) and audit quotes + values
+python scripts/audit_quotes.py --fetch --report-out .cache/filings/quote_audit_report.json
+
+# Stage 2 — Generate deterministic analysis packet (zero prose math)
+python scripts/analyze_credit_tape.py --out .cache/filings/analysis_packet.json
+
+# Stage 3 — Lint draft report (causal/attribution verbs, Claim IDs, fluff, local links) & check prose numbers
+python scripts/lint_report.py --report path/to/report.md --extract-hypotheses
+python scripts/check_report_numbers.py --report path/to/report.md --packet .cache/filings/analysis_packet.json
+
+# Stage 4 — Package full-source red-team bundle and diff a second model's blind extraction
+python scripts/build_redteam_bundle.py --report path/to/report.md --out-dir redteam_bundle
+python scripts/diff_extractions.py --primary data/credit_deals.json --secondary second_model_extraction.json --md-out diff_report.md
+```
+
+---
+
 ## GitHub Pages & Automated PR-Review Setup
 
 1. **Enable GitHub Pages:** **Settings -> Pages -> Build and deployment -> Deploy from a branch -> `main` / `/ (root)` -> Save**.
