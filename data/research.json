@@ -48,39 +48,39 @@
       "number": "Report 02",
       "visibility": "public",
       "status": "draft",
-      "statusLabel": "Model Draft (v2.1)",
+      "statusLabel": "Model Draft",
       "publishedDate": "2026-12-19",
       "datasetAsOf": "2026-12-18",
       "category": "Compute Derivatives & Power Markets",
-      "regions": ["US", "CA", "UK", "EU"],
-      "readingTime": "14 min read",
+      "regions": ["US", "CA"],
+      "readingTime": "8 min read",
       "title": "Why the Compute Spark Spread Analogy Breaks Down",
-      "subtitle": "Contract Mechanics, Power-Tariff Lock-In, and Volumetric Risk Ahead of the January 8, 2027 End of NYMEX's CFTC Review Period.",
-      "summary": "Audits 18 primary CFTC, exchange, benchmark, FERC, ISO, and utility filings—comparing NYMEX GPU1/GPU2, ICE HPR/BKL, Nodal/Compute Desk, and QCX/Polymarket CIVC against Dominion Virginia Sec. XXVII, AEP Ohio Schedule DCT, BPA BP/TC-27R, and Alberta AESO Phase 2A, plus a 16-scenario 100 MW curtailment and variation-margin stress test.",
+      "subtitle": "Cost Structure, Utility Tariff Lock-In, and Hedging Mechanics Ahead of January 8, 2027.",
+      "summary": "Examines why AI power economics break the gas-turbine spark-spread analogy across 13 primary CFTC, exchange, benchmark, ISO, and utility filings—comparing variable energy (~4% of GPU rent) against multi-year Dominion and AEP tariff lock-in, pending NYMEX/ICE futures specs, and merchant curtailment and liquidity stress tests.",
       "reportPath": "reports/compute-spark-spread.html",
       "methodologyUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md",
       "liveAppHref": "#matrix?mode=venues",
       "liveAppLabel": "Open Derivatives & Tariffs",
       "keyMetrics": [
         {
+          "label": "Variable Power Share",
+          "value": "~4%",
+          "note": "~$0.09/GPU-hr energy (0.17% base tx)"
+        },
+        {
           "label": "NYMEX CFTC Review",
           "value": "Jan 8, 2027",
-          "note": "Voluntary 60-day Reg. 40.3 extension"
+          "note": "Conditional 60-day Reg. 40.3 extension"
         },
         {
-          "label": "Tenor Mismatch",
-          "value": "2.67x–7.00x",
-          "note": "8–14 yr tariffs vs. 2–3 yr futures"
+          "label": "100 MW Var. Margin (Liquidity)",
+          "value": "$292M",
+          "note": "Cash call on +$0.50 rally (offset by receivables)"
         },
         {
-          "label": "100 MW Annual Var. Margin",
-          "value": "$292.00M",
-          "note": "+$0.50/GPU-hr vs. $150M Dominion"
-        },
-        {
-          "label": "20% Outage + $1 Spike",
-          "value": "-$33.39M",
-          "note": "Single-month shortfall (-27.37%)"
+          "label": "20% Outage + $0.50 Rally",
+          "value": "-$28.9M",
+          "note": "-24% vs. target (-$4.5M wrong-way loss)"
         }
       ]
     }

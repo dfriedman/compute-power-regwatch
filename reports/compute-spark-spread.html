@@ -6,7 +6,7 @@
   <title>Why the Compute Spark Spread Analogy Breaks Down | Compute &amp; Power RegWatch</title>
   <meta
     name="description"
-    content="Primary-source audit of 18 CFTC, exchange, benchmark, FERC, ISO, and utility filings examining GPU futures contract mechanics, power-tariff lock-in, and volumetric curtailment risk ahead of January 8, 2027."
+    content="Cost structure, utility tariff lock-in, and merchant hedging mechanics across 13 core CFTC, exchange, benchmark, ISO, and utility filings ahead of January 8, 2027."
   />
   <meta name="theme-color" content="#18181b" />
   <link rel="canonical" href="https://dfriedman.github.io/compute-power-regwatch/reports/compute-spark-spread.html" />
@@ -22,7 +22,7 @@
   <meta property="og:title" content="Why the Compute Spark Spread Analogy Breaks Down" />
   <meta
     property="og:description"
-    content="Contract mechanics, power-tariff lock-in, and volumetric risk across 18 primary filings ahead of the January 8, 2027 end of NYMEX's CFTC review period."
+    content="Cost structure, utility tariff lock-in, and merchant hedging mechanics ahead of the January 8, 2027 end of NYMEX's CFTC review."
   />
   <meta property="og:url" content="https://dfriedman.github.io/compute-power-regwatch/reports/compute-spark-spread.html" />
   <meta property="og:image" content="https://dfriedman.github.io/compute-power-regwatch/assets/og.png" />
@@ -30,7 +30,7 @@
   <meta name="twitter:title" content="Why the Compute Spark Spread Analogy Breaks Down" />
   <meta
     name="twitter:description"
-    content="Contract mechanics, power-tariff lock-in, and volumetric risk across 18 primary filings ahead of the January 8, 2027 end of NYMEX's CFTC review period."
+    content="Cost structure, utility tariff lock-in, and merchant hedging mechanics ahead of the January 8, 2027 end of NYMEX's CFTC review."
   />
   <meta name="twitter:image" content="https://dfriedman.github.io/compute-power-regwatch/assets/og.png" />
 
@@ -88,39 +88,39 @@
 
       <h1 class="report-h1">Why the Compute Spark Spread Analogy Breaks Down</h1>
       <p class="report-deck">
-        Contract Mechanics, Power-Tariff Lock-In, and Volumetric Risk Ahead of the January 8, 2027 End of NYMEX&rsquo;s CFTC Review Period
+        Cost Structure, Utility Tariff Lock-In, and Hedging Mechanics Ahead of January 8, 2027
       </p>
 
       <div class="report-meta-bar">
-        <span><strong>Status:</strong> Model Draft (v2.1)</span>
+        <span><strong>Status:</strong> Model Draft</span>
         <span class="report-meta-sep" aria-hidden="true">·</span>
         <span>
           <strong>Primary Data Source:</strong>
           <a href="../index.html">Compute &amp; Power RegWatch</a>
-          (18 primary CFTC, exchange, benchmark, FERC, ISO, and utility filings)
+          (13 core CFTC, exchange, benchmark, ISO, and utility filings)
         </span>
       </div>
 
       <div class="report-kpi-strip" aria-label="Headline dataset figures">
         <div class="report-kpi-card">
+          <div class="report-kpi-label">Variable Power Share</div>
+          <div class="report-kpi-val">~4%</div>
+          <div class="report-kpi-sub">~$0.09/GPU-hr energy (0.17% base tx)</div>
+        </div>
+        <div class="report-kpi-card">
           <div class="report-kpi-label">NYMEX CFTC Review</div>
           <div class="report-kpi-val">Jan 8, 2027</div>
-          <div class="report-kpi-sub">Voluntary 60-day Reg. 40.3 extension</div>
+          <div class="report-kpi-sub">Conditional 60-day Reg. 40.3 extension</div>
         </div>
         <div class="report-kpi-card">
-          <div class="report-kpi-label">Tenor Mismatch</div>
-          <div class="report-kpi-val">2.67x–7.00x</div>
-          <div class="report-kpi-sub">8–14 yr tariffs vs. 2–3 yr futures cycles</div>
+          <div class="report-kpi-label">100 MW Var. Margin (Liquidity)</div>
+          <div class="report-kpi-val">$292M</div>
+          <div class="report-kpi-sub">Cash call on +$0.50 rally (offset by receivables)</div>
         </div>
         <div class="report-kpi-card">
-          <div class="report-kpi-label">100 MW Annual Var. Margin</div>
-          <div class="report-kpi-val">$292.00M</div>
-          <div class="report-kpi-sub">+$0.50/GPU-hr move vs. $150M Dominion</div>
-        </div>
-        <div class="report-kpi-card">
-          <div class="report-kpi-label">20% Outage + $1 Spike</div>
-          <div class="report-kpi-val">-$33.39M</div>
-          <div class="report-kpi-sub">Single-month shortfall (-27.37% vs. target)</div>
+          <div class="report-kpi-label">20% Outage + $0.50 Rally</div>
+          <div class="report-kpi-val">-$28.9M</div>
+          <div class="report-kpi-sub">-24% vs. target (-$4.5M wrong-way loss)</div>
         </div>
       </div>
     </header>
@@ -132,12 +132,12 @@
           <nav>
             <ol class="report-toc-list">
               <li><a href="#executive-summary">Executive Summary</a></li>
-              <li><a href="#dataset-methodology">1. Dataset &amp; Methodology</a></li>
-              <li><a href="#compute-leg">2. The Compute Leg</a></li>
-              <li><a href="#power-leg">3. The Power Leg</a></li>
-              <li><a href="#stress-test">4. Tariff-Eligible Scale Stress Test</a></li>
-              <li><a href="#open-questions">5. Open Questions &amp; Jan 2027 Watchlist</a></li>
-              <li><a href="#appendix">Appendix: 18 Primary Filings</a></li>
+              <li><a href="#methodology-limits">1. Methodology &amp; Scope Limits</a></li>
+              <li><a href="#cost-structure">2. Why Cost Structure Breaks the Analogy</a></li>
+              <li><a href="#compute-leg">3. The Compute Leg</a></li>
+              <li><a href="#stress-test">4. Merchant Operator Stress Test</a></li>
+              <li><a href="#open-questions">5. Open Questions Ahead of Jan 2027</a></li>
+              <li><a href="#appendix">Appendix: 13 Primary Filings</a></li>
             </ol>
           </nav>
           <div class="report-toc-links">
@@ -152,202 +152,182 @@
         <section id="executive-summary" class="report-section">
           <h2>Executive Summary</h2>
           <p>
-            On September 3, 2026, Nodal Exchange and Compute Desk announced plans to co-list financially settled GPU compute futures alongside Nodal&rsquo;s existing North American power futures, noting that power is a significant operating cost for data centers (<a href="https://www.nodalexchange.com/wp-content/uploads/Nodal-Exchange-and-Compute-Desk-to-launch-Compute-Futures-Contracts-Sep-3-2026.pdf" target="_blank" rel="noopener noreferrer">Nodal Exchange Release</a>).
+            Nodal Exchange and Compute Desk&rsquo;s plan to co-list GPU futures alongside North American power futures (<a href="https://www.nodalexchange.com/wp-content/uploads/Nodal-Exchange-and-Compute-Desk-to-launch-Compute-Futures-Contracts-Sep-3-2026.pdf" target="_blank" rel="noopener noreferrer">Nodal Release</a>) invites a power-market spark-spread analogy. That analogy breaks down on <strong>cost structure</strong>, not contract duration. Gas plants also sign multi-year transmission contracts while hedging short forward strips; the difference is that fuel dominates a gas turbine&rsquo;s variable cost, whereas variable electricity in an AI cluster is roughly <strong>$0.09/GPU-hour (~4%</strong> of Silicon Data&rsquo;s hypothetical $2.46/GPU-hour H100 benchmark at $0.06/kWh and 1.5 kW/GPU). Utility tariffs instead act as fixed multi-year access gates and balance-sheet collateral, while GPU-hour economics hinge on silicon capital cost and uptime.
           </p>
-
-          <div class="report-callout" role="note" aria-label="Analytical Frame Hypothesis">
-            <div class="report-callout-label">Analytical Frame [Author&rsquo;s Lens &mdash; Hypothesis]</div>
-            <p>
-              None of the primary exchange or regulatory filings in this bundle use the phrase &ldquo;compute spark spread&rdquo; or propose a formal spread contract pairing electricity and GPUs. Borrowing the traditional power-market spark spread (forward electricity minus forward natural gas) as an analytical lens, however, highlights a central structural mismatch in AI infrastructure: unlike fuel in a gas-fired power plant, grid power in an AI cluster does not behave like a continuous variable cost leg matched to a financial output hedge. Instead, primary utility tariffs function as multi-year fixed access gates and balance-sheet collateral commitments, while per-hour GPU economics remain dominated by silicon capital cost and energized uptime. In that sense, the spark-spread analogy breaks down not only on contract tenors, but on the underlying economics of the two legs.
-            </p>
-          </div>
-
-          <p>
-            A primary-source audit of 18 CFTC, exchange, benchmark, FERC, ISO, and utility filings&mdash;conducted three weeks ahead of the <strong>January 8, 2027</strong> end of NYMEX&rsquo;s voluntary CFTC review extension&mdash;documents five verifiable structural frictions across the compute-derivatives and power-tariff landscapes:
-          </p>
-
-          <ol>
-            <li>
-              <strong>U.S. linear GPU futures remain pending approval as of December 18, 2026:</strong> On August 11, 2026, NYMEX voluntarily submitted its Silicon Data H100 (<code>GPU1</code>, Rulebook Chapter 1045) and B200 (<code>GPU2</code>, Chapter 1047) futures for formal CFTC approval under CEA Section 5c(c) and CFTC Regulation 40.3(a) (<a href="https://www.cftc.gov/filings/ptc/ptc08112615405.pdf" target="_blank" rel="noopener noreferrer">NYMEX Submission 26-370</a>). On September 21, 2026, the CFTC Division of Market Oversight extended its initial 45-day review by 45 days to November 9, 2026 citing novel or complex issues (<a href="https://www.cftc.gov/filings/documents/2026/orgdcmnymexcompcontr260921.pdf" target="_blank" rel="noopener noreferrer">CFTC Extension Letter</a>). On November 4, 2026, NYMEX consented to a further 60-day extension until January 8, 2027, conditioned on no other CFTC registrant self-certifying, obtaining approval for, or listing comparable contracts&mdash;or the Commission agreeing to a shorter period&mdash;in which case the earlier date controls (<a href="https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf" target="_blank" rel="noopener noreferrer">NYMEX Extension Letter</a>). ICE Futures U.S. stated on September 29, 2026 that its Ornn OCPI H100 (<code>HPR</code>) and B200 (<code>BKL</code>) futures would list pending completion of the CFTC Request for Comment period (which closed October 20, 2026), with no listing date set and only hypothetical daily settlements published from October 5, 2026 (<a href="https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf" target="_blank" rel="noopener noreferrer">ICE Exchange Notice</a>). Nodal Exchange has not published contract size, tick size, listing tenor, or a CFTC filing number (<a href="https://www.nodalexchange.com/wp-content/uploads/Nodal-Exchange-and-Compute-Desk-to-launch-Compute-Futures-Contracts-Sep-3-2026.pdf" target="_blank" rel="noopener noreferrer">Nodal Exchange Release</a>). QCX LLC d/b/a Polymarket US has filed Compute Index Value Contracts (<code>CIVC</code>) under <code>ptc08202618957</code> as $1.00 binary event contracts requiring 100% margin on the at-risk amount, with no position limits and a $25,000 position accountability level (<a href="https://www.cftc.gov/filings/ptc/ptc08202618957.pdf" target="_blank" rel="noopener noreferrer">CFTC Filing ptc08202618957</a>) (Attachment A does not state whether the filing used Reg. 40.2 self-certification or Reg. 40.3 approval). In the UK and EU, the FCA&rsquo;s PS25/1 (<a href="https://www.fca.org.uk/publications/policy-statements/ps25-1-reforming-commodity-derivatives-regulatory-framework" target="_blank" rel="noopener noreferrer">FCA PS25/1</a>) and ESMA&rsquo;s XML v2.0 weekly position-reporting notice (<a href="https://www.esma.europa.eu/press-news/esma-news/esma-confirms-go-live-weekly-commodity-derivatives-position-reporting" target="_blank" rel="noopener noreferrer">ESMA Notice</a>) updated general commodity-derivative oversight in 2026; neither document mentions compute.
-            </li>
-            <li>
-              <strong>Contract specifications diverge across U.S. exchanges:</strong> NYMEX Submission 26-370 fixes contract size at 730 GPU-hours (36 consecutive monthly contracts, $0.01/GPU-hour outright tick worth $7.30, $0.005 inter-commodity spread tick under Rule 542.F, U.S. geography, settled on the arithmetic average of Business Day prices, cleared by CME Clearing) (<a href="https://www.cftc.gov/filings/ptc/ptc08112615405.pdf" target="_blank" rel="noopener noreferrer">NYMEX Submission 26-370</a>). ICE sizes <code>HPR</code>/<code>BKL</code> to the exact calendar hours in the contract month/period (672 to 744 clock-free hours, listing up to 24 consecutive months or as otherwise determined by the Exchange, $0.001/GPU-hour tick&mdash;10.0x finer than NYMEX outrights, though minimum fluctuation may vary by trade type&mdash;settled on the average of daily prices) (<a href="https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf" target="_blank" rel="noopener noreferrer">ICE Exchange Notice</a>). Cross-venue 1:1 sizing diverges by -7.95% (-58 hours) in a 28-day February and +1.92% (+14 hours) in a 31-day month.
-            </li>
-            <li>
-              <strong>Binding U.S. utility contract terms span 8 to 14 years (2.67x to 7.00x longer than listed futures cycles):</strong> Dominion Energy Virginia&rsquo;s Section XXVII tariff (taking effect January 1, 2027 for &ge;25 MW high-load customers signing new/incremental ESAs) sets a 14-year initial contract term (168 derived months) and requires $1.5M/MVA of collateral ($150.00M on a 100 MVA ESA, or $45.00M / $0.45M/MVA after the 70% disjunctive exemption available via BBB-/Baa3 ratings, an eligible parental guaranty, or &gt;10x liquidity) (<a href="https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=3" target="_blank" rel="noopener noreferrer">VA SCC Compliance Tariff</a>). AEP Ohio&rsquo;s Schedule DCT (1st Revised Sheets effective August 28, 2026) sets&mdash;for <strong>New Load</strong> &gt;25,000 kW&mdash;a minimum initial term of not less than the Load Ramp Period (up to 4 years) plus 8 years (8 to 12+ years), backed by a post-ramp minimum demand floor equal to the greater of 85% of the trailing 11-month peak or a stepped table (60.0% just above 25 MW, 76.67% at 75 MW, 82.5% at 100 MW, reaching its 85% cap at 116.67 MW, aggregated across affiliated New Loads) (<a href="https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=113" target="_blank" rel="noopener noreferrer">AEP Ohio Tariff Book</a>). Separately and non-bindingly, BPA&rsquo;s pre-proceeding workshop deck notes 7 years (84 derived months) as an example duration under consideration for its proposed interim non-firm transmission product (<a href="https://www.bpa.gov/-/media/Aep/transmission/grid-access-transformation/Dec16-17-Workshop-Presentation.pdf" target="_blank" rel="noopener noreferrer">BPA Workshop Deck</a>).
-            </li>
-            <li>
-              <strong>Curtailment rules are jurisdiction-specific&mdash;and base transmission rates are minuscule relative to GPU rent:</strong> In Alberta, AESO cut its large data-center threshold from 75 MW to 20 MW on December 11, 2026, required &ge;20 MW sites to curtail ahead of other participants during supply inadequacy, froze non-tethered Demand Transmission Service (<code>DTS</code>) contracting for &ge;20 MW large data-center loads pending an accommodation study, and set BYOG1 bridging to 0 MW (to be reconsidered for future intakes) (<a href="https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/large-load-integration-phase-2a-byog-update-and-connection-process-changes/" target="_blank" rel="noopener noreferrer">AESO Phase 2A Update</a>). In the U.S. Pacific Northwest, BPA&rsquo;s pre-proceeding proposal prices base Long-Term Non-Firm Point-to-Point (<code>LT-NF-PTP</code>) transmission at $2.043/kW-month&mdash;identical to firm service (excluding Ancillary Services and planned BP-29 Incremental Rates)&mdash;while curtailing at NERC Priority 5 and granting an hourly credit prorated over the hours in the day for interrupted transmission hours (<a href="https://www.bpa.gov/-/media/Aep/transmission/grid-access-transformation/Dec16-17-Workshop-Presentation.pdf" target="_blank" rel="noopener noreferrer">BPA Workshop Deck</a>). At $2.043/kW-month ($0.00275/kW-hour over 744 hours) and an author-supplied illustrative 1.5 kW/GPU facility draw, the base hourly transmission charge is $0.00412/GPU-hour&mdash;0.17% of Silicon Data&rsquo;s $2.46/GPU-hour September 7 hypothetical January-2027 H100 strip price. Meanwhile, Ohio PUCO&rsquo;s Case No. 26-1227-EL-COI is an open inquiry (no policy adopted yet) (<a href="https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c" target="_blank" rel="noopener noreferrer">PUCO Bulletin</a>), while AEP Ohio&rsquo;s Schedule DCT Sheet 223-8 preserves Ohio Power&rsquo;s existing unilateral curtailment and disconnection rights under Section 26 / OAC 4901:1-10-16 (<a href="https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=113" target="_blank" rel="noopener noreferrer">AEP Ohio Tariff Book</a>); and PJM&rsquo;s ER27-522-000 (as summarized in the bundle&rsquo;s 1-page chart) covers ride-through, other operational requirements, and annual reporting with a requested January 16, 2027 effective date (<a href="https://www.pjm.com/-/media/DotCom/committees-groups/workshops/cllsco/2026/20261123/20261123-item-02---november-16-large-load-and-co-located-load-filings-chart.pdf" target="_blank" rel="noopener noreferrer">PJM Nov 18 Filings Chart</a>).
-            </li>
-            <li>
-              <strong>At tariff-eligible scale (100 MW / 66,667 GPUs), cumulative futures variation margin rivals or exceeds utility collateral:</strong> In a deterministic contract-mechanics stress test pairing primary NYMEX specs with an author-supplied illustrative 100 MW facility (66,667 rounded GPUs = 100.0005 MW at an illustrative 1.5 kW/GPU all-in draw; unity power factor 1.0 assumed as a lower bound when compared to a 100 MVA ESA) running across January 2027&rsquo;s actual 744 calendar hours and hedged 1:1 with 66,667 NYMEX <code>GPU1</code> contracts (730 GPU-hours each) at $2.46/GPU-hour ($122.02M target January revenue):
-              <ul>
-                <li>Even at 0.0% curtailment, the 14-hour (+1.92%) January calendar mismatch leaves 933,338 GPU-hours unhedged (-$0.47M / -0.38% if the index falls -$0.50; +$0.47M / +0.38% if it rises +$0.50).</li>
-                <li>At 10.0% curtailment (74.4 hours) paired with a +$0.50 rally to $2.96, net hedged revenue falls to $107.80M (-$14.22M / -11.65% vs. target, including -$2.01M in extra price-volume interaction loss beyond a flat-price outage); at 20.0% curtailment (148.8 hours) and a +$1.00 spike ($3.46), the shortfall reaches -$33.39M (-27.37%, including -$8.99M extra interaction loss).</li>
-                <li>Across a 12-month strip (800,004 contracts; $1,436.65M notional at a flat $2.46, or $1,319.85M on Silicon Data&rsquo;s $2.26 2027 strip average), a parallel +$0.50/GPU-hour rally generates <strong>$292.00M</strong> in cumulative variation margin ($584.00M on a +$1.00 rally; initial margin excluded as undisclosed in NYMEX Submission 26-370), plus $5.48M in annual non-member NYMEX Globex and cash-settlement fees ($6.85/contract; $6.92M if executed via $7.30 Block trades plus $1.35 settlement, excluding FCM commissions)&mdash;exceeding Dominion&rsquo;s $150.00M full collateral requirement on a 100 MVA ESA ($45.00M after the 70% exemption). At Dominion&rsquo;s 25 MW inclusive threshold (16,667 rounded GPUs = 25.0005 MW, just above AEP&rsquo;s &gt;25,000 kW floor; 200,004 annual contracts), a +$0.50 move generates $73.00M in cumulative variation margin versus $37.50M full ($11.25M exempted) Dominion collateral on 25 MVA (unity PF 1.0).</li>
-              </ul>
-            </li>
-          </ol>
-        </section>
-
-        <!-- SECTION 1 -->
-        <section id="dataset-methodology" class="report-section">
-          <h2>1. About the Dataset &amp; Verification Methodology</h2>
-          <p>
-            This report audits 18 primary filings tracked on <a href="../index.html">Compute &amp; Power RegWatch</a>. All regulatory, tariff, exchange, and price-curve facts come strictly from those 18 primary documents; Section 4&rsquo;s illustrative stress test pairs those primary contract specs with two explicit author-supplied engineering parameters (100 MW / 25 MW facility sizes and an illustrative 1.5 kW/GPU all-in facility power draw, unity power factor 1.0 as a lower bound on MVA, with GPU counts and variation margin scaling inversely with kW/GPU).
-          </p>
+          <p>Four findings stand out ahead of the <strong>January 8, 2027</strong> end of NYMEX&rsquo;s CFTC review:</p>
           <ul>
             <li>
-              <strong>Stage 1 (Primary-Source Capture &amp; Quote Lock):</strong> All 18 primary documents&mdash;including NYMEX&rsquo;s full 10-page CFTC product filing (<code>ptc08112615405.pdf</code>) and FERC&rsquo;s Federal Register notice (<code>FR Doc. 2026-23765</code>)&mdash;were cached and converted to plain text (with structured table-cell extraction for multi-column PDFs). 107 verbatim quotes and 45 numeric value-vs-quote checks passed (107/107 quotes; 45/45 value checks). Undisclosed parameters (such as NYMEX initial margin, NYMEX Exhibit B position limits, ICE listing date, and Nodal contract specifications) are stored as <code>null</code>.
+              <strong>Utility tariffs lock in fixed access costs:</strong> Dominion Virginia&rsquo;s Jan 1, 2027 tariff requires a 14-year term and $1.5M/MVA collateral; AEP Ohio&rsquo;s Schedule DCT imposes an 8&ndash;12+ year minimum term and a 60%&ndash;85% stepped demand floor.
             </li>
             <li>
-              <strong>Stage 2 (Deterministic Pure-Code Computation):</strong> All calendar variances, horizon multiples, AEP stepped-floor curves, BPA hourly credits (computed without intermediate rounding), and all 16 stress-test scenarios are computed strictly in Python and written to the Stage 2 analysis packet.
+              <strong>U.S. linear GPU futures remain pending approval with mismatched sizing:</strong> NYMEX (730 fixed hours, 36 months) and ICE (exact calendar hours, up to 24 months) diverge by -8% to +2% across months.
             </li>
             <li>
-              <strong>Stage 3 &amp; 4 (Mechanical Linting &amp; Adversarial Red-Team):</strong> Every non-fenced causal or explanatory claim requires an audited primary citation, interpretive commentary is fenced in explicit Hypothesis blocks, every number in prose and tables is checked mechanically against the Stage 1&ndash;2 artifacts, and the full primary source texts are packaged for independent second-model review. See the <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">verification methodology explainer</a> for stage limits.
+              <strong>Merchant short hedges face wrong-way curtailment risk:</strong> On a 100 MW merchant site (~67,000 GPUs), a 20% outage during a +$0.50 rally leaves net revenue <strong>$28.9M (-24%)</strong> below target (<strong>$4.5M</strong> worse than a flat-price outage).
             </li>
             <li>
-              <strong>Caveat on Illustrative Price Anchor:</strong> Where Section 4 illustrates contract mechanics, it uses Silicon Data&rsquo;s published September 7, 2026 hypothetical January-2027 H100 strip price ($2.46/GPU-hour) from its September 14, 2026 blog post&mdash;explicitly not a live traded futures price, and dated relative to December 2026 market conditions (later article headlines on Silicon Data&rsquo;s page indicate GPU rental rates rose materially during late 2026, making the rising-index scenarios particularly relevant for contract-mechanics stress testing).
+              <strong>Variation margin is a liquidity call, not a loss:</strong> On a 12-month short strip at 100 MW, a +$0.50 rally requires <strong>$292M</strong> in cumulative variation margin (offset by higher physical receivables)&mdash;nearly double Dominion&rsquo;s <strong>$150M</strong> collateral on 100 MVA (<strong>$45M</strong> exempted).
             </li>
           </ul>
         </section>
 
+        <!-- SECTION 1 -->
+        <section id="methodology-limits" class="report-section">
+          <h2>1. Methodology &amp; Scope Limits</h2>
+          <p>
+            This report draws on 13 primary CFTC, exchange, benchmark, ISO, and utility filings tracked on <a href="../index.html">Compute &amp; Power RegWatch</a>, audited under the site&rsquo;s mechanical quote-lock, pure-code math, and dual-extraction protocol (<a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">verification methodology</a>). Section 2&rsquo;s illustrative $0.06/kWh energy rate and Section 4&rsquo;s 100 MW / 1.5 kW-per-GPU parameters are explicit modeling inputs.
+          </p>
+          <p>
+            <strong>Scope &amp; Data Limits:</strong> Several venue details remain undisclosed in public filings as of December 18, 2026: NYMEX Submission 26-370 redacts Exhibit E and files Exhibit B (position limits and initial margin) separately; ICE&rsquo;s September 29 notice omits listing date, fees, margin, weekend averaging rules, and the legal entity behind clearing code <code>ICEU</code>; Nodal has not published contract specs or a CFTC filing number; QCX Attachment A omits its Part 40 pathway; and Silicon Data&rsquo;s methodology omits provider weights. Broader proceedings outside this analogy&mdash;PJM ride-through (ER27-522), Ohio PUCO (26-1227), Alberta BYOG1 details, and UK FCA / EU ESMA rules&mdash;are tracked live on <a href="../index.html">Compute &amp; Power RegWatch</a>.
+          </p>
+        </section>
+
         <!-- SECTION 2 -->
-        <section id="compute-leg" class="report-section">
-          <h2>2. The Compute Leg: CFTC Request for Comment, NYMEX Review Extensions, and Venue Specifications</h2>
+        <section id="cost-structure" class="report-section">
+          <h2>2. Why Cost Structure&mdash;Not Tenor&mdash;Breaks the Spark-Spread Analogy</h2>
 
-          <h3>2.1 The CFTC Request for Comment and NYMEX Review Extensions</h3>
+          <h3>2.1 Variable Power Is ~4% of GPU Revenue, While Base Transmission Is Under 0.2%</h3>
           <p>
-            On August 21, 2026, the CFTC published its Request for Comment on the Listing of Compute Derivatives Contracts (91 FR 54259, RIN 3038-AF77, 17 CFR Parts 1 and 38), with public comments closing October 20, 2026 (<a href="https://www.federalregister.gov/d/2026-17163" target="_blank" rel="noopener noreferrer">Federal Register 2026-17163</a>). In Footnote 5, the RFC quotes an external academic paper (Bandi, July 1, 2026&mdash;not a CFTC estimate or a measure of traded derivatives volume) estimating that the 2025-Q4 installed compute stock implies a gross compute service flow of $430 billion to $1.3 trillion per year (1.4% to 4.0% of U.S. GDP), while referencing the White House AI Action Plan&rsquo;s call to improve financial markets for compute.
+            In a gas-fired power plant, fuel represents most of variable operating cost, and an operator can ramp output down when spot margins turn negative. In an AI cluster, variable power is a minor hourly line item:
           </p>
+          <ul>
+            <li>
+              <strong>Base transmission is tiny:</strong> BPA&rsquo;s pre-proceeding BP/TC-27R workshop proposes Long-Term Non-Firm Point-to-Point (<code>LT-NF-PTP</code>) transmission at <strong>$2.043/kW-month</strong>&mdash;identical to base firm service (excluding ancillary services and planned BP-29 incremental rates)&mdash;with NERC Priority 5 curtailment and a prorated hourly credit for interrupted hours (<a href="https://www.bpa.gov/-/media/Aep/transmission/grid-access-transformation/Dec16-17-Workshop-Presentation.pdf" target="_blank" rel="noopener noreferrer">BPA Workshop Deck</a>). Over 744 hours at 1.5 kW/GPU, base transmission equals <strong>$0.0041/GPU-hour</strong>, or <strong>0.17%</strong> of Silicon Data&rsquo;s $2.46/GPU-hour benchmark.
+            </li>
+            <li>
+              <strong>All-in variable power is still ~4%:</strong> Transmission is only a fraction of delivered power. Adding an illustrative industrial energy rate of <strong>$0.06/kWh</strong> at 1.5 kW/GPU brings variable electricity to roughly <strong>$0.09/GPU-hour</strong> (<strong>3.7%</strong>, or <strong>~4%</strong> of $2.46/GPU-hour; <strong>$0.094/GPU-hour</strong> including BPA base transmission). Even with energy included, variable power is too small a share of GPU rent for a financial power leg to lock in data-center margins the way natural gas does for a gas turbine.
+            </li>
+          </ul>
+
+          <h3>2.2 Utility Tariffs Act as Fixed Multi-Year Access Gates &amp; Balance-Sheet Collateral</h3>
           <p>
-            In its background discussion and Request for Comment questions, the Commission highlighted several preliminary market-structure challenges alongside DCM Core Principle 3 (<em>not readily susceptible to manipulation</em>):
+            Where power actually constrains AI capacity is upfront capital access and multi-year minimum-billing obligations. Two binding U.S. large-load tariffs show the structure and contrasting credit waivers:
           </p>
-          <ol>
+          <ul>
             <li>
-              <strong>Opaque bilateral price formation:</strong> The Commission preliminarily stated that compute markets are fragmented, price formation occurs primarily in opaque bilateral transactions, and non-public bilateral agreements carry the majority of economic value while remaining undisclosed (<a href="https://www.federalregister.gov/d/2026-17163" target="_blank" rel="noopener noreferrer">Federal Register 2026-17163</a>).
+              <strong>Dominion Energy Virginia &mdash; Section XXVII &amp; GS-5 (eff. Jan 1, 2027, &ge;25 MW):</strong> Applies to new or expanded ESAs (&ge;75% load factor for GS-5) with a <strong>14-year</strong> term (up to 4-year ramp at 20%/yr) and minimum billing demands of <strong>85%</strong> (D&amp;T; Distribution billed only below 69 kV) and <strong>60%</strong> (Generation) continuing past Year 14 (<a href="https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=3" target="_blank" rel="noopener noreferrer">VA SCC Tariff</a>). Collateral is <strong>$1.5M/MVA</strong> (<strong>$150M</strong> on 100 MVA; <strong>$37.5M</strong> on 25 MVA), releasing 7.1% annually. Its exemption is <strong>disjunctive and partial</strong>: meeting <em>any one</em> of BBB-/Baa3, an eligible parental guaranty, or &gt;10x liquidity waives <strong>70%</strong>, leaving a <strong>30% residual</strong> (<strong>$0.45M/MVA</strong>, or <strong>$45M</strong> on 100 MVA). A Material Adverse Change on non-cash collateral lets Dominion demand full collateral backed by disconnection; a one-time 20% capacity reduction (36 months&rsquo; notice) still triggers an exit-fee true-up on <strong>original unreduced demand</strong> if the customer terminates later, even after Year 14 (XXVII.E.4).
             </li>
             <li>
-              <strong>Supplier concentration and posted-rate inputs:</strong> The Commission noted that dominant participants may wield pricing power leading to manipulability, and asked in Question 2(b) how to address price series constructed in whole or in part from posted or listed rates administered by capacity providers themselves or executed on venues dominated by a small number of participants (<a href="https://www.federalregister.gov/d/2026-17163" target="_blank" rel="noopener noreferrer">Federal Register 2026-17163</a>).
+              <strong>AEP Ohio &mdash; Schedule DCT (eff. Aug 28, 2026, New Load &gt;25,000 kW):</strong> Sets a minimum initial term of Load Ramp (up to 4 years) plus <strong>8 years</strong> (8&ndash;12+ years; Existing Load stays at 60%) (<a href="https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=113" target="_blank" rel="noopener noreferrer">AEP Tariff</a>). Post-ramp minimum demand is the greater of <strong>85%</strong> of trailing 11-month peak or a stepped floor (<strong>60%</strong> above 25 MW, <strong>77%</strong> at 75 MW, <strong>82.5%</strong> at 100 MW, <strong>85%</strong> cap at 116.7 MW), aggregated across affiliated New Loads. AEP&rsquo;s collateral waiver is <strong>conjunctive and full</strong>: a customer or guarantor must hold <em>both</em> A-/A3 <em>and</em> audited cash &gt;10x the requirement to waive <strong>50%</strong> full-term collateral. Sheet 223-6 keeps minimum charges payable on customer-elected curtailment, while Sheet 223-8 preserves utility curtailment and disconnection rights.
             </li>
-            <li>
-              <strong>Standardization and cash-settlement reliance:</strong> The Commission preliminarily assessed that compute may not yet exhibit standard commodity characteristics&mdash;fungibility, standardization, and sufficient liquidity&mdash;and preliminarily understands that most initial contracts would be cash-settled due to physical delivery challenges (<a href="https://www.federalregister.gov/d/2026-17163" target="_blank" rel="noopener noreferrer">Federal Register 2026-17163</a>).
-            </li>
-            <li>
-              <strong>Historical antecedent in electric energy:</strong> As a historical antecedent in Footnote 45 (not a Core Principle 3 deficiency), the CFTC cited its 2012 electric-utility precedent observing that electric energy cannot be purchased in bulk ahead of time and stored for later use, and must be consumed as needed (<a href="https://www.federalregister.gov/d/2026-17163" target="_blank" rel="noopener noreferrer">Federal Register 2026-17163</a>). Silicon Data makes the same non-storability point when describing monthly average settlement (<a href="https://www.silicondata.com/blog/practitioners-guide-compute-future-hedge-step-by-step" target="_blank" rel="noopener noreferrer">Silicon Data Guide</a>).
-            </li>
-          </ol>
+          </ul>
+
+          <h3>2.3 Supporting Friction: Tenor Mismatch and Active Curtailment</h3>
           <p>
-            Ten days before the RFC appeared in the Federal Register, NYMEX filed Submission No. 26-370 (August 11, 2026) voluntarily seeking formal Commission approval under CEA Section 5c(c) and Regulation 40.3(a) (<a href="https://www.cftc.gov/filings/ptc/ptc08112615405.pdf" target="_blank" rel="noopener noreferrer">NYMEX Submission 26-370</a>). The Division of Market Oversight extended review 45 days to November 9, 2026 across Submissions 26-370 and companion 26-370S (absent from this bundle) citing novel or complex issues and the pending RFC (<a href="https://www.cftc.gov/filings/documents/2026/orgdcmnymexcompcontr260921.pdf" target="_blank" rel="noopener noreferrer">CFTC Extension Letter</a>), and at the Commission&rsquo;s request NYMEX consented on November 4, 2026 to an additional 60-day extension until January 8, 2027 (<a href="https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf" target="_blank" rel="noopener noreferrer">NYMEX Extension Letter</a>). Notably, NYMEX&rsquo;s Exhibit E (<em>Supplemental Market Information</em>, supporting cash-market robustness) is redacted under confidential treatment, and Exhibit B (<em>Position Limits, Position Accountability and Reportable Level Table</em>) was filed under separate cover and is not in the public PDF.
+            Multi-year utility contracts paired with shorter forward strips are not unique to compute&mdash;gas generators face the same dynamic on pipeline and capacity contracts. As a supporting friction, however, binding U.S. tariff terms still run 2.67x to 7.00x longer than listed GPU futures cycles (leaving only <strong>14% to 38%</strong> of initial tariff years coverable on day one):
           </p>
 
-          <h3>2.2 Side-by-Side Comparison of Tracked Compute Derivatives Venues</h3>
           <div class="report-table-wrap" tabindex="0">
             <table class="report-table">
               <thead>
                 <tr>
-                  <th>Venue / Primary Filing</th>
-                  <th>Contracts &amp; Underlier</th>
-                  <th>Instrument Type</th>
-                  <th>Contract Size</th>
-                  <th>Tick Size</th>
-                  <th>Max Listed Tenor</th>
-                  <th>Clearing / Fees / Margin</th>
-                  <th>Status (Per Bundle Docs)</th>
+                  <th>Binding Utility Tariff</th>
+                  <th>Initial Term</th>
+                  <th class="num">vs. ICE (24 mo)</th>
+                  <th class="num">vs. NYMEX (36 mo)</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>
-                    <strong>NYMEX (CME Group)</strong> (<a href="https://www.cftc.gov/filings/ptc/ptc08112615405.pdf" target="_blank" rel="noopener noreferrer">26-370</a>, <a href="https://www.cftc.gov/filings/documents/2026/orgdcmnymexcompcontr260921.pdf" target="_blank" rel="noopener noreferrer">DMO Ext.</a>, <a href="https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf" target="_blank" rel="noopener noreferrer">Vol. Ext.</a>)
-                  </td>
-                  <td><code>GPU1</code> (Ch. 1045, <code>SD-H100</code>) &amp; <code>GPU2</code> (Ch. 1047, <code>SD-B200</code>); Geography: United States</td>
-                  <td>Cash-settled futures (arithmetic avg. of Business Day prices)</td>
-                  <td>730 GPU-hours (fixed)</td>
-                  <td>$0.01/GPU-hr ($7.30/tick); $0.005 inter-commodity spreads</td>
-                  <td>36 consecutive monthly contracts (3.0 yrs)</td>
-                  <td>CME Clearing; non-member $5.50 Globex / $7.30 Block (5-contract min, 15-min report) / $1.35 cash settlement; initial margin undisclosed</td>
-                  <td>Voluntary Reg. 40.3 approval pending; review extended 45d (Nov 9) + 60d to <strong>Jan 8, 2027</strong> (conditional early termination)</td>
+                  <td><strong>AEP Ohio Schedule DCT</strong> (0-yr ramp floor, <a href="https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=113" target="_blank" rel="noopener noreferrer">Tariff</a>)</td>
+                  <td>&ge;8 yrs (96 mo)</td>
+                  <td class="num">4.00x</td>
+                  <td class="num">2.67x</td>
                 </tr>
                 <tr>
-                  <td>
-                    <strong>ICE Futures U.S.</strong> (<a href="https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf" target="_blank" rel="noopener noreferrer">ICE Notice</a>)
-                  </td>
-                  <td><code>HPR</code> (<code>OCPI H100</code>) &amp; <code>BKL</code> (<code>OCPI B200</code>) (MIC: <code>IFED</code>)</td>
-                  <td>Cash-settled futures (avg. of daily OCPI prices; weekend/holiday inclusion unspecified)</td>
-                  <td>Exact hours in contract month (<code>HPR</code>) / Contract Period (<code>BKL</code>)</td>
-                  <td>$0.001/GPU-hr (10.0x finer than NYMEX; may vary by trade type; quotation line states per contract)</td>
-                  <td>Up to 24 consecutive monthly contracts (2.0 yrs; Exchange discretion)</td>
-                  <td>Clearing code <code>ICEU</code> (entity not spelled out in notice); margin/fees not in notice</td>
-                  <td>Held pending CFTC RFC comment period (closed Oct 20); no listing date set; hypothetical daily settlements from Oct 5, 2026</td>
+                  <td><strong>AEP Ohio Schedule DCT</strong> (4-yr ramp floor, <a href="https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=113" target="_blank" rel="noopener noreferrer">Tariff</a>)</td>
+                  <td>&ge;12 yrs (144 mo)</td>
+                  <td class="num">6.00x</td>
+                  <td class="num">4.00x</td>
                 </tr>
                 <tr>
-                  <td>
-                    <strong>Nodal Exchange &amp; Compute Desk</strong> (<a href="https://www.nodalexchange.com/wp-content/uploads/Nodal-Exchange-and-Compute-Desk-to-launch-Compute-Futures-Contracts-Sep-3-2026.pdf" target="_blank" rel="noopener noreferrer">Nodal Release</a>)
-                  </td>
-                  <td>Hopper &amp; Blackwell on Compute Desk daily blended indexes</td>
-                  <td>Financially settled futures</td>
-                  <td>Undisclosed</td>
-                  <td>Undisclosed</td>
-                  <td>Undisclosed</td>
-                  <td>Nodal Clear; margin/fees undisclosed</td>
-                  <td>Announced Sep 3, 2026 (subject to regulatory compliance); no CFTC filing number disclosed</td>
-                </tr>
-                <tr>
-                  <td>
-                    <strong>QCX LLC / Polymarket US</strong> (<a href="https://www.cftc.gov/filings/ptc/ptc08202618957.pdf" target="_blank" rel="noopener noreferrer">Filing ptc08202618957</a>)
-                  </td>
-                  <td>Ornn Data GPU Price Index (H100 SXM, H200, A100 SXM4, RTX 5090, B200) &amp; OTPI (Anthropic, OpenAI, Google, DeepSeek)</td>
-                  <td>Binary Event Contract (<code>CIVC</code>)</td>
-                  <td>$1.00 notional</td>
-                  <td>$0.001 to $0.01</td>
-                  <td>Issued on as-needed basis at Exchange discretion</td>
-                  <td>100% of at-risk amount; $25,000 position accountability; no position limits</td>
-                  <td>Filed under <code>ptc08202618957</code> (Part 40 pathway not stated in Attachment A); Exchange may change Source/Terms upon material reliability/transparency event</td>
-                </tr>
-                <tr class="report-muted-row">
-                  <td>
-                    <strong>UK FCA / EU ESMA</strong> (<a href="https://www.fca.org.uk/publications/policy-statements/ps25-1-reforming-commodity-derivatives-regulatory-framework" target="_blank" rel="noopener noreferrer">FCA PS25/1</a>, <a href="https://www.esma.europa.eu/press-news/esma-news/esma-confirms-go-live-weekly-commodity-derivatives-position-reporting" target="_blank" rel="noopener noreferrer">ESMA Notice</a>)
-                  </td>
-                  <td>General commodity-derivative oversight regimes (neither document mentions compute)</td>
-                  <td>Venue oversight frameworks</td>
-                  <td>N/A</td>
-                  <td>N/A</td>
-                  <td>N/A</td>
-                  <td>FCA trading-venue surveillance of OTC positions (eff. Jul 6, 2026); ESMA weekly XML v2.0 reporting (live Sep 3, 2026)</td>
-                  <td>General regimes active; neither document references compute contracts</td>
+                  <td><strong>Dominion Virginia Sec. XXVII</strong> (eff. Jan 1, 2027, <a href="https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=3" target="_blank" rel="noopener noreferrer">Tariff</a>)</td>
+                  <td>14 yrs (168 mo)</td>
+                  <td class="num">7.00x</td>
+                  <td class="num">4.67x</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <p>Four structural features emerge directly from these primary documents:</p>
-          <ul>
-            <li>
-              <strong>Scope of NYMEX&rsquo;s conditional extension:</strong> NYMEX&rsquo;s November 4, 2026 letter conditions <em>NYMEX&rsquo;s own consent</em> to the 60-day extension on no other registrant self-certifying, obtaining approval for, or listing comparable contracts&mdash;or the Commission agreeing to a shorter period&mdash;in which case that earlier date terminates NYMEX&rsquo;s extension (<a href="https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf" target="_blank" rel="noopener noreferrer">NYMEX Extension Letter</a>). The letter imposes no legal restriction on ICE or Nodal; ICE&rsquo;s September 29 notice stated its own listing was pending completion of the CFTC RFC comment period (<a href="https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf" target="_blank" rel="noopener noreferrer">ICE Exchange Notice</a>), which closed October 20, 2026 (<a href="https://www.federalregister.gov/d/2026-17163" target="_blank" rel="noopener noreferrer">Federal Register 2026-17163</a>), and the bundle contains no subsequent notice explaining why ICE remained unlisted after October 20.
-            </li>
-            <li>
-              <strong>Why <code>CIVC</code> event contracts differ structurally from institutional linear futures:</strong> Although QCX imposes no position limits (only a $25,000 position accountability level subject to exchange inquiry), <code>CIVC</code> contracts pay a binary $1.00 upon meeting a threshold, require 100% collateralization of the at-risk amount, evaluate a single date or&mdash;under the <code>Data Range</code> clause&mdash;trigger if <em>any</em> single published data point in a period crosses the threshold (path-dependent rather than monthly average), and allow the Exchange to substitute the Source, Underlying, or Payout Condition after trading begins if an event or circumstance may have a material impact on the reliability or transparency of the Sources or Underlying (<a href="https://www.cftc.gov/filings/ptc/ptc08202618957.pdf" target="_blank" rel="noopener noreferrer">CFTC Filing ptc08202618957</a>). Note also that Attachment A names the &ldquo;Ornn Data GPU Price Index&rdquo;, whereas ICE&rsquo;s notice names the &ldquo;Ornn Compute Price Index (OCPI)&rdquo;; the bundle does not verify whether the two series are identical.
-            </li>
-            <li>
-              <strong>Cross-venue contract-size, averaging, and clearing differences:</strong> NYMEX fixes 730 GPU-hours and settles on the arithmetic average of <em>Business Day</em> prices (CME Clearing) (<a href="https://www.cftc.gov/filings/ptc/ptc08112615405.pdf" target="_blank" rel="noopener noreferrer">NYMEX Submission 26-370</a>), whereas ICE sizes <code>HPR</code>/<code>BKL</code> to exact calendar hours and settles on the average of daily prices (without specifying whether weekends/holidays are included), notes minimum price fluctuation may vary by trade type, lists clearing code <code>ICEU</code> alongside U.S. DCM MIC <code>IFED</code> without spelling out the clearing entity&rsquo;s full legal name, and contains an internal unit inconsistency ($0.001 per contract on quotation lines vs. $0.001 per GPU/Hour on minimum fluctuation) (<a href="https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf" target="_blank" rel="noopener noreferrer">ICE Exchange Notice</a>). Under clock-free calendar hours, a 1:1 ICE-vs.-NYMEX position diverges by -7.95% in a 28-day February and +1.92% in a 31-day month.
-            </li>
-          </ul>
+          <p>
+            Separately, BPA&rsquo;s non-binding workshop notes 7 years as an example duration under consideration (<a href="https://www.bpa.gov/-/media/Aep/transmission/grid-access-transformation/Dec16-17-Workshop-Presentation.pdf" target="_blank" rel="noopener noreferrer">BPA Workshop Deck</a>). On curtailment, Alberta&rsquo;s AESO lowered its large data-center threshold from 75 MW to 20 MW on December 11, 2026 and required &ge;20 MW sites to curtail ahead of other participants during supply inadequacy (<a href="https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/large-load-integration-phase-2a-byog-update-and-connection-process-changes/" target="_blank" rel="noopener noreferrer">AESO Update</a>).
+          </p>
+        </section>
+
+        <!-- SECTION 3 -->
+        <section id="compute-leg" class="report-section">
+          <h2>3. The Compute Leg: Pending CFTC Review, Divergent Specs &amp; Basis Risk</h2>
+
+          <h3>3.1 CFTC Request for Comment and NYMEX&rsquo;s Conditional Extension</h3>
+          <p>
+            On August 21, 2026, the CFTC issued a Request for Comment on Compute Derivatives (91 FR 54259, closed Oct 20) flagging opaque bilateral pricing, dominant supplier pricing power, posted-rate index risks, and cash-settlement reliance under Core Principle 3 (<a href="https://www.federalregister.gov/d/2026-17163" target="_blank" rel="noopener noreferrer">FR 2026-17163</a>). Footnote 5 quoted an academic estimate (Bandi, July 2026&mdash;not a CFTC figure) of $430B&ndash;$1.3T/year in gross compute service flow.
+          </p>
+          <p>
+            Ten days earlier (Aug 11), NYMEX voluntarily submitted its Silicon Data H100 (<code>GPU1</code>) and B200 (<code>GPU2</code>) futures for Reg. 40.3(a) approval (<a href="https://www.cftc.gov/filings/ptc/ptc08112615405.pdf" target="_blank" rel="noopener noreferrer">NYMEX 26-370</a>). CFTC staff extended review 45 days to November 9 citing novel or complex issues (<a href="https://www.cftc.gov/filings/documents/2026/orgdcmnymexcompcontr260921.pdf" target="_blank" rel="noopener noreferrer">CFTC Ext.</a>), and on November 4 NYMEX consented to 60 more days until <strong>January 8, 2027</strong>&mdash;conditioned on no other registrant self-certifying, obtaining approval for, or listing comparable contracts in the meantime (<a href="https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf" target="_blank" rel="noopener noreferrer">NYMEX Ext.</a>).
+          </p>
+
+          <h3>3.2 Tracked U.S. Venues &amp; Contract-Sizing Divergence</h3>
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Venue / Filing</th>
+                  <th>Contracts &amp; Underlier</th>
+                  <th>Size &amp; Tick</th>
+                  <th>Max Tenor</th>
+                  <th>Status (Dec 18, 2026)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>NYMEX (CME)</strong> (<a href="https://www.cftc.gov/filings/ptc/ptc08112615405.pdf" target="_blank" rel="noopener noreferrer">26-370</a>, <a href="https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf" target="_blank" rel="noopener noreferrer">Ext.</a>)</td>
+                  <td><code>GPU1</code> (<code>SD-H100</code>) &amp; <code>GPU2</code> (<code>SD-B200</code>); U.S. Business Day avg.</td>
+                  <td>730 GPU-hrs fixed; $0.01/hr ($7.30/tick); $0.005 spreads</td>
+                  <td>36 months</td>
+                  <td>Reg. 40.3 approval pending to <strong>Jan 8, 2027</strong> (conditional); CME Clearing ($5.50 Globex / $7.30 Block / $1.35 settle)</td>
+                </tr>
+                <tr>
+                  <td><strong>ICE Futures U.S.</strong> (<a href="https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf" target="_blank" rel="noopener noreferrer">Notice</a>)</td>
+                  <td><code>HPR</code> (<code>OCPI H100</code>) &amp; <code>BKL</code> (<code>OCPI B200</code>); daily avg.</td>
+                  <td>Exact calendar hours; $0.001/hr (10x finer; may vary by trade type)</td>
+                  <td>Up to 24 months</td>
+                  <td>Held pending CFTC RFC (closed Oct 20); no listing date; hypothetical settlements from Oct 5</td>
+                </tr>
+                <tr>
+                  <td><strong>Nodal / Compute Desk</strong> (<a href="https://www.nodalexchange.com/wp-content/uploads/Nodal-Exchange-and-Compute-Desk-to-launch-Compute-Futures-Contracts-Sep-3-2026.pdf" target="_blank" rel="noopener noreferrer">Release</a>)</td>
+                  <td>Hopper &amp; Blackwell OTC daily blended indexes</td>
+                  <td>Undisclosed</td>
+                  <td>Undisclosed</td>
+                  <td>Announced Sep 3 (subject to regulatory compliance); Nodal Clear</td>
+                </tr>
+                <tr>
+                  <td><strong>QCX / Polymarket US</strong> (<a href="https://www.cftc.gov/filings/ptc/ptc08202618957.pdf" target="_blank" rel="noopener noreferrer">Filing</a>)</td>
+                  <td>Ornn GPU &amp; <code>OTPI</code> binary event contracts (<code>CIVC</code>)</td>
+                  <td>$1.00 binary; 100% margin on at-risk amount</td>
+                  <td>As-needed</td>
+                  <td>Filed under <code>ptc08202618957</code>; no position limits ($25,000 accountability); non-linear event structure</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>NYMEX&rsquo;s fixed 730-hour contract and ICE&rsquo;s exact calendar-hour contract are not interchangeable 1:1 across the year:</p>
 
           <div class="report-table-wrap" tabindex="0">
             <table class="report-table">
               <thead>
                 <tr>
-                  <th>Calendar Month Type (Clock-Free)</th>
-                  <th class="num">NYMEX (<code>GPU1</code>/<code>GPU2</code>) Fixed Hours</th>
-                  <th class="num">ICE (<code>HPR</code>/<code>BKL</code>) Calendar Hours</th>
-                  <th class="num">Hour Delta (ICE &minus; NYMEX)</th>
-                  <th class="num">Percentage Variance vs. NYMEX</th>
+                  <th>Calendar Month (Clock-Free)</th>
+                  <th class="num">NYMEX Fixed Hours</th>
+                  <th class="num">ICE Calendar Hours</th>
+                  <th class="num">Hour Delta</th>
+                  <th class="num">Variance vs. NYMEX</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>28-day February (non-leap)</td>
+                  <td>28-day February</td>
                   <td class="num">730</td>
                   <td class="num">672</td>
                   <td class="num">-58</td>
@@ -378,179 +358,41 @@
             </table>
           </div>
 
-          <h3>2.3 Benchmark Construction, Governance, and Provider Basis Risk</h3>
-          <p>Primary benchmark disclosures confirm substantial basis and governance questions:</p>
-          <ul>
-            <li>
-              <strong>Silicon Data methodology &amp; neocloud-only scope:</strong> Silicon Data processes over 10,000 daily records across 40+ independent cloud providers, applying a weekly-recalibrated proprietary pricing model to standardize across rental types (on-demand, reserved, spot), countries, CPU platforms, and GPU variants (<a href="https://www.silicondata.com/products/silicon-index/methodology" target="_blank" rel="noopener noreferrer">Silicon Data Methodology</a>). While NYMEX Chapters 1045/1047 specify Geography: United States and on-demand settlement prices (<a href="https://www.cftc.gov/filings/ptc/ptc08112615405.pdf" target="_blank" rel="noopener noreferrer">NYMEX Submission 26-370</a>), Silicon Data&rsquo;s public methodology page does not disclose provider weights or specify whether inputs are executed transactions or posted rates. Silicon Data&rsquo;s Practitioner&rsquo;s Guide explicitly notes that <code>GPU1</code> settles exclusively against independent neocloud providers (creating a hyperscaler mismatch) and does not absorb local provider spread drift (e.g., Index + $0.15 widening to Index + $0.35) (<a href="https://www.silicondata.com/blog/practitioners-guide-compute-future-hedge-step-by-step" target="_blank" rel="noopener noreferrer">Silicon Data Guide</a>).
-            </li>
-            <li>
-              <strong>Compute Desk OTC inputs and investor composition:</strong> Nodal&rsquo;s release states Compute Desk&rsquo;s daily blended indexes rely on private OTC transactions and discloses backers including Anthropic, one of the largest debt funds in the world, and hyperscaler CFOs (<a href="https://www.nodalexchange.com/wp-content/uploads/Nodal-Exchange-and-Compute-Desk-to-launch-Compute-Futures-Contracts-Sep-3-2026.pdf" target="_blank" rel="noopener noreferrer">Nodal Exchange Release</a>).
-            </li>
-          </ul>
-        </section>
-
-        <!-- SECTION 3 -->
-        <section id="power-leg" class="report-section">
-          <h2>3. The Power Leg: Multi-Year Fixed Commitments, Collateral Gates, and Jurisdiction-Specific Curtailment Rules</h2>
-
-          <h3>3.1 Binding Utility Contract Terms vs. Listed Futures Horizons</h3>
           <p>
-            Comparing <strong>binding</strong> U.S. utility tariff terms directly against maximum listed compute futures cycles highlights the horizon gap between physical power commitments and financial compute strips:
+            <strong>Benchmark &amp; Basis Risk:</strong> Silicon Data aggregates over 10,000 daily records across 40+ independent clouds via a weekly-recalibrated model (<a href="https://www.silicondata.com/products/silicon-index/methodology" target="_blank" rel="noopener noreferrer">Methodology</a>), but notes <code>GPU1</code> settles solely against independent neoclouds (creating a hyperscaler mismatch) and cannot absorb local provider spread drift (e.g., Index + $0.15 widening to Index + $0.35, <a href="https://www.silicondata.com/blog/practitioners-guide-compute-future-hedge-step-by-step" target="_blank" rel="noopener noreferrer">Silicon Data Guide</a>). Compute Desk&rsquo;s indexes instead rely on private OTC transactions (<a href="https://www.nodalexchange.com/wp-content/uploads/Nodal-Exchange-and-Compute-Desk-to-launch-Compute-Futures-Contracts-Sep-3-2026.pdf" target="_blank" rel="noopener noreferrer">Nodal Release</a>).
           </p>
-
-          <div class="report-table-wrap" tabindex="0">
-            <table class="report-table">
-              <thead>
-                <tr>
-                  <th>Adopted / Filed Binding Utility Tariff</th>
-                  <th>Binding Initial Contract Term</th>
-                  <th class="num">Ratio vs. ICE Listed Cycle (24 mo; Exchange discretion)</th>
-                  <th class="num">Ratio vs. NYMEX Schedule (36 mo; Exchange discretion)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>
-                    <strong>AEP Ohio Schedule DCT &mdash; New Load</strong> (0-yr ramp minimum floor, <a href="https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=113" target="_blank" rel="noopener noreferrer">AEP Tariff</a>)
-                  </td>
-                  <td>&ge;8 yrs (96 derived mo)</td>
-                  <td class="num">4.00x (25.0% max futures ratio)</td>
-                  <td class="num">2.67x (37.5% max futures ratio)</td>
-                </tr>
-                <tr>
-                  <td>
-                    <strong>AEP Ohio Schedule DCT &mdash; New Load</strong> (4-yr ramp minimum floor, <a href="https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=113" target="_blank" rel="noopener noreferrer">AEP Tariff</a>)
-                  </td>
-                  <td>&ge;12 yrs (144 derived mo)</td>
-                  <td class="num">6.00x (16.67% max futures ratio)</td>
-                  <td class="num">4.00x (25.0% max futures ratio)</td>
-                </tr>
-                <tr>
-                  <td>
-                    <strong>Dominion Virginia Sec. XXVII</strong> (new/incremental ESAs eff. Jan 1, 2027, <a href="https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=3" target="_blank" rel="noopener noreferrer">VA Tariff</a>)
-                  </td>
-                  <td>14 yrs (168 derived mo)</td>
-                  <td class="num">7.00x (14.29% max futures ratio)</td>
-                  <td class="num">4.67x (21.43% max futures ratio)</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <p>
-            <em>Note on non-binding BPA proposal:</em> Separately from the binding tariffs above, BPA&rsquo;s December 16&ndash;17, 2026 pre-proceeding workshop deck notes 7 years (84 derived months&mdash;3.50x ICE&rsquo;s 24-month ceiling and 2.33x NYMEX&rsquo;s 36-month schedule) as an example duration under consideration for its proposed interim <code>LT-NF-PTP</code> product; it is not an adopted tariff or a take-or-pay requirement (<a href="https://www.bpa.gov/-/media/Aep/transmission/grid-access-transformation/Dec16-17-Workshop-Presentation.pdf" target="_blank" rel="noopener noreferrer">BPA Workshop Deck</a>).
-          </p>
-
-          <div class="report-callout" role="note" aria-label="Horizon Framing Hypothesis">
-            <div class="report-callout-label">Horizon Framing [Hypothesis]</div>
-            <p>
-              A GPU futures strip is a short-dated revenue-price hedge, not an instrument designed to hedge a 14-year utility tariff bill. The ratios above (2.67x to 7.00x, or 14.29% to 37.5% on day one&mdash;and narrower still if back-month futures liquidity is thin or ICE lists fewer than its 24-month ceiling) illustrate a structural asset-liability mismatch: infrastructure developers must lock in 8- to 14-year minimum power commitments while financial compute price visibility on listed exchanges extends at most 2 to 3 years.
-            </p>
-          </div>
-
-          <h3>3.2 Collateral Gates, Minimum Demand Floors, and Customer Relief Clauses</h3>
-          <p>
-            Two U.S. large-load tariffs&mdash;one already in force and one taking effect January 1, 2027&mdash;illustrate both the balance-sheet rigidity of binding power contracts and their contrasting exemption structures:
-          </p>
-          <ul>
-            <li>
-              <strong>Dominion Energy Virginia &mdash; Section XXVII &amp; Rate Schedule GS-5 (Taking Effect January 1, 2027):</strong> Section XXVII applies to non-residential customers at &ge;25 MW (inclusive) across listed rate schedules (with 14-year term and collateral rules applying prospectively to ESAs or incremental capacity executed on/after January 1, 2027), while Rate Schedule GS-5 additionally requires a &ge;75% load factor (<a href="https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=3" target="_blank" rel="noopener noreferrer">VA SCC Compliance Tariff</a>). Section XXVII.C sets minimum demands at 85% (Distribution and Transmission) and 60% (Generation) of the kVA capacity of normal facilities required to serve projected load&mdash;and minimum demand charges continue indefinitely after Year 14 if service continues; under GS-5, Distribution Demand is billed only where normal delivery voltage is &lt;69 kV (<a href="https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=164" target="_blank" rel="noopener noreferrer">GS-5 p. 164</a>). The initial term is 14 years (up to a 4-year load ramp at 20% minimum annual increments, or 100% at connection). Collateral is $1.5M/MVA of contracted capacity ($150.00M on 100 MVA, or $37.50M on 25 MVA). Dominion&rsquo;s credit exemption is <strong>disjunctive and partial</strong>: meeting <em>any one</em> of (i) BBB- (S&amp;P) and Baa3 (Moody&rsquo;s), (ii) a Parental Guaranty whose guarantor holds BBB-/Baa3 or &gt;10x Liquidity, or (iii) Liquidity (calculated at Dominion&rsquo;s commercially reasonable discretion) &gt;10x the Collateral Requirement waives 70% of collateral, leaving a mandatory 30.0% residual ($0.45M/MVA&mdash;$45.00M on 100 MVA, or $11.25M on 25 MVA). On a Material Adverse Change affecting collateral forms (a)&ndash;(c) (Parental Guaranty, LC, or Surety Bond, not Cash (d)), Dominion may require full alternative collateral, with non-compliance backed by disconnection. <em>Relief provisions and embedded traps:</em> Cash collateral accrues interest; collateral releases at 1/14 (7.14%, or $10.71M/year on $150.00M) annually; planned server maintenance exemptions are allowed for up to 3 months every 4 years with 60 days&rsquo; notice; and a customer may request a one-time 20% capacity reduction with 36 months&rsquo; notice (plus an additional 30% / 50% total on a second non-concurrent 36-month notice if &ge;25 MW remains and another High Load Customer assumes it). However, that 20% reduction avoids an exit fee <em>at the time of reduction</em> only: capacity cannot be reduced below maximum measured demand over the 36-month notice window (XXVII.E.3.c), and under XXVII.E.4, if a customer that used the one-time 20% reduction later terminates&mdash;<em>irrespective of the initial contract term</em> (even after Year 14)&mdash;a minimum contract exit fee true-up applies based on the <strong>original unreduced contract demand</strong>.
-            </li>
-            <li>
-              <strong>AEP Ohio &mdash; Schedule DCT (1st Revised Sheets Effective August 28, 2026, Sheets 223-1 to 223-8):</strong> Applies strictly above 25,000 kW (exclusive); the 8&ndash;12+ year term, stepped minimum demand floor, and 50% collateral requirement apply to <strong>New Load only</strong> (Existing Load stays on a 60% minimum demand floor and legacy contract/collateral terms) (<a href="https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=113" target="_blank" rel="noopener noreferrer">AEP Ohio Tariff Book</a>). For New Load, the minimum initial term is not less than the Load Ramp Period (up to 4 years) plus 8 years (8 to 12+ years), and minimum billing demand is 85% of Load Ramp Contract Capacity during the ramp, then the <strong>greater of</strong> 85% of the trailing 11-month peak or the stepped Minimum Demand table (15,000 kW + 85% over 25,000 kW for 25,001&ndash;75,000 kW, and 57,500 kW + 100% over 75,000 kW, capped at 85% of total capacity&mdash;yielding 60.0% just above 25 MW, 76.67% at 75 MW, 82.5% / 82.5 MW at 100 MW, and hitting the 85% cap at 116.67 MW), with all affiliated New Loads &gt;25,000 kW aggregated across AEP&rsquo;s territory. Regarding <strong>customer-elected</strong> reductions, Sheet 223-6 provides that the customer remains liable for minimum charges <em>&ldquo;regardless of the customer choosing to curtail, reduce, suspend, or terminate service&rdquo;</em>; separately, Sheet 223-8 preserves Ohio Power&rsquo;s right to disconnect or curtail load <em>without Commission approval</em> under Section 26 / OAC 4901:1-10-16 and grants a right to disconnect for load-cycling frequency violations. In contrast to Dominion, AEP&rsquo;s collateral waiver is <strong>conjunctive and full</strong>: a customer (or guarantor) must meet <em>both</em> A-/A3 credit ratings <em>and</em> audited GAAP cash and equivalents &gt;10x the requirement to avoid posting 50% of full-term minimum charges at signing. Collateral steps down by one year&rsquo;s minimum charges per energized year with on-time payment; an exit fee equal to 36 months of minimum charges becomes available after Year 5 post-ramp (which equals 100% of the 8-year post-ramp minimum on a standard Ramp + 8-year term); and New Loads are excluded from 1CP/6CP BTCR pilots while facing an interim 180-day notice requirement to take or return to Standard Service Offer (SSO) supply.
-            </li>
-          </ul>
-
-          <h3>3.3 Separating Active Curtailment Mandates, Pre-Proceeding Proposals, and Ride-Through Filings</h3>
-          <p>
-            Across the bundle&rsquo;s non-tariff grid filings, curtailment status varies sharply by jurisdiction and procedural posture&mdash;and must be distinguished from ride-through standards:
-          </p>
-          <ul>
-            <li>
-              <strong>Active mandatory first-curtailed rule &mdash; Alberta AESO (Canada, effective Dec 11, 2026):</strong> Outside the U.S. FERC system, after 1,400+ MW of sub-75 MW requests accumulated (including 74.9 MW sizing), AESO lowered its large data-center threshold from 75 MW to 20 MW effective December 11, 2026 (<a href="https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/large-load-integration-phase-2a-byog-update-and-connection-process-changes/" target="_blank" rel="noopener noreferrer">AESO Phase 2A Update</a>). All &ge;20 MW data centers must curtail demand before other market participants during supply inadequacy; non-tethered DTS contracting is frozen for &ge;20 MW large data-center loads pending AESO&rsquo;s accommodation determination (non-data-center loads and &lt;20 MW Small DCs remain outside the freeze); BYOG1 bridging is set to 0 MW (to be reconsidered for future intakes); and BYOG1 underutilized/mothballed generation tethering is capped at 1,250 MW.
-            </li>
-            <li>
-              <strong>Pre-proceeding non-firm proposal &mdash; BPA BP/TC-27R (U.S. Pacific Northwest, not yet adopted):</strong> BPA&rsquo;s December 16&ndash;17, 2026 pre-proceeding workshop deck proposes base <code>LT-NF-PTP</code> transmission priced at $2.043/kW-month ($2,043/MW-month)&mdash;identical to base Long-Term Firm PTP (excluding Ancillary &amp; Control Area Services rates and planned BP-29 Incremental Rates)&mdash;subject to NERC Priority 5 curtailment, interruptible interconnection, no redirect or deferral rights, and a required path to firm service (whose initial Expansion Planning study is targeted for April 2028) (<a href="https://www.bpa.gov/-/media/Aep/transmission/grid-access-transformation/Dec16-17-Workshop-Presentation.pdf" target="_blank" rel="noopener noreferrer">BPA Workshop Deck</a>). When interrupted, BPA&rsquo;s proposed tariff grants an hourly credit prorated over the total hours in the day for the hours of interruption&mdash;which equals $0.00275/kW-hour in a 744-hour month ($0.00280/kW-hour on a 730-hour 365-day average month; $0.00304/kW-hour in a 672-hour February). At an author-supplied illustrative 1.5 kW/GPU facility draw, that base hourly transmission charge equals $0.00412/GPU-hour (0.17% of $2.46/GPU-hour).
-            </li>
-            <li>
-              <strong>Open state inquiry &mdash; Ohio PUCO (26-1227-EL-COI, no policy adopted):</strong> On December 2, 2026, PUCO opened an investigation into <em>the need for</em> data-center curtailment policies (stakeholder meeting January 7, 2027), characterizing an October 9, 2026 FERC finding (the underlying FERC order is not in this bundle) as placing curtailment priorities at the state level (<a href="https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c" target="_blank" rel="noopener noreferrer">PUCO Bulletin</a>).
-            </li>
-            <li>
-              <strong>Pending FERC operational &amp; ride-through filings &mdash; PJM (ER27-522, ER27-531) &amp; PJM Transmission Owners (ER27-520):</strong> In the bundle&rsquo;s 1-page summary chart, PJM&rsquo;s November 16, 2026 filing in ER27-522-000 proposes ride-through requirements for Large Computational Load, other operational requirements (not enumerated in the summary chart), and an annual transmission service reporting requirement, with a requested January 16, 2027 effective date (FERC comment date December 7, 2026 per Federal Register notice) (<a href="https://www.pjm.com/-/media/DotCom/committees-groups/workshops/cllsco/2026/20261123/20261123-item-02---november-16-large-load-and-co-located-load-filings-chart.pdf" target="_blank" rel="noopener noreferrer">PJM Nov 18 Filings Chart</a>; <a href="https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1" target="_blank" rel="noopener noreferrer">FR Doc. 2026-23765</a>). Companion November 16 filings cover PJM&rsquo;s Fast Energization proposal (ER27-531-000, FERC comment date January 15, 2027; requested effective March 16, 2027 in part, indeterminate for planning provisions) and the PJM Transmission Owners&rsquo; cost-allocation proposal (ER27-520-000, partial March 16, 2027 / indeterminate planning dates).
-            </li>
-          </ul>
         </section>
 
         <!-- SECTION 4 -->
         <section id="stress-test" class="report-section">
-          <h2>4. Tariff-Eligible Scale Stress Test (100 MW / 66,667 GPUs): Calendar Mismatch, Curtailment Interaction, and Cumulative Variation Margin</h2>
+          <h2>4. Merchant Operator Stress Test: Curtailment &amp; Cash Liquidity</h2>
           <p>
-            To model contract mechanics at a scale that exceeds every cited large-load tariff threshold (&ge;25 MW Dominion, &gt;25,000 kW AEP Ohio, &ge;20 MW AESO), Stage 2 pairs primary NYMEX contract terms with an <strong>author-supplied illustrative 100 MW facility</strong> (66,667 rounded GPUs = 100.0005 MW at an illustrative 1.5 kW/GPU all-in facility draw; unity power factor 1.0 assumed strictly as a lower bound on MVA when comparing against a 100 MVA Dominion ESA&mdash;any lagging power factor &lt;1.0 increases MVA and Dominion collateral proportionally).
+            <strong>Who this models:</strong> Most 100 MW hyperscale builds are backed by multi-year take-or-pay leases and do not require financial price hedging. A 100% short-futures overlay applies to <strong>merchant neoclouds</strong> selling spot or short-term capacity, uncontracted colocation phases, or lenders underwriting post-lease merchant tails.
           </p>
-          <ul>
-            <li>
-              <strong>Calendar-hour fidelity:</strong> Physical revenue is modeled on January 2027&rsquo;s actual <strong>744 calendar hours</strong>, while a 1:1 short futures hedge uses 66,667 NYMEX <code>GPU1</code> contracts (730 GPU-hours each, per Rule 1045102.B) at Silicon Data&rsquo;s September 7, 2026 hypothetical January-2027 strip price ($2.46/GPU-hour, zero provider basis).
-            </li>
-            <li>
-              <strong>Baseline scale:</strong> Target January 744-hour physical revenue is <strong>$122.02M</strong>, while 66,667 NYMEX 730-hour contracts hedge $119.72M&mdash;leaving 14 hours per GPU (933,338 GPU-hours) unhedged even at 0.0% curtailment.
-            </li>
-          </ul>
+          <p>
+            <strong>Stale price anchor:</strong> This test uses Silicon Data&rsquo;s <strong>hypothetical September 7, 2026</strong> January-2027 H100 strip price (<strong>$2.46/GPU-hour</strong>, zero provider basis)&mdash;not a live traded price, and dated relative to late-2026 rental increases noted on Silicon Data&rsquo;s site. Dollar shortfalls and margin calls scale directly with the <em>size of the index move</em> (+$0.50 / +$1.00), not the starting price.
+          </p>
+          <p>
+            Model an illustrative <strong>100 MW merchant site (about 67,000 GPUs</strong> at 1.5 kW/GPU all-in draw, unity power factor as a lower bound on MVA) across January 2027&rsquo;s 744 calendar hours (<strong>$122.0M</strong> target revenue at $2.46) hedged 1:1 with 730-hour NYMEX <code>GPU1</code> contracts (<strong>$119.7M</strong> hedged notional; 14 unhedged hours per GPU):
+          </p>
 
-          <h3>4.1 All 16 January 2027 Curtailment &times; Index Scenarios (100 MW / 66,667 GPUs, 744 Physical Hrs vs. 730 Contract Hrs)</h3>
           <div class="report-table-wrap" tabindex="0">
             <table class="report-table">
               <thead>
                 <tr>
                   <th>Realized Monthly Index</th>
                   <th>Curtailment (% / hrs)</th>
-                  <th class="num">Physical Revenue ($M)</th>
-                  <th class="num">Short Futures P&amp;L ($M)</th>
-                  <th class="num">Net Hedged Revenue ($M)</th>
+                  <th class="num">Physical Revenue</th>
+                  <th class="num">Short Futures P&amp;L</th>
+                  <th class="num">Net Hedged Revenue</th>
                   <th class="num">Diff vs. $122.02M Target</th>
-                  <th class="num">Interaction vs. Flat-Price Outage</th>
+                  <th class="num">Interaction vs. Flat Outage</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>Falling ($1.96, -$0.50)</strong></td>
-                  <td>0.0% (0.0 hrs)</td>
-                  <td class="num">$97.22M</td>
-                  <td class="num">+$24.33M</td>
-                  <td class="num">$121.55M</td>
-                  <td class="num">-$0.47M (-0.38%)</td>
-                  <td class="num">-$0.47M (calendar under-hedge)</td>
-                </tr>
-                <tr>
-                  <td><strong>Falling ($1.96, -$0.50)</strong></td>
-                  <td>5.0% (37.2 hrs)</td>
-                  <td class="num">$92.36M</td>
-                  <td class="num">+$24.33M</td>
-                  <td class="num">$116.69M</td>
-                  <td class="num">-$5.33M (-4.37%)</td>
-                  <td class="num">+$0.77M (over-hedged cushion)</td>
-                </tr>
-                <tr>
-                  <td><strong>Falling ($1.96, -$0.50)</strong></td>
-                  <td>10.0% (74.4 hrs)</td>
-                  <td class="num">$87.49M</td>
-                  <td class="num">+$24.33M</td>
-                  <td class="num">$111.83M</td>
-                  <td class="num">-$10.19M (-8.35%)</td>
-                  <td class="num">+$2.01M (over-hedged cushion)</td>
-                </tr>
-                <tr>
-                  <td><strong>Falling ($1.96, -$0.50)</strong></td>
-                  <td>20.0% (148.8 hrs)</td>
-                  <td class="num">$77.77M</td>
-                  <td class="num">+$24.33M</td>
-                  <td class="num">$102.11M</td>
-                  <td class="num">-$19.91M (-16.32%)</td>
-                  <td class="num">+$4.49M (over-hedged cushion)</td>
-                </tr>
-                <tr>
-                  <td><strong>Flat ($2.46, $0.00)</strong></td>
-                  <td>0.0% (0.0 hrs)</td>
+                  <td><strong>Flat ($2.46)</strong></td>
+                  <td>0% (0.0 hrs)</td>
                   <td class="num">$122.02M</td>
                   <td class="num">$0.00M</td>
                   <td class="num">$122.02M</td>
@@ -558,26 +400,8 @@
                   <td class="num">$0.00M</td>
                 </tr>
                 <tr>
-                  <td><strong>Flat ($2.46, $0.00)</strong></td>
-                  <td>5.0% (37.2 hrs)</td>
-                  <td class="num">$115.92M</td>
-                  <td class="num">$0.00M</td>
-                  <td class="num">$115.92M</td>
-                  <td class="num">-$6.10M (-5.00%)</td>
-                  <td class="num">$0.00M</td>
-                </tr>
-                <tr>
-                  <td><strong>Flat ($2.46, $0.00)</strong></td>
-                  <td>10.0% (74.4 hrs)</td>
-                  <td class="num">$109.81M</td>
-                  <td class="num">$0.00M</td>
-                  <td class="num">$109.81M</td>
-                  <td class="num">-$12.20M (-10.00%)</td>
-                  <td class="num">$0.00M</td>
-                </tr>
-                <tr>
-                  <td><strong>Flat ($2.46, $0.00)</strong></td>
-                  <td>20.0% (148.8 hrs)</td>
+                  <td><strong>Flat ($2.46)</strong></td>
+                  <td>20% (148.8 hrs)</td>
                   <td class="num">$97.61M</td>
                   <td class="num">$0.00M</td>
                   <td class="num">$97.61M</td>
@@ -586,129 +410,64 @@
                 </tr>
                 <tr>
                   <td><strong>Rising ($2.96, +$0.50)</strong></td>
-                  <td>0.0% (0.0 hrs)</td>
+                  <td>0% (0.0 hrs)</td>
                   <td class="num">$146.82M</td>
                   <td class="num">-$24.33M</td>
                   <td class="num">$122.48M</td>
                   <td class="num">+$0.47M (+0.38%)</td>
-                  <td class="num">+$0.47M (calendar under-hedge)</td>
+                  <td class="num">+$0.47M (14-hr under-hedge)</td>
                 </tr>
                 <tr>
                   <td><strong>Rising ($2.96, +$0.50)</strong></td>
-                  <td>5.0% (37.2 hrs)</td>
-                  <td class="num">$139.48M</td>
-                  <td class="num">-$24.33M</td>
-                  <td class="num">$115.14M</td>
-                  <td class="num">-$6.87M (-5.63%)</td>
-                  <td class="num">-$0.77M (wrong-way loss)</td>
-                </tr>
-                <tr>
-                  <td><strong>Rising ($2.96, +$0.50)</strong></td>
-                  <td>10.0% (74.4 hrs)</td>
-                  <td class="num">$132.14M</td>
-                  <td class="num">-$24.33M</td>
-                  <td class="num">$107.80M</td>
-                  <td class="num">-$14.22M (-11.65%)</td>
-                  <td class="num">-$2.01M (wrong-way loss)</td>
-                </tr>
-                <tr>
-                  <td><strong>Rising ($2.96, +$0.50)</strong></td>
-                  <td>20.0% (148.8 hrs)</td>
+                  <td>20% (148.8 hrs)</td>
                   <td class="num">$117.45M</td>
                   <td class="num">-$24.33M</td>
                   <td class="num">$93.12M</td>
                   <td class="num">-$28.90M (-23.68%)</td>
                   <td class="num">-$4.49M (wrong-way loss)</td>
                 </tr>
-                <tr>
-                  <td><strong>Spike ($3.46, +$1.00)</strong></td>
-                  <td>0.0% (0.0 hrs)</td>
-                  <td class="num">$171.62M</td>
-                  <td class="num">-$48.67M</td>
-                  <td class="num">$122.95M</td>
-                  <td class="num">+$0.93M (+0.76%)</td>
-                  <td class="num">+$0.93M (calendar under-hedge)</td>
-                </tr>
-                <tr>
-                  <td><strong>Spike ($3.46, +$1.00)</strong></td>
-                  <td>5.0% (37.2 hrs)</td>
-                  <td class="num">$163.04M</td>
-                  <td class="num">-$48.67M</td>
-                  <td class="num">$114.37M</td>
-                  <td class="num">-$7.65M (-6.27%)</td>
-                  <td class="num">-$1.55M (wrong-way loss)</td>
-                </tr>
-                <tr>
-                  <td><strong>Spike ($3.46, +$1.00)</strong></td>
-                  <td>10.0% (74.4 hrs)</td>
-                  <td class="num">$154.46M</td>
-                  <td class="num">-$48.67M</td>
-                  <td class="num">$105.79M</td>
-                  <td class="num">-$16.23M (-13.30%)</td>
-                  <td class="num">-$4.03M (wrong-way loss)</td>
-                </tr>
-                <tr>
-                  <td><strong>Spike ($3.46, +$1.00)</strong></td>
-                  <td>20.0% (148.8 hrs)</td>
-                  <td class="num">$137.29M</td>
-                  <td class="num">-$48.67M</td>
-                  <td class="num">$88.63M</td>
-                  <td class="num">-$33.39M (-27.37%)</td>
-                  <td class="num">-$8.99M (wrong-way loss)</td>
-                </tr>
               </tbody>
             </table>
           </div>
           <p>
-            <em>Note: Each dollar column in Table 4.1 is independently rounded from exact Stage 2 values to two decimal places ($0.01M), which can create $0.01M visual horizontal sum differences.</em>
+            <em>Note: Exact Stage 2 figures (modeled on 66,667 GPUs = 100 MW at 1.5 kW/GPU); columns round independently to $0.01M. Under a +$1.00 spike ($3.46) with 20% curtailment, the single-month shortfall reaches -$33.39M (-27.37%, including -$8.99M wrong-way interaction).</em>
           </p>
 
-          <h3>4.2 Cumulative Variation Margin, Exchange Fees, and Position-Limit Considerations</h3>
+          <h3>Variation Margin Is a Cash-Liquidity Call&mdash;Not an Economic Loss</h3>
           <p>
-            Futures settle daily through variation margin, requiring cash liquidity to meet mark-to-market debits before physical receivables arrive (<a href="https://www.silicondata.com/blog/practitioners-guide-compute-future-hedge-step-by-step" target="_blank" rel="noopener noreferrer">Silicon Data Guide</a>). At tariff-eligible facility scale (excluding initial margin, which is not disclosed in NYMEX Submission 26-370, and noting that holding 66,667 contracts/month would remain subject to undisclosed Exhibit B position limits and discretionary bona fide commercial hedging exemptions under Rule 1045102.E):
+            When GPU index prices rise, a hedged merchant operator&rsquo;s physical revenue rises alongside its futures losses. Cumulative variation margin is therefore a <strong>cash-flow timing and liquidity call</strong>, not a net P&amp;L loss, because daily mark-to-market debits are due before physical receivables arrive (<a href="https://www.silicondata.com/blog/practitioners-guide-compute-future-hedge-step-by-step" target="_blank" rel="noopener noreferrer">Silicon Data Guide</a>). Comparing variation margin and upfront utility collateral strictly as <strong>two competing demands on cash liquidity</strong> (excluding undisclosed initial margin and FCM commissions):
           </p>
           <ul>
             <li>
-              <strong>100 MW facility (66,667 rounded GPUs = 100.0005 MW; 800,004 contracts across a 12-month strip; $1,436.65M notional at a flat $2.46/GPU-hour, or $1,319.85M on Silicon Data&rsquo;s $2.26 2027 strip average):</strong>
-              <ul>
-                <li>A parallel +$0.50/GPU-hour move generates <strong>$292.00M</strong> in cumulative variation margin; a +$1.00 move generates <strong>$584.00M</strong>.</li>
-                <li>Non-member NYMEX Globex ($5.50) plus cash-settlement ($1.35) fees ($6.85/contract per Exhibit C, assuming held-to-expiration Globex execution and excluding FCM/brokerage commissions) total <strong>$5.48M</strong> ($4.40M Globex only)&mdash;or <strong>$6.92M</strong> ($8.65/contract) if executed via $7.30 Block trades plus $1.35 settlement (<a href="https://www.cftc.gov/filings/ptc/ptc08112615405.pdf" target="_blank" rel="noopener noreferrer">NYMEX Submission 26-370</a>).</li>
-                <li>By comparison, Dominion&rsquo;s Section XXVII collateral on a 100 MVA ESA (at unity PF 1.0 lower bound) is $150.00M full, or $45.00M ($0.45M/MVA) with the 70% exemption.</li>
-              </ul>
+              <strong>At 100 MW (~67,000 GPUs; ~800,000 contracts over a 12-month strip; $1.4B notional at $2.46):</strong> A parallel +$0.50/GPU-hour rally requires <strong>$292M</strong> in cumulative variation margin (<strong>$584M</strong> on +$1.00), plus <strong>$5.5M</strong> in annual non-member NYMEX Globex and settlement fees ($6.85/contract; <strong>$6.9M</strong> via Block trades, <a href="https://www.cftc.gov/filings/ptc/ptc08112615405.pdf" target="_blank" rel="noopener noreferrer">NYMEX 26-370</a>)&mdash;compared to <strong>$150M</strong> in upfront non-exempt Dominion collateral on a 100 MVA ESA (<strong>$45M</strong> with the 70% exemption).
             </li>
             <li>
-              <strong>Dominion 25 MW threshold facility (16,667 rounded GPUs = 25.0005 MW, just above AEP&rsquo;s exclusive &gt;25,000 kW floor; 200,004 contracts across a 12-month strip):</strong>
-              <ul>
-                <li>A parallel +$0.50/GPU-hour move generates <strong>$73.00M</strong> in cumulative variation margin&mdash;nearly double Dominion&rsquo;s $37.50M full collateral ($11.25M with the 70% exemption) on 25 MVA (unity PF 1.0 lower bound).</li>
-              </ul>
+              <strong>At the 25 MW threshold (~17,000 GPUs; ~200,000 annual contracts):</strong> A +$0.50 rally requires <strong>$73M</strong> in cumulative variation-margin liquidity versus <strong>$37.5M</strong> full (<strong>$11.3M</strong> exempted) Dominion collateral on 25 MVA.
             </li>
           </ul>
 
-          <div class="report-callout" role="note" aria-label="Liquidity and Risk-Management Implication Hypothesis">
-            <div class="report-callout-label">Liquidity &amp; Risk-Management Implication [Hypothesis]</div>
+          <div class="report-callout" role="note" aria-label="Underwriting Takeaway Hypothesis">
+            <div class="report-callout-label">Underwriting Takeaway [Hypothesis]</div>
             <p>
-              Sizing the compute hedge to an actual tariff-eligible data center (25 MW to 100 MW) shows that cumulative variation margin on a 12-month short GPU strip can easily exceed upfront utility collateral postings&mdash;even before accounting for undisclosed initial margin. Meanwhile, under rising GPU index scenarios, physical curtailment produces wrong-way revenue shortfalls (-$0.77M to -$8.99M across 5.0%&ndash;20.0% curtailment in a single month on 100 MW, or -$2.01M to -$8.99M at 10.0%&ndash;20.0% curtailment) while Dominion (85% D&amp;T for &lt;69 kV / 60% Generation) and AEP Ohio (60.0%&ndash;85% New Load stepped floor, or 85% of trailing 11-month peak) lock in fixed utility demand floors. For operators and credit desks, linear short GPU futures will likely require strict hedge-ratio haircuts (below firm expected uptime) and dedicated variation-margin liquidity lines&mdash;or options structures once listed&mdash;rather than 100% linear short overlays.
+              For merchant operators and their lenders, hedging 100% of nameplate capacity with linear short GPU futures layers daily futures variation-margin calls on top of fixed utility demand floors and upfront collateral locks, alongside true economic wrong-way losses if curtailment strikes during a rally. Prudent merchant risk management will likely cap linear short ratios below firm uptime and pair them with dedicated variation-margin liquidity lines&mdash;or wait for listed compute options.
             </p>
           </div>
         </section>
 
         <!-- SECTION 5 -->
         <section id="open-questions" class="report-section">
-          <h2>5. Open Questions &amp; January 2027 Watchlist</h2>
-          <div class="report-callout" role="note" aria-label="Open Questions and Watchlist">
+          <h2>5. Open Questions Ahead of January 2027</h2>
+          <div class="report-callout" role="note" aria-label="Open Questions Ahead of January 2027">
             <div class="report-callout-label">Open Questions [Hypotheses &amp; Watchpoints]</div>
             <ol>
               <li>
-                <strong>What happens at the January 8, 2027 end of NYMEX&rsquo;s consented review period?</strong> Under 17 CFR 40.3 (whose full statutory/regulatory mechanics are not reproduced in this bundle), possibilities include Commission approval, disapproval, a further extension, an earlier termination triggered by a rival filing, or regulatory outcomes if the period expires without action. Separately, it remains unexplained in the bundle why ICE Futures U.S. has not listed <code>HPR</code>/<code>BKL</code> after the CFTC RFC comment window closed on October 20, 2026.
+                <strong>January 8, 2027 NYMEX CFTC review:</strong> Outcomes include approval, disapproval, another extension, or earlier termination if a rival exchange acts; why ICE has not listed <code>HPR</code>/<code>BKL</code> after the October 20 RFC close remains undisclosed.
               </li>
               <li>
-                <strong>Will options on compute futures emerge to address volumetric wrong-way risk?</strong> Silicon Data&rsquo;s guide notes that preserving upside while capping downside requires CME listing options on GPU futures (<a href="https://www.silicondata.com/blog/practitioners-guide-compute-future-hedge-step-by-step" target="_blank" rel="noopener noreferrer">Silicon Data Guide</a>). Buying OTM put spreads rather than selling linear futures eliminates upside variation-margin calls during wrong-way curtailment spikes, at the cost of upfront option premium.
+                <strong>Options on compute futures:</strong> Silicon Data notes that capping downside while preserving upside requires CME listing options (<a href="https://www.silicondata.com/blog/practitioners-guide-compute-future-hedge-step-by-step" target="_blank" rel="noopener noreferrer">Silicon Data Guide</a>). Buying OTM put spreads removes upside variation-margin calls during curtailment spikes at the cost of upfront premium.
               </li>
               <li>
-                <strong>Can co-listing power and compute inside Nodal Clear deliver meaningful portfolio margining&mdash;and how will Daylight Saving Time affect ICE&rsquo;s hour counts?</strong> Nodal Exchange offers over 1,000 contracts on hundreds of unique locations (in addition to natural gas and environmental contracts) (<a href="https://www.nodalexchange.com/wp-content/uploads/Nodal-Exchange-and-Compute-Desk-to-launch-Compute-Futures-Contracts-Sep-3-2026.pdf" target="_blank" rel="noopener noreferrer">Nodal Exchange Release</a>), but DCO cross-margining requires stable empirical correlation between locational power prices and national GPU indices, which cannot be tested until live contracts trade. On ICE, &ldquo;number of hours in the contract month&rdquo; does not specify a time basis&mdash;under U.S. Eastern Time DST, March 2027 has 743 hours and November 2027 has 721 hours, creating a further contract-sizing ambiguity beyond the 672&ndash;744 clock-free range.
-              </li>
-              <li>
-                <strong>How will utility-ordered curtailment interact with minimum-demand billing across federal, ISO, provincial, and state proceedings?</strong> AEP Ohio Sheet 223-6 explicitly addresses customers <em>choosing</em> to curtail while Sheet 223-8 preserves Ohio Power&rsquo;s unilateral curtailment/disconnection rights under Section 26 / OAC 4901:1-10-16, leaving open how utility-ordered curtailment interacts with Schedule DCT minimum billing. Forthcoming milestones span four distinct jurisdictional layers: provincial market (<strong>Alberta AESO BYOG1</strong> intake opening January 6, 2027 for 6 weeks), state inquiry (<strong>Ohio PUCO 26-1227-EL-COI</strong> stakeholder meeting January 7, 2027), FERC/RTO tariff review (<strong>PJM ER27-531-000</strong> FERC comment deadline January 15, 2027), and federal power marketing administration rulemaking (<strong>BPA BP/TC-27R</strong> anticipated mid-February 2027 Federal Register notice). <em>(Additional compute-derivative venues discussed in trade press outside these 18 filings remain excluded pending primary CFTC filing capture.)</em>
+                <strong>Nodal cross-margining &amp; utility curtailment billing:</strong> Portfolio margining between Nodal&rsquo;s 1,000+ power contracts and national GPU futures (<a href="https://www.nodalexchange.com/wp-content/uploads/Nodal-Exchange-and-Compute-Desk-to-launch-Compute-Futures-Contracts-Sep-3-2026.pdf" target="_blank" rel="noopener noreferrer">Nodal Release</a>) requires empirical price correlation that cannot be tested until contracts trade. Meanwhile, AEP Ohio Sheet 223-6 covers customer-elected curtailment while Sheet 223-8 preserves utility curtailment rights, leaving open how utility-ordered curtailment interacts with Schedule DCT minimum billing.
               </li>
             </ol>
           </div>
@@ -716,27 +475,21 @@
 
         <!-- APPENDIX -->
         <section id="appendix" class="report-section report-appendix">
-          <h2>Appendix: Primary Document Registry (18 Audited Filings)</h2>
-          <p>All 18 primary documents audited in Stage 1 (107/107 verbatim quotes matched, 45/45 numeric value checks passed):</p>
+          <h2>Appendix: Audited Primary Filings (13 Core Documents)</h2>
           <ol>
-            <li><strong>CFTC</strong> &mdash; <a href="https://www.federalregister.gov/d/2026-17163" target="_blank" rel="noopener noreferrer">Request for Comment on the Listing of Compute Derivatives Contracts (91 FR 54259, Doc. 2026-17163)</a> (Aug 21, 2026)</li>
-            <li><strong>NYMEX / CME Group</strong> &mdash; <a href="https://www.cftc.gov/filings/ptc/ptc08112615405.pdf" target="_blank" rel="noopener noreferrer">Submission No. 26-370 (ptc08112615405.pdf): Voluntary Product Approval for GPU1 &amp; GPU2</a> (Aug 11, 2026)</li>
-            <li><strong>CFTC Division of Market Oversight</strong> &mdash; <a href="https://www.cftc.gov/filings/documents/2026/orgdcmnymexcompcontr260921.pdf" target="_blank" rel="noopener noreferrer">45-Day Review Extension Letter (NYMEX 26-370 &amp; 26-370S)</a> (Sep 21, 2026)</li>
+            <li><strong>CFTC</strong> &mdash; <a href="https://www.federalregister.gov/d/2026-17163" target="_blank" rel="noopener noreferrer">Request for Comment on Compute Derivatives (91 FR 54259, Doc. 2026-17163)</a> (Aug 21, 2026)</li>
+            <li><strong>NYMEX / CME Group</strong> &mdash; <a href="https://www.cftc.gov/filings/ptc/ptc08112615405.pdf" target="_blank" rel="noopener noreferrer">Submission No. 26-370 (ptc08112615405.pdf): GPU1 &amp; GPU2 Futures</a> (Aug 11, 2026)</li>
+            <li><strong>CFTC Division of Market Oversight</strong> &mdash; <a href="https://www.cftc.gov/filings/documents/2026/orgdcmnymexcompcontr260921.pdf" target="_blank" rel="noopener noreferrer">45-Day Extension Letter (NYMEX 26-370)</a> (Sep 21, 2026)</li>
             <li><strong>NYMEX / CME Group</strong> &mdash; <a href="https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf" target="_blank" rel="noopener noreferrer">Voluntary 60-Day Extension Letter to January 8, 2027</a> (Nov 4, 2026)</li>
-            <li><strong>Silicon Data</strong> &mdash; <a href="https://www.silicondata.com/blog/practitioners-guide-compute-future-hedge-step-by-step" target="_blank" rel="noopener noreferrer">The Practitioner&rsquo;s Guide to the Compute Future (Part 1) &mdash; Benchmark Administrator Blog</a> (Sep 14, 2026; header updated Sep 8, 2026)</li>
+            <li><strong>Silicon Data</strong> &mdash; <a href="https://www.silicondata.com/blog/practitioners-guide-compute-future-hedge-step-by-step" target="_blank" rel="noopener noreferrer">The Practitioner&rsquo;s Guide to the Compute Future (Part 1)</a> (Sep 14, 2026)</li>
             <li><strong>Silicon Data</strong> &mdash; <a href="https://www.silicondata.com/products/silicon-index/methodology" target="_blank" rel="noopener noreferrer">GPU Rental Index Methodology</a> (Aug 27, 2026)</li>
-            <li><strong>ICE Futures U.S.</strong> &mdash; <a href="https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf" target="_blank" rel="noopener noreferrer">Exchange Notice: Ornn OCPI H100 (HPR) &amp; B200 (BKL) Compute Futures</a> (Sep 29, 2026)</li>
-            <li><strong>QCX LLC d/b/a Polymarket US</strong> &mdash; <a href="https://www.cftc.gov/filings/ptc/ptc08202618957.pdf" target="_blank" rel="noopener noreferrer">CFTC Filing ptc08202618957: Compute Index Value Contracts (CIVC, Attachment A)</a> (undated in Attachment A text; filing ID 082026)</li>
-            <li><strong>Nodal Exchange &amp; Compute Desk</strong> &mdash; <a href="https://www.nodalexchange.com/wp-content/uploads/Nodal-Exchange-and-Compute-Desk-to-launch-Compute-Futures-Contracts-Sep-3-2026.pdf" target="_blank" rel="noopener noreferrer">Compute Futures Announcement Press Release</a> (Sep 3, 2026)</li>
-            <li><strong>Virginia SCC / Dominion Energy Virginia</strong> &mdash; <a href="https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=3" target="_blank" rel="noopener noreferrer">Compliance Tariff: Section XXVII High Load Customers (pp. 3&ndash;8) &amp; Rate Schedule GS-5 (pp. 164&ndash;172)</a> (Filed Oct 5, 2026; accepted Oct 14, 2026; eff. Jan 1, 2027)</li>
-            <li><strong>Ohio PUCO / AEP Ohio</strong> &mdash; <a href="https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=113" target="_blank" rel="noopener noreferrer">P.U.C.O. No. 22 Schedule DCT (Data Center Tariff), Sheets 223-1 to 223-8 (pp. 113&ndash;120)</a> (1st Revised Sheets eff. Aug 28, 2026)</li>
-            <li><strong>Ohio PUCO</strong> &mdash; <a href="https://content.govdelivery.com/accounts/OHPUC/bulletins/434e01c" target="_blank" rel="noopener noreferrer">Data Center Curtailment Investigation Bulletin (Case No. 26-1227-EL-COI)</a> (Dec 2, 2026)</li>
-            <li><strong>Bonneville Power Administration (BPA)</strong> &mdash; <a href="https://www.bpa.gov/-/media/Aep/transmission/grid-access-transformation/Dec16-17-Workshop-Presentation.pdf" target="_blank" rel="noopener noreferrer">BP/TC-27R Pre-Proceeding Workshop Presentation (GAT RAPID, SPRINT, PLAID, LT-NF-PTP)</a> (Dec 16&ndash;17, 2026)</li>
-            <li><strong>Alberta AESO</strong> &mdash; <a href="https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/large-load-integration-phase-2a-byog-update-and-connection-process-changes/" target="_blank" rel="noopener noreferrer">Large Load Integration Phase 2A (BYOG1) Update &amp; Connection Process Changes</a> (Dec 11, 2026)</li>
-            <li><strong>PJM Interconnection / FERC</strong> &mdash; <a href="https://www.pjm.com/-/media/DotCom/committees-groups/workshops/cllsco/2026/20261123/20261123-item-02---november-16-large-load-and-co-located-load-filings-chart.pdf" target="_blank" rel="noopener noreferrer">November 16 Large-Load &amp; Co-Located Load Filings Summary Chart (As of Nov 18; Nov 23 Meeting)</a> (Nov 18, 2026)</li>
-            <li><strong>FERC (Federal Register)</strong> &mdash; <a href="https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1" target="_blank" rel="noopener noreferrer">Combined Notice of Filings #1 (FR Doc. 2026-23765 &mdash; ER27-522-000 &amp; ER27-531-000)</a> (Nov 23, 2026)</li>
-            <li><strong>UK Financial Conduct Authority (FCA)</strong> &mdash; <a href="https://www.fca.org.uk/publications/policy-statements/ps25-1-reforming-commodity-derivatives-regulatory-framework" target="_blank" rel="noopener noreferrer">Policy Statement PS25/1: Reforming the Commodity Derivatives Regulatory Framework (Web Summary)</a> (Published Feb 5, 2025; in force Jul 6, 2026)</li>
-            <li><strong>EU ESMA</strong> &mdash; <a href="https://www.esma.europa.eu/press-news/esma-news/esma-confirms-go-live-weekly-commodity-derivatives-position-reporting" target="_blank" rel="noopener noreferrer">Go-Live Notice: Weekly Commodity Derivatives Position Reporting (XML v2.0)</a> (Aug 14, 2026; live Sep 3, 2026)</li>
+            <li><strong>ICE Futures U.S.</strong> &mdash; <a href="https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf" target="_blank" rel="noopener noreferrer">Exchange Notice: Ornn OCPI HPR &amp; BKL Compute Futures</a> (Sep 29, 2026)</li>
+            <li><strong>QCX LLC / Polymarket US</strong> &mdash; <a href="https://www.cftc.gov/filings/ptc/ptc08202618957.pdf" target="_blank" rel="noopener noreferrer">CFTC Filing ptc08202618957: Compute Index Value Contracts (CIVC)</a></li>
+            <li><strong>Nodal Exchange &amp; Compute Desk</strong> &mdash; <a href="https://www.nodalexchange.com/wp-content/uploads/Nodal-Exchange-and-Compute-Desk-to-launch-Compute-Futures-Contracts-Sep-3-2026.pdf" target="_blank" rel="noopener noreferrer">Compute Futures Announcement</a> (Sep 3, 2026)</li>
+            <li><strong>Virginia SCC / Dominion Energy Virginia</strong> &mdash; <a href="https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=3" target="_blank" rel="noopener noreferrer">Compliance Tariff: Section XXVII (pp. 3&ndash;8) &amp; GS-5 (pp. 164&ndash;172)</a> (eff. Jan 1, 2027)</li>
+            <li><strong>Ohio PUCO / AEP Ohio</strong> &mdash; <a href="https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=113" target="_blank" rel="noopener noreferrer">Schedule DCT, Sheets 223-1 to 223-8 (pp. 113&ndash;120)</a> (eff. Aug 28, 2026)</li>
+            <li><strong>Bonneville Power Administration (BPA)</strong> &mdash; <a href="https://www.bpa.gov/-/media/Aep/transmission/grid-access-transformation/Dec16-17-Workshop-Presentation.pdf" target="_blank" rel="noopener noreferrer">BP/TC-27R Pre-Proceeding Workshop Deck</a> (Dec 16&ndash;17, 2026)</li>
+            <li><strong>Alberta AESO</strong> &mdash; <a href="https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/large-load-integration-phase-2a-byog-update-and-connection-process-changes/" target="_blank" rel="noopener noreferrer">Large Load Integration Phase 2A Update</a> (Dec 11, 2026)</li>
           </ol>
           <p>
             <strong>Verification Methodology:</strong>
