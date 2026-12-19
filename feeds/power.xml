@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canadian, EU, and Australian proceedings on co-location, large-load interconnection, grid congestion, efficiency mandates, and data-center tariffs.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 18 Dec 2026 17:29:03 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 01:03:02 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/power.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[Other] Customers as ‘Metaphorical Batteries’: CPUC Sets Stage for Data Center Tariff</title>
@@ -144,6 +144,26 @@ Source (Federal Register): https://www.federalregister.gov/documents/2026/12/17/
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[Other] Proposed Hydro-Québec rate hike could jeopardize Google's data-centre investments, company warns - Montreal Gazette</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-16-other-proposed-hydro-qu-bec-rate-hike-coul</link>
+      <guid isPermaLink="false">evt-2026-12-16-other-proposed-hydro-qu-bec-rate-hike-coul</guid>
+      <pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Google has warned that proposed Hydro-Québec rate hikes could jeopardize the company's data-centre investments in the region. The notice highlights potential risks to large-scale digital infrastructure deployments driven by upcoming electricity tariff adjustments.
+
+Key Takeaways:
+- Google warns that proposed Hydro-Québec rate hikes threaten data-centre investments.
+- The notice reflects growing friction between large tech infrastructure expansions and provincial utility pricing.
+
+Why It Matters: The utility rate parameters for provincial data-centre investments shifted with the proposed Hydro-Québec adjustments, while the ultimate financial impact and final tariff structures remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMigAFBVV95cUxObnFSam1vOFQ5Y21wdUY3MTRDRVZnOGV2RWdFMy1RUlpoQ21mLUVmck1PSHFqd1MxUE1UM1hLaF9IdEtSYXhOdmFGcDh2MXQ3R0ktaEd0V2tvWFc4ZmtmTUxPUmluLVNfREw5dDVKejBadUVxZTk2aGpjME5fYWFFVg?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMiuAFBVV95cUxQbUpMaE1XYU41dnhQOUtwa1VWQzZxaXVWanlHcXlJaG8wcXlBLTVjNDBTQXpvOWNPVEx3b3FTWVV1X1FPeTZmODRjZHAtYUlEMVR1dnA2Sk1KYkNfUlhBNVB1akEzaTc3TXlROFZhaS1nMEJHZWJYMzhYYkJMRE04X0o0ZkRaYkxDSUNmeWZTWTZzOFdqcFJJdWVHTDRGOHNvS3RBd09kMUtqNjRrcGt0S0NyWXJVeVJR?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[Other] Georgia PSC orders large load customers to cover additional fuel costs</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-16-other-georgia-psc-orders-large-load-custom</link>
       <guid isPermaLink="false">evt-2026-12-16-other-georgia-psc-orders-large-load-custom</guid>
@@ -199,6 +219,7 @@ Why It Matters: The threshold for classifying large data centers was lowered to 
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153259-aeso-cuts-large-data-center-threshold/
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMioAFBVV95cUxOMDVsMmdEYmQ0TU5CYkM3ZkR0UnVlQzM4V3lmdE9RRUN6WkdwNFRYa09SeFlfWndtM3hJU1RnQmx2N3V1dWVENmJ5R1dDb0kzMFpRR0ttSVh2WlJZcFJLcHRRaVVnSkJ5RWhEVmc3NGlVNEVXOEJWeE1EdHc2TDY2RXY3NHoyeUNMTFpJUVExc0ZOUm9haU5NdFhCU0FMX2w4?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -300,7 +321,7 @@ Why It Matters: Turns NSW's voluntary policy expectations into binding energy re
 
 Status: Automated summary
 Source (NSW Ministerial Release (Dec 11, 2026)): https://www.nsw.gov.au/ministerial-releases/data-centre-reforms-finalised
-Also reported by: Infrastructure NSW Data Centre Guidelines (Aug 2026 PDF): https://www.infrastructure.nsw.gov.au/media/4jlictae/id0073_nsw-data-centre_guidelines.pdf
+Also reported by: Infrastructure NSW Data Centre Guidelines (Aug 2026 PDF): https://www.infrastructure.nsw.gov.au/media/4jlictae/id0073_nsw-data-centre_guidelines.pdf; News (secondary): https://news.google.com/rss/articles/CBMi8AFBVV95cUxQQnU5cndHYUt0SVR4X3RWMUhVbkNCdWdXTnltVHdwTkQ5bVo2a0VaZEg5N0R1NVQyTXk5UVhsU0FtYWdjRXJJZlk0QzFDMWdVX190R2NHRlpERDZYMzZZbjVLVDc0el80SngwZUhIbXh1N0FaOVN4Y051UDVCV1p6czRJYmRxU3dEeG1QN0RmTnlMSGJvNmJBSHFVd3ludkRod2pUX0FPM2Z0cEp6S0hKTHFKNE5YMUNESXZBdDNLR3FySEhHTkpRNURmeVhWaHZTbkVKSGMzMndoc1V3d1ZOaE1qdUMyc1V4Nl9lQldreDE?oc=5; News (secondary): https://news.google.com/rss/articles/CBMigAFBVV95cUxOTVItTGtoaklrNzRBaFlCUm92QTd5US1rQ2dnWmVFSERKTW51bEY1Mlk0ZmVSdjdKZEZOb0NRQktrbFBXWDNiVk9TTWZYcDc2WEhKSVNpZ0w1N1RETzMxYTcwWXdKZU5rR1ZRbnBSanlBY0FadVhySTQxdDZWbWEzSA?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1581,6 +1602,25 @@ Why It Matters: Initiated Great Britain's shift from generation-only TMO4+ refor
 Status: Automated summary
 Source (Ofgem Call for Input): https://www.ofgem.gov.uk/call-for-input/demand-connections-reform
 Also reported by: Ofgem Connect Update (Jun 16, 2026): https://www.ofgem.gov.uk/policy/connect-update-demand-connections-reform
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Supreme Court ruling leaves CRU data centre policy legally untenable – Boylan - sinnfein.ie</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-02-04-other-supreme-court-ruling-leaves-cru-data</link>
+      <guid isPermaLink="false">evt-2026-02-04-other-supreme-court-ruling-leaves-cru-data</guid>
+      <pubDate>Wed, 04 Feb 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Recent news coverage reports that a Supreme Court ruling has left the Commission for Regulation of Utilities (CRU) data centre policy legally untenable, according to Boylan.
+
+Key Takeaways:
+- A Supreme Court ruling impacts the legal status of the CRU data centre policy.
+- The regulatory framework governing data centres in Ireland faces legal challenges.
+
+Why It Matters: The legal validity of the CRU data centre policy shifted following the Supreme Court ruling, while the long-term regulatory adjustments and replacement policy terms remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiowFBVV95cUxNUndVVjdMVVdVMU9ZT2tfcXR4d0VhVjl6cl8zekN0em03c1ZiQVd3NWNERDM3NVZsSXV1NnhyWjU2VFR6cDZCR2lpQmF1ZHNXcG8wZlJWMlN0emFWM1ZQX2ZqeGQ1ek1ZTm1qaUpPbkJDMkE0YU5Td2l3THJmUkxiSXYyZGdCZWhSSTR4RzVtR1o3TU1Nel85ZHJaNXdWRWlabHRv?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

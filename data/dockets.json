@@ -1585,7 +1585,7 @@
         "rate-design"
       ],
       "firstSeen": "2026-02-19",
-      "lastUpdated": "2026-12-07"
+      "lastUpdated": "2026-12-16"
     },
     {
       "id": "ca-bc-electricity-allocation-framework",
@@ -1693,7 +1693,7 @@
       "statusCategory": "adopted",
       "significance": "high",
       "openedDate": "2023-06-21",
-      "lastUpdated": "2025-12-12",
+      "lastUpdated": "2026-02-04",
       "nextMilestoneDate": null,
       "nextMilestoneLabel": "System operator implementation under Section 34 direction",
       "summary": "On Dec 12, 2025, Ireland's Commission for Regulation of Utilities (CRU) issued its Large Energy Users Connection Policy Decision Paper (CRU2025236) and Section 34 direction to electricity system operators, superseding CRU/21/124 for new or expanding data centre applications. Sites at or above 10 MVA Maximum Import Capacity (MIC) must provide onsite or proximate dispatchable generation/storage matching de-rated MIC and participating in the Single Electricity Market (SEM); sites between 1 MVA and 10 MVA must provide autoproducer generation; and all sites >=1 MVA must meet at least 80% of annual electricity demand from additional renewable electricity in Ireland over a 6-year glide path.",

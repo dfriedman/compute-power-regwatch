@@ -5,8 +5,28 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Canadian regulatory filings covering Alberta AESO Large Load / BYOG, Ontario IESO &amp; Data Centre Playbook, Hydro-Québec Tarif CD, and B.C. Industrial Electricity Allocation Framework.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 18 Dec 2026 17:29:03 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 01:03:02 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/ca.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] Proposed Hydro-Québec rate hike could jeopardize Google's data-centre investments, company warns - Montreal Gazette</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-16-other-proposed-hydro-qu-bec-rate-hike-coul</link>
+      <guid isPermaLink="false">evt-2026-12-16-other-proposed-hydro-qu-bec-rate-hike-coul</guid>
+      <pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Google has warned that proposed Hydro-Québec rate hikes could jeopardize the company's data-centre investments in the region. The notice highlights potential risks to large-scale digital infrastructure deployments driven by upcoming electricity tariff adjustments.
+
+Key Takeaways:
+- Google warns that proposed Hydro-Québec rate hikes threaten data-centre investments.
+- The notice reflects growing friction between large tech infrastructure expansions and provincial utility pricing.
+
+Why It Matters: The utility rate parameters for provincial data-centre investments shifted with the proposed Hydro-Québec adjustments, while the ultimate financial impact and final tariff structures remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMigAFBVV95cUxObnFSam1vOFQ5Y21wdUY3MTRDRVZnOGV2RWdFMy1RUlpoQ21mLUVmck1PSHFqd1MxUE1UM1hLaF9IdEtSYXhOdmFGcDh2MXQ3R0ktaEd0V2tvWFc4ZmtmTUxPUmluLVNfREw5dDVKejBadUVxZTk2aGpjME5fYWFFVg?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMiuAFBVV95cUxQbUpMaE1XYU41dnhQOUtwa1VWQzZxaXVWanlHcXlJaG8wcXlBLTVjNDBTQXpvOWNPVEx3b3FTWVV1X1FPeTZmODRjZHAtYUlEMVR1dnA2Sk1KYkNfUlhBNVB1akEzaTc3TXlROFZhaS1nMEJHZWJYMzhYYkJMRE04X0o0ZkRaYkxDSUNmeWZTWTZzOFdqcFJJdWVHTDRGOHNvS3RBd09kMUtqNjRrcGt0S0NyWXJVeVJR?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[AESO] Alberta AESO Cuts Large Data Centre Threshold to 20 MW, Freezes Non-Tethered Contracts &amp; Sets BYOG1 Bridging to 0 MW</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-11-aeso-20mw-threshold-byog1-0mw-bridging</link>
