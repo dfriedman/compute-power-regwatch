@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPU Debt Tenor vs. Silicon Useful Life | Compute &amp; Power RegWatch</title>
+  <meta
+    name="description"
+    content="Who carries residual GPU hardware risk in Years 4–6 across $74.0B of neocloud debt at CoreWeave, Nebius, and IREN—analyzing tenor tiers, recourse priority, RPO conversion, deferred revenue, and useful-life accounting across 9 primary 2026 SEC EDGAR filings."
+  />
+  <meta name="author" content="Dave Friedman" />
+  <meta name="theme-color" content="#18181b" />
+  <link rel="canonical" href="https://dfriedman.github.io/compute-power-regwatch/reports/gpu-debt-useful-life.html" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f172a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='system-ui,sans-serif' font-weight='800' font-size='28'%3ERW%3C/text%3E%3C/svg%3E"
+  />
+
+  <!-- Open Graph & Twitter -->
+  <meta property="og:site_name" content="Compute &amp; Power RegWatch" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="GPU Debt Tenor vs. Silicon Useful Life" />
+  <meta
+    property="og:description"
+    content="Who carries residual GPU hardware risk in Years 4–6 across $74.0B of neocloud debt at CoreWeave, Nebius, and IREN."
+  />
+  <meta property="og:url" content="https://dfriedman.github.io/compute-power-regwatch/reports/gpu-debt-useful-life.html" />
+  <meta property="og:image" content="https://dfriedman.github.io/compute-power-regwatch/assets/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="GPU Debt Tenor vs. Silicon Useful Life" />
+  <meta
+    name="twitter:description"
+    content="Who carries residual GPU hardware risk in Years 4–6 across $74.0B of neocloud debt at CoreWeave, Nebius, and IREN."
+  />
+  <meta name="twitter:image" content="https://dfriedman.github.io/compute-power-regwatch/assets/og.png" />
+
+  <link rel="stylesheet" href="../styles.css?v=20261218b" />
+
+  <!-- Prevent dark-mode flash and sync theme with main RegWatch app -->
+  <script>
+    (function () {
+      document.documentElement.classList.remove("no-js");
+      try {
+        var saved = localStorage.getItem("cprw-theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+</head>
+<body class="report-page-body">
+  <a class="skip-link" href="#report-main">Skip to report</a>
+
+  <header class="site-header report-site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">RW</div>
+        <div>
+          <p class="report-brand-kicker">
+            <a href="../index.html">Compute &amp; Power RegWatch</a>
+            <span aria-hidden="true"> / </span>
+            <a href="../index.html#research">Research</a>
+          </p>
+          <p class="brand-byline">
+            <a href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Buy the Rumor; Sell the News</a>
+            &middot; Automated Regulatory &amp; Credit Intelligence
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <a class="btn btn-subtle btn-sm" href="../index.html#research">&larr; All Research</a>
+        <a class="btn btn-outline btn-sm desktop-only" href="../index.html#exposure?mode=credit">Live Credit Tape</a>
+        <button id="report-theme-toggle" class="btn btn-outline btn-sm" type="button" aria-pressed="false">&#9790; Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="report-main" class="container report-shell" tabindex="-1">
+    <header class="report-hero">
+      <div class="report-eyebrow-row">
+        <span class="badge badge-research-num">Research Report</span>
+        <span class="badge badge-research-cat">Neocloud Credit &amp; Silicon Risk</span>
+        <span class="date-stamp">Dataset As-Of: December 19, 2026</span>
+      </div>
+
+      <h1 class="report-h1">GPU Debt Tenor vs. Silicon Useful Life</h1>
+      <p class="report-deck">
+        Who Carries Residual Hardware Risk in Years 4&ndash;6 Across CoreWeave, Nebius, and IREN
+      </p>
+
+      <div class="report-meta-bar">
+        <span><strong>By:</strong> <a href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Dave Friedman</a></span>
+        <span class="report-meta-sep" aria-hidden="true">&middot;</span>
+        <span><strong>Published:</strong> December 19, 2026</span>
+        <span class="report-meta-sep" aria-hidden="true">&middot;</span>
+        <span>
+          <strong>Primary Data Source:</strong>
+          SEC EDGAR (9 primary 2026 filings processed via <a href="../index.html">Compute &amp; Power RegWatch</a>)
+        </span>
+      </div>
+
+      <div class="report-kpi-strip" aria-label="Headline dataset figures">
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">Neocloud Debt (Sep 30)</div>
+          <div class="report-kpi-val">$74.0B</div>
+          <div class="report-kpi-sub">$71.9B ex-accretion &middot; 59% (57%) parent bullet</div>
+        </div>
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">Secured GPU Tenor Tiers</div>
+          <div class="report-kpi-val">2.5&ndash;5.0 yr</div>
+          <div class="report-kpi-sub">Short amortizing vs. 67&ndash;72 mo contract-matched SPVs</div>
+        </div>
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">48-Month RPO Conversion</div>
+          <div class="report-kpi-val">74% / 80%</div>
+          <div class="report-kpi-sub">CoreWeave &amp; Nebius &middot; $22.0B deferred rev. cash drag</div>
+        </div>
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">4-Yr Straight-Line Reset</div>
+          <div class="report-kpi-val">+$4.6B/yr</div>
+          <div class="report-kpi-sub">Illustrative delta on $59.9B GPU/server PPE</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="report-layout">
+      <aside class="report-toc" aria-label="Table of contents">
+        <div class="report-toc-inner">
+          <div class="report-toc-title">On This Page</div>
+          <nav>
+            <ol class="report-toc-list">
+              <li><a href="#executive-summary">Executive Summary</a></li>
+              <li><a href="#methodology-limits">1. Methodology &amp; Scope Limits</a></li>
+              <li><a href="#secured-tiers">2. Two Tenor Tiers &amp; Independent Recourse</a></li>
+              <li><a href="#parent-unsecured">3. Parent Debt, RPO &amp; Subordination</a></li>
+              <li><a href="#useful-life-reset">4. GAAP Life Extensions &amp; 4-Yr Reset</a></li>
+              <li><a href="#catalysts">5. Forward Credit Catalysts</a></li>
+              <li><a href="#appendix">Appendix: 9 Primary SEC Filings</a></li>
+            </ol>
+          </nav>
+          <div class="report-toc-links">
+            <a class="btn btn-outline btn-sm btn-block" href="../index.html#exposure?mode=credit">Open Live Credit Tape &rarr;</a>
+            <a class="btn btn-subtle btn-sm btn-block" href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">How Verification Works &#8599;</a>
+          </div>
+        </div>
+      </aside>
+
+      <article class="report-prose">
+        <!-- EXECUTIVE SUMMARY -->
+        <section id="executive-summary" class="report-section">
+          <h2>Executive Summary</h2>
+          <p>
+            Across <strong>$74.0B</strong> of debt principal at maturity value (<strong>$71.9B</strong> excluding Nebius&rsquo;s <strong>$2.1B</strong> of unamortized convertible accretion) as of September 30, 2026 at CoreWeave, Nebius, and IREN, Year 4&ndash;6 GPU residual risk is divided by <strong>tenor and recourse independently</strong>, not shifted wholesale onto one creditor class. Shorter-tenor GPU loans amortize inside GAAP server lives (~2.5&ndash;5.0 years)&mdash;most with parent recourse, though Nebius&rsquo;s MUFG facility amortizes in 4.25 years without general parent recourse&mdash;whereas contract-matched non-recourse SPVs run roughly <strong>to</strong> GAAP life (67&ndash;72 months legal tenor), leaving post-equity hardware residual on SPV lenders except where explicit parent guarantees intervene, as in IREN&rsquo;s pre-acceptance Remarketing Right.
+          </p>
+          <p>Three findings stand out:</p>
+          <ul>
+            <li>
+              <strong>Recourse and tenor jointly allocate hardware risk:</strong> Parent unsecured creditors (<strong>$43.3B</strong>, or <strong>59%</strong> at maturity value; <strong>$41.1B</strong> / <strong>57%</strong> ex-accretion) sit structurally subordinated behind SPV collateral and share recourse deficiency claims pari passu, while non-recourse SPV lenders bear hardware residual directly.
+            </li>
+            <li>
+              <strong>Post-2030 parent debt relies on contract renewals:</strong> <strong>74%</strong> of CoreWeave&rsquo;s and <strong>80%</strong> of Nebius&rsquo;s existing RPO converts within 48 months&mdash;ahead of post-2030/post-FY31 maturities&mdash;while <strong>$22.0B</strong> of deferred revenue represents already-collected cash that lowers future collections rather than funding debt repayment.
+            </li>
+            <li>
+              <strong>Useful-life extensions lift GAAP margins without cash:</strong> Nebius&rsquo;s shift from 4 to 5 years cut Q3 depreciation by at least <strong>$43M</strong> (<strong>86%</strong> of Q3 operating income, legacy 2025 cohort only); a 4-year straight-line reset on <strong>$59.9B</strong> of GPU/server PPE adds an illustrative <strong>$4.6B/yr</strong>.
+            </li>
+          </ul>
+        </section>
+
+        <!-- SECTION 1 -->
+        <section id="methodology-limits" class="report-section">
+          <h2>1. Methodology &amp; Scope Limits</h2>
+          <p>
+            This memo analyzes nine primary 2026 SEC EDGAR filings across CoreWeave (<code>CRWV</code>), Nebius (<code>NBIS</code>), IREN (<code>IREN</code>), hyperscaler benchmark Oracle (<code>ORCL</code>), and Applied Digital (<code>APLD</code>), audited under the <a href="../index.html">Compute &amp; Power RegWatch</a> quote-lock, pure-code math, and dual-extraction workflow (<a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">verification methodology</a>). Section 4&rsquo;s four-year reset divides gross in-service GPU/server PPE by useful life (zero salvage); under U.S. GAAP, prospective life changes amortize remaining net book value over remaining life, so first-year charges on older vintages would differ.
+          </p>
+          <p>
+            <strong>Scope &amp; Data Limits:</strong> Five limits apply as of December 19, 2026: (1) CoreWeave&rsquo;s December 14 Form 8-K summary for DDTL 4.5 omits any amortization schedule (Exhibit 10.1 was filed with omitted portions and not reviewed); (2) Nebius&rsquo;s reported debt principal states maturity-accreted redemption value (incl. <strong>$2.1B</strong> unamortized discount); (3) customer-level RPO splits, GPU vintages, and renewal terms are not disclosed; (4) Section 4 excludes <strong>$26.4B</strong> of uncommissioned/CIP assets (incl. facility infrastructure and prepayments); and (5) post-September 30 facilities (<strong>$7.85B</strong> across DDTL 4.5 and Nebius&rsquo;s Citibank bridge) are tracked separately. Broader project financings appear in <a href="ai-credit-grid-risk.html">Report 01</a>.
+          </p>
+        </section>
+
+        <!-- SECTION 2 -->
+        <section id="secured-tiers" class="report-section">
+          <h2>2. Two Tenor Tiers of Secured GPU Debt&mdash;and Independent Recourse</h2>
+          <p>
+            Disclosed neocloud GPU facilities split into two tenor tiers (Table 1), with <strong>recourse varying independently of tenor</strong>. CoreWeave&rsquo;s DDTLs enforce depreciable-cost loan-to-cost sizing, and floating tranches across CoreWeave and Nebius require mandatory rate swaps (<code>75%</code> on DDTL 3.0; <code>80%&ndash;95%</code> on Nebius&rsquo;s term loan and DDTL 4.0/5.0/5.5)&mdash;echoing the amortization structure of Oracle&rsquo;s undrawn <strong>$15.7B</strong>, 5-year fixed <strong>5.50%</strong> supplier DDTL (20 equal quarterly P&amp;I installments, <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526497485/orcl-20261130.htm" target="_blank" rel="noopener noreferrer">ORCL Q2 FY27 10-Q</a>):
+          </p>
+          <ul>
+            <li>
+              <strong>Tier 1 &mdash; Amortizing inside GAAP life (~2.5&ndash;5.0 years):</strong> IREN GPU Financing 2.0&ndash;3.0, CoreWeave DDTL 1.0&ndash;3.0, 5.0, and 5.5 (with DDTL 5.5 sweeping full monthly excess cash flow after December 31, 2026 down to <strong>$1.3B</strong>), and Nebius&rsquo;s MUFG Term Loan amortize ahead of GAAP server lives (<a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000104/crwv-20251231.htm" target="_blank" rel="noopener noreferrer">CRWV FY25 10-K</a>; <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm" target="_blank" rel="noopener noreferrer">CRWV Q3 10-Q</a>; <a href="https://www.sec.gov/Archives/edgar/data/1878848/000187884826000066/iren-20260930.htm" target="_blank" rel="noopener noreferrer">IREN Q1 FY27 10-Q</a>; <a href="https://www.sec.gov/Archives/edgar/data/1513845/000110465926126238/nbis-ex99d2.htm" target="_blank" rel="noopener noreferrer">NBIS Q3 6-K Ex. 99.2</a>). Recourse splits within the tier: CoreWeave&rsquo;s and IREN&rsquo;s recourse loans carry unsecured parent guarantees&mdash;giving lenders a <strong>double dip</strong> (first claim on collateral plus a <strong>pari passu</strong> deficiency claim alongside parent bondholders)&mdash;whereas Nebius&rsquo;s MUFG loan is non-recourse beyond bad-acts and performance guarantees.
+            </li>
+            <li>
+              <strong>Tier 2 &mdash; Running to GAAP life (67&ndash;72 months legal tenor):</strong> CoreWeave DDTL 4.0 (sized on depreciable cost and projected DSCR; monthly amortization post-availability or earlier on delayed sites/top-ups, with standard final-payment terms in March 2032 when 2026&ndash;2027 GPUs are ~5 years old), DDTL 4.5 (cross-default and material-contract EoDs), and IREN GPU Financing 1.0 (four tranches aligned to Microsoft&rsquo;s <strong>5-year</strong> term) are non-recourse SPVs (<a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm" target="_blank" rel="noopener noreferrer">CRWV Q3 10-Q</a>; <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv-20261211.htm" target="_blank" rel="noopener noreferrer">CRWV DDTL 4.5 8-K</a>; <a href="https://www.sec.gov/Archives/edgar/data/1878848/000187884826000052/iren-20260630.htm" target="_blank" rel="noopener noreferrer">IREN FY26 10-K</a>). Post-equity hardware residual sits on <strong>SPV lenders</strong>&mdash;except under IREN&rsquo;s <strong>Remarketing Right guarantee</strong>, where if Microsoft validly terminates a funded tranche before acceptance and no replacement customer is secured, IREN&rsquo;s parent guarantees allocated debt <strong>&ldquo;net of any disposition proceeds realized from the sale of the GPUs&rdquo;</strong> plus any upfront amount owed to Microsoft on termination, putting pre-acceptance resale-value shortfall and prepayment refunds directly on the parent (<a href="https://www.sec.gov/Archives/edgar/data/1878848/000187884826000052/iren-20260630.htm" target="_blank" rel="noopener noreferrer">IREN FY26 10-K</a>).
+            </li>
+          </ul>
+
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Facility</th>
+                  <th class="num">Cap ($M)</th>
+                  <th class="num">Outst. Sep 30 ($M)</th>
+                  <th>Recourse / Key Terms</th>
+                  <th class="num">Legal Tenor (Sign&ndash;Mat.)</th>
+                  <th class="num">Sched. Amort. Window</th>
+                  <th class="num">GAAP Life</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>IREN GPU Fin. 2.0</strong> (<a href="https://www.sec.gov/Archives/edgar/data/1878848/000187884826000066/iren-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>)</td>
+                  <td class="num">2,447</td>
+                  <td class="num">947</td>
+                  <td>Parent recourse (9.00% fixed)</td>
+                  <td class="num">33 mo (2.75 yr)</td>
+                  <td class="num">30 mo/tranche (2.50 yr)</td>
+                  <td class="num">5.0 yr</td>
+                </tr>
+                <tr>
+                  <td><strong>IREN GPU Fin. 3.0</strong> (<a href="https://www.sec.gov/Archives/edgar/data/1878848/000187884826000066/iren-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>)</td>
+                  <td class="num">363</td>
+                  <td class="num">355</td>
+                  <td>Parent recourse (9.51% fixed)</td>
+                  <td class="num">36 mo (3.00 yr)</td>
+                  <td class="num">36 mo (3.00 yr)</td>
+                  <td class="num">5.0 yr</td>
+                </tr>
+                <tr>
+                  <td><strong>Nebius MUFG Term Loan</strong> (<a href="https://www.sec.gov/Archives/edgar/data/1513845/000110465926126238/nbis-ex99d2.htm" target="_blank" rel="noopener noreferrer">6-K</a>)</td>
+                  <td class="num">773.3</td>
+                  <td class="num">751.8</td>
+                  <td>Non-recourse SPV (bad-acts &amp; perf. guar.)</td>
+                  <td class="num">52 mo (4.31 yr)</td>
+                  <td class="num">51 mo (4.25 yr)</td>
+                  <td class="num">5.0 yr</td>
+                </tr>
+                <tr>
+                  <td><strong>CoreWeave DDTL 1.0&ndash;3.0</strong> (<a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000104/crwv-20251231.htm" target="_blank" rel="noopener noreferrer">10-K</a>)</td>
+                  <td class="num">15,500</td>
+                  <td class="num">8,752</td>
+                  <td>Parent recourse (qtrly 1.0&ndash;2.1; mo/75% swap 3.0)</td>
+                  <td class="num">~60 mo (5.00 yr)</td>
+                  <td class="num">Qtrly/mo to 2028&ndash;31</td>
+                  <td class="num">6.0 yr</td>
+                </tr>
+                <tr>
+                  <td><strong>CoreWeave DDTL 5.5</strong> (<a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>)</td>
+                  <td class="num">2,600</td>
+                  <td class="num">1,555</td>
+                  <td>Parent recourse + full ECF sweep to $1.3B</td>
+                  <td class="num">61 mo (5.08 yr)</td>
+                  <td class="num">54 mo (4.50 yr)</td>
+                  <td class="num">6.0 yr</td>
+                </tr>
+                <tr>
+                  <td><strong>CoreWeave DDTL 5.0*</strong> (<a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>)</td>
+                  <td class="num">3,100</td>
+                  <td class="num">2,749</td>
+                  <td>Parent recourse (SOFR+4.50%)</td>
+                  <td class="num">66 mo (5.50 yr)</td>
+                  <td class="num">55 mo (4.58 yr)</td>
+                  <td class="num">6.0 yr</td>
+                </tr>
+                <tr>
+                  <td><strong>IREN GPU Fin. 1.0</strong> (<a href="https://www.sec.gov/Archives/edgar/data/1878848/000187884826000052/iren-20260630.htm" target="_blank" rel="noopener noreferrer">10-K</a>)</td>
+                  <td class="num">3,645.0</td>
+                  <td class="num">1,980</td>
+                  <td>Non-recourse SPV + pre-accept. Remarketing</td>
+                  <td class="num">67 mo (5.58 yr)</td>
+                  <td class="num">Monthly (4 tranches)</td>
+                  <td class="num">5.0 yr</td>
+                </tr>
+                <tr>
+                  <td><strong>CoreWeave DDTL 4.0</strong> (<a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>)</td>
+                  <td class="num">8,500</td>
+                  <td class="num">4,583</td>
+                  <td>Non-recourse SPV (bad-acts, 3-mo DSRA)</td>
+                  <td class="num">72 mo (6.00 yr)</td>
+                  <td class="num">57 mo post-draw (4.75 yr)</td>
+                  <td class="num">6.0 yr</td>
+                </tr>
+                <tr>
+                  <td><strong>CoreWeave DDTL 4.5</strong> (<a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv-20261211.htm" target="_blank" rel="noopener noreferrer">8-K</a>)</td>
+                  <td class="num">4,347</td>
+                  <td class="num">Post-Sep 30</td>
+                  <td>Non-recourse SPV (1.15x DSCR, cross-default)</td>
+                  <td class="num">72 mo (6.00 yr)</td>
+                  <td class="num">Undisclosed in 8-K</td>
+                  <td class="num">6.0 yr</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <em>*CoreWeave&rsquo;s debt table lists DDTL 5.0 maturity as Nov 2031 while Note 10 cites expected final payment in May 2031; DDTL 4.5 draws through Sep 2027. CoreWeave&rsquo;s SPVs hold <strong>$22.2B</strong> of non-current assets (mostly PPE, securing both recourse and non-recourse SPV debt, incl. $5.2B on DDTL 4.0) plus <strong>$3.7B</strong> current assets (<a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm" target="_blank" rel="noopener noreferrer">CRWV Q3 10-Q</a>); IREN pledges <strong>$4.8B</strong> (<strong>39%</strong> of net PPE) inside financing subsidiaries (<a href="https://www.sec.gov/Archives/edgar/data/1878848/000187884826000066/iren-20260930.htm" target="_blank" rel="noopener noreferrer">IREN Q1 FY27 10-Q</a>).</em>
+          </p>
+
+          <p>
+            Separately, Nebius&rsquo;s October 2026 <strong>$3.5B</strong> Citibank senior secured bridge (Term SOFR+2.75% stepping to 3.50%, due October 16, 2027; drawn amount undisclosed) funds GPU capacity <em>&ldquo;and other general corporate purposes&rdquo;</em> with liens on substantially all parent and US/Dutch borrower assets&mdash;<strong>effectively subordinating</strong> parent unsecured convertibles (<a href="https://www.sec.gov/Archives/edgar/data/1513845/000110465926117978/tm2628078d1_6k.htm" target="_blank" rel="noopener noreferrer">NBIS Oct 22 6-K</a>).
+          </p>
+        </section>
+
+        <!-- SECTION 3 -->
+        <section id="parent-unsecured" class="report-section">
+          <h2>3. Parent Unsecured Debt, Contract Roll-Off &amp; Structural Subordination</h2>
+          <p>
+            Parent unsecured debt totals <strong>$43.3B</strong> (<strong>59%</strong> at maturity value; <strong>$41.1B</strong> / <strong>57%</strong> ex-Nebius accretion)&mdash;<strong>$10.0B</strong> of CoreWeave straight high-yield notes and <strong>$33.3B</strong> of convertibles across the cohort (Table 2).
+          </p>
+          <ul>
+            <li>
+              <strong>CoreWeave capital stack &amp; liquidity:</strong> Beyond DDTLs (<strong>$17.6B</strong>) and parent notes/convertibles (<strong>$20.8B</strong>), CoreWeave holds <strong>$7.7B</strong> of OEM/software financing (2026&ndash;2030), <strong>$1.2B</strong> revolver, and <strong>$195M</strong> Magnetar debt&mdash;<strong>89%</strong> (<strong>$42.2B</strong>) parent-recourse (<a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm" target="_blank" rel="noopener noreferrer">CRWV Q3 10-Q</a>). Of <strong>$13.4B</strong> due in Q4 2026 (<strong>$2.4B</strong>) and 2027 (<strong>$11.0B</strong>), amortizing DDTLs self-liquidate largely from pledged customer cash flows, leaving OEM maturities and September 30 liquidity (<strong>$4.2B</strong> cash/marketable securities, <strong>$2.3B</strong> restricted cash, <strong>$754M</strong> revolver availability)&mdash;backed by demonstrated equity access including NVIDIA&rsquo;s <strong>$2.0B</strong> January placement&mdash;as the key near-term levers (<a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm" target="_blank" rel="noopener noreferrer">CRWV Q3 10-Q</a>).
+            </li>
+            <li>
+              <strong>CoreWeave concentration &amp; lease overhang:</strong> Two customers supplied <strong>54%</strong> of Q3 revenue and four held <strong>77%</strong> of receivables (<a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm" target="_blank" rel="noopener noreferrer">CRWV Q3 10-Q</a>). While <strong>26%</strong> of RPO runs to month 86 (~late 2033, past most 2031&ndash;2032 notes), operating leases average <strong>12 years</strong> alongside uncommenced 7&ndash;17-year leases, up to <strong>$16.9B</strong> in contingent single-site rent, and <strong>$188M&ndash;$817M</strong> of leased-site equipment obligations (<a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm" target="_blank" rel="noopener noreferrer">CRWV Q3 10-Q</a>). In Q3, <strong>$1.9B</strong> of beginning-of-period deferred revenue was reclassified to current customer liabilities as contracts became cancellable, even as deferred revenue grew from <strong>$8.2B</strong> at year-end to <strong>$10.0B</strong> (<a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm" target="_blank" rel="noopener noreferrer">CRWV Q3 10-Q</a>).
+            </li>
+            <li>
+              <strong>Nebius &amp; IREN:</strong> Nebius&rsquo;s eight convertible series (<strong>95%</strong> of September 30 maturity principal; accreting to <strong>110%&ndash;125%</strong> of par) place <strong>61%</strong> (<strong>$10.0B</strong>) in 2031&ndash;2034 alongside uncommenced 12-year leases and potentially refundable prepayments (<a href="https://www.sec.gov/Archives/edgar/data/1513845/000110465926126238/nbis-ex99d2.htm" target="_blank" rel="noopener noreferrer">NBIS Q3 6-K Ex. 99.2</a>). IREN&rsquo;s convertibles (<strong>$6.7B</strong>, <strong>67%</strong> of debt; <strong>2029/2030</strong> triggers met; capped calls limit upside equity dilution without aiding downside principal repayment) put <strong>64%</strong> of debt after June 30, 2031, alongside demonstrated equity access (<strong>$3.0B</strong> raised via its 2026 ATM) (<a href="https://www.sec.gov/Archives/edgar/data/1878848/000187884826000066/iren-20260930.htm" target="_blank" rel="noopener noreferrer">IREN Q1 FY27 10-Q</a>). IREN reports <strong>$6.3B</strong> of ASC 606 RPO and <strong>$14.0B</strong> of aggregate contracted lease value (including uncommissioned capacity and not stated to exclude availability-conditional revenue), of which <strong>$1.8B</strong> is minimum fixed ASC 842 lease payments excluding conditional revenue&mdash;anchored by <strong>$9.7B</strong> Microsoft (20% upfront prepayment credited pro rata against fees after month 24, lowering Years 3&ndash;5 cash collections while GPU Financing 1.0 still amortizes) and <strong>$3.4B</strong> NVIDIA 5-year contracts; operating leases are immaterial, while Microsoft requested a Horizon network design change now under delivery, fee, and credit discussions (<a href="https://www.sec.gov/Archives/edgar/data/1878848/000187884826000052/iren-20260630.htm" target="_blank" rel="noopener noreferrer">IREN FY26 10-K</a>; <a href="https://www.sec.gov/Archives/edgar/data/1878848/000187884826000066/iren-20260930.htm" target="_blank" rel="noopener noreferrer">IREN Q1 FY27 10-Q</a>).
+            </li>
+          </ul>
+
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Issuer (Period End)</th>
+                  <th class="num">Principal at Mat.* ($M)</th>
+                  <th class="num">Parent Bullet ($M / %)</th>
+                  <th>Post-2030 / FY31 Debt</th>
+                  <th class="num">RPO ($B)</th>
+                  <th>Existing RPO Conversion</th>
+                  <th>Deferred Rev. &amp; Lease Context</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>CoreWeave</strong> (Sep 30, 2026, <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>)</td>
+                  <td class="num">47,505</td>
+                  <td class="num">20,810 (43.8%)</td>
+                  <td>41.4% (Cal. 2031+)</td>
+                  <td class="num">132.3</td>
+                  <td>74% 0&ndash;48 mo; 26% mo 49&ndash;86</td>
+                  <td>$10.0B def. rev.; $33.0B comm. + $47.4B uncomm. leases</td>
+                </tr>
+                <tr>
+                  <td><strong>Nebius</strong> (Sep 30, 2026, <a href="https://www.sec.gov/Archives/edgar/data/1513845/000110465926126238/nbis-ex99d2.htm" target="_blank" rel="noopener noreferrer">6-K</a>)</td>
+                  <td class="num">16,478.0</td>
+                  <td class="num">15,726.2 (95.4%)</td>
+                  <td>60.7% (Cal. 2031+)</td>
+                  <td class="num">38.7</td>
+                  <td>80% 0&ndash;48 mo; 20% thereafter</td>
+                  <td>$9.4B def. rev. (incl. refundable); $13.9B uncomm. leases</td>
+                </tr>
+                <tr>
+                  <td><strong>IREN</strong> (Sep 30, 2026, <a href="https://www.sec.gov/Archives/edgar/data/1878848/000187884826000066/iren-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>)</td>
+                  <td class="num">10,041</td>
+                  <td class="num">6,745 (67.2%)</td>
+                  <td>64.0% (Post-Jun 2031)</td>
+                  <td class="num">6.3</td>
+                  <td>100% ASC 606 in 0&ndash;60 mo</td>
+                  <td>$2.5B def. rev. (82% lease); $14.0B agg. leases</td>
+                </tr>
+                <tr>
+                  <td><strong>Oracle</strong> (Nov 30, 2026, <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526497485/orcl-20261130.htm" target="_blank" rel="noopener noreferrer">10-Q</a>)</td>
+                  <td class="num">Benchmark</td>
+                  <td class="num">IG corporate stack</td>
+                  <td>Diversified</td>
+                  <td class="num">638.0</td>
+                  <td>87% 0&ndash;60 mo; 13% thereafter</td>
+                  <td>Cut RPO under Nov 2026 U.S. computing export rule</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <em>*Nebius principal states maturity-accreted redemption value (incl. $2.1B unamortized discount); ex-discount, 3-neocloud debt is $71.9B and parent bullets are $41.1B (57.2%). Oracle reduced Q2 FY27 RPO under a November 2026 U.S. export rule restricting advanced computing services&mdash;showing backlog can shrink via regulation without customer default (<a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526497485/orcl-20261130.htm" target="_blank" rel="noopener noreferrer">ORCL Q2 FY27 10-Q</a>).</em>
+          </p>
+
+          <div class="report-callout" role="note" aria-label="Credit Interpretation on Fair-Value Marks, Convertibles, and Deferred Revenue">
+            <div class="report-callout-label">Credit Interpretation &mdash; Fair-Value Marks, Convertibles &amp; Deferred Revenue [Hypothesis]</div>
+            <p>
+              CoreWeave&rsquo;s <strong>$10.0B</strong> straight senior notes carried a Level 2 estimate of <strong>$8.8B</strong> (<strong>~88&cent;</strong>, incl. EUR notes) vs. <strong>$10.9B</strong> (<strong>101&cent;</strong>) for its convertibles (whose equity optionality prevents a pure credit comparison) (<a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm" target="_blank" rel="noopener noreferrer">CRWV Q3 10-Q</a>). Nebius&rsquo;s convertibles carried a <strong>Level 3 model</strong> estimate of <strong>$19.1B</strong> (<strong>122%</strong> of maturity-accreted value, after <strong>$800M</strong> exchanged into shares in August 2026) (<a href="https://www.sec.gov/Archives/edgar/data/1513845/000110465926126238/nbis-ex99d2.htm" target="_blank" rel="noopener noreferrer">NBIS Q3 6-K Ex. 99.2</a>), while <strong>93%</strong> (<strong>$6.3B</strong>) of IREN&rsquo;s convertibles sat out of the money on capped-call long strikes (<strong>$51.40&ndash;$85.63</strong> vs. <strong>$40.88</strong> share price; Level 1 fair value <strong>$6.49B</strong>, <strong>96&cent;</strong>) (<a href="https://www.sec.gov/Archives/edgar/data/1878848/000187884826000066/iren-20260930.htm" target="_blank" rel="noopener noreferrer">IREN Q1 FY27 10-Q</a>). Convertibles are wrong-way risk&mdash;converting in upside states, turning into cash bullets in downside states. Moreover, the cohort&rsquo;s <strong>$22.0B</strong> of deferred revenue is <strong>not</strong> liquidity for 2031 maturities: upfront prepayments are already collected and largely spent on CapEx, lowering future cash collections as revenue is recognized (as in IREN&rsquo;s month-25+ Microsoft fee credits) and adding refund risk on delays.
+            </p>
+          </div>
+
+          <p>
+            <strong>Shell vs. silicon contrast:</strong> Applied Digital&rsquo;s consolidated PPE table depreciates buildings (<strong>39 years</strong>), mechanical (<strong>20 years</strong>), and electrical infrastructure (<strong>15 years</strong>) alongside <strong>15-year</strong> leases (plus renewals) like Delta Forge 2 (210 MW, <strong>$5.2B</strong>), while consolidating 96%-owned ChronoScale (GPU cloud) and counting <strong>CoreWeave itself</strong> as a data-center lease tenant via lease-linked warrants (<a href="https://www.sec.gov/Archives/edgar/data/1144879/000114487926000059/apld-20260831.htm" target="_blank" rel="noopener noreferrer">APLD Q1 FY27 10-Q</a>). Hosting shells shift silicon refresh onto tenants&mdash;in CoreWeave&rsquo;s case, back onto the neocloud balance sheet.
+          </p>
+        </section>
+
+        <!-- SECTION 4 -->
+        <section id="useful-life-reset" class="report-section">
+          <h2>4. GAAP Useful-Life Extensions &amp; Illustrative 4-Year Reset</h2>
+          <p>
+            Neoclouds have converged on 5&ndash;6-year server lives&mdash;CoreWeave matching Oracle&rsquo;s <strong>6-year</strong> server life (<strong>$101.5B</strong> gross computer/network PPE, <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526497485/orcl-20261130.htm" target="_blank" rel="noopener noreferrer">ORCL Q2 FY27 10-Q</a>), while Nebius and IREN use <strong>5 years</strong> (vs. <strong>4 years</strong> for IREN Bitcoin miners, <a href="https://www.sec.gov/Archives/edgar/data/1878848/000187884826000052/iren-20260630.htm" target="_blank" rel="noopener noreferrer">IREN FY26 10-K</a>). CoreWeave moved from <strong>5 to 6 years</strong> effective January 1, 2023 (<strong>$20M</strong> FY23 impact; now governing <strong>$47.0B</strong>, <strong>73%</strong> of gross PPE, with <strong>$4.4B</strong> 9M PPE D&amp;A vs. <strong>$14M</strong> 9M operating income) (<a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000104/crwv-20251231.htm" target="_blank" rel="noopener noreferrer">CRWV FY25 10-K</a>; <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm" target="_blank" rel="noopener noreferrer">CRWV Q3 10-Q</a>).
+          </p>
+          <p>
+            Nebius&rsquo;s January 1, 2026 extension from <strong>4 to 5 years</strong> applies prospectively to all servers, while its disclosed impact measures <strong>only the $3.1B legacy cohort placed in service by December 31, 2025</strong> (<strong>44%</strong> of its <strong>$7.1B</strong> September 30 fleet) (<a href="https://www.sec.gov/Archives/edgar/data/1513845/000110465926126238/nbis-ex99d2.htm" target="_blank" rel="noopener noreferrer">NBIS Q3 6-K Ex. 99.2</a>). In Q3 2026, that legacy cohort alone cut depreciation by <strong>$43.1M</strong> (<strong>85.5%</strong> of <strong>$50.4M</strong> operating income, which also included <strong>$325M</strong>&mdash;<strong>33%</strong> of revenue&mdash;from point-in-time strategic partnerships), making <strong>$7.3M</strong> an <em>upper bound</em> on 4-year operating profit and doubling Q3 continuing net loss (<strong>-$37.5M</strong> to <strong>-$75.4M</strong>) before <strong>$3.9B</strong> of 2026 server additions. Over nine months, it cut depreciation by <strong>$129.2M</strong> and added <strong>$113.6M</strong> (<strong>29%</strong>) to <strong>$393.3M</strong> continuing net income alongside a <strong>$780.6M</strong> equity-securities revaluation gain offsetting a <strong>-$253.5M</strong> operating loss.
+          </p>
+
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Issuer</th>
+                  <th class="num">Gross In-Service GPU/Server PPE ($M)</th>
+                  <th class="num">Current GAAP Life</th>
+                  <th class="num">Implied Annual Dep. at Current Life ($M)</th>
+                  <th class="num">Implied Annual Dep. at 4-Yr Life ($M)</th>
+                  <th class="num">Incremental Annual Dep. ($M / %)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>CoreWeave</strong> (<a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>)</td>
+                  <td class="num">47,023.0</td>
+                  <td class="num">6 yr</td>
+                  <td class="num">7,837.2</td>
+                  <td class="num">11,755.8</td>
+                  <td class="num">+3,918.6 (+50.0%)</td>
+                </tr>
+                <tr>
+                  <td><strong>Nebius</strong> (<a href="https://www.sec.gov/Archives/edgar/data/1513845/000110465926126238/nbis-ex99d2.htm" target="_blank" rel="noopener noreferrer">6-K</a>)</td>
+                  <td class="num">7,062.6</td>
+                  <td class="num">5 yr</td>
+                  <td class="num">1,412.5</td>
+                  <td class="num">1,765.7</td>
+                  <td class="num">+353.1 (+25.0%)</td>
+                </tr>
+                <tr>
+                  <td><strong>IREN</strong> (<a href="https://www.sec.gov/Archives/edgar/data/1878848/000187884826000066/iren-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>)</td>
+                  <td class="num">5,819.0</td>
+                  <td class="num">5 yr</td>
+                  <td class="num">1,163.8</td>
+                  <td class="num">1,454.8</td>
+                  <td class="num">+291.0 (+25.0%)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            Across the three neoclouds&rsquo; <strong>$59.9B</strong> in-service fleets, an illustrative 4-year straight-line reset adds <strong>$4.6B/yr</strong> in non-cash depreciation (<strong>+$3.9B/yr</strong> at CoreWeave, or <strong>27%</strong> of annualized Q3 revenue), before <strong>$26.4B</strong> of uncommissioned/CIP assets enter service.
+          </p>
+
+          <div class="report-callout" role="note" aria-label="Credit Interpretation on Cash vs. GAAP Optics">
+            <div class="report-callout-label">Credit Interpretation &mdash; Cash vs. GAAP Optics [Hypothesis]</div>
+            <p>
+              Useful-life extensions do not alter cash flow or cash DSCR, which is why senior lenders police principal via amortization schedules and loan-to-cost sizing. Their impact lands on unsecured bondholders and equity investors by inflating operating margins and book equity while obscuring replacement CapEx needs as initial contracts roll off.
+            </p>
+          </div>
+        </section>
+
+        <!-- SECTION 5 -->
+        <section id="catalysts" class="report-section">
+          <h2>5. Forward Credit Catalysts &amp; Monitoring Triggers</h2>
+          <ol>
+            <li>
+              <strong>CoreWeave OEM maturities &amp; HY marks:</strong> Separate self-liquidating DDTL amortization from refinancing-sensitive <strong>$7.7B</strong> OEM/software maturities and watch whether straight senior notes recover from <strong>~88&cent;</strong>.
+            </li>
+            <li>
+              <strong>Nebius October 16, 2027 bridge take-out:</strong> Monitor whether Nebius refinances its <strong>$3.5B</strong> Citibank bridge into ring-fenced SPV debt or secured parent facilities that further subordinate unsecured convertibles.
+            </li>
+            <li>
+              <strong>IREN Horizon design change &amp; acceptances:</strong> Track resolution of Microsoft&rsquo;s network design change (delivery dates, fees, and credits) and tranche acceptances releasing IREN&rsquo;s parent Remarketing Right guarantee.
+            </li>
+            <li>
+              <strong>Contract quality, export rules &amp; CIP commissioning:</strong> Audit quarterly disclosures for deferred-revenue cancellations/refunds, U.S. export-rule RPO reductions (following Oracle&rsquo;s Q2 cut), and commissioning across the <strong>$26.4B</strong> uncommissioned/CIP pool.
+            </li>
+          </ol>
+        </section>
+
+        <!-- APPENDIX -->
+        <section id="appendix" class="report-section report-appendix">
+          <h2>Appendix: Audited Primary Filings (9 SEC EDGAR Documents)</h2>
+          <ol>
+            <li><strong>CoreWeave, Inc.</strong> &mdash; <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000104/crwv-20251231.htm" target="_blank" rel="noopener noreferrer">FY2025 Form 10-K</a> (filed Mar 2, 2026)</li>
+            <li><strong>CoreWeave, Inc.</strong> &mdash; <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm" target="_blank" rel="noopener noreferrer">Q3 2026 Form 10-Q (period ended Sep 30, 2026)</a> (filed Nov 12, 2026)</li>
+            <li><strong>CoreWeave, Inc.</strong> &mdash; <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv-20261211.htm" target="_blank" rel="noopener noreferrer">Form 8-K: $4.347B DDTL 4.5 Facility</a> (filed Dec 14, 2026)</li>
+            <li><strong>Nebius Group N.V.</strong> &mdash; <a href="https://www.sec.gov/Archives/edgar/data/1513845/000110465926126238/nbis-ex99d2.htm" target="_blank" rel="noopener noreferrer">Q3 2026 Form 6-K Exhibit 99.2 (Unaudited Condensed Consolidated Financial Statements)</a> (filed Nov 12, 2026)</li>
+            <li><strong>Nebius Group N.V.</strong> &mdash; <a href="https://www.sec.gov/Archives/edgar/data/1513845/000110465926117978/tm2628078d1_6k.htm" target="_blank" rel="noopener noreferrer">Form 6-K: $3.5B Citibank Senior Secured Bridge Facility</a> (filed Oct 22, 2026)</li>
+            <li><strong>IREN Limited</strong> &mdash; <a href="https://www.sec.gov/Archives/edgar/data/1878848/000187884826000052/iren-20260630.htm" target="_blank" rel="noopener noreferrer">FY2026 Form 10-K (period ended Jun 30, 2026)</a> (filed Aug 27, 2026)</li>
+            <li><strong>IREN Limited</strong> &mdash; <a href="https://www.sec.gov/Archives/edgar/data/1878848/000187884826000066/iren-20260930.htm" target="_blank" rel="noopener noreferrer">Q1 FY2027 Form 10-Q (period ended Sep 30, 2026)</a> (filed Nov 5, 2026)</li>
+            <li><strong>Oracle Corporation</strong> &mdash; <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526497485/orcl-20261130.htm" target="_blank" rel="noopener noreferrer">Q2 FY2027 Form 10-Q (period ended Nov 30, 2026)</a> (filed Dec 15, 2026)</li>
+            <li><strong>Applied Digital Corporation</strong> &mdash; <a href="https://www.sec.gov/Archives/edgar/data/1144879/000114487926000059/apld-20260831.htm" target="_blank" rel="noopener noreferrer">Q1 FY2027 Form 10-Q (period ended Aug 31, 2026)</a> (filed Oct 7, 2026)</li>
+          </ol>
+          <p>
+            <strong>Verification Methodology:</strong>
+            <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">docs/verification_harness_explainer.md</a> &middot;
+            <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/RESEARCH_AUDIT_CHECKLIST.md" target="_blank" rel="noopener noreferrer">docs/RESEARCH_AUDIT_CHECKLIST.md</a>
+          </p>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">
+        Published on <a href="../index.html">Compute &amp; Power RegWatch</a>. Inspect primary SEC EDGAR filings directly and rely on your own judgment. Not legal or investment advice.
+        <a href="../index.html#research">All Research</a> &middot;
+        <a href="../index.html#exposure?mode=credit">Live Credit Tape</a> &middot;
+        <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">Verification Methodology</a>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("report-theme-toggle");
+      if (!btn) return;
+      function sync() {
+        var dark = document.documentElement.getAttribute("data-theme") === "dark";
+        btn.textContent = dark ? "\u2600 Light" : "\u263E Dark";
+        btn.setAttribute("aria-pressed", dark ? "true" : "false");
+      }
+      sync();
+      btn.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("cprw-theme", next); } catch (e) {}
+        sync();
+      });
+    })();
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "88687ca3a4f34716a5b225280f01b1e8"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>

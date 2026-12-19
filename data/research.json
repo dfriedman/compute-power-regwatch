@@ -83,6 +83,47 @@
           "note": "-24% vs. target (-$4.5M wrong-way loss)"
         }
       ]
+    },
+    {
+      "id": "report-03-gpu-debt-useful-life-2026",
+      "number": "Report 03",
+      "visibility": "public",
+      "status": "published",
+      "statusLabel": "By Dave Friedman",
+      "publishedDate": "2026-12-19",
+      "datasetAsOf": "2026-12-19",
+      "category": "Neocloud Credit & Silicon Risk",
+      "regions": ["US"],
+      "readingTime": "8 min read",
+      "title": "GPU Debt Tenor vs. Silicon Useful Life",
+      "subtitle": "Who Carries Residual Hardware Risk in Years 4–6 Across CoreWeave, Nebius, and IREN.",
+      "summary": "Analyzes $74.0B of neocloud debt ($71.9B ex-Nebius accretion) across 9 primary 2026 SEC EDGAR filings—separating short amortizing GPU facilities from contract-matched non-recourse SPVs, tracing recourse double-dip and Remarketing Right risk, recasting $22.0B of deferred revenue as cash-collection drag, and modeling a 4-year straight-line depreciation reset.",
+      "reportPath": "reports/gpu-debt-useful-life.html",
+      "methodologyUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md",
+      "liveAppHref": "#exposure?mode=credit",
+      "liveAppLabel": "Open Live Credit Tape",
+      "keyMetrics": [
+        {
+          "label": "Neocloud Debt (Sep 30)",
+          "value": "$74.0B",
+          "note": "$71.9B ex-accretion · 59% (57%) parent bullet"
+        },
+        {
+          "label": "Secured GPU Tenor Tiers",
+          "value": "2.5–5.0 yr",
+          "note": "Short amortizing vs. 67–72 mo non-recourse SPVs"
+        },
+        {
+          "label": "48-Mo RPO Conversion",
+          "value": "74% / 80%",
+          "note": "CoreWeave & Nebius · $22.0B deferred rev. drag"
+        },
+        {
+          "label": "4-Yr Straight-Line Reset",
+          "value": "+$4.6B/yr",
+          "note": "Illustrative delta on $59.9B GPU/server PPE"
+        }
+      ]
     }
   ],
   "memos": [
