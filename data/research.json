@@ -37,9 +37,9 @@
           "note": "66% of gross proceeds held by GS"
         },
         {
-          "label": "Strict ERCOT Projects",
-          "value": "$12.2B",
-          "note": "29% ex-Oracle (4 single-site TX)"
+          "label": "CoreWeave DDTL Compression",
+          "value": "-250 bps",
+          "note": "SOFR+550 to +300 as protections weakened"
         }
       ]
     },
