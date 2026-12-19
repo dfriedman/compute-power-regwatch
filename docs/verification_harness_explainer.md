@@ -2,7 +2,7 @@
 
 Large language models can read dozens of SEC filings and utility tariffs in minutes and draft readable memos. In the same paragraph, they can default an undisclosed bond price to par, miss a tenant named two pages deeper in an 8-K, mix two denominators in a percentage, or assert a causal story that runs backward from the contract text. Prompting a model to "be careful" or "double-check its work" fails to stop these errors when the same context window drafts and reviews the text.
 
-For analytical reports on [Compute & Power RegWatch](https://dfriedman.github.io/compute-power-regwatch/), we use a four-stage verification harness (`2,280` lines of zero-dependency Python 3.11 stdlib in `scripts/`, covered by `39` Python unit tests and `6` JavaScript calculator tests) paired with a fresh-context pre-check and cross-model review. Deterministic scripts check quotes, values, math, prose numbers, and causal phrasing; a separate model reads the full raw primary documents blind in Stage 4 so no model grades its own homework; and the human author owns thesis, framing, and final sign-off.
+For analytical reports on [Compute & Power RegWatch](https://dfriedman.github.io/compute-power-regwatch/), we use a four-stage verification harness (zero-dependency Python 3.11 stdlib in `scripts/`, covered by `40` Python unit tests and `6` JavaScript calculator tests) paired with a fresh-context pre-check and cross-model review. Deterministic scripts check quotes, values, math, prose numbers, causal phrasing, and a mechanical concision budget; a separate model reads the full raw primary documents blind in Stage 4 so no model grades its own homework; and the human author owns thesis, framing, and final sign-off.
 
 ## 1. Four Failure Modes From Draft v1
 
@@ -44,20 +44,20 @@ Once Stage 1 exits `0`, a topic-specific Python script—such as [`scripts/analy
 - Catches: prose arithmetic errors, base-mixing percentages, currency blending, synthetic par pricing, and tariff-threshold scale mismatches in the model itself.
 - Doesn't catch: flawed modeling assumptions, intermediate rounding mistakes inside a new script, or wrong inputs carried in from Stage 1.
 
-### Stage 3: Drafting and Mechanical Lints
+### Stage 3: Drafting, Concision Budget, and Mechanical Lints
 
-Drafts pair clickable inline links to primary sources with invisible HTML-comment Claim IDs (`<!-- [Q:...] -->` or `<!-- [REG:...] -->`) so prose stays clean while hooks remain machine-checkable. Two scripts run before a draft advances:
+Drafts lead with the thesis (not a filing inventory), state each fact once, round figures in prose while keeping exact values in tables, and pair clickable inline links with invisible HTML-comment Claim IDs (`<!-- [Q:...] -->` or `<!-- [REG:...] -->`). Two scripts run before a draft advances:
 
-- [`scripts/lint_report.py`](https://github.com/dfriedman/compute-power-regwatch/blob/main/scripts/lint_report.py) (`312` lines) scans headings and prose outside `<!-- HYPOTHESIS_START --> ... <!-- HYPOTHESIS_END -->` fences for the causal, attribution, and mandate cue words defined in its rule list whenever a sentence lacks a valid Claim ID, and blocks local filesystem paths, AI-fluff adjectives, and premature `"Verified"` badges or bylines in drafts.
-- [`scripts/check_report_numbers.py`](https://github.com/dfriedman/compute-power-regwatch/blob/main/scripts/check_report_numbers.py) (`284` lines) parses every currency figure, percentage, basis-point spread, and covenant multiple in the report and verifies each against `analysis_packet.json` and the active bundle's primary data.
-- Catches: uncited causal words on the cue list, dangling Claim IDs, local links, premature bylines, and figures absent from the packet (such as `52.76%` vs. `28.66%`).
-- Doesn't catch: softer causal or framing phrasing not on the word list, or a valid packet number placed in the wrong sentence, unit context, or facility scale.
+- [`scripts/lint_report.py`](https://github.com/dfriedman/compute-power-regwatch/blob/main/scripts/lint_report.py) scans headings and prose outside `<!-- HYPOTHESIS_START --> ... <!-- HYPOTHESIS_END -->` fences for uncited causal, attribution, and mandate cue words, blocks local links, AI-fluff adjectives, and premature bylines, and enforces a mechanical concision budget (`<=2,500` total words, `<=250` Executive Summary words with no embedded callouts, `<=200` Methodology/Scope words, `<=10` data rows per table, `<=2` body prose repetitions of specific dollar stats, `<=1` scattered bundle disclaimer, zero internal schema identifiers or harness version labels, and no `3+`-decimal false precision in prose).
+- [`scripts/check_report_numbers.py`](https://github.com/dfriedman/compute-power-regwatch/blob/main/scripts/check_report_numbers.py) parses every currency figure, percentage, basis-point spread, and covenant multiple in the report and verifies each (allowing clean prose rounding) against `analysis_packet.json` and the active bundle's primary data.
+- Catches: uncited causal words on the cue list, dangling Claim IDs, local links, premature bylines, unbacked figures (such as `52.76%` vs. `28.66%`), word bloat, oversized tables, repeated exact dollar stats, schema leakage, and false prose precision.
+- Doesn't catch: softer causal phrasing not on the word list, a valid packet number placed in the wrong context, conceptual repetition phrased in different words, or off-thesis detours that fit inside the word budget.
 
 ### Stage 3.5: Fresh-Context Same-Model Check
 
-Before handing files to an external model, the workflow runs a same-model check in a fresh context: an isolated subagent with zero memory of the drafting conversation receives only the draft, analysis packet, quote audit, and full raw primary documents. Walking in cold breaks author blindness and surfaces scale mismatches, misread tariff clauses, and omitted clawbacks or relief provisions before external review.
+Before handing files to an external model, the workflow runs a same-model check in a fresh context: an isolated subagent with zero memory of the drafting conversation receives only the draft, analysis packet, quote audit, and full raw primary documents. It runs both a factual clause audit (scale mismatches, misread tariff clauses, omitted clawbacks) and an editorial-cut pass (off-thesis sections, conceptual redundancy, and premises a credit or energy reader would challenge).
 
-- Catches: same-family author-blindness errors—such as citing a `1,000`-GPU (`1.5 MW`) cluster against a `25 MW` tariff or missing an exit-fee clawback two pages later in the tariff PDF.
+- Catches: same-family author-blindness errors—such as citing a `1,000`-GPU (`1.5 MW`) cluster against a `25 MW` tariff, missing an exit-fee clawback, or framing transmission-only rates as total power cost.
 - Doesn't catch: correlated blind spots shared across the same model family; this is a fresh-context pre-screen, not an independent cross-model audit.
 
 ### Stage 4: Cross-Model Blind Extraction, Full-Source Audit, and Human Sign-Off

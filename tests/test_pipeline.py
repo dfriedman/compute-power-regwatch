@@ -2082,6 +2082,52 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         self.assertFalse(num_rounded_bad["passed"])
         self.assertEqual(num_rounded_bad["violation_count"], 2)
 
+    def test_lint_report_concision_budget_and_editorial_hygiene(self) -> None:
+        from scripts.lint_report import lint_markdown_report
+
+        deals_doc = json.loads((DATA_DIR / "credit_deals.json").read_text(encoding="utf-8"))
+
+        # Build a bloated report tripping every mechanical concision / hygiene check
+        long_summary = " ".join(["word"] * 270)
+        long_method = " ".join(["method"] * 215)
+        big_table_rows = "\n".join(f"| Row {i} | $10M |" for i in range(1, 13))
+        bloated_md = (
+            "> [!WARNING]\n> **DRAFT — UNVERIFIED MODEL OUTPUT**\n\n"
+            "# Test Report\n"
+            "**Status:** Model Draft (v2.1) — Test Case #9\n\n"
+            "## Executive Summary\n\n"
+            f"{long_summary}\n\n"
+            "<!-- HYPOTHESIS_START -->\nBox inside summary.\n<!-- HYPOTHESIS_END -->\n\n"
+            "## 1. Methodology & Scope Limits\n\n"
+            f"{long_method}\n\n"
+            "## 2. Findings\n\n"
+            "Total volume is $51.489B across project_notes and 100.0005 MW.\n"
+            "Escrow holds $989M in cash. Again $989M sits at GS. Third mention of $989M here.\n"
+            "This filing is absent from this bundle. Another fact is not in this bundle.\n\n"
+            "| Scenario | Value |\n|---|---|\n"
+            f"{big_table_rows}\n"
+        )
+        res = lint_markdown_report(bloated_md, deals_doc, published=False, enforce_budget=True, max_words=450)
+        self.assertFalse(res["passed"])
+        kinds = {v["kind"] for v in res["violations"]}
+        for expected in (
+            "TOTAL_WORD_BUDGET",
+            "EXEC_SUMMARY_WORD_BUDGET",
+            "EXEC_SUMMARY_CALLOUT",
+            "METHODOLOGY_WORD_BUDGET",
+            "TABLE_ROW_BUDGET",
+            "INTERNAL_FIELD_LEAKAGE",
+            "HARNESS_DEMO_LABEL",
+            "PROSE_FALSE_PRECISION",
+            "PROSE_NUMBER_REPETITION",
+            "SCATTERED_BUNDLE_DISCLAIMER",
+        ):
+            self.assertIn(expected, kinds, f"Expected concision violation '{expected}', got {sorted(kinds)}")
+
+        # Opting out (--no-budget) skips concision checks while preserving causal/draft checks
+        res_opt_out = lint_markdown_report(bloated_md, deals_doc, published=False, enforce_budget=False)
+        self.assertTrue(res_opt_out["passed"], f"Expected enforce_budget=False to skip concision checks: {res_opt_out}")
+
 
 if __name__ == "__main__":
     unittest.main()

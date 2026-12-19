@@ -60,8 +60,9 @@ python scripts/audit_quotes.py --fetch --report-out .cache/filings/quote_audit_r
 # Stage 2 — Generate deterministic analysis packet (zero prose math)
 python scripts/analyze_credit_tape.py --out .cache/filings/analysis_packet.json
 
-# Stage 3 — Lint draft report (causal/attribution verbs, Claim IDs, fluff, local links) & check prose numbers
+# Stage 3 — Lint draft report (causal/attribution verbs, Claim IDs, concision budget <=2,500w / <=250w summary, fluff, local links) & check prose numbers
 python scripts/lint_report.py --report path/to/report.md --extract-hypotheses
+# Override budgets with --max-words / --max-summary-words / --max-table-rows, or pass --no-budget for explainers
 python scripts/check_report_numbers.py --report path/to/report.md --packet .cache/filings/analysis_packet.json
 
 # Stage 4 — Package full-source red-team bundle and diff a second model's blind extraction

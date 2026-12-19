@@ -90,10 +90,23 @@ ALLOWED_REG_DOCS = {
     "va-dominion-tariff-2026",
     "tx-16tac-25-194",
     "ercot-puct-59142-batch-zero",
+    "bpa-bp-tc-27r-20261216",
     "bpa-bp-tc-27r-workshop",
     "fr-nerc-rd27-3",
     "fr-spp-el26-68",
     "pjm-bra-prices",
+    "cftc-rfc-2026-17163",
+    "nymex-26-370-20260811",
+    "cftc-nymex-extension-20260921",
+    "nymex-vol-extension-20261104",
+    "silicondata-guide-20260914",
+    "silicondata-methodology-20260827",
+    "ice-ornn-notice-20260929",
+    "qcx-polymarket-civc-ptc08202618957",
+    "nodal-computedesk-20260903",
+    "va-dominion-sec27-20261005",
+    "oh-aep-schedule-dct-20260828",
+    "aeso-phase2a-20261211",
 }
 
 BANNED_DRAFT_PATTERNS: tuple[tuple[str, str], ...] = (
@@ -101,6 +114,75 @@ BANNED_DRAFT_PATTERNS: tuple[tuple[str, str], ...] = (
     (r"\bprimary-source\s+verified\b", "Unbacked self-certification badge ('Primary-Source Verified')."),
     (r"\b100%\s+verified\b", "Unbacked self-certification phrase ('100% verified')."),
 )
+
+# Concision & editorial hygiene patterns (applied outside top DRAFT banner & Appendix when enforce_budget=True)
+INTERNAL_FIELD_RE = re.compile(
+    r"\b("
+    r"project_notes|corporate_notes|term_loan|lease_credit_support|limited_bad_acts|"
+    r"it_mw|pue_ratio|utility_mw|power_factor|min_dscr|issue_price|use_of_proceeds|"
+    r"tenant_disclosure|parent_guarantee|spread_bps_initial|principal_local_m|"
+    r"analysis_packet\.json|quote_audit_report\.json"
+    r")\b",
+    re.IGNORECASE,
+)
+HARNESS_DEMO_LABEL_RE = re.compile(
+    r"(?:test\s+case\s*#\d+|harness\s+test\s+case|\*\*status:\*\*[^\n]*\bv\d+\.\d+\b)",
+    re.IGNORECASE,
+)
+SCATTERED_DISCLAIMER_RE = re.compile(
+    r"\b(?:absent\s+from\s+this\s+bundle|not\s+in\s+this\s+bundle|the\s+bundle\s+does\s+not|"
+    r"outside\s+this\s+bundle|not\s+reproduced\s+in\s+this\s+bundle)\b",
+    re.IGNORECASE,
+)
+FALSE_PRECISION_PROSE_RE = re.compile(
+    r"(?:\\?\$\s*\d+\.\d{3,}\s*(?:B|M|billion|million)\b|\b\d+\.\d{3,}\s*MW\b)",
+    re.IGNORECASE,
+)
+PROSE_MONEY_STAT_RE = re.compile(
+    r"\\?\$\s*(\d[\d,]*(?:\.\d+)?)\s*(B|M|billion|million|k)?\b",
+    re.IGNORECASE,
+)
+COMMON_BENCHMARK_MONEY_TOKENS = {
+    "$0", "$1", "$1.00", "$0.50", "$1.5m", "$10b", "$10.0b", "$100m", "$150m",
+    "$1,000", "$100,000", "$50,000", "$0.01", "$0.06", "$2.46",
+}
+
+
+def _rendered_word_count(text: str) -> int:
+    """Count reader-visible words (stripping HTML comments, link URLs, and table divider rules)."""
+    clean = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    clean = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", clean)
+    lines = [l for l in clean.splitlines() if not re.match(r"^\s*\|?[-:| ]+\|?\s*$", l)]
+    plain = "\n".join(lines).replace("|", " ")
+    return len(plain.split())
+
+
+def _strip_top_draft_banner(markdown_text: str) -> tuple[str, int]:
+    """Return (body_from_first_h1, line_offset) so top DRAFT warning banners don't consume concision budgets."""
+    lines = markdown_text.splitlines()
+    for idx, line in enumerate(lines):
+        if line.startswith("# "):
+            return "\n".join(lines[idx:]), idx
+    return markdown_text, 0
+
+
+def _split_h2_sections(body_text: str, base_line_offset: int) -> list[dict[str, Any]]:
+    """Split body Markdown into H2 sections with exact 1-based start/end line numbers."""
+    lines = body_text.splitlines()
+    sections: list[dict[str, Any]] = []
+    cur_title = "__preamble__"
+    cur_start = base_line_offset + 1
+    cur_lines: list[str] = []
+    for i, line in enumerate(lines):
+        if line.startswith("## "):
+            sections.append({"title": cur_title, "start_line": cur_start, "text": "\n".join(cur_lines), "lines": cur_lines})
+            cur_title = line[3:].strip()
+            cur_start = base_line_offset + i + 1
+            cur_lines = [line]
+        else:
+            cur_lines.append(line)
+    sections.append({"title": cur_title, "start_line": cur_start, "text": "\n".join(cur_lines), "lines": cur_lines})
+    return sections
 
 
 def _split_sentences(paragraph: str) -> list[str]:
@@ -118,8 +200,14 @@ def lint_markdown_report(
     deals_doc: dict[str, Any],
     *,
     published: bool = False,
+    enforce_budget: bool = True,
+    max_words: int = 2500,
+    max_summary_words: int = 250,
+    max_methodology_words: int = 200,
+    max_table_rows: int = 10,
+    max_body_money_repeats: int = 2,
 ) -> dict[str, Any]:
-    """Mechanically lint a Markdown research report for uncited causal claims and bad Claim IDs."""
+    """Mechanically lint a Markdown research report for uncited causal claims, Claim-ID validity, and concision budgets."""
     quotes_by_deal: dict[str, set[str]] = {}
     for d in deals_doc.get("deals") or []:
         qkeys = set((d.get("source_quotes") or {}).keys())
@@ -252,6 +340,199 @@ def lint_markdown_report(
                 violations.append(item)
                 hypothesis_candidates.append(item)
 
+    # 3. Mechanical Concision Budget & Editorial Hygiene checks (enabled by default for research reports)
+    budget_metrics: dict[str, Any] = {}
+    if enforce_budget:
+        body_text, body_offset = _strip_top_draft_banner(markdown_text)
+        total_words = _rendered_word_count(body_text)
+        sections = _split_h2_sections(body_text, body_offset)
+        summary_words = 0
+        methodology_words = 0
+        max_observed_table_rows = 0
+
+        if total_words > max_words:
+            violations.append(
+                {
+                    "line": body_offset + 1,
+                    "kind": "TOTAL_WORD_BUDGET",
+                    "detail": f"Report has {total_words} rendered words (budget <= {max_words}). Cut repetition or move inventory to tracker/appendix.",
+                }
+            )
+
+        body_money_counts: dict[str, list[int]] = {}
+        scattered_disclaimer_lines: list[int] = []
+
+        for sec in sections:
+            title_l = sec["title"].lower()
+            is_exec = "executive summary" in title_l
+            is_method = any(k in title_l for k in ("methodology", "about the dataset", "dataset &", "scope limits"))
+            is_appendix = title_l.startswith("appendix")
+            sec_words = _rendered_word_count(sec["text"])
+
+            if is_exec:
+                summary_words = sec_words
+                if sec_words > max_summary_words:
+                    violations.append(
+                        {
+                            "line": sec["start_line"],
+                            "kind": "EXEC_SUMMARY_WORD_BUDGET",
+                            "detail": f"Executive Summary has {sec_words} words (budget <= {max_summary_words}). State thesis + one sentence per finding.",
+                        }
+                    )
+                if "<!-- HYPOTHESIS_START -->" in sec["text"]:
+                    violations.append(
+                        {
+                            "line": sec["start_line"],
+                            "kind": "EXEC_SUMMARY_CALLOUT",
+                            "detail": "Do not place Hypothesis / Open Question boxes inside Executive Summary; move them to the relevant body section.",
+                        }
+                    )
+
+            if is_method:
+                methodology_words = sec_words
+                if sec_words > max_methodology_words:
+                    violations.append(
+                        {
+                            "line": sec["start_line"],
+                            "kind": "METHODOLOGY_WORD_BUDGET",
+                            "detail": f"Methodology/Scope section has {sec_words} words (budget <= {max_methodology_words}). Summarize briefly and link to docs/verification_harness_explainer.md.",
+                        }
+                    )
+
+            # Table row cap + prose hygiene inside each section (skipping Appendix for internal filenames/links)
+            in_sec_code = False
+            in_table = False
+            table_seen_sep = False
+            table_data_rows = 0
+            table_start_line = 0
+
+            def _flush_table() -> None:
+                nonlocal max_observed_table_rows, in_table, table_seen_sep, table_data_rows
+                if in_table and table_seen_sep:
+                    max_observed_table_rows = max(max_observed_table_rows, table_data_rows)
+                    if table_data_rows > max_table_rows:
+                        violations.append(
+                            {
+                                "line": table_start_line,
+                                "kind": "TABLE_ROW_BUDGET",
+                                "detail": f"Table has {table_data_rows} data rows (budget <= {max_table_rows}). Trim to representative scenarios.",
+                            }
+                        )
+                in_table = False
+                table_seen_sep = False
+                table_data_rows = 0
+
+            for offset_i, sline in enumerate(sec["lines"]):
+                lno = sec["start_line"] + offset_i
+                sstrip = sline.strip()
+                if sstrip.startswith("```"):
+                    _flush_table()
+                    in_sec_code = not in_sec_code
+                    continue
+                if in_sec_code:
+                    continue
+                if sstrip.startswith("|"):
+                    if not in_table:
+                        in_table = True
+                        table_seen_sep = False
+                        table_data_rows = 0
+                        table_start_line = lno
+                    elif re.match(r"^\s*\|?[-:| ]+\|?\s*$", sstrip):
+                        table_seen_sep = True
+                    elif table_seen_sep:
+                        table_data_rows += 1
+                else:
+                    _flush_table()
+
+                if is_appendix:
+                    continue
+
+                # Strip HTML comments and link URLs before hygiene scans
+                clean_line = re.sub(r"<!--.*?-->", " ", sline)
+                clean_line = re.sub(r"\(https?://[^)]+\)", "()", clean_line)
+
+                # Internal schema field leakage (prose + tables outside Appendix)
+                for fm in INTERNAL_FIELD_RE.finditer(clean_line):
+                    violations.append(
+                        {
+                            "line": lno,
+                            "kind": "INTERNAL_FIELD_LEAKAGE",
+                            "detail": f"Internal schema/script identifier '{fm.group(0)}' should be plain English in reader-facing text.",
+                        }
+                    )
+
+                # Harness demo / version labels outside top DRAFT banner & Appendix
+                for hm in HARNESS_DEMO_LABEL_RE.finditer(clean_line):
+                    violations.append(
+                        {
+                            "line": lno,
+                            "kind": "HARNESS_DEMO_LABEL",
+                            "detail": f"Remove harness demo/version label ('{hm.group(0).strip()}') from reader-facing report text.",
+                        }
+                    )
+
+                # Prose-only checks (exclude tables)
+                if not sstrip.startswith("|"):
+                    for pm in FALSE_PRECISION_PROSE_RE.finditer(clean_line):
+                        violations.append(
+                            {
+                                "line": lno,
+                                "kind": "PROSE_FALSE_PRECISION",
+                                "detail": f"Avoid false precision '{pm.group(0)}' in prose; round in prose and keep exact decimals in tables.",
+                            }
+                        )
+
+                    if not is_method:
+                        for _ in SCATTERED_DISCLAIMER_RE.finditer(clean_line):
+                            scattered_disclaimer_lines.append(lno)
+
+                    # Track repeated specific dollar stats across body sections (outside Exec Summary & Tables)
+                    if not is_exec and not sstrip.startswith("## ") and not sstrip.startswith("# "):
+                        for mm in PROSE_MONEY_STAT_RE.finditer(clean_line):
+                            norm_tok = f"${mm.group(1).replace(',', '')}{(mm.group(2) or '').lower()}"
+                            if norm_tok in COMMON_BENCHMARK_MONEY_TOKENS:
+                                continue
+                            # Skip simple round benchmarks (e.g., $100M, $50M, $10B, $0.50)
+                            if re.match(r"^\$(?:[1-9]0+|[1-9]50?)(?:m|b|k)?$", norm_tok):
+                                continue
+                            body_money_counts.setdefault(norm_tok, []).append(lno)
+
+            _flush_table()
+
+        if len(scattered_disclaimer_lines) > 1:
+            violations.append(
+                {
+                    "line": scattered_disclaimer_lines[0],
+                    "kind": "SCATTERED_BUNDLE_DISCLAIMER",
+                    "detail": f"Found {len(scattered_disclaimer_lines)} scattered bundle disclaimers (lines {scattered_disclaimer_lines}); group them into one Scope & Limits note in Section 1.",
+                }
+            )
+
+        for tok, hit_lines in sorted(body_money_counts.items()):
+            # Coarse 1-decimal $X.YB values (e.g., $1.1B) can collide across unrelated deals; allow up to 3.
+            # Specific $M figures ($989M, $292M), sub-dollar rates ($0.0041), and 2+ dec $B figures stay capped at max_body_money_repeats (2).
+            is_coarse_billion = bool(re.match(r"^\$\d+\.\db$", tok))
+            limit = max(max_body_money_repeats + 1, 3) if is_coarse_billion else max_body_money_repeats
+            if len(hit_lines) > limit:
+                violations.append(
+                    {
+                        "line": hit_lines[0],
+                        "kind": "PROSE_NUMBER_REPETITION",
+                        "detail": f"Specific dollar figure '{tok}' repeated {len(hit_lines)} times in body prose (budget <= {limit}, lines {hit_lines}); state each fact once.",
+                    }
+                )
+
+        budget_metrics = {
+            "total_words": total_words,
+            "max_words": max_words,
+            "summary_words": summary_words,
+            "max_summary_words": max_summary_words,
+            "methodology_words": methodology_words,
+            "max_methodology_words": max_methodology_words,
+            "max_table_rows_observed": max_observed_table_rows,
+            "max_table_rows": max_table_rows,
+        }
+
     return {
         "passed": len(violations) == 0 and len(dangling_claims) == 0,
         "valid_claim_ids": valid_claim_count,
@@ -260,6 +541,7 @@ def lint_markdown_report(
         "causal_in_hypothesis_block": causal_in_hypothesis_block,
         "uncited_causal_count": len(hypothesis_candidates),
         "dangling_claim_count": len(dangling_claims),
+        "budget_metrics": budget_metrics,
         "violations": violations,
         "dangling_claims": dangling_claims,
         "hypothesis_candidates": hypothesis_candidates,
@@ -267,28 +549,51 @@ def lint_markdown_report(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Lint a Markdown report for uncited causal claims and Claim-ID validity.")
+    parser = argparse.ArgumentParser(description="Lint a Markdown report for uncited causal claims, Claim-ID validity, and concision budgets.")
     parser.add_argument("--report", type=Path, required=True, help="Path to Markdown report")
     parser.add_argument("--deals", type=Path, default=DATA_DIR / "credit_deals.json", help="Path to credit_deals.json")
     parser.add_argument("--published", action="store_true", help="Allow author byline / omit DRAFT requirement (post-Stage-4)")
+    parser.add_argument("--no-budget", action="store_true", help="Disable concision budget checks (for non-report explainers/docs)")
+    parser.add_argument("--max-words", type=int, default=2500, help="Max total rendered words (default: 2500)")
+    parser.add_argument("--max-summary-words", type=int, default=250, help="Max Executive Summary words (default: 250)")
+    parser.add_argument("--max-methodology-words", type=int, default=200, help="Max Methodology/Scope words (default: 200)")
+    parser.add_argument("--max-table-rows", type=int, default=10, help="Max data rows per Markdown table (default: 10)")
     parser.add_argument("--extract-hypotheses", action="store_true", help="Emit uncited causal sentences as a Hypothesis block")
     parser.add_argument("--out", type=Path, default=None, help="Optional JSON lint report output path")
     args = parser.parse_args(argv)
 
     md_text = args.report.read_text(encoding="utf-8")
     deals_doc = json.loads(args.deals.read_text(encoding="utf-8"))
-    res = lint_markdown_report(md_text, deals_doc, published=args.published)
+    res = lint_markdown_report(
+        md_text,
+        deals_doc,
+        published=args.published,
+        enforce_budget=not args.no_budget,
+        max_words=args.max_words,
+        max_summary_words=args.max_summary_words,
+        max_methodology_words=args.max_methodology_words,
+        max_table_rows=args.max_table_rows,
+    )
 
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
 
+    bm = res.get("budget_metrics") or {}
+    bm_str = (
+        f" | words={bm['total_words']}/{bm['max_words']} "
+        f"(summary={bm['summary_words']}/{bm['max_summary_words']}, "
+        f"method={bm['methodology_words']}/{bm['max_methodology_words']}, "
+        f"max_tbl={bm['max_table_rows_observed']}/{bm['max_table_rows']})"
+        if bm
+        else ""
+    )
     print(
         f"Report Lint: {'PASS' if res['passed'] else 'FAIL'} | "
         f"valid_claim_ids={res['valid_claim_ids']} | "
         f"causal_checked={res['causal_sentences_checked']} "
         f"(cited={res['causal_with_claim_id']}, fenced_hypothesis={res['causal_in_hypothesis_block']}, "
-        f"uncited_FAIL={res['uncited_causal_count']}) | dangling_claims={res['dangling_claim_count']}"
+        f"uncited_FAIL={res['uncited_causal_count']}) | dangling_claims={res['dangling_claim_count']}{bm_str}"
     )
     for d in res["dangling_claims"]:
         print(f"  [DANGLING CLAIM] L{d['line']}: {d['claim_id']} -> {d['reason']}")
