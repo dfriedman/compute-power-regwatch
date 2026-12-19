@@ -193,7 +193,7 @@
       "docketId": "ercot-llwg-pgrr145-batch-zero",
       "title": "Hut 8 confirms Beacon Point\u2019s base load designation under ERCOT\u2019s Batch Zero process - Crypto Briefing",
       "publishedDate": "2026-12-17",
-      "updatedAt": "2026-12-18",
+      "updatedAt": "2026-12-19",
       "firstSeen": "2026-12-17T17:38:43Z",
       "ingestedAt": "2026-12-17T17:38:43Z",
       "status": "active",
@@ -239,6 +239,11 @@
           "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPNVlHZXg5cHJDckN5dVpndTEyeVlTbUdKNnh5M004MFpWbnAwaTU3YTVRNWEwVEM4TTFhSzVFM3ItdjNGbkpmbEVoQVJlZUJNWjVPaVVrVzYyVlJxdGNVMFpCVm5TbWxHbHRYanF5b25mb3EwOTNWTVRFVnNQeXR0TzlCZVdKUDdVdmtvV0RfRlZSdkRjQW03eDlic1lJXzV4WEdUbkNn?oc=5",
           "label": "News (secondary)",
           "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNa3hPeE5hMXczelg0QU54NlJpQ0dzRnhQZVluOENRTkRtY1JMZEExa2ZRZ1A4VF9OLXBUaF9peE9RaWl1dndoSFI3ZTJjVDJ2SEszWUhCaUpJSWMyMzZiRTlVU0lRRTdNTTUxTlRaMjhfUThuM1I4TmRnUWdwck9DZ0hPSjRiS0JUajhlVGRIWQ?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
@@ -257,7 +262,7 @@
       "docketId": "ferc-el25-49-pjm-colocation",
       "title": "FERC Approves PJM Plan for Powering Co-Located Data Centers (1) - Bloomberg Law News",
       "publishedDate": "2026-12-17",
-      "updatedAt": "2026-12-18",
+      "updatedAt": "2026-12-19",
       "firstSeen": "2026-12-18T17:23:26Z",
       "ingestedAt": "2026-12-18T17:23:26Z",
       "status": "active",
@@ -281,6 +286,11 @@
       "sources": [
         {
           "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQLUpQSjdza0QyUG02OXptS3AwRlRJOVJBRTNBc3diS3FTR1VCS3JKWndIbk9TTEN0Um9sRnNad01aSmgwS0duTWdBcUIxUS1KcFZfTkpBTWtFckUzLVd4eGNhOGN6VDFkaEExVFRYY3JqQmMwakJZa09ZWk9LX2xsOWZUR09YcTVBU3FPTHdPaGFIUFZCWE5ZNl9iSU5PcjdTX0V3SzdSdjFUbEw3VThnMVpn?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNeG1Pd2F0UEc3Q1FpUl9WR29tcEVMV0dHdUZSNkRPYkN1MFhzZDFwQU5qVWpyVm5jNHcyS0FxYURCVFRJUHpiZHFQWXk1OVd0bkctZDMzYWxTVnVscFlpdk1FWFY3V3VucWp3LVc3amZ1a0IxY1VSUnZ2QTZSTmVLTm1WZk9wc19NWVdIeGtHczc4RHFTOUUyMGhKTFRyNEVwOVY0TFlnWmNqT3RaQTRJUUJ1QU5pSHdhUzZMODNoQXVYSnJ6cE5rWVR5ZF9WZGgz?oc=5",
           "label": "News (secondary)",
           "documentId": ""
         }
@@ -525,6 +535,21 @@
         },
         {
           "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOMDVsMmdEYmQ0TU5CYkM3ZkR0UnVlQzM4V3lmdE9RRUN6WkdwNFRYa09SeFlfWndtM3hJU1RnQmx2N3V1dWVENmJ5R1dDb0kzMFpRR0ttSVh2WlJZcFJLcHRRaVVnSkJ5RWhEVmc3NGlVNEVXOEJWeE1EdHc2TDY2RXY3NHoyeUNMTFpJUVExc0ZOUm9haU5NdFhCU0FMX2w4?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPWWVRb0RRRGRURUNxSW5ZZU1jNXNEZzhmYV8xTHBmRHJpR3lycTctZmt2R0puSDl5WThRMzNPdHBoLTI4eWNWUnZHN1l1OS16Vzl1bXhpOU5kRUJtcDgtNlZPbzdOcVN0bG1QTWhPbENqT0VLRFJBUGJkSlRSRTJHQ2VaT0o5bFI0Y1B4UVMta1VBVmVOSUZNVmJiZkZzQ0lUQTRhdXZ0MnpHRjAzczNIU1BmMA?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTFBJTnY1VkRGTlJWUGx5a0xHc1VWOHJJWWJXdmRxRzY2c1RyaU9KZE1qLVVoNHN5UkVDcTVnVmdPeThvd1pNcHp1ME9WREJKMEdiNGRFSWVoLV9JamtraWdmQTQwVHpoSmxreEZoalNRamtxeVpadU1tT3dTc1Q?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOWmFicC01eDJBeXhwbW92Nk1JMm11OHl6QUhNWGZ3eGhQNWloOThtYkdRX0hpZjZ5UFZlYmtUZ19veUVMWVcyTjBuaGxabnMxNW9tVjFpNjFFTVlnb3laY2pURjl2Q3gzOVBXQUthUk95ZjlVcVJhWnpZdTNkQ1NEcmFmd1gwVkw1aUZ2QXR2RFA?oc=5",
           "label": "News (secondary)",
           "documentId": ""
         }
@@ -1223,7 +1248,7 @@
       "docketId": "ca-hq-regie-tarif-cd-data-centres",
       "title": "Higher Hydro-Qu\u00e9bec rates would \u2018destroy\u2019 data centre sector, tribunal told - BNN Bloomberg",
       "publishedDate": "2026-12-07",
-      "updatedAt": "2026-12-14",
+      "updatedAt": "2026-12-19",
       "firstSeen": "2026-12-14T02:59:35Z",
       "ingestedAt": "2026-12-14T02:59:35Z",
       "status": "active",
@@ -1247,6 +1272,16 @@
       "sources": [
         {
           "url": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxQX2l5RVVxc1RIQXFTeHlsc08zR041TnFpLWNDbGVMMEVPdm5hQ2I0Y1NCc3dQYmtnQmF0N01lV1NmemxyTDJhZWlvOGMzZG5HcHNXTjduRUtZWFV1Z2l0blp5MW5OUEVUQ3pUYUcxM05IVm85c2djcF9uUnRxZjYwODE3RFhzbUltZDlRUFIxb1BKYVhUdzVBSG5UYXN3ay1TUW5ibWhEOU1PdzgtNlFZT3ZwdnpucjVEVm52UTYzVVZKYjZrLXROUk5WZElrcGVRRzFCcnZLajNSank3ZlFIYnp6bGdEM3hkemc?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxQTERGVGtBeF9wM0M3VnFyVFF2R0JNR1BLQllFNUVNS25wSWNJUzRiVEZ0YVBBcEVLamR5b0h1V1NKa1luRm1zYlh2WHZvWkRuZDNEVkh0c0g2b00yOXdCQWcyVGFSRVRsUXZlcGtpNzBRQV90bHJsTFF5SFZIUlhmandlMjRTaS0xZjd5ZmN4N0hzaWw1UFFtamo2SG1oaC1GbG5obUxueVJVRHpuMjZkWnNLR0J3T1NkZGFzZ0JyMWxWY2lnOFY1OE91NHptcDA1bXJuOU1ZOE1EeUdzd1BEV3l2WUdEOWE0cUFUZzBkSk9WcXM1dVF6MzFMVQ?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNcmt1Ny1aV3JuY1IzSlBlWmt0RFZxT24wQ3RkMWVtamN4T3JtbHR0RVdSZWx2TmtJMVJmWFd5VmV0c0E2OUZpYVlvcUJsYk1sTFEyNFJfQkMzcjN2aVp5ZjJ4M3ZWdXA0YkZDRl9uS3c3QVJHX3JaQkxNdVI3YnlwczZzQVUtVEwtcmJDMTJPbk5LZk0tOUwyZnBVbnlMOGRYZDBXV3RadVdUSU1zbk5BcGNJelg5Z1p2VG5Lb3lMOA?oc=5",
           "label": "News (secondary)",
           "documentId": ""
         }
@@ -5189,7 +5224,15 @@
         "byog",
         "dispatchable",
         "cross-market"
-      ]
+      ],
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOTUxGcU51X3pCaUhhWEFxQjB2ZjYySHpsMk9FeWhZU2k2bE1RVF9TR1lESXZ5RVVzbW5ySlFLQi1wNHdjQUt3T2hSbEtFVS1xWDlMWkRFT0hfQ2FIdzMtQWwzLVFRSG9PWUFncUVacWtXY0c5Y2s4eEpYOV9GSUtod0xXVjhMSEhBYTZCbVFhcmwzMHZzUUlBcjVWSjBNaGpOaVZFcXJyMA?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "updatedAt": "2026-12-19"
     },
     {
       "id": "evt-2025-12-12-acm-prioritization-framework-2025",

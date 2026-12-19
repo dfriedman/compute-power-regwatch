@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>EU regulatory filings covering European Commission data-centre rating &amp; minimum performance standards, Ireland CRU LEU policy, Netherlands ACM congestion/ATR rules, Germany EnEfG &amp; BNetzA, and ESMA commodity derivatives.</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 19 Dec 2026 01:03:02 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 16:33:09 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/eu.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[BNetzA] BNetzA Confirms German Electricity Network Development Plan 2025-2037/2045 (2,850 km New Lines; 41 AC Measures Cut)</title>
@@ -181,6 +181,7 @@ Why It Matters: Rewrites grid access in Europe's most constrained hyperscale hub
 
 Status: Automated summary
 Source (CRU Decision Page (CRU2025236)): https://www.cru.ie/publications/28906/
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMipwFBVV95cUxOTUxGcU51X3pCaUhhWEFxQjB2ZjYySHpsMk9FeWhZU2k2bE1RVF9TR1lESXZ5RVVzbW5ySlFLQi1wNHdjQUt3T2hSbEtFVS1xWDlMWkRFT0hfQ2FIdzMtQWwzLVFRSG9PWUFncUVacWtXY0c5Y2s4eEpYOV9GSUtod0xXVjhMSEhBYTZCbVFhcmwzMHZzUUlBcjVWSjBNaGpOaVZFcXJyMA?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

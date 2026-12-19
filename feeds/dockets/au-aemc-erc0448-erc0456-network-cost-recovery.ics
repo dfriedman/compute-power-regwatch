@@ -5,7 +5,7 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:RegWatch — ERC0448 / ERC0456
 BEGIN:VEVENT
 UID:dl-2026-11-05-aemc-erc0448-submissions@compute-power-regwatch
-DTSTAMP:20261219T010302Z
+DTSTAMP:20261219T163309Z
 DTSTART;VALUE=DATE:20261105
 DTEND;VALUE=DATE:20261106
 SUMMARY:[AEMC] AEMC consultation submissions closed on NEM Network Augmenta
@@ -20,7 +20,7 @@ URL:https://www.aemc.gov.au/rule-changes/cost-recovery-network-augmentation
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-04-01-aemc-erc0448-draft-determination@compute-power-regwatch
-DTSTAMP:20261219T010302Z
+DTSTAMP:20261219T163309Z
 DTSTART;VALUE=DATE:20270401
 DTEND;VALUE=DATE:20270402
 SUMMARY:[AEMC] AEMC draft determination due on NEM Network Augmentation Cos
