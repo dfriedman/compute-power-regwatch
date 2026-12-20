@@ -6,6 +6,7 @@ import {
   computeHedgeSensitivityCurve,
   computeJurisdictionStressTest,
   computeNeocloudHedgeSimulation,
+  computeRevolverCarryComparison,
 } from "../js/calculator.js";
 
 test("Dominion Virginia PUR-2025-00058 collateral & MAC downgrade shock", () => {
@@ -167,4 +168,21 @@ test("Milestone 5: Neocloud DSCR & NYMEX 730 GPU-hr Futures Hedge Simulator", ()
   assert.equal(curve.ratios.length, 6);
   assert.ok(curve.spotCrashDscr[5] > curve.spotCrashDscr[0], "Higher hedge ratio lifts Spot Crash DSCR");
   assert.ok(curve.curtailmentRallyDscr[5] < curve.curtailmentRallyDscr[0], "Higher hedge ratio lowers Curtailment Rally DSCR");
+});
+
+test("Report 04 Bank Revolver L/C Fee-Drag Benchmark Comparison", () => {
+  const dom = computeJurisdictionStressTest({
+    jurisdiction: "va_dominion",
+    mw: 100,
+    powerFactor: 1.0,
+    creditProfile: "non_ig",
+    locFeeBpsNonIg: 175,
+  });
+  const cmp = computeRevolverCarryComparison(dom);
+  // IG REIT: 77.5 bps on $45M = $348,750/yr; HPC Dev 175 bps on $150M = $2,625,000/yr; 225 bps = $3,375,000/yr
+  assert.equal(cmp.igReitAnnualUsd, 348_750);
+  assert.equal(cmp.dev175AnnualUsd, 2_625_000);
+  assert.equal(cmp.dev225AnnualUsd, 3_375_000);
+  assert.equal(cmp.rows.length, 5);
+  assert.ok(cmp.dev225AnnualUsd > cmp.igReitAnnualUsd);
 });

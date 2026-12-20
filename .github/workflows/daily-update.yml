@@ -14,6 +14,11 @@ on:
         required: false
         type: boolean
         default: false
+      build_digest:
+        description: "Force-build weekly Filing-to-Credit cross-reference digest"
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: regwatch-daily
@@ -74,10 +79,12 @@ jobs:
             python scripts/run_pipeline.py --since-days "$INPUT_SINCE_DAYS" --summary-file /tmp/regwatch-summary.md --alert-file /tmp/regwatch-alert.json
           fi
 
-      - name: Build Substack digest draft (Mondays only)
+      - name: Build weekly Filing-to-Credit Cross-Reference Digest (Mondays or on-demand)
         if: ${{ inputs.dry_run != true }}
+        env:
+          INPUT_BUILD_DIGEST: ${{ inputs.build_digest || false }}
         run: |
-          if [ "$(date -u +%u)" = "1" ]; then
+          if [ "$(date -u +%u)" = "1" ] || [ "$INPUT_BUILD_DIGEST" = "true" ]; then
             python scripts/build_digest.py
           fi
 
@@ -107,7 +114,7 @@ jobs:
 
           if [ "$PUBLISH_MODE" = "auto_commit" ]; then
             git add -A -- data feeds digests index.html sitemap.xml
-            if ! git diff --cached --quiet -- data/dockets.json data/events.json data/deadlines.json data/matrix.json digests/; then
+            if ! git diff --cached --quiet -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/weekly_digest.json digests/; then
               python scripts/build_feeds.py
               python scripts/validate.py --strict
               git add -A -- data feeds digests index.html sitemap.xml
@@ -123,11 +130,11 @@ jobs:
             git push origin HEAD:main
           else
             # 1. Stage ONLY content files on auto/regwatch-pending (state.json + status.json live exclusively on main -> zero merge conflicts)
-            git add -A -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/meta.json data/changelog.json data/rejected.json feeds digests index.html sitemap.xml
-            if ! git diff --cached --quiet -- data/dockets.json data/events.json data/deadlines.json data/matrix.json digests/; then
+            git add -A -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/weekly_digest.json data/meta.json data/changelog.json data/rejected.json feeds digests index.html sitemap.xml
+            if ! git diff --cached --quiet -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/weekly_digest.json digests/; then
               python scripts/build_feeds.py
               python scripts/validate.py --strict
-              git add -A -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/meta.json data/changelog.json data/rejected.json feeds digests index.html sitemap.xml
+              git add -A -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/weekly_digest.json data/meta.json data/changelog.json data/rejected.json feeds digests index.html sitemap.xml
               git commit -m "chore(data): pending regulatory update ($(date -u +%Y-%m-%d))"
               git push origin auto/regwatch-pending
 
@@ -158,6 +165,29 @@ jobs:
               git -c rebase.autoStash=true pull --rebase origin main
               git push origin main
             fi
+          fi
+
+      - name: Deliver Monday Filing-to-Credit Digest via GitHub Issue
+        if: ${{ inputs.dry_run != true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_BUILD_DIGEST: ${{ inputs.build_digest || false }}
+        run: |
+          if [ "$(date -u +%u)" != "1" ] && [ "$INPUT_BUILD_DIGEST" != "true" ]; then
+            exit 0
+          fi
+          ISO_WEEK=$(date -u +%G-W%V)
+          DIGEST_FILE="digests/${ISO_WEEK}.md"
+          if [ ! -f "$DIGEST_FILE" ]; then
+            exit 0
+          fi
+          gh label create weekly-digest --color 0F766E --description "Weekly RegWatch Filing-to-Credit Cross-Reference Digest" --force
+          TITLE="Weekly Filing-to-Credit Digest (${ISO_WEEK})"
+          EXISTING=$(gh issue list --label weekly-digest --search "\"${TITLE}\" in:title" --state all --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh issue edit "$EXISTING" --body-file "$DIGEST_FILE"
+          else
+            gh issue create --title "$TITLE" --label weekly-digest --body-file "$DIGEST_FILE"
           fi
 
       - name: Alert on collector degradation or LLM failure

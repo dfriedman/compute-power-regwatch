@@ -7,6 +7,44 @@
  * strictly separated from mandated tariff formulas.
  */
 
+export const REVOLVER_LC_BENCHMARKS = [
+  {
+    id: "ig_reit",
+    label: "IG REIT (77.5 bps)",
+    detail: "EQIX / DLR unsecured revolver initial margin",
+    bps: 77.5,
+    creditProfile: "ig",
+  },
+  {
+    id: "dev_grid_low",
+    label: "HPC Dev Floor (125 bps)",
+    detail: "WULF / CIFR 1st-lien revolver grid low",
+    bps: 125,
+    creditProfile: "non_ig",
+  },
+  {
+    id: "dev_init",
+    label: "HPC Dev Initial (175 bps)",
+    detail: "CORZ / WULF / CIFR 1st-lien initial spread",
+    bps: 175,
+    creditProfile: "non_ig",
+  },
+  {
+    id: "dev_high",
+    label: "HPC Dev High (225 bps)",
+    detail: "APLD secured revolver margin",
+    bps: 225,
+    creditProfile: "non_ig",
+  },
+  {
+    id: "stress_300",
+    label: "Stress Default (300 bps)",
+    detail: "High-stress / bespoke non-IG LOC carry",
+    bps: 300,
+    creditProfile: "non_ig",
+  },
+];
+
 export const GPU_PROFILES = {
   h100: {
     id: "h100",
@@ -646,6 +684,35 @@ export function computeNeocloudHedgeSimulation(rawInputs = {}) {
     hedgedDscr,
     macShockUsd,
     peakLiquidityRequiredUsd,
+  };
+}
+
+/**
+ * Evaluates annual L/C credit-support fee drag across Report 04's verified SEC EDGAR bank revolver spreads.
+ */
+export function computeRevolverCarryComparison(stressResult) {
+  const collateralUsd = Number(stressResult && stressResult.collateralUsd) || 0;
+  const igCollateralUsd = Number(stressResult && stressResult.collateralIgUsd) || collateralUsd;
+  const nonIgCollateralUsd = Number(stressResult && stressResult.collateralNonIgUsd) || collateralUsd;
+  const igReitAnnualUsd = Math.round((igCollateralUsd * 77.5) / 100) / 100;
+  const rows = REVOLVER_LC_BENCHMARKS.map((bm) => {
+    const baseCol = bm.creditProfile === "ig" ? igCollateralUsd : nonIgCollateralUsd;
+    const annualFeeUsd = Math.round((baseCol * bm.bps) / 100) / 100;
+    return {
+      ...bm,
+      collateralUsd: baseCol,
+      annualFeeUsd,
+      deltaVsIgReitUsd: Math.round((annualFeeUsd - igReitAnnualUsd) * 100) / 100,
+    };
+  });
+  return {
+    activeCollateralUsd: collateralUsd,
+    activeBps: Number(stressResult && stressResult.locBps) || 0,
+    activeAnnualFeeUsd: Number(stressResult && stressResult.annualCarryUsd) || 0,
+    igReitAnnualUsd,
+    dev175AnnualUsd: Math.round((nonIgCollateralUsd * 175) / 100) / 100,
+    dev225AnnualUsd: Math.round((nonIgCollateralUsd * 225) / 100) / 100,
+    rows,
   };
 }
 

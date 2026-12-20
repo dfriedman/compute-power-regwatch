@@ -1,11 +1,20 @@
-"""Generate a Monday-morning Substack weekly roundup draft for Buy the Rumor; Sell the News.
-Primary filings & agency actions appear first (grouped by Compute Derivatives and Power Markets),
-followed by a short 'In the News' secondary-coverage section and the next 14 days of catalysts."""
+"""Generate a Monday-morning Substack weekly roundup & Filing-to-Credit Cross-Reference Digest.
+
+Outputs:
+1. digests/YYYY-WNN.md — Human-ready weekly brief with:
+   - Candidate Research & Substack Leads (top ranked cross-references)
+   - Filing -> Credit Cross-Reference Radar (regulatory events/deadlines mapped to exposed SEC deals & issuers)
+   - Recent SEC Credit Tape Filings & Comp-Table Refresh Triggers (post-period filings on tracked issuers)
+   - Primary Filings & Agency Actions (Compute Derivatives + Power Markets)
+   - In the News (secondary coverage) & Next 14 Days Catalysts
+2. data/weekly_digest.json — Machine-readable JSON twin for Open Data, pandas, and automated alerts.
+"""
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import urllib.parse
 from datetime import datetime, timedelta, timezone
@@ -21,6 +30,79 @@ from scripts.schema_loader import is_primary_domain, load_schema
 DATA_DIR = ROOT_DIR / "data"
 DIGESTS_DIR = ROOT_DIR / "digests"
 SITE_URL = "https://dfriedman.github.io/compute-power-regwatch/"
+
+REGIME_PATTERNS: list[tuple[str, str, re.Pattern[str]]] = [
+    (
+        "ERCOT",
+        "Texas / ERCOT",
+        re.compile(r"\b(ercot|puct|texas|sb\s*6|25\.194|25\.193|dickens|pecos|barber\s+lake|helios|black\s+pearl|stingray|batch\s+zero)\b", re.I),
+    ),
+    (
+        "PJM_VA",
+        "PJM / Virginia (Dominion)",
+        re.compile(r"\b(dominion|va\s*scc|pur-2025-00058|gs-5|northern\s+virginia|virginia|pjm|bra|er27-)\b", re.I),
+    ),
+    (
+        "PJM_OH",
+        "PJM / Ohio (AEP)",
+        re.compile(r"\b(aep\s+ohio|puco|schedule\s+dct|24-0508|26-1227|ohio)\b", re.I),
+    ),
+    (
+        "MISO_LA",
+        "MISO / Louisiana",
+        re.compile(r"\b(miso|lpsc|louisiana|entergy|river\s+bend|delta\s+forge|boyce|ellendale|richland)\b", re.I),
+    ),
+    (
+        "SPP",
+        "SPP",
+        re.compile(r"\b(spp|southwest\s+power\s+pool)\b", re.I),
+    ),
+    (
+        "COMPUTE_DERIV",
+        "Compute Derivatives (CFTC / Exchanges)",
+        re.compile(r"\b(cftc|nymex|silicon\s+data|ice\b|nodal|compute\s+desk|gpu\s+rental|gpu\s+futures|compute\s+derivatives|40\.3|polymarket)\b", re.I),
+    ),
+    (
+        "EXPORT_CTRL",
+        "Semiconductor Export Controls (BIS)",
+        re.compile(r"\b(bis\b|export\s+control|ic\s+designer|diffusion|semiconductor\s+technologies|entity\s+list)\b", re.I),
+    ),
+    (
+        "EU_DE",
+        "EU / Germany (EnEfG / Euro Notes)",
+        re.compile(r"\b(enefg|germany|euro\s+notes|euribor|european\s+union|bnetza|esma|ireland|cru\b)\b", re.I),
+    ),
+    (
+        "OR_PNW",
+        "Oregon / Pacific NW (OPUC / BPA)",
+        re.compile(r"\b(opuc|oregon|pge\s+schedule\s+96|hb\s*3546|bpa|bonneville)\b", re.I),
+    ),
+    (
+        "WI",
+        "Wisconsin (PSCW / We Energies)",
+        re.compile(r"\b(pscw|wisconsin|we\s+energies|6630-te-113|vlc\s+tariff)\b", re.I),
+    ),
+]
+
+REGIME_LABELS = {code: label for code, label, _ in REGIME_PATTERNS}
+
+ISSUER_GRID_TO_REGIMES: dict[str, set[str]] = {
+    "ERCOT": {"ERCOT"},
+    "TX": {"ERCOT"},
+    "PJM": {"PJM_VA", "PJM_OH"},
+    "VA": {"PJM_VA"},
+    "OH": {"PJM_OH"},
+    "MISO": {"MISO_LA"},
+    "LA": {"MISO_LA"},
+    "SPP": {"SPP"},
+    "EU": {"EU_DE"},
+}
+
+
+def _load_json_optional(path: Path, default: Any) -> Any:
+    if not path.exists():
+        return default
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def _event_links_md(ev: dict[str, Any]) -> str:
@@ -38,12 +120,269 @@ def _event_links_md(ev: dict[str, Any]) -> str:
     return " · ".join(parts)
 
 
+def _extract_regime_tags(text: str) -> set[str]:
+    tags: set[str] = set()
+    for code, _label, rx in REGIME_PATTERNS:
+        if rx.search(text):
+            tags.add(code)
+    return tags
+
+
+def _deal_regime_tags(deal: dict[str, Any]) -> set[str]:
+    parts = [
+        str(deal.get("grid_region") or ""),
+        " ".join(deal.get("site_locations") or []),
+        str(deal.get("relatedDocketId") or ""),
+        str(deal.get("stressJurisdiction") or ""),
+        str(deal.get("collateralType") or ""),
+        str(deal.get("collateralSummary") or ""),
+        str(deal.get("summary") or ""),
+    ]
+    tags = _extract_regime_tags(" ".join(parts))
+    if deal.get("collateralType") == "GPU Hardware" or deal.get("issuerCategory") == "Neocloud":
+        tags.add("COMPUTE_DERIV")
+        tags.add("EXPORT_CTRL")
+    if str(deal.get("currency") or "").upper() == "EUR":
+        tags.add("EU_DE")
+    return tags
+
+
+def _issuer_regime_tags(issuer_rec: dict[str, Any]) -> set[str]:
+    tags: set[str] = set()
+    for g in issuer_rec.get("gridRegions") or []:
+        tags.update(ISSUER_GRID_TO_REGIMES.get(str(g).upper(), set()))
+    return tags
+
+
+def _fmt_usd_m(amount_m: float) -> str:
+    if amount_m >= 1000:
+        return f"${amount_m / 1000:.2f}B"
+    return f"${amount_m:,.1f}M"
+
+
+def build_cross_reference_analysis(
+    primary_events: list[dict[str, Any]],
+    upcoming_deadlines: list[dict[str, Any]],
+    credit_deals: list[dict[str, Any]],
+    comp_issuers: list[dict[str, Any]],
+    since_iso: str,
+    today_iso: str,
+    horizon_iso: str,
+) -> dict[str, Any]:
+    """Deterministically cross-reference regulatory filings & deadlines against SEC credit deals and issuer comps."""
+    deal_tags_by_id: dict[str, set[str]] = {
+        str(d.get("id") or idx): _deal_regime_tags(d) for idx, d in enumerate(credit_deals)
+    }
+    issuer_tags_by_ticker: dict[str, set[str]] = {
+        str(iss.get("ticker") or ""): _issuer_regime_tags(iss) for iss in comp_issuers if iss.get("ticker")
+    }
+
+    # 1. Regulatory filings & imminent catalysts -> exposed credit deals & comp issuers
+    cross_refs: list[dict[str, Any]] = []
+    seen_keys: set[str] = set()
+
+    candidates: list[tuple[str, dict[str, Any]]] = [("event", ev) for ev in primary_events]
+    for dl in upcoming_deadlines:
+        if (dl.get("date") or "") <= horizon_iso:
+            candidates.append(("deadline", dl))
+
+    for kind, rec in candidates:
+        # SEC filings are covered directly in the SEC Credit Tape & Comp-Table Radar
+        if rec.get("agency") == "SEC":
+            continue
+        rec_dockets = set()
+        if rec.get("docketId"):
+            rec_dockets.add(str(rec["docketId"]))
+        for sdid in rec.get("secondaryDocketIds") or []:
+            if sdid:
+                rec_dockets.add(str(sdid))
+
+        text_blob = " ".join(
+            [
+                str(rec.get("agency") or ""),
+                str(rec.get("jurisdiction") or ""),
+                str(rec.get("docketId") or ""),
+                str(rec.get("title") or ""),
+                str(rec.get("summary") or ""),
+                str(rec.get("whyItMatters") or ""),
+                str(rec.get("notes") or ""),
+            ]
+        )
+        rec_tags = _extract_regime_tags(text_blob)
+        if rec.get("sector") == "compute" and not rec_tags:
+            rec_tags.add("COMPUTE_DERIV")
+
+        direct_deals: list[dict[str, Any]] = []
+        regime_deals: list[dict[str, Any]] = []
+        for idx, d in enumerate(credit_deals):
+            did = str(d.get("id") or idx)
+            rel_docket = str(d.get("relatedDocketId") or "")
+            if rel_docket and rel_docket in rec_dockets:
+                direct_deals.append(d)
+            elif rec_tags and (rec_tags & deal_tags_by_id.get(did, set())):
+                regime_deals.append(d)
+
+        matched_deals = direct_deals + [d for d in regime_deals if d not in direct_deals]
+        matched_comp_tickers = sorted(
+            t for t, t_tags in issuer_tags_by_ticker.items() if rec_tags and (rec_tags & t_tags)
+        )
+
+        if not matched_deals and not matched_comp_tickers:
+            continue
+
+        dedup_key = f"{kind}:{rec.get('docketId') or rec.get('id')}"
+        if dedup_key in seen_keys:
+            continue
+        seen_keys.add(dedup_key)
+
+        exposed_usd_m = round(sum(float(d.get("amountUsdM") or 0) for d in matched_deals), 2)
+        deal_tickers = sorted({str(d.get("ticker") or "") for d in matched_deals if d.get("ticker")})
+        all_tickers = sorted(set(deal_tickers) | set(matched_comp_tickers))
+
+        score = 0
+        if direct_deals:
+            score += 40
+        if kind == "deadline":
+            score += 30
+        if rec.get("impact") == "high":
+            score += 20
+        if rec.get("crossMarket"):
+            score += 15
+        score += min(30, int(exposed_usd_m / 1000.0 * 2))
+
+        date_str = rec.get("date") if kind == "deadline" else rec.get("publishedDate")
+        regime_names = [REGIME_LABELS[t] for t in sorted(rec_tags) if t in REGIME_LABELS]
+
+        cross_refs.append(
+            {
+                "kind": kind,
+                "id": rec.get("id"),
+                "docketId": rec.get("docketId"),
+                "date": date_str,
+                "agency": rec.get("agency"),
+                "title": rec.get("title"),
+                "sourceUrl": rec.get("sourceUrl"),
+                "regimes": sorted(rec_tags),
+                "regimeLabels": regime_names,
+                "directDocketMatch": bool(direct_deals),
+                "matchedDealCount": len(matched_deals),
+                "exposedCreditUsdM": exposed_usd_m,
+                "exposedTickers": all_tickers,
+                "matchedDealIds": [d.get("id") for d in matched_deals[:8]],
+                "compIssuersExposed": matched_comp_tickers,
+                "score": score,
+                "whyItMatters": rec.get("whyItMatters") or rec.get("notes") or rec.get("summary") or "",
+            }
+        )
+
+    cross_refs.sort(key=lambda x: (x["score"], x["exposedCreditUsdM"], str(x.get("date") or "")), reverse=True)
+
+    # 2. Recent SEC Credit Tape deals (within lookback_days)
+    recent_deals = sorted(
+        [d for d in credit_deals if (d.get("date") or "") >= since_iso],
+        key=lambda d: (d.get("date") or "", float(d.get("amountUsdM") or 0)),
+        reverse=True,
+    )
+
+    # 3. Comp-Table Refresh Triggers (filings published AFTER the 10-Q baseline incorporated into dc_loans_comps.json)
+    comp_by_ticker = {str(iss.get("ticker")): iss for iss in comp_issuers if iss.get("ticker")}
+    refresh_triggers: list[dict[str, Any]] = []
+    for d in credit_deals:
+        tk = str(d.get("ticker") or "")
+        if tk not in comp_by_ticker:
+            continue
+        iss = comp_by_ticker[tk]
+        baseline_filing_date = str(iss.get("filingDate") or iss.get("periodEnd") or "")
+        period_end = str(iss.get("periodEnd") or "")
+        deal_date = str(d.get("date") or "")
+        if d.get("sourceUrl") and d.get("sourceUrl") == iss.get("sourceUrl"):
+            continue
+        if baseline_filing_date and deal_date > baseline_filing_date:
+            refresh_triggers.append(
+                {
+                    "ticker": tk,
+                    "issuer": iss.get("issuer"),
+                    "compPeriodEnd": period_end,
+                    "compBaselineFilingDate": baseline_filing_date,
+                    "filingDate": deal_date,
+                    "inLookbackWindow": deal_date >= since_iso,
+                    "formType": d.get("formType") or "8-K",
+                    "dealId": d.get("id"),
+                    "instrumentType": d.get("instrumentType"),
+                    "amountUsdM": float(d.get("amountUsdM") or 0),
+                    "couponOrSpread": d.get("couponOrSpread"),
+                    "summary": d.get("summary") or "",
+                    "sourceUrl": d.get("sourceUrl"),
+                }
+            )
+    refresh_triggers.sort(key=lambda x: (x["inLookbackWindow"], x["filingDate"], x["amountUsdM"]), reverse=True)
+
+    # 4. Candidate Research / Substack Leads (top 5 ranked leads blending cross-refs & recent SEC deals)
+    leads: list[dict[str, Any]] = []
+    for cr in cross_refs[:3]:
+        tag_str = ", ".join(cr["regimeLabels"][:2]) or cr["agency"]
+        tick_str = ", ".join(cr["exposedTickers"][:6])
+        if cr["matchedDealCount"] > 0:
+            exposure_phrase = f"intersects {cr['matchedDealCount']} tracked SEC deal(s) ({_fmt_usd_m(cr['exposedCreditUsdM'])})"
+        else:
+            exposure_phrase = f"intersects {len(cr['compIssuersExposed'])} tracked public data-center issuer(s)"
+        leads.append(
+            {
+                "type": "regulatory_credit_bridge",
+                "priorityScore": cr["score"],
+                "headline": f"[{cr['agency']}] {cr['title']}",
+                "date": cr["date"],
+                "angle": f"{tag_str} {cr['kind']} {exposure_phrase}" + (f" [{tick_str}]" if tick_str else "") + ".",
+                "sourceUrl": cr.get("sourceUrl"),
+                "docketId": cr.get("docketId"),
+            }
+        )
+    for d in recent_deals[:2]:
+        amt = float(d.get("amountUsdM") or 0)
+        leads.append(
+            {
+                "type": "new_sec_financing",
+                "priorityScore": 75 + min(20, int(amt / 500.0)),
+                "headline": f"[{d.get('ticker')}] {_fmt_usd_m(amt)} {d.get('instrumentType')} ({d.get('couponOrSpread')})",
+                "date": d.get("date"),
+                "angle": f"New SEC {d.get('formType') or 'filing'} on {d.get('date')}: {d.get('summary') or d.get('collateralSummary') or ''}",
+                "sourceUrl": d.get("sourceUrl"),
+                "docketId": d.get("relatedDocketId"),
+            }
+        )
+    leads.sort(key=lambda x: (x["priorityScore"], str(x.get("date") or "")), reverse=True)
+
+    return {
+        "asOf": today_iso,
+        "candidateLeads": leads[:5],
+        "regulatoryCreditCrossRefs": cross_refs[:8],
+        "recentCreditDeals": [
+            {
+                "id": d.get("id"),
+                "date": d.get("date"),
+                "ticker": d.get("ticker"),
+                "issuer": d.get("issuer"),
+                "instrumentType": d.get("instrumentType"),
+                "amountUsdM": float(d.get("amountUsdM") or 0),
+                "couponOrSpread": d.get("couponOrSpread"),
+                "gridRegion": d.get("grid_region"),
+                "formType": d.get("formType"),
+                "sourceUrl": d.get("sourceUrl"),
+                "summary": d.get("summary") or "",
+            }
+            for d in recent_deals
+        ],
+        "compTableRefreshTriggers": refresh_triggers,
+    }
+
+
 def build_weekly_digest(
     data_dir: Path = DATA_DIR,
     out_dir: Path = DIGESTS_DIR,
     reference_date: datetime | None = None,
     lookback_days: int = 7,
     horizon_days: int = 14,
+    json_out: Path | None = None,
 ) -> Path:
     now = reference_date or datetime.now(timezone.utc)
     iso_year, iso_week, _ = now.isocalendar()
@@ -52,14 +391,11 @@ def build_weekly_digest(
     horizon_iso = (now + timedelta(days=horizon_days)).strftime("%Y-%m-%d")
 
     schema = load_schema(data_dir / "schema.json")
-    events = json.loads((data_dir / "events.json").read_text(encoding="utf-8")).get("events", [])
-    deadlines = json.loads((data_dir / "deadlines.json").read_text(encoding="utf-8")).get("deadlines", [])
-    changelog_path = data_dir / "changelog.json"
-    changelog = (
-        json.loads(changelog_path.read_text(encoding="utf-8")).get("entries", [])
-        if changelog_path.exists()
-        else []
-    )
+    events = _load_json_optional(data_dir / "events.json", {}).get("events", [])
+    deadlines = _load_json_optional(data_dir / "deadlines.json", {}).get("deadlines", [])
+    changelog = _load_json_optional(data_dir / "changelog.json", {}).get("entries", [])
+    credit_deals = _load_json_optional(data_dir / "credit_deals.json", {}).get("deals", [])
+    comp_issuers = _load_json_optional(data_dir / "dc_loans_comps.json", {}).get("issuers", [])
 
     recent_active = sorted(
         [
@@ -105,18 +441,88 @@ def build_weekly_digest(
         and c.get("recordId") != "regwatch-relaunch"
     ]
 
+    xref = build_cross_reference_analysis(
+        primary_events=primary_events,
+        upcoming_deadlines=all_upcoming,
+        credit_deals=credit_deals,
+        comp_issuers=comp_issuers,
+        since_iso=since_iso,
+        today_iso=today_iso,
+        horizon_iso=horizon_iso,
+    )
+
     lines: list[str] = [
-        f"# Compute & Power RegWatch — Weekly Roundup ({iso_year}-W{iso_week:02d})",
+        f"# Compute & Power RegWatch — Weekly Roundup & Credit Radar ({iso_year}-W{iso_week:02d})",
         "",
-        f"*Covering {since_iso} to {today_iso} · Copy-paste into Substack and add your intro below.*",
+        f"*Covering {since_iso} to {today_iso} · Automated Filing-to-Credit Cross-Reference + Substack Roundup Draft.*",
         "",
         "> **[Add your 2–3 sentence take here:** What was the one development this week that actually moved the needle for compute pricing, credit, or grid access?]",
         "",
         "---",
         "",
-        "## Primary Filings & Agency Actions",
-        "",
     ]
+
+    # Section A: Candidate Signals & Research Leads
+    lines.extend(["## Candidate Signals & Research Leads (Top Triage)", ""])
+    if xref["candidateLeads"]:
+        for idx, lead in enumerate(xref["candidateLeads"], 1):
+            surl = lead.get("sourceUrl") or ""
+            src_md = f" ([primary filing]({surl}))" if surl.startswith("https://") else ""
+            lines.append(f"{idx}. **{lead['headline']}** ({lead.get('date') or today_iso}) — {lead['angle']}{src_md}")
+        lines.append("")
+    else:
+        lines.extend(["*No cross-market filing-to-credit triggers detected in the current 7-day window.*", ""])
+
+    # Section B: Filing -> Credit Cross-Reference Radar
+    if xref["regulatoryCreditCrossRefs"]:
+        lines.extend(["## Filing → Credit Cross-Reference Radar", ""])
+        for cr in xref["regulatoryCreditCrossRefs"][:6]:
+            kind_lbl = "Upcoming Catalyst" if cr["kind"] == "deadline" else "Primary Filing"
+            reg_str = ", ".join(cr["regimeLabels"]) or cr["agency"]
+            tickers_str = ", ".join(cr["exposedTickers"])
+            surl = cr.get("sourceUrl") or ""
+            src_part = f" · [source]({surl})" if surl.startswith("https://") else ""
+            deal_part = (
+                f"{cr['matchedDealCount']} tracked SEC deal(s) totaling **{_fmt_usd_m(cr['exposedCreditUsdM'])}**"
+                if cr["matchedDealCount"]
+                else "0 direct tape deals"
+            )
+            lines.append(f"- **[{kind_lbl} · {cr['date']}] [{cr['agency']}] {cr['title']}**")
+            lines.append(f"  Market: {reg_str} · Exposure: {deal_part} · Tickers: `{tickers_str or '—'}`{src_part}")
+            if cr.get("whyItMatters"):
+                lines.append(f"  {cr['whyItMatters']}")
+            lines.append("")
+
+    # Section C: SEC Credit Tape & Comp-Table Drift Radar
+    if xref["recentCreditDeals"] or xref["compTableRefreshTriggers"]:
+        lines.extend(["## SEC Credit Tape & Issuer Comp-Table Radar", ""])
+        if xref["recentCreditDeals"]:
+            lines.append(f"### New SEC Filings in Credit Tape (Last {lookback_days} Days)")
+            lines.append("")
+            for d in xref["recentCreditDeals"]:
+                surl = d.get("sourceUrl") or ""
+                src_md = f" ([{d.get('formType') or 'SEC'}]({surl}))" if surl.startswith("https://") else ""
+                lines.append(
+                    f"- **{d['date']} · {d['ticker']} — {_fmt_usd_m(d['amountUsdM'])} {d['instrumentType']}** "
+                    f"({d['couponOrSpread']}){src_md}"
+                )
+                if d.get("summary"):
+                    lines.append(f"  {d['summary']}")
+            lines.append("")
+        if xref["compTableRefreshTriggers"]:
+            lines.append("### Post-Period Filings on 9-Issuer Comp Table (Refresh Check)")
+            lines.append("")
+            for trig in xref["compTableRefreshTriggers"][:8]:
+                tag = "NEW THIS WEEK · " if trig["inLookbackWindow"] else ""
+                surl = trig.get("sourceUrl") or ""
+                src_md = f" ([{trig['formType']}]({surl}))" if surl.startswith("https://") else ""
+                lines.append(
+                    f"- **{tag}{trig['ticker']} ({trig['filingDate']} > comp period {trig['compPeriodEnd']})**: "
+                    f"{_fmt_usd_m(trig['amountUsdM'])} {trig['instrumentType']} ({trig['couponOrSpread']}){src_md}"
+                )
+            lines.append("")
+
+    lines.extend(["---", "", "## Primary Filings & Agency Actions", ""])
 
     if not primary_events:
         lines.extend(["*No new primary regulator or exchange filings in the past 7 days.*", ""])
@@ -173,20 +579,59 @@ def build_weekly_digest(
         [
             "---",
             "",
-            f"*Explore all tracked dockets, filter to primary filings only, or subscribe to the live deadlines calendar at [Compute & Power RegWatch]({SITE_URL}) ([Calendar .ics]({SITE_URL}feeds/deadlines.ics)). Missing a filing or docket? [Send a tip](mailto:dave@davefriedman.co?subject=RegWatch%20Tip).*",
+            f"*Explore live issuer comps, the SEC credit tape, and primary dockets at [Compute & Power RegWatch]({SITE_URL}) ([Issuer Comps]({SITE_URL}#exposure?mode=comps) · [Calendar .ics]({SITE_URL}feeds/deadlines.ics)). Missing a filing or docket? [Send a tip](mailto:dave@davefriedman.co?subject=RegWatch%20Tip).*",
         ]
     )
 
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / f"{iso_year}-W{iso_week:02d}.md"
     out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    # Write machine-readable JSON twin for Open Data, pandas & automated workflows
+    target_json = json_out if json_out is not None else (data_dir / "weekly_digest.json")
+    digest_payload = {
+        "generatedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "isoWeek": f"{iso_year}-W{iso_week:02d}",
+        "windowStart": since_iso,
+        "windowEnd": today_iso,
+        "horizonEnd": horizon_iso,
+        "markdownPath": f"digests/{iso_year}-W{iso_week:02d}.md",
+        "summaryCounts": {
+            "primaryEvents": len(primary_events),
+            "secondaryEvents": len(secondary_events),
+            "upcomingDeadlinesWithinHorizon": len(near_deadlines),
+            "recentCreditDeals": len(xref["recentCreditDeals"]),
+            "regulatoryCreditCrossRefs": len(xref["regulatoryCreditCrossRefs"]),
+            "compTableRefreshTriggers": len(xref["compTableRefreshTriggers"]),
+        },
+        "candidateLeads": xref["candidateLeads"],
+        "regulatoryCreditCrossRefs": xref["regulatoryCreditCrossRefs"],
+        "recentCreditDeals": xref["recentCreditDeals"],
+        "compTableRefreshTriggers": xref["compTableRefreshTriggers"],
+        "upcomingDeadlines": [
+            {
+                "id": dl.get("id"),
+                "date": dl.get("date"),
+                "dateCertainty": dl.get("dateCertainty", "hard"),
+                "agency": dl.get("agency"),
+                "title": dl.get("title"),
+                "docketId": dl.get("docketId"),
+                "sourceUrl": dl.get("sourceUrl"),
+            }
+            for dl in shown_deadlines
+        ],
+    }
+    target_json.parent.mkdir(parents=True, exist_ok=True)
+    target_json.write_text(json.dumps(digest_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
     return out_path
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build weekly Substack Markdown roundup draft.")
+    parser = argparse.ArgumentParser(description="Build weekly Filing-to-Credit Cross-Reference & Substack roundup.")
     parser.add_argument("--data-dir", type=Path, default=DATA_DIR)
     parser.add_argument("--out-dir", type=Path, default=DIGESTS_DIR)
+    parser.add_argument("--json-out", type=Path, default=None)
     parser.add_argument("--lookback-days", type=int, default=7)
     parser.add_argument("--horizon-days", type=int, default=14)
     args = parser.parse_args()
@@ -195,6 +640,7 @@ def main() -> int:
         out_dir=args.out_dir,
         lookback_days=args.lookback_days,
         horizon_days=args.horizon_days,
+        json_out=args.json_out,
     )
     print(f"Wrote weekly digest draft: {out}")
     return 0

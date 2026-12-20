@@ -4,7 +4,7 @@
  */
 
 import { matchesSearch } from "./filters.js?v=20261214c";
-import { triggerCsvDownload } from "./csv.js?v=20261214c";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261214c";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -267,7 +267,20 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     ]);
     triggerCsvDownload(headers, rows, `regwatch-ai-credit-tape-${new Date().toISOString().slice(0, 10)}.csv`);
   });
-  rightBox.append(countMeta, exportBtn);
+  const exportJsonBtn = el("button", "btn btn-outline btn-sm", "Export JSON");
+  exportJsonBtn.type = "button";
+  exportJsonBtn.id = "export-credit-json-btn";
+  exportJsonBtn.addEventListener("click", () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const payload = {
+      source: "Compute & Power RegWatch (https://dfriedman.github.io/compute-power-regwatch/#exposure?mode=credit)",
+      exportedAt: new Date().toISOString(),
+      dealCount: lastFiltered.length,
+      deals: lastFiltered,
+    };
+    triggerDownload(JSON.stringify(payload, null, 2), `regwatch-ai-credit-tape-${today}.json`, "application/json");
+  });
+  rightBox.append(countMeta, exportBtn, exportJsonBtn);
   wbBar.append(sLbl, sInp, catGroup, colLbl, colSel, rightBox);
   section.appendChild(wbBar);
 

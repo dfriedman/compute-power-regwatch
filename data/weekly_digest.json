@@ -1,0 +1,501 @@
+{
+  "generatedAt": "2026-12-20T15:01:41Z",
+  "isoWeek": "2026-W51",
+  "windowStart": "2026-12-13",
+  "windowEnd": "2026-12-20",
+  "horizonEnd": "2027-01-03",
+  "markdownPath": "digests/2026-W51.md",
+  "summaryCounts": {
+    "primaryEvents": 5,
+    "secondaryEvents": 12,
+    "upcomingDeadlinesWithinHorizon": 6,
+    "recentCreditDeals": 2,
+    "regulatoryCreditCrossRefs": 8,
+    "compTableRefreshTriggers": 3
+  },
+  "candidateLeads": [
+    {
+      "type": "regulatory_credit_bridge",
+      "priorityScore": 87,
+      "headline": "[VA SCC] Dominion GS-5 rate class & Section XXVII $1.5M/MVA collateral rules take effect",
+      "date": "2027-01-01",
+      "angle": "PJM / Virginia (Dominion) deadline intersects 7 tracked SEC deal(s) ($8.63B) [CORZ, DLR, EQIX, IRM, WULF].",
+      "sourceUrl": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4",
+      "docketId": "va-scc-pur-2025-00058-dominion-gs5"
+    },
+    {
+      "type": "new_sec_financing",
+      "priorityScore": 83,
+      "headline": "[CRWV] $4.35B GPU-Backed Term Loan (Daily Compounded SOFR + 3.00%)",
+      "date": "2026-12-14",
+      "angle": "New SEC 8-K on 2026-12-14: CoreWeave Financing DDTL IV-V, LLC entered a $4.347B GPU-backed delayed draw term loan due Dec 11, 2032 at daily compounded SOFR + 3.00% with a bad-acts-only parent guarantee and 1.15x minimum DSCR covenant.",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv-20261211.htm",
+      "docketId": "cftc-nymex-silicon-data-gpu-futures"
+    },
+    {
+      "type": "new_sec_financing",
+      "priorityScore": 77,
+      "headline": "[APLD] $1.49B Project Finance / SPV (8.500% Fixed (95.607% OID))",
+      "date": "2026-12-14",
+      "angle": "New SEC 8-K on 2026-12-14: On Dec 11, 2026 (8-K filed Dec 14), APLD ComputeCo 4 LLC closed $1.49B of 8.500% Senior Secured Notes due Dec 15, 2031 at 95.607% issue price ($989.0M escrowed pending ESA Condition) to fund construction of a 150 MW critical IT facility in Boyce, Louisiana leased to a Meta subsidiary and repay its Nov 20, 2026 bridge loan.",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm",
+      "docketId": "la-lpsc-u37425-entergy-meta-richland"
+    },
+    {
+      "type": "regulatory_credit_bridge",
+      "priorityScore": 74,
+      "headline": "[DE Federal Law] Germany EnEfG § 11(5): 100% renewable electricity balance mandate takes effect for data centres",
+      "date": "2027-01-01",
+      "angle": "EU / Germany (EnEfG / Euro Notes) deadline intersects 2 tracked SEC deal(s) ($2.07B) [DLR, EQIX, IRM].",
+      "sourceUrl": "https://www.gesetze-im-internet.de/enefg/__11.html",
+      "docketId": "eu-de-enefg-data-centre-mandates"
+    },
+    {
+      "type": "regulatory_credit_bridge",
+      "priorityScore": 73,
+      "headline": "[SPP] Answers & comments due on SPP large-load show cause proceeding (FERC Docket No. EL26-68-000)",
+      "date": "2026-12-21",
+      "angle": "SPP deadline intersects 1 tracked SEC deal(s) ($1.59B) [APLD, CORZ].",
+      "sourceUrl": "https://www.federalregister.gov/documents/2026/06/24/2026-12704/southwest-power-pool-inc-aep-oklahoma-transmission-company-inc-aep-southwestern-transmission-company",
+      "docketId": "ferc-el26-68-spp-large-load-show-cause"
+    }
+  ],
+  "regulatoryCreditCrossRefs": [
+    {
+      "kind": "deadline",
+      "id": "dl-2027-01-01-va-gs5-effective",
+      "docketId": "va-scc-pur-2025-00058-dominion-gs5",
+      "date": "2027-01-01",
+      "agency": "VA SCC",
+      "title": "Dominion GS-5 rate class & Section XXVII $1.5M/MVA collateral rules take effect",
+      "sourceUrl": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4",
+      "regimes": [
+        "PJM_VA"
+      ],
+      "regimeLabels": [
+        "PJM / Virginia (Dominion)"
+      ],
+      "directDocketMatch": true,
+      "matchedDealCount": 7,
+      "exposedCreditUsdM": 8631.0,
+      "exposedTickers": [
+        "CORZ",
+        "DLR",
+        "EQIX",
+        "IRM",
+        "WULF"
+      ],
+      "matchedDealIds": [
+        "deal-2026-07-29-eqix-revolver-5500m",
+        "deal-2026-06-26-irm-senior-notes-1500m",
+        "deal-2026-06-09-irm-virginia9-dc-loan-298m",
+        "deal-2026-01-09-irm-virginia3-dc-loan-433m",
+        "deal-2026-11-04-wulf-anthropic-google-backstop",
+        "deal-2026-10-23-wulf-revolver-upsize-400m",
+        "deal-2026-03-16-wulf-hawesville-bridge-500m"
+      ],
+      "compIssuersExposed": [
+        "CORZ",
+        "DLR",
+        "EQIX",
+        "IRM",
+        "WULF"
+      ],
+      "score": 87,
+      "whyItMatters": "Rate Schedule GS-5 (>=25 MW & >=75% load factor) and Section XXVII High Load Terms (all >=25 MW customers: 14-yr contracts, 85% T&D / 60% generation minimums, $1.5M/MVA collateral with 70% BBB-/Baa3 or parental-guaranty exemption, MAC trigger, and exit fee) take effect under PUR-2025-00058."
+    },
+    {
+      "kind": "deadline",
+      "id": "dl-2027-01-01-de-enefg-100pct-renewables",
+      "docketId": "eu-de-enefg-data-centre-mandates",
+      "date": "2027-01-01",
+      "agency": "DE Federal Law",
+      "title": "Germany EnEfG § 11(5): 100% renewable electricity balance mandate takes effect for data centres",
+      "sourceUrl": "https://www.gesetze-im-internet.de/enefg/__11.html",
+      "regimes": [
+        "EU_DE"
+      ],
+      "regimeLabels": [
+        "EU / Germany (EnEfG / Euro Notes)"
+      ],
+      "directDocketMatch": true,
+      "matchedDealCount": 2,
+      "exposedCreditUsdM": 2071.0,
+      "exposedTickers": [
+        "DLR",
+        "EQIX",
+        "IRM"
+      ],
+      "matchedDealIds": [
+        "deal-2026-12-02-irm-eur-term-b-900m",
+        "deal-2026-10-09-dlr-euro-notes-1b"
+      ],
+      "compIssuersExposed": [
+        "DLR",
+        "EQIX",
+        "IRM"
+      ],
+      "score": 74,
+      "whyItMatters": "Statutory effective date under Germany's Energy Efficiency Act (EnEfG § 11(5)): covered data centre operators must cover 100% of electricity consumption on a balance-sheet basis with renewable electricity (up from 50% since Jan 1, 2024)."
+    },
+    {
+      "kind": "deadline",
+      "id": "dl-2026-12-21-ferc-el26-68-spp-show-cause-answers",
+      "docketId": "ferc-el26-68-spp-large-load-show-cause",
+      "date": "2026-12-21",
+      "agency": "SPP",
+      "title": "Answers & comments due on SPP large-load show cause proceeding (FERC Docket No. EL26-68-000)",
+      "sourceUrl": "https://www.federalregister.gov/documents/2026/06/24/2026-12704/southwest-power-pool-inc-aep-oklahoma-transmission-company-inc-aep-southwestern-transmission-company",
+      "regimes": [
+        "SPP"
+      ],
+      "regimeLabels": [
+        "SPP"
+      ],
+      "directDocketMatch": true,
+      "matchedDealCount": 1,
+      "exposedCreditUsdM": 1590.0,
+      "exposedTickers": [
+        "APLD",
+        "CORZ"
+      ],
+      "matchedDealIds": [
+        "deal-2026-06-16-apld-computeco3-1590m"
+      ],
+      "compIssuersExposed": [
+        "APLD",
+        "CORZ"
+      ],
+      "score": 73,
+      "whyItMatters": "Responsive answers and comments due 5:00 p.m. ET Dec 21, 2026 following SPP's Nov 20, 2026 response under FERC's Aug 14, 2026 95-day abeyance order (196 FERC ¶ 61,128) in Docket No. EL26-68-000."
+    },
+    {
+      "kind": "deadline",
+      "id": "dl-2026-12-31-bis-approved-ic-designer",
+      "docketId": "bis-2026-approved-ic-designer-deadline",
+      "date": "2026-12-31",
+      "agency": "BIS",
+      "title": "BIS Approved Integrated Circuit (IC) Designer application deadline (91 FR 17851)",
+      "sourceUrl": "https://www.federalregister.gov/documents/2026/04/09/2026-06851/extension-of-authorized-integrated-circuit-ic-designer-status-and-application-deadline-to-become-an",
+      "regimes": [
+        "EXPORT_CTRL"
+      ],
+      "regimeLabels": [
+        "Semiconductor Export Controls (BIS)"
+      ],
+      "directDocketMatch": false,
+      "matchedDealCount": 6,
+      "exposedCreditUsdM": 23997.0,
+      "exposedTickers": [
+        "CRWV",
+        "IREN",
+        "NBIS"
+      ],
+      "matchedDealIds": [
+        "deal-2026-12-14-crwv-ddtl-45-4347m",
+        "deal-2026-10-22-nbis-gpu-term-loan",
+        "deal-2026-09-22-crwv-converts-4200m",
+        "deal-2026-08-24-nbis-converts-5000m",
+        "deal-2026-08-10-crwv-ddtl-55-2600m",
+        "deal-2026-06-01-iren-hardware3-3600m"
+      ],
+      "compIssuersExposed": [],
+      "score": 60,
+      "whyItMatters": "Under BIS Final Rule 91 FR 17851 (Docket No. 260406-0093), applications to become an approved IC designer must be received by December 31, 2026, after which applicants may be considered authorized IC designers for 180 days."
+    },
+    {
+      "kind": "event",
+      "id": "evt-2026-12-15-bis-implementation-of-certain-controls-o",
+      "docketId": null,
+      "date": "2026-12-15",
+      "agency": "BIS",
+      "title": "Implementation of Certain Controls on Critical Quantum and Semiconductor Technologies",
+      "sourceUrl": "https://www.federalregister.gov/documents/2026/12/15/2026-25447/implementation-of-certain-controls-on-critical-quantum-and-semiconductor-technologies",
+      "regimes": [
+        "EXPORT_CTRL"
+      ],
+      "regimeLabels": [
+        "Semiconductor Export Controls (BIS)"
+      ],
+      "directDocketMatch": false,
+      "matchedDealCount": 6,
+      "exposedCreditUsdM": 23997.0,
+      "exposedTickers": [
+        "CRWV",
+        "IREN",
+        "NBIS"
+      ],
+      "matchedDealIds": [
+        "deal-2026-12-14-crwv-ddtl-45-4347m",
+        "deal-2026-10-22-nbis-gpu-term-loan",
+        "deal-2026-09-22-crwv-converts-4200m",
+        "deal-2026-08-24-nbis-converts-5000m",
+        "deal-2026-08-10-crwv-ddtl-55-2600m",
+        "deal-2026-06-01-iren-hardware3-3600m"
+      ],
+      "compIssuersExposed": [],
+      "score": 50,
+      "whyItMatters": "The export control classification parameters changed to include worldwide licensing requirements for critical quantum and semiconductor technologies under Docket No. 260918-0010, while the final scope of public comments and ultimate licensing determinations remain unresolved."
+    },
+    {
+      "kind": "deadline",
+      "id": "dl-2026-12-28-ferc-er27-520-001-comments",
+      "docketId": "ferc-er27-520-pjm-tos-cost-allocation",
+      "date": "2026-12-28",
+      "agency": "FERC",
+      "title": "Comments due on PJM TOs large-load cost allocation amendment (ER27-520-001)",
+      "sourceUrl": "https://www.federalregister.gov/documents/2026/12/09/2026-24951/combined-notice-of-filings-1",
+      "regimes": [
+        "PJM_VA"
+      ],
+      "regimeLabels": [
+        "PJM / Virginia (Dominion)"
+      ],
+      "directDocketMatch": false,
+      "matchedDealCount": 7,
+      "exposedCreditUsdM": 8631.0,
+      "exposedTickers": [
+        "CORZ",
+        "DLR",
+        "EQIX",
+        "IRM",
+        "WULF"
+      ],
+      "matchedDealIds": [
+        "deal-2026-11-04-wulf-anthropic-google-backstop",
+        "deal-2026-10-23-wulf-revolver-upsize-400m",
+        "deal-2026-07-29-eqix-revolver-5500m",
+        "deal-2026-06-26-irm-senior-notes-1500m",
+        "deal-2026-06-09-irm-virginia9-dc-loan-298m",
+        "deal-2026-03-16-wulf-hawesville-bridge-500m",
+        "deal-2026-01-09-irm-virginia3-dc-loan-433m"
+      ],
+      "compIssuersExposed": [
+        "CORZ",
+        "DLR",
+        "EQIX",
+        "IRM",
+        "WULF"
+      ],
+      "score": 47,
+      "whyItMatters": "Public comments due 5:00 p.m. ET Dec 28, 2026 on PECO Energy / PJM Transmission Owners' Dec 4 tariff amendment in Docket No. ER27-520-001 (Accession 20261204-5136; distinct from initial Nov 16 filing ER27-520-000)."
+    },
+    {
+      "kind": "deadline",
+      "id": "dl-2026-12-22-pjm-2029-30-bra-results",
+      "docketId": "pjm-capacity-auctions-bra",
+      "date": "2026-12-22",
+      "agency": "PJM",
+      "title": "PJM 2029/30 Base Residual Auction results (watch after 4:00 p.m. ET)",
+      "sourceUrl": "https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/",
+      "regimes": [
+        "PJM_VA"
+      ],
+      "regimeLabels": [
+        "PJM / Virginia (Dominion)"
+      ],
+      "directDocketMatch": false,
+      "matchedDealCount": 7,
+      "exposedCreditUsdM": 8631.0,
+      "exposedTickers": [
+        "CORZ",
+        "DLR",
+        "EQIX",
+        "IRM",
+        "WULF"
+      ],
+      "matchedDealIds": [
+        "deal-2026-11-04-wulf-anthropic-google-backstop",
+        "deal-2026-10-23-wulf-revolver-upsize-400m",
+        "deal-2026-07-29-eqix-revolver-5500m",
+        "deal-2026-06-26-irm-senior-notes-1500m",
+        "deal-2026-06-09-irm-virginia9-dc-loan-298m",
+        "deal-2026-03-16-wulf-hawesville-bridge-500m",
+        "deal-2026-01-09-irm-virginia3-dc-loan-433m"
+      ],
+      "compIssuersExposed": [
+        "CORZ",
+        "DLR",
+        "EQIX",
+        "IRM",
+        "WULF"
+      ],
+      "score": 47,
+      "whyItMatters": "Watch for results after 4:00 p.m. ET on Dec 22, 2026 (calendar reminder; PJM posts clearing prices and capacity procurement results for the 2029/30 Delivery Year BRA after 4:00 p.m. ET, not at a fixed filing cutoff)."
+    },
+    {
+      "kind": "event",
+      "id": "evt-2026-12-17-ferc-ferc-filing-er27-529-001-tariff-amen",
+      "docketId": null,
+      "date": "2026-12-17",
+      "agency": "FERC",
+      "title": "FERC Filing (ER27-529-001): Tariff Amendment: New York Independent System Operator, Inc. submits tariff filing per 35.17(b): NYTOs' Effective Date Amendment re: Integration of Large Loads to be effective 4/1/2027.",
+      "sourceUrl": "https://www.federalregister.gov/documents/2026/12/17/2026-25689/combined-notice-of-filings-1",
+      "regimes": [
+        "PJM_VA"
+      ],
+      "regimeLabels": [
+        "PJM / Virginia (Dominion)"
+      ],
+      "directDocketMatch": false,
+      "matchedDealCount": 7,
+      "exposedCreditUsdM": 8631.0,
+      "exposedTickers": [
+        "CORZ",
+        "DLR",
+        "EQIX",
+        "IRM",
+        "WULF"
+      ],
+      "matchedDealIds": [
+        "deal-2026-11-04-wulf-anthropic-google-backstop",
+        "deal-2026-10-23-wulf-revolver-upsize-400m",
+        "deal-2026-07-29-eqix-revolver-5500m",
+        "deal-2026-06-26-irm-senior-notes-1500m",
+        "deal-2026-06-09-irm-virginia9-dc-loan-298m",
+        "deal-2026-03-16-wulf-hawesville-bridge-500m",
+        "deal-2026-01-09-irm-virginia3-dc-loan-433m"
+      ],
+      "compIssuersExposed": [
+        "CORZ",
+        "DLR",
+        "EQIX",
+        "IRM",
+        "WULF"
+      ],
+      "score": 17,
+      "whyItMatters": "The procedural schedule for large load integration in New York was formally updated with a target implementation date, while final approval of the tariff terms remains subject to commission review."
+    }
+  ],
+  "recentCreditDeals": [
+    {
+      "id": "deal-2026-12-14-crwv-ddtl-45-4347m",
+      "date": "2026-12-14",
+      "ticker": "CRWV",
+      "issuer": "CoreWeave, Inc. (DDTL IV-V, LLC)",
+      "instrumentType": "GPU-Backed Term Loan",
+      "amountUsdM": 4347.0,
+      "couponOrSpread": "Daily Compounded SOFR + 3.00%",
+      "gridRegion": null,
+      "formType": "8-K",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv-20261211.htm",
+      "summary": "CoreWeave Financing DDTL IV-V, LLC entered a $4.347B GPU-backed delayed draw term loan due Dec 11, 2032 at daily compounded SOFR + 3.00% with a bad-acts-only parent guarantee and 1.15x minimum DSCR covenant."
+    },
+    {
+      "id": "deal-2026-12-14-apld-computeco4-notes",
+      "date": "2026-12-14",
+      "ticker": "APLD",
+      "issuer": "Applied Digital Corp. (APLD ComputeCo 4 LLC)",
+      "instrumentType": "Project Finance / SPV",
+      "amountUsdM": 1490.0,
+      "couponOrSpread": "8.500% Fixed (95.607% OID)",
+      "gridRegion": "MISO South",
+      "formType": "8-K",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm",
+      "summary": "On Dec 11, 2026 (8-K filed Dec 14), APLD ComputeCo 4 LLC closed $1.49B of 8.500% Senior Secured Notes due Dec 15, 2031 at 95.607% issue price ($989.0M escrowed pending ESA Condition) to fund construction of a 150 MW critical IT facility in Boyce, Louisiana leased to a Meta subsidiary and repay its Nov 20, 2026 bridge loan."
+    }
+  ],
+  "compTableRefreshTriggers": [
+    {
+      "ticker": "APLD",
+      "issuer": "Applied Digital Corp.",
+      "compPeriodEnd": "2026-08-31",
+      "compBaselineFilingDate": "2026-10-07",
+      "filingDate": "2026-12-14",
+      "inLookbackWindow": true,
+      "formType": "8-K",
+      "dealId": "deal-2026-12-14-apld-computeco4-notes",
+      "instrumentType": "Project Finance / SPV",
+      "amountUsdM": 1490.0,
+      "couponOrSpread": "8.500% Fixed (95.607% OID)",
+      "summary": "On Dec 11, 2026 (8-K filed Dec 14), APLD ComputeCo 4 LLC closed $1.49B of 8.500% Senior Secured Notes due Dec 15, 2031 at 95.607% issue price ($989.0M escrowed pending ESA Condition) to fund construction of a 150 MW critical IT facility in Boyce, Louisiana leased to a Meta subsidiary and repay its Nov 20, 2026 bridge loan.",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm"
+    },
+    {
+      "ticker": "IRM",
+      "issuer": "Iron Mountain Incorporated",
+      "compPeriodEnd": "2026-09-30",
+      "compBaselineFilingDate": "2026-11-05",
+      "filingDate": "2026-12-02",
+      "inLookbackWindow": false,
+      "formType": "8-K",
+      "dealId": "deal-2026-12-02-irm-eur-term-b-900m",
+      "instrumentType": "Senior Term Loan B",
+      "amountUsdM": 981.0,
+      "couponOrSpread": "Adjusted EURIBOR + 2.50% (€900M)",
+      "summary": "Iron Mountain Information Management incurred €900M of 7-year Incremental EUR Term B Loans due Dec 2, 2033 at Adjusted EURIBOR + 2.50% under its JPMorgan Credit Agreement.",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1020569/000102056926000090/irm-20261202.htm"
+    },
+    {
+      "ticker": "CORZ",
+      "issuer": "Core Scientific, Inc.",
+      "compPeriodEnd": "2026-09-30",
+      "compBaselineFilingDate": "2026-11-05",
+      "filingDate": "2026-11-30",
+      "inLookbackWindow": false,
+      "formType": "8-K",
+      "dealId": "deal-2026-11-30-corz-bridge-ddtl",
+      "instrumentType": "Project Finance / SPV",
+      "amountUsdM": 1125.0,
+      "couponOrSpread": "Term SOFR + 3.50% (steps to 4.75%)",
+      "summary": "Closed Nov 23, 2026 ($925M initial draw of $1.125B total) via Morgan Stanley: 364-day step-up bridge loan (Term SOFR + 3.50% stepping up to 4.75%) for general corporate data-center development purposes (<=50% in Pecos County, TX), with $150M min liquidity and $3.0B min market-cap draw condition.",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000033/core-20261123.htm"
+    }
+  ],
+  "upcomingDeadlines": [
+    {
+      "id": "dl-2026-12-21-ferc-el26-68-spp-show-cause-answers",
+      "date": "2026-12-21",
+      "dateCertainty": "hard",
+      "agency": "SPP",
+      "title": "Answers & comments due on SPP large-load show cause proceeding (FERC Docket No. EL26-68-000)",
+      "docketId": "ferc-el26-68-spp-large-load-show-cause",
+      "sourceUrl": "https://www.federalregister.gov/documents/2026/06/24/2026-12704/southwest-power-pool-inc-aep-oklahoma-transmission-company-inc-aep-southwestern-transmission-company"
+    },
+    {
+      "id": "dl-2026-12-22-pjm-2029-30-bra-results",
+      "date": "2026-12-22",
+      "dateCertainty": "hard",
+      "agency": "PJM",
+      "title": "PJM 2029/30 Base Residual Auction results (watch after 4:00 p.m. ET)",
+      "docketId": "pjm-capacity-auctions-bra",
+      "sourceUrl": "https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/"
+    },
+    {
+      "id": "dl-2026-12-28-ferc-er27-520-001-comments",
+      "date": "2026-12-28",
+      "dateCertainty": "hard",
+      "agency": "FERC",
+      "title": "Comments due on PJM TOs large-load cost allocation amendment (ER27-520-001)",
+      "docketId": "ferc-er27-520-pjm-tos-cost-allocation",
+      "sourceUrl": "https://www.federalregister.gov/documents/2026/12/09/2026-24951/combined-notice-of-filings-1"
+    },
+    {
+      "id": "dl-2026-12-31-bis-approved-ic-designer",
+      "date": "2026-12-31",
+      "dateCertainty": "hard",
+      "agency": "BIS",
+      "title": "BIS Approved Integrated Circuit (IC) Designer application deadline (91 FR 17851)",
+      "docketId": "bis-2026-approved-ic-designer-deadline",
+      "sourceUrl": "https://www.federalregister.gov/documents/2026/04/09/2026-06851/extension-of-authorized-integrated-circuit-ic-designer-status-and-application-deadline-to-become-an"
+    },
+    {
+      "id": "dl-2027-01-01-de-enefg-100pct-renewables",
+      "date": "2027-01-01",
+      "dateCertainty": "hard",
+      "agency": "DE Federal Law",
+      "title": "Germany EnEfG § 11(5): 100% renewable electricity balance mandate takes effect for data centres",
+      "docketId": "eu-de-enefg-data-centre-mandates",
+      "sourceUrl": "https://www.gesetze-im-internet.de/enefg/__11.html"
+    },
+    {
+      "id": "dl-2027-01-01-va-gs5-effective",
+      "date": "2027-01-01",
+      "dateCertainty": "hard",
+      "agency": "VA SCC",
+      "title": "Dominion GS-5 rate class & Section XXVII $1.5M/MVA collateral rules take effect",
+      "docketId": "va-scc-pur-2025-00058-dominion-gs5",
+      "sourceUrl": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4"
+    }
+  ]
+}

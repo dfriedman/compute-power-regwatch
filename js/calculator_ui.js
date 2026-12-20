@@ -8,12 +8,14 @@ import {
   GPU_PROFILES,
   HEDGE_SHOCK_PRESETS,
   JURISDICTION_MODELS,
+  REVOLVER_LC_BENCHMARKS,
   computeAllJurisdictionsComparison,
   computeHedgeSensitivityCurve,
   computeJurisdictionStressTest,
   computeNeocloudHedgeSimulation,
+  computeRevolverCarryComparison,
   normalizeInputs,
-} from "./calculator.js?v=20261214h";
+} from "./calculator.js?v=20261220a";
 import {
   renderHorizontalBarChart,
   renderLineChart,
@@ -385,13 +387,15 @@ export function renderStressTesterView(docketsById, opts = {}) {
   tariffPane.id = "calc-tariff-pane";
   const statusBanner = el("div", "calc-status-banner hidden");
   const kpiGrid = el("div", "calc-kpi-grid");
+  const lcBenchCard = el("div", "calc-lc-bench-card hidden");
+  lcBenchCard.id = "calc-lc-benchmark-card";
   const compSection = el("div", "calc-comparison-wrap");
   const breakdownDetails = el("details", "calc-advanced calc-formula-details");
   breakdownDetails.id = "calc-formula-details";
   const breakdownSummary = el("summary", "calc-advanced-summary", "Show exact tariff formulas, credit-gate rules & primary PDF citations");
   const breakdownCard = el("div", "calc-breakdown-card");
   breakdownDetails.append(breakdownSummary, breakdownCard);
-  tariffPane.append(statusBanner, kpiGrid, compSection, breakdownDetails);
+  tariffPane.append(statusBanner, kpiGrid, lcBenchCard, compSection, breakdownDetails);
 
   const hedgeSimSection = el("section", activeSubTab === "hedge" ? "hedge-sim-section" : "hedge-sim-section hidden");
   hedgeSimSection.id = "hedge-simulator-section";
@@ -872,6 +876,63 @@ export function renderStressTesterView(docketsById, opts = {}) {
       `${inputs.baseUtilPct}% base vs. ${inputs.stressUtilPct}% stress (+${fmtGpuHr(stressDelta)}/hr unhedged volume squeeze · ${Math.round(res.totalGpus).toLocaleString("en-US")} GPUs)`,
       stressDelta >= 0.03
     );
+
+    // SEC EDGAR Revolver L/C Fee-Drag Benchmark Strip (Report 04 primary-filing spreads)
+    lcBenchCard.replaceChildren();
+    if (!res.belowThreshold && res.collateralUsd > 0) {
+      const carryComp = computeRevolverCarryComparison(res);
+      lcBenchCard.classList.remove("hidden");
+
+      const lcHead = el("div", "calc-lc-bench-head");
+      const lcTitleWrap = el("div");
+      lcTitleWrap.appendChild(
+        el("h3", "calc-subhead", `Bank Revolver L/C Fee-Drag Benchmarks (${fmtUsdCompact(res.collateralUsd)} Collateral)`)
+      );
+      lcTitleWrap.appendChild(
+        el(
+          "p",
+          "calc-lc-bench-sub",
+          `Apply verified 2026 SEC EDGAR revolver spreads (Report 04) to compare annual L/C carry: IG REIT (77.5 bps on ${fmtUsdCompact(res.collateralIgUsd)}) = ${fmtUsdCompact(carryComp.igReitAnnualUsd)}/yr vs. HPC Dev (175–225 bps on ${fmtUsdCompact(res.collateralNonIgUsd)}) = ${fmtUsdCompact(carryComp.dev175AnnualUsd)}–${fmtUsdCompact(carryComp.dev225AnnualUsd)}/yr.`
+        )
+      );
+      const lcLinks = el("div", "card-links");
+      const compsLink = el("a", "btn btn-subtle btn-sm", "Compare 9-Issuer Comps →");
+      compsLink.href = "#exposure?mode=comps";
+      const rep4Link = el("a", "btn btn-subtle btn-sm", "Report 04 →");
+      rep4Link.href = "reports/dc-loans-powered-shell.html";
+      lcLinks.append(compsLink, rep4Link);
+      lcHead.append(lcTitleWrap, lcLinks);
+      lcBenchCard.appendChild(lcHead);
+
+      const pillRow = el("div", "calc-lc-bench-pills");
+      pillRow.setAttribute("role", "group");
+      pillRow.setAttribute("aria-label", "Apply verified bank revolver L/C fee benchmark");
+      for (const bm of REVOLVER_LC_BENCHMARKS) {
+        const isCurrent =
+          inputs.creditProfile === bm.creditProfile &&
+          Math.abs((bm.creditProfile === "ig" ? inputs.locFeeBpsIg : inputs.locFeeBpsNonIg) - bm.bps) < 0.01;
+        const btn = el("button", `chip calc-lc-pill${isCurrent ? " active" : ""}`, bm.label);
+        btn.type = "button";
+        btn.dataset.lcBench = bm.id;
+        btn.setAttribute("aria-pressed", isCurrent ? "true" : "false");
+        btn.title = bm.detail;
+        btn.addEventListener("click", () => {
+          const patch =
+            bm.creditProfile === "ig"
+              ? { creditProfile: "ig", locFeeBpsIg: bm.bps }
+              : { creditProfile: "non_ig", locFeeBpsNonIg: bm.bps };
+          inputs = normalizeInputs({ ...inputs, ...patch });
+          syncCreditBtns();
+          for (const c of advControls) c.inp.value = String(inputs[c.key]);
+          emitChange();
+          renderOutputs(false);
+        });
+        pillRow.appendChild(btn);
+      }
+      lcBenchCard.appendChild(pillRow);
+    } else {
+      lcBenchCard.classList.add("hidden");
+    }
 
     // Formula Breakdown & Citations Card
     breakdownCard.replaceChildren();

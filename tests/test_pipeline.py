@@ -2183,6 +2183,42 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         self.assertIn("METHODOLOGY_WORD_BUDGET", kinds)
         self.assertGreater(res_scope["budget_metrics"]["methodology_words"], 200)
 
+    def test_weekly_cross_reference_digest_and_dc_comps_validation(self) -> None:
+        from scripts.validate import validate_dc_loans_comps, validate_weekly_digest
+
+        comps_doc = json.loads((DATA_DIR / "dc_loans_comps.json").read_text(encoding="utf-8"))
+        self.assertEqual(validate_dc_loans_comps(comps_doc), [])
+        self.assertEqual(len(comps_doc["issuers"]), 9)
+        self.assertEqual(len(comps_doc["bridges2026"]), 4)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            _copy_data_dir(tdir)
+            for extra in ("credit_deals.json", "dc_loans_comps.json"):
+                (tdir / extra).write_text((DATA_DIR / extra).read_text(encoding="utf-8"), encoding="utf-8")
+            ref_dt = datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc)
+            out_md = build_weekly_digest(data_dir=tdir, out_dir=tdir / "digests", reference_date=ref_dt)
+            out_json = tdir / "weekly_digest.json"
+            self.assertTrue(out_md.exists())
+            self.assertTrue(out_json.exists())
+
+            digest_md = out_md.read_text(encoding="utf-8")
+            self.assertIn("## Candidate Signals & Research Leads (Top Triage)", digest_md)
+            self.assertIn("## Filing → Credit Cross-Reference Radar", digest_md)
+            self.assertIn("## SEC Credit Tape & Issuer Comp-Table Radar", digest_md)
+
+            digest_doc = json.loads(out_json.read_text(encoding="utf-8"))
+            self.assertEqual(validate_weekly_digest(digest_doc), [])
+            self.assertGreaterEqual(len(digest_doc["candidateLeads"]), 3)
+            self.assertGreaterEqual(len(digest_doc["regulatoryCreditCrossRefs"]), 3)
+
+            # Comp-table refresh triggers must only flag filings published AFTER baseline 10-Q filingDate
+            trig_tickers = {t["ticker"] for t in digest_doc["compTableRefreshTriggers"]}
+            self.assertIn("APLD", trig_tickers)
+            self.assertIn("CORZ", trig_tickers)
+            for t in digest_doc["compTableRefreshTriggers"]:
+                self.assertGreater(t["filingDate"], t["compBaselineFilingDate"])
+
 
 if __name__ == "__main__":
     unittest.main()

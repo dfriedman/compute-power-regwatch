@@ -48,14 +48,15 @@
   <link rel="alternate" type="application/rss+xml" title="European Union Feed" href="feeds/eu.xml" />
   <link rel="alternate" type="application/rss+xml" title="Australia Feed" href="feeds/au.xml" />
   <link rel="preload" href="data/events.json" as="fetch" crossorigin="anonymous" />
-  <link rel="modulepreload" href="js/app.js?v=20261218a" />
-  <link rel="modulepreload" href="js/render.js?v=20261216b" />
+  <link rel="modulepreload" href="js/app.js?v=20261220a" />
+  <link rel="modulepreload" href="js/render.js?v=20261220a" />
   <link rel="modulepreload" href="js/filters.js?v=20261214c" />
   <link rel="modulepreload" href="js/csv.js?v=20261214c" />
   <link rel="modulepreload" href="js/charts.js?v=20261214l" />
-  <link rel="modulepreload" href="js/calculator.js?v=20261214h" />
-  <link rel="modulepreload" href="js/calculator_ui.js?v=20261215a" />
-  <link rel="modulepreload" href="js/credit_tape.js?v=20261214m" />
+  <link rel="modulepreload" href="js/calculator.js?v=20261220a" />
+  <link rel="modulepreload" href="js/calculator_ui.js?v=20261220a" />
+  <link rel="modulepreload" href="js/credit_tape.js?v=20261220a" />
+  <link rel="modulepreload" href="js/dc_loans_comps.js?v=20261220a" />
   <link rel="modulepreload" href="js/signals_ui.js?v=20261214m" />
   <link rel="modulepreload" href="js/research_ui.js?v=20261218a" />
   <link rel="modulepreload" href="js/ics.js?v=20261214b" />
@@ -63,7 +64,7 @@
   <link rel="modulepreload" href="js/roles.js?v=20261214d" />
   <link rel="modulepreload" href="js/tour.js?v=20261215a" />
   <link rel="modulepreload" href="js/glossary.js?v=20261214l" />
-  <link rel="stylesheet" href="styles.css?v=20261220a" />
+  <link rel="stylesheet" href="styles.css?v=20261220b" />
 
   <!-- Prevent dark-mode flash and flip no-js class before first paint -->
   <script>
@@ -109,6 +110,9 @@
           { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/data/dockets.json" },
           { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/data/events.json" },
           { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/data/deadlines.json" },
+          { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/data/credit_deals.json" },
+          { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/data/dc_loans_comps.json" },
+          { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/data/weekly_digest.json" },
           { "@type": "DataDownload", "encodingFormat": "application/rss+xml", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/feeds/all.xml" },
           { "@type": "DataDownload", "encodingFormat": "text/calendar", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/feeds/deadlines.ics" }
         ]
@@ -448,7 +452,7 @@
     </div>
   </footer>
 
-  <script type="module" src="js/app.js?v=20261218a"></script>
+  <script type="module" src="js/app.js?v=20261220a"></script>
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "88687ca3a4f34716a5b225280f01b1e8"}'></script>
   <!-- End Cloudflare Web Analytics -->

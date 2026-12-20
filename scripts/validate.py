@@ -770,6 +770,59 @@ def validate_research(
     return errors
 
 
+def validate_dc_loans_comps(doc: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(doc, dict):
+        return ["dc_loans_comps.json: root must be a JSON object."]
+    _check_text_fields(doc, "dc_loans_comps", errors)
+    if not is_valid_iso_date(doc.get("asOf")):
+        errors.append(f"dc_loans_comps.json: invalid asOf date '{doc.get('asOf')}'.")
+    issuers = doc.get("issuers")
+    if not isinstance(issuers, list) or not issuers:
+        errors.append("dc_loans_comps.json: 'issuers' must be a non-empty list.")
+        return errors
+    seen_tickers: set[str] = set()
+    for idx, iss in enumerate(issuers):
+        tk = iss.get("ticker")
+        if not isinstance(tk, str) or not tk.strip():
+            errors.append(f"dc_loans_comps.issuers[{idx}]: missing ticker.")
+        elif tk in seen_tickers:
+            errors.append(f"dc_loans_comps.issuers[{idx}]: duplicate ticker '{tk}'.")
+        else:
+            seen_tickers.add(tk)
+        for fld in ("issuer", "cohort", "revolverSpreadLabel", "keyCovenant"):
+            if not isinstance(iss.get(fld), str) or not iss[fld].strip():
+                errors.append(f"dc_loans_comps.issuers[{idx}] ({tk}): missing '{fld}'.")
+        for dfld in ("periodEnd", "filingDate"):
+            if not is_valid_iso_date(iss.get(dfld)):
+                errors.append(f"dc_loans_comps.issuers[{idx}] ({tk}): invalid {dfld} '{iss.get(dfld)}'.")
+        if not is_valid_https_url(iss.get("sourceUrl")):
+            errors.append(f"dc_loans_comps.issuers[{idx}] ({tk}): invalid sourceUrl.")
+        if iss.get("revolverSourceUrl") and not is_valid_https_url(iss.get("revolverSourceUrl")):
+            errors.append(f"dc_loans_comps.issuers[{idx}] ({tk}): invalid revolverSourceUrl.")
+    for bidx, br in enumerate(doc.get("bridges2026") or []):
+        if not is_valid_https_url(br.get("sourceUrl")):
+            errors.append(f"dc_loans_comps.bridges2026[{bidx}]: invalid sourceUrl.")
+        if not is_valid_iso_date(br.get("closeDate")):
+            errors.append(f"dc_loans_comps.bridges2026[{bidx}]: invalid closeDate '{br.get('closeDate')}'.")
+    return errors
+
+
+def validate_weekly_digest(doc: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(doc, dict):
+        return ["weekly_digest.json: root must be a JSON object."]
+    _check_text_fields(doc, "weekly_digest", errors)
+    for fld in ("windowStart", "windowEnd", "horizonEnd"):
+        if not is_valid_iso_date(doc.get(fld)):
+            errors.append(f"weekly_digest.json: invalid {fld} '{doc.get(fld)}'.")
+    if not isinstance(doc.get("candidateLeads"), list):
+        errors.append("weekly_digest.json: 'candidateLeads' must be a list.")
+    if not isinstance(doc.get("regulatoryCreditCrossRefs"), list):
+        errors.append("weekly_digest.json: 'regulatoryCreditCrossRefs' must be a list.")
+    return errors
+
+
 def validate_data_dir(
     data_dir: Path = DATA_DIR,
     strict: bool = False,
@@ -812,6 +865,8 @@ def validate_data_dir(
     meta_doc = _opt("meta.json")
     status_doc = _opt("status.json")
     credit_deals_doc = _opt("credit_deals.json")
+    dc_comps_doc = _opt("dc_loans_comps.json")
+    weekly_digest_doc = _opt("weekly_digest.json")
     signals_doc = _opt("market_signals.json")
     research_doc = _opt("research.json")
 
@@ -833,6 +888,10 @@ def validate_data_dir(
     if credit_deals_doc is not None:
         docket_ids = {d.get("id") for d in loaded["dockets.json"].get("dockets", []) if d.get("id")}
         errors.extend(validate_credit_deals(credit_deals_doc, docket_ids))
+    if dc_comps_doc is not None:
+        errors.extend(validate_dc_loans_comps(dc_comps_doc))
+    if weekly_digest_doc is not None:
+        errors.extend(validate_weekly_digest(weekly_digest_doc))
     if signals_doc is not None:
         docket_ids = {d.get("id") for d in loaded["dockets.json"].get("dockets", []) if d.get("id")}
         errors.extend(validate_market_signals(signals_doc, docket_ids, schema))

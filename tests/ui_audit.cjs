@@ -22,6 +22,7 @@ const DATA_DIR = path.resolve(__dirname, "..", "data");
 const MATRIX_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "matrix.json"), "utf8"));
 const SIGNALS_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "market_signals.json"), "utf8"));
 const CREDIT_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "credit_deals.json"), "utf8"));
+const COMPS_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "dc_loans_comps.json"), "utf8"));
 const RESEARCH_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "research.json"), "utf8"));
 
 const countByRegion = (rows, region) => rows.filter((r) => (r.region || "US") === region).length;
@@ -59,6 +60,7 @@ const EXPECTED_VENUE_FRAMEWORKS = VENUE_ROWS.filter((r) => r.entryKind === "fram
 const EXPECTED_QUEUE_AUDITS = (SIGNALS_DATA.queueAudits || []).length;
 const EXPECTED_SITING_HUBS = (SIGNALS_DATA.sitingScorecard || []).length;
 const EXPECTED_CREDIT_DEALS = (CREDIT_DATA.deals || []).length;
+const EXPECTED_COMP_ISSUERS = (COMPS_DATA.issuers || []).length;
 const EXPECTED_PUBLIC_REPORTS = (RESEARCH_DATA.reports || []).filter((r) => r && r.visibility !== "hidden").length;
 const EXPECTED_PUBLIC_MEMOS = (RESEARCH_DATA.memos || []).filter((m) => m && m.visibility !== "hidden").length;
 
@@ -487,6 +489,9 @@ async function runDesktopAudit(browser) {
       assert.equal(await page.locator("#calc-exec-presets .calc-preset-card").count(), 3, "Expected 3 collateral Executive Question preset cards");
       assert.equal(await page.locator("#calc-comparison-table tbody tr").count(), 6, "Expected 6 jurisdictions in side-by-side table");
       const vaNonIgCol = await page.locator("#calc-kpi-collateral .calc-kpi-val").textContent();
+      assert.ok(await page.isVisible("#calc-lc-benchmark-card"), "Expected Report 04 Bank Revolver L/C Benchmark card on Collateral Calculator");
+      await page.click('#calc-lc-benchmark-card button[data-lc-bench="dev_init"]');
+      assert.equal(await page.inputValue("#calc-loc-nonig"), "175", "Clicking HPC Dev Initial (175 bps) benchmark should set Non-IG LOC carry to 175 bps");
       await page.click("#calc-credit-ig");
       const vaIgCol = await page.locator("#calc-kpi-collateral .calc-kpi-val").textContent();
       assert.notEqual(vaNonIgCol, vaIgCol, `Expected IG toggle to reduce Dominion collateral (${vaNonIgCol} vs ${vaIgCol})`);
@@ -532,11 +537,36 @@ async function runDesktopAudit(browser) {
       await page.locator("#credit-tape-table .credit-expand-btn").first().click();
       assert.ok(await page.locator("#credit-tape-table .venue-detail-row").first().isVisible(), "Credit deal drawer should expand on click");
       assert.ok(await page.isVisible("#export-credit-csv-btn"), "Expected Export CSV button on AI Credit Tape");
+      assert.ok(await page.isVisible("#export-credit-json-btn"), "Expected Export JSON button on AI Credit Tape");
       await assertNoHorizontalOverflow(page, "Desktop #exposure AI Credit Tape");
       await runAxeCheck(page, "Desktop #exposure AI Credit Tape Light");
       await page.click("#theme-toggle");
       await page.waitForTimeout(200);
       await runAxeCheck(page, "Desktop #exposure AI Credit Tape Dark");
+      await page.click("#theme-toggle");
+      await page.waitForTimeout(200);
+
+      // Living 9-Issuer Data-Center Debt, Bank Revolver & 2026 Bridge Comps via #sub-comps
+      await page.click("#sub-comps");
+      assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=comps");
+      assert.ok(await page.isVisible("#dc-comps-section"), "Expected Issuer Comps section on mode=comps");
+      const allComps = await page.locator("#dc-comps-table .credit-summary-row").count();
+      assert.equal(allComps, EXPECTED_COMP_ISSUERS, `Expected ${EXPECTED_COMP_ISSUERS} public DC issuer comps, found ${allComps}`);
+      await page.click('#dc-comps-section button[data-comps-cohort="HPC Developer"]');
+      assert.equal(await page.locator("#dc-comps-table .credit-summary-row").count(), 6, "Expected 6 HPC Developer rows");
+      await page.click('#dc-comps-section button[data-comps-cohort="all"]');
+      await page.click('#dc-comps-section button[data-comps-view="revolvers"]');
+      assert.equal(await page.locator("#dc-comps-table .credit-summary-row").count(), EXPECTED_COMP_ISSUERS, "Expected all issuers in Revolvers & L/Cs view");
+      await page.click('#dc-comps-section button[data-comps-view="bridges"]');
+      assert.equal(await page.locator("#dc-comps-table .credit-summary-row").count(), 4, "Expected 4 2026 bridge facilities");
+      await page.click('#dc-comps-section button[data-comps-view="stack"]');
+      assert.ok(await page.isVisible("#export-comps-csv-btn"), "Expected Export CSV button on Issuer Comps");
+      assert.ok(await page.isVisible("#export-comps-json-btn"), "Expected Export JSON button on Issuer Comps");
+      await assertNoHorizontalOverflow(page, "Desktop #exposure Issuer Comps");
+      await runAxeCheck(page, "Desktop #exposure Issuer Comps Light");
+      await page.click("#theme-toggle");
+      await page.waitForTimeout(200);
+      await runAxeCheck(page, "Desktop #exposure Issuer Comps Dark");
       await page.click("#theme-toggle");
       await page.waitForTimeout(200);
 
@@ -657,6 +687,11 @@ async function runDesktopAudit(browser) {
       assert.ok(await page.isVisible("#about-data"), "Expected Open Data panel under Research -> Open Data");
       assert.ok(await page.isVisible("#copy-python-snippet-btn"), "Expected Copy Python snippet button in #about-data");
       assert.ok(await page.locator('#about-data a[href="feeds/scenarios.json"]').isVisible(), "Expected public feeds/scenarios.json export link in #about-data");
+      assert.ok(await page.locator('#about-data a[href="data/dc_loans_comps.json"]').isVisible(), "Expected dc_loans_comps.json link in #about-data");
+      assert.ok(await page.locator('#about-data a[href="data/weekly_digest.json"]').isVisible(), "Expected weekly_digest.json link in #about-data");
+      assert.ok(await page.isVisible("#opendata-csv-credit"), "Expected one-click Credit Tape CSV button in #about-data");
+      assert.ok(await page.isVisible("#opendata-csv-comps"), "Expected one-click DC Issuer Comps CSV button in #about-data");
+      assert.ok(await page.isVisible("#opendata-csv-tariffs"), "Expected one-click Power Tariffs CSV button in #about-data");
       assert.equal(await page.locator('#about-data a[href="data/research.json"]').count(), 0, "Raw data/research.json should not be linked as public export");
       assert.ok(await page.locator('#about-data a[href="feeds/au.xml"]').isVisible(), "Expected Australia RSS link in #about-data");
       await assertNoOriginalResearch("Desktop Research Open Data");
@@ -932,7 +967,7 @@ async function runMobileAudit(browser) {
   for (const [pillar, subs] of [
     ["monitor", ["#sub-feed", "#sub-dockets", "#sub-deadlines"]],
     ["markets", ["#sub-tariffs", "#sub-venues", "#sub-signals"]],
-    ["lab", ["#sub-credit", "#sub-exposure", "#sub-calc-tariff"]],
+    ["lab", ["#sub-credit", "#sub-comps", "#sub-exposure", "#sub-calc-tariff"]],
     ["research", ["#sub-memos", "#sub-data"]],
   ]) {
     await page.click(`.nav-tab[data-pillar="${pillar}"]`);

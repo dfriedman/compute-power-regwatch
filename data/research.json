@@ -141,8 +141,8 @@
       "summary": "Maps $98.1B of consolidated debt, $2.7B of L/C-heavy bank revolvers, $2.3B of 2026 364-day bridge flow, and disclosed JV debt across three data-center REITs (EQIX, DLR, IRM) and six AI/HPC developers (APLD, HUT, WULF, CIFR, CORZ, GLXY) from 21 primary 2026 SEC EDGAR filings.",
       "reportPath": "reports/dc-loans-powered-shell.html",
       "methodologyUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md",
-      "liveAppHref": "#exposure?mode=credit",
-      "liveAppLabel": "Open Live Credit Tape",
+      "liveAppHref": "#exposure?mode=comps",
+      "liveAppLabel": "Open Live Issuer Comps",
       "keyMetrics": [
         {
           "label": "Consolidated Debt (9 Issuers)",

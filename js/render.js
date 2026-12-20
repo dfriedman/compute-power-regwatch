@@ -17,8 +17,9 @@ import { downloadDeadlineIcs } from "./ics.js?v=20261214b";
 import { appendWithGlossary } from "./glossary.js?v=20261214l";
 import { renderActivityPulsePanel } from "./briefing.js?v=20261215a";
 import { renderRolePlaybooksSection } from "./roles.js?v=20261214d";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261215a";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261214m";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261220a";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261220a";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261220a";
 import { renderMarketSignalsView } from "./signals_ui.js?v=20261214m";
 
 function el(tag, className, text) {
@@ -1146,7 +1147,7 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
  */
 export function renderExposureView(matrixData, docketsById, opts = {}) {
   const frag = document.createDocumentFragment();
-  const activeMode = ["matrix", "calculator", "credit"].includes(opts.mode) ? opts.mode : "matrix";
+  const activeMode = ["matrix", "calculator", "credit", "comps"].includes(opts.mode) ? opts.mode : "matrix";
 
   if (activeMode === "calculator") {
     frag.appendChild(
@@ -1162,6 +1163,15 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
   if (activeMode === "credit") {
     frag.appendChild(
       renderCreditTapeView(opts.creditDeals || { deals: [] }, docketsById, {
+        selectedRegions: opts.selectedRegions || [],
+      })
+    );
+    return frag;
+  }
+
+  if (activeMode === "comps") {
+    frag.appendChild(
+      renderDcLoansCompsView(opts.dcLoansComps || { issuers: [], bridges2026: [] }, {
         selectedRegions: opts.selectedRegions || [],
       })
     );
@@ -2254,6 +2264,7 @@ export function renderOpenDataView(data = {}) {
   const exposureCount = (matrix.exposureMatrix || []).length;
   const venueCount = (matrix.computeDerivativesMatrix || []).length;
   const dealCount = (data.creditDeals?.deals || []).length;
+  const compsCount = (data.dcLoansComps?.issuers || []).length;
   const queueCount = (data.marketSignals?.queueAudits || []).length;
   const hubCount = (data.marketSignals?.sitingScorecard || []).length;
 
@@ -2263,13 +2274,16 @@ export function renderOpenDataView(data = {}) {
   const creditDesc = dealCount
     ? `Primary SEC EDGAR 8-K/6-K/424B AI-infrastructure credit & GPU financing deal tape (${dealCount} filings).`
     : "Primary SEC EDGAR 8-K/6-K/424B AI-infrastructure credit & GPU financing deal tape.";
+  const compsDesc = compsCount
+    ? `Living Q3/rolling public data-center capital stack, bank revolver L/C grids & 2026 bridge comps (${compsCount} issuers).`
+    : "Living public data-center capital stack, bank revolver L/C grids & 2026 bridge comps.";
   const signalsDesc = queueCount && hubCount
     ? `Official PJM BRA clearing prices, ${queueCount} primary ISO queue realization audits & ${hubCount}-hub siting scorecard.`
     : "Official PJM BRA clearing prices, primary ISO queue realization audits & global siting scorecard.";
 
   const dataGrid = el("div", "open-data-grid");
 
-  // Left: Direct Endpoints + Schema Table
+  // Left: Direct Endpoints + One-Click CSV Downloads + Schema Table
   const endpointsCard = el("div", "about-card");
   endpointsCard.appendChild(el("h3", "open-data-subhead", "Direct JSON, RSS & Calendar Endpoints"));
   const links = el("div", "card-links");
@@ -2279,6 +2293,8 @@ export function renderOpenDataView(data = {}) {
     ["data/deadlines.json", "deadlines.json"],
     ["data/matrix.json", "matrix.json"],
     ["data/credit_deals.json", "credit_deals.json"],
+    ["data/dc_loans_comps.json", "dc_loans_comps.json"],
+    ["data/weekly_digest.json", "weekly_digest.json"],
     ["data/market_signals.json", "market_signals.json"],
     ["feeds/scenarios.json", "scenarios.json (public)"],
     ["https://github.com/dfriedman/compute-power-regwatch/tree/main/notebooks", "Jupyter Notebooks ↗"],
@@ -2305,6 +2321,73 @@ export function renderOpenDataView(data = {}) {
   }
   endpointsCard.appendChild(links);
 
+  // One-click spreadsheet-ready CSV exports
+  const csvWrap = el("div", "open-data-csv-bar");
+  csvWrap.appendChild(el("div", "open-data-csv-label", "One-Click Analyst CSV Downloads (Excel-ready with primary source URLs)"));
+  const csvBtns = el("div", "card-links");
+  const todayIso = new Date().toISOString().slice(0, 10);
+
+  const csvCreditBtn = el("button", "btn btn-outline btn-sm", `AI Credit Tape CSV (${dealCount || 0})`);
+  csvCreditBtn.type = "button";
+  csvCreditBtn.id = "opendata-csv-credit";
+  csvCreditBtn.addEventListener("click", () => {
+    const deals = Array.isArray(data.creditDeals?.deals) ? data.creditDeals.deals : [];
+    const headers = [
+      "date", "ticker", "issuer", "issuerCategory", "instrumentType", "currency",
+      "amountUsdM", "issue_price", "couponOrSpread", "maturityDate", "collateralType",
+      "tenant_name", "grid_region", "it_mw", "parent_guarantee", "min_dscr", "formType", "sourceUrl",
+    ];
+    const rows = deals.map((d) => [
+      d.date, d.ticker, d.issuer, d.issuerCategory, d.instrumentType, d.currency || "USD",
+      d.amountUsdM, d.issue_price ?? "not_disclosed", d.couponOrSpread, d.maturityDate || "",
+      d.collateralType, d.tenant_name || "", d.grid_region || "", d.it_mw ?? "",
+      d.parent_guarantee || "", d.min_dscr ?? "", d.formType, d.sourceUrl,
+    ]);
+    triggerCsvDownload(headers, rows, `regwatch-ai-credit-tape-${todayIso}.csv`);
+  });
+
+  const csvCompsBtn = el("button", "btn btn-outline btn-sm", `DC Issuer Comps CSV (${compsCount || 0})`);
+  csvCompsBtn.type = "button";
+  csvCompsBtn.id = "opendata-csv-comps";
+  csvCompsBtn.addEventListener("click", () => {
+    const issuers = Array.isArray(data.dcLoansComps?.issuers) ? data.dcLoansComps.issuers : [];
+    const headers = [
+      "ticker", "issuer", "cohort", "periodEnd", "grossTotalDebtM", "unsecuredNotesM",
+      "spvProjectBondsM", "singleSiteDcLoansM", "corpBankLoansRevDrawnM", "convertiblesM",
+      "securedOtherM", "revolverCommitM", "revolverLcCapacityM", "revolverSpreadLabel",
+      "q3CashDrawnM", "q3LcsM", "separateCashCollatLcsM", "keyCovenant", "sourceUrl",
+    ];
+    const rows = issuers.map((r) => [
+      r.ticker, r.issuer, r.cohort, r.periodEnd, r.grossTotalDebtM, r.unsecuredNotesM,
+      r.spvProjectBondsM, r.singleSiteDcLoansM, r.corpBankLoansRevDrawnM, r.convertiblesM,
+      r.securedOtherM, r.revolverCommitM, r.revolverLcCapacityM ?? "", r.revolverSpreadLabel,
+      r.q3CashDrawnM, r.q3LcsM, r.separateCashCollatLcsM, r.keyCovenant, r.sourceUrl,
+    ]);
+    triggerCsvDownload(headers, rows, `regwatch-dc-issuer-comps-${todayIso}.csv`);
+  });
+
+  const csvTariffsBtn = el("button", "btn btn-outline btn-sm", `Power Tariffs CSV (${powerCount || 0})`);
+  csvTariffsBtn.type = "button";
+  csvTariffsBtn.id = "opendata-csv-tariffs";
+  csvTariffsBtn.addEventListener("click", () => {
+    const tariffs = (matrix.powerTariffsMatrix || []).filter((r) => r.trackForCompute !== false);
+    const headers = [
+      "region", "jurisdiction", "utilityOrIso", "docketOrRule", "status",
+      "threshold", "minTerm", "minDemandFloor", "collateral", "sourceUrl",
+    ];
+    const rows = tariffs.map((t) => [
+      t.region || "US", t.jurisdiction || "", t.utilityOrIso || t.utility || "",
+      t.docketOrRule || t.docket || "", t.status || "", t.threshold || "",
+      t.minTerm || t.contractTerm || "", t.minDemandFloor || t.minimumBill || "",
+      t.collateral || t.collateralRule || "", t.sourceUrl || "",
+    ]);
+    triggerCsvDownload(headers, rows, `regwatch-power-tariffs-${todayIso}.csv`);
+  });
+
+  csvBtns.append(csvCreditBtn, csvCompsBtn, csvTariffsBtn);
+  csvWrap.appendChild(csvBtns);
+  endpointsCard.appendChild(csvWrap);
+
   const schemaList = el("ul", "open-data-schema-list");
   for (const [file, desc] of [
     ["data/events.json", "Chronological filings & news (region, agency, sector, crossMarket, impact, evidenceDepth, sourceUrl)."],
@@ -2312,6 +2395,8 @@ export function renderOpenDataView(data = {}) {
     ["data/deadlines.json", "Hard & target regulatory catalysts with local cutoffTime, cutoffTimezone, and calendar-ready dates."],
     ["data/matrix.json", matrixDesc],
     ["data/credit_deals.json", creditDesc],
+    ["data/dc_loans_comps.json", compsDesc],
+    ["data/weekly_digest.json", "Automated weekly Filing-to-Credit cross-reference radar, candidate research leads & comp-table refresh triggers."],
     ["data/market_signals.json", signalsDesc],
     ["feeds/scenarios.json", "Public scenario analysis entries paired with reproducible Python notebooks in notebooks/."],
   ]) {
@@ -2330,13 +2415,14 @@ export function renderOpenDataView(data = {}) {
     "import pandas as pd, requests",
     "",
     'BASE = "https://dfriedman.github.io/compute-power-regwatch/data"',
-    'events = pd.DataFrame(requests.get(f"{BASE}/events.json").json()["events"])',
     'deals = pd.DataFrame(requests.get(f"{BASE}/credit_deals.json").json()["deals"])',
-    'matrix = requests.get(f"{BASE}/matrix.json").json()',
-    'tariffs = pd.DataFrame(matrix["powerTariffsMatrix"])',
+    'comps = pd.DataFrame(requests.get(f"{BASE}/dc_loans_comps.json").json()["issuers"])',
+    'digest = requests.get(f"{BASE}/weekly_digest.json").json()',
     "",
-    '# Example: verified SEC EDGAR AI credit deals by collateral type',
-    'print(deals.groupby("collateralType")["amountUsdM"].agg(["count", "sum"]))',
+    '# 9-issuer consolidated debt by cohort ($M)',
+    'print(comps.groupby("cohort")[["grossTotalDebtM", "spvProjectBondsM", "singleSiteDcLoansM"]].sum())',
+    '# Latest weekly filing-to-credit leads',
+    'for lead in digest["candidateLeads"]: print(lead["headline"], "—", lead["angle"])',
   ].join("\n");
 
   const copyPyBtn = el("button", "btn btn-outline btn-sm", "Copy Python snippet");
