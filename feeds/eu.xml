@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>EU regulatory filings covering European Commission data-centre rating &amp; minimum performance standards, Ireland CRU LEU policy, Netherlands ACM congestion/ATR rules, Germany EnEfG &amp; BNetzA, and ESMA commodity derivatives.</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 19 Dec 2026 16:33:09 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 16:51:10 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/eu.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[BNetzA] BNetzA Confirms German Electricity Network Development Plan 2025-2037/2045 (2,850 km New Lines; 41 AC Measures Cut)</title>
@@ -142,6 +142,25 @@ Why It Matters: The regulatory parameters for German network tariff reform were 
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiwgFBVV95cUxQdTVOWWd1cTFvTXlpRmpEZUZET0F2Z3JrZDV5dlRmQkVVODR2eGxKZ0hDTXdQUkRLQjRQX200bjY5amZOZzNFNmVmaDJQcGNaZU5yVFQydnliZmozREFlZWl1NVNxZElScXBHQ0tCdklvR2Q0bDRsTEFIQTQ2T2pxMlhKOXhLcWdWWnNFSmstN1pDbjEtdlloNVBnd2NRTWpaTWxnQ0dQSFg2NW1iTGlSTVFxUy1FdmZWaXBJeWI4V3Y3Zw?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] European Commission releases aggregate EED data center data – operators report 6.4GW of installed capacity across the EU - Data Center Dynamics</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-04-17-other-european-commission-releases-aggrega</link>
+      <guid isPermaLink="false">evt-2026-04-17-other-european-commission-releases-aggrega</guid>
+      <pubDate>Fri, 17 Apr 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The European Commission released aggregate EED data center data indicating that operators report 6.4GW of installed capacity across the European Union.
+
+Key Takeaways:
+- The European Commission released aggregate EED data center data.
+- Operators report 6.4GW of installed capacity across the EU.
+
+Why It Matters: The reporting parameters for EU data center capacity shifted with the release of aggregate EED data, while individual facility compliance details remain unaddressed.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMi8wFBVV95cUxOM1NPbk9yRUlndUZhcGRscV9IVnczVDFjbjB6NkVUUGx0cUlCREdxc2YtTW1KOWpWYVJHemUzdzRCaEdRRHNxX2QxeUhBZlYwQ3k1cXhyc2NjUktWRXhOSjZBUWhteERlSERUMnMwRXlZaWJGQ053YV9INWEzdk12eFhDWGJrY2FTcWpiQktrbzdjZ0NrNExaSUVjNWt5M2luekZZbEc3VjZVOXJQTElDUUNwVGFYd01ETGtZVTRUUGQwbnoxa1pfRkh0TEwtd2tkeUdZYU1hSHM5cmxMMG1DSTBySDM0LVJRR2hhX0lXMmNIRTQ?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

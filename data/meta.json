@@ -4,10 +4,10 @@
   "launchDate": "2026-12-10",
   "pipelineModel": "gemini-3.5-flash-lite",
   "publishBranch": "auto/regwatch-pending",
-  "contentFingerprint": "914c8baff738c0de",
-  "generatedAt": "2026-12-20T14:21:06Z",
-  "lastBuildDateRfc2822": "Sun, 20 Dec 2026 14:21:06 +0000",
-  "latestDevelopmentDate": "2026-12-18",
+  "contentFingerprint": "712c500aaeb4c8a0",
+  "generatedAt": "2026-12-20T16:51:10Z",
+  "lastBuildDateRfc2822": "Sun, 20 Dec 2026 16:51:10 +0000",
+  "latestDevelopmentDate": "2026-12-20",
   "docketIcsIds": [
     "au-aemc-erc0448-erc0456-network-cost-recovery",
     "au-aemc-nem-access-standards-package-2",
@@ -47,7 +47,7 @@
   "reviewStats": {
     "events": {
       "verified": 3,
-      "unverified": 113,
+      "unverified": 115,
       "rejected": 0
     },
     "deadlines": {
@@ -59,15 +59,15 @@
   },
   "counts": {
     "dockets": 57,
-    "events": 116,
+    "events": 118,
     "verifiedEvents": 3,
     "computeEvents": 17,
-    "powerEvents": 99,
+    "powerEvents": 101,
     "crossMarketEvents": 32,
-    "usEvents": 73,
+    "usEvents": 74,
     "ukEvents": 7,
     "caEvents": 12,
-    "euEvents": 11,
+    "euEvents": 12,
     "auEvents": 13,
     "upcomingDeadlines": 29,
     "activeCollectors": 28

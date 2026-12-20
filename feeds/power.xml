@@ -5,8 +5,27 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canadian, EU, and Australian proceedings on co-location, large-load interconnection, grid congestion, efficiency mandates, and data-center tariffs.</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 19 Dec 2026 16:33:09 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 16:51:10 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/power.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] Texas PUC Sets 85% Minimum Grid Bill for Large Data Centers Over 15 Years - Energy News Beat</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-20-other-texas-puc-sets-85-minimum-grid-bill</link>
+      <guid isPermaLink="false">evt-2026-12-20-other-texas-puc-sets-85-minimum-grid-bill</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>News coverage reports that the Texas PUC has set an 85% minimum grid bill for large data centers over a 15-year period. The notice highlights regulatory developments regarding long-term minimum billing requirements for large loads within the ERCOT jurisdiction.
+
+Key Takeaways:
+- The Texas PUC set an 85% minimum grid bill requirement for large data centers.
+- The minimum billing term applies over a 15-year period.
+
+Why It Matters: The regulatory parameters for large data center billing obligations in Texas shifted with the establishment of a 15-year minimum grid bill framework, while the precise tariff implementation details remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMivgFBVV95cUxQeVlkWm9wenBPN19Ic2ctNDhyTDdyb1BTem9Lck55TnJNaEs5VVV2OHdsWGlLY1d2NjBBdFlVVEQwVVgyQk0yUDFFbm1peElqN2lON3ZhNHpBSGpEbW92bU84ZkZ5Q1FZMktvQUI5a1QyOXpGV3ZTZklkaEpGdWNJRmRid00yOGtFekRJMVotRG4zUjNCNmlHYkh3dEM4REpwNm55bHhrOW9YTlctcU5vRUhIYnVyZTFVeXFVbG1B?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[Other] Customers as ‘Metaphorical Batteries’: CPUC Sets Stage for Data Center Tariff</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-18-other-customers-as-metaphorical-batteries</link>
@@ -100,7 +119,7 @@ Why It Matters: The regulatory designation status for Beacon Point under ERCOT's
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMib0FVX3lxTFBzcVFWb2x4RXh0bmQ1WURHY3VPRXpWRFE2cDFLOE1pNVNmVnBrbXpKZEN0VXM2UzFPMUFheVowYUhFTl92a21naTlkMlYtZE9zMkFITy1OdTJBWDZmUi05bUdaNW54cVlXQUJLZlJTYw?oc=5
-Also reported by: News (secondary): https://news.google.com/rss/articles/CBMiwAJBVV95cUxOZFZZSDJ6dUMtMTFTa21nbjdwdkFtSWlTZDJiWnRuZTlZMmRFaGFBem5PUDNocjRlNGM1UFo4YU01c1NBam9feEtDU3RCY1o4TzkyU2FJZ3RCbnEwYkI0Ny13dG5DWEpqOWloTGZlclJpZjN6ekR5WDNWYk5ScnIxYjlHaDlaRUgxV0JpNTN1b1NONU5IY3FNTS16aWR0amlvZkgzZzYwZ3VjVlV1SkQzZVdEVUhrS1FxalRYcThZMmRzdW9NVW1JQUVKUzR2VTVzMXpXYW94aXdVV2tmSzJCMUhuSW8tcjdUQXBzMlFfYzRGVTI2ZTllT09IQTl1X1lSdDdNNEJJQTR6QnVWaVdZcjdNZ0NSUEZtMmlweWpGZkg3Z2RDR3I4ME5uakV5NTZydWFFMFVETWF1MEtJYTIxdtIBxgJBVV95cUxOWU9oWFRrU1JuSDdQSVNiUUZtRmg5M3ZJM29JX0t3cHpMdW1uODU3NWlOM0ZrZ1d1ZGQ3c214dE5IQVJLeV8tZUkwazJZcUFhZC15Zk9CcVlnUmlxMlBRR3Zlem5LZXF4NEx4TVJna1ZiNUZQZEJmbGpqT3FsempYckdxOWpWZWtpU2FUcFZqNUJteUoyQ19QMzNyUmdpMjNwQWdGZEE4R1ZYMlRLa2tpVmJGQVFyN3NSTjVCZFgyc0lkOEI1NXNDVnEtcTNlbEZsVXBwTXg5bEhrS0lUZXFEWkd1SXFyUURlNHRLTzJsdmVscm1LX0hPSl9BS2FJandoR0w1dEF6T2RkWnN2OUhIQ3gxeTFNWk56Mnp4akxuLWx4UUVFVklsNnFLQnhIeU1QeDR2MzIzT0VDOUlfaFBlREI2UnZ0dw?oc=5; News (secondary): https://news.google.com/rss/articles/CBMidkFVX3lxTFBWT3F1Tmw2VTNjMGtPQnI0b0V3VHhKMG1mRGtKMWQ1QzJqTWpQY1B5dUE2MVhoOGdPOGs0QVBLUWRrRlA4WkVzZGpzUFdzNmVhYXZVazZ5Mld1QmZaVUVOdE4yb1NBMUI0d0hITU1mUWstV1VzakE?oc=5; News (secondary): https://news.google.com/rss/articles/CBMijAFBVV95cUxPZ29ZZ3Q0TUJ6aHBBZ0QwSGlrM0JpUGJuWVc0THdiSHh5ZHY1ZkFxcHI3eThZM0dGVGV3Uk9xOWhVZENwNVd0dEpxVjl5REVDRHR0c1piNGQ3MVNhc2ZFNVFhTTFfazVMa01TX3pibHQzd1YyRktHRjFiV2tkbUV3UmswZHhCNW5HdFFOSw?oc=5; News (secondary): https://news.google.com/rss/articles/CBMipgFBVV95cUxPNVlHZXg5cHJDckN5dVpndTEyeVlTbUdKNnh5M004MFpWbnAwaTU3YTVRNWEwVEM4TTFhSzVFM3ItdjNGbkpmbEVoQVJlZUJNWjVPaVVrVzYyVlJxdGNVMFpCVm5TbWxHbHRYanF5b25mb3EwOTNWTVRFVnNQeXR0TzlCZVdKUDdVdmtvV0RfRlZSdkRjQW03eDlic1lJXzV4WEdUbkNn?oc=5; News (secondary): https://news.google.com/rss/articles/CBMijwFBVV95cUxNa3hPeE5hMXczelg0QU54NlJpQ0dzRnhQZVluOENRTkRtY1JMZEExa2ZRZ1A4VF9OLXBUaF9peE9RaWl1dndoSFI3ZTJjVDJ2SEszWUhCaUpJSWMyMzZiRTlVU0lRRTdNTTUxTlRaMjhfUThuM1I4TmRnUWdwck9DZ0hPSjRiS0JUajhlVGRIWQ?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMiwAJBVV95cUxOZFZZSDJ6dUMtMTFTa21nbjdwdkFtSWlTZDJiWnRuZTlZMmRFaGFBem5PUDNocjRlNGM1UFo4YU01c1NBam9feEtDU3RCY1o4TzkyU2FJZ3RCbnEwYkI0Ny13dG5DWEpqOWloTGZlclJpZjN6ekR5WDNWYk5ScnIxYjlHaDlaRUgxV0JpNTN1b1NONU5IY3FNTS16aWR0amlvZkgzZzYwZ3VjVlV1SkQzZVdEVUhrS1FxalRYcThZMmRzdW9NVW1JQUVKUzR2VTVzMXpXYW94aXdVV2tmSzJCMUhuSW8tcjdUQXBzMlFfYzRGVTI2ZTllT09IQTl1X1lSdDdNNEJJQTR6QnVWaVdZcjdNZ0NSUEZtMmlweWpGZkg3Z2RDR3I4ME5uakV5NTZydWFFMFVETWF1MEtJYTIxdtIBxgJBVV95cUxOWU9oWFRrU1JuSDdQSVNiUUZtRmg5M3ZJM29JX0t3cHpMdW1uODU3NWlOM0ZrZ1d1ZGQ3c214dE5IQVJLeV8tZUkwazJZcUFhZC15Zk9CcVlnUmlxMlBRR3Zlem5LZXF4NEx4TVJna1ZiNUZQZEJmbGpqT3FsempYckdxOWpWZWtpU2FUcFZqNUJteUoyQ19QMzNyUmdpMjNwQWdGZEE4R1ZYMlRLa2tpVmJGQVFyN3NSTjVCZFgyc0lkOEI1NXNDVnEtcTNlbEZsVXBwTXg5bEhrS0lUZXFEWkd1SXFyUURlNHRLTzJsdmVscm1LX0hPSl9BS2FJandoR0w1dEF6T2RkWnN2OUhIQ3gxeTFNWk56Mnp4akxuLWx4UUVFVklsNnFLQnhIeU1QeDR2MzIzT0VDOUlfaFBlREI2UnZ0dw?oc=5; News (secondary): https://news.google.com/rss/articles/CBMidkFVX3lxTFBWT3F1Tmw2VTNjMGtPQnI0b0V3VHhKMG1mRGtKMWQ1QzJqTWpQY1B5dUE2MVhoOGdPOGs0QVBLUWRrRlA4WkVzZGpzUFdzNmVhYXZVazZ5Mld1QmZaVUVOdE4yb1NBMUI0d0hITU1mUWstV1VzakE?oc=5; News (secondary): https://news.google.com/rss/articles/CBMijAFBVV95cUxPZ29ZZ3Q0TUJ6aHBBZ0QwSGlrM0JpUGJuWVc0THdiSHh5ZHY1ZkFxcHI3eThZM0dGVGV3Uk9xOWhVZENwNVd0dEpxVjl5REVDRHR0c1piNGQ3MVNhc2ZFNVFhTTFfazVMa01TX3pibHQzd1YyRktHRjFiV2tkbUV3UmswZHhCNW5HdFFOSw?oc=5; News (secondary): https://news.google.com/rss/articles/CBMipgFBVV95cUxPNVlHZXg5cHJDckN5dVpndTEyeVlTbUdKNnh5M004MFpWbnAwaTU3YTVRNWEwVEM4TTFhSzVFM3ItdjNGbkpmbEVoQVJlZUJNWjVPaVVrVzYyVlJxdGNVMFpCVm5TbWxHbHRYanF5b25mb3EwOTNWTVRFVnNQeXR0TzlCZVdKUDdVdmtvV0RfRlZSdkRjQW03eDlic1lJXzV4WEdUbkNn?oc=5; News (secondary): https://news.google.com/rss/articles/CBMijwFBVV95cUxNa3hPeE5hMXczelg0QU54NlJpQ0dzRnhQZVluOENRTkRtY1JMZEExa2ZRZ1A4VF9OLXBUaF9peE9RaWl1dndoSFI3ZTJjVDJ2SEszWUhCaUpJSWMyMzZiRTlVU0lRRTdNTTUxTlRaMjhfUThuM1I4TmRnUWdwck9DZ0hPSjRiS0JUajhlVGRIWQ?oc=5; News (secondary): https://news.google.com/rss/articles/CBMi9gFBVV95cUxQZ21TNlF0QzM3anhsZjJ2WFQ0NzMzbTZUZzdNVVdmcnFHVVRrWGVCM2dDN2hwRHBSOWZ2QlBhYmxiVElkUklzemNJUWJ0eC13aXRyQXRONldOd3VVci1iX1pZS0dJYjVHSG9wcEJuMWhDbGpiTF9XR1NOdHJNVFhCQjZCeXhJNEVWcEpKLXdOZWRCNHZiT2dvMGpEb3RxbXk4MUZBN1p1MUFOWmx4U1hyTm1PYTktUGlKQ2xPNXpKSm44OE9TLWU2cC12U1lBbk85TVByS0lpX05MSm4xYXRmSDdTZ01lUF9rcFBJZ1c5ekdWdXBIM3c?oc=5; News (secondary): https://news.google.com/rss/articles/CBMitwJBVV95cUxNR3R0LXBKVk0wSExodGlZTHZKY3cwMmJVZkhUNDBKQUFYMzl1NkVEVFhGX2VwUHpFNGNDYi1RdE5wZjBBNnR4dlg1T1Y3VzNyWURrbDdhMFc2U1htUzZGdDJReWlqeTVJWEVzLUMwVXh5dG0tQU9WNXRQYW1yU1RDOUFhM1YyUzFpVkhxX25CSENEZndQZUMwMXFXUi1HMjI5WUxjc1Q5cU9tYkFvSFhLczVCNEtjemhpMWFLSE1FSEJIeG5hLW0td20zMmpsVTFWT041Z3lYMXExVjEyNVU0MFJQRUtJV2RGRlp3QllGUFM1WDBZV2tXdWdrWFgyUWRRWjdjUERwbmR1VkpWR0U5dHVsNmZ2T3YxMWZIS05HNDdXeGZ0dHE0b1d3dThPYmMyR0FTeUZhOA?oc=5; News (secondary): https://news.google.com/rss/articles/CBMi4gFBVV95cUxPSW9xbDV2dlN1SFpBdDJWMDcyMmREOWd5SlMzT1FMeEl6ZkZ5TnZvc0hSUFBORTZ1UV9yd1RKc1I3TS0xWlh6ZFhjUlpqeVM4TkIxSjZnZWZuSWxTeTM0NG9PMDJOOVJsVTI3YWRqVlBsS2w4Q1JxRVF5Q0dTaGNkYTdHaWFEaWo0VTM0Y0hsQXU4SElzam94RWVLaDVtUXVJX2VxNFlRMGpTa1VDNVl1R3c3Um83NXFSTTlwQTNUWjYyR2Z5aXlpWVJoNTUtS2k3ckViMHBVU0xzVk92T2t5c0NR?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1512,6 +1531,25 @@ Also reported by: PSCW CMS Docket Detail — 6630-TE-113: https://apps.psc.wi.go
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[Other] European Commission releases aggregate EED data center data – operators report 6.4GW of installed capacity across the EU - Data Center Dynamics</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-04-17-other-european-commission-releases-aggrega</link>
+      <guid isPermaLink="false">evt-2026-04-17-other-european-commission-releases-aggrega</guid>
+      <pubDate>Fri, 17 Apr 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The European Commission released aggregate EED data center data indicating that operators report 6.4GW of installed capacity across the European Union.
+
+Key Takeaways:
+- The European Commission released aggregate EED data center data.
+- Operators report 6.4GW of installed capacity across the EU.
+
+Why It Matters: The reporting parameters for EU data center capacity shifted with the release of aggregate EED data, while individual facility compliance details remain unaddressed.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMi8wFBVV95cUxOM1NPbk9yRUlndUZhcGRscV9IVnczVDFjbjB6NkVUUGx0cUlCREdxc2YtTW1KOWpWYVJHemUzdzRCaEdRRHNxX2QxeUhBZlYwQ3k1cXhyc2NjUktWRXhOSjZBUWhteERlSERUMnMwRXlZaWJGQ053YV9INWEzdk12eFhDWGJrY2FTcWpiQktrbzdjZ0NrNExaSUVjNWt5M2luekZZbEc3VjZVOXJQTElDUUNwVGFYd01ETGtZVTRUUGQwbnoxa1pfRkh0TEwtd2tkeUdZYU1hSHM5cmxMMG1DSTBySDM0LVJRR2hhX0lXMmNIRTQ?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[NERC] NERC Board Votes to Approve Level 3 Alert on Large Computational Loads</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-04-16-nerc-level-3-alert-large-loads</link>
       <guid isPermaLink="false">evt-2026-04-16-nerc-level-3-alert-large-loads</guid>
@@ -1938,25 +1976,6 @@ Why It Matters: Establishes Indiana's large-load thresholds while deferring cost
 
 Status: Automated summary
 Source (Utility Dive [Secondary]): https://utilitydive.com/news/indiana-iurc-large-load-interconnection-data-center-aep-amazon-google/740452
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[GA PSC] Georgia PSC Approves Rule Authorizing Extended Terms for &gt;100 MW Data Centers (ex IRP Docket 55378)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-01-23-ga-psc-55378-large-load-rule</link>
-      <guid isPermaLink="false">evt-2025-01-23-ga-psc-55378-large-load-rule</guid>
-      <pubDate>Thu, 23 Jan 2025 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On Jan 23, 2025, the Georgia PSC unanimously approved a rule deriving from its April 2024 Interim IRP decision (Docket No. 55378), authorizing Georgia Power to bill new customers using more than 100 MW under non-standard terms—allowing longer contract lengths (extending from 5 years up to 15 years) and minimum billing requirements—with each qualifying contract submitted to the PSC for review.
-
-Key Takeaways:
-- Derives from the April 2024 Interim IRP decision (Docket No. 55378); applies to new Georgia Power customers exceeding 100 MW, recovering site-specific plus upstream generation, transmission, and distribution costs.
-- Authorizes (rather than mandates uniformly) contract lengths up to 15 years and minimum billing requirements, subject to PSC review of each contract.
-
-Why It Matters: Authorizes Georgia Power to negotiate up to 15-year contracts and minimum billing terms for new customers exceeding 100 MW, subject to PSC review.
-
-Status: Automated summary
-Source (Georgia PSC News Release (Jan 23, 2025)): https://psc.ga.gov/site/assets/files/8617/media_advisory_data_centers_rule_1-23-2025.pdf
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
