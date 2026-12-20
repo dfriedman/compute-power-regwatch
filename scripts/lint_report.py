@@ -73,6 +73,10 @@ CAUSAL_CUES: tuple[str, ...] = (
     r"\bpitched\b",
     r"\bkeeps\b.*\baligned\b",
     r"\bmandatory conditions?\b",
+    r"\bnatural experiments?\b",
+    r"\bisolates\b",
+    r"\bsole public\b",
+    r"\bdespite first-priority\b",
 )
 
 AI_FLUFF_RE = re.compile(
@@ -391,7 +395,10 @@ def lint_markdown_report(
         for sec in sections:
             title_l = sec["title"].lower()
             is_exec = "executive summary" in title_l
-            is_method = any(k in title_l for k in ("methodology", "about the dataset", "dataset &", "scope limits"))
+            is_method = any(
+                k in title_l
+                for k in ("methodology", "about the dataset", "dataset &", "scope limits", "scope, basis", "scope &", "basis & limits")
+            )
             is_appendix = title_l.startswith("appendix")
             sec_words = _rendered_word_count(sec["text"])
 

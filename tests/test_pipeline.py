@@ -2152,6 +2152,37 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         self.assertFalse(ev_bad["passed"])
         self.assertEqual(ev_bad["dangling_claim_count"], 1)
 
+    def test_lint_report_v24_framing_cues_and_scope_budget(self) -> None:
+        from scripts.lint_report import lint_markdown_report
+
+        deals_doc = {"deals": []}
+        # High-risk overclaim / framing cues must fail unless cited or fenced
+        bad_framing = (
+            "> [!WARNING]\n> **DRAFT**\n\n"
+            "# Sample Title\n\n"
+            "## Executive Summary\n\n"
+            "This natural experiment isolates construction risk.\n"
+            "Company A is the sole public REIT with project loans.\n"
+            "Developers pay wider spreads despite first-priority liens.\n"
+        )
+        res = lint_markdown_report(bad_framing, deals_doc, published=False)
+        self.assertFalse(res["passed"])
+        self.assertEqual(res["uncited_causal_count"], 3)
+
+        # Scope, Basis & Limits H2 heading must be captured by max_methodology_words budget
+        long_scope = (
+            "> [!WARNING]\n> **DRAFT**\n\n"
+            "# Sample Title\n\n"
+            "## 1. Scope, Basis & Limits\n\n"
+            + ("word " * 210)
+            + "\n"
+        )
+        res_scope = lint_markdown_report(long_scope, deals_doc, published=False, max_methodology_words=200)
+        self.assertFalse(res_scope["passed"])
+        kinds = {v["kind"] for v in res_scope["violations"]}
+        self.assertIn("METHODOLOGY_WORD_BUDGET", kinds)
+        self.assertGreater(res_scope["budget_metrics"]["methodology_words"], 200)
+
 
 if __name__ == "__main__":
     unittest.main()
