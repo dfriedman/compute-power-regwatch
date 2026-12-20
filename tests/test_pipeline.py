@@ -1836,7 +1836,10 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             status_path = tmp_data / "status.json"
             status_doc = json.loads(status_path.read_text(encoding="utf-8"))
             status_doc["lastPipelineRun"] = "2026-12-10T12:00:00Z"
-            status_doc["collectorHealth"]["pjm-rss-news"]["consecutiveZeroRuns"] = 15
+            pjm_health = status_doc["collectorHealth"].setdefault("pjm-rss-news", {})
+            pjm_health["status"] = "ok"
+            pjm_health["consecutiveFailures"] = 0
+            pjm_health["consecutiveZeroRuns"] = 15
             status_path.write_text(json.dumps(status_doc, indent=2) + "\n", encoding="utf-8")
 
             dl_path = tmp_data / "deadlines.json"
