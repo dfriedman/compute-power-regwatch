@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dfriedman.github.io/compute-power-regwatch/sitemap.xml

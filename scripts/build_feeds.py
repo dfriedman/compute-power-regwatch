@@ -600,7 +600,46 @@ def generate_all(
         snapshot_html = _render_static_snapshot_html(events, deadlines, schema)
         _inject_snapshot_into_index(target_index, snapshot_html, meta)
 
+    # Generate sitemap.xml automatically (homepage + all public research reports)
+    sitemap_path = data_dir.parent / "sitemap.xml"
+    if target_index.exists():
+        _write_sitemap_xml(sitemap_path, site_url, data_dir, latest_dev_date or generated_at[:10])
+
     return meta
+
+
+def _write_sitemap_xml(sitemap_path: Path, site_url: str, data_dir: Path, fallback_lastmod: str) -> None:
+    base = site_url.rstrip("/") + "/"
+    urlset = ET.Element("urlset", {"xmlns": "http://www.sitemaps.org/schemas/sitemap/0.9"})
+
+    def add_url(loc: str, lastmod: str, changefreq: str, priority: str) -> None:
+        u = ET.SubElement(urlset, "url")
+        ET.SubElement(u, "loc").text = loc
+        if lastmod:
+            ET.SubElement(u, "lastmod").text = lastmod
+        ET.SubElement(u, "changefreq").text = changefreq
+        ET.SubElement(u, "priority").text = priority
+
+    add_url(base, fallback_lastmod, "daily", "1.0")
+
+    research_path = data_dir / "research.json"
+    if research_path.exists():
+        try:
+            rdoc = json.loads(research_path.read_text(encoding="utf-8"))
+        except Exception:
+            rdoc = {}
+        for rep in rdoc.get("reports") or []:
+            if rep.get("visibility") != "public":
+                continue
+            rpath = str(rep.get("reportPath") or "").lstrip("/")
+            if not rpath:
+                continue
+            lastmod = str(rep.get("publishedDate") or rdoc.get("updatedAt") or fallback_lastmod)[:10]
+            add_url(base + rpath, lastmod, "monthly", "0.9")
+
+    ET.indent(urlset, space="  ")
+    xml_bytes = ET.tostring(urlset, encoding="utf-8", xml_declaration=True)
+    sitemap_path.write_bytes(xml_bytes + b"\n")
 
 
 def main() -> int:
