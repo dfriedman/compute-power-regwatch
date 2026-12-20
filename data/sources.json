@@ -348,9 +348,10 @@
         { "ticker": "GLXY", "cik": "0001859392", "name": "Galaxy Digital Inc." },
         { "ticker": "EQIX", "cik": "0001101239", "name": "Equinix, Inc." },
         { "ticker": "DLR", "cik": "0001297996", "name": "Digital Realty Trust, Inc." },
+        { "ticker": "IRM", "cik": "0001020569", "name": "Iron Mountain Incorporated" },
         { "ticker": "ORCL", "cik": "0001341439", "name": "Oracle Corp." }
       ],
-      "description": "Official SEC EDGAR Submissions API polling 8-K/6-K/424B AI-infrastructure credit facilities, GPU-backed term loans, SPV notes, and hyperscaler lease backstops across 12 public issuers."
+      "description": "Official SEC EDGAR Submissions API polling 8-K/6-K/424B AI-infrastructure credit facilities, GPU-backed term loans, data-center bank loans, SPV notes, and hyperscaler lease backstops across 13 public issuers."
     },
     {
       "id": "regulations-gov-cftc",
