@@ -2375,6 +2375,186 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         self.assertIn("**Gate Status:** PASSED", md)
         self.assertIn("**MIXED**", md)
 
+    def test_harness_v26_beneficiary_subject_basis_docket_and_blindness(self) -> None:
+        from scripts.build_redteam_bundle import REDTEAM_INSTRUCTIONS, check_instructions_blindness
+        from scripts.check_parity_matrix import check_parity_matrix, render_parity_markdown
+        from scripts.lint_report import lint_markdown_report
+
+        evidence_doc = {
+            "documents": [
+                {
+                    "doc_id": "apld_10k",
+                    "ticker": "APLD",
+                    "quotes": {
+                        "base_electron_miso": "Base Electron generation plant supplies power into the MISO region.",
+                        "sla_remedy": "Customer receives rent credits or termination rights upon repeated SLA failures.",
+                    },
+                },
+                {
+                    "doc_id": "crwv_10q",
+                    "ticker": "CRWV",
+                    "quotes": {
+                        "ny_pause": "Governor of New York issued an executive order pausing permits for 50 MW sites.",
+                    },
+                },
+            ]
+        }
+
+        bad_matrix = {
+            "topic": "Harness v2.6 Catch Test",
+            "compared_attributes": ["sla_remedy", "grid_iso"],
+            "directional_attributes": ["sla_remedy"],
+            "entities": [
+                {
+                    "entity_id": "APLD",
+                    "cohort": "landlords",
+                    "period_end": "2026-08-31",
+                    "measurement_basis": "critical_it_mw",
+                    "stock_or_flow": "quarter_end_stock",
+                    "attributes": {
+                        "sla_remedy": {"value": "rent_credits", "quote_ref": "apld_10k:sla_remedy"},
+                        "grid_iso": {
+                            "value": "MISO",
+                            "quote_ref": "apld_10k:base_electron_miso",
+                            "subject_tokens": ["Polaris Forge 1", "Ellendale"],
+                        },
+                    },
+                },
+                {
+                    "entity_id": "CRWV",
+                    "cohort": "tenant",
+                    "period_end": "2026-09-30",
+                    "measurement_basis": "unspecified_gw",
+                    "stock_or_flow": "quarter_end_stock",
+                    "attributes": {
+                        "sla_remedy": {"value": "not_applicable"},
+                        "grid_iso": {"value": "not_disclosed"},
+                    },
+                },
+            ],
+            "basis_assertions": [
+                {
+                    "metric_id": "mapped_gross_share",
+                    "operation": "ratio",
+                    "numerator_basis": "whole_site_gross_mw",
+                    "denominator_basis": "unspecified_contracted_gw",
+                    "asserted_direction": "lower_bound",
+                    "basis_mismatch_disclosed": True,
+                },
+                {
+                    "metric_id": "debt_plus_leases",
+                    "operation": "sum",
+                    "term_bases": ["debt_principal_ex_interest", "undiscounted_leases_incl_interest"],
+                    "basis_mismatch_disclosed": False,
+                },
+            ],
+        }
+
+        bad_res = check_parity_matrix(bad_matrix, evidence_doc=evidence_doc)
+        self.assertFalse(bad_res["passed"])
+        kinds = {v["kind"] for v in bad_res["violations"]}
+        for expected in (
+            "MISSING_BENEFICIARY",
+            "QUOTE_SUBJECT_MISMATCH",
+            "INCOMPATIBLE_BASIS_BOUND",
+            "MIXED_BASIS_SUM_UNDISCLOSED",
+        ):
+            self.assertIn(expected, kinds, f"Expected {expected}, got {sorted(kinds)}")
+        # Single-entity cohort should be labeled SINGLE_ENTITY (not MIXED) and preserve not_applicable
+        self.assertEqual(bad_res["cohort_truth_tables"]["tenant"]["attributes"]["sla_remedy"]["status"], "SINGLE_ENTITY")
+        self.assertIn("not_applicable", bad_res["cohort_truth_tables"]["tenant"]["attributes"]["sla_remedy"]["distribution"])
+
+        # Clean v2.6 matrix passes with explicit beneficiary, matching subject token, and disclosed symmetric range
+        good_matrix = {
+            "topic": "Harness v2.6 Clean",
+            "compared_attributes": ["sla_remedy", "grid_iso"],
+            "directional_attributes": ["sla_remedy"],
+            "entities": [
+                {
+                    "entity_id": "APLD",
+                    "cohort": "landlords",
+                    "period_end": "2026-08-31",
+                    "measurement_basis": "critical_it_mw",
+                    "stock_or_flow": "quarter_end_stock",
+                    "attributes": {
+                        "sla_remedy": {
+                            "value": "rent_credits",
+                            "quote_ref": "apld_10k:sla_remedy",
+                            "beneficiary": "tenant_crwv",
+                            "subject_tokens": ["rent credits", "SLA"],
+                        },
+                        "grid_iso": {"value": "not_disclosed"},
+                    },
+                },
+                {
+                    "entity_id": "CRWV",
+                    "cohort": "tenant",
+                    "period_end": "2026-09-30",
+                    "measurement_basis": "unspecified_gw",
+                    "stock_or_flow": "quarter_end_stock",
+                    "attributes": {
+                        "sla_remedy": {"value": "not_applicable"},
+                        "grid_iso": {"value": "ny_pause", "quote_ref": "crwv_10q:ny_pause"},
+                    },
+                },
+            ],
+            "cohort_claims": [
+                {
+                    "claim_id": "apld_tenant_protection",
+                    "cohort": "landlords",
+                    "attribute": "sla_remedy",
+                    "asserted_scope": "all",
+                    "expected_matching_value": "rent_credits",
+                    "expected_beneficiary": "tenant_crwv",
+                }
+            ],
+            "basis_assertions": [
+                {
+                    "metric_id": "mapped_gross_share",
+                    "operation": "ratio",
+                    "numerator_basis": "whole_site_gross_mw",
+                    "denominator_basis": "unspecified_contracted_gw",
+                    "asserted_direction": "symmetric_range",
+                    "basis_mismatch_disclosed": True,
+                },
+                {
+                    "metric_id": "debt_plus_leases",
+                    "operation": "sum",
+                    "term_bases": ["debt_principal_ex_interest", "undiscounted_leases_incl_interest"],
+                    "basis_mismatch_disclosed": True,
+                },
+            ],
+        }
+        good_res = check_parity_matrix(good_matrix, evidence_doc=evidence_doc)
+        self.assertTrue(good_res["passed"], f"Expected clean v2.6 matrix to pass: {good_res['violations']}")
+        self.assertEqual(good_res["schema_version"], "2.6")
+        self.assertIn("Beneficiary:", render_parity_markdown(good_res))
+
+        # Lint v2.6: catch uncited external docket & optional exec summary citation gate
+        sample_md = (
+            "> DRAFT — UNVERIFIED MODEL OUTPUT\n\n"
+            "# Sample Report\n\n"
+            "## Executive Summary\n\n"
+            "This summary states a finding with no claim tags.\n\n"
+            "## 1. Analysis\n\n"
+            "Georgia Power PSC Docket 55378 does not apply to Dalton Utilities.\n"
+        )
+        lint_res = lint_markdown_report(
+            sample_md,
+            {"deals": []},
+            evidence_doc=evidence_doc,
+            published=False,
+            require_exec_citations=True,
+        )
+        lint_kinds = {v["kind"] for v in lint_res["violations"]}
+        self.assertIn("UNCITED_DOCKET_OR_RULE", lint_kinds)
+        self.assertIn("UNCITED_EXEC_SUMMARY", lint_kinds)
+
+        # Stage 4 Pass A instructions blindness check
+        self.assertEqual(check_instructions_blindness(REDTEAM_INSTRUCTIONS), [])
+        leaks = check_instructions_blindness("Check the 826 MW denominator and $4.9B vs $9.8B liquidity split.")
+        self.assertGreaterEqual(len(leaks), 3)
+
 
 if __name__ == "__main__":
     unittest.main()

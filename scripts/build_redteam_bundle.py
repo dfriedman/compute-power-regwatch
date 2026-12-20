@@ -36,6 +36,28 @@ from scripts.lint_report import lint_markdown_report
 
 DATA_DIR = ROOT_DIR / "data"
 
+# v2.6 Pass A Blindness Guard: 00_REDTEAM_INSTRUCTIONS.md must never leak target dollar/MW/GW/bps values
+INSTRUCTION_LEAK_RE = re.compile(
+    r"(?:\$\s*\d[\d,]*(?:\.\d+)?\s*(?:B|M|k|billion|million)\b|"
+    r"\b\d[\d,]*(?:\.\d+)?\s*(?:MW|GW|MVA|bps)\b)",
+    re.IGNORECASE,
+)
+
+
+def check_instructions_blindness(instructions_text: str) -> list[dict[str, Any]]:
+    """Flag leaked quantitative target answers inside Pass A red-team instructions."""
+    leaks: list[dict[str, Any]] = []
+    for line_no, line in enumerate(instructions_text.splitlines(), start=1):
+        for m in INSTRUCTION_LEAK_RE.finditer(line):
+            leaks.append(
+                {
+                    "line": line_no,
+                    "token": m.group(0),
+                    "detail": f"Red-team instructions leak quantitative target '{m.group(0)}' prior to Pass A blind extraction.",
+                }
+            )
+    return leaks
+
 REDTEAM_INSTRUCTIONS = """# Stage 4 Independent Red-Team & Dual-Extraction Audit Instructions
 
 You are acting as an **independent, adversarial institutional credit & regulatory auditor**.
@@ -280,9 +302,11 @@ def build_redteam_bundle(
     reg_extracts = _extract_regulatory_sources(cache_dir)
     (out_dir / "06_regulatory_primary_extracts.txt").write_text(reg_extracts, encoding="utf-8")
 
+    instruction_leaks = check_instructions_blindness(REDTEAM_INSTRUCTIONS)
     parity_ok = parity_audit["passed"] if parity_audit is not None else True
     all_gates_ok = (
         quote_report["all_passed"]
+        and len(instruction_leaks) == 0
         and (lint_result["passed"] if strict_lint else True)
         and (number_check["passed"] if strict_lint else True)
         and (parity_ok if strict_lint else True)
@@ -298,6 +322,8 @@ def build_redteam_bundle(
         "unbacked_number_count": number_check["violation_count"],
         "parity_check_passed": parity_ok if parity_audit is not None else None,
         "parity_violation_count": parity_audit["violation_count"] if parity_audit is not None else None,
+        "instructions_blindness_passed": len(instruction_leaks) == 0,
+        "instruction_leak_count": len(instruction_leaks),
         "sec_files_packaged": len(packaged_sec_files),
         "all_gates_passed": all_gates_ok,
     }

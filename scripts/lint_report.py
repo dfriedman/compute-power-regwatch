@@ -88,6 +88,14 @@ LOCAL_LINK_RE = re.compile(r"file:///|[A-Za-z]:\\Users\\", re.IGNORECASE)
 
 CAUSAL_RE = re.compile("|".join(CAUSAL_CUES), re.IGNORECASE)
 CLAIM_ID_RE = re.compile(r"\[(Q|REG):([a-zA-Z0-9._-]+):([a-zA-Z0-9._-]+)\]")
+DOCKET_OR_RULE_RE = re.compile(
+    r"\b(?:Docket\s+(?:No\.?\s*)?[A-Z0-9][A-Z0-9-]{2,}|"
+    r"\d+\s+TAC\s+§\s*[\d.]+|"
+    r"Project\s+(?:No\.?\s*)?\d{4,6}|"
+    r"(?:Senate|House)\s+Bill\s+\d+|"
+    r"Act\s+\d+\s+of\s+20\d\d)\b",
+    re.IGNORECASE,
+)
 
 ALLOWED_REG_DOCS = {
     "va-scc-final-order-2025",
@@ -206,6 +214,7 @@ def lint_markdown_report(
     evidence_doc: dict[str, Any] | None = None,
     published: bool = False,
     enforce_budget: bool = True,
+    require_exec_citations: bool = False,
     max_words: int = 2500,
     max_summary_words: int = 250,
     max_methodology_words: int = 200,
@@ -275,6 +284,8 @@ def lint_markdown_report(
     # 2. Line-by-line scan respecting code fences, tables, and HYPOTHESIS_START/END fences (HEADINGS ARE NOW LINTED!)
     in_code_block = False
     in_hypothesis_block = False
+    in_appendix = False
+    in_exec_summary = False
     lines = markdown_text.splitlines()
 
     for line_no, raw_line in enumerate(lines, start=1):
@@ -284,6 +295,10 @@ def lint_markdown_report(
             continue
         if in_code_block:
             continue
+        if stripped.startswith("## "):
+            h2_l = stripped[3:].strip().lower()
+            in_appendix = h2_l.startswith("appendix")
+            in_exec_summary = "executive summary" in h2_l
         if stripped == "<!-- HYPOTHESIS_START -->":
             in_hypothesis_block = True
             continue
@@ -340,10 +355,6 @@ def lint_markdown_report(
         # Strip leading heading/blockquote/list markers for sentence splitting
         prose = re.sub(r"^(?:#+\s+|(?:>\s*)*(?:[-*+]|\d+\.)\s+)", "", stripped)
         for sent in _split_sentences(prose):
-            cues = [m.group(0) for m in CAUSAL_RE.finditer(sent)]
-            if not cues:
-                continue
-            causal_sentences_checked += 1
             sent_claims = CLAIM_ID_RE.findall(sent)
             has_valid_claim = any(
                 (p == "Q" and tid in quotes_by_deal and fk in quotes_by_deal[tid])
@@ -356,6 +367,24 @@ def lint_markdown_report(
                 )
                 for p, tid, fk in sent_claims
             )
+            # v2.6: Flag specific regulatory docket / TAC / statute citations outside Appendix/Hypothesis/Exec without a Claim ID
+            if not in_appendix and not in_hypothesis_block and not in_exec_summary and not stripped.startswith("#"):
+                docket_hits = [m.group(0) for m in DOCKET_OR_RULE_RE.finditer(sent)]
+                if docket_hits and not has_valid_claim:
+                    violations.append(
+                        {
+                            "line": line_no,
+                            "kind": "UNCITED_DOCKET_OR_RULE",
+                            "detail": (
+                                f"Specific regulatory docket/statute reference ({', '.join(docket_hits)}) lacks a "
+                                "valid [Q:...] or [REG:...] Claim ID."
+                            ),
+                        }
+                    )
+            cues = [m.group(0) for m in CAUSAL_RE.finditer(sent)]
+            if not cues:
+                continue
+            causal_sentences_checked += 1
             if has_valid_claim:
                 causal_with_claim_id += 1
             elif in_hypothesis_block:
@@ -418,6 +447,14 @@ def lint_markdown_report(
                             "line": sec["start_line"],
                             "kind": "EXEC_SUMMARY_CALLOUT",
                             "detail": "Do not place Hypothesis / Open Question boxes inside Executive Summary; move them to the relevant body section.",
+                        }
+                    )
+                if require_exec_citations and not CLAIM_ID_RE.search(sec["text"]):
+                    violations.append(
+                        {
+                            "line": sec["start_line"],
+                            "kind": "UNCITED_EXEC_SUMMARY",
+                            "detail": "Executive Summary contains zero [Q:...] or [REG:...] Claim IDs under --require-exec-citations.",
                         }
                     )
 
@@ -588,6 +625,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--evidence-json", type=Path, default=None, help="Optional topic Stage 1 evidence JSON with documents[].doc_id and quotes")
     parser.add_argument("--published", action="store_true", help="Allow author byline / omit DRAFT requirement (post-Stage-4)")
     parser.add_argument("--no-budget", action="store_true", help="Disable concision budget checks (for non-report explainers/docs)")
+    parser.add_argument("--require-exec-citations", action="store_true", help="Require at least one [Q:...] or [REG:...] Claim ID inside Executive Summary")
     parser.add_argument("--max-words", type=int, default=2500, help="Max total rendered words (default: 2500)")
     parser.add_argument("--max-summary-words", type=int, default=250, help="Max Executive Summary words (default: 250)")
     parser.add_argument("--max-methodology-words", type=int, default=200, help="Max Methodology/Scope words (default: 200)")
@@ -605,6 +643,7 @@ def main(argv: list[str] | None = None) -> int:
         evidence_doc=evidence_doc,
         published=args.published,
         enforce_budget=not args.no_budget,
+        require_exec_citations=args.require_exec_citations,
         max_words=args.max_words,
         max_summary_words=args.max_summary_words,
         max_methodology_words=args.max_methodology_words,

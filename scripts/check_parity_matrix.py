@@ -24,16 +24,18 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-UNDISCLOSED_TOKENS = {"not_disclosed", "undisclosed", "not_stated", "not_applicable", "n/a", "none"}
+UNDISCLOSED_TOKENS = {"not_disclosed", "undisclosed", "not_stated", "none"}
+NOT_APPLICABLE_TOKENS = {"not_applicable", "n/a"}
 
 
 def _collect_valid_quote_refs(
     deals_doc: dict[str, Any] | None = None,
     evidence_doc: dict[str, Any] | None = None,
-) -> tuple[set[str], set[str]]:
-    """Return (valid_quote_refs, expected_entity_ids) from credit_deals.json and/or topic evidence JSON."""
+) -> tuple[set[str], set[str], dict[str, str]]:
+    """Return (valid_quote_refs, expected_entity_ids, quote_texts_by_ref) from credit_deals.json and/or topic evidence JSON."""
     valid_refs: set[str] = set()
     expected_entities: set[str] = set()
+    quote_texts: dict[str, str] = {}
 
     if isinstance(deals_doc, dict):
         for deal in deals_doc.get("deals") or []:
@@ -42,10 +44,14 @@ def _collect_valid_quote_refs(
             if ticker:
                 expected_entities.add(ticker)
             if did:
-                for qk in (deal.get("source_quotes") or {}).keys():
-                    valid_refs.add(f"{did}:{qk}")
+                for qk, qv in (deal.get("source_quotes") or {}).items():
+                    ref = f"{did}:{qk}"
+                    valid_refs.add(ref)
+                    quote_texts[ref] = str(qv or "")
                 if deal.get("use_of_proceeds_quote"):
-                    valid_refs.add(f"{did}:use_of_proceeds_quote")
+                    ref = f"{did}:use_of_proceeds_quote"
+                    valid_refs.add(ref)
+                    quote_texts[ref] = str(deal.get("use_of_proceeds_quote") or "")
 
     if isinstance(evidence_doc, dict):
         for doc in evidence_doc.get("documents") or []:
@@ -54,16 +60,25 @@ def _collect_valid_quote_refs(
             if ticker:
                 expected_entities.add(ticker)
             if doc_id:
-                for qk in (doc.get("quotes") or {}).keys():
-                    valid_refs.add(f"{doc_id}:{qk}")
+                for qk, qv in (doc.get("quotes") or {}).items():
+                    ref = f"{doc_id}:{qk}"
+                    valid_refs.add(ref)
+                    quote_texts[ref] = str(qv or "")
 
-    return valid_refs, expected_entities
+    return valid_refs, expected_entities, quote_texts
+
+
+def _is_not_applicable(val: Any) -> bool:
+    if val is None:
+        return False
+    return str(val).strip().lower() in NOT_APPLICABLE_TOKENS
 
 
 def _is_undisclosed(val: Any) -> bool:
     if val is None:
         return True
-    return str(val).strip().lower() in UNDISCLOSED_TOKENS
+    s = str(val).strip().lower()
+    return s in UNDISCLOSED_TOKENS or s in NOT_APPLICABLE_TOKENS
 
 
 def check_parity_matrix(
@@ -87,9 +102,11 @@ def check_parity_matrix(
         }
 
     compared_attrs = [str(a) for a in (matrix_doc.get("compared_attributes") or []) if str(a).strip()]
+    directional_attrs = {str(a) for a in (matrix_doc.get("directional_attributes") or []) if str(a).strip()}
     declared_buckets = {str(b) for b in (matrix_doc.get("declared_buckets") or []) if str(b).strip()}
     entities = matrix_doc.get("entities") or []
     cohort_claims = matrix_doc.get("cohort_claims") or []
+    basis_assertions = matrix_doc.get("basis_assertions") or []
 
     if not isinstance(entities, list) or not entities:
         violations.append({"kind": "EMPTY_ENTITIES", "message": "Parity matrix must list at least one entity."})
@@ -101,7 +118,7 @@ def check_parity_matrix(
             "scope_disclosures_required": [],
         }
 
-    valid_refs, expected_entities = _collect_valid_quote_refs(deals_doc=deals_doc, evidence_doc=evidence_doc)
+    valid_refs, expected_entities, quote_texts = _collect_valid_quote_refs(deals_doc=deals_doc, evidence_doc=evidence_doc)
     enforce_quote_refs = bool(valid_refs)
 
     seen_ids: set[str] = set()
@@ -142,9 +159,13 @@ def check_parity_matrix(
             if isinstance(entry, dict):
                 val = entry.get("value")
                 qref = entry.get("quote_ref")
+                beneficiary = str(entry.get("beneficiary") or "").strip()
+                subj_tokens = [str(t).strip() for t in (entry.get("subject_tokens") or []) if str(t).strip()]
             else:
                 val = entry
                 qref = None
+                beneficiary = ""
+                subj_tokens = []
 
             if not _is_undisclosed(val):
                 if not qref or not isinstance(qref, str) or ":" not in qref:
@@ -165,6 +186,35 @@ def check_parity_matrix(
                             "attribute": attr,
                             "quote_ref": qref,
                             "message": f"Entity '{eid}' attribute '{attr}' references unknown quote_ref '{qref}'.",
+                        }
+                    )
+                elif subj_tokens and qref in quote_texts:
+                    q_low = quote_texts[qref].lower()
+                    if not any(tok.lower() in q_low for tok in subj_tokens):
+                        violations.append(
+                            {
+                                "kind": "QUOTE_SUBJECT_MISMATCH",
+                                "entity_id": eid,
+                                "attribute": attr,
+                                "quote_ref": qref,
+                                "subject_tokens": subj_tokens,
+                                "message": (
+                                    f"Entity '{eid}' attribute '{attr}' cites '{qref}', whose quote text contains none "
+                                    f"of the required subject_tokens {subj_tokens} (possible misattributed quote)."
+                                ),
+                            }
+                        )
+                if attr in directional_attrs and not beneficiary:
+                    violations.append(
+                        {
+                            "kind": "MISSING_BENEFICIARY",
+                            "entity_id": eid,
+                            "attribute": attr,
+                            "value": val,
+                            "message": (
+                                f"Entity '{eid}' asserts directional attribute '{attr}'='{val}' without specifying "
+                                "'beneficiary' (e.g. 'tenant', 'landlord', 'lender_noteholders', 'mixed')."
+                            ),
                         }
                     )
 
@@ -271,18 +321,34 @@ def check_parity_matrix(
         attr_summary: dict[str, Any] = {}
         for attr in compared_attrs:
             buckets: dict[str, list[str]] = defaultdict(list)
+            benef_buckets: dict[str, list[str]] = defaultdict(list)
             for m in members:
                 raw_entry = (m.get("attributes") or {}).get(attr)
                 val = raw_entry.get("value") if isinstance(raw_entry, dict) else raw_entry
-                norm_val = "not_disclosed" if _is_undisclosed(val) else str(val)
+                benef = str(raw_entry.get("beneficiary") or "").strip() if isinstance(raw_entry, dict) else ""
+                if _is_not_applicable(val):
+                    norm_val = "not_applicable"
+                elif _is_undisclosed(val):
+                    norm_val = "not_disclosed"
+                else:
+                    norm_val = str(val)
                 buckets[norm_val].append(str(m.get("entity_id")))
+                if benef:
+                    benef_buckets[benef].append(str(m.get("entity_id")))
             distinct_vals = sorted(buckets.keys())
-            is_uniform = len(distinct_vals) == 1 and distinct_vals[0] != "not_disclosed"
-            attr_summary[attr] = {
-                "status": "UNIFORM" if is_uniform else "MIXED",
+            if len(members) == 1:
+                status = "SINGLE_ENTITY"
+            else:
+                is_uniform = len(distinct_vals) == 1 and distinct_vals[0] not in ("not_disclosed", "not_applicable")
+                status = "UNIFORM" if is_uniform else "MIXED"
+            attr_info: dict[str, Any] = {
+                "status": status,
                 "member_count": len(members),
                 "distribution": {k: sorted(v) for k, v in sorted(buckets.items())},
             }
+            if benef_buckets:
+                attr_info["beneficiary_distribution"] = {k: sorted(v) for k, v in sorted(benef_buckets.items())}
+            attr_summary[attr] = attr_info
         cohort_truth_tables[cohort] = {
             "member_count": len(members),
             "entities": sorted(str(m.get("entity_id")) for m in members),
@@ -369,8 +435,94 @@ def check_parity_matrix(
                     }
                 )
 
+        exp_benef = str(claim.get("expected_beneficiary") or "").strip()
+        if exp_benef:
+            bdist = ct["attributes"][attr].get("beneficiary_distribution") or {}
+            b_matched = bdist.get(exp_benef, [])
+            if set(b_matched) != set(matching_entities):
+                violations.append(
+                    {
+                        "kind": "BENEFICIARY_DIRECTION_MISMATCH",
+                        "claim_id": cid,
+                        "cohort": cohort,
+                        "attribute": attr,
+                        "expected_beneficiary": exp_benef,
+                        "message": (
+                            f"Claim '{cid}' asserts beneficiary='{exp_benef}' for '{attr}' in '{cohort}', "
+                            f"but beneficiary distribution is {bdist} vs. matching entities {matching_entities}."
+                        ),
+                    }
+                )
+
+    # 7. Basis-Compatibility Assertions (v2.6 — catches mixed-basis bounds & undisclosed mixed-basis sums)
+    for bidx, ba in enumerate(basis_assertions):
+        mid = str(ba.get("metric_id") or f"basis_{bidx}")
+        op = str(ba.get("operation") or "").strip().lower()
+        disclosed = ba.get("basis_mismatch_disclosed") is True
+        if op == "ratio":
+            nb = str(ba.get("numerator_basis") or "").strip()
+            db = str(ba.get("denominator_basis") or "").strip()
+            direction = str(ba.get("asserted_direction") or "").strip().lower()
+            if nb and db and nb != db:
+                if direction in ("lower_bound", "upper_bound", "exact"):
+                    violations.append(
+                        {
+                            "kind": "INCOMPATIBLE_BASIS_BOUND",
+                            "metric_id": mid,
+                            "numerator_basis": nb,
+                            "denominator_basis": db,
+                            "asserted_direction": direction,
+                            "message": (
+                                f"Metric '{mid}' divides '{nb}' by '{db}' and asserts '{direction}'. "
+                                "Mixed-basis ratios have no guaranteed bound direction; use 'symmetric_range' or 'illustrative_range' with basis_mismatch_disclosed=true."
+                            ),
+                        }
+                    )
+                elif not disclosed:
+                    violations.append(
+                        {
+                            "kind": "INCOMPATIBLE_BASIS_BOUND",
+                            "metric_id": mid,
+                            "numerator_basis": nb,
+                            "denominator_basis": db,
+                            "asserted_direction": direction or "unspecified",
+                            "message": f"Metric '{mid}' mixes numerator '{nb}' and denominator '{db}' without basis_mismatch_disclosed=true.",
+                        }
+                    )
+                else:
+                    disclosures_required.append(
+                        {
+                            "kind": "MIXED_BASIS_RATIO",
+                            "metric_id": mid,
+                            "detail": f"Metric '{mid}' mixes '{nb}' / '{db}' ({direction}); disclose both bases explicitly.",
+                        }
+                    )
+        elif op == "sum":
+            tb = [str(x).strip() for x in (ba.get("term_bases") or []) if str(x).strip()]
+            if len(set(tb)) > 1:
+                if not disclosed:
+                    violations.append(
+                        {
+                            "kind": "MIXED_BASIS_SUM_UNDISCLOSED",
+                            "metric_id": mid,
+                            "term_bases": tb,
+                            "message": (
+                                f"Metric '{mid}' sums incompatible bases {tb} (e.g. principal vs. undiscounted leases) "
+                                "without basis_mismatch_disclosed=true."
+                            ),
+                        }
+                    )
+                else:
+                    disclosures_required.append(
+                        {
+                            "kind": "MIXED_BASIS_SUM",
+                            "metric_id": mid,
+                            "detail": f"Metric '{mid}' combines distinct bases ({', '.join(sorted(set(tb)))}); disclose imputed interest / basis split.",
+                        }
+                    )
+
     return {
-        "schema_version": "2.5",
+        "schema_version": "2.6",
         "topic": matrix_doc.get("topic") or "",
         "passed": len(violations) == 0,
         "entity_count": len(seen_ids),
@@ -409,6 +561,11 @@ def render_parity_markdown(audit: dict[str, Any]) -> str:
         lines.append("|---|---|---|")
         for attr, ainfo in info["attributes"].items():
             dist_str = "; ".join(f"`{k}` ({len(v)}: {', '.join(v)})" for k, v in ainfo["distribution"].items())
+            if ainfo.get("beneficiary_distribution"):
+                b_str = "; ".join(
+                    f"`{k}` ({len(v)}: {', '.join(v)})" for k, v in ainfo["beneficiary_distribution"].items()
+                )
+                dist_str += f" · *Beneficiary:* {b_str}"
             lines.append(f"| `{attr}` | **{ainfo['status']}** | {dist_str} |")
         lines.append("")
 
