@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-20",
   "description": "Model-generated scenario analysis and verification-harness research reports grounded in Compute & Power RegWatch's tracked regulatory filings, SEC EDGAR AI credit tape, and collateral calculator. Outputs are built from tracked filings and are not investment, trading or hedging advice.",
   "reports": [
     {
@@ -122,6 +122,47 @@
           "label": "4-Yr Straight-Line Reset",
           "value": "+$4.6B/yr",
           "note": "Illustrative delta on $59.9B GPU/server PPE"
+        }
+      ]
+    },
+    {
+      "id": "report-04-dc-loans-powered-shell-2026",
+      "number": "Report 04",
+      "visibility": "public",
+      "status": "published",
+      "statusLabel": "By Dave Friedman",
+      "publishedDate": "2026-12-20",
+      "datasetAsOf": "2026-12-20",
+      "category": "Data-Center Credit & Bank Lending",
+      "regions": ["US"],
+      "readingTime": "8 min read",
+      "title": "Who Lends to the Powered Shell?",
+      "subtitle": "Bank Credit, L/C Engines, and Project Bonds Across $98.1B of Consolidated Debt at Nine Public Data-Center Issuers.",
+      "summary": "Maps $98.1B of consolidated debt, $2.7B of L/C-heavy bank revolvers, $2.3B of 2026 364-day bridge flow, and disclosed JV debt across three data-center REITs (EQIX, DLR, IRM) and six AI/HPC developers (APLD, HUT, WULF, CIFR, CORZ, GLXY) from 21 primary 2026 SEC EDGAR filings.",
+      "reportPath": "reports/dc-loans-powered-shell.html",
+      "methodologyUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md",
+      "liveAppHref": "#exposure?mode=credit",
+      "liveAppLabel": "Open Live Credit Tape",
+      "keyMetrics": [
+        {
+          "label": "Consolidated Debt (9 Issuers)",
+          "value": "$98.1B",
+          "note": "2.6% ($2.57B) DC loans (up to 4.3% w/ DLR)"
+        },
+        {
+          "label": "HPC Bonds vs. Project Loans",
+          "value": "22-to-1",
+          "note": "75% ($28.1B) 144A bonds vs. 3.4% ($1.28B) loans"
+        },
+        {
+          "label": "Developer Revolvers & L/Cs",
+          "value": "$2.7B",
+          "note": "90.7% L/C-eligible · $355.8M L/Cs · $1.4B bridges"
+        },
+        {
+          "label": "Helios Bank vs. 144A Cost",
+          "value": "10.63%",
+          "note": "DB Q3 incurred vs. ~10.0% Helios II (2.5x scale)"
         }
       ]
     }

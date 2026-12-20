@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Who Lends to the Powered Shell? | Compute &amp; Power RegWatch</title>
+  <meta
+    name="description"
+    content="Bank credit, L/C engines, 364-day bridges, and project bonds across $98.1B of consolidated debt at nine public data-center REITs and AI/HPC developers from 21 primary 2026 SEC EDGAR filings."
+  />
+  <meta name="author" content="Dave Friedman" />
+  <meta name="theme-color" content="#18181b" />
+  <link rel="canonical" href="https://dfriedman.github.io/compute-power-regwatch/reports/dc-loans-powered-shell.html" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f172a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='system-ui,sans-serif' font-weight='800' font-size='28'%3ERW%3C/text%3E%3C/svg%3E"
+  />
+
+  <!-- Open Graph & Twitter -->
+  <meta property="og:site_name" content="Compute &amp; Power RegWatch" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Who Lends to the Powered Shell?" />
+  <meta
+    property="og:description"
+    content="Bank credit, L/C engines, and project bonds across $98.1B of consolidated debt at nine public data-center issuers."
+  />
+  <meta property="og:url" content="https://dfriedman.github.io/compute-power-regwatch/reports/dc-loans-powered-shell.html" />
+  <meta property="og:image" content="https://dfriedman.github.io/compute-power-regwatch/assets/og-report-04.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Who Lends to the Powered Shell? — Report 04 on Compute &amp; Power RegWatch" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Who Lends to the Powered Shell?" />
+  <meta
+    name="twitter:description"
+    content="Bank credit, L/C engines, and project bonds across $98.1B of consolidated debt at nine public data-center issuers."
+  />
+  <meta name="twitter:image" content="https://dfriedman.github.io/compute-power-regwatch/assets/og-report-04.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Who Lends to the Powered Shell? Bank Credit, L/C Engines, and Project Bonds Across $98.1B of Consolidated Debt at Nine Public Data-Center Issuers",
+    "description": "Maps $98.1B of consolidated debt, $2.7B of L/C-heavy bank revolvers, $2.3B of 2026 364-day bridge flow, and disclosed JV debt across three data-center REITs (EQIX, DLR, IRM) and six AI/HPC developers (APLD, HUT, WULF, CIFR, CORZ, GLXY) from 21 primary 2026 SEC EDGAR filings.",
+    "image": "https://dfriedman.github.io/compute-power-regwatch/assets/og-report-04.png",
+    "datePublished": "2026-12-20",
+    "dateModified": "2026-12-20",
+    "author": {
+      "@type": "Person",
+      "name": "Dave Friedman",
+      "url": "https://davefriedman.substack.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Compute & Power RegWatch",
+      "url": "https://dfriedman.github.io/compute-power-regwatch/"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://dfriedman.github.io/compute-power-regwatch/reports/dc-loans-powered-shell.html"
+    }
+  }
+  </script>
+
+  <link rel="stylesheet" href="../styles.css?v=20261220b" />
+
+  <!-- Prevent dark-mode flash and sync theme with main RegWatch app -->
+  <script>
+    (function () {
+      document.documentElement.classList.remove("no-js");
+      try {
+        var saved = localStorage.getItem("cprw-theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+</head>
+<body class="report-page-body">
+  <a class="skip-link" href="#report-main">Skip to report</a>
+
+  <header class="site-header report-site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">RW</div>
+        <div>
+          <p class="report-brand-kicker">
+            <a href="../index.html">Compute &amp; Power RegWatch</a>
+            <span aria-hidden="true"> / </span>
+            <a href="../index.html#research">Research</a>
+          </p>
+          <p class="brand-byline">
+            <a href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Buy the Rumor; Sell the News</a>
+            &middot; Automated Regulatory &amp; Credit Intelligence
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <a class="btn btn-subtle btn-sm" href="../index.html#research">&larr; All Research</a>
+        <a class="btn btn-outline btn-sm desktop-only" href="../index.html#exposure?mode=credit">Live Credit Tape</a>
+        <button id="report-theme-toggle" class="btn btn-outline btn-sm" type="button" aria-pressed="false">&#9790; Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="report-main" class="container report-shell" tabindex="-1">
+    <header class="report-hero">
+      <div class="report-eyebrow-row">
+        <span class="badge badge-research-num">Research Report</span>
+        <span class="badge badge-research-cat">Data-Center Credit &amp; Bank Lending</span>
+        <span class="date-stamp">Dataset As-Of: December 20, 2026</span>
+      </div>
+
+      <h1 class="report-h1">Who Lends to the Powered Shell?</h1>
+      <p class="report-deck">
+        Bank Credit, L/C Engines, and Project Bonds Across $98.1B of Consolidated Debt at Nine Public Data-Center Issuers
+      </p>
+
+      <div class="report-meta-bar">
+        <span><strong>By:</strong> <a href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Dave Friedman</a></span>
+        <span class="report-meta-sep" aria-hidden="true">&middot;</span>
+        <span><strong>Published:</strong> December 20, 2026</span>
+        <span class="report-meta-sep" aria-hidden="true">&middot;</span>
+        <span>
+          <strong>Primary Data Source:</strong>
+          SEC EDGAR (21 primary 2026 filings processed via <a href="../index.html">Compute &amp; Power RegWatch</a>)
+        </span>
+      </div>
+
+      <div class="report-kpi-strip" aria-label="Headline dataset figures">
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">Consolidated Debt (9 Issuers)</div>
+          <div class="report-kpi-val">$98.1B</div>
+          <div class="report-kpi-sub">2.6% ($2.57B) DC loans (up to 4.3% w/ DLR secured)</div>
+        </div>
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">HPC Bonds vs. Project Loans</div>
+          <div class="report-kpi-val">22-to-1</div>
+          <div class="report-kpi-sub">75% ($28.1B) 144A bonds vs. 3.4% ($1.28B) loans</div>
+        </div>
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">Developer Revolvers &amp; L/Cs</div>
+          <div class="report-kpi-val">$2.7B</div>
+          <div class="report-kpi-sub">90.7% L/C-eligible &middot; $355.8M L/Cs &middot; $1.4B bridges repaid</div>
+        </div>
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">Helios Bank vs. 144A Cost</div>
+          <div class="report-kpi-val">10.63%</div>
+          <div class="report-kpi-sub">DB Q3 incurred vs. ~10.0% Helios II (2.5x scale)</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="report-layout">
+      <aside class="report-toc" aria-label="Table of contents">
+        <div class="report-toc-inner">
+          <div class="report-toc-title">On This Page</div>
+          <nav>
+            <ol class="report-toc-list">
+              <li><a href="#executive-summary">Executive Summary</a></li>
+              <li><a href="#scope-limits">1. Scope, Basis &amp; Limits</a></li>
+              <li><a href="#balance-sheet-map">2. $98.1B Balance-Sheet Map</a></li>
+              <li><a href="#revolvers-bridges">3. Revolvers &amp; 364-Day Bridges</a></li>
+              <li><a href="#paired-comparisons">4. Two Paired Comparisons</a></li>
+              <li><a href="#diligence-checklist">5. Credit Diligence Checklist</a></li>
+              <li><a href="#appendix">Appendix: 21 Primary Filings</a></li>
+            </ol>
+          </nav>
+          <div class="report-toc-links">
+            <a class="btn btn-outline btn-sm btn-block" href="../index.html#exposure?mode=credit">Open Live Credit Tape &rarr;</a>
+            <a class="btn btn-subtle btn-sm btn-block" href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">How Verification Works &#8599;</a>
+          </div>
+        </div>
+      </aside>
+
+      <article class="report-prose">
+        <!-- EXECUTIVE SUMMARY -->
+        <section id="executive-summary" class="report-section">
+          <h2>Executive Summary</h2>
+          <p>
+            At Q3 2026 quarter-end, separately disclosed single-site data-center project loans were $2.57B (2.6%) of $98.1B in consolidated debt across nine issuers&mdash;or <strong>up to 4.3% ($4.19B)</strong> including Digital Realty&rsquo;s $1.62B secured debt line. Snapshots also miss bank flow: developers repaid <strong>$1.4B</strong> of short-term bridge borrowings before September 30 and drew <strong>$925M</strong> in November.
+          </p>
+          <ol>
+            <li>
+              <strong>IG REITs rely on unsecured bonds (88.5% straight; 91.2% with Digital Realty&rsquo;s $1.15B exchangeables), though buyouts and subsidiaries bring asset-level debt on-book.</strong> Digital Realty holds $2.1B in pro-rata unconsolidated secured JV debt (lender undisclosed), while its $1.62B secured line includes $726M (fair value) of assumed Carver JV debt and Absa-led Teraco bank loans.
+            </li>
+            <li>
+              <strong>HPC developers use 144A bonds 22-to-1 over multi-year project loans, using banks for L/Cs and short-term bridges.</strong> Across six developers ($37.5B), 144A bonds are 75% ($28.1B) versus 3.4% ($1.28B) in project loans; four of six give completion guarantees. Revolvers ($2.7B, 90.7% L/C-eligible, 125&ndash;225 bps grids) held $355.8M in L/Cs (Aug 31/Sep 30), with $3.0B draw gates on $800M (29.6%).
+            </li>
+            <li>
+              <strong>Paired comparisons expose confounders.</strong> Iron Mountain&rsquo;s Virginia 9 JV loan (no parent guarantee disclosed; <code>SOFR + 300 bps</code>) prices +100 bps over guaranteed Term Loan B (<code>SOFR + 200 bps</code>), though older Virginia loans priced +50 bps over; at Helios, Deutsche Bank&rsquo;s 3-year loan (<code>10.63%</code> Q3 incurred) sits beside 5-year 144A notes (<code>~10.0%</code> incurred; <code>10.00%</code> YTM) at 2.5x size across different dates and rate bases.
+            </li>
+          </ol>
+        </section>
+
+        <!-- SECTION 1 -->
+        <section id="scope-limits" class="report-section">
+          <h2>1. Scope, Basis &amp; Limits</h2>
+          <p>
+            This report examines consolidated debt, revolvers, 364-day bridges, and disclosed JV debt across three REITs (<code>EQIX</code>, <code>DLR</code>, <code>IRM</code>) and six AI/HPC developers (<code>APLD</code>, <code>HUT</code>, <code>WULF</code>, <code>CIFR</code>, <code>CORZ</code>, <code>GLXY</code>) from 21 primary 2026 SEC filings (<a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">Verification Harness</a>).
+          </p>
+          <p>
+            <strong>Scope &amp; Limits:</strong> The $98.1B total is consolidated company debt (incl. Iron Mountain records debt, Galaxy exchangeables, developer converts), not pure data-center debt. Figures use gross principal at September 30, 2026 (August 31 for Applied Digital <a href="https://www.sec.gov/Archives/edgar/data/1144879/000114487926000059/apld-20260831.htm" target="_blank" rel="noopener noreferrer">10-Q</a>) and exclude separately disclosed finance leases (IRM Note 5 bundles financing leases&mdash;$527.2M FY25 <a href="https://www.sec.gov/Archives/edgar/data/1020569/000102056926000013/irm-20251231.htm" target="_blank" rel="noopener noreferrer">10-K</a>&mdash;in its $819.8M line and carries ~$9M Term B OID). Open-term crypto lines (Galaxy $210.5M <a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000112/glxy-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>) are excluded; fixed-maturity debt (Hut 8 April 2027 $200M FalconX loan <a href="https://www.sec.gov/Archives/edgar/data/1964789/000119312526446146/hut-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>) is retained. Q4 deals and JV debt are segregated; non-USD debt stays in native currency; Equinix aggregate JV debt and private issuers are omitted.
+          </p>
+        </section>
+
+        <!-- SECTION 2 -->
+        <section id="balance-sheet-map" class="report-section">
+          <h2>2. The $98.1B Consolidated Balance-Sheet Map</h2>
+
+          <figure class="report-figure">
+            <div class="report-figure-frame">
+              <img
+                src="assets/dc_loans_chart1_capital_stack.png"
+                alt="Horizontal stacked bar chart comparing Q3 2026 consolidated debt architecture across nine public data-center REITs and AI/HPC developers totaling $98.1B."
+                width="1120"
+                height="640"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <strong>Figure 1.</strong> Consolidated Q3 2026 debt architecture across three REITs and six AI/HPC developers ($98.1B gross principal; Aug 31 for Applied Digital).
+            </figcaption>
+          </figure>
+
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Issuer</th>
+                  <th>Cohort</th>
+                  <th class="num">Gross Debt ($M)</th>
+                  <th class="num">Corp. Unsec. Notes ($M)</th>
+                  <th class="num">144A Project Bonds ($M)</th>
+                  <th class="num">Single-Site DC Loans ($M)</th>
+                  <th class="num">Corp. Bank / Rev. Drawn ($M)</th>
+                  <th class="num">Converts / Exch. ($M)</th>
+                  <th class="num">Secured / Other ($M)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>EQIX</code></td>
+                  <td>IG REIT</td>
+                  <td class="num">22,839.0</td>
+                  <td class="num">22,820.0</td>
+                  <td class="num">0.0</td>
+                  <td class="num">0.0</td>
+                  <td class="num">5.0</td>
+                  <td class="num">0.0</td>
+                  <td class="num">14.0</td>
+                </tr>
+                <tr>
+                  <td><code>DLR</code>&dagger;</td>
+                  <td>IG REIT</td>
+                  <td class="num">19,619.0</td>
+                  <td class="num">14,766.0</td>
+                  <td class="num">0.0</td>
+                  <td class="num">0.0</td>
+                  <td class="num">2,080.4</td>
+                  <td class="num">1,150.0</td>
+                  <td class="num">1,622.5</td>
+                </tr>
+                <tr>
+                  <td><code>IRM</code>&ddagger;</td>
+                  <td>Hybrid REIT</td>
+                  <td class="num">18,096.4</td>
+                  <td class="num">12,136.2</td>
+                  <td class="num">0.0</td>
+                  <td class="num">1,283.3</td>
+                  <td class="num">3,449.2</td>
+                  <td class="num">0.0</td>
+                  <td class="num">1,227.8</td>
+                </tr>
+                <tr>
+                  <td><code>APLD</code>*</td>
+                  <td>HPC Dev</td>
+                  <td class="num">6,721.6</td>
+                  <td class="num">0.0</td>
+                  <td class="num">6,090.0</td>
+                  <td class="num">0.0</td>
+                  <td class="num">140.9</td>
+                  <td class="num">450.0</td>
+                  <td class="num">40.7</td>
+                </tr>
+                <tr>
+                  <td><code>HUT</code></td>
+                  <td>HPC Dev</td>
+                  <td class="num">7,726.4</td>
+                  <td class="num">0.0</td>
+                  <td class="num">7,500.0</td>
+                  <td class="num">0.0</td>
+                  <td class="num">0.0</td>
+                  <td class="num">0.0</td>
+                  <td class="num">226.4</td>
+                </tr>
+                <tr>
+                  <td><code>WULF</code></td>
+                  <td>HPC Dev</td>
+                  <td class="num">5,725.0</td>
+                  <td class="num">0.0</td>
+                  <td class="num">3,200.0</td>
+                  <td class="num">0.0</td>
+                  <td class="num">0.0</td>
+                  <td class="num">2,525.0</td>
+                  <td class="num">0.0</td>
+                </tr>
+                <tr>
+                  <td><code>CIFR</code></td>
+                  <td>HPC Dev</td>
+                  <td class="num">6,016.3</td>
+                  <td class="num">0.0</td>
+                  <td class="num">4,543.0</td>
+                  <td class="num">0.0</td>
+                  <td class="num">0.0</td>
+                  <td class="num">1,472.5</td>
+                  <td class="num">0.8</td>
+                </tr>
+                <tr>
+                  <td><code>CORZ</code></td>
+                  <td>HPC Dev</td>
+                  <td class="num">4,385.0</td>
+                  <td class="num">0.0</td>
+                  <td class="num">3,300.0</td>
+                  <td class="num">0.0</td>
+                  <td class="num">0.0</td>
+                  <td class="num">1,085.0</td>
+                  <td class="num">0.0</td>
+                </tr>
+                <tr>
+                  <td><code>GLXY</code></td>
+                  <td>HPC Dev</td>
+                  <td class="num">6,937.9</td>
+                  <td class="num">0.0</td>
+                  <td class="num">3,507.0</td>
+                  <td class="num">1,283.4</td>
+                  <td class="num">0.0</td>
+                  <td class="num">2,147.5</td>
+                  <td class="num">0.0</td>
+                </tr>
+                <tr class="report-total-row">
+                  <td><strong>Total</strong></td>
+                  <td><strong>9 Issuers</strong></td>
+                  <td class="num"><strong>98,066.6</strong></td>
+                  <td class="num"><strong>49,722.1</strong></td>
+                  <td class="num"><strong>28,140.0</strong></td>
+                  <td class="num"><strong>2,566.7</strong></td>
+                  <td class="num"><strong>5,675.5</strong></td>
+                  <td class="num"><strong>8,830.0</strong></td>
+                  <td class="num"><strong>3,132.3</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="report-table-note">
+            <em>*Aug 31 (<code>APLD</code>); Sep 30 others. &dagger;<code>DLR</code> segregates $1,150.0M Exchangeables (<a href="https://www.sec.gov/Archives/edgar/data/1297996/000110465926120710/dlr-20260930x10q.htm" target="_blank" rel="noopener noreferrer">10-Q</a>); Secured/Other holds Carver JV &amp; Teraco debt (4.3% all-9 / 3.8% IG bound). &ddagger;<code>IRM</code> VA lenders undisclosed; Secured = $819.8M mortgages/leases + $408.0M A/R. <code>APLD</code> Bank = FNBO ($82.4M) + Texas Capital ($58.5M). <code>HUT</code> = FalconX ($200.0M) + TZRC ($26.4M).</em>
+          </p>
+
+          <h3>2.1 IG REITs: Unsecured Debt, JV Buyouts, and Unconsolidated Entities</h3>
+          <p>
+            Equinix holds $22.8B unsecured notes (<a href="https://www.sec.gov/Archives/edgar/data/1101239/000110123926000180/eqix-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>) and $19M mortgages/loans (0.08%) after retiring its &pound;500M 2022 term loan ($673M YE25 net carrying value; <a href="https://www.sec.gov/Archives/edgar/data/1101239/000110123926000180/eqix-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>).
+          </p>
+          <p>
+            Digital Realty holds $14.77B (75.3%) straight unsecured notes, $1.15B (5.9%) 1.875% exchangeables (2.60% swap-adjusted unsecured average), $1.66B revolvers (3.05%), and $425M Euro term loans (3.29%); 62.4% of debt is euro-denominated (<a href="https://www.sec.gov/Archives/edgar/data/1297996/000110465926120710/dlr-20260930x10q.htm" target="_blank" rel="noopener noreferrer">10-Q</a>). Its $1.62B (8.3%) secured line (7.61%) holds $726M (ASC 805-50 fair value) from its June 30 pre-stabilization Carver Dulles 9/Brickyard JV buyout (<a href="https://www.sec.gov/Archives/edgar/data/1297996/000110465926120710/dlr-20260930x10q.htm" target="_blank" rel="noopener noreferrer">10-Q</a>) plus Absa-led Teraco bank loans ($657.3M, 10.15% FY25 <a href="https://www.sec.gov/Archives/edgar/data/1297996/000110465926015365/dlr-20251231x10k.htm" target="_blank" rel="noopener noreferrer">10-K</a>). On December 3, Digital Realty guaranteed Teraco&rsquo;s R19.506B facilities: default + trigger (incl. losing Baa3/BBB- at two agencies) enables enforcement; trigger alone adds security/tighter tests; trigger or rating loss raises margins (<a href="https://www.sec.gov/Archives/edgar/data/1297996/000119312526492021/d158533d8k.htm" target="_blank" rel="noopener noreferrer">8-K</a>).
+          </p>
+          <ul>
+            <li>
+              <strong>Digital Realty JVs:</strong> $3.81B equity (Ascenty, Digital Core REIT, funds; <a href="https://www.sec.gov/Archives/edgar/data/1297996/000110465926120710/dlr-20260930x10q.htm" target="_blank" rel="noopener noreferrer">10-Q</a>) and <strong>$2.1B</strong> pro-rata unconsolidated secured debt ($1.9B FY25 <a href="https://www.sec.gov/Archives/edgar/data/1297996/000110465926015365/dlr-20251231x10k.htm" target="_blank" rel="noopener noreferrer">10-K</a>; 10.7% of consolidated debt; generally non-recourse; lender undisclosed; <a href="https://www.sec.gov/Archives/edgar/data/1297996/000110465926120710/dlr-20260930x10q.htm" target="_blank" rel="noopener noreferrer">10-Q</a>).
+            </li>
+            <li>
+              <strong>Equinix JVs:</strong> Aggregate debt undisclosed. VIE equity ($1,517M) splits into <strong>$654M xScale VIEs</strong> ($687M less $33M non-VIE EMEA 1; <a href="https://www.sec.gov/Archives/edgar/data/1101239/000110123926000180/eqix-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>) and <strong>$847M atNorth</strong> (34% Nordic JV: $831M 12% preferred, $16M common; <a href="https://www.sec.gov/Archives/edgar/data/1101239/000110123926000180/eqix-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>). VIE max loss ($2.56B) = <strong>$2.16B recognized assets</strong> (not JV debt&mdash;incl. $329M net drawn on Equinix&rsquo;s $392M 10% AMER 2 loan; <a href="https://www.sec.gov/Archives/edgar/data/1101239/000110123926000180/eqix-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>) + <strong>$397M unrecognized commitments</strong> ($278M equity, $63M undrawn AMER 2, $56M guarantee on EMEA 2&rsquo;s $492M facility due Oct 2027, $11M AMER 1; <a href="https://www.sec.gov/Archives/edgar/data/1101239/000110123926000180/eqix-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>).
+            </li>
+          </ul>
+
+          <h3>2.2 HPC Developers: 75% 144A Bonds and Parent Support</h3>
+          <p>
+            Across six developers ($37.5B), <strong>75%</strong> ($28.1B) sits in 144A SPV bonds (banks named as initial purchasers at Galaxy and Applied Digital) and <strong>20.5%</strong> ($7.68B) in convertibles/exchangeables (0.00%&ndash;3.00%). Multi-year single-site loans represent <strong>3.4%</strong> ($1.28B; <strong>21.9-to-1</strong>)&mdash;solely Galaxy&rsquo;s Helios I loan (<a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000112/glxy-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>).
+          </p>
+          <p>
+            <strong>Four of six</strong> developers give SPV completion guarantees&mdash;<strong>uncapped</strong> at Galaxy (<a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000112/glxy-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>) and Core Scientific (<a href="https://www.sec.gov/Archives/edgar/data/1839341/000183934126000030/core-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>), <strong>customary</strong> at Applied Digital (ComputeCo 3; <a href="https://www.sec.gov/Archives/edgar/data/1144879/000114487926000059/apld-20260831.htm" target="_blank" rel="noopener noreferrer">10-Q</a>) and TeraWulf (Wulf Compute; <a href="https://www.sec.gov/Archives/edgar/data/1083301/000162828026071671/wulf-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>). Hut 8 states its notes are not parent-guaranteed (<a href="https://www.sec.gov/Archives/edgar/data/1964789/000119312526446146/hut-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>); Cipher&rsquo;s 10-Q is silent. TeraWulf exited Abernathy JV ($1.3B JV Notes) July 5 (<a href="https://www.sec.gov/Archives/edgar/data/1083301/000162828026071671/wulf-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>); post-Q3, Applied Digital issued $1.49B of ComputeCo 4 notes ($989M escrowed pending an &ldquo;ESA Condition&rdquo;; <a href="https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm" target="_blank" rel="noopener noreferrer">8-K</a>).
+          </p>
+
+          <figure class="report-figure">
+            <div class="report-svg-wrap" role="img" aria-label="Diagram of HPC developer credit stack showing Parent HoldCo (Converts $7.68B, Revolvers $2.7B, 364-Day Bridges $1.4B repaid and $925M Nov), Ring-Fenced Project SPVs (144A Bonds $28.1B and Helios I Loan $1.28B), completion guarantees from Parent to SPV (4 of 6 developers), bridge takeouts into 144A bonds, and liens and cash flows linking SPVs to AI/Hyperscaler leases.">
+              <svg viewBox="0 0 860 278" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 9 5 L 0 9 z" fill="#d97706" />
+                  </marker>
+                  <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 9 5 L 0 9 z" fill="#2563eb" />
+                  </marker>
+                  <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 9 5 L 0 9 z" fill="#0d9488" />
+                  </marker>
+                </defs>
+
+                <!-- Parent HoldCo container -->
+                <rect x="14" y="14" width="260" height="250" rx="10" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1.4" />
+                <text x="30" y="37" fill="var(--text-muted)" font-size="11.5" font-weight="700" letter-spacing="0.6">PARENT HOLDCO</text>
+
+                <!-- Parent Box 1: Converts -->
+                <rect x="28" y="50" width="232" height="58" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.2" />
+                <rect x="28" y="50" width="4" height="58" rx="2" fill="#8b5cf6" />
+                <text x="43" y="74" fill="var(--text)" font-size="13" font-weight="700">Converts / Exchangeables</text>
+                <text x="43" y="94" fill="var(--text-muted)" font-size="11.5">$7.68B (20.5% &middot; 0.00%&ndash;3.00%)</text>
+
+                <!-- Parent Box 2: Revolvers -->
+                <rect x="28" y="120" width="232" height="58" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.2" />
+                <rect x="28" y="120" width="4" height="58" rx="2" fill="#f59e0b" />
+                <text x="43" y="144" fill="var(--text)" font-size="13" font-weight="700">Bank Revolvers (5 Devs)</text>
+                <text x="43" y="164" fill="var(--text-muted)" font-size="11.5">$2.7B &middot; 90.7% L/C-eligible</text>
+
+                <!-- Parent Box 3: 364-Day Bridges -->
+                <rect x="28" y="190" width="232" height="58" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.2" />
+                <rect x="28" y="190" width="4" height="58" rx="2" fill="#2563eb" />
+                <text x="43" y="214" fill="var(--text)" font-size="13" font-weight="700">364-Day Bank Bridges</text>
+                <text x="43" y="234" fill="var(--text-muted)" font-size="11.5">$1.4B repaid &middot; $925M Nov draw</text>
+
+                <!-- Arrow 1: Completion Guarantee (Parent -> SPV) -->
+                <line x1="274" y1="86" x2="394" y2="86" stroke="#d97706" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow-amber)" />
+                <text x="336" y="72" text-anchor="middle" fill="#b45309" font-size="11" font-weight="700">Completion Guar.</text>
+                <text x="336" y="104" text-anchor="middle" fill="var(--text-muted)" font-size="10.5">(4 of 6 developers)</text>
+
+                <!-- Arrow 2: Bridge Refinancing into 144A Bonds -->
+                <path d="M 274 219 C 334 219, 332 132, 394 132" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)" />
+                <text x="336" y="236" text-anchor="middle" fill="#2563eb" font-size="11" font-weight="700">Refinanced Takeout</text>
+
+                <!-- Ring-Fenced Project SPVs container -->
+                <rect x="402" y="14" width="230" height="250" rx="10" fill="var(--surface-alt)" stroke="#2563eb" stroke-width="1.6" />
+                <text x="418" y="37" fill="#2563eb" font-size="11.5" font-weight="700" letter-spacing="0.6">RING-FENCED PROJECT SPVS</text>
+
+                <!-- SPV Box 1: 144A Project Bonds -->
+                <rect x="416" y="56" width="202" height="84" rx="7" fill="var(--surface)" stroke="#2563eb" stroke-width="1.3" />
+                <text x="430" y="83" fill="var(--text)" font-size="13.5" font-weight="700">144A Project Bonds</text>
+                <text x="430" y="104" fill="#2563eb" font-size="13" font-weight="700">$28.1B (75% of dev debt)</text>
+                <text x="430" y="125" fill="var(--text-muted)" font-size="11">21.9-to-1 vs. project loans</text>
+
+                <!-- SPV Box 2: Helios I Project Loan -->
+                <rect x="416" y="158" width="202" height="84" rx="7" fill="var(--surface)" stroke="#0d9488" stroke-width="1.3" />
+                <text x="430" y="185" fill="var(--text)" font-size="13.5" font-weight="700">Single-Site DC Loan</text>
+                <text x="430" y="206" fill="#0d9488" font-size="13" font-weight="700">$1.28B (3.4% &middot; Helios I)</text>
+                <text x="430" y="227" fill="var(--text-muted)" font-size="11">Deutsche Bank &middot; SOFR+475</text>
+
+                <!-- Arrow 3: Liens & Cash Flows (SPV -> Leases) -->
+                <line x1="632" y1="139" x2="704" y2="139" stroke="#0d9488" stroke-width="2" marker-end="url(#arrow-teal)" />
+                <text x="668" y="126" text-anchor="middle" fill="#0d9488" font-size="11" font-weight="700">Liens &amp;</text>
+                <text x="668" y="157" text-anchor="middle" fill="#0d9488" font-size="11" font-weight="700">Cash Flows</text>
+
+                <!-- AI / Hyperscaler Leases Box -->
+                <rect x="712" y="84" width="134" height="110" rx="10" fill="var(--surface-alt)" stroke="#0d9488" stroke-width="1.6" />
+                <text x="779" y="118" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">AI / Hyperscaler</text>
+                <text x="779" y="137" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">Leases</text>
+                <text x="779" y="160" text-anchor="middle" fill="var(--text-muted)" font-size="11">Long-term SPV</text>
+                <text x="779" y="176" text-anchor="middle" fill="var(--text-muted)" font-size="11">project collateral</text>
+              </svg>
+            </div>
+            <figcaption>
+              <strong>Figure 2.</strong> HPC developer credit stack and recourse boundaries (Hut 8 notes are non-recourse to parent; Cipher&rsquo;s Q3 10-Q is silent on parent guarantees).
+            </figcaption>
+          </figure>
+
+          <div class="report-callout" role="note" aria-label="Hypothesis on why 144A bonds outscale project loans">
+            <div class="report-callout-label">Hypothesis &mdash; Why 144A Bonds Outscale Multi-Year Project Loans 22-to-1</div>
+            <p>
+              Multi-hundred-MW AI campuses need $1.5B&ndash;$4.25B per SPV and 5-to-16-year fixed schedules matched to hyperscaler leases (e.g., Hut 8&rsquo;s 2042 notes), favoring 144A buyers over bank balance sheets.
+            </p>
+          </div>
+        </section>
+
+        <!-- SECTION 3 -->
+        <section id="revolvers-bridges" class="report-section">
+          <h2>3. L/C-Heavy Bank Revolvers &amp; 364-Day Bridges</h2>
+          <p>
+            Five developers closed or upsized secured revolvers totaling <strong>$2.7B</strong> post-October ($2.55B Q3).
+          </p>
+
+          <figure class="report-figure">
+            <div class="report-figure-frame">
+              <img
+                src="assets/dc_loans_chart2_revolvers_lcs.png"
+                alt="Two-panel chart showing bank revolver spreads versus IG REITs and letter-of-credit capacity and utilization across five public AI/HPC developers."
+                width="1120"
+                height="560"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <strong>Figure 3.</strong> Bank revolver spread grids (Panel A) and L/C-heavy utilization across five HPC developers (Panel B; Aug 31 for Applied Digital, Sep 30 for peers).
+            </figcaption>
+          </figure>
+
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Issuer</th>
+                  <th>Cohort</th>
+                  <th class="num">Commit. ($M)</th>
+                  <th class="num">L/C Cap. ($M)</th>
+                  <th>Security</th>
+                  <th class="num">Spread / Grid (bps)</th>
+                  <th class="num">Q3 Cash ($M)</th>
+                  <th class="num">Q3 L/Cs ($M)</th>
+                  <th>Key Gate / Covenant</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>EQIX</code></td>
+                  <td>IG REIT</td>
+                  <td class="num">5,500.0</td>
+                  <td class="num">1,500.0</td>
+                  <td>Unsecured</td>
+                  <td class="num">77.5 (55.5&ndash;117.5)</td>
+                  <td class="num">0.0</td>
+                  <td class="num">6.0</td>
+                  <td>Max 6.50x Net Debt / EBITDA</td>
+                </tr>
+                <tr>
+                  <td><code>DLR</code>&dagger;</td>
+                  <td>IG REIT</td>
+                  <td class="num">4,470.0</td>
+                  <td class="num">n/d</td>
+                  <td>Unsecured</td>
+                  <td class="num">77.5</td>
+                  <td class="num">1,655.6</td>
+                  <td class="num">100.8</td>
+                  <td>Unencumbered / coverage ratios</td>
+                </tr>
+                <tr>
+                  <td><code>IRM</code></td>
+                  <td>Hybrid REIT</td>
+                  <td class="num">2,750.0</td>
+                  <td class="num">n/d</td>
+                  <td>Secured (Sub Equity)</td>
+                  <td class="num">n/d (5.7% eff.)</td>
+                  <td class="num">519.5</td>
+                  <td class="num">61.3&sect;</td>
+                  <td>$12.3M L/Cs vs. revolver</td>
+                </tr>
+                <tr>
+                  <td><code>HUT</code></td>
+                  <td>HPC Dev</td>
+                  <td class="num">1,070.0</td>
+                  <td class="num">1,070.0</td>
+                  <td>1st-Lien Assets</td>
+                  <td class="num">150&ndash;200*</td>
+                  <td class="num">0.0</td>
+                  <td class="num">0.0*</td>
+                  <td>40% ($428M) liq. from Mar 31, 2027</td>
+                </tr>
+                <tr>
+                  <td><code>CORZ</code></td>
+                  <td>HPC Dev</td>
+                  <td class="num">600.0</td>
+                  <td class="num">500.0</td>
+                  <td>1st-Lien Assets</td>
+                  <td class="num">175.0</td>
+                  <td class="num">0.0</td>
+                  <td class="num">0.0</td>
+                  <td>$150M liq.; $3.0B gate (cash)</td>
+                </tr>
+                <tr>
+                  <td><code>APLD</code></td>
+                  <td>HPC Dev</td>
+                  <td class="num">430.0</td>
+                  <td class="num">430.0</td>
+                  <td>Secured (Loan Parties)</td>
+                  <td class="num">225.0</td>
+                  <td class="num">82.4</td>
+                  <td class="num">241.0</td>
+                  <td>Aug 31: 75.2% util.; sep. $2.0B daily</td>
+                </tr>
+                <tr>
+                  <td><code>WULF</code></td>
+                  <td>HPC Dev</td>
+                  <td class="num">400.0&ddagger;</td>
+                  <td class="num">400.0&ddagger;</td>
+                  <td>Secured (Parent/Subs)</td>
+                  <td class="num">175.0 (125&ndash;175)</td>
+                  <td class="num">0.0</td>
+                  <td class="num">74.2&#8214;</td>
+                  <td>Cap $75M&rarr;$150M; +$286.7M cash L/Cs</td>
+                </tr>
+                <tr>
+                  <td><code>CIFR</code></td>
+                  <td>HPC Dev</td>
+                  <td class="num">200.0</td>
+                  <td class="num">50.0</td>
+                  <td>1st-Lien Assets</td>
+                  <td class="num">175.0 (125&ndash;175)</td>
+                  <td class="num">0.0</td>
+                  <td class="num">40.6</td>
+                  <td>81.2% of $50M L/C cap; $3.0B gate</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="report-table-note">
+            <em>*<code>HUT</code> closed Sep 24; initial tier undisclosed; $3.9M post-Q3 L/Cs. &dagger;<code>DLR</code> = $4.2B Global (77.5 bps + 15 bps facility fee) + $270M Yen (45 bps + 10 bps unused). &ddagger;<code>WULF</code> upsized $250M&rarr;$400M Oct 23. &sect;<code>IRM</code> $61.3M L/Cs ($12.3M vs. revolver). &#8214;<code>WULF</code> Note 10: $74.2M; commitments note: $74.0M ($360.7M total).</em>
+          </p>
+
+          <ul>
+            <li>
+              <strong>Collateral boundaries &amp; market-cap gates.</strong> IG REITs pay <strong>77.5 bps</strong> unsecured + commitment fees (7&ndash;20 bps Equinix <a href="https://www.sec.gov/Archives/edgar/data/1101239/000110123926000148/eqix-20260727.htm" target="_blank" rel="noopener noreferrer">8-K</a>; 15 bps DLR <a href="https://www.sec.gov/Archives/edgar/data/1297996/000110465926015365/dlr-20251231x10k.htm" target="_blank" rel="noopener noreferrer">10-K</a>); developers pay <strong>125&ndash;225 bps</strong> (<strong>+47.5 to +147.5 bps</strong>) + 25&ndash;50 bps unused fees. Applied Digital&rsquo;s line allows separate project-entity financing (<a href="https://www.sec.gov/Archives/edgar/data/1144879/000149315226030333/form8-k.htm" target="_blank" rel="noopener noreferrer">8-K</a>), and ring-fenced SPVs back project notes elsewhere&mdash;excluding ring-fenced SPVs (unquantified) and subordinating equity pledges while still reaching unencumbered parent assets (Hut 8 Bitcoin, Core Scientific unpledged sites). Cash-draw <strong>$3.0B market-cap gates</strong> cover $800M (29.6%: Core Scientific cash <a href="https://www.sec.gov/Archives/edgar/data/1839341/000183934126000030/core-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a> and Cipher <a href="https://www.sec.gov/Archives/edgar/data/1819989/000095010326004609/dp244113_8k.htm" target="_blank" rel="noopener noreferrer">8-K</a>, with equity cure <a href="https://www.sec.gov/Archives/edgar/data/1819989/000095010326004609/dp244113_8k.htm" target="_blank" rel="noopener noreferrer">8-K</a>), exempting Core Scientific&rsquo;s $500M L/C line. Applied Digital&rsquo;s $58.5M Texas Capital Bank loan (<code>SOFR + 275 bps</code>, 2031) adds a <strong>$2.0B daily close test</strong>, liquidity test, and cross-defaults (<a href="https://www.sec.gov/Archives/edgar/data/1144879/000114487926000059/apld-20260831.htm" target="_blank" rel="noopener noreferrer">10-Q</a>).
+            </li>
+            <li>
+              <strong>L/C-heavy usage&mdash;utility collateral where disclosed.</strong> Across $2.7B, <strong>90.7%</strong> ($2.45B) is L/C-eligible; revolver L/Cs hit <strong>$355.8M</strong> (&gt;4x $82.4M cash; Aug 31/Sep 30 mixed). Utility purpose is disclosed at TeraWulf (<strong>$360.7M</strong> commitments note: $74.0M rev. / $74.2M Note 10 + $286.7M cash-collateralized by $295.3M restricted cash for Kentucky Power; <a href="https://www.sec.gov/Archives/edgar/data/1083301/000162828026071671/wulf-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>) and Core Scientific (Aug 25 close targeting ~$300M escrow release; <a href="https://www.sec.gov/Archives/edgar/data/1839341/000183934126000030/core-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>). Applied Digital ($241.0M L/Cs, 75.2% util.; <a href="https://www.sec.gov/Archives/edgar/data/1144879/000114487926000059/apld-20260831.htm" target="_blank" rel="noopener noreferrer">10-Q</a>) and Cipher ($40.6M = 81.2% of $50M cap; <a href="https://www.sec.gov/Archives/edgar/data/1819989/000181998926000050/cifr-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>) omit purpose; REIT L/Cs stay tiny (<code>EQIX</code> 0.11%; <code>DLR</code> 2.26%).
+            </li>
+            <li>
+              <strong>364-day bridges: $1.4B repaid pre-Q3; parent guarantees at APLD and CORZ (Nov), parent covenants at WULF.</strong>
+            </li>
+          </ul>
+
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Issuer</th>
+                  <th>2026 364-Day Facility</th>
+                  <th class="num">Commit. ($M)</th>
+                  <th>Spread (bps)</th>
+                  <th>Parent Support &amp; Status</th>
+                  <th class="num">Loss ($M)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>WULF</code></td>
+                  <td>MS Hawesville Bridge (Mar 13)</td>
+                  <td class="num">500.0</td>
+                  <td>SOFR + 275</td>
+                  <td>Parent liq./neg. covenants (no guar.); $100M repaid Apr 16</td>
+                  <td class="num">7.1</td>
+                </tr>
+                <tr>
+                  <td><code>CORZ</code></td>
+                  <td>Mar Term Loan Facility</td>
+                  <td class="num">1,000.0</td>
+                  <td>SOFR + 250</td>
+                  <td>Guarantors undisclosed; $1.0B drawn, repaid May 2026</td>
+                  <td class="num">5.4</td>
+                </tr>
+                <tr>
+                  <td><code>APLD</code></td>
+                  <td>ComputeCo 3 Bridge (unnamed)</td>
+                  <td class="num">n/d*</td>
+                  <td>SOFR + 275</td>
+                  <td>Parent-guaranteed; $300M repaid Jun via notes</td>
+                  <td class="num">n/d</td>
+                </tr>
+                <tr>
+                  <td><code>CORZ</code></td>
+                  <td>MS Step-Up Bridge (Nov 23)</td>
+                  <td class="num">1,125.0</td>
+                  <td>SOFR + 350&rarr;475</td>
+                  <td>Full parent guar./lien; $925M drawn post-Q3</td>
+                  <td class="num">n/a</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="report-table-note">
+            <em>*<code>APLD</code> had $300M drawn May 31 and $0 Aug 31 (<a href="https://www.sec.gov/Archives/edgar/data/1144879/000114487926000059/apld-20260831.htm" target="_blank" rel="noopener noreferrer">10-Q</a>); repaid a Nov 20 bridge via ComputeCo 4 (<a href="https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm" target="_blank" rel="noopener noreferrer">8-K</a>).</em>
+          </p>
+
+          <p>
+            Both bridges with disclosed guarantors (<code>APLD</code> ComputeCo 3, <code>CORZ</code> Nov) carry parent guarantees. TeraWulf&rsquo;s March 13 bridge bound parent to $100M liquidity (incl. proceeds; <a href="https://www.sec.gov/Archives/edgar/data/1083301/000095014226000720/eh260751501_8k.htm" target="_blank" rel="noopener noreferrer">8-K</a>) and negative covenants (no guarantee/lien), booking a $7.1M loss on $7.3M fees in 34 days (payoff unlinked; <a href="https://www.sec.gov/Archives/edgar/data/1083301/000162828026071671/wulf-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>). Core Scientific&rsquo;s March facility (guarantors undisclosed) was fully drawn at $1.0B per MD&amp;A (<a href="https://www.sec.gov/Archives/edgar/data/1839341/000183934126000030/core-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>) and repaid in May ($5.4M loss); its November bridge adds a parent guarantee/first lien (<a href="https://www.sec.gov/Archives/edgar/data/1839341/000183934126000033/core-20261123.htm" target="_blank" rel="noopener noreferrer">8-K</a>), <strong>100% cash sweep</strong> (<a href="https://www.sec.gov/Archives/edgar/data/1839341/000183934126000033/core-20261123.htm" target="_blank" rel="noopener noreferrer">8-K</a>), <strong>50% Pecos cap</strong> (<a href="https://www.sec.gov/Archives/edgar/data/1839341/000183934126000033/core-20261123.htm" target="_blank" rel="noopener noreferrer">8-K</a>), step-ups to <code>SOFR + 475 bps</code>, and up to <strong>$15.19M</strong> fees (<a href="https://www.sec.gov/Archives/edgar/data/1839341/000183934126000033/core-20261123.htm" target="_blank" rel="noopener noreferrer">8-K</a>).
+          </p>
+        </section>
+
+        <!-- SECTION 4 -->
+        <section id="paired-comparisons" class="report-section">
+          <h2>4. Two Paired Comparisons: Project Loans vs. Corporate Debt &amp; 144A Bonds</h2>
+
+          <figure class="report-figure">
+            <div class="report-figure-frame">
+              <img
+                src="assets/dc_loans_chart3_paired_comps.png"
+                alt="Two-panel paired comparison chart: Iron Mountain Northern Virginia JV SPV loan spreads versus guaranteed corporate credit (Panel A) and Galaxy Digital Helios I Deutsche Bank loan versus Helios II 144A notes on Q3 incurred interest and scale (Panel B)."
+                width="1120"
+                height="520"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <strong>Figure 4.</strong> Paired comparisons at Iron Mountain (Panel A: Northern Virginia SPVs vs. guaranteed corporate debt) and Galaxy Digital (Panel B: Helios I bank loan vs. Helios II 144A notes on Q3 incurred interest).
+            </figcaption>
+          </figure>
+
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Instrument (<code>IRM</code> / <code>GLXY</code>)</th>
+                  <th>Scope</th>
+                  <th class="num">Size ($M)</th>
+                  <th>Maturity</th>
+                  <th>Rate / Cost</th>
+                  <th>Structural Terms</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>IRM</code> Virginia 9 Loan</td>
+                  <td>Northern VA JV</td>
+                  <td class="num">298.0*</td>
+                  <td>Jun 2029 (+2&times;1y)</td>
+                  <td>SOFR + 300 bps (6.9% eff.)</td>
+                  <td>90 bps undrawn; SPV lien (no guar. disclosed)</td>
+                </tr>
+                <tr>
+                  <td><code>IRM</code> USD Term Loan B</td>
+                  <td>Corp. Secured</td>
+                  <td class="num">2,007.0</td>
+                  <td>Jan 2031</td>
+                  <td>SOFR + 200 bps</td>
+                  <td>Sub-guaranteed Credit Agreement</td>
+                </tr>
+                <tr>
+                  <td><code>IRM</code> Virginia 3 / 4&ndash;5</td>
+                  <td>Northern VA SPV</td>
+                  <td class="num">433.0 / 208.2</td>
+                  <td>2031 / 2030</td>
+                  <td>6.3% wtd. avg. / 5.60% fixed</td>
+                  <td>VA 3 refi&rsquo;d 6.2% loan; VA 4/5 fixed</td>
+                </tr>
+                <tr>
+                  <td><code>IRM</code> Corp. Senior Notes</td>
+                  <td>Corporate Unsec.</td>
+                  <td class="num">1,500.0</td>
+                  <td>Jan 2035 (8.6 yr)</td>
+                  <td>6.250% fixed (par)</td>
+                  <td>Unsecured; sub. to Credit Agmt</td>
+                </tr>
+                <tr>
+                  <td><code>GLXY</code> Helios I Loan (DB)</td>
+                  <td>Dickens Co., TX</td>
+                  <td class="num">1,400.0&dagger;</td>
+                  <td>Aug 2028 (3 yr)</td>
+                  <td>SOFR + 475 bps (10.63% Q3)&ddagger;</td>
+                  <td>1.40x DSCR; 80% LTC; comp. guar.</td>
+                </tr>
+                <tr>
+                  <td><code>GLXY</code> Helios II Notes</td>
+                  <td>Dickens Co., TX</td>
+                  <td class="num">3,507.0</td>
+                  <td>Aug 2031 (5 yr)</td>
+                  <td>9.875% (~10.0% Q3&ddagger;; 10.00% YTM)</td>
+                  <td>99.500% OID; 260 MW IT; uncapped guar.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="report-table-note">
+            <em>*$138.6M drawn Q3; VA lenders undisclosed. &dagger;Closed Aug 15, 2025; $1,283.4M Q3. &ddagger;Annualized Q3 incurred interest ($34.1M &divide; $1,283.4M &times; 4 Helios I; $62.0M &divide; $3,507M over 65&ndash;64d = 9.93%&ndash;10.08% Helios II).</em>
+          </p>
+
+          <p>
+            <strong>Iron Mountain (JV SPVs vs. Corporate Credit):</strong> Iron Mountain holds <strong>$1.28B</strong> (7.1%) across five VA SPVs (lenders undisclosed; VA 3 is mortgage/mezzanine; <a href="https://www.sec.gov/Archives/edgar/data/1020569/000102056926000084/irm-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>). VA 9 (<code>SOFR + 300 bps</code>, 6.9%, 90 bps undrawn; <a href="https://www.sec.gov/Archives/edgar/data/1020569/000102056926000084/irm-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>) sits <strong>+100 bps</strong> over secured Term Loan B (<code>SOFR + 200 bps</code>, due January 31, 2031; <a href="https://www.sec.gov/Archives/edgar/data/1020569/000102056926000013/irm-20251231.htm" target="_blank" rel="noopener noreferrer">10-K</a>), +125 bps over Term Loan A (<code>SOFR + 175 bps</code>), and +65 bps over 8.6-year 6.25% notes (<a href="https://www.sec.gov/Archives/edgar/data/1020569/000110465926078307/tm2618739d1_8k.htm" target="_blank" rel="noopener noreferrer">8-K</a>; post-Q3 &euro;900M EUR Term B: <code>EURIBOR + 250 bps</code> <a href="https://www.sec.gov/Archives/edgar/data/1020569/000102056926000090/irm-20261202.htm" target="_blank" rel="noopener noreferrer">8-K</a>). <strong>Confounders:</strong> VA 9 is a JV SPV loan ($49.9M NCI; <a href="https://www.sec.gov/Archives/edgar/data/1020569/000102056926000084/irm-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>) with no parent guarantee disclosed, compared to guaranteed corporate debt across dates/tenors; VA 7 and prior VA 3 (<code>SOFR + 250 bps</code>, <strong>6.2%</strong> YE25 <a href="https://www.sec.gov/Archives/edgar/data/1020569/000102056926000013/irm-20251231.htm" target="_blank" rel="noopener noreferrer">10-K</a>) priced only <strong>+50 bps</strong> over TLB (VA 6: <code>+275 bps</code>), VA 3&rsquo;s $433M refinancing priced at <strong>6.3%</strong> (no tighter than 6.2%), and VA 4/5 is <strong>5.60% fixed</strong> (<a href="https://www.sec.gov/Archives/edgar/data/1020569/000102056926000013/irm-20251231.htm" target="_blank" rel="noopener noreferrer">10-K</a>).
+          </p>
+
+          <p>
+            <strong>Galaxy Digital (Bank vs. 144A Bond):</strong> Serving two 15-year CoreWeave leases (<strong>April 2025</strong> Helios I <a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000112/glxy-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>; <strong>August 8, 2025</strong> Helios II <a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/glxy-20260728.htm" target="_blank" rel="noopener noreferrer">8-K</a>), Deutsche Bank&rsquo;s $1.4B Helios I loan (<code>SOFR + 475 bps</code>, 2.5% floor = 7.25% min, <strong>1.40x DSCR</strong>, <strong>80% LTC</strong>; <a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000112/glxy-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>) recorded <strong>$34.1M Q3 interest incurred</strong> (<strong>10.63%</strong> annualized; <a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000112/glxy-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>). Helios II (260 MW IT / 400 MW utility) raised $3.5B at 9.875% (99.500% OID = <strong>10.00% YTM</strong>; <a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/glxy-20260728.htm" target="_blank" rel="noopener noreferrer">8-K</a>) and incurred <strong>$62.0M</strong> July 28&ndash;September 30 (<strong>9.93%&ndash;10.08%</strong> annualized; <a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000112/glxy-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>). <strong>Confounders:</strong> 11-month gap, floating vs. fixed bases, separate leases, and no coupon/fee decomposition.
+          </p>
+
+          <div class="report-callout" role="note" aria-label="Hypothesis on the Helios I vs. Helios II trade-off">
+            <div class="report-callout-label">Hypothesis &mdash; The Helios I vs. Helios II Trade-Off</div>
+            <p>
+              On like-for-like Q3 incurred interest (10.63% vs. ~10.0%), Deutsche Bank&rsquo;s loan ran slightly above the 144A notes while capping size at $1.4B, shortening maturity to 3 years, and enforcing 80% LTC and 1.40x DSCR tests; 144A notes unlocked 2.5x scale ($3.5B) and 5-year fixed duration with no LTC test disclosed.
+            </p>
+          </div>
+        </section>
+
+        <!-- SECTION 5 -->
+        <section id="diligence-checklist" class="report-section">
+          <h2>5. Credit Diligence Checklist</h2>
+          <ol>
+            <li>
+              <strong>Request JV maturity ladders &amp; buyout triggers.</strong> Buyouts (like Digital Realty&rsquo;s $726M Carver deal) pull JV debt on-book; split Equinix&rsquo;s $654M xScale VIEs from $847M atNorth and track $397M commitments.
+            </li>
+            <li>
+              <strong>Audit total L/Cs, including cash-collateralized lines.</strong> Applied Digital&rsquo;s $241.0M L/Cs drove 75.2% utilization; TeraWulf posted $286.7M cash-collateralized Kentucky Power L/Cs outside its cap.
+            </li>
+            <li>
+              <strong>Map parent guarantees and collateral carve-outs.</strong> Four of six developers give completion guarantees, two bridges (<code>APLD</code>, <code>CORZ</code> Nov) carry parent guarantees, and revolvers exclude ring-fenced SPVs; separate $3.0B draw gates (<code>CORZ</code>, <code>CIFR</code>) from Applied Digital&rsquo;s $2.0B daily test (with cross-defaults).
+            </li>
+            <li>
+              <strong>Price bridge churn and sweeps.</strong> Fee write-offs ($7.1M TeraWulf), step-ups (<code>SOFR + 475 bps</code>), $15.19M fees, and 100% sweeps at Core Scientific penalize delayed takeouts.
+            </li>
+            <li>
+              <strong>Match recourse, JV structure, and interest basis.</strong> Adjust for VA 9 (no guarantee disclosed) vs. guaranteed corporate debt at Iron Mountain, and compare incurred interest to incurred interest at Helios rather than GAAP vs. YTM.
+            </li>
+          </ol>
+        </section>
+
+        <!-- SUBSTACK CTA -->
+        <aside class="report-subscribe-cta" aria-label="Subscribe to Buy the Rumor; Sell the News">
+          <div class="report-subscribe-copy">
+            <div class="report-subscribe-kicker">Newsletter &middot; Buy the Rumor; Sell the News</div>
+            <div class="report-subscribe-title">Get new primary-source AI credit &amp; power-market research by email</div>
+            <p>Subscribe to Dave Friedman&rsquo;s Substack for follow-up memos, filing breakdowns, and regulatory updates built from Compute &amp; Power RegWatch.</p>
+          </div>
+          <div class="report-subscribe-actions">
+            <a class="btn btn-primary btn-sm" href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Subscribe on Substack &#8599;</a>
+          </div>
+        </aside>
+
+        <!-- APPENDIX -->
+        <section id="appendix" class="report-section report-appendix">
+          <h2>Appendix: Primary SEC Filings &amp; Source Links</h2>
+          <p><strong>Primary SEC Filings (21 EDGAR Docs; <code>172/172</code> quotes, <code>256/256</code> values&mdash;<em>mechanical match only</em>):</strong></p>
+          <ul>
+            <li>
+              <strong>Equinix:</strong>
+              <a href="https://www.sec.gov/Archives/edgar/data/1101239/000110123926000180/eqix-20260930.htm" target="_blank" rel="noopener noreferrer">Q3 10-Q</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1101239/000110123926000148/eqix-20260727.htm" target="_blank" rel="noopener noreferrer">8-K</a>
+            </li>
+            <li>
+              <strong>Digital Realty:</strong>
+              <a href="https://www.sec.gov/Archives/edgar/data/1297996/000110465926120710/dlr-20260930x10q.htm" target="_blank" rel="noopener noreferrer">Q3 10-Q</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1297996/000110465926015365/dlr-20251231x10k.htm" target="_blank" rel="noopener noreferrer">FY25 10-K</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1297996/000119312526492021/d158533d8k.htm" target="_blank" rel="noopener noreferrer">Dec 8-K</a>
+            </li>
+            <li>
+              <strong>Iron Mountain:</strong>
+              <a href="https://www.sec.gov/Archives/edgar/data/1020569/000102056926000084/irm-20260930.htm" target="_blank" rel="noopener noreferrer">Q3 10-Q</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1020569/000102056926000013/irm-20251231.htm" target="_blank" rel="noopener noreferrer">FY25 10-K</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1020569/000110465926078307/tm2618739d1_8k.htm" target="_blank" rel="noopener noreferrer">Jun 8-K</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1020569/000102056926000090/irm-20261202.htm" target="_blank" rel="noopener noreferrer">Dec 8-K</a>
+            </li>
+            <li>
+              <strong>Applied Digital:</strong>
+              <a href="https://www.sec.gov/Archives/edgar/data/1144879/000114487926000059/apld-20260831.htm" target="_blank" rel="noopener noreferrer">Q1 10-Q</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1144879/000149315226030333/form8-k.htm" target="_blank" rel="noopener noreferrer">Jun 8-K</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm" target="_blank" rel="noopener noreferrer">Dec 8-K</a>
+            </li>
+            <li>
+              <strong>Hut 8:</strong>
+              <a href="https://www.sec.gov/Archives/edgar/data/1964789/000119312526446146/hut-20260930.htm" target="_blank" rel="noopener noreferrer">Q3 10-Q</a>
+            </li>
+            <li>
+              <strong>TeraWulf:</strong>
+              <a href="https://www.sec.gov/Archives/edgar/data/1083301/000095014226000720/eh260751501_8k.htm" target="_blank" rel="noopener noreferrer">Mar 8-K</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1083301/000162828026071671/wulf-20260930.htm" target="_blank" rel="noopener noreferrer">Q3 10-Q</a>
+            </li>
+            <li>
+              <strong>Cipher Digital:</strong>
+              <a href="https://www.sec.gov/Archives/edgar/data/1819989/000181998926000050/cifr-20260930.htm" target="_blank" rel="noopener noreferrer">Q3 10-Q</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1819989/000095010326004609/dp244113_8k.htm" target="_blank" rel="noopener noreferrer">Mar 8-K</a>
+            </li>
+            <li>
+              <strong>Core Scientific:</strong>
+              <a href="https://www.sec.gov/Archives/edgar/data/1839341/000183934126000030/core-20260930.htm" target="_blank" rel="noopener noreferrer">Q3 10-Q</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1839341/000183934126000033/core-20261123.htm" target="_blank" rel="noopener noreferrer">Nov 8-K</a>
+            </li>
+            <li>
+              <strong>Galaxy Digital:</strong>
+              <a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000112/glxy-20260930.htm" target="_blank" rel="noopener noreferrer">Q3 10-Q</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/glxy-20260728.htm" target="_blank" rel="noopener noreferrer">Jul 8-K</a>
+            </li>
+          </ul>
+          <p><strong>Verification &amp; Source Links:</strong></p>
+          <ul>
+            <li>
+              <strong>Live RegWatch Site:</strong>
+              <a href="https://dfriedman.github.io/compute-power-regwatch/">https://dfriedman.github.io/compute-power-regwatch/</a>
+            </li>
+            <li>
+              <strong>Quote-Locked Dataset:</strong>
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/data/credit_deals.json" target="_blank" rel="noopener noreferrer">data/credit_deals.json</a>
+            </li>
+            <li>
+              <strong>Verification Methodology:</strong>
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">docs/verification_harness_explainer.md</a> &middot;
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/RESEARCH_AUDIT_CHECKLIST.md" target="_blank" rel="noopener noreferrer">docs/RESEARCH_AUDIT_CHECKLIST.md</a>
+            </li>
+          </ul>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">
+        Published on <a href="../index.html">Compute &amp; Power RegWatch</a>. Inspect primary SEC EDGAR filings directly and rely on your own judgment. Not legal or investment advice.
+        <a href="../index.html#research">All Research</a> &middot;
+        <a href="../index.html#exposure?mode=credit">Live Credit Tape</a> &middot;
+        <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">Verification Methodology</a>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("report-theme-toggle");
+      if (!btn) return;
+      function sync() {
+        var dark = document.documentElement.getAttribute("data-theme") === "dark";
+        btn.textContent = dark ? "\u2600 Light" : "\u263E Dark";
+        btn.setAttribute("aria-pressed", dark ? "true" : "false");
+      }
+      sync();
+      btn.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("cprw-theme", next); } catch (e) {}
+        sync();
+      });
+    })();
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "88687ca3a4f34716a5b225280f01b1e8"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>
