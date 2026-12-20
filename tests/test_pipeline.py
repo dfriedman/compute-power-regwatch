@@ -2219,6 +2219,162 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             for t in digest_doc["compTableRefreshTriggers"]:
                 self.assertGreater(t["filingDate"], t["compBaselineFilingDate"])
 
+    def test_pre_draft_entity_and_bucket_parity_matrix_gate(self) -> None:
+        from scripts.check_parity_matrix import check_parity_matrix, render_parity_markdown
+
+        evidence_doc = {
+            "documents": [
+                {"doc_id": "dlr_10q", "ticker": "DLR", "quotes": {"carver": "$726M assumed", "sec": "Secured"}},
+                {"doc_id": "irm_10q", "ticker": "IRM", "quotes": {"va_loans": "$1,283M VA loans", "sec": "Secured"}},
+                {"doc_id": "apld_10q", "ticker": "APLD", "quotes": {"guar": "Parent guarantees bridge"}},
+                {"doc_id": "wulf_10q", "ticker": "WULF", "quotes": {"cov": "$100M liquidity covenant"}},
+            ]
+        }
+
+        # Failing matrix: missing WULF entity, unquoted attribute, unbounded borderline bucket, overgeneralized cohort claim
+        bad_matrix = {
+            "topic": "DC Loans Parity Regression",
+            "declared_buckets": ["single_site_dc_loans", "secured_other"],
+            "compared_attributes": ["parent_guarantee", "collateral_priority"],
+            "entities": [
+                {
+                    "entity_id": "DLR",
+                    "cohort": "REIT",
+                    "period_end": "2026-09-30",
+                    "measurement_basis": "gross_principal_usd",
+                    "stock_or_flow": "quarter_end_stock",
+                    "attributes": {
+                        "parent_guarantee": {"value": "not_disclosed", "quote_ref": None},
+                        "collateral_priority": {"value": "unsecured_corp", "quote_ref": "dlr_10q:missing_key"},
+                    },
+                    "borderline_reclassifications": [
+                        {
+                            "item": "Carver JV + Teraco loans",
+                            "current_bucket": "secured_other",
+                            "alternate_bucket": "single_site_dc_loans",
+                            "symmetric_bound_computed": False,
+                            "quote_ref": "dlr_10q:carver",
+                        }
+                    ],
+                },
+                {
+                    "entity_id": "IRM",
+                    "cohort": "REIT",
+                    "period_end": "2026-09-30",
+                    "measurement_basis": "gross_principal_usd",
+                    "stock_or_flow": "quarter_end_stock",
+                    "attributes": {
+                        "parent_guarantee": {"value": "sub_guarantees"},
+                    },
+                },
+                {
+                    "entity_id": "APLD",
+                    "cohort": "HPC_DEV",
+                    "period_end": "2026-08-31",
+                    "measurement_basis": "gross_principal_usd",
+                    "stock_or_flow": "quarter_end_stock",
+                    "attributes": {
+                        "parent_guarantee": {"value": "full_parent_guarantee", "quote_ref": "apld_10q:guar"},
+                        "collateral_priority": {"value": "not_disclosed", "quote_ref": None},
+                    },
+                },
+            ],
+            "cohort_claims": [
+                {
+                    "claim_id": "bad_all_reits",
+                    "cohort": "REIT",
+                    "attribute": "parent_guarantee",
+                    "asserted_scope": "all",
+                    "expected_matching_value": "sub_guarantees",
+                }
+            ],
+        }
+
+        bad_res = check_parity_matrix(bad_matrix, evidence_doc=evidence_doc)
+        self.assertFalse(bad_res["passed"])
+        kinds = {v["kind"] for v in bad_res["violations"]}
+        for expected_kind in (
+            "MISSING_ENTITY",
+            "MISSING_ATTRIBUTE",
+            "UNQUOTED_ATTRIBUTE",
+            "DANGLING_QUOTE_REF",
+            "UNBOUNDED_BORDERLINE_BUCKET",
+            "COHORT_OVERGENERALIZATION",
+        ):
+            self.assertIn(expected_kind, kinds, f"Expected violation '{expected_kind}', got {sorted(kinds)}")
+
+        # Passing matrix with symmetric bound, complete entities, exact partial claim, and mixed-period/flow disclosures
+        good_matrix = {
+            "topic": "DC Loans Parity Clean",
+            "declared_buckets": ["single_site_dc_loans", "secured_other"],
+            "compared_attributes": ["parent_guarantee"],
+            "entities": [
+                {
+                    "entity_id": "DLR",
+                    "cohort": "REIT",
+                    "period_end": "2026-09-30",
+                    "measurement_basis": "gross_principal_usd",
+                    "stock_or_flow": "quarter_end_stock",
+                    "attributes": {"parent_guarantee": {"value": "not_disclosed", "quote_ref": None}},
+                    "borderline_reclassifications": [
+                        {
+                            "item": "Carver JV + Teraco loans",
+                            "current_bucket": "secured_other",
+                            "alternate_bucket": "single_site_dc_loans",
+                            "symmetric_bound_computed": True,
+                            "quote_ref": "dlr_10q:carver",
+                        }
+                    ],
+                },
+                {
+                    "entity_id": "IRM",
+                    "cohort": "REIT",
+                    "period_end": "2026-09-30",
+                    "measurement_basis": "gross_principal_usd",
+                    "stock_or_flow": "quarter_end_stock",
+                    "attributes": {"parent_guarantee": {"value": "not_disclosed", "quote_ref": None}},
+                },
+                {
+                    "entity_id": "APLD",
+                    "cohort": "HPC_DEV",
+                    "period_end": "2026-08-31",
+                    "measurement_basis": "gross_principal_usd",
+                    "stock_or_flow": "quarter_end_stock",
+                    "attributes": {"parent_guarantee": {"value": "full_parent_guarantee", "quote_ref": "apld_10q:guar"}},
+                    "intra_period_or_post_period_flows": [{"item": "Repaid bridge", "flow_type": "intra_period"}],
+                },
+                {
+                    "entity_id": "WULF",
+                    "cohort": "HPC_DEV",
+                    "period_end": "2026-09-30",
+                    "measurement_basis": "gross_principal_usd",
+                    "stock_or_flow": "quarter_end_stock",
+                    "attributes": {"parent_guarantee": {"value": "covenant_only", "quote_ref": "wulf_10q:cov"}},
+                },
+            ],
+            "cohort_claims": [
+                {
+                    "claim_id": "exact_dev_bridges",
+                    "cohort": "HPC_DEV",
+                    "attribute": "parent_guarantee",
+                    "asserted_scope": "partial",
+                    "expected_matching_value": "full_parent_guarantee",
+                    "stated_count": 1,
+                    "total_in_cohort": 2,
+                }
+            ],
+        }
+        good_res = check_parity_matrix(good_matrix, evidence_doc=evidence_doc)
+        self.assertTrue(good_res["passed"], f"Expected clean parity matrix to pass: {good_res['violations']}")
+        self.assertEqual(good_res["cohort_truth_tables"]["HPC_DEV"]["attributes"]["parent_guarantee"]["status"], "MIXED")
+        disc_kinds = {d["kind"] for d in good_res["scope_disclosures_required"]}
+        self.assertIn("SYMMETRIC_BUCKET_BOUND", disc_kinds)
+        self.assertIn("MIXED_PERIOD_END", disc_kinds)
+        self.assertIn("STOCK_VS_FLOW_CAVEAT", disc_kinds)
+        md = render_parity_markdown(good_res)
+        self.assertIn("**Gate Status:** PASSED", md)
+        self.assertIn("**MIXED**", md)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,6 @@
-# RegWatch Research Verification Harness & Red-Team Checklist (v2.4)
+# RegWatch Research Verification Harness & Red-Team Checklist (v2.5)
 
-This document defines the **4-Stage Verification Harness (with Stage 3.5 Fresh-Context Same-Model Check)** required for every analytical research report, credit memo, or interactive dashboard generated from Compute & Power RegWatch datasets. Version 2.4 adds a **Uniform Attribute Matrix** in Stage 1, symmetric peer-bucketing bounds and like-for-like interest-cost comparisons in Stage 2, high-risk framing cues (`natural experiment`, `isolates`, `sole public`, `despite first-priority`) plus `Scope, Basis & Limits` heading detection in `scripts/lint_report.py`, and four explicit classification/framing checks in Stage 3.5 (bucketing symmetry, stock-vs.-flow, paired-comparison confounders, and pool-modifier quantifier scope).
+This document defines the **4-Stage Verification Harness (with Stage 2.5 Pre-Draft Parity Gate and Stage 3.5 Fresh-Context Same-Model Check)** required for every analytical research report, credit memo, or interactive dashboard generated from Compute & Power RegWatch datasets. Version 2.5 adds a mechanical **Pre-Draft Entity & Bucket Parity Matrix** (`scripts/check_parity_matrix.py`) run between Stage 2 and Stage 3 to catch asymmetric peer bucketing, single-issuer overgeneralizations, omitted cohort members, and basis/period mismatches before drafting begins.
 
 ---
 
@@ -23,6 +23,18 @@ This document defines the **4-Stage Verification Harness (with Stage 3.5 Fresh-C
    python scripts/analyze_credit_tape.py --out .cache/filings/analysis_packet.json
    ```
 2. **Strict guards & Credit/Accounting Sanity Gate:** Never blend EUR and USD yields, never compute YTM when `issue_price` is `null`, never store a fallback number (e.g., `amort_years: 6.0`) in a Stage 2 packet when a filing omits a schedule (`null` stays `null`), never equate `it_mw` with `utility_mw` or `MVA` (without an explicit power-factor statement), never attribute corporate convertibles/revolvers/multi-region debt to single-site ERCOT, never equate convertible coupons to straight-debt yields, never subtract two disclosures with incompatible inclusion rules (basis parity), never add historical equity/ATM raises onto period-end cash (stock vs. flow), label maturity-accreted redemption value distinctly from par principal, **compute symmetric cross-issuer bucketing bounds** whenever a peer bundles comparable asset-level debt inside a coarse `"Secured / Other"` line, **compare like-for-like interest bases** (incurred cost vs. incurred cost rather than GAAP cost vs. YTM when both are disclosed), **enforce scale-eligibility** (any illustrative facility mapped onto a utility tariff must meet or exceed every cited tariff MW/kW threshold), and use actual calendar hours (e.g., `744` for January) when testing fixed-hour contracts.
+
+### Stage 2.5 — Pre-Draft Entity & Bucket Parity Matrix (Mandatory Before Drafting)
+1. Before writing prose for any multi-issuer or multi-facility report, build `entity_parity_matrix.json` declaring: (i) every entity in the dataset (no omissions), (ii) explicit per-entity values + `doc_id:quote_key` refs (or `"not_disclosed"`) for every compared structural attribute (guarantor, collateral priority, recourse, lender identity, covenants), (iii) `period_end`, `measurement_basis`, and `stock_or_flow` tags, (iv) any `borderline_reclassifications` confirming `symmetric_bound_computed: true`, and (v) planned `cohort_claims` (`all` vs. `partial` counts).
+2. Run the mechanical parity checker and inspect the generated Markdown truth table (`UNIFORM` vs. `MIXED`) before drafting:
+   ```bash
+   python scripts/check_parity_matrix.py \
+       --matrix path/to/entity_parity_matrix.json \
+       --evidence-json path/to/topic_evidence.json \
+       --out path/to/parity_audit.json \
+       --md-out path/to/parity_summary.md
+   ```
+   - **Gate:** Must exit `0` (`0` missing entities, `0` missing/unquoted attributes, `0` unbounded borderline buckets, `0` cohort overgeneralizations or count mismatches).
 
 ### Stage 3 — Draft Generation, Concision Budget & Mechanical Linting
 1. Draft the report strictly from `analysis_packet.json` and audited quotes: lead with the thesis (not an inventory of filings), state each fact once, cut tracker-only proceedings to a one-line link, round numbers in prose while keeping exact figures in tables, and align hero KPI cards to core findings (labeling liquidity calls distinctly from economic losses). Attach verifiable Claim IDs (`[Q:<deal_id>:<quote_key>]` or `[REG:<doc_id>:<ref>]`) inside HTML comments and place interpretive explanations inside `<!-- HYPOTHESIS_START --> ... <!-- HYPOTHESIS_END -->` fences (outside the Executive Summary).

@@ -29,6 +29,7 @@ if str(ROOT_DIR) not in sys.path:
 
 from scripts.analyze_credit_tape import analyze_credit_tape
 from scripts.audit_quotes import DEFAULT_CACHE_DIR, audit_credit_deals
+from scripts.check_parity_matrix import check_parity_matrix, render_parity_markdown
 from scripts.check_report_numbers import check_report_numbers
 from scripts.diff_extractions import build_blind_template
 from scripts.lint_report import lint_markdown_report
@@ -188,6 +189,7 @@ def build_redteam_bundle(
     deals_path: Path = DATA_DIR / "credit_deals.json",
     cache_dir: Path = DEFAULT_CACHE_DIR,
     strict_lint: bool = True,
+    parity_matrix_path: Path | None = None,
 ) -> dict[str, Any]:
     """Assemble a complete Stage 4 Red-Team Bundle with full raw primary sources."""
     deals_doc = json.loads(deals_path.read_text(encoding="utf-8"))
@@ -198,6 +200,10 @@ def build_redteam_bundle(
     blind_template = build_blind_template(deals_doc)
     lint_result = lint_markdown_report(report_text, deals_doc, published=False)
     number_check = check_report_numbers(report_text, analysis_packet, deals_doc)
+    parity_audit: dict[str, Any] | None = None
+    if parity_matrix_path is not None:
+        parity_doc = json.loads(parity_matrix_path.read_text(encoding="utf-8"))
+        parity_audit = check_parity_matrix(parity_doc, deals_doc=deals_doc)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     sec_dir = out_dir / "05_full_sec_filings"
@@ -206,6 +212,10 @@ def build_redteam_bundle(
     (out_dir / "00_REDTEAM_INSTRUCTIONS.md").write_text(REDTEAM_INSTRUCTIONS, encoding="utf-8")
     shutil.copy2(report_path, out_dir / "01_draft_report.md")
     (out_dir / "02_analysis_packet.json").write_text(json.dumps(analysis_packet, indent=2) + "\n", encoding="utf-8")
+    if parity_matrix_path is not None and parity_audit is not None:
+        shutil.copy2(parity_matrix_path, out_dir / "02b_entity_parity_matrix.json")
+        (out_dir / "02c_parity_audit.json").write_text(json.dumps(parity_audit, indent=2) + "\n", encoding="utf-8")
+        (out_dir / "02d_parity_summary.md").write_text(render_parity_markdown(parity_audit), encoding="utf-8")
     (out_dir / "03_quote_audit_report.json").write_text(json.dumps(quote_report, indent=2) + "\n", encoding="utf-8")
     (out_dir / "04_blind_extraction_template.json").write_text(json.dumps(blind_template, indent=2) + "\n", encoding="utf-8")
     (out_dir / "07_report_lint_result.json").write_text(json.dumps(lint_result, indent=2) + "\n", encoding="utf-8")
@@ -270,10 +280,12 @@ def build_redteam_bundle(
     reg_extracts = _extract_regulatory_sources(cache_dir)
     (out_dir / "06_regulatory_primary_extracts.txt").write_text(reg_extracts, encoding="utf-8")
 
+    parity_ok = parity_audit["passed"] if parity_audit is not None else True
     all_gates_ok = (
         quote_report["all_passed"]
         and (lint_result["passed"] if strict_lint else True)
         and (number_check["passed"] if strict_lint else True)
+        and (parity_ok if strict_lint else True)
     )
     manifest = {
         "bundle_dir": str(out_dir),
@@ -284,6 +296,8 @@ def build_redteam_bundle(
         "uncited_causal_count": lint_result["uncited_causal_count"],
         "number_check_passed": number_check["passed"],
         "unbacked_number_count": number_check["violation_count"],
+        "parity_check_passed": parity_ok if parity_audit is not None else None,
+        "parity_violation_count": parity_audit["violation_count"] if parity_audit is not None else None,
         "sec_files_packaged": len(packaged_sec_files),
         "all_gates_passed": all_gates_ok,
     }
@@ -297,6 +311,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out-dir", type=Path, required=True, help="Destination directory for the red-team bundle")
     parser.add_argument("--deals", type=Path, default=DATA_DIR / "credit_deals.json", help="Path to credit_deals.json")
     parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR, help="Path to cached primary filings")
+    parser.add_argument("--parity-matrix", type=Path, default=None, help="Optional Stage 2.5 entity_parity_matrix.json")
     parser.add_argument("--allow-lint-warnings", action="store_true", help="Exit 0 even if report_lint fails")
     args = parser.parse_args(argv)
 
@@ -306,6 +321,7 @@ def main(argv: list[str] | None = None) -> int:
         deals_path=args.deals,
         cache_dir=args.cache_dir,
         strict_lint=not args.allow_lint_warnings,
+        parity_matrix_path=args.parity_matrix,
     )
     print(json.dumps(manifest, indent=2))
     return 0 if manifest["all_gates_passed"] else 1
