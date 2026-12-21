@@ -808,6 +808,61 @@ def validate_dc_loans_comps(doc: dict[str, Any]) -> list[str]:
     return errors
 
 
+def validate_bdc_private_credit(doc: dict[str, Any]) -> list[str]:
+    """Validate data/bdc_private_credit.json (quarterly BDC private-credit AI infrastructure tape)."""
+    errors: list[str] = []
+    if not isinstance(doc, dict):
+        return ["bdc_private_credit.json: root must be a JSON object."]
+    _check_text_fields(doc, "bdc_private_credit", errors)
+    for dfld in ("updatedAt", "asOf"):
+        if not is_valid_iso_date(doc.get(dfld)):
+            errors.append(f"bdc_private_credit.json: invalid {dfld} date '{doc.get(dfld)}'.")
+    funds = doc.get("funds")
+    if not isinstance(funds, list) or not funds:
+        errors.append("bdc_private_credit.json: 'funds' must be a non-empty list.")
+        return errors
+    seen_ciks: set[str] = set()
+    for fidx, fund in enumerate(funds):
+        cik = str(fund.get("cik") or "").strip()
+        if not cik.isdigit():
+            errors.append(f"bdc_private_credit.funds[{fidx}]: invalid CIK '{cik}'.")
+        elif cik in seen_ciks:
+            errors.append(f"bdc_private_credit.funds[{fidx}]: duplicate CIK '{cik}'.")
+        else:
+            seen_ciks.add(cik)
+        if not is_valid_iso_date(fund.get("latestPeriodEnd")):
+            errors.append(f"bdc_private_credit.funds[{fidx}]: invalid latestPeriodEnd '{fund.get('latestPeriodEnd')}'.")
+        if not is_valid_https_url(fund.get("sourceUrl")):
+            errors.append(f"bdc_private_credit.funds[{fidx}]: invalid sourceUrl.")
+
+    positions = doc.get("positions")
+    if not isinstance(positions, list) or not positions:
+        errors.append("bdc_private_credit.json: 'positions' must be a non-empty list.")
+        return errors
+    seen_pids: set[str] = set()
+    for pidx, pos in enumerate(positions):
+        pid = str(pos.get("id") or "").strip()
+        if not pid or pid in seen_pids:
+            errors.append(f"bdc_private_credit.positions[{pidx}]: missing or duplicate id '{pid}'.")
+        else:
+            seen_pids.add(pid)
+        for req_s in ("fund", "borrower", "tranche", "tier", "seniority"):
+            if not isinstance(pos.get(req_s), str) or not pos[req_s].strip():
+                errors.append(f"bdc_private_credit.positions[{pidx}] ({pid}): missing '{req_s}'.")
+        if not isinstance(pos.get("fvM"), (int, float)):
+            errors.append(f"bdc_private_credit.positions[{pidx}] ({pid}): fvM must be numeric.")
+        if not is_valid_https_url(pos.get("sourceUrl")):
+            errors.append(f"bdc_private_credit.positions[{pidx}] ({pid}): invalid sourceUrl.")
+
+    for oidx, ov in enumerate(doc.get("sameCorpusOverlap") or []):
+        if not is_valid_https_url(ov.get("sourceUrl")):
+            errors.append(f"bdc_private_credit.sameCorpusOverlap[{oidx}]: invalid sourceUrl.")
+    for aidx, au in enumerate(doc.get("accountingAudits") or []):
+        if not is_valid_https_url(au.get("sourceUrl")):
+            errors.append(f"bdc_private_credit.accountingAudits[{aidx}]: invalid sourceUrl.")
+    return errors
+
+
 def validate_weekly_digest(doc: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     if not isinstance(doc, dict):
@@ -866,6 +921,7 @@ def validate_data_dir(
     status_doc = _opt("status.json")
     credit_deals_doc = _opt("credit_deals.json")
     dc_comps_doc = _opt("dc_loans_comps.json")
+    bdc_credit_doc = _opt("bdc_private_credit.json")
     weekly_digest_doc = _opt("weekly_digest.json")
     signals_doc = _opt("market_signals.json")
     research_doc = _opt("research.json")
@@ -890,6 +946,8 @@ def validate_data_dir(
         errors.extend(validate_credit_deals(credit_deals_doc, docket_ids))
     if dc_comps_doc is not None:
         errors.extend(validate_dc_loans_comps(dc_comps_doc))
+    if bdc_credit_doc is not None:
+        errors.extend(validate_bdc_private_credit(bdc_credit_doc))
     if weekly_digest_doc is not None:
         errors.extend(validate_weekly_digest(weekly_digest_doc))
     if signals_doc is not None:

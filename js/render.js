@@ -20,6 +20,7 @@ import { renderRolePlaybooksSection } from "./roles.js?v=20261214d";
 import { renderStressTesterView } from "./calculator_ui.js?v=20261220a";
 import { renderCreditTapeView } from "./credit_tape.js?v=20261220a";
 import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261220a";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261221a";
 import { renderMarketSignalsView } from "./signals_ui.js?v=20261214m";
 
 function el(tag, className, text) {
@@ -1147,7 +1148,7 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
  */
 export function renderExposureView(matrixData, docketsById, opts = {}) {
   const frag = document.createDocumentFragment();
-  const activeMode = ["matrix", "calculator", "credit", "comps"].includes(opts.mode) ? opts.mode : "matrix";
+  const activeMode = ["matrix", "calculator", "credit", "bdc", "comps"].includes(opts.mode) ? opts.mode : "matrix";
 
   if (activeMode === "calculator") {
     frag.appendChild(
@@ -1163,6 +1164,15 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
   if (activeMode === "credit") {
     frag.appendChild(
       renderCreditTapeView(opts.creditDeals || { deals: [] }, docketsById, {
+        selectedRegions: opts.selectedRegions || [],
+      })
+    );
+    return frag;
+  }
+
+  if (activeMode === "bdc") {
+    frag.appendChild(
+      renderBdcPrivateCreditView(opts.bdcPrivateCredit || { positions: [], funds: [], trancheSummary: [] }, {
         selectedRegions: opts.selectedRegions || [],
       })
     );
@@ -2293,6 +2303,7 @@ export function renderOpenDataView(data = {}) {
     ["data/deadlines.json", "deadlines.json"],
     ["data/matrix.json", "matrix.json"],
     ["data/credit_deals.json", "credit_deals.json"],
+    ["data/bdc_private_credit.json", "bdc_private_credit.json"],
     ["data/dc_loans_comps.json", "dc_loans_comps.json"],
     ["data/weekly_digest.json", "weekly_digest.json"],
     ["data/market_signals.json", "market_signals.json"],
@@ -2395,6 +2406,7 @@ export function renderOpenDataView(data = {}) {
     ["data/deadlines.json", "Hard & target regulatory catalysts with local cutoffTime, cutoffTimezone, and calendar-ready dates."],
     ["data/matrix.json", matrixDesc],
     ["data/credit_deals.json", creditDesc],
+    ["data/bdc_private_credit.json", "Quarterly Private-Credit BDC AI Infrastructure Tape: 49 USD positions across 8 borrowers & 24 BDC/credit fund 10-Qs with ASC 820 dispersion & footnote audits."],
     ["data/dc_loans_comps.json", compsDesc],
     ["data/weekly_digest.json", "Automated weekly Filing-to-Credit cross-reference radar, candidate research leads & comp-table refresh triggers."],
     ["data/market_signals.json", signalsDesc],
@@ -2416,6 +2428,7 @@ export function renderOpenDataView(data = {}) {
     "",
     'BASE = "https://dfriedman.github.io/compute-power-regwatch/data"',
     'deals = pd.DataFrame(requests.get(f"{BASE}/credit_deals.json").json()["deals"])',
+    'bdc   = pd.DataFrame(requests.get(f"{BASE}/bdc_private_credit.json").json()["positions"])',
     'comps = pd.DataFrame(requests.get(f"{BASE}/dc_loans_comps.json").json()["issuers"])',
     'digest = requests.get(f"{BASE}/weekly_digest.json").json()',
     "",

@@ -2643,6 +2643,92 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         good_p_res = check_parity_matrix(bad_parity, evidence_doc=ev_doc, require_all_source_entities=False)
         self.assertTrue(good_p_res["passed"], f"Expected grounded footnote citation to pass: {good_p_res['violations']}")
 
+    def test_bdc_private_credit_dataset_validation_and_quarterly_collector(self) -> None:
+        from scripts.collect_bdc_private_credit import (
+            extract_borrower_mentions,
+            parse_bdc_submissions_for_refresh,
+            parse_efts_hits,
+            strip_edgar_html,
+        )
+        from scripts.validate import validate_bdc_private_credit
+
+        bdc_doc = json.loads((DATA_DIR / "bdc_private_credit.json").read_text(encoding="utf-8"))
+        self.assertEqual(validate_bdc_private_credit(bdc_doc), [])
+        self.assertEqual(len(bdc_doc["funds"]), 24)
+        self.assertEqual(len(bdc_doc["positions"]), 49)
+        self.assertEqual(len(bdc_doc["trancheSummary"]), 21)
+        self.assertEqual(len(bdc_doc["accountingAudits"]), 4)
+        # Verify FBCC SLF DDTL V-V keeps unfundedM=null (never defaulted to 0)
+        fbcc_ddtl = [p for p in bdc_doc["positions"] if p["fund"] == "FBCC_SLF_JV" and p["tranche"] == "DDTL_VV_550"]
+        self.assertEqual(len(fbcc_ddtl), 1)
+        self.assertIsNone(fbcc_ddtl[0]["unfundedM"])
+
+        # Collector: submissions parser detects newer 10-K/10-Q period and ignores older/duplicate baseline
+        fund_entry = {
+            "docId": "gecc_10q_q3_2026",
+            "label": "Great Elm Capital Corp (GECC)",
+            "cik": "0001675033",
+            "latestPeriodEnd": "2026-09-30",
+            "latestAccession": "000119312526443697",
+        }
+        mock_sub = {
+            "name": "Great Elm Capital Corp.",
+            "filings": {
+                "recent": {
+                    "form": ["8-K", "10-K", "10-Q"],
+                    "filingDate": ["2027-03-05", "2027-02-28", "2026-11-06"],
+                    "reportDate": ["2027-03-05", "2026-12-31", "2026-09-30"],
+                    "accessionNumber": ["0001193125-27-099999", "0001193125-27-055555", "0001193125-26-443697"],
+                    "primaryDocument": ["gecc-8k.htm", "gecc-20261231.htm", "gecc-20260930.htm"],
+                }
+            },
+        }
+        alerts = parse_bdc_submissions_for_refresh(mock_sub, fund_entry)
+        self.assertEqual(len(alerts), 1)
+        self.assertEqual(alerts[0]["form"], "10-K")
+        self.assertEqual(alerts[0]["reportDate"], "2026-12-31")
+        self.assertIn("/1675033/000119312527055555/gecc-20261231.htm", alerts[0]["sourceUrl"])
+
+        # Collector: EFTS parser excludes already-tracked CIKs and flags genuinely new BDCs
+        mock_efts = {
+            "hits": {
+                "hits": [
+                    {
+                        "_id": "0001193125-27-055555:gecc-20261231.htm",
+                        "_source": {
+                            "form": "10-K",
+                            "file_date": "2027-02-28",
+                            "period_ending": "2026-12-31",
+                            "ciks": ["0001675033"],
+                            "adsh": "0001193125-27-055555",
+                            "display_names": ["Great Elm Capital Corp"],
+                        },
+                    },
+                    {
+                        "_id": "0001193125-27-077777:newbdc-20261231.htm",
+                        "_source": {
+                            "form": "10-K",
+                            "file_date": "2027-03-01",
+                            "period_ending": "2026-12-31",
+                            "ciks": ["0001999999"],
+                            "adsh": "0001193125-27-077777",
+                            "display_names": ["New AI Credit BDC Inc."],
+                        },
+                    },
+                ]
+            }
+        }
+        efts_alerts = parse_efts_hits(mock_efts, tracked_ciks={"0001675033"}, since_date="2026-09-30", query_label="CoreWeave")
+        self.assertEqual(len(efts_alerts), 1)
+        self.assertEqual(efts_alerts[0]["cik"], "0001999999")
+        self.assertEqual(efts_alerts[0]["kind"], "efts_new_fund_candidate")
+
+        # Collector: HTML stripper & borrower passage extractor catches tracked AI-infra names cleanly
+        raw_html = "<table><tr><td>CoreWeave Compute Acquisition Co. IV, LLC</td><td>SOFR+6.00%</td><td>$14,519</td></tr><tr><td>VDC Wisco Realty Investments 1, LLC</td><td>SOFR+2.50%</td></tr></table>"
+        mentions = extract_borrower_mentions(strip_edgar_html(raw_html))
+        self.assertIn("CoreWeave", mentions)
+        self.assertIn("Vantage", mentions)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -223,8 +223,8 @@
       "summary": "Compiles 49 USD private-credit debt positions across eight AI data-center and neocloud borrowers (QTS, Vantage, CyrusOne, EdgeConneX, Applied Digital, Hut 8, CoreWeave, Crusoe) from 24 BDC/credit fund 10-Qs plus WEP—tracking $1.17B gross FV ($1.44B pro-rata net with unfunded), same-corpus spread overlap, GECC's 15.6–17.9 pt CoreWeave cliff, Level 3 vs. non-Level-3 dispersion, and accounting normalization.",
       "reportPath": "reports/private-credit-ai-infra.html",
       "methodologyUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md",
-      "liveAppHref": "#exposure?mode=credit",
-      "liveAppLabel": "Open Live Credit Tape",
+      "liveAppHref": "#exposure?mode=bdc",
+      "liveAppLabel": "Open Private-Credit BDC Tape",
       "keyMetrics": [
         {
           "label": "Observed USD Debt Sample",

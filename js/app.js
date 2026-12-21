@@ -17,7 +17,7 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261220a";
+} from "./render.js?v=20261221a";
 import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261218a";
 import { renderBriefingBand } from "./briefing.js?v=20261216b";
 import { initOnboarding } from "./tour.js?v=20261215a";
@@ -78,6 +78,7 @@ const state = {
     deadlines: [],
     matrix: {},
     creditDeals: { deals: [] },
+    bdcPrivateCredit: { positions: [], funds: [], trancheSummary: [] },
     dcLoansComps: { issuers: [], bridges2026: [] },
     marketSignals: {},
     research: { memos: [] },
@@ -236,7 +237,7 @@ function parseHash() {
 
   if (state.view === "exposure") {
     const rawMode = (params.get("mode") || "matrix").toLowerCase();
-    state.exposureMode = ["matrix", "calculator", "credit", "comps"].includes(rawMode) ? rawMode : "matrix";
+    state.exposureMode = ["matrix", "calculator", "credit", "bdc", "comps"].includes(rawMode) ? rawMode : "matrix";
     if (state.exposureMode === "calculator") {
       const cp = {};
       if (params.get("jur")) cp.jurisdiction = params.get("jur");
@@ -376,6 +377,8 @@ function writeFiltersToHash() {
       if (cp.hedgeRatioPct !== undefined && cp.hedgeRatioPct !== 60) eParams.set("hr", String(cp.hedgeRatioPct));
     } else if (state.exposureMode === "credit") {
       eParams.set("mode", "credit");
+    } else if (state.exposureMode === "bdc") {
+      eParams.set("mode", "bdc");
     } else if (state.exposureMode === "comps") {
       eParams.set("mode", "comps");
     } else {
@@ -1100,6 +1103,9 @@ function renderSubNav() {
       ).length
     : null;
   const creditCount = Array.isArray(state.data.creditDeals?.deals) ? state.data.creditDeals.deals.length : null;
+  const bdcCount = Array.isArray(state.data.bdcPrivateCredit?.positions) && state.data.bdcPrivateCredit.positions.length
+    ? state.data.bdcPrivateCredit.positions.length
+    : null;
   const compsCount = Array.isArray(state.data.dcLoansComps?.issuers) && state.data.dcLoansComps.issuers.length
     ? state.data.dcLoansComps.issuers.length
     : null;
@@ -1120,6 +1126,7 @@ function renderSubNav() {
   } else if (pillar === "lab") {
     items = [
       { id: "sub-credit", label: "Credit Tape", href: "#exposure?mode=credit", count: creditCount, active: state.exposureMode === "credit", onClick: () => { state.view = "exposure"; state.exposureMode = "credit"; writeFiltersToHash(); render(); } },
+      { id: "sub-bdc", label: "Private-Credit BDC Tape", href: "#exposure?mode=bdc", count: bdcCount, active: state.exposureMode === "bdc", onClick: () => { state.view = "exposure"; state.exposureMode = "bdc"; writeFiltersToHash(); render(); } },
       { id: "sub-comps", label: "Issuer Comps", href: "#exposure?mode=comps", count: compsCount, active: state.exposureMode === "comps", onClick: () => { state.view = "exposure"; state.exposureMode = "comps"; writeFiltersToHash(); render(); } },
       { id: "sub-exposure", label: "Exposure Matrix", href: "#exposure", active: state.exposureMode === "matrix", onClick: () => { state.view = "exposure"; state.exposureMode = "matrix"; writeFiltersToHash(); render(); } },
       { id: "sub-calc-tariff", label: "Collateral Calculator", href: "#exposure?mode=calculator", active: state.exposureMode === "calculator", onClick: () => { state.view = "exposure"; state.exposureMode = "calculator"; state.calcSub = "tariff"; state.calcParams = { ...state.calcParams, sub: "tariff" }; writeFiltersToHash(); render(); } },
@@ -1381,13 +1388,14 @@ function render() {
         mode: state.exposureMode,
         calcParams: { ...state.calcParams, sub: state.calcSub },
         creditDeals: state.data.creditDeals,
+        bdcPrivateCredit: state.data.bdcPrivateCredit,
         dcLoansComps: state.data.dcLoansComps,
         activeLens: state.exposureLens,
         statusFilter: state.exposureStatus,
         riskFilter: state.exposureRisk,
         selectedRegions: activeRegions,
         onModeChange: (nextMode) => {
-          state.exposureMode = ["matrix", "calculator", "credit", "comps"].includes(nextMode) ? nextMode : "matrix";
+          state.exposureMode = ["matrix", "calculator", "credit", "bdc", "comps"].includes(nextMode) ? nextMode : "matrix";
           writeFiltersToHash();
           render();
         },
@@ -1837,6 +1845,7 @@ async function boot() {
     fetchJson("data/deadlines.json"),
     fetchJson("data/matrix.json"),
     fetchJson("data/credit_deals.json"),
+    fetchJson("data/bdc_private_credit.json"),
     fetchJson("data/dc_loans_comps.json"),
     fetchJson("data/market_signals.json"),
     fetchJson("data/research.json"),
@@ -1846,7 +1855,7 @@ async function boot() {
     fetchJson("data/changelog.json"),
   ]);
 
-  const [schemaR, agenciesR, docketsR, eventsR, deadlinesR, matrixR, creditR, compsR, signalsR, researchR, metaR, statusR, sourcesR, changelogR] = results;
+  const [schemaR, agenciesR, docketsR, eventsR, deadlinesR, matrixR, creditR, bdcR, compsR, signalsR, researchR, metaR, statusR, sourcesR, changelogR] = results;
 
   if (schemaR.status === "fulfilled") state.data.schema = schemaR.value;
   if (agenciesR.status === "fulfilled") {
@@ -1893,6 +1902,9 @@ async function boot() {
 
   if (creditR.status === "fulfilled") {
     state.data.creditDeals = creditR.value || { deals: [] };
+  }
+  if (bdcR.status === "fulfilled") {
+    state.data.bdcPrivateCredit = bdcR.value || { positions: [], funds: [], trancheSummary: [] };
   }
   if (compsR.status === "fulfilled") {
     state.data.dcLoansComps = compsR.value || { issuers: [], bridges2026: [] };
