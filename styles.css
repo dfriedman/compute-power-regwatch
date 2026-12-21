@@ -5944,10 +5944,18 @@ table.matrix-table.venue-table {
   color: var(--text);
 }
 
-.report-mode-btn.is-active {
+.report-mode-btn.is-active,
+.report-mode-btn.is-active:hover {
   background: var(--accent, #1e40af);
   color: #ffffff;
   border-color: var(--accent, #1e40af);
+}
+
+[data-theme="dark"] .report-mode-btn.is-active,
+[data-theme="dark"] .report-mode-btn.is-active:hover {
+  background: var(--accent, #7aa7ff);
+  color: #0b1120;
+  border-color: var(--accent, #7aa7ff);
 }
 
 .report-mode-note {

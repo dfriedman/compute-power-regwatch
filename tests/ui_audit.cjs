@@ -22,6 +22,7 @@ const DATA_DIR = path.resolve(__dirname, "..", "data");
 const MATRIX_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "matrix.json"), "utf8"));
 const SIGNALS_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "market_signals.json"), "utf8"));
 const CREDIT_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "credit_deals.json"), "utf8"));
+const BDC_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "bdc_private_credit.json"), "utf8"));
 const COMPS_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "dc_loans_comps.json"), "utf8"));
 const RESEARCH_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "research.json"), "utf8"));
 
@@ -60,6 +61,7 @@ const EXPECTED_VENUE_FRAMEWORKS = VENUE_ROWS.filter((r) => r.entryKind === "fram
 const EXPECTED_QUEUE_AUDITS = (SIGNALS_DATA.queueAudits || []).length;
 const EXPECTED_SITING_HUBS = (SIGNALS_DATA.sitingScorecard || []).length;
 const EXPECTED_CREDIT_DEALS = (CREDIT_DATA.deals || []).length;
+const EXPECTED_BDC_POSITIONS = (BDC_DATA.positions || []).length;
 const EXPECTED_COMP_ISSUERS = (COMPS_DATA.issuers || []).length;
 const EXPECTED_PUBLIC_REPORTS = (RESEARCH_DATA.reports || []).filter((r) => r && r.visibility !== "hidden").length;
 const EXPECTED_PUBLIC_MEMOS = (RESEARCH_DATA.memos || []).filter((m) => m && m.visibility !== "hidden").length;
@@ -546,6 +548,30 @@ async function runDesktopAudit(browser) {
       await page.click("#theme-toggle");
       await page.waitForTimeout(200);
 
+      // Private-Credit BDC AI Infrastructure Tape via #sub-bdc
+      await page.click("#sub-bdc");
+      assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=bdc");
+      assert.ok(await page.isVisible("#bdc-credit-section"), "Expected Private-Credit BDC Tape section on mode=bdc");
+      const allBdc = await page.locator("#bdc-positions-table .credit-summary-row").count();
+      assert.equal(allBdc, EXPECTED_BDC_POSITIONS, `Expected ${EXPECTED_BDC_POSITIONS} BDC private-credit positions, found ${allBdc}`);
+      await page.selectOption("#bdc-borrower-filter", "CoreWeave");
+      const crwvBdc = await page.locator("#bdc-positions-table .credit-summary-row").count();
+      assert.ok(crwvBdc > 0 && crwvBdc < allBdc, `Expected CoreWeave borrower filter to narrow BDC rows (${crwvBdc}/${allBdc})`);
+      await page.selectOption("#bdc-borrower-filter", "all");
+      await page.click('#bdc-credit-section button[data-bdc-view="tranches"]');
+      await page.click('#bdc-credit-section button[data-bdc-view="audits"]');
+      await page.click('#bdc-credit-section button[data-bdc-view="funds"]');
+      await page.click('#bdc-credit-section button[data-bdc-view="positions"]');
+      assert.ok(await page.isVisible("#export-bdc-csv-btn"), "Expected Export CSV button on Private-Credit BDC Tape");
+      assert.ok(await page.isVisible("#export-bdc-json-btn"), "Expected Export JSON button on Private-Credit BDC Tape");
+      await assertNoHorizontalOverflow(page, "Desktop #exposure Private-Credit BDC Tape");
+      await runAxeCheck(page, "Desktop #exposure Private-Credit BDC Tape Light");
+      await page.click("#theme-toggle");
+      await page.waitForTimeout(200);
+      await runAxeCheck(page, "Desktop #exposure Private-Credit BDC Tape Dark");
+      await page.click("#theme-toggle");
+      await page.waitForTimeout(200);
+
       // Living 9-Issuer Data-Center Debt, Bank Revolver & 2026 Bridge Comps via #sub-comps
       await page.click("#sub-comps");
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=comps");
@@ -916,16 +942,30 @@ async function runDesktopAudit(browser) {
     await repPage.goto(`${BASE_URL}${rep.reportPath}`, { waitUntil: "networkidle" });
     await repPage.waitForSelector(".report-h1");
     assert.equal(repErrors.length, 0, `${rep.reportPath} errors: ${repErrors.join("; ")}`);
-    const repBody = await repPage.evaluate(() => document.body.innerText || "");
-    assert.ok(!repBody.includes("UNVERIFIED MODEL OUTPUT"), `${rep.reportPath} must not include stripped WARNING draft banner`);
-    assert.ok(repBody.includes("verification_harness_explainer.md"), `${rep.reportPath} Appendix must link to verification_harness_explainer.md`);
+    const repBodyInitial = await repPage.evaluate(() => document.body.innerText || "");
+    assert.ok(!repBodyInitial.includes("UNVERIFIED MODEL OUTPUT"), `${rep.reportPath} must not include stripped WARNING draft banner`);
     await assertNoHorizontalOverflow(repPage, `Desktop Published Report (${rep.reportPath})`);
     await runAxeCheck(repPage, `Desktop Published Report Light (${rep.reportPath})`);
+
+    // Support Two-Mode Toggle reports (Executive Brief default <-> Full Institutional Dossier via #mode-btn-dossier)
+    const hasModeToggle = (await repPage.locator("#mode-btn-dossier").count()) > 0;
+    if (hasModeToggle) {
+      await repPage.click("#mode-btn-dossier");
+      await repPage.waitForTimeout(120);
+      assert.equal(await repPage.evaluate(() => window.location.hash), "#dossier", `${rep.reportPath} dossier toggle should set #dossier hash`);
+      assert.ok(await repPage.isVisible("#report-view-dossier"), `${rep.reportPath} Full Dossier view should become visible on toggle`);
+      await assertNoHorizontalOverflow(repPage, `Desktop Published Report Dossier (${rep.reportPath})`);
+      await runAxeCheck(repPage, `Desktop Published Report Dossier Light (${rep.reportPath})`);
+    }
+
+    const repBodyDossier = await repPage.evaluate(() => document.body.innerText || "");
+    assert.ok(!repBodyDossier.includes("UNVERIFIED MODEL OUTPUT"), `${rep.reportPath} dossier must not include stripped WARNING draft banner`);
+    assert.ok(repBodyDossier.includes("verification_harness_explainer.md"), `${rep.reportPath} Appendix must link to verification_harness_explainer.md`);
     await repPage.click("#report-theme-toggle");
     await repPage.waitForTimeout(200);
     await runAxeCheck(repPage, `Desktop Published Report Dark (${rep.reportPath})`);
     await repCtx.close();
-    pass(`Published Research Report (${rep.reportPath})`, "Loaded cleanly with 0 overflow, stripped WARNING banner, Appendix explainer link & Light/Dark axe-core passed");
+    pass(`Published Research Report (${rep.reportPath})`, hasModeToggle ? "Both Executive Brief & Full Dossier views loaded cleanly with 0 overflow, Appendix explainer link & Light/Dark axe-core passed" : "Loaded cleanly with 0 overflow, stripped WARNING banner, Appendix explainer link & Light/Dark axe-core passed");
   }
 
   await context.close();
@@ -967,7 +1007,7 @@ async function runMobileAudit(browser) {
   for (const [pillar, subs] of [
     ["monitor", ["#sub-feed", "#sub-dockets", "#sub-deadlines"]],
     ["markets", ["#sub-tariffs", "#sub-venues", "#sub-signals"]],
-    ["lab", ["#sub-credit", "#sub-comps", "#sub-exposure", "#sub-calc-tariff"]],
+    ["lab", ["#sub-credit", "#sub-bdc", "#sub-comps", "#sub-exposure", "#sub-calc-tariff"]],
     ["research", ["#sub-memos", "#sub-data"]],
   ]) {
     await page.click(`.nav-tab[data-pillar="${pillar}"]`);
