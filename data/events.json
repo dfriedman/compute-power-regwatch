@@ -2,11 +2,106 @@
   "schemaVersion": "2.0",
   "events": [
     {
+      "id": "evt-2026-12-21-other-getting-coal-for-christmas-industry",
+      "docketId": "uk-ofgem-neso-tmo4-connections-reform",
+      "title": "'Getting coal for Christmas': Industry frustration as government pauses Gate 2 Phase 2 grid connections offers - Trending Now Sustainable Construction",
+      "publishedDate": "2026-12-21",
+      "updatedAt": "2026-12-21",
+      "firstSeen": "2026-12-21T20:47:49Z",
+      "ingestedAt": "2026-12-21T20:47:49Z",
+      "status": "active",
+      "region": "UK",
+      "agency": "Other",
+      "jurisdiction": "United Kingdom",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "high",
+      "summary": "Industry stakeholders have expressed frustration following a government pause on Gate 2 Phase 2 grid connection offers, highlighting ongoing challenges within connection processes.",
+      "keyTakeaways": [
+        "The UK government has paused Gate 2 Phase 2 grid connection offers.",
+        "The action has generated significant frustration among industry participants.",
+        "Grid connection and capacity timelines face renewed uncertainty."
+      ],
+      "whyItMatters": "The procedural timeline and availability of grid connection offers shifted with the government pause, while the ultimate duration of the suspension and its impact on queued projects remain unresolved.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi9gJBVV95cUxNNFdHbTQxQ3dNVnpmQ3drTXk5b1U5dklfcFpIR2RpaUkzUmZjYnVPZmU3R2hOdkRNNWNndXFvU3VDRnNqYnhkRTdfTFk2aTlnWThhZzZzczNPdFhGLTdJeVVZZ1YydG1aNFBDTmtwWkFZNlllNzdMSHpqWnZEX0NPckVBRlJXczNxYUVTWnRLRGV4LTFfbzFVd1l6eWdzZG1xSFIyaTJyZnRkbDFpZjJEVTJuUG9nTjJHT0hWaFRQSUVZNXR4RlUxWG1OQU5kTXJFeXozeFRtdGtpeDJJS1FPdzVDZzQwaEhTRzk1U1FZWUk2VU9nRElaR0dfRW9QZDg4YWVUSkVWU1JXa2lSZnh3LUxsampaRTNzNHJ2eEZEMm5PQ3BQeTl2d2FMbzVwN0p3OW5jMFBfYnBxSUEwbXI1a1VWai1Hd3ZWQXdjOUdHSUNtN1ZUNGc2ZldmNW1qZlVia0oycm1GUDZQWkJTdkw5VWZzNWQxdw?oc=5",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMi9gJBVV95cUxNNFdHbTQxQ3dNVnpmQ3drTXk5b1U5dklfcFpIR2RpaUkzUmZjYnVPZmU3R2hOdkRNNWNndXFvU3VDRnNqYnhkRTdfTFk2aTlnWThhZzZzczNPdFhGLTdJeVVZZ1YydG1aNFBDTmtwWkFZNlllNzdMSHpqWnZEX0NPckVBRlJXczNxYUVTWnRLRGV4LTFfbzFVd1l6eWdzZG1xSFIyaTJyZnRkbDFpZjJEVTJuUG9nTjJHT0hWaFRQSUVZNXR4RlUxWG1OQU5kTXJFeXozeFRtdGtpeDJJS1FPdzVDZzQwaEhTRzk1U1FZWUk2VU9nRElaR0dfRW9QZDg4YWVUSkVWU1JXa2lSZnh3LUxsampaRTNzNHJ2eEZEMm5PQ3BQeTl2d2FMbzVwN0p3OW5jMFBfYnBxSUEwbXI1a1VWai1Hd3ZWQXdjOUdHSUNtN1ZUNGc2ZldmNW1qZlVia0oycm1GUDZQWkJTdkw5VWZzNWQxdw?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "grid-connections",
+        "united-kingdom",
+        "gate-2",
+        "infrastructure-delay"
+      ],
+      "secondaryDocketIds": [
+        "uk-ofgem-demand-connections-curate"
+      ]
+    },
+    {
+      "id": "evt-2026-12-21-other-ercot-resumes-grid-hookups-for-data",
+      "docketId": "ercot-llwg-pgrr145-batch-zero",
+      "title": "ERCOT Resumes Grid Hookups for Data Centers Paused Since August, Gives Developers Until Jan. 29 to Drop Out - The Texas Dispatch",
+      "publishedDate": "2026-12-21",
+      "updatedAt": "2026-12-21",
+      "firstSeen": "2026-12-21T20:47:49Z",
+      "ingestedAt": "2026-12-21T20:47:49Z",
+      "status": "active",
+      "region": "US",
+      "agency": "Other",
+      "jurisdiction": "Texas / ERCOT",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "high",
+      "summary": "ERCOT has resumed grid hookups for data centers that were previously paused since August, while giving developers a deadline until January 29 to drop out of the queue.",
+      "keyTakeaways": [
+        "ERCOT resumed grid hookups for data centers following a pause in effect since August.",
+        "Developers were given until January 29 to drop out."
+      ],
+      "whyItMatters": "The regulatory parameters for ERCOT data center grid hookups shifted with the resumption of interconnections and the establishment of a formal drop-out deadline, while the ultimate disposition of the affected queue projects remains unresolved.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOZzdpcUw2RlN0OGRyc0ltMEwzNzhQREtRNzdTTTJqNkw5cDFqNVpIZGhUZDJncHVjRkRMdmFuR1dnWFpxd2VldzJOY0xOeGdWcVJVRnZYb3hOeUtvSTJwaEdZVk92dDJ6Z2EwU1I1Z1RfRnRtS0ViSWlsVGVoTWZOVFBmcXZpeTFSYzloWTVjV2xnYW5rNDV5Vm1xN2M1OEpN?oc=5",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOZzdpcUw2RlN0OGRyc0ltMEwzNzhQREtRNzdTTTJqNkw5cDFqNVpIZGhUZDJncHVjRkRMdmFuR1dnWFpxd2VldzJOY0xOeGdWcVJVRnZYb3hOeUtvSTJwaEdZVk92dDJ6Z2EwU1I1Z1RfRnRtS0ViSWlsVGVoTWZOVFBmcXZpeTFSYzloWTVjV2xnYW5rNDV5Vm1xN2M1OEpN?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "ercot",
+        "grid-hookups",
+        "data-centers",
+        "texas"
+      ],
+      "secondaryDocketIds": [
+        "puct-58481-ercot-large-load-sb6"
+      ]
+    },
+    {
       "id": "evt-2026-12-20-other-texas-puc-sets-85-minimum-grid-bill",
       "docketId": "puct-58481-ercot-large-load-sb6",
       "title": "Texas PUC Sets 85% Minimum Grid Bill for Large Data Centers Over 15 Years - Energy News Beat",
       "publishedDate": "2026-12-20",
-      "updatedAt": "2026-12-20",
+      "updatedAt": "2026-12-21",
       "firstSeen": "2026-12-20T16:49:35Z",
       "ingestedAt": "2026-12-20T16:49:35Z",
       "status": "active",
@@ -30,6 +125,11 @@
       "sources": [
         {
           "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQeVlkWm9wenBPN19Ic2ctNDhyTDdyb1BTem9Lck55TnJNaEs5VVV2OHdsWGlLY1d2NjBBdFlVVEQwVVgyQk0yUDFFbm1peElqN2lON3ZhNHpBSGpEbW92bU84ZkZ5Q1FZMktvQUI5a1QyOXpGV3ZTZklkaEpGdWNJRmRid00yOGtFekRJMVotRG4zUjNCNmlHYkh3dEM4REpwNm55bHhrOW9YTlctcU5vRUhIYnVyZTFVeXFVbG1B?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE10azEzRVg0dlZ1amlEVTYxSEVjTDR0ZFVPWDFYSVowNmVNUl9wUUdXLS13Q2dSWk5HZFdfUUpyM3k0eDFWcFpnMENnVlloa0s2S1VxZTlQbnRvU0xnVmFfOTFtTk1KbHNZUXZ0X0pR?oc=5",
           "label": "News (secondary)",
           "documentId": ""
         }
@@ -1798,6 +1898,50 @@
       ]
     },
     {
+      "id": "evt-2026-11-20-other-why-are-so-many-data-centres-request",
+      "docketId": "ca-aeso-large-load-byog",
+      "title": "Why are so many data centres requesting exactly 74.9 megawatts of power from Alberta\u2019s grid? - Canada's National Observer",
+      "publishedDate": "2026-11-20",
+      "updatedAt": "2026-12-21",
+      "firstSeen": "2026-12-21T20:47:49Z",
+      "ingestedAt": "2026-12-21T20:47:49Z",
+      "status": "active",
+      "region": "CA",
+      "agency": "Other",
+      "jurisdiction": "Canada",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "medium",
+      "summary": "Canada's National Observer published news coverage examining why numerous data centres are requesting exactly 74.9 megawatts of power from Alberta's electrical grid. The article raises questions regarding load sizing strategies and grid connection thresholds in the province.",
+      "keyTakeaways": [
+        "Data centre developers are submitting numerous power connection requests of exactly 74.9 megawatts to Alberta's grid.",
+        "Canada's National Observer reported on the phenomenon, questioning the clustering around this specific megawatt threshold."
+      ],
+      "whyItMatters": "The reporting highlights questions surrounding large-load connection sizing patterns in Alberta, while the regulatory or strategic reasons behind the 74.9 MW requests remain unaddressed in the excerpt.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPV3NQcG1CVVZBWFNRRV9qb0hFcEpnREdHSjNQaUNxeVAzaDlaS09XVjNoSVBfb1gzdXY1NkQydy1TQUU2c1FsaFhJWDA2SDRfNDFJOTNKc1gzZVlXYUczMWY5WnA2TGg4M3RnMGNwU0ZZdXFVQU84eHozLTYxeGxyOEQ4VVVValVISDVFN2pnSUZUT3Y3QldkcmFlU3pTRHF0WWxJMVIwVWF2b1dvLXZhaFExWmVHR2FYNTJMTkZKNGI2S0h4?oc=5",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPV3NQcG1CVVZBWFNRRV9qb0hFcEpnREdHSjNQaUNxeVAzaDlaS09XVjNoSVBfb1gzdXY1NkQydy1TQUU2c1FsaFhJWDA2SDRfNDFJOTNKc1gzZVlXYUczMWY5WnA2TGg4M3RnMGNwU0ZZdXFVQU84eHozLTYxeGxyOEQ4VVVValVISDVFN2pnSUZUT3Y3QldkcmFlU3pTRHF0WWxJMVIwVWF2b1dvLXZhaFExWmVHR2FYNTJMTkZKNGI2S0h4?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 75,
+      "tags": [
+        "alberta-grid",
+        "data-centres",
+        "load-requests",
+        "canada-energy"
+      ]
+    },
+    {
       "id": "evt-2026-11-19-bis-remote-access-semiconductors",
       "docketId": "bis-2026-remote-access-advanced-semiconductors",
       "title": "BIS Issues Interim Final Rule Restricting Remote Compute Access for Overseas Data Centers, Adding 5-Country Chip Licenses & Rescinding AI Diffusion Rule",
@@ -2114,7 +2258,7 @@
       "docketId": "au-aemc-nem-access-standards-package-2",
       "title": "AEMC Final Rule Sets 30 MW Threshold & Mandatory Fault Ride-Through Standards for Large Data Centres (Package 2) & Opens OIV Consultation",
       "publishedDate": "2026-11-12",
-      "updatedAt": "2026-12-15",
+      "updatedAt": "2026-12-21",
       "firstSeen": "2026-12-14T16:15:00Z",
       "ingestedAt": "2026-12-14T16:15:00Z",
       "status": "active",
@@ -2146,6 +2290,11 @@
         },
         {
           "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQbkl6X2lEQnk2NzduN1dMaUFMdlZHVUU1X3pVQkJIZGU2U0lFMWNib01LajI2N2tkdkszT2lra2FuNTlyREZOX29xTkpYbkNkcEVHTm52ZUFLMU8wV21BR0NRc0NUaG5sVDItN2ZIb3Yzbkl4STJob3VNb25NS05xeHR5UGxJNGlWWURV?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPMU1UY2Y1Y0N4NlBLM1dfcU1qZGRqbDB1X1hzS2o4QjVPZVMyWE04UGxXbmJna3FJOUNBakc0Q3hOU09EaVB4ZEt1ci1xWkQ2VTRXN21ONTQ5UktybmNHNEVLRk5xQkxxdGJOM2ZUUms4Zy1SVjFWVXJXN2ZmZzROVHFB?oc=5",
           "label": "News (secondary)",
           "documentId": ""
         }
@@ -4149,6 +4298,51 @@
         "data-centre-regulation",
         "large-load-facilities",
         "power-generation"
+      ]
+    },
+    {
+      "id": "evt-2026-06-25-other-aemo-data-centres-could-account-for",
+      "docketId": "au-aemo-2026-esoo-isp-data-centre-demand",
+      "title": "AEMO: Data centres could account for almost 10% of NEM electricity demand by 2050 - W.Media",
+      "publishedDate": "2026-06-25",
+      "updatedAt": "2026-12-21",
+      "firstSeen": "2026-12-21T20:47:49Z",
+      "ingestedAt": "2026-12-21T20:47:49Z",
+      "status": "active",
+      "region": "AU",
+      "agency": "Other",
+      "jurisdiction": "Australia",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "medium",
+      "summary": "According to secondary news coverage, the Australian Energy Market Operator (AEMO) projects that data centres could account for almost 10% of total National Electricity Market (NEM) electricity demand by 2050.",
+      "keyTakeaways": [
+        "AEMO projects data centres could reach nearly 10% of NEM electricity demand by 2050.",
+        "The projection highlights the long-term growth trajectory of data-centre load within Australia's power system."
+      ],
+      "whyItMatters": "The long-term demand projection parameters for Australian electricity grid planning shifted to highlight extensive future data-centre load growth, while the precise timing and regional concentration of this load remain unresolved.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPTC15bFY2RUpEZmVXSG5LRXJWdHJjbEtvV2JVWUtBZ29xSWNkYWx2WmhoalhNYWNYY2N6bWtkS0o2SFFzMlAwOGtERldybUNlWFpHMF90eVpIREtQeExQVmM2ZTFHcGVpVlZxQjJEamZIUmttZFZhaE0yZjktNUlJdnJ1cVNlc3hmSkwyeVdkRVhoWWN5bnd0akdWcy0?oc=5",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPTC15bFY2RUpEZmVXSG5LRXJWdHJjbEtvV2JVWUtBZ29xSWNkYWx2WmhoalhNYWNYY2N6bWtkS0o2SFFzMlAwOGtERldybUNlWFpHMF90eVpIREtQeExQVmM2ZTFHcGVpVlZxQjJEamZIUmttZFZhaE0yZjktNUlJdnJ1cVNlc3hmSkwyeVdkRVhoWWN5bnd0akdWcy0?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "aemo",
+        "nem",
+        "data-centre",
+        "electricity-demand",
+        "australia"
       ]
     },
     {

@@ -5,7 +5,7 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:RegWatch — BPA GAT / BP-27R & TC-27R
 BEGIN:VEVENT
 UID:dl-2026-12-16-bpa-bp-tc27r-rapid-workshop@compute-power-regwatch
-DTSTAMP:20261221T005521Z
+DTSTAMP:20261221T204918Z
 DTSTART:20261216T170000Z
 DTEND:20261216T180000Z
 SUMMARY:[BPA] BPA BP/TC-27R Pre-Proceeding Workshop: RAPID (SPRINT & PLAID)
@@ -23,7 +23,7 @@ URL:https://www.bpa.gov/learn-and-participate/public-involvement-decisions/
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-02-15-bpa-bp-tc27r-frn-target@compute-power-regwatch
-DTSTAMP:20261221T005521Z
+DTSTAMP:20261221T204918Z
 DTSTART;VALUE=DATE:20270215
 DTEND;VALUE=DATE:20270216
 SUMMARY:[BPA] ~BPA anticipated Federal Register Notice initiating expedited

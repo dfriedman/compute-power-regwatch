@@ -5,8 +5,47 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canada, EU &amp; Australia regulatory tracker covering compute derivatives (CFTC, FCA, ESMA, ASIC) and data-center power markets (FERC, NERC, ERCOT, PJM, US PUCs, Ofgem, NESO, DSIT, AESO, IESO, Hydro-Québec, BC Hydro, EC DG Energy, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy).</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 21 Dec 2026 00:55:21 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 20:49:18 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/all.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] 'Getting coal for Christmas': Industry frustration as government pauses Gate 2 Phase 2 grid connections offers - Trending Now Sustainable Construction</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-21-other-getting-coal-for-christmas-industry</link>
+      <guid isPermaLink="false">evt-2026-12-21-other-getting-coal-for-christmas-industry</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Industry stakeholders have expressed frustration following a government pause on Gate 2 Phase 2 grid connection offers, highlighting ongoing challenges within connection processes.
+
+Key Takeaways:
+- The UK government has paused Gate 2 Phase 2 grid connection offers.
+- The action has generated significant frustration among industry participants.
+- Grid connection and capacity timelines face renewed uncertainty.
+
+Why It Matters: The procedural timeline and availability of grid connection offers shifted with the government pause, while the ultimate duration of the suspension and its impact on queued projects remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMi9gJBVV95cUxNNFdHbTQxQ3dNVnpmQ3drTXk5b1U5dklfcFpIR2RpaUkzUmZjYnVPZmU3R2hOdkRNNWNndXFvU3VDRnNqYnhkRTdfTFk2aTlnWThhZzZzczNPdFhGLTdJeVVZZ1YydG1aNFBDTmtwWkFZNlllNzdMSHpqWnZEX0NPckVBRlJXczNxYUVTWnRLRGV4LTFfbzFVd1l6eWdzZG1xSFIyaTJyZnRkbDFpZjJEVTJuUG9nTjJHT0hWaFRQSUVZNXR4RlUxWG1OQU5kTXJFeXozeFRtdGtpeDJJS1FPdzVDZzQwaEhTRzk1U1FZWUk2VU9nRElaR0dfRW9QZDg4YWVUSkVWU1JXa2lSZnh3LUxsampaRTNzNHJ2eEZEMm5PQ3BQeTl2d2FMbzVwN0p3OW5jMFBfYnBxSUEwbXI1a1VWai1Hd3ZWQXdjOUdHSUNtN1ZUNGc2ZldmNW1qZlVia0oycm1GUDZQWkJTdkw5VWZzNWQxdw?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] ERCOT Resumes Grid Hookups for Data Centers Paused Since August, Gives Developers Until Jan. 29 to Drop Out - The Texas Dispatch</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-21-other-ercot-resumes-grid-hookups-for-data</link>
+      <guid isPermaLink="false">evt-2026-12-21-other-ercot-resumes-grid-hookups-for-data</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>ERCOT has resumed grid hookups for data centers that were previously paused since August, while giving developers a deadline until January 29 to drop out of the queue.
+
+Key Takeaways:
+- ERCOT resumed grid hookups for data centers following a pause in effect since August.
+- Developers were given until January 29 to drop out.
+
+Why It Matters: The regulatory parameters for ERCOT data center grid hookups shifted with the resumption of interconnections and the establishment of a formal drop-out deadline, while the ultimate disposition of the affected queue projects remains unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMioAFBVV95cUxOZzdpcUw2RlN0OGRyc0ltMEwzNzhQREtRNzdTTTJqNkw5cDFqNVpIZGhUZDJncHVjRkRMdmFuR1dnWFpxd2VldzJOY0xOeGdWcVJVRnZYb3hOeUtvSTJwaEdZVk92dDJ6Z2EwU1I1Z1RfRnRtS0ViSWlsVGVoTWZOVFBmcXZpeTFSYzloWTVjV2xnYW5rNDV5Vm1xN2M1OEpN?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[Other] Texas PUC Sets 85% Minimum Grid Bill for Large Data Centers Over 15 Years - Energy News Beat</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-20-other-texas-puc-sets-85-minimum-grid-bill</link>
@@ -23,6 +62,7 @@ Why It Matters: The regulatory parameters for large data center billing obligati
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMivgFBVV95cUxQeVlkWm9wenBPN19Ic2ctNDhyTDdyb1BTem9Lck55TnJNaEs5VVV2OHdsWGlLY1d2NjBBdFlVVEQwVVgyQk0yUDFFbm1peElqN2lON3ZhNHpBSGpEbW92bU84ZkZ5Q1FZMktvQUI5a1QyOXpGV3ZTZklkaEpGdWNJRmRid00yOGtFekRJMVotRG4zUjNCNmlHYkh3dEM4REpwNm55bHhrOW9YTlctcU5vRUhIYnVyZTFVeXFVbG1B?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMibkFVX3lxTE10azEzRVg0dlZ1amlEVTYxSEVjTDR0ZFVPWDFYSVowNmVNUl9wUUdXLS13Q2dSWk5HZFdfUUpyM3k0eDFWcFpnMENnVlloa0s2S1VxZTlQbnRvU0xnVmFfOTFtTk1KbHNZUXZ0X0pR?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -687,6 +727,25 @@ Also reported by: FR Doc 2026-16174 (EL26-68 95-Day Abeyance Motion Notice): htt
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[Other] Why are so many data centres requesting exactly 74.9 megawatts of power from Alberta’s grid? - Canada's National Observer</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-20-other-why-are-so-many-data-centres-request</link>
+      <guid isPermaLink="false">evt-2026-11-20-other-why-are-so-many-data-centres-request</guid>
+      <pubDate>Fri, 20 Nov 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Canada's National Observer published news coverage examining why numerous data centres are requesting exactly 74.9 megawatts of power from Alberta's electrical grid. The article raises questions regarding load sizing strategies and grid connection thresholds in the province.
+
+Key Takeaways:
+- Data centre developers are submitting numerous power connection requests of exactly 74.9 megawatts to Alberta's grid.
+- Canada's National Observer reported on the phenomenon, questioning the clustering around this specific megawatt threshold.
+
+Why It Matters: The reporting highlights questions surrounding large-load connection sizing patterns in Alberta, while the regulatory or strategic reasons behind the 74.9 MW requests remain unaddressed in the excerpt.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMixAFBVV95cUxPV3NQcG1CVVZBWFNRRV9qb0hFcEpnREdHSjNQaUNxeVAzaDlaS09XVjNoSVBfb1gzdXY1NkQydy1TQUU2c1FsaFhJWDA2SDRfNDFJOTNKc1gzZVlXYUczMWY5WnA2TGg4M3RnMGNwU0ZZdXFVQU84eHozLTYxeGxyOEQ4VVVValVISDVFN2pnSUZUT3Y3QldkcmFlU3pTRHF0WWxJMVIwVWF2b1dvLXZhaFExWmVHR2FYNTJMTkZKNGI2S0h4?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[BIS] BIS Issues Interim Final Rule Restricting Remote Compute Access for Overseas Data Centers, Adding 5-Country Chip Licenses &amp; Rescinding AI Diffusion Rule</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-19-bis-remote-access-semiconductors</link>
       <guid isPermaLink="false">evt-2026-11-19-bis-remote-access-semiconductors</guid>
@@ -826,7 +885,7 @@ Why It Matters: Applies binding grid-code ride-through and cluster-study obligat
 
 Status: Automated summary
 Source (AEMC Final Rule Media Release): https://www.aemc.gov.au/news-centre/media-releases/aemc-determination-strengthens-framework-address-anticipated-data-centre-impacts-national
-Also reported by: News (secondary): https://news.google.com/rss/articles/CBMiiwFBVV95cUxQbkl6X2lEQnk2NzduN1dMaUFMdlZHVUU1X3pVQkJIZGU2U0lFMWNib01LajI2N2tkdkszT2lra2FuNTlyREZOX29xTkpYbkNkcEVHTm52ZUFLMU8wV21BR0NRc0NUaG5sVDItN2ZIb3Yzbkl4STJob3VNb25NS05xeHR5UGxJNGlWWURV?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMiiwFBVV95cUxQbkl6X2lEQnk2NzduN1dMaUFMdlZHVUU1X3pVQkJIZGU2U0lFMWNib01LajI2N2tkdkszT2lra2FuNTlyREZOX29xTkpYbkNkcEVHTm52ZUFLMU8wV21BR0NRc0NUaG5sVDItN2ZIb3Yzbkl4STJob3VNb25NS05xeHR5UGxJNGlWWURV?oc=5; News (secondary): https://news.google.com/rss/articles/CBMiggFBVV95cUxPMU1UY2Y1Y0N4NlBLM1dfcU1qZGRqbDB1X1hzS2o4QjVPZVMyWE04UGxXbmJna3FJOUNBakc0Q3hOU09EaVB4ZEt1ci1xWkQ2VTRXN21ONTQ5UktybmNHNEVLRk5xQkxxdGJOM2ZUUms4Zy1SVjFWVXJXN2ZmZzROVHFB?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1634,6 +1693,25 @@ Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMi
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[Other] AEMO: Data centres could account for almost 10% of NEM electricity demand by 2050 - W.Media</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-25-other-aemo-data-centres-could-account-for</link>
+      <guid isPermaLink="false">evt-2026-06-25-other-aemo-data-centres-could-account-for</guid>
+      <pubDate>Thu, 25 Jun 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>According to secondary news coverage, the Australian Energy Market Operator (AEMO) projects that data centres could account for almost 10% of total National Electricity Market (NEM) electricity demand by 2050.
+
+Key Takeaways:
+- AEMO projects data centres could reach nearly 10% of NEM electricity demand by 2050.
+- The projection highlights the long-term growth trajectory of data-centre load within Australia's power system.
+
+Why It Matters: The long-term demand projection parameters for Australian electricity grid planning shifted to highlight extensive future data-centre load growth, while the precise timing and regional concentration of this load remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMinAFBVV95cUxPTC15bFY2RUpEZmVXSG5LRXJWdHJjbEtvV2JVWUtBZ29xSWNkYWx2WmhoalhNYWNYY2N6bWtkS0o2SFFzMlAwOGtERldybUNlWFpHMF90eVpIREtQeExQVmM2ZTFHcGVpVlZxQjJEamZIUmttZFZhaE0yZjktNUlJdnJ1cVNlc3hmSkwyeVdkRVhoWWN5bnd0akdWcy0?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[FERC] FERC Issues FPA §206 Large-Load Show Cause Orders to All Six RTOs/ISOs (EL26-67 to EL26-72)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-18-ferc-six-rto-large-load-show-cause</link>
       <guid isPermaLink="false">evt-2026-06-18-ferc-six-rto-large-load-show-cause</guid>
@@ -1902,83 +1980,6 @@ Why It Matters: Intermediate FERC order in PJM's co-location compliance sequence
 
 Status: Automated summary
 Source (Willkie [Secondary]): https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[BIS] BIS Extends Authorized IC Designer Status &amp; Approved IC Designer Application Deadline to Dec 31, 2026</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-04-09-bis-ic-designer-extension</link>
-      <guid isPermaLink="false">evt-2026-04-09-bis-ic-designer-extension</guid>
-      <pubDate>Thu, 09 Apr 2026 00:00:00 +0000</pubDate>
-      <category>compute</category>
-      <description>On Apr 9, 2026 (91 FR 17851, effective Apr 7, 2026; Docket No. 260406-0093, RIN 0694-AJ98), BIS revised the EAR to extend by approximately eight months the triggering date for authorized integrated circuit (IC) designer status and the submission deadline for applications to become an approved IC designer. Applications must be received by December 31, 2026, after which applicants may be considered authorized IC designers for 180 days.
-
-Key Takeaways:
-- Approved IC Designer applications must be received by BIS by Dec 31, 2026 (91 FR 17851).
-- Timely applicants may be considered authorized IC designers for 180 days while BIS reviews applications.
-
-Why It Matters: Sets a hard Dec 31, 2026 filing cutoff for fabless AI/ASIC chip designers seeking approved IC designer status (and 180-day interim authorized status) under BIS foundry due-diligence rules.
-
-Status: Automated summary
-Source (Federal Register (91 FR 17851)): https://www.federalregister.gov/documents/2026/04/09/2026-06851/extension-of-authorized-integrated-circuit-ic-designer-status-and-application-deadline-to-become-an
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[Other] Wisconsin PSC orders details on Alliant–Meta data center deal - Finance &amp; Commerce</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-03-09-other-wisconsin-psc-orders-details-on-alli</link>
-      <guid isPermaLink="false">evt-2026-03-09-other-wisconsin-psc-orders-details-on-alli</guid>
-      <pubDate>Mon, 09 Mar 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>The Wisconsin Public Service Commission has ordered details on the Alliant-Meta data center deal, according to secondary news coverage from Finance &amp; Commerce.
-
-Key Takeaways:
-- Wisconsin PSC orders details on the Alliant-Meta data center deal.
-- Coverage reported by Finance &amp; Commerce.
-
-Why It Matters: The regulatory scrutiny parameters for the Alliant-Meta data center deal shifted with the Wisconsin PSC's order for details, while the ultimate filing terms and commission evaluation outcomes remain unresolved.
-
-Status: Automated summary
-Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMijgFBVV95cUxOM19mcEJtejgwRGFkN3FwSHZWaG9odmJ6Y2wzcjR4Wkd6Ukc5a0hVZ0c3Y0FxS3VLSWs2ZkVkaVJyd0J5Ny1VRlA5enBPc1dkUTluLXFPUGdqVVVvN1VYLWM3VjBCb3V0bGRST3g2eDNndlhCV2ladjFjWnczZEJzRDNvVGRsTWVncjhVVjhn?oc=5
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[Hydro-Québec] Hydro-Québec Proposes ~13¢ CAD/kWh Rate for Large Data Centres (&gt;5 MW) &amp; 19.5¢ CAD/kWh Blockchain Rate</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-02-19-hydro-quebec-tarif-cd-13-cents</link>
-      <guid isPermaLink="false">evt-2026-02-19-hydro-quebec-tarif-cd-13-cents</guid>
-      <pubDate>Thu, 19 Feb 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On Feb 19, 2026, Hydro-Québec proposed to the Régie de l'énergie — backed by Québec government Orders in Council — a new dedicated electricity rate for data centres exceeding 5 MW averaging 13¢ CAD/kWh (roughly double what existing large-power industrial customers pay), alongside an adjusted 19.5¢ CAD/kWh rate for cryptographic blockchain loads (~115 MW). Nearly 190 MW of Québec's 200 MW existing data-centre peak load would be covered (with a 5-year transitional phase-in for connected incumbents), while all &gt;5 MW new projects remain subject to Québec's allocation selection process as sector demand is projected to climb to ~1,000 MW by 2035.
-
-Key Takeaways:
-- Proposed &gt;5 MW data-centre rate averages 13¢ CAD/kWh (~2x large-power industrial tariffs), with a 5-year transition for existing connected facilities and 19.5¢ CAD/kWh (3-year transition) for blockchains.
-- Applies to ~190 MW of Québec's current ~200 MW data-centre load ahead of projected growth to ~1,000 MW by 2035; &gt;5 MW projects also require provincial selection approval.
-
-Why It Matters: Would roughly double electricity operating costs for &gt;5 MW Québec AI campuses if approved by the Régie de l'énergie, compressing Québec's long-standing low-cost hydro advantage while phasing in over 5 years for incumbents.
-
-Status: Automated summary
-Source (Hydro-Québec Press Release (Feb 19, 2026)): https://news.hydroquebec.com/news/press-releases/all-quebec/hydro-quebec-proposing-regie-energie-new-rate-large-data-centres-adjustment-rate-cryptographic-use-applied-blockchains.html
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[Ofgem] Ofgem Opens Demand Connections Reform Call for Input (Curate, Plan &amp; Connect Pillars)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-02-13-ofgem-demand-connections-cfi</link>
-      <guid isPermaLink="false">evt-2026-02-13-ofgem-demand-connections-cfi</guid>
-      <pubDate>Fri, 13 Feb 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On Feb 13, 2026, Ofgem launched its Demand Connections Reform Call for Input (closed Mar 14, 2026; 120 responses; followed by a Jun 16 Connect Update) to address rapid growth in GB transmission and distribution demand applications led by data centres. The framework organized reform into three pillars: Curate (queue filtering via financial commitments and milestones), Plan (strategic network capacity planning), and Connect (faster, more flexible grid access).
-
-Key Takeaways:
-- Established Ofgem's three-pillar Demand Connections Reform framework (Curate, Plan, Connect) after GB contracted demand surged past peak system load.
-- Drew 120 stakeholder responses by Mar 14, 2026, directly shaping the Jul 29 Curate commitment-fee consultation and Jun 16 Connect Update.
-
-Why It Matters: Initiated Great Britain's shift from generation-only TMO4+ reforms to dedicated demand-side queue curation for large data-centre loads, laying the groundwork for the Jul 29 DCCF proposal.
-
-Status: Automated summary
-Source (Ofgem Call for Input): https://www.ofgem.gov.uk/call-for-input/demand-connections-reform
-Also reported by: Ofgem Connect Update (Jun 16, 2026): https://www.ofgem.gov.uk/policy/connect-update-demand-connections-reform
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

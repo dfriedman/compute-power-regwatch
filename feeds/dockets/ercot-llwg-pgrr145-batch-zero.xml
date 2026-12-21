@@ -5,8 +5,27 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ercot-llwg-pgrr145-batch-zero</link>
     <description>ERCOT Large Load Working Group (LLWG) &amp; PGRR 145 (Batch Zero)</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 21 Dec 2026 00:55:21 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 20:49:18 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ercot-llwg-pgrr145-batch-zero.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] ERCOT Resumes Grid Hookups for Data Centers Paused Since August, Gives Developers Until Jan. 29 to Drop Out - The Texas Dispatch</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-21-other-ercot-resumes-grid-hookups-for-data</link>
+      <guid isPermaLink="false">evt-2026-12-21-other-ercot-resumes-grid-hookups-for-data</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>ERCOT has resumed grid hookups for data centers that were previously paused since August, while giving developers a deadline until January 29 to drop out of the queue.
+
+Key Takeaways:
+- ERCOT resumed grid hookups for data centers following a pause in effect since August.
+- Developers were given until January 29 to drop out.
+
+Why It Matters: The regulatory parameters for ERCOT data center grid hookups shifted with the resumption of interconnections and the establishment of a formal drop-out deadline, while the ultimate disposition of the affected queue projects remains unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMioAFBVV95cUxOZzdpcUw2RlN0OGRyc0ltMEwzNzhQREtRNzdTTTJqNkw5cDFqNVpIZGhUZDJncHVjRkRMdmFuR1dnWFpxd2VldzJOY0xOeGdWcVJVRnZYb3hOeUtvSTJwaEdZVk92dDJ6Z2EwU1I1Z1RfRnRtS0ViSWlsVGVoTWZOVFBmcXZpeTFSYzloWTVjV2xnYW5rNDV5Vm1xN2M1OEpN?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[Other] Hut 8 confirms Beacon Point’s base load designation under ERCOT’s Batch Zero process - Crypto Briefing</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-17-other-hut-8-confirms-beacon-point-s-base-l</link>

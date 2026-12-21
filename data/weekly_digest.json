@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T00:55:21Z",
+  "generatedAt": "2026-12-21T20:49:18Z",
   "isoWeek": "2026-W52",
   "windowStart": "2026-12-14",
   "windowEnd": "2026-12-21",
@@ -7,7 +7,7 @@
   "markdownPath": "digests/2026-W52.md",
   "summaryCounts": {
     "primaryEvents": 5,
-    "secondaryEvents": 13,
+    "secondaryEvents": 15,
     "upcomingDeadlinesWithinHorizon": 7,
     "recentCreditDeals": 2,
     "regulatoryCreditCrossRefs": 8,

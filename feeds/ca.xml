@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Canadian regulatory filings covering Alberta AESO Large Load / BYOG, Ontario IESO &amp; Data Centre Playbook, Hydro-Québec Tarif CD, and B.C. Industrial Electricity Allocation Framework.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 21 Dec 2026 00:55:21 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 20:49:18 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/ca.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[Other] Proposed Hydro-Québec rate hike could jeopardize Google's data-centre investments, company warns - Montreal Gazette</title>
@@ -64,6 +64,25 @@ Why It Matters: The tribunal testimony highlighted industry opposition to propos
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMi6gFBVV95cUxQX2l5RVVxc1RIQXFTeHlsc08zR041TnFpLWNDbGVMMEVPdm5hQ2I0Y1NCc3dQYmtnQmF0N01lV1NmemxyTDJhZWlvOGMzZG5HcHNXTjduRUtZWFV1Z2l0blp5MW5OUEVUQ3pUYUcxM05IVm85c2djcF9uUnRxZjYwODE3RFhzbUltZDlRUFIxb1BKYVhUdzVBSG5UYXN3ay1TUW5ibWhEOU1PdzgtNlFZT3ZwdnpucjVEVm52UTYzVVZKYjZrLXROUk5WZElrcGVRRzFCcnZLajNSank3ZlFIYnp6bGdEM3hkemc?oc=5
 Also reported by: News (secondary): https://news.google.com/rss/articles/CBMi-wFBVV95cUxQTERGVGtBeF9wM0M3VnFyVFF2R0JNR1BLQllFNUVNS25wSWNJUzRiVEZ0YVBBcEVLamR5b0h1V1NKa1luRm1zYlh2WHZvWkRuZDNEVkh0c0g2b00yOXdCQWcyVGFSRVRsUXZlcGtpNzBRQV90bHJsTFF5SFZIUlhmandlMjRTaS0xZjd5ZmN4N0hzaWw1UFFtamo2SG1oaC1GbG5obUxueVJVRHpuMjZkWnNLR0J3T1NkZGFzZ0JyMWxWY2lnOFY1OE91NHptcDA1bXJuOU1ZOE1EeUdzd1BEV3l2WUdEOWE0cUFUZzBkSk9WcXM1dVF6MzFMVQ?oc=5; News (secondary): https://news.google.com/rss/articles/CBMivwFBVV95cUxNcmt1Ny1aV3JuY1IzSlBlWmt0RFZxT24wQ3RkMWVtamN4T3JtbHR0RVdSZWx2TmtJMVJmWFd5VmV0c0E2OUZpYVlvcUJsYk1sTFEyNFJfQkMzcjN2aVp5ZjJ4M3ZWdXA0YkZDRl9uS3c3QVJHX3JaQkxNdVI3YnlwczZzQVUtVEwtcmJDMTJPbk5LZk0tOUwyZnBVbnlMOGRYZDBXV3RadVdUSU1zbk5BcGNJelg5Z1p2VG5Lb3lMOA?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Why are so many data centres requesting exactly 74.9 megawatts of power from Alberta’s grid? - Canada's National Observer</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-20-other-why-are-so-many-data-centres-request</link>
+      <guid isPermaLink="false">evt-2026-11-20-other-why-are-so-many-data-centres-request</guid>
+      <pubDate>Fri, 20 Nov 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Canada's National Observer published news coverage examining why numerous data centres are requesting exactly 74.9 megawatts of power from Alberta's electrical grid. The article raises questions regarding load sizing strategies and grid connection thresholds in the province.
+
+Key Takeaways:
+- Data centre developers are submitting numerous power connection requests of exactly 74.9 megawatts to Alberta's grid.
+- Canada's National Observer reported on the phenomenon, questioning the clustering around this specific megawatt threshold.
+
+Why It Matters: The reporting highlights questions surrounding large-load connection sizing patterns in Alberta, while the regulatory or strategic reasons behind the 74.9 MW requests remain unaddressed in the excerpt.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMixAFBVV95cUxPV3NQcG1CVVZBWFNRRV9qb0hFcEpnREdHSjNQaUNxeVAzaDlaS09XVjNoSVBfb1gzdXY1NkQydy1TQUU2c1FsaFhJWDA2SDRfNDFJOTNKc1gzZVlXYUczMWY5WnA2TGg4M3RnMGNwU0ZZdXFVQU84eHozLTYxeGxyOEQ4VVVValVISDVFN2pnSUZUT3Y3QldkcmFlU3pTRHF0WWxJMVIwVWF2b1dvLXZhaFExWmVHR2FYNTJMTkZKNGI2S0h4?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

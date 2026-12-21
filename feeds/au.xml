@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Australian regulatory filings covering AEMC NEM Access Standards Package 2 &amp; ERC0448/ERC0456 network cost recovery, AEMO ESOO/ISP data-centre forecasts, NSW mandatory data-centre energy reforms, and ASIC futures/digital-asset rules.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 21 Dec 2026 00:55:21 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 20:49:18 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/au.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[NSW Energy] NSW Finalises Mandatory Data-Centre Energy Regulations: New Renewables &amp; Storage, Grid-Stress Curtailment &amp; Full Network Costs</title>
@@ -64,7 +64,7 @@ Why It Matters: Applies binding grid-code ride-through and cluster-study obligat
 
 Status: Automated summary
 Source (AEMC Final Rule Media Release): https://www.aemc.gov.au/news-centre/media-releases/aemc-determination-strengthens-framework-address-anticipated-data-centre-impacts-national
-Also reported by: News (secondary): https://news.google.com/rss/articles/CBMiiwFBVV95cUxQbkl6X2lEQnk2NzduN1dMaUFMdlZHVUU1X3pVQkJIZGU2U0lFMWNib01LajI2N2tkdkszT2lra2FuNTlyREZOX29xTkpYbkNkcEVHTm52ZUFLMU8wV21BR0NRc0NUaG5sVDItN2ZIb3Yzbkl4STJob3VNb25NS05xeHR5UGxJNGlWWURV?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMiiwFBVV95cUxQbkl6X2lEQnk2NzduN1dMaUFMdlZHVUU1X3pVQkJIZGU2U0lFMWNib01LajI2N2tkdkszT2lra2FuNTlyREZOX29xTkpYbkNkcEVHTm52ZUFLMU8wV21BR0NRc0NUaG5sVDItN2ZIb3Yzbkl4STJob3VNb25NS05xeHR5UGxJNGlWWURV?oc=5; News (secondary): https://news.google.com/rss/articles/CBMiggFBVV95cUxPMU1UY2Y1Y0N4NlBLM1dfcU1qZGRqbDB1X1hzS2o4QjVPZVMyWE04UGxXbmJna3FJOUNBakc0Q3hOU09EaVB4ZEt1ci1xWkQ2VTRXN21ONTQ5UktybmNHNEVLRk5xQkxxdGJOM2ZUUms4Zy1SVjFWVXJXN2ZmZzROVHFB?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -222,6 +222,25 @@ Why It Matters: The reported 9 GW aggregate queue volume establishes the expandi
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMijgFBVV95cUxQT05USmE0YjZNTjVnVEhWLVhnN3NPZFY4bm9oQTZ2a2o4MG1oX1hSVkhUdFo5VEMtbzR5TlNUaGVaWG1yRmtXM29xNFdfeTBBU0lZSENFTzBQVHNFa2tkTnh3RXFfcHFzUXFvaVlaMjZpbDFucnlOamF4VVgxSDg0VEE0aUp5SDREUzBRNUJR?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] AEMO: Data centres could account for almost 10% of NEM electricity demand by 2050 - W.Media</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-25-other-aemo-data-centres-could-account-for</link>
+      <guid isPermaLink="false">evt-2026-06-25-other-aemo-data-centres-could-account-for</guid>
+      <pubDate>Thu, 25 Jun 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>According to secondary news coverage, the Australian Energy Market Operator (AEMO) projects that data centres could account for almost 10% of total National Electricity Market (NEM) electricity demand by 2050.
+
+Key Takeaways:
+- AEMO projects data centres could reach nearly 10% of NEM electricity demand by 2050.
+- The projection highlights the long-term growth trajectory of data-centre load within Australia's power system.
+
+Why It Matters: The long-term demand projection parameters for Australian electricity grid planning shifted to highlight extensive future data-centre load growth, while the precise timing and regional concentration of this load remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMinAFBVV95cUxPTC15bFY2RUpEZmVXSG5LRXJWdHJjbEtvV2JVWUtBZ29xSWNkYWx2WmhoalhNYWNYY2N6bWtkS0o2SFFzMlAwOGtERldybUNlWFpHMF90eVpIREtQeExQVmM2ZTFHcGVpVlZxQjJEamZIUmttZFZhaE0yZjktNUlJdnJ1cVNlc3hmSkwyeVdkRVhoWWN5bnd0akdWcy0?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
