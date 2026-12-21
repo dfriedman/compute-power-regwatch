@@ -47,6 +47,51 @@
       ]
     },
     {
+      "id": "evt-2026-12-20-other-bpa-merges-tx-planning-efforts-draws",
+      "docketId": "bpa-gat-rapid-sprint-plaid",
+      "title": "BPA Merges Tx Planning Efforts, Draws Pushback over Rushed Timeline",
+      "publishedDate": "2026-12-20",
+      "updatedAt": "2026-12-21",
+      "firstSeen": "2026-12-21T00:54:30Z",
+      "ingestedAt": "2026-12-21T00:54:30Z",
+      "status": "active",
+      "region": "US",
+      "agency": "Other",
+      "jurisdiction": "US",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "medium",
+      "summary": "The Bonneville Power Administration announced it will combine its conditional firm service workstream into its Transmission Open Season initiative. The move aims to accelerate the launch of concepts under its future state, though it has drawn pushback regarding a rushed timeline.",
+      "keyTakeaways": [
+        "The Bonneville Power Administration is folding the conditional firm service workstream into its Transmission Open Season effort.",
+        "The initiative is designed to speed up the rollout of concepts under the administration's future state.",
+        "The accelerated timeline has faced pushback from stakeholders over concerns of a rushed process."
+      ],
+      "whyItMatters": "The procedural timeline for transmission planning and conditional firm service administration shifted with the consolidation into the Transmission Open Season, while stakeholder concerns regarding the accelerated schedule remain unresolved.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://www.rtoinsider.com/153561-bpa-merges-tx-planning-efforts-draws-pushback/",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://www.rtoinsider.com/153561-bpa-merges-tx-planning-efforts-draws-pushback/",
+          "label": "RTO Insider (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 75,
+      "tags": [
+        "transmission-planning",
+        "conditional-firm-service",
+        "transmission-open-season",
+        "bonneville-power-administration"
+      ]
+    },
+    {
       "id": "evt-2026-12-18-other-customers-as-metaphorical-batteries",
       "docketId": null,
       "title": "Customers as \u2018Metaphorical Batteries\u2019: CPUC Sets Stage for Data Center Tariff",
@@ -238,7 +283,7 @@
       "docketId": "ercot-llwg-pgrr145-batch-zero",
       "title": "Hut 8 confirms Beacon Point\u2019s base load designation under ERCOT\u2019s Batch Zero process - Crypto Briefing",
       "publishedDate": "2026-12-17",
-      "updatedAt": "2026-12-20",
+      "updatedAt": "2026-12-21",
       "firstSeen": "2026-12-17T17:38:43Z",
       "ingestedAt": "2026-12-17T17:38:43Z",
       "status": "active",
@@ -304,6 +349,11 @@
           "url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxPSW9xbDV2dlN1SFpBdDJWMDcyMmREOWd5SlMzT1FMeEl6ZkZ5TnZvc0hSUFBORTZ1UV9yd1RKc1I3TS0xWlh6ZFhjUlpqeVM4TkIxSjZnZWZuSWxTeTM0NG9PMDJOOVJsVTI3YWRqVlBsS2w4Q1JxRVF5Q0dTaGNkYTdHaWFEaWo0VTM0Y0hsQXU4SElzam94RWVLaDVtUXVJX2VxNFlRMGpTa1VDNVl1R3c3Um83NXFSTTlwQTNUWjYyR2Z5aXlpWVJoNTUtS2k3ckViMHBVU0xzVk92T2t5c0NR?oc=5",
           "label": "News (secondary)",
           "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5fOF9rU0FJaFRfYkpDSXVJQ3hyZW9SX3MwemRGd2xpVXVvTEJHcDF0MzYtY0xiQTllODlCNmg1SkVfcE5acVo4LVd4ay1xNHRrX0JjNjdQemY?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
@@ -322,7 +372,7 @@
       "docketId": "ferc-el25-49-pjm-colocation",
       "title": "FERC Approves PJM Plan for Powering Co-Located Data Centers (1) - Bloomberg Law News",
       "publishedDate": "2026-12-17",
-      "updatedAt": "2026-12-19",
+      "updatedAt": "2026-12-21",
       "firstSeen": "2026-12-18T17:23:26Z",
       "ingestedAt": "2026-12-18T17:23:26Z",
       "status": "active",
@@ -351,6 +401,11 @@
         },
         {
           "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNeG1Pd2F0UEc3Q1FpUl9WR29tcEVMV0dHdUZSNkRPYkN1MFhzZDFwQU5qVWpyVm5jNHcyS0FxYURCVFRJUHpiZHFQWXk1OVd0bkctZDMzYWxTVnVscFlpdk1FWFY3V3VucWp3LVc3amZ1a0IxY1VSUnZ2QTZSTmVLTm1WZk9wc19NWVdIeGtHczc4RHFTOUUyMGhKTFRyNEVwOVY0TFlnWmNqT3RaQTRJUUJ1QU5pSHdhUzZMODNoQXVYSnJ6cE5rWVR5ZF9WZGgz?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOR2h1R2dDOF9KSWJ6RWg0R0ZtTUlqaXd6ZmM1YVFBdVdUc1NZbjZYZ2lIRVhnOEJJQkNpZENxLUZlMkZZenpLX2U4QmVILUF3RnRBbUFJODNuam9IV2lOLW9NYXlGZ19nb3FDVmVUdUNLLVg0clR0aE05Vml0Nm1QMWd0U2dFUE5Xb1VLNHFVY1l2MTg2QWxzSHczeFQzWDhSVFRLVTljUzY3NHVZYkd2NUFnUnlEQXkyb3BpOElHVDd4SlN6RWZySw?oc=5",
           "label": "News (secondary)",
           "documentId": ""
         }

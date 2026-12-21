@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-20T15:01:41Z",
-  "isoWeek": "2026-W51",
-  "windowStart": "2026-12-13",
-  "windowEnd": "2026-12-20",
-  "horizonEnd": "2027-01-03",
-  "markdownPath": "digests/2026-W51.md",
+  "generatedAt": "2026-12-21T00:55:21Z",
+  "isoWeek": "2026-W52",
+  "windowStart": "2026-12-14",
+  "windowEnd": "2026-12-21",
+  "horizonEnd": "2027-01-04",
+  "markdownPath": "digests/2026-W52.md",
   "summaryCounts": {
     "primaryEvents": 5,
-    "secondaryEvents": 12,
-    "upcomingDeadlinesWithinHorizon": 6,
+    "secondaryEvents": 13,
+    "upcomingDeadlinesWithinHorizon": 7,
     "recentCreditDeals": 2,
     "regulatoryCreditCrossRefs": 8,
     "compTableRefreshTriggers": 3
@@ -239,6 +239,49 @@
     },
     {
       "kind": "deadline",
+      "id": "dl-2027-01-04-ferc-comment-deadline-ferc-filing-er2",
+      "docketId": null,
+      "date": "2027-01-04",
+      "agency": "FERC",
+      "title": "Comment Deadline: FERC Filing (ER27-529-001): Tariff Amendment: New York Independent System Operat",
+      "sourceUrl": "https://www.federalregister.gov/documents/2026/12/17/2026-25689/combined-notice-of-filings-1",
+      "regimes": [
+        "PJM_VA"
+      ],
+      "regimeLabels": [
+        "PJM / Virginia (Dominion)"
+      ],
+      "directDocketMatch": false,
+      "matchedDealCount": 7,
+      "exposedCreditUsdM": 8631.0,
+      "exposedTickers": [
+        "CORZ",
+        "DLR",
+        "EQIX",
+        "IRM",
+        "WULF"
+      ],
+      "matchedDealIds": [
+        "deal-2026-11-04-wulf-anthropic-google-backstop",
+        "deal-2026-10-23-wulf-revolver-upsize-400m",
+        "deal-2026-07-29-eqix-revolver-5500m",
+        "deal-2026-06-26-irm-senior-notes-1500m",
+        "deal-2026-06-09-irm-virginia9-dc-loan-298m",
+        "deal-2026-03-16-wulf-hawesville-bridge-500m",
+        "deal-2026-01-09-irm-virginia3-dc-loan-433m"
+      ],
+      "compIssuersExposed": [
+        "CORZ",
+        "DLR",
+        "EQIX",
+        "IRM",
+        "WULF"
+      ],
+      "score": 47,
+      "whyItMatters": "Comment close date from Federal Register."
+    },
+    {
+      "kind": "deadline",
       "id": "dl-2026-12-28-ferc-er27-520-001-comments",
       "docketId": "ferc-er27-520-pjm-tos-cost-allocation",
       "date": "2026-12-28",
@@ -322,49 +365,6 @@
       ],
       "score": 47,
       "whyItMatters": "Watch for results after 4:00 p.m. ET on Dec 22, 2026 (calendar reminder; PJM posts clearing prices and capacity procurement results for the 2029/30 Delivery Year BRA after 4:00 p.m. ET, not at a fixed filing cutoff)."
-    },
-    {
-      "kind": "event",
-      "id": "evt-2026-12-17-ferc-ferc-filing-er27-529-001-tariff-amen",
-      "docketId": null,
-      "date": "2026-12-17",
-      "agency": "FERC",
-      "title": "FERC Filing (ER27-529-001): Tariff Amendment: New York Independent System Operator, Inc. submits tariff filing per 35.17(b): NYTOs' Effective Date Amendment re: Integration of Large Loads to be effective 4/1/2027.",
-      "sourceUrl": "https://www.federalregister.gov/documents/2026/12/17/2026-25689/combined-notice-of-filings-1",
-      "regimes": [
-        "PJM_VA"
-      ],
-      "regimeLabels": [
-        "PJM / Virginia (Dominion)"
-      ],
-      "directDocketMatch": false,
-      "matchedDealCount": 7,
-      "exposedCreditUsdM": 8631.0,
-      "exposedTickers": [
-        "CORZ",
-        "DLR",
-        "EQIX",
-        "IRM",
-        "WULF"
-      ],
-      "matchedDealIds": [
-        "deal-2026-11-04-wulf-anthropic-google-backstop",
-        "deal-2026-10-23-wulf-revolver-upsize-400m",
-        "deal-2026-07-29-eqix-revolver-5500m",
-        "deal-2026-06-26-irm-senior-notes-1500m",
-        "deal-2026-06-09-irm-virginia9-dc-loan-298m",
-        "deal-2026-03-16-wulf-hawesville-bridge-500m",
-        "deal-2026-01-09-irm-virginia3-dc-loan-433m"
-      ],
-      "compIssuersExposed": [
-        "CORZ",
-        "DLR",
-        "EQIX",
-        "IRM",
-        "WULF"
-      ],
-      "score": 17,
-      "whyItMatters": "The procedural schedule for large load integration in New York was formally updated with a target implementation date, while final approval of the tariff terms remains subject to commission review."
     }
   ],
   "recentCreditDeals": [
@@ -496,6 +496,15 @@
       "title": "Dominion GS-5 rate class & Section XXVII $1.5M/MVA collateral rules take effect",
       "docketId": "va-scc-pur-2025-00058-dominion-gs5",
       "sourceUrl": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4"
+    },
+    {
+      "id": "dl-2027-01-04-ferc-comment-deadline-ferc-filing-er2",
+      "date": "2027-01-04",
+      "dateCertainty": "hard",
+      "agency": "FERC",
+      "title": "Comment Deadline: FERC Filing (ER27-529-001): Tariff Amendment: New York Independent System Operat",
+      "docketId": null,
+      "sourceUrl": "https://www.federalregister.gov/documents/2026/12/17/2026-25689/combined-notice-of-filings-1"
     }
   ]
 }
