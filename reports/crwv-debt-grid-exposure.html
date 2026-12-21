@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CoreWeave's Debt Clock vs. Grid Reality | Compute &amp; Power RegWatch</title>
+  <meta
+    name="description"
+    content="Triangulating regulatory exposure across CoreWeave's $47.5B debt stack, $81.2B undiscounted leases, three public landlords (CORZ, GLXY, APLD), and six primary grid orders."
+  />
+  <meta name="author" content="Dave Friedman" />
+  <meta name="theme-color" content="#18181b" />
+  <link rel="canonical" href="https://dfriedman.github.io/compute-power-regwatch/reports/crwv-debt-grid-exposure.html" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f172a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='system-ui,sans-serif' font-weight='800' font-size='28'%3ERW%3C/text%3E%3C/svg%3E"
+  />
+
+  <!-- Open Graph & Twitter -->
+  <meta property="og:site_name" content="Compute &amp; Power RegWatch" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="CoreWeave's Debt Clock vs. Grid Reality" />
+  <meta
+    property="og:description"
+    content="Triangulating regulatory exposure across a $47.5B balance sheet, $81.2B undiscounted lease stack, three public landlords, and six primary grid orders."
+  />
+  <meta property="og:url" content="https://dfriedman.github.io/compute-power-regwatch/reports/crwv-debt-grid-exposure.html" />
+  <meta property="og:image" content="https://dfriedman.github.io/compute-power-regwatch/assets/og-report-05.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="CoreWeave's Debt Clock vs. Grid Reality — Report 05 on Compute &amp; Power RegWatch" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="CoreWeave's Debt Clock vs. Grid Reality" />
+  <meta
+    name="twitter:description"
+    content="Triangulating regulatory exposure across a $47.5B balance sheet, $81.2B undiscounted lease stack, three public landlords, and six primary grid orders."
+  />
+  <meta name="twitter:image" content="https://dfriedman.github.io/compute-power-regwatch/assets/og-report-05.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "CoreWeave's Debt Clock vs. Grid Reality: Triangulating Regulatory Exposure Across a $47.5B Balance Sheet and $81.2B Undiscounted Lease Stack",
+    "description": "Maps CoreWeave's $47.5B debt stack, $81.2B undiscounted leases, and $9.8B two-tier liquidity against public landlord disclosures (Core Scientific, Galaxy Digital, Applied Digital) and primary ERCOT, PUCT, PJM, PA PUC, FERC, and Ofgem orders across 18 primary documents.",
+    "image": "https://dfriedman.github.io/compute-power-regwatch/assets/og-report-05.png",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Person",
+      "name": "Dave Friedman",
+      "url": "https://davefriedman.substack.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Compute & Power RegWatch",
+      "url": "https://dfriedman.github.io/compute-power-regwatch/"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://dfriedman.github.io/compute-power-regwatch/reports/crwv-debt-grid-exposure.html"
+    }
+  }
+  </script>
+
+  <link rel="stylesheet" href="../styles.css?v=20261220b" />
+
+  <!-- Prevent dark-mode flash and sync theme with main RegWatch app -->
+  <script>
+    (function () {
+      document.documentElement.classList.remove("no-js");
+      try {
+        var saved = localStorage.getItem("cprw-theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+</head>
+<body class="report-page-body">
+  <a class="skip-link" href="#report-main">Skip to report</a>
+
+  <header class="site-header report-site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">RW</div>
+        <div>
+          <p class="report-brand-kicker">
+            <a href="../index.html">Compute &amp; Power RegWatch</a>
+            <span aria-hidden="true"> / </span>
+            <a href="../index.html#research">Research</a>
+          </p>
+          <p class="brand-byline">
+            <a href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Buy the Rumor; Sell the News</a>
+            &middot; Automated Regulatory &amp; Credit Intelligence
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <a class="btn btn-subtle btn-sm" href="../index.html#research">&larr; All Research</a>
+        <a class="btn btn-outline btn-sm desktop-only" href="../index.html#exposure?mode=credit">Live Credit Tape</a>
+        <button id="report-theme-toggle" class="btn btn-outline btn-sm" type="button" aria-pressed="false">&#9790; Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="report-main" class="container report-shell" tabindex="-1">
+    <header class="report-hero">
+      <div class="report-eyebrow-row">
+        <span class="badge badge-research-num">Research Report</span>
+        <span class="badge badge-research-cat">Neocloud Credit &amp; Power Markets</span>
+        <span class="date-stamp">Dataset As-Of: December 20, 2026</span>
+      </div>
+
+      <h1 class="report-h1">CoreWeave&rsquo;s Debt Clock vs. Grid Reality</h1>
+      <p class="report-deck">
+        Triangulating Regulatory Exposure Across a $47.5B Balance Sheet and $81.2B Undiscounted Lease Stack
+      </p>
+
+      <div class="report-meta-bar">
+        <span><strong>By:</strong> <a href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Dave Friedman</a></span>
+        <span class="report-meta-sep" aria-hidden="true">&middot;</span>
+        <span><strong>Published:</strong> December 21, 2026</span>
+        <span class="report-meta-sep" aria-hidden="true">&middot;</span>
+        <span>
+          <strong>Primary Data Source:</strong>
+          18 Primary SEC EDGAR &amp; Regulatory Filings (processed via <a href="../index.html">Compute &amp; Power RegWatch</a>)
+        </span>
+      </div>
+
+      <div class="report-kpi-strip" aria-label="Headline dataset figures">
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">Debt &amp; Undiscounted Leases</div>
+          <div class="report-kpi-val">$47.5B / $81.2B</div>
+          <div class="report-kpi-sub">$13.4B principal through 2027 &middot; $98.1B w/ single-site cap</div>
+        </div>
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">Mapped Public Landlords</div>
+          <div class="report-kpi-val">33%&ndash;~50%</div>
+          <div class="report-kpi-sub">1,516 MW IT/leased &middot; 35%&ndash;74% ERCOT &middot; ~2.9 GW inactive</div>
+        </div>
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">Two-Tier Total Liquidity</div>
+          <div class="report-kpi-val">$9.8B</div>
+          <div class="report-kpi-sub">$4.9B cash/rev. + $4.9B DDTLs &middot; $1.9B Q3 cancellable</div>
+        </div>
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">EBITDA / Q4 Interest Cover</div>
+          <div class="report-kpi-val">2.05x &rarr; 1.38x</div>
+          <div class="report-kpi-sub">Q3 run-rate under 10%&ndash;20% RPO delay &middot; 1.15x SPV floor</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="report-layout">
+      <aside class="report-toc" aria-label="Table of contents">
+        <div class="report-toc-inner">
+          <div class="report-toc-title">On This Page</div>
+          <nav>
+            <ol class="report-toc-list">
+              <li><a href="#executive-summary">Executive Summary</a></li>
+              <li><a href="#scope-limits">1. Scope &amp; Limits</a></li>
+              <li><a href="#cash-clock">2. Grid-Sensitive Cash Clock</a></li>
+              <li><a href="#hidden-grid-map">3. Triangulating the Grid Map</a></li>
+              <li><a href="#regulatory-allocation">4. Grid Rules &amp; Contracts</a></li>
+              <li><a href="#coverage-checklist">5. Coverage &amp; Diligence</a></li>
+              <li><a href="#appendix">Appendix: 18 Primary Sources</a></li>
+            </ol>
+          </nav>
+          <div class="report-toc-links">
+            <a class="btn btn-outline btn-sm btn-block" href="../index.html#exposure?mode=credit">Open Live Credit Tape &rarr;</a>
+            <a class="btn btn-subtle btn-sm btn-block" href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">How Verification Works &#8599;</a>
+          </div>
+        </div>
+      </aside>
+
+      <article class="report-prose">
+        <!-- EXECUTIVE SUMMARY -->
+        <section id="executive-summary" class="report-section">
+          <h2>Executive Summary</h2>
+          <p>
+            CoreWeave&rsquo;s 2026&ndash;2028 debt and lease clock is sensitive to energization timing across a footprint whose geography its filings obscure. At September 30, 2026, CoreWeave carried <strong>$47.5B</strong> of debt principal (<strong>$13.4B</strong> through 2027; DDTL 4.0 timing is management-estimated and accelerates on site delays), guided Q4 interest to <strong>$1.05B&ndash;$1.15B</strong>, and held <strong>$19.3B</strong> commenced lease PV (<strong>$81.2B</strong> undiscounted; <strong>$98.1B</strong> with a <strong>$16.9B</strong> single-site cap) against <strong>$9.8B</strong> Total Liquidity (<strong>$4.9B</strong> cash/revolver, <strong>$4.9B</strong> project-tied DDTLs). Of <strong>&gt;4.6 GW</strong> contracted, <strong>~2.9 GW</strong> (<strong>~63%</strong>) was inactive; Remaining Performance Obligations (RPO) are unmapped to MW.
+          </p>
+          <p>Triangulating public landlords and grid orders yields three findings:</p>
+          <ol>
+            <li>
+              <strong>Public landlords map 33%&ndash;~50% of contracted power; unenergized Texas load faces SB 6 and pause risk.</strong> Core Scientific, Galaxy Digital, and Applied Digital map <strong>1,516 MW</strong> IT/leased (<strong>35%&ndash;74%</strong> in ERCOT); Galaxy&rsquo;s <strong>600 MW</strong> Helios expansion is unenergized and faces Texas&rsquo;s Senate Bill 6 rule (PUCT 16 TAC &sect;25.194) requiring Standard Large Load Interconnection Agreement (SLLIA) security plus ERCOT&rsquo;s verification pause (post-Dec 17 status unverified).
+            </li>
+            <li>
+              <strong>Grid risk can transmit via delayed-site triggers, power pass-throughs, utility sureties, and cancellable balances.</strong> CoreWeave&rsquo;s excluded single-site lease grew from <strong>393 MW</strong> to <strong>453 MW</strong> with its final phase moved to 2028 (cause undisclosed), two of three landlords pass through power (Galaxy passes through operating costs) against <strong>$161M</strong> of power swaps, utility sureties lock <strong>$154M</strong> restricted cash, and <strong>$1.9B</strong> became cancellable in Q3 (trigger undisclosed).
+            </li>
+            <li>
+              <strong>Delays compress interest coverage.</strong> Deferring <strong>10%&ndash;20%</strong> of 24-month RPO cadence cuts EBITDA/interest coverage from <strong>2.05x</strong> to <strong>1.72x&ndash;1.38x</strong>.
+            </li>
+          </ol>
+        </section>
+
+        <!-- SECTION 1 -->
+        <section id="scope-limits" class="report-section">
+          <h2>1. Scope &amp; Limits</h2>
+          <p>
+            This report maps CoreWeave&rsquo;s debt and lease clock against grid rules across <strong>18</strong> primary documents: four CoreWeave SEC filings (Q3 2026 <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>, FY2025 <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000104/crwv-20251231.htm" target="_blank" rel="noopener noreferrer">10-K</a>, Q3 <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000461/coreweave3q26earningspress.htm" target="_blank" rel="noopener noreferrer">Earnings 8-K</a>, Dec 14 <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv-20261211.htm" target="_blank" rel="noopener noreferrer">DDTL 4.5 8-K</a>), eight public-landlord filings (Core Scientific, Galaxy Digital, Applied Digital), and six grid orders (ERCOT, PUCT, PJM, PA PUC, FERC, Ofgem), audited under the <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">RegWatch Verification Harness</a>.
+          </p>
+          <p>
+            <strong>Limits:</strong> (1) CoreWeave does not state whether <strong>&gt;4.6 GW</strong> contracted power is gross utility or IT load; mapped shares use symmetric IT (<strong>33.0%</strong>) and illustrative gross (<strong>~50%</strong>, <strong>37.0%</strong> ex-APLD) bounds. (2) Applied Digital reports as of August 31, 2026 (Building 3 / ELN-03 reached <strong>150 MW</strong> by October 7), others September 30, 2026; Core Scientific&rsquo;s <strong>826 MW</strong> gross is its December 2025 whole-site baseline. (3) CoreWeave also discloses persistent ICFR material weaknesses and top-two customer concentration (<strong>30%</strong> and <strong>24%</strong> of Q3 revenue).
+          </p>
+        </section>
+
+        <!-- SECTION 2 -->
+        <section id="cash-clock" class="report-section">
+          <h2>2. CoreWeave&rsquo;s Grid-Sensitive Cash Clock &amp; Liquidity Tiers</h2>
+          <p>
+            CoreWeave&rsquo;s Q3 2026 <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a> reports <strong>$47,505M</strong> of debt principal (<strong>$46,873M</strong> carrying: <strong>88.8%</strong> recourse, <strong>11.2%</strong> non-recourse), before <strong>$4.35B</strong> under December&rsquo;s <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv-20261211.htm" target="_blank" rel="noopener noreferrer">DDTL 4.5 Facility</a> (bad-acts-only parent recourse, <strong>1.15x</strong> DSCR). Corporate notes and convertibles mature in 2030&ndash;2033, so the <strong>$13.4B</strong> scheduled through 2027 is mainly DDTL amortization and vendor financing (CoreWeave repaid <strong>$7.6B</strong> in 9M 2026 alongside <strong>$27.0B</strong> net debt proceeds, <strong>$5.6B</strong> operating cash flow, and <strong>$3.0B</strong> private equity). Yet the 2026&ndash;2027 schedule is grid-sensitive: Note 10 states future principal timing <strong>requires management judgment</strong>, and DDTL 4.0, which holds <strong>$8.5B</strong> in debt, starts amortization early on a <strong>&ldquo;delayed data center site amortization date&rdquo;</strong> if sites miss delivery.
+          </p>
+
+          <figure class="report-figure">
+            <div class="report-figure-frame">
+              <img
+                src="assets/crwv_chart1_cash_clock_liquidity.png"
+                alt="Two-panel chart showing CoreWeave's scheduled debt principal and commenced lease outflows by year (Panel A, highlighting $13.7B in 2027) alongside two-tier liquidity ($9.84B), revolver L/C usage ($546M), Q3 cancellable liabilities ($1.92B), and August 2026 electric-utility surety bonds ($275M) and restricted cash trust ($154M) (Panel B)."
+                width="1720"
+                height="1480"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <strong>Figure 1.</strong> CoreWeave&rsquo;s 2026&ndash;2031+ debt and commenced lease maturity wall (Panel A) against two-tier liquidity, revolver L/Cs, cancellable liabilities, and utility sureties at Q3 2026 (Panel B).
+            </figcaption>
+          </figure>
+
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Scheduled Outflows ($M)</th>
+                  <th class="num">Rem. 2026</th>
+                  <th class="num">2027</th>
+                  <th class="num">2028</th>
+                  <th class="num">2029</th>
+                  <th class="num">2030</th>
+                  <th class="num">2031+</th>
+                  <th class="num">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Debt Principal (DDTL/OEM Schedules + 2030&ndash;33 Corp. Debt)</td>
+                  <td class="num">2,433</td>
+                  <td class="num">10,974</td>
+                  <td class="num">5,479</td>
+                  <td class="num">4,727</td>
+                  <td class="num">4,247</td>
+                  <td class="num">19,645</td>
+                  <td class="num"><strong>47,505</strong></td>
+                </tr>
+                <tr>
+                  <td>Commenced Operating + Finance Leases (Undiscounted)</td>
+                  <td class="num">597</td>
+                  <td class="num">2,736</td>
+                  <td class="num">2,660</td>
+                  <td class="num">2,771</td>
+                  <td class="num">2,701</td>
+                  <td class="num">22,311</td>
+                  <td class="num"><strong>33,776</strong></td>
+                </tr>
+                <tr class="report-total-row">
+                  <td><strong>Combined Principal + Commenced Leases</strong></td>
+                  <td class="num"><strong>3,030</strong></td>
+                  <td class="num"><strong>13,710</strong></td>
+                  <td class="num"><strong>8,139</strong></td>
+                  <td class="num"><strong>7,498</strong></td>
+                  <td class="num"><strong>6,948</strong></td>
+                  <td class="num"><strong>41,956</strong></td>
+                  <td class="num"><strong>81,281</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="report-table-note">
+            <em>Source: CoreWeave Q3 2026 Form 10-Q. Commenced leases carry $19.3B PV ($14.4B imputed interest). Excludes interest, CapEx ($37B&ndash;$39B FY26 guide), $4.35B DDTL 4.5, $47.4B uncommenced leases, and $16.9B excluded single-site cap.</em>
+          </p>
+
+          <p>
+            Commenced leases total <strong>$19.3B</strong> PV (<strong>$33.8B</strong> undiscounted, <strong>12-year</strong> operating average term), plus <strong>$47.4B</strong> of uncommenced leases (2026&ndash;2029, <strong>7&ndash;17 year</strong> terms; <strong>$81.2B</strong> undiscounted total). Note 8 excludes a cost-based single-site lease that grew from <strong>393 MW</strong> (delivery 2026&ndash;2027, <strong>$13.5B&ndash;$14.4B</strong>) in the FY2025 <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000104/crwv-20251231.htm" target="_blank" rel="noopener noreferrer">10-K</a> to <strong>453 MW</strong> undelivered (2026 and 2028, <strong>$16.9B</strong> max over 16 years) in Q3&mdash;<strong>+15%</strong> MW, a one-year later final phase (cause undisclosed), and <strong>+17%</strong> vs. the YE2025 high-end estimate (YE2025 maximum unquantified; <strong>$98.1B</strong> undiscounted incl. max)&mdash;plus <strong>354 MW</strong> of variable sites and <strong>78 MW</strong> under a DCSP contract.
+          </p>
+
+          <ul>
+            <li>
+              <strong>Interest &amp; coverage:</strong> Q3 P&amp;L net interest hit <strong>$846M</strong> (Note 10 debt-obligation interest was <strong>$769M</strong> after <strong>$54M</strong> capitalized; 9M GAAP <strong>$2,022M</strong> vs. <strong>$1,339M</strong> cash interest paid), with Q4 guided to <strong>$1.05B&ndash;$1.15B</strong> (<strong>$4.2B&ndash;$4.6B</strong> annualized) alongside <strong>$37B&ndash;$39B</strong> FY26 CapEx (<a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000461/coreweave3q26earningspress.htm" target="_blank" rel="noopener noreferrer">Earnings 8-K</a>). Q3 Adjusted EBITDA (<strong>$2,256M</strong>, <strong>61.6%</strong> margin) covered Q3 net interest <strong>2.67x</strong> and Q4 midpoint <strong>2.05x</strong> (GAAP operating income <strong>$207M</strong>: <strong>0.24x</strong>).
+            </li>
+            <li>
+              <strong>Liquidity &amp; collateral:</strong> Reported Total Liquidity was <strong>$9.8B</strong>: <strong>$4.9B</strong> in corporate cash, securities, and revolver availability and <strong>$4.9B</strong> in project-tied DDTL availability, plus <strong>$2.3B</strong> restricted cash and an unused 35M-share ATM. Inside the <strong>$2.5B</strong> revolver, <strong>$1.2B</strong> (<strong>48.0%</strong>) was drawn and <strong>$546M</strong> (<strong>21.8%</strong>, up <strong>85.7%</strong> from <strong>$294M</strong> at YE2025) backed lease credit support; separately, August 2026 electric-utility surety bonds (<strong>$275M</strong>) locked <strong>$154M</strong> restricted cash.
+            </li>
+            <li>
+              <strong>Cancellable balances:</strong> In Q3, <strong>$1.9B</strong> of beginning deferred revenue was reclassified into current customer liabilities as contracts became cancellable&mdash;a potential outflow if exercised (refund mechanics undisclosed), beside <strong>$10.0B</strong> deferred revenue and <strong>~$9B</strong> three-month prepayments.
+            </li>
+          </ul>
+        </section>
+
+        <!-- SECTION 3 -->
+        <section id="hidden-grid-map" class="report-section">
+          <h2>3. Triangulating the Hidden Grid Map</h2>
+          <p>
+            CoreWeave reported <strong>&gt;1.7 GW</strong> active power (<strong>&gt;1.85 GW</strong> YE26 guide) and <strong>&gt;4.6 GW</strong> contracted at Q3&mdash;<strong>~2.9 GW</strong> (<strong>~63%</strong>) inactive&mdash;including <strong>&gt;1.3 GW</strong> (<strong>28.3%</strong>) internationally (Q3 additions in India, Indonesia, Spain; YE2025 spanned six countries across the U.S., Europe, and Canada) (<a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000461/coreweave3q26earningspress.htm" target="_blank" rel="noopener noreferrer">Earnings 8-K</a>, <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000104/crwv-20251231.htm" target="_blank" rel="noopener noreferrer">FY25 10-K</a>). CoreWeave&rsquo;s 10-Q names zero grid operators or landlords, disclosing only a <strong>43%</strong>-owned Kenilworth, NJ campus JV (15-year lease, undisclosed MW).
+          </p>
+
+          <figure class="report-figure">
+            <div class="report-figure-frame">
+              <img
+                src="assets/crwv_chart2_footprint_bounds.png"
+                alt="Two-panel chart showing live versus pending mapped CoreWeave IT/leased MW across Core Scientific (590 MW), Galaxy Digital (526 MW), and Applied Digital (400 MW) totaling 1,516 MW (Panel A), and symmetric uncertainty bounds for mapped share (33.0% IT to ~50% illustrative gross) and ERCOT share (34.7% to 73.6%) (Panel B)."
+                width="1720"
+                height="1340"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <strong>Figure 2.</strong> Mapped CoreWeave IT/leased MW across public SEC-reporting landlords (Panel A) and symmetric uncertainty bounds for mapped share and ERCOT concentration (Panel B).
+            </figcaption>
+          </figure>
+
+          <p>Three public SEC-reporting landlords map <strong>1,516 MW</strong> of IT or leased capacity:</p>
+
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Public Landlord</th>
+                  <th>CoreWeave IT / Leased MW (Live / Pending)*</th>
+                  <th>Gross Utility MW Context</th>
+                  <th>Mapped Locations &amp; Disclosed Utilities</th>
+                  <th>Disclosed Grid / State Exposure</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <strong>Core Scientific</strong>
+                    (<a href="https://www.sec.gov/Archives/edgar/data/1839341/000183934126000030/core-20260930.htm" target="_blank" rel="noopener noreferrer">Q3 10-Q</a>,
+                    <a href="https://www.sec.gov/Archives/edgar/data/1839341/000162828026013305/core-20251231.htm" target="_blank" rel="noopener noreferrer">10-K</a>,
+                    <a href="https://www.sec.gov/Archives/edgar/data/1839341/000119312526208905/d47435d8k.htm" target="_blank" rel="noopener noreferrer">8-K</a>)
+                  </td>
+                  <td><strong>590 MW</strong> leased (485 billing / 105 pending; site split undisclosed)</td>
+                  <td><strong>826 MW</strong> Dec 2025 whole-site across 5 sites (~902 MW implied at 1.53x portfolio ratio)</td>
+                  <td>Denton TX (394 DME), Austin TX (20 Austin Energy), Dalton GA (195 Dalton Utilities), Marble NC (117 Murphy/Duke), Muskogee OK (100 OG&amp;E)</td>
+                  <td>TX (ERCOT), GA (municipal), NC, OK</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Galaxy Digital</strong>
+                    (<a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000112/glxy-20260930.htm" target="_blank" rel="noopener noreferrer">Q3 10-Q</a>,
+                    <a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/glxy-20260728.htm" target="_blank" rel="noopener noreferrer">8-K</a>)
+                  </td>
+                  <td><strong>526 MW</strong> IT (133 live / 393 Q2 2027+)**</td>
+                  <td><strong>800 MW</strong> (200 live / 600 pending; inside &gt;1.6 GW ERCOT-approved)</td>
+                  <td>Helios campus, Dickens County, West Texas (15-yr leases)</td>
+                  <td><strong>ERCOT</strong> (100% of Galaxy)</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Applied Digital</strong>
+                    (<a href="https://www.sec.gov/Archives/edgar/data/1144879/000114487926000048/apld-20260531.htm" target="_blank" rel="noopener noreferrer">FY26 10-K</a>,
+                    <a href="https://www.sec.gov/Archives/edgar/data/1144879/000114487926000059/apld-20260831.htm" target="_blank" rel="noopener noreferrer">Q1 10-Q</a>,
+                    <a href="https://www.sec.gov/Archives/edgar/data/1144879/000149315226028899/form8-k.htm" target="_blank" rel="noopener noreferrer">8-K</a>)
+                  </td>
+                  <td><strong>400 MW</strong> IT (250 live by Oct 7 / 150 2027)***</td>
+                  <td>Undisclosed (illustrative ~600 MW at 1.5x)</td>
+                  <td>Polaris Forge 1, Ellendale, North Dakota (15-yr, ~$11.0B rev)</td>
+                  <td>North Dakota (ISO not named for campus in filing)</td>
+                </tr>
+                <tr class="report-total-row">
+                  <td><strong>Symmetric Bounds (3 Landlords)</strong></td>
+                  <td><strong>1,516 MW</strong> (868 live / 648 pending)</td>
+                  <td><strong>33.0%</strong> (IT) to <strong>~50%</strong> (est. gross; <strong>37.0%</strong> ex-APLD)</td>
+                  <td><strong>ERCOT share of mapped IT/leased: 34.7%</strong> (Galaxy only) to <strong>73.6%</strong> (if all CORZ sits in TX)</td>
+                  <td>Unmapped residual: ~67% on IT basis</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="report-table-note">
+            <em>*Live MW blends Sep 30, 2026 (CORZ, GLXY) with Oct 7, 2026 (APLD Building 3 / ELN-03, 150 MW). CORZ&rsquo;s 826 MW is Dec 2025 whole-site utility power shared across tenants (Q3 portfolio ~2.6 GW gross / ~1.7 GW leasable). **Galaxy&rsquo;s 10-Q cites an April 2025 lease; the Helios II 8-K cites August 8, 2025 (260 MW IT / 400 MW utility; Phase II inferred from 393&minus;260). ***Mapping ComputeCo 3&rsquo;s 150 MW ELN-04 to CoreWeave Building 4 is inferred (no tenant named).</em>
+          </p>
+
+          <p>
+            Two site details stand out. Core Scientific discloses <strong>$180.9M</strong> of 9M CoreWeave-funded capex and <strong>$1.8B</strong> of uncommenced 12-year CoreWeave leases. Meanwhile, Applied Digital&rsquo;s FY2026 <a href="https://www.sec.gov/Archives/edgar/data/1144879/000114487926000048/apld-20260531.htm" target="_blank" rel="noopener noreferrer">10-K</a> discloses a March 30, 2026 SPV restructuring: on <strong>ELN-02</strong>, CoreWeave suspended the parent lease for <strong>two of four halls</strong> and signed a new lease with <strong>CCAC VIII</strong> (plus a <strong>$50M</strong> L/C), while <strong>ELN-03</strong> was assigned to CCAC VIII <strong>releasing CoreWeave parent</strong>, with <strong>Unconditional Springing Guaranties</strong> on both. For SPV-held halls (ELN-03 and two ELN-02 halls; two remain direct parent leases), parent exposure is springing inside the non-recourse DDTL 4.0 borrower, which carries the <strong>delayed-site amortization trigger</strong> and <strong>power cost hedging requirements</strong>.
+          </p>
+        </section>
+
+        <!-- SECTION 4 -->
+        <section id="regulatory-allocation" class="report-section">
+          <h2>4. Regulatory Bottlenecks &amp; Contractual Risk Allocation</h2>
+          <p>Primary regulatory orders highlight three active risk channels across CoreWeave&rsquo;s disclosed markets:</p>
+
+          <ul>
+            <li>
+              <strong>ERCOT / Texas &mdash; Helios unenergized load:</strong> Galaxy&rsquo;s Helios Phase II/III (<strong>393 MW</strong> IT / <strong>600 MW</strong> gross, Q2 2027+) is <strong>60.6%</strong> of mapped pending IT load. Though Galaxy reports <strong>&gt;1.6 GW</strong> ERCOT-approved gross capacity (separate from its unapproved <strong>1 GW</strong> load request), Phase II/III is unenergized, Galaxy&rsquo;s filings never mention SLLIA or Batch Zero, and its risk factor warns the Governor&rsquo;s August 2026 audit must finish before projects move forward and may affect timelines (Core Scientific views its Texas delay exposure as limited for contracted capacity).
+            </li>
+            <li>
+              <strong>ERCOT / Texas &mdash; SB 6 security rule (PUCT 16 TAC &sect;25.194):</strong> Under the Public Utility Commission of Texas <a href="https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html" target="_blank" rel="noopener noreferrer">adopted rule</a> implementing Senate Bill 6, all unenergized Batch Zero loads must sign a Standard Large Load Interconnection Agreement (<strong>SLLIA</strong>) and post returnable <strong>financial security</strong>&mdash;not a fee&mdash;of at least <strong>$50,000/MW</strong> (<strong>$30.0M</strong> min at <strong>600 MW</strong>; <strong>$50.0M</strong> per <strong>1 GW</strong>) or allocated upgrade costs. Parent guaranties below <strong>BBB-/Baa3</strong> are excluded, <strong>20%</strong> is forfeitable on post-allocation withdrawal, and pre-June 1, 2025 agreements grandfather direct interconnection costs only.
+            </li>
+            <li>
+              <strong>ERCOT / Texas &mdash; Batch Zero audit &amp; pause:</strong> Following ERCOT&rsquo;s August 3 pause on Batch Zero and data-center energization approvals (post-Dec 17 status unverified), ERCOT&rsquo;s December 10 advisory <a href="https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf" target="_blank" rel="noopener noreferrer">Batch Zero Audit</a> shows <strong>344</strong> qualified loads (<strong>180,072 MW</strong>)&mdash;<strong>110</strong> energized base loads (<strong>24,518 MW</strong>) outside verification plus <strong>234</strong> verified unenergized (<strong>155,554 MW</strong>, with <strong>136</strong> studied / <strong>107,296 MW</strong> or <strong>69.0%</strong> awaiting study; &sect;4.6 cites 140)&mdash;and <strong>18</strong> disqualified (<strong>11,237 MW</strong>, <strong>6.7%</strong> of <strong>166,791 MW</strong> verified, <strong>7.1%</strong> by count, <strong>5.9%</strong> of total MW), with study results due <strong>April 9, 2027</strong> and a <strong>60-day</strong> SLLIA window for studied loads.
+            </li>
+            <li>
+              <strong>PJM, New York &amp; California:</strong> Context (no CoreWeave PJM MW disclosed): PJM&rsquo;s <a href="https://insidelines.pjm.com/pjm-capacity-auction-procures-138318-mw-of-generation-resources-as-work-continues-to-address-growing-electricity-demand/" target="_blank" rel="noopener noreferrer">2028/2029 BRA</a> cleared at the <strong>$325/MW-day</strong> collar cap for a third straight auction (<strong>&minus;2.5%</strong> vs. <strong>$333.44</strong>, <strong>6,831 MW</strong> short). FERC&rsquo;s June 18 PJM &sect;206 show-cause order made preliminary findings (&ldquo;appears to be&rdquo; unjust; rehearing dismissed September 21 in <a href="https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-el26-67-001.pdf" target="_blank" rel="noopener noreferrer">EL26-67-001</a>, post-Nov 16 status unverified), <a href="https://www.puc.pa.gov/press-release/2026/puc-releases-final-order-establishing-first-of-its-kind-large-load-model-tariff-framework-05132026" target="_blank" rel="noopener noreferrer">PA PUC</a> issued non-binding <strong>&gt;50 MW</strong> / <strong>&gt;100 MW</strong> guidance, and CoreWeave&rsquo;s 10-Q flags <strong>New York&rsquo;s July 2026 executive order</strong> pausing discretionary environmental permits for <strong>&ge;50 MW</strong> sites up to one year plus California shutoffs.
+            </li>
+            <li>
+              <strong>Great Britain:</strong> For CoreWeave&rsquo;s <strong>&gt;1.3 GW</strong> international pipeline, <a href="https://www.ofgem.gov.uk/sites/default/files/2026-12/Queue-analysis-publication.pdf" target="_blank" rel="noopener noreferrer">Ofgem&rsquo;s December 7 Queue Analysis</a> maps <strong>75.8 GW</strong> across <strong>373</strong> pre-reform records (multi-stage projects counted multiple times), with <strong>8.2 GW</strong> (<strong>10.8%</strong>) due by 2030, <strong>164</strong> distribution records of unknown status, and inconsistent definitions.
+            </li>
+          </ul>
+
+          <p>Contractual risk allocation across public landlords pairs tenant delay protections with cost pass-throughs to CoreWeave:</p>
+
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Contractual Channel</th>
+                  <th>Core Scientific (CORZ)</th>
+                  <th>Galaxy Digital (GLXY)</th>
+                  <th>Applied Digital (APLD)</th>
+                  <th>CoreWeave (CRWV) Exposure</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Cost Pass-Through (2 of 3 explicit power; GLXY op-costs)</strong></td>
+                  <td>Explicit power pass-through (<a href="https://www.sec.gov/Archives/edgar/data/1839341/000162828026013305/core-20251231.htm" target="_blank" rel="noopener noreferrer">10-K</a>)</td>
+                  <td>Pass-through operating costs: <strong>$15.7M</strong> 9M; power unnamed (<a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000112/glxy-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>)</td>
+                  <td>Majority of rental/power costs recovered: <strong>$13.3M</strong> Q1 (<a href="https://www.sec.gov/Archives/edgar/data/1144879/000114487926000048/apld-20260531.htm" target="_blank" rel="noopener noreferrer">10-K</a>, <a href="https://www.sec.gov/Archives/edgar/data/1144879/000114487926000059/apld-20260831.htm" target="_blank" rel="noopener noreferrer">10-Q</a>)</td>
+                  <td><strong>98%</strong> committed cloud revenue (no disclosed power pass-through); <strong>$161M</strong> power swaps</td>
+                </tr>
+                <tr>
+                  <td><strong>Landlord Completion / Lease Guarantee</strong></td>
+                  <td>Uncapped completion guarantee on $3.3B notes, <strong>excl. Austin</strong> (<a href="https://www.sec.gov/Archives/edgar/data/1839341/000119312526208905/d47435d8k.htm" target="_blank" rel="noopener noreferrer">8-K</a>)</td>
+                  <td>Uncapped completion support for Helios II (<a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/glxy-20260728.htm" target="_blank" rel="noopener noreferrer">8-K</a>)</td>
+                  <td>Guarantees subsidiary leases; ComputeCo 3 completion &ldquo;customary&rdquo; (<a href="https://www.sec.gov/Archives/edgar/data/1144879/000114487926000048/apld-20260531.htm" target="_blank" rel="noopener noreferrer">10-K</a>)</td>
+                  <td>Separate CRWV credit support posted: <strong>$546M</strong> lease L/Cs + <strong>$275M</strong> utility surety (<strong>$154M</strong> trust)</td>
+                </tr>
+                <tr>
+                  <td><strong>Tenant Protections vs. Curtailment</strong></td>
+                  <td>Revenue credits benefit tenant until abated; grid curtailment = force majeure (<a href="https://www.sec.gov/Archives/edgar/data/1839341/000183934126000030/core-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>, <a href="https://www.sec.gov/Archives/edgar/data/1839341/000162828026013305/core-20251231.htm" target="_blank" rel="noopener noreferrer">10-K</a>)</td>
+                  <td>Tenant may terminate for missed milestones (<a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000112/glxy-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>)</td>
+                  <td>Tenant SLA rent credits &amp; termination for repeated failures (<a href="https://www.sec.gov/Archives/edgar/data/1144879/000114487926000048/apld-20260531.htm" target="_blank" rel="noopener noreferrer">10-K</a>)</td>
+                  <td>Upstream protections partially hedge delay, but downstream customer SLA failures risk refunds</td>
+                </tr>
+                <tr>
+                  <td><strong>SPV Assignment &amp; Recourse</strong></td>
+                  <td>SPV-assigned; CRWV stays primary obligor (<a href="https://www.sec.gov/Archives/edgar/data/1839341/000183934126000030/core-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>)</td>
+                  <td>Not disclosed</td>
+                  <td>ELN-03 assigned (<strong>CRWV released</strong>); 2/4 ELN-02 halls to <strong>CCAC VIII</strong> w/ springing guaranties + <strong>$50M</strong> L/C (<a href="https://www.sec.gov/Archives/edgar/data/1144879/000114487926000048/apld-20260531.htm" target="_blank" rel="noopener noreferrer">10-K</a>)</td>
+                  <td>CCAC VIII = <strong>$8.5B</strong> DDTL 4.0 w/ delayed-site amortization trigger</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="report-table-note">
+            <em>Source: Primary SEC filings for CORZ, GLXY, APLD, and CRWV (as cited).</em>
+          </p>
+
+          <p>
+            Power pass-throughs sit asymmetrically against CoreWeave&rsquo;s revenue: <strong>98%</strong> of revenue is under committed cloud contracts with no disclosed customer power pass-through, while utilities/power spend rose <strong>$345M</strong> YoY in 9M 2026 (<strong>$146M</strong> in Q3) and variable lease cost (CAM, reimbursed utilities, security) totaled <strong>$474M</strong>&mdash;against <strong>$161M</strong> of power swaps (<strong>$12M</strong> net fair value). Core Scientific&rsquo;s grid-curtailment force majeure clause also excuses the landlord while leaving CoreWeave exposed to downstream customer SLA credits.
+          </p>
+        </section>
+
+        <!-- SECTION 5 -->
+        <section id="coverage-checklist" class="report-section">
+          <h2>5. Illustrative Coverage Sensitivity &amp; Diligence Checklist</h2>
+          <p>
+            CoreWeave&rsquo;s <strong>$132.3B</strong> GAAP Remaining Performance Obligations (<strong>RPO</strong>&mdash;contracted revenue not yet recognized; <strong>$132.5B</strong> backlog is a broader metric) depends on delivery and service availability&mdash;and Note 2 already nets estimated delivery-delay variable consideration (<a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000461/coreweave3q26earningspress.htm" target="_blank" rel="noopener noreferrer">Earnings 8-K</a>, <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm" target="_blank" rel="noopener noreferrer">Q3 10-Q</a>). With <strong>36%</strong> (<strong>$47.6B</strong>, <strong>$23.8B/yr</strong>) scheduled over 24 months ending Sep 30, 2028, Table 4 models flow-to-flow <strong>EBITDA-to-interest coverage</strong> (annualized Q3 EBITDA <strong>$9,024M</strong> less deferred EBITDA at <strong>61.6%</strong> margin &divide; annualized Q4-midpoint interest <strong>$4,400M</strong>):
+          </p>
+
+          <figure class="report-figure">
+            <div class="report-figure-frame">
+              <img
+                src="assets/crwv_chart3_coverage_sensitivity.png"
+                alt="Two-panel chart showing CoreWeave flow-to-flow EBITDA-to-interest coverage sensitivity under 0%, 10%, and 20% 24-month RPO deferral (2.05x down to 1.72x and 1.38x against the 1.15x DDTL 4.5 SPV minimum DSCR line, plus ~2.6x-2.8x illustrative matched Q4 coverage) (Panel A), and unhedged variable power exposure ($474M 9M variable lease cost, +$345M YoY utilities increase) versus $161M power swaps (Panel B)."
+                width="1720"
+                height="1300"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <strong>Figure 3.</strong> Flow-to-flow EBITDA/interest coverage under 10%&ndash;20% 24-month RPO deferral (Panel A) and variable power-cost growth versus power-swap coverage (Panel B).
+            </figcaption>
+          </figure>
+
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Illustrative Coverage Sensitivity (24m RPO Pace = $23.8B/yr)</th>
+                  <th class="num">Annual Revenue Deferred ($M)</th>
+                  <th class="num">Gross Adj. EBITDA Deferred ($M)</th>
+                  <th class="num">Pro Forma Annual EBITDA ($M)</th>
+                  <th class="num">EBITDA / Q4-Midpoint Interest ($4,400M)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Base &mdash; Q3 Run-Rate vs. Q4 Midpoint Interest</td>
+                  <td class="num">0</td>
+                  <td class="num">0</td>
+                  <td class="num"><strong>9,024</strong></td>
+                  <td class="num"><strong>2.05x</strong></td>
+                </tr>
+                <tr>
+                  <td>Moderate Delay &mdash; 10% of 24m RPO Pace Deferred</td>
+                  <td class="num">2,381</td>
+                  <td class="num">1,467</td>
+                  <td class="num"><strong>7,557</strong></td>
+                  <td class="num"><strong>1.72x</strong></td>
+                </tr>
+                <tr>
+                  <td>Severe Delay &mdash; 20% of 24m RPO Pace Deferred</td>
+                  <td class="num">4,763</td>
+                  <td class="num">2,935</td>
+                  <td class="num"><strong>6,089</strong></td>
+                  <td class="num"><strong>1.38x</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="report-table-note">
+            <em>Source: Deterministic model from CRWV Q3 2026 10-Q &amp; Earnings 8-K. Base compares Q3 EBITDA to Q4-midpoint interest (Q4 implied revenue at 61.6% margin gives ~2.6x&ndash;2.8x matched-period coverage). RPO nets estimated delay consideration; decremental margins may differ. Separately, Q3&rsquo;s $1,915M cancellable customer liability equals 38.8% of cash+revolver ($4,938M) or 19.5% of Total Liquidity ($9,837M) if exercised (refund mechanics undisclosed).</em>
+          </p>
+
+          <div class="report-callout" role="note" aria-label="Analytical interpretation of energization delay transmission">
+            <div class="report-callout-label">Analytical Interpretation</div>
+            <p>
+              Because CoreWeave defers matching GPU CapEx and DDTL draws when sites slip, energization delays hit <strong>interest coverage and debt-amortization timing</strong> first&mdash;pulling DDTL 4.0 principal forward while interest, lease L/Cs, and utility sureties run. Operating cash flow (<strong>$5.6B</strong> in 9M), expected <strong>~$9B</strong> three-month prepayments, December&rsquo;s DDTL 4.5, and the 35M-share ATM cushion moderate slippage, unless grid delays impair milestones tied to cancellable customer liabilities (<strong>$1.9B</strong> in Q3) or SPV covenants.
+            </p>
+          </div>
+
+          <figure class="report-figure">
+            <div class="report-svg-wrap" role="img" aria-label="Grid-to-Credit Transmission Map showing how ERCOT SB 6, PJM/NY/CA, and Great Britain queue gates pass through public landlord contractual buffers (completion guarantees, tenant termination/SLA rights) versus transmitted channels (power pass-throughs, force majeure curtailment, $546M lease L/Cs, CCAC VIII springing guaranties) into CoreWeave credit channels (DDTL 4.0 delayed-site acceleration, $275M utility sureties, coverage compression, and $1.9B cancellable balances).">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 470" style="width:100%;height:auto;display:block;">
+                <defs>
+                  <marker id="crwvArrowSlate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+                  </marker>
+                  <marker id="crwvArrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+                  </marker>
+                  <marker id="crwvArrowTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0D9488"/>
+                  </marker>
+                  <style>
+                    .crwv-title { font: 700 18px 'Segoe UI', system-ui, Arial, sans-serif; fill: #0F172A; }
+                    .crwv-sub   { font: 400 12px 'Segoe UI', system-ui, Arial, sans-serif; fill: #334155; }
+                    .crwv-col   { font: 700 12px 'Segoe UI', system-ui, Arial, sans-serif; fill: #1E293B; letter-spacing: 0.4px; }
+                    .crwv-head  { font: 700 12px 'Segoe UI', system-ui, Arial, sans-serif; fill: #0F172A; }
+                    .crwv-body  { font: 400 11px 'Segoe UI', system-ui, Arial, sans-serif; fill: #1E293B; }
+                    .crwv-badge { font: 700 10px 'Segoe UI', system-ui, Arial, sans-serif; fill: #FFFFFF; }
+                    .crwv-foot  { font: 400 10.5px 'Segoe UI', system-ui, Arial, sans-serif; fill: #334155; }
+                  </style>
+                </defs>
+
+                <rect width="860" height="470" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+
+                <!-- Header -->
+                <text x="24" y="30" class="crwv-title">Figure 4. Grid-to-Credit Transmission Map: CoreWeave &amp; Public Landlords</text>
+                <text x="24" y="49" class="crwv-sub">How interconnection, security, and permitting friction is absorbed by landlords vs. transmitted onto CoreWeave&rsquo;s balance sheet</text>
+
+                <!-- Column Headers -->
+                <rect x="24"  y="66" width="232" height="24" rx="5" fill="#E2E8F0"/>
+                <text x="140" y="82" text-anchor="middle" class="crwv-col">1. REGULATORY &amp; GRID GATES</text>
+
+                <rect x="306" y="66" width="244" height="24" rx="5" fill="#E2E8F0"/>
+                <text x="428" y="82" text-anchor="middle" class="crwv-col">2. LANDLORD CONTRACTUAL FILTER</text>
+
+                <rect x="600" y="66" width="236" height="24" rx="5" fill="#E2E8F0"/>
+                <text x="718" y="82" text-anchor="middle" class="crwv-col">3. COREWEAVE CREDIT CHANNELS</text>
+
+                <!-- COLUMN 1 BOXES -->
+                <rect x="24" y="102" width="232" height="106" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4"/>
+                <text x="36" y="121" class="crwv-head">ERCOT / PUCT 16 TAC &sect;25.194</text>
+                <text x="36" y="138" class="crwv-body">&bull; Aug 3 energization pause (post-Dec 17?)</text>
+                <text x="36" y="154" class="crwv-body">&bull; Apr 9, 2027 Batch Zero study; 60d SLLIA</text>
+                <text x="36" y="170" class="crwv-body">&bull; &ge;$50k/MW returnable security (&ge;$30M</text>
+                <text x="36" y="185" class="crwv-body">  at 600 MW); BBB-/Baa3 guaranty bar</text>
+                <text x="36" y="200" class="crwv-body">&bull; 20% forfeit on post-allocation exit</text>
+
+                <rect x="24" y="220" width="232" height="84" rx="8" fill="#F8FAFC" stroke="#64748B" stroke-width="1.2"/>
+                <text x="36" y="239" class="crwv-head">PJM, NY &amp; CA Constraints</text>
+                <text x="36" y="256" class="crwv-body">&bull; NY Jul 2026: &ge;50 MW 1-yr permit pause</text>
+                <text x="36" y="272" class="crwv-body">&bull; PJM 2028/29 BRA: $325/MW-day cap</text>
+                <text x="36" y="288" class="crwv-body">&bull; FERC EL26-67 prelim. &sect;206; CA shutoffs</text>
+
+                <rect x="24" y="316" width="232" height="84" rx="8" fill="#F8FAFC" stroke="#64748B" stroke-width="1.2"/>
+                <text x="36" y="335" class="crwv-head">GB Queue &amp; Unmapped Sites</text>
+                <text x="36" y="352" class="crwv-body">&bull; Ofgem: 75.8 GW queue; 8.2 GW by 2030</text>
+                <text x="36" y="368" class="crwv-body">&bull; &gt;1.3 GW CRWV international contracted</text>
+                <text x="36" y="384" class="crwv-body">&bull; ~50%&ndash;67% of &gt;4.6 GW unmapped</text>
+
+                <!-- COLUMN 2 BOXES -->
+                <rect x="306" y="102" width="244" height="134" rx="8" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.4"/>
+                <rect x="316" y="112" width="128" height="18" rx="4" fill="#0D9488"/>
+                <text x="380" y="124" text-anchor="middle" class="crwv-badge">ABSORBED / BUFFERED</text>
+                <text x="318" y="146" class="crwv-head">Landlord Guarantees &amp; Tenant Rights</text>
+                <text x="318" y="163" class="crwv-body">&bull; Uncapped completion: CORZ (ex-Austin)</text>
+                <text x="318" y="178" class="crwv-body">  &amp; GLXY Helios II; APLD &ldquo;customary&rdquo;</text>
+                <text x="318" y="194" class="crwv-body">&bull; Tenant protections: GLXY milestone exit,</text>
+                <text x="318" y="209" class="crwv-body">  APLD SLA credits, CORZ revenue credits</text>
+                <text x="318" y="225" class="crwv-body">&bull; ELN-03 assigned (CRWV released; springing)</text>
+
+                <rect x="306" y="250" width="244" height="150" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.4"/>
+                <rect x="316" y="260" width="142" height="18" rx="4" fill="#DC2626"/>
+                <text x="387" y="272" text-anchor="middle" class="crwv-badge">TRANSMITTED TO CRWV</text>
+                <text x="318" y="294" class="crwv-head">Pass-Throughs &amp; Credit Support</text>
+                <text x="318" y="311" class="crwv-body">&bull; Power pass-through: CORZ &amp; APLD</text>
+                <text x="318" y="326" class="crwv-body">  explicit; GLXY operating costs ($15.7M)</text>
+                <text x="318" y="342" class="crwv-body">&bull; CORZ grid curtailment = force majeure</text>
+                <text x="318" y="358" class="crwv-body">&bull; Landlord lease L/Cs: $546M CRWV rev.</text>
+                <text x="318" y="374" class="crwv-body">&bull; APLD ELN-02/03: springing guaranties</text>
+                <text x="318" y="389" class="crwv-body">  + $50M L/C (2 of 4 ELN-02 halls direct)</text>
+
+                <!-- COLUMN 3 BOXES -->
+                <rect x="600" y="102" width="236" height="90" rx="8" fill="#EFF6FF" stroke="#1E40AF" stroke-width="1.4"/>
+                <text x="612" y="121" class="crwv-head">DDTL 4.0 &amp; Schedule Acceleration</text>
+                <text x="612" y="138" class="crwv-body">&bull; $13.4B 2026&ndash;27 principal is estimated</text>
+                <text x="612" y="154" class="crwv-body">&bull; Delayed-site amortization date pulls</text>
+                <text x="612" y="169" class="crwv-body">  DDTL 4.0 ($8.5B) principal forward</text>
+                <text x="612" y="184" class="crwv-body">&bull; Single-site lease: 393&rarr;453 MW, 2028*</text>
+
+                <rect x="600" y="204" width="236" height="92" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.4"/>
+                <text x="612" y="223" class="crwv-head">Liquidity, Sureties &amp; Margin</text>
+                <text x="612" y="240" class="crwv-body">&bull; $275M utility sureties ($154M trust)</text>
+                <text x="612" y="256" class="crwv-body">&bull; 98% fixed compute rev vs. $161M swaps</text>
+                <text x="612" y="272" class="crwv-body">&bull; 10&ndash;20% delay: 2.05x &rarr; 1.72x&ndash;1.38x</text>
+                <text x="612" y="287" class="crwv-body">  EBITDA / Q4-midpoint interest</text>
+
+                <rect x="600" y="308" width="236" height="92" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4"/>
+                <text x="612" y="327" class="crwv-head">Cancellable Balances &amp; Cushions</text>
+                <text x="612" y="344" class="crwv-body">&bull; $1.9B Q3 cancellable (38.8% corp. liq.)*</text>
+                <text x="612" y="360" class="crwv-body">&bull; Cushions: $9.8B Total Liq., $5.6B 9M</text>
+                <text x="612" y="375" class="crwv-body">  OCF, ~$9B 3m prepays, DDTL 4.5, ATM</text>
+                <text x="612" y="390" class="crwv-body">&bull; GPU CapEx defers with delayed sites</text>
+
+                <!-- ARROWS Col 1 -> Col 2 -->
+                <path d="M 256 155 L 303 155" stroke="#0D9488" stroke-width="2" fill="none" marker-end="url(#crwvArrowTeal)"/>
+                <path d="M 256 175 C 282 175, 280 285, 303 285" stroke="#DC2626" stroke-width="2" fill="none" marker-end="url(#crwvArrowRed)"/>
+                <path d="M 256 262 L 303 310" stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#crwvArrowSlate)"/>
+                <path d="M 256 358 L 303 358" stroke="#475569" stroke-width="1.8" stroke-dasharray="4,3" fill="none" marker-end="url(#crwvArrowSlate)"/>
+
+                <!-- ARROWS Col 2 -> Col 3 -->
+                <path d="M 550 155 L 597 148" stroke="#0D9488" stroke-width="1.8" stroke-dasharray="4,3" fill="none" marker-end="url(#crwvArrowTeal)"/>
+                <path d="M 550 285 C 574 285, 574 168, 597 168" stroke="#DC2626" stroke-width="2" fill="none" marker-end="url(#crwvArrowRed)"/>
+                <path d="M 550 320 L 597 254" stroke="#DC2626" stroke-width="2" fill="none" marker-end="url(#crwvArrowRed)"/>
+                <path d="M 550 355 L 597 350" stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#crwvArrowSlate)"/>
+
+                <!-- Footer -->
+                <text x="24" y="428" class="crwv-foot">*Cause of the 393&rarr;453 MW / 2028 lease shift and trigger/refund mechanics of Q3&rsquo;s $1.9B cancellable reclassification are undisclosed in CoreWeave&rsquo;s 10-Q.</text>
+                <text x="24" y="446" class="crwv-foot">Solid red arrows = direct cost/liquidity transmission; dashed arrows = partial buffer or indirect/unmapped channel. Source: 18 primary SEC &amp; regulatory filings (Dec 2026).</text>
+              </svg>
+            </div>
+            <figcaption>
+              <strong>Figure 4.</strong> Grid-to-credit transmission map tracing regulatory bottlenecks through landlord contractual filters onto CoreWeave&rsquo;s debt, liquidity, and margin channels.
+            </figcaption>
+          </figure>
+
+          <h3>Credit &amp; Infrastructure Diligence Checklist</h3>
+          <ol>
+            <li>
+              <strong>Track ERCOT&rsquo;s Apr 9, 2027 study &amp; Helios SLLIA:</strong> Confirm Helios&rsquo;s Batch Zero classification (studied loads face a 60-day Standard Large Load Interconnection Agreement window), whether <strong>600 MW</strong> triggers <strong>&ge;$30M</strong> security, pre-June 1, 2025 direct-interconnection grandfathering, and Aug 3 pause status (post-Dec 17 unverified).
+            </li>
+            <li>
+              <strong>Monitor DDTL 4.0 delay triggers &amp; lease drift:</strong> Watch whether the excluded single-site lease (<strong>393 &rarr; 453 MW</strong>, 2028 final phase) or any CCAC VIII site hits a &ldquo;delayed data center site amortization date&rdquo;.
+            </li>
+            <li>
+              <strong>Track lease L/Cs and utility sureties quarterly:</strong> Revolver L/Cs (<strong>$546M</strong>) and utility surety trusts (<strong>$154M</strong> restricted cash on <strong>$275M</strong> bonds) trim corporate liquidity ahead of revenue.
+            </li>
+            <li>
+              <strong>Watch the $1.9B cancellable balance &amp; power hedging:</strong> Track whether Q3&rsquo;s cancellable balance resolves without cash outflows, and measure utilities growth against <strong>$161M</strong> of power swaps and DDTL 4.0 hedging covenants.
+            </li>
+            <li>
+              <strong>Close the private/international gap:</strong> Until CoreWeave discloses regional MW for its <strong>~2.9 GW</strong> inactive power and <strong>807 MW</strong> excluded from Note 8, triangulate landlord filings via <a href="../index.html#monitor">RegWatch</a>.
+            </li>
+          </ol>
+        </section>
+
+        <!-- SUBSTACK CTA -->
+        <aside class="report-subscribe-cta" aria-label="Subscribe to Buy the Rumor; Sell the News">
+          <div class="report-subscribe-copy">
+            <div class="report-subscribe-kicker">Newsletter &middot; Buy the Rumor; Sell the News</div>
+            <div class="report-subscribe-title">Get new primary-source AI credit &amp; power-market research by email</div>
+            <p>Subscribe to Dave Friedman&rsquo;s Substack for follow-up memos, filing breakdowns, and regulatory updates built from Compute &amp; Power RegWatch.</p>
+          </div>
+          <div class="report-subscribe-actions">
+            <a class="btn btn-primary btn-sm" href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Subscribe on Substack &#8599;</a>
+          </div>
+        </aside>
+
+        <!-- APPENDIX -->
+        <section id="appendix" class="report-section report-appendix">
+          <h2>Appendix: 18 Primary Filings, Regulatory Orders &amp; Source Links</h2>
+          <p><strong>Primary SEC Filings &amp; Regulatory Orders (18 Docs; 126/126 quotes, 100/100 values&mdash;<em>mechanical match only</em>):</strong></p>
+          <ul>
+            <li>
+              <strong>CoreWeave (4 SEC filings):</strong>
+              <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm" target="_blank" rel="noopener noreferrer">Q3 2026 10-Q</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000104/crwv-20251231.htm" target="_blank" rel="noopener noreferrer">FY2025 10-K</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000461/coreweave3q26earningspress.htm" target="_blank" rel="noopener noreferrer">Q3 Earnings 8-K (Ex. 99.1)</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv-20261211.htm" target="_blank" rel="noopener noreferrer">Dec 14 DDTL 4.5 8-K</a>
+            </li>
+            <li>
+              <strong>Core Scientific (3 SEC filings):</strong>
+              <a href="https://www.sec.gov/Archives/edgar/data/1839341/000183934126000030/core-20260930.htm" target="_blank" rel="noopener noreferrer">Q3 2026 10-Q</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1839341/000162828026013305/core-20251231.htm" target="_blank" rel="noopener noreferrer">FY2025 10-K</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1839341/000119312526208905/d47435d8k.htm" target="_blank" rel="noopener noreferrer">May 6 Finance I $3.3B 8-K</a>
+            </li>
+            <li>
+              <strong>Galaxy Digital (2 SEC filings):</strong>
+              <a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000112/glxy-20260930.htm" target="_blank" rel="noopener noreferrer">Q3 2026 10-Q</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/glxy-20260728.htm" target="_blank" rel="noopener noreferrer">Jul 28 Helios II $3.5B 8-K</a>
+            </li>
+            <li>
+              <strong>Applied Digital (3 SEC filings):</strong>
+              <a href="https://www.sec.gov/Archives/edgar/data/1144879/000114487926000048/apld-20260531.htm" target="_blank" rel="noopener noreferrer">FY2026 10-K</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1144879/000114487926000059/apld-20260831.htm" target="_blank" rel="noopener noreferrer">Q1 FY2027 10-Q</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1144879/000149315226028899/form8-k.htm" target="_blank" rel="noopener noreferrer">Jun 16 ComputeCo 3 8-K</a>
+            </li>
+            <li>
+              <strong>ERCOT &amp; Texas PUCT (2 primary regulatory orders):</strong>
+              <a href="https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf" target="_blank" rel="noopener noreferrer">ERCOT Dec 10 Batch Zero Audit (PDF)</a> &middot;
+              <a href="https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html" target="_blank" rel="noopener noreferrer">PUCT Adopted 16 TAC &sect;25.194 (SB 6)</a>
+            </li>
+            <li>
+              <strong>PJM, PA PUC, FERC &amp; Ofgem (4 primary regulatory orders):</strong>
+              <a href="https://insidelines.pjm.com/pjm-capacity-auction-procures-138318-mw-of-generation-resources-as-work-continues-to-address-growing-electricity-demand/" target="_blank" rel="noopener noreferrer">PJM 2028/2029 BRA Release</a> &middot;
+              <a href="https://www.puc.pa.gov/press-release/2026/puc-releases-final-order-establishing-first-of-its-kind-large-load-model-tariff-framework-05132026" target="_blank" rel="noopener noreferrer">PA PUC Large-Load Model Tariff</a> &middot;
+              <a href="https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260921-el26-67-001.pdf" target="_blank" rel="noopener noreferrer">FERC EL26-67-001 Order (PDF)</a> &middot;
+              <a href="https://www.ofgem.gov.uk/sites/default/files/2026-12/Queue-analysis-publication.pdf" target="_blank" rel="noopener noreferrer">Ofgem Dec 7 GB Queue Analysis (PDF)</a>
+            </li>
+          </ul>
+          <p><strong>Verification &amp; Source Links:</strong></p>
+          <ul>
+            <li>
+              <strong>Live RegWatch Site:</strong>
+              <a href="https://dfriedman.github.io/compute-power-regwatch/">https://dfriedman.github.io/compute-power-regwatch/</a>
+            </li>
+            <li>
+              <strong>Quote-Locked Credit &amp; Regulatory Data:</strong>
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/data/credit_deals.json" target="_blank" rel="noopener noreferrer">data/credit_deals.json</a> &middot;
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/data/dockets.json" target="_blank" rel="noopener noreferrer">data/dockets.json</a>
+            </li>
+            <li>
+              <strong>Verification Methodology:</strong>
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">docs/verification_harness_explainer.md</a> &middot;
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/RESEARCH_AUDIT_CHECKLIST.md" target="_blank" rel="noopener noreferrer">docs/RESEARCH_AUDIT_CHECKLIST.md</a>
+            </li>
+          </ul>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">
+        Published on <a href="../index.html">Compute &amp; Power RegWatch</a>. Inspect primary SEC EDGAR and regulatory filings directly and rely on your own judgment. Not legal or investment advice.
+        <a href="../index.html#research">All Research</a> &middot;
+        <a href="../index.html#exposure?mode=credit">Live Credit Tape</a> &middot;
+        <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">Verification Methodology</a>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("report-theme-toggle");
+      if (!btn) return;
+      function sync() {
+        var dark = document.documentElement.getAttribute("data-theme") === "dark";
+        btn.textContent = dark ? "\u2600 Light" : "\u263E Dark";
+        btn.setAttribute("aria-pressed", dark ? "true" : "false");
+      }
+      sync();
+      btn.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("cprw-theme", next); } catch (e) {}
+        sync();
+      });
+    })();
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "88687ca3a4f34716a5b225280f01b1e8"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>

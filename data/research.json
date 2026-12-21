@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20",
+  "updatedAt": "2026-12-21",
   "description": "Model-generated scenario analysis and verification-harness research reports grounded in Compute & Power RegWatch's tracked regulatory filings, SEC EDGAR AI credit tape, and collateral calculator. Outputs are built from tracked filings and are not investment, trading or hedging advice.",
   "reports": [
     {
@@ -163,6 +163,47 @@
           "label": "Helios Bank vs. 144A Cost",
           "value": "10.63%",
           "note": "DB Q3 incurred vs. ~10.0% Helios II (2.5x scale)"
+        }
+      ]
+    },
+    {
+      "id": "report-05-crwv-debt-grid-exposure-2026",
+      "number": "Report 05",
+      "visibility": "public",
+      "status": "published",
+      "statusLabel": "By Dave Friedman",
+      "publishedDate": "2026-12-21",
+      "datasetAsOf": "2026-12-20",
+      "category": "Neocloud Credit & Power Markets",
+      "regions": ["US", "UK"],
+      "readingTime": "8 min read",
+      "title": "CoreWeave's Debt Clock vs. Grid Reality",
+      "subtitle": "Triangulating Regulatory Exposure Across a $47.5B Balance Sheet and $81.2B Undiscounted Lease Stack.",
+      "summary": "Triangulates CoreWeave's $47.5B debt stack, $81.2B undiscounted leases, and $9.8B two-tier liquidity against public landlord filings (CORZ, GLXY, APLD) and six primary grid orders (ERCOT Batch Zero, PUCT 16 TAC §25.194, PJM, PA PUC, FERC, Ofgem) across 18 primary documents.",
+      "reportPath": "reports/crwv-debt-grid-exposure.html",
+      "methodologyUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md",
+      "liveAppHref": "#exposure?mode=credit",
+      "liveAppLabel": "Open Live Credit Tape",
+      "keyMetrics": [
+        {
+          "label": "Debt & Undiscounted Leases",
+          "value": "$47.5B / $81.2B",
+          "note": "$13.4B due thru 2027 · $98.1B w/ site cap"
+        },
+        {
+          "label": "Mapped Public Landlords",
+          "value": "33%–~50%",
+          "note": "1,516 MW IT · 35%–74% ERCOT · 2.9 GW idle"
+        },
+        {
+          "label": "Two-Tier Total Liquidity",
+          "value": "$9.8B",
+          "note": "$4.9B cash/rev + $4.9B DDTL · $1.9B canc."
+        },
+        {
+          "label": "EBITDA / Q4 Interest Cover",
+          "value": "2.05x → 1.38x",
+          "note": "Q3 run-rate at 10%–20% delay · 1.15x floor"
         }
       ]
     }
