@@ -64,7 +64,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="../styles.css?v=20261220b" />
+  <link rel="stylesheet" href="../styles.css?v=20261221a" />
 
   <!-- Prevent dark-mode flash and sync theme with main RegWatch app -->
   <script>
@@ -108,7 +108,7 @@
     </div>
   </header>
 
-  <main id="report-main" class="container report-shell" tabindex="-1">
+  <main id="report-main" class="container report-shell" tabindex="-1" data-report-mode="brief">
     <header class="report-hero">
       <div class="report-eyebrow-row">
         <span class="badge badge-research-num">Research Report</span>
@@ -156,12 +156,33 @@
       </div>
     </header>
 
+    <div class="report-mode-bar" role="region" aria-label="Reading depth selector">
+      <div class="report-mode-pills" role="group" aria-label="Choose Executive Brief or Full Institutional Dossier">
+        <button id="mode-btn-brief" class="report-mode-btn is-active" type="button" data-set-mode="brief" aria-pressed="true">
+          Executive Brief &middot; 4 min
+        </button>
+        <button id="mode-btn-dossier" class="report-mode-btn" type="button" data-set-mode="dossier" aria-pressed="false">
+          Full Institutional Dossier &middot; 8 min
+        </button>
+      </div>
+      <p id="report-mode-hint" class="report-mode-note">
+        Showing the readable narrative brief. Switch to <strong>Full Institutional Dossier</strong> for all issuer tables, bridge schedules, and 21 primary SEC filings.
+      </p>
+    </div>
+
     <div class="report-layout">
       <aside class="report-toc" aria-label="Table of contents">
         <div class="report-toc-inner">
           <div class="report-toc-title">On This Page</div>
           <nav>
-            <ol class="report-toc-list">
+            <ol class="report-toc-list" data-toc-mode="brief">
+              <li><a href="#brief-overview">Overview</a></li>
+              <li><a href="#brief-stack">1. Bonds vs. Project Loans</a></li>
+              <li><a href="#brief-banks">2. L/Cs &amp; 364-Day Bridges</a></li>
+              <li><a href="#brief-pairs">3. Two Paired Comparisons</a></li>
+              <li><a href="#brief-next">What to Watch Next</a></li>
+            </ol>
+            <ol class="report-toc-list" data-toc-mode="dossier">
               <li><a href="#executive-summary">Executive Summary</a></li>
               <li><a href="#scope-limits">1. Scope, Basis &amp; Limits</a></li>
               <li><a href="#balance-sheet-map">2. $98.1B Balance-Sheet Map</a></li>
@@ -179,6 +200,119 @@
       </aside>
 
       <article class="report-prose">
+        <!-- EXECUTIVE BRIEF VIEW (Narrative Edition) -->
+        <div id="report-view-brief" data-view-mode="brief">
+          <section id="brief-overview" class="report-section">
+            <h2>Mapping $98.1B of Public Data-Center Debt &mdash; and Where Banks Actually Sit</h2>
+            <p>
+              When people talk about financing the AI data-center buildout, they often picture traditional bank construction loans. To see what actually sits on public balance sheets, we compiled <strong>$98.1 billion</strong> of consolidated company debt across nine public issuers from 21 primary 2026 SEC filings: three data-center REITs (<strong>Equinix, Digital Realty, and Iron Mountain</strong>) and six AI/HPC developers (<strong>Applied Digital, Hut 8, TeraWulf, Cipher, Core Scientific, and Galaxy Digital</strong>).
+            </p>
+            <p>
+              At Q3 2026 quarter-end, separately disclosed single-site data-center project loans were just <strong>$2.57 billion (2.6%)</strong> of that consolidated stack &mdash; or <strong>up to 4.3% ($4.19 billion)</strong> if you group Digital Realty&rsquo;s $1.62 billion secured debt line alongside them. Yet banks are not absent from the buildout. Quarter-end snapshots miss where banks actually work: <strong>letter-of-credit revolvers</strong> and <strong>364-day bridge loans</strong> that get taken out by 144A bonds before quarter-end. Switch to the <a href="#dossier" data-switch-mode="dossier">Full Institutional Dossier</a> for every issuer table and all 21 primary SEC links.
+            </p>
+          </section>
+
+          <section id="brief-stack" class="report-section">
+            <h2>1. REITs Borrow Unsecured; Developers Use 144A Bonds 22-to-1 Over Project Loans</h2>
+            <p>
+              Across the two investment-grade REITs, corporate unsecured notes do almost all the heavy lifting (<strong>88.5%</strong> straight, or <strong>91.2%</strong> including Digital Realty&rsquo;s $1.15 billion exchangeables). Even so, joint-venture buyouts and foreign subsidiaries still pull asset-level loans onto REIT books: Digital Realty&rsquo;s $1.62 billion secured line includes <strong>$726 million</strong> assumed in its Carver JV buyout plus Absa-led Teraco bank loans in South Africa, while unconsolidated JVs hold another <strong>$2.1 billion</strong> of pro-rata secured debt at Digital Realty (lender undisclosed) and <strong>$1.52 billion</strong> of VIE equity at Equinix ($654 million in xScale VIEs and $847 million in Nordic operator atNorth, where aggregate JV debt is undisclosed).
+            </p>
+            <p>
+              Among the six AI/HPC developers (<strong>$37.5 billion</strong> total debt), institutional <strong>144A project bonds</strong> outscale multi-year single-site project loans by nearly <strong>22-to-1</strong>: <strong>75% ($28.1 billion)</strong> in 144A SPV bonds versus <strong>3.4% ($1.28 billion)</strong> in multi-year project loans (solely Galaxy&rsquo;s Helios I loan), with another <strong>20.5% ($7.68 billion)</strong> in low-coupon convertibles and exchangeables. Multi-hundred-megawatt campuses need $1.5 billion to $4.25 billion per SPV on 5-to-16-year fixed schedules &mdash; scale that favors 144A bond buyers over bank balance sheets. Notably, <strong>four of the six developers</strong> still extend parent completion guarantees to their SPVs (uncapped at Galaxy and Core Scientific; customary at Applied Digital and TeraWulf; Hut 8 states no parent guarantee; Cipher&rsquo;s Q3 10-Q is silent).
+            </p>
+            <figure class="report-figure">
+              <div class="report-figure-frame">
+                <img
+                  src="assets/dc_loans_chart1_capital_stack.png?v=2"
+                  alt="Horizontal stacked bar chart comparing Q3 2026 consolidated debt architecture across nine public data-center REITs and AI/HPC developers totaling $98.1B."
+                  width="1720"
+                  height="1360"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption>
+                <strong>Figure 1.</strong> Consolidated Q3 2026 debt architecture across three REITs and six AI/HPC developers ($98.1B gross principal; Aug 31 for Applied Digital).
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="brief-banks" class="report-section">
+            <h2>2. Where Banks Actually Sit: L/C Engines and Short-Term Bridge Flow</h2>
+            <p>
+              Strip away the quarter-end snapshot and bank credit shows up in two crucial places for developers:
+            </p>
+            <ul>
+              <li>
+                <strong>Revolvers as L/C machines:</strong> Five developers carry <strong>$2.7 billion</strong> of secured bank revolvers (priced at <strong>125 to 225 bps</strong> over SOFR versus <strong>77.5 bps</strong> unsecured for IG REITs), and <strong>90.7%</strong> ($2.45 billion) of that capacity is L/C-eligible. At quarter-end, revolver L/Cs hit <strong>$355.8 million</strong> &mdash; more than four times the <strong>$82.4 million</strong> drawn in cash &mdash; alongside TeraWulf&rsquo;s <strong>$286.7 million</strong> of cash-collateralized Kentucky Power L/Cs. Where purpose is disclosed (TeraWulf and Core Scientific), those L/Cs back utility collateral and escrow releases. Cash-draw <strong>$3.0 billion market-cap gates</strong> cover <strong>$800 million (29.6%)</strong> of developer revolvers (Core Scientific cash and Cipher, exempting Core Scientific&rsquo;s $500M L/C line), while Applied Digital&rsquo;s $58.5 million Texas Capital loan adds a <strong>$2.0 billion</strong> daily market-cap test and cross-defaults.
+              </li>
+              <li>
+                <strong>364-day bridge churn:</strong> Developers repaid <strong>$1.4 billion</strong> of short-term bridge draws before September 30 ($1.0 billion Core Scientific March facility, $300 million Applied Digital ComputeCo 3, $100 million TeraWulf Hawesville), and Core Scientific drew <strong>$925 million</strong> on a new November step-up bridge (SOFR + 350 stepping to +475 bps, 100% cash sweep). Parent recourse splits by deal: two of the four bridges carry parent guarantees (Applied Digital and Core Scientific&rsquo;s November facility), TeraWulf&rsquo;s bridge bound the parent to a $100 million liquidity covenant without a guarantee, and Core Scientific&rsquo;s March guarantors are undisclosed.
+              </li>
+            </ul>
+            <figure class="report-figure">
+              <div class="report-figure-frame">
+                <img
+                  src="assets/dc_loans_chart2_revolvers_lcs.png?v=2"
+                  alt="Two-panel chart showing bank revolver spreads versus IG REITs and letter-of-credit capacity and utilization across five public AI/HPC developers."
+                  width="1720"
+                  height="1680"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption>
+                <strong>Figure 2.</strong> Bank revolver spread grids versus IG REITs (Panel A) and L/C-heavy utilization across five HPC developers (Panel B).
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="brief-pairs" class="report-section">
+            <h2>3. Two Paired Comparisons &mdash; and Why Confounders Matter</h2>
+            <p>
+              Two issuers give us rare side-by-side looks at project loans versus corporate credit and 144A bonds, and both reward reading the fine print before drawing sweeping conclusions:
+            </p>
+            <ul>
+              <li>
+                <strong>Iron Mountain (JV SPVs vs. corporate credit):</strong> Iron Mountain holds <strong>$1.28 billion</strong> across five Northern Virginia SPVs (lenders undisclosed). Its Virginia 9 JV loan (<strong>SOFR + 300 bps</strong>, no parent guarantee disclosed) prices <strong>+100 bps</strong> wide of guaranteed corporate Term Loan B (<strong>SOFR + 200 bps</strong>). Yet older Virginia loans (VA 7 and prior VA 3) priced only <strong>+50 bps</strong> over Term Loan B, and VA 3&rsquo;s $433 million refinancing cleared at <strong>6.3%</strong> &mdash; no cheaper than its prior 6.2% loan.
+              </li>
+              <li>
+                <strong>Galaxy Digital (Helios bank loan vs. 144A bond):</strong> Both facilities back 15-year CoreWeave leases in West Texas. On like-for-like Q3 incurred interest, Deutsche Bank&rsquo;s 3-year <strong>$1.4 billion</strong> Helios I loan (<strong>10.63%</strong> annualized Q3 incurred, <strong>80% LTC</strong>, <strong>1.40x DSCR</strong>) ran slightly above the 5-year <strong>$3.5 billion</strong> Helios II 144A notes (<strong>~10.0%</strong> annualized Q3 incurred; <strong>10.00%</strong> YTM), while the 144A market unlocked <strong>2.5x</strong> the size and fixed duration &mdash; though an 11-month timing gap, floating versus fixed bases, and separate leases confound any pure spread claim.
+              </li>
+            </ul>
+            <figure class="report-figure">
+              <div class="report-figure-frame">
+                <img
+                  src="assets/dc_loans_chart3_paired_comps.png?v=2"
+                  alt="Two-panel paired comparison chart: Iron Mountain Northern Virginia JV SPV loan spreads versus guaranteed corporate credit (Panel A) and Galaxy Digital Helios I Deutsche Bank loan versus Helios II 144A notes on Q3 incurred interest and scale (Panel B)."
+                  width="1720"
+                  height="1640"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption>
+                <strong>Figure 3.</strong> Paired comparisons at Iron Mountain (Panel A) and Galaxy Digital Helios I vs. Helios II on Q3 incurred interest (Panel B).
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="brief-next" class="report-section">
+            <h2>Five Things Credit Analysts Should Check Next</h2>
+            <p>
+              To underwrite the powered shell accurately, look past consolidated headlines: ask for JV maturity ladders and buyout triggers (like Digital Realty&rsquo;s Carver deal); audit total L/Cs including cash-collateralized utility lines; map completion guarantees, ring-fenced SPV carve-outs, and market-cap draw gates; price 364-day bridge fee churn and cash sweeps; and compare like-for-like incurred interest and guarantee scope before calling one market cheaper than another.
+            </p>
+
+            <div class="report-mode-cta">
+              <p>
+                <strong>Want the full receipts?</strong> Inspect the 9-issuer debt breakdown, HPC recourse diagram, revolver and 364-day bridge tables, and all 21 primary SEC filing links.
+              </p>
+              <button class="btn btn-primary btn-sm" type="button" data-switch-mode="dossier">
+                Open Full Institutional Dossier &rarr;
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- FULL INSTITUTIONAL DOSSIER VIEW -->
+        <div id="report-view-dossier" data-view-mode="dossier">
         <!-- EXECUTIVE SUMMARY -->
         <section id="executive-summary" class="report-section">
           <h2>Executive Summary</h2>
@@ -800,18 +934,6 @@
           </ol>
         </section>
 
-        <!-- SUBSTACK CTA -->
-        <aside class="report-subscribe-cta" aria-label="Subscribe to Buy the Rumor; Sell the News">
-          <div class="report-subscribe-copy">
-            <div class="report-subscribe-kicker">Newsletter &middot; Buy the Rumor; Sell the News</div>
-            <div class="report-subscribe-title">Get new primary-source AI credit &amp; power-market research by email</div>
-            <p>Subscribe to Dave Friedman&rsquo;s Substack for follow-up memos, filing breakdowns, and regulatory updates built from Compute &amp; Power RegWatch.</p>
-          </div>
-          <div class="report-subscribe-actions">
-            <a class="btn btn-primary btn-sm" href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Subscribe on Substack &#8599;</a>
-          </div>
-        </aside>
-
         <!-- APPENDIX -->
         <section id="appendix" class="report-section report-appendix">
           <h2>Appendix: Primary SEC Filings &amp; Source Links</h2>
@@ -883,6 +1005,19 @@
             </li>
           </ul>
         </section>
+        </div>
+
+        <!-- SUBSTACK CTA (Always visible in both Brief & Full Dossier views) -->
+        <aside class="report-subscribe-cta" aria-label="Subscribe to Buy the Rumor; Sell the News">
+          <div class="report-subscribe-copy">
+            <div class="report-subscribe-kicker">Newsletter &middot; Buy the Rumor; Sell the News</div>
+            <div class="report-subscribe-title">Get new primary-source AI credit &amp; power-market research by email</div>
+            <p>Subscribe to Dave Friedman&rsquo;s Substack for follow-up memos, filing breakdowns, and regulatory updates built from Compute &amp; Power RegWatch.</p>
+          </div>
+          <div class="report-subscribe-actions">
+            <a class="btn btn-primary btn-sm" href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Subscribe on Substack &#8599;</a>
+          </div>
+        </aside>
       </article>
     </div>
   </main>
@@ -914,6 +1049,74 @@
         try { localStorage.setItem("cprw-theme", next); } catch (e) {}
         sync();
       });
+    })();
+
+    (function () {
+      var main = document.getElementById("report-main");
+      var btnBrief = document.getElementById("mode-btn-brief");
+      var btnDossier = document.getElementById("mode-btn-dossier");
+      var hint = document.getElementById("report-mode-hint");
+      if (!main || !btnBrief || !btnDossier) return;
+
+      var dossierHashes = {
+        dossier: true,
+        "executive-summary": true,
+        "scope-limits": true,
+        "balance-sheet-map": true,
+        "revolvers-bridges": true,
+        "paired-comparisons": true,
+        "diligence-checklist": true,
+        appendix: true
+      };
+
+      function setMode(mode, updateHash, scrollTop) {
+        var m = mode === "dossier" ? "dossier" : "brief";
+        main.setAttribute("data-report-mode", m);
+        btnBrief.classList.toggle("is-active", m === "brief");
+        btnBrief.setAttribute("aria-pressed", m === "brief" ? "true" : "false");
+        btnDossier.classList.toggle("is-active", m === "dossier");
+        btnDossier.setAttribute("aria-pressed", m === "dossier" ? "true" : "false");
+        if (hint) {
+          hint.textContent =
+            m === "brief"
+              ? "Showing the readable narrative brief. Switch to Full Institutional Dossier for all issuer tables, bridge schedules, and 21 primary SEC filings."
+              : "Showing the complete quote-locked institutional dossier ($98.1B balance-sheet map, revolver/bridge tables, paired comps, and 21 primary SEC filings).";
+        }
+        if (updateHash && window.history && window.history.replaceState) {
+          var targetHash = m === "dossier" ? "#dossier" : "#brief";
+          if (window.location.hash !== targetHash) {
+            window.history.replaceState(null, "", targetHash);
+          }
+        }
+        if (scrollTop) {
+          var bar = document.querySelector(".report-mode-bar");
+          if (bar && bar.scrollIntoView) bar.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      function syncFromHash() {
+        var h = (window.location.hash || "").replace(/^#/, "");
+        if (dossierHashes[h]) {
+          setMode("dossier", false, false);
+          if (h !== "dossier") {
+            var target = document.getElementById(h);
+            if (target && target.scrollIntoView) target.scrollIntoView();
+          }
+        } else {
+          setMode("brief", false, false);
+        }
+      }
+
+      btnBrief.addEventListener("click", function () { setMode("brief", true, false); });
+      btnDossier.addEventListener("click", function () { setMode("dossier", true, false); });
+      document.querySelectorAll("[data-switch-mode]").forEach(function (el) {
+        el.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          setMode(el.getAttribute("data-switch-mode"), true, true);
+        });
+      });
+      window.addEventListener("hashchange", syncFromHash);
+      syncFromHash();
     })();
   </script>
   <!-- Cloudflare Web Analytics -->

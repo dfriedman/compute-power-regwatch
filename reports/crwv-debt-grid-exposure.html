@@ -64,7 +64,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="../styles.css?v=20261220b" />
+  <link rel="stylesheet" href="../styles.css?v=20261221a" />
 
   <!-- Prevent dark-mode flash and sync theme with main RegWatch app -->
   <script>
@@ -108,7 +108,7 @@
     </div>
   </header>
 
-  <main id="report-main" class="container report-shell" tabindex="-1">
+  <main id="report-main" class="container report-shell" tabindex="-1" data-report-mode="brief">
     <header class="report-hero">
       <div class="report-eyebrow-row">
         <span class="badge badge-research-num">Research Report</span>
@@ -156,12 +156,33 @@
       </div>
     </header>
 
+    <div class="report-mode-bar" role="region" aria-label="Reading depth selector">
+      <div class="report-mode-pills" role="group" aria-label="Choose Executive Brief or Full Institutional Dossier">
+        <button id="mode-btn-brief" class="report-mode-btn is-active" type="button" data-set-mode="brief" aria-pressed="true">
+          Executive Brief &middot; 4 min
+        </button>
+        <button id="mode-btn-dossier" class="report-mode-btn" type="button" data-set-mode="dossier" aria-pressed="false">
+          Full Institutional Dossier &middot; 8 min
+        </button>
+      </div>
+      <p id="report-mode-hint" class="report-mode-note">
+        Showing the readable narrative brief. Switch to <strong>Full Institutional Dossier</strong> for the debt-lease schedule, landlord matrix, grid transmission diagram, and 18 primary sources.
+      </p>
+    </div>
+
     <div class="report-layout">
       <aside class="report-toc" aria-label="Table of contents">
         <div class="report-toc-inner">
           <div class="report-toc-title">On This Page</div>
           <nav>
-            <ol class="report-toc-list">
+            <ol class="report-toc-list" data-toc-mode="brief">
+              <li><a href="#brief-overview">Overview</a></li>
+              <li><a href="#brief-clock">1. The Grid-Sensitive Cash Clock</a></li>
+              <li><a href="#brief-map">2. Triangulating the Hidden Footprint</a></li>
+              <li><a href="#brief-coverage">3. Coverage Compression &amp; Buffers</a></li>
+              <li><a href="#brief-next">What to Watch Next</a></li>
+            </ol>
+            <ol class="report-toc-list" data-toc-mode="dossier">
               <li><a href="#executive-summary">Executive Summary</a></li>
               <li><a href="#scope-limits">1. Scope &amp; Limits</a></li>
               <li><a href="#cash-clock">2. Grid-Sensitive Cash Clock</a></li>
@@ -179,6 +200,112 @@
       </aside>
 
       <article class="report-prose">
+        <!-- EXECUTIVE BRIEF VIEW (Narrative Edition) -->
+        <div id="report-view-brief" data-view-mode="brief">
+          <section id="brief-overview" class="report-section">
+            <h2>When a $47.5B Balance Sheet Meets an Unmapped Power Grid</h2>
+            <p>
+              CoreWeave&rsquo;s filings lay out an extraordinary balance-sheet clock &mdash; <strong>$47.5 billion</strong> of debt principal, <strong>$81.2 billion</strong> of undiscounted leases, and <strong>$132.3 billion</strong> of Remaining Performance Obligations &mdash; while naming zero data-center landlords or electric grid operators. Yet of CoreWeave&rsquo;s <strong>&gt;4.6 GW</strong> of contracted power at September 30, 2026, roughly <strong>2.9 GW (~63%)</strong> was not yet energized.
+            </p>
+            <p>
+              To test how grid bottlenecks could actually hit CoreWeave&rsquo;s credit profile, we triangulated <strong>18 primary documents</strong>: four CoreWeave SEC filings, eight filings from its three public data-center landlords (<strong>Core Scientific, Galaxy Digital, and Applied Digital</strong>), and six primary regulatory orders across Texas, PJM, Pennsylvania, FERC, and Great Britain. The short answer is that energization delays do not trigger an instant liquidity crisis, because matching GPU CapEx defers alongside delayed sites &mdash; instead, grid friction transmits through <strong>accelerated SPV amortization, power pass-throughs, collateral locks, and interest-coverage compression</strong>. Switch to the <a href="#dossier" data-switch-mode="dossier">Full Institutional Dossier</a> for every table, the grid-to-credit diagram, and all 18 primary sources.
+            </p>
+          </section>
+
+          <section id="brief-clock" class="report-section">
+            <h2>1. A Grid-Sensitive Cash Clock Backed by Two-Tier Liquidity</h2>
+            <p>
+              CoreWeave&rsquo;s corporate bonds and convertibles do not mature until 2030&ndash;2033, so the <strong>$13.4 billion</strong> of debt principal scheduled through 2027 consists mostly of amortizing GPU facilities and vendor financing. Still, that near-term calendar is sensitive to site delivery: Note 10 states future principal timing requires management judgment, and <strong>DDTL 4.0</strong> (which holds <strong>$8.5 billion</strong> in debt) accelerates amortization early if a campus hits a &ldquo;delayed data center site amortization date.&rdquo; Meanwhile, an excluded cost-based single-site lease grew from <strong>393 MW</strong> (2026&ndash;2027) to <strong>453 MW</strong> with its final phase pushed to <strong>2028</strong> (<strong>$16.9 billion</strong> cap; cause undisclosed), pushing total undiscounted lease commitments to <strong>$98.1 billion</strong>.
+            </p>
+            <p>
+              Liquidity also splits cleanly into two tiers. CoreWeave&rsquo;s <strong>$9.8 billion</strong> reported Total Liquidity consists of <strong>$4.9 billion</strong> in unrestricted corporate cash, securities, and revolver availability plus <strong>$4.9 billion</strong> in project-tied DDTL availability (alongside $2.3 billion of restricted cash and an unused 35M-share ATM). Grid and lease friction is already nibbling at corporate headroom: revolver letters of credit for landlord credit support jumped 85.7% in nine months to <strong>$546 million</strong>, August electric-utility surety bonds (<strong>$275 million</strong>) locked <strong>$154 million</strong> in restricted cash, and <strong>$1.9 billion</strong> of beginning deferred revenue was reclassified into cancellable current customer liabilities in Q3 (trigger and refund mechanics undisclosed).
+            </p>
+            <figure class="report-figure">
+              <div class="report-figure-frame">
+                <img
+                  src="assets/crwv_chart1_cash_clock_liquidity.png"
+                  alt="Two-panel chart showing CoreWeave's scheduled debt principal and commenced lease outflows by year (Panel A, highlighting $13.7B in 2027) alongside two-tier liquidity ($9.84B), revolver L/C usage ($546M), Q3 cancellable liabilities ($1.92B), and August 2026 electric-utility surety bonds ($275M) and restricted cash trust ($154M) (Panel B)."
+                  width="1720"
+                  height="1480"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption>
+                <strong>Figure 1.</strong> CoreWeave&rsquo;s 2026&ndash;2031+ debt and commenced lease maturity wall (Panel A) against two-tier liquidity, lease L/Cs, cancellable balances, and utility sureties at Q3 2026 (Panel B).
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="brief-map" class="report-section">
+            <h2>2. Triangulating the Footprint: Texas SB 6 Sits Right on the Pending Pipeline</h2>
+            <p>
+              Public landlord filings let us map <strong>1,516 MW</strong> of CoreWeave&rsquo;s IT or leased capacity &mdash; <strong>590 MW</strong> at Core Scientific (485 billing / 105 pending across TX, GA, NC, OK), <strong>526 MW</strong> IT at Galaxy Digital&rsquo;s West Texas Helios campus (133 live / 393 pending), and <strong>400 MW</strong> IT at Applied Digital&rsquo;s Polaris Forge 1 in North Dakota (250 live by October 7 / 150 in 2027). Because CoreWeave does not state whether its &gt;4.6 GW contracted total is IT or gross utility power, those three landlords represent <strong>33% to ~50%</strong> of contracted capacity, with <strong>35% to 74%</strong> of mapped capacity sitting inside <strong>ERCOT</strong>.
+            </p>
+            <p>
+              The single largest mapped pending block is <strong>Galaxy&rsquo;s Helios Phase II/III</strong> (<strong>393 MW</strong> IT / <strong>600 MW</strong> gross, targeted Q2 2027+), representing <strong>60.6%</strong> of mapped pending IT load. Crucially, Phase II/III is unenergized, Galaxy&rsquo;s filings never mention Batch Zero or Standard Large Load Interconnection Agreements (SLLIAs), and its own risk factor warns the Texas Governor&rsquo;s August 2026 audit may impact timelines. Under Texas&rsquo;s Senate Bill 6 rule (PUCT 16 TAC &sect;25.194), unenergized Batch Zero loads must sign an SLLIA and post <strong>returnable financial security</strong> (not a fee) of at least <strong>$50,000/MW</strong> (<strong>&ge;$30 million</strong> at 600 MW; parent guaranties below BBB-/Baa3 excluded; 20% forfeitable on withdrawal). ERCOT&rsquo;s August 3 energization pause (post-December 17 status unverified) and its <strong>April 9, 2027</strong> Batch Zero study deadline sit directly in front of that ramp. Elsewhere, CoreWeave&rsquo;s filings flag New York&rsquo;s one-year permit pause on &ge;50 MW sites and California shutoffs, while its &gt;1.3 GW international pipeline faces Great Britain&rsquo;s congested 75.8 GW queue (only 8.2 GW due by 2030).
+            </p>
+            <p>
+              Contractually, landlords buffer construction through uncapped or customary completion guarantees and tenant delay credits &mdash; and at Applied Digital, CoreWeave assigned ELN-03 (releasing parent) and two of four ELN-02 halls into non-recourse DDTL 4.0 borrower CCAC VIII with springing guaranties. Yet two of three landlords explicitly pass through power costs (Galaxy passes through operating costs) against CoreWeave&rsquo;s <strong>98%</strong> committed cloud revenue (no disclosed power pass-through) and just <strong>$161 million</strong> of power swaps, while Core Scientific treats grid curtailment as force majeure.
+            </p>
+            <figure class="report-figure">
+              <div class="report-figure-frame">
+                <img
+                  src="assets/crwv_chart2_footprint_bounds.png"
+                  alt="Two-panel chart showing live versus pending mapped CoreWeave IT/leased MW across Core Scientific (590 MW), Galaxy Digital (526 MW), and Applied Digital (400 MW) totaling 1,516 MW (Panel A), and symmetric uncertainty bounds for mapped share (33.0% IT to ~50% illustrative gross) and ERCOT share (34.7% to 73.6%) (Panel B)."
+                  width="1720"
+                  height="1340"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption>
+                <strong>Figure 2.</strong> Mapped CoreWeave IT/leased MW across public SEC-reporting landlords (Panel A) and symmetric bounds for mapped share and ERCOT concentration (Panel B).
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="brief-coverage" class="report-section">
+            <h2>3. Delays Compress Interest Coverage Before They Drain Cash</h2>
+            <p>
+              CoreWeave guided Q4 2026 net interest to <strong>$1.05 billion to $1.15 billion</strong> (<strong>$4.4 billion/year</strong> at the midpoint). With <strong>36%</strong> (<strong>$47.6 billion</strong>, or <strong>$23.8 billion/year</strong>) of its $132.3 billion GAAP RPO scheduled over the next 24 months, a <strong>10% to 20%</strong> slippage in that cadence compresses flow-to-flow EBITDA-to-interest coverage (annualized Q3 EBITDA of $9.02 billion against Q4-midpoint interest) from <strong>2.05x</strong> down to <strong>1.72x</strong> and <strong>1.38x</strong> &mdash; edging toward the <strong>1.15x</strong> minimum DSCR floor on December&rsquo;s DDTL 4.5 facility (comparing Q3 EBITDA to Q4 interest is conservative; matched-period Q4 guidance implies roughly 2.6x to 2.8x before delays).
+            </p>
+            <p>
+              Because CoreWeave defers GPU CapEx and DDTL draws when a site slips, operating cash flow ($5.6 billion in 9M), expected ~$9 billion three-month prepayments, December&rsquo;s $4.35 billion DDTL 4.5, and its unused equity ATM can absorb moderate slippage &mdash; <em>unless</em> grid delays trigger DDTL 4.0&rsquo;s delayed-site amortization date or convert Q3&rsquo;s <strong>$1.9 billion</strong> cancellable customer balance (<strong>38.8%</strong> of corporate cash plus revolver) into cash outflows.
+            </p>
+            <figure class="report-figure">
+              <div class="report-figure-frame">
+                <img
+                  src="assets/crwv_chart3_coverage_sensitivity.png"
+                  alt="Two-panel chart showing CoreWeave flow-to-flow EBITDA-to-interest coverage sensitivity under 0%, 10%, and 20% 24-month RPO deferral (2.05x down to 1.72x and 1.38x against the 1.15x DDTL 4.5 SPV minimum DSCR line, plus ~2.6x-2.8x illustrative matched Q4 coverage) (Panel A), and unhedged variable power exposure ($474M 9M variable lease cost, +$345M YoY utilities increase) versus $161M power swaps (Panel B)."
+                  width="1720"
+                  height="1300"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption>
+                <strong>Figure 3.</strong> Flow-to-flow EBITDA/interest coverage under 10%&ndash;20% RPO deferral (Panel A) and variable power-cost growth versus power-swap coverage (Panel B).
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="brief-next" class="report-section">
+            <h2>Five Milestones to Monitor Through 2027</h2>
+            <p>
+              Five signposts will show whether grid friction stays manageable or bites credit covenants: ERCOT&rsquo;s <strong>April 9, 2027</strong> Batch Zero study and Helios&rsquo;s SLLIA status; whether the 453 MW excluded lease or any CCAC VIII hall triggers DDTL 4.0&rsquo;s delayed-site amortization date; quarterly growth in lease L/Cs ($546 million) and utility surety trusts ($154 million restricted cash); resolution of Q3&rsquo;s $1.9 billion cancellable balance alongside power-swap coverage; and regional disclosure for the ~2.9 GW of inactive power still unmapped in CoreWeave&rsquo;s filings.
+            </p>
+
+            <div class="report-mode-cta">
+              <p>
+                <strong>Want the full receipts?</strong> Inspect the 2026&ndash;2031+ debt and lease table, landlord contractual risk-allocation matrix, grid-to-credit diagram, and all 18 primary SEC and regulatory links.
+              </p>
+              <button class="btn btn-primary btn-sm" type="button" data-switch-mode="dossier">
+                Open Full Institutional Dossier &rarr;
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- FULL INSTITUTIONAL DOSSIER VIEW -->
+        <div id="report-view-dossier" data-view-mode="dossier">
         <!-- EXECUTIVE SUMMARY -->
         <section id="executive-summary" class="report-section">
           <h2>Executive Summary</h2>
@@ -690,18 +817,6 @@
           </ol>
         </section>
 
-        <!-- SUBSTACK CTA -->
-        <aside class="report-subscribe-cta" aria-label="Subscribe to Buy the Rumor; Sell the News">
-          <div class="report-subscribe-copy">
-            <div class="report-subscribe-kicker">Newsletter &middot; Buy the Rumor; Sell the News</div>
-            <div class="report-subscribe-title">Get new primary-source AI credit &amp; power-market research by email</div>
-            <p>Subscribe to Dave Friedman&rsquo;s Substack for follow-up memos, filing breakdowns, and regulatory updates built from Compute &amp; Power RegWatch.</p>
-          </div>
-          <div class="report-subscribe-actions">
-            <a class="btn btn-primary btn-sm" href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Subscribe on Substack &#8599;</a>
-          </div>
-        </aside>
-
         <!-- APPENDIX -->
         <section id="appendix" class="report-section report-appendix">
           <h2>Appendix: 18 Primary Filings, Regulatory Orders &amp; Source Links</h2>
@@ -762,6 +877,19 @@
             </li>
           </ul>
         </section>
+        </div>
+
+        <!-- SUBSTACK CTA (Always visible in both Brief & Full Dossier views) -->
+        <aside class="report-subscribe-cta" aria-label="Subscribe to Buy the Rumor; Sell the News">
+          <div class="report-subscribe-copy">
+            <div class="report-subscribe-kicker">Newsletter &middot; Buy the Rumor; Sell the News</div>
+            <div class="report-subscribe-title">Get new primary-source AI credit &amp; power-market research by email</div>
+            <p>Subscribe to Dave Friedman&rsquo;s Substack for follow-up memos, filing breakdowns, and regulatory updates built from Compute &amp; Power RegWatch.</p>
+          </div>
+          <div class="report-subscribe-actions">
+            <a class="btn btn-primary btn-sm" href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Subscribe on Substack &#8599;</a>
+          </div>
+        </aside>
       </article>
     </div>
   </main>
@@ -793,6 +921,74 @@
         try { localStorage.setItem("cprw-theme", next); } catch (e) {}
         sync();
       });
+    })();
+
+    (function () {
+      var main = document.getElementById("report-main");
+      var btnBrief = document.getElementById("mode-btn-brief");
+      var btnDossier = document.getElementById("mode-btn-dossier");
+      var hint = document.getElementById("report-mode-hint");
+      if (!main || !btnBrief || !btnDossier) return;
+
+      var dossierHashes = {
+        dossier: true,
+        "executive-summary": true,
+        "scope-limits": true,
+        "cash-clock": true,
+        "hidden-grid-map": true,
+        "regulatory-allocation": true,
+        "coverage-checklist": true,
+        appendix: true
+      };
+
+      function setMode(mode, updateHash, scrollTop) {
+        var m = mode === "dossier" ? "dossier" : "brief";
+        main.setAttribute("data-report-mode", m);
+        btnBrief.classList.toggle("is-active", m === "brief");
+        btnBrief.setAttribute("aria-pressed", m === "brief" ? "true" : "false");
+        btnDossier.classList.toggle("is-active", m === "dossier");
+        btnDossier.setAttribute("aria-pressed", m === "dossier" ? "true" : "false");
+        if (hint) {
+          hint.textContent =
+            m === "brief"
+              ? "Showing the readable narrative brief. Switch to Full Institutional Dossier for the debt-lease schedule, landlord matrix, grid transmission diagram, and 18 primary sources."
+              : "Showing the complete quote-locked institutional dossier ($47.5B debt clock, 1,516 MW landlord triangulation, coverage sensitivity, and 18 primary SEC/regulatory sources).";
+        }
+        if (updateHash && window.history && window.history.replaceState) {
+          var targetHash = m === "dossier" ? "#dossier" : "#brief";
+          if (window.location.hash !== targetHash) {
+            window.history.replaceState(null, "", targetHash);
+          }
+        }
+        if (scrollTop) {
+          var bar = document.querySelector(".report-mode-bar");
+          if (bar && bar.scrollIntoView) bar.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      function syncFromHash() {
+        var h = (window.location.hash || "").replace(/^#/, "");
+        if (dossierHashes[h]) {
+          setMode("dossier", false, false);
+          if (h !== "dossier") {
+            var target = document.getElementById(h);
+            if (target && target.scrollIntoView) target.scrollIntoView();
+          }
+        } else {
+          setMode("brief", false, false);
+        }
+      }
+
+      btnBrief.addEventListener("click", function () { setMode("brief", true, false); });
+      btnDossier.addEventListener("click", function () { setMode("dossier", true, false); });
+      document.querySelectorAll("[data-switch-mode]").forEach(function (el) {
+        el.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          setMode(el.getAttribute("data-switch-mode"), true, true);
+        });
+      });
+      window.addEventListener("hashchange", syncFromHash);
+      syncFromHash();
     })();
   </script>
   <!-- Cloudflare Web Analytics -->

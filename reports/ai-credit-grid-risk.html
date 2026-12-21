@@ -64,7 +64,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="../styles.css?v=20261220a" />
+  <link rel="stylesheet" href="../styles.css?v=20261221a" />
 
   <!-- Prevent dark-mode flash and sync theme with main RegWatch app -->
   <script>
@@ -108,7 +108,7 @@
     </div>
   </header>
 
-  <main id="report-main" class="container report-shell" tabindex="-1">
+  <main id="report-main" class="container report-shell" tabindex="-1" data-report-mode="brief">
     <header class="report-hero">
       <div class="report-eyebrow-row">
         <span class="badge badge-research-num">Research Report</span>
@@ -157,12 +157,33 @@
       </div>
     </header>
 
+    <div class="report-mode-bar" role="region" aria-label="Reading depth selector">
+      <div class="report-mode-pills" role="group" aria-label="Choose Executive Brief or Full Institutional Dossier">
+        <button id="mode-btn-brief" class="report-mode-btn is-active" type="button" data-set-mode="brief" aria-pressed="true">
+          Executive Brief &middot; 4 min
+        </button>
+        <button id="mode-btn-dossier" class="report-mode-btn" type="button" data-set-mode="dossier" aria-pressed="false">
+          Full Institutional Dossier &middot; 7 min
+        </button>
+      </div>
+      <p id="report-mode-hint" class="report-mode-note">
+        Showing the readable narrative brief. Switch to <strong>Full Institutional Dossier</strong> for all yield tables, tariff math, and 17 primary SEC filing links.
+      </p>
+    </div>
+
     <div class="report-layout">
       <aside class="report-toc" aria-label="Table of contents">
         <div class="report-toc-inner">
           <div class="report-toc-title">On This Page</div>
           <nav>
-            <ol class="report-toc-list">
+            <ol class="report-toc-list" data-toc-mode="brief">
+              <li><a href="#brief-overview">Overview</a></li>
+              <li><a href="#brief-spreads">1. Counterparty Pricing &amp; Escrows</a></li>
+              <li><a href="#brief-coreweave">2. CoreWeave&rsquo;s 250 bps Puzzle</a></li>
+              <li><a href="#brief-grid">3. Grid Rules Moving to 2027</a></li>
+              <li><a href="#brief-next">What to Watch Next</a></li>
+            </ol>
+            <ol class="report-toc-list" data-toc-mode="dossier">
               <li><a href="#executive-summary">Executive Summary</a></li>
               <li><a href="#dataset-methodology">1. Dataset &amp; Methodology</a></li>
               <li><a href="#capital-stack">2. Capital Stack Breakdown</a></li>
@@ -174,13 +195,85 @@
             </ol>
           </nav>
           <div class="report-toc-links">
-            <a class="btn btn-outline btn-sm btn-block" href="../index.html#exposure?mode=credit">Open Live Credit Tape →</a>
-            <a class="btn btn-subtle btn-sm btn-block" href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">How Verification Works ↗</a>
+            <a class="btn btn-outline btn-sm btn-block" href="../index.html#exposure?mode=credit">Open Live Credit Tape &rarr;</a>
+            <a class="btn btn-subtle btn-sm btn-block" href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">How Verification Works &#8599;</a>
           </div>
         </div>
       </aside>
 
       <article class="report-prose">
+        <!-- EXECUTIVE BRIEF VIEW (Narrative Edition) -->
+        <div id="report-view-brief" data-view-mode="brief">
+          <section id="brief-overview" class="report-section">
+            <h2>Where Grid Risk Actually Shows Up in $51.5B of AI Debt</h2>
+            <p>
+              Between May and mid-December 2026, eleven public companies filed 17 primary SEC financings totaling <strong>$51.5 billion</strong> in gross debt and credit commitments &mdash; <strong>$41.5 billion</strong> excluding Oracle&rsquo;s preliminary $10.0 billion senior unsecured notes prospectus. Read alongside the same year&rsquo;s utility tariff orders, the tape challenges a common assumption: bond investors are not yet pricing regional grid risk directly into credit spreads.
+            </p>
+            <p>
+              Instead, the 2026 evidence is consistent with <strong>counterparty pricing</strong> in spreads, while grid friction shows up inside deal plumbing &mdash; structural cash escrows waiting on utility agreements, and forward tariff collateral rules taking effect in 2027. Three patterns anchor the tape. You can inspect all 17 financings on the <a href="../index.html#exposure?mode=credit">Live Credit Tape</a> or open the <a href="#dossier" data-switch-mode="dossier">Full Institutional Dossier</a> for every table and primary SEC link.
+            </p>
+          </section>
+
+          <section id="brief-spreads" class="report-section">
+            <h2>1. Fixed-Rate Spreads Track Tenants &mdash; Until an Escrow Breaks the Pattern</h2>
+            <p>
+              Across five USD project-note offerings with disclosed issue prices (<strong>$13.4 billion</strong> combined), yields-to-maturity span <strong>395 basis points</strong>, from <strong>6.06%</strong> at Cipher&rsquo;s Stingray vehicle to <strong>10.00%</strong> at Galaxy&rsquo;s Helios II campus.
+            </p>
+            <p>
+              Because Cipher and Core Scientific do not name their tenants in their 8-Ks, only one pair cleanly isolates tenant credit while holding greenfield ERCOT construction risk constant. <strong>Hut 8&rsquo;s Beacon Point</strong> ($4.25 billion, 16.5-year notes backed by a tenant rated <strong>AA- or higher</strong>) cleared at <strong>6.13%</strong>. <strong>Galaxy&rsquo;s Helios II</strong> ($3.5 billion, 5-year notes backed by <strong>CoreWeave</strong>) cleared at <strong>10.00%</strong> &mdash; a <strong>388 bps</strong> gap for two greenfield Texas builds.
+            </p>
+            <p>
+              Yet <strong>Applied Digital&rsquo;s ComputeCo 4</strong> breaks any simple &ldquo;hyperscaler equals tight spread&rdquo; rule. Its December 14 filing names a <strong>subsidiary of Meta Platforms</strong> as lessee, but the $1.49 billion 5-year notes priced at a steep discount (95.61%) to yield <strong>9.63%</strong> &mdash; <strong>350 bps</strong> wide of Hut 8 and just <strong>38 bps</strong> inside Galaxy. Two structural facts stand out in the 8-K: the only disclosed guarantee is a completion guarantee from non-investment-grade sponsor Applied Digital (with no Meta parent guarantee mentioned), and bondholders locked <strong>$989 million</strong> &mdash; <strong>66% of gross proceeds</strong> &mdash; in a Goldman Sachs escrow until the site clears its Energy Service Agreement condition.
+            </p>
+          </section>
+
+          <section id="brief-coreweave" class="report-section">
+            <h2>2. CoreWeave&rsquo;s 250 bps Tightening Happened as Covenants Weakened</h2>
+            <p>
+              The most striking shift in floating-rate GPU lending happened inside a single borrower over four months. In August 2026, CoreWeave&rsquo;s <strong>DDTL 5.5</strong> ($2.6 billion) priced at <strong>Term SOFR + 550 bps</strong> with an unconditional parent guarantee and a <strong>1.35x</strong> minimum debt-service coverage ratio.
+            </p>
+            <p>
+              In December, CoreWeave closed <strong>DDTL 4.5</strong> ($4.3 billion &mdash; 67% larger and about a year longer) at <strong>Daily Compounded SOFR + 300 bps</strong>. Spreads compressed by <strong>250 bps</strong> even as both disclosed protections loosened: the parent guarantee narrowed to a <strong>bad-acts-only</strong> backstop and the minimum DSCR dropped to <strong>1.15x</strong>.
+            </p>
+            <p>
+              Because covenants moved the wrong way to explain tighter pricing, something else drove the spread &mdash; and both credit agreements redact customer names. Candidate explanations include a stronger investment-grade customer behind DDTL 4.5 (echoing IREN&rsquo;s Microsoft-backed facility at Term SOFR + 225 bps and 1.05x DSCR, which also requires interest-rate and power hedges), broader GPU-credit compression into year-end, or deeper bank syndication appetite. Meanwhile, two step-up bridge loans put hard refinancing clocks on late 2027: <strong>Nebius</strong> ($3.5 billion, due October 16, 2027, stepping from +275 to +350 bps) and <strong>Core Scientific</strong> ($1.1 billion, $925 million drawn, due November 22, 2027, stepping from +350 to +475 bps with a $3.0 billion market-cap draw gate).
+            </p>
+          </section>
+
+          <section id="brief-grid" class="report-section">
+            <h2>3. Forward Grid Conditions: Virginia&rsquo;s Collateral Wall and Texas&rsquo;s $12.2B Bucket</h2>
+            <p>
+              Outside Applied Digital&rsquo;s escrow, no 2026 debt filing dedicates proceeds specifically to utility collateral. That is about to change for new or expanded campuses in Virginia and Texas.
+            </p>
+            <ul>
+              <li>
+                <strong>Dominion Energy Virginia (effective January 1, 2027):</strong> New high-load agreements carry a <strong>14-year term</strong>, <strong>85%</strong> delivery and <strong>60%</strong> generation minimum demand floors, and <strong>$1.5 million per MVA</strong> of collateral on metered utility demand &mdash; not critical IT MW. On a 150 MW metered utility load at a 0.95 power factor, full collateral is <strong>$237 million</strong> (rising to <strong>$320 million</strong> if 150 MW is critical IT at a 1.35x PUE). Investment-grade ratings (BBB-/Baa3), an eligible parental guaranty, or liquidity above 10x waive 70% down to <strong>$450,000/MVA</strong> ($71 million at 150 MW metered). Because the tariff restricts qualifying parental guaranties to the customer&rsquo;s <em>ultimate parent or corporate affiliate</em>, an unaffiliated hyperscaler tenant does not automatically shield a non-IG SPV landlord from that <strong>$158 million to $166 million</strong> collateral swing.
+              </li>
+              <li>
+                <strong>ERCOT &amp; Texas SB 6:</strong> Excluding corporate and multi-region facilities, four single-site Texas deals total <strong>$12.2 billion</strong> (<strong>29%</strong> of the ex-Oracle tape) inside ERCOT&rsquo;s active interconnection overhaul. ERCOT&rsquo;s December 10 Batch Zero audit counted <strong>344 qualified loads</strong> (180,072 MW), with 136 studied loads (107,296 MW) awaiting capacity allocation, while Texas SB 6 (PUCT 16 TAC &sect;25.194, effective October 8, 2026) enforces at least <strong>$50,000/MW</strong> in security, cash upgrade contributions, and a 20% withdrawal deduction.
+              </li>
+            </ul>
+          </section>
+
+          <section id="brief-next" class="report-section">
+            <h2>What Credit Readers Should Check Going Into 2027</h2>
+            <p>
+              The 2026 tape shows a market still underwriting tenant names first and letting escrows handle incomplete utility paperwork. Going into 2027, five checks separate clean paper from hidden balance-sheet calls: confirm ESA signing dates (pre- vs. post-January 1, 2027) and escrow release triggers; verify whether a hyperscaler parent guarantees its subsidiary lessee; model collateral on metered utility MVA rather than critical IT MW; track guarantee scope and DSCR directionality alongside SOFR conventions; and map late-2027 bridge step-up calendars.
+            </p>
+
+            <div class="report-mode-cta">
+              <p>
+                <strong>Want the full receipts?</strong> Inspect the $51.5B capital-stack breakdown, exact YTM ladder, Dominion MVA sensitivity math, strict ERCOT bucketing, and all 17 primary SEC links.
+              </p>
+              <button class="btn btn-primary btn-sm" type="button" data-switch-mode="dossier">
+                Open Full Institutional Dossier &rarr;
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- FULL INSTITUTIONAL DOSSIER VIEW -->
+        <div id="report-view-dossier" data-view-mode="dossier">
         <!-- EXECUTIVE SUMMARY -->
         <section id="executive-summary" class="report-section">
           <h2>Executive Summary</h2>
@@ -735,18 +828,6 @@
           </ol>
         </section>
 
-        <!-- SUBSTACK CTA -->
-        <aside class="report-subscribe-cta" aria-label="Subscribe to Buy the Rumor; Sell the News">
-          <div class="report-subscribe-copy">
-            <div class="report-subscribe-kicker">Newsletter &middot; Buy the Rumor; Sell the News</div>
-            <div class="report-subscribe-title">Get new primary-source AI credit &amp; power-market research by email</div>
-            <p>Subscribe to Dave Friedman&rsquo;s Substack for follow-up memos, filing breakdowns, and regulatory updates built from Compute &amp; Power RegWatch.</p>
-          </div>
-          <div class="report-subscribe-actions">
-            <a class="btn btn-primary btn-sm" href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Subscribe on Substack &#8599;</a>
-          </div>
-        </aside>
-
         <!-- APPENDIX -->
         <section id="appendix" class="report-section report-appendix">
           <h2>Appendix: Non-Straight-Debt Filings &amp; Source Links</h2>
@@ -776,6 +857,19 @@
             </li>
           </ul>
         </section>
+        </div>
+
+        <!-- SUBSTACK CTA (Always visible in both Brief & Full Dossier views) -->
+        <aside class="report-subscribe-cta" aria-label="Subscribe to Buy the Rumor; Sell the News">
+          <div class="report-subscribe-copy">
+            <div class="report-subscribe-kicker">Newsletter &middot; Buy the Rumor; Sell the News</div>
+            <div class="report-subscribe-title">Get new primary-source AI credit &amp; power-market research by email</div>
+            <p>Subscribe to Dave Friedman&rsquo;s Substack for follow-up memos, filing breakdowns, and regulatory updates built from Compute &amp; Power RegWatch.</p>
+          </div>
+          <div class="report-subscribe-actions">
+            <a class="btn btn-primary btn-sm" href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Subscribe on Substack &#8599;</a>
+          </div>
+        </aside>
       </article>
     </div>
   </main>
@@ -807,6 +901,75 @@
         try { localStorage.setItem("cprw-theme", next); } catch (e) {}
         sync();
       });
+    })();
+
+    (function () {
+      var main = document.getElementById("report-main");
+      var btnBrief = document.getElementById("mode-btn-brief");
+      var btnDossier = document.getElementById("mode-btn-dossier");
+      var hint = document.getElementById("report-mode-hint");
+      if (!main || !btnBrief || !btnDossier) return;
+
+      var dossierHashes = {
+        dossier: true,
+        "executive-summary": true,
+        "dataset-methodology": true,
+        "capital-stack": true,
+        "yield-ladder": true,
+        "floating-debt": true,
+        "grid-conditions": true,
+        "wraps-checklist": true,
+        appendix: true
+      };
+
+      function setMode(mode, updateHash, scrollTop) {
+        var m = mode === "dossier" ? "dossier" : "brief";
+        main.setAttribute("data-report-mode", m);
+        btnBrief.classList.toggle("is-active", m === "brief");
+        btnBrief.setAttribute("aria-pressed", m === "brief" ? "true" : "false");
+        btnDossier.classList.toggle("is-active", m === "dossier");
+        btnDossier.setAttribute("aria-pressed", m === "dossier" ? "true" : "false");
+        if (hint) {
+          hint.textContent =
+            m === "brief"
+              ? "Showing the readable narrative brief. Switch to Full Institutional Dossier for all yield tables, tariff math, and 17 primary SEC filing links."
+              : "Showing the complete quote-locked institutional dossier ($51.5B tape, exact YTM ladder, Dominion MVA table, ERCOT breakdown, and primary SEC links).";
+        }
+        if (updateHash && window.history && window.history.replaceState) {
+          var targetHash = m === "dossier" ? "#dossier" : "#brief";
+          if (window.location.hash !== targetHash) {
+            window.history.replaceState(null, "", targetHash);
+          }
+        }
+        if (scrollTop) {
+          var bar = document.querySelector(".report-mode-bar");
+          if (bar && bar.scrollIntoView) bar.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      function syncFromHash() {
+        var h = (window.location.hash || "").replace(/^#/, "");
+        if (dossierHashes[h]) {
+          setMode("dossier", false, false);
+          if (h !== "dossier") {
+            var target = document.getElementById(h);
+            if (target && target.scrollIntoView) target.scrollIntoView();
+          }
+        } else {
+          setMode("brief", false, false);
+        }
+      }
+
+      btnBrief.addEventListener("click", function () { setMode("brief", true, false); });
+      btnDossier.addEventListener("click", function () { setMode("dossier", true, false); });
+      document.querySelectorAll("[data-switch-mode]").forEach(function (el) {
+        el.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          setMode(el.getAttribute("data-switch-mode"), true, true);
+        });
+      });
+      window.addEventListener("hashchange", syncFromHash);
+      syncFromHash();
     })();
   </script>
   <!-- Cloudflare Web Analytics -->

@@ -64,7 +64,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="../styles.css?v=20261220a" />
+  <link rel="stylesheet" href="../styles.css?v=20261221a" />
 
   <!-- Prevent dark-mode flash and sync theme with main RegWatch app -->
   <script>
@@ -108,7 +108,7 @@
     </div>
   </header>
 
-  <main id="report-main" class="container report-shell" tabindex="-1">
+  <main id="report-main" class="container report-shell" tabindex="-1" data-report-mode="brief">
     <header class="report-hero">
       <div class="report-eyebrow-row">
         <span class="badge badge-research-num">Research Report</span>
@@ -156,12 +156,33 @@
       </div>
     </header>
 
+    <div class="report-mode-bar" role="region" aria-label="Reading depth selector">
+      <div class="report-mode-pills" role="group" aria-label="Choose Executive Brief or Full Institutional Dossier">
+        <button id="mode-btn-brief" class="report-mode-btn is-active" type="button" data-set-mode="brief" aria-pressed="true">
+          Executive Brief &middot; 4 min
+        </button>
+        <button id="mode-btn-dossier" class="report-mode-btn" type="button" data-set-mode="dossier" aria-pressed="false">
+          Full Institutional Dossier &middot; 8 min
+        </button>
+      </div>
+      <p id="report-mode-hint" class="report-mode-note">
+        Showing the readable narrative brief. Switch to <strong>Full Institutional Dossier</strong> for all debt tables, useful-life math, and 9 primary SEC links.
+      </p>
+    </div>
+
     <div class="report-layout">
       <aside class="report-toc" aria-label="Table of contents">
         <div class="report-toc-inner">
           <div class="report-toc-title">On This Page</div>
           <nav>
-            <ol class="report-toc-list">
+            <ol class="report-toc-list" data-toc-mode="brief">
+              <li><a href="#brief-overview">Overview</a></li>
+              <li><a href="#brief-tiers">1. Tenor vs. Recourse</a></li>
+              <li><a href="#brief-parent">2. Parent Debt &amp; Cash Drag</a></li>
+              <li><a href="#brief-life">3. GAAP Lives &amp; 4-Yr Reset</a></li>
+              <li><a href="#brief-next">Catalysts to Watch</a></li>
+            </ol>
+            <ol class="report-toc-list" data-toc-mode="dossier">
               <li><a href="#executive-summary">Executive Summary</a></li>
               <li><a href="#methodology-limits">1. Methodology &amp; Scope Limits</a></li>
               <li><a href="#secured-tiers">2. Two Tenor Tiers &amp; Independent Recourse</a></li>
@@ -179,6 +200,81 @@
       </aside>
 
       <article class="report-prose">
+        <!-- EXECUTIVE BRIEF VIEW (Narrative Edition) -->
+        <div id="report-view-brief" data-view-mode="brief">
+          <section id="brief-overview" class="report-section">
+            <h2>Who Actually Holds Year 4&ndash;6 Silicon Risk Across $74.0B of Neocloud Debt?</h2>
+            <p>
+              As public neoclouds scale into tens of billions of dollars of GPU financing, the central credit question is simple: what happens in Years 4 through 6 if today&rsquo;s frontier chips depreciate faster than the balance sheets funding them?
+            </p>
+            <p>
+              To answer that from primary filings rather than assumptions, we audited <strong>$74.0 billion</strong> of debt principal at maturity value (<strong>$71.9 billion</strong> excluding Nebius&rsquo;s $2.1 billion of unamortized convertible accretion) as of September 30, 2026 across <strong>CoreWeave, Nebius, and IREN</strong>, benchmarked against Oracle and Applied Digital. The short answer is that Year 4&ndash;6 residual hardware risk is not dumped wholesale onto a single creditor class &mdash; it is carved up by <strong>tenor and recourse independently</strong>. Switch to the <a href="#dossier" data-switch-mode="dossier">Full Institutional Dossier</a> for all facility schedules, useful-life tables, and 9 primary SEC links.
+            </p>
+          </section>
+
+          <section id="brief-tiers" class="report-section">
+            <h2>1. Secured GPU Debt Splits by Tenor &mdash; and Recourse Moves Independently</h2>
+            <p>
+              Disclosed GPU-backed loans fall into two tenor tiers, and reading both the repayment clock and the parent guarantee is essential to knowing who eats a hardware shortfall:
+            </p>
+            <ul>
+              <li>
+                <strong>Amortizing inside GAAP lives (~2.5 to 5.0 years):</strong> IREN&rsquo;s GPU Financing 2.0 and 3.0 (2.5 to 3.0 years), CoreWeave&rsquo;s DDTL 1.0 through 3.0, 5.0, and 5.5 (with DDTL 5.5 sweeping full monthly excess cash flow after December 2026 down to $1.3 billion), and Nebius&rsquo;s MUFG term loan (4.25 years) all pay down ahead of 5-to-6-year accounting server lives. Yet recourse splits right down the middle of this tier: CoreWeave&rsquo;s and IREN&rsquo;s recourse loans carry unsecured parent guarantees &mdash; giving lenders a <strong>double dip</strong> (first claim on SPV hardware plus an equal-ranking <em>pari passu</em> deficiency claim alongside parent bondholders) &mdash; whereas Nebius&rsquo;s MUFG loan is non-recourse beyond bad-acts and performance guarantees.
+              </li>
+              <li>
+                <strong>Running to GAAP life (67 to 72 months legal tenor):</strong> CoreWeave&rsquo;s DDTL 4.0 ($8.5 billion) and December&rsquo;s DDTL 4.5 ($4.35 billion), along with IREN&rsquo;s GPU Financing 1.0 ($3.65 billion across four tranches matched to its 5-year Microsoft contract), sit inside non-recourse SPVs. Once project equity is wiped out, hardware residual sits on the <strong>SPV lenders</strong> &mdash; with one major exception. Under <strong>IREN&rsquo;s pre-acceptance Remarketing Right guarantee</strong>, if Microsoft validly terminates a funded tranche before acceptance and no replacement customer steps in, IREN&rsquo;s parent must cover allocated debt net of GPU resale proceeds plus any upfront prepayment owed back to Microsoft.
+              </li>
+            </ul>
+            <p>
+              One post-quarter financing underscores how quickly seniority can shift at the parent level: Nebius&rsquo;s October 2026 <strong>$3.5 billion</strong> Citibank bridge loan (due October 16, 2027) puts senior liens over substantially all parent and US/Dutch borrower assets, effectively subordinating its unsecured convertibles.
+            </p>
+          </section>
+
+          <section id="brief-parent" class="report-section">
+            <h2>2. Parent Unsecured Debt Faces Contract Roll-Off &mdash; and Prepaid Cash Is Already Spent</h2>
+            <p>
+              Parent unsecured debt totals <strong>$43.3 billion</strong> (<strong>59%</strong> of the cohort at maturity value, or <strong>$41.1 billion / 57%</strong> ex-accretion): <strong>$10.0 billion</strong> of CoreWeave straight high-yield notes (carried at a Level 2 fair-value estimate near <strong>88 cents</strong> on the dollar) and <strong>$33.3 billion</strong> of convertibles across the three issuers. At CoreWeave, <strong>89%</strong> ($42.2 billion) of total debt carries parent recourse, and two customers supplied <strong>54%</strong> of Q3 revenue.
+            </p>
+            <p>
+              Convertibles add wrong-way credit risk: they turn into equity in strong markets and stay cash bullets in weak ones. At September 30, <strong>93%</strong> ($6.3 billion) of IREN&rsquo;s convertibles sat out of the money on capped-call strikes (and capped calls limit equity dilution on the upside without helping repay principal on the downside). More importantly, parent maturities extend well past today&rsquo;s signed contracts: <strong>74%</strong> of CoreWeave&rsquo;s ($132.3 billion) and <strong>80%</strong> of Nebius&rsquo;s ($38.7 billion) existing Remaining Performance Obligations convert within 48 months &mdash; ahead of post-2030 and post-FY31 parent debt walls (41% of CoreWeave debt, 61% of Nebius, 64% of IREN).
+            </p>
+            <p>
+              Do not mistake the cohort&rsquo;s <strong>$22.0 billion</strong> of deferred revenue for a liquidity cushion for those 2031 maturities. Customer prepayments have already been collected and largely spent on hardware CapEx. As that revenue is recognized, it creates a <em>future cash-collection drag</em> &mdash; illustrated cleanly by IREN&rsquo;s Microsoft contract, where each tranche&rsquo;s 20% upfront prepayment is credited against fees after month 24, trimming Years 3&ndash;5 cash collections while GPU Financing 1.0 is still amortizing. Meanwhile, CoreWeave reclassified <strong>$1.9 billion</strong> of deferred revenue into cancellable current liabilities in Q3, and Oracle&rsquo;s Q2 FY27 RPO cut under a November 2026 U.S. export rule proved backlog can shrink via regulation even without a customer default.
+            </p>
+          </section>
+
+          <section id="brief-life" class="report-section">
+            <h2>3. Longer GAAP Server Lives Lift Reported Margins Without Adding Cash</h2>
+            <p>
+              Neoclouds have converged on <strong>5-to-6-year</strong> server lives: CoreWeave uses <strong>6 years</strong> (matching Oracle), while Nebius and IREN use <strong>5 years</strong> (compared with 4 years for IREN&rsquo;s Bitcoin miners). Extending lives changes GAAP optics sharply without moving cash debt-service coverage.
+            </p>
+            <p>
+              Nebius&rsquo;s January 2026 shift from <strong>4 to 5 years</strong> cut Q3 depreciation by at least <strong>$43.1 million</strong> &mdash; <strong>85.5%</strong> of Q3 operating income &mdash; on its <strong>$3.1 billion</strong> legacy 2025 server cohort alone, before accounting for <strong>$3.9 billion</strong> of 2026 additions. Across the three neoclouds&rsquo; <strong>$59.9 billion</strong> of in-service GPU and server PPE (before <strong>$26.4 billion</strong> of uncommissioned assets), an illustrative reset back to a 4-year straight-line life adds <strong>$4.6 billion per year</strong> in non-cash depreciation (<strong>+$3.9 billion/year</strong> at CoreWeave, or 27% of annualized Q3 revenue).
+            </p>
+            <p>
+              Senior secured lenders ignore GAAP depreciation and police risk through amortization schedules and loan-to-cost sizing. Unsecured bondholders and equity investors absorb the accounting optical lift while carrying the long-term silicon refresh burden.
+            </p>
+          </section>
+
+          <section id="brief-next" class="report-section">
+            <h2>Four Credit Catalysts to Track Next</h2>
+            <p>
+              Keep four markers on the dashboard: separating CoreWeave&rsquo;s self-liquidating DDTL amortization from its refinancing-sensitive <strong>$7.7 billion</strong> of OEM maturities (and watching whether straight notes recover from ~88 cents); how Nebius refinances its October 16, 2027 <strong>$3.5 billion</strong> Citibank bridge; resolution of Microsoft&rsquo;s Horizon design change and tranche acceptances releasing IREN&rsquo;s Remarketing Right guarantee; and quarterly disclosures on deferred-revenue cancellations, export-rule RPO revisions, and commissioning across the <strong>$26.4 billion</strong> CIP pool.
+            </p>
+
+            <div class="report-mode-cta">
+              <p>
+                <strong>Want the full receipts?</strong> Inspect the 9-facility tenor and recourse matrix, parent maturity and RPO table, 4-year depreciation reset math, and all 9 primary SEC filings.
+              </p>
+              <button class="btn btn-primary btn-sm" type="button" data-switch-mode="dossier">
+                Open Full Institutional Dossier &rarr;
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- FULL INSTITUTIONAL DOSSIER VIEW -->
+        <div id="report-view-dossier" data-view-mode="dossier">
         <!-- EXECUTIVE SUMMARY -->
         <section id="executive-summary" class="report-section">
           <h2>Executive Summary</h2>
@@ -503,18 +599,6 @@
           </ol>
         </section>
 
-        <!-- SUBSTACK CTA -->
-        <aside class="report-subscribe-cta" aria-label="Subscribe to Buy the Rumor; Sell the News">
-          <div class="report-subscribe-copy">
-            <div class="report-subscribe-kicker">Newsletter &middot; Buy the Rumor; Sell the News</div>
-            <div class="report-subscribe-title">Get new primary-source AI credit &amp; power-market research by email</div>
-            <p>Subscribe to Dave Friedman&rsquo;s Substack for follow-up memos, filing breakdowns, and regulatory updates built from Compute &amp; Power RegWatch.</p>
-          </div>
-          <div class="report-subscribe-actions">
-            <a class="btn btn-primary btn-sm" href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Subscribe on Substack &#8599;</a>
-          </div>
-        </aside>
-
         <!-- APPENDIX -->
         <section id="appendix" class="report-section report-appendix">
           <h2>Appendix: Audited Primary Filings (9 SEC EDGAR Documents)</h2>
@@ -535,6 +619,19 @@
             <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/RESEARCH_AUDIT_CHECKLIST.md" target="_blank" rel="noopener noreferrer">docs/RESEARCH_AUDIT_CHECKLIST.md</a>
           </p>
         </section>
+        </div>
+
+        <!-- SUBSTACK CTA (Always visible in both Brief & Full Dossier views) -->
+        <aside class="report-subscribe-cta" aria-label="Subscribe to Buy the Rumor; Sell the News">
+          <div class="report-subscribe-copy">
+            <div class="report-subscribe-kicker">Newsletter &middot; Buy the Rumor; Sell the News</div>
+            <div class="report-subscribe-title">Get new primary-source AI credit &amp; power-market research by email</div>
+            <p>Subscribe to Dave Friedman&rsquo;s Substack for follow-up memos, filing breakdowns, and regulatory updates built from Compute &amp; Power RegWatch.</p>
+          </div>
+          <div class="report-subscribe-actions">
+            <a class="btn btn-primary btn-sm" href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Subscribe on Substack &#8599;</a>
+          </div>
+        </aside>
       </article>
     </div>
   </main>
@@ -566,6 +663,74 @@
         try { localStorage.setItem("cprw-theme", next); } catch (e) {}
         sync();
       });
+    })();
+
+    (function () {
+      var main = document.getElementById("report-main");
+      var btnBrief = document.getElementById("mode-btn-brief");
+      var btnDossier = document.getElementById("mode-btn-dossier");
+      var hint = document.getElementById("report-mode-hint");
+      if (!main || !btnBrief || !btnDossier) return;
+
+      var dossierHashes = {
+        dossier: true,
+        "executive-summary": true,
+        "methodology-limits": true,
+        "secured-tiers": true,
+        "parent-unsecured": true,
+        "useful-life-reset": true,
+        catalysts: true,
+        appendix: true
+      };
+
+      function setMode(mode, updateHash, scrollTop) {
+        var m = mode === "dossier" ? "dossier" : "brief";
+        main.setAttribute("data-report-mode", m);
+        btnBrief.classList.toggle("is-active", m === "brief");
+        btnBrief.setAttribute("aria-pressed", m === "brief" ? "true" : "false");
+        btnDossier.classList.toggle("is-active", m === "dossier");
+        btnDossier.setAttribute("aria-pressed", m === "dossier" ? "true" : "false");
+        if (hint) {
+          hint.textContent =
+            m === "brief"
+              ? "Showing the readable narrative brief. Switch to Full Institutional Dossier for all debt tables, useful-life math, and 9 primary SEC links."
+              : "Showing the complete quote-locked institutional dossier ($74.0B neocloud debt map, tenor/recourse matrix, 4-year reset table, and 9 primary SEC filings).";
+        }
+        if (updateHash && window.history && window.history.replaceState) {
+          var targetHash = m === "dossier" ? "#dossier" : "#brief";
+          if (window.location.hash !== targetHash) {
+            window.history.replaceState(null, "", targetHash);
+          }
+        }
+        if (scrollTop) {
+          var bar = document.querySelector(".report-mode-bar");
+          if (bar && bar.scrollIntoView) bar.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      function syncFromHash() {
+        var h = (window.location.hash || "").replace(/^#/, "");
+        if (dossierHashes[h]) {
+          setMode("dossier", false, false);
+          if (h !== "dossier") {
+            var target = document.getElementById(h);
+            if (target && target.scrollIntoView) target.scrollIntoView();
+          }
+        } else {
+          setMode("brief", false, false);
+        }
+      }
+
+      btnBrief.addEventListener("click", function () { setMode("brief", true, false); });
+      btnDossier.addEventListener("click", function () { setMode("dossier", true, false); });
+      document.querySelectorAll("[data-switch-mode]").forEach(function (el) {
+        el.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          setMode(el.getAttribute("data-switch-mode"), true, true);
+        });
+      });
+      window.addEventListener("hashchange", syncFromHash);
+      syncFromHash();
     })();
   </script>
   <!-- Cloudflare Web Analytics -->

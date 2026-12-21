@@ -64,7 +64,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="../styles.css?v=20261220a" />
+  <link rel="stylesheet" href="../styles.css?v=20261221a" />
 
   <!-- Prevent dark-mode flash and sync theme with main RegWatch app -->
   <script>
@@ -108,7 +108,7 @@
     </div>
   </header>
 
-  <main id="report-main" class="container report-shell" tabindex="-1">
+  <main id="report-main" class="container report-shell" tabindex="-1" data-report-mode="brief">
     <header class="report-hero">
       <div class="report-eyebrow-row">
         <span class="badge badge-research-num">Research Report</span>
@@ -157,12 +157,33 @@
       </div>
     </header>
 
+    <div class="report-mode-bar" role="region" aria-label="Reading depth selector">
+      <div class="report-mode-pills" role="group" aria-label="Choose Executive Brief or Full Institutional Dossier">
+        <button id="mode-btn-brief" class="report-mode-btn is-active" type="button" data-set-mode="brief" aria-pressed="true">
+          Executive Brief &middot; 4 min
+        </button>
+        <button id="mode-btn-dossier" class="report-mode-btn" type="button" data-set-mode="dossier" aria-pressed="false">
+          Full Institutional Dossier &middot; 8 min
+        </button>
+      </div>
+      <p id="report-mode-hint" class="report-mode-note">
+        Showing the readable narrative brief. Switch to <strong>Full Institutional Dossier</strong> for the venue matrix, scenario table, and 13 primary regulatory filings.
+      </p>
+    </div>
+
     <div class="report-layout">
       <aside class="report-toc" aria-label="Table of contents">
         <div class="report-toc-inner">
           <div class="report-toc-title">On This Page</div>
           <nav>
-            <ol class="report-toc-list">
+            <ol class="report-toc-list" data-toc-mode="brief">
+              <li><a href="#brief-overview">Overview</a></li>
+              <li><a href="#brief-cost">1. Cost Structure vs. Spark Spreads</a></li>
+              <li><a href="#brief-venues">2. Pending Futures &amp; Sizing Gaps</a></li>
+              <li><a href="#brief-stress">3. Curtailment &amp; Margin Liquidity</a></li>
+              <li><a href="#brief-next">What to Watch in 2027</a></li>
+            </ol>
+            <ol class="report-toc-list" data-toc-mode="dossier">
               <li><a href="#executive-summary">Executive Summary</a></li>
               <li><a href="#methodology-limits">1. Methodology &amp; Scope Limits</a></li>
               <li><a href="#cost-structure">2. Why Cost Structure Breaks the Analogy</a></li>
@@ -173,13 +194,96 @@
             </ol>
           </nav>
           <div class="report-toc-links">
-            <a class="btn btn-outline btn-sm btn-block" href="../index.html#matrix?mode=venues">Live Venue &amp; Tariff Tracker →</a>
-            <a class="btn btn-subtle btn-sm btn-block" href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">How Verification Works ↗</a>
+            <a class="btn btn-outline btn-sm btn-block" href="../index.html#matrix?mode=venues">Live Venue &amp; Tariff Tracker &rarr;</a>
+            <a class="btn btn-subtle btn-sm btn-block" href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">How Verification Works &#8599;</a>
           </div>
         </div>
       </aside>
 
       <article class="report-prose">
+        <!-- EXECUTIVE BRIEF VIEW (Narrative Edition) -->
+        <div id="report-view-brief" data-view-mode="brief">
+          <section id="brief-overview" class="report-section">
+            <h2>Why Compute Futures Are Not a Power-Market Spark Spread</h2>
+            <p>
+              When Nodal Exchange and Compute Desk announced plans to co-list GPU futures alongside Nodal&rsquo;s power contracts, the natural comparison was the classic spark spread: buy the energy input, sell the compute output, and lock in a processing margin.
+            </p>
+            <p>
+              That analogy breaks down &mdash; and not because utility contracts outlast futures strips. Natural-gas power plants also sign multi-year pipeline and transmission agreements while hedging short rolling forwards. The real break is <strong>cost structure</strong>. Fuel dominates a gas turbine&rsquo;s variable cost, whereas variable electricity is only a tiny slice of GPU rental revenue. Power limits <em>where</em> and <em>whether</em> AI capacity gets built through fixed multi-year access gates and upfront collateral, while hourly GPU economics are driven by silicon capital cost and uptime.
+            </p>
+            <p>
+              Drawing on 13 primary CFTC, exchange, benchmark, ISO, and utility filings ahead of the <strong>January 8, 2027</strong> end of NYMEX&rsquo;s CFTC review, three practical lessons emerge for anyone hedging or lending to AI clusters. Track live venue status on the <a href="../index.html#matrix?mode=venues">Derivatives &amp; Tariffs Tracker</a> or switch to the <a href="#dossier" data-switch-mode="dossier">Full Institutional Dossier</a> for every contract spec and primary filing link.
+            </p>
+          </section>
+
+          <section id="brief-cost" class="report-section">
+            <h2>1. Variable Power Is ~4% of Revenue; Utility Tariffs Are Fixed Access Gates</h2>
+            <p>
+              At 1.5 kW per GPU and an illustrative industrial energy rate of <strong>$0.06/kWh</strong>, variable electricity runs about <strong>$0.09/GPU-hour</strong> &mdash; roughly <strong>4%</strong> of Silicon Data&rsquo;s hypothetical $2.46/GPU-hour H100 benchmark. Base transmission alone is microscopic: Bonneville Power Administration&rsquo;s proposed long-term non-firm rate ($2.043/kW-month) works out to <strong>$0.0041/GPU-hour</strong>, or <strong>0.17%</strong>. Unlike a gas generator that ramps down when spot power margins turn negative, an AI operator cannot meaningfully hedge its unit margin with a financial power leg.
+            </p>
+            <p>
+              Where electricity actually bites is balance-sheet commitment. Two binding U.S. large-load tariffs show how utilities are locking in multi-year fixed obligations and posting sharply different credit gates:
+            </p>
+            <ul>
+              <li>
+                <strong>Dominion Energy Virginia (effective January 1, 2027):</strong> Requires a <strong>14-year</strong> term, <strong>85%</strong> delivery and <strong>60%</strong> generation minimum demand floors, and <strong>$1.5 million/MVA</strong> of collateral (<strong>$150 million</strong> on 100 MVA). Its waiver is disjunctive and partial: meeting <em>any one</em> of BBB-/Baa3, an eligible parental guaranty, or &gt;10x liquidity waives 70%, still leaving a mandatory <strong>30% residual</strong> (<strong>$45 million</strong> on 100 MVA).
+              </li>
+              <li>
+                <strong>AEP Ohio Schedule DCT (effective August 28, 2026):</strong> Imposes an <strong>8 to 12+ year</strong> term, a <strong>60% to 85%</strong> stepped demand floor (82.5% at 100 MW), and <strong>50%</strong> full-term collateral. Its waiver is conjunctive and full: a customer or guarantor must meet <em>both</em> A-/A3 <em>and</em> audited cash above 10x the requirement.
+              </li>
+            </ul>
+            <p>
+              As a supporting friction, those 8-to-14-year utility commitments still run <strong>2.7x to 7.0x</strong> longer than proposed 24-to-36-month GPU futures, leaving only <strong>14% to 38%</strong> of initial tariff years coverable on day one &mdash; while grids like Alberta&rsquo;s AESO are actively tightening mandatory curtailment rules (lowering its large data-center threshold from 75 MW to <strong>20 MW</strong> in December 2026).
+            </p>
+          </section>
+
+          <section id="brief-venues" class="report-section">
+            <h2>2. U.S. Linear GPU Futures Remain Pending &mdash; and Non-Interchangeable</h2>
+            <p>
+              After the CFTC&rsquo;s August 2026 Request for Comment flagged opaque bilateral pricing and cash-settlement risks, U.S. linear compute futures remain on pause. <strong>NYMEX</strong> voluntarily extended review of its Silicon Data H100 (<code>GPU1</code>) and B200 (<code>GPU2</code>) contracts until <strong>January 8, 2027</strong> &mdash; conditioned on no rival listing first. <strong>ICE Futures U.S.</strong> has held its Ornn-indexed contracts with no listing date, <strong>Nodal and Compute Desk</strong> have yet to publish contract specs or a CFTC filing number, and <strong>QCX / Polymarket US</strong> filed non-linear $1.00 binary event contracts.
+            </p>
+            <p>
+              Even once linear futures launch, the two published exchange specs do not match 1:1. NYMEX uses a fixed <strong>730 GPU-hours</strong> per monthly contract (up to 36 months), while ICE uses <strong>exact calendar hours</strong> (672 to 744 hours, up to 24 months). That creates a <strong>-8% to +2%</strong> monthly sizing gap (-58 hours in a 28-day February; +14 hours in a 31-day month), on top of local provider basis risk because Silicon Data&rsquo;s index tracks independent neoclouds rather than hyperscalers.
+            </p>
+          </section>
+
+          <section id="brief-stress" class="report-section">
+            <h2>3. For Merchant Operators, Short Futures Create Wrong-Way Risk and Huge Margin Calls</h2>
+            <p>
+              Most 100 MW hyperscale campuses run on multi-year take-or-pay leases and do not need financial price hedges. A 100% short-futures overlay applies to <strong>merchant neoclouds</strong> selling spot capacity, uncontracted colocation phases, or lenders underwriting post-lease merchant tails.
+            </p>
+            <p>
+              Using Silicon Data&rsquo;s hypothetical September 7, 2026 January-2027 H100 price (<strong>$2.46/GPU-hour</strong> &mdash; a dated anchor relative to late-2026 rental increases, though dollar shortfalls and margin calls scale strictly with the <em>size of the price move</em>), we modeled a <strong>100 MW merchant site</strong> (about <strong>67,000 GPUs</strong>, <strong>$122.0 million</strong> January target revenue) hedged 1:1 with NYMEX futures. Two risks jump out immediately:
+            </p>
+            <ul>
+              <li>
+                <strong>Wrong-way economic loss on curtailment:</strong> If a <strong>20% outage</strong> hits during a <strong>+$0.50/GPU-hour</strong> market rally, the operator loses physical hours while still paying losses on its short futures. Net revenue falls <strong>$28.9 million (-24%)</strong> below target &mdash; <strong>$4.5 million worse</strong> than the same outage at flat prices (and <strong>-$33.4 million</strong> total / <strong>-$9.0 million</strong> wrong-way loss on a +$1.00 spike).
+              </li>
+              <li>
+                <strong>Variation margin as a cash-liquidity wall:</strong> When GPU prices rally without an outage, variation margin is a <em>liquidity timing call</em>, not an economic loss, because higher physical receivables eventually offset futures losses. Still, daily cash is due before customer invoices clear. On a 12-month strip at 100 MW (~800,000 contracts), a parallel <strong>+$0.50</strong> rally demands <strong>$292 million</strong> in cumulative variation margin (<strong>$584 million</strong> on +$1.00) plus <strong>$5.5 million</strong> in annual exchange and settlement fees &mdash; nearly double Dominion&rsquo;s <strong>$150 million</strong> upfront non-exempt utility collateral (<strong>$45 million</strong> exempted). At the 25 MW threshold (~17,000 GPUs), a +$0.50 rally calls <strong>$73 million</strong> versus <strong>$37.5 million</strong> full (<strong>$11.3 million</strong> exempted) Dominion collateral.
+              </li>
+            </ul>
+          </section>
+
+          <section id="brief-next" class="report-section">
+            <h2>What to Watch Ahead of January 2027</h2>
+            <p>
+              For merchant operators and lenders, hedging 100% of nameplate capacity with linear short futures stacks daily cash margin calls on top of fixed utility collateral locks and adds true wrong-way losses during curtailment spikes. Prudent risk books will likely cap linear short ratios below firm uptime and pair them with dedicated variation-margin credit lines &mdash; or wait for listed compute options. Three catalysts sit immediately ahead: NYMEX&rsquo;s <strong>January 8, 2027</strong> CFTC deadline, whether CME eventually lists options on compute futures, and whether empirical price correlation ever materializes to justify Nodal&rsquo;s proposed power-plus-compute cross-margining.
+            </p>
+
+            <div class="report-mode-cta">
+              <p>
+                <strong>Want the full receipts?</strong> Inspect the tariff tenor table, four-venue CFTC comparison matrix, full stress-test scenario table, and all 13 audited primary filings.
+              </p>
+              <button class="btn btn-primary btn-sm" type="button" data-switch-mode="dossier">
+                Open Full Institutional Dossier &rarr;
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- FULL INSTITUTIONAL DOSSIER VIEW -->
+        <div id="report-view-dossier" data-view-mode="dossier">
         <!-- EXECUTIVE SUMMARY -->
         <section id="executive-summary" class="report-section">
           <h2>Executive Summary</h2>
@@ -463,18 +567,6 @@
           </div>
         </section>
 
-        <!-- SUBSTACK CTA -->
-        <aside class="report-subscribe-cta" aria-label="Subscribe to Buy the Rumor; Sell the News">
-          <div class="report-subscribe-copy">
-            <div class="report-subscribe-kicker">Newsletter &middot; Buy the Rumor; Sell the News</div>
-            <div class="report-subscribe-title">Get new primary-source AI credit &amp; power-market research by email</div>
-            <p>Subscribe to Dave Friedman&rsquo;s Substack for follow-up memos, filing breakdowns, and regulatory updates built from Compute &amp; Power RegWatch.</p>
-          </div>
-          <div class="report-subscribe-actions">
-            <a class="btn btn-primary btn-sm" href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Subscribe on Substack &#8599;</a>
-          </div>
-        </aside>
-
         <!-- APPENDIX -->
         <section id="appendix" class="report-section report-appendix">
           <h2>Appendix: Audited Primary Filings (13 Core Documents)</h2>
@@ -499,6 +591,19 @@
             <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/RESEARCH_AUDIT_CHECKLIST.md" target="_blank" rel="noopener noreferrer">docs/RESEARCH_AUDIT_CHECKLIST.md</a>
           </p>
         </section>
+        </div>
+
+        <!-- SUBSTACK CTA (Always visible in both Brief & Full Dossier views) -->
+        <aside class="report-subscribe-cta" aria-label="Subscribe to Buy the Rumor; Sell the News">
+          <div class="report-subscribe-copy">
+            <div class="report-subscribe-kicker">Newsletter &middot; Buy the Rumor; Sell the News</div>
+            <div class="report-subscribe-title">Get new primary-source AI credit &amp; power-market research by email</div>
+            <p>Subscribe to Dave Friedman&rsquo;s Substack for follow-up memos, filing breakdowns, and regulatory updates built from Compute &amp; Power RegWatch.</p>
+          </div>
+          <div class="report-subscribe-actions">
+            <a class="btn btn-primary btn-sm" href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Subscribe on Substack &#8599;</a>
+          </div>
+        </aside>
       </article>
     </div>
   </main>
@@ -530,6 +635,74 @@
         try { localStorage.setItem("cprw-theme", next); } catch (e) {}
         sync();
       });
+    })();
+
+    (function () {
+      var main = document.getElementById("report-main");
+      var btnBrief = document.getElementById("mode-btn-brief");
+      var btnDossier = document.getElementById("mode-btn-dossier");
+      var hint = document.getElementById("report-mode-hint");
+      if (!main || !btnBrief || !btnDossier) return;
+
+      var dossierHashes = {
+        dossier: true,
+        "executive-summary": true,
+        "methodology-limits": true,
+        "cost-structure": true,
+        "compute-leg": true,
+        "stress-test": true,
+        "open-questions": true,
+        appendix: true
+      };
+
+      function setMode(mode, updateHash, scrollTop) {
+        var m = mode === "dossier" ? "dossier" : "brief";
+        main.setAttribute("data-report-mode", m);
+        btnBrief.classList.toggle("is-active", m === "brief");
+        btnBrief.setAttribute("aria-pressed", m === "brief" ? "true" : "false");
+        btnDossier.classList.toggle("is-active", m === "dossier");
+        btnDossier.setAttribute("aria-pressed", m === "dossier" ? "true" : "false");
+        if (hint) {
+          hint.textContent =
+            m === "brief"
+              ? "Showing the readable narrative brief. Switch to Full Institutional Dossier for the venue matrix, scenario table, and 13 primary regulatory filings."
+              : "Showing the complete quote-locked institutional dossier (tariff tenor table, four-venue CFTC matrix, merchant stress scenarios, and 13 primary filings).";
+        }
+        if (updateHash && window.history && window.history.replaceState) {
+          var targetHash = m === "dossier" ? "#dossier" : "#brief";
+          if (window.location.hash !== targetHash) {
+            window.history.replaceState(null, "", targetHash);
+          }
+        }
+        if (scrollTop) {
+          var bar = document.querySelector(".report-mode-bar");
+          if (bar && bar.scrollIntoView) bar.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      function syncFromHash() {
+        var h = (window.location.hash || "").replace(/^#/, "");
+        if (dossierHashes[h]) {
+          setMode("dossier", false, false);
+          if (h !== "dossier") {
+            var target = document.getElementById(h);
+            if (target && target.scrollIntoView) target.scrollIntoView();
+          }
+        } else {
+          setMode("brief", false, false);
+        }
+      }
+
+      btnBrief.addEventListener("click", function () { setMode("brief", true, false); });
+      btnDossier.addEventListener("click", function () { setMode("dossier", true, false); });
+      document.querySelectorAll("[data-switch-mode]").forEach(function (el) {
+        el.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          setMode(el.getAttribute("data-switch-mode"), true, true);
+        });
+      });
+      window.addEventListener("hashchange", syncFromHash);
+      syncFromHash();
     })();
   </script>
   <!-- Cloudflare Web Analytics -->
