@@ -63,7 +63,7 @@
     }
   }
   </script>
-  <link rel="stylesheet" href="../styles.css?v=20261220b" />
+  <link rel="stylesheet" href="../styles.css?v=20261221a" />
 
   <!-- Prevent dark-mode flash and sync theme with main RegWatch app -->
   <script>
@@ -107,7 +107,7 @@
     </div>
   </header>
 
-  <main id="report-main" class="container report-shell" tabindex="-1">
+  <main id="report-main" class="container report-shell" tabindex="-1" data-report-mode="brief">
     <header class="report-hero">
       <div class="report-eyebrow-row">
         <span class="badge badge-research-num">Research Report</span>
@@ -155,12 +155,33 @@
       </div>
     </header>
 
+    <div class="report-mode-bar" role="region" aria-label="Reading depth selector">
+      <div class="report-mode-pills" role="group" aria-label="Choose Executive Brief or Full Institutional Dossier">
+        <button id="mode-btn-brief" class="report-mode-btn is-active" type="button" data-set-mode="brief" aria-pressed="true">
+          Executive Brief &middot; 4 min
+        </button>
+        <button id="mode-btn-dossier" class="report-mode-btn" type="button" data-set-mode="dossier" aria-pressed="false">
+          Full Institutional Dossier &middot; 9 min
+        </button>
+      </div>
+      <p id="report-mode-hint" class="report-mode-note">
+        Showing the readable narrative brief. Switch to <strong>Full Institutional Dossier</strong> for all tables, footnote audits, and 25 primary SEC links.
+      </p>
+    </div>
+
     <div class="report-layout">
       <aside class="report-toc" aria-label="Table of contents">
         <div class="report-toc-inner">
           <div class="report-toc-title">On This Page</div>
           <nav>
-            <ol class="report-toc-list">
+            <ol class="report-toc-list" data-toc-mode="brief">
+              <li><a href="#brief-overview">Overview</a></li>
+              <li><a href="#brief-pricing">1. Pricing Gap &amp; Overlap</a></li>
+              <li><a href="#brief-coreweave">2. CoreWeave Across 15 Funds</a></li>
+              <li><a href="#brief-accounting">3. Accounting Distortions</a></li>
+              <li><a href="#brief-utility">Utility Backdrop &amp; Next</a></li>
+            </ol>
+            <ol class="report-toc-list" data-toc-mode="dossier">
               <li><a href="#executive-summary">Executive Summary</a></li>
               <li><a href="#scope-methodology">1. Scope &amp; Methodology</a></li>
               <li><a href="#pricing-ladder">2. Pricing &amp; Valuation Ladder</a></li>
@@ -178,6 +199,136 @@
       </aside>
 
       <article class="report-prose">
+        <!-- EXECUTIVE BRIEF VIEW (Substack Narrative Edition) -->
+        <div id="report-view-brief" data-view-mode="brief">
+          <section id="brief-overview" class="report-section">
+            <h2>Inside the Private-Credit Tape for AI Infrastructure</h2>
+            <p>
+              Public bond deals get most of the attention in the AI infrastructure buildout, but a growing share of the capital stack sits inside Business Development Companies (BDCs) and private-credit funds. Unlike private bank syndications, SEC-reporting BDCs publish line-by-line Schedules of Investments every quarter. Those schedules give us something public markets rarely offer: individual spreads, fair-value marks, and unfunded commitments on private data-center developers like QTS, Vantage, CyrusOne, EdgeConneX, and Crusoe, right beside public neoclouds like CoreWeave.
+            </p>
+            <p>
+              To see how private lenders are actually pricing and marking this exposure, we compiled <strong>49 USD debt positions</strong> across eight AI infrastructure borrowers from <strong>24 Q3 2026 fund Form 10-Qs</strong>, plus a Wisconsin utility filing for regulatory context. Because these are sampled fund slices rather than total borrower debt, headline scale depends on joint-venture ownership and line availability: the sample totals <strong>$1.52 billion</strong> gross (<strong>$1.17 billion</strong> funded fair value plus <strong>$351 million</strong> unfunded), or <strong>$1.44 billion</strong> on a pro-rata, net-available basis after excluding <strong>$11.9 million</strong> of covenant-locked commitments at Apollo.
+            </p>
+            <p>
+              Explore all 49 positions interactively on the <a href="../index.html#exposure?mode=bdc">Private-Credit BDC Tape</a>, or switch to the <a href="#dossier" data-switch-mode="dossier">Full Institutional Dossier</a> for every table and primary SEC link. Three findings stand out from the Q3 tape.
+            </p>
+          </section>
+
+          <section id="brief-pricing" class="report-section">
+            <h2>1. The Pricing Gap Is Real &mdash; But Messier Than &ldquo;Silicon vs. Real Estate&rdquo;</h2>
+            <p>
+              At first glance, private credit appears to draw a sharp line between bricks-and-mortar powered shells and GPU-backed neoclouds. Senior first-lien and mortgage loans to QTS, Vantage, and CyrusOne cluster tightly at <strong>SOFR + 225 to 295 bps</strong>. CoreWeave&rsquo;s ring-fenced GPU special-purpose vehicles sit much wider, at <strong>SOFR + 450 to 962 bps</strong>, while private fixed-rate loans to Crusoe carry <strong>13.0% to 16.25%</strong> coupons.
+            </p>
+            <p>
+              Look closer, though, and that neat divide blurs. CoreWeave&rsquo;s eye-catching 962 bps spread on CCAC II is a July 2023 vintage, not today&rsquo;s clearing rate. More importantly, other loans inside the exact same Q3 filings sit squarely in the middle: BlackRock holds a Lambda Compute loan at <strong>SOFR + 300 bps</strong>, and Ares Core Infrastructure holds <strong>$377 million</strong> of first-lien data-center loans at <strong>SOFR + 375 to 545 bps</strong>. Elsewhere in the corpus, Blackstone holds a <strong>$425 million</strong> Firmus Supercloud commitment at <strong>SOFR + 513 bps</strong>, and three Blue Owl funds carry <strong>$393 million</strong> of Nscale UK delayed-draw commitments at <strong>SOFR + 500 bps</strong> alongside <strong>$138 million</strong> of preferred equity marked at <strong>3.19x</strong> cost.
+            </p>
+            <p>
+              Collateral type matters, but vintage, sponsor credit, amortization, and deal structure matter just as much.
+            </p>
+            <figure class="report-figure">
+              <div class="report-figure-frame">
+                <img
+                  src="assets/bdc_chart1_pricing_ladder.png"
+                  alt="Floating SOFR spreads across the eight-borrower sample and same-corpus overlap loans (Panel A) and observed gross fair value and net-available unfunded exposure by capital-structure bucket (Panel B)."
+                  width="1720"
+                  height="1630"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption>
+                <strong>Figure 1.</strong> Floating SOFR pricing ladder comparing the eight-borrower sample against same-corpus overlap loans (Panel A) and observed exposure by capital-structure bucket (Panel B).
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="brief-coreweave" class="report-section">
+            <h2>2. CoreWeave Across 15 Funds: One Subordination Cliff and Two Kinds of Dispersion</h2>
+            <p>
+              Because 15 different funds hold 26 CoreWeave debt slices across five layers of the capital structure, CoreWeave provides the deepest cross-fund valuation test in the dataset.
+            </p>
+            <p>
+              First, one filing lets us see the capital stack side by side. Great Elm Capital Corp (GECC) holds four CoreWeave debt tranches at once: it marks its Level 3 secured GPU SPVs at <strong>102.99% to 103.00%</strong> and its Level 2 DDTL V slice at <strong>100.65%</strong>, versus <strong>85.10%</strong> on its sole <strong>$2.0 million</strong> slice of CoreWeave&rsquo;s fixed <strong>9.63%</strong> 2032 unsecured bond. That <strong>15.6 to 17.9 point</strong> cliff is striking, though it rests on one small bond holding and blends structural priority with fixed-rate duration and Level 2 broker quotes versus Level 3 models.
+            </p>
+            <p>
+              Second, lenders disagree meaningfully on the exact same loan &mdash; not just in Level 3 buckets. On Level 3 CCAC IV, Carlyle&rsquo;s two funds (holding <strong>87.5%</strong> of observed par) mark the loan near <strong>99.0%</strong>, while PIMCO and GECC sit at <strong>102.8% to 103.0%</strong> &mdash; a <strong>401 bps</strong> spread. Level 3 CCAC II diverges by <strong>199 bps</strong>. Broker-quoted, non-Level-3 tranches cluster tightly on DDTL V (<strong>32 bps</strong>, matching QTS Thunder&rsquo;s <strong>31 bps</strong>), yet non-Level-3 DDTL V-V still spans <strong>143 bps</strong> across ten normalized funds (<strong>100.00%</strong> at Nuveen to <strong>101.43%</strong> at Palmer Square, Stone Point, and BlackRock).
+            </p>
+            <p>
+              Meanwhile, the older GPU SPVs are paying down fast: in the first nine months of 2026, CCAC II amortized <strong>26.7%</strong> and CCAC IV amortized <strong>44.7%</strong> across every holder.
+            </p>
+            <figure class="report-figure">
+              <div class="report-figure-frame">
+                <img
+                  src="assets/bdc_chart2_crwv_marks_dispersion.png"
+                  alt="GECC's single-filing mark cliff across four CoreWeave tranches (Panel A) and cross-fund valuation dispersion across Level 3 and non-Level-3 tranches (Panel B)."
+                  width="1720"
+                  height="1430"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption>
+                <strong>Figure 2.</strong> GECC&rsquo;s single-filing CoreWeave subordination and duration cliff (Panel A) and cross-fund mark dispersion across Level 3 and non-Level-3 tranches (Panel B).
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="brief-accounting" class="report-section">
+            <h2>3. Why Raw Screens Cry &ldquo;Distress&rdquo; on Par Loans</h2>
+            <p>
+              If you scrape BDC schedules and divide Fair Value by Reported Par without reading the footnotes, four AI infrastructure loans look impaired: three CoreWeave DDTL V-V slices print around <strong>60 cents on the dollar</strong>, and Blackstone&rsquo;s BCRED joint-venture loan to &ldquo;VDC Wisco&rdquo; prints at <strong>95.1%</strong>. None of them is distressed.
+            </p>
+            <p>Two routine accounting conventions explain the distortion:</p>
+            <ul>
+              <li>
+                <strong>Total-commitment par reporting:</strong> HPS and Nuveen disclose in footnotes that they place the <em>entire</em> commitment &mdash; funded plus unfunded &mdash; in the Par column, while Fair Value reflects only the funded draw. Subtract the unfunded lines and HPS and Nuveen normalize right back to <strong>100.8%</strong> and <strong>100.0%</strong> of funded par. Franklin BSP&rsquo;s joint venture prints <strong>60.4%</strong> for the same inferred reason, though it reports unfunded commitments only as a <strong>$2.3 million</strong> portfolio-wide cap.
+              </li>
+              <li>
+                <strong>Fee capitalization and new-issue carry:</strong> Inside Blackstone&rsquo;s 75%-owned Emerald JV, upfront commitment fees across the full <strong>$110.4 million</strong> VDC Wisco facility are capitalized into the funded cost basis, creating an implied <strong>1.20%</strong> fee gap. Acquired just seven weeks before quarter-end, marking the loan at <strong>95.1%</strong> of par simply holds it at <strong>100.0% of cost</strong> &mdash; ordinary new-issue carry, not credit trouble.
+              </li>
+            </ul>
+            <p>
+              Reading quarter-over-quarter schedules also prevents the opposite mistake on Vantage&rsquo;s <strong>9.50%</strong> subordinated HoldCo debt. Three Ares funds (ARCC, ASIF, and ACI) funded the remaining <strong>$462.7 million</strong> of their commitments during 2026, bringing their combined stake to <strong>$584.4 million</strong> at <strong>100.00%</strong> of par. That par mark is not stale inertia: all three funds carried the loan below par at year-end 2025 (<strong>91.6%</strong> to <strong>98.3%</strong>) and marked it <em>up</em> by <strong>1.7 to 8.4 points</strong> as the commitment funded.
+            </p>
+            <figure class="report-figure">
+              <div class="report-figure-frame">
+                <img
+                  src="assets/bdc_chart3_accounting_and_holdco.png"
+                  alt="Naive vs. footnote-normalized marks on HPS, Nuveen, FBCC SLF, and BCRED VDC Wisco (Panel A) and Ares Vantage 9.50% HoldCo YE25-to-Q3 par convergence (Panel B)."
+                  width="1720"
+                  height="1360"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption>
+                <strong>Figure 3.</strong> Footnote normalization of apparent 60%&ndash;95% discount prints (Panel A) and Ares&rsquo;s YE25-to-Q3 par convergence on Vantage 9.50% HoldCo (Panel B).
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="brief-utility" class="report-section">
+            <h2>The Utility Backdrop &mdash; And Where to Dig Deeper</h2>
+            <p>
+              One discipline check before connecting dots across markets: despite the &ldquo;VDC Wisco&rdquo; obligor name, no SEC filing links BCRED&rsquo;s loan or Ares&rsquo;s Vantage HoldCo debt to Vantage&rsquo;s Port Washington campus or to Wisconsin Electric Power (WEP).
+            </p>
+            <p>
+              Separately, however, WEP&rsquo;s Q3 10-Q illustrates the utility-side terms private-credit lenders now operate alongside. WEP projects up to <strong>3.2 GW</strong> of Milwaukee-to-Chicago corridor load growth through 2031, holds approved Very Large Customer tariffs with mandatory exit payments for dedicated resources, and discloses a concrete credit precedent: after a parent rating downgrade, Oracle America Cloud Services and its parent had to post additional collateral under WEP&rsquo;s contracts. Confirming whether the tenant or the landlord absorbs those utility obligations ahead of HoldCo debt is becoming standard diligence.
+            </p>
+            <p>
+              Private credit is no longer a side story in AI infrastructure &mdash; it is an active market where footnote literacy separates credit signals from reporting noise.
+            </p>
+
+            <div class="report-mode-cta">
+              <p>
+                <strong>Want the full receipts?</strong> Inspect all normalized tables, footnote reconciliations, the diligence checklist, and all 25 primary SEC Form 10-Q links.
+              </p>
+              <button class="btn btn-primary btn-sm" type="button" data-switch-mode="dossier">
+                Open Full Institutional Dossier &rarr;
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- FULL INSTITUTIONAL DOSSIER VIEW -->
+        <div id="report-view-dossier" data-view-mode="dossier">
         <!-- EXECUTIVE SUMMARY -->
         <section id="executive-summary" class="report-section">
           <h2>Executive Summary</h2>
@@ -701,18 +852,6 @@
           </ol>
         </section>
 
-        <!-- SUBSTACK CTA -->
-        <aside class="report-subscribe-cta" aria-label="Subscribe to Buy the Rumor; Sell the News">
-          <div class="report-subscribe-copy">
-            <div class="report-subscribe-kicker">Newsletter &middot; Buy the Rumor; Sell the News</div>
-            <div class="report-subscribe-title">Get new primary-source AI credit &amp; power-market research by email</div>
-            <p>Subscribe to Dave Friedman&rsquo;s Substack for follow-up memos, filing breakdowns, and regulatory updates built from Compute &amp; Power RegWatch.</p>
-          </div>
-          <div class="report-subscribe-actions">
-            <a class="btn btn-primary btn-sm" href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Subscribe on Substack &#8599;</a>
-          </div>
-        </aside>
-
         <!-- APPENDIX -->
         <section id="appendix" class="report-section report-appendix">
           <h2>Appendix: 25 Primary Q3 2026 SEC Form 10-Q Filings &amp; Source Links</h2>
@@ -768,6 +907,7 @@
             </li>
             <li>
               <strong>Quote-Locked Credit &amp; Regulatory Data:</strong>
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/data/bdc_private_credit.json" target="_blank" rel="noopener noreferrer">data/bdc_private_credit.json</a> &middot;
               <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/data/credit_deals.json" target="_blank" rel="noopener noreferrer">data/credit_deals.json</a> &middot;
               <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/data/dockets.json" target="_blank" rel="noopener noreferrer">data/dockets.json</a>
             </li>
@@ -778,6 +918,19 @@
             </li>
           </ul>
         </section>
+        </div>
+
+        <!-- SUBSTACK CTA (Always visible in both Brief & Full Dossier views) -->
+        <aside class="report-subscribe-cta" aria-label="Subscribe to Buy the Rumor; Sell the News">
+          <div class="report-subscribe-copy">
+            <div class="report-subscribe-kicker">Newsletter &middot; Buy the Rumor; Sell the News</div>
+            <div class="report-subscribe-title">Get new primary-source AI credit &amp; power-market research by email</div>
+            <p>Subscribe to Dave Friedman&rsquo;s Substack for follow-up memos, filing breakdowns, and regulatory updates built from Compute &amp; Power RegWatch.</p>
+          </div>
+          <div class="report-subscribe-actions">
+            <a class="btn btn-primary btn-sm" href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Subscribe on Substack &#8599;</a>
+          </div>
+        </aside>
       </article>
     </div>
   </main>
@@ -809,6 +962,74 @@
         try { localStorage.setItem("cprw-theme", next); } catch (e) {}
         sync();
       });
+    })();
+
+    (function () {
+      var main = document.getElementById("report-main");
+      var btnBrief = document.getElementById("mode-btn-brief");
+      var btnDossier = document.getElementById("mode-btn-dossier");
+      var hint = document.getElementById("report-mode-hint");
+      if (!main || !btnBrief || !btnDossier) return;
+
+      var dossierHashes = {
+        dossier: true,
+        "executive-summary": true,
+        "scope-methodology": true,
+        "pricing-ladder": true,
+        "coreweave-dispersion": true,
+        "accounting-conventions": true,
+        "wisconsin-diligence": true,
+        appendix: true
+      };
+
+      function setMode(mode, updateHash, scrollTop) {
+        var m = mode === "dossier" ? "dossier" : "brief";
+        main.setAttribute("data-report-mode", m);
+        btnBrief.classList.toggle("is-active", m === "brief");
+        btnBrief.setAttribute("aria-pressed", m === "brief" ? "true" : "false");
+        btnDossier.classList.toggle("is-active", m === "dossier");
+        btnDossier.setAttribute("aria-pressed", m === "dossier" ? "true" : "false");
+        if (hint) {
+          hint.textContent =
+            m === "brief"
+              ? "Showing the readable narrative brief. Switch to Full Institutional Dossier for all tables, footnote audits, and 25 primary SEC links."
+              : "Showing the complete quote-locked institutional dossier (49 positions, full tables, footnote audits, and 25 primary SEC Form 10-Q links).";
+        }
+        if (updateHash && window.history && window.history.replaceState) {
+          var targetHash = m === "dossier" ? "#dossier" : "#brief";
+          if (window.location.hash !== targetHash) {
+            window.history.replaceState(null, "", targetHash);
+          }
+        }
+        if (scrollTop) {
+          var bar = document.querySelector(".report-mode-bar");
+          if (bar && bar.scrollIntoView) bar.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      function syncFromHash() {
+        var h = (window.location.hash || "").replace(/^#/, "");
+        if (dossierHashes[h]) {
+          setMode("dossier", false, false);
+          if (h !== "dossier") {
+            var target = document.getElementById(h);
+            if (target && target.scrollIntoView) target.scrollIntoView();
+          }
+        } else {
+          setMode("brief", false, false);
+        }
+      }
+
+      btnBrief.addEventListener("click", function () { setMode("brief", true, false); });
+      btnDossier.addEventListener("click", function () { setMode("dossier", true, false); });
+      document.querySelectorAll("[data-switch-mode]").forEach(function (el) {
+        el.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          setMode(el.getAttribute("data-switch-mode"), true, true);
+        });
+      });
+      window.addEventListener("hashchange", syncFromHash);
+      syncFromHash();
     })();
   </script>
   <!-- Cloudflare Web Analytics -->

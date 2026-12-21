@@ -5902,6 +5902,91 @@ table.matrix-table.venue-table {
   color: var(--text-muted);
 }
 
+/* Two-Mode Report Toggle (Executive Brief <-> Full Institutional Dossier) */
+.report-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  margin: 0 0 1.5rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.report-mode-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 1px);
+}
+
+.report-mode-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0.42rem 0.85rem;
+  border-radius: calc(var(--radius) - 3px);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.report-mode-btn:hover {
+  color: var(--text);
+}
+
+.report-mode-btn.is-active {
+  background: var(--accent, #1e40af);
+  color: #ffffff;
+  border-color: var(--accent, #1e40af);
+}
+
+.report-mode-note {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.report-mode-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin: 1.75rem 0 0.5rem;
+  padding: 1rem 1.15rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent, #1e40af);
+  border-radius: var(--radius);
+}
+
+.report-mode-cta p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.report-mode-cta strong {
+  color: var(--text);
+}
+
+[data-report-mode="brief"] [data-view-mode="dossier"],
+[data-report-mode="brief"] [data-toc-mode="dossier"],
+[data-report-mode="dossier"] [data-view-mode="brief"],
+[data-report-mode="dossier"] [data-toc-mode="brief"] {
+  display: none;
+}
+
 @media (max-width: 1020px) {
   .report-layout {
     grid-template-columns: minmax(0, 1fr);
