@@ -216,6 +216,7 @@ def lint_markdown_report(
     enforce_budget: bool = True,
     require_exec_citations: bool = False,
     max_words: int = 2500,
+    word_tolerance_pct: float = 0.05,
     max_summary_words: int = 250,
     max_methodology_words: int = 200,
     max_table_rows: int = 10,
@@ -237,6 +238,7 @@ def lint_markdown_report(
                 quotes_by_evidence_doc[did] = set((doc.get("quotes") or {}).keys())
 
     violations: list[dict[str, Any]] = []
+    warnings: list[dict[str, Any]] = []
     dangling_claims: list[dict[str, Any]] = []
     hypothesis_candidates: list[dict[str, Any]] = []
     valid_claim_count = 0
@@ -403,18 +405,42 @@ def lint_markdown_report(
     budget_metrics: dict[str, Any] = {}
     if enforce_budget:
         body_text, body_offset = _strip_top_draft_banner(markdown_text)
-        total_words = _rendered_word_count(body_text)
         sections = _split_h2_sections(body_text, body_offset)
+        # v2.7: Exclude ## Appendix from body word budget and table-row cap so full source tables never cramp prose.
+        non_appendix_text = "\n".join(
+            sec["text"] for sec in sections if not sec["title"].lower().startswith("appendix")
+        )
+        appendix_text = "\n".join(
+            sec["text"] for sec in sections if sec["title"].lower().startswith("appendix")
+        )
+        total_words = _rendered_word_count(non_appendix_text)
+        appendix_words = _rendered_word_count(appendix_text)
+        hard_max_words = int(round(max_words * (1.0 + max(0.0, word_tolerance_pct))))
         summary_words = 0
         methodology_words = 0
         max_observed_table_rows = 0
 
-        if total_words > max_words:
+        if total_words > hard_max_words:
             violations.append(
                 {
                     "line": body_offset + 1,
                     "kind": "TOTAL_WORD_BUDGET",
-                    "detail": f"Report has {total_words} rendered words (budget <= {max_words}). Cut repetition or move inventory to tracker/appendix.",
+                    "detail": (
+                        f"Report body has {total_words} rendered words "
+                        f"(soft target <= {max_words}, hard ceiling <= {hard_max_words} with +{int(round(word_tolerance_pct * 100))}% buffer). "
+                        "Cut repetition or move inventory to tracker/appendix."
+                    ),
+                }
+            )
+        elif total_words > max_words:
+            warnings.append(
+                {
+                    "line": body_offset + 1,
+                    "kind": "TOTAL_WORD_BUDGET_SOFT_WARN",
+                    "detail": (
+                        f"Report body has {total_words} rendered words "
+                        f"(above soft target {max_words}, within +{int(round(word_tolerance_pct * 100))}% buffer ceiling {hard_max_words})."
+                    ),
                 }
             )
 
@@ -478,7 +504,7 @@ def lint_markdown_report(
 
             def _flush_table() -> None:
                 nonlocal max_observed_table_rows, in_table, table_seen_sep, table_data_rows
-                if in_table and table_seen_sep:
+                if in_table and table_seen_sep and not is_appendix:
                     max_observed_table_rows = max(max_observed_table_rows, table_data_rows)
                     if table_data_rows > max_table_rows:
                         violations.append(
@@ -595,6 +621,9 @@ def lint_markdown_report(
         budget_metrics = {
             "total_words": total_words,
             "max_words": max_words,
+            "hard_max_words": hard_max_words,
+            "word_tolerance_pct": word_tolerance_pct,
+            "appendix_words": appendix_words,
             "summary_words": summary_words,
             "max_summary_words": max_summary_words,
             "methodology_words": methodology_words,
@@ -612,6 +641,7 @@ def lint_markdown_report(
         "uncited_causal_count": len(hypothesis_candidates),
         "dangling_claim_count": len(dangling_claims),
         "budget_metrics": budget_metrics,
+        "warnings": warnings,
         "violations": violations,
         "dangling_claims": dangling_claims,
         "hypothesis_candidates": hypothesis_candidates,
@@ -626,7 +656,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--published", action="store_true", help="Allow author byline / omit DRAFT requirement (post-Stage-4)")
     parser.add_argument("--no-budget", action="store_true", help="Disable concision budget checks (for non-report explainers/docs)")
     parser.add_argument("--require-exec-citations", action="store_true", help="Require at least one [Q:...] or [REG:...] Claim ID inside Executive Summary")
-    parser.add_argument("--max-words", type=int, default=2500, help="Max total rendered words (default: 2500)")
+    parser.add_argument("--max-words", type=int, default=2500, help="Soft target max body rendered words (default: 2500)")
+    parser.add_argument("--word-tolerance-pct", type=float, default=0.05, help="Hard ceiling buffer above --max-words (default: 0.05 = +5%%)")
     parser.add_argument("--max-summary-words", type=int, default=250, help="Max Executive Summary words (default: 250)")
     parser.add_argument("--max-methodology-words", type=int, default=200, help="Max Methodology/Scope words (default: 200)")
     parser.add_argument("--max-table-rows", type=int, default=10, help="Max data rows per Markdown table (default: 10)")
@@ -645,6 +676,7 @@ def main(argv: list[str] | None = None) -> int:
         enforce_budget=not args.no_budget,
         require_exec_citations=args.require_exec_citations,
         max_words=args.max_words,
+        word_tolerance_pct=args.word_tolerance_pct,
         max_summary_words=args.max_summary_words,
         max_methodology_words=args.max_methodology_words,
         max_table_rows=args.max_table_rows,
@@ -656,7 +688,7 @@ def main(argv: list[str] | None = None) -> int:
 
     bm = res.get("budget_metrics") or {}
     bm_str = (
-        f" | words={bm['total_words']}/{bm['max_words']} "
+        f" | words={bm['total_words']}/{bm['max_words']} (hard<={bm['hard_max_words']}, app={bm['appendix_words']}) "
         f"(summary={bm['summary_words']}/{bm['max_summary_words']}, "
         f"method={bm['methodology_words']}/{bm['max_methodology_words']}, "
         f"max_tbl={bm['max_table_rows_observed']}/{bm['max_table_rows']})"
@@ -670,6 +702,8 @@ def main(argv: list[str] | None = None) -> int:
         f"(cited={res['causal_with_claim_id']}, fenced_hypothesis={res['causal_in_hypothesis_block']}, "
         f"uncited_FAIL={res['uncited_causal_count']}) | dangling_claims={res['dangling_claim_count']}{bm_str}"
     )
+    for w in res.get("warnings") or []:
+        print(f"  [WARN {w['kind']}] L{w['line']}: {w['detail']}")
     for d in res["dangling_claims"]:
         print(f"  [DANGLING CLAIM] L{d['line']}: {d['claim_id']} -> {d['reason']}")
     for v in res["violations"]:

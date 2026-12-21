@@ -206,6 +206,47 @@
           "note": "Q3 run-rate at 10%–20% delay · 1.15x floor"
         }
       ]
+    },
+    {
+      "id": "report-06-private-credit-ai-infra-2026",
+      "number": "Report 06",
+      "visibility": "public",
+      "status": "published",
+      "statusLabel": "By Dave Friedman",
+      "publishedDate": "2026-12-21",
+      "datasetAsOf": "2026-09-30",
+      "category": "Private Credit & AI Infrastructure",
+      "regions": ["US"],
+      "readingTime": "9 min read",
+      "title": "Private-Credit AI Infrastructure Debt",
+      "subtitle": "Pricing, Subordination, and Valuation Marks Across 25 Q3 2026 SEC Form 10-Q Filings.",
+      "summary": "Compiles 49 USD private-credit debt positions across eight AI data-center and neocloud borrowers (QTS, Vantage, CyrusOne, EdgeConneX, Applied Digital, Hut 8, CoreWeave, Crusoe) from 24 BDC/credit fund 10-Qs plus WEP—tracking $1.17B gross FV ($1.44B pro-rata net with unfunded), same-corpus spread overlap, GECC's 15.6–17.9 pt CoreWeave cliff, Level 3 vs. non-Level-3 dispersion, and accounting normalization.",
+      "reportPath": "reports/private-credit-ai-infra.html",
+      "methodologyUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md",
+      "liveAppHref": "#exposure?mode=credit",
+      "liveAppLabel": "Open Live Credit Tape",
+      "keyMetrics": [
+        {
+          "label": "Observed USD Debt Sample",
+          "value": "$1.17B / $1.44B",
+          "note": "$1,155.7M pro-rata FV + $286.9M net-avail. unf."
+        },
+        {
+          "label": "GECC Intra-Issuer Gap",
+          "value": "15.6–17.9 pts",
+          "note": "CoreWeave SPVs 100.7–103.0% vs. 85.1% unsec."
+        },
+        {
+          "label": "Cross-Fund Dispersion",
+          "value": "401 / 143 bps",
+          "note": "Level 3 CCAC IV vs. non-Level-3 DDTL V-V"
+        },
+        {
+          "label": "Ares Vantage HoldCo Draw",
+          "value": "$462.7M → Par",
+          "note": "Funded to $584.4M in 9M · +1.72–8.40 pts"
+        }
+      ]
     }
   ],
   "memos": [

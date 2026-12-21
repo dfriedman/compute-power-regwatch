@@ -31,11 +31,12 @@ NOT_APPLICABLE_TOKENS = {"not_applicable", "n/a"}
 def _collect_valid_quote_refs(
     deals_doc: dict[str, Any] | None = None,
     evidence_doc: dict[str, Any] | None = None,
-) -> tuple[set[str], set[str], dict[str, str]]:
-    """Return (valid_quote_refs, expected_entity_ids, quote_texts_by_ref) from credit_deals.json and/or topic evidence JSON."""
+) -> tuple[set[str], set[str], dict[str, str], dict[str, dict[str, Any]]]:
+    """Return (valid_quote_refs, expected_entity_ids, quote_texts_by_ref, doc_meta_by_id) from credit_deals.json and/or topic evidence JSON."""
     valid_refs: set[str] = set()
     expected_entities: set[str] = set()
     quote_texts: dict[str, str] = {}
+    doc_meta: dict[str, dict[str, Any]] = {}
 
     if isinstance(deals_doc, dict):
         for deal in deals_doc.get("deals") or []:
@@ -44,14 +45,20 @@ def _collect_valid_quote_refs(
             if ticker:
                 expected_entities.add(ticker)
             if did:
+                all_q: list[str] = []
                 for qk, qv in (deal.get("source_quotes") or {}).items():
                     ref = f"{did}:{qk}"
+                    qstr = str(qv or "")
                     valid_refs.add(ref)
-                    quote_texts[ref] = str(qv or "")
+                    quote_texts[ref] = qstr
+                    all_q.append(qstr)
                 if deal.get("use_of_proceeds_quote"):
                     ref = f"{did}:use_of_proceeds_quote"
+                    qstr = str(deal.get("use_of_proceeds_quote") or "")
                     valid_refs.add(ref)
-                    quote_texts[ref] = str(deal.get("use_of_proceeds_quote") or "")
+                    quote_texts[ref] = qstr
+                    all_q.append(qstr)
+                doc_meta[did] = {"ticker": ticker, "combined_text": " ".join(all_q).lower()}
 
     if isinstance(evidence_doc, dict):
         for doc in evidence_doc.get("documents") or []:
@@ -60,12 +67,48 @@ def _collect_valid_quote_refs(
             if ticker:
                 expected_entities.add(ticker)
             if doc_id:
+                all_q = []
                 for qk, qv in (doc.get("quotes") or {}).items():
                     ref = f"{doc_id}:{qk}"
+                    qstr = str(qv or "")
                     valid_refs.add(ref)
-                    quote_texts[ref] = str(qv or "")
+                    quote_texts[ref] = qstr
+                    all_q.append(qstr)
+                doc_meta[doc_id] = {"ticker": ticker, "combined_text": " ".join(all_q).lower()}
 
-    return valid_refs, expected_entities, quote_texts
+    return valid_refs, expected_entities, quote_texts, doc_meta
+
+
+def _doc_grounded_for_entity(
+    doc_id: str,
+    entity_id: str,
+    doc_meta: dict[str, dict[str, Any]],
+    *,
+    source_doc_ids: set[str] | None = None,
+    entity_aliases: list[str] | None = None,
+) -> tuple[bool, str]:
+    """Verify a cited doc_id actually belongs to or mentions the entity (prevents copy-paste footnote attribution)."""
+    if source_doc_ids is not None:
+        if doc_id not in source_doc_ids:
+            return False, f"doc_id '{doc_id}' is not in declared source_doc_ids {sorted(source_doc_ids)}"
+        return True, ""
+    meta = doc_meta.get(doc_id)
+    if not meta:
+        return True, ""
+    tokens = [entity_id] + [a for a in (entity_aliases or []) if a]
+    ticker_l = str(meta.get("ticker") or "").strip().lower()
+    doc_l = doc_id.lower()
+    combined = meta.get("combined_text") or ""
+    for tok in tokens:
+        tl = tok.strip().lower()
+        if not tl:
+            continue
+        if tl == ticker_l or tl in doc_l or tl in combined:
+            return True, ""
+    return False, (
+        f"doc_id '{doc_id}' (ticker='{meta.get('ticker') or 'n/a'}') never mentions entity '{entity_id}' "
+        "in its audited quotes or identifier (possible cross-entity copy-paste)."
+    )
 
 
 def _is_not_applicable(val: Any) -> bool:
@@ -118,7 +161,7 @@ def check_parity_matrix(
             "scope_disclosures_required": [],
         }
 
-    valid_refs, expected_entities, quote_texts = _collect_valid_quote_refs(deals_doc=deals_doc, evidence_doc=evidence_doc)
+    valid_refs, expected_entities, quote_texts, doc_meta = _collect_valid_quote_refs(deals_doc=deals_doc, evidence_doc=evidence_doc)
     enforce_quote_refs = bool(valid_refs)
 
     seen_ids: set[str] = set()
@@ -142,6 +185,11 @@ def check_parity_matrix(
         if not isinstance(attrs, dict):
             violations.append({"kind": "MISSING_ATTRIBUTES_MAP", "entity_id": eid, "message": f"Entity '{eid}' missing attributes dict."})
             attrs = {}
+        raw_sdocs = ent.get("source_doc_ids")
+        ent_source_docs: set[str] | None = (
+            {str(d).strip() for d in raw_sdocs if str(d).strip()} if isinstance(raw_sdocs, list) and raw_sdocs else None
+        )
+        ent_aliases = [str(a).strip() for a in (ent.get("entity_aliases") or []) if str(a).strip()]
 
         # 1. Attribute parity & quote-lock
         for attr in compared_attrs:
@@ -188,22 +236,41 @@ def check_parity_matrix(
                             "message": f"Entity '{eid}' attribute '{attr}' references unknown quote_ref '{qref}'.",
                         }
                     )
-                elif subj_tokens and qref in quote_texts:
-                    q_low = quote_texts[qref].lower()
-                    if not any(tok.lower() in q_low for tok in subj_tokens):
+                else:
+                    q_doc_id = qref.split(":", 1)[0]
+                    doc_ok, doc_reason = _doc_grounded_for_entity(
+                        q_doc_id,
+                        eid,
+                        doc_meta,
+                        source_doc_ids=ent_source_docs,
+                        entity_aliases=ent_aliases,
+                    )
+                    if not doc_ok:
                         violations.append(
                             {
-                                "kind": "QUOTE_SUBJECT_MISMATCH",
+                                "kind": "ENTITY_DOC_MISMATCH",
                                 "entity_id": eid,
                                 "attribute": attr,
                                 "quote_ref": qref,
-                                "subject_tokens": subj_tokens,
-                                "message": (
-                                    f"Entity '{eid}' attribute '{attr}' cites '{qref}', whose quote text contains none "
-                                    f"of the required subject_tokens {subj_tokens} (possible misattributed quote)."
-                                ),
+                                "message": f"Entity '{eid}' attribute '{attr}' cites '{qref}', but {doc_reason}",
                             }
                         )
+                    elif subj_tokens and qref in quote_texts:
+                        q_low = quote_texts[qref].lower()
+                        if not any(tok.lower() in q_low for tok in subj_tokens):
+                            violations.append(
+                                {
+                                    "kind": "QUOTE_SUBJECT_MISMATCH",
+                                    "entity_id": eid,
+                                    "attribute": attr,
+                                    "quote_ref": qref,
+                                    "subject_tokens": subj_tokens,
+                                    "message": (
+                                        f"Entity '{eid}' attribute '{attr}' cites '{qref}', whose quote text contains none "
+                                        f"of the required subject_tokens {subj_tokens} (possible misattributed quote)."
+                                    ),
+                                }
+                            )
                 if attr in directional_attrs and not beneficiary:
                     violations.append(
                         {
@@ -522,7 +589,7 @@ def check_parity_matrix(
                     )
 
     return {
-        "schema_version": "2.6",
+        "schema_version": "2.7",
         "topic": matrix_doc.get("topic") or "",
         "passed": len(violations) == 0,
         "entity_count": len(seen_ids),

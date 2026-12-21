@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Private-Credit AI Infrastructure Debt | Compute &amp; Power RegWatch</title>
+  <meta
+    name="description"
+    content="Pricing, subordination, valuation dispersion, and accounting normalization across 49 USD private-credit debt positions in 25 Q3 2026 SEC Form 10-Q filings."
+  />
+  <meta name="author" content="Dave Friedman" />
+  <meta name="theme-color" content="#18181b" />
+  <link rel="canonical" href="https://dfriedman.github.io/compute-power-regwatch/reports/private-credit-ai-infra.html" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f172a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='system-ui,sans-serif' font-weight='800' font-size='28'%3ERW%3C/text%3E%3C/svg%3E"
+  />
+
+  <!-- Open Graph & Twitter -->
+  <meta property="og:site_name" content="Compute &amp; Power RegWatch" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Private-Credit AI Infrastructure Debt" />
+  <meta
+    property="og:description"
+    content="Pricing, subordination, valuation dispersion, and accounting normalization across 49 USD positions in 25 Q3 2026 SEC Form 10-Q filings."
+  />
+  <meta property="og:url" content="https://dfriedman.github.io/compute-power-regwatch/reports/private-credit-ai-infra.html" />
+  <meta property="og:image" content="https://dfriedman.github.io/compute-power-regwatch/assets/og-report-06.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Private-Credit AI Infrastructure Debt — Report 06 on Compute &amp; Power RegWatch" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Private-Credit AI Infrastructure Debt" />
+  <meta
+    name="twitter:description"
+    content="Pricing, subordination, valuation dispersion, and accounting normalization across 49 USD positions in 25 Q3 2026 SEC Form 10-Q filings."
+  />
+  <meta name="twitter:image" content="https://dfriedman.github.io/compute-power-regwatch/assets/og-report-06.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Private-Credit AI Infrastructure Debt: Pricing, Subordination, and Valuation Marks Across 25 Q3 2026 SEC Form 10-Q Filings",
+    "description": "Compiles 49 USD private-credit debt positions across eight AI data-center and neocloud borrowers from 24 BDC and credit fund Form 10-Qs plus WEP as of September 30, 2026.",
+    "image": "https://dfriedman.github.io/compute-power-regwatch/assets/og-report-06.png",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Person",
+      "name": "Dave Friedman",
+      "url": "https://davefriedman.substack.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Compute & Power RegWatch",
+      "url": "https://dfriedman.github.io/compute-power-regwatch/"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://dfriedman.github.io/compute-power-regwatch/reports/private-credit-ai-infra.html"
+    }
+  }
+  </script>
+  <link rel="stylesheet" href="../styles.css?v=20261220b" />
+
+  <!-- Prevent dark-mode flash and sync theme with main RegWatch app -->
+  <script>
+    (function () {
+      document.documentElement.classList.remove("no-js");
+      try {
+        var saved = localStorage.getItem("cprw-theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+</head>
+<body class="report-page-body">
+  <a class="skip-link" href="#report-main">Skip to report</a>
+
+  <header class="site-header report-site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">RW</div>
+        <div>
+          <p class="report-brand-kicker">
+            <a href="../index.html">Compute &amp; Power RegWatch</a>
+            <span aria-hidden="true"> / </span>
+            <a href="../index.html#research">Research</a>
+          </p>
+          <p class="brand-byline">
+            <a href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Buy the Rumor; Sell the News</a>
+            &middot; Automated Regulatory &amp; Credit Intelligence
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <a class="btn btn-subtle btn-sm" href="../index.html#research">&larr; All Research</a>
+        <a class="btn btn-outline btn-sm desktop-only" href="../index.html#exposure?mode=credit">Live Credit Tape</a>
+        <button id="report-theme-toggle" class="btn btn-outline btn-sm" type="button" aria-pressed="false">&#9790; Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="report-main" class="container report-shell" tabindex="-1">
+    <header class="report-hero">
+      <div class="report-eyebrow-row">
+        <span class="badge badge-research-num">Research Report</span>
+        <span class="badge badge-research-cat">Private Credit &amp; AI Infrastructure</span>
+        <span class="date-stamp">Dataset As-Of: September 30, 2026</span>
+      </div>
+
+      <h1 class="report-h1">Private-Credit AI Infrastructure Debt</h1>
+      <p class="report-deck">
+        Pricing, Subordination, and Valuation Marks Across 25 Q3 2026 SEC Form 10-Q Filings
+      </p>
+
+      <div class="report-meta-bar">
+        <span><strong>By:</strong> <a href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Dave Friedman</a></span>
+        <span class="report-meta-sep" aria-hidden="true">&middot;</span>
+        <span><strong>Published:</strong> December 21, 2026</span>
+        <span class="report-meta-sep" aria-hidden="true">&middot;</span>
+        <span>
+          <strong>Primary Data Source:</strong>
+          25 Primary Q3 2026 SEC Form 10-Q Filings (processed via <a href="../index.html">Compute &amp; Power RegWatch</a>)
+        </span>
+      </div>
+
+      <div class="report-kpi-strip" aria-label="Headline dataset figures">
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">Observed USD Debt Sample</div>
+          <div class="report-kpi-val">$1.17B / $1.44B</div>
+          <div class="report-kpi-sub">$1,155.7M pro-rata FV + $286.9M net-avail. unf. &middot; 49 slices</div>
+        </div>
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">GECC Intra-Issuer Gap</div>
+          <div class="report-kpi-val">15.6&ndash;17.9 pts</div>
+          <div class="report-kpi-sub">CoreWeave SPVs 100.7&ndash;103.0% vs. 85.1% unsec. (n = 1)</div>
+        </div>
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">Cross-Fund Dispersion</div>
+          <div class="report-kpi-val">401 / 143 bps</div>
+          <div class="report-kpi-sub">Level 3 CCAC IV vs. non-Level-3 DDTL V-V (31&ndash;32 bps tight)</div>
+        </div>
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">Ares Vantage HoldCo Draw</div>
+          <div class="report-kpi-val">$462.7M &rarr; Par</div>
+          <div class="report-kpi-sub">Funded to $584.4M in 9M &middot; +1.72 to +8.40 pts from YE25</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="report-layout">
+      <aside class="report-toc" aria-label="Table of contents">
+        <div class="report-toc-inner">
+          <div class="report-toc-title">On This Page</div>
+          <nav>
+            <ol class="report-toc-list">
+              <li><a href="#executive-summary">Executive Summary</a></li>
+              <li><a href="#scope-methodology">1. Scope &amp; Methodology</a></li>
+              <li><a href="#pricing-ladder">2. Pricing &amp; Valuation Ladder</a></li>
+              <li><a href="#coreweave-dispersion">3. CoreWeave Across 15 Funds</a></li>
+              <li><a href="#accounting-conventions">4. Accounting Normalization</a></li>
+              <li><a href="#wisconsin-diligence">5. Utility Context &amp; Diligence</a></li>
+              <li><a href="#appendix">Appendix: 25 Primary Filings</a></li>
+            </ol>
+          </nav>
+          <div class="report-toc-links">
+            <a class="btn btn-outline btn-sm btn-block" href="../index.html#exposure?mode=credit">Open Live Credit Tape &rarr;</a>
+            <a class="btn btn-subtle btn-sm btn-block" href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">How Verification Works &#8599;</a>
+          </div>
+        </div>
+      </aside>
+
+      <article class="report-prose">
+        <!-- EXECUTIVE SUMMARY -->
+        <section id="executive-summary" class="report-section">
+          <h2>Executive Summary</h2>
+          <p>
+            Across 25 Q3 2026 Form 10-Qs (24 BDCs/funds plus Wisconsin Electric Power), this study tracks 49 USD positions across eight AI data-center and neocloud borrowers: QTS, Vantage, CyrusOne, EdgeConneX, Applied Digital, Hut 8, CoreWeave, and Crusoe. CoreWeave&rsquo;s GPU vehicles priced at SOFR + 450&ndash;962 bps (962 bps is a 2023 vintage), versus SOFR + 225&ndash;295 bps on QTS, Vantage, and CyrusOne senior debt. Yet same-corpus loans overlap that gap&mdash;including Lambda (S+300) and <strong>$377.2M</strong> of Ares Core Infrastructure first-lien data centers (S+375&ndash;545)&mdash;while CoreWeave&rsquo;s 15-fund footprint provides the deepest valuation lens.
+          </p>
+          <p>Three findings anchor Q3:</p>
+          <ol>
+            <li>
+              <strong>Priority, duration, and mark levels diverge:</strong> <a href="https://www.sec.gov/Archives/edgar/data/1675033/000119312526443697/gecc-20260930.htm" target="_blank" rel="noopener noreferrer">GECC</a> marks CoreWeave&rsquo;s Level 3 GPU SPVs at <strong>102.99%&ndash;103.00%</strong> and Level 2 Delayed-Draw Term Loan (DDTL) V at <strong>100.65%</strong> vs. <strong>85.10%</strong> on its sole <strong>$2.0M</strong> 9.63% 2032 unsecured bond&mdash;a <strong>15.55&ndash;17.90 point</strong> gap.
+            </li>
+            <li>
+              <strong>Dispersion spans both levels, and two conventions distort marks:</strong> CoreWeave diverges <strong>401 bps</strong> on Level 3 CCAC IV and <strong>199 bps</strong> on CCAC II vs. <strong>31&ndash;32 bps</strong> on QTS Thunder and DDTL V, yet spans <strong>143 bps</strong> on non-Level-3 DDTL V-V; raw FV/Par screens misread FBCC&rsquo;s JV (<strong>60.4%</strong>) and BCRED&rsquo;s VDC Wisco (<strong>95.11%</strong> vs. <strong>100.00%</strong> of cost).
+            </li>
+            <li>
+              <strong>HoldCo funding and separate Wisconsin tariff context:</strong> Three Ares funds funded <strong>$462.7M</strong> of Vantage 9.50% subordinated commitments to <strong>$584.4M</strong> (up <strong>1.72&ndash;8.40 points</strong> from YE25 to par); separately, <a href="https://www.sec.gov/Archives/edgar/data/107815/000010781526000023/wep-20260930.htm" target="_blank" rel="noopener noreferrer">WEP&rsquo;s</a> contracts required extra collateral after an Oracle America Cloud Services parent downgrade (no filing links Vantage or VDC Wisco to WEP).
+            </li>
+          </ol>
+        </section>
+
+        <!-- SECTION 1 -->
+        <section id="scope-methodology" class="report-section">
+          <h2>1. Scope, Sample Boundaries &amp; Methodology</h2>
+          <p>
+            This study compiles 49 USD debt positions across eight named borrowers (CoreWeave, QTS, Vantage, CyrusOne, EdgeConneX, Crusoe, Applied Digital, Hut 8) from 24 Business Development Companies (BDCs) and credit/infrastructure funds plus WEP as of September 30, 2026: <strong>$1,173.5M</strong> gross FV ($1,100.6M direct, $72.9M across two unconsolidated JVs) and <strong>$351.1M</strong> gross unfunded, totaling <strong>$1.52B</strong>&mdash;or <strong>$1,155.7M</strong> pro-rata FV ($55.1M pro-rata JVs) and <strong>$286.9M</strong> net-available unfunded, totaling <strong>$1.44B</strong>, at 75% BCRED Emerald / 80% FBCC SLF ownership excluding $11.9M of unavailable Apollo commitments.
+          </p>
+          <p>
+            <strong>Limits:</strong> Totals are <strong>sampled fund slices, not total borrower debt</strong>, and marks are quarterly Accounting Standards Codification 820 (ASC 820) estimates; spreads omit Original Issue Discount (OID), fees, LTV, amortization, call protection, and tenant credit. Excluded same-corpus loans&mdash;Lambda (S+300), four ACI first-lien data centers ($377.2M, S+375&ndash;545), Blackstone&rsquo;s $424.9M Firmus Supercloud (S+513), and Blue Owl&rsquo;s $393.3M Nscale UK DDTL (S+500)&mdash;show broad pricing overlap. EURIBOR-referenced Vantage Europe at <a href="https://www.sec.gov/Archives/edgar/data/1918712/000162828026071717/asif-20260930.htm" target="_blank" rel="noopener noreferrer">ASIF</a> ($2.70M FV, two Level 3 tranches at Euribor + 675&ndash;685 bps; $1.30M unfunded) and equity stakes are segregated. All quotes, accounting reconciliations, and cross-fund aggregates were audited under the <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">RegWatch Verification Harness</a>.
+          </p>
+        </section>
+
+        <!-- SECTION 2 -->
+        <section id="pricing-ladder" class="report-section">
+          <h2>2. Pricing &amp; Valuation Across the Eight-Borrower Sample</h2>
+          <p>
+            Grouping the 49 USD positions by rate structure (floating over Secured Overnight Financing Rate, SOFR, or fixed) and seniority separates six buckets across the eight borrowers.
+          </p>
+
+          <figure class="report-figure">
+            <div class="report-figure-frame">
+              <img
+                src="assets/bdc_chart1_pricing_ladder.png"
+                alt="Two-panel chart showing floating SOFR spreads across the eight-borrower sample and same-corpus overlap loans including Lambda at S+300 and ACI's four first-lien data centers at S+375-545 (Panel A), alongside observed gross fair value and net-available unfunded exposure by capital-structure bucket totaling $1,173.5M gross FV ($1.44B pro-rata net with unfunded) (Panel B)."
+                width="1720"
+                height="1630"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <strong>Figure 1.</strong> Floating SOFR pricing ladder comparing the eight-borrower sample against same-corpus overlap loans (Panel A) and observed exposure by capital-structure bucket (Panel B).
+            </figcaption>
+          </figure>
+
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Rate / Structure Bucket</th>
+                  <th class="num">Pos.</th>
+                  <th class="num">Gross FV ($M)</th>
+                  <th class="num">Net-Avail. Unf. ($M)</th>
+                  <th>Floating Spread</th>
+                  <th>Fixed Coupon</th>
+                  <th>Normalized FV / Par</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Senior Powered-Shell 1st-Lien / Mortgage</td>
+                  <td class="num">11</td>
+                  <td class="num">208.5</td>
+                  <td class="num">286.4*</td>
+                  <td>SOFR + 225&ndash;295 bps**</td>
+                  <td>None</td>
+                  <td>95.11%&ndash;100.00%</td>
+                </tr>
+                <tr>
+                  <td>Senior Subordinated DC Loans</td>
+                  <td class="num">5</td>
+                  <td class="num">762.9</td>
+                  <td class="num">0.0</td>
+                  <td>SOFR + 600 bps</td>
+                  <td>9.50%</td>
+                  <td>97.89%&ndash;100.00%</td>
+                </tr>
+                <tr>
+                  <td>Ring-Fenced 1st-Lien GPU SPVs</td>
+                  <td class="num">25</td>
+                  <td class="num">169.3</td>
+                  <td class="num">52.9</td>
+                  <td>SOFR + 450&ndash;962 bps</td>
+                  <td>None</td>
+                  <td>98.99%&ndash;103.00%</td>
+                </tr>
+                <tr>
+                  <td>Private Neocloud Fixed 1st-Lien</td>
+                  <td class="num">4</td>
+                  <td class="num">10.1</td>
+                  <td class="num">0.0</td>
+                  <td>None</td>
+                  <td>13.00%&ndash;16.25%</td>
+                  <td>98.51%&ndash;103.02%</td>
+                </tr>
+                <tr>
+                  <td>Secured Fixed-Rate DC / Developer Debt</td>
+                  <td class="num">3</td>
+                  <td class="num">21.0</td>
+                  <td class="num">0.0</td>
+                  <td>None</td>
+                  <td>5.70%&ndash;7.00%</td>
+                  <td>87.91%&ndash;93.80%</td>
+                </tr>
+                <tr>
+                  <td>Unsecured Parent Bond (CoreWeave)</td>
+                  <td class="num">1</td>
+                  <td class="num">1.7</td>
+                  <td class="num">0.0</td>
+                  <td>None</td>
+                  <td>9.63%</td>
+                  <td>85.10%</td>
+                </tr>
+                <tr class="report-total-row">
+                  <td><strong>Sample Total (Gross / Pro-Rata Net)</strong></td>
+                  <td class="num"><strong>49</strong></td>
+                  <td class="num"><strong>1,173.5 / 1,155.7</strong></td>
+                  <td class="num"><strong>339.2 / 286.9*</strong></td>
+                  <td><strong>SOFR + 225&ndash;962 bps</strong></td>
+                  <td><strong>5.70%&ndash;16.25%</strong></td>
+                  <td><strong>Excludes EUR &amp; equity</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="report-table-note">
+            <em>*Gross unfunded is $298.2M (Tier 1) and $351.1M (total) before netting unavailable Apollo QTS Ram commitments; pro-rata net-available unfunded is $286.9M ($1.44B combined vs. $1.52B gross). **Nine core senior tranches are SOFR + 225&ndash;295 bps; bucket also includes FBCC SLF&rsquo;s CyrusOne Holdco 1st-lien (S+400) and BlackRock&rsquo;s QTS Thunder 1st-lien (S+500), both with cross-tranche priority undisclosed. VDC Wisco&rsquo;s 95.11% sits at 100.00% of cost (Section 4); GPU SPV range excludes FBCC SLF JV.</em>
+          </p>
+
+          <p>
+            <strong>Senior Powered-Shell First-Lien &amp; Mortgage Debt (SOFR + 225&ndash;295 bps core):</strong> On <strong>QTS</strong>, <a href="https://www.sec.gov/Archives/edgar/data/1837532/000119312526449955/ck0001837532-20260930.htm" target="_blank" rel="noopener noreferrer">Apollo Debt Solutions</a> holds Level 3 (fn 4) QTS Project Ram ($36.8M funded, S+225, May 2028, 99.21%); all $11.9M of Q3 unfunded (and $33.8M at YE25) is <strong>unavailable</strong> under borrowing-base/covenant limits ($0 net available), while funded par rose $5.6M against a $21.9M unfunded drop (undisclosed commitment reduction). Five funds (<a href="https://www.sec.gov/Archives/edgar/data/2031750/000162828026071617/aci-20260930.htm" target="_blank" rel="noopener noreferrer">ACI</a>, <a href="https://www.sec.gov/Archives/edgar/data/2050809/000119312526455830/ck0002050809-20260930.htm" target="_blank" rel="noopener noreferrer">Macquarie</a>, <a href="https://www.sec.gov/Archives/edgar/data/1920145/000119312526450086/ck0001920145-20260930.htm" target="_blank" rel="noopener noreferrer">Goldman Sachs PC</a>, <a href="https://www.sec.gov/Archives/edgar/data/1859919/000185991926000099/bdc-20260930.htm" target="_blank" rel="noopener noreferrer">Barings</a>, <a href="https://www.sec.gov/Archives/edgar/data/1911066/000191106626000118/ncpif-20260930.htm" target="_blank" rel="noopener noreferrer">Nuveen</a>) hold $46.5M par ($45.9M FV) of QTS Thunder due July 2033 at S+225 (6.00%&ndash;6.03%, marked 98.69%&ndash;99.00%, 31 bps dispersion), while <a href="https://www.sec.gov/Archives/edgar/data/1902649/000119312526451070/ck0001902649-20260930.htm" target="_blank" rel="noopener noreferrer">BlackRock</a> holds a $1.3M First Lien Term Loan at QTS Thunder at S+500 (8.75%, 99.00%; priority undisclosed).
+          </p>
+          <p>
+            On <strong>Vantage</strong>, <a href="https://www.sec.gov/Archives/edgar/data/1803498/000180349826000063/bcred-20260930.htm" target="_blank" rel="noopener noreferrer">BCRED&rsquo;s</a> 75%-owned Emerald JV holds $65.5M funded / $209.5M unfunded across Level 3 Vantage Data Centers, LLC (S+250, 6.37%, April 2030, 99.87%) and VDC Wisco Realty Investments 1, LLC (S+250, 6.38%, July 2030).
+          </p>
+          <p>
+            On <strong>CyrusOne</strong>, BCRED holds the Revolving Warehouse on balance sheet ($57.1M funded / $76.9M unfunded, S+295, 6.85%, 100.00%)&mdash;an amend-and-extend that halved total commitment from $268.0M at YE25 ($161.4M funded + $106.6M unfunded) to $134.0M while extending maturity from July 2027 to September 2031. <a href="https://www.sec.gov/Archives/edgar/data/1825248/000182524826000029/fbcc-20260930.htm" target="_blank" rel="noopener noreferrer">Franklin BSP&rsquo;s (FBCC)</a> 80%-owned FBLC Senior Loan Fund (SLF) JV lists CyrusOne Holdco, LLC (S+400, 7.74%, July 2033, 97.49%) under Senior Secured First Lien Debt; priority against BCRED&rsquo;s warehouse is undisclosed (105 bps cross-instrument difference across distinct obligors and maturities).
+          </p>
+          <p>
+            <strong>Senior Subordinated Data-Center Loans (SOFR + 600 bps; 9.50% fixed):</strong> <a href="https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm" target="_blank" rel="noopener noreferrer">ARCC</a> and ASIF hold $182.2M par ($178.4M FV) of Level 3 EdgeConneX senior subordinated loans due June 2032 at S+600 (9.85%, 97.89% and 98.00%, 11 bps dispersion). On Retained Vantage Intermediate Holdco (9.50% fixed, December 2031&mdash;313 bps above Vantage&rsquo;s 6.37% floating loan), ARCC, ASIF, and ACI funded all $462.7M of YE25 unfunded commitments during 9M 2026 to $584.4M total; all three Level 3 slices moved <strong>up</strong> from below-par YE25 marks&mdash;91.60% (ACI), 98.28% (ARCC), and 98.25% (ASIF)&mdash;by 1.72&ndash;8.40 points to converge at 100.00% (101.53% of cost at ACI/ASIF).
+          </p>
+          <p>
+            <strong>Private Neocloud Fixed Loans &amp; Equity:</strong> Crusoe Energy Systems borrows at fixed 13.00%&ndash;16.25% due November 2029 ($10.1M FV): <a href="https://www.sec.gov/Archives/edgar/data/2043759/000119312526450024/ck0002043759-20260930.htm" target="_blank" rel="noopener noreferrer">LAGO</a> (Level 3 by default; YE25 marks equaled cost) holds $6.2M par at 15.00%/13.00% (102.49%/103.02%, pro-rata amortization of 27.38% from $8.5M), whereas <a href="https://www.sec.gov/Archives/edgar/data/1742313/000174231326000066/mcip-20260930.htm" target="_blank" rel="noopener noreferrer">Monroe MCIP</a> holds $3.7M par (101.18%/98.51%), down 86.21% from $27.0M (not pro-rata; cause undisclosed) alongside an unexplained 125 bps step-up to 16.25%/14.25% (cost exceeds par at both). Separately, <a href="https://www.sec.gov/Archives/edgar/data/1786108/000119312526446245/trin-20260930.htm" target="_blank" rel="noopener noreferrer">Trinity</a> marked Crusoe Series D-1 preferred equity at 4.37x cost ($1,421k on $325k, up 192.39% from $486k; additional shares via Multi-Sector Holdings, fn 9).
+          </p>
+          <p>
+            Outside the eight-borrower USD debt sample, Blue Owl (<a href="https://www.sec.gov/Archives/edgar/data/1655888/000165588826000069/obdc-20260930.htm" target="_blank" rel="noopener noreferrer">OBDC</a>, <a href="https://www.sec.gov/Archives/edgar/data/1812554/000181255426000060/orcic-20260930.htm" target="_blank" rel="noopener noreferrer">OCIC</a>, <a href="https://www.sec.gov/Archives/edgar/data/1747777/000174777726000036/ortf-20260930.htm" target="_blank" rel="noopener noreferrer">OTF</a>) carries <strong>$393.3M</strong> of Level 3 first-lien Nscale UK DDTL commitments (S+500; $96.1M funded, 75.6% undrawn; OBDC cost 86.7% of funded par) alongside <strong>$138.3M</strong> of Nscale preferred equity FV on $43.4M cost (3.19x combined).
+          </p>
+          <p>
+            <strong>Fixed-Rate Secured &amp; Unsecured Benchmarks:</strong> Unlike fixed Vantage (100.00%) and Crusoe (up to 103.02%), four named fixed-rate positions sat below par: CoreWeave&rsquo;s 9.63% 2032 unsecured bond at 85.10% (GECC, $2.0M), QTS Fayetteville 5.70% 2036 other secured debt at 87.91% (Macquarie, $10.0M), Hut 8 DC 6.19% 2042 first-lien loan at 93.79% (Macquarie, $10.0M), and Applied Digital 7.00% 2031 first-lien debt at 93.80% (FBCC SLF JV, $3.0M).
+          </p>
+
+          <div class="report-callout" role="note" aria-label="Analytical interpretation of spread overlap">
+            <div class="report-callout-label">Analytical Interpretation</div>
+            <p>
+              CoreWeave&rsquo;s 155&ndash;737 bps floating premium over QTS, Vantage, and CyrusOne loans may partly reflect shorter-lived silicon collateral, but is confounded by origination vintage (CCAC II dates to July 2023), sponsor credit, amortization, and tenor&mdash;underscored by same-corpus overlap at Lambda (S+300) and ACI&rsquo;s $377.2M data centers (S+375&ndash;545). Below-par marks on Macquarie/FBCC fixed debt (87.91%&ndash;93.80%) contrast with Ares&rsquo;s point-in-time par convergence on fixed 9.50% 2031 Vantage HoldCo after 1.72&ndash;8.40 point YTD markups.
+            </p>
+          </div>
+        </section>
+
+        <!-- SECTION 3 -->
+        <section id="coreweave-dispersion" class="report-section">
+          <h2>3. CoreWeave Across 15 Funds: Subordination, Dispersion &amp; Amortization</h2>
+          <p>
+            Fifteen funds hold 26 CoreWeave debt positions totaling <strong>$171.1M</strong> gross FV ($168.7M direct, $2.35M FBCC SLF JV) and <strong>$52.9M</strong> unfunded across five layers.
+          </p>
+
+          <figure class="report-figure">
+            <div class="report-figure-frame">
+              <img
+                src="assets/bdc_chart2_crwv_marks_dispersion.png"
+                alt="Two-panel chart showing GECC's single-filing mark cliff across four CoreWeave tranches from 103.00% on Level 3 CCAC IV down to 85.10% on its sole $2.0M fixed 9.63% 2032 unsecured bond (Panel A), and cross-fund valuation dispersion by tranche showing 401 bps on CCAC IV, 199 bps on CCAC II, 143 bps on non-Level-3 DDTL V-V, and 31-32 bps on QTS Thunder and DDTL V (Panel B)."
+                width="1720"
+                height="1430"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <strong>Figure 2.</strong> GECC&rsquo;s single-filing CoreWeave subordination and duration cliff (Panel A) and cross-fund mark dispersion across Level 3 and non-Level-3 tranches (Panel B).
+            </figcaption>
+          </figure>
+
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Tranche / Vehicle</th>
+                  <th class="num">Funds (Norm.)</th>
+                  <th class="num">Observed FV ($M)</th>
+                  <th class="num">Unfunded ($M)</th>
+                  <th>Rate / Spread</th>
+                  <th>Maturity</th>
+                  <th>Normalized FV / Par</th>
+                  <th class="num">Disp.</th>
+                  <th class="num">9M Par</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>CCAC II (1st Lien SPV)</td>
+                  <td class="num">3 (3)</td>
+                  <td class="num">11.6</td>
+                  <td class="num">0.0</td>
+                  <td>SOFR + 962 bps</td>
+                  <td>Jul 2028*</td>
+                  <td>101.00%&ndash;102.99%</td>
+                  <td class="num">199 bps</td>
+                  <td class="num">-26.7%</td>
+                </tr>
+                <tr>
+                  <td>CCAC IV (1st Lien SPV)</td>
+                  <td class="num">4 (4)</td>
+                  <td class="num">29.2</td>
+                  <td class="num">0.0</td>
+                  <td>SOFR + 600 bps</td>
+                  <td>May 2029&ndash;30</td>
+                  <td>98.99%&ndash;103.00%</td>
+                  <td class="num">401 bps</td>
+                  <td class="num">-44.7%</td>
+                </tr>
+                <tr>
+                  <td>DDTL V (1st Lien SPV)</td>
+                  <td class="num">7 (7)</td>
+                  <td class="num">48.1</td>
+                  <td class="num">0.0</td>
+                  <td>SOFR + 450 bps</td>
+                  <td>Nov 2031*</td>
+                  <td>100.65%&ndash;100.97%</td>
+                  <td class="num">32 bps</td>
+                  <td class="num">New</td>
+                </tr>
+                <tr>
+                  <td>DDTL V-V (1st Lien SPV)</td>
+                  <td class="num">11 (10)</td>
+                  <td class="num">79.3 / 80.5*</td>
+                  <td class="num">52.9</td>
+                  <td>SOFR + 550 bps</td>
+                  <td>Sep 2031*</td>
+                  <td>100.00%&ndash;101.43%</td>
+                  <td class="num">143 bps</td>
+                  <td class="num">Drawing</td>
+                </tr>
+                <tr>
+                  <td>CoreWeave, Inc. Unsec.</td>
+                  <td class="num">1 (1)</td>
+                  <td class="num">1.7</td>
+                  <td class="num">0.0</td>
+                  <td>9.63% fixed</td>
+                  <td>Jul 2032</td>
+                  <td>85.10%</td>
+                  <td class="num">N/A</td>
+                  <td class="num">New</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="report-table-note">
+            <em>*Five filings conflate DDTL V and V-V names (BLK, NCPIF, SPCC, FBCC, PSBD; grouped by spread). BLK lists daily SOFR(D) and 6/30/2033 on DDTL V (32 bps dispersion unchanged ex-BLK) and 9/30/2031 on DDTL V-V; HPS lists 11/17/2031 on DDTL V; GECC lists 7/31/2028 on CCAC II (Carlyle 7/30/2028) and May 2030 on CCAC IV (peers May 2029). DDTL V-V FV is $79.3M across 10 normalized funds (weighted 100.85%, median 100.95%) or $80.5M with FBCC SLF JV.</em>
+          </p>
+
+          <p>
+            <strong>Single-Filing Gap:</strong> GECC holds four CoreWeave debt tranches simultaneously&mdash;Level 3 CCAC II/IV (fn 6, 102.99%&ndash;103.00%) and Level 2 DDTL V (100.65%) versus Level 2 fixed 9.63% 2032 unsecured notes (85.10%; Note 4 confirms $0 Level 1 debt)&mdash;plus $4.8M in NAV-valued CW Opportunity 2 LP. That 15.55&ndash;17.90 point gap rests on the corpus&rsquo;s sole $2.0M parent-level bond (n = 1) and blends priority with fixed-rate duration and Level 2 quotes versus Level 3 models.
+          </p>
+          <p>
+            <strong>Cross-Fund Dispersion Across Levels:</strong> Note 3 in <a href="https://www.sec.gov/Archives/edgar/data/1544206/000154420626000068/csl-20260930.htm" target="_blank" rel="noopener noreferrer">Carlyle CGBD</a> and <a href="https://www.sec.gov/Archives/edgar/data/2144472/000214447226000013/cars-20260930.htm" target="_blank" rel="noopener noreferrer">CARS</a> confirms 100% of first-lien debt is Level 3, making all CCAC II and IV marks Level 3. Level 3 dispersion hits 401 bps on CCAC IV&mdash;CGBD (99.00%) and CARS (98.99%, 87.5% of observed par) versus <a href="https://www.sec.gov/Archives/edgar/data/1905824/000119312526458636/d194073d10q.htm" target="_blank" rel="noopener noreferrer">PIMCO</a> (102.78%, fn 5, cost = par) and GECC (103.00%, fn 6, May 2030 maturity)&mdash;and 199 bps on CCAC II (Carlyle 101.00% vs. GECC 102.99%). Yet non-Level-3 tranches are not uniformly tight: while DDTL V clusters within 32 bps (100.65%&ndash;100.97%; unchanged ex-BlackRock; Level 2 at GECC/ACI and Level 2, if applicable, at Nuveen fn 11), DDTL V-V spans <strong>143 bps</strong> across 10 normalized non-Level-3/Level 2 holders&mdash;100.00% at Nuveen to 101.43% at <a href="https://www.sec.gov/Archives/edgar/data/1794776/000119312526446165/psbd-20260930.htm" target="_blank" rel="noopener noreferrer">PSBD</a>, <a href="https://www.sec.gov/Archives/edgar/data/1825384/000182538426000003/none-20260930.htm" target="_blank" rel="noopener noreferrer">Stone Point</a> (explicit Level 2, fn 9), and BlackRock&mdash;with Blue Owl&rsquo;s OBDC, OCIC, and OTF aligned at 100.62%&ndash;100.63% (Dec 2026 draw expiries).
+          </p>
+          <p>
+            <strong>Stock vs. Flow:</strong> In 9M 2026, CCAC II amortized 26.67%&ndash;26.68% and CCAC IV amortized 44.68%&ndash;44.69% across every holder, while PSBD funded $437.8k of its $1,110.7k DDTL V-V line (39.4%) on October 27, 2026, leaving $672.9k.
+          </p>
+        </section>
+
+        <!-- SECTION 4 -->
+        <section id="accounting-conventions" class="report-section">
+          <h2>4. Two Accounting Conventions That Misread Marks as Distressed</h2>
+          <p>
+            Unadjusted FV/Par screens misread par-consistent loans as distressed; footnote reconciliation resolves both conventions.
+          </p>
+
+          <figure class="report-figure">
+            <div class="report-figure-frame">
+              <img
+                src="assets/bdc_chart3_accounting_and_holdco.png"
+                alt="Two-panel chart showing naive FV/Reported Par prints of 60.0%-60.6% on HPS, Nuveen, and FBCC SLF DDTL V-V slices and 95.11% on BCRED VDC Wisco normalizing to 100.0%-106.2% once unfunded commitments and capitalized upfront fees are accounted for (Panel A), alongside Ares Core Infrastructure, ASIF, and ARCC moving Vantage 9.50% HoldCo marks up from 91.60%-98.28% at YE25 to 100.00% par as $462.7M funded in 9M 2026 (Panel B)."
+                width="1720"
+                height="1360"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <strong>Figure 3.</strong> Footnote normalization of apparent 60%&ndash;95% discount prints (Panel A) and Ares&rsquo;s YE25-to-Q3 par convergence on Vantage 9.50% HoldCo (Panel B).
+            </figcaption>
+          </figure>
+
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Fund / Vehicle</th>
+                  <th>Tranche</th>
+                  <th class="num">Rep. Par ($M)</th>
+                  <th class="num">Unfunded ($M)</th>
+                  <th class="num">Funded Par ($M)</th>
+                  <th class="num">Cost ($M)</th>
+                  <th class="num">FV ($M)</th>
+                  <th class="num">Naive FV / Par</th>
+                  <th>Normalized Mark / Bound</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>HPS HLEND</td>
+                  <td>CoreWeave DDTL V-V</td>
+                  <td class="num">3.699</td>
+                  <td class="num">1.487</td>
+                  <td class="num">2.212</td>
+                  <td class="num">2.103</td>
+                  <td class="num">2.243</td>
+                  <td class="num">60.64%</td>
+                  <td>101.40% gross / 100.81% funded</td>
+                </tr>
+                <tr>
+                  <td>Nuveen NCPIF</td>
+                  <td>CoreWeave DDTL V-V</td>
+                  <td class="num">0.150</td>
+                  <td class="num">0.060</td>
+                  <td class="num">0.090</td>
+                  <td class="num">0.085</td>
+                  <td class="num">0.090</td>
+                  <td class="num">60.00%</td>
+                  <td>100.00% of funded par</td>
+                </tr>
+                <tr>
+                  <td>BCRED Emerald (75%)</td>
+                  <td>VDC Wisco Realty 1</td>
+                  <td class="num">27.195</td>
+                  <td class="num">83.167</td>
+                  <td class="num">27.195</td>
+                  <td class="num">25.866</td>
+                  <td class="num">25.865</td>
+                  <td class="num">95.11%</td>
+                  <td>100.00% of cost (1.20% implied)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="report-table-note">
+            <em>Excluded from normalized stats, FBCC&rsquo;s 80%-owned SLF JV reports $1.89M par / $1.08M cost / $1.14M FV on DDTL V-V (60.40% naive FV/par; 106.22% FV/cost), inferred to include undisclosed unfunded commitments capped within SLF&rsquo;s $2.3M portfolio-wide unfunded total.</em>
+          </p>
+
+          <ol>
+            <li>
+              <strong>Total-Commitment Par Convention:</strong> <a href="https://www.sec.gov/Archives/edgar/data/1838126/000162828026073736/hps-20260930.htm" target="_blank" rel="noopener noreferrer">HPS</a> (fn 6) and Nuveen (fn 10) explicitly place total commitment in the Par column alongside funded-only Cost and FV; netting HPS&rsquo;s $1.49M unfunded line and $13k unfunded FV yields <strong>100.81%</strong> funded-only (<strong>101.40%</strong> gross), and netting Nuveen&rsquo;s $60k yields <strong>100.00%</strong>. At FBCC&rsquo;s 80%-owned SLF JV (whose own equity interest FBCC marked down 3.0% from $225.0M to $218.2M as its DCF rate rose from 11.22% to 11.76%), fn (d) notes unfunded commitments capped at $2.3M portfolio-wide without loan-level splits; total-commitment par is inferred from its 60.4% naive ratio vs. 106.22% FV/cost (within the full DDTL V-V peer FV/cost range of 100.76%&ndash;106.67%, where ACI carries cost above par).
+            </li>
+            <li>
+              <strong>Fee Capitalization &amp; New-Issue Carry:</strong> Inside BCRED&rsquo;s 75%-owned Emerald JV ($275.0M gross Vantage plus VDC Wisco commitments = $206.3M pro rata; $110.4M gross VDC Wisco = $82.8M pro rata), VDC Wisco prints <strong>95.11%</strong> FV/par. The $1.33M par-minus-cost gap equals an implied <strong>1.20%</strong> of the $110.36M commitment (matching 1.13% on Vantage OpCo&rsquo;s $164.64M), consistent with fn (7) capitalizing unamortized fees into cost. Acquired August 11, 2026 (seven weeks before period-end; commitment expires July 14, 2028), holding FV at <strong>100.00% of cost</strong> reflects new-issue carry rather than affirmative credit confirmation, while April-vintage Vantage OpCo (no prior mark) sits at 99.87% of par and 104.98% of cost.
+            </li>
+          </ol>
+        </section>
+
+        <!-- SECTION 5 -->
+        <section id="wisconsin-diligence" class="report-section">
+          <h2>5. Utility-Side Context: Wisconsin VLC Regime &amp; Diligence Checklist</h2>
+          <p>
+            While BCRED&rsquo;s &ldquo;VDC Wisco&rdquo; obligor name suggests&mdash;no filing confirms&mdash;Wisconsin collateral, and neither Ares nor BCRED mentions Port Washington or WEP, WEP&rsquo;s Q3 2026 Form 10-Q documents how large-load utility tariffs operate alongside data-center buildouts:
+          </p>
+          <ul>
+            <li>
+              <strong>Corridor load growth:</strong> WEP expects up to <strong>3.2 GW</strong> of Milwaukee-to-Chicago corridor load growth through 2031 alongside Microsoft&rsquo;s over <strong>$20 billion</strong> southeastern Wisconsin investment; Vantage&rsquo;s Port Washington campus forecasts <strong>1.3 GW</strong> through 2031 plus <strong>2.2 GW</strong> incremental potential (up to <strong>3.5 GW</strong> over time).
+            </li>
+            <li>
+              <strong>Approved VLC tariffs &amp; credit-support terms:</strong> May 2026 PSCW-approved Very Large Customer (VLC, &gt;100 MW) and Bespoke Resources tariffs set ROE of <strong>10.48%&ndash;10.98%</strong> as agreed with the customer, a <strong>57%</strong> equity ratio, and mandatory exit payments for Bespoke Resources and dedicated distribution unless repurposed subject to PSCW approval. June 2026 rehearing petitions on modified credit-support provisions were deemed denied and a VLC Circuit Court petition withdrawn; Microsoft has signed a VLC service agreement, whereas WEP discloses none for Vantage.
+            </li>
+            <li>
+              <strong>Contractual downgrade collateral precedent:</strong> Oracle America Cloud Services LLC (OACS), which will be taking service under the approved VLC/Bespoke tariffs, and its parent posted additional collateral after a parent rating downgrade triggered requirements under WEP&rsquo;s contracts.
+            </li>
+          </ul>
+
+          <figure class="report-figure">
+            <div class="report-svg-wrap" role="img" aria-label="Architecture diagram showing how raw Q3 2026 BDC Schedule of Investments prints pass through accounting and JV normalization filters (par convention, fee capitalization, JV pro-rata shares, unavailable lines) to isolate genuine pricing and dispersion signals (spread overlap, GECC subordination cliff, Level 3 and non-Level-3 dispersion, Ares par convergence), separated by a dashed boundary from unlinked WEP Wisconsin utility tariff context.">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 445" style="width:100%;height:auto;display:block;">
+                <defs>
+                  <marker id="bdcArrowNavy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E40AF"/>
+                  </marker>
+                  <marker id="bdcArrowTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0D9488"/>
+                  </marker>
+                  <marker id="bdcArrowSlate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+                  </marker>
+                  <style>
+                    .bdc-title { font: 700 18px 'Segoe UI', system-ui, Arial, sans-serif; fill: #0F172A; }
+                    .bdc-sub   { font: 400 12px 'Segoe UI', system-ui, Arial, sans-serif; fill: #334155; }
+                    .bdc-col   { font: 700 11.5px 'Segoe UI', system-ui, Arial, sans-serif; fill: #1E293B; letter-spacing: 0.4px; }
+                    .bdc-head  { font: 700 12px 'Segoe UI', system-ui, Arial, sans-serif; fill: #0F172A; }
+                    .bdc-body  { font: 400 11px 'Segoe UI', system-ui, Arial, sans-serif; fill: #1E293B; }
+                    .bdc-badge { font: 700 9.5px 'Segoe UI', system-ui, Arial, sans-serif; fill: #FFFFFF; }
+                    .bdc-foot  { font: 400 10.5px 'Segoe UI', system-ui, Arial, sans-serif; fill: #334155; }
+                  </style>
+                </defs>
+
+                <rect width="860" height="445" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+
+                <text x="24" y="30" class="bdc-title">Figure 4. Private-Credit Diligence Filter: Accounting Noise vs. Credit Signal</text>
+                <text x="24" y="49" class="bdc-sub">Separating 10-Q reporting artifacts from genuine valuation divergence&mdash;and bounding unlinked utility-tariff context</text>
+
+                <!-- Column Headers -->
+                <rect x="24"  y="66" width="240" height="24" rx="5" fill="#E2E8F0"/>
+                <text x="144" y="82" text-anchor="middle" class="bdc-col">1. RAW 10-Q REPORTING INPUTS</text>
+
+                <rect x="304" y="66" width="260" height="24" rx="5" fill="#E2E8F0"/>
+                <text x="434" y="82" text-anchor="middle" class="bdc-col">2. NORMALIZED CREDIT SIGNALS</text>
+
+                <rect x="604" y="66" width="232" height="24" rx="5" fill="#FEF3C7"/>
+                <text x="720" y="82" text-anchor="middle" class="bdc-col" style="fill:#92400E;">3. SEPARATE UTILITY CONTEXT</text>
+
+                <!-- COLUMN 1 -->
+                <rect x="24" y="102" width="240" height="90" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.3"/>
+                <text x="36" y="121" class="bdc-head">Total-Commitment Par Printing</text>
+                <text x="36" y="138" class="bdc-body">&bull; HPS (fn 6) &amp; Nuveen (fn 10): 60% naive</text>
+                <text x="36" y="154" class="bdc-body">&bull; FBCC SLF (fn d): 60.4% naive; $2.3M</text>
+                <text x="36" y="169" class="bdc-body">  portfolio-wide unfunded cap</text>
+                <text x="36" y="184" class="bdc-body">&bull; Must net unfunded before FV/par</text>
+
+                <rect x="24" y="204" width="240" height="94" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.3"/>
+                <text x="36" y="223" class="bdc-head">Fee Cap., JVs &amp; Availability</text>
+                <text x="36" y="240" class="bdc-body">&bull; BCRED fn 7: upfront fees in cost</text>
+                <text x="36" y="255" class="bdc-body">  (VDC Wisco 95.1% par = 100% cost)</text>
+                <text x="36" y="271" class="bdc-body">&bull; Unconsolidated JVs: 75% / 80% share</text>
+                <text x="36" y="287" class="bdc-body">&bull; Apollo QTS: $11.9M covenant-locked</text>
+
+                <rect x="24" y="310" width="240" height="80" rx="8" fill="#F8FAFC" stroke="#64748B" stroke-width="1.2"/>
+                <text x="36" y="329" class="bdc-head">ASC 820 &amp; Vintage Mix</text>
+                <text x="36" y="346" class="bdc-body">&bull; Level 3 models vs. Level 2 quotes</text>
+                <text x="36" y="362" class="bdc-body">&bull; CCAC II dates to 2023 (S+962)</text>
+                <text x="36" y="378" class="bdc-body">&bull; Same-corpus overlap (Lambda, ACI)</text>
+
+                <!-- COLUMN 2 -->
+                <rect x="304" y="102" width="260" height="122" rx="8" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.4"/>
+                <rect x="314" y="112" width="144" height="18" rx="4" fill="#0D9488"/>
+                <text x="386" y="124" text-anchor="middle" class="bdc-badge">ARTIFACTS NORMALIZED</text>
+                <text x="316" y="146" class="bdc-head">Clean Pro-Rata Exposure &amp; Marks</text>
+                <text x="316" y="163" class="bdc-body">&bull; Gross $1.52B &rarr; Pro-rata net $1.44B</text>
+                <text x="316" y="179" class="bdc-body">&bull; HPS/Nuveen DDTL V-V: 100.0%&ndash;100.8%</text>
+                <text x="316" y="195" class="bdc-body">&bull; VDC Wisco: 100.0% cost (new-issue)</text>
+                <text x="316" y="211" class="bdc-body">&bull; FBCC SLF excluded from norm. stats</text>
+
+                <rect x="304" y="236" width="260" height="154" rx="8" fill="#EFF6FF" stroke="#1E40AF" stroke-width="1.4"/>
+                <rect x="314" y="246" width="138" height="18" rx="4" fill="#1E40AF"/>
+                <text x="383" y="258" text-anchor="middle" class="bdc-badge">GENUINE SIGNALS</text>
+                <text x="316" y="280" class="bdc-head">Pricing, Dispersion &amp; Flows</text>
+                <text x="316" y="297" class="bdc-body">&bull; GECC cliff: 15.6&ndash;17.9 pts (SPV vs bond)</text>
+                <text x="316" y="313" class="bdc-body">&bull; Dispersion: 401 bps L3; 143 bps non-L3</text>
+                <text x="316" y="329" class="bdc-body">&bull; Spreads overlap (Lambda S+300; ACI)</text>
+                <text x="316" y="345" class="bdc-body">&bull; Ares Vantage: +$462.7M funded to par</text>
+                <text x="316" y="361" class="bdc-body">&bull; CCAC II/IV amort. &minus;26.7% / &minus;44.7%</text>
+                <text x="316" y="377" class="bdc-body">&bull; Blue Owl Nscale: $393M DDTL + $138M eq</text>
+
+                <!-- COLUMN 3 (Dashed unlinked boundary) -->
+                <rect x="604" y="102" width="232" height="288" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4" stroke-dasharray="6,4"/>
+                <rect x="614" y="112" width="166" height="18" rx="4" fill="#B45309"/>
+                <text x="697" y="124" text-anchor="middle" class="bdc-badge">UNLINKED DILIGENCE CONTEXT</text>
+                <text x="616" y="148" class="bdc-head">WEP Q3 2026 10-Q (Wisconsin)</text>
+                <text x="616" y="167" class="bdc-body">&bull; 3.2 GW corridor growth thru 2031</text>
+                <text x="616" y="183" class="bdc-body">&bull; Microsoft &gt;$20B SE WI; signed VLC</text>
+                <text x="616" y="199" class="bdc-body">&bull; Vantage Port Washington: 1.3 GW</text>
+                <text x="616" y="214" class="bdc-body">  + 2.2 GW potential (no signed VLC)</text>
+                <text x="616" y="234" class="bdc-head">Approved VLC / Bespoke Terms</text>
+                <text x="616" y="251" class="bdc-body">&bull; ROE 10.48%&ndash;10.98%; 57% equity</text>
+                <text x="616" y="267" class="bdc-body">&bull; Mandatory exit payments unless</text>
+                <text x="616" y="282" class="bdc-body">  repurposed w/ PSCW approval</text>
+                <text x="616" y="302" class="bdc-head">Contractual Precedent (OACS)</text>
+                <text x="616" y="319" class="bdc-body">&bull; Parent rating downgrade triggered</text>
+                <text x="616" y="334" class="bdc-body">  extra collateral under WEP contracts</text>
+                <text x="616" y="356" class="bdc-body" style="fill:#92400E;font-weight:700;">Strict Boundary:</text>
+                <text x="616" y="372" class="bdc-body" style="fill:#92400E;">No filing links Ares Vantage or BCRED</text>
+                <text x="616" y="384" class="bdc-body" style="fill:#92400E;">VDC Wisco to Port Washington or WEP.</text>
+
+                <!-- ARROWS Col 1 -> Col 2 -->
+                <path d="M 264 147 L 301 147" stroke="#0D9488" stroke-width="2" fill="none" marker-end="url(#bdcArrowTeal)"/>
+                <path d="M 264 248 C 284 248, 284 185, 301 185" stroke="#0D9488" stroke-width="2" fill="none" marker-end="url(#bdcArrowTeal)"/>
+                <path d="M 264 350 L 301 335" stroke="#1E40AF" stroke-width="2" fill="none" marker-end="url(#bdcArrowNavy)"/>
+
+                <!-- Dashed non-causal separator Col 2 <-> Col 3 -->
+                <line x1="584" y1="104" x2="584" y2="388" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+                <!-- Footer -->
+                <text x="24" y="416" class="bdc-foot">Solid arrows = deterministic footnote normalization or valuation extraction within the 24 fund 10-Qs; dashed divider = unlinked external utility context.</text>
+                <text x="24" y="432" class="bdc-foot">Source: 25 Q3 2026 SEC Form 10-Q filings (Compute &amp; Power RegWatch, as of September 30, 2026).</text>
+              </svg>
+            </div>
+            <figcaption>
+              <strong>Figure 4.</strong> Private-credit diligence workflow separating 10-Q reporting artifacts from genuine pricing/valuation signals and bounding unlinked utility-tariff context.
+            </figcaption>
+          </figure>
+
+          <h3>Diligence Checklist</h3>
+          <ol>
+            <li>
+              <strong>Normalize principal &amp; availability:</strong> Reconcile unfunded notes (HPS fn 6, Nuveen fn 10, FBCC fn d), fee capitalization (BCRED fn 7), and covenant-unavailable lines (Apollo QTS Ram).
+            </li>
+            <li>
+              <strong>Report pro-rata JV bounds:</strong> Adjust JV fair values and unfunded lines by ownership (75% BCRED Emerald; 80% FBCC SLF) beside gross totals.
+            </li>
+            <li>
+              <strong>Track dispersion drivers:</strong> Separate Level 3 divergence (CCAC II/IV) from non-Level-3 dispersion (143 bps on DDTL V-V) and maturity/cost mismatches.
+            </li>
+            <li>
+              <strong>Decompose intra-issuer gaps:</strong> Separate subordination from duration, vintage, and Level 2 vs. Level 3 pricing across capital layers.
+            </li>
+            <li>
+              <strong>Verify utility counterparty:</strong> Confirm whether tenant or landlord bears exit-payment and downgrade-collateral terms ahead of HoldCo debt.
+            </li>
+          </ol>
+        </section>
+
+        <!-- SUBSTACK CTA -->
+        <aside class="report-subscribe-cta" aria-label="Subscribe to Buy the Rumor; Sell the News">
+          <div class="report-subscribe-copy">
+            <div class="report-subscribe-kicker">Newsletter &middot; Buy the Rumor; Sell the News</div>
+            <div class="report-subscribe-title">Get new primary-source AI credit &amp; power-market research by email</div>
+            <p>Subscribe to Dave Friedman&rsquo;s Substack for follow-up memos, filing breakdowns, and regulatory updates built from Compute &amp; Power RegWatch.</p>
+          </div>
+          <div class="report-subscribe-actions">
+            <a class="btn btn-primary btn-sm" href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Subscribe on Substack &#8599;</a>
+          </div>
+        </aside>
+
+        <!-- APPENDIX -->
+        <section id="appendix" class="report-section report-appendix">
+          <h2>Appendix: 25 Primary Q3 2026 SEC Form 10-Q Filings &amp; Source Links</h2>
+          <p><strong>Primary SEC Form 10-Q Corpus (25 Filings, period ended September 30, 2026; 172/172 quotes, 244/244 values&mdash;<em>mechanical match only</em>):</strong></p>
+          <ul>
+            <li>
+              <strong>CoreWeave Multi-Layer &amp; Level 3 SPV Holders (4 filings):</strong>
+              <a href="https://www.sec.gov/Archives/edgar/data/1675033/000119312526443697/gecc-20260930.htm" target="_blank" rel="noopener noreferrer">Great Elm Capital Corp (GECC)</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1544206/000154420626000068/csl-20260930.htm" target="_blank" rel="noopener noreferrer">Carlyle Secured Lending (CGBD)</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/2144472/000214447226000013/cars-20260930.htm" target="_blank" rel="noopener noreferrer">Carlyle Credit Solutions (CARS)</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1905824/000119312526458636/d194073d10q.htm" target="_blank" rel="noopener noreferrer">PIMCO Capital Solutions BDC</a>
+            </li>
+            <li>
+              <strong>CoreWeave DDTL V / V-V &amp; Blue Owl Nscale Complex (7 filings):</strong>
+              <a href="https://www.sec.gov/Archives/edgar/data/1902649/000119312526451070/ck0001902649-20260930.htm" target="_blank" rel="noopener noreferrer">BlackRock Private Credit Fund</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1838126/000162828026073736/hps-20260930.htm" target="_blank" rel="noopener noreferrer">HPS Corporate Lending Fund (HLEND)</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1655888/000165588826000069/obdc-20260930.htm" target="_blank" rel="noopener noreferrer">Blue Owl Capital Corp (OBDC)</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1812554/000181255426000060/orcic-20260930.htm" target="_blank" rel="noopener noreferrer">Blue Owl Credit Income Corp (OCIC)</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1747777/000174777726000036/ortf-20260930.htm" target="_blank" rel="noopener noreferrer">Blue Owl Technology Finance (OTF)</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1794776/000119312526446165/psbd-20260930.htm" target="_blank" rel="noopener noreferrer">Palmer Square Capital BDC (PSBD)</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1825384/000182538426000003/none-20260930.htm" target="_blank" rel="noopener noreferrer">Stone Point Credit Corp (SPCC)</a>
+            </li>
+            <li>
+              <strong>Powered-Shell Senior, HoldCo &amp; Multi-Borrower Funds (10 filings):</strong>
+              <a href="https://www.sec.gov/Archives/edgar/data/1837532/000119312526449955/ck0001837532-20260930.htm" target="_blank" rel="noopener noreferrer">Apollo Debt Solutions BDC</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/2031750/000162828026071617/aci-20260930.htm" target="_blank" rel="noopener noreferrer">Ares Core Infrastructure Fund (ACI)</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm" target="_blank" rel="noopener noreferrer">Ares Capital Corp (ARCC)</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1918712/000162828026071717/asif-20260930.htm" target="_blank" rel="noopener noreferrer">Ares Strategic Income Fund (ASIF)</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1803498/000180349826000063/bcred-20260930.htm" target="_blank" rel="noopener noreferrer">Blackstone Private Credit Fund (BCRED)</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1825248/000182524826000029/fbcc-20260930.htm" target="_blank" rel="noopener noreferrer">Franklin BSP Capital Corp (FBCC)</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1911066/000191106626000118/ncpif-20260930.htm" target="_blank" rel="noopener noreferrer">Nuveen Churchill Private Capital Income (NCPIF)</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1920145/000119312526450086/ck0001920145-20260930.htm" target="_blank" rel="noopener noreferrer">Goldman Sachs Private Credit Corp</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/2050809/000119312526455830/ck0002050809-20260930.htm" target="_blank" rel="noopener noreferrer">Macquarie Infrastructure Income Opps</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1859919/000185991926000099/bdc-20260930.htm" target="_blank" rel="noopener noreferrer">Barings Private Credit Corp</a>
+            </li>
+            <li>
+              <strong>Private Neocloud Fixed-Rate Debt &amp; Equity Holders (3 filings):</strong>
+              <a href="https://www.sec.gov/Archives/edgar/data/1742313/000174231326000066/mcip-20260930.htm" target="_blank" rel="noopener noreferrer">Monroe Capital Income Plus Corp (MCIP)</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/2043759/000119312526450024/ck0002043759-20260930.htm" target="_blank" rel="noopener noreferrer">LAGO Evergreen Credit</a> &middot;
+              <a href="https://www.sec.gov/Archives/edgar/data/1786108/000119312526446245/trin-20260930.htm" target="_blank" rel="noopener noreferrer">Trinity Capital Inc (TRIN)</a>
+            </li>
+            <li>
+              <strong>Utility Tariff Context (1 filing):</strong>
+              <a href="https://www.sec.gov/Archives/edgar/data/107815/000010781526000023/wep-20260930.htm" target="_blank" rel="noopener noreferrer">Wisconsin Electric Power Company (WEP)</a>
+            </li>
+          </ul>
+
+          <p><strong>Verification &amp; Source Links:</strong></p>
+          <ul>
+            <li>
+              <strong>Live RegWatch Site:</strong>
+              <a href="https://dfriedman.github.io/compute-power-regwatch/">https://dfriedman.github.io/compute-power-regwatch/</a>
+            </li>
+            <li>
+              <strong>Quote-Locked Credit &amp; Regulatory Data:</strong>
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/data/credit_deals.json" target="_blank" rel="noopener noreferrer">data/credit_deals.json</a> &middot;
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/data/dockets.json" target="_blank" rel="noopener noreferrer">data/dockets.json</a>
+            </li>
+            <li>
+              <strong>Verification Methodology:</strong>
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">docs/verification_harness_explainer.md</a> &middot;
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/RESEARCH_AUDIT_CHECKLIST.md" target="_blank" rel="noopener noreferrer">docs/RESEARCH_AUDIT_CHECKLIST.md</a>
+            </li>
+          </ul>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">
+        Published on <a href="../index.html">Compute &amp; Power RegWatch</a>. Inspect primary SEC EDGAR filings directly and rely on your own judgment. Not legal or investment advice.
+        <a href="../index.html#research">All Research</a> &middot;
+        <a href="../index.html#exposure?mode=credit">Live Credit Tape</a> &middot;
+        <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">Verification Methodology</a>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("report-theme-toggle");
+      if (!btn) return;
+      function sync() {
+        var dark = document.documentElement.getAttribute("data-theme") === "dark";
+        btn.textContent = dark ? "\u2600 Light" : "\u263E Dark";
+        btn.setAttribute("aria-pressed", dark ? "true" : "false");
+      }
+      sync();
+      btn.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("cprw-theme", next); } catch (e) {}
+        sync();
+      });
+    })();
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "88687ca3a4f34716a5b225280f01b1e8"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>

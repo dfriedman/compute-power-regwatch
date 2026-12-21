@@ -2527,7 +2527,7 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         }
         good_res = check_parity_matrix(good_matrix, evidence_doc=evidence_doc)
         self.assertTrue(good_res["passed"], f"Expected clean v2.6 matrix to pass: {good_res['violations']}")
-        self.assertEqual(good_res["schema_version"], "2.6")
+        self.assertEqual(good_res["schema_version"], "2.7")
         self.assertIn("Beneficiary:", render_parity_markdown(good_res))
 
         # Lint v2.6: catch uncited external docket & optional exec summary citation gate
@@ -2554,6 +2554,94 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         self.assertEqual(check_instructions_blindness(REDTEAM_INSTRUCTIONS), [])
         leaks = check_instructions_blindness("Check the 826 MW denominator and $4.9B vs $9.8B liquidity split.")
         self.assertGreaterEqual(len(leaks), 3)
+
+    def test_harness_v27_soft_word_buffer_appendix_exemption_and_entity_doc_grounding(self) -> None:
+        from scripts.check_parity_matrix import check_parity_matrix
+        from scripts.lint_report import lint_markdown_report
+
+        deals_doc = {"deals": []}
+        # 1. Soft 2,500-word target with +5% buffer (2,625 hard ceiling) + Appendix excluded from body words & table rows
+        app_rows = "\n".join(f"| Filing {i} | 10-Q | 2026-09-30 |" for i in range(1, 26))
+        soft_md = (
+            "> DRAFT — UNVERIFIED MODEL OUTPUT\n\n"
+            "# Sample Soft-Buffer Report\n\n"
+            "## Executive Summary\n\n"
+            "Short summary sentence.\n\n"
+            "## 1. Analysis\n\n"
+            + ("token " * 2540)
+            + "\n\n## Appendix: Primary Filing Corpus\n\n"
+            "| Fund | Form | Period |\n|---|---|---|\n"
+            f"{app_rows}\n"
+        )
+        res_soft = lint_markdown_report(soft_md, deals_doc, published=False, enforce_budget=True, max_words=2500)
+        self.assertTrue(res_soft["passed"], f"Expected +5% soft buffer & Appendix exemption to pass: {res_soft['violations']}")
+        self.assertEqual(res_soft["budget_metrics"]["hard_max_words"], 2625)
+        self.assertGreater(res_soft["budget_metrics"]["appendix_words"], 50)
+        self.assertEqual(res_soft["budget_metrics"]["max_table_rows_observed"], 0)
+        self.assertTrue(any(w["kind"] == "TOTAL_WORD_BUDGET_SOFT_WARN" for w in res_soft["warnings"]))
+
+        # Exceeding +5% hard ceiling (>2,625 body words) must fail
+        over_md = soft_md.replace("token " * 2540, "token " * 2640)
+        res_over = lint_markdown_report(over_md, deals_doc, published=False, enforce_budget=True, max_words=2500)
+        self.assertFalse(res_over["passed"])
+        self.assertIn("TOTAL_WORD_BUDGET", {v["kind"] for v in res_over["violations"]})
+
+        # 2. Entity-to-document grounding catches cross-entity footnote copy-paste (Crusoe citing ASIF when ASIF holds only EdgeConneX)
+        ev_doc = {
+            "documents": [
+                {
+                    "doc_id": "asif_10q",
+                    "ticker": "ASIF",
+                    "quotes": {
+                        "edgeconnex_q3": "EdgeConneX Senior subordinated loan S+600.",
+                        "fn13_level3": "Investments are categorized as Level 3 fair value.",
+                    },
+                },
+                {
+                    "doc_id": "lago_10q",
+                    "ticker": "LAGO",
+                    "quotes": {
+                        "crusoe_q3": "Crusoe Energy Systems First lien loan 15.00%.",
+                        "fn_default_level3": "All debt investments are Level 3 unless noted.",
+                    },
+                },
+            ]
+        }
+        bad_parity = {
+            "topic": "Entity-Doc Grounding Test",
+            "compared_attributes": ["asc820_level"],
+            "entities": [
+                {
+                    "entity_id": "EdgeConneX",
+                    "cohort": "dc",
+                    "period_end": "2026-09-30",
+                    "measurement_basis": "fv",
+                    "stock_or_flow": "stock",
+                    "attributes": {
+                        "asc820_level": {"value": "level_3", "quote_ref": "asif_10q:fn13_level3", "subject_tokens": ["Level 3"]}
+                    },
+                },
+                {
+                    "entity_id": "Crusoe",
+                    "cohort": "neocloud",
+                    "period_end": "2026-09-30",
+                    "measurement_basis": "fv",
+                    "stock_or_flow": "stock",
+                    "attributes": {
+                        "asc820_level": {"value": "level_3", "quote_ref": "asif_10q:fn13_level3", "subject_tokens": ["Level 3"]}
+                    },
+                },
+            ],
+        }
+        bad_p_res = check_parity_matrix(bad_parity, evidence_doc=ev_doc, require_all_source_entities=False)
+        self.assertFalse(bad_p_res["passed"])
+        self.assertIn("ENTITY_DOC_MISMATCH", {v["kind"] for v in bad_p_res["violations"]})
+        self.assertEqual(bad_p_res["violations"][0]["entity_id"], "Crusoe")
+
+        # Fixing Crusoe to cite lago_10q passes cleanly
+        bad_parity["entities"][1]["attributes"]["asc820_level"]["quote_ref"] = "lago_10q:fn_default_level3"
+        good_p_res = check_parity_matrix(bad_parity, evidence_doc=ev_doc, require_all_source_entities=False)
+        self.assertTrue(good_p_res["passed"], f"Expected grounded footnote citation to pass: {good_p_res['violations']}")
 
 
 if __name__ == "__main__":
