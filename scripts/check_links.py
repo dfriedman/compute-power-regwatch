@@ -87,8 +87,9 @@ def check_one_url(url: str, timeout: float = 15.0) -> tuple[str, str, str]:
                 return ("warn", f"HTTP {code}", "")
         except urllib.error.HTTPError as exc:
             code = exc.code
-            if method == "HEAD" and code in (400, 403, 405, 501):
-                # Many government/PDF servers reject HEAD; retry with GET
+            if method == "HEAD":
+                # Many government portals (Oracle APEX, ASP.NET MVC, ERCOT CMS)
+                # return 404/403/405/501 to HEAD requests while serving 200 OK on GET.
                 continue
             if code in (404, 410):
                 return ("broken", f"HTTP {code}", str(exc.reason))
@@ -98,10 +99,19 @@ def check_one_url(url: str, timeout: float = 15.0) -> tuple[str, str, str]:
                 return ("warn", f"HTTP {code} (server error)", str(exc.reason))
             return ("warn", f"HTTP {code}", str(exc.reason))
         except urllib.error.URLError as exc:
-            return ("broken", "Connection error", str(exc.reason))
+            if method == "HEAD":
+                continue
+            reason_str = str(exc.reason)
+            if isinstance(exc.reason, TimeoutError) or "timed out" in reason_str.lower():
+                return ("warn", "Timeout", reason_str)
+            return ("broken", "Connection error", reason_str)
         except TimeoutError:
+            if method == "HEAD":
+                continue
             return ("warn", "Timeout", f">{timeout:.0f}s")
         except Exception as exc:  # pragma: no cover
+            if method == "HEAD":
+                continue
             return ("warn", "Error", str(exc))
     return ("warn", "No response", "")
 

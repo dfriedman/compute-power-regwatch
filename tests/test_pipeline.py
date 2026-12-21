@@ -2729,6 +2729,42 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         self.assertIn("CoreWeave", mentions)
         self.assertIn("Vantage", mentions)
 
+    def test_check_links_head_404_falls_back_to_get(self):
+        import urllib.error
+        from unittest import mock
+        from scripts import check_links
+
+        class _FakeResp:
+            status = 200
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+
+        def fake_head_404_get_200(req, timeout=15.0):
+            if req.get_method() == "HEAD":
+                raise urllib.error.HTTPError(req.full_url, 404, "Not Found", {}, None)
+            return _FakeResp()
+
+        with mock.patch("urllib.request.urlopen", side_effect=fake_head_404_get_200):
+            cat, status, _ = check_links.check_one_url("https://apps.cpuc.ca.gov/apex/f?p=401:59")
+            self.assertEqual(cat, "ok")
+            self.assertEqual(status, "HTTP 200")
+
+        def fake_both_404(req, timeout=15.0):
+            raise urllib.error.HTTPError(req.full_url, 404, "Not Found", {}, None)
+
+        with mock.patch("urllib.request.urlopen", side_effect=fake_both_404):
+            cat, status, _ = check_links.check_one_url("https://example.gov/dead-page")
+            self.assertEqual(cat, "broken")
+            self.assertEqual(status, "HTTP 404")
+
+        def fake_urlerror_timeout(req, timeout=15.0):
+            raise urllib.error.URLError(TimeoutError("timed out"))
+
+        with mock.patch("urllib.request.urlopen", side_effect=fake_urlerror_timeout):
+            cat, status, _ = check_links.check_one_url("https://slow.agency.gov/docket")
+            self.assertEqual(cat, "warn")
+            self.assertEqual(status, "Timeout")
+
 
 if __name__ == "__main__":
     unittest.main()
