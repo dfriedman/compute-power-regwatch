@@ -2807,6 +2807,85 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             self.assertTrue(any("#missing-id" in iss for iss in drift["tour"]["issues"]))
             self.assertTrue(any("Reports 01" in iss for iss in drift["tour"]["issues"]))
 
+    def test_docket_matcher_never_falls_back_to_nearest_docket(self):
+        from scripts.ai_processor import _mock_analyze, normalize_llm_output
+        from scripts.collectors import RawCandidate
+
+        existing = [
+            {
+                "id": "la-lpsc-u37425-entergy-meta-richland",
+                "docketNumber": "U-37425 / X-37921 / R-37905",
+                "agency": "LPSC",
+                "title": "Louisiana PSC Entergy/Meta Richland Parish Approval",
+                "tags": ["louisiana", "entergy", "meta"],
+            },
+            {
+                "id": "puct-58481-ercot-large-load-sb6",
+                "docketNumber": "PUCT Project No. 58481 (Texas SB 6)",
+                "agency": "PUCT",
+                "title": "PUCT Large-Load Interconnection & Financial Security Rulemaking",
+                "tags": ["ercot", "puct", "sb6"],
+            },
+        ]
+
+        # 1. Mock analyzer must return None when an unrecognized docket or generic agency/tag appears
+        cand_u37882 = RawCandidate(
+            source_id="src-test",
+            source_name="Test News",
+            agency="LPSC",
+            jurisdiction="Louisiana",
+            hint_sector="power",
+            title="LPSC approves Entergy $16B Meta plan in Docket U-37882",
+            url="https://example.com/u37882",
+            published_date="2026-12-16",
+            raw_text="The Louisiana PSC voted 4-1 in Docket U-37882 to approve Entergy's $16B Meta expansion.",
+            document_type="News Coverage",
+            docket_hint="U-37882",
+            is_secondary_news=True,
+        )
+        mock_res = _mock_analyze(cand_u37882, existing)
+        self.assertIsNone(mock_res["matchedDocketId"])
+
+        # 2. normalize_llm_output must reject an LLM fallback to U-37425 when candidate explicitly cites U-37882
+        llm_bad = {
+            "relevanceScore": 85,
+            "rationale": "Relevant LPSC order.",
+            "sector": "power",
+            "crossMarket": False,
+            "agency": "LPSC",
+            "eventType": "News Coverage",
+            "impact": "high",
+            "summary": "LPSC voted 4-1 in Docket U-37882 to approve Entergy Louisiana's $16B plan for Meta.",
+            "keyTakeaways": ["LPSC approved Docket U-37882."],
+            "whyItMatters": "Approves $16B of generation and transmission in U-37882 while construction timelines remain unresolved.",
+            "matchedDocketId": "la-lpsc-u37425-entergy-meta-richland",
+            "secondaryDocketIds": ["puct-58481-ercot-large-load-sb6"],
+            "tags": ["louisiana", "entergy"],
+            "extractedDeadlines": [],
+        }
+        norm = normalize_llm_output(llm_bad, cand_u37882, existing)
+        self.assertIsNone(norm["matchedDocketId"])
+        self.assertEqual(norm["secondaryDocketIds"], [])
+
+        # 3. Same rejection for Texas Project No. 58000 falsely matched to 58481
+        cand_58000 = RawCandidate(
+            source_id="src-test",
+            source_name="Test News",
+            agency="PUCT",
+            jurisdiction="Texas",
+            hint_sector="power",
+            title="Texas PUC Sets 85% Minimum Grid Bill in Project No. 58000",
+            url="https://example.com/58000",
+            published_date="2026-12-20",
+            raw_text="PUCT Project No. 58000 establishes an 85% minimum transmission billing floor for 15 years.",
+            document_type="News Coverage",
+            docket_hint="Project No. 58000",
+            is_secondary_news=True,
+        )
+        llm_bad_tx = dict(llm_bad, matchedDocketId="puct-58481-ercot-large-load-sb6", secondaryDocketIds=[])
+        norm_tx = normalize_llm_output(llm_bad_tx, cand_58000, existing)
+        self.assertIsNone(norm_tx["matchedDocketId"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -47,7 +47,7 @@
     },
     {
       "id": "evt-2026-12-22-other-pennsylvania-puc-pushes-ahead-with-i",
-      "docketId": "pa-puc-large-load-model-tariff",
+      "docketId": null,
       "title": "Pennsylvania PUC Pushes Ahead with Interconnection Reg Update",
       "publishedDate": "2026-12-22",
       "updatedAt": "2026-12-22",
@@ -503,7 +503,7 @@
     },
     {
       "id": "evt-2026-12-17-other-ontario-rate-proposal-could-cost-som",
-      "docketId": "ca-ontario-data-centre-playbook-50mw",
+      "docketId": null,
       "title": "Ontario Rate Proposal Could Cost Some Existing Data Centers Their Peak Hour Savings",
       "publishedDate": "2026-12-17",
       "updatedAt": "2026-12-17",
@@ -889,7 +889,7 @@
     },
     {
       "id": "evt-2026-12-16-other-georgia-psc-orders-large-load-custom",
-      "docketId": "ga-psc-large-load-rule-irp",
+      "docketId": null,
       "title": "Georgia PSC orders large load customers to cover additional fuel costs",
       "publishedDate": "2026-12-16",
       "updatedAt": "2026-12-17",
@@ -1596,7 +1596,7 @@
     },
     {
       "id": "evt-2026-12-10-other-aemc-consults-on-mandatory-firming-o",
-      "docketId": "au-aemc-nem-access-standards-package-2",
+      "docketId": null,
       "title": "AEMC consults on mandatory firming obligation for Australia’s data centres - W.Media",
       "publishedDate": "2026-12-10",
       "updatedAt": "2026-12-15",
@@ -2592,7 +2592,7 @@
     },
     {
       "id": "evt-2026-11-09-other-alberta-approves-920-mw-natural-gas",
-      "docketId": "ca-aeso-large-load-byog",
+      "docketId": null,
       "title": "Alberta approves 920-MW natural-gas power plant for AI data centre - St. Albert Gazette",
       "publishedDate": "2026-11-09",
       "updatedAt": "2026-12-14",
@@ -2687,7 +2687,7 @@
     },
     {
       "id": "evt-2026-10-30-other-australia-s-energy-minister-seeks-ae",
-      "docketId": "au-aemc-nem-access-standards-package-2",
+      "docketId": null,
       "title": "Australia’s energy minister seeks AEMC rule change forcing data centres to contract new firmed energy - PV Tech",
       "publishedDate": "2026-10-30",
       "updatedAt": "2026-12-15",
@@ -3941,7 +3941,7 @@
     },
     {
       "id": "evt-2026-08-13-other-lpsc-downvotes-recommendation-for-gr",
-      "docketId": "la-lpsc-u37425-entergy-meta-richland",
+      "docketId": null,
       "title": "LPSC downvotes recommendation for greater transparency In Meta Data Center plans - louisianaradionetwork.com",
       "publishedDate": "2026-08-13",
       "updatedAt": "2026-12-17",

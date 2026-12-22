@@ -26,6 +26,7 @@ STRICT SECURITY & GROUNDING RULES:
 - In whyItMatters, NEVER paraphrase or repeat the headline; instead state (1) the concrete economic or procedural parameter that changed (or any unresolved discrepancy) and (2) what remains unresolved.
 - Set crossMarket=true ONLY when primary evidence establishes a concrete, defensible economic mechanism connecting power rules (tariffs, security deposits, curtailment, co-location, reliability standards) to compute financing, capacity, pricing, or derivatives hedging. "Insufficient evidence for a cross-market conclusion" (crossMarket=false, bridgeMechanism="", bridgeCounterargument="") is normal and preferred for RSS excerpts, headlines, or secondary news. NEVER assert that compute infrastructure is "financed in derivatives markets" or make categorical risk-transfer claims ("shifts losses entirely") unsupported by contract terms.
 - When crossMarket=true, provide concise conditional bridgeMechanism and bridgeCounterargument strings grounded in a defensible economic mechanism (framed as conditional analysis, not stated in the filing). When crossMarket=false, return "" for both.
+- DOCKET MATCHING STRICTNESS: Set matchedDocketId ONLY when the source explicitly cites that docket number or unambiguously reports on that exact tracked proceeding (same utility/company/program AND same docket scope). NEVER fall back to the nearest known docket in the same state or agency when an item cites a different docket number not in existingDockets, involves a different utility or customer contract, or is general/unrelated news. When no exact tracked proceeding matches, return matchedDocketId: null.
 - Return STRICT valid JSON matching the exact requested schema with no markdown fences.
 """
 
@@ -218,6 +219,48 @@ def _parse_relevance_score(val: Any) -> tuple[int, bool]:
     return max(0, min(100, int(round(num)))), True
 
 
+_EXPLICIT_DOCKET_PATTERNS = (
+    re.compile(r"\b([a-z]{2,4}\d{2}-\d{1,6})\b", re.IGNORECASE),  # FERC: EL26-67, ER27-520, RD27-3
+    re.compile(r"\b(u-\d{4,6})\b", re.IGNORECASE),  # LPSC: U-37882, U-37425
+    re.compile(r"\b([a-z]-\d{4,6})\b", re.IGNORECASE),  # LPSC X-37921, R-37905
+    re.compile(r"\b(\d{4}-[a-z]{2}-\d{2,5})\b", re.IGNORECASE),  # PSCW: 6680-TE-115, 6630-TE-113
+    re.compile(r"\b(\d{2}-\d{3,5}-[a-z]{2}-[a-z]{3})\b", re.IGNORECASE),  # PUCO: 24-0508-EL-ATA
+    re.compile(r"\b(m-\d{4}-\d{6,8})\b", re.IGNORECASE),  # PA PUC: M-2025-3054271
+    re.compile(r"\b(pur-\d{4}-\d{5})\b", re.IGNORECASE),  # VA SCC: PUR-2025-00058
+    re.compile(r"\b(pgrr\s*\d{2,4})\b", re.IGNORECASE),  # ERCOT: PGRR 145
+    re.compile(r"\b(erc\d{4})\b", re.IGNORECASE),  # AEMC: ERC0448
+    re.compile(r"\b(cru\d{7})\b", re.IGNORECASE),  # Ireland CRU: CRU2025236
+    re.compile(r"\b(?:project|docket|cause|case)\s+(?:no\.?\s*)?(\d{5})\b", re.IGNORECASE),  # PUCT 58000 / 58481, IURC 46097
+)
+
+
+def _extract_explicit_docket_tokens(text: str) -> set[str]:
+    """Extract normalized explicit docket/project identifiers from text."""
+    tokens: set[str] = set()
+    if not text:
+        return tokens
+    for pat in _EXPLICIT_DOCKET_PATTERNS:
+        for m in pat.findall(text):
+            tok = re.sub(r"\s+", "", str(m).lower())
+            if tok:
+                tokens.add(tok)
+    return tokens
+
+
+def _docket_conflicts_with_explicit_citations(
+    candidate_tokens: set[str], docket: dict[str, Any]
+) -> bool:
+    """Return True if the candidate cites explicit docket ID(s) and NONE appear in the target docket."""
+    if not candidate_tokens:
+        return False
+    docket_blob = re.sub(
+        r"\s+",
+        "",
+        f"{docket.get('id', '')} {docket.get('docketNumber', '')} {docket.get('title', '')}".lower(),
+    )
+    return not any(tok in docket_blob for tok in candidate_tokens)
+
+
 def _strip_delimiter_tags(text: str) -> str:
     return re.sub(r"</?UNTRUSTED_SOURCE[^>]*>", "", text or "", flags=re.IGNORECASE)
 
@@ -250,9 +293,17 @@ def normalize_llm_output(
     if not isinstance(why_matters, str) or len(why_matters.strip()) < 40:
         raise MalformedLLMOutputError("whyItMatters missing or shorter than 40 characters.")
 
-    valid_docket_ids = {d["id"] for d in existing_dockets}
+    dockets_by_id = {d["id"]: d for d in existing_dockets}
+    valid_docket_ids = set(dockets_by_id.keys())
+    candidate_docket_tokens = _extract_explicit_docket_tokens(
+        f"{candidate.title} {candidate.docket_hint} {candidate.raw_text}"
+    )
     matched_docket_id = parsed.get("matchedDocketId")
     if not isinstance(matched_docket_id, str) or matched_docket_id not in valid_docket_ids:
+        matched_docket_id = None
+    elif _docket_conflicts_with_explicit_citations(
+        candidate_docket_tokens, dockets_by_id[matched_docket_id]
+    ):
         matched_docket_id = None
 
     raw_sec_dockets = parsed.get("secondaryDocketIds")
@@ -264,6 +315,9 @@ def normalize_llm_output(
                 and s_did in valid_docket_ids
                 and s_did != matched_docket_id
                 and s_did not in secondary_docket_ids
+                and not _docket_conflicts_with_explicit_citations(
+                    candidate_docket_tokens, dockets_by_id[s_did]
+                )
             ):
                 secondary_docket_ids.append(s_did)
     secondary_docket_ids = secondary_docket_ids[:3]
@@ -374,30 +428,29 @@ def normalize_llm_output(
 
 def _mock_analyze(candidate: RawCandidate, existing_dockets: list[dict[str, Any]]) -> dict[str, Any]:
     matched_ids: list[str] = []
-    haystack = f"{candidate.title} {candidate.raw_text} {candidate.docket_hint}".lower()
-    # Prefer explicit docket-number token matches (e.g., EL26-67, PGRR 145) before generic tag fallback
+    haystack = f"{candidate.title} {candidate.raw_text} {candidate.docket_hint}"
+    haystack_compact = re.sub(r"\s+", "", haystack.lower())
+    cand_tokens = _extract_explicit_docket_tokens(haystack)
+    # Match strictly on explicit docket-number tokens; NEVER fall back to nearest known docket by agency/tag
     for docket in existing_dockets:
-        dnum = str(docket.get("docketNumber") or "").lower()
-        for tok in re.findall(r"[a-z]{2,4}\d{2}-\d+", dnum):
-            if tok in haystack and docket["id"] not in matched_ids:
+        dnum = str(docket.get("docketNumber") or "")
+        docket_tokens = _extract_explicit_docket_tokens(f"{dnum} {docket.get('title') or ''}")
+        if docket_tokens and (
+            (cand_tokens and docket_tokens.intersection(cand_tokens))
+            or any(tok in haystack_compact for tok in docket_tokens)
+        ):
+            if docket["id"] not in matched_ids:
                 matched_ids.append(docket["id"])
-                break
     for extra_did in candidate.extra.get("secondary_docket_ids") or []:
         if isinstance(extra_did, str) and extra_did not in matched_ids:
             matched_ids.append(extra_did)
-    if not matched_ids:
-        for docket in existing_dockets:
-            if docket["agency"].lower() == candidate.agency.lower():
-                if any(tag in haystack for tag in docket.get("tags", [])):
-                    matched_ids.append(docket["id"])
-                    break
     matched_id = matched_ids[0] if matched_ids else None
     secondary_ids = matched_ids[1:4]
     return {
         "relevanceScore": 78,
         "rationale": "Matched compute/power regulatory keywords in mock mode.",
         "sector": candidate.hint_sector,
-        "crossMarket": ("compute" in haystack and "power" in haystack),
+        "crossMarket": ("compute" in haystack.lower() and "power" in haystack.lower()),
         "agency": candidate.agency,
         "eventType": candidate.document_type or "Notice",
         "impact": "medium",
@@ -492,7 +545,7 @@ def analyze_candidate(
                         "summary": "2-3 neutral sentences (40..1500 chars) restating ONLY facts in excerpt",
                         "keyTakeaways": ["2 to 3 concise factual bullet points (<=400 chars each)"],
                         "whyItMatters": "1 concise sentence (40..600 chars) NEVER paraphrasing the title — state (1) what economic/procedural parameter changed and (2) what remains unresolved",
-                        "matchedDocketId": "exact id from existingDockets or null",
+                        "matchedDocketId": "exact id from existingDockets ONLY if filing directly belongs to that exact proceeding, else null (never fall back to nearest docket in same state/agency)",
                         "secondaryDocketIds": ["optional array of additional exact ids from existingDockets when a filing directly spans multiple tracked proceedings; empty list [] otherwise"],
                         "tags": ["3 to 5 lowercase kebab-case tags"],
                         "extractedDeadlines": [
