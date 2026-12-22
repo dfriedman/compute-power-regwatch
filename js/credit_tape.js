@@ -144,12 +144,29 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
   const renderKpis = (filtered) => {
     kpiGrid.replaceChildren();
     const totalVolM = filtered.reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
+    const unpricedM = filtered
+      .filter((d) => d.formType === "424B2" || /preliminary/i.test(String(d.couponOrSpread || "")))
+      .reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
+    const revolverM = filtered
+      .filter((d) => d.instrument_type === "revolver")
+      .reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
+    const repaidBridgeM = filtered
+      .filter((d) => /repaid\s*(?:&|\/)\s*terminated/i.test(`${d.collateralSummary || ""} ${d.summary || ""}`))
+      .reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
     const securedSpvM = filtered
       .filter((d) => d.instrumentType === "GPU-Backed Term Loan" || d.instrumentType === "Project Finance / SPV")
       .reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
     const uniqueIssuers = new Set(filtered.map((d) => d.ticker)).size;
     const latestDate = filtered.length ? filtered.map((d) => d.date).sort().reverse()[0] : "—";
     const rangeStr = parseFixedCouponRange(filtered) || "Floating / Lease";
+
+    const volCaveats = [];
+    if (unpricedM > 0) volCaveats.push(`$${(unpricedM / 1000).toFixed(1)}B unpriced 424B2`);
+    if (revolverM > 0) volCaveats.push(`$${(revolverM / 1000).toFixed(1)}B revolvers`);
+    if (repaidBridgeM > 0) volCaveats.push(`$${(repaidBridgeM / 1000).toFixed(1)}B repaid bridge`);
+    const volSub = volCaveats.length
+      ? `${filtered.length} of ${deals.length} filings (incl. ${volCaveats.join(", ")})`
+      : `${filtered.length} of ${deals.length} SEC EDGAR filings`;
 
     const addKpi = (label, val, sub) => {
       const card = el("article", "calc-kpi-card");
@@ -158,7 +175,7 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       card.appendChild(el("div", "calc-kpi-sub", sub));
       kpiGrid.appendChild(card);
     };
-    addKpi("Filtered SEC Volume", `$${(totalVolM / 1000).toFixed(1)}B`, `${filtered.length} of ${deals.length} SEC EDGAR filings`);
+    addKpi("Gross SEC Filings Volume", `$${(totalVolM / 1000).toFixed(1)}B`, volSub);
     addKpi(
       "GPU-Backed & Project SPVs",
       `$${(securedSpvM / 1000).toFixed(1)}B`,
