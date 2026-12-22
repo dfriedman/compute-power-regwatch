@@ -138,6 +138,48 @@ class TestSiteConsistencyEngine(unittest.TestCase):
             self.assertTrue(any("authorship disclosure" in e for e in errors), errors)
             self.assertTrue(any('tabindex="0"' in e for e in errors), errors)
 
+    def test_ai_processor_semantic_blockers_reject_filler_and_fix_bare_deadlines(self) -> None:
+        from scripts.ai_processor import MalformedLLMOutputError, normalize_llm_output
+        from scripts.collectors import RawCandidate
+
+        cand = RawCandidate(
+            source_id="test-src",
+            source_name="FERC Test",
+            agency="FERC",
+            jurisdiction="US (FERC)",
+            hint_sector="power",
+            title="NYISO Files Large-Load Tariff Amendment in Docket ER27-999-000",
+            published_date="2026-12-22",
+            url="https://www.federalregister.gov/documents/2026/12/22/2026-99999/test",
+            raw_text="NYISO submitted tariff revisions in ER27-999-000 effective January 15, 2027.",
+            docket_hint="ER27-999-000",
+        )
+        bad_parsed = {
+            "relevanceScore": 80,
+            "sector": "power",
+            "agency": "FERC",
+            "summary": "NYISO submitted tariff revisions in ER27-999-000 covering large-load interconnections.",
+            "whyItMatters": "The procedural timeline shifted for large-load interconnections in New York.",
+        }
+        with self.assertRaises(MalformedLLMOutputError):
+            normalize_llm_output(bad_parsed, cand, [])
+
+        good_parsed = {
+            "relevanceScore": 82,
+            "sector": "power",
+            "agency": "FERC",
+            "summary": "NYISO submitted tariff revisions in ER27-999-000 covering large-load interconnections.",
+            "whyItMatters": "FERC set a January 15, 2027 effective date for NYISO large-load tariff rules in ER27-999-000.",
+            "extractedDeadlines": [
+                {"title": "Effective Date", "date": "2027-01-15", "deadlineType": "Effective Date"},
+                {"title": "NYISO comments due on large-load tariff amen...", "date": "2027-01-10", "deadlineType": "Comment Deadline"},
+            ],
+        }
+        out = normalize_llm_output(good_parsed, cand, [])
+        self.assertEqual(out["unmatchedDocketTokens"], ["er27-999"])
+        self.assertEqual(out["extractedDeadlines"][0]["title"], "FERC ER27-999-000: Effective Date")
+        self.assertFalse(out["extractedDeadlines"][1]["title"].endswith("..."))
+
 
 if __name__ == "__main__":
     unittest.main()

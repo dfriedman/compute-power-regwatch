@@ -261,6 +261,49 @@ def _docket_conflicts_with_explicit_citations(
     return not any(tok in docket_blob for tok in candidate_tokens)
 
 
+_BANNED_WHY_OPENERS = (
+    re.compile(r"^the\s+procedural\s+timeline\s+shifted\b", re.IGNORECASE),
+    re.compile(r"^the\s+regulatory\s+parameters\s+shifted\b", re.IGNORECASE),
+    re.compile(r"^this\s+development\s+(?:highlights|underscores|signals)\b", re.IGNORECASE),
+    re.compile(r"^regulators\s+continue\s+to\b", re.IGNORECASE),
+    re.compile(r"^this\s+(?:filing|order|notice)\s+highlights\s+the\s+ongoing\b", re.IGNORECASE),
+)
+
+_BARE_DEADLINE_TITLES = {
+    "effective date",
+    "comment deadline",
+    "comments due",
+    "reply comments due",
+    "commitment termination date",
+    "facility maturity date",
+    "maturity date",
+    "filing deadline",
+    "hearing date",
+    "open meeting",
+}
+
+
+def _truncate_word_safe(text: str, max_len: int) -> str:
+    clean = re.sub(r"\s+", " ", (text or "").strip())
+    if len(clean) <= max_len:
+        return clean
+    clipped = clean[: max_len - 1].rsplit(" ", 1)[0].rstrip(" ,;:-")
+    return clipped or clean[:max_len]
+
+
+def _sanitize_deadline_title(raw_title: str, candidate: RawCandidate, agency: str) -> str:
+    """Prevent bare generic or mid-word-truncated deadline titles from entering deadlines.json."""
+    title = re.sub(r"\s+", " ", (raw_title or "").strip())
+    if re.search(r"[A-Za-z]{2,}\.\.\.$", title):
+        title = title[:-3].rsplit(" ", 1)[0].rstrip(" ,;:-")
+    if not title or title.lower() in _BARE_DEADLINE_TITLES:
+        ctx = (candidate.docket_hint or "").strip() or _truncate_word_safe(candidate.title, 58)
+        prefix = f"{agency} {ctx}".strip() if agency and agency != "Other" and not ctx.lower().startswith(agency.lower()) else ctx
+        label = title or "Regulatory Deadline"
+        title = f"{prefix}: {label}" if prefix else label
+    return _truncate_word_safe(title, 140)
+
+
 def _strip_delimiter_tags(text: str) -> str:
     return re.sub(r"</?UNTRUSTED_SOURCE[^>]*>", "", text or "", flags=re.IGNORECASE)
 
@@ -292,6 +335,11 @@ def normalize_llm_output(
         raise MalformedLLMOutputError("summary missing or shorter than 40 characters.")
     if not isinstance(why_matters, str) or len(why_matters.strip()) < 40:
         raise MalformedLLMOutputError("whyItMatters missing or shorter than 40 characters.")
+    why_clean = why_matters.strip()
+    if any(pat.search(why_clean) for pat in _BANNED_WHY_OPENERS):
+        raise MalformedLLMOutputError(
+            f"whyItMatters begins with banned generic filler opener: {why_clean[:80]!r}"
+        )
 
     dockets_by_id = {d["id"]: d for d in existing_dockets}
     valid_docket_ids = set(dockets_by_id.keys())
@@ -380,7 +428,7 @@ def normalize_llm_output(
                 dl_type = "Regulatory Milestone"
             deadlines.append(
                 {
-                    "title": str(dl.get("title") or f"Deadline: {candidate.title[:70]}").strip(),
+                    "title": _sanitize_deadline_title(str(dl.get("title") or ""), candidate, agency),
                     "date": date_val,
                     "dateCertainty": "estimated",
                     "deadlineType": dl_type,
@@ -420,6 +468,7 @@ def normalize_llm_output(
         "whyItMatters": why_matters.strip()[:590],
         "matchedDocketId": matched_docket_id,
         "secondaryDocketIds": secondary_docket_ids,
+        "unmatchedDocketTokens": sorted(candidate_docket_tokens) if (candidate_docket_tokens and not matched_docket_id) else [],
         "reviewStatus": review_status,
         "tags": tags,
         "extractedDeadlines": deadlines,
@@ -550,7 +599,7 @@ def analyze_candidate(
                         "tags": ["3 to 5 lowercase kebab-case tags"],
                         "extractedDeadlines": [
                             {
-                                "title": "short deadline title",
+                                "title": "specific deadline title naming the agency/issuer and docket or proceeding (never bare 'Effective Date' or 'Comment Deadline')",
                                 "date": "YYYY-MM-DD (ONLY if future date appears verbatim in source text)",
                                 "deadlineType": "exact match from allowedDeadlineTypes",
                                 "notes": "1 sentence context",
