@@ -37,14 +37,14 @@
         {
           "label": "SEC EDGAR 2026 Tape",
           "value": "$46.4B",
-          "note": "16 verified financings; hyperscaler-backed SPVs price 250-380 bps tighter"
+          "note": "Dec 14 snapshot (16 filings); IG-backed SPVs clear ~375–392 bps inside Galaxy on coupon"
         }
       ],
       "keyFindings": [
-        "Across six primary-PDF-verified large-load tariffs modeled on a 100 MW B200 NVL72 cluster (~60,606 GPUs at 0.95 PF / 105.3 MVA), upfront collateral ranges from $0 (Ohio AEP, Oregon PGE, Wisconsin We Energies) to $157.9M (Dominion Virginia non-IG), while nominal multi-year minimum billing floors reach $375.8M-$854.1M.",
+        "Across six primary-PDF-verified large-load tariffs modeled on a 100 MW B200 NVL72 cluster (~60,606 GPUs at 0.95 PF / 105.3 MVA), upfront collateral ranges from $0 (Oregon PGE, Wisconsin We Energies; or AEP Ohio only if BOTH A-/A3 and >10x cash liquidity) to $157.9M (Dominion Virginia non-IG) and $187.9M (AEP Ohio 50% of 8-yr post-ramp minimum charges), while nominal multi-year minimum billing floors reach $375.8M-$854.1M.",
         "Credit-gate wording creates asymmetric liquidity cliffs: under Dominion's accepted Section XXVII.D (PUR-2025-00058, effective Jan 1, 2027), the 70% collateral discount ($450k/MVA vs. $1.5M/MVA) applies only if the utility customer itself holds BBB-/Baa3 credit, delivers a qualifying ultimate-parent/affiliate Parental Guaranty, or maintains >10x liquidity. An unaffiliated investment-grade tenant lease does not automatically satisfy the utility customer test.",
         "Splitting load across adjacent parcels does not escape AEP Ohio's Schedule DCT floor: Sheet 223-4 stacks affiliated loads into one tiered calculation, adding +10.0 MW of minimum billing demand when a 100 MW campus is split into two 50 MW affiliated sites.",
-        "Cross-referencing RegWatch's 16 live SEC EDGAR 2026 AI-infrastructure financings ($46.4B total) confirms debt markets are pricing these exact structural splits: investment-grade-leased SPVs (IREN Hardware 3 at 5.96% / SOFR+225; Hut 8 Beacon Point at 6.129%; Applied Digital ComputeCo 4 Meta-leased SPV at 8.500%) clear 250-380 bps tighter than merchant or non-IG-backed builds (Galaxy Helios II at 9.875%; CoreWeave DDTL at SOFR+550)."
+        "Cross-referencing RegWatch's Dec 14 SEC EDGAR snapshot (16 financings, $46.4B total; expanded live tape tracks 30 filings) shows wide pricing dispersion across tenant wraps: IREN Hardware 3 (5.96% / SOFR+225, Microsoft) and Hut 8 Beacon Point (6.129%, AA- or higher tenant) cleared 375–392 bps tighter on coupon than Galaxy Helios II (9.875% coupon / 10.00% bullet YTM, CoreWeave), whereas Applied Digital ComputeCo 4 (8.500% coupon at 95.607% OID = 9.63% bullet YTM, Meta subsidiary lessee with $989M ESA escrow) cleared just 137.5 bps tighter on coupon and ~38 bps tighter on bullet yield than Galaxy."
       ],
       "sections": [
         {
@@ -58,7 +58,7 @@
           "heading": "2. Comparing the Six Modeled Regimes Side by Side",
           "paragraphs": [
             "Jurisdictions diverge sharply between upfront liquidity barriers and long-duration take-or-pay liabilities. Virginia (Dominion PUR-2025-00058) combines both: $157.9M upfront collateral for a non-IG 100 MW customer plus a $577.9M nominal 14-year minimum commitment. Texas (ERCOT 16 TAC §25.194) imposes a $50.0M upfront security plus 100% cash CIAC and a 20% withdrawal drawdown, but imposes no retail take-or-pay demand floor. Great Britain's proposed Ofgem Curate Option 1A similarly concentrates friction upfront (~$60.3M at a 5% illustrative DCCF rate) without a long-term retail demand floor.",
-            "By contrast, Ohio (AEP Sheet 223-4), Oregon (PGE Schedule 96), and Wisconsin (We Energies 6630-TE-113) require minimal or zero upfront tariff collateral for qualifying customers but lock borrowers into $375.8M, $657.7M, and $854.1M in nominal multi-year minimum billing floors. Underwriting desks that compare headline $/MWh rates without normalizing collateral carry and minimum-bill leverage will misprice project credit risk."
+            "By contrast, Oregon (PGE Schedule 96) and Wisconsin (We Energies 6630-TE-113) rely primarily on $657.7M and $854.1M in nominal multi-year minimum billing floors without a per-MW upfront collateral formula, while AEP Ohio (Schedule DCT, Sheets 223-1 to 223-8) combines a $375.8M 8-year post-ramp floor with a 50% full-term collateral requirement ($187.9M modeled on post-ramp minimums) waived only for customers/guarantors holding BOTH A-/A3 ratings AND >10x audited cash liquidity. Underwriting desks that compare headline $/MWh rates without normalizing collateral carry and minimum-bill leverage will misprice project credit risk."
           ]
         },
         {

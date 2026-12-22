@@ -5,7 +5,7 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:RegWatch — Reg. (EU) 2024/1364 / EED
 BEGIN:VEVENT
 UID:dl-2026-12-14-ec-dc-mps-consultation@compute-power-regwatch
-DTSTAMP:20261222T184716Z
+DTSTAMP:20261222T191538Z
 DTSTART:20261214T225900Z
 DTEND:20261214T232900Z
 SUMMARY:[EC DG Energy] EU consultation closes on Minimum Performance Standa
@@ -22,7 +22,7 @@ URL:https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2027-06-30-ec-dc-mps-proposal@compute-power-regwatch
-DTSTAMP:20261222T184716Z
+DTSTAMP:20261222T191538Z
 DTSTART;VALUE=DATE:20270630
 DTEND;VALUE=DATE:20270701
 SUMMARY:[EC DG Energy] ~European Commission legislative proposal on Data Ce

@@ -7,7 +7,7 @@
  * ONBOARDING_CONFIG.goalPresetsPosition between "start" and "end".
  */
 
-import { ROLE_PLAYBOOKS } from "./roles.js?v=20261222b";
+import { ROLE_PLAYBOOKS } from "./roles.js?v=20261222c";
 
 export const ONBOARDING_CONFIG = {
   goalPresetsPosition: "end", // "start" | "end"
@@ -70,7 +70,7 @@ const SPOTLIGHT_STOPS = [
     selector: "#sub-nav",
     scrollTop: true,
     title: "Markets & Tariffs: tariffs, venues & 12-hub siting",
-    body: "Compare 27 large-load utility tariffs (with 1-click Stress-test links), regulated compute derivatives venues across CFTC, FCA, ESMA & ASIC, and the 12-Hub Siting Scorecard & official grid queue audits.",
+    body: "Compare 27 large-load utility tariffs (with 1-click Collateral Calculator links), regulated compute derivatives venues across CFTC, FCA, ESMA & ASIC, and the 12-Hub Siting Scorecard & official grid queue audits.",
   },
   {
     id: "credit",

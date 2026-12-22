@@ -19,7 +19,7 @@
       "date": "2026-12-21",
       "changeType": "added",
       "recordId": "report-06-bdc-tape-and-brief-dossier-toggle",
-      "summary": "Launched Private-Credit BDC Tape (49 Q3 positions across 24 BDC 10-Qs), Report 06, and the Executive Brief / Full Institutional Dossier toggle across all reports.",
+      "summary": "Launched Private-Credit BDC Tape (49 positions across 24 10-Qs), Report 06, and the Brief / Dossier reading toggle across all reports.",
       "description": "Added interactive Private-Credit BDC Tape (#exposure?mode=bdc) tracking 49 USD positions across 8 AI-infra borrowers from 24 Q3 2026 BDC Form 10-Qs, published Report 06 (Private Credit's AI Infrastructure Book), and rolled out the two-mode Executive Brief / Full Institutional Dossier reader toggle across Reports 01–06."
     },
     {

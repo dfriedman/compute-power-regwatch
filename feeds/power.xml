@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canadian, EU, and Australian proceedings on co-location, large-load interconnection, grid congestion, efficiency mandates, and data-center tariffs.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 22 Dec 2026 18:47:16 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 19:15:38 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/power.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[Other] PJM Delays Vote on Large Load Registry Manual Language</title>
@@ -19,7 +19,7 @@ Key Takeaways:
 - PJM delayed seeking endorsement of the manual language for its large load registry by one month.
 - A second read was presented with a planned vote scheduled for January 20.
 
-Why It Matters: The procedural timeline for adopting PJM's large load registry manual language shifted by one month, while the final endorsement vote remains pending.
+Why It Matters: PJM pushed its endorsement vote on large-load registry manual language back by one month, presenting a second read instead while final adoption remains pending.
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153832-pjm-pushes-back-endorsement-large-load-registry-manual-language/
@@ -38,7 +38,7 @@ Key Takeaways:
 - The Pennsylvania Public Utility Commission is advancing updates to its interconnection regulations.
 - The update is spurred by the growth in large load projects and distributed energy resources.
 
-Why It Matters: The procedural scope of Pennsylvania's interconnection framework expanded with the commission's advance of rule updates, while the final regulatory text and implementation timeline remain unresolved.
+Why It Matters: Pennsylvania PUC advanced a broad interconnection regulation update driven by large-load and distributed-energy growth; final rule text and effective dates remain pending.
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153822-pennsylvania-puc-pushes-ahead-interconnection-reg-update/
@@ -57,7 +57,7 @@ Key Takeaways:
 - FERC approved transmission agreements between American Transmission Company and Wisconsin Electric Power Company.
 - The deals are designed to prevent other customers from incurring the costs required to serve a Microsoft data center.
 
-Why It Matters: The regulatory approval parameters for data center transmission cost allocation shifted with FERC's acceptance of the utility agreements, while the broader regional cost-recovery framework for such projects remains unaddressed.
+Why It Matters: FERC accepted transmission agreements between American Transmission Company and WEPCo assigning data-center grid upgrade costs away from other ratepayers.
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153830-ferc-accepts-tx-deals-pay-for-data-center-between-atc-wepco/
@@ -76,7 +76,7 @@ Key Takeaways:
 - PJM warned that load-shedding risks from data centers could emerge by 2027.
 - A 13-state FERC complaint seeks grid control in response to growing reliability concerns.
 
-Why It Matters: The procedural scope of regional grid oversight shifted with the filing of a 13-state FERC complaint seeking grid control, while the commission's ultimate action on the request remains unresolved.
+Why It Matters: PJM warned that data-center load-shedding risks could emerge in 2027 as 13 states filed a FERC complaint seeking greater regional grid control.
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiiwJBVV95cUxQbDRCRFVMcEJyWTc5MHhQVkVzOXZwYTBEdS1VOVFOcm5OQUNQSWN4WkJ5ckRZLU44THhjSkJpVThVd2dwZ3poVl9tSVdDWWVxU3lBRVFxa09YRFhlRlJJdU1LSGEydVI4emZIdGRkQVlPbnpHNkhQSUlpOVlOcUlENDR4TlJmNGlXUEJVLXo3YUctQ2xyYWdYVXNhYzc1dTdtME9Bd3h0ZHdtcXdRU2NpQXdTclVWOFhxN2ZyRkdXc2t4MmVaY1phdndRb2NlSWNOQ3l1b2hiRWsyaTVaOHltM2ZuZlhVdEJtYzhndFBaMjNoblMwUHNCLXgxeW9NbnFkZjVLQlJyVTB0YlU?oc=5
@@ -95,7 +95,7 @@ Key Takeaways:
 - ISO-NE defended its proposed large load interconnection tariff revisions in a FERC filing.
 - The RTO asserted the rules protect against cost shifting without encroaching on state retail rate authority.
 
-Why It Matters: The procedural parameters for ISO-NE's large load interconnection framework shifted with the defense of its tariff revisions before FERC, while the ultimate commission ruling on the cost-shifting and rate-authority arguments remains unresolved.
+Why It Matters: ISO New England defended its Bring Your Own New Capacity (BYONC) large-load interconnection tariff revisions in a FERC filing; a FERC order remains pending.
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153820-iso-ne-defends-byonc-requirement-new-large-loads/
@@ -115,7 +115,7 @@ Key Takeaways:
 - The action has generated significant frustration among industry participants.
 - Grid connection and capacity timelines face renewed uncertainty.
 
-Why It Matters: The procedural timeline and availability of grid connection offers shifted with the government pause, while the ultimate duration of the suspension and its impact on queued projects remain unresolved.
+Why It Matters: UK authorities paused Gate 2 Phase 2 grid-connection offers, leaving developers without a confirmed restart date or revised offer timeline.
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMi9gJBVV95cUxNNFdHbTQxQ3dNVnpmQ3drTXk5b1U5dklfcFpIR2RpaUkzUmZjYnVPZmU3R2hOdkRNNWNndXFvU3VDRnNqYnhkRTdfTFk2aTlnWThhZzZzczNPdFhGLTdJeVVZZ1YydG1aNFBDTmtwWkFZNlllNzdMSHpqWnZEX0NPckVBRlJXczNxYUVTWnRLRGV4LTFfbzFVd1l6eWdzZG1xSFIyaTJyZnRkbDFpZjJEVTJuUG9nTjJHT0hWaFRQSUVZNXR4RlUxWG1OQU5kTXJFeXozeFRtdGtpeDJJS1FPdzVDZzQwaEhTRzk1U1FZWUk2VU9nRElaR0dfRW9QZDg4YWVUSkVWU1JXa2lSZnh3LUxsampaRTNzNHJ2eEZEMm5PQ3BQeTl2d2FMbzVwN0p3OW5jMFBfYnBxSUEwbXI1a1VWai1Hd3ZWQXdjOUdHSUNtN1ZUNGc2ZldmNW1qZlVia0oycm1GUDZQWkJTdkw5VWZzNWQxdw?oc=5
@@ -134,7 +134,7 @@ Key Takeaways:
 - ERCOT resumed grid hookups for data centers following a pause in effect since August.
 - Developers were given until January 29 to drop out.
 
-Why It Matters: The regulatory parameters for ERCOT data center grid hookups shifted with the resumption of interconnections and the establishment of a formal drop-out deadline, while the ultimate disposition of the affected queue projects remains unresolved.
+Why It Matters: ERCOT resumed data-center grid hookups paused since August 2026 and gave developers until Jan 29, 2027 to drop out of the queue.
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMioAFBVV95cUxOZzdpcUw2RlN0OGRyc0ltMEwzNzhQREtRNzdTTTJqNkw5cDFqNVpIZGhUZDJncHVjRkRMdmFuR1dnWFpxd2VldzJOY0xOeGdWcVJVRnZYb3hOeUtvSTJwaEdZVk92dDJ6Z2EwU1I1Z1RfRnRtS0ViSWlsVGVoTWZOVFBmcXZpeTFSYzloWTVjV2xnYW5rNDV5Vm1xN2M1OEpN?oc=5
@@ -153,7 +153,7 @@ Key Takeaways:
 - Pembina Institute characterizes AESO's data centre policy as a mandate for increased gas usage.
 - The source is secondary news coverage regarding Alberta's energy and data centre framework.
 
-Why It Matters: The public perception and commentary on Alberta's data centre policy shifted regarding natural gas utilization, while the ultimate policy adjustments and grid integration outcomes remain unresolved.
+Why It Matters: Pembina Institute argued that Alberta AESO's BYOG data-center policy effectively mandates new natural-gas generation; AESO's BYOG1 intake opens Jan 6, 2027.
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMikAFBVV95cUxOYURSYVhvRUNYbEoyQ3dMdDBwS3RqLWRGZ1p3OTE2eGUyMEQ3d3BuS1E3bWNtSXlUVjZPRUxNN3Q2akpoSWl5VmJUQ1Y2cHJfQ19qZjNDS05SS2lrbUZiYVBQVVZZRnVPQl8xR3ZnVGpyeWhMMkphR3VpY2ZmVDl1bVRXT2dCSlJ0WG11VVN4bDE?oc=5
@@ -172,7 +172,7 @@ Key Takeaways:
 - The Texas PUC set an 85% minimum grid bill requirement for large data centers.
 - The minimum billing term applies over a 15-year period.
 
-Why It Matters: The regulatory parameters for large data center billing obligations in Texas shifted with the establishment of a 15-year minimum grid bill framework, while the precise tariff implementation details remain unresolved.
+Why It Matters: PUCT enacted Project No. 58000 requiring &gt;=75 MW ERCOT data centers to pay an 85% minimum transmission billing demand floor for 15 years under 12CP allocation.
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMivgFBVV95cUxQeVlkWm9wenBPN19Ic2ctNDhyTDdyb1BTem9Lck55TnJNaEs5VVV2OHdsWGlLY1d2NjBBdFlVVEQwVVgyQk0yUDFFbm1peElqN2lON3ZhNHpBSGpEbW92bU84ZkZ5Q1FZMktvQUI5a1QyOXpGV3ZTZklkaEpGdWNJRmRid00yOGtFekRJMVotRG4zUjNCNmlHYkh3dEM4REpwNm55bHhrOW9YTlctcU5vRUhIYnVyZTFVeXFVbG1B?oc=5
@@ -193,7 +193,7 @@ Key Takeaways:
 - The initiative is designed to speed up the rollout of concepts under the administration's future state.
 - The accelerated timeline has faced pushback from stakeholders over concerns of a rushed process.
 
-Why It Matters: The procedural timeline for transmission planning and conditional firm service administration shifted with the consolidation into the Transmission Open Season, while stakeholder concerns regarding the accelerated schedule remain unresolved.
+Why It Matters: BPA merged its conditional firm transmission workstream into the Transmission Open Season (TOS), drawing stakeholder pushback over compressed deadlines.
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153561-bpa-merges-tx-planning-efforts-draws-pushback/
@@ -212,7 +212,7 @@ Key Takeaways:
 - The CPUC is actively preparing a new data center tariff.
 - Commissioners have used metaphorical framing to describe the ongoing data center load situation in California.
 
-Why It Matters: The regulatory parameters for data center tariffs in California moved closer to establishment, while the specific rate structures and final implementation terms remain unresolved.
+Why It Matters: CPUC signaled plans to establish a dedicated California data-center tariff; formal rate design and minimum-billing parameters have not yet been issued.
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153552-cpuc-voting-meeting-data-center-decision/
@@ -231,7 +231,7 @@ Key Takeaways:
 - Ontario is considering a proposed rate for the data center industry.
 - The change could eliminate financial incentives for existing data centers to reduce electricity use during peak demand hours.
 
-Why It Matters: The regulatory rate structure for peak-demand participation shifted to potentially remove existing data center incentives, while the final terms and implementation timeline of the proposed rate remain unresolved.
+Why It Matters: A proposed Ontario data-center electricity rate could remove peak-hour curtailment savings (Global Adjustment incentives) for existing operators if adopted.
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153425-ontario-rate-proposal-could-cost-existing-data-centers-peak-hour-savings/
@@ -250,7 +250,7 @@ Key Takeaways:
 - NERC is taking steps to incorporate large data center loads into the mandatory reliability framework.
 - The news coverage highlights regulatory developments concerning data center energy infrastructure.
 
-Why It Matters: The regulatory framework for integrating large data center loads expanded under NERC oversight, while the specific compliance enforcement mechanisms remain unresolved.
+Why It Matters: NERC's proposed reliability framework brings large data-center loads under mandatory ERO registration and ride-through rules pending FERC action on RD27-3.
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMi8AFBVV95cUxOZnpVWUYzcDFjaTlCWk5wX2NRV04zVm5Wd0RIZjdBeXd1bVAxbnE1a3luZWlEMW9CajVON1FJbTB4Tno3OFpuVk0wc21FZkk3cXdEUUlmTDJ6WWJKQ1RpWndpSkRvcmlBMXl3OEtjMG1vNnFGVmlZRlpJQjBlVWE5LU5pS2h1d2hTUnl4MTY1OVpFYWZEQUw0Y1lBc2lXcVB5N19sUy1iRjJsQ2J2a1FLMHgzTzVhRWlRNDRJNkZTUUpfOWpfbm52RmlsQmdNZjZxbXQ4SURvdk5xcnNsQjBQM0lJN2tkcHNMV2d6NklyN3Y?oc=5
@@ -269,7 +269,7 @@ Key Takeaways:
 - The LPSC approved Entergy's 16-billion dollar power supply plan for a Meta data center.
 - The project is situated in Richland Parish, Louisiana.
 
-Why It Matters: The regulatory approval parameters for large-load energy supply in Louisiana shifted with the greenlighting of Entergy's plan, while final infrastructure construction schedules and rate recovery terms remain unresolved.
+Why It Matters: LPSC voted 4-1 on Dec 16, 2026 in Docket No. U-37882 to approve Entergy Louisiana's ~$16B generation and transmission buildout for Meta's Richland Parish campus.
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiYEFVX3lxTE16Ui1XbFFPRDBMemFoNnRMeTlNb1VsZkNxQVRGS1pYVFhnQXJ1akFjRXRPX2F1OHhPckRkZE9XOHR5YU5mRUpIRUZMZmdmRmNfVFhIMEd6UVdSYmJmVlRKVw?oc=5
@@ -289,7 +289,7 @@ Key Takeaways:
 - Hut 8 confirms Beacon Point's base load designation.
 - The designation occurs under ERCOT's Batch Zero process.
 
-Why It Matters: The regulatory designation status for Beacon Point under ERCOT's Batch Zero process shifted, while the full operational impacts and final interconnection terms remain unresolved.
+Why It Matters: Hut 8 confirmed its Beacon Point campus holds base-load designation under ERCOT's Batch Zero verification process ahead of 2027 energization milestones.
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMib0FVX3lxTFBzcVFWb2x4RXh0bmQ1WURHY3VPRXpWRFE2cDFLOE1pNVNmVnBrbXpKZEN0VXM2UzFPMUFheVowYUhFTl92a21naTlkMlYtZE9zMkFITy1OdTJBWDZmUi05bUdaNW54cVlXQUJLZlJTYw?oc=5

@@ -4,9 +4,9 @@
   "launchDate": "2026-12-10",
   "pipelineModel": "gemini-3.5-flash-lite",
   "publishBranch": "auto/regwatch-pending",
-  "contentFingerprint": "09e73a1ff1cfeb66",
-  "generatedAt": "2026-12-22T03:02:18Z",
-  "lastBuildDateRfc2822": "Tue, 22 Dec 2026 03:02:18 +0000",
+  "contentFingerprint": "55515d627b20d00b",
+  "generatedAt": "2026-12-22T19:15:38Z",
+  "lastBuildDateRfc2822": "Tue, 22 Dec 2026 19:15:38 +0000",
   "latestDevelopmentDate": "2026-12-22",
   "docketIcsIds": [
     "au-aemc-erc0448-erc0456-network-cost-recovery",
@@ -58,7 +58,7 @@
     "lastHumanReview": "2026-12-15T20:48:16Z"
   },
   "counts": {
-    "dockets": 57,
+    "dockets": 60,
     "events": 130,
     "verifiedEvents": 3,
     "computeEvents": 17,
