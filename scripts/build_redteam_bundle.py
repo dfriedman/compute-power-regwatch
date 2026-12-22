@@ -87,7 +87,7 @@ Inspect `descriptive_confirmation_queue` inside `03_quote_audit_report.json` aga
 
 ### Pass C — Full-Source Adversarial Audit of `01_draft_report.md`
 Audit `01_draft_report.md` ruthlessly against `05_all_17_sec_filings_full.txt`, `06_regulatory_primary_extracts.txt`, and `02_analysis_packet.json`:
-1. **Omission Check:** What material terms in the full filings (covenants, guarantees, tenants, redemptions, escrows, options, maturity dates, effective dates) did the draft leave out that change the analytical reading?
+1. **Omission Check (Claim-Level & Exhibits):** For every headline claim, comparison, or "open question" in the draft, ask explicitly: *What in the cited filings—including attached exhibits (e.g., Exhibit 99.1 press releases, credit ratings, customer-tier disclosures) and full covenant/escrow/redemption clauses—bears directly on the claim and is not in the report?* Flag every material omission that resolves, qualifies, or reverses the draft's reading.
 2. **Value & Directionality Check:** Confirm every numeric figure and every qualitative direction (e.g., whether a lower DSCR or limited guarantee is looser/weaker for lenders).
 3. **Causal & Framing Check:** Even where causal sentences carry a `[Q:...]` Claim ID or sit in a Hypothesis block, verify that cited quotes actually establish the causal link claimed — and flag any subtle overclaiming.
 4. **Unit & Currency Integrity:** Confirm strict separation of `IT MW` vs. `utility MW` vs. `MVA`, `$/MW` vs. `$/MVA`, `USD` vs. `EUR`, and convertible coupons vs. straight-debt yields.
