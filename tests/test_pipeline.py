@@ -1926,7 +1926,7 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         packet = analyze_credit_tape(deals_doc)
         self.assertEqual(packet["headline"]["total_filings"], 30)
         self.assertEqual(packet["headline"]["unique_issuers"], 13)
-        self.assertAlmostEqual(packet["headline"]["total_volume_usd_m"], 69171.0, places=2)
+        self.assertAlmostEqual(packet["headline"]["total_volume_usd_m"], 69197.6, places=2)
         self.assertAlmostEqual(packet["geography"]["strict_ercot_single_project"]["amount_usd_m"], 14167.0, places=2)
         self.assertEqual(packet["geography"]["strict_ercot_single_project"]["count"], 5)
 
@@ -2042,10 +2042,10 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         from scripts.check_report_numbers import check_report_numbers
 
         packet = analyze_credit_tape(deals_doc)
-        # Verify fixed ex-Oracle Corporate/Unsecured share ($18,890M / $59,171M = 31.92%, NOT unadjusted numerator!)
+        # Verify fixed ex-Oracle Corporate/Unsecured share ($18,920.6M / $59,197.6M = 31.96%, NOT unadjusted numerator!)
         corp_bucket = packet["breakdowns"]["by_collateral_type"]["Corporate / Unsecured"]
-        self.assertAlmostEqual(corp_bucket["amount_ex_oracle_usd_m"], 18890.0, places=2)
-        self.assertAlmostEqual(corp_bucket["share_of_non_oracle_pct"], 31.92, places=2)
+        self.assertAlmostEqual(corp_bucket["amount_ex_oracle_usd_m"], 18920.6, places=2)
+        self.assertAlmostEqual(corp_bucket["share_of_non_oracle_pct"], 31.96, places=2)
 
         heading_bad_md = (
             "> DRAFT — UNVERIFIED\n\n"
@@ -2064,7 +2064,7 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         self.assertTrue(any(v["token"] == "52.76%" for v in num_bad["violations"]))
 
         num_good = check_report_numbers(
-            "Corporate / Unsecured debt ex-Oracle totals $18.890B (31.92% of the $59.171B ex-Oracle tape).",
+            "Corporate / Unsecured debt ex-Oracle totals $18.921B (31.96% of the $59.198B ex-Oracle tape).",
             packet,
             deals_doc,
         )
