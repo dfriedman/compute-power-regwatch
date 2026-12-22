@@ -51,7 +51,13 @@ function extractBackstopTag(deal) {
   }
   if (deal.collateralType === "GPU Hardware") return { label: "GPU-Backed SPV", cls: "status-pending" };
   if (deal.collateralType === "Corporate / All-Assets Secured") return { label: "Corporate Secured", cls: "status-exploratory" };
-  return { label: "Corporate / Secured", cls: "status-exploratory" };
+  if (deal.collateralType === "Corporate / Unsecured") {
+    if (deal.instrument_type === "convertible") {
+      return { label: "Unsecured Convertible", cls: "status-exploratory" };
+    }
+    return { label: "Corporate Unsecured", cls: "status-exploratory" };
+  }
+  return { label: "Secured Facility", cls: "status-exploratory" };
 }
 
 export function parseFixedCouponRange(list) {
