@@ -2,6 +2,41 @@
   "schemaVersion": "2.0",
   "entries": [
     {
+      "date": "2026-12-22",
+      "changeType": "corrected",
+      "recordId": "sitewide-accuracy-and-usability-audit-fixes",
+      "summary": "Completed comprehensive sitewide accuracy, cross-tab consistency, and usability fixes across tariffs, credit tape, dockets, reports, and navigation.",
+      "description": "Implemented AEP Ohio Schedule DCT 50% full-term minimum-charge collateral and A-/A3 + >10x cash liquidity exemption across the Collateral Calculator, Hub Scorecard, and Power Tariffs board; added verified docket records and retagged LA U-37882, WI 6680-TE-115, and TX PUCT Project No. 58000 while removing nearest-docket fallback in scripts/ai_processor.py; fixed the Virginia non-IG MAC call label, Nebius $3.5B corporate all-assets bridge classification, Fixed Coupon Range (0.00%–9.88% including convertibles, excluding SOFR/effective rates), Iron Mountain HY REIT / secured EUR Term Loan B tags, Hut 8 175 bps initial revolver margin, convertible wrap labels, CoreWeave DDTL 4.5 Wire summary, Top Signals date/event pairing, date-derived docket status auto-expiration, CoreWeave/NYISO/BIS deadline titles, and Ireland/Germany/Netherlands/BPA exposure field names; updated Reports 01 & 02 and Scenario 01, added AI-assisted + human-reviewed authorship disclosures to all 7 reports and the About table, added a Claim-Level & Exhibit Omission Check to Verification Harness v2.8, and fixed Browser Back history, 1280px Power Tariffs table layout, Wire agency tooltips, ERCOT secondary-news filtering, site-wide cross-tab search, Power Tariffs review status badges, and unified Collateral Calculator naming."
+    },
+    {
+      "date": "2026-12-22",
+      "changeType": "added",
+      "recordId": "report-07-ai-credit-ledgers",
+      "summary": "Published Report 07: Opening the Ledgers Behind the AI Credit Buildout (127 statutory NAIC Schedule D insurer CUSIPs & 8 flagship private-credit BDCs).",
+      "description": "Published Report 07 (reports/ai-credit-ledgers.html) with Executive Brief / Full Institutional Dossier reading toggle and two 2x-retina charts auditing $4.24B of specialized AI/data-center bond holdings across Corebridge (AGL), MetLife (MLIC), and Prudential (PICA) NAIC Schedule D filings alongside $239.0B of Q3 2026 holdings across the eight largest private-credit BDCs ($52.5B legacy software vs. $2.37B funded / $3.70B combined AI infrastructure)."
+    },
+    {
+      "date": "2026-12-21",
+      "changeType": "added",
+      "recordId": "report-06-bdc-tape-and-brief-dossier-toggle",
+      "summary": "Launched Private-Credit BDC Tape (49 Q3 positions across 24 BDC 10-Qs), Report 06, and the Executive Brief / Full Institutional Dossier toggle across all reports.",
+      "description": "Added interactive Private-Credit BDC Tape (#exposure?mode=bdc) tracking 49 USD positions across 8 AI-infra borrowers from 24 Q3 2026 BDC Form 10-Qs, published Report 06 (Private Credit's AI Infrastructure Book), and rolled out the two-mode Executive Brief / Full Institutional Dossier reader toggle across Reports 01–06."
+    },
+    {
+      "date": "2026-12-20",
+      "changeType": "added",
+      "recordId": "reports-04-05-and-issuer-comps",
+      "summary": "Published Report 04 (Public Data-Center Loans vs. Project Bonds + 9-Issuer Comps workbench) and Report 05 (CoreWeave's Debt Load vs. Grid Regulatory Exposure).",
+      "description": "Added interactive 9-Issuer Consolidated Debt, Bank Revolvers & 2026 Bridge Comps workbench (#exposure?mode=comps) alongside Report 04 ($98.1B consolidated gross debt across 9 public data-center issuers) and Report 05 (mapping CoreWeave's debt and lease clock against ERCOT, PJM, and UK grid bottlenecks)."
+    },
+    {
+      "date": "2026-12-19",
+      "changeType": "added",
+      "recordId": "reports-01-02-03-verified-research-launch",
+      "summary": "Launched verified Research Reports 01–03 under RegWatch's 4-stage mechanical verification harness.",
+      "description": "Published Report 01 (Counterparty Spreads, Structural Escrows, and Grid Friction), Report 02 (Why the Compute Spark Spread Analogy Breaks Down), and Report 03 (GPU Debt Tenor vs. Silicon Useful Life) alongside Verification Harness v2.x mechanical quote-lock, deterministic math, and blind dual-extraction scripts."
+    },
+    {
       "date": "2026-12-15",
       "changeType": "expanded",
       "recordId": "bpa-and-spp-el26-68-expansion",
