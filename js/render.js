@@ -389,7 +389,9 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
     const agencyInfo = options.agenciesById && options.agenciesById.get(ev.agency);
     const eyebrowText = ev.region && ev.region !== "US" ? `${ev.region} · ${ev.agency}` : ev.agency;
     const eyebrow = el("span", "wire-eyebrow", eyebrowText);
-    if (agencyInfo) eyebrow.title = `${agencyInfo.fullName} (${agencyInfo.jurisdiction})`;
+    if (agencyInfo && agencyInfo.name) {
+      eyebrow.title = agencyInfo.level ? `${agencyInfo.name} (${agencyInfo.level})` : agencyInfo.name;
+    }
     rail.appendChild(eyebrow);
     rail.appendChild(el("span", "wire-type", ev.eventType));
     grid.appendChild(rail);
