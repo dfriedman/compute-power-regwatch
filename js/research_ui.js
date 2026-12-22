@@ -96,7 +96,7 @@ function renderResearchReportsSection(reports, selectedRegions) {
     metaRow.appendChild(metaLeft);
 
     const stampParts = [];
-    if (rep.datasetAsOf) stampParts.push(`Data as of ${rep.datasetAsOf}`);
+    if (rep.datasetAsOf) stampParts.push(`Data cutoff: ${rep.datasetAsOf}`);
     if (rep.readingTime) stampParts.push(rep.readingTime);
     metaRow.appendChild(el("span", "date-stamp", stampParts.join(" · ") || rep.publishedDate || ""));
     card.appendChild(metaRow);
@@ -224,11 +224,12 @@ export function renderResearchView(researchData, docketsById, opts = {}) {
     metaLeft.appendChild(el("span", "calc-row-status", memo.category || "Analysis"));
     metaRow.appendChild(metaLeft);
     const isDraft = (memo.status || "draft") === "draft";
-    const statusStamp = isDraft
-      ? memo.readingTime
-        ? `Draft · ${memo.readingTime}`
-        : "Draft"
-      : memo.publishedDate || memo.readingTime || "";
+    const stampBits = [];
+    if (isDraft) stampBits.push("Draft");
+    if (memo.datasetAsOf) stampBits.push(`Data cutoff: ${memo.datasetAsOf}`);
+    else if (!isDraft && memo.publishedDate) stampBits.push(memo.publishedDate);
+    if (memo.readingTime) stampBits.push(memo.readingTime);
+    const statusStamp = stampBits.join(" · ");
     metaRow.appendChild(el("span", isDraft ? "date-stamp badge-draft-stamp" : "date-stamp", statusStamp));
     card.appendChild(metaRow);
 

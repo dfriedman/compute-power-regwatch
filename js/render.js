@@ -11,17 +11,17 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261222c";
-import { triggerCsvDownload } from "./csv.js?v=20261222c";
-import { downloadDeadlineIcs } from "./ics.js?v=20261222c";
-import { appendWithGlossary } from "./glossary.js?v=20261222c";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261222c";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261222c";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261222c";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261222c";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261222c";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261222c";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261222c";
+} from "./filters.js?v=20261222d";
+import { triggerCsvDownload } from "./csv.js?v=20261222d";
+import { downloadDeadlineIcs } from "./ics.js?v=20261222d";
+import { appendWithGlossary } from "./glossary.js?v=20261222d";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261222d";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261222d";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261222d";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261222d";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261222d";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261222d";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261222d";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

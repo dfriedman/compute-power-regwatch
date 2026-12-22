@@ -9,6 +9,15 @@
       "visibility": "public",
       "status": "draft",
       "publishedDate": "2026-12-14",
+      "datasetAsOf": "2026-12-14",
+      "sourceDatasetRefs": {
+        "creditDealIds": [
+          "deal-2026-12-14-apld-computeco4-notes",
+          "deal-2026-07-28-glxy-helios-ii-3507m",
+          "deal-2026-06-10-hut-beacon-point-4250m",
+          "deal-2026-06-01-iren-hardware3-3600m"
+        ]
+      },
       "category": "AI Credit & Project Finance",
       "regions": [
         "US",
@@ -79,7 +88,7 @@
           "href": "#exposure?mode=calculator&jur=oh_aep&mw=100&sites=2"
         },
         {
-          "label": "Open Live SEC EDGAR AI Credit Tape ($46.4B)",
+          "label": "Open Live SEC EDGAR AI Credit Tape",
           "href": "#exposure?mode=credit"
         }
       ],
