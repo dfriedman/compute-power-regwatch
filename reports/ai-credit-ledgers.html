@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opening the Ledgers Behind the AI Credit Buildout | Compute &amp; Power RegWatch</title>
+  <meta
+    name="description"
+    content="Testing Josh Wolfe's AI credit framework against 127 statutory NAIC Schedule D insurer CUSIPs ($4.24B), 8 flagship BDCs ($239B FV: $52.5B software vs. $2.37B funded AI infra), and utility grid dockets."
+  />
+  <meta name="author" content="Dave Friedman" />
+  <meta name="theme-color" content="#18181b" />
+  <link rel="canonical" href="https://dfriedman.github.io/compute-power-regwatch/reports/ai-credit-ledgers.html" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f172a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='system-ui,sans-serif' font-weight='800' font-size='28'%3ERW%3C/text%3E%3C/svg%3E"
+  />
+
+  <!-- Open Graph & Twitter -->
+  <meta property="og:site_name" content="Compute &amp; Power RegWatch" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Opening the Ledgers Behind the AI Credit Buildout" />
+  <meta
+    property="og:description"
+    content="Statutory NAIC Schedule D life-insurer bond books ($4.24B, 127 CUSIPs), 8 mega-BDCs ($52.5B software vs. $2.37B funded / $3.70B combined AI infra), and grid bottlenecks."
+  />
+  <meta property="og:url" content="https://dfriedman.github.io/compute-power-regwatch/reports/ai-credit-ledgers.html" />
+  <meta property="og:image" content="https://dfriedman.github.io/compute-power-regwatch/assets/og-report-07.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Opening the Ledgers Behind the AI Credit Buildout — Report 07 on Compute &amp; Power RegWatch" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Opening the Ledgers Behind the AI Credit Buildout" />
+  <meta
+    name="twitter:description"
+    content="Statutory NAIC Schedule D life-insurer bond books ($4.24B, 127 CUSIPs), 8 mega-BDCs ($52.5B software vs. $2.37B funded AI infra), and physical grid bottlenecks."
+  />
+  <meta name="twitter:image" content="https://dfriedman.github.io/compute-power-regwatch/assets/og-report-07.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Opening the Ledgers Behind the AI Credit Buildout",
+    "description": "Building on Josh Wolfe's macro framework with statutory NAIC Schedule D life-insurer filings ($4.24B, 127 CUSIPs), 24 Q3 2026 BDC Form 10-Qs, and utility grid dockets.",
+    "image": "https://dfriedman.github.io/compute-power-regwatch/assets/og-report-07.png",
+    "datePublished": "2026-12-22",
+    "dateModified": "2026-12-22",
+    "author": {
+      "@type": "Person",
+      "name": "Dave Friedman",
+      "url": "https://davefriedman.substack.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Compute & Power RegWatch",
+      "url": "https://dfriedman.github.io/compute-power-regwatch/"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://dfriedman.github.io/compute-power-regwatch/reports/ai-credit-ledgers.html"
+    }
+  }
+  </script>
+  <link rel="stylesheet" href="../styles.css?v=20261221a" />
+
+  <!-- Prevent dark-mode flash and sync theme with main RegWatch app -->
+  <script>
+    (function () {
+      document.documentElement.classList.remove("no-js");
+      try {
+        var saved = localStorage.getItem("cprw-theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+</head>
+<body class="report-page-body">
+  <a class="skip-link" href="#report-main">Skip to report</a>
+
+  <header class="site-header report-site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">RW</div>
+        <div>
+          <p class="report-brand-kicker">
+            <a href="../index.html">Compute &amp; Power RegWatch</a>
+            <span aria-hidden="true"> / </span>
+            <a href="../index.html#research">Research</a>
+          </p>
+          <p class="brand-byline">
+            <a href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Buy the Rumor; Sell the News</a>
+            &middot; Automated Regulatory &amp; Credit Intelligence
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <a class="btn btn-subtle btn-sm" href="../index.html#research">&larr; All Research</a>
+        <a class="btn btn-outline btn-sm desktop-only" href="../index.html#exposure?mode=bdc">Private-Credit BDC Tape</a>
+        <button id="report-theme-toggle" class="btn btn-outline btn-sm" type="button" aria-pressed="false">&#9790; Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="report-main" class="container report-shell" tabindex="-1" data-report-mode="brief">
+    <header class="report-hero">
+      <div class="report-eyebrow-row">
+        <span class="badge badge-research-num">Report 07</span>
+        <span class="badge badge-research-cat">Life Insurers, Private Credit &amp; Grid Risk</span>
+        <span class="date-stamp">Dataset As-Of: YE 2025 Sched. D &amp; Q3 2026 10-Qs</span>
+      </div>
+
+      <h1 class="report-h1">Opening the Ledgers Behind the AI Credit Buildout</h1>
+      <p class="report-deck">
+        Building on Josh Wolfe&rsquo;s Macro Framework with Statutory Life-Insurer NAIC Schedule D Filings, 24 BDC Form 10-Qs, and Utility Grid Dockets
+      </p>
+
+      <div class="report-meta-bar">
+        <span><strong>By:</strong> <a href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Dave Friedman</a></span>
+        <span class="report-meta-sep" aria-hidden="true">&middot;</span>
+        <span><strong>Published:</strong> December 22, 2026</span>
+        <span class="report-meta-sep" aria-hidden="true">&middot;</span>
+        <span>
+          <strong>Primary Data Source:</strong>
+          4 NAIC Statutory Statements, 24 BDC 10-Qs, BIS Bulletin 143 &amp; Fed FSR (verified via <a href="../index.html">Compute &amp; Power RegWatch</a>)
+        </span>
+      </div>
+
+      <div class="report-kpi-strip" aria-label="Headline dataset figures">
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">3-Insurer Schedule D Book</div>
+          <div class="report-kpi-val">$4.24B</div>
+          <div class="report-kpi-sub">127 CUSIPs &middot; 98.9% real estate &middot; 77.7% 2045&ndash;55 ex-Beignet</div>
+        </div>
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">Corebridge Surplus Share</div>
+          <div class="report-kpi-val">24.7% / 19.9%</div>
+          <div class="report-kpi-sub">$3.09B vs. $12.5B surplus (19.9% incl. AVR; pre-cession)</div>
+        </div>
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">8 Mega-BDCs: SW vs. AI Infra</div>
+          <div class="report-kpi-val">$52.5B vs. $2.37B</div>
+          <div class="report-kpi-sub">22&times; funded (14&times; vs. $3.70B incl. net-avail. unfunded)</div>
+        </div>
+        <div class="report-kpi-card">
+          <div class="report-kpi-label">7-BDC Zendesk 1L Dispersion</div>
+          <div class="report-kpi-val">95.0&cent;&ndash;98.9&cent;</div>
+          <div class="report-kpi-sub">3.9 pt spread on same loan &middot; BCRED matched L3 &minus;2.9 vs. &minus;21.5 pts</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="report-mode-bar" role="region" aria-label="Reading depth selector">
+      <div class="report-mode-pills" role="group" aria-label="Choose Executive Brief or Full Institutional Dossier">
+        <button id="mode-btn-brief" class="report-mode-btn is-active" type="button" data-set-mode="brief" aria-pressed="true">
+          Executive Brief &middot; 5 min
+        </button>
+        <button id="mode-btn-dossier" class="report-mode-btn" type="button" data-set-mode="dossier" aria-pressed="false">
+          Full Institutional Dossier &middot; 16 min
+        </button>
+      </div>
+      <p id="report-mode-hint" class="report-mode-note">
+        Showing the readable executive brief. Switch to <strong>Full Institutional Dossier</strong> for all Schedule D &amp; BDC tables, yield math, and 50+ primary filing links.
+      </p>
+    </div>
+
+    <div class="report-layout">
+      <aside class="report-toc" aria-label="Table of contents">
+        <div class="report-toc-inner">
+          <div class="report-toc-title">On This Page</div>
+          <nav>
+            <ol class="report-toc-list" data-toc-mode="brief">
+              <li><a href="#brief-overview">Overview</a></li>
+              <li><a href="#brief-insurers">1. Life Insurer Schedule D</a></li>
+              <li><a href="#brief-neoclouds">2. GPU SPVs vs. Parent Debt</a></li>
+              <li><a href="#brief-bdcs">3. BDC Software vs. AI Infra</a></li>
+              <li><a href="#brief-grid">4. Grid Friction Trigger</a></li>
+            </ol>
+            <ol class="report-toc-list" data-toc-mode="dossier">
+              <li><a href="#intro">Introduction</a></li>
+              <li><a href="#part-1-insurers">Part 1: Life Insurer Schedule D</a></li>
+              <li><a href="#part-2-neoclouds">Part 2: GPU SPVs vs. Parent Debt</a></li>
+              <li><a href="#part-3-bdcs">Part 3: BDC Software vs. AI Infra</a></li>
+              <li><a href="#part-4-grid">Part 4: Grid Friction &amp; Stranded Compute</a></li>
+              <li><a href="#full-picture">Putting the Full Picture Together</a></li>
+              <li><a href="#appendix">Appendix: Primary Corpus</a></li>
+            </ol>
+          </nav>
+          <div class="report-toc-links">
+            <a class="btn btn-outline btn-sm btn-block" href="../index.html#exposure?mode=bdc">Open Private-Credit BDC Tape &rarr;</a>
+            <a class="btn btn-subtle btn-sm btn-block" href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">How Verification Works &#8599;</a>
+          </div>
+        </div>
+      </aside>
+
+      <article class="report-prose">
+        <!-- EXECUTIVE BRIEF VIEW -->
+        <div id="report-view-brief" data-view-mode="brief">
+
+          <section id="brief-overview" class="report-section">
+            <h2>Opening the Ledgers Behind the AI Credit Buildout</h2>
+            <p>
+              Earlier this week, Lux Capital co-founder <a href="https://x.com/wolfejosh" target="_blank" rel="noopener noreferrer">Josh Wolfe</a> published <a href="https://x.com/wolfejosh/status/2135127607649947853" target="_blank" rel="noopener noreferrer"><em>&ldquo;3 Different Bubbles, 2 Types of Fuel, and 1 Key Question of Collateral&rdquo;</em></a>&mdash;one of the sharpest macro frameworks yet on how the AI infrastructure boom has shifted from equity to debt. With the Federal Reserve&rsquo;s <a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf" target="_blank" rel="noopener noreferrer">November 2026 Financial Stability Report</a> counting over <strong>$680 billion</strong> of advanced-computing debt issued in ten months alongside more than <strong>$3 trillion</strong> of undiscounted leases and contingent commitments, Josh asks two vital questions: what happens when depreciating silicon backs long-dated debt, and who ultimately holds the bag?
+            </p>
+            <p>
+              To test that macro map at the line-item level, we pulled two new primary datasets&mdash;full YE 2025 statutory <strong>NAIC Schedule D</strong> bond books for <strong>Corebridge (AGL)</strong>, <strong>MetLife (MLIC)</strong>, and <strong>Prudential (PICA)</strong> (plus MetLife&rsquo;s Q3 2026 acquisitions) alongside the complete Q3 2026 Schedules of Investments across the <strong>eight largest private-credit BDCs</strong> ($239.0 billion combined fair value)&mdash;and combined them with our six prior RegWatch dossiers. Josh&rsquo;s overarching warning holds up: AI credit risk has migrated deep into non-bank institutional balance sheets. Yet the primary ledgers show the real fracture lines sit in four specific places. Switch to the <a href="#dossier" data-switch-mode="dossier">Full Institutional Dossier</a> for every table, CUSIP-level detail, and 50+ direct filing links.
+            </p>
+          </section>
+
+          <section id="brief-insurers" class="report-section">
+            <h2>1. Life Insurers Hold Lease-Backed Real Estate &mdash; With Real Extension &amp; Surplus Leverage</h2>
+            <p>
+              Across all 648 Schedule D Part 1 pages for Corebridge, MetLife, and Prudential (screened by issuer keywords and 6-character CUSIP prefixes), we identified <strong>127 specialized AI and data-center bond positions totaling $4.24 billion in statutory carrying value</strong> ($4.30B par, $4.29B fair value). Consistent with <a href="https://www.bis.org/publications/bulletin-143-who-funding-ai-build-out-and-who-bears-risk.pdf" target="_blank" rel="noopener noreferrer">BIS Bulletin No. 143</a> (which estimates 95% of U.S. insurers&rsquo; $31B specialized AI layer is lease-backed), <strong>98.9%</strong> of our sample is multi-site data-center ABS ($3.46B, spanning hyperscale landlords and enterprise colocation operators alike), single-campus project loans ($416M), and Meta/Blue Owl&rsquo;s off-balance-sheet Hyperion SPV, <strong>Beignet Investor LLC</strong> ($309M across AGL and PICA). Direct neocloud GPU debt is just <strong>1.1%</strong> ($47.8M of CoreWeave at AGL, rated <code>3.A PL</code>), though MetLife&rsquo;s Q3 2026 acquisition ledger shows fresh small tickets in CoreWeave DDTL V ($5.9M, <code>3.B FE</code>) and Lambda Compute II ($6.5M, <code>2.B FE</code>) alongside two QTS project loans drifting down from <code>2.A IF</code> to <code>3.A</code> and <code>2.C</code>.
+            </p>
+            <p>
+              The real insurer vulnerabilities are structural, not raw GPU liquidation: <strong>77.7%</strong> of the sample excluding amortizing Beignet ($3.29B) carries <strong>2045&ndash;2055</strong> legal final maturities (exposing insurers to post-ARD extension risk), <strong>$488.5 million</strong> relies on Private Letter Ratings (<code>PL</code>), <strong>70.9%</strong> of sub-investment-grade paper ($116.5M of $164.3M) is MetLife data-center real estate, and modest bond shares become meaningful against thin statutory capital&mdash;Corebridge AGL&rsquo;s <strong>$3.09 billion</strong> book is 2.51% of bonds but <strong>24.7% of statutory surplus</strong> (19.9% including AVR, subject to $31.8B of funds-withheld coinsurance and $23.5B of ModCo reserves). Even Beignet&rsquo;s pricing shows how quickly markets reprice duration and supply: marked at 106.15&cent; at YE 2025 (compressing its initial 83&ndash;108 bps coupon pickup over Meta corporate bonds to ~5&ndash;36 bps of bullet YTM), secondary quotes had slid near <strong>91 cents</strong> by December 2026.
+            </p>
+            <figure class="report-figure">
+              <div class="report-figure-frame">
+                <img src="assets/ai_ledgers_chart1_insurer_sched_d.png" alt="U.S. life insurer NAIC Schedule D specialized AI and data-center bond books ($4.24B across 127 CUSIPs): collateral composition, surplus leverage, and NAIC designation mix." width="1720" height="860" loading="lazy" />
+              </div>
+              <figcaption>
+                <strong>Figure 1.</strong> YE 2025 statutory Schedule D specialized AI/DC books at Corebridge AGL, MetLife MLIC, and Prudential PICA ($4.24B, 127 CUSIPs): collateral mix and surplus leverage (Panel A) and NAIC designation distribution (Panel B).
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="brief-neoclouds" class="report-section">
+            <h2>2. Secured GPU SPVs Amortize Fast &mdash; The &ldquo;Silicon Clock&rdquo; Bites Unsecured Parent Debt</h2>
+            <p>
+              Unlike 2007 subprime mortgages that broke the moment home prices stalled, ring-fenced GPU SPVs are engineered as contracted cash-flow amortizers. In <a href="private-credit-ai-infra.html">Report 06</a>, CoreWeave&rsquo;s older GPU SPVs amortized <strong>26.7%</strong> (CCAC II) and <strong>44.7%</strong> (CCAC IV) in just nine months across every BDC holder. A 2% to 5% dip in spot H100 rentals does not crack a locked-box SPV while anchor customers pay and sites energize.
+            </p>
+            <p>
+              Josh&rsquo;s warning&mdash;<em>&ldquo;a chip may not outlive its bond&rdquo;</em>&mdash;instead hits squarely one layer down. Across CoreWeave, Nebius, and IREN (<a href="gpu-debt-useful-life.html">Report 03</a>), <strong>$41.1 billion to $43.3 billion</strong> (57% to 59% of total debt) is <strong>unsecured 2031&ndash;2034 parent bullet bonds and convertibles</strong> maturing <em>after</em> 74% to 80% of today&rsquo;s contract backlog converts inside 48 months&mdash;and after <strong>$22.0 billion</strong> of customer prepayments has already been spent on hardware. Great Elm Capital Corp&rsquo;s Q3 10-Q captures that divide on one page: CoreWeave secured SPVs marked at <strong>103.0&cent;</strong> versus its 2032 unsecured parent notes at <strong>85.1&cent;</strong>.
+            </p>
+          </section>
+
+          <section id="brief-bdcs" class="report-section">
+            <h2>3. Private-Credit BDCs: $52.5B of Software Dwarfs $2.37B of Funded AI Infra, While Marks Diverge</h2>
+            <p>
+              Josh framed his &ldquo;triple whammy&rdquo; (AI infrastructure, disrupted software, and rising yields) around life insurers. Because insurers&rsquo; indirect software exposure is largely invisible on Schedule D, we tested a neighboring question across the <strong>eight largest private-credit BDCs</strong> ($239.0B combined FV). The same managers&mdash;Blackstone, Blue Owl, Ares, Apollo, and HPS&mdash;lend on both sides, but on September 30 the dollar proportions were heavily skewed: a full-schedule screen captures <strong>$2.37 billion (0.99%)</strong> of funded AI-infrastructure debt and equity (led by <strong>$988M</strong> tied to xAI via Valor Compute Infrastructure, <strong>$450M</strong> Vantage, <strong>$269M</strong> IREN Mackenzie, and <strong>$232M</strong> Nscale) plus <strong>$1.33 billion</strong> of net-available unfunded commitments (<strong>$3.70B / 1.55%</strong> combined). Legacy software, at <strong>$52.5 billion (22.0%)</strong>, is still <strong>22 times larger</strong> than funded AI infrastructure (<strong>14 times</strong> including unfunded).
+            </p>
+            <p>
+              Inside those software books, headline aggregate marks sit calmly at <strong>95% to 100% of cost</strong> even as PitchBook&rsquo;s syndicated software loan index traded around <strong>86.5&ndash;87.7&cent;</strong> in Q3 (and slid near <strong>83&cent;</strong> by December 4). The split is not simply &ldquo;quoted loans fall while Level 3 never moves&rdquo;&mdash;BCRED took deep Level 3 markdowns on Discovery Education ($764M par, non-accrual, at <strong>70.0&cent;</strong>) and Nintex ($676M par at <strong>75.7&cent;</strong>). Yet on identical USD loans held by BCRED at both YE 2025 and Q3 2026, matched Level 3 software fell about <strong>2.9 points</strong> (97.2&cent; &rarr; 94.3&cent;) versus <strong>21.5 points</strong> (92.8&cent; &rarr; 71.3&cent;) for non-Level 3 loans. And on the exact same <strong>Level 3 Zendesk 1L term loan</strong> (S+500, due Nov 2028) held by seven of our eight BDCs, marks span <strong>3.9 points</strong>&mdash;six funds between roughly <strong>97.0&cent; and 98.9&cent;</strong>, with Apollo lowest at <strong>95.0&cent;</strong>.
+            </p>
+            <figure class="report-figure">
+              <div class="report-figure-frame">
+                <img src="assets/ai_ledgers_chart2_bdc_software_vs_ai.png" alt="Eight flagship BDCs ($239B FV): AI-infra funded and unfunded exposure vs. $52.5B software, BCRED matched-loan price moves, and 7-BDC Zendesk 1L dispersion." width="1720" height="920" loading="lazy" />
+              </div>
+              <figcaption>
+                <strong>Figure 2.</strong> Eight flagship BDCs ($239B FV, Q3 2026): funded and unfunded AI-infra scale vs. $52.5B software (Panel A), matched software price moves (Panel B1), and 7-BDC Zendesk 1L valuation dispersion (Panel B2).
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="brief-grid" class="report-section">
+            <h2>4. The Cleanest 2027 Stress Trigger Is Physical: Grid Friction &amp; &ldquo;Stranded Compute&rdquo;</h2>
+            <p>
+              You do not need a 2007-style collateral crash to squeeze AI credit. Across Texas (PUCT <code>16 TAC &sect;25.194</code> $50,000/MW SLLIA security and ERCOT&rsquo;s Batch Zero pause through April 9, 2027), Virginia (Dominion&rsquo;s $1.5M/MVA rule taking effect January 1, 2027), and Wisconsin (WEP collateral calls on Oracle), utility tariffs are consuming <strong>75% to 81%</strong> of high-yield developers&rsquo; bank revolvers (<a href="dc-loans-powered-shell.html">Report 04</a>). Meanwhile, in <a href="crwv-debt-grid-exposure.html">Report 05</a>, delaying 10% to 20% of CoreWeave&rsquo;s 2.9 GW inactive power pipeline compresses company-level EBITDA-to-interest coverage from <strong>2.05x to 1.38x</strong>&mdash;and can trigger early amortization on its $8.5B DDTL 4.0&mdash;even if GPU rental rates never drop a cent.
+            </p>
+            <div class="report-cta-box">
+              <p>
+                <strong>Want the complete line-by-line evidence?</strong> Switch to the <a href="#dossier" data-switch-mode="dossier">Full Institutional Dossier</a> for the full 127-CUSIP Schedule D breakdown, Prudential&rsquo;s Beignet-vs.-Meta yield math, MetLife&rsquo;s Q3 QTS rating shifts, the 8-BDC AI-infra &amp; software table, and every primary statutory and SEC filing link.
+              </p>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- FULL INSTITUTIONAL DOSSIER VIEW -->
+        <div id="report-view-dossier" data-view-mode="dossier">
+          <section id="intro" class="report-section">
+            <h2>Testing the Macro Map at the Line-Item Level</h2>
+            <p>Earlier this week, Lux Capital co-founder <a href="https://x.com/wolfejosh" target="_blank" rel="noopener noreferrer">Josh Wolfe</a> published an essay titled <a href="https://x.com/wolfejosh/status/2135127607649947853" target="_blank" rel="noopener noreferrer"><em>"3 Different Bubbles, 2 Types of Fuel, and 1 Key Question of Collateral."</em></a> He kindly sent it my way, and it is one of the clearest macro framing pieces anyone has written on how the AI infrastructure boom is being financed.</p>
+<p>If you haven't read it yet, Josh's core argument is clean and memorable. Every great market cycle, he argues, runs on a specific type of fuel and rests on a specific kind of collateral. In 1999, the fuel was equity and the collateral was belief—a story about internet traffic doubling every hundred days. When that bubble burst, equity investors took the loss, no major bank failed, and the country kept millions of miles of dark fiber sitting patiently in the ground until demand eventually caught up. In 2007, the fuel was debt and the collateral was the American home. Because the system was levered on the consensus belief that national home prices never fell, it didn't take a 27% crash to break credit markets; lenders began failing when home prices were barely 1.3% to 2.4% off their peak.</p>
+<p>In 2026, Josh argues, we have both: a genuine, transformative technology story that began on equity, but has spent the last two years pivoting hard onto debt. The Federal Reserve's <a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf" target="_blank" rel="noopener noreferrer">November 2026 Financial Stability Report</a> (Box 2.2, pp. 23–25) counts more than <strong>$680 billion</strong> of advanced-computing debt issued in the first ten months of 2026 alone—up more than fivefold from <strong>$130 billion</strong> in 2023, and now approaching a third of all non-financial investment-grade corporate bond issuance. Alongside that on-balance-sheet borrowing sits an even larger web of off-balance-sheet structures: more than <strong>$1 trillion</strong> of undiscounted uncommenced data-center leases and more than <strong>$2 trillion</strong> in undiscounted contingent obligations, take-or-pay contracts, and residual-value guarantees extended by hyperscalers and chipmakers.</p>
+<p>Josh's biggest contribution, in my view, is asking two questions that most tech commentators skip entirely. First: <em>what happens when the collateral behind long-dated debt is depreciating silicon rather than dark fiber or real estate?</em> ("A house outlives its mortgage," he writes. "A chip may not outlive its bond.") Second: <em>who actually holds the bag if the cycle hits an air pocket?</em> Follow the long-dated debt to its final resting place, Josh writes, and you find <strong>life insurers</strong>. They sit behind much of the data-center paper, and private credit—the channel that lent more than <strong>$500 billion</strong> to legacy enterprise software buyouts now facing AI disruption—is part of the same institutional story, all while rising yields squeeze insurers from a third direction ("One balance sheet on three sides of the trade").</p>
+<p>That macro architecture is right on the money. For the past few weeks, I have been tracking the regulatory and financial plumbing underneath this buildout at <a href="../index.html">Compute &amp; Power RegWatch</a>, publishing six primary-source research dossiers drawn directly from SEC filings, utility tariff orders, and regional grid dockets.</p>
+<p>Prompted by Josh's essay, I wanted to test his macro map at the line-item level. What do you actually see if you stop looking at top-down estimates and open the underlying statutory and SEC ledgers? To find out, I pulled two brand-new primary datasets this week to put alongside our existing RegWatch research:</p>
+<ol><li><strong>U.S. life insurers' statutory NAIC Schedule D filings</strong>—the exhaustive, CUSIP-by-CUSIP bond books that major insurers file with state regulators—for three flagship general accounts: <a href="https://s201.q4cdn.com/405089319/files/doc_downloads/2026/03/60488-AGL-2025-Annual-Statement.pdf" target="_blank" rel="noopener noreferrer">Corebridge / American General Life (AGL) YE 2025 Annual Statement</a>, <a href="https://s201.q4cdn.com/280976757/files/doc_downloads/2026/MLIC-Q4-2025-Final-Statement.pdf" target="_blank" rel="noopener noreferrer">MetLife (MLIC) YE 2025 Annual Statement</a> and <a href="https://s201.q4cdn.com/280976757/files/doc_downloads/statutory-filings/metropolitan/2026/MLIC-Q3-2026-Final-Statement.pdf" target="_blank" rel="noopener noreferrer">Q3 2026 Quarterly Statement</a>, and <a href="https://d1io3yog0oux5.cloudfront.net/_b69aa1f5324efbd4fe7caf135748ef43/prudential/db/3689/34875/document/2025+PICA_Annual+Statement+Vol+2.pdf" target="_blank" rel="noopener noreferrer">Prudential (PICA) YE 2025 Annual Statement Vol. 2</a>, paired with the Bank for International Settlements' <a href="https://www.bis.org/publications/bulletin-143-who-funding-ai-build-out-and-who-bears-risk.pdf" target="_blank" rel="noopener noreferrer">BIS Bulletin No. 143</a> (released December 16, 2026).</li><li><strong>The legacy software loan books inside our 24 Q3 2026 BDC Form 10-Qs</strong> (compiled in our <a href="../index.html#exposure?mode=bdc">Private-Credit BDC Tape</a>), checking how the private-credit funds lending to CoreWeave, Vantage, QTS, CyrusOne, and Nscale are currently sizing and marking their enterprise software portfolios on the same balance sheets.</li></ol>
+<p>When you open those ledgers, Josh's overarching warning holds up—AI risk really has migrated deep into non-bank institutional balance sheets. At the same time, the filings show that the fracture lines sit in more specific places than headlines suggest, and that the first-order trigger for credit stress looks less like 2007 subprime and more like a collision between <strong>long-dated lease structures, unsecured neocloud maturities, uneven private-credit software marks, and physical electric-grid bottlenecks</strong>.</p>
+<p>Let's walk through what is actually sitting in the filings.</p>
+          </section>
+
+          <section id="part-1-insurers" class="report-section">
+            <h2>Part 1: Inside Life Insurers&rsquo; Actual Statutory Bond Books</h2>
+            <p>To understand why life insurers show up at the center of Josh's essay—and why public bond databases miss a huge slice of what they own—it helps to understand how U.S. insurance accounting works.</p>
+<p>When the Federal Reserve published its November 2026 count of <strong>$680 billion</strong> in advanced-computing debt issuance in the <a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf" target="_blank" rel="noopener noreferrer">Financial Stability Report</a> (Box 2.2, p. 23), footnote 2 quietly noted a major blind spot: the tally includes public bonds and Rule 144A deals, <em>"however, the data in this analysis do not capture all of these private deals. Private placements issued under section 4(a)(2) are excluded from this estimate."</em></p>
+<p>That blind spot matters enormously, because private placements and bespoke asset-backed deals are the lifeblood of U.S. life insurers. Luckily, state insurance regulators require every U.S. life insurer to publish an Annual Statement—often two to three thousand pages long—whose <strong>Schedule D</strong> lists every single bond, private placement, and securitization in the general account, line by line. Better still, starting with the 2025 reporting year under the NAIC's new Principles-Based Bond Definition, Schedule D splits long-term bonds into two separate sections: <strong>Part 1, Section 1</strong> for traditional Issuer Credit Obligations (corporate bonds and project loans) and <strong>Part 1, Section 2</strong> specifically for <strong>Asset-Backed Securities (ABS)</strong>. Quarterly statements then add <strong>Part 3</strong>, showing new acquisitions (alongside exchanges and certain adjustments) during the quarter.</p>
+<p>Before looking at individual insurers, it helps to anchor on the industry-wide baseline from <a href="https://www.bis.org/publications/bulletin-143-who-funding-ai-build-out-and-who-bears-risk.pdf" target="_blank" rel="noopener noreferrer">BIS Bulletin No. 143</a>, which Josh cited. Across 81 listed borrowers and dedicated data-center vehicles, the BIS estimates total funded AI debt reached <strong>$1.17 trillion</strong> at year-end 2025 and roughly <strong>$1.5 trillion</strong> by mid-2026. U.S. insurers held <strong>$97 billion</strong> of that debt at year-end 2025. Roughly two-thirds of that figure is ordinary corporate bonds issued by listed tech companies. The fast-growing piece is what the BIS calls the <strong>"specialized" AI layer</strong>—data-center ABS, commercial mortgage-backed securities, single-campus project notes, and neocloud debt—which more than quadrupled inside U.S. insurers from about <strong>$7 billion</strong> in 2021 to <strong>$31 billion</strong> at year-end 2025. At year-end 2025, life insurers alone owned roughly <strong>30%</strong> of all identified U.S. data-center ABS and CMBS.</p>
+<p>Why have life insurers been so eager to buy this paper? Page 4 of BIS Bulletin No. 143 lays out the regulatory economics. Under U.S. life insurance risk-based capital (RBC) rules, the NAIC's granular <a href="https://us.milliman.com/-/media/milliman/pdfs/2021-articles/11-18-21-rbc_c1_factors.ashx" target="_blank" rel="noopener noreferrer">20-category Life RBC C-1 pre-tax base factors</a> (adopted for year-end 2021 reporting onward) start at <code>1.A</code> (0.16%) and step up through the middle and bottom of <code>NAIC 1</code> from <strong>0.52%</strong> at <code>1.D</code> (AA-) to <strong>0.66%</strong> at <code>1.E</code> (A+), <strong>0.82%</strong> at <code>1.F</code> (A), and <strong>1.02%</strong> at <code>1.G</code> (A-). BIS (p. 4, fn. 4) notes that a senior <code>A</code>-rated data-center ABS attracts a standalone U.S. capital charge of roughly <strong>$0.80 per $100</strong> of bonds (and <code>A-</code> and above generally attracts less than 1%)—compared with standalone illustrative benchmarks of roughly <strong>$7 per $100</strong> under the global Insurance Capital Standard (ICS) and <strong>$75 per $100</strong> for securitizations under Europe's Solvency II framework (frameworks calibrated on different bases, so not a simple apples-to-apples ratio).</p>
+<p>Now look at the yield side of the trade. According to the BIS (p. 4), highly rated (<code>A-</code> and above) specialized data-center securities pay roughly <strong>140 to 170 basis points</strong> more than comparable <code>AA-</code> hyperscaler corporate bonds—and even <code>AA-</code> or higher data-center ABS pays around <strong>140 basis points</strong> more. As the BIS cautions, part of that extra spread compensates investors for lower liquidity, structural complexity, and extension risk. Still, the core domestic incentive is clear: a U.S. life insurer can buy structured data-center debt carrying roughly the same statutory capital charge as similarly rated corporate bonds, while picking up a substantially higher coupon. On top of that, page 3 of BIS Bulletin No. 143 estimates that roughly <strong>$20 billion</strong>—or <strong>29%</strong> of U.S. life insurers' AI debt—backs policyholder liabilities ceded to reinsurers, more than half of it in Bermuda, including under "funds-withheld" arrangements (where the U.S. insurer keeps legal custody of the bonds while transferring economic risk and investment return to a reinsurer, as detailed in the Federal Reserve's <a href="https://www.federalreserve.gov/econres/notes/feds-notes/life-insurers-role-in-the-intermediation-chain-of-public-and-private-credit-to-risky-firms-20250321.html" target="_blank" rel="noopener noreferrer">March 2025 FEDS Note on life insurers and private credit</a>).</p>
+<h3>What Shows Up Line-by-Line at Corebridge, MetLife, and Prudential</h3>
+<p>With that macro backdrop in mind, we pulled the full statutory Schedule D bond ledgers for year-end 2025 from three flagship U.S. life insurance subsidiaries—Corebridge's <a href="https://s201.q4cdn.com/405089319/files/doc_downloads/2026/03/60488-AGL-2025-Annual-Statement.pdf" target="_blank" rel="noopener noreferrer">American General Life Insurance Company (AGL)</a>, <a href="https://s201.q4cdn.com/280976757/files/doc_downloads/2026/MLIC-Q4-2025-Final-Statement.pdf" target="_blank" rel="noopener noreferrer">Metropolitan Life Insurance Company (MLIC)</a>, and <a href="https://d1io3yog0oux5.cloudfront.net/_b69aa1f5324efbd4fe7caf135748ef43/prudential/db/3689/34875/document/2025+PICA_Annual+Statement+Vol+2.pdf" target="_blank" rel="noopener noreferrer">Prudential Insurance Company of America (PICA)</a>—plus MetLife's <a href="https://s201.q4cdn.com/280976757/files/doc_downloads/statutory-filings/metropolitan/2026/MLIC-Q3-2026-Final-Statement.pdf" target="_blank" rel="noopener noreferrer">Q3 2026 Quarterly Statement</a> acquisition ledger.</p>
+<p>To keep the perimeter clean, we stripped out plain-vanilla corporate bonds of Meta, Oracle, Nvidia, Equinix, Digital Realty, and Iron Mountain, and screened all 648 Schedule D Part 1 pages by both issuer keywords and six-character CUSIP prefixes to catch cryptically named tranches (such as Serverfarm's <code>SFAI_25-1</code> ABS and additional Switch Bighorn and CenterSquare lots). We excluded non-data-center false positives (residential solar ABS sharing the "Helios" name, container-leasing ABS, GP-stakes fund debt, and telecom fiber/tower ABS such as Zayo, Hotwire, MetroNet, Summit, and Uniti), as well as two borderline rows we could not verify as direct data-center property collateral: <strong><code>JL-HELIOS LLC3</code></strong> ($83.4M par at AGL, which would add ~2.7% to AGL's total if included) and <strong><code>Digital Bridge Issuer LLC</code></strong> ($19.2M par at MLIC, sponsor-level manager debt). What remained across those three general accounts at year-end 2025 was <strong>127 specialized AI and data-center debt positions totaling $4.24 billion in statutory carrying value</strong> ($4.30 billion par, $4.29 billion fair value), based on issuers we could identify by name or CUSIP:</p>
+<div class="report-table-wrap"><table class="report-table"><thead><tr><th>Life Insurer (YE 2025 Statutory Schedule D)</th><th class="num">Specialized AI/DC Book (Carrying Value)</th><th class="num">Share of Bonds / Surplus (Ex-AVR / Incl. AVR)</th><th class="num">Multi-Site DC ABS</th><th class="num">Meta/Blue Owl SPV (<code>Beignet</code>)</th><th class="num">Single-Site &amp; JV Loans</th><th class="num">Direct Neocloud GPU Debt</th><th class="num">NAIC 1–2 Share</th><th class="num">Maturing 2045–2055 <em>(Ex-Beignet)</em></th></tr></thead><tbody><tr><td><strong>Corebridge (AGL)</strong> <em>(63 CUSIPs)</em></td><td class="num"><strong>$3,085.1M</strong></td><td class="num">2.51% of bonds / <strong>24.7%</strong> <em>(19.9% w/ AVR)</em></td><td class="num">$2,642.8M</td><td class="num">$175.0M</td><td class="num">$219.5M</td><td class="num">$47.8M</td><td class="num"><strong>98.5%</strong></td><td class="num"><strong>86.3%</strong> <em>(80.6%)</em></td></tr><tr><td><strong>MetLife (MLIC)</strong> <em>(56 CUSIPs)</em></td><td class="num"><strong>$901.1M</strong></td><td class="num">0.67% of bonds / <strong>10.4%</strong> <em>(7.2% w/ AVR)</em></td><td class="num">$707.3M</td><td class="num">$0.0M</td><td class="num">$193.7M</td><td class="num">$0.0M</td><td class="num"><strong>87.1%</strong></td><td class="num"><strong>76.7%</strong> <em>(76.7%)</em></td></tr><tr><td><strong>Prudential (PICA)</strong> <em>(8 CUSIPs)</em></td><td class="num"><strong>$251.7M</strong></td><td class="num"><em>Vol. 2 Schedule D only</em></td><td class="num">$114.5M</td><td class="num">$134.4M</td><td class="num">$2.8M</td><td class="num">$0.0M</td><td class="num"><strong>100.0%</strong></td><td class="num"><strong>98.9%</strong> <em>(45.5%)</em></td></tr><tr><td><strong>3-Insurer Sample (127 CUSIPs)</strong></td><td class="num"><strong>$4,237.9M</strong></td><td class="num">—</td><td class="num"><strong>$3,464.6M (81.8%)</strong></td><td class="num"><strong>$309.4M (7.3%)</strong></td><td class="num"><strong>$416.0M (9.8%)</strong></td><td class="num"><strong>$47.8M (1.1%)</strong></td><td class="num"><strong>96.1%</strong></td><td class="num"><strong>85.0%</strong> <em>(77.7%)</em></td></tr></tbody></table></div>
+
+            <figure class="report-figure">
+              <div class="report-figure-frame">
+                <img src="assets/ai_ledgers_chart1_insurer_sched_d.png" alt="U.S. life insurer NAIC Schedule D specialized AI and data-center bond books ($4.24B across 127 CUSIPs): collateral mix, statutory surplus leverage, and NAIC credit tier distribution." width="1720" height="860" loading="lazy" />
+              </div>
+              <figcaption>
+                <strong>Figure 1.</strong> YE 2025 NAIC Schedule D specialized AI and data-center bond books across Corebridge (AGL), MetLife (MLIC), and Prudential (PICA): collateral composition and statutory surplus leverage (Panel A) and NAIC designation distribution showing 55.7% clustered at 1.G and 70.9% of NAIC 3+ sitting in MetLife real estate (Panel B).
+              </figcaption>
+            </figure>
+<p>Reading these statutory pages row by row reveals four realities that sharpen Josh's argument considerably.</p>
+<h3>1. Life insurers are overwhelmingly buying data-center real-estate debt, with very little GPU-backed paper</h3>
+<p>In his essay, Josh rightly observes that insurers are <em>"the natural lender to data centers: long liabilities, long leases."</em> Even so, a casual reader might wonder whether insurers are quietly absorbing raw GPU-backed loans alongside data-center buildings.</p>
+<p>BIS estimates (p. 4) that roughly <strong>95%</strong> of U.S. insurers' specialized AI debt is linked to lease-backed structures. Schedule D itself does not disclose underlying leases or tenant rosters, so we cannot test that 95% figure directly from the statutory pages. What we can observe is completely consistent with it: <strong>all but 1.1% ($47.8 million)</strong> of our $4.24 billion sample was issued by data-center owners, operators, or project vehicles rather than GPU clouds:</p>
+<ul><li><strong>$3.46 billion (81.8%)</strong> sits in multi-site data-center ABS from hyperscale landlords and enterprise colocation operators alike—not just single-tenant hyperscale campuses. That includes <strong>TierPoint</strong> ($353M par at AGL, $31M at PICA—a <a href="https://asreport.americanbanker.com/news/data-center-revenue-to-support-500-million-in-abs-from-tierpoint-issuer" target="_blank" rel="noopener noreferrer">colocation ABS spanning 33 data centers</a>), <strong>Compass Datacenters</strong> ($232M par at AGL, $309M at MLIC), <strong>Vantage</strong> ($288M par at AGL, $91M at MLIC, $12.5M at PICA under <code>Retained Aviator DC REIT</code>), <strong>Switch</strong> ($277M par at AGL, $33M at MLIC), <strong>CyrusOne</strong> ($212M par at AGL, $50M at MLIC, $23M at PICA), <strong>DataBank / Hyper</strong> ($203M par at AGL, $47M at MLIC—described by <a href="https://www.kbra.com/publications/HTcQwQyg" target="_blank" rel="noopener noreferrer">KBRA</a> as largely multi-customer enterprise data centers), <strong>CenterSquare</strong> ($165M par at AGL, $18M at MLIC, $24.7M at PICA), <strong>Serverfarm</strong> ($50M par at AGL under <code>SFAI_25-1</code> and $18M at MLIC under <code>SFARM_25-1</code>, CUSIP <code>784193-AA-2</code>, from its <a href="https://baxtel.com/posts/serverfarm-completes-589m-abs-offering" target="_blank" rel="noopener noreferrer">$589M debut ABS</a>), plus <strong>Aligned</strong>, <strong>Flexential</strong>, <strong>Stack Infrastructure</strong>, <strong>EdgeConneX</strong>, <strong>Landmark Digital Infrastructure (<code>DI Issuer</code>)</strong>, <strong>eStruxture</strong>, <strong>Sabey</strong>, <strong>QTS</strong>, <strong>Cloud Capital</strong>, and <strong>Cologix</strong>.</li><li><strong>$416.0 million (9.8%)</strong> sits in single-campus and joint-venture project loans—including <strong>Switch Bighorn</strong> ($66.6M par at AGL across pp. 1897 and 2013, plus $20.0M at MLIC), <strong>QTS Irving DC3</strong>, <strong>QTS Richmond DC5</strong>, <strong>QTS Cedar Rapids DC3</strong>, <strong>Vantage OH11</strong> and <strong>CA31</strong>, <strong>Yondr</strong>, and four tranches of <strong>Equinix Hyperscale 1 Holdings</strong> ($32.5M par at MLIC, p. 1367—an <a href="https://www.sec.gov/Archives/edgar/data/1101239/000110123926000014/eqix-20251231.htm" target="_blank" rel="noopener noreferrer">80% GIC / 20% Equinix xScale joint-venture vehicle</a>).</li><li><strong>$309.4 million (7.3%)</strong> sits in a single landmark deal that Josh specifically called out in his essay—which brings us to finding number two.</li></ul>
+<h3>2. Josh's Meta off-balance-sheet example sits right inside NAIC 1—and illustrates how quickly its pricing has moved</h3>
+<p>In his essay, Josh highlights how strong credits now stand behind off-balance-sheet vehicles: <em>"Meta guarantees the residual value of a data center it keeps off its balance sheet."</em></p>
+<p>Per <a href="https://investor.atmeta.com/investor-news/press-release-details/2025/Meta-Announces-Joint-Venture-with-Funds-Managed-by-Blue-Owl-Capital-to-Develop-Hyperion-Data-Center/" target="_blank" rel="noopener noreferrer">Meta Platforms' October 2025 joint-venture announcement</a>, <a href="https://www.spglobal.com/ratings/en/regulatory/article/-/view/sourceId/101651795" target="_blank" rel="noopener noreferrer">S&amp;P Global Ratings' regulatory release</a>, and <a href="https://www.amcompute.com/blog/meta-hyperion-financing" target="_blank" rel="noopener noreferrer">deal-structure summaries</a>, that transaction is the <strong>~$27 billion</strong> joint venture between Meta and funds managed by Blue Owl Capital to develop Meta's "Hyperion" campus in Richland Parish, Louisiana—financed via <strong>Beignet Investor LLC</strong> (a nod to the New Orleans pastry), which issued <strong>$27.3 billion</strong> of <strong>6.58%</strong> senior secured amortizing sinking-fund notes due <strong>May 30, 2049</strong>, rated <code>A+</code> on the strength of <strong>four-year initial Meta leases</strong> and a <strong>16-year Meta residual-value guarantee</strong> (shorter than the 2049 final maturity).</p>
+<p>Schedule D itself prints only the SPV issuer name (<code>BEIGNET INVESTOR LLC</code>, CUSIP <code>076912-AA-2</code>, <code>1.E FE</code>, 6.58% due May 30, 2049, acquired October 2025)—not Meta's name—which links via those public disclosures directly to Hyperion. Open Prudential PICA's YE 2025 Schedule D (Part 1, Section 1, p. 20) and Corebridge AGL's YE 2025 Schedule D (p. 1907), and there it sits:</p>
+<ul><li><strong>Corebridge AGL</strong> holds <strong>$175.0 million par</strong> ($185.3 million fair value) of <code>BEIGNET INVESTOR LLC</code>, acquired in October 2025.</li><li><strong>Prudential PICA</strong> holds <strong>$133.5 million par</strong> ($141.7 million fair value) of the same CUSIP, bought through Morgan Stanley on October 17, 2025 (Part 3, p. 141).</li></ul>
+<p>Thirteen pages away in Prudential's filing (p. 33), Prudential holds four lots of Meta Platforms' regular senior corporate bonds—due <strong>2045</strong> ($0.27M par, 5.50%), <strong>2055</strong> ($5.87M par, 5.63%), <strong>2064</strong> ($17.14M par, 5.55%—its largest lot), and <strong>2065</strong> ($8.69M par, 5.75%)—all rated <strong><code>1.D FE</code></strong> (AA- equivalent, 0.52% base C-1 RBC factor). Back on page 20, <code>Beignet Investor LLC</code> is rated <strong><code>1.E FE</code></strong> (A+ equivalent, 0.66% base C-1 factor—roughly a quarter higher base capital than <code>1.D</code>, though still inside the low-capital <code>NAIC 1</code> band).</p>
+<p>Look carefully at the pricing across both bases: Beignet carries a <strong>coupon 83 to 108 basis points above</strong> Meta's 2045–2065 corporate bonds, and on Prudential's cost basis the printed <strong>effective-rate gap is 81 to 104 basis points</strong>. By year-end 2025, however, secondary-market marks had closed most of that spread: Beignet was marked at <strong>106.15 cents</strong> while Meta's four long bonds sat between <strong>93.13 and 97.44 cents</strong>, compressing the approximate yield-to-maturity gap to very roughly <strong>5 to 36 basis points</strong> on a bullet basis (and lower still once Beignet's sinking-fund amortization is modeled). Nor did that year-end mark stay above par: by December 2026, amid rising long yields and heavy AI debt supply, Beignet notes were <a href="https://finimize.com/content/metas-beignet-bonds-are-testing-ais-off-balance-sheet-boom" target="_blank" rel="noopener noreferrer">reported trading near 91 cents on the dollar</a>. One pair of bonds can't explain an entire industry's appetite, but it illustrates the mechanism BIS describes: similar NAIC 1 capital treatment with a higher initial coupon that compensates for structure, liquidity, and duration risk—and remains fully exposed to rate and spread repricing.</p>
+<h3>3. Direct GPU debt is still a tiny sliver—and most sub-investment-grade paper in our sample is actually real estate</h3>
+<p>At year-end 2025, direct neocloud debt accounted for just <strong>1.1% ($47.8 million)</strong> of our three-insurer sample (<strong>1.55%</strong> at Corebridge alone)—entirely at Corebridge AGL, which held two <strong>CoreWeave Compute Acquisition</strong> term loans: <strong>$31.8 million par</strong> maturing May 2029 (at a <strong>9.66%</strong> stated coupon) in Part 1, Section 1 (p. 2006), and <strong>$16.6 million par</strong> maturing September 2030 in Part 1, Section 2 (p. 2123, printing a 3.985% stated rate and 4.342% effective rate, an unexplained reporting convention on the schedule).</p>
+<p>Look at the rating symbols next to both CoreWeave lines: <strong><code>3.A PL</code></strong>. Under the NAIC's <a href="https://content.naic.org/sites/default/files/inline-files/Valid_Designation_Combinations_2025_Annual_Reporting.pdf" target="_blank" rel="noopener noreferrer">2025 Valid Designation Combinations</a> and the <a href="https://content.naic.org/sites/default/files/publications-ppm-manual.pdf" target="_blank" rel="noopener noreferrer">Purposes and Procedures Manual of the NAIC Investment Analysis Office</a>, <code>3.A</code> maps to BB+ (sub-investment grade, carrying a materially higher RBC charge than NAIC 1 or NAIC 2), and <code>PL</code> denotes a <a href="https://content.naic.org/sites/default/files/capital-markets-market-buzz-private-credit-plr.pdf" target="_blank" rel="noopener noreferrer">Private Letter Rating</a>—a credit rating issued privately by an NAIC-approved rating provider rather than published broadly.</p>
+<p>Yet CoreWeave's loans are not alone below investment grade. Of the <strong>$164.3 million</strong> rated <code>NAIC 3</code> or lower in our YE 2025 sample, <strong>70.9% ($116.5 million) is actually MetLife's data-center real-estate debt</strong>—representing <strong>12.9%</strong> of MetLife's specialized book across Compass (<code>3.C FE</code>, $35.9M), Vantage CA31 (<code>3.C YE</code>, $35.0M), Equinix Hyperscale 1 (<code>4.B YE</code>, $32.5M), Yondr (<code>3.C YE</code>, $6.9M), and DataBank (<code>3.C FE</code>, $6.2M).</p>
+<p>What makes 2026 worth watching is what appeared on MetLife's Q3 2026 Quarterly Statement (Schedule D, Part 3, pp. 285–302—which logs third-quarter acquisitions alongside exchanges and redemptions; Q1 and Q2 Part 3 schedules were not pulled). At year-end 2025, MetLife held zero CoreWeave or Lambda debt in our sample. By September 30, 2026, MetLife's third-quarter acquisition schedule showed both (with vendor listed as <code>"Various"</code>, which can aggregate multiple lots or draws):</p>
+<ul><li><strong>$5.88 million par</strong> across two tranches of <strong>CoreWeave Financing DDTL V LLC</strong> (8.37% and 9.254% coupons, dated Sep 16 and Sep 23, p. 290), rated <strong><code>3.B FE</code></strong> (BB, sub-investment grade).</li><li><strong>$6.45 million par</strong> of <strong>Lambda Compute II LLC</strong> (6.87% due Dec 31, 2030, dated Sep 24, p. 291)—the GPU-cloud borrower we spotted at SOFR + 300 inside <a href="https://www.sec.gov/Archives/edgar/data/1902649/000119312526451070/ck0001902649-20260930.htm" target="_blank" rel="noopener noreferrer">BlackRock Private Credit Fund's Q3 2026 10-Q</a> in <a href="private-credit-ai-infra.html">Report 06</a>—carrying an investment-grade <strong><code>2.B FE</code></strong> (mid-BBB, two notches above high yield).</li><li>Alongside those tickets, Q3 Part 3 logged <strong>$60.5 million</strong> of a <strong>QTS Realty Trust</strong> July 2033 floating-rate bank loan (<code>2.B FE</code>, matching the QTS Thunder 2033 facility held across five BDCs in Report 06), <strong>$9.3 million</strong> of <strong>QTS Cedar Rapids I DC3</strong> (<code>1.F PL</code>), <strong>$9.0 million</strong> of <strong>Equinix</strong> 2033 notes (<code>2.A FE</code>), <strong>$5.0 million</strong> across Flexential and Compass ABS, <strong>$3.5 million par</strong> of <strong><code>PR RNO Property Owner 1 LLC</code></strong> (<code>6.50%</code> due 2031, <strong><code>3.B FE</code></strong>, p. 287—sub-investment-grade real-estate notes for <a href="https://www.cahill.com/news/firm-news/2026-05-01-cahill-represents-initial-purchasers-in-pr-rno-property-owner-1-4585-billion-senior-notes-offering" target="_blank" rel="noopener noreferrer">Fleet Data Centers' 230 MW Nevada campus</a>), and <strong>$85k</strong> of <code>QTS Central Issuer</code> (<code>2.C FE</code>).</li><li>Most notably, two existing MetLife QTS project loans shifted down in NAIC designation between YE 2025 and Q3 2026 Part 3: <strong><code>QTS Fayetteville II DC9-10 LLC</code></strong> (CUSIP <code>74751#-AA-0</code>, $12.0M YE25 plus $1.06M added in Q3) moved from <strong><code>2.A IF</code></strong> to <strong><code>3.A</code></strong> (below investment grade), and <strong><code>QTS Richmond III DC1 LLC</code></strong> (<code>74750#-AA-1</code>, $11.5M YE25, with a $0.66M redemption entry in Q3) moved from <strong><code>2.A IF</code></strong> to <strong><code>2.C</code></strong>. Because <code>IF</code> denotes an initial filing awaiting review by the NAIC's Securities Valuation Office, the likely reading is that provisional designations settled lower upon review—a concrete example of real-estate private-placement rating drift inside a flagship general account.</li></ul>
+<p>The CoreWeave and Lambda tickets at MetLife are tiny—just over $12 million combined inside a $134.5 billion bond book—so nobody should mistake them for a systemic threat today. Still, they show the boundary shifting, while <strong>$488.5 million</strong> in carrying value across our YE 2025 sample already relies on <strong>Private Letter Ratings (<code>PL</code>)</strong>.*</p>
+<p class="report-footnote">*<em>The 16 YE 2025 <code>PL</code> holdings ($488.5M BACV) span Vantage OH11 ($83.2M at AGL, <code>2.C PL</code>), Switch Bighorn ($66.3M at AGL and $20.0M at MLIC, <code>1.F PL</code>), eStruxture ($76.6M at AGL, <code>2.B PL</code>), QTS Irving DC3 ($70.0M at AGL and $2.4M at MLIC, <code>1.F PL</code>), QTS Richmond I DC5 ($55.8M at MLIC, <code>1.E PL</code>), CoreWeave ($47.8M at AGL, <code>3.A PL</code>), CenterSquare ($38.3M at AGL and $7.6M at MLIC, <code>1.G PL</code>), and QTS Cedar Rapids DC3 / QTS Wave ($17.7M at MLIC and $2.8M at PICA, sharing CUSIP <code>74746*-AA-2</code>, <code>1.F PL</code>).</em></p>
+<h3>4. The real insurer vulnerabilities are extension risk and statutory-surplus leverage</h3>
+<p>If life insurers hold mostly data-center real estate rather than GPU loans, why does the BIS stress test still produce a meaningful tail warning? Two balance-sheet features stand out on Schedule D.</p>
+<p>First is <strong>maturity and extension risk</strong>. Excluding Beignet ($309.4M), which is a fully amortizing sinking-fund note, <strong>$3.29 billion—77.7% of our sample</strong> (<strong>85.0%</strong> including Beignet)—carries legal final maturities between <strong>2045 and 2055</strong>. Data-center ABS is often structured with a 5- to 7-year <strong>Anticipated Repayment Date (ARD)</strong> and a 25- to 30-year legal final maturity. In normal markets, the sponsor refinances by the ARD. If credit spreads blow out or a campus struggles to re-lease, missing the ARD is not an immediate legal default: instead, these structures typically trap excess cash into rapid amortization and step up the coupon to push the sponsor to refinance, which reduces—but does not eliminate—the risk that the insurer ends up holding 2050s paper whose buildings must survive decades of power-density and cooling obsolescence. That aligns directly with BIS Bulletin No. 143 (p. 4), which reports that roughly half of life insurers' AI debt has contractual maturities of 20 years or more (falling to a third only if borrowers refinance early). Note also that <strong>55.7% ($2.36 billion)</strong> of our sample sits at <strong><code>1.G</code></strong> (A-, the bottom notch of NAIC 1). A one-notch downgrade to <code>2.A</code> raises the base C-1 capital factor from <strong>1.02% to 1.26%</strong>—a modest 0.24-point step, similar to the notch before it; capital charges get genuinely steep only on a multi-notch slide toward <code>NAIC 3</code>.</p>
+<p>Second is <strong>the gap between "percent of bonds" and "percent of capital."</strong> Life insurers run inherently levered balance sheets against a thin statutory surplus cushion:</p>
+<ul><li>At <strong>Corebridge AGL</strong> (pp. 2–3), our <strong>$3.09 billion</strong> specialized AI/DC sample is <strong>2.51%</strong> of its <strong>$123.1 billion</strong> bond book, yet equals <strong>24.7%</strong> of its <strong>$12.50 billion</strong> statutory capital and surplus (Line 38)—or <strong>19.9%</strong> including its <strong>$3.00 billion Asset Valuation Reserve (AVR)</strong> (Line 24.01, which absorbs credit losses across bonds, mortgages, equities, and other assets). Two statutory offsets pull in opposite directions: this sample excludes AGL's hyperscaler corporate bonds, yet AGL also reports <strong>$31.8 billion</strong> of funds held under coinsurance (Line 24.07) and, separately, <strong>$23.5 billion</strong> of modified-coinsurance (ModCo) reserves (Lines 1–3: $21.06B life, $0.54B A&amp;H, $1.95B deposit-type). Some of the credit risk on these bonds may therefore have been ceded, in whole or in part, to reinsurers; Schedule D does not say which bonds back ceded business.</li><li>At <strong>MetLife MLIC</strong> (pp. 3–4), <strong>$901.1 million</strong> is <strong>0.67%</strong> of its <strong>$134.5 billion</strong> bond book, yet equals <strong>10.4%</strong> of its <strong>$8.62 billion</strong> statutory surplus (<strong>7.2%</strong> including its <strong>$3.89 billion</strong> AVR). MLIC separately reports <strong>$11.1 billion</strong> of funds held under coinsurance (Line 24.07) and <strong>$21.2 billion</strong> of life ModCo reserves (Line 1).</li></ul>
+<p>That capital-leverage math helps connect our line-item data to the BIS stress test (BIS Bulletin No. 143, p. 5 &amp; Graph 4). Across the U.S. life sector (where AI debt equaled <strong>10.7%</strong> of aggregate statutory capital at year-end 2025, up from 8.7% in 2023), a severe "AI bust" scenario—assuming <strong>40%</strong> losses on AI securitizations, <strong>35% to 51%</strong> losses on AI-specific private placements, and <strong>10%</strong> losses on sponsor-backed project notes like Beignet—produces an aggregate industry debt loss of <strong>$14 billion</strong>, or <strong>about 2%</strong> of sector capital (<strong>$17 billion / 2.6%</strong> including equity). BIS also finds a tail: <strong>1 in 10 life insurers holding AI assets</strong> (representing 6% of sector capital) would lose <strong>more than 7% of statutory capital</strong> across AI debt and equity. BIS does not name those insurers or assign a specific cause. As an illustrative exercise—strictly the author's gross calculation before reinsurance cessions, tax, and other offsets—applying BIS's loss rates directly to Corebridge AGL's $3.09 billion sample (40% on DC ABS, 10% on sponsor-backed Beignet and single-site notes [or 35% on single-site private placements], and 51% on CoreWeave) yields <strong>$1.12 billion to $1.18 billion</strong>, or <strong>9.0% to 9.4% of statutory surplus</strong> (<strong>7.2% to 7.6%</strong> including AVR).</p>
+<p>In short, Josh is right to put life insurers on the watch list—specifically for <strong>2045–2055 extension risk, tenant/operator concentration, <a href="https://content.naic.org/sites/default/files/capital-markets-market-buzz-private-credit-plr.pdf" target="_blank" rel="noopener noreferrer">Private Letter Rating</a> opacity, <a href="https://www.federalreserve.gov/econres/notes/feds-notes/life-insurers-role-in-the-intermediation-chain-of-public-and-private-credit-to-risky-firms-20250321.html" target="_blank" rel="noopener noreferrer">Bermuda reinsurance cession</a>, and surplus leverage</strong>, rather than a mass liquidation of used GPUs.</p>
+          </section>
+
+          <section id="part-2-neoclouds" class="report-section">
+            <h2>Part 2: Why a 2%&ndash;5% GPU Dip Won&rsquo;t Break Secured SPVs&mdash;and Where the Silicon Clock Actually Bites</h2>
+            <p>Now let's examine the centerpiece of Josh's collateral argument: the analogy between 2007 subprime mortgages and 2026 GPU-backed debt.</p>
+<p>Josh cites two striking data points on GPU pricing. On the one hand, <a href="https://www.silicondata.com/products/silicon-index/h100" target="_blank" rel="noopener noreferrer">Silicon Data's H100 rental index</a> shows on-demand pricing for an Nvidia H100—a chip launched in 2022—rose from $2.00 an hour in December 2025 to $3.19 an hour a year later. On the other hand, <a href="https://www.theinformation.com/articles/nvidias-next-test-servers-pile-up-rental-rates-slide" target="_blank" rel="noopener noreferrer"><em>The Information</em> reported on November 30, 2026</a> that one executive saw multiyear rental rates on some newer, advanced Nvidia chips drop 30% to 40% in a couple of weeks. Then Josh poses the crucial 2007 analogy: forget a catastrophic crash—what if GPU rents simply stop rising, or slip 2% to 5%? Doesn't collateral priced for appreciation break the moment the trend flattens?</p>
+<p>We tested this exact question in <a href="gpu-debt-useful-life.html">Report 03: GPU Debt Tenor vs. Silicon Useful Life</a> by pulling every debt footnote, depreciation schedule, and customer contract disclosure across <strong>$74.0 billion</strong> of debt at the three largest public neoclouds—<a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm" target="_blank" rel="noopener noreferrer">CoreWeave's Q3 2026 Form 10-Q</a> and <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv-20261211.htm" target="_blank" rel="noopener noreferrer">DDTL 4.5 Form 8-K</a>, <a href="https://www.sec.gov/Archives/edgar/data/1513845/000110465926126238/nbis-ex99d2.htm" target="_blank" rel="noopener noreferrer">Nebius's Q3 2026 Form 6-K (Exhibit 99.2)</a>, and <a href="https://www.sec.gov/Archives/edgar/data/1878848/000187884826000066/iren-20260930.htm" target="_blank" rel="noopener noreferrer">IREN's Q1 FY2027 Form 10-Q</a>—and then cross-checking 26 individual CoreWeave debt tranches across 15 private-credit BDC filings in <a href="private-credit-ai-infra.html">Report 06: Inside the Private-Credit Tape</a>.</p>
+<p>What the primary filings show is a sharp bifurcation right down the middle of the neocloud capital structure.</p>
+<h3>Why Secured GPU SPVs Don't Act Like 2007 Subprime</h3>
+<p>Start with the <strong>secured GPU special-purpose vehicles (SPVs)</strong>—the facilities actually backed by chips, like CoreWeave's CCAC and DDTL vehicles, Nebius's MUFG term loan, and IREN's GPU financing facilities.</p>
+<p>A 2007 subprime mortgage was structured to fail if home prices stopped rising. Borrowers had teaser rates, negative or negligible early amortization, and no realistic way to pay off principal without refinancing into a higher appraisal. As veteran value investor and First Pacific Advisors (FPA) fund manager Robert L. Rodriguez recounted in his <a href="https://fpa.com/wp-content/uploads/absence_of_fear.pdf" target="_blank" rel="noopener noreferrer">June 2007 speech to the CFA Society of Chicago</a> (p. 2, cited in Josh's essay), when his research team asked Fitch Ratings in March 2007 what its subprime model would do if national home prices merely stayed flat for an extended period, Fitch replied that the model would start to break down—because the <em>loan cash flows themselves</em> depended on collateral appreciation.</p>
+<p>Ring-fenced GPU SPVs are engineered in the opposite direction. Lenders know perfectly well that Nvidia ships a new architecture every year and that a GPU's economic life is finite—CoreWeave, Nebius, and IREN all depreciate servers over <strong>5 to 6 years</strong> under GAAP. Because lenders assume the chips will be worth very little at the end of the contract, they do not underwrite the loans for collateral appreciation or bullet refinancing. Instead, they underwrite them as <strong>contracted cash-flow amortizers</strong>: lock in a multiyear take-or-pay contract from a hyperscaler like Microsoft or Meta, route the customer payments straight into a lockbox account, and sweep cash aggressively to pay down principal <em>inside</em> the hardware's useful life.</p>
+<p>You don't have to take the borrowers' word for it—you can watch the principal shrinking quarter by quarter inside our BDC filings. In Report 06, across every BDC holding CoreWeave's older GPU SPVs (including <a href="https://www.sec.gov/Archives/edgar/data/1544206/000154420626000068/csl-20260930.htm" target="_blank" rel="noopener noreferrer">Carlyle CGBD</a>, <a href="https://www.sec.gov/Archives/edgar/data/2144472/000214447226000013/cars-20260930.htm" target="_blank" rel="noopener noreferrer">Carlyle CARS</a>, <a href="https://www.sec.gov/Archives/edgar/data/1905824/000119312526458636/d194073d10q.htm" target="_blank" rel="noopener noreferrer">PIMCO Capital Solutions</a>, and <a href="https://www.sec.gov/Archives/edgar/data/1675033/000119312526443697/gecc-20260930.htm" target="_blank" rel="noopener noreferrer">Great Elm GECC</a>), principal amortized <strong>26.7%</strong> on <strong>CCAC II</strong> and <strong>44.7%</strong> on <strong>CCAC IV</strong> in just the first nine months of 2026. Across our broader three-neocloud audit in Report 03, Tier 1 secured GPU facilities amortize over roughly <strong>2.5 to 5.0 years</strong>—inside 5- to 6-year GAAP lives—while longer Tier 2 facilities (CoreWeave's DDTL 4.0 and DDTL 4.5 at 6 years, and IREN's GPU Financing 1.0 at 67 months) stretch right to or slightly past GAAP life only when matched to long-term anchor contracts (and in IREN's case, backed by a parent remarketing guarantee if Microsoft walks away).</p>
+<p>Because those senior SPVs are paid out of fixed multiyear customer contracts and pay down rapidly from day one, a 2% to 5% dip in on-demand H100 spot rentals does not crack them. Even a sharp drop in spot prices leaves a fully contracted SPV collecting its scheduled lockbox checks—as long as the anchor customer keeps paying and the data center actually turns on (more on that in Part 4).</p>
+<h3>Where Josh's "Silicon Clock" Warning Hits Full Force: The Unsecured Parent Layer</h3>
+<p>So if the senior secured GPU SPVs are structured to amortize before the chips turn into pumpkins, who <em>is</em> exposed to Josh's silicon-obsolescence clock? Look one floor down the capital stack, at the <strong>parent holding company</strong>.</p>
+<p>Across CoreWeave, Nebius, and IREN at September 30, 2026, total debt stood at <strong>$74.0 billion</strong> at maturity value (<strong>$71.9 billion</strong> excluding unamortized convertible accretion). Fully <strong>$43.3 billion</strong> of that stack—<strong>59% of all neocloud debt</strong> (<strong>$41.1 billion</strong>, or <strong>57.2%</strong>, excluding accretion)—is <strong>not</strong> rapidly amortizing GPU SPV debt. It is <strong>unsecured parent-level bullet bonds and convertible notes maturing between 2031 and 2034</strong>, including <strong>$10.0 billion</strong> of CoreWeave straight high-yield senior notes, plus large convertible stacks at CoreWeave, Nebius, and IREN.</p>
+<p>Put those 2031–2034 bullet maturities next to the contract backlog. In their Q3 2026 filings, <strong>74%</strong> of CoreWeave's remaining performance obligations (RPO) and <strong>80%</strong> of Nebius's RPO convert into revenue within <strong>48 months</strong>—meaning the vast majority of today's contracted revenue rolls off <em>before</em> the 2031–2034 parent debt comes due.</p>
+<p>Worse still, an accounting nuance sits inside those balance sheets: <strong>$22.0 billion of customer prepayments (deferred revenue)</strong> across the cohort (disclosed in the Q3 filings and analyzed in Report 03). While upfront prepayments are a valuable source of initial construction funding, under GAAP deferred revenue is not a segregated cash reserve protecting bondholders—it is a performance liability for compute capacity still owed <em>after</em> the cash has already been spent buying GPUs and building out clusters. When those contracts enter years three, four, and five, the prepayments are credited back against customer invoices—just like IREN's Microsoft contract, where each tranche's 20% prepayment is credited against fees after month 24. That means <strong>future cash collections drop below reported revenue</strong> right when the company needs free cash flow to deleverage or refinance its 2031–2034 parent debt.</p>
+<p>And one fund's Q3 marks are already consistent with this divide. Great Elm Capital Corp's (GECC) Q3 2026 Form 10-Q holds four CoreWeave debt tranches simultaneously as of September 30, 2026:</p>
+<ul><li>Its secured GPU SPVs (<code>CCAC II</code> and <code>CCAC IV</code>) are marked at <strong>102.99% to 103.00%</strong> of par.</li><li>Its senior secured <code>DDTL V</code> slice is marked at <strong>100.65%</strong>.</li><li>Its <strong>$2.0 million</strong> slice of CoreWeave's fixed <strong>9.63% unsecured senior notes due 2032</strong> is marked at <strong>85.10%</strong> of par.</li></ul>
+<p>That is a <strong>15.6 to 17.9 point subordination cliff</strong> inside one issuer's capital stack (blending structural subordination, fixed-rate duration, and Level 2 broker quotes versus Level 3 models). The senior SPVs are priced above par because contracted cash flows are actively paying them down; the unsecured 2032 parent bond sits in the mid-80s because <em>that</em> is where residual silicon value, contract renewal uncertainty, and refinancing risk live.</p>
+
+            <figure class="report-figure">
+              <div class="report-figure-frame">
+                <img src="assets/bdc_chart2_crwv_marks_dispersion.png" alt="CoreWeave across 15 private-credit funds: GECC intra-issuer subordination cliff (103.0% SPV vs. 85.1% 2032 unsecured bond) and cross-fund valuation dispersion." width="1720" height="1040" loading="lazy" />
+              </div>
+              <figcaption>
+                <strong>Figure 2 (from Report 06).</strong> CoreWeave across 15 private-credit funds: Great Elm&rsquo;s 15.6&ndash;17.9 pt subordination cliff between rapidly amortizing GPU SPVs and 2032 unsecured parent notes alongside cross-fund mark dispersion.
+              </figcaption>
+            </figure>
+<p>Josh's metaphor—"a chip may not outlive its bond"—is right on target. You just have to aim it at the <strong>$41 billion to $43 billion of unsecured 2031–2034 neocloud parent debt</strong> sitting underneath the amortizing SPVs, rather than assuming the senior SPVs themselves behave like 2007 subprime mortgages.</p>
+          </section>
+
+          <section id="part-3-bdcs" class="report-section">
+            <h2>Part 3: Testing &ldquo;Bucket 1 vs. Bucket 2&rdquo; Inside Private-Credit Balance Sheets</h2>
+            <p>Of all the points in Josh's essay, one of the sharpest for institutional credit analysts is his <strong>"triple whammy"</strong> argument about <strong>life insurers</strong>:</p>
+<ul><li><strong>Bucket One:</strong> Insurers fund the AI infrastructure buildout.</li><li><strong>Bucket Two:</strong> The AI they fund threatens the <strong>$500 billion+</strong> of legacy private-credit loans already extended to private-equity-backed enterprise software companies over the past decade.</li><li><strong>Bucket Three:</strong> Rising yields squeeze both—forcing insurers to roll into higher-yielding paper and sell lower-yielding holdings (pushing yields up further) while raising refinancing costs across both buckets. Indeed, <a href="https://www.sec.gov/Archives/edgar/data/1911066/000191106626000118/ncpif-20260930.htm" target="_blank" rel="noopener noreferrer">Nuveen Churchill NCPIF's Q3 2026 10-Q</a> notes that on <strong>September 16, 2026</strong>, the Federal Reserve <strong>raised its benchmark rate by 25 basis points</strong> to 3.75%–4.00%, its first hike in three years—which NCPIF's MD&amp;A links in part to geopolitical energy costs, tariffs, and AI and capital infrastructure investments.</li></ul>
+<p>Josh cites <a href="https://pitchbook.com/news/articles/saaspocalypse-reckoning-weakest-software-loans-face-near-term-maturity-wall" target="_blank" rel="noopener noreferrer">PitchBook LCD data (December 17, 2026)</a> showing that traded, syndicated software leveraged loans fell from an average of <strong>93 cents on the dollar</strong> at year-end 2025 to <strong>just under 83 cents</strong> by early December 2026 (having already dropped to <strong>85 cents</strong> by March 6, 2026 and traded in an <strong>86.5 to 87.7 cent</strong> range since July per <a href="https://pitchbook.com/news/articles/october-wrap-leveraged-loan-prices-fall-as-sell-off-broadens-beyond-software" target="_blank" rel="noopener noreferrer">PitchBook's October wrap</a>), alongside data from Carlyle's June 2026 white paper <em>"Financing AI without a SaaS repeat"</em> (cited in Josh's essay; see <a href="https://pitchbook.com/news/articles/carlyle-credit-head-warns-hyperscalers-could-wriggle-out-of-data-center-commitments" target="_blank" rel="noopener noreferrer">PitchBook's coverage</a>) showing software borrowers had barely dented their 2028 maturity wall (a 5% reduction year-to-date, versus 42% for the rest of the leveraged loan market).</p>
+<p>Insurers' indirect software exposure through private-credit mandates is difficult to see line by line in Schedule D. So here we test a <strong>neighboring question</strong> that our <strong>24 Q3 2026 BDC Form 10-Qs</strong> from Report 06 <em>can</em> answer directly: do the largest private-credit funds show the same two-sided overlap on their own balance sheets—how large is their AI-infrastructure book compared with legacy software, and how are they marking software?</p>
+<h3>The Same Lenders Are on Both Sides, but the Dollars Are Still in Software</h3>
+<p>To measure the AI-infrastructure side cleanly across the <strong>eight largest BDCs</strong> in our corpus (<strong>$239.0 billion</strong> combined portfolio fair value as of September 30, 2026), we screened every fund's full Q3 2026 Schedule of Investments and unfunded-commitment tables under a single inclusion rule: <strong>dedicated data-center real-estate, neocloud, and GPU-compute project/SPV debt and equity held directly or pro-rata via unconsolidated joint ventures</strong> (excluding diversified REIT corporate debt such as BCRED's $7.3M Iron Mountain loan, corporate/margin facilities such as Apollo's $54.5M <code>Softbank OpenAI Loan / SVF II Tsubaki</code>, and third-party IT hardware maintenance providers). Alongside that book sits <strong>$48.8 billion</strong> of legacy software on narrow industry tables—and <strong>$52.5 billion (22.0% of combined portfolio fair value)</strong> once you include Blue Owl's MD&amp;A disclosure of software borrowers classified in adjacent industries.*</p>
+<div class="report-table-wrap"><table class="report-table"><thead><tr><th>BDC Fund (Q3 2026 SEC Form 10-Q)</th><th class="num">Total Portfolio FV</th><th class="num">Software Share (YE25 → Q3 2026)</th><th class="num">Implied / Reported Software FV</th><th class="num">Disclosed Software Mark (FV / Cost)</th><th class="num">Funded AI-Infra FV <em>(Pro-Rata)</em> + Net Unfunded</th><th>AI-Infra Borrowers Held</th></tr></thead><tbody><tr><td><strong><a href="https://www.sec.gov/Archives/edgar/data/1803498/000180349826000063/bcred-20260930.htm" target="_blank" rel="noopener noreferrer">Blackstone <code>BCRED</code></a></strong></td><td class="num">$75.6B</td><td class="num">25.7% → <strong>26.0%</strong></td><td class="num">~$19.6B <em>(1L: $17.98B)</em></td><td class="num">98.4% → <strong>96.3%</strong> <em>(1L)</em></td><td class="num"><strong>$208.4M</strong> + $554.5M unf.</td><td>Firmus, CyrusOne, Vantage (75% JV), Lambda (87.5% JV)</td></tr><tr><td><strong><a href="https://www.sec.gov/Archives/edgar/data/1812554/000181255426000060/orcic-20260930.htm" target="_blank" rel="noopener noreferrer">Blue Owl <code>OCIC</code></a></strong></td><td class="num">$35.1B</td><td class="num">~<strong>22%</strong> <em>(11.6% → 14.1% table)</em></td><td class="num">~$7.7B*</td><td class="num"><em>Not subtotaled</em></td><td class="num"><strong>$481.4M</strong> + $356.8M unf.</td><td>xAI (VCI), IREN (Mackenzie), Nscale (DDTL + Pref), CoreWeave</td></tr><tr><td><strong><a href="https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm" target="_blank" rel="noopener noreferrer">Ares Capital (<code>ARCC</code>)</a></strong></td><td class="num">$29.2B</td><td class="num">23.8% → <strong>21.6%</strong></td><td class="num">~$6.3B</td><td class="num"><em>Not subtotaled</em></td><td class="num"><strong>$279.6M</strong> + $0 unf.</td><td>Vantage HoldCo, EdgeConneX</td></tr><tr><td><strong><a href="https://www.sec.gov/Archives/edgar/data/1837532/000119312526449955/ck0001837532-20260930.htm" target="_blank" rel="noopener noreferrer">Apollo Debt Solutions</a></strong></td><td class="num">$25.5B</td><td class="num">13.6% → <strong>10.5%</strong></td><td class="num"><strong>$2.67B</strong> <em>(down $650M)</em></td><td class="num">100.6% → <strong>97.9%</strong></td><td class="num"><strong>$614.5M</strong> + $8.7M net unf.†</td><td>xAI (VCI 1–3 Debt + Equity), QTS, CoreWeave</td></tr><tr><td><strong><a href="https://www.sec.gov/Archives/edgar/data/1838126/000162828026073736/hps-20260930.htm" target="_blank" rel="noopener noreferrer">HPS (<code>HLEND</code>)</a></strong></td><td class="num">$22.3B</td><td class="num">18.8% → <strong>18.3%</strong></td><td class="num"><strong>$4.08B</strong> <em>(down $693M)</em></td><td class="num"><strong>98.8%</strong></td><td class="num"><strong>$6.0M</strong> + $1.5M unf.</td><td>CoreWeave, RD Michigan (Related/Oracle)</td></tr><tr><td><strong><a href="https://www.sec.gov/Archives/edgar/data/1918712/000162828026071717/asif-20260930.htm" target="_blank" rel="noopener noreferrer">Ares Strategic (<code>ASIF</code>)</a></strong></td><td class="num">$21.4B</td><td class="num">22.0% → <strong>21.5%</strong></td><td class="num">~$4.6B</td><td class="num"><em>Not subtotaled</em></td><td class="num"><strong>$300.8M</strong> + $1.3M unf.</td><td>Vantage HoldCo, EdgeConneX, Vantage Europe</td></tr><tr><td><strong><a href="https://www.sec.gov/Archives/edgar/data/1655888/000165588826000069/obdc-20260930.htm" target="_blank" rel="noopener noreferrer">Blue Owl <code>OBDC</code></a></strong></td><td class="num">$15.1B</td><td class="num">~<strong>18%</strong> <em>(11.1% → 11.8% table)</em></td><td class="num">~$2.7B*</td><td class="num"><em>Not subtotaled</em></td><td class="num"><strong>$192.9M</strong> + $140.1M unf.</td><td>xAI (VCI), IREN (Mackenzie), Nscale (DDTL + Pref), CoreWeave</td></tr><tr><td><strong><a href="https://www.sec.gov/Archives/edgar/data/1747777/000174777726000036/ortf-20260930.htm" target="_blank" rel="noopener noreferrer">Blue Owl Tech (<code>OTF</code>)</a></strong></td><td class="num">$14.8B</td><td class="num">31.5% → <strong>32.3%</strong></td><td class="num">~$4.8B</td><td class="num"><em>Not subtotaled</em></td><td class="num"><strong>$290.4M</strong> + $262.7M unf.</td><td>xAI (VCI), IREN (Mackenzie), Nscale (DDTL + Pref), CoreWeave</td></tr></tbody></table></div>
+
+            <figure class="report-figure">
+              <div class="report-figure-frame">
+                <img src="assets/ai_ledgers_chart2_bdc_software_vs_ai.png" alt="Eight flagship BDCs ($239B FV): pro-rata funded ($2.37B) and net-available unfunded ($1.33B) AI infrastructure exposure versus $52.5B legacy software, BCRED matched-loan price moves, and 7-BDC Zendesk 1L valuation dispersion." width="1720" height="920" loading="lazy" />
+              </div>
+              <figcaption>
+                <strong>Figure 3.</strong> Eight flagship private-credit BDCs ($239.0B combined FV, Q3 2026): pro-rata funded and unfunded AI-infrastructure exposure against $52.5B of legacy software (Panel A), BCRED matched-loan nine-month price moves vs. PitchBook LCD (Panel B1), and identical Level 3 Zendesk 1L marks spanning 3.9 points across seven BDCs (Panel B2).
+              </figcaption>
+            </figure>
+<p class="report-footnote">*<em>Taxonomy note: Industry definitions differ across managers. BCRED, Apollo, HPS, and OTF report under GICS Software (Application + Systems Software at OTF); ARCC and ASIF report the broader "Software and Services" group (which includes IT services); OCIC and OBDC use an internal "Internet software and services" table (14.1% and 11.8%—where Healthcare providers &amp; services at 14.2% slightly edges out narrow software at OCIC) while disclosing in MD&amp;A that all-industries software represents ~22% and ~18% of their portfolios, respectively. †Apollo's $11.9M QTS Project Ram unfunded commitment is listed as unavailable under borrowing-base/covenant limits and excluded from net available unfunded; Apollo also holds a separate $54.5M <code>Softbank OpenAI Loan (SVF II Tsubaki)</code> outside physical compute/data-center infrastructure.</em></p>
+<p>Josh applied his <em>"one balance sheet on three sides of the trade"</em> line to life insurers. The same two-sided pattern shows up across these flagship private-credit lenders—Blackstone, Blue Owl, Ares, Apollo, and HPS are all active in both legacy software and AI infrastructure—yet on September 30, 2026, the dollar proportions remained heavily weighted toward software:</p>
+<ul><li>Across all eight funds ($239.0B combined FV), <strong>funded AI-infrastructure exposure totals $2.37 billion (0.99% of combined portfolios)</strong> on a pro-rata JV basis (<strong>$2.12 billion</strong> of debt plus <strong>$256 million</strong> of equity). The largest exposures are GPU financings tied to <strong>xAI</strong> via <a href="https://ir.apollo.com/news-events/press-releases/detail/599/apollo-backs-5-4-billion-valor-and-xai-data-center-compute" target="_blank" rel="noopener noreferrer">Valor Compute Infrastructure</a> (<strong>$988 million</strong> funded across Apollo's $560M VCI 1–3 debt and equity plus $428M across Blue Owl's OCIC, OTF, and OBDC), <strong>Vantage Data Centers</strong> (<strong>$450 million</strong> across ASIF, ARCC, and BCRED's 75% Emerald JV), <strong>IREN's</strong> <a href="https://www.barchart.com/story/news/4326018/blue-owl-managed-funds-lead-2-4-billion-ai-factory-financing-for-iren" target="_blank" rel="noopener noreferrer">Blue Owl-led Mackenzie campus GPU loan</a> (<code>IE Mackenzie Compute</code>, <strong>$269 million</strong> funded), <strong>Nscale</strong> (<strong>$232 million</strong> across Blue Owl's UK DDTL and preferred equity marked at 3.19x cost), <strong>EdgeConneX</strong> (<strong>$178 million</strong>), <strong>Firmus Supercloud</strong> (<strong>$103 million</strong> at BCRED), <strong>CoreWeave</strong> (<strong>$58 million</strong>), <strong>CyrusOne</strong> (<strong>$57 million</strong>), <strong>QTS</strong> (<strong>$36 million</strong>), and <strong>$2.5 million</strong> across HPS's <code>RD Michigan Property Owner I</code> (Related Digital/Blackstone's Oracle-leased Michigan campus) and BCRED's 87.5%-owned Verdelite JV Lambda slice.</li><li>Adding <strong>$1.33 billion</strong> of net-available unfunded AI-infrastructure commitments—led by Blue Owl's <strong>$435 million</strong> undrawn IREN Mackenzie DDTL and <strong>$297 million</strong> undrawn Nscale DDTL, plus BCRED's <strong>$321 million</strong> Firmus DDTL and <strong>$234 million</strong> pro-rata CyrusOne/Vantage commitments—brings total funded-plus-unfunded exposure to <strong>$3.70 billion (1.55%)</strong>. Additional AI-infrastructure lending sits outside these eight BDCs in sister vehicles such as <a href="https://www.sec.gov/Archives/edgar/data/2031750/000162828026071617/aci-20260930.htm" target="_blank" rel="noopener noreferrer">Ares Core Infrastructure Fund (<code>ACI</code>)</a> (14.3% data centers, holding about $396M across Vantage, Stack, CoreWeave, and QTS).</li><li>Even after capturing the large xAI and IREN GPU financings, <strong>$52.5 billion of legacy software is roughly 22 times larger than funded AI-infrastructure exposure</strong> inside these eight flagship BDCs—and <strong>14 times larger</strong> even counting all $1.33 billion of net-available unfunded commitments. On September 30, these balance sheets were still overwhelmingly legacy software books with a meaningful AI-infrastructure commitment pipeline attached.</li></ul>
+<h3>Two Price Tapes for the Same Sector</h3>
+<p>Opening the Schedules of Investments also reveals an important valuation gap—and a more nuanced picture than a simple "syndicated vs. private" split.</p>
+<p>First, be careful with dates and bases. PitchBook LCD's <strong>83 cents</strong> figure is a <strong>December 4, 2026 traded price-to-par</strong> average for syndicated software loans; the fairer quarter-end comparison is PitchBook's <strong>86.5 to 87.7 cent</strong> traded range between July and October (after dropping from ~93 cents at YE 2025 to ~85 cents in March 2026). By contrast, BDC aggregate software ratios below are <strong>September 30, 2026 fair value divided by amortized cost</strong>—different denominators. Even with that caveat, where BDCs report an aggregate Software subtotal, fair value remained <strong>95% to 100% of amortized cost</strong>:</p>
+<ul><li><strong>Blackstone <code>BCRED</code></strong> marked its <strong>$17.98 billion</strong> first-lien Software subtotal at <strong>96.3%</strong> of cost ($18.67B cost), down 2.1 points from <strong>98.4%</strong> at year-end 2025 (while first-lien software cost fell $1.51B over nine months).</li><li><strong>HPS (<code>HLEND</code>)</strong> marked its <strong>$4.08 billion</strong> Software book at <strong>98.8%</strong> of cost (down $693M in FV from YE25).</li><li><strong>Apollo Debt Solutions</strong> marked its <strong>$2.67 billion</strong> Software book at <strong>97.9%</strong> of cost—down <strong>2.8 points</strong> from <strong>100.6%</strong> at year-end 2025—while its Software cost basis fell by <strong>$571 million</strong> ($650 million at fair value including markdowns, taking software from 13.6% of total investments to 10.5%; the filing extract does not distinguish repayments from sales or deliberate reductions).</li><li><strong><a href="https://www.sec.gov/Archives/edgar/data/1825384/000182538426000003/none-20260930.htm" target="_blank" rel="noopener noreferrer">Stone Point (<code>SPCC</code>)</a></strong> marked its <strong>$398.7 million</strong> Software debt book at <strong>96.9%</strong> of cost (down from 98.7% at YE25).</li><li><strong><a href="https://www.sec.gov/Archives/edgar/data/1859919/000185991926000099/bdc-20260930.htm" target="_blank" rel="noopener noreferrer">Barings Private Credit</a></strong> marked its <strong>$722.5 million</strong> High Tech Industries debt book at <strong>95.4%</strong> of cost (down from 98.6% at YE25; 94.8% including High Tech equity).</li><li><strong>Carlyle's <code>CARS</code> and <code>CGBD</code></strong> marked their Software books at <strong>99.6%</strong> of cost (though High Tech Industries sat lower, at <strong>94.6% to 96.4%</strong>).</li></ul>
+<p>Meanwhile, in its Q3 2026 MD&amp;A, <strong>Blue Owl</strong> directly addressed AI software disruption across OCIC, OBDC, and OTF, citing thematic AI stress tests and 40 technology investment professionals. In OBDC, Blue Owl stated that its software borrowers continued to deliver <em>"strong revenue and EBITDA growth year-over-year"</em> and that management believes <em>"a limited portion of these investments are subject to risk of significant disruption"</em> (with parallel growth language in OCIC and a statement in OTF that portfolio companies are <em>"well positioned to evolve as a result of developments in AI"</em>).</p>
+<p>Yet scroll down into the individual loan rows inside these Q3 10-Qs, and sharp single-name distress is already sitting inside the portfolios (all single-name marks below expressed as fair value divided by par):</p>
+<ul><li>At <strong><a href="https://www.sec.gov/Archives/edgar/data/1794776/000119312526446165/psbd-20260930.htm" target="_blank" rel="noopener noreferrer">Palmer Square (<code>PSBD</code>)</a></strong>—which marks CoreWeave DDTL V-V at <strong>101.43%</strong>—its main first-lien loan to <strong>Ivanti Software</strong> (<code>SOFR + 475</code>) plunged from <strong>83.6 cents</strong> at YE25 to <strong>32.7 cents</strong> at Q3 2026 ($3.21M FV on $9.82M par), and its Ivanti second-lien loan fell from <strong>43.8 cents to 14.5 cents</strong> (while a separate $2.37M first-lien <code>SOFR + 575</code> tranche sits at <strong>98.0 cents</strong>). Its first-lien loan to <strong>Precisely Software</strong> slid from <strong>93.3 cents to 82.0 cents</strong> (classified under IT Services outside PSBD's narrow Software subtotal).</li><li>At <strong><a href="https://www.sec.gov/Archives/edgar/data/1825248/000182524826000029/fbcc-20260930.htm" target="_blank" rel="noopener noreferrer">Franklin BSP (<code>FBCC</code>)</a></strong>—which also marks CoreWeave DDTL V-V at <strong>101.43%</strong> alongside CyrusOne and Applied Digital—its senior first-lien tranches of <strong>Pluralsight</strong> sit at <strong>84.0 cents</strong>, while an <strong>$8.7 million par</strong> <code>SOFR + 7.50%</code> (7.50% PIK) tranche—also listed under FBCC's Senior Secured First Lien Debt heading—is marked at <strong>$0</strong>.</li><li>At <strong>Blackstone <code>BCRED</code></strong>—holding CyrusOne at 100.0%, Vantage at 99.9%, and Firmus at 98.7%—syndicated non-Level 3 first-lien loans to <strong>Perforce Software</strong> dropped from <strong>84.9 cents to 51.3 cents</strong> (2031 tranche) and from <strong>90.0 cents to 54.8 cents</strong> (2029 tranche), while <strong>Cornerstone OnDemand</strong> fell from <strong>92.2 cents to 63.4 cents</strong> (<code>SOFR + 375</code>, non-Level 3) and from <strong>97.5 cents to 68.0 cents</strong> (<code>SOFR + 600</code>, flagged <strong>Level 3</strong>).</li><li>At <strong>Blue Owl <code>OCIC</code></strong>—holding CoreWeave and Nscale—those Perforce first-lien tranches sit at <strong>50.2 to 53.8 cents</strong>, <strong>Cornerstone OnDemand</strong> second-lien (flagged <strong>Level 3</strong> under footnote 4 and classified under Human resource support services, outside OCIC's 14.1% narrow software table) is marked at <strong>56.5 cents</strong> ($25.2M FV on $44.6M par), and <strong>Cloud Software Group</strong> (Citrix/TIBCO) slipped from <strong>100.1 cents to 94.8 cents</strong>.</li><li>At <strong>Stone Point (<code>SPCC</code>)</strong>—holding CoreWeave DDTL V-V at <strong>101.43%</strong>—first-lien loans to <strong>Finthrive Software</strong> (classified under Health Care Technology, outside SPCC's 96.9% Software subtotal) sit at <strong>55.9 cents</strong> on par ($6.13M FV on $10.97M combined par). Notice that cross-industry classification of Finthrive, Cornerstone, and Precisely means narrow reported "Software" subtotals actually represent a <em>lower bound</em> on true software exposure.</li></ul>
+<p>Crucially, the valuation split is <strong>not</strong> simply "quoted loans crack while Level 3 models never move." Open <strong>BCRED's complete first-lien Software schedule</strong> ($18.67B cost / $17.98B FV across all rows, 100% reconciled to the printed subtotal), and you find major <strong>Level 3</strong> (<code>footnote 4</code>) software markdowns right on the same pages: <strong>Discovery Education</strong>—<strong>$764.4 million</strong> of par across three first-lien tranches, flagged both Level 3 and <strong>on non-accrual</strong> (<code>footnote 17</code>)—is marked at <strong>70.0 cents</strong>, and <strong>Nintex Topco</strong> (<strong>$676.0 million</strong> par, Level 3) is marked at <strong>75.7 cents</strong>, alongside Level 3 discounts on Confine Visual Bidco ($268.2M par at 85.2¢), Rally Buyer ($165.6M at 86.9¢), Connatix Buyer ($104.8M at 82.5¢, down from 98.5¢), and Cornerstone S+600 (68.0¢).</p>
+<p>Even <em>including</em> those deep Level 3 markdowns, however, comparing <strong>identical USD first-lien Software loans held by BCRED at both YE 2025 and Q3 2026</strong> (matched by borrower and maturity, weighted by Q3 par, to avoid mixing new originations or payoffs) shows a stark divergence over the first nine months of 2026:</p>
+<ul><li><strong>BCRED Matched USD Level 3 Software (97 Q3 rows, $12.84B par):</strong> weighted-average fair value fell about <strong>2.9 points</strong> (2.85 points unrounded), from <strong>97.2% of par</strong> at YE 2025 to <strong>94.3% of par</strong> at Q3 2026 (including Discovery Education's largest tranche dropping from 83.3 to 70.0 and Nintex dropping from 89.0 to 75.7). Across all 116 Q3 Level 3 USD rows ($15.78B par), the Q3 weighted average sat at <strong>95.4% of par</strong> (anchored by mega-tranches like <strong>Zendesk</strong> at $1.12B par / 97.8¢ and <strong>Anaplan</strong> at $622.3M par / 98.8¢; OCIC marks $260.4M of Anaplan at 99.5¢).</li><li><strong>BCRED Matched USD Non-Level 3 Software (24 Q3 rows, $417M par):</strong> weighted-average fair value plunged <strong>21.5 points</strong>, from <strong>92.8% of par</strong> at YE 2025 down to <strong>71.3% of par</strong> at Q3 2026 (<strong>71.0%</strong> across all 25 Q3 non-Level 3 USD rows, $435M par).</li></ul>
+<p>That ~23- to 24-point Q3 gap between Level 3 and non-Level 3 USD software loans inside a single fund is striking, though it compares different borrowers—not proof of valuation lag by itself. The cleanest direct test of manager valuation judgment is already sitting in our Q3 filings on the <strong>exact same loan and date</strong>: <strong>seven of our eight BDCs</strong> hold the identical <strong>Level 3 Zendesk first-lien term loan</strong> (<code>SOFR + 500</code>, due November 22, 2028) as of September 30, 2026:</p>
+<ul><li><strong>HPS (<code>HLEND</code>):</strong> <strong>98.9 cents</strong> on par ($182.2M FV on $184.3M par)</li><li><strong>Blue Owl <code>OCIC</code>, <code>OBDC</code> &amp; <code>OTF</code>:</strong> <strong>98.7 to 98.8 cents</strong> on par ($211.5M on $214.2M at OCIC; $114.9M on $116.4M at OBDC; $177.4M on $179.7M at OTF)</li><li><strong>Blackstone (<code>BCRED</code>):</strong> <strong>97.8 cents</strong> on par ($1,099.7M FV on $1,124.2M par)</li><li><strong>Ares Capital (<code>ARCC</code>):</strong> <strong>about 97.0 cents</strong> on par ($38.4M FV on $39.6M par)</li><li><strong>Apollo Debt Solutions:</strong> <strong>95.0 cents</strong> on par ($120.2M FV on $126.5M term-loan par; $150.9M on $158.8M including DDTL)</li></ul>
+<p>Same borrower, same lien, same maturity, same day—six funds clustered between roughly <strong>97.0 and 98.9 cents</strong>, with Apollo lowest at <strong>95.0 cents</strong>, <strong>3.9 points (390 bps)</strong> below HPS, echoing the 401 bps dispersion we documented on CoreWeave CCAC IV across Carlyle, PIMCO, and Great Elm in Report 06. Because BCRED's filings note that Level 3 first-lien loans are typically valued via quarterly yield analysis (rather than daily secondary quotes), manager judgment and market-yield assumptions can produce wide dispersion even before a borrower misses a coupon.</p>
+<p>That creates a slow-burn risk that fits Josh's Bucket 2 thesis well. If AI agents erode seat-based SaaS economics over the next 18 to 24 months, the reckoning for direct-lending software books won't arrive cleanly through daily screen prices—it will arrive at the <strong>2028–2029 maturity wall</strong>, when billion-dollar buyouts like Zendesk and Anaplan have to refinance into a credit market that has already repriced Ivanti, Perforce, Pluralsight, Discovery Education, and Nintex.</p>
+          </section>
+
+          <section id="part-4-grid" class="report-section">
+            <h2>Part 4: The Physical Trigger Hiding in Plain Sight&mdash;Grid Friction and &ldquo;Stranded Compute&rdquo;</h2>
+            <p>There is one more piece of Josh's essay that is of interest to anyone tracking power markets.</p>
+<p>Remember the photograph at the top of Josh's piece—a <em>Wall Street Journal</em> clipping showing a data-center campus in West Virginia, paused because financing didn't materialize, with a row of small white houses in the foreground? And remember the <a href="https://x.com/elonmusk/status/2114168277882581486" target="_blank" rel="noopener noreferrer">October 24, 2026 Elon Musk post</a> Josh quoted, warning that he expects <em>"a lot of stranded compute in partially complete data centers"</em>?</p>
+<p>From where we sit at Compute &amp; Power RegWatch, <strong>that physical and regulatory bottleneck—not a sudden crash in secondary GPU prices—is the cleanest first-order trigger for credit stress in 2027.</strong></p>
+<p>Why? Because in AI infrastructure finance, <strong>time is leverage</strong>. A data-center campus does not generate a single dollar of rent or GPU-hour revenue until the utility energizes the substation, clears interconnection studies, and delivers firm megawatts to the hall. Meanwhile, construction interest accrues, debt amortization schedules tick forward, and utility tariffs now demand hundreds of millions of dollars of upfront credit support before the first watt flows.</p>
+<p>We have tracked two specific channels where physical grid friction turns directly into balance-sheet strain:</p>
+<h3>Channel 1: Utility Tariffs Are Front-Loading Collateral Onto Developers and Tenants</h3>
+<p>State utility commissions learned a hard lesson from earlier industrial booms: if a utility builds $500 million of new transmission lines and substations for a single massive data-center customer, and that project cancels or scales back, ordinary residential ratepayers get stuck with the bill.</p>
+<p>Over the past year, utilities and regulators across PJM, ERCOT, and the Midwest have closed that loophole by requiring large-load customers to post massive upfront collateral and sign long-term take-or-pay minimum bills (documented in full in <a href="ai-credit-grid-risk.html">Report 01</a> and <a href="dc-loans-powered-shell.html">Report 04</a>):</p>
+<ul><li>In Texas, the Public Utility Commission of Texas's <a href="https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html" target="_blank" rel="noopener noreferrer">adopted rule 16 TAC §25.194</a> (implementing Senate Bill 6) requires every unenergized large load in ERCOT's "Batch Zero" queue to execute a Standard Large Load Interconnection Agreement (SLLIA) and post returnable financial security of at least <strong>$50,000 per megawatt</strong> ($30 million minimum for a 600 MW campus, $50 million per gigawatt)—excluding parent guaranties rated below BBB-/Baa3, with 20% forfeitable on post-allocation withdrawal. Meanwhile, ERCOT paused Batch Zero and 75 MW+ data-center energization approvals in August 2026 pending a governor-ordered audit; per <a href="https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf" target="_blank" rel="noopener noreferrer">ERCOT's December 10, 2026 Audit Report</a>, study results aren't due until <strong>April 9, 2027</strong>.</li><li>Similar front-loaded rules are biting in Virginia (<a href="https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4" target="_blank" rel="noopener noreferrer">Dominion Energy's Compliance Tariff</a>, effective January 1, 2027: 14-year minimum term, 85% delivery / 60% generation demand floors, and $1.5M/MVA of collateral) and Wisconsin (<a href="https://www.sec.gov/Archives/edgar/data/107815/000010781526000023/wep-20260930.htm" target="_blank" rel="noopener noreferrer">WEP's Q3 2026 Form 10-Q</a>, where a parent rating downgrade already required Oracle America Cloud Services to post additional contract collateral).</li></ul>
+<p>For investment-grade REITs like Equinix or Digital Realty, utility letters of credit are a rounding error on multi-billion-dollar unsecured revolvers. For high-yield HPC developers like TeraWulf, Applied Digital, and Cipher Mining (analyzed in Report 04), those utility security postings are consuming <strong>75% to 81%</strong> of their secured bank revolving capacity (or requiring hundreds of millions in cash-collateralized letters of credit).</p>
+<h3>Channel 2: Energization Delays Squeeze Neocloud Debt Coverage Long Before GPU Prices Fall</h3>
+<p>To see how a six- to twelve-month grid delay translates into credit math, we ran a full grid-to-credit stress test on CoreWeave in <a href="crwv-debt-grid-exposure.html">Report 05: CoreWeave's Debt Clock vs. Grid Reality</a>.</p>
+<p>As of Q3 2026, CoreWeave reported <strong>$132.3 billion</strong> of GAAP remaining performance obligations—an enormous contracted backlog—yet roughly <strong>2.9 gigawatts</strong> of its contracted power footprint was still <strong>inactive</strong>, waiting on data-center delivery and utility energization. Cross-referencing CoreWeave's filings against its public data-center landlords—<a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000112/glxy-20260930.htm" target="_blank" rel="noopener noreferrer">Galaxy Digital's Q3 2026 10-Q</a> (Helios campus in Texas), <a href="https://www.sec.gov/Archives/edgar/data/1839341/000183934126000030/core-20260930.htm" target="_blank" rel="noopener noreferrer">Core Scientific's Q3 2026 10-Q</a>, and <a href="https://www.sec.gov/Archives/edgar/data/1144879/000114487926000059/apld-20260831.htm" target="_blank" rel="noopener noreferrer">Applied Digital's Q1 FY2027 10-Q</a>—we mapped <strong>33% to ~50%</strong> of CoreWeave's contracted power to specific public landlords, and found that <strong>35% to 74%</strong> of that mapped footprint sits in <strong>ERCOT</strong>. That includes Galaxy's unenergized 600 MW gross Helios Phase II/III expansion, whose own Q3 risk factor warns that Texas's audit could delay power approvals.</p>
+<p>Now watch what happens to CoreWeave's debt clock if energization slips. CoreWeave's <strong>DDTL 4.0</strong> facility ($8.5 billion) contains a clause that starts principal amortization <em>early</em> if a campus hits a "delayed data center site amortization date." Even before any contract cancellations, simply delaying <strong>10% to 20%</strong> of scheduled RPO delivery pushes CoreWeave's Q3 run-rate EBITDA-to-Q4-interest coverage down from <strong>2.05x</strong> to <strong>1.72x</strong> and <strong>1.38x</strong>. That is a company-level EBITDA-to-interest ratio, so it cannot be compared one-to-one against the <strong>1.15x</strong> minimum debt-service coverage ratio (DSCR) covenants—which include principal—inside CoreWeave's SPV debt agreements, but the directional squeeze is unmistakable.</p>
+
+            <figure class="report-figure">
+              <div class="report-figure-frame">
+                <img src="assets/crwv_chart3_coverage_sensitivity.png" alt="CoreWeave EBITDA-to-interest coverage sensitivity under 10% and 20% RPO delivery delays (2.05x down to 1.72x and 1.38x)." width="1720" height="860" loading="lazy" />
+              </div>
+              <figcaption>
+                <strong>Figure 4 (from Report 05).</strong> CoreWeave Q3 run-rate EBITDA-to-Q4-interest coverage sensitivity under 10% and 20% energization delays (company-level interest ratio; directional squeeze independent of spot GPU rental rates).
+              </figcaption>
+            </figure>
+<p>Notice the punchline: in that stress scenario, <strong>on-demand H100 rental rates never dropped a single cent.</strong> Demand for AI compute stayed strong. Customers didn't walk away. All it took was a transmission delay, a state audit pause, or a delayed substation energization—turning "stranded compute in partially complete data centers" into immediate interest-coverage compression.</p>
+          </section>
+
+          <section id="full-picture" class="report-section">
+            <h2>Putting the Full Picture Together</h2>
+            <p>Josh closed his essay by calling himself <em>"constructively bearish, and usually early which is the same as being wrong."</em> Whatever timing calls anyone makes on the AI cycle, his structural instinct—follow the debt, question the collateral, and check who sits on multiple sides of the institutional balance sheet—is the right lens for 2027.</p>
+<p>Opening the primary statutory and SEC filings underneath that macro framework refines the risk map across four concrete points:</p>
+<ol><li><strong>Inside U.S. life insurers (NAIC Schedule D):</strong> Across our 127-position, <strong>$4.24 billion</strong> Corebridge, MetLife, and Prudential sample, <strong>98.9%</strong> is data-center real-estate ABS, single-campus loans, and hyperscaler-wrapped SPVs like Beignet—overwhelmingly rated <strong>NAIC 1–2 (96.1%)</strong>, where they carry the same capital charge as similarly rated corporate bonds while paying a higher initial coupon. The real insurer vulnerabilities are <strong>2045–2055 extension risk (77.7% ex-Beignet), Private Letter Rating opacity ($488.5M), reinsurance cessions, and surplus leverage</strong> (24.7% of statutory surplus—19.9% including AVR—at Corebridge AGL, subject to funds-withheld and ModCo reinsurance).</li><li><strong>Inside neocloud capital stacks:</strong> Senior secured GPU SPVs are contracted cash-flow amortizers already paying down <strong>27% to 45%</strong> in nine months, not 2007 subprime mortgages. Josh's "silicon clock" instead bites squarely on the <strong>$41 billion to $43 billion of unsecured 2031–2034 neocloud parent debt</strong>, where 74% to 80% of backlog converts inside 48 months and $22 billion of customer prepayments has already been spent.</li><li><strong>Inside private-credit BDCs:</strong> The same lenders appear on both sides, though funded AI infrastructure totals <strong>$2.37 billion (0.99%)</strong> across these eight flagship portfolios (<strong>$3.70 billion / 1.55%</strong> including net-available unfunded commitments), against <strong>$52.5 billion (22.0%)</strong> for legacy software (22x funded; 14x including unfunded). Inside those software books, headline aggregate marks sit at <strong>95% to 100%</strong> of cost even as BCRED's matched non-Level 3 USD software loans fell <strong>21.5 points</strong> (to 71.3¢) versus about <strong>2.9 points</strong> for matched Level 3 loans (including deep markdowns on Discovery Education at 70¢ and Nintex at 75.7¢), and seven BDCs marked the identical Zendesk loan up to <strong>3.9 points apart</strong>.</li><li><strong>On the electric grid:</strong> Utility tariff collateral rules (Texas PUCT's $50,000/MW SLLIA security, Dominion's $1.5M/MVA rule) and ERCOT's verification pause can compress leveraged neocloud interest coverage toward stress territory even if GPU rental demand never falters.</li></ol>
+<p>If you want to inspect the underlying primary filings yourself, all six prior verified dossiers—along with live SEC, FERC, PUCT, and ERCOT feeds and our interactive <a href="../index.html#exposure">AI Credit &amp; Private-Credit BDC Tapes</a>—are free to explore at <a href="../index.html">Compute &amp; Power RegWatch</a>:</p>
+<ul><li><a href="ai-credit-grid-risk.html">Report 01: Counterparty Spreads, Structural Escrows, and Grid Friction</a></li><li><a href="compute-spark-spread.html">Report 02: The Compute Spark Spread</a></li><li><a href="gpu-debt-useful-life.html">Report 03: GPU Debt Tenor vs. Silicon Useful Life</a></li><li><a href="dc-loans-powered-shell.html">Report 04: Who Lends to the Powered Shell?</a></li><li><a href="crwv-debt-grid-exposure.html">Report 05: CoreWeave's Debt Clock vs. Grid Reality</a></li><li><a href="private-credit-ai-infra.html">Report 06: Inside the Private-Credit Tape for AI Infrastructure</a></li></ul>
+<p>Thanks again to Josh for putting such a sharp framework on the table and prompting a deeper dive into the statutory filings. If there is one ledger left worth opening next, it is <strong>Schedule S</strong>—the ceded reinsurance schedules inside those statutory statements—to map the counterparties and reserve credits sitting behind that 29% ceded share of life-insurer AI debt.</p>
+          </section>
+
+
+          <section id="appendix" class="report-section">
+            <h2>Appendix: Primary Statutory, SEC &amp; Regulatory Corpus</h2>
+            <p>
+              Every number in this report is verified deterministically from primary statutory filings, SEC EDGAR Form 10-Qs/6-Ks/8-Ks, central bank bulletins, and adopted utility orders, and independently audited across three Stage 4 red-team passes (220/220 blind fields matched; verdict: <strong>PASS</strong>).
+            </p>
+            <div class="report-table-wrap">
+              <table class="report-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Primary Filing / Source</th>
+                    <th>Period / Date</th>
+                    <th>Role in Analysis</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Central Bank &amp; NAIC</strong></td>
+                    <td>
+                      <a href="https://www.bis.org/publications/bulletin-143-who-funding-ai-build-out-and-who-bears-risk.pdf" target="_blank" rel="noopener noreferrer">BIS Bulletin No. 143</a> &middot;
+                      <a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf" target="_blank" rel="noopener noreferrer">Fed FSR Box 2.2</a> &middot;
+                      <a href="https://www.federalreserve.gov/econres/notes/feds-notes/life-insurers-role-in-the-intermediation-chain-of-public-and-private-credit-to-risky-firms-20250321.html" target="_blank" rel="noopener noreferrer">Fed FEDS Note (Reinsurance)</a> &middot;
+                      <a href="https://content.naic.org/sites/default/files/inline-files/Valid_Designation_Combinations_2025_Annual_Reporting.pdf" target="_blank" rel="noopener noreferrer">NAIC Designations</a> &middot;
+                      <a href="https://us.milliman.com/-/media/milliman/pdfs/2021-articles/11-18-21-rbc_c1_factors.ashx" target="_blank" rel="noopener noreferrer">NAIC C-1 RBC Factors</a>
+                    </td>
+                    <td>2021&ndash;Dec 2026</td>
+                    <td>Macro AI debt baseline ($1.17T&ndash;$1.5T), 4(a)(2) exclusion, RBC factors, stress-test loss rates</td>
+                  </tr>
+                  <tr>
+                    <td><strong>U.S. Life Insurer Schedule D</strong></td>
+                    <td>
+                      <a href="https://s201.q4cdn.com/405089319/files/doc_downloads/2026/03/60488-AGL-2025-Annual-Statement.pdf" target="_blank" rel="noopener noreferrer">Corebridge AGL YE25</a> &middot;
+                      <a href="https://s201.q4cdn.com/280976757/files/doc_downloads/2026/MLIC-Q4-2025-Final-Statement.pdf" target="_blank" rel="noopener noreferrer">MetLife MLIC YE25</a> &middot;
+                      <a href="https://s201.q4cdn.com/280976757/files/doc_downloads/statutory-filings/metropolitan/2026/MLIC-Q3-2026-Final-Statement.pdf" target="_blank" rel="noopener noreferrer">MetLife MLIC Q3 2026</a> &middot;
+                      <a href="https://d1io3yog0oux5.cloudfront.net/_b69aa1f5324efbd4fe7caf135748ef43/prudential/db/3689/34875/document/2025+PICA_Annual+Statement+Vol+2.pdf" target="_blank" rel="noopener noreferrer">Prudential PICA YE25 Vol. 2</a>
+                    </td>
+                    <td>YE 2025 &amp; Q3 2026</td>
+                    <td>127 CUSIPs ($4.24B BACV), Beignet/Meta yields, PLR ($488.5M), ModCo &amp; surplus buffers, Q3 MLIC Pt. 3</td>
+                  </tr>
+                  <tr>
+                    <td><strong>8 Flagship Mega-BDCs</strong></td>
+                    <td>
+                      <a href="https://www.sec.gov/Archives/edgar/data/1803498/000180349826000063/bcred-20260930.htm" target="_blank" rel="noopener noreferrer">BCRED</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/1812554/000181255426000060/orcic-20260930.htm" target="_blank" rel="noopener noreferrer">OCIC</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm" target="_blank" rel="noopener noreferrer">ARCC</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/1837532/000119312526449955/ck0001837532-20260930.htm" target="_blank" rel="noopener noreferrer">Apollo</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/1838126/000162828026073736/hps-20260930.htm" target="_blank" rel="noopener noreferrer">HPS</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/1918712/000162828026071717/asif-20260930.htm" target="_blank" rel="noopener noreferrer">ASIF</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/1655888/000165588826000069/obdc-20260930.htm" target="_blank" rel="noopener noreferrer">OBDC</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/1747777/000174777726000036/ortf-20260930.htm" target="_blank" rel="noopener noreferrer">OTF</a>
+                    </td>
+                    <td>Q3 2026 (Sep 30)</td>
+                    <td>$239.0B combined FV: $52.5B software vs. $2.37B funded / $3.70B incl. unfunded AI-infra, BCRED matched loans, 7-fund Zendesk</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Additional Credit Funds (11)</strong></td>
+                    <td>
+                      <a href="https://www.sec.gov/Archives/edgar/data/2031750/000162828026071617/aci-20260930.htm" target="_blank" rel="noopener noreferrer">ACI</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/1675033/000119312526443697/gecc-20260930.htm" target="_blank" rel="noopener noreferrer">GECC</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/1902649/000119312526451070/ck0001902649-20260930.htm" target="_blank" rel="noopener noreferrer">BlackRock PC</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/1794776/000119312526446165/psbd-20260930.htm" target="_blank" rel="noopener noreferrer">PSBD</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/1825248/000182524826000029/fbcc-20260930.htm" target="_blank" rel="noopener noreferrer">FBCC</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/1825384/000182538426000003/none-20260930.htm" target="_blank" rel="noopener noreferrer">SPCC</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/1859919/000185991926000099/bdc-20260930.htm" target="_blank" rel="noopener noreferrer">Barings</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/2144472/000214447226000013/cars-20260930.htm" target="_blank" rel="noopener noreferrer">CARS</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/1544206/000154420626000068/csl-20260930.htm" target="_blank" rel="noopener noreferrer">CGBD</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/1905824/000119312526458636/d194073d10q.htm" target="_blank" rel="noopener noreferrer">PIMCO</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/1911066/000191106626000118/ncpif-20260930.htm" target="_blank" rel="noopener noreferrer">NCPIF</a>
+                    </td>
+                    <td>Q3 2026 (Sep 30)</td>
+                    <td>GECC CoreWeave cliff, single-name software cracks (Ivanti, Pluralsight, Finthrive, Precisely), Sep 16 Fed hike, ACI DC book</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Neocloud, Landlord &amp; Utility Filings</strong></td>
+                    <td>
+                      <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm" target="_blank" rel="noopener noreferrer">CoreWeave 10-Q</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv-20261211.htm" target="_blank" rel="noopener noreferrer">DDTL 4.5 8-K</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/1513845/000110465926126238/nbis-ex99d2.htm" target="_blank" rel="noopener noreferrer">Nebius 6-K</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/1878848/000187884826000066/iren-20260930.htm" target="_blank" rel="noopener noreferrer">IREN 10-Q</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/1101239/000110123926000014/eqix-20251231.htm" target="_blank" rel="noopener noreferrer">Equinix 10-K</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000112/glxy-20260930.htm" target="_blank" rel="noopener noreferrer">Galaxy</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/1839341/000183934126000030/core-20260930.htm" target="_blank" rel="noopener noreferrer">Core Scientific</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/1144879/000114487926000059/apld-20260831.htm" target="_blank" rel="noopener noreferrer">Applied Digital</a> &middot;
+                      <a href="https://www.sec.gov/Archives/edgar/data/107815/000010781526000023/wep-20260930.htm" target="_blank" rel="noopener noreferrer">WEP</a> &middot;
+                      <a href="https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4" target="_blank" rel="noopener noreferrer">Dominion Tariff</a> &middot;
+                      <a href="https://www.sos.texas.gov/sites/default/files/register/issue-edd7a0be-2026-10-02/html/October22026/Adopted%20Rules/16.ECONOMIC%20REGULATION.html" target="_blank" rel="noopener noreferrer">PUCT 16 TAC &sect;25.194</a> &middot;
+                      <a href="https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf" target="_blank" rel="noopener noreferrer">ERCOT Batch Zero Audit</a>
+                    </td>
+                    <td>2025&ndash;Dec 2026</td>
+                    <td>Cross-referenced from audited Reports 01, 03, 04, and 05 for Part 2 neocloud capital stacks and Part 4 grid bottlenecks</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Market &amp; Commentary Sources</strong></td>
+                    <td>
+                      <a href="https://x.com/wolfejosh/status/2135127607649947853" target="_blank" rel="noopener noreferrer">Josh Wolfe (X)</a> &middot;
+                      <a href="https://investor.atmeta.com/investor-news/press-release-details/2025/Meta-Announces-Joint-Venture-with-Funds-Managed-by-Blue-Owl-Capital-to-Develop-Hyperion-Data-Center/" target="_blank" rel="noopener noreferrer">Meta/Blue Owl Release</a> &middot;
+                      <a href="https://www.spglobal.com/ratings/en/regulatory/article/-/view/sourceId/101651795" target="_blank" rel="noopener noreferrer">S&amp;P Beignet</a> &middot;
+                      <a href="https://finimize.com/content/metas-beignet-bonds-are-testing-ais-off-balance-sheet-boom" target="_blank" rel="noopener noreferrer">Finimize (Beignet 91&cent;)</a> &middot;
+                      <a href="https://ir.apollo.com/news-events/press-releases/detail/599/apollo-backs-5-4-billion-valor-and-xai-data-center-compute" target="_blank" rel="noopener noreferrer">Apollo/Valor xAI</a> &middot;
+                      <a href="https://www.barchart.com/story/news/4326018/blue-owl-managed-funds-lead-2-4-billion-ai-factory-financing-for-iren" target="_blank" rel="noopener noreferrer">Blue Owl/IREN</a> &middot;
+                      <a href="https://pitchbook.com/news/articles/october-wrap-leveraged-loan-prices-fall-as-sell-off-broadens-beyond-software" target="_blank" rel="noopener noreferrer">PitchBook Oct</a> &middot;
+                      <a href="https://pitchbook.com/news/articles/saaspocalypse-reckoning-weakest-software-loans-face-near-term-maturity-wall" target="_blank" rel="noopener noreferrer">PitchBook Dec</a>
+                    </td>
+                    <td>2007&ndash;Dec 2026</td>
+                    <td>Macro framing, SPV entity linkages (Beignet, Valor, Mackenzie, Serverfarm, PR RNO), traded software loan benchmarks</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer report-footer">
+    <div class="container">
+      <p class="footer-copy">
+        Published on <a href="../index.html">Compute &amp; Power RegWatch</a>. Inspect primary statutory, SEC EDGAR, and regulatory filings directly and rely on your own judgment. Not legal or investment advice.
+        <a href="../index.html#research">All Research</a> &middot;
+        <a href="../index.html#exposure?mode=bdc">Private-Credit BDC Tape</a> &middot;
+        <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">Verification Methodology</a>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("report-theme-toggle");
+      if (!btn) return;
+      function sync() {
+        var dark = document.documentElement.getAttribute("data-theme") === "dark";
+        btn.textContent = dark ? "\u2600 Light" : "\u263E Dark";
+        btn.setAttribute("aria-pressed", dark ? "true" : "false");
+      }
+      sync();
+      btn.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("cprw-theme", next); } catch (e) {}
+        sync();
+      });
+    })();
+
+    (function () {
+      var main = document.getElementById("report-main");
+      var btnBrief = document.getElementById("mode-btn-brief");
+      var btnDossier = document.getElementById("mode-btn-dossier");
+      var hint = document.getElementById("report-mode-hint");
+      if (!main || !btnBrief || !btnDossier) return;
+
+      var dossierHashes = {
+        dossier: true,
+        intro: true,
+        "part-1-insurers": true,
+        "part-2-neoclouds": true,
+        "part-3-bdcs": true,
+        "part-4-grid": true,
+        "full-picture": true,
+        appendix: true
+      };
+
+      function setMode(mode, updateHash, scrollTop) {
+        var m = mode === "dossier" ? "dossier" : "brief";
+        main.setAttribute("data-report-mode", m);
+        btnBrief.classList.toggle("is-active", m === "brief");
+        btnBrief.setAttribute("aria-pressed", m === "brief" ? "true" : "false");
+        btnDossier.classList.toggle("is-active", m === "dossier");
+        btnDossier.setAttribute("aria-pressed", m === "dossier" ? "true" : "false");
+        if (hint) {
+          hint.textContent =
+            m === "brief"
+              ? "Showing the readable executive brief. Switch to Full Institutional Dossier for all Schedule D & BDC tables, yield math, and 50+ primary filing links."
+              : "Showing the complete Stage-4-PASS institutional dossier (127 statutory Schedule D CUSIPs, 8 mega-BDCs, matched-loan software audit, and primary filing links).";
+        }
+        if (updateHash && window.history && window.history.replaceState) {
+          var targetHash = m === "dossier" ? "#dossier" : "#brief";
+          if (window.location.hash !== targetHash) {
+            window.history.replaceState(null, "", targetHash);
+          }
+        }
+        if (scrollTop) {
+          var bar = document.querySelector(".report-mode-bar");
+          if (bar && bar.scrollIntoView) bar.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      function syncFromHash() {
+        var h = (window.location.hash || "").replace(/^#/, "");
+        if (dossierHashes[h]) {
+          setMode("dossier", false, false);
+          if (h !== "dossier") {
+            var target = document.getElementById(h);
+            if (target && target.scrollIntoView) target.scrollIntoView();
+          }
+        } else {
+          setMode("brief", false, false);
+        }
+      }
+
+      btnBrief.addEventListener("click", function () { setMode("brief", true, false); });
+      btnDossier.addEventListener("click", function () { setMode("dossier", true, false); });
+      document.querySelectorAll("[data-switch-mode]").forEach(function (el) {
+        el.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          setMode(el.getAttribute("data-switch-mode"), true, true);
+        });
+      });
+      window.addEventListener("hashchange", syncFromHash);
+      syncFromHash();
+    })();
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "88687ca3a4f34716a5b225280f01b1e8"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>

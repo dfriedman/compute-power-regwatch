@@ -247,6 +247,47 @@
           "note": "Funded to $584.4M in 9M · +1.72–8.40 pts"
         }
       ]
+    },
+    {
+      "id": "report-07-ai-credit-ledgers-2026",
+      "number": "Report 07",
+      "visibility": "public",
+      "status": "published",
+      "statusLabel": "By Dave Friedman",
+      "publishedDate": "2026-12-22",
+      "datasetAsOf": "2026-09-30",
+      "category": "Life Insurers, Private Credit & Grid Risk",
+      "regions": ["US"],
+      "readingTime": "5 min brief / 16 min dossier",
+      "title": "Opening the Ledgers Behind the AI Credit Buildout",
+      "subtitle": "Testing Josh Wolfe's macro framework against 127 statutory NAIC Schedule D insurer CUSIPs ($4.24B), 24 BDC 10-Qs, and utility grid dockets.",
+      "summary": "Audits 127 specialized AI/DC bond positions ($4.24B BACV) across Corebridge, MetLife, and Prudential's NAIC Schedule D filings alongside the complete Q3 2026 portfolios of eight flagship BDCs ($239B FV: $52.5B legacy software vs. $2.37B funded / $3.70B combined AI infrastructure), BCRED matched-loan software marks, and 7-BDC Zendesk dispersion.",
+      "reportPath": "reports/ai-credit-ledgers.html",
+      "methodologyUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md",
+      "liveAppHref": "#exposure?mode=bdc",
+      "liveAppLabel": "Open Private-Credit BDC Tape",
+      "keyMetrics": [
+        {
+          "label": "3-Insurer Schedule D Book",
+          "value": "$4.24B",
+          "note": "127 CUSIPs · 98.9% real estate · 77.7% 2045–55 ex-Beignet"
+        },
+        {
+          "label": "Corebridge Surplus Share",
+          "value": "24.7% / 19.9%",
+          "note": "$3.09B vs. $12.5B surplus (19.9% w/ AVR; pre-cession)"
+        },
+        {
+          "label": "8 Mega-BDCs: SW vs. AI Infra",
+          "value": "$52.5B vs. $2.37B",
+          "note": "22× funded (14× vs. $3.70B incl. net-avail. unfunded)"
+        },
+        {
+          "label": "7-BDC Zendesk 1L Dispersion",
+          "value": "95.0¢–98.9¢",
+          "note": "3.9 pt spread on same loan · BCRED L3 −2.9 vs. −21.5 pts"
+        }
+      ]
     }
   ],
   "memos": [
