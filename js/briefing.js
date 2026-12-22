@@ -38,9 +38,13 @@ function formatShortDate(isoDate) {
 
 function shortDeadlineAction(dl) {
   const t = (dl.title || "").toLowerCase();
-  if (t.includes("comment")) return "comments due";
-  if (t.includes("bidding") || t.includes("closes")) return "window closes";
+  if (t.includes("byog1") && t.includes("opens")) return "BYOG1 intake opens";
+  if (t.includes("bra") && t.includes("results")) return "2029/30 BRA results";
   if (t.includes("results")) return "results due";
+  if (t.includes("amendment") && t.includes("comment")) return "amendment comments due";
+  if (t.includes("comment")) return "comments due";
+  if (t.includes("opens") || t.includes("intake")) return "intake opens";
+  if (t.includes("bidding") || t.includes("closes")) return "window closes";
   if (t.includes("review")) return "review deadline";
   if (t.includes("takes effect") || t.includes("effective")) return "effective date";
   if (t.includes("meeting")) return "public meeting";
@@ -61,10 +65,11 @@ function extractSignalStat(ev, linkedDeadline, todayIso) {
   if (linkedDeadline) {
     const dLeft = daysBetweenIso(todayIso, linkedDeadline.date);
     if (dLeft !== null && dLeft >= 0 && dLeft <= 14) {
+      const filedTag = ev.publishedDate ? ` · Filed ${formatShortDate(ev.publishedDate)}` : "";
       return {
         stat: formatShortDate(linkedDeadline.date),
         unit: shortDeadlineAction(linkedDeadline),
-        tag: dLeft === 0 ? "Due today" : `Due in ${dLeft}d`,
+        tag: (dLeft === 0 ? "Due today" : `Due in ${dLeft}d`) + filedTag,
         urgent: dLeft <= 10,
         accent: false,
       };
@@ -98,10 +103,11 @@ function extractSignalStat(ev, linkedDeadline, todayIso) {
   if (linkedDeadline) {
     const dLeft = daysBetweenIso(todayIso, linkedDeadline.date);
     if (dLeft !== null && dLeft >= 0 && dLeft <= 35) {
+      const filedTag = ev.publishedDate ? ` · Notice ${formatShortDate(ev.publishedDate)}` : "";
       return {
         stat: formatShortDate(linkedDeadline.date),
         unit: shortDeadlineAction(linkedDeadline),
-        tag: `In ${dLeft}d`,
+        tag: `In ${dLeft}d${filedTag}`,
         urgent: false,
         accent: true,
       };
@@ -141,13 +147,28 @@ function selectTopSignals(events, deadlines, schema, todayIso) {
     }
   }
 
-  const scored = [];
+  // Keep only the latest primary filing per docketId (unless explicitly featured) so an older filing
+  // never steals a newer amendment's or milestone's upcoming deadline.
+  const latestPrimaryByDocket = new Map();
+  const eligible = [];
   for (const ev of events || []) {
     if (ev.reviewStatus === "rejected") continue;
     if (ev.status === "superseded" || ev.status === "retracted") continue;
     if (ev.demotedFromTopSignals === true) continue;
     if (!isPrimaryDocumentUrl(ev.sourceUrl, schema)) continue;
+    if (!ev.docketId || ev.featured === true) {
+      eligible.push(ev);
+      continue;
+    }
+    const prev = latestPrimaryByDocket.get(ev.docketId);
+    if (!prev || String(ev.publishedDate || "") > String(prev.publishedDate || "")) {
+      latestPrimaryByDocket.set(ev.docketId, ev);
+    }
+  }
+  for (const ev of latestPrimaryByDocket.values()) eligible.push(ev);
 
+  const scored = [];
+  for (const ev of eligible) {
     const age = daysBetweenIso(ev.publishedDate, todayIso);
     const linkedDl = ev.docketId ? upcomingByDocket.get(ev.docketId) || null : null;
     const dlDays = linkedDl ? daysBetweenIso(todayIso, linkedDl.date) : null;
