@@ -336,7 +336,9 @@ export function computeJurisdictionStressTest(rawInputs = {}) {
       {
         kind: "mandated",
         label: "MAC Downgrade Trigger",
-        detail: `Loss of qualifying IG/guaranty status triggers +$1.05M/MVA (+$${((collateralNonIgUsd - collateralIgUsd) / 1e6).toFixed(1)}M) replacement collateral under threat of disconnection.`,
+        detail: isIg
+          ? `Loss of qualifying IG/guaranty status triggers +$1.05M/MVA (+$${((collateralNonIgUsd - collateralIgUsd) / 1e6).toFixed(1)}M) replacement collateral under threat of disconnection.`
+          : `Not applicable to non-IG customers ($0 MAC call; already posting full $1.5M/MVA). Applies only if a qualifying IG/guaranty customer loses exempt status (+$1.05M/MVA / +$${((collateralNonIgUsd - collateralIgUsd) / 1e6).toFixed(1)}M).`,
       },
       {
         kind: "mandated",

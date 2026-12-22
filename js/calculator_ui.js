@@ -138,7 +138,7 @@ export function renderStressTesterView(docketsById, opts = {}) {
       id: "va_non_ig",
       kicker: "Credit-Gate Cliff",
       question: "What does a 100 MW non-IG neocloud post in Virginia?",
-      metric: "$157.9M collateral · +$110.5M MAC call · $577.9M floor",
+      metric: "$157.9M collateral (+$110.5M vs. IG) · $0 MAC call · $577.9M floor",
       subTab: "tariff",
       patch: { jurisdiction: "va_dominion", mw: 100, creditProfile: "non_ig", ohioAffiliatedSites: 1 },
     },
