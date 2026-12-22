@@ -44,6 +44,7 @@ function extractBackstopTag(deal) {
     return { label: "Corporate IG", cls: "status-compliance" };
   }
   if (deal.collateralType === "GPU Hardware") return { label: "GPU-Backed SPV", cls: "status-pending" };
+  if (deal.collateralType === "Corporate / All-Assets Secured") return { label: "Corporate Secured", cls: "status-exploratory" };
   return { label: "Corporate / Secured", cls: "status-exploratory" };
 }
 
@@ -188,6 +189,7 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     ["Hyperscaler Lease-Backed", "Hyperscaler Lease-Backed"],
     ["Lease-Backed (Other / Undisclosed)", "Lease-Backed (Other / Undisclosed)"],
     ["Data-Center Real Estate", "Data-Center Real Estate"],
+    ["Corporate / All-Assets Secured", "Corporate / All-Assets Secured"],
     ["Corporate / Unsecured", "Corporate / Unsecured"],
   ]) {
     const o = document.createElement("option");

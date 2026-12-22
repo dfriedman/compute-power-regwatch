@@ -526,6 +526,7 @@ def validate_credit_deals(doc: dict[str, Any], docket_ids: set[str]) -> list[str
         "Hyperscaler Lease-Backed",
         "Lease-Backed (Other / Undisclosed)",
         "Data-Center Real Estate",
+        "Corporate / All-Assets Secured",
         "Corporate / Unsecured",
     }
     allowed_currencies = {"USD", "EUR"}
