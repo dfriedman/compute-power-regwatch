@@ -5,8 +5,103 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canadian, EU, and Australian proceedings on co-location, large-load interconnection, grid congestion, efficiency mandates, and data-center tariffs.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 21 Dec 2026 20:49:18 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 03:02:18 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/power.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] PJM Delays Vote on Large Load Registry Manual Language</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-other-pjm-delays-vote-on-large-load-regist</link>
+      <guid isPermaLink="false">evt-2026-12-22-other-pjm-delays-vote-on-large-load-regist</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>PJM delayed seeking endorsement of the manual language to implement a large load registry by one month. Instead, PJM presented a second read with the intention of bringing the language for a vote on January 20.
+
+Key Takeaways:
+- PJM delayed seeking endorsement of the manual language for its large load registry by one month.
+- A second read was presented with a planned vote scheduled for January 20.
+
+Why It Matters: The procedural timeline for adopting PJM's large load registry manual language shifted by one month, while the final endorsement vote remains pending.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153832-pjm-pushes-back-endorsement-large-load-registry-manual-language/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Pennsylvania PUC Pushes Ahead with Interconnection Reg Update</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-other-pennsylvania-puc-pushes-ahead-with-i</link>
+      <guid isPermaLink="false">evt-2026-12-22-other-pennsylvania-puc-pushes-ahead-with-i</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Pennsylvania Public Utility Commission is advancing a wide-ranging update to its interconnection regulations. The regulatory push is driven by the growth in large load projects and the need to improve the handling of distributed energy resources.
+
+Key Takeaways:
+- The Pennsylvania Public Utility Commission is advancing updates to its interconnection regulations.
+- The update is spurred by the growth in large load projects and distributed energy resources.
+
+Why It Matters: The procedural scope of Pennsylvania's interconnection framework expanded with the commission's advance of rule updates, while the final regulatory text and implementation timeline remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153822-pennsylvania-puc-pushes-ahead-interconnection-reg-update/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] FERC Accepts Tx Deals Between ATC and WEPCo to Pay for Data Center</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-other-ferc-accepts-tx-deals-between-atc-an</link>
+      <guid isPermaLink="false">evt-2026-12-22-other-ferc-accepts-tx-deals-between-atc-an</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>FERC approved transmission deals between American Transmission Company and Wisconsin Electric Power Company. The arrangements are intended to ensure other customers do not incur costs needed to serve a Microsoft data center.
+
+Key Takeaways:
+- FERC approved transmission agreements between American Transmission Company and Wisconsin Electric Power Company.
+- The deals are designed to prevent other customers from incurring the costs required to serve a Microsoft data center.
+
+Why It Matters: The regulatory approval parameters for data center transmission cost allocation shifted with FERC's acceptance of the utility agreements, while the broader regional cost-recovery framework for such projects remains unaddressed.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153830-ferc-accepts-tx-deals-pay-for-data-center-between-atc-wepco/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] ‘Reliability Crossroads’: PJM Warns Load-Shedding Risks from Data Centers Could Emerge in 2027; 13-State FERC Complaint Seeks Grid Control - TD World</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-21-other-reliability-crossroads-pjm-warns-loa</link>
+      <guid isPermaLink="false">evt-2026-12-21-other-reliability-crossroads-pjm-warns-loa</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>TD World reported that PJM has warned of load-shedding risks from data centers potentially emerging in 2027, accompanied by a 13-state FERC complaint seeking grid control.
+
+Key Takeaways:
+- PJM warned that load-shedding risks from data centers could emerge by 2027.
+- A 13-state FERC complaint seeks grid control in response to growing reliability concerns.
+
+Why It Matters: The procedural scope of regional grid oversight shifted with the filing of a 13-state FERC complaint seeking grid control, while the commission's ultimate action on the request remains unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiiwJBVV95cUxQbDRCRFVMcEJyWTc5MHhQVkVzOXZwYTBEdS1VOVFOcm5OQUNQSWN4WkJ5ckRZLU44THhjSkJpVThVd2dwZ3poVl9tSVdDWWVxU3lBRVFxa09YRFhlRlJJdU1LSGEydVI4emZIdGRkQVlPbnpHNkhQSUlpOVlOcUlENDR4TlJmNGlXUEJVLXo3YUctQ2xyYWdYVXNhYzc1dTdtME9Bd3h0ZHdtcXdRU2NpQXdTclVWOFhxN2ZyRkdXc2t4MmVaY1phdndRb2NlSWNOQ3l1b2hiRWsyaTVaOHltM2ZuZlhVdEJtYzhndFBaMjNoblMwUHNCLXgxeW9NbnFkZjVLQlJyVTB0YlU?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] ISO-NE Defends BYONC Requirement for New Large Loads</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-21-other-iso-ne-defends-byonc-requirement-for</link>
+      <guid isPermaLink="false">evt-2026-12-21-other-iso-ne-defends-byonc-requirement-for</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>In a lengthy FERC filing, ISO-NE defended its proposed tariff revisions for large load interconnections. The RTO argued that the revisions would protect against cost shifting without infringing upon states' authority over retail rates.
+
+Key Takeaways:
+- ISO-NE defended its proposed large load interconnection tariff revisions in a FERC filing.
+- The RTO asserted the rules protect against cost shifting without encroaching on state retail rate authority.
+
+Why It Matters: The procedural parameters for ISO-NE's large load interconnection framework shifted with the defense of its tariff revisions before FERC, while the ultimate commission ruling on the cost-shifting and rate-authority arguments remains unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153820-iso-ne-defends-byonc-requirement-new-large-loads/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[Other] 'Getting coal for Christmas': Industry frustration as government pauses Gate 2 Phase 2 grid connections offers - Trending Now Sustainable Construction</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-21-other-getting-coal-for-christmas-industry</link>
@@ -43,6 +138,25 @@ Why It Matters: The regulatory parameters for ERCOT data center grid hookups shi
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMioAFBVV95cUxOZzdpcUw2RlN0OGRyc0ltMEwzNzhQREtRNzdTTTJqNkw5cDFqNVpIZGhUZDJncHVjRkRMdmFuR1dnWFpxd2VldzJOY0xOeGdWcVJVRnZYb3hOeUtvSTJwaEdZVk92dDJ6Z2EwU1I1Z1RfRnRtS0ViSWlsVGVoTWZOVFBmcXZpeTFSYzloWTVjV2xnYW5rNDV5Vm1xN2M1OEpN?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] AESO’s data centre policy is a mandate for burning more gas - Pembina Institute</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-21-other-aeso-s-data-centre-policy-is-a-manda</link>
+      <guid isPermaLink="false">evt-2026-12-21-other-aeso-s-data-centre-policy-is-a-manda</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Secondary news coverage reports that the Alberta Electric System Operator's data centre policy acts as a mandate for burning more gas, as noted by the Pembina Institute.
+
+Key Takeaways:
+- Pembina Institute characterizes AESO's data centre policy as a mandate for increased gas usage.
+- The source is secondary news coverage regarding Alberta's energy and data centre framework.
+
+Why It Matters: The public perception and commentary on Alberta's data centre policy shifted regarding natural gas utilization, while the ultimate policy adjustments and grid integration outcomes remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMikAFBVV95cUxOYURSYVhvRUNYbEoyQ3dMdDBwS3RqLWRGZ1p3OTE2eGUyMEQ3d3BuS1E3bWNtSXlUVjZPRUxNN3Q2akpoSWl5VmJUQ1Y2cHJfQ19qZjNDS05SS2lrbUZiYVBQVVZZRnVPQl8xR3ZnVGpyeWhMMkphR3VpY2ZmVDl1bVRXT2dCSlJ0WG11VVN4bDE?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -199,7 +313,7 @@ Why It Matters: The regulatory approval parameters for PJM co-located data cente
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMisgFBVV95cUxQLUpQSjdza0QyUG02OXptS3AwRlRJOVJBRTNBc3diS3FTR1VCS3JKWndIbk9TTEN0Um9sRnNad01aSmgwS0duTWdBcUIxUS1KcFZfTkpBTWtFckUzLVd4eGNhOGN6VDFkaEExVFRYY3JqQmMwakJZa09ZWk9LX2xsOWZUR09YcTVBU3FPTHdPaGFIUFZCWE5ZNl9iSU5PcjdTX0V3SzdSdjFUbEw3VThnMVpn?oc=5
-Also reported by: News (secondary): https://news.google.com/rss/articles/CBMi0AFBVV95cUxNeG1Pd2F0UEc3Q1FpUl9WR29tcEVMV0dHdUZSNkRPYkN1MFhzZDFwQU5qVWpyVm5jNHcyS0FxYURCVFRJUHpiZHFQWXk1OVd0bkctZDMzYWxTVnVscFlpdk1FWFY3V3VucWp3LVc3amZ1a0IxY1VSUnZ2QTZSTmVLTm1WZk9wc19NWVdIeGtHczc4RHFTOUUyMGhKTFRyNEVwOVY0TFlnWmNqT3RaQTRJUUJ1QU5pSHdhUzZMODNoQXVYSnJ6cE5rWVR5ZF9WZGgz?oc=5; News (secondary): https://news.google.com/rss/articles/CBMiyAFBVV95cUxOR2h1R2dDOF9KSWJ6RWg0R0ZtTUlqaXd6ZmM1YVFBdVdUc1NZbjZYZ2lIRVhnOEJJQkNpZENxLUZlMkZZenpLX2U4QmVILUF3RnRBbUFJODNuam9IV2lOLW9NYXlGZ19nb3FDVmVUdUNLLVg0clR0aE05Vml0Nm1QMWd0U2dFUE5Xb1VLNHFVY1l2MTg2QWxzSHczeFQzWDhSVFRLVTljUzY3NHVZYkd2NUFnUnlEQXkyb3BpOElHVDd4SlN6RWZySw?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMi0AFBVV95cUxNeG1Pd2F0UEc3Q1FpUl9WR29tcEVMV0dHdUZSNkRPYkN1MFhzZDFwQU5qVWpyVm5jNHcyS0FxYURCVFRJUHpiZHFQWXk1OVd0bkctZDMzYWxTVnVscFlpdk1FWFY3V3VucWp3LVc3amZ1a0IxY1VSUnZ2QTZSTmVLTm1WZk9wc19NWVdIeGtHczc4RHFTOUUyMGhKTFRyNEVwOVY0TFlnWmNqT3RaQTRJUUJ1QU5pSHdhUzZMODNoQXVYSnJ6cE5rWVR5ZF9WZGgz?oc=5; News (secondary): https://news.google.com/rss/articles/CBMiyAFBVV95cUxOR2h1R2dDOF9KSWJ6RWg0R0ZtTUlqaXd6ZmM1YVFBdVdUc1NZbjZYZ2lIRVhnOEJJQkNpZENxLUZlMkZZenpLX2U4QmVILUF3RnRBbUFJODNuam9IV2lOLW9NYXlGZ19nb3FDVmVUdUNLLVg0clR0aE05Vml0Nm1QMWd0U2dFUE5Xb1VLNHFVY1l2MTg2QWxzSHczeFQzWDhSVFRLVTljUzY3NHVZYkd2NUFnUnlEQXkyb3BpOElHVDd4SlN6RWZySw?oc=5; News (secondary): https://news.google.com/rss/articles/CBMixgFBVV95cUxPeElXeXBUNVRmazFXVHdZSEF2Yko0ZWkxNHhJZS1CWVZEZ2cwcER6dlV2bTkyd09feTlMQXJpbUo2eXByZWVNYnpYaFZIdzF6VWdsNmg0cklSMUhQQW1QdlFQVUtlRVhIOXNlM21VUXlVbnRzcUEzM2JsNS1xZGRVUjZMcm9EdktoYUVPRUdfaHk3V0xveVhZTlh3bjBFbmRVaE1ta2lCVVk3RWJYYmcxYXFmaWRUaTBzTy1ja1U4aHpUdE5uLXc?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -522,7 +636,7 @@ Why It Matters: The tribunal testimony highlighted industry opposition to propos
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMi6gFBVV95cUxQX2l5RVVxc1RIQXFTeHlsc08zR041TnFpLWNDbGVMMEVPdm5hQ2I0Y1NCc3dQYmtnQmF0N01lV1NmemxyTDJhZWlvOGMzZG5HcHNXTjduRUtZWFV1Z2l0blp5MW5OUEVUQ3pUYUcxM05IVm85c2djcF9uUnRxZjYwODE3RFhzbUltZDlRUFIxb1BKYVhUdzVBSG5UYXN3ay1TUW5ibWhEOU1PdzgtNlFZT3ZwdnpucjVEVm52UTYzVVZKYjZrLXROUk5WZElrcGVRRzFCcnZLajNSank3ZlFIYnp6bGdEM3hkemc?oc=5
-Also reported by: News (secondary): https://news.google.com/rss/articles/CBMi-wFBVV95cUxQTERGVGtBeF9wM0M3VnFyVFF2R0JNR1BLQllFNUVNS25wSWNJUzRiVEZ0YVBBcEVLamR5b0h1V1NKa1luRm1zYlh2WHZvWkRuZDNEVkh0c0g2b00yOXdCQWcyVGFSRVRsUXZlcGtpNzBRQV90bHJsTFF5SFZIUlhmandlMjRTaS0xZjd5ZmN4N0hzaWw1UFFtamo2SG1oaC1GbG5obUxueVJVRHpuMjZkWnNLR0J3T1NkZGFzZ0JyMWxWY2lnOFY1OE91NHptcDA1bXJuOU1ZOE1EeUdzd1BEV3l2WUdEOWE0cUFUZzBkSk9WcXM1dVF6MzFMVQ?oc=5; News (secondary): https://news.google.com/rss/articles/CBMivwFBVV95cUxNcmt1Ny1aV3JuY1IzSlBlWmt0RFZxT24wQ3RkMWVtamN4T3JtbHR0RVdSZWx2TmtJMVJmWFd5VmV0c0E2OUZpYVlvcUJsYk1sTFEyNFJfQkMzcjN2aVp5ZjJ4M3ZWdXA0YkZDRl9uS3c3QVJHX3JaQkxNdVI3YnlwczZzQVUtVEwtcmJDMTJPbk5LZk0tOUwyZnBVbnlMOGRYZDBXV3RadVdUSU1zbk5BcGNJelg5Z1p2VG5Lb3lMOA?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMi-wFBVV95cUxQTERGVGtBeF9wM0M3VnFyVFF2R0JNR1BLQllFNUVNS25wSWNJUzRiVEZ0YVBBcEVLamR5b0h1V1NKa1luRm1zYlh2WHZvWkRuZDNEVkh0c0g2b00yOXdCQWcyVGFSRVRsUXZlcGtpNzBRQV90bHJsTFF5SFZIUlhmandlMjRTaS0xZjd5ZmN4N0hzaWw1UFFtamo2SG1oaC1GbG5obUxueVJVRHpuMjZkWnNLR0J3T1NkZGFzZ0JyMWxWY2lnOFY1OE91NHptcDA1bXJuOU1ZOE1EeUdzd1BEV3l2WUdEOWE0cUFUZzBkSk9WcXM1dVF6MzFMVQ?oc=5; News (secondary): https://news.google.com/rss/articles/CBMivwFBVV95cUxNcmt1Ny1aV3JuY1IzSlBlWmt0RFZxT24wQ3RkMWVtamN4T3JtbHR0RVdSZWx2TmtJMVJmWFd5VmV0c0E2OUZpYVlvcUJsYk1sTFEyNFJfQkMzcjN2aVp5ZjJ4M3ZWdXA0YkZDRl9uS3c3QVJHX3JaQkxNdVI3YnlwczZzQVUtVEwtcmJDMTJPbk5LZk0tOUwyZnBVbnlMOGRYZDBXV3RadVdUSU1zbk5BcGNJelg5Z1p2VG5Lb3lMOA?oc=5; News (secondary): https://news.google.com/rss/articles/CBMiogFBVV95cUxQb3Z2WmZmNTBrWWx1RGZSZnZrRklPUGZPSFYtQkowaUFkZXZpamxmRHZqb1RsTXVPVUlDalRNX1hLRmJkWlFHNGZtU3ZrZTB3cHJkNldPb0s3d0tScFYzcHFmaTZhNzYyYkNXWmE5aklBbDhYWWxiVzFZbFNKcmpmangzUkVCQWxlNUdDeVA4UWpLU2t5ejVZVzlaMURmMk4tTWc?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1857,127 +1971,6 @@ Why It Matters: Directed PJM's overhaul of behind-the-meter co-location transmis
 
 Status: Automated summary
 Source (Morgan Lewis [Secondary]): https://www.morganlewis.com/pubs/2025/12/ferc-directs-co-location-reforms-in-pjm
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[CRU] Ireland CRU Publishes Final LEU Connection Policy (CRU2025236): &gt;=10 MVA Data Centres Must Bring Dispatchable Generation &amp; 80% Additional Renewables</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-12-12-cru-2025236-leu-decision</link>
-      <guid isPermaLink="false">evt-2025-12-12-cru-2025236-leu-decision</guid>
-      <pubDate>Fri, 12 Dec 2025 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On Dec 12, 2025, Ireland's Commission for Regulation of Utilities (CRU) published Decision Paper CRU2025236 and issued a Section 34 direction to electricity system operators superseding Direction CRU/21/124. Applied to new or expanding data centre applications, the policy requires sites &gt;=10 MVA MIC to provide separately connected and metered onsite or proximate dispatchable generation/storage matching their de-rated MIC and participating in the Single Electricity Market (SEM), sites between 1 MVA and 10 MVA to provide autoproducer generation, and all sites &gt;=1 MVA to source at least 80% of annual electricity demand from additional renewable electricity in Ireland over a 6-year glide path.
-
-Key Takeaways:
-- Supersedes CRU/21/124 with a formal Section 34 direction to Irish system operators after Ireland's electricity demand grew 30% over 10 years, heavily driven by data centres.
-- &gt;=10 MVA MIC data centres must provide onsite or proximate dispatchable generation/storage matching de-rated MIC and participating in the SEM; 1-&lt;10 MVA sites require autoproducer units.
-- All covered sites &gt;=1 MVA must meet &gt;=80% of annual electricity demand via additional renewable electricity in Ireland within a 6-year glide path from energization.
-
-Why It Matters: Rewrites grid access in Europe's most constrained hyperscale hub (Dublin) into a bring-your-own-dispatchable-power plus 80% renewable additionality mandate, while leaving judicial review litigation and TSO queue execution as live risks.
-
-Status: Automated summary
-Source (CRU Decision Page (CRU2025236)): https://www.cru.ie/publications/28906/
-Also reported by: News (secondary): https://news.google.com/rss/articles/CBMipwFBVV95cUxOTUxGcU51X3pCaUhhWEFxQjB2ZjYySHpsMk9FeWhZU2k2bE1RVF9TR1lESXZ5RVVzbW5ySlFLQi1wNHdjQUt3T2hSbEtFVS1xWDlMWkRFT0hfQ2FIdzMtQWwzLVFRSG9PWUFncUVacWtXY0c5Y2s4eEpYOV9GSUtod0xXVjhMSEhBYTZCbVFhcmwzMHZzUUlBcjVWSjBNaGpOaVZFcXJyMA?oc=5
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[ACM] Netherlands ACM Adopts 2025 Grid Congestion Prioritization Code Decision (Mandatory After Jan 1, 2026) Alongside ATR &amp; UIOLI/GOTORK Rules</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-12-12-acm-prioritization-framework-2025</link>
-      <guid isPermaLink="false">evt-2025-12-12-acm-prioritization-framework-2025</guid>
-      <pubDate>Fri, 12 Dec 2025 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On Dec 12, 2025, the Netherlands Authority for Consumers and Markets (ACM) published Codebesluit prioriteringsruimte transportverzoeken 2025 amending the Dutch Electricity Grid Code (Netcode elektriciteit), requiring grid operators in congested regions to apply the updated societal prioritization framework after Jan 1, 2026. Because standard commercial data centres do not qualify under congestion-mitigator, safety, or basic-needs priority tiers, Dutch expansion relies heavily on ACM's voluntary Alternative Transmission Rights (ATRs) for off-peak/non-firm grid access alongside use-it-or-lose-it (UIOLI/GOTORK) rules clawing back unused reserved capacity.
-
-Key Takeaways:
-- Amends Netcode elektriciteit so Dutch electricity grid operators must apply the revised societal prioritization framework in congested areas after Jan 1, 2026.
-- Prioritizes congestion mitigators, safety/security, and basic public needs (housing, schools, hospitals) ahead of first-come-first-served commercial queues.
-- Operates alongside ACM's Alternative Transmission Rights (ATRs) for non-firm off-peak access and UIOLI/GOTORK capacity clawback rules (2-year utilization benchmark).
-
-Why It Matters: Formalizes non-priority queue placement for commercial data centres in Amsterdam/Netherlands congested zones, shifting project viability onto non-firm ATR availability terms and active capacity utilization to avoid UIOLI/GOTORK clawback.
-
-Status: Automated summary
-Source (ACM Prioritization Code Decision (2025)): https://www.acm.nl/nl/publicaties/codebesluit-prioriteringsruimte-transportverzoeken-2025
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[VA SCC] Virginia SCC Approves Dominion Rate Schedule GS-5 &amp; High-Load Terms (PUR-2025-00058)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-11-25-va-scc-gs5-final-order</link>
-      <guid isPermaLink="false">evt-2025-11-25-va-scc-gs5-final-order</guid>
-      <pubDate>Tue, 25 Nov 2025 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On Nov 25, 2025, the Virginia SCC issued its final biennial review order approving Rate Schedule GS-5 (&gt;=25 MW demand and &gt;=75% load factor) and Section XXVII High Load Customer special terms (all &gt;=25 MW customers), directing Dominion to file compliance tariff sheets implementing 14-year contracts, 85% T&amp;D / 60% generation minimums, and $1.5M/MVA collateral requirements effective Jan 1, 2027.
-
-Key Takeaways:
-- Distinguishes Rate Schedule GS-5 (&gt;=25 MW and &gt;=75% load factor) from Section XXVII special terms covering all &gt;=25 MW High Load Customers across eight Dominion schedules.
-- Compliance tariff sheets implementing the order (including Section XXVII.D collateral and XXVII.E exit fees) were filed Oct 5 and accepted Oct 14, 2026, effective Jan 1, 2027.
-
-Why It Matters: Established the biennial review order creating Northern Virginia's dedicated high-load tariff class and 14-year minimum-billing framework, implemented in Dominion's Oct 14, 2026 accepted tariff sheets.
-
-Status: Automated summary
-Source (VA SCC Tariff — Sec. XXVII Collateral (PDF p. 4)): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4
-Also reported by: Dominion Accepted Tariff Filing — Rate Schedule GS-5 (PDF p. 164, Oct 14, 2026): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=164
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[DSIT] UK DSIT Publishes Delivering AI Growth Zones Policy Package</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-11-13-dsit-delivering-ai-growth-zones</link>
-      <guid isPermaLink="false">evt-2025-11-13-dsit-delivering-ai-growth-zones</guid>
-      <pubDate>Thu, 13 Nov 2025 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On Nov 13, 2025, DSIT published Delivering AI Growth Zones, detailing the UK Government's package to accelerate AI data-centre deployment through designated AI Growth Zones combining planning reform, energy-system readiness initiatives with DESNZ/NESO, and regional investor support — building on the Sep 2024 Critical National Infrastructure designation for UK data centres.
-
-Key Takeaways:
-- Sets out the UK's site-level AI Growth Zone model coordinating planning acceleration and energy-network readiness for hyperscale AI campuses.
-- Paired with the AI Energy Council and subsequent Oct 2026 Draft National Policy Statement for Data Centres.
-
-Why It Matters: Establishes the UK Government's geographic targeting policy for priority AI compute clusters, though specific zone-level grid priority depends on alignment with Ofgem and NESO connections reform.
-
-Status: Automated summary
-Source (GOV.UK (DSIT)): https://www.gov.uk/government/publications/delivering-ai-growth-zones
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[PUCO] Ohio PUCO Approves AEP Ohio Data Center Tariff (Schedule DCT, Case No. 24-0508-EL-ATA)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-07-09-puco-aep-ohio-tariff-order</link>
-      <guid isPermaLink="false">evt-2025-07-09-puco-aep-ohio-tariff-order</guid>
-      <pubDate>Wed, 09 Jul 2025 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>PUCO approved AEP Ohio's Schedule DCT tariff on Jul 9, 2025 for new 25 MW+ data centers (1st Revised Sheet 223-4). During ramp-up, minimum demand is 85% of load ramp capacity; post-ramp, monthly billing demand is the greater of 85% of prior 11-month peak demand or the tiered contract floor (15 MW + 85% &gt;25 MW up to 75 MW; 57.5 MW + &gt;75 MW capped at 85%). Qualifying affiliated New Loads (&gt;25 MW) in AEP Ohio territory are aggregated and stacked in energization order (existing load excluded)—so two affiliated 50 MW new loads produce an 82.5 MW aggregate floor at 100 MW vs. 72.5 MW modeled independently (+10 MW before the ratchet). Minimum initial term is ramp + 8 years; failure to energize defaults to billing on full contracted capacity for the initial term. Appealed by OMA Energy Group (Ohio Sup. Ct. No. 2025-1458).
-
-Key Takeaways:
-- Post-ramp contractual floor scales by size (36.25 MW / 72.5% at 50 MW; capped at 85% at 200 MW), subject to an 85% 11-month historical demand ratchet.
-- Affiliated New Loads (&gt;25 MW) aggregate and stack in energization order (Sheet 223-4): two affiliated 50 MW new loads produce an 82.5 MW floor vs. 72.5 MW standalone (+10 MW).
-- Failure to energize defaults to 100% contract-capacity billing over the initial term (ramp + 8 years); appealed by OMA Energy Group (Ohio Sup. Ct. No. 2025-1458).
-
-Why It Matters: Establishes tiered minimum demand floors, affiliated new-load stacking in energization order, an 11-month ratchet, and full-contract failure-to-energize liability for 25 MW+ AEP Ohio data centers—currently under Ohio Supreme Court appeal.
-
-Status: Automated summary
-Source (AEP Ohio Tariff Book (Schedule DCT, Sheet 223-4)): https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116
-Also reported by: Ohio Supreme Court docket and notice of appeal (Case 2025-1458): https://www.supremecourt.ohio.gov/Clerk/ecms/#/caseinfo/2025/1458; PUCO Case Record (24-0508-EL-ATA): https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA; OMA Energy Group announcement (Sep 12, 2025 — background): https://www.ohiomfg.com/our-communities/oma-energy-group-to-appeal-discriminatory-puco-decision-to-ohio-supreme-court/
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[AESO] AESO Sets 1,200 MW Interim Large-Load Limit Amid 16+ GW Queue (Fully Allocated to Greenlight 970 MW &amp; Keephills 230 MW)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2025-06-04-aeso-1200mw-interim-large-load-limit</link>
-      <guid isPermaLink="false">evt-2025-06-04-aeso-1200mw-interim-large-load-limit</guid>
-      <pubDate>Wed, 04 Jun 2025 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On Jun 4, 2025, responding to 29 proposed data-centre projects totaling 16+ GW of requested load (against Edmonton's ~1,400 MW load), AESO imposed a 1,200 MW interim connection limit through 2028 for &gt;=75 MW large loads requiring municipal support, financial security, completed power-flow studies, and zero new transmission reinforcements. All 1,200 MW of Phase 1 capacity was subsequently allocated via executed Demand Transmission Service contracts to just two projects — P2936 Greenlight Data Centre (970 MW) and P3083 Keephills Data Centre Phase I (230 MW) — pushing all other large-load applicants into Phase 2 / BYOG.
-
-Key Takeaways:
-- Capped near-term grid-supplied large-load additions at 1,200 MW out of 16+ GW requested (29 projects) to preserve Alberta grid reliability through 2028.
-- Entire 1,200 MW Phase 1 cap was exhausted by two executed DTS contracts: P2936 Greenlight (970 MW) and P3083 Keephills Phase I (230 MW).
-
-Why It Matters: Demonstrated how quickly a hard regional MW ceiling can close open-grid access — exhausting Alberta's 1,200 MW interim allocation across just two campuses and forcing the rest of the 16+ GW queue into BYOG.
-
-Status: Automated summary
-Source (AESO Newsroom (Jun 4, 2025)): https://www.aeso.ca/aeso/newsroom/aeso-announces-interim-approach-to-large-load-connections/
-Also reported by: AESO Large Load Projects Hub: https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

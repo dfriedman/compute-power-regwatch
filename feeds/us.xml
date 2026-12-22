@@ -5,8 +5,103 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US federal and state regulatory filings covering CFTC compute derivatives and FERC, NERC, ERCOT, PJM, SPP, and state PUC power rules.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 21 Dec 2026 20:49:18 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 03:02:18 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/us.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] PJM Delays Vote on Large Load Registry Manual Language</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-other-pjm-delays-vote-on-large-load-regist</link>
+      <guid isPermaLink="false">evt-2026-12-22-other-pjm-delays-vote-on-large-load-regist</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>PJM delayed seeking endorsement of the manual language to implement a large load registry by one month. Instead, PJM presented a second read with the intention of bringing the language for a vote on January 20.
+
+Key Takeaways:
+- PJM delayed seeking endorsement of the manual language for its large load registry by one month.
+- A second read was presented with a planned vote scheduled for January 20.
+
+Why It Matters: The procedural timeline for adopting PJM's large load registry manual language shifted by one month, while the final endorsement vote remains pending.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153832-pjm-pushes-back-endorsement-large-load-registry-manual-language/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Pennsylvania PUC Pushes Ahead with Interconnection Reg Update</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-other-pennsylvania-puc-pushes-ahead-with-i</link>
+      <guid isPermaLink="false">evt-2026-12-22-other-pennsylvania-puc-pushes-ahead-with-i</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Pennsylvania Public Utility Commission is advancing a wide-ranging update to its interconnection regulations. The regulatory push is driven by the growth in large load projects and the need to improve the handling of distributed energy resources.
+
+Key Takeaways:
+- The Pennsylvania Public Utility Commission is advancing updates to its interconnection regulations.
+- The update is spurred by the growth in large load projects and distributed energy resources.
+
+Why It Matters: The procedural scope of Pennsylvania's interconnection framework expanded with the commission's advance of rule updates, while the final regulatory text and implementation timeline remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153822-pennsylvania-puc-pushes-ahead-interconnection-reg-update/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] FERC Accepts Tx Deals Between ATC and WEPCo to Pay for Data Center</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-other-ferc-accepts-tx-deals-between-atc-an</link>
+      <guid isPermaLink="false">evt-2026-12-22-other-ferc-accepts-tx-deals-between-atc-an</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>FERC approved transmission deals between American Transmission Company and Wisconsin Electric Power Company. The arrangements are intended to ensure other customers do not incur costs needed to serve a Microsoft data center.
+
+Key Takeaways:
+- FERC approved transmission agreements between American Transmission Company and Wisconsin Electric Power Company.
+- The deals are designed to prevent other customers from incurring the costs required to serve a Microsoft data center.
+
+Why It Matters: The regulatory approval parameters for data center transmission cost allocation shifted with FERC's acceptance of the utility agreements, while the broader regional cost-recovery framework for such projects remains unaddressed.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153830-ferc-accepts-tx-deals-pay-for-data-center-between-atc-wepco/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] ‘Reliability Crossroads’: PJM Warns Load-Shedding Risks from Data Centers Could Emerge in 2027; 13-State FERC Complaint Seeks Grid Control - TD World</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-21-other-reliability-crossroads-pjm-warns-loa</link>
+      <guid isPermaLink="false">evt-2026-12-21-other-reliability-crossroads-pjm-warns-loa</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>TD World reported that PJM has warned of load-shedding risks from data centers potentially emerging in 2027, accompanied by a 13-state FERC complaint seeking grid control.
+
+Key Takeaways:
+- PJM warned that load-shedding risks from data centers could emerge by 2027.
+- A 13-state FERC complaint seeks grid control in response to growing reliability concerns.
+
+Why It Matters: The procedural scope of regional grid oversight shifted with the filing of a 13-state FERC complaint seeking grid control, while the commission's ultimate action on the request remains unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiiwJBVV95cUxQbDRCRFVMcEJyWTc5MHhQVkVzOXZwYTBEdS1VOVFOcm5OQUNQSWN4WkJ5ckRZLU44THhjSkJpVThVd2dwZ3poVl9tSVdDWWVxU3lBRVFxa09YRFhlRlJJdU1LSGEydVI4emZIdGRkQVlPbnpHNkhQSUlpOVlOcUlENDR4TlJmNGlXUEJVLXo3YUctQ2xyYWdYVXNhYzc1dTdtME9Bd3h0ZHdtcXdRU2NpQXdTclVWOFhxN2ZyRkdXc2t4MmVaY1phdndRb2NlSWNOQ3l1b2hiRWsyaTVaOHltM2ZuZlhVdEJtYzhndFBaMjNoblMwUHNCLXgxeW9NbnFkZjVLQlJyVTB0YlU?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] ISO-NE Defends BYONC Requirement for New Large Loads</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-21-other-iso-ne-defends-byonc-requirement-for</link>
+      <guid isPermaLink="false">evt-2026-12-21-other-iso-ne-defends-byonc-requirement-for</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>In a lengthy FERC filing, ISO-NE defended its proposed tariff revisions for large load interconnections. The RTO argued that the revisions would protect against cost shifting without infringing upon states' authority over retail rates.
+
+Key Takeaways:
+- ISO-NE defended its proposed large load interconnection tariff revisions in a FERC filing.
+- The RTO asserted the rules protect against cost shifting without encroaching on state retail rate authority.
+
+Why It Matters: The procedural parameters for ISO-NE's large load interconnection framework shifted with the defense of its tariff revisions before FERC, while the ultimate commission ruling on the cost-shifting and rate-authority arguments remains unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153820-iso-ne-defends-byonc-requirement-new-large-loads/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[Other] ERCOT Resumes Grid Hookups for Data Centers Paused Since August, Gives Developers Until Jan. 29 to Drop Out - The Texas Dispatch</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-21-other-ercot-resumes-grid-hookups-for-data</link>
@@ -179,7 +274,7 @@ Why It Matters: The regulatory approval parameters for PJM co-located data cente
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMisgFBVV95cUxQLUpQSjdza0QyUG02OXptS3AwRlRJOVJBRTNBc3diS3FTR1VCS3JKWndIbk9TTEN0Um9sRnNad01aSmgwS0duTWdBcUIxUS1KcFZfTkpBTWtFckUzLVd4eGNhOGN6VDFkaEExVFRYY3JqQmMwakJZa09ZWk9LX2xsOWZUR09YcTVBU3FPTHdPaGFIUFZCWE5ZNl9iSU5PcjdTX0V3SzdSdjFUbEw3VThnMVpn?oc=5
-Also reported by: News (secondary): https://news.google.com/rss/articles/CBMi0AFBVV95cUxNeG1Pd2F0UEc3Q1FpUl9WR29tcEVMV0dHdUZSNkRPYkN1MFhzZDFwQU5qVWpyVm5jNHcyS0FxYURCVFRJUHpiZHFQWXk1OVd0bkctZDMzYWxTVnVscFlpdk1FWFY3V3VucWp3LVc3amZ1a0IxY1VSUnZ2QTZSTmVLTm1WZk9wc19NWVdIeGtHczc4RHFTOUUyMGhKTFRyNEVwOVY0TFlnWmNqT3RaQTRJUUJ1QU5pSHdhUzZMODNoQXVYSnJ6cE5rWVR5ZF9WZGgz?oc=5; News (secondary): https://news.google.com/rss/articles/CBMiyAFBVV95cUxOR2h1R2dDOF9KSWJ6RWg0R0ZtTUlqaXd6ZmM1YVFBdVdUc1NZbjZYZ2lIRVhnOEJJQkNpZENxLUZlMkZZenpLX2U4QmVILUF3RnRBbUFJODNuam9IV2lOLW9NYXlGZ19nb3FDVmVUdUNLLVg0clR0aE05Vml0Nm1QMWd0U2dFUE5Xb1VLNHFVY1l2MTg2QWxzSHczeFQzWDhSVFRLVTljUzY3NHVZYkd2NUFnUnlEQXkyb3BpOElHVDd4SlN6RWZySw?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMi0AFBVV95cUxNeG1Pd2F0UEc3Q1FpUl9WR29tcEVMV0dHdUZSNkRPYkN1MFhzZDFwQU5qVWpyVm5jNHcyS0FxYURCVFRJUHpiZHFQWXk1OVd0bkctZDMzYWxTVnVscFlpdk1FWFY3V3VucWp3LVc3amZ1a0IxY1VSUnZ2QTZSTmVLTm1WZk9wc19NWVdIeGtHczc4RHFTOUUyMGhKTFRyNEVwOVY0TFlnWmNqT3RaQTRJUUJ1QU5pSHdhUzZMODNoQXVYSnJ6cE5rWVR5ZF9WZGgz?oc=5; News (secondary): https://news.google.com/rss/articles/CBMiyAFBVV95cUxOR2h1R2dDOF9KSWJ6RWg0R0ZtTUlqaXd6ZmM1YVFBdVdUc1NZbjZYZ2lIRVhnOEJJQkNpZENxLUZlMkZZenpLX2U4QmVILUF3RnRBbUFJODNuam9IV2lOLW9NYXlGZ19nb3FDVmVUdUNLLVg0clR0aE05Vml0Nm1QMWd0U2dFUE5Xb1VLNHFVY1l2MTg2QWxzSHczeFQzWDhSVFRLVTljUzY3NHVZYkd2NUFnUnlEQXkyb3BpOElHVDd4SlN6RWZySw?oc=5; News (secondary): https://news.google.com/rss/articles/CBMixgFBVV95cUxPeElXeXBUNVRmazFXVHdZSEF2Yko0ZWkxNHhJZS1CWVZEZ2cwcER6dlV2bTkyd09feTlMQXJpbUo2eXByZWVNYnpYaFZIdzF6VWdsNmg0cklSMUhQQW1QdlFQVUtlRVhIOXNlM21VUXlVbnRzcUEzM2JsNS1xZGRVUjZMcm9EdktoYUVPRUdfaHk3V0xveVhZTlh3bjBFbmRVaE1ta2lCVVk3RWJYYmcxYXFmaWRUaTBzTy1ja1U4aHpUdE5uLXc?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

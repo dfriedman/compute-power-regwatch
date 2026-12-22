@@ -5,8 +5,103 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canada, EU &amp; Australia regulatory tracker covering compute derivatives (CFTC, FCA, ESMA, ASIC) and data-center power markets (FERC, NERC, ERCOT, PJM, US PUCs, Ofgem, NESO, DSIT, AESO, IESO, Hydro-Québec, BC Hydro, EC DG Energy, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy).</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 21 Dec 2026 20:49:18 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 03:02:18 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/all.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] PJM Delays Vote on Large Load Registry Manual Language</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-other-pjm-delays-vote-on-large-load-regist</link>
+      <guid isPermaLink="false">evt-2026-12-22-other-pjm-delays-vote-on-large-load-regist</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>PJM delayed seeking endorsement of the manual language to implement a large load registry by one month. Instead, PJM presented a second read with the intention of bringing the language for a vote on January 20.
+
+Key Takeaways:
+- PJM delayed seeking endorsement of the manual language for its large load registry by one month.
+- A second read was presented with a planned vote scheduled for January 20.
+
+Why It Matters: The procedural timeline for adopting PJM's large load registry manual language shifted by one month, while the final endorsement vote remains pending.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153832-pjm-pushes-back-endorsement-large-load-registry-manual-language/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Pennsylvania PUC Pushes Ahead with Interconnection Reg Update</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-other-pennsylvania-puc-pushes-ahead-with-i</link>
+      <guid isPermaLink="false">evt-2026-12-22-other-pennsylvania-puc-pushes-ahead-with-i</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Pennsylvania Public Utility Commission is advancing a wide-ranging update to its interconnection regulations. The regulatory push is driven by the growth in large load projects and the need to improve the handling of distributed energy resources.
+
+Key Takeaways:
+- The Pennsylvania Public Utility Commission is advancing updates to its interconnection regulations.
+- The update is spurred by the growth in large load projects and distributed energy resources.
+
+Why It Matters: The procedural scope of Pennsylvania's interconnection framework expanded with the commission's advance of rule updates, while the final regulatory text and implementation timeline remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153822-pennsylvania-puc-pushes-ahead-interconnection-reg-update/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] FERC Accepts Tx Deals Between ATC and WEPCo to Pay for Data Center</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-other-ferc-accepts-tx-deals-between-atc-an</link>
+      <guid isPermaLink="false">evt-2026-12-22-other-ferc-accepts-tx-deals-between-atc-an</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>FERC approved transmission deals between American Transmission Company and Wisconsin Electric Power Company. The arrangements are intended to ensure other customers do not incur costs needed to serve a Microsoft data center.
+
+Key Takeaways:
+- FERC approved transmission agreements between American Transmission Company and Wisconsin Electric Power Company.
+- The deals are designed to prevent other customers from incurring the costs required to serve a Microsoft data center.
+
+Why It Matters: The regulatory approval parameters for data center transmission cost allocation shifted with FERC's acceptance of the utility agreements, while the broader regional cost-recovery framework for such projects remains unaddressed.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153830-ferc-accepts-tx-deals-pay-for-data-center-between-atc-wepco/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] ‘Reliability Crossroads’: PJM Warns Load-Shedding Risks from Data Centers Could Emerge in 2027; 13-State FERC Complaint Seeks Grid Control - TD World</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-21-other-reliability-crossroads-pjm-warns-loa</link>
+      <guid isPermaLink="false">evt-2026-12-21-other-reliability-crossroads-pjm-warns-loa</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>TD World reported that PJM has warned of load-shedding risks from data centers potentially emerging in 2027, accompanied by a 13-state FERC complaint seeking grid control.
+
+Key Takeaways:
+- PJM warned that load-shedding risks from data centers could emerge by 2027.
+- A 13-state FERC complaint seeks grid control in response to growing reliability concerns.
+
+Why It Matters: The procedural scope of regional grid oversight shifted with the filing of a 13-state FERC complaint seeking grid control, while the commission's ultimate action on the request remains unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiiwJBVV95cUxQbDRCRFVMcEJyWTc5MHhQVkVzOXZwYTBEdS1VOVFOcm5OQUNQSWN4WkJ5ckRZLU44THhjSkJpVThVd2dwZ3poVl9tSVdDWWVxU3lBRVFxa09YRFhlRlJJdU1LSGEydVI4emZIdGRkQVlPbnpHNkhQSUlpOVlOcUlENDR4TlJmNGlXUEJVLXo3YUctQ2xyYWdYVXNhYzc1dTdtME9Bd3h0ZHdtcXdRU2NpQXdTclVWOFhxN2ZyRkdXc2t4MmVaY1phdndRb2NlSWNOQ3l1b2hiRWsyaTVaOHltM2ZuZlhVdEJtYzhndFBaMjNoblMwUHNCLXgxeW9NbnFkZjVLQlJyVTB0YlU?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] ISO-NE Defends BYONC Requirement for New Large Loads</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-21-other-iso-ne-defends-byonc-requirement-for</link>
+      <guid isPermaLink="false">evt-2026-12-21-other-iso-ne-defends-byonc-requirement-for</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>In a lengthy FERC filing, ISO-NE defended its proposed tariff revisions for large load interconnections. The RTO argued that the revisions would protect against cost shifting without infringing upon states' authority over retail rates.
+
+Key Takeaways:
+- ISO-NE defended its proposed large load interconnection tariff revisions in a FERC filing.
+- The RTO asserted the rules protect against cost shifting without encroaching on state retail rate authority.
+
+Why It Matters: The procedural parameters for ISO-NE's large load interconnection framework shifted with the defense of its tariff revisions before FERC, while the ultimate commission ruling on the cost-shifting and rate-authority arguments remains unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153820-iso-ne-defends-byonc-requirement-new-large-loads/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[Other] 'Getting coal for Christmas': Industry frustration as government pauses Gate 2 Phase 2 grid connections offers - Trending Now Sustainable Construction</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-21-other-getting-coal-for-christmas-industry</link>
@@ -43,6 +138,25 @@ Why It Matters: The regulatory parameters for ERCOT data center grid hookups shi
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMioAFBVV95cUxOZzdpcUw2RlN0OGRyc0ltMEwzNzhQREtRNzdTTTJqNkw5cDFqNVpIZGhUZDJncHVjRkRMdmFuR1dnWFpxd2VldzJOY0xOeGdWcVJVRnZYb3hOeUtvSTJwaEdZVk92dDJ6Z2EwU1I1Z1RfRnRtS0ViSWlsVGVoTWZOVFBmcXZpeTFSYzloWTVjV2xnYW5rNDV5Vm1xN2M1OEpN?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] AESO’s data centre policy is a mandate for burning more gas - Pembina Institute</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-21-other-aeso-s-data-centre-policy-is-a-manda</link>
+      <guid isPermaLink="false">evt-2026-12-21-other-aeso-s-data-centre-policy-is-a-manda</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Secondary news coverage reports that the Alberta Electric System Operator's data centre policy acts as a mandate for burning more gas, as noted by the Pembina Institute.
+
+Key Takeaways:
+- Pembina Institute characterizes AESO's data centre policy as a mandate for increased gas usage.
+- The source is secondary news coverage regarding Alberta's energy and data centre framework.
+
+Why It Matters: The public perception and commentary on Alberta's data centre policy shifted regarding natural gas utilization, while the ultimate policy adjustments and grid integration outcomes remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMikAFBVV95cUxOYURSYVhvRUNYbEoyQ3dMdDBwS3RqLWRGZ1p3OTE2eGUyMEQ3d3BuS1E3bWNtSXlUVjZPRUxNN3Q2akpoSWl5VmJUQ1Y2cHJfQ19qZjNDS05SS2lrbUZiYVBQVVZZRnVPQl8xR3ZnVGpyeWhMMkphR3VpY2ZmVDl1bVRXT2dCSlJ0WG11VVN4bDE?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -199,7 +313,7 @@ Why It Matters: The regulatory approval parameters for PJM co-located data cente
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMisgFBVV95cUxQLUpQSjdza0QyUG02OXptS3AwRlRJOVJBRTNBc3diS3FTR1VCS3JKWndIbk9TTEN0Um9sRnNad01aSmgwS0duTWdBcUIxUS1KcFZfTkpBTWtFckUzLVd4eGNhOGN6VDFkaEExVFRYY3JqQmMwakJZa09ZWk9LX2xsOWZUR09YcTVBU3FPTHdPaGFIUFZCWE5ZNl9iSU5PcjdTX0V3SzdSdjFUbEw3VThnMVpn?oc=5
-Also reported by: News (secondary): https://news.google.com/rss/articles/CBMi0AFBVV95cUxNeG1Pd2F0UEc3Q1FpUl9WR29tcEVMV0dHdUZSNkRPYkN1MFhzZDFwQU5qVWpyVm5jNHcyS0FxYURCVFRJUHpiZHFQWXk1OVd0bkctZDMzYWxTVnVscFlpdk1FWFY3V3VucWp3LVc3amZ1a0IxY1VSUnZ2QTZSTmVLTm1WZk9wc19NWVdIeGtHczc4RHFTOUUyMGhKTFRyNEVwOVY0TFlnWmNqT3RaQTRJUUJ1QU5pSHdhUzZMODNoQXVYSnJ6cE5rWVR5ZF9WZGgz?oc=5; News (secondary): https://news.google.com/rss/articles/CBMiyAFBVV95cUxOR2h1R2dDOF9KSWJ6RWg0R0ZtTUlqaXd6ZmM1YVFBdVdUc1NZbjZYZ2lIRVhnOEJJQkNpZENxLUZlMkZZenpLX2U4QmVILUF3RnRBbUFJODNuam9IV2lOLW9NYXlGZ19nb3FDVmVUdUNLLVg0clR0aE05Vml0Nm1QMWd0U2dFUE5Xb1VLNHFVY1l2MTg2QWxzSHczeFQzWDhSVFRLVTljUzY3NHVZYkd2NUFnUnlEQXkyb3BpOElHVDd4SlN6RWZySw?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMi0AFBVV95cUxNeG1Pd2F0UEc3Q1FpUl9WR29tcEVMV0dHdUZSNkRPYkN1MFhzZDFwQU5qVWpyVm5jNHcyS0FxYURCVFRJUHpiZHFQWXk1OVd0bkctZDMzYWxTVnVscFlpdk1FWFY3V3VucWp3LVc3amZ1a0IxY1VSUnZ2QTZSTmVLTm1WZk9wc19NWVdIeGtHczc4RHFTOUUyMGhKTFRyNEVwOVY0TFlnWmNqT3RaQTRJUUJ1QU5pSHdhUzZMODNoQXVYSnJ6cE5rWVR5ZF9WZGgz?oc=5; News (secondary): https://news.google.com/rss/articles/CBMiyAFBVV95cUxOR2h1R2dDOF9KSWJ6RWg0R0ZtTUlqaXd6ZmM1YVFBdVdUc1NZbjZYZ2lIRVhnOEJJQkNpZENxLUZlMkZZenpLX2U4QmVILUF3RnRBbUFJODNuam9IV2lOLW9NYXlGZ19nb3FDVmVUdUNLLVg0clR0aE05Vml0Nm1QMWd0U2dFUE5Xb1VLNHFVY1l2MTg2QWxzSHczeFQzWDhSVFRLVTljUzY3NHVZYkd2NUFnUnlEQXkyb3BpOElHVDd4SlN6RWZySw?oc=5; News (secondary): https://news.google.com/rss/articles/CBMixgFBVV95cUxPeElXeXBUNVRmazFXVHdZSEF2Yko0ZWkxNHhJZS1CWVZEZ2cwcER6dlV2bTkyd09feTlMQXJpbUo2eXByZWVNYnpYaFZIdzF6VWdsNmg0cklSMUhQQW1QdlFQVUtlRVhIOXNlM21VUXlVbnRzcUEzM2JsNS1xZGRVUjZMcm9EdktoYUVPRUdfaHk3V0xveVhZTlh3bjBFbmRVaE1ta2lCVVk3RWJYYmcxYXFmaWRUaTBzTy1ja1U4aHpUdE5uLXc?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -582,7 +696,7 @@ Why It Matters: The tribunal testimony highlighted industry opposition to propos
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMi6gFBVV95cUxQX2l5RVVxc1RIQXFTeHlsc08zR041TnFpLWNDbGVMMEVPdm5hQ2I0Y1NCc3dQYmtnQmF0N01lV1NmemxyTDJhZWlvOGMzZG5HcHNXTjduRUtZWFV1Z2l0blp5MW5OUEVUQ3pUYUcxM05IVm85c2djcF9uUnRxZjYwODE3RFhzbUltZDlRUFIxb1BKYVhUdzVBSG5UYXN3ay1TUW5ibWhEOU1PdzgtNlFZT3ZwdnpucjVEVm52UTYzVVZKYjZrLXROUk5WZElrcGVRRzFCcnZLajNSank3ZlFIYnp6bGdEM3hkemc?oc=5
-Also reported by: News (secondary): https://news.google.com/rss/articles/CBMi-wFBVV95cUxQTERGVGtBeF9wM0M3VnFyVFF2R0JNR1BLQllFNUVNS25wSWNJUzRiVEZ0YVBBcEVLamR5b0h1V1NKa1luRm1zYlh2WHZvWkRuZDNEVkh0c0g2b00yOXdCQWcyVGFSRVRsUXZlcGtpNzBRQV90bHJsTFF5SFZIUlhmandlMjRTaS0xZjd5ZmN4N0hzaWw1UFFtamo2SG1oaC1GbG5obUxueVJVRHpuMjZkWnNLR0J3T1NkZGFzZ0JyMWxWY2lnOFY1OE91NHptcDA1bXJuOU1ZOE1EeUdzd1BEV3l2WUdEOWE0cUFUZzBkSk9WcXM1dVF6MzFMVQ?oc=5; News (secondary): https://news.google.com/rss/articles/CBMivwFBVV95cUxNcmt1Ny1aV3JuY1IzSlBlWmt0RFZxT24wQ3RkMWVtamN4T3JtbHR0RVdSZWx2TmtJMVJmWFd5VmV0c0E2OUZpYVlvcUJsYk1sTFEyNFJfQkMzcjN2aVp5ZjJ4M3ZWdXA0YkZDRl9uS3c3QVJHX3JaQkxNdVI3YnlwczZzQVUtVEwtcmJDMTJPbk5LZk0tOUwyZnBVbnlMOGRYZDBXV3RadVdUSU1zbk5BcGNJelg5Z1p2VG5Lb3lMOA?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMi-wFBVV95cUxQTERGVGtBeF9wM0M3VnFyVFF2R0JNR1BLQllFNUVNS25wSWNJUzRiVEZ0YVBBcEVLamR5b0h1V1NKa1luRm1zYlh2WHZvWkRuZDNEVkh0c0g2b00yOXdCQWcyVGFSRVRsUXZlcGtpNzBRQV90bHJsTFF5SFZIUlhmandlMjRTaS0xZjd5ZmN4N0hzaWw1UFFtamo2SG1oaC1GbG5obUxueVJVRHpuMjZkWnNLR0J3T1NkZGFzZ0JyMWxWY2lnOFY1OE91NHptcDA1bXJuOU1ZOE1EeUdzd1BEV3l2WUdEOWE0cUFUZzBkSk9WcXM1dVF6MzFMVQ?oc=5; News (secondary): https://news.google.com/rss/articles/CBMivwFBVV95cUxNcmt1Ny1aV3JuY1IzSlBlWmt0RFZxT24wQ3RkMWVtamN4T3JtbHR0RVdSZWx2TmtJMVJmWFd5VmV0c0E2OUZpYVlvcUJsYk1sTFEyNFJfQkMzcjN2aVp5ZjJ4M3ZWdXA0YkZDRl9uS3c3QVJHX3JaQkxNdVI3YnlwczZzQVUtVEwtcmJDMTJPbk5LZk0tOUwyZnBVbnlMOGRYZDBXV3RadVdUSU1zbk5BcGNJelg5Z1p2VG5Lb3lMOA?oc=5; News (secondary): https://news.google.com/rss/articles/CBMiogFBVV95cUxQb3Z2WmZmNTBrWWx1RGZSZnZrRklPUGZPSFYtQkowaUFkZXZpamxmRHZqb1RsTXVPVUlDalRNX1hLRmJkWlFHNGZtU3ZrZTB3cHJkNldPb0s3d0tScFYzcHFmaTZhNzYyYkNXWmE5aklBbDhYWWxiVzFZbFNKcmpmangzUkVCQWxlNUdDeVA4UWpLU2t5ejVZVzlaMURmMk4tTWc?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1863,123 +1977,6 @@ Why It Matters: Codifies Louisiana's post-U-37425 review checklist for multi-gig
 Status: Automated summary
 Source (LPSC Large-Load Guidelines PDF): https://www.lpsc.louisiana.gov/docs/general/Non-Binding_Guidelines_for_Potential_Large_Load_Customers.pdf
 Also reported by: Entergy Louisiana U-37425 Release (Aug 20, 2025): https://www.entergy.com/news/entergy-louisiana-receives-lpsc-approval-for-major-infrastructure-investments-to-support-metas-data-center-and-improve-reliability
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[IESO] Ontario IESO Posts Technical Requirements for Large Computational Loads Ahead of Market Rule Updates</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-05-14-ieso-large-computational-load-tech-reqs</link>
-      <guid isPermaLink="false">evt-2026-05-14-ieso-large-computational-load-tech-reqs</guid>
-      <pubDate>Thu, 14 May 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On May 14, 2026, Ontario's Independent Electricity System Operator (IESO) posted its Technical Requirements for Large Computational Loads Connecting to the Ontario Power System (targeting AI compute clusters, data centres, and cryptocurrency facilities) with written stakeholder feedback due May 28, 2026. IESO cited gaps in existing Market Rules for fast-ramping, power-electronic computational loads and plans to codify the new performance and disturbance ride-through requirements into Ontario Market Rules and Market Manuals.
-
-Key Takeaways:
-- Addresses Market Rule technical performance gaps specifically for AI clusters, data centres, and cryptocurrency loads in Ontario.
-- Stakeholder feedback window closed May 28, 2026 ahead of formal Market Rule and Market Manual updates.
-
-Why It Matters: Establishes Ontario's provincial counterpart to NERC's proposed CLO reliability standards, adding engineering and disturbance ride-through compliance gates for new Ontario AI facilities.
-
-Status: Automated summary
-Source (IESO Technical Requirements PDF): https://ieso.ca/-/media/Files/IESO/Document-Library/engage/large-computational-loads/LargeComputationalLoads-20260501-Technical-Requirements.pdf
-Also reported by: IESO News Release (May 14, 2026): https://www.ieso.ca/en/Sector-Participants/IESO-News/2026/05/May-14---IESO-Technical-Requirements-for-Large-Computational-Loads-Now-Posted
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[PA PUC] Pennsylvania PUC Releases Final Order on Large-Load Model Tariff Framework (M-2025-3054271)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-05-13-pa-puc-model-tariff-final-order</link>
-      <guid isPermaLink="false">evt-2026-05-13-pa-puc-model-tariff-final-order</guid>
-      <pubDate>Wed, 13 May 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On May 13, 2026, the Pennsylvania PUC released its final order in Docket M-2025-3054271 establishing model tariff guidance for large loads exceeding 50 MW individually or 100 MW in aggregate.
-
-Key Takeaways:
-- Issues final model tariff guidance for Pennsylvania electric distribution utilities.
-- Applies to individual loads &gt;50 MW or aggregate projects &gt;100 MW.
-
-Why It Matters: Establishes statewide model tariff guidance for large loads in Pennsylvania's PJM territory.
-
-Status: Automated summary
-Source (PA PUC Press Release): https://www.puc.pa.gov/press-release/2026/puc-releases-final-order-establishing-first-of-its-kind-large-load-model-tariff-framework-05132026
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[PSCW] Wisconsin PSC Overhauls We Energies Very Large Customer Tariff (6630-TE-113): 100 MW Threshold, 15-Year Term &amp; 100% Cost Responsibility</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-04-24-pscw-6630-te-113-we-energies-vlc-tariff</link>
-      <guid isPermaLink="false">evt-2026-04-24-pscw-6630-te-113-we-energies-vlc-tariff</guid>
-      <pubDate>Fri, 24 Apr 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>At its April 24, 2026 open meeting in Docket 6630-TE-113, the Public Service Commission of Wisconsin overhauled We Energies' March 2025 Very Large Customer (VLC) and Bespoke Resources Tariff application to insulate existing ratepayers from data-center expansion costs. The Commission lowered VLC tariff eligibility from 500 MW to 100 MW, extended the minimum initial contract term to 15 years, eliminated We Energies' proposed capacity-only option that would have allowed data centers to pay only 75% of generating-facility costs (mandating the Full-Benefits model at 100% cost responsibility), required tariff revisions to mitigate transmission cost shifting, and ordered expanded contract-transparency reporting and future adjustment mechanisms.
-
-Key Takeaways:
-- Eligibility threshold dropped from 500 MW to 100 MW and minimum initial VLC contract term extended to 15 years.
-- Eliminated the proposed 75% capacity-only generating-facility payment option, adopting the Full-Benefits model requiring VLCs to pay 100% of their generation costs.
-- Directed transmission cost-shifting tariff revisions (with ATC/applicant engagement) plus ongoing reporting and a PSCW adjustment mechanism for utility-VLC agreements.
-
-Why It Matters: Eliminates the proposed 25% generation-cost discount (75% -&gt; 100% Full-Benefits), quintuples coverage down to 100 MW campuses, and locks Southeast Wisconsin AI sites into 15-year minimum commitments—setting a strict MISO cost-causation benchmark.
-
-Status: Automated summary
-Source (Wisconsin PSC Press Release (Apr 24, 2026)): https://psc.wi.gov/Documents/PressReleases/04.24.2026PressRelease.PDF
-Also reported by: PSCW CMS Docket Detail — 6630-TE-113: https://apps.psc.wi.gov/APPS/dockets/content/detail.aspx?id=6630&amp;case=TE&amp;num=113; News (secondary): https://news.google.com/rss/articles/CBMijwFBVV95cUxOdjU3eUc5RmRJT3Y2WkRvM0JvdnJrNWR0Y1JTQS1sNndFaEhxdjlZWmtkQndzbGdIdS11aWtibm1aNDBweHM0ejgxaTNBU3dPZ3I5cDBUc0dDZmxIX1E5dmJyUmJrS1Y2aU1kd2tBSkQ4VEpfd1Bkc2FsNFBwN29IOGthem9MS2dJTmRGQW1RTQ?oc=5; News (secondary): https://news.google.com/rss/articles/CBMiqwFBVV95cUxPQ25tcTlVeW1SMkVRM3ljem5yN1ZwelNuOXVmajdmNWdzenRSd0hqUzNyeVpLZGVodjl2ZFNGRnNRWWRETWpWYmhUM1VzNGk4ZXRVa2JjNzU4anRLOUxhaDd2bUF4MmpmN1JtX1RzeWF5eVR5WDctM1p2cFVmMGMxYlJieFVoUjVHRlhzNU93d2tHUlBUaFdmaHpRSV90WTZxU283OHQ2SHRaOUE?oc=5
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[Other] European Commission releases aggregate EED data center data – operators report 6.4GW of installed capacity across the EU - Data Center Dynamics</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-04-17-other-european-commission-releases-aggrega</link>
-      <guid isPermaLink="false">evt-2026-04-17-other-european-commission-releases-aggrega</guid>
-      <pubDate>Fri, 17 Apr 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>The European Commission released aggregate EED data center data indicating that operators report 6.4GW of installed capacity across the European Union.
-
-Key Takeaways:
-- The European Commission released aggregate EED data center data.
-- Operators report 6.4GW of installed capacity across the EU.
-
-Why It Matters: The reporting parameters for EU data center capacity shifted with the release of aggregate EED data, while individual facility compliance details remain unaddressed.
-
-Status: Automated summary
-Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMi8wFBVV95cUxOM1NPbk9yRUlndUZhcGRscV9IVnczVDFjbjB6NkVUUGx0cUlCREdxc2YtTW1KOWpWYVJHemUzdzRCaEdRRHNxX2QxeUhBZlYwQ3k1cXhyc2NjUktWRXhOSjZBUWhteERlSERUMnMwRXlZaWJGQ053YV9INWEzdk12eFhDWGJrY2FTcWpiQktrbzdjZ0NrNExaSUVjNWt5M2luekZZbEc3VjZVOXJQTElDUUNwVGFYd01ETGtZVTRUUGQwbnoxa1pfRkh0TEwtd2tkeUdZYU1hSHM5cmxMMG1DSTBySDM0LVJRR2hhX0lXMmNIRTQ?oc=5
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[NERC] NERC Board Votes to Approve Level 3 Alert on Large Computational Loads</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-04-16-nerc-level-3-alert-large-loads</link>
-      <guid isPermaLink="false">evt-2026-04-16-nerc-level-3-alert-large-loads</guid>
-      <pubDate>Thu, 16 Apr 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On Apr 16, 2026, the NERC Board voted to issue a Level 3 Alert on large computational loads, expected to issue around May 4, 2026.
-
-Key Takeaways:
-- Board vote approved NERC's highest alert tier (Level 3) on Apr 16, 2026, expected to issue around May 4, 2026.
-- Preceded NERC's Oct 21, 2026 FERC registration petition in RD26-7.
-
-Why It Matters: Marked NERC's Level 3 reliability alert targeting large computational loads.
-
-Status: Automated summary
-Source (Davis Wright Tremaine [Secondary]): https://www.dwt.com/blogs/energy--environmental-law-blog/2026/05/nerc-level-3-alert-large-loads-data-centers
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[FERC] FERC Issues Order in PJM Co-Location Tariff Docket ER26-1088</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-04-16-ferc-er26-1088-pjm-colocation</link>
-      <guid isPermaLink="false">evt-2026-04-16-ferc-er26-1088-pjm-colocation</guid>
-      <pubDate>Thu, 16 Apr 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>FERC issued an order on Apr 16, 2026 in companion PJM co-location docket ER26-1088.
-
-Key Takeaways:
-- Intermediate order between the Dec 18, 2025 show cause order and the Jun 18, 2026 order in EL25-49-002.
-- Addressed PJM's co-location tariff filings in ER26-1088.
-
-Why It Matters: Intermediate FERC order in PJM's co-location compliance sequence.
-
-Status: Automated summary
-Source (Willkie [Secondary]): https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

@@ -479,7 +479,7 @@
         "er26-3515"
       ],
       "firstSeen": "2026-10-09",
-      "lastUpdated": "2026-10-09",
+      "lastUpdated": "2026-12-22",
       "region": "US"
     },
     {
@@ -1073,7 +1073,7 @@
         "model-tariff"
       ],
       "firstSeen": "2025-11-12",
-      "lastUpdated": "2026-05-13",
+      "lastUpdated": "2026-12-22",
       "region": "US"
     },
     {
@@ -1455,7 +1455,7 @@
         "curtailment"
       ],
       "firstSeen": "2025-06-04",
-      "lastUpdated": "2026-12-15"
+      "lastUpdated": "2026-12-21"
     },
     {
       "id": "ca-ontario-data-centre-playbook-50mw",

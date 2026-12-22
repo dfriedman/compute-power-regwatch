@@ -2,6 +2,228 @@
   "schemaVersion": "2.0",
   "events": [
     {
+      "id": "evt-2026-12-22-other-pjm-delays-vote-on-large-load-regist",
+      "docketId": "ferc-er26-3515-pjm-iras-large-load-registry",
+      "title": "PJM Delays Vote on Large Load Registry Manual Language",
+      "publishedDate": "2026-12-22",
+      "updatedAt": "2026-12-22",
+      "firstSeen": "2026-12-22T03:00:13Z",
+      "ingestedAt": "2026-12-22T03:00:13Z",
+      "status": "active",
+      "region": "US",
+      "agency": "Other",
+      "jurisdiction": "US",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "medium",
+      "summary": "PJM delayed seeking endorsement of the manual language to implement a large load registry by one month. Instead, PJM presented a second read with the intention of bringing the language for a vote on January 20.",
+      "keyTakeaways": [
+        "PJM delayed seeking endorsement of the manual language for its large load registry by one month.",
+        "A second read was presented with a planned vote scheduled for January 20."
+      ],
+      "whyItMatters": "The procedural timeline for adopting PJM's large load registry manual language shifted by one month, while the final endorsement vote remains pending.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://www.rtoinsider.com/153832-pjm-pushes-back-endorsement-large-load-registry-manual-language/",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://www.rtoinsider.com/153832-pjm-pushes-back-endorsement-large-load-registry-manual-language/",
+          "label": "RTO Insider (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "pjm",
+        "large-load-registry",
+        "manual-language",
+        "grid-interconnection"
+      ]
+    },
+    {
+      "id": "evt-2026-12-22-other-pennsylvania-puc-pushes-ahead-with-i",
+      "docketId": "pa-puc-large-load-model-tariff",
+      "title": "Pennsylvania PUC Pushes Ahead with Interconnection Reg Update",
+      "publishedDate": "2026-12-22",
+      "updatedAt": "2026-12-22",
+      "firstSeen": "2026-12-22T03:00:13Z",
+      "ingestedAt": "2026-12-22T03:00:13Z",
+      "status": "active",
+      "region": "US",
+      "agency": "Other",
+      "jurisdiction": "US",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "medium",
+      "summary": "The Pennsylvania Public Utility Commission is advancing a wide-ranging update to its interconnection regulations. The regulatory push is driven by the growth in large load projects and the need to improve the handling of distributed energy resources.",
+      "keyTakeaways": [
+        "The Pennsylvania Public Utility Commission is advancing updates to its interconnection regulations.",
+        "The update is spurred by the growth in large load projects and distributed energy resources."
+      ],
+      "whyItMatters": "The procedural scope of Pennsylvania's interconnection framework expanded with the commission's advance of rule updates, while the final regulatory text and implementation timeline remain unresolved.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://www.rtoinsider.com/153822-pennsylvania-puc-pushes-ahead-interconnection-reg-update/",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://www.rtoinsider.com/153822-pennsylvania-puc-pushes-ahead-interconnection-reg-update/",
+          "label": "RTO Insider (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "pennsylvania-puc",
+        "interconnection-regulations",
+        "large-load",
+        "distributed-energy-resources"
+      ]
+    },
+    {
+      "id": "evt-2026-12-22-other-ferc-accepts-tx-deals-between-atc-an",
+      "docketId": null,
+      "title": "FERC Accepts Tx Deals Between ATC and WEPCo to Pay for Data Center",
+      "publishedDate": "2026-12-22",
+      "updatedAt": "2026-12-22",
+      "firstSeen": "2026-12-22T03:00:13Z",
+      "ingestedAt": "2026-12-22T03:00:13Z",
+      "status": "active",
+      "region": "US",
+      "agency": "Other",
+      "jurisdiction": "US",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "medium",
+      "summary": "FERC approved transmission deals between American Transmission Company and Wisconsin Electric Power Company. The arrangements are intended to ensure other customers do not incur costs needed to serve a Microsoft data center.",
+      "keyTakeaways": [
+        "FERC approved transmission agreements between American Transmission Company and Wisconsin Electric Power Company.",
+        "The deals are designed to prevent other customers from incurring the costs required to serve a Microsoft data center."
+      ],
+      "whyItMatters": "The regulatory approval parameters for data center transmission cost allocation shifted with FERC's acceptance of the utility agreements, while the broader regional cost-recovery framework for such projects remains unaddressed.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://www.rtoinsider.com/153830-ferc-accepts-tx-deals-pay-for-data-center-between-atc-wepco/",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://www.rtoinsider.com/153830-ferc-accepts-tx-deals-pay-for-data-center-between-atc-wepco/",
+          "label": "RTO Insider (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "ferc",
+        "transmission-deals",
+        "microsoft",
+        "data-center",
+        "cost-allocation"
+      ]
+    },
+    {
+      "id": "evt-2026-12-21-other-reliability-crossroads-pjm-warns-loa",
+      "docketId": null,
+      "title": "\u2018Reliability Crossroads\u2019: PJM Warns Load-Shedding Risks from Data Centers Could Emerge in 2027; 13-State FERC Complaint Seeks Grid Control - TD World",
+      "publishedDate": "2026-12-21",
+      "updatedAt": "2026-12-22",
+      "firstSeen": "2026-12-22T03:00:13Z",
+      "ingestedAt": "2026-12-22T03:00:13Z",
+      "status": "active",
+      "region": "US",
+      "agency": "Other",
+      "jurisdiction": "Federal (US)",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "high",
+      "summary": "TD World reported that PJM has warned of load-shedding risks from data centers potentially emerging in 2027, accompanied by a 13-state FERC complaint seeking grid control.",
+      "keyTakeaways": [
+        "PJM warned that load-shedding risks from data centers could emerge by 2027.",
+        "A 13-state FERC complaint seeks grid control in response to growing reliability concerns."
+      ],
+      "whyItMatters": "The procedural scope of regional grid oversight shifted with the filing of a 13-state FERC complaint seeking grid control, while the commission's ultimate action on the request remains unresolved.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxQbDRCRFVMcEJyWTc5MHhQVkVzOXZwYTBEdS1VOVFOcm5OQUNQSWN4WkJ5ckRZLU44THhjSkJpVThVd2dwZ3poVl9tSVdDWWVxU3lBRVFxa09YRFhlRlJJdU1LSGEydVI4emZIdGRkQVlPbnpHNkhQSUlpOVlOcUlENDR4TlJmNGlXUEJVLXo3YUctQ2xyYWdYVXNhYzc1dTdtME9Bd3h0ZHdtcXdRU2NpQXdTclVWOFhxN2ZyRkdXc2t4MmVaY1phdndRb2NlSWNOQ3l1b2hiRWsyaTVaOHltM2ZuZlhVdEJtYzhndFBaMjNoblMwUHNCLXgxeW9NbnFkZjVLQlJyVTB0YlU?oc=5",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxQbDRCRFVMcEJyWTc5MHhQVkVzOXZwYTBEdS1VOVFOcm5OQUNQSWN4WkJ5ckRZLU44THhjSkJpVThVd2dwZ3poVl9tSVdDWWVxU3lBRVFxa09YRFhlRlJJdU1LSGEydVI4emZIdGRkQVlPbnpHNkhQSUlpOVlOcUlENDR4TlJmNGlXUEJVLXo3YUctQ2xyYWdYVXNhYzc1dTdtME9Bd3h0ZHdtcXdRU2NpQXdTclVWOFhxN2ZyRkdXc2t4MmVaY1phdndRb2NlSWNOQ3l1b2hiRWsyaTVaOHltM2ZuZlhVdEJtYzhndFBaMjNoblMwUHNCLXgxeW9NbnFkZjVLQlJyVTB0YlU?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "pjm",
+        "ferc",
+        "data-centers",
+        "reliability"
+      ]
+    },
+    {
+      "id": "evt-2026-12-21-other-iso-ne-defends-byonc-requirement-for",
+      "docketId": null,
+      "title": "ISO-NE Defends BYONC Requirement for New Large Loads",
+      "publishedDate": "2026-12-21",
+      "updatedAt": "2026-12-22",
+      "firstSeen": "2026-12-22T03:00:13Z",
+      "ingestedAt": "2026-12-22T03:00:13Z",
+      "status": "active",
+      "region": "US",
+      "agency": "Other",
+      "jurisdiction": "US",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "medium",
+      "summary": "In a lengthy FERC filing, ISO-NE defended its proposed tariff revisions for large load interconnections. The RTO argued that the revisions would protect against cost shifting without infringing upon states' authority over retail rates.",
+      "keyTakeaways": [
+        "ISO-NE defended its proposed large load interconnection tariff revisions in a FERC filing.",
+        "The RTO asserted the rules protect against cost shifting without encroaching on state retail rate authority."
+      ],
+      "whyItMatters": "The procedural parameters for ISO-NE's large load interconnection framework shifted with the defense of its tariff revisions before FERC, while the ultimate commission ruling on the cost-shifting and rate-authority arguments remains unresolved.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://www.rtoinsider.com/153820-iso-ne-defends-byonc-requirement-new-large-loads/",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://www.rtoinsider.com/153820-iso-ne-defends-byonc-requirement-new-large-loads/",
+          "label": "RTO Insider (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "iso-ne",
+        "large-load",
+        "interconnection",
+        "ferc",
+        "tariff"
+      ]
+    },
+    {
       "id": "evt-2026-12-21-other-getting-coal-for-christmas-industry",
       "docketId": "uk-ofgem-neso-tmo4-connections-reform",
       "title": "'Getting coal for Christmas': Industry frustration as government pauses Gate 2 Phase 2 grid connections offers - Trending Now Sustainable Construction",
@@ -94,6 +316,50 @@
       ],
       "secondaryDocketIds": [
         "puct-58481-ercot-large-load-sb6"
+      ]
+    },
+    {
+      "id": "evt-2026-12-21-other-aeso-s-data-centre-policy-is-a-manda",
+      "docketId": "ca-aeso-large-load-byog",
+      "title": "AESO\u2019s data centre policy is a mandate for burning more gas - Pembina Institute",
+      "publishedDate": "2026-12-21",
+      "updatedAt": "2026-12-22",
+      "firstSeen": "2026-12-22T03:00:13Z",
+      "ingestedAt": "2026-12-22T03:00:13Z",
+      "status": "active",
+      "region": "CA",
+      "agency": "Other",
+      "jurisdiction": "Canada",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "medium",
+      "summary": "Secondary news coverage reports that the Alberta Electric System Operator's data centre policy acts as a mandate for burning more gas, as noted by the Pembina Institute.",
+      "keyTakeaways": [
+        "Pembina Institute characterizes AESO's data centre policy as a mandate for increased gas usage.",
+        "The source is secondary news coverage regarding Alberta's energy and data centre framework."
+      ],
+      "whyItMatters": "The public perception and commentary on Alberta's data centre policy shifted regarding natural gas utilization, while the ultimate policy adjustments and grid integration outcomes remain unresolved.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOYURSYVhvRUNYbEoyQ3dMdDBwS3RqLWRGZ1p3OTE2eGUyMEQ3d3BuS1E3bWNtSXlUVjZPRUxNN3Q2akpoSWl5VmJUQ1Y2cHJfQ19qZjNDS05SS2lrbUZiYVBQVVZZRnVPQl8xR3ZnVGpyeWhMMkphR3VpY2ZmVDl1bVRXT2dCSlJ0WG11VVN4bDE?oc=5",
+      "documentId": "",
+      "evidenceDepth": "headline_only",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOYURSYVhvRUNYbEoyQ3dMdDBwS3RqLWRGZ1p3OTE2eGUyMEQ3d3BuS1E3bWNtSXlUVjZPRUxNN3Q2akpoSWl5VmJUQ1Y2cHJfQ19qZjNDS05SS2lrbUZiYVBQVVZZRnVPQl8xR3ZnVGpyeWhMMkphR3VpY2ZmVDl1bVRXT2dCSlJ0WG11VVN4bDE?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "aeso",
+        "canada",
+        "data-centres",
+        "natural-gas"
       ]
     },
     {
@@ -472,7 +738,7 @@
       "docketId": "ferc-el25-49-pjm-colocation",
       "title": "FERC Approves PJM Plan for Powering Co-Located Data Centers (1) - Bloomberg Law News",
       "publishedDate": "2026-12-17",
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-22",
       "firstSeen": "2026-12-18T17:23:26Z",
       "ingestedAt": "2026-12-18T17:23:26Z",
       "status": "active",
@@ -506,6 +772,11 @@
         },
         {
           "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOR2h1R2dDOF9KSWJ6RWg0R0ZtTUlqaXd6ZmM1YVFBdVdUc1NZbjZYZ2lIRVhnOEJJQkNpZENxLUZlMkZZenpLX2U4QmVILUF3RnRBbUFJODNuam9IV2lOLW9NYXlGZ19nb3FDVmVUdUNLLVg0clR0aE05Vml0Nm1QMWd0U2dFUE5Xb1VLNHFVY1l2MTg2QWxzSHczeFQzWDhSVFRLVTljUzY3NHVZYkd2NUFnUnlEQXkyb3BpOElHVDd4SlN6RWZySw?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPeElXeXBUNVRmazFXVHdZSEF2Yko0ZWkxNHhJZS1CWVZEZ2cwcER6dlV2bTkyd09feTlMQXJpbUo2eXByZWVNYnpYaFZIdzF6VWdsNmg0cklSMUhQQW1QdlFQVUtlRVhIOXNlM21VUXlVbnRzcUEzM2JsNS1xZGRVUjZMcm9EdktoYUVPRUdfaHk3V0xveVhZTlh3bjBFbmRVaE1ta2lCVVk3RWJYYmcxYXFmaWRUaTBzTy1ja1U4aHpUdE5uLXc?oc=5",
           "label": "News (secondary)",
           "documentId": ""
         }
@@ -1463,7 +1734,7 @@
       "docketId": "ca-hq-regie-tarif-cd-data-centres",
       "title": "Higher Hydro-Qu\u00e9bec rates would \u2018destroy\u2019 data centre sector, tribunal told - BNN Bloomberg",
       "publishedDate": "2026-12-07",
-      "updatedAt": "2026-12-19",
+      "updatedAt": "2026-12-22",
       "firstSeen": "2026-12-14T02:59:35Z",
       "ingestedAt": "2026-12-14T02:59:35Z",
       "status": "active",
@@ -1497,6 +1768,11 @@
         },
         {
           "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNcmt1Ny1aV3JuY1IzSlBlWmt0RFZxT24wQ3RkMWVtamN4T3JtbHR0RVdSZWx2TmtJMVJmWFd5VmV0c0E2OUZpYVlvcUJsYk1sTFEyNFJfQkMzcjN2aVp5ZjJ4M3ZWdXA0YkZDRl9uS3c3QVJHX3JaQkxNdVI3YnlwczZzQVUtVEwtcmJDMTJPbk5LZk0tOUwyZnBVbnlMOGRYZDBXV3RadVdUSU1zbk5BcGNJelg5Z1p2VG5Lb3lMOA?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQb3Z2WmZmNTBrWWx1RGZSZnZrRklPUGZPSFYtQkowaUFkZXZpamxmRHZqb1RsTXVPVUlDalRNX1hLRmJkWlFHNGZtU3ZrZTB3cHJkNldPb0s3d0tScFYzcHFmaTZhNzYyYkNXWmE5aklBbDhYWWxiVzFZbFNKcmpmangzUkVCQWxlNUdDeVA4UWpLU2t5ejVZVzlaMURmMk4tTWc?oc=5",
           "label": "News (secondary)",
           "documentId": ""
         }
@@ -5531,6 +5807,50 @@
         "behind-the-meter"
       ],
       "region": "US"
+    },
+    {
+      "id": "evt-2025-12-16-other-new-connection-policy-for-data-centr",
+      "docketId": "eu-ie-cru-2025236-leu-data-centres",
+      "title": "New connection policy for data centres in Ireland - Arthur Cox LLP",
+      "publishedDate": "2025-12-16",
+      "updatedAt": "2026-12-22",
+      "firstSeen": "2026-12-22T03:00:13Z",
+      "ingestedAt": "2026-12-22T03:00:13Z",
+      "status": "active",
+      "region": "EU",
+      "agency": "Other",
+      "jurisdiction": "European Union",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "medium",
+      "summary": "Arthur Cox LLP published news coverage regarding a new connection policy for data centres in Ireland. The document discusses legal and regulatory updates concerning data centre grid connections.",
+      "keyTakeaways": [
+        "Arthur Cox LLP released legal commentary regarding data centre connection policies in Ireland.",
+        "The publication discusses regulatory developments affecting data centre infrastructure."
+      ],
+      "whyItMatters": "The procedural availability of legal analysis regarding data centre connection policies shifted, while the specific operational implementation details of the policy remain unresolved.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNUExOeC10ZTRia3dPT3l6Rjc3bzFjUkdjc3ZaREZ5X05mT2cxVXl1Nks2bW8xUnVnTHJVMldmZ0x6aXZqZ1N4eWN1Wlh3QnBEMVU4MThMRnk2Z0ZCVVpENEhwV3E3RDBKT1pCZ3FCWWRIRzdIRnRjb2g4NThrSDJDRXlPY2VIUjJRWm1GSlF6cw?oc=5",
+      "documentId": "",
+      "evidenceDepth": "headline_only",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNUExOeC10ZTRia3dPT3l6Rjc3bzFjUkdjc3ZaREZ5X05mT2cxVXl1Nks2bW8xUnVnTHJVMldmZ0x6aXZqZ1N4eWN1Wlh3QnBEMVU4MThMRnk2Z0ZCVVpENEhwV3E3RDBKT1pCZ3FCWWRIRzdIRnRjb2g4NThrSDJDRXlPY2VIUjJRWm1GSlF6cw?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "ireland",
+        "data-centres",
+        "grid-connection",
+        "cru"
+      ]
     },
     {
       "id": "evt-2025-12-12-cru-2025236-leu-decision",

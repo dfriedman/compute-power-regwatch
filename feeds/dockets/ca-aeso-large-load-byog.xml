@@ -5,8 +5,27 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ca-aeso-large-load-byog</link>
     <description>Alberta AESO Large Load Integration — 1,200 MW Cap, 20 MW Threshold &amp; Bring Your Own Generation (BYOG1)</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 21 Dec 2026 20:49:18 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 03:02:18 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ca-aeso-large-load-byog.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] AESO’s data centre policy is a mandate for burning more gas - Pembina Institute</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-21-other-aeso-s-data-centre-policy-is-a-manda</link>
+      <guid isPermaLink="false">evt-2026-12-21-other-aeso-s-data-centre-policy-is-a-manda</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Secondary news coverage reports that the Alberta Electric System Operator's data centre policy acts as a mandate for burning more gas, as noted by the Pembina Institute.
+
+Key Takeaways:
+- Pembina Institute characterizes AESO's data centre policy as a mandate for increased gas usage.
+- The source is secondary news coverage regarding Alberta's energy and data centre framework.
+
+Why It Matters: The public perception and commentary on Alberta's data centre policy shifted regarding natural gas utilization, while the ultimate policy adjustments and grid integration outcomes remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMikAFBVV95cUxOYURSYVhvRUNYbEoyQ3dMdDBwS3RqLWRGZ1p3OTE2eGUyMEQ3d3BuS1E3bWNtSXlUVjZPRUxNN3Q2akpoSWl5VmJUQ1Y2cHJfQ19qZjNDS05SS2lrbUZiYVBQVVZZRnVPQl8xR3ZnVGpyeWhMMkphR3VpY2ZmVDl1bVRXT2dCSlJ0WG11VVN4bDE?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[Other] AESO Cuts Large Data Center Threshold to 20 MW</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-15-other-aeso-cuts-large-data-center-threshol</link>
