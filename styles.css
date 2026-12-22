@@ -5625,43 +5625,6 @@ table.matrix-table.tariff-table {
   color: var(--border-strong);
 }
 
-.report-kpi-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.report-kpi-card {
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.8rem 0.9rem;
-}
-
-.report-kpi-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--text-muted);
-  margin-bottom: 0.25rem;
-}
-
-.report-kpi-val {
-  font-family: var(--font-mono);
-  font-size: 1.32rem;
-  font-weight: 700;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-  margin-bottom: 0.15rem;
-}
-
-.report-kpi-sub {
-  font-size: 0.76rem;
-  line-height: 1.35;
-  color: var(--text-soft);
-}
-
 .report-layout {
   display: grid;
   grid-template-columns: 230px minmax(0, 1fr);
@@ -6106,10 +6069,6 @@ table.matrix-table.tariff-table {
 
   .report-prose {
     padding: 1.35rem 1.15rem;
-  }
-
-  .report-kpi-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .report-toc-list {

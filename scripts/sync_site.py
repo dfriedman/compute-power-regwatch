@@ -25,7 +25,11 @@ VER_RE = re.compile(r"\?v=([0-9]{8})([a-z]?)")
 def compute_next_version(repo_root: Path) -> str:
     today_prefix = dt.date.today().strftime("%Y%m%d")
     found_today: list[str] = []
-    targets = [repo_root / "index.html"] + sorted((repo_root / "js").glob("*.js"))
+    targets = (
+        [repo_root / "index.html"]
+        + sorted((repo_root / "js").glob("*.js"))
+        + sorted((repo_root / "reports").glob("*.html"))
+    )
     for p in targets:
         if not p.exists():
             continue
@@ -42,7 +46,11 @@ def compute_next_version(repo_root: Path) -> str:
 
 
 def unify_cache_busters(repo_root: Path, version: str) -> int:
-    targets = [repo_root / "index.html"] + sorted((repo_root / "js").glob("*.js"))
+    targets = (
+        [repo_root / "index.html"]
+        + sorted((repo_root / "js").glob("*.js"))
+        + sorted((repo_root / "reports").glob("*.html"))
+    )
     changed = 0
     for p in targets:
         if not p.exists():
