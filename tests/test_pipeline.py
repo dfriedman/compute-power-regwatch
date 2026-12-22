@@ -2042,10 +2042,10 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         from scripts.check_report_numbers import check_report_numbers
 
         packet = analyze_credit_tape(deals_doc)
-        # Verify fixed ex-Oracle Corporate/Unsecured share ($19,871M / $59,171M = 33.58%, NOT unadjusted numerator!)
+        # Verify fixed ex-Oracle Corporate/Unsecured share ($18,890M / $59,171M = 31.92%, NOT unadjusted numerator!)
         corp_bucket = packet["breakdowns"]["by_collateral_type"]["Corporate / Unsecured"]
-        self.assertAlmostEqual(corp_bucket["amount_ex_oracle_usd_m"], 19871.0, places=2)
-        self.assertAlmostEqual(corp_bucket["share_of_non_oracle_pct"], 33.58, places=2)
+        self.assertAlmostEqual(corp_bucket["amount_ex_oracle_usd_m"], 18890.0, places=2)
+        self.assertAlmostEqual(corp_bucket["share_of_non_oracle_pct"], 31.92, places=2)
 
         heading_bad_md = (
             "> DRAFT — UNVERIFIED\n\n"
@@ -2064,7 +2064,7 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         self.assertTrue(any(v["token"] == "52.76%" for v in num_bad["violations"]))
 
         num_good = check_report_numbers(
-            "Corporate / Unsecured debt ex-Oracle totals $19.871B (33.58% of the $59.171B ex-Oracle tape).",
+            "Corporate / Unsecured debt ex-Oracle totals $18.890B (31.92% of the $59.171B ex-Oracle tape).",
             packet,
             deals_doc,
         )

@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/ca-aeso-large-load-byog</link>
     <description>Alberta AESO Large Load Integration — 1,200 MW Cap, 20 MW Threshold &amp; Bring Your Own Generation (BYOG1)</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 22 Dec 2026 03:02:18 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 18:47:16 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/ca-aeso-large-load-byog.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[Other] AESO’s data centre policy is a mandate for burning more gas - Pembina Institute</title>
@@ -59,7 +59,7 @@ Key Takeaways:
 - Non-tethered DTS contracts frozen &amp; BYOG1 bridging limit set to 0 MW: tethered campuses cannot draw interim grid power before their paired generation comes online.
 - BYOG1 opens Wednesday, Jan 6, 2027 for 6 weeks with a 1,250 MW aggregate cap for tethering to Underutilized/Mothballed Generating Units (UGUs/MGUs).
 
-Why It Matters: Closes Alberta's 74.9 MW loophole effective immediately, halts non-tethered large-load DTS execution, and removes pre-generation grid bridging (0 MW) ahead of the Jan 6, 2027 BYOG1 window — leaving tethered generation or the 1,250 MW UGU/MGU pool as the sole near-term path to power.
+Why It Matters: 20 MW threshold &amp; non-tethered freeze took effect Dec 11 (closing Alberta's 74.9 MW loophole) with 0 MW grid bridging when BYOG1 intake opens Jan 6, 2027 — leaving tethered generation or the 1,250 MW UGU/MGU pool as the sole near-term path to power.
 
 Status: Verified
 Source (AESO Dec 11 Phase 2A (BYOG) Update): https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/large-load-integration-phase-2a-byog-update-and-connection-process-changes/
@@ -82,25 +82,6 @@ Why It Matters: The reporting highlights questions surrounding large-load connec
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMixAFBVV95cUxPV3NQcG1CVVZBWFNRRV9qb0hFcEpnREdHSjNQaUNxeVAzaDlaS09XVjNoSVBfb1gzdXY1NkQydy1TQUU2c1FsaFhJWDA2SDRfNDFJOTNKc1gzZVlXYUczMWY5WnA2TGg4M3RnMGNwU0ZZdXFVQU84eHozLTYxeGxyOEQ4VVVValVISDVFN2pnSUZUT3Y3QldkcmFlU3pTRHF0WWxJMVIwVWF2b1dvLXZhaFExWmVHR2FYNTJMTkZKNGI2S0h4?oc=5
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[Other] Alberta approves 920-MW natural-gas power plant for AI data centre - St. Albert Gazette</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-09-other-alberta-approves-920-mw-natural-gas</link>
-      <guid isPermaLink="false">evt-2026-11-09-other-alberta-approves-920-mw-natural-gas</guid>
-      <pubDate>Mon, 09 Nov 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>Alberta has approved a 920-megawatt natural-gas power plant dedicated to supplying an artificial intelligence data centre, according to secondary news reporting. The development highlights infrastructure planning for massive computational load requirements within the jurisdiction.
-
-Key Takeaways:
-- Alberta approved a 920-MW natural-gas power plant.
-- The power facility is designated to support an AI data centre.
-
-Why It Matters: The provincial approval of a 920-MW natural-gas generation facility for an AI data centre advanced regional energy infrastructure planning, while the long-term operational and interconnection terms remain unresolved.
-
-Status: Automated summary
-Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiugFBVV95cUxNd0lEc1FKeDRFczc5cHJPXzcwMnNHcC1Za0djS1pVTnJxYTJNNFVJRS14MER5MG0xX2pEb1ZtQ05Hb29vYXdvVGhkcFpncUtISWJsbG1wdmg2aTZodm9yanN3TEdXTkxTd1R1M002NUwyOXV1TXh5NTVUVURCTlNjbkxTczRUeWxSVzdacjBVejFhT1RHREF1SkZQc1hucFdZN0NWR3RxY2FkRzZYc3JYNmlROTkyTzlLeEE?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

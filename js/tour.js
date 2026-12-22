@@ -7,7 +7,7 @@
  * ONBOARDING_CONFIG.goalPresetsPosition between "start" and "end".
  */
 
-import { ROLE_PLAYBOOKS } from "./roles.js?v=20261222a";
+import { ROLE_PLAYBOOKS } from "./roles.js?v=20261222b";
 
 export const ONBOARDING_CONFIG = {
   goalPresetsPosition: "end", // "start" | "end"
@@ -87,7 +87,7 @@ const SPOTLIGHT_STOPS = [
     selector: "#updates-btn",
     scrollTop: true,
     title: "Research reports, Open Data & automatic updates",
-    body: "Read Reports 01–06 (each opens in Executive Brief with a Full Institutional Dossier toggle) and grab raw JSON/CSV/Python feeds in Open Data. Open Get updates anytime for Substack, RSS feeds, the .ics deadlines calendar, and filtered JSON or CSV exports.",
+    body: "Read Reports 01–07 (each opens in Executive Brief with a Full Institutional Dossier toggle) and grab raw JSON/CSV/Python feeds in Open Data. Open Get updates anytime for Substack, RSS feeds, the .ics deadlines calendar, and filtered JSON or CSV exports.",
   },
 ];
 

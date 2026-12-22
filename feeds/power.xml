@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canadian, EU, and Australian proceedings on co-location, large-load interconnection, grid congestion, efficiency mandates, and data-center tariffs.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 22 Dec 2026 03:02:18 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 18:47:16 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/power.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[Other] PJM Delays Vote on Large Load Registry Manual Language</title>
@@ -166,7 +166,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
       <guid isPermaLink="false">evt-2026-12-20-other-texas-puc-sets-85-minimum-grid-bill</guid>
       <pubDate>Sun, 20 Dec 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>News coverage reports that the Texas PUC has set an 85% minimum grid bill for large data centers over a 15-year period. The notice highlights regulatory developments regarding long-term minimum billing requirements for large loads within the ERCOT jurisdiction.
+      <description>News coverage reports that the Texas PUC enacted rules in Project No. 58000 setting an 85% minimum transmission billing demand floor for large data centers (&gt;=75 MW) over 15 years alongside a shift from 4CP to 12CP cost allocation (separate from Project No. 58481 SLLIA financial security).
 
 Key Takeaways:
 - The Texas PUC set an 85% minimum grid bill requirement for large data centers.
@@ -263,7 +263,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
       <guid isPermaLink="false">evt-2026-12-17-other-lpsc-approves-entergy-s-16-billion-d</guid>
       <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>The Louisiana Public Service Commission approved Entergy's 16-billion dollar plan to supply power to a Meta data center located in Richland Parish. The decision advances large-load power supply arrangements within the state.
+      <description>On Dec 16, 2026, the Louisiana Public Service Commission voted 4-1 in Docket No. U-37882 (Project Evest) to approve Entergy Louisiana's ~$16B generation and transmission plan to supply Meta's Richland Parish data-center expansion (separate from the Aug 2025 Docket U-37425 approval).
 
 Key Takeaways:
 - The LPSC approved Entergy's 16-billion dollar power supply plan for a Meta data center.
@@ -532,7 +532,7 @@ Key Takeaways:
 - Non-tethered DTS contracts frozen &amp; BYOG1 bridging limit set to 0 MW: tethered campuses cannot draw interim grid power before their paired generation comes online.
 - BYOG1 opens Wednesday, Jan 6, 2027 for 6 weeks with a 1,250 MW aggregate cap for tethering to Underutilized/Mothballed Generating Units (UGUs/MGUs).
 
-Why It Matters: Closes Alberta's 74.9 MW loophole effective immediately, halts non-tethered large-load DTS execution, and removes pre-generation grid bridging (0 MW) ahead of the Jan 6, 2027 BYOG1 window — leaving tethered generation or the 1,250 MW UGU/MGU pool as the sole near-term path to power.
+Why It Matters: 20 MW threshold &amp; non-tethered freeze took effect Dec 11 (closing Alberta's 74.9 MW loophole) with 0 MW grid bridging when BYOG1 intake opens Jan 6, 2027 — leaving tethered generation or the 1,250 MW UGU/MGU pool as the sole near-term path to power.
 
 Status: Verified
 Source (AESO Dec 11 Phase 2A (BYOG) Update): https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/large-load-integration-phase-2a-byog-update-and-connection-process-changes/
@@ -600,7 +600,7 @@ Source (Bundesnetzagentur Press Release (EN)): https://www.bundesnetzagentur.de/
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
-      <title>[PJM] PJM 2029/30 Base Residual Auction Window Opens</title>
+      <title>[PJM] PJM 2029/30 Base Residual Auction (Window Closed Dec 15; Results Dec 22)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-09-pjm-2029-30-bra-opens</link>
       <guid isPermaLink="false">evt-2026-12-09-pjm-2029-30-bra-opens</guid>
       <pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
@@ -612,7 +612,7 @@ Key Takeaways:
 - The PJM Board declined to postpone, stating that only FERC can delay the auction and that delay would disrupt the market; it said data-center cost allocation is for retail regulators.
 - Follows the Jul 14, 2026 2028/29 BRA that cleared at the $325/MW-day cap and finished 6,831 MW short of the reliability requirement.
 
-Why It Matters: Proceeds with the 2029/30 capacity auction schedule across PJM while leaving retail cost-allocation questions to state regulators.
+Why It Matters: Bidding window ran Dec 9–15, 2026 (now closed); 2029/30 BRA clearing results are scheduled after 4:00 p.m. ET on Dec 22, 2026, testing whether capacity clears at the FERC price cap again.
 
 Status: Verified
 Source (PJM Inside Lines): https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/
@@ -1805,7 +1805,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
       <guid isPermaLink="false">evt-2026-03-09-other-wisconsin-psc-orders-details-on-alli</guid>
       <pubDate>Mon, 09 Mar 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>The Wisconsin Public Service Commission has ordered details on the Alliant-Meta data center deal, according to secondary news coverage from Finance &amp; Commerce.
+      <description>The Wisconsin Public Service Commission ordered details on the Alliant Energy (WPL)–Meta Beaver Dam data-center contract in Docket No. 6680-TE-115 (separate from We Energies VLC Docket 6630-TE-113), according to secondary news coverage from Finance &amp; Commerce.
 
 Key Takeaways:
 - Wisconsin PSC orders details on the Alliant-Meta data center deal.

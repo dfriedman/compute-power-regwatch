@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canada, EU &amp; Australia regulatory tracker covering compute derivatives (CFTC, FCA, ESMA, ASIC) and data-center power markets (FERC, NERC, ERCOT, PJM, US PUCs, Ofgem, NESO, DSIT, AESO, IESO, Hydro-Québec, BC Hydro, EC DG Energy, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy).</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 22 Dec 2026 03:02:18 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 18:47:16 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/all.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[Other] PJM Delays Vote on Large Load Registry Manual Language</title>
@@ -166,7 +166,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
       <guid isPermaLink="false">evt-2026-12-20-other-texas-puc-sets-85-minimum-grid-bill</guid>
       <pubDate>Sun, 20 Dec 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>News coverage reports that the Texas PUC has set an 85% minimum grid bill for large data centers over a 15-year period. The notice highlights regulatory developments regarding long-term minimum billing requirements for large loads within the ERCOT jurisdiction.
+      <description>News coverage reports that the Texas PUC enacted rules in Project No. 58000 setting an 85% minimum transmission billing demand floor for large data centers (&gt;=75 MW) over 15 years alongside a shift from 4CP to 12CP cost allocation (separate from Project No. 58481 SLLIA financial security).
 
 Key Takeaways:
 - The Texas PUC set an 85% minimum grid bill requirement for large data centers.
@@ -263,7 +263,7 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
       <guid isPermaLink="false">evt-2026-12-17-other-lpsc-approves-entergy-s-16-billion-d</guid>
       <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
       <category>power</category>
-      <description>The Louisiana Public Service Commission approved Entergy's 16-billion dollar plan to supply power to a Meta data center located in Richland Parish. The decision advances large-load power supply arrangements within the state.
+      <description>On Dec 16, 2026, the Louisiana Public Service Commission voted 4-1 in Docket No. U-37882 (Project Evest) to approve Entergy Louisiana's ~$16B generation and transmission plan to supply Meta's Richland Parish data-center expansion (separate from the Aug 2025 Docket U-37425 approval).
 
 Key Takeaways:
 - The LPSC approved Entergy's 16-billion dollar power supply plan for a Meta data center.
@@ -465,14 +465,14 @@ More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.co
       <guid isPermaLink="false">evt-2026-12-14-sec-coreweave-inc-crwv-sec-form-8-k-item</guid>
       <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
       <category>compute</category>
-      <description>On December 14, 2026, CoreWeave filed an SEC Form 8-K reporting that its indirect subsidiary CoreWeave Financing DDTL IV-V, LLC entered into a credit agreement on December 11, 2026. The agreement with Morgan Stanley Senior Funding, U.S. Bank, and other lenders provides a $4.347 billion delayed draw term loan facility designated as the DDTL 4.5 Facility. The facility is intended primarily to finance capital expenditures required for a customer contract, including acquiring GPU servers and related infrastructure, with a commitment termination date of September 30, 2027 and a maturity date of December 11, 2032.
+      <description>On December 14, 2026, CoreWeave filed an SEC Form 8-K reporting that its indirect subsidiary CoreWeave Financing DDTL IV-V, LLC entered into a $4.347 billion delayed draw term loan facility (DDTL 4.5 Facility) on December 11, 2026 with Morgan Stanley Senior Funding, U.S. Bank, and other lenders. Borrowings bear interest at daily compounded SOFR (0.00% floor) plus 3.00% per annum, mature December 11, 2032 (commitment termination September 30, 2027), carry a 1.15x 3-month trailing DSCR covenant, and have a bad-acts-only parent guarantee; proceeds finance GPU servers and infrastructure for a customer contract.
 
 Key Takeaways:
-- CoreWeave's subsidiary entered into a credit agreement on December 11, 2026 for a $4.347 billion delayed draw term loan facility (DDTL 4.5 Facility).
-- The facility is established to finance capital expenditures for a customer contract, specifically for acquiring GPU servers and related infrastructure.
-- The facility provides term loans with a commitment termination date of September 30, 2027 and a final maturity date of December 11, 2032.
+- CoreWeave's subsidiary entered into a $4.347 billion GPU-backed delayed draw term loan facility (DDTL 4.5) on Dec 11, 2026 at daily compounded SOFR + 3.00% (0.00% floor).
+- Commitment termination date is Sep 30, 2027 and final maturity date is Dec 11, 2032; borrower must maintain a &gt;=1.15x 3-month trailing DSCR.
+- Secured by borrower SPV assets and equity pledge, with CoreWeave parent recourse limited to specified 'bad acts'.
 
-Why It Matters: The filing establishes a $4.347 billion GPU-backed financing facility for CoreWeave to execute customer contracts, while specific interest rates and fee structures remain unelaborated in the excerpt.
+Why It Matters: Establishes a $4.347B GPU-backed SPV facility priced at daily compounded SOFR + 3.00% through Dec 2032 with a 1.15x DSCR covenant and limited bad-acts parent guarantee, while the underlying customer's identity remains undisclosed in the 8-K.
 
 Status: Automated summary
 Source (SEC EDGAR (8-K)): https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv-20261211.htm
@@ -592,7 +592,7 @@ Key Takeaways:
 - Non-tethered DTS contracts frozen &amp; BYOG1 bridging limit set to 0 MW: tethered campuses cannot draw interim grid power before their paired generation comes online.
 - BYOG1 opens Wednesday, Jan 6, 2027 for 6 weeks with a 1,250 MW aggregate cap for tethering to Underutilized/Mothballed Generating Units (UGUs/MGUs).
 
-Why It Matters: Closes Alberta's 74.9 MW loophole effective immediately, halts non-tethered large-load DTS execution, and removes pre-generation grid bridging (0 MW) ahead of the Jan 6, 2027 BYOG1 window — leaving tethered generation or the 1,250 MW UGU/MGU pool as the sole near-term path to power.
+Why It Matters: 20 MW threshold &amp; non-tethered freeze took effect Dec 11 (closing Alberta's 74.9 MW loophole) with 0 MW grid bridging when BYOG1 intake opens Jan 6, 2027 — leaving tethered generation or the 1,250 MW UGU/MGU pool as the sole near-term path to power.
 
 Status: Verified
 Source (AESO Dec 11 Phase 2A (BYOG) Update): https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/large-load-integration-phase-2a-byog-update-and-connection-process-changes/
@@ -660,7 +660,7 @@ Source (Bundesnetzagentur Press Release (EN)): https://www.bundesnetzagentur.de/
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
-      <title>[PJM] PJM 2029/30 Base Residual Auction Window Opens</title>
+      <title>[PJM] PJM 2029/30 Base Residual Auction (Window Closed Dec 15; Results Dec 22)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-09-pjm-2029-30-bra-opens</link>
       <guid isPermaLink="false">evt-2026-12-09-pjm-2029-30-bra-opens</guid>
       <pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
@@ -672,7 +672,7 @@ Key Takeaways:
 - The PJM Board declined to postpone, stating that only FERC can delay the auction and that delay would disrupt the market; it said data-center cost allocation is for retail regulators.
 - Follows the Jul 14, 2026 2028/29 BRA that cleared at the $325/MW-day cap and finished 6,831 MW short of the reliability requirement.
 
-Why It Matters: Proceeds with the 2029/30 capacity auction schedule across PJM while leaving retail cost-allocation questions to state regulators.
+Why It Matters: Bidding window ran Dec 9–15, 2026 (now closed); 2029/30 BRA clearing results are scheduled after 4:00 p.m. ET on Dec 22, 2026, testing whether capacity clears at the FERC price cap again.
 
 Status: Verified
 Source (PJM Inside Lines): https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/

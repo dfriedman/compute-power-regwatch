@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RegWatch Docket — LPSC Docket No. U-37882</title>
+    <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/la-lpsc-u37882-entergy-meta-evest</link>
+    <description>Louisiana PSC Entergy Louisiana $16B Expansion for Meta Richland Parish (Project Evest)</description>
+    <language>en-us</language>
+    <lastBuildDate>Tue, 22 Dec 2026 18:47:16 +0000</lastBuildDate>
+    <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/la-lpsc-u37882-entergy-meta-evest.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] LPSC approves Entergy’s 16-billion dollar plan to supply power to Meta data center in Richland Parish - louisianaradionetwork.com</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-17-other-lpsc-approves-entergy-s-16-billion-d</link>
+      <guid isPermaLink="false">evt-2026-12-17-other-lpsc-approves-entergy-s-16-billion-d</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>On Dec 16, 2026, the Louisiana Public Service Commission voted 4-1 in Docket No. U-37882 (Project Evest) to approve Entergy Louisiana's ~$16B generation and transmission plan to supply Meta's Richland Parish data-center expansion (separate from the Aug 2025 Docket U-37425 approval).
+
+Key Takeaways:
+- The LPSC approved Entergy's 16-billion dollar power supply plan for a Meta data center.
+- The project is situated in Richland Parish, Louisiana.
+
+Why It Matters: The regulatory approval parameters for large-load energy supply in Louisiana shifted with the greenlighting of Entergy's plan, while final infrastructure construction schedules and rate recovery terms remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiYEFVX3lxTE16Ui1XbFFPRDBMemFoNnRMeTlNb1VsZkNxQVRGS1pYVFhnQXJ1akFjRXRPX2F1OHhPckRkZE9XOHR5YU5mRUpIRUZMZmdmRmNfVFhIMEd6UVdSYmJmVlRKVw?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMiqwFBVV95cUxNTklULWVTV2R1WUdfeHduZG9qLTlCNFNSSUFqakdRT1M2aS15bUFMNk1uZlZ2M3NCSEhSUnk3SVdDbF9VWmVMM051TVNBU0VrRlp4SzkyeDFpSG1aLWJsaGl5c3lfTDhvb2ZzREdDczV4eUdOSnRLc3Etam1NWFM1UW8xM3BqYzl1VzQwd0NsWDJueGtzS3lxQ1VsR2QtSF9CZDJTbnZCSi1ReDg?oc=5; RTO Insider (secondary): https://www.rtoinsider.com/153629-louisiana-regulators-approve-new-gas-plants-tied-to-data-center-project/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+  </channel>
+</rss>

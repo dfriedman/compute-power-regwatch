@@ -17,10 +17,10 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261222a";
+} from "./render.js?v=20261222b";
 import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261218a";
-import { renderBriefingBand } from "./briefing.js?v=20261216b";
-import { initOnboarding } from "./tour.js?v=20261222a";
+import { renderBriefingBand } from "./briefing.js?v=20261222b";
+import { initOnboarding } from "./tour.js?v=20261222b";
 import { initGlossary } from "./glossary.js?v=20261222a";
 
 const REGION_NAMES = {

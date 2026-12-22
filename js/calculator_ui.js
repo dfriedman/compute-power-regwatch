@@ -15,7 +15,7 @@ import {
   computeNeocloudHedgeSimulation,
   computeRevolverCarryComparison,
   normalizeInputs,
-} from "./calculator.js?v=20261220a";
+} from "./calculator.js?v=20261222b";
 import {
   renderHorizontalBarChart,
   renderLineChart,
