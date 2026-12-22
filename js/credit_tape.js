@@ -40,7 +40,13 @@ function extractBackstopTag(deal) {
   if (rating.includes("aa-")) return { label: "AA- Tenant Lease", cls: "status-adopted" };
   if (tenant.includes("coreweave")) return { label: "CoreWeave Lease", cls: "status-pending" };
   if (deal.collateralType === "Lease-Backed (Other / Undisclosed)") return { label: "Tenant Undisclosed", cls: "status-exploratory" };
-  if (deal.issuerCategory === "Hyperscaler" || deal.issuerCategory === "DC REIT") {
+  if (deal.issuerCategory === "Hyperscaler") {
+    return { label: "Corporate IG", cls: "status-compliance" };
+  }
+  if (deal.issuerCategory === "DC REIT") {
+    if (String(deal.ticker || "").toUpperCase() === "IRM") {
+      return { label: "HY REIT", cls: "status-pending" };
+    }
     return { label: "Corporate IG", cls: "status-compliance" };
   }
   if (deal.collateralType === "GPU Hardware") return { label: "GPU-Backed SPV", cls: "status-pending" };
