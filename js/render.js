@@ -14,7 +14,7 @@ import {
 } from "./filters.js?v=20261214c";
 import { triggerCsvDownload } from "./csv.js?v=20261214c";
 import { downloadDeadlineIcs } from "./ics.js?v=20261214b";
-import { appendWithGlossary } from "./glossary.js?v=20261214l";
+import { appendWithGlossary } from "./glossary.js?v=20261222a";
 import { renderActivityPulsePanel } from "./briefing.js?v=20261215a";
 import { renderRolePlaybooksSection } from "./roles.js?v=20261214d";
 import { renderStressTesterView } from "./calculator_ui.js?v=20261220a";

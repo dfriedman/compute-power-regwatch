@@ -1798,6 +1798,11 @@ table.matrix-table {
   color: var(--power);
 }
 
+.glossary-pill-credit {
+  background: var(--corrected-bg);
+  color: var(--corrected);
+}
+
 .glossary-exp {
   font-size: 0.84rem;
   font-weight: 700;

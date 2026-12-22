@@ -19,7 +19,7 @@ export const GLOSSARY_ENTRIES = [
   },
   {
     term: "40.3",
-    aliases: ["Reg 40.3", "Regulation 40.3"],
+    aliases: ["Reg 40.3", "Reg. 40.3", "Regulation 40.3"],
     category: "compute",
     expansion: "CFTC Regulation 40.3",
     definition: "Voluntary CFTC prior-approval review for new derivatives contracts (45-day clock, extendable for novel or complex issues).",
@@ -227,6 +227,7 @@ export const GLOSSARY_ENTRIES = [
   },
   {
     term: "SCC",
+    aliases: ["VA SCC"],
     category: "power",
     expansion: "Virginia State Corporation Commission",
     definition: "Virginia utility regulator overseeing Dominion Energy data-center rate classes (such as GS-5).",
@@ -329,13 +330,14 @@ export const GLOSSARY_ENTRIES = [
   },
   {
     term: "BYOG",
+    aliases: ["BYOG1"],
     category: "power",
     expansion: "Bring Your Own Generation (Alberta AESO)",
     definition: "AESO Phase 2A framework requiring >=20 MW Alberta data centres to tether to underutilized, mothballed, or new generation with 0 MW grid bridging in BYOG1.",
   },
   {
     term: "UGU",
-    aliases: ["UGU/MGU"],
+    aliases: ["UGU/MGU", "UGUs/MGUs"],
     category: "power",
     expansion: "Underutilized / Mothballed Generating Unit",
     definition: "Existing Alberta generation units eligible for BYOG1 data-centre tethering under AESO's 1,250 MW system-wide cap.",
@@ -476,9 +478,710 @@ export const GLOSSARY_ENTRIES = [
     expansion: "Australian Securities and Investments Commission",
     definition: "Australia's financial markets regulator overseeing securities/futures Market Integrity Rules (including 2028 AI/automated trading controls) and the Digital Assets Framework (CP 392).",
   },
+
+  // Additional Compute, Derivatives & Exchange Terms
+  {
+    term: "NYMEX",
+    aliases: ["CME"],
+    category: "compute",
+    expansion: "New York Mercantile Exchange (CME Group)",
+    definition: "CFTC-regulated DCM that filed Submission 26-370 under Reg. 40.3 to list Silicon Data H100 (GPU1) and B200 (GPU2) monthly linear GPU rental index futures (730 GPU-hours per contract).",
+  },
+  {
+    term: "ICE",
+    category: "compute",
+    expansion: "ICE Futures U.S.",
+    definition: "CFTC-regulated DCM proposing Ornn OCPI H100 (HPR) and B200 (BKL) linear monthly compute futures sized to the exact hours in each calendar month.",
+  },
+  {
+    term: "QCX",
+    category: "compute",
+    expansion: "QCX LLC (Polymarket US)",
+    definition: "CFTC-regulated DCM that self-certified $1.00 fully collateralized binary event contracts (CIVC) settling on Ornn GPU (OCPI) and token (OTPI) price indexes.",
+  },
+  {
+    term: "CIVC",
+    category: "compute",
+    expansion: "Compute Index Value Contracts (QCX / Polymarket US)",
+    definition: "$1.00 binary event contracts self-certified by QCX/Polymarket US that pay out based on daily Ornn compute and token index thresholds rather than linear monthly GPU-hour strips.",
+  },
+  {
+    term: "OTPI",
+    category: "compute",
+    expansion: "Ornn Token Price Index",
+    definition: "AI inference token-pricing benchmark published by Ornn and referenced alongside OCPI in QCX/Polymarket US binary event contracts.",
+  },
+  {
+    term: "GPU1",
+    aliases: ["GPU2"],
+    category: "compute",
+    expansion: "NYMEX Silicon Data H100 / B200 Futures Tickers",
+    definition: "Proposed NYMEX monthly linear GPU rental index futures contracts (GPU1 for H100, GPU2 for B200), each sized to a fixed 730 GPU-hours.",
+  },
+  {
+    term: "HPR",
+    aliases: ["BKL"],
+    category: "compute",
+    expansion: "ICE Ornn OCPI H100 / B200 Futures Tickers",
+    definition: "Proposed ICE Futures U.S. monthly linear GPU index futures (HPR for Hopper H100, BKL for Blackwell B200), sized to exact calendar-month hours.",
+  },
+  {
+    term: "OTC",
+    category: "compute",
+    expansion: "Over-the-Counter Derivatives",
+    definition: "Privately negotiated bilateral swaps or forward contracts traded off-exchange (outside a CFTC-regulated DCM), carrying bilateral counterparty risk rather than clearinghouse margining.",
+  },
+  {
+    term: "MiFID II",
+    aliases: ["MiFIR"],
+    category: "compute",
+    expansion: "EU Markets in Financial Instruments Directive II / Regulation",
+    definition: "Core European Union financial-markets framework administered by ESMA governing regulated trading venues, commodity derivatives position limits (RTS 21a), and weekly position reporting.",
+  },
+  {
+    term: "Self-Certification",
+    aliases: ["Reg 40.2", "Reg. 40.2"],
+    category: "compute",
+    modalOnly: true,
+    expansion: "CFTC Regulation 40.2 Exchange Product Listing",
+    definition: "Expedited 1-business-day CFTC filing path allowing a DCM to list a new contract on its own certification of Commodity Exchange Act compliance, contrasted with voluntary 45-day Reg. 40.3 approval.",
+  },
+  {
+    term: "Core Principle 3",
+    category: "compute",
+    modalOnly: true,
+    expansion: "CEA DCM Core Principle 3 (Anti-Manipulation)",
+    definition: "Statutory Commodity Exchange Act requirement mandating that exchanges list only contracts whose underlying index or delivery mechanism is not readily susceptible to manipulation.",
+  },
+  {
+    term: "Compute Spark Spread",
+    aliases: ["Spark Spread"],
+    category: "compute",
+    modalOnly: true,
+    expansion: "Compute Revenue Minus Power Input Cost",
+    definition: "Analogy borrowed from power markets comparing GPU rental revenue against electricity cost; variable power is ~4% of GPU rent while fixed utility tariffs act as access gates, breaking simple two-leg spread hedges.",
+  },
+  {
+    term: "Variation Margin",
+    aliases: ["VM"],
+    category: "compute",
+    modalOnly: true,
+    expansion: "Daily Mark-to-Market Futures Cash Settlement",
+    definition: "Cash collateral posted daily to a clearinghouse when open futures move against a hedger; for a merchant operator short GPU futures, a spot rally triggers immediate liquidity calls before receivables arrive.",
+  },
+  {
+    term: "Wrong-Way Risk",
+    category: "compute",
+    modalOnly: true,
+    expansion: "Adverse Correlation Between Hedge Liability & Operational Stress",
+    definition: "Structural risk that a derivative loss or margin call spikes at the exact moment physical cash flow or creditworthiness deteriorates (e.g., mandatory curtailment cutting GPU output during a spot rally).",
+  },
+  {
+    term: "Basis Risk",
+    aliases: ["Price basis"],
+    category: "compute",
+    modalOnly: true,
+    expansion: "Index-to-Physical Price Divergence",
+    definition: "Risk that a hedged operator's realized GPU rental rate (by cluster spec, region, or SLA tier) diverges from the benchmark futures index (Silicon Data or Ornn OCPI), leaving residual P&L mismatch.",
+  },
+  {
+    term: "Quantity Mismatch",
+    aliases: ["Availability mismatch", "excess-short"],
+    category: "compute",
+    modalOnly: true,
+    expansion: "Over-Hedged Volume Risk Under Curtailment",
+    definition: "Shortfall that arises when grid curtailment or hardware outage cuts deliverable GPU-hours below a fixed short futures position, turning the excess short leg into an unhedged loss if spot prices rally.",
+  },
+
+  // Additional Power, Utility Tariff & Interconnection Terms
+  {
+    term: "MW",
+    aliases: ["GW"],
+    category: "power",
+    modalOnly: true,
+    expansion: "Megawatt (and Gigawatt = 1,000 MW)",
+    definition: "Unit of real electrical power measuring data-center load and grid capacity; tariff thresholds (e.g., 25 MW, 75 MW, 100 MW) determine which campuses face large-load collateral and minimum-bill rules.",
+  },
+  {
+    term: "MVA",
+    category: "power",
+    expansion: "Megavolt-Ampere (Apparent Power)",
+    definition: "Unit of total electrical capacity (real power MW divided by Power Factor); utilities such as Dominion Energy size substation equipment and upfront collateral ($1.5M/MVA) on MVA rather than MW.",
+  },
+  {
+    term: "Critical IT MW",
+    aliases: ["IT MW"],
+    category: "power",
+    expansion: "Critical IT Load vs. Metered Utility MW",
+    definition: "Electrical power delivered strictly to servers and compute hardware (Critical IT MW), distinct from total Utility/Facility MW, which multiplies Critical IT MW by PUE to include cooling and distribution losses.",
+  },
+  {
+    term: "Power Factor",
+    category: "power",
+    modalOnly: true,
+    expansion: "Ratio of Real Power (MW) to Apparent Power (MVA)",
+    definition: "Electrical efficiency metric (typically 0.90–0.98 for data centers) converting contracted MW into billed MVA (MVA = MW / Power Factor), directly increasing MVA-denominated utility collateral bills.",
+  },
+  {
+    term: "Load Factor",
+    category: "power",
+    modalOnly: true,
+    expansion: "Average Load Divided by Peak Demand",
+    definition: "Ratio of a campus's average electricity consumption to peak contracted demand; tariffs like Dominion Schedule GS-5 (>=75% load factor) use high load-factor thresholds to isolate data centers.",
+  },
+  {
+    term: "MAC",
+    category: "power",
+    expansion: "Material Adverse Change (Utility Collateral Trigger)",
+    definition: "Tariff or credit-agreement clause (e.g., Dominion Section XXVII.D) allowing a utility to demand immediate full replacement collateral—under threat of disconnection—if a customer or guarantor loses IG status.",
+  },
+  {
+    term: "ESA",
+    aliases: ["ESAs"],
+    category: "power",
+    expansion: "Electric Service Agreement / Energy Supply Agreement",
+    definition: "Bilateral long-term utility contract (often 10–15 years) locking in contracted MW, ramp schedules, minimum-demand floors, collateral, and exit fees for a large-load data-center campus.",
+  },
+  {
+    term: "SLLIA",
+    aliases: ["SLLIAs"],
+    category: "power",
+    expansion: "Standard Large Load Interconnection Agreement (Texas / ERCOT)",
+    definition: "Standardized Texas utility interconnection contract under PUCT 16 TAC §25.194 governing >=75 MW ERCOT loads, upfront financial security (max($50k/MW, allocated upgrades)), and 24-month forfeiture rules.",
+  },
+  {
+    term: "Batch Zero",
+    category: "power",
+    expansion: "ERCOT Initial Large-Load Cluster Study Batch (PGRR 145)",
+    definition: "ERCOT's inaugural transition batch auditing and grouping existing >=75 MW interconnection requests (344 qualified loads / 180.1 GW headline) to separate viable projects from speculative queue inflation.",
+  },
+  {
+    term: "Schedule GS-5",
+    aliases: ["GS-5"],
+    category: "power",
+    expansion: "Dominion Energy Virginia Large-Load Rate Class (PUR-2025-00058)",
+    definition: "Virginia SCC-approved tariff effective Jan 1, 2027 for >=25 MW, >=75% load-factor customers, imposing 14-year contracts, 85% T&D / 60% generation minimum bills, and Section XXVII collateral.",
+  },
+  {
+    term: "Section XXVII",
+    aliases: ["Sec. XXVII"],
+    category: "power",
+    expansion: "Dominion Energy Virginia High-Load Collateral & Terms",
+    definition: "General terms paired with Schedule GS-5 applying $1.5M/MVA upfront security (70% exemption for BBB-/Baa3 customers or qualifying parental guaranties), MAC downgrade calls, and remaining-minimum exit fees.",
+  },
+  {
+    term: "Schedule DCT",
+    category: "power",
+    expansion: "AEP Ohio Data Center Tariff (Sheet 223-4)",
+    definition: "PUCO-approved Ohio tariff setting tiered post-ramp minimum demand floors up to 85% of contract capacity, 11-month demand ratchets, affiliated load stacking, and 8-year post-ramp terms for >=25 MW loads.",
+  },
+  {
+    term: "Demand Ratchet",
+    category: "power",
+    modalOnly: true,
+    expansion: "Peak-Demand Minimum Billing Floor",
+    definition: "Utility billing rule (e.g., AEP Ohio's 11-month 85% ratchet) locking monthly demand charges to a high share of a site's highest recorded peak over the prior year even if utilization drops.",
+  },
+  {
+    term: "Ramp Schedule",
+    aliases: ["ramp period"],
+    category: "power",
+    modalOnly: true,
+    expansion: "Phased Contract Capacity Build-Up",
+    definition: "Multi-year glide path (typically up to 4 years under GS-5 or Schedule DCT) allowing a new data center to phase in contracted MW before full post-ramp take-or-pay minimum billing floors begin.",
+  },
+  {
+    term: "Take-or-Pay",
+    aliases: ["minimum demand floor", "minimum-bill"],
+    category: "power",
+    modalOnly: true,
+    expansion: "Minimum Monthly Utility Billing Floor",
+    definition: "Contractual obligation requiring a data-center customer to pay for a fixed percentage (typically 60%–100%) of contracted capacity regardless of actual usage, turning power bills into debt-like fixed liabilities.",
+  },
+  {
+    term: "BPA",
+    category: "power",
+    expansion: "Bonneville Power Administration",
+    definition: "Federal Power Marketing Administration operating the Pacific Northwest high-voltage transmission backbone (47.8 GW active load queue) and running the Grid Access Transformation (GAT) / BP-27R & TC-27R proceedings.",
+  },
+  {
+    term: "SPRINT",
+    category: "power",
+    expansion: "Speed to Power Request for Interim Non-Firm Transmission (BPA)",
+    definition: "BPA's proposed open-season mechanism offering rapid interim non-firm transmission (LT-NF-PTP) to Pacific Northwest large loads ahead of long-term network upgrades.",
+  },
+  {
+    term: "PLAID",
+    category: "power",
+    expansion: "Paired Load and Integrated Dispatch (BPA)",
+    definition: "BPA's proposed co-located generation pathway pairing large loads with dedicated power plants or dispatchable resources to relieve transmission congestion.",
+  },
+  {
+    term: "LT-NF-PTP",
+    category: "power",
+    expansion: "Long-Term Non-Firm Point-to-Point Transmission (BPA)",
+    definition: "Proposed BPA interruptible transmission product ($2.043/kW-month) for SPRINT/PLAID large loads carrying NERC Priority 5 curtailment risk and no redirect or deferral rights.",
+  },
+  {
+    term: "NERC Priority 5",
+    aliases: ["Priority 5"],
+    category: "power",
+    expansion: "Interruptible Transmission Curtailment Priority Tier",
+    definition: "NERC transmission-loading-relief priority tier assigned to long-term non-firm transmission (such as BPA's LT-NF-PTP), meaning flows curtail ahead of firm network and point-to-point service during congestion.",
+  },
+  {
+    term: "TOS",
+    category: "power",
+    expansion: "Transmission Open Season (BPA)",
+    definition: "BPA's long-term transmission allocation process establishing a pathway from interim non-firm access (SPRINT) to permanent firm transmission service.",
+  },
+  {
+    term: "SPP",
+    category: "power",
+    expansion: "Southwest Power Pool",
+    definition: "Regional transmission organization operating wholesale power markets and transmission across 14 central U.S. states, administering the HILL and Conditional HILL Service (CHILLS) large-load frameworks.",
+  },
+  {
+    term: "CHILLS",
+    category: "power",
+    expansion: "Conditional HILL Service (SPP)",
+    definition: "Proposed SPP conditional/curtailable large-load interconnection tier evaluated alongside HILL in FERC's EL26-68 show-cause proceeding.",
+  },
+  {
+    term: "MISO",
+    category: "power",
+    expansion: "Midcontinent Independent System Operator",
+    definition: "Multi-state U.S. grid operator covering 15 Midwest/South states (including Louisiana and Wisconsin), overseeing transmission queues and resource adequacy for major AI campuses.",
+  },
+  {
+    term: "CAISO",
+    category: "power",
+    expansion: "California Independent System Operator",
+    definition: "Grid operator managing ~80% of California's high-voltage transmission system and wholesale power markets alongside CPUC retail tariffs such as PG&E Rule 30.",
+  },
+  {
+    term: "FPA",
+    aliases: ["Section 205", "Section 206"],
+    category: "power",
+    expansion: "Federal Power Act",
+    definition: "Core U.S. federal electricity statute under which utilities and RTOs submit voluntary tariff filings (Section 205) and FERC investigates unjust or unreasonable rates via show-cause orders (Section 206).",
+  },
+  {
+    term: "Ride-Through",
+    category: "power",
+    expansion: "Fault & Voltage Ride-Through Standard",
+    definition: "Reliability standard (under NERC CLO rules, ERCOT SB 6, and Australia AEMC Package 2) requiring large data centers to stay connected during brief grid voltage or frequency disturbances instead of tripping offline.",
+  },
+  {
+    term: "BTM",
+    aliases: ["behind-the-meter"],
+    category: "power",
+    expansion: "Behind-the-Meter / Co-Located Load",
+    definition: "Arrangement connecting a data center directly to an adjacent power plant without taking standard retail grid delivery, raising FERC and state disputes over transmission cost allocation and backup service.",
+  },
+  {
+    term: "Curate",
+    category: "power",
+    expansion: "Ofgem Demand Connections Reform Consultation (Great Britain)",
+    definition: "Ofgem's July 2026 consultation proposing forfeitable Data Centre Commitment Fees (DCCF) for >=40 MW sites and binding queue progression milestones (M0.5.Dc, M2.Dc, M6.Dc) for >=10 MW data centres.",
+  },
+  {
+    term: "Gate 2",
+    aliases: ["Gate 1"],
+    category: "power",
+    expansion: "NESO TMO4+ Grid Queue Readiness Gates (Great Britain)",
+    definition: "Two-stage British grid-connection filter replacing first-come-first-served queues: Gate 1 grants an indicative slot, while Gate 2 requires land rights and project readiness to lock a firm connection date.",
+  },
+  {
+    term: "CUSC",
+    aliases: ["M6.Dc"],
+    category: "power",
+    expansion: "Connection and Use of System Code (Great Britain)",
+    definition: "Contractual grid-access code governing GB transmission connections; Section 15 sets security instruments (bank L/Cs, cash, parent bonds) and proposed milestone M6.Dc adds BBB-/Baa3 credit and offtaker gates.",
+  },
+  {
+    term: "DTS",
+    category: "power",
+    expansion: "Demand Transmission Service (Alberta AESO)",
+    definition: "Standard firm transmission delivery tariff in Alberta; AESO capped non-tethered data-centre DTS allocations at 1,200 MW and paused new DTS contracts pending BYOG rollout.",
+  },
+  {
+    term: "LEU",
+    aliases: ["LEUs"],
+    category: "power",
+    expansion: "Large Energy User (Ireland CRU)",
+    definition: "Irish regulatory category under CRU2025236 for >=1 MVA and >=10 MVA grid connections requiring data centres to bring dispatchable generation/BESS participating in the SEM plus 80% additional Irish renewables.",
+  },
+  {
+    term: "BESS",
+    category: "power",
+    expansion: "Battery Energy Storage System",
+    definition: "Utility-scale battery storage paired with data centers or substations to provide backup power, peak shaving, or mandatory dispatchable capacity (e.g., Ireland CRU LEU policy and Germany AgNes reform).",
+  },
+  {
+    term: "TCEQ",
+    category: "power",
+    expansion: "Texas Commission on Environmental Quality",
+    definition: "Texas environmental permitting agency overseeing air and backup-generator permits for data-center campuses and behind-the-meter generation.",
+  },
+  {
+    term: "IURC",
+    category: "power",
+    expansion: "Indiana Utility Regulatory Commission",
+    definition: "Indiana state utility regulator overseeing Indiana Michigan Power (I&M) large-load tariff settlements (Cause No. 46097).",
+  },
+  {
+    term: "GA PSC",
+    category: "power",
+    expansion: "Georgia Public Service Commission",
+    definition: "Georgia utility regulator overseeing Georgia Power large-load contracting, cost-causation rules, and Integrated Resource Plan (IRP) capacity certifications.",
+  },
+  {
+    term: "PA PUC",
+    category: "power",
+    expansion: "Pennsylvania Public Utility Commission",
+    definition: "Pennsylvania utility regulator overseeing large-load model tariff frameworks (M-2025-3054271) in the PJM footprint.",
+  },
+  {
+    term: "OATT",
+    category: "power",
+    expansion: "Open Access Transmission Tariff",
+    definition: "FERC-regulated tariff setting non-discriminatory terms, interconnection procedures, and rates for high-voltage transmission service across U.S. utilities and RTOs.",
+  },
+  {
+    term: "PPA",
+    aliases: ["PPAs"],
+    category: "power",
+    expansion: "Power Purchase Agreement",
+    definition: "Long-term contract to buy electricity from a specific generator or portfolio at a negotiated fixed or indexed price, distinct from regulated utility transmission delivery tariffs.",
+  },
+  {
+    term: "SLA",
+    aliases: ["SLAs"],
+    category: "power",
+    expansion: "Service-Level Agreement",
+    definition: "Contractual uptime and power-availability guarantee between a data-center landlord, neocloud, and customer, typically backed by rent credits or termination rights on repeated outages.",
+  },
+  {
+    term: "TSO",
+    aliases: ["TSOs"],
+    category: "power",
+    expansion: "Transmission System Operator",
+    definition: "Entity owning and operating high-voltage electricity transmission grids (standard European and UK term, e.g., TenneT, 50Hertz, EirGrid).",
+  },
+  {
+    term: "HVDC",
+    category: "power",
+    expansion: "High-Voltage Direct Current",
+    definition: "Long-distance bulk electricity transmission technology used to move wind and renewable power across regions (central to Germany's BNetzA NEP grid expansion).",
+  },
+  {
+    term: "ISP",
+    category: "power",
+    expansion: "Integrated System Plan (Australia AEMO)",
+    definition: "AEMO's biennial 20-year roadmap for transmission, generation, and storage build-out across Australia's National Electricity Market, incorporating hyperscale data-centre load scenarios.",
+  },
+  {
+    term: "NPS",
+    category: "power",
+    expansion: "National Policy Statement for Data Centres (UK DSIT)",
+    definition: "UK planning policy framework enabling large data centres in England to opt into central-government NSIP consenting (Development Consent Orders).",
+  },
+
+  // AI Credit, Project Finance & Private Credit (SEC EDGAR / BDCs)
+  {
+    term: "BDC",
+    aliases: ["BDCs"],
+    category: "credit",
+    expansion: "Business Development Company",
+    definition: "SEC-registered closed-end investment fund (filing quarterly Form 10-Q schedules of investments) that lends directly to middle-market and AI infrastructure borrowers.",
+  },
+  {
+    term: "ASC 820",
+    category: "credit",
+    expansion: "Accounting Standards Codification Topic 820 (Fair Value Measurement)",
+    definition: "U.S. GAAP standard governing how BDCs and funds estimate quarterly loan fair value across a three-tier input hierarchy (Level 1 quoted, Level 2 observable, Level 3 unobservable).",
+  },
+  {
+    term: "Level 2",
+    category: "credit",
+    expansion: "ASC 820 Level 2 Fair Value",
+    definition: "Fair-value classification for debt valued using observable market inputs such as broker quotes or comparable-loan spreads rather than purely internal models.",
+  },
+  {
+    term: "Level 3",
+    aliases: ["L3"],
+    category: "credit",
+    expansion: "ASC 820 Level 3 Fair Value",
+    definition: "Fair-value classification for illiquid private-credit loans valued via unobservable internal assumptions (e.g., discounted cash-flow models), where cross-fund mark dispersion is typically widest.",
+  },
+  {
+    term: "DDTL",
+    aliases: ["DDTLs"],
+    category: "credit",
+    expansion: "Delayed-Draw Term Loan",
+    definition: "Committed term loan drawn in tranches over time as hardware deliveries, data-center build milestones, or customer contracts are met (widely used by CoreWeave and private-credit lenders).",
+  },
+  {
+    term: "SOFR",
+    category: "credit",
+    expansion: "Secured Overnight Financing Rate",
+    definition: "Primary U.S. dollar floating-rate benchmark replacing LIBOR; floating-rate AI infrastructure debt is typically quoted as SOFR plus a credit spread in basis points (e.g., SOFR + 400 bps).",
+  },
+  {
+    term: "EURIBOR",
+    category: "credit",
+    expansion: "Euro Interbank Offered Rate",
+    definition: "European benchmark interest rate used to price euro-denominated data-center term loans and revolving credit facilities.",
+  },
+  {
+    term: "SPV",
+    aliases: ["SPVs"],
+    category: "credit",
+    expansion: "Special-Purpose Vehicle",
+    definition: "Ring-fenced subsidiary created to hold specific GPUs, data-center real estate, or customer contracts and issue asset-backed or project-finance debt isolated from the parent balance sheet.",
+  },
+  {
+    term: "DSCR",
+    category: "credit",
+    expansion: "Debt Service Coverage Ratio",
+    definition: "Ratio of net operating cash flow (or EBITDA) to scheduled principal and interest payments; lenders enforce minimum DSCR covenants (e.g., 1.15x–1.35x) to trap cash or block distributions if coverage falls.",
+  },
+  {
+    term: "DSRA",
+    category: "credit",
+    expansion: "Debt Service Reserve Account",
+    definition: "Restricted cash reserve (typically 3–6 months of principal and interest) funded inside a project SPV to cover debt service during lease ramps, outages, or temporary cash-flow shortfalls.",
+  },
+  {
+    term: "OID",
+    category: "credit",
+    expansion: "Original Issue Discount",
+    definition: "Difference between a bond or loan's stated principal (par) and its lower initial issue price (e.g., 95.6% of par), which lifts effective yield to maturity above the stated coupon.",
+  },
+  {
+    term: "YTM",
+    category: "credit",
+    expansion: "Yield to Maturity",
+    definition: "Total annualized return on a fixed-rate bond held to maturity, incorporating both coupon payments and any original issue discount (OID) or premium.",
+  },
+  {
+    term: "LTC",
+    category: "credit",
+    expansion: "Loan-to-Cost Ratio",
+    definition: "Ratio of project-finance debt principal to total construction or hardware acquisition cost, measuring lender equity cushion during build-out.",
+  },
+  {
+    term: "LTV",
+    category: "credit",
+    expansion: "Loan-to-Value Ratio",
+    definition: "Ratio of debt principal to the appraised or market value of underlying GPU hardware or data-center real estate collateral.",
+  },
+  {
+    term: "L/C",
+    aliases: ["L/Cs", "LOC", "LOCs"],
+    category: "credit",
+    expansion: "Letter of Credit",
+    definition: "Bank guarantee issued under a revolving credit facility to satisfy utility interconnection collateral, construction escrows, or lease security deposits without tying up balance-sheet cash.",
+  },
+  {
+    term: "Revolver",
+    aliases: ["RCF"],
+    category: "credit",
+    modalOnly: true,
+    expansion: "Revolving Credit Facility",
+    definition: "Committed bank credit line allowing a borrower to draw cash or issue Letters of Credit (L/Cs) up to a set limit, typically priced at SOFR plus a spread plus an unused commitment fee.",
+  },
+  {
+    term: "Bridge Loan",
+    aliases: ["364-day bridge"],
+    category: "credit",
+    modalOnly: true,
+    expansion: "Short-Term Bridge Facility",
+    definition: "Temporary financing (often 364-day bank debt with step-up spreads and cash sweeps) used to fund site acquisition or early construction until permanent Rule 144A bonds or project debt close.",
+  },
+  {
+    term: "Rule 144A",
+    aliases: ["144A"],
+    category: "credit",
+    expansion: "SEC Rule 144A Private Placement",
+    definition: "SEC safe harbor allowing issuers to sell unregistered corporate or project-finance bonds quickly to Qualified Institutional Buyers without a full public registration statement.",
+  },
+  {
+    term: "IG",
+    aliases: ["Non-IG"],
+    category: "credit",
+    expansion: "Investment-Grade Credit Rating (BBB-/Baa3 or Higher)",
+    definition: "Credit rating tier (BBB- or above at S&P/Fitch; Baa3 or above at Moody's) that unlocks tighter revolver spreads and major utility collateral exemptions (such as Dominion's 70% discount); borrowers below this cutoff are Non-IG.",
+  },
+  {
+    term: "HY",
+    category: "credit",
+    expansion: "High-Yield (Below Investment Grade)",
+    definition: "Debt or issuers rated below BBB-/Baa3 (BB+/Ba1 or lower), carrying higher credit spreads and tighter collateral or covenant requirements than investment-grade peers.",
+  },
+  {
+    term: "REIT",
+    aliases: ["REITs"],
+    category: "credit",
+    expansion: "Real Estate Investment Trust",
+    definition: "Publicly traded real-estate company (such as Equinix, Digital Realty, or Iron Mountain) that owns income-producing data centers and typically funds portfolios via unsecured corporate debt.",
+  },
+  {
+    term: "HoldCo",
+    aliases: ["HoldCos"],
+    category: "credit",
+    expansion: "Holding Company",
+    definition: "Parent or intermediate entity owning equity in operating or project subsidiaries; HoldCo debt is structurally subordinated to subsidiary-level OpCo or SPV debt.",
+  },
+  {
+    term: "OpCo",
+    aliases: ["OpCos"],
+    category: "credit",
+    expansion: "Operating Company",
+    definition: "Direct asset-owning or revenue-generating subsidiary holding data-center real estate, hardware, or customer leases; OpCo lenders have a senior claim on site cash flows ahead of HoldCo creditors.",
+  },
+  {
+    term: "Structural Subordination",
+    category: "credit",
+    modalOnly: true,
+    expansion: "Subsidiary-Over-Parent Claim Priority",
+    definition: "Ranking disadvantage of parent-level unsecured bondholders behind secured lenders at asset-holding SPVs or OpCos, who must be paid in full from subsidiary collateral before residual value flows upstream.",
+  },
+  {
+    term: "Non-Recourse",
+    category: "credit",
+    modalOnly: true,
+    expansion: "Non-Recourse Project Debt",
+    definition: "Financing secured strictly by a specific SPV's hardware, real estate, or customer contracts, limiting lender recovery to those ring-fenced assets rather than the parent company's balance sheet.",
+  },
+  {
+    term: "Bad-Acts Guaranty",
+    aliases: ["Bad-Acts"],
+    category: "credit",
+    expansion: "Non-Recourse Carve-Out Guaranty",
+    definition: "Limited parent guarantee on non-recourse SPV debt that triggers parent liability only for specified misconduct (e.g., fraud, misappropriation, or voluntary bankruptcy), not ordinary project default.",
+  },
+  {
+    term: "Springing Guaranty",
+    category: "credit",
+    modalOnly: true,
+    expansion: "Trigger-Activated Parent Guarantee",
+    definition: "Conditional parent guarantee or maturity acceleration clause that remains dormant unless a defined credit, construction, or refinancing trigger occurs.",
+  },
+  {
+    term: "Pari Passu",
+    category: "credit",
+    modalOnly: true,
+    expansion: "Equal-Ranking Creditor Priority",
+    definition: "Debt tranches or deficiency claims that share equal priority on borrower assets or cash flows, receiving pro-rata recoveries alongside one another in a restructuring.",
+  },
+  {
+    term: "RPO",
+    aliases: ["RPOs"],
+    category: "credit",
+    expansion: "Remaining Performance Obligations",
+    definition: "GAAP disclosure of contracted future customer revenue not yet recognized (both billed deferred revenue and unbilled backlog), tracked against debt maturities to measure contract roll-off risk.",
+  },
+  {
+    term: "Deferred Revenue",
+    category: "credit",
+    modalOnly: true,
+    expansion: "Prepaid Unearned Customer Cash",
+    definition: "Upfront customer prepayments booked as a liability until compute or colocation services are delivered; spending prepaid cash on CapEx leaves future delivery obligations without matching cash inflow.",
+  },
+  {
+    term: "Unfunded Commitment",
+    category: "credit",
+    modalOnly: true,
+    expansion: "Undrawn Committed Credit Exposure",
+    definition: "Committed portion of a DDTL or revolver not yet drawn by the borrower; in BDC filings, unfunded commitments represent future funding obligations that may be restricted by borrowing-base or covenant limits.",
+  },
+  {
+    term: "Mark Dispersion",
+    category: "credit",
+    modalOnly: true,
+    expansion: "Cross-Fund Valuation Spread",
+    definition: "Difference in basis points between the highest and lowest fair-value-to-par (FV/Par) marks assigned to the exact same debt tranche across different BDCs on the same reporting date.",
+  },
+  {
+    term: "Fee Capitalization",
+    category: "credit",
+    modalOnly: true,
+    expansion: "Capitalized Upfront Loan Fees",
+    definition: "Accounting convention in which upfront commitment fees across a full credit facility are netted into the smaller funded cost basis, making a par loan appear discounted on naive FV/Par screens.",
+  },
+  {
+    term: "Capped Calls",
+    category: "credit",
+    modalOnly: true,
+    expansion: "Convertible Bond Anti-Dilution Hedge",
+    definition: "Call-option spread bought alongside convertible senior notes to raise the effective equity conversion price and cap share dilution on the upside, without aiding principal repayment if shares stay out of the money.",
+  },
+  {
+    term: "ATM",
+    category: "credit",
+    expansion: "At-the-Market Equity Program",
+    definition: "Shelf equity-issuance facility allowing a public issuer to sell newly issued shares incrementally into the open market at prevailing prices to raise liquidity.",
+  },
+  {
+    term: "FV",
+    aliases: ["FV/Par", "FV/Cost"],
+    category: "credit",
+    expansion: "Fair Value (vs. Funded Par & Cost)",
+    definition: "Estimated quarterly exit price of a BDC loan under ASC 820; compared against funded principal (FV/Par) and amortized cost (FV/Cost) to separate credit distress from OID or fee-accounting conventions.",
+  },
+  {
+    term: "JV",
+    aliases: ["JVs"],
+    category: "credit",
+    expansion: "Joint Venture",
+    definition: "Co-owned investment or development vehicle (e.g., BDC lending JVs or REIT hyperscale xScale JVs) whose debt and fair value must be normalized on both gross and pro-rata ownership bases.",
+  },
+  {
+    term: "EBITDA",
+    category: "credit",
+    expansion: "Earnings Before Interest, Taxes, Depreciation & Amortization",
+    definition: "Operating cash-flow proxy used in interest-coverage ratios and leverage covenants; useful-life depreciation extensions lift GAAP operating income without changing EBITDA or cash DSCR.",
+  },
+  {
+    term: "MOIC",
+    category: "credit",
+    expansion: "Multiple on Invested Capital",
+    definition: "Ratio of an equity investment's current fair value to its original cost basis (e.g., 3.19x on Blue Owl's Nscale preferred equity stakes in Q3 2026 BDC filings).",
+  },
+  {
+    term: "Powered Shell",
+    category: "credit",
+    modalOnly: true,
+    expansion: "Core Data-Center Building & Grid Power Without IT Fit-Out",
+    definition: "Base real-estate structure, substation, and utility power allocation leased to a hyperscaler or neocloud tenant that supplies its own servers, racks, and silicon refresh.",
+  },
+  {
+    term: "Neocloud",
+    aliases: ["Neoclouds"],
+    category: "credit",
+    modalOnly: true,
+    expansion: "Specialized AI GPU Cloud Operator",
+    definition: "Dedicated AI compute cloud provider (such as CoreWeave, Nebius, IREN, or Crusoe) financing large-scale GPU clusters via hardware-backed SPV debt, convertibles, and multi-year customer contracts.",
+  },
+  {
+    term: "Market-Cap Gate",
+    category: "credit",
+    modalOnly: true,
+    expansion: "Equity-Value Revolver Draw Condition",
+    definition: "Credit-facility covenant requiring a developer to maintain a minimum public market capitalization (e.g., $2.0B–$3.0B) to draw cash under its secured bank revolver.",
+  },
+  {
+    term: "EDGAR",
+    aliases: ["CIK"],
+    category: "credit",
+    expansion: "SEC Electronic Data Gathering, Analysis, and Retrieval (Central Index Key)",
+    definition: "Official SEC primary-filing database (indexed by issuer CIK) from which RegWatch sources 8-K, 6-K, 10-Q, 10-K, and 424B2 AI infrastructure credit disclosures.",
+  },
 ];
 
-// Build lookup map & single compiled regex (longest tokens first)
+// Build lookup map & single compiled regex (longest tokens first; modalOnly entries skip inline auto-highlighting)
 const ENTRY_BY_KEY = new Map();
 const MATCH_TOKENS = [];
 
@@ -486,7 +1189,9 @@ for (const entry of GLOSSARY_ENTRIES) {
   const keys = [entry.term, ...(entry.aliases || [])];
   for (const k of keys) {
     ENTRY_BY_KEY.set(k.toLowerCase(), entry);
-    MATCH_TOKENS.push(k);
+    if (!entry.modalOnly) {
+      MATCH_TOKENS.push(k);
+    }
   }
 }
 
@@ -661,7 +1366,11 @@ export function initGlossary({ onClosePopovers } = {}) {
   titleEl.id = "glossary-modal-title";
   titleWrap.append(
     titleEl,
-    el("p", "glossary-modal-sub", "Hover or tap any dotted-underlined acronym on a card for an inline definition.")
+    el(
+      "p",
+      "glossary-modal-sub",
+      `${GLOSSARY_ENTRIES.length} terms across Compute, Power & AI Credit. Hover or tap any dotted-underlined acronym on a card for an inline definition.`
+    )
   );
   const closeBtn = el("button", "btn btn-subtle btn-sm", "Close");
   closeBtn.type = "button";
@@ -674,7 +1383,7 @@ export function initGlossary({ onClosePopovers } = {}) {
   const searchInput = el("input", "glossary-search-input");
   searchInput.id = "glossary-search-input";
   searchInput.type = "search";
-  searchInput.placeholder = "Filter terms (e.g., BRA, 40.3, CIAC, DCM)…";
+  searchInput.placeholder = "Filter terms (e.g., BRA, BDC, DDTL, SLLIA, 40.3, CIAC)…";
   searchInput.autocomplete = "off";
   searchWrap.append(searchLabel, searchInput);
 
@@ -693,7 +1402,8 @@ export function initGlossary({ onClosePopovers } = {}) {
       return (
         item.term.toLowerCase().includes(q) ||
         item.expansion.toLowerCase().includes(q) ||
-        item.definition.toLowerCase().includes(q)
+        item.definition.toLowerCase().includes(q) ||
+        (item.aliases || []).some((alias) => alias.toLowerCase().includes(q))
       );
     });
 
@@ -705,6 +1415,7 @@ export function initGlossary({ onClosePopovers } = {}) {
     for (const [cat, heading] of [
       ["compute", "Compute, Export Controls & Derivatives (CFTC / FCA / ESMA / ASIC / BIS)"],
       ["power", "Power & Grid Markets (US, UK, Canada, EU & Australia)"],
+      ["credit", "AI Credit, Project Finance & Private Credit (SEC EDGAR / BDCs)"],
     ]) {
       const group = matches.filter((m) => m.category === cat);
       if (!group.length) continue;
