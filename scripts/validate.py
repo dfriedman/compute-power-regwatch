@@ -591,6 +591,25 @@ def validate_credit_deals(doc: dict[str, Any], docket_ids: set[str]) -> list[str
         if rel_d and rel_d not in docket_ids:
             errors.append(f"credit_deals[{idx}] ({did}): dangling relatedDocketId '{rel_d}'.")
 
+        jur_site_tokens = {
+            "va_dominion": ("virginia", ", va"),
+            "tx_ercot": ("texas", ", tx"),
+            "oh_aep": ("ohio", ", oh"),
+            "or_pge": ("oregon", ", or"),
+            "wi_we_energies": ("wisconsin", ", wi"),
+            "uk_ofgem": ("united kingdom", "england", "scotland", "wales", "britain", ", uk"),
+        }
+        sjur = deal.get("stressJurisdiction")
+        if sjur is not None:
+            if sjur not in jur_site_tokens:
+                errors.append(f"credit_deals[{idx}] ({did}): invalid stressJurisdiction '{sjur}'.")
+            else:
+                site_blob = " ".join(str(s).lower() for s in (deal.get("site_locations") or []))
+                if not any(tok in site_blob for tok in jur_site_tokens[sjur]):
+                    errors.append(
+                        f"credit_deals[{idx}] ({did}): stressJurisdiction '{sjur}' does not match disclosed site_locations {deal.get('site_locations')}."
+                    )
+
         # Quote-locked structured schema checks (v2.1+)
         if deal.get("currency") not in allowed_currencies:
             errors.append(f"credit_deals[{idx}] ({did}): invalid currency '{deal.get('currency')}'.")

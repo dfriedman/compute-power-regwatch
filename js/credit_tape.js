@@ -527,7 +527,10 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       }
       if (d.stressJurisdiction) {
         const stA = el("a", "tariff-stress-link", "Open in Collateral Calculator →");
-        const credParam = d.issuerCategory === "Hyperscaler" || d.issuerCategory === "DC REIT" ? "ig" : "non_ig";
+        const isIgIssuer =
+          d.issuerCategory === "Hyperscaler" ||
+          (d.issuerCategory === "DC REIT" && String(d.ticker || "").toUpperCase() !== "IRM");
+        const credParam = isIgIssuer ? "ig" : "non_ig";
         stA.href = `#exposure?mode=calculator&jur=${encodeURIComponent(d.stressJurisdiction)}&credit=${credParam}`;
         linkRow.appendChild(stA);
       }
