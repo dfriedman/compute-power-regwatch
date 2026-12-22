@@ -251,7 +251,7 @@
       "hub": "Central Ohio (AEP Ohio)",
       "region": "US",
       "grid": "PJM",
-      "collateralFriction": "Medium (credit review; full-cap exit)",
+      "collateralFriction": "Very High (50% full-term min; A-/A3 + >10x exempt)",
       "minBillTerm": "Ramp + 8 yrs (72.5%–85% stacked)",
       "curtailmentGate": "PUCO 26-1227 curtailment COI active",
       "queueRealism": "Moderating (on Ohio Sup. Ct. appeal)",

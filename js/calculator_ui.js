@@ -146,17 +146,17 @@ export function renderStressTesterView(docketsById, opts = {}) {
       id: "oh_stack",
       kicker: "Affiliated Stacking",
       question: "Does splitting 100 MW across 2 Ohio sites dodge DCT?",
-      metric: "+10.0 MW stacked floor penalty · $375.8M min",
+      metric: "$187.9M collateral (50% min) · +10.0 MW stacked floor",
       subTab: "tariff",
-      patch: { jurisdiction: "oh_aep", mw: 100, creditProfile: "non_ig", ohioAffiliatedSites: 2 },
+      patch: { jurisdiction: "oh_aep", mw: 100, creditProfile: "non_ig", ohioAffiliatedSites: 2, ohioExemptA3: false },
     },
     {
       id: "six_grid",
       kicker: "6-Grid Benchmark",
       question: "Where is 100 MW cheapest vs. most punitive across 6 grids?",
-      metric: "$0–$157.9M collateral · $0–$854.1M floors",
+      metric: "$0–$187.9M collateral · $0–$854.1M floors",
       subTab: "tariff",
-      patch: { jurisdiction: "wi_we", mw: 100, creditProfile: "non_ig", ohioAffiliatedSites: 1 },
+      patch: { jurisdiction: "wi_we_energies", mw: 100, creditProfile: "non_ig", ohioAffiliatedSites: 1, ohioExemptA3: false },
     },
   ];
   const HEDGE_EXEC_PRESETS = [
@@ -293,7 +293,8 @@ export function renderStressTesterView(docketsById, opts = {}) {
   });
   syncCreditBtns();
   credToggle.append(credNonIgBtn, credIgBtn);
-  credWrap.appendChild(credToggle);
+  const credOhioHint = el("div", "calc-row-status hidden", "Ohio Schedule DCT requires BOTH A-/A3 AND >10x cash liquidity (BBB-/Baa3 is not exempt).");
+  credWrap.append(credToggle, credOhioHint);
 
   // 4. GPU Cluster Profile toggle
   const gpuWrap = el("div", "calc-field");
@@ -743,7 +744,33 @@ export function renderStressTesterView(docketsById, opts = {}) {
       });
       stToggle.append(b1, b2);
       stBox.appendChild(stToggle);
-      ctxRow.appendChild(stBox);
+
+      const exBox = el("div", "calc-field");
+      exBox.appendChild(el("span", "calc-label", "AEP Ohio Credit Exemption (A-/A3 + >10x Liquidity)"));
+      const exToggle = el("div", "segmented-toggle");
+      exToggle.id = "calc-ohio-exempt";
+      exToggle.setAttribute("role", "group");
+      exToggle.setAttribute("aria-label", "AEP Ohio A-/A3 and 10x liquidity collateral exemption");
+      const exNo = el("button", `segmented-btn${!inputs.ohioExemptA3 ? " active" : ""}`, "Not Exempt (incl. BBB-/Baa3)");
+      exNo.type = "button";
+      exNo.setAttribute("aria-pressed", !inputs.ohioExemptA3 ? "true" : "false");
+      const exYes = el("button", `segmented-btn${inputs.ohioExemptA3 ? " active" : ""}`, "Exempt (A-/A3 & >10x Cash)");
+      exYes.type = "button";
+      exYes.setAttribute("aria-pressed", inputs.ohioExemptA3 ? "true" : "false");
+      exNo.addEventListener("click", () => {
+        inputs = normalizeInputs({ ...inputs, ohioExemptA3: false });
+        emitChange();
+        renderOutputs();
+      });
+      exYes.addEventListener("click", () => {
+        inputs = normalizeInputs({ ...inputs, ohioExemptA3: true });
+        emitChange();
+        renderOutputs();
+      });
+      exToggle.append(exNo, exYes);
+      exBox.appendChild(exToggle);
+
+      ctxRow.append(stBox, exBox);
       ctxRow.classList.remove("hidden");
     } else if (inputs.jurisdiction === "uk_ofgem") {
       const rateBox = el("div", "calc-field");
@@ -795,6 +822,7 @@ export function renderStressTesterView(docketsById, opts = {}) {
 
   const renderOutputs = (refreshCtx = true) => {
     if (refreshCtx) renderContextualControls();
+    credOhioHint.classList.toggle("hidden", inputs.jurisdiction !== "oh_aep");
     const res = computeJurisdictionStressTest(inputs);
     const allRows = computeAllJurisdictionsComparison(inputs);
     lastComparison = allRows;
@@ -833,6 +861,13 @@ export function renderStressTesterView(docketsById, opts = {}) {
         inputs.creditProfile === "ig"
           ? `70% exempt ($450k/MVA) · MAC downgrade call: +${fmtUsdCompact(res.downgradeShockUsd)}`
           : `Non-exempt ($1.5M/MVA) · +${fmtUsdCompact(res.collateralNonIgUsd - res.collateralIgUsd)} vs. IG customer`;
+    } else if (res.meta.id === "oh_aep" && !res.belowThreshold) {
+      if (inputs.ohioExemptA3) {
+        colVal = "$0 (A-/A3 + >10x exempt)";
+        colSub = `Waived via BOTH A-/A3 rating & >10x audited cash · Loss of exemption triggers +${fmtUsdCompact(res.downgradeShockUsd)} (50% min)`;
+      } else {
+        colSub = `50% of 8-yr post-ramp min charges (ramp excl.) · Annual carry (${(res.locBps / 100).toFixed(2)}%): ${fmtUsdCompact(res.annualCarryUsd)}/yr · BBB-/Baa3 not exempt (A-/A3 + >10x req.; no surety bonds)`;
+      }
     } else if (res.collateralUsd === 0 && !res.belowThreshold) {
       colVal = "Tariff floor (no $/MW formula)";
       colSub = "Primary credit exposure sits in contracted minimum billing & exit fees";
@@ -1038,6 +1073,11 @@ export function renderStressTesterView(docketsById, opts = {}) {
         tdCol.textContent = "Below threshold";
       } else if (row.meta.id === "uk_ofgem" && row.collateralNativeGbp !== null) {
         tdCol.textContent = `${fmtGbpCompact(row.collateralNativeGbp)} (${fmtUsdCompact(row.collateralUsd)})`;
+      } else if (row.meta.id === "oh_aep") {
+        tdCol.textContent =
+          row.collateralUsd > 0
+            ? `${fmtUsdCompact(row.collateralUsd)}${inputs.creditProfile === "ig" && !inputs.ohioExemptA3 ? " (A-/A3 req.)" : ""}`
+            : "$0 (A-/A3 + >10x exempt)";
       } else if (row.collateralUsd > 0) {
         tdCol.textContent = fmtUsdCompact(row.collateralUsd);
       } else {

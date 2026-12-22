@@ -70,6 +70,28 @@ test("AEP Ohio Schedule DCT Sheet 223-4 exact piecewise floor & affiliated stack
   });
   assert.equal(stacked.minBillingMw, 82.5);
   assert.equal(stacked.stackingPenaltyMw, 10); // 82.5 - (2 * 36.25) = +10 MW
+  // 50% of 8-yr post-ramp minimum charges: 0.5 * (82.5 * 8760 * 65 * 8) = $187,902,000
+  assert.equal(stacked.collateralUsd, stacked.nominalMinCommitmentUsd * 0.5);
+
+  // BBB-/Baa3 IG profile is NOT exempt in Ohio without A-/A3 + >10x liquidity
+  const bbbIg = computeJurisdictionStressTest({
+    jurisdiction: "oh_aep",
+    mw: 100,
+    creditProfile: "ig",
+    ohioExemptA3: false,
+  });
+  assert.equal(bbbIg.collateralUsd, bbbIg.nominalMinCommitmentUsd * 0.5);
+  assert.equal(bbbIg.downgradeShockUsd, 0);
+
+  // Explicit A-/A3 + >10x liquidity waives collateral to $0, creating 50% downgrade exposure
+  const a3Exempt = computeJurisdictionStressTest({
+    jurisdiction: "oh_aep",
+    mw: 100,
+    creditProfile: "ig",
+    ohioExemptA3: true,
+  });
+  assert.equal(a3Exempt.collateralUsd, 0);
+  assert.equal(a3Exempt.downgradeShockUsd, a3Exempt.nominalMinCommitmentUsd * 0.5);
 });
 
 test("Oregon PGE Schedule 96 >=100 MW 1-cent/kWh surcharge & Wisconsin 100% VLC", () => {

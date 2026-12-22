@@ -879,10 +879,10 @@
       "reviewStatus": "needs_review",
       "verifiedBy": null,
       "verifiedAt": null,
-      "summary": "Approved Jul 9, 2025 for new AEP Ohio data centers (25 MW+; Schedule DCT, Sheet 223-4). Sets an 85% minimum during ramp; post-ramp monthly billing floor is the greater of 85% of prior 11-month peak demand or the tiered contract floor (15 MW + 85% of increment >25 MW up to 75 MW; 57.5 MW + >75 MW capped at 85%). Qualifying affiliated New Loads (>25 MW) in AEP Ohio territory aggregate and stack in energization order (existing load excluded): two affiliated 50 MW new loads produce an 82.5 MW floor at 100 MW vs. 72.5 MW modeled independently. Minimum initial term is ramp + 8 years; absent separate agreement, failure to energize exposes customer to billing on full contracted capacity for the initial term. Appealed by OMA Energy Group (Ohio Sup. Ct. No. 2025-1458).",
+      "summary": "Approved Jul 9, 2025 for new AEP Ohio data centers (25 MW+; Schedule DCT, Sheets 223-1 to 223-8). Requires upfront collateral equal to 50% of total minimum charges over the full contract term (cash, LOC, or qualifying parental guaranty; surety bonds not accepted) unless the customer or co-signing guarantor holds BOTH A-/A3 credit ratings AND audited GAAP cash & equivalents >10x the collateral requirement. Sets an 85% minimum during ramp; post-ramp monthly billing floor is the greater of 85% of prior 11-month peak demand or the tiered contract floor (15 MW + 85% of increment >25 MW up to 75 MW; 57.5 MW + >75 MW capped at 85%). Qualifying affiliated New Loads (>25 MW) aggregate and stack in energization order: two affiliated 50 MW new loads produce an 82.5 MW floor at 100 MW vs. 72.5 MW standalone. Minimum initial term is ramp + 8 years; failure to energize exposes customer to billing on full contracted capacity for the initial term. Appealed by OMA Energy Group (Ohio Sup. Ct. No. 2025-1458).",
       "crossMarketNote": "",
       "primaryUrl": "https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116",
-      "sourceName": "AEP Ohio Tariff Book (Schedule DCT, Sheet 223-4)",
+      "sourceName": "AEP Ohio Tariff Book (Schedule DCT, Sheets 223-1 to 223-8)",
       "companionLinks": [
         {
           "url": "https://www.supremecourt.ohio.gov/Clerk/ecms/#/caseinfo/2025/1458",

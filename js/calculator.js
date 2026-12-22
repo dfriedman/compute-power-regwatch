@@ -139,7 +139,7 @@ export const JURISDICTION_MODELS = [
     id: "oh_aep",
     region: "US",
     shortName: "Ohio (AEP Ohio)",
-    fullName: "Ohio — AEP Ohio Schedule DCT (Sheet 223-4)",
+    fullName: "Ohio — AEP Ohio Schedule DCT (Sheets 223-1 to 223-8)",
     regulator: "PUCO",
     docket: "24-0508-EL-ATA",
     docketId: "oh-puco-24-0508-aep-datacenter-tariff",
@@ -147,7 +147,7 @@ export const JURISDICTION_MODELS = [
     isProposed: false,
     thresholdMw: 25,
     currency: "USD",
-    sourceName: "AEP Ohio Tariff Book (Schedule DCT, Sheet 223-4)",
+    sourceName: "AEP Ohio Tariff Book (Schedule DCT, Sheets 223-1 to 223-8)",
     sourceUrl: "https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116",
   },
   {
@@ -208,6 +208,7 @@ export const DEFAULT_INPUTS = {
   ercotUpgradesM: 40,
   ercotCiacM: 10,
   ohioAffiliatedSites: 1, // 1 | 2
+  ohioExemptA3: false, // true ONLY if customer/guarantor meets BOTH A-/A3 ratings AND >10x liquidity
   ukDccfRatePct: 5.0, // 2.5 .. 7.5% of £9.5M/MW
   gbpUsdRate: 1.27,
   locFeeBpsIg: 75, // 0.75% p.a.
@@ -246,6 +247,7 @@ export function normalizeInputs(raw = {}) {
     ercotUpgradesM: clampNum(raw.ercotUpgradesM, 0, 500, DEFAULT_INPUTS.ercotUpgradesM),
     ercotCiacM: clampNum(raw.ercotCiacM, 0, 250, DEFAULT_INPUTS.ercotCiacM),
     ohioAffiliatedSites: Number(raw.ohioAffiliatedSites) === 2 ? 2 : 1,
+    ohioExemptA3: raw.ohioExemptA3 === true || raw.ohioExemptA3 === "true" || raw.ohioExemptA3 === "1",
     ukDccfRatePct: clampNum(raw.ukDccfRatePct, 2.5, 7.5, DEFAULT_INPUTS.ukDccfRatePct),
     gbpUsdRate: clampNum(raw.gbpUsdRate, 0.8, 2.0, DEFAULT_INPUTS.gbpUsdRate),
     locFeeBpsIg: clampNum(raw.locFeeBpsIg, 0, 1500, DEFAULT_INPUTS.locFeeBpsIg),
@@ -394,10 +396,14 @@ export function computeJurisdictionStressTest(rawInputs = {}) {
     exitExposureLabel = belowThreshold
       ? "Below 25 MW Schedule DCT threshold"
       : "Failure to energize bills on 100% full contracted capacity over 8-yr initial term";
-    collateralUsd = 0;
-    collateralIgUsd = 0;
-    collateralNonIgUsd = 0;
-    downgradeShockUsd = 0;
+    // Schedule DCT (Sheets 223-1 to 223-8): Collateral = 50% of total minimum charges over the full contract term,
+    // waived ONLY if customer or co-signing guarantor holds BOTH A- (S&P) / A3 (Moody's) AND audited cash >10x collateral.
+    // BBB-/Baa3 alone does NOT qualify; surety bonds are explicitly excluded.
+    const fullTermCollateralUsd = belowThreshold ? 0 : nominalMinCommitmentUsd * 0.5;
+    collateralNonIgUsd = fullTermCollateralUsd;
+    collateralIgUsd = inp.ohioExemptA3 ? 0 : fullTermCollateralUsd;
+    collateralUsd = inp.ohioExemptA3 ? 0 : fullTermCollateralUsd;
+    downgradeShockUsd = !belowThreshold && inp.ohioExemptA3 ? fullTermCollateralUsd : 0;
     if (!belowThreshold && inp.ohioAffiliatedSites === 2 && mw >= 50) {
       const perSite = mw / 2;
       const standaloneSum = 2 * computeAepOhioFloorMw(perSite);
@@ -405,8 +411,15 @@ export function computeJurisdictionStressTest(rawInputs = {}) {
       stackingNote = `Sheet 223-4 affiliated stacking: two ${perSite.toFixed(0)} MW affiliated new loads stack in energization order to ${floorMw.toFixed(2)} MW vs. ${standaloneSum.toFixed(2)} MW standalone (+${stackingPenaltyMw.toFixed(2)} MW jump).`;
     }
     creditGateNote =
-      "Schedule DCT is in force while under Ohio Supreme Court appeal (No. 2025-1458). Non-IG borrowers face creditworthiness deposit review and 11-month peak demand ratchets.";
+      "Schedule DCT (in force while under Ohio Supreme Court appeal No. 2025-1458) requires collateral equal to 50% of total full-term minimum charges unless the customer or co-signing guarantor holds BOTH A-/A3 credit ratings AND audited GAAP cash & equivalents >10x the collateral requirement. BBB-/Baa3 alone is NOT exempt, and surety bonds are not accepted (cash, LOC, or qualifying parental guaranty only).";
     formulaLines = [
+      {
+        kind: "mandated",
+        label: "Schedule DCT 50% Collateral Requirement",
+        detail: belowThreshold
+          ? "Below 25 MW Schedule DCT applicability threshold."
+          : `50% of total minimum charges over full contract term (modeled on 8-yr post-ramp term = $${(fullTermCollateralUsd / 1e6).toFixed(1)}M; ramp-period minimums excluded). Waived ONLY with BOTH A-/A3 ratings AND audited cash >10x collateral (${inp.ohioExemptA3 ? "exempt selected -> $0 posted" : "non-exempt; BBB-/Baa3 does not qualify"}). Surety bonds not accepted.`,
+      },
       {
         kind: "mandated",
         label: "Sheet 223-4 Tiered Post-Ramp Floor",
@@ -423,7 +436,7 @@ export function computeJurisdictionStressTest(rawInputs = {}) {
       {
         kind: "assumption",
         label: "Illustrative Dollar Conversion",
-        detail: `Uses $${inp.powerRateMwh}/MWh reference tariff rate across the 8-yr post-ramp minimum term (excludes up to 4-yr ramp period).`,
+        detail: `Uses $${inp.powerRateMwh}/MWh reference tariff rate across the 8-yr post-ramp minimum term (excludes up to 4-yr ramp period; full-term collateral including ramp charges would be higher).`,
       },
     ];
   } else if (meta.id === "or_pge") {

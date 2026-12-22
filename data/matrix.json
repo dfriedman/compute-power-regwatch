@@ -191,24 +191,24 @@
       "analyticalConfidence": "High",
       "initialObligor": "Electricity customer",
       "ultimateRiskBearer": "Hyperscaler, neocloud, or landlord",
-      "capitalReq": "Potentially higher",
+      "capitalReq": "Higher",
       "timeToPower": "—",
       "fixedCosts": "Higher",
       "breakEvenUtilization": "Higher",
       "availableHours": "—",
-      "residualHedgeRisk": "Volume · Counterparty",
+      "residualHedgeRisk": "Volume · Liquidity · Counterparty",
       "lenses": [
         "lender",
         "neocloud",
         "derivatives"
       ],
-      "rationale": "Tiered post-ramp floors (72.5% at 50 MW; 85% at 200 MW), affiliated New Load aggregation stacked in energization order (Sheet 223-4: two affiliated 50 MW new loads hit an 82.5 MW aggregate floor vs. 72.5 MW modeled separately), 11-month ratchet, ramp+8-yr term, and full-capacity billing upon failure to energize raise break-even utilization and debt-service asymmetry.",
+      "rationale": "Schedule DCT (Sheets 223-1 to 223-8) requires upfront collateral equal to 50% of total minimum charges over the full contract term unless the customer or co-signing guarantor holds BOTH A-/A3 ratings AND audited cash & equivalents >10x the collateral requirement (no surety bonds), alongside tiered post-ramp floors (72.5% at 50 MW; 85% at 200 MW), affiliated New Load stacking, 11-month ratchet, ramp+8-yr term, and full-capacity billing upon failure to energize.",
       "lensAnalysis": {
-        "lender": "Quantify fixed power obligations across the ramp+8-yr term AND ask which affiliated new loads in AEP Ohio territory energize first (Sheet 223-4 stacks affiliated new loads in energization order: two 50 MW new loads produce an 82.5 MW floor vs. 72.5 MW standalone—a 10 MW jump before the ratchet). Verify lease charge coverage, term match, interruption clauses, and failure-to-energize liquidity exposure.",
-        "neocloud": "Determine the break-even GPU utilization rate required to cover the MW billing floor (which climbs if affiliated sites stack above 75 MW in AEP Ohio territory) and the 11-month peak ratchet—and how little flexibility remains to decommission aging GPUs before year 12.",
+        "lender": "Underwrite 50% full-term minimum-charge collateral (cash, LOC, or qualifying parental guaranty; surety bonds excluded) for any utility customer lacking BOTH A-/A3 ratings AND >10x audited cash liquidity (BBB-/Baa3 alone does not qualify), plus ramp+8-yr floors and Sheet 223-4 affiliated new-load stacking (two 50 MW new loads hit an 82.5 MW floor vs. 72.5 MW standalone). Verify lease charge coverage, term match, and failure-to-energize liquidity exposure.",
+        "neocloud": "Non-exempt borrowers (including BBB-/Baa3 credits) must post 50% of full-term minimum charges upfront alongside tiered MW billing floors (which climb if affiliated sites stack above 75 MW in AEP Ohio territory) and an 11-month peak ratchet—leaving minimal flexibility to decommission aging GPUs before year 12.",
         "derivatives": "Linear GPU futures hedge rental price, not contracted GPU-hour volume—and a utility MW billing floor is distinct from GPU utilization percentage: if delivered GPU-hours fall below break-even while the rental index stays flat, volume risk remains unhedged."
       },
-      "counterargument": "Under Ohio Supreme Court appeal (No. 2025-1458). A take-or-pay lease can mitigate project exposure, but the utility obligation can remain with the borrower while lease receipts service it—actual transfer depends on charge coverage, term match, interruption clauses, and guarantor enforceability.",
+      "counterargument": "Under Ohio Supreme Court appeal (No. 2025-1458). Customers or guarantors holding BOTH A-/A3 ratings AND audited cash >10x the collateral requirement are exempt from the 50% collateral posting, and take-or-pay leases can help service ongoing minimums depending on charge coverage, term match, and guarantor enforceability.",
       "region": "US"
     },
     {
@@ -1001,7 +1001,7 @@
         }
       ],
       "thresholdMw": "25 MW+",
-      "minimumDemand": "85% during ramp; post-ramp floor = max(85% prior 11-mo peak, 15 MW + 85% >25 MW up to 75 MW, or 57.5 MW + >75 MW capped at 85%); affiliated new loads >25 MW aggregate & stack in energization order (two 50 MW sites = 82.5 MW vs. 72.5 MW standalone); min term = ramp + 8 yrs",
+      "minimumDemand": "85% during ramp; post-ramp floor = max(85% prior 11-mo peak, 15 MW + 85% >25 MW up to 75 MW, or 57.5 MW + >75 MW capped at 85%); affiliated new loads >25 MW stack in energization order; min term = ramp + 8 yrs; collateral = 50% of full-term minimum charges unless customer/guarantor holds A-/A3 AND >10x liquidity (no surety bonds)",
       "curtailmentColocation": "Failure to energize bills on full contracted capacity over initial term; 180-day SSO return notice (26-113); Ohio Sup. Ct. appeal (Case 2025-1458); curtailment COI (26-1227) opened Dec 2",
       "status": "On Appeal",
       "statusCategory": "appeal",
@@ -1009,8 +1009,8 @@
       "trackForCompute": true,
       "reviewStatus": "needs_review",
       "docketId": "oh-puco-24-0508-aep-datacenter-tariff",
-      "documentId": "Sheet 223-4",
-      "sourceName": "AEP Ohio Tariff Book (Schedule DCT, Sheet 223-4)",
+      "documentId": "Sheets 223-1 to 223-8",
+      "sourceName": "AEP Ohio Tariff Book (Schedule DCT, Sheets 223-1 to 223-8)",
       "sourceUrl": "https://www.aepohio.com/lib/docs/ratesandtariffs/Ohio/December_2026_Ohio_Power_Tariff_Book.pdf#page=116",
       "companionLinks": [
         {
