@@ -139,8 +139,8 @@
       "revolverCommitM": 1070.0,
       "revolverLcCapacityM": 1070.0,
       "revolverSecurity": "1st-Lien Parent / Guarantor Assets",
-      "revolverSpreadLabel": "SOFR + 150–200 bps (init. n/d)",
-      "revolverInitSpreadBps": null,
+      "revolverSpreadLabel": "SOFR + 175 bps (150–200 grid)",
+      "revolverInitSpreadBps": 175.0,
       "revolverSpreadMinBps": 150.0,
       "revolverSpreadMaxBps": 200.0,
       "revolverFeeNote": "25 bps unused commitment fee",
@@ -152,7 +152,7 @@
       "jvNote": "SPV notes ($4.25B Beacon Point 6.129% + $3.25B River Bend 6.192%) are non-recourse to parent. Retains $200M FalconX BTC term loan (7.0%) + $26.4M TZRC note.",
       "gridRegions": ["MISO", "LA", "ERCOT", "US"],
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1964789/000119312526446146/hut-20260930.htm",
-      "revolverSourceUrl": "https://www.sec.gov/Archives/edgar/data/1964789/000119312526446146/hut-20260930.htm"
+      "revolverSourceUrl": "https://www.sec.gov/Archives/edgar/data/1964789/000110465926111154/tm2625691d1_8k.htm"
     },
     {
       "ticker": "GLXY",
