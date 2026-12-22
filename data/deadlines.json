@@ -491,7 +491,7 @@
     {
       "id": "dl-2027-01-04-ferc-comment-deadline-ferc-filing-er2",
       "docketId": null,
-      "title": "Comment Deadline: FERC Filing (ER27-529-001): Tariff Amendment: New York Independent System Operat",
+      "title": "Comment Deadline: NYISO Large-Load Integration Tariff Amendment (FERC ER27-529-001)",
       "date": "2027-01-04",
       "firstSeen": "2026-12-17T17:38:43Z",
       "dateCertainty": "hard",
@@ -663,7 +663,7 @@
     {
       "id": "dl-2027-02-16-bis-comment-deadline-implementation",
       "docketId": null,
-      "title": "Comment Deadline: Implementation of Certain Controls on Critical Quantum and Semiconductor Technol",
+      "title": "Comment Deadline: BIS Controls on Critical Quantum and Semiconductor Technologies",
       "date": "2027-02-16",
       "firstSeen": "2026-12-15T20:12:58Z",
       "dateCertainty": "hard",
@@ -803,7 +803,7 @@
     {
       "id": "dl-2027-04-01-ferc-effective-date",
       "docketId": null,
-      "title": "Effective Date",
+      "title": "Proposed Effective Date: NYISO Large-Load Integration Tariff Amendment (FERC ER27-529-001)",
       "date": "2027-04-01",
       "firstSeen": "2026-12-17T17:38:43Z",
       "dateCertainty": "estimated",
@@ -883,10 +883,10 @@
     {
       "id": "dl-2027-09-30-sec-commitment-termination-date",
       "docketId": null,
-      "title": "Commitment Termination Date",
+      "title": "CoreWeave DDTL 4.5 Facility — Commitment Termination Date",
       "date": "2027-09-30",
       "firstSeen": "2026-12-15T20:12:58Z",
-      "dateCertainty": "estimated",
+      "dateCertainty": "hard",
       "deadlineType": "Regulatory Milestone",
       "region": "US",
       "agency": "SEC",
@@ -895,7 +895,7 @@
       "reviewStatus": "verified",
       "verifiedBy": "DF",
       "verifiedAt": "2026-12-15T20:48:11Z",
-      "notes": "Commitment termination date for the DDTL 4.5 Facility draws.",
+      "notes": "Contractual commitment termination date for draws under CoreWeave Financing DDTL IV-V, LLC's $4.347B DDTL 4.5 Facility (stated in Form 8-K).",
       "sourceName": "SEC EDGAR (8-K)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv-20261211.htm",
       "documentId": "0001769628-26-000496"
@@ -943,10 +943,10 @@
     {
       "id": "dl-2032-12-11-sec-facility-maturity-date",
       "docketId": null,
-      "title": "Facility Maturity Date",
+      "title": "CoreWeave DDTL 4.5 Facility — Final Maturity Date",
       "date": "2032-12-11",
       "firstSeen": "2026-12-15T20:12:58Z",
-      "dateCertainty": "estimated",
+      "dateCertainty": "hard",
       "deadlineType": "Regulatory Milestone",
       "region": "US",
       "agency": "SEC",
@@ -955,7 +955,7 @@
       "reviewStatus": "verified",
       "verifiedBy": "DF",
       "verifiedAt": "2026-12-15T20:48:16Z",
-      "notes": "Maturity date of the DDTL 4.5 Facility.",
+      "notes": "Contractual final maturity date of CoreWeave Financing DDTL IV-V, LLC's $4.347B DDTL 4.5 Facility (stated in Form 8-K).",
       "sourceName": "SEC EDGAR (8-K)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv-20261211.htm",
       "documentId": "0001769628-26-000496"
