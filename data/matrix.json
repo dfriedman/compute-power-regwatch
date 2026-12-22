@@ -637,15 +637,7 @@
       ],
       "initialObligor": "Irish data centre applicant (>=10 MVA MIC)",
       "ultimateRiskBearer": "Project sponsor / hyperscale tenant via bundled generation CapEx & PPA commitments",
-      "postHedgeRisks": [
-        "Timing",
-        "Availability",
-        "Liquidity"
-      ],
-      "capexUpfront": "Higher",
       "timeToPower": "Longer",
-      "fixedFloor": "Higher",
-      "breakevenUtil": "Higher",
       "availableHours": "Mixed",
       "rationale": "Requires >=10 MVA Irish data centres to provide onsite or proximate dispatchable generation/storage matching de-rated MIC in the SEM plus 80% additional Irish renewables within 6 years, transforming grid access into bundled power-plant project finance.",
       "lensAnalysis": {
@@ -653,7 +645,11 @@
         "neocloud": "Replaces Ireland's 2021 de facto moratorium with a defined pathway, but energization speed now hinges on permitting and delivering onsite/proximate dispatchable capacity alongside an 80% Irish renewable plan.",
         "derivatives": "Tying campus availability to SEM-dispatched onsite generation introduces power-generation outage and fuel/carbon spark-spread risks that GPU-only rental hedges do not cover."
       },
-      "counterargument": "Unlike pure grid moratoria, CRU2025236 gives well-capitalized sponsors a concrete route to connect in Dublin and a 6-year post-energization glide path to hit 80% renewable additionality, while SEM dispatch revenues can partially offset generation CapEx."
+      "counterargument": "Unlike pure grid moratoria, CRU2025236 gives well-capitalized sponsors a concrete route to connect in Dublin and a 6-year post-energization glide path to hit 80% renewable additionality, while SEM dispatch revenues can partially offset generation CapEx.",
+      "capitalReq": "Higher",
+      "fixedCosts": "Higher",
+      "breakEvenUtilization": "Higher",
+      "residualHedgeRisk": "Timing · Availability · Liquidity"
     },
     {
       "id": "exp-eu-germany-enefg-mandates",
@@ -669,21 +665,18 @@
       ],
       "initialObligor": "German data centre operator (>=300 kW connected load)",
       "ultimateRiskBearer": "Colocation/neocloud operator or enterprise tenant via power/cooling pass-throughs",
-      "postHedgeRisks": [
-        "Liquidity",
-        "Timing"
-      ],
-      "capexUpfront": "Higher",
       "timeToPower": "Longer",
-      "fixedFloor": "Higher",
-      "breakevenUtil": "Higher",
       "availableHours": "Neutral",
       "rationale": "Statutorily mandates PUE <=1.2 and >=10%-20% waste-heat reuse for new German data centres, 100% renewable electricity balance starting Jan 1, 2027, and PUE <=1.5 for existing sites from Jul 1, 2027, raising cooling/heat-export CapEx and green-power OpEx.",
       "lensAnalysis": {
         "lender": "Legacy German colocation assets with PUE >1.5 face mandatory retrofit CapEx ahead of Jul 1, 2027 (and <=1.3 by Jul 2030), while new builds must underwrite heat-transfer stations and 100% renewable power sourcing from Jan 1, 2027.",
         "neocloud": "High-density liquid-cooled AI clusters naturally approach PUE <=1.2 and produce higher-grade waste heat, giving modern GPU builds a relative compliance edge over air-cooled legacy campuses in Frankfurt."
       },
-      "counterargument": "EnEfG § 11(3) waives waste-heat reuse if nearby district-heating operators reject a cost-price heat offer within 6 months, and § 11(2) provides a 2-year post-commissioning ramp to reach annual-average compliance."
+      "counterargument": "EnEfG § 11(3) waives waste-heat reuse if nearby district-heating operators reject a cost-price heat offer within 6 months, and § 11(2) provides a 2-year post-commissioning ramp to reach annual-average compliance.",
+      "capitalReq": "Higher",
+      "fixedCosts": "Higher",
+      "breakEvenUtilization": "Higher",
+      "residualHedgeRisk": "Liquidity · Timing"
     },
     {
       "id": "exp-eu-nl-acm-congestion-ec-mps",
@@ -710,15 +703,7 @@
       ],
       "initialObligor": "Dutch / EU data centre developer & grid customer",
       "ultimateRiskBearer": "Campus developer & compute operator via non-firm curtailment or delayed energization",
-      "postHedgeRisks": [
-        "Availability",
-        "Timing",
-        "Volume"
-      ],
-      "capexUpfront": "Higher",
       "timeToPower": "Longer",
-      "fixedFloor": "Mixed",
-      "breakevenUtil": "Higher",
       "availableHours": "Lower",
       "rationale": "Excluding commercial data centres from Dutch societal queue priority pushes Amsterdam-area expansion onto non-firm Alternative Transmission Rights (ATRs) with peak curtailment exposure and UIOLI/GOTORK clawback risk, while EU-wide Minimum Performance Standards could tighten design floors across all 27 member states.",
       "lensAnalysis": {
@@ -726,7 +711,11 @@
         "neocloud": "Flexible AI training clusters paired with batteries can exploit discounted off-peak ATR capacity to bypass multi-year Dutch firm-capacity queues, whereas latency-sensitive inference workloads face severe Amsterdam siting friction.",
         "derivatives": "Non-firm ATR peak-hour restrictions create predictable availability/volume gaps during Dutch grid peaks that can break fixed-volume monthly GPU-hour short hedges if unbuffered by onsite storage."
       },
-      "counterargument": "Discounted ATR transmission tariffs lower fixed grid charges for flexible workloads, UIOLI/GOTORK can free up hoarded grid capacity from stalled projects, and EU Minimum Performance Standards will not be proposed until Q2 2027."
+      "counterargument": "Discounted ATR transmission tariffs lower fixed grid charges for flexible workloads, UIOLI/GOTORK can free up hoarded grid capacity from stalled projects, and EU Minimum Performance Standards will not be proposed until Q2 2027.",
+      "capitalReq": "Higher",
+      "fixedCosts": "Mixed",
+      "breakEvenUtilization": "Higher",
+      "residualHedgeRisk": "Availability · Timing · Volume"
     },
     {
       "id": "exp-au-nsw-mandatory-renewables-aemc-cost",
@@ -856,15 +845,7 @@
       ],
       "initialObligor": "Pacific Northwest transmission customer / utility serving qualifying large load",
       "ultimateRiskBearer": "Data-center developer & neocloud operator (via interruptible delivery & firm-upgrade path)",
-      "postHedgeRisks": [
-        "Availability",
-        "Volume",
-        "Timing"
-      ],
-      "capexUpfront": "Mixed (co-located gen for PLAID)",
       "timeToPower": "Faster (interim non-firm)",
-      "fixedFloor": "Higher ($2.043/kW-mo firm-equivalent rate)",
-      "breakevenUtil": "Higher",
       "availableHours": "Lower (NERC Priority 5 curtailment)",
       "rationale": "Facing a 47.8 GW active Line & Load queue across 203 requests, BPA's Dec 2026 RAPID proposal offers faster interim access via SPRINT and PLAID using Long-Term Non-Firm PTP priced at $2.043/kW-month (same as firm PTP) but subject to NERC Priority 5 curtailment with no redirect or deferral rights and a required path to firm service in TOS.",
       "lensAnalysis": {
@@ -872,7 +853,11 @@
         "neocloud": "SPRINT offers a near-term speed-to-power bridge at candidate Pacific Northwest substations ahead of 5-6 year transmission builds, favoring interruptible training clusters or PLAID co-located deployments over strict 99.99% inference SLAs.",
         "derivatives": "NERC Priority 5 transmission curtailment introduces localized Pacific Northwest physical availability risk that can break fixed-volume monthly GPU-hour hedges during regional hydro or transmission bottlenecks."
       },
-      "counterargument": "Terms remain pre-proceeding proposals ahead of a mid-February 2027 Federal Register Notice; stakeholder comments (including hyperscalers and regional utilities) are pushing for clearer curtailment frequency bounds and rollover rights before TC-27R/BP-27R finalization."
+      "counterargument": "Terms remain pre-proceeding proposals ahead of a mid-February 2027 Federal Register Notice; stakeholder comments (including hyperscalers and regional utilities) are pushing for clearer curtailment frequency bounds and rollover rights before TC-27R/BP-27R finalization.",
+      "capitalReq": "Mixed (co-located gen for PLAID)",
+      "fixedCosts": "Higher ($2.043/kW-mo firm-equivalent rate)",
+      "breakEvenUtilization": "Higher",
+      "residualHedgeRisk": "Availability · Volume · Timing"
     }
   ],
   "powerTariffsMatrix": [

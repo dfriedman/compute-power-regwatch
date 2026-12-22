@@ -468,6 +468,12 @@ def validate_payloads_in_memory(
                     "analyticalConfidence",
                     "initialObligor",
                     "ultimateRiskBearer",
+                    "capitalReq",
+                    "timeToPower",
+                    "fixedCosts",
+                    "breakEvenUtilization",
+                    "availableHours",
+                    "residualHedgeRisk",
                     "rationale",
                     "counterargument",
                 ):
