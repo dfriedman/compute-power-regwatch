@@ -223,7 +223,7 @@ export function renderMarketSignalsView(signalsDoc, docketsById, opts = {}) {
       tdAct.dataset.label = "Links";
       const links = el("div", "credit-act-stack");
       if (h.stressJurisdiction) {
-        const sA = el("a", "tariff-stress-link", "Stress-test →");
+        const sA = el("a", "tariff-stress-link", "Calculator →");
         sA.href = `#exposure?mode=calculator&jur=${encodeURIComponent(h.stressJurisdiction)}`;
         links.appendChild(sA);
       }

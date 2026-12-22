@@ -2226,7 +2226,7 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
       const actStack = el("div", "credit-act-stack");
       const stJur = STRESS_TEST_MAP[row.docketId];
       if (stJur) {
-        const stLink = el("a", "tariff-stress-link", "Stress-test →");
+        const stLink = el("a", "tariff-stress-link", "Calculator →");
         stLink.href = `#exposure?mode=calculator&jur=${encodeURIComponent(stJur)}`;
         actStack.appendChild(stLink);
       }
