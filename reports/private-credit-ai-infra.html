@@ -472,7 +472,7 @@
           <div class="report-callout" role="note" aria-label="Analytical interpretation of spread overlap">
             <div class="report-callout-label">Analytical Interpretation</div>
             <p>
-              CoreWeave&rsquo;s 155&ndash;737 bps floating premium over QTS, Vantage, and CyrusOne loans may partly reflect shorter-lived silicon collateral, but is confounded by origination vintage (CCAC II dates to July 2023), sponsor credit, amortization, and tenor&mdash;underscored by same-corpus overlap at Lambda (S+300) and ACI&rsquo;s $377.2M data centers (S+375&ndash;545). Below-par marks on Macquarie/FBCC fixed debt (87.91%&ndash;93.80%) contrast with Ares&rsquo;s point-in-time par convergence on fixed 9.50% 2031 Vantage HoldCo after 1.72&ndash;8.40 point YTD markups.
+              CoreWeave&rsquo;s floating spread premium over powered-shell senior loans partly reflects shorter-lived silicon collateral, but vintage (CCAC II dates to July 2023), sponsor credit, amortization, and tenor heavily confound the gap&mdash;as the same-corpus overlap loans in Section 1 confirm. Meanwhile, below-par marks on Macquarie and FBCC fixed-rate paper contrast sharply with Ares&rsquo;s convergence to par on fixed Vantage HoldCo debt as those commitments funded.
             </p>
           </div>
         </section>
@@ -663,12 +663,12 @@
             </table>
           </div>
           <p class="report-table-note">
-            <em>Excluded from normalized stats, FBCC&rsquo;s 80%-owned SLF JV reports $1.89M par / $1.08M cost / $1.14M FV on DDTL V-V (60.40% naive FV/par; 106.22% FV/cost), inferred to include undisclosed unfunded commitments capped within SLF&rsquo;s $2.3M portfolio-wide unfunded total.</em>
+            <em>Excluded from normalized stats, FBCC&rsquo;s 80%-owned SLF JV reports $1.89M par / $1.08M cost / $1.14M FV on DDTL V-V (60.40% naive FV/par; 106.22% FV/cost); see footnote analysis below.</em>
           </p>
 
           <ol>
             <li>
-              <strong>Total-Commitment Par Convention:</strong> <a href="https://www.sec.gov/Archives/edgar/data/1838126/000162828026073736/hps-20260930.htm" target="_blank" rel="noopener noreferrer">HPS</a> (fn 6) and Nuveen (fn 10) explicitly place total commitment in the Par column alongside funded-only Cost and FV; netting HPS&rsquo;s $1.49M unfunded line and $13k unfunded FV yields <strong>100.81%</strong> funded-only (<strong>101.40%</strong> gross), and netting Nuveen&rsquo;s $60k yields <strong>100.00%</strong>. At FBCC&rsquo;s 80%-owned SLF JV (whose own equity interest FBCC marked down 3.0% from $225.0M to $218.2M as its DCF rate rose from 11.22% to 11.76%), fn (d) notes unfunded commitments capped at $2.3M portfolio-wide without loan-level splits; total-commitment par is inferred from its 60.4% naive ratio vs. 106.22% FV/cost (within the full DDTL V-V peer FV/cost range of 100.76%&ndash;106.67%, where ACI carries cost above par).
+              <strong>Total-Commitment Par Convention:</strong> <a href="https://www.sec.gov/Archives/edgar/data/1838126/000162828026073736/hps-20260930.htm" target="_blank" rel="noopener noreferrer">HPS</a> (fn 6) and Nuveen (fn 10) explicitly place total commitment in the Par column alongside funded-only Cost and FV; netting HPS&rsquo;s $1.49M unfunded line and $13k unfunded FV yields <strong>100.81%</strong> funded-only (<strong>101.40%</strong> gross), and netting Nuveen&rsquo;s $60k yields <strong>100.00%</strong>. At FBCC&rsquo;s SLF JV (whose own equity interest FBCC marked down 3.0% from $225.0M to $218.2M as its DCF rate rose from 11.22% to 11.76%), fn (d) caps unfunded commitments at $2.3M portfolio-wide without loan-level splits; total-commitment par is inferred from its naive print against peer DDTL V-V FV/cost marks of 100.76%&ndash;106.67% (where ACI carries cost above par).
             </li>
             <li>
               <strong>Fee Capitalization &amp; New-Issue Carry:</strong> Inside BCRED&rsquo;s 75%-owned Emerald JV ($275.0M gross Vantage plus VDC Wisco commitments = $206.3M pro rata; $110.4M gross VDC Wisco = $82.8M pro rata), VDC Wisco prints <strong>95.11%</strong> FV/par. The $1.33M par-minus-cost gap equals an implied <strong>1.20%</strong> of the $110.36M commitment (matching 1.13% on Vantage OpCo&rsquo;s $164.64M), consistent with fn (7) capitalizing unamortized fees into cost. Acquired August 11, 2026 (seven weeks before period-end; commitment expires July 14, 2028), holding FV at <strong>100.00% of cost</strong> reflects new-issue carry rather than affirmative credit confirmation, while April-vintage Vantage OpCo (no prior mark) sits at 99.87% of par and 104.98% of cost.
@@ -816,19 +816,19 @@
           <h3>Diligence Checklist</h3>
           <ol>
             <li>
-              <strong>Normalize principal &amp; availability:</strong> Reconcile unfunded notes (HPS fn 6, Nuveen fn 10, FBCC fn d), fee capitalization (BCRED fn 7), and covenant-unavailable lines (Apollo QTS Ram).
+              <strong>Normalize principal and line availability:</strong> Reconcile total-commitment par footnotes (HPS, Nuveen, FBCC), capitalized-fee cost bases (BCRED), and covenant-unavailable lines (Apollo) before flagging a discount.
             </li>
             <li>
-              <strong>Report pro-rata JV bounds:</strong> Adjust JV fair values and unfunded lines by ownership (75% BCRED Emerald; 80% FBCC SLF) beside gross totals.
+              <strong>Scale JV holdings to pro-rata ownership:</strong> Report pro-rata JV fair values and net-available unfunded commitments beside gross schedules so headline exposure is not overstated.
             </li>
             <li>
-              <strong>Track dispersion drivers:</strong> Separate Level 3 divergence (CCAC II/IV) from non-Level-3 dispersion (143 bps on DDTL V-V) and maturity/cost mismatches.
+              <strong>Separate Level 3 from non-Level-3 dispersion:</strong> Audit mark divergence across both model-priced SPVs and broker-quoted facilities, and check for maturity or tranche-name mismatches across filings.
             </li>
             <li>
-              <strong>Decompose intra-issuer gaps:</strong> Separate subordination from duration, vintage, and Level 2 vs. Level 3 pricing across capital layers.
+              <strong>Decompose intra-issuer valuation gaps:</strong> Isolate structural subordination from fixed-rate duration, origination vintage, and Level 2 vs. Level 3 pricing conventions.
             </li>
             <li>
-              <strong>Verify utility counterparty:</strong> Confirm whether tenant or landlord bears exit-payment and downgrade-collateral terms ahead of HoldCo debt.
+              <strong>Verify utility tariff obligors:</strong> Confirm whether the tenant or project landlord absorbs exit-payment and downgrade-collateral obligations ahead of HoldCo debt.
             </li>
           </ol>
         </section>
