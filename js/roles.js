@@ -1,7 +1,7 @@
 /**
- * Compute & Power RegWatch — 5 Jurisdiction-Neutral Role Playbooks.
+ * Compute & Power RegWatch — 6 Jurisdiction-Neutral Role Playbooks.
  * Single source of truth used by:
- *   1. The Quick Guide (? Guide) & Spotlight Tour Step 5 ("Start by role")
+ *   1. The Quick Guide (? Guide) & Spotlight Tour Step 6 ("Start by role")
  *   2. The "How to Use RegWatch by Role" Playbook Grid on About (#about/roles)
  *
  * Strictly XSS-safe (createElement / textContent only — zero innerHTML).
@@ -13,7 +13,7 @@ export const ROLE_PLAYBOOKS = [
     shortLabel: "Project Finance & Credit",
     title: "Project Finance & Private Credit Lenders",
     audience: "Infrastructure debt funds, bank project-finance teams, GPU-backed credit desks",
-    meta: "Exposure Matrix · Lender lens",
+    meta: "Credit · Exposure Matrix (Lender lens)",
     tone: "accent",
     watching:
       "Which grid-access fees, large-load tariffs, or connection-security rules create fixed, debt-like liabilities, collateral calls, or exit penalties—and what contract terms determine whether the borrower or a rated counterparty actually bears them.",
@@ -101,12 +101,12 @@ export const ROLE_PLAYBOOKS = [
     shortLabel: "Analysts & Journalists",
     title: "Macro, Utilities & AI Infrastructure Analysts / Journalists",
     audience: "Public-market utilities & AI CapEx analysts, credit researchers, financial press",
-    meta: "Feed · Cross-Market Bridge",
+    meta: "The Wire · Cross-Market Bridge",
     tone: "bridge",
     watching:
       "What actually changed in primary regulator filings this week across covered jurisdictions—separated cleanly from secondary press coverage and conditional economic framing—and where second-order market stories live.",
     workflow: [
-      "Scan Top 3 Signals and Upcoming Catalysts at the top of Regulatory Feed in 60 seconds, or filter by Region and subscribe to regional RSS feeds.",
+      "Scan Top Signals This Week and Next Catalysts at the top of The Wire in 60 seconds, or filter by Region and subscribe to regional RSS feeds.",
       "Filter to Cross-Market Bridge and expand cards to read primary facts alongside separated Analytical Framing (Mechanism + Counterargument).",
       "Check Evidence Depth pills (Full document vs. Extracted passage vs. Headline only) and click through to primary PDFs before citing.",
     ],
@@ -117,6 +117,28 @@ export const ROLE_PLAYBOOKS = [
     ctaLabel: "Open Cross-Market Bridge →",
     href: "#feed?sector=bridge",
     target: { view: "feed", sector: "bridge", agency: "all", impact: "all", query: "" },
+  },
+  {
+    id: "research",
+    shortLabel: "Institutional Research",
+    title: "Credit & Power-Market Research Readers",
+    audience: "Credit committees, buy-side analysts, infrastructure investors, Substack readers",
+    meta: "Research · Reports 01–06 & Open Data",
+    tone: "accent",
+    watching:
+      "Deep-dive empirical studies audited against primary SEC EDGAR filings, BDC Schedules of Investments, and binding utility tariffs—available in both Executive Brief and Full Institutional Dossier reading modes.",
+    workflow: [
+      "Open Research to read Reports 01–06; every report opens in a concise Executive Brief with a 1-click toggle to the Full Institutional Dossier, exact tables, and primary filing links.",
+      "Cross-check report figures interactively on Credit Tape, Private-Credit BDC Tape, Issuer Comps, and the Collateral Calculator.",
+      "Use Open Data to download unauthenticated static JSON endpoints, Excel-ready CSVs, and Python/Jupyter notebook templates.",
+    ],
+    example:
+      "Report 06 audits 49 USD private-credit debt slices across 24 Q3 2026 BDC Form 10-Qs, showing how raw Fair-Value-to-Par screens misread par loans due to total-commitment reporting and fee capitalization.",
+    exampleLabel: "Open Private-Credit BDC Tape →",
+    exampleHref: "#exposure?mode=bdc",
+    ctaLabel: "Open Research Reports →",
+    href: "#research",
+    target: { view: "research" },
   },
 ];
 
@@ -137,7 +159,7 @@ export function renderRolePlaybooksSection(onLaunchRole) {
     el(
       "p",
       "matrix-intro",
-      "Five jurisdiction-neutral workflows showing how lenders, operators, derivatives desks, regulatory counsel, and analysts use the tracker across covered markets. Pick your role to jump straight into its filtered view."
+      "Six jurisdiction-neutral workflows showing how lenders, operators, derivatives desks, regulatory counsel, analysts, and research readers use the tracker across covered markets. Pick your role to jump straight into its filtered view."
     )
   );
 

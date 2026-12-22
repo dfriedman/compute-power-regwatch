@@ -667,6 +667,72 @@ def run_health_check(
             }
         )
 
+    # ------------------------------------------------------------------
+    # 7. Site Hygiene (60-Second Tour & Glossary Drift — when js/ exists)
+    # ------------------------------------------------------------------
+    if (resolved_root / "js" / "tour.js").exists() and (resolved_root / "js" / "glossary.js").exists():
+        from scripts.site_maintenance_audit import run_site_maintenance_audit
+
+        hyg = run_site_maintenance_audit(resolved_root)
+        g_rep = hyg["glossary"]
+        t_rep = hyg["tour"]
+        dim7_statuses: list[str] = []
+        if g_rep["duplicateTerms"]:
+            dim7_statuses.append("warn")
+            add_finding(
+                "warn",
+                "hygiene",
+                "GLOSSARY_DUPLICATES",
+                f"{len(g_rep['duplicateTerms'])} duplicate term(s) or alias(es) in js/glossary.js",
+                ", ".join(g_rep["duplicateTerms"][:10]),
+                "Remove duplicate keys in js/glossary.js so inline tooltips resolve deterministically.",
+                ids=g_rep["duplicateTerms"][:10],
+                actionable_alert=True,
+            )
+        if g_rep["missingAcronymCandidates"]:
+            dim7_statuses.append("warn")
+            sample_terms = [f"{c['term']} ({c['count']}x)" for c in g_rep["missingAcronymCandidates"][:8]]
+            add_finding(
+                "warn",
+                "hygiene",
+                "GLOSSARY_MISSING_ACRONYMS",
+                f"{len(g_rep['missingAcronymCandidates'])} recurring acronym(s) missing from js/glossary.js",
+                ", ".join(sample_terms),
+                "Review candidates via `python scripts/site_maintenance_audit.py` and add genuine domain terms to js/glossary.js (or ignore non-domain codes).",
+                ids=[c["term"] for c in g_rep["missingAcronymCandidates"][:10]],
+                actionable_alert=len(g_rep["missingAcronymCandidates"]) >= 3,
+            )
+        if t_rep["issues"]:
+            dim7_statuses.append("warn")
+            add_finding(
+                "warn",
+                "hygiene",
+                "TOUR_COPY_DRIFT",
+                f"{len(t_rep['issues'])} 60-second tour / Quick Guide drift issue(s)",
+                "; ".join(t_rep["issues"][:5]),
+                "Update js/tour.js and js/roles.js so the 60-second tour reflects all current pillars, Credit views, and published reports.",
+                actionable_alert=True,
+            )
+        dimensions.append(
+            {
+                "id": "hygiene",
+                "title": "Site Hygiene (Tour & Glossary)",
+                "status": _worst_status(dim7_statuses),
+                "summary": (
+                    f"{g_rep['glossaryEntryCount']} glossary terms · "
+                    f"{len(g_rep['missingAcronymCandidates'])} missing candidates · "
+                    f"{len(t_rep['issues'])} tour drift issue(s)"
+                ),
+                "metrics": {
+                    "glossaryEntryCount": g_rep["glossaryEntryCount"],
+                    "duplicateTerms": len(g_rep["duplicateTerms"]),
+                    "missingAcronymCandidates": len(g_rep["missingAcronymCandidates"]),
+                    "tourIssues": len(t_rep["issues"]),
+                    "publicReportCount": t_rep["publicReportCount"],
+                },
+            }
+        )
+
     findings.sort(key=lambda f: (SEVERITY_RANK.get(f["severity"], 9), f["dimension"], f["code"]))
     overall = _worst_status([d["status"] for d in dimensions])
     actionable_findings = [f for f in findings if f["actionableAlert"]]

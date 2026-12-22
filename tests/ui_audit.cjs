@@ -269,23 +269,31 @@ async function runDesktopAudit(browser) {
   assert.ok(await page.locator(".glossary-modal").isHidden(), "Glossary modal should close on Escape");
   pass("Cross-sector Acronym Glossary", `${abbrCount} inline tooltips on page + searchable modal`);
 
-  // 5-step Spotlight Tour (Steps 1–4 spotlighted; Step 5 has Goal Presets)
+  // 6-step Multi-Pillar Spotlight Tour (Steps 1–5 spotlighted across all 4 pillars; Step 6 has Role Shortcuts)
   await page.click("#guide-start-tour-btn");
-  for (let i = 1; i <= 5; i += 1) {
+  for (let i = 1; i <= 6; i += 1) {
     const stepLabel = await page.locator(".tour-step-count").textContent();
-    assert.equal(stepLabel, `Step ${i} of 5`, `Expected Step ${i} of 5, got ${stepLabel}`);
-    if (i <= 4) {
+    assert.equal(stepLabel, `Step ${i} of 6`, `Expected Step ${i} of 6, got ${stepLabel}`);
+    if (i <= 5) {
       const box = await page.locator(".tour-spotlight").boundingBox();
       assert.ok(box && box.width > 40 && box.height > 20, `Desktop tour Step ${i}: spotlight missing or collapsed`);
+      if (i === 1) {
+        const subNavBox = await page.locator("#sub-nav").boundingBox();
+        const dialogBox = await page.locator(".tour-dialog").boundingBox();
+        assert.ok(
+          subNavBox && dialogBox && dialogBox.y >= subNavBox.y + subNavBox.height - 2,
+          `Desktop tour Step 1 dialog (y=${dialogBox?.y}) should not cover #sub-nav (bottom=${subNavBox ? subNavBox.y + subNavBox.height : "?"})`
+        );
+      }
     } else {
       const tourPresets = await page.locator(".tour-dialog .preset-btn").count();
-      assert.equal(tourPresets, 5, `Expected 5 Role Playbook shortcuts on Step 5, found ${tourPresets}`);
+      assert.equal(tourPresets, 6, `Expected 6 Role Playbook shortcuts on Step 6, found ${tourPresets}`);
     }
     await page.locator(".tour-nav-btns .btn-primary").click();
-    await page.waitForTimeout(120);
+    await page.waitForTimeout(140);
   }
   assert.ok(await page.locator(".tour-dialog").isHidden(), "Tour dialog should close after clicking Done");
-  pass("Desktop 5-step Spotlight Tour", "Steps 1–4 spotlighted cleanly; Step 5 shows 4 Goal Presets");
+  pass("Desktop 6-step Spotlight Tour", "Steps 1–5 traverse all 4 pillars with non-overlapping Step 1; Step 6 shows 6 Role Shortcuts");
 
   // All 4 Pillars + Persistent Sub-Nav destinations + synchronous results-meta + Exposure Matrix + Credit Tape + Stress-Tester + Research + Tabbed About
   const openRoute = async (routeKey) => {
@@ -751,9 +759,9 @@ async function runDesktopAudit(browser) {
       // Playbooks sub-tab (#sub-about-roles)
       await page.click("#sub-about-roles");
       const roleCardsCount = await page.locator("#role-playbooks-section .role-playbook-card").count();
-      assert.equal(roleCardsCount, 5, `Expected 5 Role Playbook cards on #about/roles, found ${roleCardsCount}`);
+      assert.equal(roleCardsCount, 6, `Expected 6 Role Playbook cards on #about/roles, found ${roleCardsCount}`);
       const roleExampleLinks = await page.locator("#role-playbooks-section .role-example-link").count();
-      assert.equal(roleExampleLinks, 5, `Expected 5 clickable Role Playbook example links, found ${roleExampleLinks}`);
+      assert.equal(roleExampleLinks, 6, `Expected 6 clickable Role Playbook example links, found ${roleExampleLinks}`);
       await page.click('#role-playbooks-section .role-launch-btn[data-role-id="lender"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?lens=lender", "Clicking Lender playbook CTA should launch #exposure?lens=lender");
       await page.click("#header-about-link");
@@ -1032,32 +1040,32 @@ async function runMobileAudit(browser) {
   assert.ok(await page.isVisible("#guide-body .preset-btn"), "Mobile guide body should open from menu");
   await page.click("#guide-mobile-expand");
 
-  // Mobile menu -> Take 60-sec tour -> verify bottom-sheet & spotlight alignment
+  // Mobile menu -> Take 60-sec tour -> verify bottom-sheet & spotlight alignment across all 6 steps
   await page.click("#mobile-menu-btn");
   await page.click("#mobile-tour-btn");
-  for (let i = 1; i <= 5; i += 1) {
+  for (let i = 1; i <= 6; i += 1) {
     const stepLabel = await page.locator(".tour-step-count").textContent();
-    assert.equal(stepLabel, `Step ${i} of 5`, `Mobile tour expected Step ${i} of 5, got ${stepLabel}`);
+    assert.equal(stepLabel, `Step ${i} of 6`, `Mobile tour expected Step ${i} of 6, got ${stepLabel}`);
     const dialogBox = await page.locator(".tour-dialog").boundingBox();
     assert.ok(dialogBox && dialogBox.x >= 8 && dialogBox.x + dialogBox.width <= 386, `Mobile dialog out of bounds on Step ${i}`);
-    if (i <= 4) {
+    if (i <= 5) {
       const spotBox = await page.locator(".tour-spotlight").boundingBox();
       assert.ok(spotBox && spotBox.width > 40 && spotBox.height > 20, `Mobile spotlight collapsed on Step ${i}`);
       assert.ok(spotBox.y >= 0 && spotBox.y < 600, `Mobile spotlight off-screen on Step ${i} (y=${spotBox.y})`);
     } else {
       const tourPresets = await page.locator(".tour-dialog .preset-btn").count();
-      assert.equal(tourPresets, 5, `Expected 5 Role Playbook shortcuts on Mobile Step 5, found ${tourPresets}`);
+      assert.equal(tourPresets, 6, `Expected 6 Role Playbook shortcuts on Mobile Step 6, found ${tourPresets}`);
     }
     await page.locator(".tour-nav-btns .btn-primary").click();
     await page.waitForTimeout(150);
   }
   await assertNoHorizontalOverflow(page, "Mobile after tour");
-  pass("Mobile 5-step Spotlight Tour", "Bottom-sheet docked; spotlights aligned on Steps 1–4; presets on Step 5");
+  pass("Mobile 6-step Spotlight Tour", "Bottom-sheet docked; spotlights aligned across all 4 pillars on Steps 1–5; 6 presets on Step 6");
 
   await runAxeCheck(page, "Mobile 390px Light Mode");
   await context.close();
 
-  // Multi-width mobile tour verification (320, 375, 390, 430px) including Step 2 select containment & Step 5 action
+  // Multi-width mobile tour verification (320, 375, 390, 430px) including Step 2 select containment & Step 6 action
   for (const [w, h] of [
     [320, 568],
     [375, 812],
@@ -1073,7 +1081,7 @@ async function runMobileAudit(browser) {
     await mPage.waitForSelector("#view-container .card");
     await mPage.click("#mobile-menu-btn");
     await mPage.click("#mobile-tour-btn");
-    for (let i = 1; i <= 5; i += 1) {
+    for (let i = 1; i <= 6; i += 1) {
       await assertNoHorizontalOverflow(mPage, `Mobile ${w}px tour step ${i}`);
       const nextBtn = mPage.locator(".tour-nav-btns .btn-primary");
       const nextBox = await nextBtn.boundingBox();
@@ -1081,18 +1089,18 @@ async function runMobileAudit(browser) {
         nextBox && nextBox.x >= 0 && nextBox.x + nextBox.width <= w + 1,
         `Mobile ${w}px tour step ${i}: Next button pushed off-screen (right=${Math.round((nextBox?.x || 0) + (nextBox?.width || 0))} > ${w})`
       );
-      if (i < 5) {
+      if (i < 6) {
         await nextBtn.click();
-        await mPage.waitForTimeout(120);
+        await mPage.waitForTimeout(140);
       } else {
         await mPage.locator('.tour-dialog .preset-btn[data-preset-id="lender"]').click();
-        await mPage.waitForTimeout(120);
-        assert.equal(await mPage.evaluate(() => window.location.hash), "#exposure?lens=lender", `Mobile ${w}px tour Step 5 action should launch Lender lens`);
+        await mPage.waitForTimeout(140);
+        assert.equal(await mPage.evaluate(() => window.location.hash), "#exposure?lens=lender", `Mobile ${w}px tour Step 6 action should launch Lender lens`);
       }
     }
     await mCtx.close();
   }
-  pass("Mobile tour across 320/375/390/430px", "0px overflow on Steps 1–5; Step 2 Next button tappable; Step 5 role launch verified");
+  pass("Mobile tour across 320/375/390/430px", "0px overflow on Steps 1–6; Step 2 Next button tappable; Step 6 role launch verified");
 }
 
 (async () => {

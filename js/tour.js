@@ -7,7 +7,7 @@
  * ONBOARDING_CONFIG.goalPresetsPosition between "start" and "end".
  */
 
-import { ROLE_PLAYBOOKS } from "./roles.js?v=20261213d";
+import { ROLE_PLAYBOOKS } from "./roles.js?v=20261222a";
 
 export const ONBOARDING_CONFIG = {
   goalPresetsPosition: "end", // "start" | "end"
@@ -26,53 +26,68 @@ const SITE_MAP_ITEMS = [
   {
     view: "feed",
     title: "Monitor",
-    desc: "The Wire, Proceedings & Deadlines across US and 4 international markets.",
+    desc: "The Wire, Proceedings & Deadlines across US, UK, Canada, EU & Australia.",
   },
   {
     view: "matrix",
     title: "Markets & Tariffs",
-    desc: "Power tariffs, compute venues, PJM/ISO signals & 12-hub siting.",
+    desc: "27 power tariffs, compute venues, PJM/ISO signals & 12-hub siting.",
   },
   {
     view: "exposure",
     title: "Credit",
-    desc: "SEC EDGAR AI Credit Tape, Exposure Matrix & Collateral Calculator.",
+    desc: "EDGAR Credit Tape, Private-Credit BDC Tape, Issuer Comps, Exposure Matrix & Collateral Calculator.",
   },
   {
     view: "research",
     title: "Research",
-    desc: "Model-generated Scenario Analysis briefs & open JSON/Python data.",
+    desc: "Six verified empirical Research Reports (Brief / Full Dossier toggle), Scenarios & Open Data.",
   },
 ];
 
 const SPOTLIGHT_STOPS = [
   {
     id: "views",
+    view: "feed",
     selector: ".primary-nav",
-    title: "Four pillars, 1-click sub-nav & jurisdiction scope",
-    body: "Switch between Monitor, Markets & Tariffs, Credit, and Research—every view is visibly named in the sub-nav strip below, and the All regions switcher scopes views across US (primary) and International (secondary) jurisdictions.",
+    dialogBelowSelector: "#sub-nav",
+    scrollTop: true,
+    title: "Four pillars, sub-views & jurisdiction scope",
+    body: "Switch between Monitor, Markets & Tariffs, Credit, and Research. Each pillar opens its named sub-views in the strip right below, and All regions filters across the US, UK, Canada, EU, and Australia.",
   },
   {
-    id: "filters",
+    id: "wire",
+    view: "feed",
+    requiresFeed: true,
     selector: "#filter-bar",
-    requiresFeed: true,
     expandMobileFilters: true,
-    title: "Single-row search & filters",
-    body: "Press / to search, or refine by Market, Region-grouped Agency, Impact, or Primary only. Removable filter chips appear above results, and every filter updates the URL so you can bookmark or share any view.",
+    title: "Briefing, search & source-verified Wire",
+    body: "Scan Top Signals This Week above, press / to search, or filter by Market, Agency, Impact, Recency, or Primary only. Hover or tap dotted-underlined acronyms for glossary definitions, and open Details, Proceedings, or Deadlines.",
   },
   {
-    id: "card",
-    selector: "#view-container .card",
-    requiresFeed: true,
-    title: "Reading a wire entry & source labels",
-    body: "Each entry links directly to its source. Click Details to expand the full summary and takeaways, or click the Docket link to open the full case history. Badges distinguish Primary filings, Official portals, and Secondary coverage.",
+    id: "markets",
+    view: "matrix",
+    selector: "#sub-nav",
+    scrollTop: true,
+    title: "Markets & Tariffs: tariffs, venues & 12-hub siting",
+    body: "Compare 27 large-load utility tariffs (with 1-click Stress-test links), regulated compute derivatives venues across CFTC, FCA, ESMA & ASIC, and the 12-Hub Siting Scorecard & official grid queue audits.",
   },
   {
-    id: "updates",
+    id: "credit",
+    view: "exposure",
+    exposureMode: "credit",
+    selector: "#sub-nav",
+    scrollTop: true,
+    title: "Credit: EDGAR tapes, BDCs & Collateral Calculator",
+    body: "Inspect primary SEC EDGAR financings on Credit Tape, 49 Q3 positions on Private-Credit BDC Tape, 9-issuer capital stacks on Issuer Comps, the 22-regime Exposure Matrix, and the 6-jurisdiction Collateral Calculator.",
+  },
+  {
+    id: "research",
+    view: "research",
     selector: "#updates-btn",
     scrollTop: true,
-    title: "Stay current automatically",
-    body: "Open Get updates to subscribe to Dave Friedman's Substack analysis, grab topic-specific RSS feeds, add the live .ics deadlines calendar, or export filtered JSON and CSV data.",
+    title: "Research reports, Open Data & automatic updates",
+    body: "Read Reports 01–06 (each opens in Executive Brief with a Full Institutional Dossier toggle) and grab raw JSON/CSV/Python feeds in Open Data. Open Get updates anytime for Substack, RSS feeds, the .ics deadlines calendar, and filtered JSON or CSV exports.",
   },
 ];
 
@@ -376,7 +391,18 @@ export function initOnboarding({ onApplyPreset, onNavigateView, onEnsureFeedView
     const vw = window.innerWidth;
     const vh = window.innerHeight;
 
-    let dTop = rect.bottom + margin;
+    let anchorBottom = rect.bottom;
+    if (step.dialogBelowSelector) {
+      const belowNode = document.querySelector(step.dialogBelowSelector);
+      if (belowNode) {
+        const belowRect = belowNode.getBoundingClientRect();
+        if (belowRect.height > 0 && belowRect.bottom > anchorBottom) {
+          anchorBottom = belowRect.bottom;
+        }
+      }
+    }
+
+    let dTop = anchorBottom + margin;
     if (dTop + dRect.height > vh - margin) {
       const aboveTop = rect.top - dRect.height - margin;
       dTop = aboveTop >= margin ? aboveTop : Math.max(margin, vh - dRect.height - margin);
@@ -410,7 +436,9 @@ export function initOnboarding({ onApplyPreset, onNavigateView, onEnsureFeedView
     }
 
     // Ensure required view and mobile controls are visible before measuring
-    if (step.requiresFeed && typeof onEnsureFeedView === "function") {
+    if (step.view && typeof onNavigateView === "function") {
+      onNavigateView(step.view, { exposureMode: step.exposureMode || null });
+    } else if (step.requiresFeed && typeof onEnsureFeedView === "function") {
       onEnsureFeedView();
     }
 

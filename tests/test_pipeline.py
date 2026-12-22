@@ -2765,6 +2765,48 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
             self.assertEqual(cat, "warn")
             self.assertEqual(status, "Timeout")
 
+    def test_site_maintenance_audit_clean_and_detects_drift(self):
+        from scripts.site_maintenance_audit import run_site_maintenance_audit
+
+        live = run_site_maintenance_audit(ROOT_DIR)
+        self.assertEqual(live["glossary"]["duplicateTerms"], [])
+        self.assertEqual(live["tour"]["issues"], [])
+        self.assertGreaterEqual(live["glossary"]["glossaryEntryCount"], 180)
+        self.assertEqual(live["tour"]["visitedViews"], ["exposure", "feed", "matrix", "research"])
+
+        # Synthetic drift detection test
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            (tmp / "js").mkdir()
+            (tmp / "data").mkdir()
+            (tmp / "index.html").write_text('<div id="filter-bar"></div>', encoding="utf-8")
+            (tmp / "js" / "glossary.js").write_text(
+                'export const GLOSSARY_ENTRIES = [{ term: "BRA", category: "power", expansion: "x", definition: "y" }];\nconst ENTRY_BY_KEY = new Map();',
+                encoding="utf-8",
+            )
+            (tmp / "js" / "tour.js").write_text(
+                'const SPOTLIGHT_STOPS = [{ view: "feed", selector: "#missing-id", body: "Reports 01–05" }];\nfunction el() {}',
+                encoding="utf-8",
+            )
+            (tmp / "data" / "research.json").write_text(
+                json.dumps({"reports": [{"id": f"r{i}", "visibility": "public", "status": "published"} for i in range(6)]}),
+                encoding="utf-8",
+            )
+            (tmp / "data" / "events.json").write_text(
+                json.dumps({"events": [{"summary": "ZZZQX ZZZQX ZZZQX"}]}),
+                encoding="utf-8",
+            )
+            (tmp / "data" / "dockets.json").write_text(
+                json.dumps({"dockets": [{"summary": "ZZZQX ZZZQX ZZZQX"}]}),
+                encoding="utf-8",
+            )
+            drift = run_site_maintenance_audit(tmp)
+            self.assertEqual(drift["status"], "warn")
+            self.assertTrue(any(c["term"] == "ZZZQX" for c in drift["glossary"]["missingAcronymCandidates"]))
+            self.assertTrue(any("omits pillar view" in iss for iss in drift["tour"]["issues"]))
+            self.assertTrue(any("#missing-id" in iss for iss in drift["tour"]["issues"]))
+            self.assertTrue(any("Reports 01" in iss for iss in drift["tour"]["issues"]))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -539,6 +539,12 @@ export const GLOSSARY_ENTRIES = [
     definition: "Core European Union financial-markets framework administered by ESMA governing regulated trading venues, commodity derivatives position limits (RTS 21a), and weekly position reporting.",
   },
   {
+    term: "KYC",
+    category: "compute",
+    expansion: "Know Your Customer (BIS Compute / Foundry Compliance)",
+    definition: "Customer due-diligence and end-user verification mandates proposed or enforced by BIS for advanced semiconductor foundries and remote-access AI compute providers.",
+  },
+  {
     term: "Self-Certification",
     aliases: ["Reg 40.2", "Reg. 40.2"],
     category: "compute",
@@ -705,6 +711,18 @@ export const GLOSSARY_ENTRIES = [
     definition: "Federal Power Marketing Administration operating the Pacific Northwest high-voltage transmission backbone (47.8 GW active load queue) and running the Grid Access Transformation (GAT) / BP-27R & TC-27R proceedings.",
   },
   {
+    term: "GAT",
+    category: "power",
+    expansion: "Grid Access Transformation (BPA)",
+    definition: "Bonneville Power Administration's overarching reform initiative (encompassing SPRINT, PLAID, and TOS) redesigning Pacific Northwest transmission access for large loads.",
+  },
+  {
+    term: "RAPID",
+    category: "power",
+    expansion: "Rapid Process for Interconnection Determinations (BPA)",
+    definition: "BPA initiative paired with GAT/SPRINT aimed at streamlining large-load transmission interconnection studies and queue determinations in the Pacific Northwest.",
+  },
+  {
     term: "SPRINT",
     category: "power",
     expansion: "Speed to Power Request for Interim Non-Firm Transmission (BPA)",
@@ -758,6 +776,12 @@ export const GLOSSARY_ENTRIES = [
     category: "power",
     expansion: "California Independent System Operator",
     definition: "Grid operator managing ~80% of California's high-voltage transmission system and wholesale power markets alongside CPUC retail tariffs such as PG&E Rule 30.",
+  },
+  {
+    term: "WECC",
+    category: "power",
+    expansion: "Western Electricity Coordinating Council",
+    definition: "Regional NERC reliability entity overseeing the Western Interconnection across 14 western U.S. states, British Columbia, and Alberta.",
   },
   {
     term: "FPA",
@@ -886,6 +910,12 @@ export const GLOSSARY_ENTRIES = [
     category: "power",
     expansion: "National Policy Statement for Data Centres (UK DSIT)",
     definition: "UK planning policy framework enabling large data centres in England to opt into central-government NSIP consenting (Development Consent Orders).",
+  },
+  {
+    term: "OIV",
+    category: "power",
+    expansion: "Operational Integration and Visibility (Australia AEMC)",
+    definition: "AEMC consultation paired with Package 2 examining real-time operational telemetry, visibility, and control rules for >=30 MW inverter-based loads (data centres) in Australia's NEM.",
   },
 
   // AI Credit, Project Finance & Private Credit (SEC EDGAR / BDCs)
@@ -1164,6 +1194,20 @@ export const GLOSSARY_ENTRIES = [
     modalOnly: true,
     expansion: "Specialized AI GPU Cloud Operator",
     definition: "Dedicated AI compute cloud provider (such as CoreWeave, Nebius, IREN, or Crusoe) financing large-scale GPU clusters via hardware-backed SPV debt, convertibles, and multi-year customer contracts.",
+  },
+  {
+    term: "HPC",
+    aliases: ["AI-HPC"],
+    category: "credit",
+    expansion: "High-Performance Computing / AI Data-Center Developer",
+    definition: "Power-dense compute workloads and public infrastructure developers (such as Applied Digital, Hut 8, TeraWulf, Cipher, Core Scientific, and Galaxy) converting or building large-load campuses for AI.",
+  },
+  {
+    term: "OEM",
+    aliases: ["OEMs"],
+    category: "credit",
+    expansion: "Original Equipment Manufacturer (Vendor Financing)",
+    definition: "Server, networking, or GPU hardware manufacturer providing direct vendor financing or equipment-lease facilities alongside bank and bond debt (e.g., CoreWeave's $7.7B OEM/software stack).",
   },
   {
     term: "Market-Cap Gate",

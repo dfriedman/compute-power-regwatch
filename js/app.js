@@ -20,7 +20,7 @@ import {
 } from "./render.js?v=20261222a";
 import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261218a";
 import { renderBriefingBand } from "./briefing.js?v=20261216b";
-import { initOnboarding } from "./tour.js?v=20261215a";
+import { initOnboarding } from "./tour.js?v=20261222a";
 import { initGlossary } from "./glossary.js?v=20261222a";
 
 const REGION_NAMES = {
@@ -518,7 +518,19 @@ function wirePopovers() {
       const willOpen = pop.classList.contains("hidden");
       closeAllPopovers(false);
       if (willOpen) {
+        pop.style.left = "";
+        pop.style.right = "";
         pop.classList.remove("hidden");
+        const popRect = pop.getBoundingClientRect();
+        if (popRect.left < 8) {
+          pop.style.right = "auto";
+          pop.style.left = "0";
+          const flippedRect = pop.getBoundingClientRect();
+          if (flippedRect.right > window.innerWidth - 8) {
+            const shift = Math.max(0, flippedRect.right - (window.innerWidth - 8));
+            pop.style.left = `${-Math.round(shift)}px`;
+          }
+        }
         btn.setAttribute("aria-expanded", "true");
         activePopoverTrigger = btn;
       }
@@ -1934,8 +1946,13 @@ wirePopovers();
 wireControls();
 onboardingController = initOnboarding({
   onApplyPreset: (target) => applyRoleTarget(target),
-  onNavigateView: (view) => {
+  onNavigateView: (view, opts = {}) => {
     state.view = view || "feed";
+    if (opts && opts.exposureMode) {
+      state.exposureMode = opts.exposureMode;
+    } else if (state.view === "exposure" && !state.exposureMode) {
+      state.exposureMode = "credit";
+    }
     state.focusDocketId = null;
     state.focusEventId = null;
     state.page = 1;
