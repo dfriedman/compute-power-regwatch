@@ -3661,6 +3661,29 @@ table.matrix-table.tariff-table {
   margin-top: 0.55rem;
 }
 
+.sitewide-search-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.38rem;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--border);
+}
+
+.sitewide-search-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+  margin-right: 0.15rem;
+}
+
+.sitewide-search-pill.is-zero {
+  opacity: 0.5;
+}
+
 .active-filter-chip {
   display: inline-flex;
   align-items: center;

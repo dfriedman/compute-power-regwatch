@@ -5,7 +5,7 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesRegion } from "./filters.js?v=20261214c";
+import { filterDeadlines, filterDockets, filterEvents, matchesRegion, matchesSearch } from "./filters.js?v=20261222b";
 import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261214c";
 import {
   renderAboutView,
@@ -1096,10 +1096,73 @@ function initNewSinceLastVisit() {
   banner.classList.remove("hidden");
 }
 
+function renderSitewideSearchStrip() {
+  const host = document.getElementById("sitewide-search-strip");
+  if (!host) return;
+  const q = String(state.filters.query || "").trim();
+  const isMonitor = state.view === "feed" || state.view === "dockets" || state.view === "deadlines";
+  if (!q || !isMonitor) {
+    host.classList.add("hidden");
+    host.replaceChildren();
+    return;
+  }
+
+  const countMatches = (arr, fn) => (Array.isArray(arr) ? arr.filter((x) => matchesSearch(fn(x), q)).length : 0);
+  const wireN = countMatches(state.data.events, (e) => [e.title, e.summary, e.whyItMatters, e.agency, e.jurisdiction, e.docketId, ...(e.tags || [])]);
+  const docketsN = countMatches(state.data.dockets, (d) => [d.title, d.docketNumber, d.summary, d.agency, d.jurisdiction, ...(d.tags || [])]);
+  const dlN = countMatches(state.data.deadlines, (d) => [d.title, d.notes, d.agency, d.docketId, d.date]);
+  const tariffsN = countMatches(state.data.matrix?.powerTariffsMatrix, (r) => [r.jurisdiction, r.regulator, r.docket, r.status, r.thresholdMw, r.minimumDemand, r.curtailmentColocation]);
+  const creditN = countMatches(state.data.creditDeals?.deals, (d) => [d.ticker, d.issuer, d.instrumentType, d.couponOrSpread, d.collateralType, d.collateralSummary, d.creditBackstop, d.summary]);
+  const bdcN = countMatches(state.data.bdcPrivateCredit?.positions, (p) => [p.borrower, p.fundTicker, p.fundName, p.instrument, p.spread, p.notes]);
+  const researchItems = [
+    ...getPublicResearchReports(state.data.research),
+    ...getPublicResearchMemos(state.data.research),
+  ];
+  const researchN = countMatches(researchItems, (r) => [r.title, r.subtitle, r.summary, r.category, r.number]);
+
+  const jumpWithInput = (inputId) => {
+    setTimeout(() => {
+      const inp = document.getElementById(inputId);
+      if (inp) {
+        inp.value = q;
+        inp.dispatchEvent(new Event("input", { bubbles: true }));
+        inp.focus();
+      }
+    }, 30);
+  };
+
+  const buckets = [
+    { id: "feed", label: "The Wire", n: wireN, active: state.view === "feed", go: () => { state.view = "feed"; clearFocusRecord(); state.page = 1; writeFiltersToHash(); render(); } },
+    { id: "dockets", label: "Proceedings", n: docketsN, active: state.view === "dockets", go: () => { state.view = "dockets"; clearFocusRecord(); state.page = 1; writeFiltersToHash(); render(); } },
+    { id: "deadlines", label: "Deadlines", n: dlN, active: state.view === "deadlines", go: () => { state.view = "deadlines"; clearFocusRecord(); state.page = 1; writeFiltersToHash(); render(); } },
+    { id: "tariffs", label: "Power Tariffs", n: tariffsN, active: false, go: () => { state.view = "matrix"; state.matrixMode = "tariffs"; writeFiltersToHash(); render(); jumpWithInput("tariff-search-input"); } },
+    { id: "credit", label: "Credit Tape", n: creditN, active: false, go: () => { state.view = "exposure"; state.exposureMode = "credit"; writeFiltersToHash(); render(); jumpWithInput("credit-search-input"); } },
+    { id: "bdc", label: "BDC Tape", n: bdcN, active: false, go: () => { state.view = "exposure"; state.exposureMode = "bdc"; writeFiltersToHash(); render(); jumpWithInput("bdc-search-input"); } },
+    { id: "research", label: "Research", n: researchN, active: false, go: () => { state.view = "research"; state.researchSub = "reports"; writeFiltersToHash(); render(); } },
+  ];
+
+  host.replaceChildren();
+  const lbl = document.createElement("span");
+  lbl.className = "sitewide-search-label";
+  lbl.textContent = "Across site:";
+  host.appendChild(lbl);
+  for (const b of buckets) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `chip sitewide-search-pill${b.active ? " active" : ""}${b.n === 0 ? " is-zero" : ""}`;
+    btn.textContent = `${b.label} (${b.n})`;
+    btn.disabled = b.n === 0 && !b.active;
+    btn.addEventListener("click", b.go);
+    host.appendChild(btn);
+  }
+  host.classList.remove("hidden");
+}
+
 function announceMeta(text) {
   clearTimeout(metaAnnounceTimer);
   const el = document.getElementById("results-meta");
   if (el) el.textContent = text;
+  renderSitewideSearchStrip();
 }
 
 function getActivePillar() {
