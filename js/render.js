@@ -1986,16 +1986,17 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
   const pSec = el("section", "matrix-section");
   pSec.id = "power-tariff-section";
   pSec.appendChild(el("h2", "section-heading", "Compute-Relevant Power & Large-Load Tariff Board"));
+  const basePowerRows = (matrixData.powerTariffsMatrix || []).filter(
+    (r) => r.trackForCompute !== false && matchesRegion(r, selectedRegions)
+  );
+  const verifiedTariffCount = basePowerRows.filter((r) => r.reviewStatus === "verified").length;
+  const needsReviewTariffCount = basePowerRows.length - verifiedTariffCount;
   pSec.appendChild(
     el(
       "p",
       "matrix-intro",
-      `Large-load tariff proceedings tracked for compute credit & siting impact (${provenanceStamp}). Click Details on any row for full collateral, minimum-billing, and curtailment clauses.`
+      `Large-load tariff proceedings tracked for compute credit & siting impact (${provenanceStamp}). Review status: ${verifiedTariffCount} verified · ${needsReviewTariffCount} awaiting manual review (needs_review). Click Details on any row for full clauses and primary PDFs.`
     )
-  );
-
-  const basePowerRows = (matrixData.powerTariffsMatrix || []).filter(
-    (r) => r.trackForCompute !== false && matchesRegion(r, selectedRegions)
   );
   let pStatusFilter = ["all", "in_force", "pending"].includes(opts.statusFilter) ? opts.statusFilter : "all";
   let pSearchQuery = "";
@@ -2201,6 +2202,9 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
       const tdSt = el("td");
       tdSt.dataset.label = "Status";
       tdSt.appendChild(el("span", `badge ${statusBadgeClass(row.statusCategory, row.status)}`, row.status));
+      const revWrap = el("div", "tariff-review-wrap");
+      revWrap.appendChild(reviewBadge(row, row.sourceUrl, schema));
+      tdSt.appendChild(revWrap);
       tr.appendChild(tdSt);
 
       const tdMw = el("td", "tariff-threshold-cell", row.thresholdMw || "—");

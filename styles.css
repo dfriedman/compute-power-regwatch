@@ -2962,6 +2962,10 @@ table.matrix-table.tariff-table {
   max-width: 155px;
 }
 
+.tariff-review-wrap {
+  margin-top: 0.3rem;
+}
+
 .tariff-table th:nth-child(1),
 .tariff-table td:nth-child(1) {
   width: 22%;
