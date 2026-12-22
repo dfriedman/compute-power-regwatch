@@ -339,7 +339,27 @@ async function runDesktopAudit(browser) {
       `Forbidden phrase 'Original Research' appeared on ${label}`
     );
   };
+  const assertNoUndefinedOrNaN = async (label) => {
+    const bad = await page.evaluate(() => {
+      const hits = [];
+      const txt = document.body.innerText || "";
+      if (/\bundefined\b/.test(txt)) hits.push("body text contains 'undefined'");
+      if (/\bNaN\b/.test(txt)) hits.push("body text contains 'NaN'");
+      for (const el of document.querySelectorAll("[title], [aria-label]")) {
+        for (const attr of ["title", "aria-label"]) {
+          const val = el.getAttribute(attr);
+          if (val && (/\bundefined\b/.test(val) || /\bNaN\b/.test(val))) {
+            hits.push(`${el.tagName.toLowerCase()}[${attr}="${val.slice(0, 80)}"]`);
+            if (hits.length >= 5) return hits;
+          }
+        }
+      }
+      return hits;
+    });
+    assert.equal(bad.length, 0, `${label}: rendered undefined/NaN values: ${bad.join("; ")}`);
+  };
   await assertNoOriginalResearch("Desktop #feed");
+  await assertNoUndefinedOrNaN("Desktop #feed");
 
   for (const [view, expectedMeta] of [
     ["dockets", /tracked proceedings/],
@@ -353,6 +373,7 @@ async function runDesktopAudit(browser) {
     await openRoute(view);
     await assertNoHorizontalOverflow(page, `Desktop #${view}`);
     await assertNoOriginalResearch(`Desktop #${view}`);
+    await assertNoUndefinedOrNaN(`Desktop #${view}`);
     if (view === "dockets") {
       assert.ok(await page.locator("#recency-select").isHidden(), "Inapplicable recency select should be hidden on #dockets");
       const stepperCount = await page.locator("#view-container .docket-stepper").count();
@@ -612,7 +633,15 @@ async function runDesktopAudit(browser) {
       assert.ok(await page.isVisible("#power-tariff-section"), "Expected Power Tariff Board on Markets & Tariffs default");
       assert.ok(await page.isVisible("#export-tariffs-csv-btn"), "Expected Export CSV button on Power Tariff Board");
       const stressLinksCount = await page.locator("#power-tariff-section .tariff-stress-link").count();
-      assert.equal(stressLinksCount, 6, `Expected 6 'Stress-test' links on Power Tariff Board, found ${stressLinksCount}`);
+      assert.equal(stressLinksCount, 6, `Expected 6 'Calculator' links on Power Tariff Board, found ${stressLinksCount}`);
+      const tariffOverflow = await page.evaluate(() => {
+        const wrap = document.querySelector("#power-tariff-section .table-wrap");
+        const tbl = document.querySelector("#power-tariff-section .tariff-table");
+        return tbl && wrap ? tbl.scrollWidth - wrap.clientWidth : 999;
+      });
+      assert.ok(tariffOverflow <= 2, `Power Tariff table overflowed/clipped Actions column by ${tariffOverflow}px at 1280px`);
+      const tariffIntroTxt = (await page.locator("#power-tariff-section .matrix-intro").textContent()) || "";
+      assert.ok(!/needs_review/i.test(tariffIntroTxt), "Power Tariff intro must not display raw needs_review jargon");
 
       await page.click('#power-tariff-section button[data-tariff-status="in_force"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix?status=in_force");
@@ -935,7 +964,40 @@ async function runDesktopAudit(browser) {
     assert.equal(await pPage.locator("#not-found-alert").count(), 0, `Position ${pos} (${targetId}) should not show not-found`);
   }
   await pageCtx.close();
-  pass("Filter, Skip-link, About anchors, ?since= & >50 pagination", "All workflow consistency & position 1/50/51/101 pagination checks passed");
+
+  // 6b) Browser Back history across tabs, Site-Wide Search cross-tab strip, and Credit Tape calculator link integrity
+  await page.goto(`${BASE_URL}#feed`, { waitUntil: "networkidle" });
+  await page.waitForSelector("#view-container .card");
+  await page.fill("#search-input", "ERCOT");
+  await page.waitForTimeout(160);
+  assert.ok(await page.isVisible("#sitewide-search-strip"), "Site-wide search strip should appear when searching on #feed");
+  const crossTabPills = await page.locator("#sitewide-search-strip .sitewide-match-pill").count();
+  assert.ok(crossTabPills >= 2, `Expected >= 2 cross-tab search match pills for 'ERCOT', found ${crossTabPills}`);
+  await page.click("#reset-filters-btn");
+
+  await page.click('.nav-tab[data-pillar="markets"]');
+  await page.waitForSelector("#power-tariff-section");
+  await page.click('.nav-tab[data-pillar="lab"]');
+  await page.waitForSelector("#credit-tape-section");
+  const expectedCalcLinks = CREDIT_DATA.deals.filter((d) => Boolean(d.stressJurisdiction)).length;
+  const renderedCalcLinks = await page.locator("#credit-tape-table .tariff-stress-link").count();
+  assert.equal(
+    renderedCalcLinks,
+    expectedCalcLinks,
+    `Credit Tape calculator links (${renderedCalcLinks}) must match verified modeled site jurisdictions (${expectedCalcLinks})`
+  );
+  const badIrmIgLinks = await page.locator('#credit-tape-table .tariff-stress-link[href*="va_dominion"][href*="credit=ig"]').count();
+  assert.equal(badIrmIgLinks, 0, "Iron Mountain (HY REIT) Virginia loans must not open Collateral Calculator with credit=ig");
+
+  await page.goBack();
+  await page.waitForTimeout(150);
+  const hashAfterBack = await page.evaluate(() => window.location.hash);
+  assert.ok(
+    hashAfterBack.startsWith("#matrix"),
+    `Browser Back from Credit should return to Markets (#matrix), got '${hashAfterBack}'`
+  );
+
+  pass("Filter, Skip-link, About anchors, ?since=, >50 pagination, Back history & Site-Wide Search", "All workflow consistency, Browser Back, Site-Wide Search & Credit Tape calculator link checks passed");
 
   // 7) Published Research Report pages — Light/Dark WCAG AA, 0 overflow, no WARNING draft banner
   const publicReports = (RESEARCH_DATA.reports || []).filter((r) => r && r.visibility !== "hidden" && r.reportPath);
