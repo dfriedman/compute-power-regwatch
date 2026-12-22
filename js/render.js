@@ -2677,6 +2677,7 @@ function renderHowItsBuiltSection({ meta = {}, sources = {}, rawEvents = [], raw
     ["Site code & collectors", "Built with Gemini Neon in Antigravity"],
     ["Automated feed summaries", `Model (${modelName})`],
     ["Source selection, tariffs & editorial moderation", "Dave Friedman"],
+    ["Research Reports (01–07)", "AI-drafted (Gemini) under 4-stage verification harness + cross-model audit; framing, edits & sign-off by Dave Friedman"],
     ["Scenario Analysis", "Per-memo authorship badge (model-generated drafts until reviewed)"],
     ["Framing & product direction", "Dave Friedman"],
   ]) {
