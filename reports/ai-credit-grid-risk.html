@@ -207,7 +207,7 @@
           <section id="brief-overview" class="report-section">
             <h2>Where Grid Risk Actually Shows Up in $51.5B of AI Debt</h2>
             <p>
-              Between May and mid-December 2026, eleven public companies filed 17 primary SEC financings totaling <strong>$51.5 billion</strong> in gross debt and credit commitments &mdash; <strong>$41.5 billion</strong> excluding Oracle&rsquo;s preliminary $10.0 billion senior unsecured notes prospectus. Read alongside the same year&rsquo;s utility tariff orders, the tape challenges a common assumption: bond investors are not yet pricing regional grid risk directly into credit spreads.
+              Between May and mid-December 2026 (using the <strong>December 17, 2026</strong> RegWatch tape snapshot), eleven public companies filed 17 primary SEC financings totaling <strong>$51.5 billion</strong> in gross debt and credit commitments &mdash; <strong>$41.5 billion</strong> excluding Oracle&rsquo;s preliminary $10.0 billion senior unsecured notes prospectus (the live <a href="../index.html#exposure?mode=credit">Credit Tape</a> has since expanded to 30 filings with additional bank revolvers, mortgages, and earlier 2026 issuances). Read alongside the same year&rsquo;s utility tariff orders, this sample does not isolate regional grid risk in credit spreads, since no bond pair holds tenant credit, tenor, and guarantees constant across grids.
             </p>
             <p>
               Instead, the 2026 evidence is consistent with <strong>counterparty pricing</strong> in spreads, while grid friction shows up inside deal plumbing &mdash; structural cash escrows waiting on utility agreements, and forward tariff collateral rules taking effect in 2027. Three patterns anchor the tape. You can inspect all 17 financings on the <a href="../index.html#exposure?mode=credit">Live Credit Tape</a> or open the <a href="#dossier" data-switch-mode="dossier">Full Institutional Dossier</a> for every table and primary SEC link.
@@ -223,7 +223,7 @@
               Because Cipher and Core Scientific do not name their tenants in their 8-Ks, only one pair cleanly isolates tenant credit while holding greenfield ERCOT construction risk constant. <strong>Hut 8&rsquo;s Beacon Point</strong> ($4.25 billion, 16.5-year notes backed by a tenant rated <strong>AA- or higher</strong>) cleared at <strong>6.13%</strong>. <strong>Galaxy&rsquo;s Helios II</strong> ($3.5 billion, 5-year notes backed by <strong>CoreWeave</strong>) cleared at <strong>10.00%</strong> &mdash; a <strong>388 bps</strong> gap for two greenfield Texas builds.
             </p>
             <p>
-              Yet <strong>Applied Digital&rsquo;s ComputeCo 4</strong> breaks any simple &ldquo;hyperscaler equals tight spread&rdquo; rule. Its December 14 filing names a <strong>subsidiary of Meta Platforms</strong> as lessee, but the $1.49 billion 5-year notes priced at a steep discount (95.61%) to yield <strong>9.63%</strong> &mdash; <strong>350 bps</strong> wide of Hut 8 and just <strong>38 bps</strong> inside Galaxy. Two structural facts stand out in the 8-K: the only disclosed guarantee is a completion guarantee from non-investment-grade sponsor Applied Digital (with no Meta parent guarantee mentioned), and bondholders locked <strong>$989 million</strong> &mdash; <strong>66% of gross proceeds</strong> &mdash; in a Goldman Sachs escrow until the site clears its Energy Service Agreement condition.
+              Yet <strong>Applied Digital&rsquo;s ComputeCo 4</strong> breaks any simple &ldquo;hyperscaler equals tight spread&rdquo; rule &mdash; and diverges sharply even from Applied Digital&rsquo;s own earlier deal. In June 2026, <strong>APLD ComputeCo 3</strong> (<a href="https://www.sec.gov/Archives/edgar/data/1144879/000149315226028899/form8-k.htm" target="_blank" rel="noopener noreferrer">June 16 8-K</a>, added to the expanded live tape) issued <strong>$1.59 billion of 7.000% Senior Secured Notes due 2031 at par</strong> (7.00% bullet yield) for its 150 MW ELN-04 campus in Ellendale, North Dakota. Six months later, ComputeCo 4&rsquo;s December 14 filing named a <strong>subsidiary of Meta Platforms</strong> as lessee for a 150 MW Louisiana campus, yet its $1.49 billion 5-year notes priced at a steep discount (95.61%) for a <strong>9.63%</strong> bullet yield &mdash; <strong>263 bps wide</strong> of ComputeCo 3, <strong>350 bps</strong> wide of Hut 8, and just <strong>38 bps</strong> inside Galaxy. Two structural facts stand out in the 8-K: the only disclosed guarantee is a completion guarantee from non-investment-grade sponsor Applied Digital (with no Meta parent guarantee mentioned), and bondholders locked <strong>$989 million</strong> &mdash; <strong>66% of gross proceeds</strong> &mdash; in a Goldman Sachs escrow until the site clears its Energy Service Agreement condition (or until the issuer determines in good faith that it cannot be met by the June 30, 2027 outside date, triggering special mandatory redemption).
             </p>
           </section>
 
@@ -294,7 +294,7 @@
         <section id="dataset-methodology" class="report-section">
           <h2>1. Dataset &amp; Methodology</h2>
           <p>
-            This report analyzes 17 SEC EDGAR filings across 11 public issuers (APLD, CIFR, CORZ, CRWV, DLR, GLXY, HUT, IREN, NBIS, ORCL, WULF) filed May 6&ndash;December 14, 2026 in <a href="../index.html">Compute &amp; Power RegWatch</a> (<a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/data/credit_deals.json" target="_blank" rel="noopener noreferrer">credit_deals.json</a>, as of December 17, 2026), audited under the site&rsquo;s mechanical quote-lock, deterministic math, and dual-extraction protocol (<a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">verification methodology</a>).
+            This report analyzes a fixed <strong>December 17, 2026</strong> snapshot of 17 SEC EDGAR filings across 11 public issuers (APLD, CIFR, CORZ, CRWV, DLR, GLXY, HUT, IREN, NBIS, ORCL, WULF) filed May 6&ndash;December 14, 2026 in <a href="../index.html">Compute &amp; Power RegWatch</a> (<a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/data/credit_deals.json" target="_blank" rel="noopener noreferrer">credit_deals.json</a>; subsequently expanded to 30 filings as corporate revolvers, REIT loans, and earlier 2026 bond issuances such as APLD ComputeCo 3 were added), audited under the site&rsquo;s mechanical quote-lock, deterministic math, and dual-extraction protocol (<a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">verification methodology</a>).
           </p>
         </section>
 
@@ -487,6 +487,17 @@
                   <td>ERCOT (TX)</td>
                 </tr>
                 <tr class="report-muted-row">
+                  <td><em>Ref. (post-cutoff):</em> <strong>Applied Digital (CC 3)</strong></td>
+                  <td><a href="https://www.sec.gov/Archives/edgar/data/1144879/000149315226028899/form8-k.htm" target="_blank" rel="noopener noreferrer">8-K</a></td>
+                  <td class="num">$1,590M</td>
+                  <td>7.000% (2x)</td>
+                  <td class="num"><strong>100.000%</strong></td>
+                  <td class="num">5.00y</td>
+                  <td class="num"><strong>7.00%</strong></td>
+                  <td>ELN-04 (150 MW, ND); repaid GS bridge (outside Dec 17 17-deal snapshot)</td>
+                  <td>MISO / ND</td>
+                </tr>
+                <tr class="report-muted-row">
                   <td><em>EUR:</em> <strong>Digital Realty</strong></td>
                   <td><a href="https://www.sec.gov/Archives/edgar/data/1297996/000119312526419168/d368817d8k.htm" target="_blank" rel="noopener noreferrer">8-K</a></td>
                   <td class="num"><strong>&euro;1,000M</strong></td>
@@ -520,7 +531,7 @@
               <strong>One clean tenant-credit pair:</strong> Hut 8 (<em>&ldquo;rated AA- or higher&rdquo;</em>, <a href="https://www.sec.gov/Archives/edgar/data/1964789/000110465926071952/tm2617190d1_8k.htm" target="_blank" rel="noopener noreferrer">8-K</a>) vs. Galaxy (<strong>CoreWeave, Inc.</strong>, <a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/glxy-20260728.htm" target="_blank" rel="noopener noreferrer">8-K</a>) spans <strong>388 bps</strong>. Cipher and Core Scientific name no tenant in their 8-Ks.
             </li>
             <li>
-              <strong>Applied Digital breaks a simple hyperscaler rule:</strong> ComputeCo 4 names a <em>&ldquo;subsidiary of Meta Platforms, Inc.&rdquo;</em> as lessee (<a href="https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm" target="_blank" rel="noopener noreferrer">8-K</a>), yet cleared <strong>350 bps</strong> wide of Hut 8 and <strong>38 bps</strong> inside Galaxy.
+              <strong>Applied Digital ComputeCo 4 vs. ComputeCo 3 (+263 bps same-sponsor gap):</strong> In June 2026, Applied Digital&rsquo;s <strong>ComputeCo 3</strong> (<a href="https://www.sec.gov/Archives/edgar/data/1144879/000149315226028899/form8-k.htm" target="_blank" rel="noopener noreferrer">June 16 8-K</a>, added to the expanded tape after the Dec 17 cutoff) cleared <strong>$1.59B</strong> of 5-year 7.000% notes at par (<strong>7.00%</strong> bullet yield) for 150 MW at ELN-04 in Ellendale, ND. Six months later, <strong>ComputeCo 4</strong> named a <em>&ldquo;subsidiary of Meta Platforms, Inc.&rdquo;</em> as lessee (<a href="https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm" target="_blank" rel="noopener noreferrer">Dec 14 8-K</a>), yet cleared at <strong>9.63%</strong> bullet yield &mdash; <strong>263 bps</strong> wide of ComputeCo 3, <strong>350 bps</strong> wide of Hut 8, and <strong>38 bps</strong> inside Galaxy.
             </li>
           </ul>
 
