@@ -1,0 +1,143 @@
+"""Regression unit tests for scripts/check_site_consistency.py (Dec 22 audit invariants)."""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts.check_site_consistency import (
+    check_agency_js_contract,
+    check_cache_buster_unity,
+    check_credit_comps_parity,
+    check_deadline_and_docket_hygiene,
+    check_reports_and_scenarios_parity,
+    run_consistency_checks,
+)
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+class TestSiteConsistencyEngine(unittest.TestCase):
+    def test_live_repo_passes_all_consistency_checks(self) -> None:
+        errors, warnings = run_consistency_checks(REPO_ROOT, reference_date=dt.date(2026, 12, 22))
+        self.assertEqual(errors, [], f"Live repo failed consistency checks: {errors}")
+        self.assertEqual(warnings, [], f"Unexpected consistency warnings on live repo: {warnings}")
+
+    def test_detects_revolver_spread_and_hy_reit_drift(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "data").mkdir()
+            (root / "js").mkdir()
+            shutil.copy(REPO_ROOT / "data" / "credit_deals.json", root / "data" / "credit_deals.json")
+            comps = json.loads((REPO_ROOT / "data" / "dc_loans_comps.json").read_text(encoding="utf-8"))
+            for iss in comps["issuers"]:
+                if iss["ticker"] == "HUT":
+                    iss["revolverInitSpreadBps"] = None
+                    iss["revolverSpreadLabel"] = "SOFR + 150–200 bps (init. n/d)"
+            (root / "data" / "dc_loans_comps.json").write_text(json.dumps(comps), encoding="utf-8")
+            (root / "js" / "credit_tape.js").write_text("export function noop() {}", encoding="utf-8")
+
+            errors, _ = check_credit_comps_parity(root)
+            self.assertTrue(any("HUT" in e and "revolverInitSpreadBps=null" in e for e in errors), errors)
+            self.assertTrue(any("IRM" in e and "non-IG" in e for e in errors), errors)
+
+    def test_detects_invalid_agency_property_dereference(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "data").mkdir()
+            (root / "js").mkdir()
+            shutil.copy(REPO_ROOT / "data" / "agencies.json", root / "data" / "agencies.json")
+            (root / "js" / "render.js").write_text(
+                'badge.title = `${agencyInfo.fullName} (${agencyInfo.jurisdiction})`;\n',
+                encoding="utf-8",
+            )
+            errors, _ = check_agency_js_contract(root)
+            self.assertTrue(any("agencyInfo.fullName" in e for e in errors), errors)
+            self.assertTrue(any("agencyInfo.jurisdiction" in e for e in errors), errors)
+
+    def test_detects_es_module_cache_buster_skew(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "js").mkdir()
+            (root / "index.html").write_text(
+                '<link rel="modulepreload" href="js/filters.js?v=20261214c" />\n',
+                encoding="utf-8",
+            )
+            (root / "js" / "app.js").write_text(
+                'import { filterEvents } from "./filters.js?v=20261222b";\n',
+                encoding="utf-8",
+            )
+            errors, _ = check_cache_buster_unity(root)
+            self.assertTrue(any("cache_buster_skew (filters.js)" in e for e in errors), errors)
+
+    def test_detects_bare_deadline_titles_and_stale_docket_status(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "data").mkdir()
+            (root / "data" / "deadlines.json").write_text(
+                json.dumps(
+                    {
+                        "deadlines": [
+                            {"id": "dl-bad-1", "title": "Effective Date"},
+                            {"id": "dl-bad-2", "title": "BIS comment window clos..."},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (root / "data" / "dockets.json").write_text(
+                json.dumps(
+                    {
+                        "dockets": [
+                            {"id": "dk-stale", "status": "Comment period open until Dec 14, 2026"},
+                            {"id": "dk-ok", "status": "Comment period closed Dec 14, 2026 (post-date status unverified)"},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            errors, _ = check_deadline_and_docket_hygiene(root, reference_date=dt.date(2026, 12, 22))
+            self.assertTrue(any("dl-bad-1" in e for e in errors), errors)
+            self.assertTrue(any("dl-bad-2" in e for e in errors), errors)
+            self.assertTrue(any("dk-stale" in e for e in errors), errors)
+            self.assertFalse(any("dk-ok" in e for e in errors), errors)
+
+    def test_detects_report_missing_tabindex_and_disclosure(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "data").mkdir()
+            (root / "reports").mkdir()
+            (root / "data" / "research.json").write_text(
+                json.dumps(
+                    {
+                        "reports": [
+                            {
+                                "id": "rep-bad",
+                                "visibility": "public",
+                                "status": "published",
+                                "datasetAsOf": "2026-12-22",
+                                "reportPath": "reports/bad.html",
+                            }
+                        ],
+                        "memos": [],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (root / "reports" / "bad.html").write_text(
+                '<div class="report-table-wrap"><table></table></div>',
+                encoding="utf-8",
+            )
+            errors, _ = check_reports_and_scenarios_parity(root)
+            self.assertTrue(any("verification_harness_explainer.md" in e for e in errors), errors)
+            self.assertTrue(any("mode-btn-dossier" in e for e in errors), errors)
+            self.assertTrue(any("authorship disclosure" in e for e in errors), errors)
+            self.assertTrue(any('tabindex="0"' in e for e in errors), errors)
+
+
+if __name__ == "__main__":
+    unittest.main()

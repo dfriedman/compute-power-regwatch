@@ -990,6 +990,15 @@ def validate_data_dir(
         if TODO_RE.search(idx_text):
             errors.append(f"{target_index.name}: contains forbidden public 'TODO(' placeholder.")
 
+    # Cross-file site consistency & accuracy invariants (only when validating a full repo layout)
+    repo_root = data_dir.parent
+    if strict and (repo_root / "js").is_dir() and (repo_root / "index.html").exists():
+        from scripts.check_site_consistency import run_consistency_checks
+
+        c_errors, c_warnings = run_consistency_checks(repo_root)
+        errors.extend(c_errors)
+        warnings.extend(c_warnings)
+
     return errors, warnings
 
 
