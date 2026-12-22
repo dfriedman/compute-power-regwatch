@@ -323,15 +323,34 @@ function parseHash() {
   }
 }
 
+let isRestoringHistory = false;
+let hasBooted = false;
+
+function hashRouteKey(rawHash) {
+  const clean = String(rawHash || "").replace(/^#/, "");
+  const [pathPart, queryPart] = clean.split("?");
+  const params = new URLSearchParams(queryPart || "");
+  const base = pathPart || "feed";
+  return `${base}|${params.get("mode") || ""}|${params.get("sub") || ""}`;
+}
+
+function commitHash(nextHash, forceReplace = false) {
+  if (window.location.hash === nextHash) return;
+  const routeChanged = hashRouteKey(window.location.hash) !== hashRouteKey(nextHash);
+  if (!forceReplace && !isRestoringHistory && hasBooted && routeChanged) {
+    history.pushState(null, "", nextHash);
+  } else {
+    history.replaceState(null, "", nextHash);
+  }
+}
+
 function writeFiltersToHash() {
   if (state.focusDocketId || state.focusEventId) return;
   const regVal = regionsQueryValue();
   if (state.view === "about") {
     const secKey = state.focusAboutSection || (state.aboutTab && state.aboutTab !== "how-its-built" ? state.aboutTab : null);
     const aboutHash = secKey && ABOUT_SECTION_IDS[secKey] ? `#about/${secKey}` : "#about";
-    if (window.location.hash !== aboutHash) {
-      history.replaceState(null, "", aboutHash);
-    }
+    commitHash(aboutHash);
     return;
   }
   if (state.view === "research") {
@@ -340,9 +359,7 @@ function writeFiltersToHash() {
     if (regVal && state.researchSub !== "data") rParams.set("region", regVal);
     const rqs = rParams.toString();
     const rHash = `#research${rqs ? "?" + rqs : ""}`;
-    if (window.location.hash !== rHash) {
-      history.replaceState(null, "", rHash);
-    }
+    commitHash(rHash);
     return;
   }
   if (state.view === "matrix") {
@@ -353,9 +370,7 @@ function writeFiltersToHash() {
     if (regVal) mParams.set("region", regVal);
     const mqs = mParams.toString();
     const mHash = `#matrix${mqs ? "?" + mqs : ""}`;
-    if (window.location.hash !== mHash) {
-      history.replaceState(null, "", mHash);
-    }
+    commitHash(mHash);
     return;
   }
   if (state.view === "exposure") {
@@ -389,9 +404,7 @@ function writeFiltersToHash() {
     }
     const eqs = eParams.toString();
     const nextHash = `#exposure${eqs ? "?" + eqs : ""}`;
-    if (window.location.hash !== nextHash) {
-      history.replaceState(null, "", nextHash);
-    }
+    commitHash(nextHash);
     return;
   }
   const params = new URLSearchParams();
@@ -410,9 +423,7 @@ function writeFiltersToHash() {
   if (state.filters.primaryOnly) params.set("primary", "1");
   const qs = params.toString();
   const nextHash = `#${state.view}${qs ? "?" + qs : ""}`;
-  if (window.location.hash !== nextHash) {
-    history.replaceState(null, "", nextHash);
-  }
+  commitHash(nextHash);
 }
 
 function syncFilterInputsFromState() {
@@ -1291,7 +1302,7 @@ function render() {
         state.page = 1;
         state.filters = defaultFilters(true);
         syncFilterInputsFromState();
-        history.replaceState(null, "", `#feed/${encodeURIComponent(eventId)}`);
+        commitHash(`#feed/${encodeURIComponent(eventId)}`);
         render();
       },
       onSelectDocket: (docketId) => {
@@ -1301,7 +1312,7 @@ function render() {
         state.page = 1;
         state.filters = defaultFilters(true);
         syncFilterInputsFromState();
-        history.replaceState(null, "", `#dockets/${encodeURIComponent(docketId)}`);
+        commitHash(`#dockets/${encodeURIComponent(docketId)}`);
         render();
       },
       onViewDeadlines: () => {
@@ -1830,13 +1841,19 @@ function wireControls() {
     visibleInput.focus();
   });
 
-  window.addEventListener("hashchange", () => {
-    parseHash();
-    state.page = 1;
-    populateStatsAndAgencies();
-    writeFiltersToHash();
-    render();
-  });
+  const onHistoryRestore = () => {
+    isRestoringHistory = true;
+    try {
+      parseHash();
+      state.page = 1;
+      populateStatsAndAgencies();
+      render();
+    } finally {
+      isRestoringHistory = false;
+    }
+  };
+  window.addEventListener("hashchange", onHistoryRestore);
+  window.addEventListener("popstate", onHistoryRestore);
 }
 
 async function fetchJson(path) {
@@ -1939,6 +1956,7 @@ async function boot() {
   syncFilterInputsFromState();
   initNewSinceLastVisit();
   render();
+  hasBooted = true;
 }
 
 initTheme();
