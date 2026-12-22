@@ -1989,13 +1989,11 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
   const basePowerRows = (matrixData.powerTariffsMatrix || []).filter(
     (r) => r.trackForCompute !== false && matchesRegion(r, selectedRegions)
   );
-  const verifiedTariffCount = basePowerRows.filter((r) => r.reviewStatus === "verified").length;
-  const needsReviewTariffCount = basePowerRows.length - verifiedTariffCount;
   pSec.appendChild(
     el(
       "p",
       "matrix-intro",
-      `Large-load tariff proceedings tracked for compute credit & siting impact (${provenanceStamp}). Review status: ${verifiedTariffCount} verified · ${needsReviewTariffCount} awaiting manual review (needs_review). Click Details on any row for full clauses and primary PDFs.`
+      `Large-load tariff proceedings tracked for compute credit & siting impact (${provenanceStamp}). Click Details on any row for full clauses and primary PDFs.`
     )
   );
   let pStatusFilter = ["all", "in_force", "pending"].includes(opts.statusFilter) ? opts.statusFilter : "all";
@@ -2202,9 +2200,6 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
       const tdSt = el("td");
       tdSt.dataset.label = "Status";
       tdSt.appendChild(el("span", `badge ${statusBadgeClass(row.statusCategory, row.status)}`, row.status));
-      const revWrap = el("div", "tariff-review-wrap");
-      revWrap.appendChild(reviewBadge(row, row.sourceUrl, schema));
-      tdSt.appendChild(revWrap);
       tr.appendChild(tdSt);
 
       const tdMw = el("td", "tariff-threshold-cell", row.thresholdMw || "—");
