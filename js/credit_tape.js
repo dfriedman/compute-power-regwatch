@@ -30,7 +30,7 @@ function fmtSizeM(amtM) {
   return `$${n.toLocaleString("en-US")}M`;
 }
 
-function extractBackstopTag(deal) {
+export function extractBackstopTag(deal) {
   const tenant = String(deal.tenant_name || "").toLowerCase();
   const rating = String(deal.tenant_rating_disclosed || "").toLowerCase();
   const raw = `${deal.creditBackstop || ""} ${deal.summary || ""}`.toLowerCase();

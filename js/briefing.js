@@ -58,7 +58,7 @@ function truncateText(text, maxLen) {
   return clean.slice(0, maxLen - 1).replace(/\s+\S*$/, "") + "…";
 }
 
-function extractSignalStat(ev, linkedDeadline, todayIso) {
+export function extractSignalStat(ev, linkedDeadline, todayIso) {
   const combined = `${ev.title || ""} ${ev.whyItMatters || ""} ${ev.summary || ""}`;
 
   // 1. If a hard deadline on this docket is imminent (<= 14 days), lead with that catalyst date
@@ -134,7 +134,7 @@ function extractSignalStat(ev, linkedDeadline, todayIso) {
   };
 }
 
-function selectTopSignals(events, deadlines, schema, todayIso) {
+export function selectTopSignals(events, deadlines, schema, todayIso) {
   const upcomingByDocket = new Map();
   for (const dl of deadlines || []) {
     if (dl.reviewStatus === "rejected") continue;

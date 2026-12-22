@@ -32,5 +32,5 @@ jobs:
             exit "$rc"
           fi
 
-      - name: Run JavaScript Stress-Tester unit tests
-        run: node --test tests/test_calculator.mjs
+      - name: Run JavaScript Stress-Tester & UI Logic unit tests
+        run: node --test tests/test_calculator.mjs tests/test_ui_logic.mjs
