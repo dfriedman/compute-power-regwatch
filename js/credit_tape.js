@@ -48,16 +48,49 @@ function extractBackstopTag(deal) {
   return { label: "Corporate / Secured", cls: "status-exploratory" };
 }
 
-function parseFixedCouponRange(list) {
+export function parseFixedCouponRange(list) {
   const rates = [];
   for (const d of list) {
+    const bench = String(d.benchmark || "").toLowerCase();
+    // Skip floating-rate and non-debt facilities (never treat SOFR/Euribor spreads or effective rates as fixed coupons)
+    if (
+      bench === "term_sofr" ||
+      bench === "daily_compounded_sofr" ||
+      bench === "floating_other" ||
+      bench === "not_applicable"
+    ) {
+      continue;
+    }
+    if (
+      typeof d.coupon_rate_pct === "number" &&
+      Number.isFinite(d.coupon_rate_pct) &&
+      d.coupon_rate_pct >= 0 &&
+      d.coupon_rate_pct <= 25
+    ) {
+      rates.push(d.coupon_rate_pct);
+      continue;
+    }
     const txt = String(d.couponOrSpread || "");
-    if (/sofr|euribor/i.test(txt) && !/\d+\.\d+%\s*(fixed|eff)/i.test(txt)) continue;
-    const matches = txt.match(/(\d+(?:\.\d+)?)\s*%/g);
-    if (!matches) continue;
-    for (const m of matches) {
-      const v = parseFloat(m);
-      if (Number.isFinite(v) && v >= 2.0 && v <= 18.0) rates.push(v);
+    if (bench === "fixed") {
+      const cleaned = txt.replace(/\([^)]*(?:oid|par|eff)[^)]*\)/gi, "");
+      const matches = cleaned.match(/(\d+(?:\.\d+)?)\s*%/g);
+      if (matches) {
+        for (const m of matches) {
+          const v = parseFloat(m);
+          if (Number.isFinite(v) && v >= 0 && v <= 25) rates.push(v);
+        }
+      }
+    } else if (bench === "mixed_fixed_floating") {
+      const cleaned = txt
+        .replace(/(?:sofr|euribor)\s*\+\s*\d+(?:\.\d+)?\s*%/gi, "")
+        .replace(/\([^)]*(?:oid|par|eff)[^)]*\)/gi, "");
+      const matches = cleaned.match(/(\d+(?:\.\d+)?)\s*%/g);
+      if (matches) {
+        for (const m of matches) {
+          const v = parseFloat(m);
+          if (Number.isFinite(v) && v >= 0 && v <= 25) rates.push(v);
+        }
+      }
     }
   }
   if (!rates.length) return null;
