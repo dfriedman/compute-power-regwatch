@@ -347,8 +347,8 @@ export function computeJurisdictionStressTest(rawInputs = {}) {
       },
       {
         kind: "assumption",
-        label: "Illustrative Dollar Conversion",
-        detail: `Uses 72.5% blended T&D/Gen midpoint × $${inp.powerRateMwh}/MWh reference power rate to translate MW floors into nominal USD commitment and $/GPU-hr.`,
+        label: "Illustrative Dollar Conversion (All-In Proxy)",
+        detail: `Uses 72.5% blended T&D/Gen midpoint × $${inp.powerRateMwh}/MWh user-editable all-in proxy rate to translate MW floors into nominal USD commitment and $/GPU-hr. Caution: an all-in $/MWh rate can overstate GS-5 minimums that apply strictly to T&D and generation demand components.`,
       },
     ];
   } else if (meta.id === "tx_ercot") {
@@ -437,8 +437,8 @@ export function computeJurisdictionStressTest(rawInputs = {}) {
         : []),
       {
         kind: "assumption",
-        label: "Illustrative Dollar Conversion",
-        detail: `Uses $${inp.powerRateMwh}/MWh reference tariff rate across the 8-yr post-ramp minimum term (excludes up to 4-yr ramp period; full-term collateral including ramp charges would be higher).`,
+        label: "Illustrative Dollar Conversion (All-In Proxy)",
+        detail: `Uses $${inp.powerRateMwh}/MWh user-editable all-in proxy rate across the 8-yr post-ramp minimum term (excludes up to 4-yr ramp period; full-term collateral including ramp charges would be higher). Caution: an all-in $/MWh rate can overstate Schedule DCT minimum demand/transmission charges.`,
       },
     ];
   } else if (meta.id === "or_pge") {
