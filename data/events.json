@@ -1178,13 +1178,13 @@
       "crossMarket": false,
       "eventType": "Notice",
       "impact": "high",
-      "summary": "On December 14, 2026, CoreWeave filed an SEC Form 8-K reporting that its indirect subsidiary CoreWeave Financing DDTL IV-V, LLC entered into a credit agreement on December 11, 2026. The agreement with Morgan Stanley Senior Funding, U.S. Bank, and other lenders provides a $4.347 billion delayed draw term loan facility designated as the DDTL 4.5 Facility. The facility is intended primarily to finance capital expenditures required for a customer contract, including acquiring GPU servers and related infrastructure, with a commitment termination date of September 30, 2027 and a maturity date of December 11, 2032.",
+      "summary": "On December 14, 2026, CoreWeave filed an SEC Form 8-K reporting that its indirect subsidiary CoreWeave Financing DDTL IV-V, LLC entered into a $4.347 billion delayed draw term loan facility (DDTL 4.5 Facility) on December 11, 2026 with Morgan Stanley Senior Funding, U.S. Bank, and other lenders. Borrowings bear interest at daily compounded SOFR (0.00% floor) plus 3.00% per annum, mature December 11, 2032 (commitment termination September 30, 2027), carry a 1.15x 3-month trailing DSCR covenant, and have a bad-acts-only parent guarantee; proceeds finance GPU servers and infrastructure for a customer contract.",
       "keyTakeaways": [
-        "CoreWeave's subsidiary entered into a credit agreement on December 11, 2026 for a $4.347 billion delayed draw term loan facility (DDTL 4.5 Facility).",
-        "The facility is established to finance capital expenditures for a customer contract, specifically for acquiring GPU servers and related infrastructure.",
-        "The facility provides term loans with a commitment termination date of September 30, 2027 and a final maturity date of December 11, 2032."
+        "CoreWeave's subsidiary entered into a $4.347 billion GPU-backed delayed draw term loan facility (DDTL 4.5) on Dec 11, 2026 at daily compounded SOFR + 3.00% (0.00% floor).",
+        "Commitment termination date is Sep 30, 2027 and final maturity date is Dec 11, 2032; borrower must maintain a >=1.15x 3-month trailing DSCR.",
+        "Secured by borrower SPV assets and equity pledge, with CoreWeave parent recourse limited to specified 'bad acts'."
       ],
-      "whyItMatters": "The filing establishes a $4.347 billion GPU-backed financing facility for CoreWeave to execute customer contracts, while specific interest rates and fee structures remain unelaborated in the excerpt.",
+      "whyItMatters": "Establishes a $4.347B GPU-backed SPV facility priced at daily compounded SOFR + 3.00% through Dec 2032 with a 1.15x DSCR covenant and limited bad-acts parent guarantee, while the underlying customer's identity remains undisclosed in the 8-K.",
       "sourceName": "SEC EDGAR (8-K)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv-20261211.htm",
       "documentId": "0001769628-26-000496",
