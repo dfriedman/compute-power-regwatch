@@ -612,6 +612,62 @@ function renderDocketStepper(statusText) {
   return track;
 }
 
+const MONTH_MAP = {
+  jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6,
+  jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12,
+};
+
+function parseMonthDayYearIso(datePhrase) {
+  const m = String(datePhrase || "").match(
+    /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})\b/i
+  );
+  if (!m) return null;
+  const mo = MONTH_MAP[m[1].toLowerCase().slice(0, 3)];
+  const day = Number(m[2]);
+  const yr = Number(m[3]);
+  if (!mo || day < 1 || day > 31) return null;
+  return `${String(yr).padStart(4, "0")}-${String(mo).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+/**
+ * Automatically updates future-tense dated clauses inside docket status strings once their date passes.
+ */
+export function deriveDynamicDocketStatus(rawStatus, todayIso = new Date().toISOString().slice(0, 10)) {
+  if (!rawStatus) return "";
+  let s = String(rawStatus);
+  const dateRe = "((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?\\s+\\d{1,2},?\\s+\\d{4})";
+
+  s = s.replace(
+    new RegExp(`(Answers\\s*&\\s*Comments|Comments?|Results)\\s+Due\\s+${dateRe}`, "gi"),
+    (full, kind, dt) => {
+      const iso = parseMonthDayYearIso(dt);
+      if (!iso || iso >= todayIso) return full;
+      if (/results/i.test(kind)) return `${kind} Date Passed (${dt})`;
+      return `${kind} Closed ${dt}`;
+    }
+  );
+  s = s.replace(
+    new RegExp(`(Consultation\\s+open;\\s*)?\\b(closes|opens|takes\\s+effect)\\s+${dateRe}`, "gi"),
+    (full, prefix, verb, dt) => {
+      const iso = parseMonthDayYearIso(dt);
+      if (!iso || iso >= todayIso) return full;
+      const vLow = verb.toLowerCase();
+      if (vLow === "closes") return `${prefix ? "Consultation " : ""}closed ${dt}`;
+      if (vLow === "opens") return `${prefix || ""}opened ${dt}`;
+      return `${prefix || ""}took effect ${dt}`;
+    }
+  );
+  s = s.replace(
+    new RegExp(`\\bEffective\\s+${dateRe}`, "gi"),
+    (full, dt) => {
+      const iso = parseMonthDayYearIso(dt);
+      if (!iso || iso > todayIso) return full;
+      return `In Effect (since ${dt})`;
+    }
+  );
+  return s;
+}
+
 /**
  * View 2: Proceedings & Dockets
  */
@@ -663,15 +719,16 @@ export function renderDocketsView(dockets, events, schema, meta, agenciesById, f
     badges.appendChild(agencyBadge(d.agency, agenciesById));
     badges.appendChild(sectorIndicator(d.sector));
     if (d.crossMarket) badges.appendChild(el("span", "badge badge-bridge", "Cross-Market Bridge"));
-    // R1-6: Docket status badge uses statusBadgeClass
-    badges.appendChild(el("span", `badge ${statusBadgeClass(null, d.status)}`, d.status));
+    // R1-6: Docket status badge uses statusBadgeClass with date-derived auto-expiration
+    const displayStatus = deriveDynamicDocketStatus(d.status);
+    badges.appendChild(el("span", `badge ${statusBadgeClass(null, displayStatus)}`, displayStatus));
     topLine.appendChild(badges);
     topLine.appendChild(el("span", "docket-number", `${d.docketNumber} · ${d.jurisdiction}`));
     card.appendChild(topLine);
 
     const docketSeen = new Set();
     card.appendChild(el("h3", "card-title", d.title));
-    card.appendChild(renderDocketStepper(d.status));
+    card.appendChild(renderDocketStepper(displayStatus));
     const docketSummary = el("p", "card-summary");
     appendWithGlossary(docketSummary, d.summary, docketSeen);
     card.appendChild(docketSummary);
