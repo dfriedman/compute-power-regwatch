@@ -969,9 +969,9 @@ async function runDesktopAudit(browser) {
   await page.goto(`${BASE_URL}#feed`, { waitUntil: "networkidle" });
   await page.waitForSelector("#view-container .card");
   await page.fill("#search-input", "ERCOT");
-  await page.waitForTimeout(160);
+  await page.waitForSelector("#sitewide-search-strip:not(.hidden)");
   assert.ok(await page.isVisible("#sitewide-search-strip"), "Site-wide search strip should appear when searching on #feed");
-  const crossTabPills = await page.locator("#sitewide-search-strip .sitewide-match-pill").count();
+  const crossTabPills = await page.locator("#sitewide-search-strip .sitewide-search-pill:not(.is-zero)").count();
   assert.ok(crossTabPills >= 2, `Expected >= 2 cross-tab search match pills for 'ERCOT', found ${crossTabPills}`);
   await page.click("#reset-filters-btn");
 
