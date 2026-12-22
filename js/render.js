@@ -2086,7 +2086,7 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
   pSec.appendChild(pToolbar);
 
   const pWrap = el("div", "table-wrap");
-  const pTable = el("table", "matrix-table");
+  const pTable = el("table", "matrix-table tariff-table");
   const pHead = el("thead");
   const pHr = el("tr");
 
@@ -2203,7 +2203,7 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
       tdSt.appendChild(el("span", `badge ${statusBadgeClass(row.statusCategory, row.status)}`, row.status));
       tr.appendChild(tdSt);
 
-      const tdMw = el("td", "date-stamp", row.thresholdMw || "—");
+      const tdMw = el("td", "tariff-threshold-cell", row.thresholdMw || "—");
       tdMw.dataset.label = "Threshold";
       tr.appendChild(tdMw);
 

@@ -2946,10 +2946,51 @@ table.matrix-table {
 }
 
 table.matrix-table.exposure-table,
-table.matrix-table.venue-table {
+table.matrix-table.venue-table,
+table.matrix-table.tariff-table {
   min-width: 0;
   width: 100%;
   table-layout: auto;
+}
+
+.tariff-threshold-cell {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-soft);
+  white-space: normal;
+  overflow-wrap: break-word;
+  max-width: 155px;
+}
+
+.tariff-table th:nth-child(1),
+.tariff-table td:nth-child(1) {
+  width: 22%;
+}
+
+.tariff-table th:nth-child(2),
+.tariff-table td:nth-child(2) {
+  width: 15%;
+}
+
+.tariff-table th:nth-child(3),
+.tariff-table td:nth-child(3) {
+  width: 15%;
+}
+
+.tariff-table th:nth-child(4),
+.tariff-table td:nth-child(4) {
+  width: 28%;
+}
+
+.tariff-table th:nth-child(5),
+.tariff-table td:nth-child(5) {
+  width: 10%;
+}
+
+.tariff-table th:nth-child(6),
+.tariff-table td:nth-child(6) {
+  width: 10%;
+  white-space: nowrap;
 }
 
 .exposure-table th:nth-child(1),
