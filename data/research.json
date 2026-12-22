@@ -37,9 +37,9 @@
           "note": "66% of gross proceeds held by GS"
         },
         {
-          "label": "CoreWeave DDTL Compression",
+          "label": "CoreWeave DDTL Gap",
           "value": "-250 bps",
-          "note": "SOFR+550 to +300 as protections weakened"
+          "note": "Ba2/BB+ (SOFR+550) vs. A-/Baa1 IG contract (+300)"
         }
       ]
     },
