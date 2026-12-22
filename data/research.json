@@ -52,11 +52,11 @@
       "publishedDate": "2026-12-19",
       "datasetAsOf": "2026-12-18",
       "category": "Compute Derivatives & Power Markets",
-      "regions": ["US", "CA"],
+      "regions": ["US"],
       "readingTime": "8 min read",
       "title": "Why the Compute Spark Spread Analogy Breaks Down",
-      "subtitle": "Cost Structure, Utility Tariff Lock-In, and Hedging Mechanics Ahead of January 8, 2027.",
-      "summary": "Examines why AI power economics break the gas-turbine spark-spread analogy across 13 primary CFTC, exchange, benchmark, ISO, and utility filings—comparing variable energy (~4% of GPU rent) against multi-year Dominion and AEP tariff lock-in, pending NYMEX/ICE futures specs, and merchant curtailment and liquidity stress tests.",
+      "subtitle": "Economic Dispatch, Utility Tariff Lock-In, and Hedging Mechanics Ahead of January 8, 2027.",
+      "summary": "Examines why AI power economics break the gas-turbine spark-spread analogy across 11 primary CFTC, exchange, benchmark, and utility filings—comparing how rarely variable power (~4% of GPU rent) triggers GPU shutoff against multi-year Dominion and AEP tariff lock-in, pending NYMEX/ICE futures specs, and hypothetical merchant curtailment and liquidity stress tests.",
       "reportPath": "reports/compute-spark-spread.html",
       "methodologyUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md",
       "liveAppHref": "#matrix?mode=venues",
@@ -65,7 +65,7 @@
         {
           "label": "Variable Power Share",
           "value": "~4%",
-          "note": "~$0.09/GPU-hr energy (0.17% base tx)"
+          "note": "~$0.09/GPU-hr (~25× spike needed for shutoff)"
         },
         {
           "label": "NYMEX CFTC Review",
