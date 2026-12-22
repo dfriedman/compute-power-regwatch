@@ -258,7 +258,7 @@
       "datasetAsOf": "2026-09-30",
       "category": "Life Insurers, Private Credit & Grid Risk",
       "regions": ["US"],
-      "readingTime": "5 min brief / 16 min dossier",
+      "readingTime": "5–16 min read",
       "title": "Opening the Ledgers Behind the AI Credit Buildout",
       "subtitle": "Testing Josh Wolfe's macro framework against 127 statutory NAIC Schedule D insurer CUSIPs ($4.24B), 24 BDC 10-Qs, and utility grid dockets.",
       "summary": "Audits 127 specialized AI/DC bond positions ($4.24B BACV) across Corebridge, MetLife, and Prudential's NAIC Schedule D filings alongside the complete Q3 2026 portfolios of eight flagship BDCs ($239B FV: $52.5B legacy software vs. $2.37B funded / $3.70B combined AI infrastructure), BCRED matched-loan software marks, and 7-BDC Zendesk dispersion.",
