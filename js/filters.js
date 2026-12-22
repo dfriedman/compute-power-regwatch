@@ -100,6 +100,7 @@ export function matchesAgencyOrMarket(record, filterAgency) {
   const agency = record.agency || "";
   const jur = (record.jurisdiction || "").toLowerCase();
   const tags = Array.isArray(record.tags) ? record.tags.map((t) => String(t).toLowerCase()) : [];
+  const hay = `${record.title || ""} ${record.docketId || ""} ${jur} ${tags.join(" ")}`.toLowerCase();
 
   if (filterAgency === "market:uk") {
     return (
@@ -126,13 +127,28 @@ export function matchesAgencyOrMarket(record, filterAgency) {
     );
   }
   if (filterAgency === "market:pjm") {
-    return agency === "PJM" || jur.includes("pjm") || tags.includes("pjm");
+    return agency === "PJM" || jur.includes("pjm") || tags.includes("pjm") || (agency === "Other" && /\bpjm\b/i.test(hay));
   }
   if (filterAgency === "market:ercot") {
-    return agency === "ERCOT" || agency === "PUCT" || agency === "TX Gov / TCEQ" || jur.includes("ercot") || jur.includes("texas");
+    return (
+      agency === "ERCOT" ||
+      agency === "ERCOT/PUCT" ||
+      agency === "PUCT" ||
+      agency === "TX Gov / TCEQ" ||
+      jur.includes("ercot") ||
+      jur.includes("texas") ||
+      tags.includes("ercot") ||
+      tags.includes("puct") ||
+      (agency === "Other" && /\bercot\b|\bpuct\b|texas\s+puc/i.test(hay))
+    );
   }
   if (filterAgency === "market:ferc-nerc") {
-    return agency === "FERC" || agency === "NERC" || agency === "DOE";
+    return (
+      agency === "FERC" ||
+      agency === "NERC" ||
+      agency === "DOE" ||
+      (agency === "Other" && /\bferc\b|\bnerc\b/i.test(hay))
+    );
   }
   if (filterAgency === "market:state-pucs") {
     return ["VA SCC", "PUCO", "GA PSC", "PA PUC", "IURC", "LPSC", "CPUC", "ACC", "OPUC", "PSCW"].includes(agency);
@@ -141,7 +157,21 @@ export function matchesAgencyOrMarket(record, filterAgency) {
     const allowed = filterAgency.split(",").map((s) => s.trim());
     return allowed.includes(agency);
   }
-  return agency === filterAgency;
+  if (agency === filterAgency) return true;
+  // Secondary news items carry agency="Other"; match them when filtering by an agency explicitly named in their metadata/title
+  if (agency === "Other") {
+    const fLow = filterAgency.toLowerCase();
+    if (fLow === "ercot") {
+      return /\bercot\b|batch[\s-]zero/i.test(hay) || (record.docketId || "").includes("ercot");
+    }
+    if (fLow === "puct") {
+      return /\bpuct\b|texas\s+puc/i.test(hay) || (record.docketId || "").includes("puct");
+    }
+    if (fLow.length >= 3 && /^[a-z0-9-]+$/.test(fLow)) {
+      return new RegExp(`\\b${fLow.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(hay);
+    }
+  }
+  return false;
 }
 
 export function filterEvents(events, docketsById, filters, schema) {
