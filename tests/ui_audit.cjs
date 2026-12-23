@@ -645,6 +645,11 @@ async function runDesktopAudit(browser) {
       assert.ok(await page.isVisible("#power-tariff-section"), "Expected Power Tariff Board on Markets & Tariffs default");
       assert.ok(await page.isVisible("#tariff-visual-chart"), "Expected interactive MW threshold chart on Power Tariff Board");
       assert.ok((await page.locator("#tariff-visual-chart .chart-row-interactive").count()) >= 5, "Expected clickable tariff bars on Power Tariff chart");
+      // Verify Hide/Show chart toggle collapses and re-expands chart cleanly
+      await page.click("#tariff-visual-chart .visual-toggle-btn");
+      assert.ok(await page.locator("#tariff-visual-chart-body").isHidden(), "Clicking Hide chart should collapse chart body");
+      await page.click("#tariff-visual-chart .visual-toggle-btn");
+      assert.ok(await page.isVisible("#tariff-visual-chart-body"), "Clicking Show chart should re-expand chart body");
       assert.ok(await page.isVisible("#export-tariffs-csv-btn"), "Expected Export CSV button on Power Tariff Board");
       const stressLinksCount = await page.locator("#power-tariff-section .tariff-stress-link").count();
       assert.equal(stressLinksCount, 6, `Expected 6 'Calculator' links on Power Tariff Board, found ${stressLinksCount}`);

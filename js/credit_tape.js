@@ -3,10 +3,10 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261223e";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261223e";
-import { createShareButton } from "./share.js?v=20261223e";
-import { renderHorizontalBarChart } from "./charts.js?v=20261223e";
+import { matchesSearch } from "./filters.js?v=20261223f";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261223f";
+import { createShareButton } from "./share.js?v=20261223f";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261223f";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -452,41 +452,40 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       }));
 
     if (items.length < 2) {
+      chartHost.replaceChildren();
       chartHost.classList.add("hidden");
       return;
     }
     chartHost.classList.remove("hidden");
-    const head = el("div", "visual-strip-head");
-    head.appendChild(el("h3", "visual-strip-title", "Gross SEC Filing Volume by Issuer ($B)"));
-    const legend = el("div", "visual-strip-legend");
-    legend.append(
-      el("span", "legend-pill legend-soon", "Neocloud"),
-      el("span", "legend-pill legend-compute", "AI-HPC"),
-      el("span", "legend-pill legend-muted", "REIT / Hyperscaler"),
-      el("span", "visual-strip-hint", "Click any bar to filter")
-    );
-    head.appendChild(legend);
-    chartHost.appendChild(head);
 
     const activeKey = searchQuery.trim()
       ? (items.find((it) => it.key.toLowerCase() === searchQuery.trim().toLowerCase()) || {}).key || null
       : null;
 
-    chartHost.appendChild(
-      renderHorizontalBarChart(items, {
-        width: 740,
-        leftPad: 175,
-        rightPad: 110,
-        rowHeight: 28,
-        title: "Gross SEC EDGAR credit filing volume by public issuer",
-        activeKey,
-        onSelect: (it) => {
-          searchQuery = searchQuery.trim().toLowerCase() === it.key.toLowerCase() ? "" : it.key;
-          sInp.value = searchQuery;
-          renderRows();
-        },
-      })
-    );
+    const svg = renderHorizontalBarChart(items, {
+      width: 780,
+      leftPad: 185,
+      rightPad: 125,
+      rowHeight: 24,
+      title: "Gross SEC EDGAR credit filing volume by public issuer",
+      activeKey,
+      onSelect: (it) => {
+        searchQuery = searchQuery.trim().toLowerCase() === it.key.toLowerCase() ? "" : it.key;
+        sInp.value = searchQuery;
+        renderRows();
+      },
+    });
+    mountVisualStrip(chartHost, {
+      chartKey: "credit-tape",
+      title: "Gross SEC Filing Volume by Issuer ($B)",
+      legendNodes: [
+        el("span", "legend-pill legend-soon", "Neocloud"),
+        el("span", "legend-pill legend-compute", "AI-HPC"),
+        el("span", "legend-pill legend-muted", "REIT / Hyperscaler"),
+        el("span", "visual-strip-hint", "Click any bar to filter"),
+      ],
+      chartEl: svg,
+    });
   };
 
   const renderRows = () => {

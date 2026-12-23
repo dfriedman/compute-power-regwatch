@@ -367,18 +367,22 @@ export function renderHorizontalBarChart(items, opts = {}) {
       });
     }
 
+    const barH = Math.min(18, Math.max(12, rowH - 10));
+    const barY = y + Math.round((rowH - barH) / 2);
+    const textY = y + Math.round(rowH / 2) + 4;
+
     rowG.appendChild(
-      svgEl("text", { x: pad.left - 8, y: y + 19, "text-anchor": "end", class: "chart-axis-text" }, d.label)
+      svgEl("text", { x: pad.left - 8, y: textY, "text-anchor": "end", class: "chart-axis-text" }, d.label)
     );
     if (opts.dimZero && totalVal <= 0) {
-      rowG.appendChild(svgEl("line", { x1: pad.left, y1: y + 15, x2: pad.left + plotW, y2: y + 15, class: "chart-grid-line" }));
+      rowG.appendChild(svgEl("line", { x1: pad.left, y1: y + Math.round(rowH / 2), x2: pad.left + plotW, y2: y + Math.round(rowH / 2), class: "chart-grid-line" }));
       rowG.appendChild(
-        svgEl("text", { x: pad.left + plotW + 8, y: y + 19, "text-anchor": "start", class: "chart-sub-text" }, d.valueLabel || "$0")
+        svgEl("text", { x: pad.left + plotW + 8, y: textY, "text-anchor": "start", class: "chart-sub-text" }, d.valueLabel || "$0")
       );
     } else {
-      rowG.appendChild(svgEl("rect", { x: pad.left, y: y + 6, width: plotW, height: 18, rx: 4, class: "chart-track-bg" }));
+      rowG.appendChild(svgEl("rect", { x: pad.left, y: barY, width: plotW, height: barH, rx: 4, class: "chart-track-bg" }));
       if (barW > 0) {
-        rowG.appendChild(svgEl("rect", { x: pad.left, y: y + 6, width: barW, height: 18, rx: 4, class: cls }));
+        rowG.appendChild(svgEl("rect", { x: pad.left, y: barY, width: barW, height: barH, rx: 4, class: cls }));
       }
       if (secW > 0) {
         const clampedSecW = Math.min(secW, Math.max(0, plotW - barW));
@@ -386,9 +390,9 @@ export function renderHorizontalBarChart(items, opts = {}) {
           rowG.appendChild(
             svgEl("rect", {
               x: pad.left + barW + (barW > 0 ? 1 : 0),
-              y: y + 6,
+              y: barY,
               width: clampedSecW,
-              height: 18,
+              height: barH,
               rx: 3,
               class: d.secondaryClass || "chart-bar-secondary",
             })
@@ -396,7 +400,7 @@ export function renderHorizontalBarChart(items, opts = {}) {
         }
       }
       rowG.appendChild(
-        svgEl("text", { x: pad.left + plotW + 8, y: y + 19, "text-anchor": "start", class: "chart-val-text" }, d.valueLabel || String(totalVal))
+        svgEl("text", { x: pad.left + plotW + 8, y: textY, "text-anchor": "start", class: "chart-val-text" }, d.valueLabel || String(totalVal))
       );
     }
     svg.appendChild(rowG);
@@ -500,4 +504,69 @@ export function renderTimelineStrip(items, opts = {}) {
   }
 
   return svg;
+}
+
+/**
+ * Mount a collapsible visual chart panel with a persistent Hide/Show chart button
+ * (stored per chartKey in localStorage so users can keep charts tucked away while browsing tables).
+ */
+export function mountVisualStrip(host, { chartKey, title, legendNodes = [], chartEl }) {
+  host.replaceChildren();
+  const storageKey = `cprw-chart-hidden-${chartKey}`;
+  let isHidden = false;
+  try {
+    isHidden = localStorage.getItem(storageKey) === "1";
+  } catch {
+    isHidden = false;
+  }
+
+  const head = document.createElement("div");
+  head.className = "visual-strip-head";
+  const h3 = document.createElement("h3");
+  h3.className = "visual-strip-title";
+  h3.textContent = title;
+  head.appendChild(h3);
+
+  const right = document.createElement("div");
+  right.className = "visual-strip-controls";
+
+  const legend = document.createElement("div");
+  legend.className = "visual-strip-legend";
+  for (const n of legendNodes) legend.appendChild(n);
+  right.appendChild(legend);
+
+  const bodyId = `${host.id || chartKey}-body`;
+  const body = document.createElement("div");
+  body.id = bodyId;
+  body.className = "visual-strip-body";
+  if (chartEl) body.appendChild(chartEl);
+
+  const toggleBtn = document.createElement("button");
+  toggleBtn.type = "button";
+  toggleBtn.className = "btn btn-subtle btn-sm visual-toggle-btn";
+  toggleBtn.setAttribute("aria-controls", bodyId);
+
+  const sync = () => {
+    body.classList.toggle("hidden", isHidden);
+    legend.classList.toggle("hidden", isHidden);
+    host.classList.toggle("is-collapsed", isHidden);
+    toggleBtn.setAttribute("aria-expanded", isHidden ? "false" : "true");
+    toggleBtn.textContent = isHidden ? "Show chart ▾" : "Hide chart ▴";
+  };
+
+  toggleBtn.addEventListener("click", () => {
+    isHidden = !isHidden;
+    try {
+      if (isHidden) localStorage.setItem(storageKey, "1");
+      else localStorage.removeItem(storageKey);
+    } catch {
+      // ignore storage quota/privacy restrictions
+    }
+    sync();
+  });
+
+  right.appendChild(toggleBtn);
+  head.appendChild(right);
+  host.append(head, body);
+  sync();
 }

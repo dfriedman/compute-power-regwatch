@@ -12,19 +12,19 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261223e";
-import { renderHorizontalBarChart, renderTimelineStrip } from "./charts.js?v=20261223e";
-import { triggerCsvDownload } from "./csv.js?v=20261223e";
-import { downloadDeadlineIcs } from "./ics.js?v=20261223e";
-import { appendWithGlossary } from "./glossary.js?v=20261223e";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261223e";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261223e";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261223e";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261223e";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261223e";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261223e";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261223e";
-import { createShareButton } from "./share.js?v=20261223e";
+} from "./filters.js?v=20261223f";
+import { mountVisualStrip, renderHorizontalBarChart, renderTimelineStrip } from "./charts.js?v=20261223f";
+import { triggerCsvDownload } from "./csv.js?v=20261223f";
+import { downloadDeadlineIcs } from "./ics.js?v=20261223f";
+import { appendWithGlossary } from "./glossary.js?v=20261223f";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261223f";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261223f";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261223f";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261223f";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261223f";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261223f";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261223f";
+import { createShareButton } from "./share.js?v=20261223f";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -1260,19 +1260,6 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
     if (!horizonItems.length) return null;
     const card = el("section", "visual-strip-card");
     card.id = "deadlines-visual-strip";
-    const head = el("div", "visual-strip-head");
-    head.appendChild(
-      el("h3", "visual-strip-title", `Next 180 Days at a Glance (${horizonItems.length} milestone${horizonItems.length === 1 ? "" : "s"})`)
-    );
-    const legend = el("div", "visual-strip-legend");
-    legend.append(
-      el("span", "legend-pill legend-soon", "≤14d Hard"),
-      el("span", "legend-pill legend-compute", "Compute"),
-      el("span", "legend-pill legend-power", "Power"),
-      el("span", "visual-strip-hint", "Click a marker to jump to card")
-    );
-    head.appendChild(legend);
-    card.appendChild(head);
 
     const svg = renderTimelineStrip(horizonItems, {
       maxDays: 180,
@@ -1285,7 +1272,17 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
         setTimeout(() => target.classList.remove("highlight-target"), 2200);
       },
     });
-    card.appendChild(svg);
+    mountVisualStrip(card, {
+      chartKey: "deadlines-timeline",
+      title: `Next 180 Days at a Glance (${horizonItems.length} milestone${horizonItems.length === 1 ? "" : "s"})`,
+      legendNodes: [
+        el("span", "legend-pill legend-soon", "≤14d Hard"),
+        el("span", "legend-pill legend-compute", "Compute"),
+        el("span", "legend-pill legend-power", "Power"),
+        el("span", "visual-strip-hint", "Click a marker to jump to card"),
+      ],
+      chartEl: svg,
+    });
     return card;
   };
 
@@ -2247,7 +2244,6 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
   };
 
   const renderTariffVisual = () => {
-    pChartHost.replaceChildren();
     const statusFiltered = basePowerRows.filter((row) => {
       const inForce = isInForceStatus(row.statusCategory);
       return pStatusFilter === "all" || (pStatusFilter === "in_force" ? inForce : !inForce);
@@ -2257,9 +2253,10 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
         const mw = parseThresholdMw(row.thresholdMw);
         if (!Number.isFinite(mw) || mw <= 0 || mw >= 999999) return null;
         const shortName = String(row.jurisdiction || "").replace(/\s*\([^)]*\)\s*/g, "").trim();
-        const termMatch = String(row.minimumDemand || "").match(/(\d{1,2})-(?:yr|year)/i);
-        const pctMatch = String(row.minimumDemand || "").match(/(\d{2,3})%/);
-        const extra = [termMatch ? `${termMatch[1]}-yr` : "", pctMatch ? `${pctMatch[1]}%` : ""].filter(Boolean).join(" · ");
+        const minDem = String(row.minimumDemand || "");
+        const termMatch = minDem.match(/(\d{1,2})-(?:yr|year)/i);
+        const floorMatch = minDem.match(/(\d{2,3})%\s*(?:T&D|minimum|min\b|floor|Full-Benefits|during\s+ramp)/i);
+        const extra = [termMatch ? `${termMatch[1]}-yr` : "", floorMatch ? `${floorMatch[1]}% floor` : ""].filter(Boolean).join(" · ");
         return {
           key: shortName,
           label: shortName.length > 26 ? `${shortName.slice(0, 25)}…` : shortName,
@@ -2273,40 +2270,39 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
       .slice(0, 12);
 
     if (chartRows.length < 2) {
+      pChartHost.replaceChildren();
       pChartHost.classList.add("hidden");
       return;
     }
     pChartHost.classList.remove("hidden");
-    const head = el("div", "visual-strip-head");
-    head.appendChild(el("h3", "visual-strip-title", "Large-Load Trigger Thresholds (MW) Across Tracked Tariffs"));
-    const legend = el("div", "visual-strip-legend");
-    legend.append(
-      el("span", "legend-pill legend-compute", "In Force"),
-      el("span", "legend-pill legend-muted", "Pending / Proposed"),
-      el("span", "visual-strip-hint", "Click any bar to filter table")
-    );
-    head.appendChild(legend);
-    pChartHost.appendChild(head);
 
     const activeKey = pSearchQuery.trim()
       ? (chartRows.find((r) => r.key.toLowerCase() === pSearchQuery.trim().toLowerCase()) || {}).key || null
       : null;
 
-    pChartHost.appendChild(
-      renderHorizontalBarChart(chartRows, {
-        width: 740,
-        leftPad: 170,
-        rightPad: 126,
-        rowHeight: 28,
-        title: "Large-load tariff trigger thresholds in megawatts",
-        activeKey,
-        onSelect: (item) => {
-          pSearchQuery = pSearchQuery.trim().toLowerCase() === item.key.toLowerCase() ? "" : item.key;
-          pSearch.value = pSearchQuery;
-          renderPowerRows();
-        },
-      })
-    );
+    const svg = renderHorizontalBarChart(chartRows, {
+      width: 780,
+      leftPad: 190,
+      rightPad: 175,
+      rowHeight: 24,
+      title: "Large-load tariff trigger thresholds in megawatts",
+      activeKey,
+      onSelect: (item) => {
+        pSearchQuery = pSearchQuery.trim().toLowerCase() === item.key.toLowerCase() ? "" : item.key;
+        pSearch.value = pSearchQuery;
+        renderPowerRows();
+      },
+    });
+    mountVisualStrip(pChartHost, {
+      chartKey: "power-tariffs",
+      title: "Large-Load Trigger Thresholds (MW) Across Tracked Tariffs",
+      legendNodes: [
+        el("span", "legend-pill legend-compute", "In Force"),
+        el("span", "legend-pill legend-muted", "Pending / Proposed"),
+        el("span", "visual-strip-hint", "Click any bar to filter table"),
+      ],
+      chartEl: svg,
+    });
   };
 
   const renderPowerRows = () => {

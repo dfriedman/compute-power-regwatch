@@ -4,10 +4,10 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261223e";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261223e";
-import { createShareButton } from "./share.js?v=20261223e";
-import { renderHorizontalBarChart } from "./charts.js?v=20261223e";
+import { matchesSearch } from "./filters.js?v=20261223f";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261223f";
+import { createShareButton } from "./share.js?v=20261223f";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261223f";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -730,32 +730,29 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
       }));
     if (!items.length) return;
 
-    const head = el("div", "visual-strip-head");
-    head.appendChild(el("h3", "visual-strip-title", "Pro-Rata Funded FV & Net-Available Unfunded by Borrower ($M)"));
-    const legend = el("div", "visual-strip-legend");
-    legend.append(
-      el("span", "legend-pill legend-compute", "Funded FV"),
-      el("span", "legend-pill legend-secondary", "Net-Avail. Unfunded"),
-      el("span", "visual-strip-hint", "Click any borrower to filter")
-    );
-    head.appendChild(legend);
-    bdcChartHost.appendChild(head);
-
-    bdcChartHost.appendChild(
-      renderHorizontalBarChart(items, {
-        width: 740,
-        leftPad: 130,
-        rightPad: 138,
-        rowHeight: 28,
-        title: "Pro-rata funded fair value and net-available unfunded commitments by borrower",
-        activeKey: activeBorrower === "all" ? null : activeBorrower,
-        onSelect: (it) => {
-          activeBorrower = activeBorrower === it.key ? "all" : it.key;
-          borrowerSelect.value = activeBorrower;
-          renderTable();
-        },
-      })
-    );
+    const svg = renderHorizontalBarChart(items, {
+      width: 780,
+      leftPad: 138,
+      rightPad: 162,
+      rowHeight: 24,
+      title: "Pro-rata funded fair value and net-available unfunded commitments by borrower",
+      activeKey: activeBorrower === "all" ? null : activeBorrower,
+      onSelect: (it) => {
+        activeBorrower = activeBorrower === it.key ? "all" : it.key;
+        borrowerSelect.value = activeBorrower;
+        renderTable();
+      },
+    });
+    mountVisualStrip(bdcChartHost, {
+      chartKey: "bdc-tape",
+      title: "Pro-Rata Funded FV & Net-Available Unfunded by Borrower ($M)",
+      legendNodes: [
+        el("span", "legend-pill legend-compute", "Funded FV"),
+        el("span", "legend-pill legend-secondary", "Net-Avail. Unfunded"),
+        el("span", "visual-strip-hint", "Click any borrower to filter"),
+      ],
+      chartEl: svg,
+    });
   };
 
   const renderTable = () => {

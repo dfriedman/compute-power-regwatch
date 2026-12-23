@@ -6333,6 +6333,31 @@ table.matrix-table.tariff-table {
   display: none;
 }
 
+.visual-strip-card.is-collapsed {
+  padding: 0.55rem 0.9rem;
+}
+
+.visual-strip-card.is-collapsed .visual-strip-head {
+  margin-bottom: 0;
+}
+
+.visual-strip-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.8rem;
+}
+
+.visual-toggle-btn {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.55rem;
+}
+
+.visual-strip-body.hidden,
+.visual-strip-legend.hidden {
+  display: none;
+}
+
 .visual-strip-head {
   display: flex;
   flex-wrap: wrap;
