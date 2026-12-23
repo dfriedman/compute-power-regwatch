@@ -5,8 +5,28 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Regulatory filings, RFCs, and venue actions affecting compute derivatives, GPU indices, and market structure.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 22 Dec 2026 19:29:35 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 01:59:29 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/compute.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[BIS] Additions and Revisions to the Entity List</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-bis-additions-and-revisions-to-the-entit</link>
+      <guid isPermaLink="false">evt-2026-12-22-bis-additions-and-revisions-to-the-entit</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>The Bureau of Industry and Security (BIS) amended the Export Administration Regulations (EAR) by adding 47 entities to the Entity List under destinations including Brazil, China, France, Indonesia, Japan, Malaysia, Pakistan, Singapore, South Korea, Taiwan, Thailand, and the United Arab Emirates. The final rule also modifies three existing entries under Malaysia and Singapore, and is effective December 18, 2026 under Docket No. 271217-0005.
+
+Key Takeaways:
+- BIS added 47 entities to the Entity List across multiple international destinations under Docket No. 271217-0005.
+- Three existing entries on the Entity List under Malaysia and Singapore were modified.
+- The final rule became effective on December 18, 2026.
+
+Why It Matters: On December 18, 2026, BIS added 47 entities to the Entity List and modified three existing entries under Docket No. 271217-0005, while the full long-term impact on global advanced computing supply chains remains under review.
+
+Status: Automated summary
+Source (Federal Register): https://www.federalregister.gov/documents/2026/12/22/2026-26009/additions-and-revisions-to-the-entity-list
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[BIS] Implementation of Certain Controls on Critical Quantum and Semiconductor Technologies</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-15-bis-implementation-of-certain-controls-o</link>

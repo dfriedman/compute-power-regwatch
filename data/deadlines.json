@@ -362,7 +362,7 @@
       "deadlineType": "Regulatory Milestone",
       "agency": "PJM",
       "sector": "power",
-      "status": "upcoming",
+      "status": "passed",
       "reviewStatus": "verified",
       "verifiedBy": "DF",
       "verifiedAt": "2026-12-15T20:47:30Z",
@@ -883,7 +883,7 @@
     {
       "id": "dl-2027-09-30-sec-commitment-termination-date",
       "docketId": null,
-      "title": "CoreWeave DDTL 4.5 Facility — Commitment Termination Date",
+      "title": "CoreWeave DDTL 4.5 Facility \u2014 Commitment Termination Date",
       "date": "2027-09-30",
       "firstSeen": "2026-12-15T20:12:58Z",
       "dateCertainty": "hard",
@@ -943,7 +943,7 @@
     {
       "id": "dl-2032-12-11-sec-facility-maturity-date",
       "docketId": null,
-      "title": "CoreWeave DDTL 4.5 Facility — Final Maturity Date",
+      "title": "CoreWeave DDTL 4.5 Facility \u2014 Final Maturity Date",
       "date": "2032-12-11",
       "firstSeen": "2026-12-15T20:12:58Z",
       "dateCertainty": "hard",

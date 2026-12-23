@@ -5,8 +5,28 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canada, EU &amp; Australia regulatory tracker covering compute derivatives (CFTC, FCA, ESMA, ASIC) and data-center power markets (FERC, NERC, ERCOT, PJM, US PUCs, Ofgem, NESO, DSIT, AESO, IESO, Hydro-Québec, BC Hydro, EC DG Energy, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy).</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 22 Dec 2026 19:29:35 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 01:59:29 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/all.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[PJM] PJM Capacity Auction Underscores Urgent Need for New Electricity Supply</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-pjm-pjm-capacity-auction-underscores-urg</link>
+      <guid isPermaLink="false">evt-2026-12-22-pjm-pjm-capacity-auction-underscores-urg</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>PJM Interconnection announced the results of its 2029/2030 Base Residual Auction, securing 131,466 MW of unforced capacity generation and Demand Response. The auction results indicate a significant and growing shortfall in resources needed to reliably serve the region, even though prices remained at the federally approved cap.
+
+Key Takeaways:
+- PJM secured 131,466 MW of unforced capacity generation and Demand Response in the 2029/2030 Base Residual Auction.
+- Auction prices remained at the federally approved cap.
+- Results revealed a significant and growing resource shortfall to reliably serve the PJM region.
+
+Why It Matters: PJM published its 2029/2030 Base Residual Auction results securing 131,466 MW of UCAP and Demand Response while highlighting a growing capacity shortfall, leaving the long-term impact on regional reliability and resource adequacy unresolved.
+
+Status: Automated summary
+Source (PJM Inside Lines): https://insidelines.pjm.com/pjm-capacity-auction-underscores-urgent-need-for-new-electricity-supply/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[Other] PJM Delays Vote on Large Load Registry Manual Language</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-other-pjm-delays-vote-on-large-load-regist</link>
@@ -46,6 +66,25 @@ Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153822-pennsyl
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[Other] Ofgem data centre plans ‘tilt playing field’ towards US firms - The Times</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-other-ofgem-data-centre-plans-tilt-playing</link>
+      <guid isPermaLink="false">evt-2026-12-22-other-ofgem-data-centre-plans-tilt-playing</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Secondary news coverage from The Times reports that Ofgem's proposed data centre plans tilt the playing field towards US firms. The article highlights growing industry concern regarding UK regulatory frameworks governing data centre connections.
+
+Key Takeaways:
+- The Times reported that Ofgem data centre plans tilt the competitive playing field toward US firms.
+- The news reflects ongoing industry scrutiny of UK energy regulator policies affecting data centre infrastructure.
+
+Why It Matters: Ofgem's data centre plans drew criticism from The Times for tilting the playing field toward US firms, while the broader impact on UK grid connection terms remains under review.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMijwFBVV95cUxNNHM3ZlphZjZLT1ZYYXkzNXFIN2FDMkJlZVdEanlRN2p3MTlPQlpyRlNseGdlNWQzRHdfS2VxcUozc0NZSENHVkZKaWlZeUlBZ2l0d1d1LTFwVUwwczU5bzlVUVVSa0hvNEFrZnhpZXFGbkhjNkxrdXJjTDdHaFgyT3hyX3NnQllKUjg1Uk5law?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[Other] FERC Accepts Tx Deals Between ATC and WEPCo to Pay for Data Center</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-other-ferc-accepts-tx-deals-between-atc-an</link>
       <guid isPermaLink="false">evt-2026-12-22-other-ferc-accepts-tx-deals-between-atc-an</guid>
@@ -61,6 +100,26 @@ Why It Matters: FERC accepted transmission agreements between American Transmiss
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153830-ferc-accepts-tx-deals-pay-for-data-center-between-atc-wepco/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[BIS] Additions and Revisions to the Entity List</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-bis-additions-and-revisions-to-the-entit</link>
+      <guid isPermaLink="false">evt-2026-12-22-bis-additions-and-revisions-to-the-entit</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>The Bureau of Industry and Security (BIS) amended the Export Administration Regulations (EAR) by adding 47 entities to the Entity List under destinations including Brazil, China, France, Indonesia, Japan, Malaysia, Pakistan, Singapore, South Korea, Taiwan, Thailand, and the United Arab Emirates. The final rule also modifies three existing entries under Malaysia and Singapore, and is effective December 18, 2026 under Docket No. 271217-0005.
+
+Key Takeaways:
+- BIS added 47 entities to the Entity List across multiple international destinations under Docket No. 271217-0005.
+- Three existing entries on the Entity List under Malaysia and Singapore were modified.
+- The final rule became effective on December 18, 2026.
+
+Why It Matters: On December 18, 2026, BIS added 47 entities to the Entity List and modified three existing entries under Docket No. 271217-0005, while the full long-term impact on global advanced computing supply chains remains under review.
+
+Status: Automated summary
+Source (Federal Register): https://www.federalregister.gov/documents/2026/12/22/2026-26009/additions-and-revisions-to-the-entity-list
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -119,6 +178,7 @@ Why It Matters: UK authorities paused Gate 2 Phase 2 grid-connection offers, lea
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMi9gJBVV95cUxNNFdHbTQxQ3dNVnpmQ3drTXk5b1U5dklfcFpIR2RpaUkzUmZjYnVPZmU3R2hOdkRNNWNndXFvU3VDRnNqYnhkRTdfTFk2aTlnWThhZzZzczNPdFhGLTdJeVVZZ1YydG1aNFBDTmtwWkFZNlllNzdMSHpqWnZEX0NPckVBRlJXczNxYUVTWnRLRGV4LTFfbzFVd1l6eWdzZG1xSFIyaTJyZnRkbDFpZjJEVTJuUG9nTjJHT0hWaFRQSUVZNXR4RlUxWG1OQU5kTXJFeXozeFRtdGtpeDJJS1FPdzVDZzQwaEhTRzk1U1FZWUk2VU9nRElaR0dfRW9QZDg4YWVUSkVWU1JXa2lSZnh3LUxsampaRTNzNHJ2eEZEMm5PQ3BQeTl2d2FMbzVwN0p3OW5jMFBfYnBxSUEwbXI1a1VWai1Hd3ZWQXdjOUdHSUNtN1ZUNGc2ZldmNW1qZlVia0oycm1GUDZQWkJTdkw5VWZzNWQxdw?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMiwgFBVV95cUxOc3RfYWNxVlFseVRGblVQWUplX2RPR0dMOU8xSWlLZURTU05UZVhicDZhUG5STUZ4bXNBckJ4dUhiRl84ZDFPY0dzLThaY3RnbnZpeE9NTVFORklueE9oNHNYVjJBRC1JV1JxaU8zQXVCMUY4Z081TGVqRkR3SmtHSnc2R1RxcGlCVU9semxzc3hWOWl2c29hd2hUNHVKaEh2WGhwWWpkeFc1SW9BZ0NDUWZobC1tbjc4RmhJSWlpRmtMdw?oc=5; News (secondary): https://news.google.com/rss/articles/CBMiqgFBVV95cUxNRzZRMTZlalg2RzROX3lPMm9LVFhPOUFTWVRKaUVUTmlYdTFxbmxnWVZBZlpYd2syX1BTRXNJdWZTVzAzU2pnaFlwMFBlQTkyX2xCaTlib1ZudGFvY1RsY0V4R1RjYXkwdG9lTTNScWFQVGJpaWFZMy1Lc1EweXBhal9SMEZ0SkJ0M0o4elhzYnhraHJETWdVeEE0ZnFIanM3YnZGaHVBY1BQQQ?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -176,7 +236,7 @@ Why It Matters: PUCT enacted Project No. 58000 requiring &gt;=75 MW ERCOT data c
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMivgFBVV95cUxQeVlkWm9wenBPN19Ic2ctNDhyTDdyb1BTem9Lck55TnJNaEs5VVV2OHdsWGlLY1d2NjBBdFlVVEQwVVgyQk0yUDFFbm1peElqN2lON3ZhNHpBSGpEbW92bU84ZkZ5Q1FZMktvQUI5a1QyOXpGV3ZTZklkaEpGdWNJRmRid00yOGtFekRJMVotRG4zUjNCNmlHYkh3dEM4REpwNm55bHhrOW9YTlctcU5vRUhIYnVyZTFVeXFVbG1B?oc=5
-Also reported by: News (secondary): https://news.google.com/rss/articles/CBMibkFVX3lxTE10azEzRVg0dlZ1amlEVTYxSEVjTDR0ZFVPWDFYSVowNmVNUl9wUUdXLS13Q2dSWk5HZFdfUUpyM3k0eDFWcFpnMENnVlloa0s2S1VxZTlQbnRvU0xnVmFfOTFtTk1KbHNZUXZ0X0pR?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMibkFVX3lxTE10azEzRVg0dlZ1amlEVTYxSEVjTDR0ZFVPWDFYSVowNmVNUl9wUUdXLS13Q2dSWk5HZFdfUUpyM3k0eDFWcFpnMENnVlloa0s2S1VxZTlQbnRvU0xnVmFfOTFtTk1KbHNZUXZ0X0pR?oc=5; Utility Dive (secondary): https://www.utilitydive.com/news/texas-to-require-large-loads-to-pay-transmission-costs-based-on-85-of-peak/886432/; RTO Insider (secondary): https://www.rtoinsider.com/153747-texas-puc-shifts-tx-costs-to-new-large-loads/
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1918,65 +1978,6 @@ Why It Matters: The reported 5.4 GW pipeline size underscores the scale of impen
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMilwFBVV95cUxNYnNhOEctdmZleUNndmFJcW9zWXg0YkdjMkZiR0RYUTMxV1RXaXpYcE5qdzU0VTNzTzBLQm0tNEg1TXdnOU5lQko1VUV3bERrRW95b25zTTQxQkNWTmlFR0R5UGFxR1pCWTVMc3lQSHNiRktoTUtlMk9RcjVURndIck1VMHRYQlZ5VHY3SXVXM0xNQUJKWHdJ?oc=5
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[Other] BESS tariff update: Bundesnetzagentur issues update on reform of network tariff system (AgNes) - Gleiss Lutz</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-05-29-other-bess-tariff-update-bundesnetzagentur</link>
-      <guid isPermaLink="false">evt-2026-05-29-other-bess-tariff-update-bundesnetzagentur</guid>
-      <pubDate>Fri, 29 May 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>Bundesnetzagentur has issued an update regarding the reform of the network tariff system (AgNes) concerning BESS tariffs, as reported by Gleiss Lutz.
-
-Key Takeaways:
-- Bundesnetzagentur issued an update on the reform of the network tariff system known as AgNes.
-- The update specifically addresses BESS tariff developments in Germany.
-
-Why It Matters: The regulatory parameters for German network tariff reform were updated, while the final implementation and economic impact on energy storage systems remain unresolved.
-
-Status: Automated summary
-Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiwgFBVV95cUxQdTVOWWd1cTFvTXlpRmpEZUZET0F2Z3JrZDV5dlRmQkVVODR2eGxKZ0hDTXdQUkRLQjRQX200bjY5amZOZzNFNmVmaDJQcGNaZU5yVFQydnliZmozREFlZWl1NVNxZElScXBHQ0tCdklvR2Q0bDRsTEFIQTQ2T2pxMlhKOXhLcWdWWnNFSmstN1pDbjEtdlloNVBnd2NRTWpaTWxnQ0dQSFg2NW1iTGlSTVFxUy1FdmZWaXBJeWI4V3Y3Zw?oc=5
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[Other] Oregon PUC approves PGE’s large-load tariff framework for data centers - Utility Dive</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-05-28-other-oregon-puc-approves-pge-s-large-load</link>
-      <guid isPermaLink="false">evt-2026-05-28-other-oregon-puc-approves-pge-s-large-load</guid>
-      <pubDate>Thu, 28 May 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>The Oregon PUC approved Portland General Electric's large-load tariff framework for data centers. The update provides structural changes to utility services for large energy users in the region.
-
-Key Takeaways:
-- The Oregon Public Utility Commission approved PGE's large-load tariff framework for data centers.
-- The decision establishes specific regulatory terms for large energy users within PGE's utility service area.
-
-Why It Matters: The regulatory approval establishes a formal large-load tariff framework for data centers in Oregon, while the specific long-term rate impacts and individual customer contract executions remain unelaborated.
-
-Status: Automated summary
-Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMirwFBVV95cUxOZHp4Ti1xSlpqRmtMV1pWYnkwZEhqQmluQXpWT2xpVFpFcEl4dmJZUjZ5UktvOGFacU5POVlDVzZMVVJiQVcxQ3NPZmRjT052cGY2MnY0NnNNMGlrOVdIVzdIdWRjUmVLc1Z3YmZsaFM4Q1VyeFc2aGlkcW41Y1d4MXJzSGo1OWNINVcxUDlxQmdLNXA2cktZdmlJbTExVjBZYjRBUDNGZ1VIM3FoOXVJ?oc=5
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[LPSC] Louisiana PSC Issues Large-Load Cost &amp; Exit-Risk Guidelines (X-37921) Following Entergy/Meta U-37425 Approval &amp; Opens Private-Network Docket R-37905</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-05-22-lpsc-large-load-guidelines-u37425-r37905</link>
-      <guid isPermaLink="false">evt-2026-05-22-lpsc-large-load-guidelines-u37425-r37905</guid>
-      <pubDate>Fri, 22 May 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>Following its Aug 20, 2025 approval in Docket U-37425 clearing Entergy Louisiana to build three combined-cycle combustion turbine facilities (two in Richland Parish expected late 2028; one at Waterford in St. Charles Parish by end of 2029), transmission upgrades, and up to 1,500 MW of expedited solar for Meta's Richland Parish data center, the LPSC published Non-Binding Guidelines for Potential Large Load Customers (Docket X-37921, May 2026). The guidelines require utilities to demonstrate full incremental generation/transmission/ancillary cost recovery, contract-term alignment with asset lives or corporate guarantees against stranded-asset exit risk, contractually enforceable curtailment rights, and fuel-supply deliverability without shifting pipeline or firm-transport costs to existing ratepayers. On Dec 4, 2026 (Bulletin #1390), LPSC also updated the procedural schedule in Docket R-37905 evaluating private use electrical networks to serve new large loads.
-
-Key Takeaways:
-- LPSC Non-Binding Guidelines (X-37921) warn that failing to address cost-causation, stranded-asset exit security (including corporate guarantees), fuel-deliverability costs, and enforceable curtailment rights places regulatory recovery risk on the utility.
-- Follows LPSC's Aug 20, 2025 U-37425 approval of Entergy Louisiana's 3 combined-cycle gas plants (2 Richland Parish late 2028; 1 Waterford end of 2029), new transmission, and up to 1,500 MW expedited solar for Meta's Richland Parish campus.
-- Companion Docket R-37905 (procedural schedule updated Dec 4, 2026 in Bulletin #1390) evaluates private use electrical networks to enable dedicated generation for new Louisiana large loads.
-
-Why It Matters: Codifies Louisiana's post-U-37425 review checklist for multi-gigawatt MISO South utility builds—tying utility cost recovery to asset-life-aligned contracts, corporate guarantees, and curtailment enforceability—while R-37905 tests whether private-use electrical networks can serve large loads off the regulated rate base.
-
-Status: Automated summary
-Source (LPSC Large-Load Guidelines PDF): https://www.lpsc.louisiana.gov/docs/general/Non-Binding_Guidelines_for_Potential_Large_Load_Customers.pdf
-Also reported by: Entergy Louisiana U-37425 Release (Aug 20, 2025): https://www.entergy.com/news/entergy-louisiana-receives-lpsc-approval-for-major-infrastructure-investments-to-support-metas-data-center-and-improve-reliability
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

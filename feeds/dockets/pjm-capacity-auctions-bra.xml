@@ -5,8 +5,28 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/pjm-capacity-auctions-bra</link>
     <description>PJM Capacity Auctions (2028/29 BRA Shortfall &amp; 2029/30 BRA)</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 22 Dec 2026 19:29:35 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 01:59:29 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/pjm-capacity-auctions-bra.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[PJM] PJM Capacity Auction Underscores Urgent Need for New Electricity Supply</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-pjm-pjm-capacity-auction-underscores-urg</link>
+      <guid isPermaLink="false">evt-2026-12-22-pjm-pjm-capacity-auction-underscores-urg</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>PJM Interconnection announced the results of its 2029/2030 Base Residual Auction, securing 131,466 MW of unforced capacity generation and Demand Response. The auction results indicate a significant and growing shortfall in resources needed to reliably serve the region, even though prices remained at the federally approved cap.
+
+Key Takeaways:
+- PJM secured 131,466 MW of unforced capacity generation and Demand Response in the 2029/2030 Base Residual Auction.
+- Auction prices remained at the federally approved cap.
+- Results revealed a significant and growing resource shortfall to reliably serve the PJM region.
+
+Why It Matters: PJM published its 2029/2030 Base Residual Auction results securing 131,466 MW of UCAP and Demand Response while highlighting a growing capacity shortfall, leaving the long-term impact on regional reliability and resource adequacy unresolved.
+
+Status: Automated summary
+Source (PJM Inside Lines): https://insidelines.pjm.com/pjm-capacity-auction-underscores-urgent-need-for-new-electricity-supply/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[PJM] PJM 2029/30 Base Residual Auction (Window Closed Dec 15; Results Dec 22)</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-09-pjm-2029-30-bra-opens</link>

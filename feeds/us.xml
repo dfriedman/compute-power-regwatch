@@ -5,8 +5,28 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US federal and state regulatory filings covering CFTC compute derivatives and FERC, NERC, ERCOT, PJM, SPP, and state PUC power rules.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 22 Dec 2026 19:29:35 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 01:59:29 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/us.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[PJM] PJM Capacity Auction Underscores Urgent Need for New Electricity Supply</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-pjm-pjm-capacity-auction-underscores-urg</link>
+      <guid isPermaLink="false">evt-2026-12-22-pjm-pjm-capacity-auction-underscores-urg</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>PJM Interconnection announced the results of its 2029/2030 Base Residual Auction, securing 131,466 MW of unforced capacity generation and Demand Response. The auction results indicate a significant and growing shortfall in resources needed to reliably serve the region, even though prices remained at the federally approved cap.
+
+Key Takeaways:
+- PJM secured 131,466 MW of unforced capacity generation and Demand Response in the 2029/2030 Base Residual Auction.
+- Auction prices remained at the federally approved cap.
+- Results revealed a significant and growing resource shortfall to reliably serve the PJM region.
+
+Why It Matters: PJM published its 2029/2030 Base Residual Auction results securing 131,466 MW of UCAP and Demand Response while highlighting a growing capacity shortfall, leaving the long-term impact on regional reliability and resource adequacy unresolved.
+
+Status: Automated summary
+Source (PJM Inside Lines): https://insidelines.pjm.com/pjm-capacity-auction-underscores-urgent-need-for-new-electricity-supply/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[Other] PJM Delays Vote on Large Load Registry Manual Language</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-other-pjm-delays-vote-on-large-load-regist</link>
@@ -61,6 +81,26 @@ Why It Matters: FERC accepted transmission agreements between American Transmiss
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153830-ferc-accepts-tx-deals-pay-for-data-center-between-atc-wepco/
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[BIS] Additions and Revisions to the Entity List</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-bis-additions-and-revisions-to-the-entit</link>
+      <guid isPermaLink="false">evt-2026-12-22-bis-additions-and-revisions-to-the-entit</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>The Bureau of Industry and Security (BIS) amended the Export Administration Regulations (EAR) by adding 47 entities to the Entity List under destinations including Brazil, China, France, Indonesia, Japan, Malaysia, Pakistan, Singapore, South Korea, Taiwan, Thailand, and the United Arab Emirates. The final rule also modifies three existing entries under Malaysia and Singapore, and is effective December 18, 2026 under Docket No. 271217-0005.
+
+Key Takeaways:
+- BIS added 47 entities to the Entity List across multiple international destinations under Docket No. 271217-0005.
+- Three existing entries on the Entity List under Malaysia and Singapore were modified.
+- The final rule became effective on December 18, 2026.
+
+Why It Matters: On December 18, 2026, BIS added 47 entities to the Entity List and modified three existing entries under Docket No. 271217-0005, while the full long-term impact on global advanced computing supply chains remains under review.
+
+Status: Automated summary
+Source (Federal Register): https://www.federalregister.gov/documents/2026/12/22/2026-26009/additions-and-revisions-to-the-entity-list
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -137,7 +177,7 @@ Why It Matters: PUCT enacted Project No. 58000 requiring &gt;=75 MW ERCOT data c
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMivgFBVV95cUxQeVlkWm9wenBPN19Ic2ctNDhyTDdyb1BTem9Lck55TnJNaEs5VVV2OHdsWGlLY1d2NjBBdFlVVEQwVVgyQk0yUDFFbm1peElqN2lON3ZhNHpBSGpEbW92bU84ZkZ5Q1FZMktvQUI5a1QyOXpGV3ZTZklkaEpGdWNJRmRid00yOGtFekRJMVotRG4zUjNCNmlHYkh3dEM4REpwNm55bHhrOW9YTlctcU5vRUhIYnVyZTFVeXFVbG1B?oc=5
-Also reported by: News (secondary): https://news.google.com/rss/articles/CBMibkFVX3lxTE10azEzRVg0dlZ1amlEVTYxSEVjTDR0ZFVPWDFYSVowNmVNUl9wUUdXLS13Q2dSWk5HZFdfUUpyM3k0eDFWcFpnMENnVlloa0s2S1VxZTlQbnRvU0xnVmFfOTFtTk1KbHNZUXZ0X0pR?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMibkFVX3lxTE10azEzRVg0dlZ1amlEVTYxSEVjTDR0ZFVPWDFYSVowNmVNUl9wUUdXLS13Q2dSWk5HZFdfUUpyM3k0eDFWcFpnMENnVlloa0s2S1VxZTlQbnRvU0xnVmFfOTFtTk1KbHNZUXZ0X0pR?oc=5; Utility Dive (secondary): https://www.utilitydive.com/news/texas-to-require-large-loads-to-pay-transmission-costs-based-on-85-of-peak/886432/; RTO Insider (secondary): https://www.rtoinsider.com/153747-texas-puc-shifts-tx-costs-to-new-large-loads/
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1246,6 +1286,25 @@ Why It Matters: The regulatory credit standards for data centers under utility r
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMitwFBVV95cUxNeUdJVzNWQ3VLZkh3T1MtUjJPVGNxYjRySlZlTXR2Q1F5S1NZRDJVaGdtQTZ3cGhkZWNpQzFQR2FqUFB4TExvM0pTRUF3UVo1dWNGdkVabXg5WjNteE1scjAwZkRFNkV5RW9HMFJBNjNKYjdCWTZBYm40X29YSTNkSTFjWFRBZEhSNTBCNjJqbjJfNGIzOTl0M0s4S2YtS0U1eW14cTQxZFpSTklOWm5qMGI1bjF1N1U?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Pennsylvania Public Utility Commission Adopts Model Interconnection Tariff for Large Load Customers - K&amp;L Gates</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-05-29-other-pennsylvania-public-utility-commissi</link>
+      <guid isPermaLink="false">evt-2026-05-29-other-pennsylvania-public-utility-commissi</guid>
+      <pubDate>Fri, 29 May 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Pennsylvania Public Utility Commission Adopts Model Interconnection Tariff for Large Load Customers K&amp;L Gates. The report highlights the ongoing regulatory actions surrounding large-load interconnection frameworks.
+
+Key Takeaways:
+- Pennsylvania Public Utility Commission adopted a model interconnection tariff for large load customers.
+- The development was detailed by K&amp;L Gates in secondary news coverage.
+
+Why It Matters: Pennsylvania PUC adopted a model interconnection tariff for large load customers as reported by K&amp;L Gates, while the full implementation details and utility-specific filings remain under review.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMi5wFBVV95cUxPM1hMWlRtbWsxVm9FOWpDTXJfQzZmaEgyWHE1bEZNVnhLRTdyeU1abmpmbGw4MHo1dmZ0d2ltUHNscU1FbjlvaDFKbTQwUU8tN005eWJweW85bWVVUmFqX0dMSlpqUkR3dWgwcmo5N0pLTEVUNk9JS0JaZElqOEI0cmNTV0VWUGxZMlRxQUdDLWZRemZfY0l4cENQZWQ5UkpERlpTeC11ZHIxZk1kX0pQZ3pwVTkxOW1oRWt4QlpHYjU3dzNvb1NYYXpZOUFOTVRFb1BJSGZnV3M5ZXduN2xwZExGN1hnVGM?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

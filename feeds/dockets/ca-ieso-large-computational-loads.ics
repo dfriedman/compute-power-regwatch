@@ -7,7 +7,7 @@ X-WR-CALNAME:RegWatch — IESO Large Computational Loads Technical Requirem
 BEGIN:VEVENT
 UID:dl-2026-05-28-ca-ieso-computational-loads-feedback@compute-power-regwat
  ch
-DTSTAMP:20261222T192935Z
+DTSTAMP:20261223T015929Z
 DTSTART;VALUE=DATE:20260528
 DTEND;VALUE=DATE:20260529
 SUMMARY:[IESO] IESO written feedback closed on Technical Requirements for L
