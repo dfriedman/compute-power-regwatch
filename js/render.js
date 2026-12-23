@@ -12,19 +12,19 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261223f";
-import { mountVisualStrip, renderHorizontalBarChart, renderTimelineStrip } from "./charts.js?v=20261223f";
-import { triggerCsvDownload } from "./csv.js?v=20261223f";
-import { downloadDeadlineIcs } from "./ics.js?v=20261223f";
-import { appendWithGlossary } from "./glossary.js?v=20261223f";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261223f";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261223f";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261223f";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261223f";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261223f";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261223f";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261223f";
-import { createShareButton } from "./share.js?v=20261223f";
+} from "./filters.js?v=20261223g";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261223g";
+import { triggerCsvDownload } from "./csv.js?v=20261223g";
+import { downloadDeadlineIcs } from "./ics.js?v=20261223g";
+import { appendWithGlossary } from "./glossary.js?v=20261223g";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261223g";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261223g";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261223g";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261223g";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261223g";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261223g";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261223g";
+import { createShareButton } from "./share.js?v=20261223g";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -1239,11 +1239,11 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
   };
 
   const renderTimelineVisualStrip = () => {
+    const monNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     const horizonItems = upcoming
       .map((dl) => {
         const diff = daysUntil(dl.date);
         const dtParts = String(dl.date || "").split("-");
-        const monNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
         const dateLabel =
           dtParts.length === 3 ? `${monNames[Number(dtParts[1]) - 1] || dtParts[1]} ${Number(dtParts[2])}` : dl.date;
         return {
@@ -1261,17 +1261,54 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
     const card = el("section", "visual-strip-card");
     card.id = "deadlines-visual-strip";
 
-    const svg = renderTimelineStrip(horizonItems, {
-      maxDays: 180,
-      title: "Upcoming regulatory deadlines over the next 180 days",
-      onSelect: (it) => {
-        const target = document.getElementById(`deadline-${it.id}`);
-        if (!target) return;
-        target.scrollIntoView({ behavior: "smooth", block: "center" });
-        target.classList.add("highlight-target");
-        setTimeout(() => target.classList.remove("highlight-target"), 2200);
-      },
-    });
+    const buckets = [
+      { id: "d14", label: "Next 14 Days", items: horizonItems.filter((x) => x.daysAway <= 14) },
+      { id: "d30", label: "15–30 Days", items: horizonItems.filter((x) => x.daysAway > 14 && x.daysAway <= 30) },
+      { id: "d90", label: "31–90 Days", items: horizonItems.filter((x) => x.daysAway > 30 && x.daysAway <= 90) },
+      { id: "d180", label: "91–180 Days", items: horizonItems.filter((x) => x.daysAway > 90 && x.daysAway <= 180) },
+    ];
+    const maxCount = Math.max(1, ...buckets.map((b) => b.items.length));
+
+    const grid = el("div", "horizon-glance-grid");
+    for (const b of buckets) {
+      const col = el("div", "horizon-col");
+      const colHead = el("div", "horizon-col-head");
+      colHead.append(el("span", "horizon-col-label", b.label), el("span", "horizon-col-count", String(b.items.length)));
+      col.appendChild(colHead);
+
+      const barTrack = el("div", "horizon-bar-track");
+      const barFill = el("div", `horizon-bar-fill${b.id === "d14" && b.items.length ? " is-soon" : ""}`);
+      barFill.style.width = `${Math.round((b.items.length / maxCount) * 100)}%`;
+      barTrack.appendChild(barFill);
+      col.appendChild(barTrack);
+
+      if (!b.items.length) {
+        col.appendChild(el("div", "horizon-empty", "None scheduled"));
+      } else {
+        const pillWrap = el("div", "horizon-pill-list");
+        for (const it of b.items) {
+          const btn = el("button", `horizon-pill chart-timeline-node is-${it.tone}`);
+          btn.type = "button";
+          btn.title = `${it.dateLabel} · ${it.agency}: ${it.fullTitle}`;
+          btn.append(
+            el("span", "horizon-pill-dot"),
+            el("span", "horizon-pill-date", it.dateLabel),
+            el("span", "horizon-pill-agency", it.agency)
+          );
+          btn.addEventListener("click", () => {
+            const target = document.getElementById(`deadline-${it.id}`);
+            if (!target) return;
+            target.scrollIntoView({ behavior: "smooth", block: "center" });
+            target.classList.add("highlight-target");
+            setTimeout(() => target.classList.remove("highlight-target"), 2200);
+          });
+          pillWrap.appendChild(btn);
+        }
+        col.appendChild(pillWrap);
+      }
+      grid.appendChild(col);
+    }
+
     mountVisualStrip(card, {
       chartKey: "deadlines-timeline",
       title: `Next 180 Days at a Glance (${horizonItems.length} milestone${horizonItems.length === 1 ? "" : "s"})`,
@@ -1279,9 +1316,9 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
         el("span", "legend-pill legend-soon", "≤14d Hard"),
         el("span", "legend-pill legend-compute", "Compute"),
         el("span", "legend-pill legend-power", "Power"),
-        el("span", "visual-strip-hint", "Click a marker to jump to card"),
+        el("span", "visual-strip-hint", "Click any item to jump to card"),
       ],
-      chartEl: svg,
+      chartEl: grid,
     });
     return card;
   };

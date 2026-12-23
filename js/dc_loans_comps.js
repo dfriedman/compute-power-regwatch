@@ -4,9 +4,9 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261223f";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261223f";
-import { createShareButton } from "./share.js?v=20261223f";
+import { matchesSearch } from "./filters.js?v=20261223g";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261223g";
+import { createShareButton } from "./share.js?v=20261223g";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
