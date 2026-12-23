@@ -965,9 +965,22 @@ async function runDesktopAudit(browser) {
   }
   await pageCtx.close();
 
-  // 6b) Browser Back history across tabs, Site-Wide Search cross-tab strip, and Credit Tape calculator link integrity
+  // 6b) Browser Back history across tabs, Site-Wide Search cross-tab strip, Share popover, and Credit Tape calculator link integrity
   await page.goto(`${BASE_URL}#feed`, { waitUntil: "networkidle" });
   await page.waitForSelector("#view-container .card");
+  // Verify Wire Share popover opens cleanly with valid social URLs and closes on Escape
+  await page.locator("#view-container .card .share-trigger-inline").first().click();
+  await page.waitForSelector("#cprw-share-popover:not(.hidden)");
+  const wireXHref = await page.locator('#cprw-share-popover a[data-share-action="x"]').getAttribute("href");
+  const wireLiHref = await page.locator('#cprw-share-popover a[data-share-action="linkedin"]').getAttribute("href");
+  const wireBskyHref = await page.locator('#cprw-share-popover a[data-share-action="bluesky"]').getAttribute("href");
+  assert.ok(wireXHref && wireXHref.startsWith("https://x.com/intent/tweet?") && wireXHref.includes("via=friedmandave"), `Invalid X share href: ${wireXHref}`);
+  assert.ok(wireLiHref && wireLiHref.startsWith("https://www.linkedin.com/sharing/share-offsite/"), `Invalid LinkedIn share href: ${wireLiHref}`);
+  assert.ok(wireBskyHref && wireBskyHref.startsWith("https://bsky.app/intent/compose?"), `Invalid Bluesky share href: ${wireBskyHref}`);
+  await runAxeCheck(page, "Desktop Share Popover Open Light");
+  await page.keyboard.press("Escape");
+  assert.ok(await page.locator("#cprw-share-popover").isHidden(), "Share popover should close on Escape");
+
   await page.fill("#search-input", "ERCOT");
   await page.waitForSelector("#sitewide-search-strip:not(.hidden)");
   assert.ok(await page.isVisible("#sitewide-search-strip"), "Site-wide search strip should appear when searching on #feed");
@@ -1031,6 +1044,12 @@ async function runDesktopAudit(browser) {
     const repBodyDossier = await repPage.evaluate(() => document.body.innerText || "");
     assert.ok(!repBodyDossier.includes("UNVERIFIED MODEL OUTPUT"), `${rep.reportPath} dossier must not include stripped WARNING draft banner`);
     assert.ok(repBodyDossier.includes("verification_harness_explainer.md"), `${rep.reportPath} Appendix must link to verification_harness_explainer.md`);
+    // Verify report header Share popover opens with canonical report URL
+    await repPage.click("#report-share-btn");
+    await repPage.waitForSelector("#cprw-share-popover:not(.hidden)");
+    const repXHref = await repPage.locator('#cprw-share-popover a[data-share-action="x"]').getAttribute("href");
+    assert.ok(repXHref && repXHref.includes(encodeURIComponent(rep.reportPath)), `${rep.reportPath} X share link should target canonical report path, got: ${repXHref}`);
+    await repPage.keyboard.press("Escape");
     await repPage.click("#report-theme-toggle");
     await repPage.waitForTimeout(200);
     await runAxeCheck(repPage, `Desktop Published Report Dark (${rep.reportPath})`);

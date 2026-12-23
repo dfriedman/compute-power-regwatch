@@ -3,8 +3,9 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261222e";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261222e";
+import { matchesSearch } from "./filters.js?v=20261223a";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261223a";
+import { createShareButton } from "./share.js?v=20261223a";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -119,14 +120,31 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
   const selectedRegions = Array.isArray(opts.selectedRegions) ? opts.selectedRegions : [];
 
   const totalIssuers = new Set(deals.map((d) => d.ticker)).size;
-  section.appendChild(el("h2", "section-heading", "AI Infrastructure Credit & Financing Deal Tape (SEC EDGAR)"));
-  section.appendChild(
+  const headRow = el("div", "calc-head-row");
+  const headText = el("div");
+  headText.appendChild(el("h2", "section-heading", "AI Infrastructure Credit & Financing Deal Tape (SEC EDGAR)"));
+  headText.appendChild(
     el(
       "p",
       "matrix-intro",
       `Primary SEC EDGAR 8-K, 6-K, and 424B2 financings across ${totalIssuers} public AI-infra issuers. Compare tenant credit quality, OID pricing, parent guarantees, and DSCR covenants directly against primary filings.`
     )
   );
+  const headActions = el("div", "calc-head-actions");
+  headActions.appendChild(
+    createShareButton({
+      label: "Share tape",
+      className: "btn btn-outline btn-sm share-trigger-btn",
+      ariaLabel: "Share AI Infrastructure Credit Tape",
+      getShareData: () => ({
+        url: window.location.href,
+        title: "AI Infrastructure Credit & Financing Deal Tape — Compute & Power RegWatch",
+        text: `Live SEC EDGAR AI infrastructure credit tape across ${totalIssuers} public issuers on Compute & Power RegWatch`,
+      }),
+    })
+  );
+  headRow.append(headText, headActions);
+  section.appendChild(headRow);
   if (selectedRegions.length && !selectedRegions.includes("US")) {
     section.appendChild(
       el(

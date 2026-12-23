@@ -8,6 +8,7 @@ import { parseFixedCouponRange, extractBackstopTag } from "../js/credit_tape.js"
 import { matchesAgencyOrMarket, filterEvents } from "../js/filters.js";
 import { selectTopSignals, extractSignalStat } from "../js/briefing.js";
 import { deriveDynamicDocketStatus } from "../js/render.js";
+import { resolveShareUrl, buildShareLinks } from "../js/share.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.resolve(__dirname, "..", "data");
@@ -138,4 +139,34 @@ test("deriveDynamicDocketStatus automatically expires past-dated status clauses"
     deriveDynamicDocketStatus("Effective Dec 11, 2026", "2026-12-22"),
     "In Effect (since Dec 11, 2026)"
   );
+});
+
+test("resolveShareUrl and buildShareLinks generate valid zero-SDK social intent URLs", () => {
+  const base = "https://dfriedman.github.io/compute-power-regwatch/#feed";
+  assert.equal(
+    resolveShareUrl("reports/ai-credit-ledgers.html", base),
+    "https://dfriedman.github.io/compute-power-regwatch/reports/ai-credit-ledgers.html"
+  );
+  assert.equal(
+    resolveShareUrl("#feed/ev-2026-ercot", base),
+    "https://dfriedman.github.io/compute-power-regwatch/#feed/ev-2026-ercot"
+  );
+
+  const links = buildShareLinks(
+    {
+      url: "reports/ai-credit-ledgers.html",
+      title: "Opening the Ledgers Behind the AI Credit Buildout",
+      text: "Testing Josh Wolfe's AI credit framework against NAIC Schedule D filings and BDC 10-Qs.",
+    },
+    base
+  );
+  assert.ok(links.x.startsWith("https://x.com/intent/tweet?"));
+  assert.ok(links.x.includes("via=friedmandave"));
+  assert.ok(links.x.includes(encodeURIComponent("reports/ai-credit-ledgers.html")));
+  assert.ok(links.linkedin.startsWith("https://www.linkedin.com/sharing/share-offsite/?url="));
+  assert.ok(links.bluesky.startsWith("https://bsky.app/intent/compose?text="));
+  assert.ok(links.email.startsWith("mailto:?subject="));
+  for (const [k, v] of Object.entries(links)) {
+    assert.ok(v && !String(v).includes("undefined"), `Share link ${k} must not contain undefined: ${v}`);
+  }
 });

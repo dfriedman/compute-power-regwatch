@@ -11,17 +11,18 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261222e";
-import { triggerCsvDownload } from "./csv.js?v=20261222e";
-import { downloadDeadlineIcs } from "./ics.js?v=20261222e";
-import { appendWithGlossary } from "./glossary.js?v=20261222e";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261222e";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261222e";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261222e";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261222e";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261222e";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261222e";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261222e";
+} from "./filters.js?v=20261223a";
+import { triggerCsvDownload } from "./csv.js?v=20261223a";
+import { downloadDeadlineIcs } from "./ics.js?v=20261223a";
+import { appendWithGlossary } from "./glossary.js?v=20261223a";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261223a";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261223a";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261223a";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261223a";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261223a";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261223a";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261223a";
+import { createShareButton } from "./share.js?v=20261223a";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -522,6 +523,15 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
     }
     links.appendChild(wireProvenanceMeta(ev, schema));
     links.appendChild(buildSourceLinkGroup(ev.sourceUrl, ev.sourceName, null, schema));
+    links.appendChild(
+      createShareButton({
+        url: `#feed/${encodeURIComponent(ev.id)}`,
+        title: ev.title,
+        text: `${ev.agency ? `${ev.agency}: ` : ""}${ev.title}`,
+        className: "share-trigger-inline",
+        ariaLabel: `Share ${ev.title}`,
+      })
+    );
     footer.appendChild(links);
 
     body.appendChild(footer);
@@ -820,6 +830,15 @@ export function renderDocketsView(dockets, events, schema, meta, agenciesById, f
     links.appendChild(reviewBadge(d, d.primaryUrl, schema));
     links.appendChild(buildSourceLinkGroup(d.primaryUrl, d.sourceName, d.documentId, schema));
     appendCompanionLinks(links, d);
+    links.appendChild(
+      createShareButton({
+        url: `#dockets/${encodeURIComponent(d.id)}`,
+        title: `${d.agency ? `${d.agency} ` : ""}${d.docketNumber || d.title}`,
+        text: `${d.agency ? `${d.agency} ` : ""}${d.docketNumber ? `${d.docketNumber} — ` : ""}${d.title}`,
+        className: "share-trigger-inline",
+        ariaLabel: `Share docket ${d.docketNumber || d.title}`,
+      })
+    );
     footer.appendChild(links);
 
     card.appendChild(footer);
@@ -1324,22 +1343,16 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
 
   const lensRight = el("div", "exposure-lens-right");
   const lensMeta = el("span", "exposure-lens-meta");
-  const copyLinkBtn = el("button", "btn btn-outline btn-sm", "Copy view link");
-  copyLinkBtn.type = "button";
-  copyLinkBtn.id = "copy-exposure-link-btn";
-  copyLinkBtn.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      copyLinkBtn.textContent = "Link copied";
-      setTimeout(() => {
-        copyLinkBtn.textContent = "Copy view link";
-      }, 1800);
-    } catch {
-      copyLinkBtn.textContent = window.location.hash || "#exposure";
-      setTimeout(() => {
-        copyLinkBtn.textContent = "Copy view link";
-      }, 2000);
-    }
+  const copyLinkBtn = createShareButton({
+    id: "copy-exposure-link-btn",
+    label: "Share view",
+    className: "btn btn-outline btn-sm share-trigger-btn",
+    ariaLabel: "Share current Exposure Matrix view",
+    getShareData: () => ({
+      url: window.location.href,
+      title: "Compute & Power RegWatch — Exposure Matrix",
+      text: "Comparing large-load data-center tariff & credit exposure regimes on Compute & Power RegWatch",
+    }),
   });
   const exportExpBtn = el("button", "btn btn-outline btn-sm", "Export CSV");
   exportExpBtn.type = "button";

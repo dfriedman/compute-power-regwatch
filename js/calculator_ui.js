@@ -15,13 +15,14 @@ import {
   computeNeocloudHedgeSimulation,
   computeRevolverCarryComparison,
   normalizeInputs,
-} from "./calculator.js?v=20261222e";
+} from "./calculator.js?v=20261223a";
 import {
   renderHorizontalBarChart,
   renderLineChart,
   renderWaterfallChart,
-} from "./charts.js?v=20261222e";
-import { triggerCsvDownload } from "./csv.js?v=20261222e";
+} from "./charts.js?v=20261223a";
+import { triggerCsvDownload } from "./csv.js?v=20261223a";
+import { createShareButton } from "./share.js?v=20261223a";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -102,22 +103,21 @@ export function renderStressTesterView(docketsById, opts = {}) {
   );
 
   const headActions = el("div", "calc-head-actions");
-  const copyBtn = el("button", "btn btn-outline btn-sm", "Copy scenario link");
-  copyBtn.type = "button";
-  copyBtn.id = "calc-copy-link-btn";
-  copyBtn.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      copyBtn.textContent = "Scenario copied";
-      setTimeout(() => {
-        copyBtn.textContent = "Copy scenario link";
-      }, 1800);
-    } catch {
-      copyBtn.textContent = "Link ready in URL";
-      setTimeout(() => {
-        copyBtn.textContent = "Copy scenario link";
-      }, 1800);
-    }
+  const copyBtn = createShareButton({
+    id: "calc-copy-link-btn",
+    label: "Share scenario",
+    className: "btn btn-outline btn-sm share-trigger-btn",
+    ariaLabel: "Share current Collateral Calculator scenario",
+    getShareData: () => {
+      const jur = JURISDICTION_MODELS[inputs.jurisdiction];
+      const jurName = jur ? jur.name : inputs.jurisdiction;
+      const cred = inputs.creditProfile === "ig" ? "IG" : "Non-IG";
+      return {
+        url: window.location.href,
+        title: `Collateral Calculator: ${inputs.mw} MW ${jurName} (${cred})`,
+        text: `Modeled ${inputs.mw} MW ${cred} data-center collateral & tariff floor in ${jurName} on Compute & Power RegWatch`,
+      };
+    },
   });
 
   const exportBtn = el("button", "btn btn-outline btn-sm", "Export 6-Jurisdiction CSV");

@@ -4,8 +4,9 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261222e";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261222e";
+import { matchesSearch } from "./filters.js?v=20261223a";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261223a";
+import { createShareButton } from "./share.js?v=20261223a";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -101,6 +102,18 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
     repLink.href = bdcDoc.reportPath;
     headActions.appendChild(repLink);
   }
+  headActions.appendChild(
+    createShareButton({
+      label: "Share tape",
+      className: "btn btn-outline btn-sm share-trigger-btn",
+      ariaLabel: "Share Private-Credit BDC AI Infrastructure Tape",
+      getShareData: () => ({
+        url: window.location.href,
+        title: "Private-Credit BDC AI Infrastructure Tape — Compute & Power RegWatch",
+        text: `Observed AI data-center & neocloud debt slices across ${funds.length} Q3 2026 BDC Form 10-Qs on Compute & Power RegWatch`,
+      }),
+    })
+  );
   headRow.appendChild(headActions);
   section.appendChild(headRow);
 

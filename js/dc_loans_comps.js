@@ -4,8 +4,9 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261222e";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261222e";
+import { matchesSearch } from "./filters.js?v=20261223a";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261223a";
+import { createShareButton } from "./share.js?v=20261223a";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -73,6 +74,18 @@ export function renderDcLoansCompsView(compsDoc, opts = {}) {
     repLink.href = compsDoc.reportPath;
     headActions.appendChild(repLink);
   }
+  headActions.appendChild(
+    createShareButton({
+      label: "Share comps",
+      className: "btn btn-outline btn-sm share-trigger-btn",
+      ariaLabel: "Share Public Data-Center Issuer Comps",
+      getShareData: () => ({
+        url: window.location.href,
+        title: "Public Data-Center Debt & Bank Revolver Comps — Compute & Power RegWatch",
+        text: `Consolidated gross debt, bank revolvers, and 2026 bridges across ${issuers.length} public data-center issuers on Compute & Power RegWatch`,
+      }),
+    })
+  );
   headRow.appendChild(headActions);
   section.appendChild(headRow);
 

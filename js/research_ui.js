@@ -5,6 +5,8 @@
  * Strictly XSS-safe DOM construction (createElement / textContent only, zero innerHTML).
  */
 
+import { createShareButton } from "./share.js?v=20261223a";
+
 function el(tag, className = "", text = null) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -145,6 +147,15 @@ function renderResearchReportsSection(reports, selectedRegions) {
         safeExternalLink(rep.methodologyUrl, "Verification Methodology ↗", "btn btn-subtle btn-sm")
       );
     }
+    footer.appendChild(
+      createShareButton({
+        url: typeof rep.reportPath === "string" && !rep.reportPath.includes("://") ? rep.reportPath : "#research",
+        title: rep.title,
+        text: `${rep.number ? `${rep.number}: ` : ""}${rep.title}`,
+        className: "btn btn-outline btn-sm share-trigger-btn",
+        ariaLabel: `Share ${rep.title}`,
+      })
+    );
 
     card.appendChild(footer);
     list.appendChild(card);
@@ -357,6 +368,15 @@ export function renderResearchView(researchData, docketsById, opts = {}) {
       primaryA.title = primaryScen.label;
       footer.appendChild(primaryA);
     }
+    footer.appendChild(
+      createShareButton({
+        url: `#research`,
+        title: memo.title,
+        text: memo.title,
+        className: "btn btn-subtle btn-sm share-trigger-btn",
+        ariaLabel: `Share ${memo.title}`,
+      })
+    );
 
     card.append(bodyDrawer, footer);
     listWrap.appendChild(card);

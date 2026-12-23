@@ -64,7 +64,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="../styles.css?v=20261222e" />
+  <link rel="stylesheet" href="../styles.css?v=20261223a" />
 
   <!-- Prevent dark-mode flash and sync theme with main RegWatch app -->
   <script>
@@ -103,6 +103,7 @@
       <div class="header-actions">
         <a class="btn btn-subtle btn-sm" href="../index.html#research">&larr; All Research</a>
         <a class="btn btn-outline btn-sm desktop-only" href="../index.html#exposure?mode=credit">Live Credit Tape</a>
+        <button id="report-share-btn" class="btn btn-outline btn-sm share-trigger-btn" type="button" data-share-trigger aria-label="Share this report">Share &#8599;</button>
         <button id="report-theme-toggle" class="btn btn-outline btn-sm" type="button" aria-pressed="false">&#9790; Dark</button>
       </div>
     </div>
@@ -868,6 +869,7 @@
             <p>Subscribe to Dave Friedman&rsquo;s Substack for follow-up memos, filing breakdowns, and regulatory updates built from Compute &amp; Power RegWatch.</p>
           </div>
           <div class="report-subscribe-actions">
+            <button class="btn btn-outline btn-sm share-trigger-btn" type="button" data-share-trigger aria-label="Share this report">Share Report &#8599;</button>
             <a class="btn btn-primary btn-sm" href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Subscribe on Substack &#8599;</a>
           </div>
         </aside>
@@ -975,5 +977,6 @@
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "88687ca3a4f34716a5b225280f01b1e8"}'></script>
   <!-- End Cloudflare Web Analytics -->
+  <script type="module" src="../js/share.js?v=20261223a"></script>
 </body>
 </html>
