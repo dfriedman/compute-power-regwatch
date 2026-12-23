@@ -64,7 +64,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="../styles.css?v=20261223d" />
+  <link rel="stylesheet" href="../styles.css?v=20261223e" />
 
   <!-- Prevent dark-mode flash and sync theme with main RegWatch app -->
   <script>
@@ -184,6 +184,12 @@
       <article class="report-prose">
         <!-- EXECUTIVE BRIEF VIEW (Narrative Edition) -->
         <div id="report-view-brief" data-view-mode="brief">
+          <div class="report-tldr" role="note" aria-label="10-second takeaway">
+            <div class="report-tldr-label">In 10 Seconds</div>
+            <p>
+              CoreWeave carries $47.5B in debt and ~2.9 GW of unenergized power, with public landlords mapping 35%&ndash;74% of disclosed load to ERCOT right into Texas SB 6 and ERCOT&rsquo;s pause. Site delays don&rsquo;t trigger an instant cash crunch, but a 10%&ndash;20% RPO slip compresses EBITDA/interest coverage from 2.05x toward 1.38x and risks early DDTL 4.0 amortization.
+            </p>
+          </div>
           <section id="brief-overview" class="report-section">
             <h2>When a $47.5B Balance Sheet Meets an Unmapped Power Grid</h2>
             <p>
@@ -314,9 +320,12 @@
           <p>
             This report maps CoreWeave&rsquo;s debt and lease clock against grid rules across <strong>18</strong> primary documents: four CoreWeave SEC filings (Q3 2026 <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>, FY2025 <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000104/crwv-20251231.htm" target="_blank" rel="noopener noreferrer">10-K</a>, Q3 <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000461/coreweave3q26earningspress.htm" target="_blank" rel="noopener noreferrer">Earnings 8-K</a>, Dec 14 <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv-20261211.htm" target="_blank" rel="noopener noreferrer">DDTL 4.5 8-K</a>), eight public-landlord filings (Core Scientific, Galaxy Digital, Applied Digital), and six grid orders (ERCOT, PUCT, PJM, PA PUC, FERC, Ofgem), audited under the <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">RegWatch Verification Harness</a>.
           </p>
-          <p>
-            <strong>Limits:</strong> (1) CoreWeave does not state whether <strong>&gt;4.6 GW</strong> contracted power is gross utility or IT load; mapped shares use symmetric IT (<strong>33.0%</strong>) and illustrative gross (<strong>~50%</strong>, <strong>37.0%</strong> ex-APLD) bounds. (2) Applied Digital reports as of August 31, 2026 (Building 3 / ELN-03 reached <strong>150 MW</strong> by October 7), others September 30, 2026; Core Scientific&rsquo;s <strong>826 MW</strong> gross is its December 2025 whole-site baseline. (3) CoreWeave also discloses persistent ICFR material weaknesses and top-two customer concentration (<strong>30%</strong> and <strong>24%</strong> of Q3 revenue).
-          </p>
+          <details class="report-details-box">
+            <summary>Data dates, IT-vs.-gross capacity bounds &amp; ICFR limits</summary>
+            <p>
+              (1) CoreWeave does not state whether <strong>&gt;4.6 GW</strong> contracted power is gross utility or IT load; mapped shares use symmetric IT (<strong>33.0%</strong>) and illustrative gross (<strong>~50%</strong>, <strong>37.0%</strong> ex-APLD) bounds. (2) Applied Digital reports as of August 31, 2026 (Building 3 / ELN-03 reached <strong>150 MW</strong> by October 7), others September 30, 2026; Core Scientific&rsquo;s <strong>826 MW</strong> gross is its December 2025 whole-site baseline. (3) CoreWeave also discloses persistent ICFR material weaknesses and top-two customer concentration (<strong>30%</strong> and <strong>24%</strong> of Q3 revenue).
+            </p>
+          </details>
         </section>
 
         <!-- SECTION 2 -->
@@ -977,6 +986,6 @@
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "88687ca3a4f34716a5b225280f01b1e8"}'></script>
   <!-- End Cloudflare Web Analytics -->
-  <script type="module" src="../js/share.js?v=20261223d"></script>
+  <script type="module" src="../js/share.js?v=20261223e"></script>
 </body>
 </html>

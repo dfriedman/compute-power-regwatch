@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import { parseFixedCouponRange, extractBackstopTag } from "../js/credit_tape.js";
 import { matchesAgencyOrMarket, filterEvents, extractKeyFigures, extractCompactLead } from "../js/filters.js";
-import { selectTopSignals, extractSignalStat } from "../js/briefing.js";
+import { selectTopSignals, extractSignalStat, selectWeeklyDigest } from "../js/briefing.js";
 import { deriveDynamicDocketStatus } from "../js/render.js";
 import { resolveShareUrl, buildShareLinks } from "../js/share.js";
 
@@ -188,4 +188,15 @@ test("extractKeyFigures and extractCompactLead pull concise scannable metrics an
 
   const lead = extractCompactLead("Dominion Virginia requires $1.5M/MVA collateral on new high-load ESAs. Additional legal commentary follows here.", 120);
   assert.equal(lead, "Dominion Virginia requires $1.5M/MVA collateral on new high-load ESAs.");
+});
+
+test("selectWeeklyDigest picks 4 distinct recent filings excluded from Top 3 Signals", () => {
+  const top = selectTopSignals(events, deadlines, schema, "2026-12-23");
+  const topIds = new Set(top.map((t) => t.ev.id));
+  const digest = selectWeeklyDigest(events, topIds, "2026-12-23", 4);
+  assert.equal(digest.length, 4, `Expected 4 weekly digest items, got ${digest.length}`);
+  for (const ev of digest) {
+    assert.ok(!topIds.has(ev.id), `Weekly digest must not duplicate Top Signal ${ev.id}`);
+    assert.ok(ev.title && !ev.title.includes("undefined"));
+  }
 });

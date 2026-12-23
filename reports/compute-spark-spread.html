@@ -64,7 +64,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="../styles.css?v=20261223d" />
+  <link rel="stylesheet" href="../styles.css?v=20261223e" />
 
   <!-- Prevent dark-mode flash and sync theme with main RegWatch app -->
   <script>
@@ -185,6 +185,12 @@
       <article class="report-prose">
         <!-- EXECUTIVE BRIEF VIEW (Narrative Edition) -->
         <div id="report-view-brief" data-view-mode="brief">
+          <div class="report-tldr" role="note" aria-label="10-second takeaway">
+            <div class="report-tldr-label">In 10 Seconds</div>
+            <p>
+              GPU futures do not form a power-market &ldquo;spark spread&rdquo; because electricity would have to jump ~25x before making an AI cluster switch off; power bites through fixed multi-year tariff collateral, while 100% short GPU futures expose merchant operators to daily variation-margin walls and curtailment wrong-way losses.
+            </p>
+          </div>
           <section id="brief-overview" class="report-section">
             <h2>Why Compute Futures Are Not a Power-Market Spark Spread</h2>
             <p>
@@ -295,9 +301,12 @@
           <p>
             This report draws on 11 primary CFTC, exchange, benchmark, and utility filings tracked on <a href="../index.html">Compute &amp; Power RegWatch</a>, audited under the site&rsquo;s mechanical quote-lock, pure-code math, and dual-extraction protocol (<a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">verification methodology</a>). Section 2&rsquo;s illustrative $0.06/kWh energy rate and Section 4&rsquo;s 100 MW / 1.5 kW-per-GPU parameters are explicit modeling inputs.
           </p>
-          <p>
-            <strong>Scope &amp; Data Limits:</strong> Several venue details remain undisclosed in public filings as of December 18, 2026: NYMEX Submission 26-370 redacts Exhibit E and files Exhibit B (position limits and initial margin) separately; ICE&rsquo;s September 29 notice omits listing date, fees, margin, weekend averaging rules, and the legal entity behind clearing code <code>ICEU</code>; Nodal has not published contract specs or a CFTC filing number; QCX Attachment A omits its Part 40 pathway; and Silicon Data&rsquo;s methodology omits provider weights. Broader proceedings outside this analogy&mdash;PJM ride-through (ER27-522), Ohio PUCO (26-1227), Alberta BYOG1 details, and UK FCA / EU ESMA rules&mdash;are tracked live on <a href="../index.html">Compute &amp; Power RegWatch</a>.
-          </p>
+          <details class="report-details-box">
+            <summary>Scope &amp; undisclosed venue details (5 caveats as of Dec 18, 2026)</summary>
+            <p>
+              Several venue details remain undisclosed in public filings as of December 18, 2026: NYMEX Submission 26-370 redacts Exhibit E and files Exhibit B (position limits and initial margin) separately; ICE&rsquo;s September 29 notice omits listing date, fees, margin, weekend averaging rules, and the legal entity behind clearing code <code>ICEU</code>; Nodal has not published contract specs or a CFTC filing number; QCX Attachment A omits its Part 40 pathway; and Silicon Data&rsquo;s methodology omits provider weights. Broader proceedings outside this analogy&mdash;PJM ride-through (ER27-522), Ohio PUCO (26-1227), Alberta BYOG1 details, and UK FCA / EU ESMA rules&mdash;are tracked live on <a href="../index.html">Compute &amp; Power RegWatch</a>.
+            </p>
+          </details>
         </section>
 
         <!-- SECTION 2 -->
@@ -685,6 +694,6 @@
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "88687ca3a4f34716a5b225280f01b1e8"}'></script>
   <!-- End Cloudflare Web Analytics -->
-  <script type="module" src="../js/share.js?v=20261223d"></script>
+  <script type="module" src="../js/share.js?v=20261223e"></script>
 </body>
 </html>

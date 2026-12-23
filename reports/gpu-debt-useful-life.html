@@ -64,7 +64,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="../styles.css?v=20261223d" />
+  <link rel="stylesheet" href="../styles.css?v=20261223e" />
 
   <!-- Prevent dark-mode flash and sync theme with main RegWatch app -->
   <script>
@@ -184,6 +184,12 @@
       <article class="report-prose">
         <!-- EXECUTIVE BRIEF VIEW (Narrative Edition) -->
         <div id="report-view-brief" data-view-mode="brief">
+          <div class="report-tldr" role="note" aria-label="10-second takeaway">
+            <div class="report-tldr-label">In 10 Seconds</div>
+            <p>
+              Across $74.0B of neocloud debt (CoreWeave, Nebius, IREN), senior GPU SPVs amortize off contracted cash flows, while Year 4&ndash;6 silicon obsolescence lands on $41B&ndash;$43B of unsecured 2031&ndash;2034 parent debt maturing after today&rsquo;s RPO and $22.0B of customer prepayments burn off.
+            </p>
+          </div>
           <section id="brief-overview" class="report-section">
             <h2>Who Actually Holds Year 4&ndash;6 Silicon Risk Across $74.0B of Neocloud Debt?</h2>
             <p>
@@ -283,9 +289,12 @@
           <p>
             This memo analyzes nine primary 2026 SEC EDGAR filings across CoreWeave (<code>CRWV</code>), Nebius (<code>NBIS</code>), IREN (<code>IREN</code>), hyperscaler benchmark Oracle (<code>ORCL</code>), and Applied Digital (<code>APLD</code>), audited under the <a href="../index.html">Compute &amp; Power RegWatch</a> quote-lock, pure-code math, and dual-extraction workflow (<a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">verification methodology</a>). Section 4&rsquo;s four-year reset divides gross in-service GPU/server PPE by useful life (zero salvage); under U.S. GAAP, prospective life changes amortize remaining net book value over remaining life, so first-year charges on older vintages would differ.
           </p>
-          <p>
-            <strong>Scope &amp; Data Limits:</strong> Five limits apply as of December 19, 2026: (1) CoreWeave&rsquo;s December 14 Form 8-K summary for DDTL 4.5 omits any amortization schedule (Exhibit 10.1 was filed with omitted portions and not reviewed); (2) Nebius&rsquo;s reported debt principal states maturity-accreted redemption value (incl. <strong>$2.1B</strong> unamortized discount); (3) customer-level RPO splits, GPU vintages, and renewal terms are not disclosed; (4) Section 4 excludes <strong>$26.4B</strong> of uncommissioned/CIP assets (incl. facility infrastructure and prepayments); and (5) post-September 30 facilities (<strong>$7.85B</strong> across DDTL 4.5 and Nebius&rsquo;s Citibank bridge) are tracked separately. Broader project financings appear in <a href="ai-credit-grid-risk.html">Report 01</a>.
-          </p>
+          <details class="report-details-box">
+            <summary>Scope &amp; data limits (5 caveats as of Dec 19, 2026)</summary>
+            <p>
+              Five limits apply as of December 19, 2026: (1) CoreWeave&rsquo;s December 14 Form 8-K summary for DDTL 4.5 omits any amortization schedule (Exhibit 10.1 was filed with omitted portions and not reviewed); (2) Nebius&rsquo;s reported debt principal states maturity-accreted redemption value (incl. <strong>$2.1B</strong> unamortized discount); (3) customer-level RPO splits, GPU vintages, and renewal terms are not disclosed; (4) Section 4 excludes <strong>$26.4B</strong> of uncommissioned/CIP assets (incl. facility infrastructure and prepayments); and (5) post-September 30 facilities (<strong>$7.85B</strong> across DDTL 4.5 and Nebius&rsquo;s Citibank bridge) are tracked separately. Broader project financings appear in <a href="ai-credit-grid-risk.html">Report 01</a>.
+            </p>
+          </details>
         </section>
 
         <!-- SECTION 2 -->
@@ -719,6 +728,6 @@
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "88687ca3a4f34716a5b225280f01b1e8"}'></script>
   <!-- End Cloudflare Web Analytics -->
-  <script type="module" src="../js/share.js?v=20261223d"></script>
+  <script type="module" src="../js/share.js?v=20261223e"></script>
 </body>
 </html>

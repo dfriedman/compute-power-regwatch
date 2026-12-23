@@ -63,7 +63,7 @@
     }
   }
   </script>
-  <link rel="stylesheet" href="../styles.css?v=20261223d" />
+  <link rel="stylesheet" href="../styles.css?v=20261223e" />
 
   <!-- Prevent dark-mode flash and sync theme with main RegWatch app -->
   <script>
@@ -183,6 +183,12 @@
       <article class="report-prose">
         <!-- EXECUTIVE BRIEF VIEW (Substack Narrative Edition) -->
         <div id="report-view-brief" data-view-mode="brief">
+          <div class="report-tldr" role="note" aria-label="10-second takeaway">
+            <div class="report-tldr-label">In 10 Seconds</div>
+            <p>
+              Across 49 USD private-credit slices ($1.44B pro-rata) in 24 Q3 BDC 10-Qs, GPU SPVs price wider than senior data-center mortgages (with broad overlap in the middle), funds diverge up to 401 bps on identical CoreWeave tranches, and apparent 60%&ndash;95% &ldquo;distress&rdquo; prints turn out to be unfunded-par and fee-capitalization conventions.
+            </p>
+          </div>
           <section id="brief-overview" class="report-section">
             <h2>Inside the Private-Credit Tape for AI Infrastructure</h2>
             <p>
@@ -574,9 +580,12 @@
               </tbody>
             </table>
           </div>
-          <p class="report-table-note">
-            <em>*Five filings conflate DDTL V and V-V names (BLK, NCPIF, SPCC, FBCC, PSBD; grouped by spread). BLK lists daily SOFR(D) and 6/30/2033 on DDTL V (32 bps dispersion unchanged ex-BLK) and 9/30/2031 on DDTL V-V; HPS lists 11/17/2031 on DDTL V; GECC lists 7/31/2028 on CCAC II (Carlyle 7/30/2028) and May 2030 on CCAC IV (peers May 2029). DDTL V-V FV is $79.3M across 10 normalized funds (weighted 100.85%, median 100.95%) or $80.5M with FBCC SLF JV.</em>
-          </p>
+          <details class="report-details-box">
+            <summary>Cross-filing tranche naming &amp; maturity discrepancies (5 funds)</summary>
+            <p>
+              Five filings conflate DDTL V and V-V names (BLK, NCPIF, SPCC, FBCC, PSBD; grouped by spread). BLK lists daily SOFR(D) and 6/30/2033 on DDTL V (32 bps dispersion unchanged ex-BLK) and 9/30/2031 on DDTL V-V; HPS lists 11/17/2031 on DDTL V; GECC lists 7/31/2028 on CCAC II (Carlyle 7/30/2028) and May 2030 on CCAC IV (peers May 2029). DDTL V-V FV is $79.3M across 10 normalized funds (weighted 100.85%, median 100.95%) or $80.5M with FBCC SLF JV.
+            </p>
+          </details>
 
           <p>
             <strong>Single-Filing Gap:</strong> GECC holds four CoreWeave debt tranches simultaneously&mdash;Level 3 CCAC II/IV (fn 6, 102.99%&ndash;103.00%) and Level 2 DDTL V (100.65%) versus Level 2 fixed 9.63% 2032 unsecured notes (85.10%; Note 4 confirms $0 Level 1 debt)&mdash;plus $4.8M in NAV-valued CW Opportunity 2 LP. That 15.55&ndash;17.90 point gap rests on the corpus&rsquo;s sole $2.0M parent-level bond (n = 1) and blends priority with fixed-rate duration and Level 2 quotes versus Level 3 models.
@@ -1018,6 +1027,6 @@
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "88687ca3a4f34716a5b225280f01b1e8"}'></script>
   <!-- End Cloudflare Web Analytics -->
-  <script type="module" src="../js/share.js?v=20261223d"></script>
+  <script type="module" src="../js/share.js?v=20261223e"></script>
 </body>
 </html>

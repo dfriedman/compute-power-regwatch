@@ -7,7 +7,7 @@
  * Strictly XSS-safe (createElement / textContent only).
  */
 
-import { isPrimaryDocumentUrl, matchesAgencyOrMarket } from "./filters.js?v=20261223d";
+import { isPrimaryDocumentUrl, matchesAgencyOrMarket } from "./filters.js?v=20261223e";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -205,6 +205,40 @@ export function selectTopSignals(events, deadlines, schema, todayIso) {
   for (const item of scored) {
     if (picked.length >= 3) break;
     if (!picked.includes(item)) picked.push(item);
+  }
+  return picked;
+}
+
+export function selectWeeklyDigest(events, excludeIds = new Set(), todayIso = null, limit = 4) {
+  const refIso = todayIso || new Date().toISOString().slice(0, 10);
+  const candidates = [];
+  for (const ev of events || []) {
+    if (!ev || !ev.id) continue;
+    if (ev.reviewStatus === "rejected") continue;
+    if (ev.status === "superseded" || ev.status === "retracted") continue;
+    if (excludeIds && excludeIds.has(ev.id)) continue;
+    const age = daysBetweenIso(ev.publishedDate, refIso);
+    const recentBoost = age !== null && age <= 7 ? 40 : age !== null && age <= 14 ? 25 : age !== null && age <= 30 ? 10 : 0;
+    const impactBoost = ev.impact === "high" ? 24 : ev.impact === "medium" ? 12 : 0;
+    const score = recentBoost + impactBoost + Math.round((Number(ev.relevanceScore) || 0) / 10);
+    candidates.push({ ev, age, score });
+  }
+  candidates.sort(
+    (a, b) =>
+      b.score - a.score ||
+      String(b.ev.publishedDate || "").localeCompare(String(a.ev.publishedDate || ""))
+  );
+  const picked = [];
+  const usedAgencies = new Set();
+  for (const c of candidates) {
+    if (picked.length >= limit) break;
+    if (usedAgencies.has(c.ev.agency) && candidates.length > limit) continue;
+    usedAgencies.add(c.ev.agency);
+    picked.push(c.ev);
+  }
+  for (const c of candidates) {
+    if (picked.length >= limit) break;
+    if (!picked.includes(c.ev)) picked.push(c.ev);
   }
   return picked;
 }
@@ -458,6 +492,42 @@ export function renderBriefingBand(container, {
     scrollWrap.appendChild(track);
     panel.appendChild(scrollWrap);
     bodyWrap.appendChild(panel);
+  }
+
+  // 3. THIS WEEK IN 60 SECONDS — Compact 4-bullet digest deduplicated against Top 3 Signals
+  const signalIds = new Set(topSignals.map((s) => s.ev.id));
+  const digestEvents = selectWeeklyDigest(events, signalIds, todayIso, 4);
+  if (digestEvents.length) {
+    const det = el("details", "weekly-digest");
+    det.id = "weekly-digest-panel";
+    if (typeof window === "undefined" || (window.innerWidth || 1024) >= 860) {
+      det.open = true;
+    }
+    const sum = el("summary", "weekly-digest-summary");
+    const sumLeft = el("span", "weekly-digest-kicker", "This Week in 60 Seconds");
+    const sumRight = el(
+      "span",
+      "weekly-digest-meta",
+      `${digestEvents.length} additional notable filing${digestEvents.length === 1 ? "" : "s"} · click to expand/hide`
+    );
+    sum.append(sumLeft, sumRight);
+    det.appendChild(sum);
+
+    const ul = el("ul", "weekly-digest-list");
+    for (const ev of digestEvents) {
+      const li = el("li", "weekly-digest-item");
+      const meta = el("span", "weekly-digest-tag", `${formatShortDate(ev.publishedDate)} · ${ev.agency}`);
+      const a = el("a", "weekly-digest-link", truncateText(ev.title, 108));
+      a.href = `#feed/${encodeURIComponent(ev.id)}`;
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        onSelectEvent(ev.id);
+      });
+      li.append(meta, a);
+      ul.appendChild(li);
+    }
+    det.appendChild(ul);
+    bodyWrap.appendChild(det);
   }
 
   container.appendChild(bodyWrap);

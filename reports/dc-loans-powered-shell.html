@@ -64,7 +64,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="../styles.css?v=20261223d" />
+  <link rel="stylesheet" href="../styles.css?v=20261223e" />
 
   <!-- Prevent dark-mode flash and sync theme with main RegWatch app -->
   <script>
@@ -184,6 +184,12 @@
       <article class="report-prose">
         <!-- EXECUTIVE BRIEF VIEW (Narrative Edition) -->
         <div id="report-view-brief" data-view-mode="brief">
+          <div class="report-tldr" role="note" aria-label="10-second takeaway">
+            <div class="report-tldr-label">In 10 Seconds</div>
+            <p>
+              Across $98.1B of debt at nine public data-center REITs and HPC developers, single-site project loans are just 2.6% (up to 4.3% w/ Digital Realty secured debt) because developers rely 22-to-1 on 144A bonds&mdash;leaving banks focused on letter-of-credit revolvers and 364-day bridge churn.
+            </p>
+          </div>
           <section id="brief-overview" class="report-section">
             <h2>Mapping $98.1B of Public Data-Center Debt &mdash; and Where Banks Actually Sit</h2>
             <p>
@@ -320,9 +326,12 @@
           <p>
             This report examines consolidated debt, revolvers, 364-day bridges, and disclosed JV debt across three REITs (<code>EQIX</code>, <code>DLR</code>, <code>IRM</code>) and six AI/HPC developers (<code>APLD</code>, <code>HUT</code>, <code>WULF</code>, <code>CIFR</code>, <code>CORZ</code>, <code>GLXY</code>) from 21 primary 2026 SEC filings (<a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">Verification Harness</a>).
           </p>
-          <p>
-            <strong>Scope &amp; Limits:</strong> The $98.1B total is consolidated company debt (incl. Iron Mountain records debt, Galaxy exchangeables, developer converts), not pure data-center debt. Figures use gross principal at September 30, 2026 (August 31 for Applied Digital <a href="https://www.sec.gov/Archives/edgar/data/1144879/000114487926000059/apld-20260831.htm" target="_blank" rel="noopener noreferrer">10-Q</a>) and exclude separately disclosed finance leases (IRM Note 5 bundles financing leases&mdash;$527.2M FY25 <a href="https://www.sec.gov/Archives/edgar/data/1020569/000102056926000013/irm-20251231.htm" target="_blank" rel="noopener noreferrer">10-K</a>&mdash;in its $819.8M line and carries ~$9M Term B OID). Open-term crypto lines (Galaxy $210.5M <a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000112/glxy-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>) are excluded; fixed-maturity debt (Hut 8 April 2027 $200M FalconX loan <a href="https://www.sec.gov/Archives/edgar/data/1964789/000119312526446146/hut-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>) is retained. Q4 deals and JV debt are segregated; non-USD debt stays in native currency; Equinix aggregate JV debt and private issuers are omitted.
-          </p>
+          <details class="report-details-box">
+            <summary>Accounting basis, exclusions &amp; boundary rules</summary>
+            <p>
+              The $98.1B total is consolidated company debt (incl. Iron Mountain records debt, Galaxy exchangeables, developer converts), not pure data-center debt. Figures use gross principal at September 30, 2026 (August 31 for Applied Digital <a href="https://www.sec.gov/Archives/edgar/data/1144879/000114487926000059/apld-20260831.htm" target="_blank" rel="noopener noreferrer">10-Q</a>) and exclude separately disclosed finance leases (IRM Note 5 bundles financing leases&mdash;$527.2M FY25 <a href="https://www.sec.gov/Archives/edgar/data/1020569/000102056926000013/irm-20251231.htm" target="_blank" rel="noopener noreferrer">10-K</a>&mdash;in its $819.8M line and carries ~$9M Term B OID). Open-term crypto lines (Galaxy $210.5M <a href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000112/glxy-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>) are excluded; fixed-maturity debt (Hut 8 April 2027 $200M FalconX loan <a href="https://www.sec.gov/Archives/edgar/data/1964789/000119312526446146/hut-20260930.htm" target="_blank" rel="noopener noreferrer">10-Q</a>) is retained. Q4 deals and JV debt are segregated; non-USD debt stays in native currency; Equinix aggregate JV debt and private issuers are omitted.
+            </p>
+          </details>
         </section>
 
         <!-- SECTION 2 -->
@@ -1105,6 +1114,6 @@
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "88687ca3a4f34716a5b225280f01b1e8"}'></script>
   <!-- End Cloudflare Web Analytics -->
-  <script type="module" src="../js/share.js?v=20261223d"></script>
+  <script type="module" src="../js/share.js?v=20261223e"></script>
 </body>
 </html>

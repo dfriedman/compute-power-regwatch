@@ -162,9 +162,11 @@ async function runDesktopAudit(browser) {
   );
   const signalCount = await page.locator("#briefing-band .signal-card").count();
   const milestoneCount = await page.locator("#briefing-band .catalyst-milestone").count();
+  const digestCount = await page.locator("#weekly-digest-panel .weekly-digest-item").count();
   const homePulseCount = await page.locator("#briefing-band .pulse-card").count();
   assert.equal(signalCount, 3, `Expected 3 Top Signals cards, found ${signalCount}`);
   assert.ok(milestoneCount >= 3, `Expected >= 3 Catalyst Timeline milestones, found ${milestoneCount}`);
+  assert.equal(digestCount, 4, `Expected 4 'This Week in 60 Seconds' digest items on desktop, found ${digestCount}`);
   assert.equal(homePulseCount, 0, "Activity Pulse should be moved off the homepage to About");
 
   // Collapsible Briefing Band toggle check
@@ -1037,6 +1039,7 @@ async function runDesktopAudit(browser) {
     await repPage.goto(`${BASE_URL}${rep.reportPath}`, { waitUntil: "networkidle" });
     await repPage.waitForSelector(".report-h1");
     assert.equal(repErrors.length, 0, `${rep.reportPath} errors: ${repErrors.join("; ")}`);
+    assert.ok((await repPage.locator(".report-tldr").count()) >= 1, `${rep.reportPath} Executive Brief should include a 10-second TL;DR box`);
     const repBodyInitial = await repPage.evaluate(() => document.body.innerText || "");
     assert.ok(!repBodyInitial.includes("UNVERIFIED MODEL OUTPUT"), `${rep.reportPath} must not include stripped WARNING draft banner`);
     await assertNoHorizontalOverflow(repPage, `Desktop Published Report (${rep.reportPath})`);
