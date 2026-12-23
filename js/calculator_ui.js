@@ -15,14 +15,14 @@ import {
   computeNeocloudHedgeSimulation,
   computeRevolverCarryComparison,
   normalizeInputs,
-} from "./calculator.js?v=20261223a";
+} from "./calculator.js?v=20261223b";
 import {
   renderHorizontalBarChart,
   renderLineChart,
   renderWaterfallChart,
-} from "./charts.js?v=20261223a";
-import { triggerCsvDownload } from "./csv.js?v=20261223a";
-import { createShareButton } from "./share.js?v=20261223a";
+} from "./charts.js?v=20261223b";
+import { triggerCsvDownload } from "./csv.js?v=20261223b";
+import { createShareButton } from "./share.js?v=20261223b";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -107,7 +107,7 @@ export function renderStressTesterView(docketsById, opts = {}) {
     id: "calc-copy-link-btn",
     label: "Share scenario",
     className: "btn btn-outline btn-sm share-trigger-btn",
-    ariaLabel: "Share current Collateral Calculator scenario",
+    ariaLabel: "Share scenario: Collateral Calculator",
     getShareData: () => {
       const jur = JURISDICTION_MODELS[inputs.jurisdiction];
       const jurName = jur ? jur.name : inputs.jurisdiction;

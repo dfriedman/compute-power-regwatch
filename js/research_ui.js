@@ -5,7 +5,7 @@
  * Strictly XSS-safe DOM construction (createElement / textContent only, zero innerHTML).
  */
 
-import { createShareButton } from "./share.js?v=20261223a";
+import { createShareButton } from "./share.js?v=20261223b";
 
 function el(tag, className = "", text = null) {
   const node = document.createElement(tag);

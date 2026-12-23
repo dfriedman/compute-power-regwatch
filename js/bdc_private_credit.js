@@ -4,9 +4,9 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261223a";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261223a";
-import { createShareButton } from "./share.js?v=20261223a";
+import { matchesSearch } from "./filters.js?v=20261223b";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261223b";
+import { createShareButton } from "./share.js?v=20261223b";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -106,7 +106,7 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
     createShareButton({
       label: "Share tape",
       className: "btn btn-outline btn-sm share-trigger-btn",
-      ariaLabel: "Share Private-Credit BDC AI Infrastructure Tape",
+      ariaLabel: "Share tape: Private-Credit BDC Tape",
       getShareData: () => ({
         url: window.location.href,
         title: "Private-Credit BDC AI Infrastructure Tape — Compute & Power RegWatch",

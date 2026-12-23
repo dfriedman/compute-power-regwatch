@@ -11,18 +11,18 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261223a";
-import { triggerCsvDownload } from "./csv.js?v=20261223a";
-import { downloadDeadlineIcs } from "./ics.js?v=20261223a";
-import { appendWithGlossary } from "./glossary.js?v=20261223a";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261223a";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261223a";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261223a";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261223a";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261223a";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261223a";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261223a";
-import { createShareButton } from "./share.js?v=20261223a";
+} from "./filters.js?v=20261223b";
+import { triggerCsvDownload } from "./csv.js?v=20261223b";
+import { downloadDeadlineIcs } from "./ics.js?v=20261223b";
+import { appendWithGlossary } from "./glossary.js?v=20261223b";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261223b";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261223b";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261223b";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261223b";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261223b";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261223b";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261223b";
+import { createShareButton } from "./share.js?v=20261223b";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -1347,7 +1347,7 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
     id: "copy-exposure-link-btn",
     label: "Share view",
     className: "btn btn-outline btn-sm share-trigger-btn",
-    ariaLabel: "Share current Exposure Matrix view",
+    ariaLabel: "Share view: Exposure Matrix",
     getShareData: () => ({
       url: window.location.href,
       title: "Compute & Power RegWatch — Exposure Matrix",
