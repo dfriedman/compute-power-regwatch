@@ -3,10 +3,10 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261223g";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261223g";
-import { createShareButton } from "./share.js?v=20261223g";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261223g";
+import { matchesSearch } from "./filters.js?v=20261223h";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261223h";
+import { createShareButton } from "./share.js?v=20261223h";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261223h";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -156,58 +156,10 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     );
   }
 
-  // Reactive 4-Card Summary KPI Strip
-  const kpiGrid = el("div", "calc-kpi-grid credit-kpi-grid");
-  section.appendChild(kpiGrid);
-
   // Interactive Issuer Volume Bar Chart (click any bar to filter Credit Tape)
   const chartHost = el("div", "visual-strip-card");
   chartHost.id = "credit-visual-chart";
   section.appendChild(chartHost);
-
-  const renderKpis = (filtered) => {
-    kpiGrid.replaceChildren();
-    const totalVolM = filtered.reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
-    const unpricedM = filtered
-      .filter((d) => d.formType === "424B2" || /preliminary/i.test(String(d.couponOrSpread || "")))
-      .reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
-    const revolverM = filtered
-      .filter((d) => d.instrument_type === "revolver")
-      .reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
-    const repaidBridgeM = filtered
-      .filter((d) => /repaid\s*(?:&|\/)\s*terminated/i.test(`${d.collateralSummary || ""} ${d.summary || ""}`))
-      .reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
-    const securedSpvM = filtered
-      .filter((d) => d.instrumentType === "GPU-Backed Term Loan" || d.instrumentType === "Project Finance / SPV")
-      .reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
-    const uniqueIssuers = new Set(filtered.map((d) => d.ticker)).size;
-    const latestDate = filtered.length ? filtered.map((d) => d.date).sort().reverse()[0] : "—";
-    const rangeStr = parseFixedCouponRange(filtered) || "Floating / Lease";
-
-    const volCaveats = [];
-    if (unpricedM > 0) volCaveats.push(`$${(unpricedM / 1000).toFixed(1)}B unpriced 424B2`);
-    if (revolverM > 0) volCaveats.push(`$${(revolverM / 1000).toFixed(1)}B revolvers`);
-    if (repaidBridgeM > 0) volCaveats.push(`$${(repaidBridgeM / 1000).toFixed(1)}B repaid bridge`);
-    const volSub = volCaveats.length
-      ? `${filtered.length} of ${deals.length} filings (incl. ${volCaveats.join(", ")})`
-      : `${filtered.length} of ${deals.length} SEC EDGAR filings`;
-
-    const addKpi = (label, val, sub) => {
-      const card = el("article", "calc-kpi-card");
-      card.appendChild(el("div", "calc-kpi-label", label));
-      card.appendChild(el("div", "calc-kpi-val", val));
-      card.appendChild(el("div", "calc-kpi-sub", sub));
-      kpiGrid.appendChild(card);
-    };
-    addKpi("Gross SEC Filings Volume", `$${(totalVolM / 1000).toFixed(1)}B`, volSub);
-    addKpi(
-      "GPU-Backed & Project SPVs",
-      `$${(securedSpvM / 1000).toFixed(1)}B`,
-      `${totalVolM > 0 ? Math.round((securedSpvM / totalVolM) * 100) : 0}% of filtered dollar volume`
-    );
-    addKpi("Fixed Coupon Range", rangeStr, "Straight fixed notes & convertibles (see Details for OID / currency)");
-    addKpi("Public Issuers", `${uniqueIssuers} active`, `Latest SEC filing: ${latestDate}`);
-  };
 
   // Filters Toolbar
   let activeCategory = "all";
@@ -519,7 +471,6 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     });
 
     lastFiltered = matched;
-    renderKpis(matched);
     const filtVolM = matched.reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
     countMeta.textContent = `Showing ${matched.length} of ${deals.length} deals ($${(filtVolM / 1000).toFixed(1)}B)`;
 

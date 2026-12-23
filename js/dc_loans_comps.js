@@ -4,9 +4,9 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261223g";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261223g";
-import { createShareButton } from "./share.js?v=20261223g";
+import { matchesSearch } from "./filters.js?v=20261223h";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261223h";
+import { createShareButton } from "./share.js?v=20261223h";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -51,7 +51,6 @@ export function renderDcLoansCompsView(compsDoc, opts = {}) {
 
   const issuers = Array.isArray(compsDoc && compsDoc.issuers) ? compsDoc.issuers : [];
   const bridges = Array.isArray(compsDoc && compsDoc.bridges2026) ? compsDoc.bridges2026 : [];
-  const summary = (compsDoc && compsDoc.summary) || {};
   const selectedRegions = Array.isArray(opts.selectedRegions) ? opts.selectedRegions : [];
 
   const headRow = el("div", "calc-head-row");
@@ -98,49 +97,6 @@ export function renderDcLoansCompsView(compsDoc, opts = {}) {
       )
     );
   }
-
-  // Reactive 4-card KPI strip
-  const kpiGrid = el("div", "calc-kpi-grid credit-kpi-grid");
-  section.appendChild(kpiGrid);
-
-  const renderKpis = (filteredIssuers) => {
-    kpiGrid.replaceChildren();
-    const totalDebt = filteredIssuers.reduce((a, r) => a + (Number(r.grossTotalDebtM) || 0), 0);
-    const spvBonds = filteredIssuers.reduce((a, r) => a + (Number(r.spvProjectBondsM) || 0), 0);
-    const dcLoans = filteredIssuers.reduce((a, r) => a + (Number(r.singleSiteDcLoansM) || 0), 0);
-    const revCommit = filteredIssuers.reduce((a, r) => a + (Number(r.revolverCommitM) || 0), 0);
-    const q3Lcs = filteredIssuers.reduce((a, r) => a + (Number(r.q3LcsM) || 0), 0);
-    const cashDrawn = filteredIssuers.reduce((a, r) => a + (Number(r.q3CashDrawnM) || 0), 0);
-
-    const addKpi = (label, val, sub) => {
-      const card = el("article", "calc-kpi-card");
-      card.appendChild(el("div", "calc-kpi-label", label));
-      card.appendChild(el("div", "calc-kpi-val", val));
-      card.appendChild(el("div", "calc-kpi-sub", sub));
-      kpiGrid.appendChild(card);
-    };
-
-    addKpi(
-      "Filtered Gross Debt",
-      fmtUsdM(totalDebt),
-      `${filteredIssuers.length} of ${issuers.length} public issuers · ${fmtPct(spvBonds, totalDebt)} SPV project bonds`
-    );
-    addKpi(
-      "Single-Site DC Loans",
-      fmtUsdM(dcLoans),
-      `${fmtPct(dcLoans, totalDebt)} of filtered debt (excl. DLR Carver/Teraco in Secured/Other)`
-    );
-    addKpi(
-      "Committed Revolvers",
-      fmtUsdM(revCommit),
-      `${fmtUsdM(q3Lcs)} Q3 L/Cs · ${fmtUsdM(cashDrawn)} Q3 cash drawn`
-    );
-    addKpi(
-      "2026 364-Day Bridges",
-      `${fmtUsdM(summary.bridges2026RepaidPreQ3M || 1400)} + ${fmtUsdM(summary.bridges2026PostQ3DrawnM || 925)}`,
-      "Repaid pre-Q3 ($1.40B) + active post-Q3 CORZ draw ($925M)"
-    );
-  };
 
   let activeTab = "stack"; // "stack" | "revolvers" | "bridges"
   let activeCohort = "all"; // "all" | "REIT" | "HPC Developer"
@@ -390,7 +346,6 @@ export function renderDcLoansCompsView(compsDoc, opts = {}) {
   const renderTable = () => {
     tableHost.replaceChildren();
     lastFiltered = filterIssuers();
-    renderKpis(lastFiltered);
 
     const tbl = el("table", "matrix-table credit-table comps-table");
     tbl.id = "dc-comps-table";
@@ -440,7 +395,8 @@ export function renderDcLoansCompsView(compsDoc, opts = {}) {
       return;
     }
 
-    countMeta.textContent = `${lastFiltered.length} of ${issuers.length} public issuers`;
+    const filteredDebtM = lastFiltered.reduce((a, r) => a + (Number(r.grossTotalDebtM) || 0), 0);
+    countMeta.textContent = `${lastFiltered.length} of ${issuers.length} public issuers (${fmtUsdM(filteredDebtM)} gross debt)`;
 
     if (activeTab === "revolvers") {
       hr.append(

@@ -5,7 +5,7 @@
  * Strictly XSS-safe DOM construction (createElement / textContent only, zero innerHTML).
  */
 
-import { createShareButton } from "./share.js?v=20261223g";
+import { createShareButton } from "./share.js?v=20261223h";
 
 function el(tag, className = "", text = null) {
   const node = document.createElement(tag);
@@ -118,18 +118,6 @@ function renderResearchReportsSection(reports, selectedRegions) {
     }
     if (rep.summary) {
       card.appendChild(el("p", "research-report-summary", rep.summary));
-    }
-
-    if (Array.isArray(rep.keyMetrics) && rep.keyMetrics.length) {
-      const kpiGrid = el("div", "research-kpi-grid");
-      for (const km of rep.keyMetrics.slice(0, 4)) {
-        const box = el("div", "research-kpi-box");
-        box.appendChild(el("div", "research-kpi-label", km.label));
-        box.appendChild(el("div", "research-kpi-value", km.value));
-        if (km.note) box.appendChild(el("div", "research-kpi-note", km.note));
-        kpiGrid.appendChild(box);
-      }
-      card.appendChild(kpiGrid);
     }
 
     const footer = el("div", "research-footer research-report-footer");
@@ -256,34 +244,10 @@ export function renderResearchView(researchData, docketsById, opts = {}) {
       card.appendChild(el("p", "research-subtitle", memo.subtitle));
     }
 
-    // Compact 2-headline KPI preview on collapsed card
-    if (Array.isArray(memo.keyMetrics) && memo.keyMetrics.length) {
-      const kpiPreview = el("div", "research-kpi-preview");
-      for (const km of memo.keyMetrics.slice(0, 2)) {
-        const box = el("div", "research-kpi-box");
-        box.appendChild(el("div", "research-kpi-label", km.label));
-        box.appendChild(el("div", "research-kpi-value", km.value));
-        kpiPreview.appendChild(box);
-      }
-      card.appendChild(kpiPreview);
-    }
-
-    // Expandable Full Analytical Brief (all 4 KPIs, Key Findings, sections, extra scenarios, dockets & notebooks)
+    // Expandable Full Analytical Brief (Key Findings, sections, extra scenarios, dockets & notebooks)
     const drawerId = `memo-body-${memo.id}`;
     const bodyDrawer = el("div", "research-memo-body hidden");
     bodyDrawer.id = drawerId;
-
-    if (Array.isArray(memo.keyMetrics) && memo.keyMetrics.length) {
-      const fullKpis = el("div", "research-kpi-grid");
-      for (const km of memo.keyMetrics) {
-        const box = el("div", "research-kpi-box");
-        box.appendChild(el("div", "research-kpi-label", km.label));
-        box.appendChild(el("div", "research-kpi-value", km.value));
-        if (km.note) box.appendChild(el("div", "research-kpi-note", km.note));
-        fullKpis.appendChild(box);
-      }
-      bodyDrawer.appendChild(fullKpis);
-    }
 
     if (Array.isArray(memo.keyFindings) && memo.keyFindings.length) {
       const kfWrap = el("div", "research-findings");

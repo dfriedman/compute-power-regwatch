@@ -5,8 +5,8 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesRegion, matchesSearch } from "./filters.js?v=20261223g";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261223g";
+import { filterDeadlines, filterDockets, filterEvents, matchesRegion, matchesSearch } from "./filters.js?v=20261223h";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261223h";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -17,11 +17,11 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261223g";
-import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261223g";
-import { renderBriefingBand } from "./briefing.js?v=20261223g";
-import { initOnboarding } from "./tour.js?v=20261223g";
-import { initGlossary } from "./glossary.js?v=20261223g";
+} from "./render.js?v=20261223h";
+import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261223h";
+import { renderBriefingBand } from "./briefing.js?v=20261223h";
+import { initOnboarding } from "./tour.js?v=20261223h";
+import { initGlossary } from "./glossary.js?v=20261223h";
 
 const REGION_NAMES = {
   US: "United States",

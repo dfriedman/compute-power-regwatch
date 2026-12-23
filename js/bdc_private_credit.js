@@ -4,10 +4,10 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261223g";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261223g";
-import { createShareButton } from "./share.js?v=20261223g";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261223g";
+import { matchesSearch } from "./filters.js?v=20261223h";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261223h";
+import { createShareButton } from "./share.js?v=20261223h";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261223h";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -79,7 +79,6 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
   const funds = Array.isArray(bdcDoc && bdcDoc.funds) ? bdcDoc.funds : [];
   const overlap = Array.isArray(bdcDoc && bdcDoc.sameCorpusOverlap) ? bdcDoc.sameCorpusOverlap : [];
   const audits = Array.isArray(bdcDoc && bdcDoc.accountingAudits) ? bdcDoc.accountingAudits : [];
-  const alerts = Array.isArray(bdcDoc && bdcDoc.refreshAlerts) ? bdcDoc.refreshAlerts : [];
   const summary = (bdcDoc && bdcDoc.summary) || {};
   const selectedRegions = Array.isArray(opts.selectedRegions) ? opts.selectedRegions : [];
 
@@ -128,57 +127,10 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
     );
   }
 
-  // Reactive 4-card KPI strip
-  const kpiGrid = el("div", "calc-kpi-grid credit-kpi-grid");
-  section.appendChild(kpiGrid);
-
   // Interactive Stacked Bar Chart: Pro-Rata Funded FV + Net-Available Unfunded by Borrower
   const bdcChartHost = el("div", "visual-strip-card");
   bdcChartHost.id = "bdc-visual-chart";
   section.appendChild(bdcChartHost);
-
-  const renderKpis = (filteredPos) => {
-    kpiGrid.replaceChildren();
-    const grossFv = filteredPos.reduce((a, p) => a + (Number(p.fvM) || 0), 0);
-    const proRataFv = filteredPos.reduce((a, p) => a + (Number(p.fvM) || 0) * ((Number(p.jvOwnershipPct) || 100) / 100), 0);
-    const grossUnf = filteredPos.reduce((a, p) => a + (Number(p.unfundedM) || 0), 0);
-    const netProRataUnf = filteredPos.reduce((a, p) => {
-      const avail = Math.max(0, (Number(p.unfundedM) || 0) - (Number(p.unavailableUnfundedM) || 0));
-      return a + avail * ((Number(p.jvOwnershipPct) || 100) / 100);
-    }, 0);
-    const distinctFunds = new Set(filteredPos.map((p) => p.docId)).size;
-
-    const addKpi = (label, val, sub) => {
-      const card = el("article", "calc-kpi-card");
-      card.appendChild(el("div", "calc-kpi-label", label));
-      card.appendChild(el("div", "calc-kpi-val", val));
-      card.appendChild(el("div", "calc-kpi-sub", sub));
-      kpiGrid.appendChild(card);
-    };
-
-    addKpi(
-      "Filtered Fair Value (Gross / Pro-Rata)",
-      `${fmtUsdM(grossFv)} / ${fmtUsdM(proRataFv)}`,
-      `${filteredPos.length} of ${positions.length} USD slices · ${distinctFunds} funds (75% BCRED / 80% FBCC JVs)`
-    );
-    addKpi(
-      "Net-Avail. Unfunded (Pro-Rata)",
-      fmtUsdM(netProRataUnf),
-      `${fmtUsdM(grossUnf)} gross unfunded · excludes $11.9M covenant-unavailable Apollo QTS Ram`
-    );
-    addKpi(
-      "CoreWeave Mark Dispersion",
-      `${summary.ccac4DispersionBps || 401} / ${summary.ddtlVvDispersionBps || 143} bps`,
-      `Level 3 CCAC IV vs. non-L3 DDTL V-V · GECC gap ${summary.geccGapMinPts || 15.55}–${summary.geccGapMaxPts || 17.9} pts`
-    );
-    addKpi(
-      "Quarterly SEC Roll-Forward",
-      `${funds.length} CIKs (${bdcDoc?.asOf || "2026-09-30"})`,
-      alerts.length
-        ? `${alerts.length} newer 10-Q/10-K roll-forward alert(s) queued for Stage 1 audit`
-        : "0 newer 10-Q/10-K periods filed since Q3 2026 baseline"
-    );
-  };
 
   let activeTab = "positions"; // "positions" | "tranches" | "audits" | "funds"
   let activeBorrower = "all";
@@ -758,10 +710,13 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
   const renderTable = () => {
     renderBdcVisual();
     lastFiltered = getFilteredPositions();
-    renderKpis(lastFiltered);
     tableHost.replaceChildren();
     if (activeTab === "positions") {
-      countMeta.textContent = `Showing ${lastFiltered.length} of ${positions.length} USD slices`;
+      const proRataFv = lastFiltered.reduce(
+        (a, p) => a + (Number(p.fvM) || 0) * ((Number(p.jvOwnershipPct) || 100) / 100),
+        0
+      );
+      countMeta.textContent = `Showing ${lastFiltered.length} of ${positions.length} USD slices (${fmtUsdM(proRataFv)} pro-rata FV)`;
       tableHost.appendChild(renderPositionsTable(lastFiltered));
     } else if (activeTab === "tranches") {
       tableHost.appendChild(renderTranchesTable());

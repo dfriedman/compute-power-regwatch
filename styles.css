@@ -4494,10 +4494,6 @@ table.matrix-table.tariff-table {
    Milestone 4: SEC EDGAR AI Credit & Financing Tape
    ============================================================ */
 
-.credit-kpi-grid {
-  margin-bottom: 1rem;
-}
-
 .credit-col-select {
   width: auto;
   min-width: 175px;
@@ -4892,43 +4888,6 @@ table.matrix-table.tariff-table {
   color: var(--text-muted);
 }
 
-.research-kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.65rem;
-}
-
-.research-kpi-box {
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.65rem 0.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.research-kpi-label {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-}
-
-.research-kpi-value {
-  font-family: var(--font-mono);
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.research-kpi-note {
-  font-size: 0.74rem;
-  line-height: 1.35;
-  color: var(--text-muted);
-}
-
 .research-subhead {
   margin: 0 0 0.4rem;
   font-size: 0.82rem;
@@ -5034,18 +4993,9 @@ table.matrix-table.tariff-table {
   word-break: break-word;
 }
 
-@media (max-width: 900px) {
-  .research-kpi-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 560px) {
   .research-card {
     padding: 1rem;
-  }
-  .research-kpi-grid {
-    grid-template-columns: minmax(0, 1fr);
   }
   .research-title {
     font-size: 1.15rem;
@@ -5252,21 +5202,6 @@ table.matrix-table.tariff-table {
 
 .research-index-grid .research-card.is-expanded .research-title {
   font-size: 1.32rem;
-}
-
-.research-kpi-preview {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin-top: auto;
-}
-
-.research-kpi-preview .research-kpi-value {
-  font-size: 1rem;
-}
-
-.research-index-grid .research-card.is-expanded .research-kpi-preview {
-  display: none;
 }
 
 @media (max-width: 960px) {
