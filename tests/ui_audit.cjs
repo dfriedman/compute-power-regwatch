@@ -384,10 +384,8 @@ async function runDesktopAudit(browser) {
       await firstDocketDetailsBtn.click();
       const stepperCount = await page.locator("#view-container .docket-stepper").count();
       const relCount = await page.locator("#view-container .related-docket-link").count();
-      const chipCount = await page.locator("#view-container .fact-chip").count();
       assert.ok(stepperCount > 0, "Expected 4-stage visual docket steppers on #dockets");
       assert.ok(relCount > 0, "Expected clickable related/successor docket links on #dockets");
-      assert.ok(chipCount > 0, "Expected structured Fact Chips on #dockets");
       const firstTlToggle = page.locator("#view-container .docket-timeline-toggle").first();
       assert.equal(await firstTlToggle.getAttribute("aria-expanded"), "false", "Docket timelines should start collapsed by default");
       await firstTlToggle.click();

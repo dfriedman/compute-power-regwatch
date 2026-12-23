@@ -7,7 +7,7 @@
  * ONBOARDING_CONFIG.goalPresetsPosition between "start" and "end".
  */
 
-import { ROLE_PLAYBOOKS } from "./roles.js?v=20261223c";
+import { ROLE_PLAYBOOKS } from "./roles.js?v=20261223d";
 
 export const ONBOARDING_CONFIG = {
   goalPresetsPosition: "end", // "start" | "end"

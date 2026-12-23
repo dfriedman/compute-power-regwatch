@@ -6312,30 +6312,8 @@ table.matrix-table.tariff-table {
 }
 
 /* ==========================================================================
-   Batch 1 Visual Scannability: Fact Chips, Compact Proceedings, Interactive Charts
+   Batch 1 Visual Scannability: Compact Proceedings & Interactive Charts
    ========================================================================== */
-.fact-chips-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin: 0.35rem 0 0.45rem;
-}
-
-.fact-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.14rem 0.5rem;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--surface-alt);
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 600;
-  line-height: 1.35;
-  font-variant-numeric: tabular-nums;
-}
-
 .dockets-toolbar {
   display: flex;
   justify-content: flex-end;

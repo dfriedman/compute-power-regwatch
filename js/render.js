@@ -5,7 +5,6 @@
 
 import {
   extractCompactLead,
-  extractKeyFigures,
   isInForceStatus,
   isLandingPageUrl,
   isPrimaryDocumentUrl,
@@ -13,19 +12,19 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261223c";
-import { renderHorizontalBarChart, renderTimelineStrip } from "./charts.js?v=20261223c";
-import { triggerCsvDownload } from "./csv.js?v=20261223c";
-import { downloadDeadlineIcs } from "./ics.js?v=20261223c";
-import { appendWithGlossary } from "./glossary.js?v=20261223c";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261223c";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261223c";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261223c";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261223c";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261223c";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261223c";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261223c";
-import { createShareButton } from "./share.js?v=20261223c";
+} from "./filters.js?v=20261223d";
+import { renderHorizontalBarChart, renderTimelineStrip } from "./charts.js?v=20261223d";
+import { triggerCsvDownload } from "./csv.js?v=20261223d";
+import { downloadDeadlineIcs } from "./ics.js?v=20261223d";
+import { appendWithGlossary } from "./glossary.js?v=20261223d";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261223d";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261223d";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261223d";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261223d";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261223d";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261223d";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261223d";
+import { createShareButton } from "./share.js?v=20261223d";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -417,13 +416,6 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
     body.appendChild(topLine);
 
     body.appendChild(el("h3", "card-title", ev.title));
-    const evChips = extractKeyFigures(ev, 3);
-    if (evChips.length) {
-      const chipsRow = el("div", "fact-chips-row");
-      chipsRow.setAttribute("aria-label", "Key figures");
-      for (const ch of evChips) chipsRow.appendChild(el("span", "fact-chip", ch));
-      body.appendChild(chipsRow);
-    }
     const seenTerms = new Set();
 
     const leadText = ev.whyItMatters || ev.summary || "";
@@ -759,14 +751,6 @@ export function renderDocketsView(dockets, events, schema, meta, agenciesById, f
 
     const docketSeen = new Set();
     card.appendChild(el("h3", "card-title", d.title));
-
-    const dChips = extractKeyFigures(d, 3);
-    if (dChips.length) {
-      const chipsRow = el("div", "fact-chips-row");
-      chipsRow.setAttribute("aria-label", "Key figures");
-      for (const ch of dChips) chipsRow.appendChild(el("span", "fact-chip", ch));
-      card.appendChild(chipsRow);
-    }
 
     const compactLead = extractCompactLead(d.summary, 165);
     if (compactLead) {
