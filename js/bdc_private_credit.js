@@ -4,9 +4,10 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261223b";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261223b";
-import { createShareButton } from "./share.js?v=20261223b";
+import { matchesSearch } from "./filters.js?v=20261223c";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261223c";
+import { createShareButton } from "./share.js?v=20261223c";
+import { renderHorizontalBarChart } from "./charts.js?v=20261223c";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -130,6 +131,11 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
   // Reactive 4-card KPI strip
   const kpiGrid = el("div", "calc-kpi-grid credit-kpi-grid");
   section.appendChild(kpiGrid);
+
+  // Interactive Stacked Bar Chart: Pro-Rata Funded FV + Net-Available Unfunded by Borrower
+  const bdcChartHost = el("div", "visual-strip-card");
+  bdcChartHost.id = "bdc-visual-chart";
+  section.appendChild(bdcChartHost);
 
   const renderKpis = (filteredPos) => {
     kpiGrid.replaceChildren();
@@ -699,7 +705,61 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
     return tbl;
   };
 
+  const renderBdcVisual = () => {
+    bdcChartHost.replaceChildren();
+    const byBorr = new Map();
+    for (const p of positions) {
+      const share = (Number(p.jvOwnershipPct) || 100) / 100;
+      const fv = (Number(p.fvM) || 0) * share;
+      const netUnf = Math.max(0, (Number(p.unfundedM) || 0) - (Number(p.unavailableUnfundedM) || 0)) * share;
+      const cur = byBorr.get(p.borrower) || { key: p.borrower, label: p.borrower, fv: 0, unf: 0 };
+      cur.fv += fv;
+      cur.unf += netUnf;
+      byBorr.set(p.borrower, cur);
+    }
+    const items = Array.from(byBorr.values())
+      .sort((a, b) => b.fv + b.unf - (a.fv + a.unf))
+      .map((x) => ({
+        key: x.key,
+        label: x.label,
+        value: x.fv,
+        secondaryValue: x.unf,
+        valueLabel: `${fmtUsdM(x.fv)}${x.unf >= 0.5 ? ` + ${fmtUsdM(x.unf)}` : ""}`,
+        tone: "accent",
+        secondaryClass: "chart-bar-secondary",
+      }));
+    if (!items.length) return;
+
+    const head = el("div", "visual-strip-head");
+    head.appendChild(el("h3", "visual-strip-title", "Pro-Rata Funded FV & Net-Available Unfunded by Borrower ($M)"));
+    const legend = el("div", "visual-strip-legend");
+    legend.append(
+      el("span", "legend-pill legend-compute", "Funded FV"),
+      el("span", "legend-pill legend-secondary", "Net-Avail. Unfunded"),
+      el("span", "visual-strip-hint", "Click any borrower to filter")
+    );
+    head.appendChild(legend);
+    bdcChartHost.appendChild(head);
+
+    bdcChartHost.appendChild(
+      renderHorizontalBarChart(items, {
+        width: 740,
+        leftPad: 130,
+        rightPad: 138,
+        rowHeight: 28,
+        title: "Pro-rata funded fair value and net-available unfunded commitments by borrower",
+        activeKey: activeBorrower === "all" ? null : activeBorrower,
+        onSelect: (it) => {
+          activeBorrower = activeBorrower === it.key ? "all" : it.key;
+          borrowerSelect.value = activeBorrower;
+          renderTable();
+        },
+      })
+    );
+  };
+
   const renderTable = () => {
+    renderBdcVisual();
     lastFiltered = getFilteredPositions();
     renderKpis(lastFiltered);
     tableHost.replaceChildren();

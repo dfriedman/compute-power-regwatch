@@ -6310,3 +6310,160 @@ table.matrix-table.tariff-table {
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   Batch 1 Visual Scannability: Fact Chips, Compact Proceedings, Interactive Charts
+   ========================================================================== */
+.fact-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.35rem 0 0.45rem;
+}
+
+.fact-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.dockets-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.6rem;
+}
+
+.visual-strip-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.85rem 1rem 0.7rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow);
+}
+
+.visual-strip-card.hidden {
+  display: none;
+}
+
+.visual-strip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.85rem;
+  margin-bottom: 0.55rem;
+}
+
+.visual-strip-title {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.visual-strip-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.75rem;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.visual-strip-hint {
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.legend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.legend-pill::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.legend-compute::before {
+  background: var(--accent);
+}
+
+.legend-secondary::before {
+  background: #0d9488;
+}
+
+.legend-power::before {
+  background: #d97706;
+}
+
+.legend-soon::before {
+  background: #dc2626;
+}
+
+.legend-muted::before {
+  background: var(--text-soft, #64748b);
+}
+
+.chart-bar-secondary {
+  fill: #0d9488;
+}
+
+.chart-dot-power {
+  fill: #d97706;
+}
+
+.chart-stem-line {
+  stroke: var(--border-strong);
+  stroke-width: 1.25;
+  stroke-dasharray: 2 2;
+}
+
+.chart-row-interactive,
+.chart-timeline-node {
+  cursor: pointer;
+}
+
+.chart-row-hit {
+  fill: transparent;
+  transition: fill 0.12s ease;
+}
+
+.chart-row-interactive:hover .chart-row-hit,
+.chart-row-interactive:focus-visible .chart-row-hit {
+  fill: var(--surface-alt);
+}
+
+.chart-row-interactive.is-selected .chart-row-hit {
+  fill: var(--surface-alt);
+  stroke: var(--accent);
+  stroke-width: 1.25;
+}
+
+.chart-row-interactive:focus-visible,
+.chart-timeline-node:focus-visible {
+  outline: none;
+}
+
+.chart-timeline-node:hover circle,
+.chart-timeline-node:focus-visible circle {
+  stroke: var(--text);
+  stroke-width: 2;
+}

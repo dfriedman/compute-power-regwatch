@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { parseFixedCouponRange, extractBackstopTag } from "../js/credit_tape.js";
-import { matchesAgencyOrMarket, filterEvents } from "../js/filters.js";
+import { matchesAgencyOrMarket, filterEvents, extractKeyFigures, extractCompactLead } from "../js/filters.js";
 import { selectTopSignals, extractSignalStat } from "../js/briefing.js";
 import { deriveDynamicDocketStatus } from "../js/render.js";
 import { resolveShareUrl, buildShareLinks } from "../js/share.js";
@@ -169,4 +169,23 @@ test("resolveShareUrl and buildShareLinks generate valid zero-SDK social intent 
   for (const [k, v] of Object.entries(links)) {
     assert.ok(v && !String(v).includes("undefined"), `Share link ${k} must not contain undefined: ${v}`);
   }
+});
+
+test("extractKeyFigures and extractCompactLead pull concise scannable metrics and 1-sentence leads", () => {
+  const ev = {
+    title: "LPSC Approves Entergy $16B Meta Data-Center Plan",
+    whyItMatters: "LPSC voted 4-1 on Dec 16 in U-37882 to approve $16 billion of generation and transmission for 150 MW+ hyperscale loads.",
+    summary: "First full sentence with details. Second sentence that should stay hidden in compact mode.",
+  };
+  const chips = extractKeyFigures(ev, 3);
+  assert.ok(chips.length >= 2 && chips.length <= 3, `Expected 2-3 chips, got ${JSON.stringify(chips)}`);
+  assert.ok(chips.some((c) => c.includes("$16B")), `Expected $16B chip in ${JSON.stringify(chips)}`);
+  assert.ok(chips.some((c) => c.includes("150 MW")), `Expected 150 MW chip in ${JSON.stringify(chips)}`);
+
+  // Explicit keyFigures takes priority
+  const explicit = extractKeyFigures({ ...ev, keyFigures: ["$50k/MW", "75 MW+", "Apr 9, 2027"] }, 3);
+  assert.deepEqual(explicit, ["$50k/MW", "75 MW+", "Apr 9, 2027"]);
+
+  const lead = extractCompactLead("Dominion Virginia requires $1.5M/MVA collateral on new high-load ESAs. Additional legal commentary follows here.", 120);
+  assert.equal(lead, "Dominion Virginia requires $1.5M/MVA collateral on new high-load ESAs.");
 });

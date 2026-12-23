@@ -252,3 +252,80 @@ export function filterDeadlines(deadlines, filters, schema) {
     return matchesSearch([dl.title, dl.agency, dl.deadlineType, dl.notes, dl.date, dl.documentId], filters.query);
   });
 }
+
+/**
+ * Extract up to `maxChips` concise, high-signal metric chips (dollar figures, MW/GW thresholds,
+ * spreads/rates/terms, or dates) from an event or docket so readers can scan dense filings in 3 seconds.
+ * Prefers explicit `item.keyFigures` when present.
+ */
+export function extractKeyFigures(item, maxChips = 3) {
+  if (!item || typeof item !== "object") return [];
+  if (Array.isArray(item.keyFigures) && item.keyFigures.length) {
+    const clean = [];
+    const seen = new Set();
+    for (const raw of item.keyFigures) {
+      const s = String(raw || "").replace(/\s+/g, " ").trim();
+      if (!s || s.length > 36) continue;
+      const k = s.toLowerCase();
+      if (seen.has(k)) continue;
+      seen.add(k);
+      clean.push(s);
+      if (clean.length >= maxChips) break;
+    }
+    if (clean.length) return clean;
+  }
+
+  const blob = [item.title, item.whyItMatters, item.summary].filter(Boolean).join(" ");
+  if (!blob) return [];
+
+  const patterns = [
+    // 1. Dollar / currency figures & per-MW/MVA/kWh unit rates
+    /(?:[$£€]\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:B|M|k|T|billion|million))?(?:\s?\/\s?(?:MW-day|MW|MVA|kWh|GPU-hr|kW-month))?)/gi,
+    // 2. Power capacity / load thresholds (MW, GW, MVA, TWh)
+    /(?:(?:>=|≥|>|<=|≤)?\s?\d[\d,]*(?:\.\d+)?\s?(?:GW|MW|MVA|TWh)\+?)/g,
+    // 3. Spreads & key contract terms / percentage floors
+    /\b(?:SOFR|EURIBOR)\s*\+\s*\d+(?:\.\d+)?(?:\s?(?:bps|%))?\b/gi,
+    /\b\d+(?:\.\d+)?\s?%(?:\s?(?:min(?:imum)?|floor|demand|exempt|collateral|renewable|forfeit(?:able)?))?\b/gi,
+    /\b\d{1,2}-(?:yr|year)\s+(?:term|min(?:imum)?|contract|ESA|lease|notes|ramp)\b/gi,
+    // 4. Fallback: explicit Month Day(, Year) date
+    /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+\d{1,2}(?:,\s*20\d{2})?\b/g,
+  ];
+
+  const chips = [];
+  const seenNorm = new Set();
+  for (const pat of patterns) {
+    const matches = blob.match(pat) || [];
+    for (let m of matches) {
+      m = m.replace(/\s+/g, " ").trim();
+      if (m.length < 3 || m.length > 30) continue;
+      // Normalize phrasing like "$16 billion" -> "$16B" for chip compactness
+      m = m
+        .replace(/\bbillion\b/gi, "B")
+        .replace(/\bmillion\b/gi, "M")
+        .replace(/([$£€])\s+(\d)/g, "$1$2")
+        .replace(/(\d)\s+([BM])\b/g, "$1$2");
+      const norm = m.toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (!norm || seenNorm.has(norm)) continue;
+      // Avoid near-duplicates like "$50k" vs "$50k/MW"
+      if (Array.from(seenNorm).some((prev) => prev.includes(norm) || norm.includes(prev))) continue;
+      seenNorm.add(norm);
+      chips.push(m);
+      if (chips.length >= maxChips) return chips;
+    }
+  }
+  return chips;
+}
+
+/**
+ * Return the first crisp sentence (capped cleanly on word boundaries) for compact card leads.
+ */
+export function extractCompactLead(text, maxChars = 155) {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (!clean) return "";
+  // Split at first sentence boundary (. ! ?) followed by space + uppercase or end
+  const m = clean.match(/^(.{25,}?[.!?])(?:\s+[A-Z0-9($]|$)/);
+  const firstSent = m ? m[1] : clean;
+  if (firstSent.length <= maxChars) return firstSent;
+  const clipped = firstSent.slice(0, maxChars - 1).replace(/\s+\S*$/, "").replace(/[,;:\-]+$/, "");
+  return `${clipped || firstSent.slice(0, maxChars - 1)}…`;
+}

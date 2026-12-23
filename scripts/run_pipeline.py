@@ -554,6 +554,7 @@ def run_pipeline(
                 "summary": analysis["summary"],
                 "keyTakeaways": analysis["keyTakeaways"],
                 "whyItMatters": analysis["whyItMatters"],
+                **({"keyFigures": analysis["keyFigures"]} if analysis.get("keyFigures") else {}),
                 "sourceName": "News (secondary)" if cand.is_secondary_news else cand.source_name,
                 "sourceUrl": cand.url,
                 "documentId": cand.document_id,

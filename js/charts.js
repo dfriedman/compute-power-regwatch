@@ -15,11 +15,11 @@ function svgEl(tag, attrs = {}, text = null) {
   return node;
 }
 
-function makeBaseSvg(w, h, title, desc, className = "rw-svg-chart") {
+function makeBaseSvg(w, h, title, desc, className = "rw-svg-chart", isInteractive = false) {
   const svg = svgEl("svg", {
     viewBox: `0 0 ${w} ${h}`,
     width: "100%",
-    role: "img",
+    role: isInteractive ? "group" : "img",
     "aria-label": title,
     class: className,
   });
@@ -303,42 +303,201 @@ export function renderLineChart(seriesList, opts = {}) {
 }
 
 /**
- * Horizontal Bar Chart (used for Liquidity Stress Breakdown & Official Queue Realization Funnels).
+ * Horizontal Bar Chart (supports optional stacked secondaryValue and click/keyboard filtering via opts.onSelect).
  */
 export function renderHorizontalBarChart(items, opts = {}) {
-  const rowH = 34;
-  const pad = { top: 10, right: 78, bottom: 10, left: opts.leftPad || 148 };
-  const w = opts.width || 520;
+  const rowH = opts.rowHeight || 34;
+  const pad = { top: 10, right: opts.rightPad || 92, bottom: 10, left: opts.leftPad || 148 };
+  const w = opts.width || 620;
   const h = pad.top + pad.bottom + Math.max(1, items.length) * rowH;
   const plotW = w - pad.left - pad.right;
+  const interactive = typeof opts.onSelect === "function";
 
-  const svg = makeBaseSvg(w, h, opts.title || "Horizontal bar chart", opts.desc || "");
-  const maxVal = Math.max(opts.minMax || 1, ...items.map((d) => Number(d.value) || 0));
+  const svg = makeBaseSvg(w, h, opts.title || "Horizontal bar chart", opts.desc || "", "rw-svg-chart", interactive);
+  const maxVal = Math.max(
+    opts.minMax || 1,
+    ...items.map((d) => (Number(d.value) || 0) + (Number(d.secondaryValue) || 0))
+  );
 
   items.forEach((d, idx) => {
     const y = pad.top + idx * rowH;
     const val = Number(d.value) || 0;
+    const secVal = Number(d.secondaryValue) || 0;
+    const totalVal = val + secVal;
     const barW = Math.max(val > 0 ? 4 : 0, (val / maxVal) * plotW);
-    const cls = d.tone === "alert" ? "chart-bar-alert" : d.tone === "good" ? "chart-bar-good" : d.tone === "muted" ? "chart-bar-muted" : "chart-bar-accent";
+    const secW = secVal > 0 ? Math.max(3, (secVal / maxVal) * plotW) : 0;
+    const isSelected = opts.activeKey !== undefined && opts.activeKey !== null && d.key === opts.activeKey;
+    const cls =
+      d.tone === "alert"
+        ? "chart-bar-alert"
+        : d.tone === "good"
+          ? "chart-bar-good"
+          : d.tone === "muted"
+            ? "chart-bar-muted"
+            : "chart-bar-accent";
 
-    svg.appendChild(
-      svgEl("text", { x: pad.left - 8, y: y + 18, "text-anchor": "end", class: "chart-axis-text" }, d.label)
+    const rowG = interactive
+      ? svgEl("g", {
+          role: "button",
+          tabindex: "0",
+          class: `chart-row-interactive${isSelected ? " is-selected" : ""}`,
+          "aria-pressed": isSelected ? "true" : "false",
+          "aria-label": `${d.label}: ${d.valueLabel || totalVal}${isSelected ? " (active filter)" : ""}`,
+        })
+      : svgEl("g", {});
+
+    if (interactive) {
+      rowG.appendChild(
+        svgEl("rect", {
+          x: 2,
+          y: y + 1,
+          width: w - 4,
+          height: rowH - 2,
+          rx: 5,
+          class: "chart-row-hit",
+        })
+      );
+      const trigger = () => opts.onSelect(d);
+      rowG.addEventListener("click", trigger);
+      rowG.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          trigger();
+        }
+      });
+    }
+
+    rowG.appendChild(
+      svgEl("text", { x: pad.left - 8, y: y + 19, "text-anchor": "end", class: "chart-axis-text" }, d.label)
     );
-    if (opts.dimZero && val <= 0) {
-      svg.appendChild(svgEl("line", { x1: pad.left, y1: y + 14, x2: pad.left + plotW, y2: y + 14, class: "chart-grid-line" }));
-      svg.appendChild(
-        svgEl("text", { x: pad.left + plotW + 8, y: y + 18, "text-anchor": "start", class: "chart-sub-text" }, d.valueLabel || "$0")
+    if (opts.dimZero && totalVal <= 0) {
+      rowG.appendChild(svgEl("line", { x1: pad.left, y1: y + 15, x2: pad.left + plotW, y2: y + 15, class: "chart-grid-line" }));
+      rowG.appendChild(
+        svgEl("text", { x: pad.left + plotW + 8, y: y + 19, "text-anchor": "start", class: "chart-sub-text" }, d.valueLabel || "$0")
       );
     } else {
-      svg.appendChild(svgEl("rect", { x: pad.left, y: y + 5, width: plotW, height: 18, rx: 4, class: "chart-track-bg" }));
+      rowG.appendChild(svgEl("rect", { x: pad.left, y: y + 6, width: plotW, height: 18, rx: 4, class: "chart-track-bg" }));
       if (barW > 0) {
-        svg.appendChild(svgEl("rect", { x: pad.left, y: y + 5, width: barW, height: 18, rx: 4, class: cls }));
+        rowG.appendChild(svgEl("rect", { x: pad.left, y: y + 6, width: barW, height: 18, rx: 4, class: cls }));
       }
-      svg.appendChild(
-        svgEl("text", { x: pad.left + plotW + 8, y: y + 18, "text-anchor": "start", class: "chart-val-text" }, d.valueLabel || String(val))
+      if (secW > 0) {
+        const clampedSecW = Math.min(secW, Math.max(0, plotW - barW));
+        if (clampedSecW > 0) {
+          rowG.appendChild(
+            svgEl("rect", {
+              x: pad.left + barW + (barW > 0 ? 1 : 0),
+              y: y + 6,
+              width: clampedSecW,
+              height: 18,
+              rx: 3,
+              class: d.secondaryClass || "chart-bar-secondary",
+            })
+          );
+        }
+      }
+      rowG.appendChild(
+        svgEl("text", { x: pad.left + plotW + 8, y: y + 19, "text-anchor": "start", class: "chart-val-text" }, d.valueLabel || String(totalVal))
       );
     }
+    svg.appendChild(rowG);
   });
+
+  return svg;
+}
+
+/**
+ * Interactive Visual Timeline Strip for upcoming regulatory deadlines (0..180d horizon).
+ */
+export function renderTimelineStrip(items, opts = {}) {
+  const w = opts.width || 760;
+  const h = opts.height || 138;
+  const pad = { top: 20, right: 24, bottom: 28, left: 24 };
+  const plotW = w - pad.left - pad.right;
+  const axisY = h - pad.bottom;
+  const maxDays = Math.max(30, opts.maxDays || 180);
+  const interactive = typeof opts.onSelect === "function";
+
+  const svg = makeBaseSvg(
+    w,
+    h,
+    opts.title || "Upcoming deadlines timeline",
+    opts.desc || "",
+    "rw-svg-chart rw-timeline-svg",
+    interactive
+  );
+
+  // Horizontal timeline baseline + horizon guide ticks (Today, +30d, +60d, +90d, +180d)
+  svg.appendChild(svgEl("line", { x1: pad.left, y1: axisY, x2: w - pad.right, y2: axisY, class: "chart-zero-line" }));
+  const ticks = [0, 30, 60, 90, 120, 150, 180].filter((d) => d <= maxDays);
+  for (const d of ticks) {
+    const x = pad.left + (d / maxDays) * plotW;
+    svg.appendChild(svgEl("line", { x1: x, y1: axisY - 4, x2: x, y2: axisY + 5, class: "chart-grid-line" }));
+    svg.appendChild(
+      svgEl(
+        "text",
+        { x, y: axisY + 19, "text-anchor": d === 0 ? "start" : d === maxDays ? "end" : "middle", class: "chart-sub-text" },
+        d === 0 ? "Today" : `+${d}d`
+      )
+    );
+  }
+
+  // Place markers across 3 staggered lanes so nearby deadlines never collide visually
+  const laneYs = [axisY - 22, axisY - 50, axisY - 78];
+  const laneLastX = [-999, -999, -999];
+  const visible = items
+    .filter((it) => Number.isFinite(it.daysAway) && it.daysAway >= 0 && it.daysAway <= maxDays)
+    .sort((a, b) => a.daysAway - b.daysAway);
+
+  for (const it of visible) {
+    const x = pad.left + (it.daysAway / maxDays) * plotW;
+    let chosenLane = 0;
+    for (let l = 0; l < laneYs.length; l += 1) {
+      if (x - laneLastX[l] >= 92) {
+        chosenLane = l;
+        break;
+      }
+      if (laneLastX[l] < laneLastX[chosenLane]) chosenLane = l;
+    }
+    const y = laneYs[chosenLane];
+    laneLastX[chosenLane] = x;
+
+    const dotClass =
+      it.tone === "soon"
+        ? "chart-dot-alert"
+        : it.tone === "compute"
+          ? "chart-dot-accent"
+          : "chart-dot-power";
+
+    const g = interactive
+      ? svgEl("g", {
+          role: "button",
+          tabindex: "0",
+          class: "chart-timeline-node",
+          "aria-label": `${it.dateLabel}: ${it.agency} — ${it.fullTitle}`,
+        })
+      : svgEl("g", { class: "chart-timeline-node" });
+
+    g.appendChild(svgEl("line", { x1: x, y1: y + 5, x2: x, y2: axisY, class: "chart-stem-line" }));
+    g.appendChild(svgEl("circle", { cx: x, cy: y, r: 5.5, class: dotClass }));
+
+    // Compact agency + date pill label when space allows
+    const shortLbl = `${it.agency} (${it.dateLabel})`;
+    const anchor = x > w - 125 ? "end" : "start";
+    const textX = anchor === "end" ? x - 9 : x + 9;
+    g.appendChild(svgEl("text", { x: textX, y: y + 3.5, "text-anchor": anchor, class: "chart-axis-text" }, shortLbl));
+
+    if (interactive) {
+      const trigger = () => opts.onSelect(it);
+      g.addEventListener("click", trigger);
+      g.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          trigger();
+        }
+      });
+    }
+    svg.appendChild(g);
+  }
 
   return svg;
 }

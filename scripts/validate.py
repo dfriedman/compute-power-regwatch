@@ -190,6 +190,14 @@ def validate_single_event(
             elif len(item) > 400:
                 errors.append(f"{prefix} ({eid}): keyTakeaways[{t_idx}] exceeds 400 characters.")
 
+    if "keyFigures" in ev:
+        if not isinstance(ev["keyFigures"], list) or len(ev["keyFigures"]) > 5:
+            errors.append(f"{prefix} ({eid}): keyFigures must be a list of at most 5 short strings.")
+        else:
+            for k_idx, kf in enumerate(ev["keyFigures"]):
+                if not isinstance(kf, str) or not kf.strip() or len(kf) > 40:
+                    errors.append(f"{prefix} ({eid}): keyFigures[{k_idx}] must be a non-empty string <= 40 chars.")
+
     for list_field in ("sources", "relatedPosts"):
         if list_field in ev:
             if not isinstance(ev[list_field], list):
@@ -357,6 +365,14 @@ def validate_payloads_in_memory(
                     warnings.append(msg)
 
             _check_document_id_warning(d.get("documentId"), str(d.get("docketNumber") or ""), f"{prefix} ({did})", warnings)
+
+            if "keyFigures" in d:
+                if not isinstance(d["keyFigures"], list) or len(d["keyFigures"]) > 5:
+                    errors.append(f"{prefix} ({did}): keyFigures must be a list of at most 5 short strings.")
+                else:
+                    for k_idx, kf in enumerate(d["keyFigures"]):
+                        if not isinstance(kf, str) or not kf.strip() or len(kf) > 40:
+                            errors.append(f"{prefix} ({did}): keyFigures[{k_idx}] must be a non-empty string <= 40 chars.")
 
             for list_field in ("sources", "relatedPosts"):
                 if list_field in d:

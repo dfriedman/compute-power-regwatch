@@ -4,6 +4,8 @@
  */
 
 import {
+  extractCompactLead,
+  extractKeyFigures,
   isInForceStatus,
   isLandingPageUrl,
   isPrimaryDocumentUrl,
@@ -11,18 +13,19 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261223b";
-import { triggerCsvDownload } from "./csv.js?v=20261223b";
-import { downloadDeadlineIcs } from "./ics.js?v=20261223b";
-import { appendWithGlossary } from "./glossary.js?v=20261223b";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261223b";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261223b";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261223b";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261223b";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261223b";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261223b";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261223b";
-import { createShareButton } from "./share.js?v=20261223b";
+} from "./filters.js?v=20261223c";
+import { renderHorizontalBarChart, renderTimelineStrip } from "./charts.js?v=20261223c";
+import { triggerCsvDownload } from "./csv.js?v=20261223c";
+import { downloadDeadlineIcs } from "./ics.js?v=20261223c";
+import { appendWithGlossary } from "./glossary.js?v=20261223c";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261223c";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261223c";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261223c";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261223c";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261223c";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261223c";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261223c";
+import { createShareButton } from "./share.js?v=20261223c";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -414,6 +417,13 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
     body.appendChild(topLine);
 
     body.appendChild(el("h3", "card-title", ev.title));
+    const evChips = extractKeyFigures(ev, 3);
+    if (evChips.length) {
+      const chipsRow = el("div", "fact-chips-row");
+      chipsRow.setAttribute("aria-label", "Key figures");
+      for (const ch of evChips) chipsRow.appendChild(el("span", "fact-chip", ch));
+      body.appendChild(chipsRow);
+    }
     const seenTerms = new Set();
 
     const leadText = ev.whyItMatters || ev.summary || "";
@@ -716,11 +726,20 @@ export function renderDocketsView(dockets, events, schema, meta, agenciesById, f
     }
   }
 
+  const docketToolbar = el("div", "dockets-toolbar");
+  const docketExpandAllBtn = el("button", "btn btn-subtle btn-sm", "Expand all details");
+  docketExpandAllBtn.type = "button";
+  docketExpandAllBtn.id = "dockets-expand-all-btn";
+  docketExpandAllBtn.setAttribute("aria-pressed", "false");
+  docketToolbar.appendChild(docketExpandAllBtn);
+  frag.appendChild(docketToolbar);
+
+  const docketToggleControllers = [];
   const list = el("div", "card-list");
   for (const d of dockets) {
-    const isFocused = focusDocketId && d.id === focusDocketId;
+    const isFocused = Boolean(focusDocketId && d.id === focusDocketId);
     const impactCls = d.significance === "high" ? " impact-high" : "";
-    const card = el("article", `card${impactCls}${isFocused ? " highlight-target" : ""}`);
+    const card = el("article", `card docket-card${impactCls}${isFocused ? " highlight-target is-expanded" : ""}`);
     card.id = `docket-${d.id}`;
     if (isFocused) card.setAttribute("tabindex", "-1");
 
@@ -740,16 +759,38 @@ export function renderDocketsView(dockets, events, schema, meta, agenciesById, f
 
     const docketSeen = new Set();
     card.appendChild(el("h3", "card-title", d.title));
-    card.appendChild(renderDocketStepper(displayStatus));
-    const docketSummary = el("p", "card-summary");
-    appendWithGlossary(docketSummary, d.summary, docketSeen);
-    card.appendChild(docketSummary);
+
+    const dChips = extractKeyFigures(d, 3);
+    if (dChips.length) {
+      const chipsRow = el("div", "fact-chips-row");
+      chipsRow.setAttribute("aria-label", "Key figures");
+      for (const ch of dChips) chipsRow.appendChild(el("span", "fact-chip", ch));
+      card.appendChild(chipsRow);
+    }
+
+    const compactLead = extractCompactLead(d.summary, 165);
+    if (compactLead) {
+      const leadP = el("p", "card-lead");
+      appendWithGlossary(leadP, compactLead, docketSeen);
+      card.appendChild(leadP);
+    }
+
+    // Progressive disclosure: stepper, full summary, cross-market note, analyst note & related dockets tucked under Details
+    const detailsId = `docket-details-${d.id}`;
+    const detailsWrap = el("div", isFocused ? "card-details" : "card-details hidden");
+    detailsWrap.id = detailsId;
+    detailsWrap.appendChild(renderDocketStepper(displayStatus));
+    if (d.summary && d.summary.trim() !== compactLead) {
+      const docketSummary = el("p", "card-summary");
+      appendWithGlossary(docketSummary, d.summary, docketSeen);
+      detailsWrap.appendChild(docketSummary);
+    }
 
     if (d.crossMarketNote) {
       const callout = el("div", "callout-box bridge-callout");
       callout.appendChild(el("span", "callout-label", "Compute ↔ Power Link:"));
       appendWithGlossary(callout, d.crossMarketNote, docketSeen);
-      card.appendChild(callout);
+      detailsWrap.appendChild(callout);
     }
 
     if (Array.isArray(d.relatedDockets) && d.relatedDockets.length && allDocketsById) {
@@ -763,11 +804,12 @@ export function renderDocketsView(dockets, events, schema, meta, agenciesById, f
         a.title = relDoc.title;
         relRow.appendChild(a);
       }
-      if (relRow.childElementCount > 1) card.appendChild(relRow);
+      if (relRow.childElementCount > 1) detailsWrap.appendChild(relRow);
     }
 
     const noteEl = renderAnalystNote(d);
-    if (noteEl) card.appendChild(noteEl);
+    if (noteEl) detailsWrap.appendChild(noteEl);
+    card.appendChild(detailsWrap);
 
     const linkedEvents = (eventsByDocket.get(d.id) || []).sort((a, b) =>
       b.publishedDate.localeCompare(a.publishedDate)
@@ -812,7 +854,23 @@ export function renderDocketsView(dockets, events, schema, meta, agenciesById, f
 
     const footer = el("div", "card-footer");
     const followLinks = el("div", "card-links");
-    followLinks.appendChild(el("span", "date-stamp", "Follow this docket:"));
+    const expandBtn = el("button", "card-expand-btn", isFocused ? "Less ▴" : "Details ▾");
+    expandBtn.type = "button";
+    expandBtn.setAttribute("aria-expanded", isFocused ? "true" : "false");
+    expandBtn.setAttribute("aria-controls", detailsId);
+    const setExpanded = (open) => {
+      detailsWrap.classList.toggle("hidden", !open);
+      expandBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      expandBtn.textContent = open ? "Less ▴" : "Details ▾";
+      card.classList.toggle("is-expanded", open);
+    };
+    expandBtn.addEventListener("click", () => {
+      setExpanded(detailsWrap.classList.contains("hidden"));
+    });
+    docketToggleControllers.push(setExpanded);
+    followLinks.appendChild(expandBtn);
+
+    followLinks.appendChild(el("span", "date-stamp", "Follow:"));
     const rssA = el("a", "", "RSS");
     rssA.href = `feeds/dockets/${encodeURIComponent(d.id)}.xml`;
     rssA.target = "_blank";
@@ -844,6 +902,13 @@ export function renderDocketsView(dockets, events, schema, meta, agenciesById, f
     card.appendChild(footer);
     list.appendChild(card);
   }
+  let allDocketsExpanded = false;
+  docketExpandAllBtn.addEventListener("click", () => {
+    allDocketsExpanded = !allDocketsExpanded;
+    for (const setOpen of docketToggleControllers) setOpen(allDocketsExpanded);
+    docketExpandAllBtn.textContent = allDocketsExpanded ? "Collapse all details" : "Expand all details";
+    docketExpandAllBtn.setAttribute("aria-pressed", allDocketsExpanded ? "true" : "false");
+  });
   frag.appendChild(list);
   return frag;
 }
@@ -990,6 +1055,7 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
 
     for (const dl of items) {
       const card = el("article", "card deadline-card");
+      card.id = `deadline-${dl.id}`;
       const left = el("div");
 
       const badges = el("div", "badge-row");
@@ -1188,11 +1254,64 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
     return section;
   };
 
+  const renderTimelineVisualStrip = () => {
+    const horizonItems = upcoming
+      .map((dl) => {
+        const diff = daysUntil(dl.date);
+        const dtParts = String(dl.date || "").split("-");
+        const monNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const dateLabel =
+          dtParts.length === 3 ? `${monNames[Number(dtParts[1]) - 1] || dtParts[1]} ${Number(dtParts[2])}` : dl.date;
+        return {
+          id: dl.id,
+          daysAway: diff,
+          dateLabel,
+          agency: dl.agency || "Filing",
+          fullTitle: dl.title,
+          tone: diff <= 14 ? "soon" : dl.sector === "compute" ? "compute" : "power",
+        };
+      })
+      .filter((x) => x.daysAway >= 0 && x.daysAway <= 180);
+
+    if (!horizonItems.length) return null;
+    const card = el("section", "visual-strip-card");
+    card.id = "deadlines-visual-strip";
+    const head = el("div", "visual-strip-head");
+    head.appendChild(
+      el("h3", "visual-strip-title", `Next 180 Days at a Glance (${horizonItems.length} milestone${horizonItems.length === 1 ? "" : "s"})`)
+    );
+    const legend = el("div", "visual-strip-legend");
+    legend.append(
+      el("span", "legend-pill legend-soon", "≤14d Hard"),
+      el("span", "legend-pill legend-compute", "Compute"),
+      el("span", "legend-pill legend-power", "Power"),
+      el("span", "visual-strip-hint", "Click a marker to jump to card")
+    );
+    head.appendChild(legend);
+    card.appendChild(head);
+
+    const svg = renderTimelineStrip(horizonItems, {
+      maxDays: 180,
+      title: "Upcoming regulatory deadlines over the next 180 days",
+      onSelect: (it) => {
+        const target = document.getElementById(`deadline-${it.id}`);
+        if (!target) return;
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        target.classList.add("highlight-target");
+        setTimeout(() => target.classList.remove("highlight-target"), 2200);
+      },
+    });
+    card.appendChild(svg);
+    return card;
+  };
+
   const paintBody = () => {
     bodyHost.replaceChildren();
     if (activeLayout === "timeline") {
       bodyHost.appendChild(renderSwimlaneSection());
     } else {
+      const strip = renderTimelineVisualStrip();
+      if (strip) bodyHost.appendChild(strip);
       const upSec = renderGroup("Upcoming Deadlines & Dated Catalysts", upcoming, false);
       if (upSec) bodyHost.appendChild(upSec);
     }
@@ -2016,6 +2135,10 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
   const pStatusBtns = [];
   const pSortThs = [];
 
+  const pChartHost = el("div", "visual-strip-card");
+  pChartHost.id = "tariff-visual-chart";
+  pSec.appendChild(pChartHost);
+
   const pToolbar = el("div", "workbench-toolbar");
   const pSearchLabel = el("label", "sr-only", "Filter power and large-load tariffs");
   pSearchLabel.htmlFor = "tariff-search-input";
@@ -2139,7 +2262,71 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
     "uk-ofgem-demand-connections-curate": "uk_ofgem",
   };
 
+  const renderTariffVisual = () => {
+    pChartHost.replaceChildren();
+    const statusFiltered = basePowerRows.filter((row) => {
+      const inForce = isInForceStatus(row.statusCategory);
+      return pStatusFilter === "all" || (pStatusFilter === "in_force" ? inForce : !inForce);
+    });
+    const chartRows = statusFiltered
+      .map((row) => {
+        const mw = parseThresholdMw(row.thresholdMw);
+        if (!Number.isFinite(mw) || mw <= 0 || mw >= 999999) return null;
+        const shortName = String(row.jurisdiction || "").replace(/\s*\([^)]*\)\s*/g, "").trim();
+        const termMatch = String(row.minimumDemand || "").match(/(\d{1,2})-(?:yr|year)/i);
+        const pctMatch = String(row.minimumDemand || "").match(/(\d{2,3})%/);
+        const extra = [termMatch ? `${termMatch[1]}-yr` : "", pctMatch ? `${pctMatch[1]}%` : ""].filter(Boolean).join(" · ");
+        return {
+          key: shortName,
+          label: shortName.length > 26 ? `${shortName.slice(0, 25)}…` : shortName,
+          value: mw,
+          valueLabel: `${mw >= 1 ? Math.round(mw) : mw} MW${extra ? ` · ${extra}` : ""}`,
+          tone: isInForceStatus(row.statusCategory) ? "accent" : "muted",
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 12);
+
+    if (chartRows.length < 2) {
+      pChartHost.classList.add("hidden");
+      return;
+    }
+    pChartHost.classList.remove("hidden");
+    const head = el("div", "visual-strip-head");
+    head.appendChild(el("h3", "visual-strip-title", "Large-Load Trigger Thresholds (MW) Across Tracked Tariffs"));
+    const legend = el("div", "visual-strip-legend");
+    legend.append(
+      el("span", "legend-pill legend-compute", "In Force"),
+      el("span", "legend-pill legend-muted", "Pending / Proposed"),
+      el("span", "visual-strip-hint", "Click any bar to filter table")
+    );
+    head.appendChild(legend);
+    pChartHost.appendChild(head);
+
+    const activeKey = pSearchQuery.trim()
+      ? (chartRows.find((r) => r.key.toLowerCase() === pSearchQuery.trim().toLowerCase()) || {}).key || null
+      : null;
+
+    pChartHost.appendChild(
+      renderHorizontalBarChart(chartRows, {
+        width: 740,
+        leftPad: 170,
+        rightPad: 126,
+        rowHeight: 28,
+        title: "Large-load tariff trigger thresholds in megawatts",
+        activeKey,
+        onSelect: (item) => {
+          pSearchQuery = pSearchQuery.trim().toLowerCase() === item.key.toLowerCase() ? "" : item.key;
+          pSearch.value = pSearchQuery;
+          renderPowerRows();
+        },
+      })
+    );
+  };
+
   const renderPowerRows = () => {
+    renderTariffVisual();
     pBody.replaceChildren();
     const filtered = basePowerRows.filter((row) => {
       const inForce = isInForceStatus(row.statusCategory);

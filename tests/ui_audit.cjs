@@ -376,10 +376,18 @@ async function runDesktopAudit(browser) {
     await assertNoUndefinedOrNaN(`Desktop #${view}`);
     if (view === "dockets") {
       assert.ok(await page.locator("#recency-select").isHidden(), "Inapplicable recency select should be hidden on #dockets");
+      assert.ok(await page.isVisible("#dockets-expand-all-btn"), "Expected Expand all details toggle on #dockets");
+      const firstDocketDetailsBtn = page.locator("#view-container .docket-card .card-footer .card-expand-btn").first();
+      assert.equal(await firstDocketDetailsBtn.getAttribute("aria-expanded"), "false", "Docket card details should start compact/collapsed by default");
+      await firstDocketDetailsBtn.click();
+      assert.equal(await firstDocketDetailsBtn.getAttribute("aria-expanded"), "true", "Clicking docket Details toggle should expand details");
+      await firstDocketDetailsBtn.click();
       const stepperCount = await page.locator("#view-container .docket-stepper").count();
       const relCount = await page.locator("#view-container .related-docket-link").count();
+      const chipCount = await page.locator("#view-container .fact-chip").count();
       assert.ok(stepperCount > 0, "Expected 4-stage visual docket steppers on #dockets");
       assert.ok(relCount > 0, "Expected clickable related/successor docket links on #dockets");
+      assert.ok(chipCount > 0, "Expected structured Fact Chips on #dockets");
       const firstTlToggle = page.locator("#view-container .docket-timeline-toggle").first();
       assert.equal(await firstTlToggle.getAttribute("aria-expanded"), "false", "Docket timelines should start collapsed by default");
       await firstTlToggle.click();
@@ -388,6 +396,8 @@ async function runDesktopAudit(browser) {
     if (view === "deadlines") {
       assert.ok(await page.locator("#impact-select").isHidden(), "Inapplicable impact select should be hidden on #deadlines");
       assert.ok(await page.locator("#recency-select").isHidden(), "Inapplicable recency select should be hidden on #deadlines");
+      assert.ok(await page.isVisible("#deadlines-visual-strip"), "Expected 180-day visual timeline strip on #deadlines List view");
+      assert.ok((await page.locator("#deadlines-visual-strip .chart-timeline-node").count()) >= 3, "Expected clickable timeline markers on #deadlines");
       const earlyCount = await page.locator("#view-container .countdown-completed-early").count();
       assert.ok(earlyCount >= 1, "Expected completed_early pill for satisfied NERC Dec 31 deadline");
       const timedCutoffs = await page.locator("#view-container .deadline-countdown", { hasText: "5:00 p.m. ET cutoff" }).count();
@@ -581,6 +591,8 @@ async function runDesktopAudit(browser) {
       await page.click("#sub-bdc");
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=bdc");
       assert.ok(await page.isVisible("#bdc-credit-section"), "Expected Private-Credit BDC Tape section on mode=bdc");
+      assert.ok(await page.isVisible("#bdc-visual-chart"), "Expected interactive borrower exposure bar chart on Private-Credit BDC Tape");
+      assert.ok((await page.locator("#bdc-visual-chart .chart-row-interactive").count()) >= 5, "Expected clickable borrower bars on BDC chart");
       const allBdc = await page.locator("#bdc-positions-table .credit-summary-row").count();
       assert.equal(allBdc, EXPECTED_BDC_POSITIONS, `Expected ${EXPECTED_BDC_POSITIONS} BDC private-credit positions, found ${allBdc}`);
       await page.selectOption("#bdc-borrower-filter", "CoreWeave");
@@ -631,6 +643,8 @@ async function runDesktopAudit(browser) {
     if (view === "matrix") {
       // Power Tariffs default sub-tab (#sub-tariffs)
       assert.ok(await page.isVisible("#power-tariff-section"), "Expected Power Tariff Board on Markets & Tariffs default");
+      assert.ok(await page.isVisible("#tariff-visual-chart"), "Expected interactive MW threshold chart on Power Tariff Board");
+      assert.ok((await page.locator("#tariff-visual-chart .chart-row-interactive").count()) >= 5, "Expected clickable tariff bars on Power Tariff chart");
       assert.ok(await page.isVisible("#export-tariffs-csv-btn"), "Expected Export CSV button on Power Tariff Board");
       const stressLinksCount = await page.locator("#power-tariff-section .tariff-stress-link").count();
       assert.equal(stressLinksCount, 6, `Expected 6 'Calculator' links on Power Tariff Board, found ${stressLinksCount}`);

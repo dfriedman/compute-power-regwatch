@@ -3,9 +3,10 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261223b";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261223b";
-import { createShareButton } from "./share.js?v=20261223b";
+import { matchesSearch } from "./filters.js?v=20261223c";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261223c";
+import { createShareButton } from "./share.js?v=20261223c";
+import { renderHorizontalBarChart } from "./charts.js?v=20261223c";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -158,6 +159,11 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
   // Reactive 4-Card Summary KPI Strip
   const kpiGrid = el("div", "calc-kpi-grid credit-kpi-grid");
   section.appendChild(kpiGrid);
+
+  // Interactive Issuer Volume Bar Chart (click any bar to filter Credit Tape)
+  const chartHost = el("div", "visual-strip-card");
+  chartHost.id = "credit-visual-chart";
+  section.appendChild(chartHost);
 
   const renderKpis = (filtered) => {
     kpiGrid.replaceChildren();
@@ -418,7 +424,73 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
   wrap.appendChild(tbl);
   section.appendChild(wrap);
 
+  const renderCreditVisual = () => {
+    chartHost.replaceChildren();
+    const scoped = deals.filter((d) => {
+      if (activeCategory !== "all" && d.issuerCategory !== activeCategory) return false;
+      if (activeCollateral !== "all" && d.collateralType !== activeCollateral) return false;
+      return true;
+    });
+    const byIssuer = new Map();
+    for (const d of scoped) {
+      const key = d.ticker || d.issuer;
+      const cur = byIssuer.get(key) || { key, label: `${d.issuer} (${d.ticker})`, volM: 0, count: 0, cat: d.issuerCategory };
+      cur.volM += Number(d.amountUsdM) || 0;
+      cur.count += 1;
+      byIssuer.set(key, cur);
+    }
+    const items = Array.from(byIssuer.values())
+      .filter((x) => x.volM > 0)
+      .sort((a, b) => b.volM - a.volM)
+      .slice(0, 8)
+      .map((x) => ({
+        key: x.key,
+        label: x.label.length > 26 ? `${x.label.slice(0, 25)}…` : x.label,
+        value: x.volM,
+        valueLabel: `$${(x.volM / 1000).toFixed(1)}B (${x.count})`,
+        tone: x.cat === "Neocloud" ? "alert" : x.cat === "AI-HPC" ? "accent" : "muted",
+      }));
+
+    if (items.length < 2) {
+      chartHost.classList.add("hidden");
+      return;
+    }
+    chartHost.classList.remove("hidden");
+    const head = el("div", "visual-strip-head");
+    head.appendChild(el("h3", "visual-strip-title", "Gross SEC Filing Volume by Issuer ($B)"));
+    const legend = el("div", "visual-strip-legend");
+    legend.append(
+      el("span", "legend-pill legend-soon", "Neocloud"),
+      el("span", "legend-pill legend-compute", "AI-HPC"),
+      el("span", "legend-pill legend-muted", "REIT / Hyperscaler"),
+      el("span", "visual-strip-hint", "Click any bar to filter")
+    );
+    head.appendChild(legend);
+    chartHost.appendChild(head);
+
+    const activeKey = searchQuery.trim()
+      ? (items.find((it) => it.key.toLowerCase() === searchQuery.trim().toLowerCase()) || {}).key || null
+      : null;
+
+    chartHost.appendChild(
+      renderHorizontalBarChart(items, {
+        width: 740,
+        leftPad: 175,
+        rightPad: 110,
+        rowHeight: 28,
+        title: "Gross SEC EDGAR credit filing volume by public issuer",
+        activeKey,
+        onSelect: (it) => {
+          searchQuery = searchQuery.trim().toLowerCase() === it.key.toLowerCase() ? "" : it.key;
+          sInp.value = searchQuery;
+          renderRows();
+        },
+      })
+    );
+  };
+
   const renderRows = () => {
+    renderCreditVisual();
     tbody.replaceChildren();
     const matched = deals.filter((d) => {
       if (activeCategory !== "all" && d.issuerCategory !== activeCategory) return false;
