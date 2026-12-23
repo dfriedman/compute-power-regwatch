@@ -5,8 +5,28 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canadian, EU, and Australian proceedings on co-location, large-load interconnection, grid congestion, efficiency mandates, and data-center tariffs.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 23 Dec 2026 01:59:29 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 18:40:39 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/power.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[FERC] FERC Filing (ER26-3650-001): Tariff Amendment: 2026-12-18_Deficiency Response to IRR for Large Loads to be effective 12/4/2026.</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-23-ferc-ferc-filing-er26-3650-001-tariff-ame</link>
+      <guid isPermaLink="false">evt-2026-12-23-ferc-ferc-filing-er26-3650-001-tariff-ame</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>MISO submitted a tariff amendment deficiency response concerning large loads to be effective December 4, 2026. Public comments on the filing are due by January 8, 2027.
+
+Key Takeaways:
+- Docket ER26-3650-001 covers MISO's tariff amendment deficiency response for large loads.
+- The proposed effective date for the tariff revision is December 4, 2026.
+- Federal Register notice establishes a comment deadline of January 8, 2027.
+
+Why It Matters: FERC set a January 8, 2027 comment deadline for MISO's deficiency response on large loads, while final commission approval remains pending.
+
+Status: Automated summary
+Source (Federal Register): https://www.federalregister.gov/documents/2026/12/23/2026-26214/combined-notice-of-filings-1
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[PJM] PJM Capacity Auction Underscores Urgent Need for New Electricity Supply</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-pjm-pjm-capacity-auction-underscores-urg</link>
@@ -1952,26 +1972,6 @@ Why It Matters: Replaces utility obligation-to-serve in British Columbia with a 
 Status: Automated summary
 Source (BC Hydro 2026 Call for Demand): https://app.bchydro.com/accounts-billing/electrical-connections/large-load/emerging-industries-connections.html
 Also reported by: Province of B.C. Allocation Framework: https://www2.gov.bc.ca/gov/content/industry/electricity-alternative-energy/electricity/industrial-electricity-allocation-framework
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[White House / Governors] White House and PJM Governors Issue Statement of Principles Calling for Emergency Procurement</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-01-16-wh-pjm-governors-principles</link>
-      <guid isPermaLink="false">evt-2026-01-16-wh-pjm-governors-principles</guid>
-      <pubDate>Fri, 16 Jan 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On Jan 16, 2026, the White House and PJM state governors released a joint Statement of Principles calling for an emergency PJM reliability procurement auction.
-
-Key Takeaways:
-- Joint federal-state statement advocating an emergency procurement mechanism in PJM.
-- Preceded PJM's Reliability Backstop Procurement filing in ER26-3380.
-
-Why It Matters: Joint executive statement urging emergency reliability procurement in PJM.
-
-Status: Automated summary
-Source (DOE / White House Statement of Principles): https://www.energy.gov/documents/statement-principles-regarding-pjm
-Also reported by: Akin Gump (Jan 2026 — commentary): https://www.akingump.com/en/insights/blogs/speaking-energy/white-house-and-governors-call-for-pjm-emergency-procurement-auction
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

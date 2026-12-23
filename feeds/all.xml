@@ -5,8 +5,28 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canada, EU &amp; Australia regulatory tracker covering compute derivatives (CFTC, FCA, ESMA, ASIC) and data-center power markets (FERC, NERC, ERCOT, PJM, US PUCs, Ofgem, NESO, DSIT, AESO, IESO, Hydro-Québec, BC Hydro, EC DG Energy, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy).</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 23 Dec 2026 01:59:29 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 18:40:39 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/all.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[FERC] FERC Filing (ER26-3650-001): Tariff Amendment: 2026-12-18_Deficiency Response to IRR for Large Loads to be effective 12/4/2026.</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-23-ferc-ferc-filing-er26-3650-001-tariff-ame</link>
+      <guid isPermaLink="false">evt-2026-12-23-ferc-ferc-filing-er26-3650-001-tariff-ame</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>MISO submitted a tariff amendment deficiency response concerning large loads to be effective December 4, 2026. Public comments on the filing are due by January 8, 2027.
+
+Key Takeaways:
+- Docket ER26-3650-001 covers MISO's tariff amendment deficiency response for large loads.
+- The proposed effective date for the tariff revision is December 4, 2026.
+- Federal Register notice establishes a comment deadline of January 8, 2027.
+
+Why It Matters: FERC set a January 8, 2027 comment deadline for MISO's deficiency response on large loads, while final commission approval remains pending.
+
+Status: Automated summary
+Source (Federal Register): https://www.federalregister.gov/documents/2026/12/23/2026-26214/combined-notice-of-filings-1
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[PJM] PJM Capacity Auction Underscores Urgent Need for New Electricity Supply</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-pjm-pjm-capacity-auction-underscores-urg</link>
@@ -1959,25 +1979,6 @@ Why It Matters: The regulatory credit standards for data centers under utility r
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMitwFBVV95cUxNeUdJVzNWQ3VLZkh3T1MtUjJPVGNxYjRySlZlTXR2Q1F5S1NZRDJVaGdtQTZ3cGhkZWNpQzFQR2FqUFB4TExvM0pTRUF3UVo1dWNGdkVabXg5WjNteE1scjAwZkRFNkV5RW9HMFJBNjNKYjdCWTZBYm40X29YSTNkSTFjWFRBZEhSNTBCNjJqbjJfNGIzOTl0M0s4S2YtS0U1eW14cTQxZFpSTklOWm5qMGI1bjF1N1U?oc=5
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[Other] AEMO discloses 5.4GW Australian data centre pipeline, June 2026 - Certified Strategic</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-02-other-aemo-discloses-5-4gw-australian-data</link>
-      <guid isPermaLink="false">evt-2026-06-02-other-aemo-discloses-5-4gw-australian-data</guid>
-      <pubDate>Tue, 02 Jun 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>AEMO disclosed a 5.4GW Australian data centre pipeline in June 2026. The secondary news coverage highlights the reported scale of the data centre infrastructure pipeline across Australia.
-
-Key Takeaways:
-- AEMO disclosed an Australian data centre pipeline totaling 5.4 GW in June 2026.
-- The report highlights the expanding scale of grid connection demand from data centres.
-
-Why It Matters: The reported 5.4 GW pipeline size underscores the scale of impending grid demand, while the specific regional allocation and connection timelines across the National Electricity Market remain unelaborated.
-
-Status: Automated summary
-Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMilwFBVV95cUxNYnNhOEctdmZleUNndmFJcW9zWXg0YkdjMkZiR0RYUTMxV1RXaXpYcE5qdzU0VTNzTzBLQm0tNEg1TXdnOU5lQko1VUV3bERrRW95b25zTTQxQkNWTmlFR0R5UGFxR1pCWTVMc3lQSHNiRktoTUtlMk9RcjVURndIck1VMHRYQlZ5VHY3SXVXM0xNQUJKWHdJ?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

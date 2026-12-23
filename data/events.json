@@ -2,6 +2,51 @@
   "schemaVersion": "2.0",
   "events": [
     {
+      "id": "evt-2026-12-23-ferc-ferc-filing-er26-3650-001-tariff-ame",
+      "docketId": null,
+      "title": "FERC Filing (ER26-3650-001): Tariff Amendment: 2026-12-18_Deficiency Response to IRR for Large Loads to be effective 12/4/2026.",
+      "publishedDate": "2026-12-23",
+      "updatedAt": "2026-12-23",
+      "firstSeen": "2026-12-23T18:39:21Z",
+      "ingestedAt": "2026-12-23T18:39:21Z",
+      "status": "active",
+      "region": "US",
+      "agency": "FERC",
+      "jurisdiction": "Federal (US)",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "Notice",
+      "impact": "medium",
+      "summary": "MISO submitted a tariff amendment deficiency response concerning large loads to be effective December 4, 2026. Public comments on the filing are due by January 8, 2027.",
+      "keyTakeaways": [
+        "Docket ER26-3650-001 covers MISO's tariff amendment deficiency response for large loads.",
+        "The proposed effective date for the tariff revision is December 4, 2026.",
+        "Federal Register notice establishes a comment deadline of January 8, 2027."
+      ],
+      "whyItMatters": "FERC set a January 8, 2027 comment deadline for MISO's deficiency response on large loads, while final commission approval remains pending.",
+      "sourceName": "Federal Register",
+      "sourceUrl": "https://www.federalregister.gov/documents/2026/12/23/2026-26214/combined-notice-of-filings-1",
+      "documentId": "20261218-5230",
+      "evidenceDepth": "extracted_passage",
+      "sources": [
+        {
+          "url": "https://www.federalregister.gov/documents/2026/12/23/2026-26214/combined-notice-of-filings-1",
+          "label": "Federal Register",
+          "documentId": "20261218-5230"
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "miso",
+        "ferc",
+        "large-loads",
+        "tariff-amendment"
+      ]
+    },
+    {
       "id": "evt-2026-12-22-pjm-pjm-capacity-auction-underscores-urg",
       "docketId": "pjm-capacity-auctions-bra",
       "title": "PJM Capacity Auction Underscores Urgent Need for New Electricity Supply",
