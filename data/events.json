@@ -95,7 +95,7 @@
       "docketId": "pjm-capacity-auctions-bra",
       "title": "PJM Capacity Auction Underscores Urgent Need for New Electricity Supply",
       "publishedDate": "2026-12-22",
-      "updatedAt": "2026-12-23",
+      "updatedAt": "2026-12-24",
       "firstSeen": "2026-12-23T01:57:06Z",
       "ingestedAt": "2026-12-23T01:57:06Z",
       "status": "active",
@@ -121,6 +121,11 @@
         {
           "url": "https://insidelines.pjm.com/pjm-capacity-auction-underscores-urgent-need-for-new-electricity-supply/",
           "label": "PJM Inside Lines",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxQRFRWZmdRLVd5NEo4LW9ZZmRFQ3hWMGdfLXNSSGE3WjNjWjFlLTl1c25KYlJIRkZteVlFVm8xNzk1TjJiQ3k1d2tFQVliUUJzZ25CdzBDUjU0UThLYUNJbHJhQnVZMnF1dWI0N3FldWpBU0xjbTB6eWhxWWpfVnNwTVJnQ0NkRzB1TWpFNUthY0pZNlNScnFpUmZBdXI2MVZEOTBGQ2NOWjNtekdBeEdXYi1FY1NqM25Kc3lxVXlRYmdWUlp5N3J3RGdHMzdZbUgx?oc=5",
+          "label": "News (secondary)",
           "documentId": ""
         }
       ],
@@ -1266,7 +1271,7 @@
       "docketId": "ca-aeso-large-load-byog",
       "title": "AESO Cuts Large Data Center Threshold to 20 MW",
       "publishedDate": "2026-12-15",
-      "updatedAt": "2026-12-19",
+      "updatedAt": "2026-12-24",
       "firstSeen": "2026-12-15T20:12:58Z",
       "ingestedAt": "2026-12-15T20:12:58Z",
       "status": "active",
@@ -1310,6 +1315,11 @@
         },
         {
           "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOWmFicC01eDJBeXhwbW92Nk1JMm11OHl6QUhNWGZ3eGhQNWloOThtYkdRX0hpZjZ5UFZlYmtUZ19veUVMWVcyTjBuaGxabnMxNW9tVjFpNjFFTVlnb3laY2pURjl2Q3gzOVBXQUthUk95ZjlVcVJhWnpZdTNkQ1NEcmFmd1gwVkw1aUZ2QXR2RFA?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxNc1dUZ2lBVjJMWGU2NGZELTdYRVIzaHR1cU9mZzZSSW8zWkFQeVM2RUNiMm5yTVlBWEVoUXBKVGhSb3Zidm1zVDhTSGxYdnlHOVFMLUFLdnlFT3NfcWJWUUdUZEVhWnd2cjBaTWUzZjJBSlBzNXRldmVOTHh5YkY1YndqdnVJYXlXeDNOYmVQYkdLX1NFRlVuVU5rMFFIT1AxY3UtY3RFcFQtZ25CaVFXVXgxOGpkWXRfTG1SQVJFUFNwQTItTHVYLWRaN1dMQ0RQNmlmbVRsd3ZmVndkSlczb2hPQjFXcE0?oc=5",
           "label": "News (secondary)",
           "documentId": ""
         }
