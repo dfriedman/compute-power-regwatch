@@ -5,8 +5,27 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US federal and state regulatory filings covering CFTC compute derivatives and FERC, NERC, ERCOT, PJM, SPP, and state PUC power rules.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 23 Dec 2026 18:40:39 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 02:17:17 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/us.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] Federal regulators approve Wisconsin utility’s plan to bill Microsoft for data center grid upgrades - Wisconsin Watch</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-23-other-federal-regulators-approve-wisconsin</link>
+      <guid isPermaLink="false">evt-2026-12-23-other-federal-regulators-approve-wisconsin</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Federal regulators approved a Wisconsin utility's plan to bill Microsoft for data center grid upgrades. The news coverage highlights cost allocation measures for large data center loads in Wisconsin.
+
+Key Takeaways:
+- Federal regulators approved a Wisconsin utility's plan to bill Microsoft for data center grid upgrades.
+- The decision allocates infrastructure costs directly to the tech firm for required grid enhancements.
+
+Why It Matters: Federal regulators approved a Wisconsin utility plan to bill Microsoft for data center grid upgrades, while the broader regional cost impact remains under review.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMizwFBVV95cUxQM1VxNHAtWWlIVmFrSnRPRFBnLTNFQndhZUl5Z0VGdWgzeDBpc0xVOUpHcWpJSXo2bi1UR1JqWmVTX3dwZG5iTTJQWjJKcVFzbnpLV2x3bkVBZTVJYkxDc0daNV9HY0NPYzN1UWVhX1ViLWdybDlsUGE1RUw4TkdDWmVhc3FibUU4R1RWQ1R4R19nVFktdk8zbTFLMjdtY2FNTkJ6ZTFpRERYZEI2ZjdLMDFCb0lENXVWTTVOVW1SV08xY0dyQ2luby03bmgyODQ?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[FERC] FERC Filing (ER26-3650-001): Tariff Amendment: 2026-12-18_Deficiency Response to IRR for Large Loads to be effective 12/4/2026.</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-23-ferc-ferc-filing-er26-3650-001-tariff-ame</link>
@@ -197,7 +216,7 @@ Why It Matters: PUCT enacted Project No. 58000 requiring &gt;=75 MW ERCOT data c
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMivgFBVV95cUxQeVlkWm9wenBPN19Ic2ctNDhyTDdyb1BTem9Lck55TnJNaEs5VVV2OHdsWGlLY1d2NjBBdFlVVEQwVVgyQk0yUDFFbm1peElqN2lON3ZhNHpBSGpEbW92bU84ZkZ5Q1FZMktvQUI5a1QyOXpGV3ZTZklkaEpGdWNJRmRid00yOGtFekRJMVotRG4zUjNCNmlHYkh3dEM4REpwNm55bHhrOW9YTlctcU5vRUhIYnVyZTFVeXFVbG1B?oc=5
-Also reported by: News (secondary): https://news.google.com/rss/articles/CBMibkFVX3lxTE10azEzRVg0dlZ1amlEVTYxSEVjTDR0ZFVPWDFYSVowNmVNUl9wUUdXLS13Q2dSWk5HZFdfUUpyM3k0eDFWcFpnMENnVlloa0s2S1VxZTlQbnRvU0xnVmFfOTFtTk1KbHNZUXZ0X0pR?oc=5; Utility Dive (secondary): https://www.utilitydive.com/news/texas-to-require-large-loads-to-pay-transmission-costs-based-on-85-of-peak/886432/; RTO Insider (secondary): https://www.rtoinsider.com/153747-texas-puc-shifts-tx-costs-to-new-large-loads/
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMibkFVX3lxTE10azEzRVg0dlZ1amlEVTYxSEVjTDR0ZFVPWDFYSVowNmVNUl9wUUdXLS13Q2dSWk5HZFdfUUpyM3k0eDFWcFpnMENnVlloa0s2S1VxZTlQbnRvU0xnVmFfOTFtTk1KbHNZUXZ0X0pR?oc=5; Utility Dive (secondary): https://www.utilitydive.com/news/texas-to-require-large-loads-to-pay-transmission-costs-based-on-85-of-peak/886432/; RTO Insider (secondary): https://www.rtoinsider.com/153747-texas-puc-shifts-tx-costs-to-new-large-loads/; News (secondary): https://news.google.com/rss/articles/CBMitgFBVV95cUxOX2dqeVlyZDgwdERIbEtYYy0tckthN1Q3RXlGdllUSk5rc2dHOWZEcWNYVGktT0liWlFaeVMzWlhUc2poNENIblJQS05SeXhGZ2lHc09reVVIeWY0b2k2c0IwLUQ5Z1ltMF82YTkxUEYyaFIyYVY0UTNob3lrblVEbE1mdVd0ZFRIMkxMM1BteWJ6cXh1SUhuM3AtMFlGQ2dlS0RxNkdjZXdkeUFhbG5QSjJFdTdWZw?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

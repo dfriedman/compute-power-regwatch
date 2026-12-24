@@ -5,8 +5,27 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canada, EU &amp; Australia regulatory tracker covering compute derivatives (CFTC, FCA, ESMA, ASIC) and data-center power markets (FERC, NERC, ERCOT, PJM, US PUCs, Ofgem, NESO, DSIT, AESO, IESO, Hydro-Québec, BC Hydro, EC DG Energy, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy).</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 23 Dec 2026 18:40:39 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 02:17:17 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/all.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] Federal regulators approve Wisconsin utility’s plan to bill Microsoft for data center grid upgrades - Wisconsin Watch</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-23-other-federal-regulators-approve-wisconsin</link>
+      <guid isPermaLink="false">evt-2026-12-23-other-federal-regulators-approve-wisconsin</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Federal regulators approved a Wisconsin utility's plan to bill Microsoft for data center grid upgrades. The news coverage highlights cost allocation measures for large data center loads in Wisconsin.
+
+Key Takeaways:
+- Federal regulators approved a Wisconsin utility's plan to bill Microsoft for data center grid upgrades.
+- The decision allocates infrastructure costs directly to the tech firm for required grid enhancements.
+
+Why It Matters: Federal regulators approved a Wisconsin utility plan to bill Microsoft for data center grid upgrades, while the broader regional cost impact remains under review.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMizwFBVV95cUxQM1VxNHAtWWlIVmFrSnRPRFBnLTNFQndhZUl5Z0VGdWgzeDBpc0xVOUpHcWpJSXo2bi1UR1JqWmVTX3dwZG5iTTJQWjJKcVFzbnpLV2x3bkVBZTVJYkxDc0daNV9HY0NPYzN1UWVhX1ViLWdybDlsUGE1RUw4TkdDWmVhc3FibUU4R1RWQ1R4R19nVFktdk8zbTFLMjdtY2FNTkJ6ZTFpRERYZEI2ZjdLMDFCb0lENXVWTTVOVW1SV08xY0dyQ2luby03bmgyODQ?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[FERC] FERC Filing (ER26-3650-001): Tariff Amendment: 2026-12-18_Deficiency Response to IRR for Large Loads to be effective 12/4/2026.</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-23-ferc-ferc-filing-er26-3650-001-tariff-ame</link>
@@ -101,6 +120,7 @@ Why It Matters: Ofgem's data centre plans drew criticism from The Times for tilt
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMijwFBVV95cUxNNHM3ZlphZjZLT1ZYYXkzNXFIN2FDMkJlZVdEanlRN2p3MTlPQlpyRlNseGdlNWQzRHdfS2VxcUozc0NZSENHVkZKaWlZeUlBZ2l0d1d1LTFwVUwwczU5bzlVUVVSa0hvNEFrZnhpZXFGbkhjNkxrdXJjTDdHaFgyT3hyX3NnQllKUjg1Uk5law?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMi3gFBVV95cUxOZm5PdklyNjhsU0Q4TzBvaGZaSms5aXBWMDc2X1JBZ1UzM1YyTEo4dmxHZUU1Z01XZW9PTXpKX0NqRlN4Zko2UkYtcFFwelBLa3lGd0JqQ1I2QUJzV25fd1lSSkE1NkhPN2tiVEd2Zm04T2hybm50TTNnMm1PWUtTTk02ZjFSWl9HMXBRdWptVUVjRS1NTGtNdHg4LWFTS2QwbWRLcXBpaHk2MC14OWlnd1dCakZEdGNYWnlkTHV3WFEtQWhEbDVUdm5ySmZTay16WWdzdE9TdFVSaTlfWEE?oc=5; News (secondary): https://news.google.com/rss/articles/CBMipAFBVV95cUxNZ0l2X25SWFM1bWttZ2VVZE01RzFZSmx1a09DZ1h4RjQzNU1FcThtaUVYdjJjQkVKQ0VDU2VkcTRwSE9yQ3JoanhyYU01dzl1dVloQW5wd2Q5NDNVbEowRG1aZXJGYW9pLUFGYjJ3OVNRYVF2WEJQNmJqNjl0UkhYYkgyZDMzTEpYbkJZUFdkS1Q3T1FJaUxia0VZUElBYk9faGsxTA?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -198,7 +218,7 @@ Why It Matters: UK authorities paused Gate 2 Phase 2 grid-connection offers, lea
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMi9gJBVV95cUxNNFdHbTQxQ3dNVnpmQ3drTXk5b1U5dklfcFpIR2RpaUkzUmZjYnVPZmU3R2hOdkRNNWNndXFvU3VDRnNqYnhkRTdfTFk2aTlnWThhZzZzczNPdFhGLTdJeVVZZ1YydG1aNFBDTmtwWkFZNlllNzdMSHpqWnZEX0NPckVBRlJXczNxYUVTWnRLRGV4LTFfbzFVd1l6eWdzZG1xSFIyaTJyZnRkbDFpZjJEVTJuUG9nTjJHT0hWaFRQSUVZNXR4RlUxWG1OQU5kTXJFeXozeFRtdGtpeDJJS1FPdzVDZzQwaEhTRzk1U1FZWUk2VU9nRElaR0dfRW9QZDg4YWVUSkVWU1JXa2lSZnh3LUxsampaRTNzNHJ2eEZEMm5PQ3BQeTl2d2FMbzVwN0p3OW5jMFBfYnBxSUEwbXI1a1VWai1Hd3ZWQXdjOUdHSUNtN1ZUNGc2ZldmNW1qZlVia0oycm1GUDZQWkJTdkw5VWZzNWQxdw?oc=5
-Also reported by: News (secondary): https://news.google.com/rss/articles/CBMiwgFBVV95cUxOc3RfYWNxVlFseVRGblVQWUplX2RPR0dMOU8xSWlLZURTU05UZVhicDZhUG5STUZ4bXNBckJ4dUhiRl84ZDFPY0dzLThaY3RnbnZpeE9NTVFORklueE9oNHNYVjJBRC1JV1JxaU8zQXVCMUY4Z081TGVqRkR3SmtHSnc2R1RxcGlCVU9semxzc3hWOWl2c29hd2hUNHVKaEh2WGhwWWpkeFc1SW9BZ0NDUWZobC1tbjc4RmhJSWlpRmtMdw?oc=5; News (secondary): https://news.google.com/rss/articles/CBMiqgFBVV95cUxNRzZRMTZlalg2RzROX3lPMm9LVFhPOUFTWVRKaUVUTmlYdTFxbmxnWVZBZlpYd2syX1BTRXNJdWZTVzAzU2pnaFlwMFBlQTkyX2xCaTlib1ZudGFvY1RsY0V4R1RjYXkwdG9lTTNScWFQVGJpaWFZMy1Lc1EweXBhal9SMEZ0SkJ0M0o4elhzYnhraHJETWdVeEE0ZnFIanM3YnZGaHVBY1BQQQ?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMiwgFBVV95cUxOc3RfYWNxVlFseVRGblVQWUplX2RPR0dMOU8xSWlLZURTU05UZVhicDZhUG5STUZ4bXNBckJ4dUhiRl84ZDFPY0dzLThaY3RnbnZpeE9NTVFORklueE9oNHNYVjJBRC1JV1JxaU8zQXVCMUY4Z081TGVqRkR3SmtHSnc2R1RxcGlCVU9semxzc3hWOWl2c29hd2hUNHVKaEh2WGhwWWpkeFc1SW9BZ0NDUWZobC1tbjc4RmhJSWlpRmtMdw?oc=5; News (secondary): https://news.google.com/rss/articles/CBMiqgFBVV95cUxNRzZRMTZlalg2RzROX3lPMm9LVFhPOUFTWVRKaUVUTmlYdTFxbmxnWVZBZlpYd2syX1BTRXNJdWZTVzAzU2pnaFlwMFBlQTkyX2xCaTlib1ZudGFvY1RsY0V4R1RjYXkwdG9lTTNScWFQVGJpaWFZMy1Lc1EweXBhal9SMEZ0SkJ0M0o4elhzYnhraHJETWdVeEE0ZnFIanM3YnZGaHVBY1BQQQ?oc=5; News (secondary): https://news.google.com/rss/articles/CBMihwFBVV95cUxQYnlPblJCMTdOM1lscjNiVGhsdU4xbWhscmhESEE2Q21jQ25QUUtqZzZQcms1WW9zZ09oVC1leWhVSDR3Mm1LS2ZYY2U3VWlqdW5uT1UyMWFENWx3bkV1UUtsOFBUVUlzN0w0TXVtYnVhaHNfNmIzUXktb21tcnhfMi1jejNuOXM?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -237,6 +257,7 @@ Why It Matters: Pembina Institute argued that Alberta AESO's BYOG data-center po
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMikAFBVV95cUxOYURSYVhvRUNYbEoyQ3dMdDBwS3RqLWRGZ1p3OTE2eGUyMEQ3d3BuS1E3bWNtSXlUVjZPRUxNN3Q2akpoSWl5VmJUQ1Y2cHJfQ19qZjNDS05SS2lrbUZiYVBQVVZZRnVPQl8xR3ZnVGpyeWhMMkphR3VpY2ZmVDl1bVRXT2dCSlJ0WG11VVN4bDE?oc=5
+Also reported by: RTO Insider (secondary): https://www.rtoinsider.com/153964-aeso-limits-data-centers-use-existing-gas-plants-to-6-years/; News (secondary): https://news.google.com/rss/articles/CBMihAJBVV95cUxNQ0Q3bVRvdUtEV0M2VkZQQmxYQXU5U0ZIR2taSWtTNHdTUXNNVEZrZ0JQNV9yYjNkbEZDWlNaY1VhOEY0ZWZvTVZVZ0d4T1BnNjEwZlhWcDg3a2lOcWZrRmthd2xwZW45NTNudFJmVGVCY0wtckE2V2xTN2EwcXlCcVlUbFd4Q05ybWJBLURGYm9WbXZkNEg1dS1CeVF0cEtGdzZza0EtMmRteG45N1JrX1AxSnpDMGU5RWtGbnlaM25BanU0dXJMVExfNnZuNTRvR2pVYUJkU3IxQndORHZFNWpxTVZjcTdxRGNzZDJFcWtGX2JYZ1pIRXRuN3U0eDhQcl9Oeg?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -256,7 +277,7 @@ Why It Matters: PUCT enacted Project No. 58000 requiring &gt;=75 MW ERCOT data c
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMivgFBVV95cUxQeVlkWm9wenBPN19Ic2ctNDhyTDdyb1BTem9Lck55TnJNaEs5VVV2OHdsWGlLY1d2NjBBdFlVVEQwVVgyQk0yUDFFbm1peElqN2lON3ZhNHpBSGpEbW92bU84ZkZ5Q1FZMktvQUI5a1QyOXpGV3ZTZklkaEpGdWNJRmRid00yOGtFekRJMVotRG4zUjNCNmlHYkh3dEM4REpwNm55bHhrOW9YTlctcU5vRUhIYnVyZTFVeXFVbG1B?oc=5
-Also reported by: News (secondary): https://news.google.com/rss/articles/CBMibkFVX3lxTE10azEzRVg0dlZ1amlEVTYxSEVjTDR0ZFVPWDFYSVowNmVNUl9wUUdXLS13Q2dSWk5HZFdfUUpyM3k0eDFWcFpnMENnVlloa0s2S1VxZTlQbnRvU0xnVmFfOTFtTk1KbHNZUXZ0X0pR?oc=5; Utility Dive (secondary): https://www.utilitydive.com/news/texas-to-require-large-loads-to-pay-transmission-costs-based-on-85-of-peak/886432/; RTO Insider (secondary): https://www.rtoinsider.com/153747-texas-puc-shifts-tx-costs-to-new-large-loads/
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMibkFVX3lxTE10azEzRVg0dlZ1amlEVTYxSEVjTDR0ZFVPWDFYSVowNmVNUl9wUUdXLS13Q2dSWk5HZFdfUUpyM3k0eDFWcFpnMENnVlloa0s2S1VxZTlQbnRvU0xnVmFfOTFtTk1KbHNZUXZ0X0pR?oc=5; Utility Dive (secondary): https://www.utilitydive.com/news/texas-to-require-large-loads-to-pay-transmission-costs-based-on-85-of-peak/886432/; RTO Insider (secondary): https://www.rtoinsider.com/153747-texas-puc-shifts-tx-costs-to-new-large-loads/; News (secondary): https://news.google.com/rss/articles/CBMitgFBVV95cUxOX2dqeVlyZDgwdERIbEtYYy0tckthN1Q3RXlGdllUSk5rc2dHOWZEcWNYVGktT0liWlFaeVMzWlhUc2poNENIblJQS05SeXhGZ2lHc09reVVIeWY0b2k2c0IwLUQ5Z1ltMF82YTkxUEYyaFIyYVY0UTNob3lrblVEbE1mdVd0ZFRIMkxMM1BteWJ6cXh1SUhuM3AtMFlGQ2dlS0RxNkdjZXdkeUFhbG5QSjJFdTdWZw?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1960,25 +1981,6 @@ Why It Matters: The regulatory proceedings advanced by the AEMC regarding grid c
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMingFBVV95cUxPN3dwbl9yMVpNTnkyN1dwMzNMbmY3WXI2di1yakc0SHVjUFF6bjNLeUJrZVRXQjBORnE2LS1BZTE1TlRVRXpPMk5uN3NhWVpSM3JvSXZzdG0zdEpsWDhpM05hTU40UUxtS0dzWW1JSEpWVl9ZS0ZlRjNuempCRk1MUUJreGc3NmM2X3Z2bGt2Q0JlaEswdzEtbTcxZmk0QQ?oc=5
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[Other] We Energies asks Wisconsin regulators to ease data center credit standards - Wisconsin Watch</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-12-other-we-energies-asks-wisconsin-regulator</link>
-      <guid isPermaLink="false">evt-2026-06-12-other-we-energies-asks-wisconsin-regulator</guid>
-      <pubDate>Fri, 12 Jun 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>We Energies has asked Wisconsin regulators to ease credit standards for data centers. The request relates to ongoing regulatory oversight of hyperscale data center credit requirements in the state.
-
-Key Takeaways:
-- We Energies petitioned Wisconsin regulators to ease credit standards for data centers.
-- The utility's request follows previous regulatory proceedings examining very large customer tariffs and financial protections.
-
-Why It Matters: The regulatory credit standards for data centers under utility review shifted with We Energies' petition, while the final commission determination on credit easing remains unresolved.
-
-Status: Automated summary
-Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMitwFBVV95cUxNeUdJVzNWQ3VLZkh3T1MtUjJPVGNxYjRySlZlTXR2Q1F5S1NZRDJVaGdtQTZ3cGhkZWNpQzFQR2FqUFB4TExvM0pTRUF3UVo1dWNGdkVabXg5WjNteE1scjAwZkRFNkV5RW9HMFJBNjNKYjdCWTZBYm40X29YSTNkSTFjWFRBZEhSNTBCNjJqbjJfNGIzOTl0M0s4S2YtS0U1eW14cTQxZFpSTklOWm5qMGI1bjF1N1U?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
