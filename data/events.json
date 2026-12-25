@@ -233,7 +233,7 @@
       "docketId": "uk-ofgem-demand-connections-curate",
       "title": "Ofgem data centre plans \u2018tilt playing field\u2019 towards US firms - The Times",
       "publishedDate": "2026-12-22",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-25",
       "firstSeen": "2026-12-23T01:57:06Z",
       "ingestedAt": "2026-12-23T01:57:06Z",
       "status": "active",
@@ -267,6 +267,11 @@
         },
         {
           "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNZ0l2X25SWFM1bWttZ2VVZE01RzFZSmx1a09DZ1h4RjQzNU1FcThtaUVYdjJjQkVKQ0VDU2VkcTRwSE9yQ3JoanhyYU01dzl1dVloQW5wd2Q5NDNVbEowRG1aZXJGYW9pLUFGYjJ3OVNRYVF2WEJQNmJqNjl0UkhYYkgyZDMzTEpYbkJZUFdkS1Q3T1FJaUxia0VZUElBYk9faGsxTA?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNb0ZjRTlhQTBIaDFIeFpzSjEza19leWNMLWx1aENSNUhCQWtrdUtlQzNLZEx1M0dIY01ITHJDbWVOZEdBM0E5UGRyUUFCc1ZidUFiRGVsVW9EODlKSWxSSTgzRVJ6MXRsZ2pYdE5MbW8zbG9EUVh2VzVBenJtbVQtV201eEtUUjEwSUJHZVFHMF9nbFRZWkFR?oc=5",
           "label": "News (secondary)",
           "documentId": ""
         }
