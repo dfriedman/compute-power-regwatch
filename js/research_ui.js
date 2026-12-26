@@ -5,7 +5,7 @@
  * Strictly XSS-safe DOM construction (createElement / textContent only, zero innerHTML).
  */
 
-import { createShareButton } from "./share.js?v=20261223h";
+import { createShareButton } from "./share.js?v=20261226a";
 
 function el(tag, className = "", text = null) {
   const node = document.createElement(tag);
@@ -121,7 +121,8 @@ function renderResearchReportsSection(reports, selectedRegions) {
     }
 
     const footer = el("div", "research-footer research-report-footer");
-    const readBtn = el("a", "btn btn-primary btn-sm", "Read Full Report →");
+    const isNote = /^Research Note/i.test(String(rep.number || ""));
+    const readBtn = el("a", "btn btn-primary btn-sm", isNote ? "Read Research Note →" : "Read Full Report →");
     readBtn.href = typeof rep.reportPath === "string" && !rep.reportPath.includes("://") ? rep.reportPath : "#research";
     footer.appendChild(readBtn);
 

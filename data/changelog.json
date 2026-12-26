@@ -2,6 +2,13 @@
   "schemaVersion": "2.0",
   "entries": [
     {
+      "date": "2026-12-26",
+      "changeType": "added",
+      "recordId": "note-01-nymex-jan8-cftc-gpu-futures",
+      "summary": "Published Research Note 01: NYMEX's Jan 8 CFTC Deadline — What the 730 GPU-Hr Contract Spec Gets Right, and Four Open Design Questions.",
+      "description": "Published RegWatch's first focused single-edition Research Note (reports/nymex-jan8-cftc-gpu-futures.html) auditing NYMEX Submission No. 26-370 (GPU1/GPU2), CFTC Exhibit B position limits (ptc08112615406.xlsx), Silicon Data's December 15 Governance Framework, and peer filings from ICE Futures U.S. and Polymarket US across 15 primary documents with two 2x-retina microstructure charts."
+    },
+    {
       "date": "2026-12-22",
       "changeType": "corrected",
       "recordId": "sitewide-accuracy-and-usability-audit-fixes",

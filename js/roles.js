@@ -123,12 +123,12 @@ export const ROLE_PLAYBOOKS = [
     shortLabel: "Institutional Research",
     title: "Credit & Power-Market Research Readers",
     audience: "Credit committees, buy-side analysts, infrastructure investors, Substack readers",
-    meta: "Research · Reports 01–07 & Open Data",
+    meta: "Research · Reports 01–07, Research Note 01 & Open Data",
     tone: "accent",
     watching:
       "Deep-dive empirical studies audited against primary SEC EDGAR filings, BDC Schedules of Investments, and binding utility tariffs—available in both Executive Brief and Full Institutional Dossier reading modes.",
     workflow: [
-      "Open Research to read Reports 01–07; every report opens in a concise Executive Brief with a 1-click toggle to the Full Institutional Dossier, exact tables, and primary filing links.",
+      "Open Research to read Reports 01–07 (Executive Brief + Full Institutional Dossier toggle) and focused single-edition Research Note 01 with primary filing links and exact tables.",
       "Cross-check report figures interactively on Credit Tape, Private-Credit BDC Tape, Issuer Comps, and the Collateral Calculator.",
       "Use Open Data to download unauthenticated static JSON endpoints, Excel-ready CSVs, and Python/Jupyter notebook templates.",
     ],

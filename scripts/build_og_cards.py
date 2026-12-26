@@ -97,12 +97,13 @@ def render_report_card(report: dict, out_path: Path) -> None:
 
     # Title (up to 2 lines)
     title_str = report["title"]
-    f_title = load_font(FONT_BOLD, 48 if len(title_str) <= 44 else 42)
+    t_size = 48 if len(title_str) <= 44 else (42 if len(title_str) <= 82 else 36)
+    f_title = load_font(FONT_BOLD, t_size)
     title_lines = wrap_text(draw, title_str, f_title, W - 144, 2)
     y = 166
     for ln in title_lines:
         draw.text((72, y), ln, fill=WHITE, font=f_title)
-        y += 58 if len(title_str) <= 44 else 52
+        y += 58 if t_size == 48 else (52 if t_size == 42 else 46)
 
     # Subtitle (up to 2 lines)
     y += 10
@@ -151,7 +152,7 @@ def main() -> int:
     for idx, rep in enumerate(doc.get("reports") or [], start=1):
         if rep.get("visibility") != "public":
             continue
-        out_name = f"og-report-{idx:02d}.png"
+        out_name = rep.get("ogImage") or f"og-report-{idx:02d}.png"
         out_path = ASSETS_DIR / out_name
         render_report_card(rep, out_path)
         print(f"Wrote {out_path} ({out_path.stat().st_size:,} bytes)")

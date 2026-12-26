@@ -6773,3 +6773,51 @@ table.matrix-table.tariff-table {
 .report-details-box p:last-child {
   margin-bottom: 0.15rem;
 }
+
+/* ============================================================
+   Research Note Clickable Footnotes & Table Notes
+   ============================================================ */
+.report-prose .fn-ref {
+  display: inline-block;
+  padding: 0 0.22rem;
+  font-size: 0.78em;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--accent);
+}
+
+.report-prose .fn-ref:hover,
+.report-prose .fn-ref:focus-visible {
+  text-decoration: underline;
+}
+
+.report-footnotes {
+  padding-left: 1.35rem;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+.report-footnotes li {
+  margin-bottom: 0.65rem;
+}
+
+.report-footnotes li:target {
+  background: var(--surface-alt);
+  border-radius: 6px;
+  padding: 0.25rem 0.45rem;
+  margin-left: -0.45rem;
+}
+
+.report-footnotes .fn-backref {
+  margin-left: 0.35rem;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.report-table-note {
+  margin-top: -0.5rem;
+  margin-bottom: 1.15rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}

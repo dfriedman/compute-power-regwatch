@@ -355,7 +355,7 @@ def check_reports_and_scenarios_parity(repo_root: Path) -> tuple[list[str], list
 
         if "verification_harness_explainer.md" not in html:
             errors.append(f"report_parity ({rid}): '{rel_path}' missing verification_harness_explainer.md link.")
-        if 'id="mode-btn-dossier"' not in html:
+        if not rep.get("singleEdition") and 'id="mode-btn-dossier"' not in html:
             errors.append(f"report_parity ({rid}): '{rel_path}' missing Executive Brief / Full Institutional Dossier toggle (#mode-btn-dossier).")
         if not re.search(r"ai-drafted|drafted\s+with\s+ai|ai\s+assistance|ai-assisted", html, re.IGNORECASE):
             errors.append(f"report_parity ({rid}): '{rel_path}' missing AI-drafted + human-reviewed authorship disclosure.")

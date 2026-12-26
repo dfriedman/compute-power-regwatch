@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21",
+  "updatedAt": "2026-12-26",
   "description": "Model-generated scenario analysis and verification-harness research reports grounded in Compute & Power RegWatch's tracked regulatory filings, SEC EDGAR AI credit tape, and collateral calculator. Outputs are built from tracked filings and are not investment, trading or hedging advice.",
   "reports": [
     {
@@ -286,6 +286,44 @@
           "label": "7-BDC Zendesk 1L Dispersion",
           "value": "95.0¢–98.9¢",
           "note": "3.9 pt spread on same loan · BCRED L3 −2.9 vs. −21.5 pts"
+        }
+      ]
+    },
+    {
+      "id": "note-01-nymex-jan8-cftc-gpu-futures-2026",
+      "number": "Research Note 01",
+      "singleEdition": true,
+      "ogImage": "og-note-01.png",
+      "visibility": "public",
+      "status": "published",
+      "statusLabel": "By Dave Friedman",
+      "publishedDate": "2026-12-26",
+      "datasetAsOf": "2026-12-26",
+      "category": "Compute Derivatives & Market Microstructure",
+      "regions": ["US"],
+      "readingTime": "8 min read",
+      "title": "NYMEX's Jan 8 CFTC Deadline: What the 730 GPU-Hr Contract Spec Gets Right, and Four Open Design Questions",
+      "subtitle": "Auditing NYMEX Submission 26-370, CFTC Exhibit B Position Limits, Silicon Data's Dec 15 Governance Framework, and ICE/Polymarket Peers Across 15 Primary Documents.",
+      "summary": "Audits NYMEX's proposed Silicon Data H100 (GPU1) and B200 (GPU2) rental futures ahead of the January 8, 2027 CFTC Regulation 40.3 review deadline—evaluating Silicon Data's December 15 IOSCO-aligned control stack alongside four open market-design trade-offs in rulebook specificity, outage/30-day staleness fallbacks, 730-hour calendar sizing, and Exhibit B/C fees and accountability thresholds.",
+      "reportPath": "reports/nymex-jan8-cftc-gpu-futures.html",
+      "methodologyUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md",
+      "liveAppHref": "#matrix?mode=venues",
+      "liveAppLabel": "Open Derivatives & Venues",
+      "keyMetrics": [
+        {
+          "label": "Feb 2027 Calendar Drift",
+          "value": "−58h (−8.63%)",
+          "note": "Fixed 730h vs. 672h · 580k excess hrs on 10k GPUs"
+        },
+        {
+          "label": "Dec 25 Hold Fee Drag",
+          "value": "30.1 / 12.8 bps",
+          "note": "Non-member Globex on H100 ($3.12) vs. B200 ($7.34)"
+        },
+        {
+          "label": "10k-GPU 12-Mo Strip",
+          "value": "5.3× / 7.3×",
+          "note": "All-month accountability (spot caps don't bind on 10k)"
         }
       ]
     }

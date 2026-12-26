@@ -251,15 +251,19 @@ def audit_tour_freshness(repo_root: Path) -> dict[str, Any]:
             if f'id="{el_id}"' not in index_html:
                 issues.append(f"Tour selector {sel} not found in index.html")
 
-    # 3. Check published report count vs tour copy ("Reports 01–0N")
+    # 3. Check published report & research note counts vs tour copy ("Reports 01–0N", "Research Note(s) 01...")
     public_reports = 0
+    public_notes = 0
     if research_path.exists():
         res_doc = json.loads(research_path.read_text(encoding="utf-8"))
-        public_reports = sum(
-            1
-            for r in res_doc.get("reports", [])
-            if str(r.get("visibility", "public")) == "public" and str(r.get("status", "published")) == "published"
-        )
+        for r in res_doc.get("reports", []):
+            if str(r.get("visibility", "public")) != "public" or str(r.get("status", "published")) != "published":
+                continue
+            num_label = str(r.get("number") or "")
+            if num_label.lower().startswith("research note"):
+                public_notes += 1
+            else:
+                public_reports += 1
     if public_reports > 0:
         expected_range = f"Reports 01\u2013{public_reports:02d}"
         expected_range_ascii = f"Reports 01-{public_reports:02d}"
@@ -270,6 +274,17 @@ def audit_tour_freshness(repo_root: Path) -> dict[str, Any]:
         if roles_js and expected_range not in roles_js and expected_range_ascii not in roles_js:
             issues.append(
                 f"js/roles.js does not reference current published report range '{expected_range}'"
+            )
+    if public_notes > 0:
+        expected_note = "Research Note 01" if public_notes == 1 else f"Research Notes 01\u2013{public_notes:02d}"
+        expected_note_ascii = "Research Note 01" if public_notes == 1 else f"Research Notes 01-{public_notes:02d}"
+        if expected_note not in tour_js and expected_note_ascii not in tour_js:
+            issues.append(
+                f"Tour copy does not reference current published research note range '{expected_note}'"
+            )
+        if roles_js and expected_note not in roles_js and expected_note_ascii not in roles_js:
+            issues.append(
+                f"js/roles.js does not reference current published research note range '{expected_note}'"
             )
 
     # 4. Verify flagship Credit sub-views are named in tour.js

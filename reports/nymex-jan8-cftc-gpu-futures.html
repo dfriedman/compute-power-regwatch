@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NYMEX&rsquo;s Jan 8 CFTC Deadline: What the 730 GPU-Hr Contract Spec Gets Right, and Four Open Design Questions | Compute &amp; Power RegWatch</title>
+  <meta
+    name="description"
+    content="Auditing NYMEX Submission 26-370 (GPU1/GPU2), CFTC Exhibit B position limits, Silicon Data's Dec 15 Governance Framework, and ICE/Polymarket peers across 15 primary documents ahead of the Jan 8, 2027 CFTC deadline."
+  />
+  <meta name="author" content="Dave Friedman" />
+  <meta name="theme-color" content="#18181b" />
+  <link rel="canonical" href="https://dfriedman.github.io/compute-power-regwatch/reports/nymex-jan8-cftc-gpu-futures.html" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f172a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='system-ui,sans-serif' font-weight='800' font-size='28'%3ERW%3C/text%3E%3C/svg%3E"
+  />
+
+  <!-- Open Graph & Twitter -->
+  <meta property="og:site_name" content="Compute &amp; Power RegWatch" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="NYMEX's Jan 8 CFTC Deadline: What the 730 GPU-Hr Contract Spec Gets Right, and Four Open Design Questions" />
+  <meta
+    property="og:description"
+    content="Auditing NYMEX Submission 26-370 (GPU1/GPU2), Exhibit B diminishing-balance position limits, Silicon Data's Dec 15 Governance Framework, and ICE/Polymarket peers across 15 primary documents."
+  />
+  <meta property="og:url" content="https://dfriedman.github.io/compute-power-regwatch/reports/nymex-jan8-cftc-gpu-futures.html" />
+  <meta property="og:image" content="https://dfriedman.github.io/compute-power-regwatch/assets/og-note-01.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="NYMEX's Jan 8 CFTC Deadline: What the 730 GPU-Hr Contract Spec Gets Right, and Four Open Design Questions — Research Note 01 on Compute &amp; Power RegWatch" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="NYMEX's Jan 8 CFTC Deadline: What the 730 GPU-Hr Contract Spec Gets Right, and Four Open Design Questions" />
+  <meta
+    name="twitter:description"
+    content="Auditing NYMEX Submission 26-370 (GPU1/GPU2), Exhibit B position limits, Silicon Data's Dec 15 Governance Framework, and ICE/Polymarket peers across 15 primary documents."
+  />
+  <meta name="twitter:image" content="https://dfriedman.github.io/compute-power-regwatch/assets/og-note-01.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "NYMEX's Jan 8 CFTC Deadline: What the 730 GPU-Hr Contract Spec Gets Right, and Four Open Design Questions",
+    "description": "Auditing NYMEX Submission 26-370 (GPU1/GPU2), CFTC Exhibit B position limits, Silicon Data's December 15 Governance Framework, and ICE/Polymarket peers across 15 primary documents.",
+    "image": "https://dfriedman.github.io/compute-power-regwatch/assets/og-note-01.png",
+    "datePublished": "2026-12-26",
+    "dateModified": "2026-12-26",
+    "author": {
+      "@type": "Person",
+      "name": "Dave Friedman",
+      "url": "https://davefriedman.substack.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Compute & Power RegWatch",
+      "url": "https://dfriedman.github.io/compute-power-regwatch/"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://dfriedman.github.io/compute-power-regwatch/reports/nymex-jan8-cftc-gpu-futures.html"
+    }
+  }
+  </script>
+  <link rel="stylesheet" href="../styles.css?v=20261226a" />
+
+  <!-- Prevent dark-mode flash and sync theme with main RegWatch app -->
+  <script>
+    (function () {
+      document.documentElement.classList.remove("no-js");
+      try {
+        var saved = localStorage.getItem("cprw-theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+</head>
+<body class="report-page-body">
+  <a class="skip-link" href="#report-main">Skip to research note</a>
+
+  <header class="site-header report-site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">RW</div>
+        <div>
+          <p class="report-brand-kicker">
+            <a href="../index.html">Compute &amp; Power RegWatch</a>
+            <span aria-hidden="true"> / </span>
+            <a href="../index.html#research">Research</a>
+          </p>
+          <p class="brand-byline">
+            <a href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Buy the Rumor; Sell the News</a>
+            &middot; Automated Regulatory &amp; Credit Intelligence
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <a class="btn btn-subtle btn-sm" href="../index.html#research">&larr; All Research</a>
+        <a class="btn btn-outline btn-sm desktop-only" href="../index.html#matrix?mode=venues">Derivatives &amp; Venues</a>
+        <button id="report-share-btn" class="btn btn-outline btn-sm share-trigger-btn" type="button" data-share-trigger aria-label="Share this research note">Share &#8599;</button>
+        <button id="report-theme-toggle" class="btn btn-outline btn-sm" type="button" aria-pressed="false">&#9790; Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="report-main" class="container report-shell" tabindex="-1">
+    <header class="report-hero">
+      <div class="report-eyebrow-row">
+        <span class="badge badge-research-num">Research Note 01</span>
+        <span class="badge badge-research-cat">Compute Derivatives &amp; Market Microstructure</span>
+        <span class="date-stamp">Data cutoff: December 26, 2026 &middot; Ahead of Jan 8, 2027 CFTC deadline</span>
+      </div>
+
+      <h1 class="report-h1">NYMEX&rsquo;s Jan 8 CFTC Deadline: What the 730 GPU-Hr Contract Spec Gets Right, and Four Open Design Questions</h1>
+      <p class="report-deck">
+        Auditing NYMEX Submission 26-370 (<code>GPU1</code> / <code>GPU2</code>), CFTC Exhibit B Position Limits, Silicon Data&rsquo;s Dec 15 Governance Framework, and ICE &amp; Polymarket US Peers Across 15 Primary Documents
+      </p>
+
+      <div class="report-meta-bar">
+        <span><strong>By:</strong> <a href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Dave Friedman</a></span>
+        <span class="report-meta-sep" aria-hidden="true">&middot;</span>
+        <span><strong>Published:</strong> December 26, 2026</span>
+        <span class="report-meta-sep" aria-hidden="true">&middot;</span>
+        <span>
+          <strong>Primary Corpus:</strong>
+          15 CFTC, NYMEX, Silicon Data, ICE Futures U.S. &amp; Polymarket US documents (tracked via <a href="../index.html">Compute &amp; Power RegWatch</a>)
+        </span>
+      </div>
+
+      <p class="report-mode-note report-disclosure">
+        <strong>Authorship &amp; Verification:</strong> AI-drafted with Gemini under RegWatch&rsquo;s <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">4-stage verification harness</a> (verbatim quote-lock, deterministic Python math, and two rounds of independent cross-model red-team audit), with thesis framing, editorial review, and final sign-off by Dave Friedman.
+      </p>
+    </header>
+
+    <div class="report-layout">
+      <aside class="report-toc" aria-label="Table of contents">
+        <div class="report-toc-inner">
+          <div class="report-toc-title">On This Page</div>
+          <nav>
+            <ol class="report-toc-list">
+              <li><a href="#executive-summary">Executive Summary</a></li>
+              <li><a href="#scope-review-clock">1. Scope &amp; Review Clock</a></li>
+              <li><a href="#what-they-got-right">2. What They Got Right</a></li>
+              <li><a href="#open-design-questions">3. Four Open Design Questions</a></li>
+              <li><a href="#what-to-watch">4. What to Watch Before Jan 8</a></li>
+              <li><a href="#footnotes">Footnotes</a></li>
+              <li><a href="#appendix">Appendix: 15-Document Corpus</a></li>
+            </ol>
+          </nav>
+          <div class="report-toc-links">
+            <a class="btn btn-outline btn-sm btn-block" href="../index.html#matrix?mode=venues">Open Derivatives &amp; Venues &rarr;</a>
+            <a class="btn btn-subtle btn-sm btn-block" href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">How Verification Works &#8599;</a>
+          </div>
+        </div>
+      </aside>
+
+      <article class="report-prose">
+        <div class="report-tldr" role="note" aria-label="10-second takeaway">
+          <div class="report-tldr-label">In 10 Seconds</div>
+          <p>
+            Ahead of NYMEX&rsquo;s January 8, 2027 CFTC deadline, Silicon Data&rsquo;s December 15 governance overhaul clears major benchmark hurdles, while four trade-offs in NYMEX&rsquo;s August 11 rulebook and Exhibits B&ndash;C&mdash;rulebook specificity &amp; affiliate ownership, outage/30-day staleness fallbacks, 730-hour calendar sizing, and H100 fee drag &amp; all-month accountability&mdash;remain open for hedgers to model before launch.
+          </p>
+        </div>
+
+        <section id="executive-summary" class="report-section">
+          <h2>Executive Summary</h2>
+          <p>
+            NYMEX&rsquo;s proposed Silicon Data H100 (<code>GPU1</code>) and B200 (<code>GPU2</code>) rental futures reach the end of their 150-day CFTC Regulation 40.3 review on January 8, 2027 (<a href="https://www.cftc.gov/filings/ptc/ptc08112615405.pdf" target="_blank" rel="noopener noreferrer">Submission 26-370</a>; <a href="https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf" target="_blank" rel="noopener noreferrer">Nov 4 letter</a>). Silicon Data&rsquo;s <a href="https://www.silicondata.com/documents/silicon-data-index-governance.pdf" target="_blank" rel="noopener noreferrer">December 15 Governance Framework</a> establishes a self-described IOSCO-aligned control stack&mdash;capping any provider at 20%, appointing Syntax Data as calculation agent, reporting a completed external control-design exam, and setting CEO and Board conflict walls.
+          </p>
+          <p>
+            Comparing NYMEX&rsquo;s August 11 rulebook and <a href="https://www.cftc.gov/filings/ptc/ptc08112615406.xlsx" target="_blank" rel="noopener noreferrer">Exhibit B</a> against that framework and peers (<a href="https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf" target="_blank" rel="noopener noreferrer">ICE Futures U.S.</a>, <a href="https://www.cftc.gov/filings/ptc/ptc08202618957.pdf" target="_blank" rel="noopener noreferrer">Polymarket US</a>) leaves four open design questions:
+          </p>
+          <ul>
+            <li>
+              <strong>Rulebook &amp; affiliate conflict:</strong> As filed August 11, Chapters 1045/1047 specify only <code>Geography: United States</code> under technical configuration, use different index tickers than the December 15 document, and omit chapter disruption rules. Separately, <a href="https://www.silicondata.com/news-room/silicon-data-raises-30-5-million-series-a" target="_blank" rel="noopener noreferrer">CME Ventures participated in Silicon Data&rsquo;s Series A</a>&mdash;raising a potential conflict of interest because NYMEX must approve material benchmark changes once open interest exists.
+            </li>
+            <li>
+              <strong>Outage &amp; fallback seams:</strong> Excluding downed providers and carrying forward unreachable feeds up to 30 days leaves basis and cap trade-offs.
+            </li>
+            <li>
+              <strong>Calendar sizing (NYMEX choice):</strong> Fixed 730-hour sizing over-hedges February 2027 by 8.63% on 1-for-1 strips, while Business-Day averaging skips 104 weekend days (28.5%) plus holidays.
+            </li>
+            <li>
+              <strong>Fees &amp; position accountability (NYMEX choice):</strong> At Dec 25 prices (<code>$3.12</code> H100 / <code>$7.34</code> B200), non-member hold fees run 30.1&ndash;38.0 bps on H100 and 12.8&ndash;16.1 bps on B200 (20.0&ndash;30.3 / 8.5&ndash;12.9 bps member), while a 10,000-GPU annual strip is 5.3&times; H100 and 7.3&times; B200 Exhibit B all-month accountability.
+            </li>
+          </ul>
+        </section>
+
+        <section id="scope-review-clock" class="report-section">
+          <h2>1. Scope &amp; Review Clock</h2>
+          <p>
+            This note audits NYMEX&rsquo;s <code>GPU1</code> and <code>GPU2</code> futures across 15 primary documents&mdash;four NYMEX/CFTC filings (including Exhibit B), the <a href="https://www.federalregister.gov/d/2026-17163" target="_blank" rel="noopener noreferrer">CFTC RFC (91 FR 54259)</a>, seven Silicon Data documents, and three peer filings from ICE and Polymarket US (see <a href="#appendix">Appendix</a>).<sup><a id="fnref-1" class="fn-ref" href="#fn-1" aria-label="Footnote 1">1</a></sup>
+          </p>
+          <p>
+            <strong>Unreviewed supplement caveat:</strong> CFTC&rsquo;s <a href="https://www.cftc.gov/filings/documents/2026/orgdcmnymexcompcontr260921.pdf" target="_blank" rel="noopener noreferrer">Sep 21 extension</a> covers <code>26-370</code> and <strong><code>26-370S</code></strong>, an unreviewed companion supplement filed by September 21. Every statement about what NYMEX&rsquo;s rulebook contains or omits describes the August 11 filing (<code>26-370</code> and Exhibit B) only.
+          </p>
+          <p>
+            At the CFTC&rsquo;s request, <a href="https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf" target="_blank" rel="noopener noreferrer">NYMEX consented on Nov 4</a> to a 60-day extension to January 8 that ends earlier if another registrant self-certifies, obtains approval, or lists <em>&ldquo;comparable contracts&rdquo;</em>, or if the Commission agrees to a shorter period. Polymarket US&rsquo;s August 20 filings cover <code>$1.00</code> binary event contracts rather than linear monthly futures, leaving open whether regulators or NYMEX would treat them as a real comparator under that trigger. Cross-venue comparisons mix filing stages, and NYMEX initial margin is undisclosed. The verification method used to generate this report can be found <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">here</a>.
+          </p>
+        </section>
+
+        <section id="what-they-got-right" class="report-section">
+          <h2>2. What NYMEX and Silicon Data Got Right</h2>
+          <p>
+            The combined package clears two major hurdles&mdash;led by Silicon Data&rsquo;s December 15 framework.
+          </p>
+          <p>
+            <strong>First, Silicon Data&rsquo;s framework answers many, but not all, CFTC Core Principle 3 and 4 questions</strong> in <a href="https://www.federalregister.gov/d/2026-17163" target="_blank" rel="noopener noreferrer">91 FR 54259</a>. One gap remains: the index blends executed transactions with verified executable listings (excluding static rate cards) without disclosing the split, volumes, or active contributor count per contract. Across four pillars, however, it sets formal controls:
+          </p>
+          <ul>
+            <li>
+              <strong>Diversity &amp; caps:</strong> Minimum 5 independent providers, 90-day onboarding history, quarterly Benchmark Oversight Committee reviews (chaired by the Chief Compliance Officer, with two operating heads and at least one independent member for quorum), and a 20% single-provider weight cap.
+            </li>
+            <li>
+              <strong>Calculation, assurance &amp; surveillance:</strong> Independent agent <a href="https://www.syntaxdata.com" target="_blank" rel="noopener noreferrer">Syntax Data</a> computes final values from Silicon Data&rsquo;s normalized prices. Silicon Data <a href="https://www.silicondata.com/blog/iosco-compliance-compute-benchmarks" target="_blank" rel="noopener noreferrer">reports</a> a completed top-5 firm AICPA AT-C 205 control-design exam as of Sep 30, 2026,<sup><a id="fnref-2" class="fn-ref" href="#fn-2" aria-label="Footnote 2">2</a></sup> and offers exchanges and the CFTC anonymized instance data on request (constituent names go confidentially to U.S. regulators only).
+            </li>
+            <li>
+              <strong>Conflict walls&mdash;and an affiliate nuance:</strong> Silicon Data addresses its shareholders (financial institutions and trading firms) and CEO Carmen Li&rsquo;s concurrent role running <a href="https://compute.exchange" target="_blank" rel="noopener noreferrer">Compute Exchange</a>. Ms. Li is excluded from production and validation and serves only as a non-voting Benchmark Oversight Committee observer. Silicon Data neither trades compute derivatives nor holds GPU inventory, staff with non-public access cannot trade linked derivatives, and conflicted directors recuse. Notably, CME Group&rsquo;s venture arm, <a href="https://www.cmegroup.com/company/cme-ventures.html" target="_blank" rel="noopener noreferrer">CME Ventures</a>, participated in Silicon Data&rsquo;s <code>$30.5M</code> Series A, announced August 11, 2026&mdash;the day NYMEX filed <code>26-370</code>. Shareholders are barred from index determination, but the framework omits how affiliate ownership interacts with exchange approval of material changes.
+            </li>
+            <li>
+              <strong>Continuity rules:</strong> Material changes with open interest require prior listing-exchange approval under a 90-day consultation / 60-day parallel-run template, with 6 months&rsquo; notice for permanent cessation.<sup><a id="fnref-3" class="fn-ref" href="#fn-3" aria-label="Footnote 3">3</a></sup>
+            </li>
+          </ul>
+          <p>
+            <strong>Second, NYMEX&rsquo;s architecture fits non-storable compute.</strong> As Silicon Data&rsquo;s <a href="https://www.silicondata.com/blog/practitioners-guide-to-compute-futures-part-1" target="_blank" rel="noopener noreferrer">Practitioner&rsquo;s Guide</a> notes, GPU-hours behave like electricity and cannot be stored, so monthly arithmetic averaging blunts single-day manipulation. NYMEX clears via CME Clearing, lists 36 months, and sets a 5-contract block threshold (<code>$11,388</code> H100 / <code>$26,791</code> B200 at Dec 25 prices). This is helpful for early blocks, though low enough to pull commercial volume off-screen.
+          </p>
+
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Contract Attribute</th>
+                  <th>NYMEX <code>GPU1</code> / <code>GPU2</code> (Aug 11 + Dec 15 Gov.)</th>
+                  <th>ICE Futures U.S. <code>HPR</code> / <code>BKL</code> (Sep 29 Notice)</th>
+                  <th>Polymarket US <code>CIVC</code> (Aug 20 Filing)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Instrument &amp; Status</strong></td>
+                  <td>Linear monthly futures &middot; Reg. 40.3 (<a href="https://www.cmegroup.com/content/dam/cmegroup/notices/ser/2026/09/ser-9785r.pdf" target="_blank" rel="noopener noreferrer">SER-9785R</a> TBD)</td>
+                  <td>Linear monthly futures &middot; pre-listing notice</td>
+                  <td><code>$1.00</code> binary &middot; Reg. 40.2(a) self-cert.</td>
+                </tr>
+                <tr>
+                  <td><strong>Contract Unit</strong></td>
+                  <td>Fixed <strong>730 GPU-hours</strong></td>
+                  <td>Exact <strong>monthly hours</strong> (672&ndash;744)</td>
+                  <td><code>$1.00</code> notional (100% collateralized)</td>
+                </tr>
+                <tr>
+                  <td><strong>Minimum Tick</strong></td>
+                  <td><strong><code>$0.01</code>/GPU-hr</strong> (<code>$7.30</code>); <code>$0.005</code> inter-commodity</td>
+                  <td><strong><code>$0.001</code>/GPU-hr</strong> convention (may vary)</td>
+                  <td><code>$0.001</code>&ndash;<code>$0.01</code> per <code>$1.00</code> payout</td>
+                </tr>
+                <tr>
+                  <td><strong>Listing Horizon</strong></td>
+                  <td><strong>36</strong> consecutive months</td>
+                  <td>Up to <strong>24</strong> consecutive months</td>
+                  <td>As-needed event dates</td>
+                </tr>
+                <tr>
+                  <td><strong>Settlement Average</strong></td>
+                  <td>Arithmetic avg. of <strong>Business Day</strong> prints</td>
+                  <td>Daily avg. (weekends unstated)</td>
+                  <td>Single-date / range binary threshold</td>
+                </tr>
+                <tr>
+                  <td><strong>Rulebook Hardware Spec</strong></td>
+                  <td>Model &amp; on-demand via index; U.S. only; no form factor</td>
+                  <td>Unpublished in Sep 29 notice</td>
+                  <td>Named selectors; H100 &amp; A100 form factor only</td>
+                </tr>
+                <tr>
+                  <td><strong>Contract Fallback Clause</strong></td>
+                  <td>General Exchange rules only (Ch. 1045/1047 silent)</td>
+                  <td>Unpublished in Sep 29 notice</td>
+                  <td>7-day error delay + conditional mod. clause</td>
+                </tr>
+                <tr>
+                  <td><strong>Position Limits &amp; Fees</strong></td>
+                  <td>Spot 7,500 / 5,500 (Ex. B); fees disclosed (Ex. C)</td>
+                  <td>Unpublished in Sep 29 notice</td>
+                  <td>No limits (<code>$25k</code> accountability); fees n/d</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="open-design-questions" class="report-section">
+          <h2>3. Four Open Design Questions Ahead of Launch</h2>
+          <p>
+            Each item below is a market-design trade-off&mdash;mostly in NYMEX&rsquo;s August 11 rulebook and Exhibit B&mdash;that hedgers and lenders should model before trading.
+          </p>
+
+          <h3>1. Rulebook Specificity, Ticker Alignment, and Off-Rulebook Normalization</h3>
+          <p>
+            <a href="https://www.federalregister.gov/d/2026-17163" target="_blank" rel="noopener noreferrer">CFTC Appendix C guidance</a> describes an acceptable cash-settled contract as one whose rules <em>&ldquo;fully describe the essential economic characteristics of the underlying commodity, as well as how the final settlement price is calculated&rdquo;</em>. NYMEX&rsquo;s rules name the model-specific indices and state the monthly averaging formula, but <code>Index Technical Configuration</code> (<code>1045102.C</code>/<code>1047102.C</code>) specifies only <code>Geography: United States</code>&mdash;omitting form factor (<code>SXM</code> vs. <code>PCIe</code>), interconnect, CPU, and cluster size.
+          </p>
+          <p>
+            The index names match across documents, but the tickers do not: NYMEX&rsquo;s August 11 rulebook cites <code>SD-H100</code> and <code>SD-B200</code>, while Silicon Data&rsquo;s December 15 framework assigns Syntax Data calculation and its IOSCO controls to <code>SDH100RT</code> and <code>SDB200RT</code>.
+          </p>
+          <p>
+            Hardware standardization sits off-rulebook in Silicon Data&rsquo;s weekly proprietary model across a non-public neocloud panel (no hyperscaler rate cards), with no public baseline hardware spec.<sup><a id="fnref-4" class="fn-ref" href="#fn-4" aria-label="Footnote 4">4</a></sup> Chapters 1045/1047 also contain no chapter-specific disruption rules, deferring to general Exchange rules. By comparison, <a href="https://www.cftc.gov/filings/ptc/ptc08202618957.pdf" target="_blank" rel="noopener noreferrer">Polymarket US</a>&mdash;a very different <code>$1.00</code> binary venue&mdash;writes up to a 7-day error delay plus a <code>Modifications</code> clause allowing source or term changes if reliability or transparency is materially affected. Under Silicon Data&rsquo;s policy, routine provider changes trigger no consultation (additions need Benchmark Oversight Committee approval), and emergency changes require prior Chief Compliance Officer approval, minimum scope, prompt public explanation, and next-meeting committee review or reversal.
+          </p>
+
+          <h3>2. Outage Filtering, Non-Publication Gaps, and 30-Day Staleness Lag</h3>
+          <p>
+            Silicon Data&rsquo;s <a href="https://www.silicondata.com/documents/silicon-data-index-governance.pdf" target="_blank" rel="noopener noreferrer">December 15 framework</a> excludes providers in known power outages, carries forward temporarily unreachable feeds up to 30 calendar days before redistributing weight equally, and flags daily moves above 5% for Expert Judgment review.
+          </p>
+          <p>
+            If inputs fail broadly, Silicon Data can use a model-derived Level 3 price and prefers non-publication or a prior-day value over an unverified print. Yet NYMEX&rsquo;s August 11 chapters do not state how a missing Business Day enters the monthly average, and the framework does not say how calculation works between dropping below 5 providers and the 30-day cessation review, when a 20% cap cannot sum to 100%.
+          </p>
+          <div class="report-callout" role="note" aria-label="Analyst interpretation">
+            <p>
+              <strong>Our interpretation:</strong> Excluding downed providers fits Core Principle 3 since offline gear is not executable supply, and healthy providers can still reflect spillover scarcity. Yet long hedgers sourcing emergency capacity in an ERCOT or PJM outage face locational basis when local stress is filtered out, while both sides face lag risk if unreachable feeds freeze for up to 30 days with no stated cap on stale weight.
+            </p>
+          </div>
+
+          <h3>3. Fixed 730-Hour Sizing and Business-Day Averaging vs. 24/7 Leases</h3>
+          <p>
+            NYMEX fixes each contract at <strong>730 GPU-hours</strong> (<code>365 &times; 24 / 12</code>)&mdash;matching 2027&rsquo;s <code>8,760</code> annual hours (leap year 2028 is 24 hours short), while creating monthly drift against 24/7 leases. In February 2027 (672 hours), a 1-for-1 strip following Silicon Data&rsquo;s Guide (<em>&ldquo;sizing a hedge is counting GPUs&rdquo;</em>) is <strong>over-hedged by 58 hours/GPU</strong> (<strong>8.63%</strong> of physical hours), or <strong>580,000 excess GPU-hours</strong> on 10,000 GPUs (<code>$290,000</code> per <code>$0.50</code> move; uniform moves net to zero across 2027, so exposure is to month-specific moves). Seven 31-day months run 14 hours short (<strong>1.88%</strong>), and 30-day months run 10 hours long (<strong>1.39%</strong>). Desks can ratio-hedge using uneven strip legs, whereas <a href="https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf" target="_blank" rel="noopener noreferrer">ICE&rsquo;s OCPI</a> matches exact monthly hours with monthly-changing contract sizes and tick values.<sup><a id="fnref-5" class="fn-ref" href="#fn-5" aria-label="Footnote 5">5</a></sup>
+          </p>
+          <p>
+            NYMEX also averages strictly across <strong>Business Days</strong>, skipping <strong>104 weekend days (28.5%)</strong> and <strong>114 non-business days (31.2%)</strong> in 2027 under a 10-day holiday calendar (38.7% in January). Over Nov 26&ndash;Dec 25, 2026 on Silicon Data&rsquo;s live pages, the business-day average ran <strong>26.4 bps</strong> above calendar-day on H100 (<code>$3.1690</code> vs. <code>$3.1607</code>) and <strong>45.5 bps</strong> on B200 (<code>$7.5355</code> vs. <code>$7.5013</code>). Most of that gap is window-driven (opening on Thanksgiving before a rally and ending on a Christmas dip): skipping weekends alone is <strong>5.1 bps</strong> on H100 and <strong>2.5 bps</strong> on B200, and Dec 1&ndash;25 was <strong>6.5</strong> and <strong>9.8 bps</strong>. Full-year impact depends on whether weekend rates systematically diverge, which we have not tested.<sup><a id="fnref-6" class="fn-ref" href="#fn-6" aria-label="Footnote 6">6</a></sup>
+          </p>
+
+          <figure class="report-figure">
+            <div class="report-figure-frame">
+              <img src="assets/note01_chart1_calendar_and_window.png" alt="Figure 1: NYMEX 730-hour calendar drift across 2027 (February -58h / -8.63%) and empirical Nov 26-Dec 25 business-day vs. calendar-day averaging decomposition on H100 and B200." width="1720" height="860" loading="lazy" />
+            </div>
+            <figcaption>
+              <strong>Figure 1.</strong> 2027 monthly quantity mismatch under NYMEX&rsquo;s fixed 730-hour unit versus actual calendar hours (Panel A) and empirical Nov 26&ndash;Dec 25, 2026 business-day versus calendar-day averaging decomposition separating holiday window timing from weekend-only exclusion (Panel B).
+            </figcaption>
+          </figure>
+
+          <h3>4. Exchange Fees, Tick Microstructure, and Exhibit B Position Limits</h3>
+          <p>
+            Fixed fees weigh more on lower-priced chips and compress as rents rise. At Silicon Data&rsquo;s live <strong>December 25, 2026</strong> readings&mdash;<strong><code>$3.12</code>/hr</strong> on H100 and <strong><code>$7.34</code>/hr</strong> on B200&mdash;Exhibit C non-member hold fees (<code>$6.85</code> Globex / <code>$8.65</code> Block) run <strong>30.1&ndash;38.0 bps</strong> on H100 (20.0&ndash;30.3 bps member) but drop to <strong>12.8&ndash;16.1 bps</strong> on B200 (8.5&ndash;12.9 bps member), assuming per-side trade fees before brokerage or spread.<sup><a id="fnref-7" class="fn-ref" href="#fn-7" aria-label="Footnote 7">7</a></sup> NYMEX&rsquo;s <code>$0.01</code>/hr (<code>$7.30</code>) tick is <strong>10&times;</strong> ICE&rsquo;s <code>$0.001</code>/hr convention (tick may vary), calendar rolls get no half-ticks, and Exhibit D&rsquo;s <code>$0.20</code>/hr Non-Reviewable Range (<code>$146</code>) means in-range erroneous prints ordinarily stand under <a href="https://www.cmegroup.com/rulebook/NYMEX/1/5.pdf" target="_blank" rel="noopener noreferrer">NYMEX Rule 588</a>, subject to market-integrity override.
+          </p>
+
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Reference Price Basis</th>
+                  <th class="num">Contract Notional (730 hrs)</th>
+                  <th class="num">1-Tick (<code>$7.30</code>)</th>
+                  <th class="num">Non-Member Hold (Globex / Block)</th>
+                  <th class="num">Member Hold (Globex / Block)</th>
+                  <th class="num">Non-Member Globex RT (<code>$11.00</code>)</th>
+                  <th class="num">Globex NRR (<code>$146</code>) % Notional</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>H100 Live (<code>$3.12</code>/hr, Dec 25)</strong></td>
+                  <td class="num"><code>$2,277.60</code></td>
+                  <td class="num">32.1 bps</td>
+                  <td class="num">30.1 / 38.0 bps</td>
+                  <td class="num">20.0 / 30.3 bps</td>
+                  <td class="num">48.3 bps</td>
+                  <td class="num">6.41%</td>
+                </tr>
+                <tr>
+                  <td><strong>B200 Live (<code>$7.34</code>/hr, Dec 25)</strong></td>
+                  <td class="num"><code>$5,358.20</code></td>
+                  <td class="num">13.6 bps</td>
+                  <td class="num">12.8 / 16.1 bps</td>
+                  <td class="num">8.5 / 12.9 bps</td>
+                  <td class="num">20.5 bps</td>
+                  <td class="num">2.72%</td>
+                </tr>
+                <tr>
+                  <td>H100 Index (<code>$2.63</code>/hr, Sep 7 Guide)</td>
+                  <td class="num"><code>$1,919.90</code></td>
+                  <td class="num">38.0 bps</td>
+                  <td class="num">35.7 / 45.1 bps</td>
+                  <td class="num">23.7 / 35.9 bps</td>
+                  <td class="num">57.3 bps</td>
+                  <td class="num">7.60%</td>
+                </tr>
+                <tr>
+                  <td>H100 Illustrative 2027 Strip (<code>$2.26</code>/hr)</td>
+                  <td class="num"><code>$1,649.80</code></td>
+                  <td class="num">44.2 bps</td>
+                  <td class="num">41.5 / 52.4 bps</td>
+                  <td class="num">27.6 / 41.8 bps</td>
+                  <td class="num">66.7 bps</td>
+                  <td class="num">8.85%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="report-table-note">
+            <em>Source: NYMEX 26-370 Exhibits C&ndash;D, Silicon Data live Dec 25 pages (<code>SDH100RT</code>, <code>SDB200RT</code>), and Sep 7 Guide. Assumes per-side trade fees; excludes FCM commissions and spread; ICE fees undisclosed.</em>
+          </p>
+
+          <p>
+            In dollars, a <strong>10,000-GPU</strong> annual strip (120,000 contracts) pays <strong><code>$822,000</code>/year</strong> on Globex or <strong><code>$1.04M</code>/year</strong> via Block at non-member rates (<code>$546,000</code> member Globex)&mdash;<strong>0.30%</strong> of a <code>$273.3M</code> H100 strip (<code>0.13%</code> of <code>$643.0M</code> on B200)&mdash;plus <code>$876,000</code> per cent of slippage. A <strong>60%-hedged 60,000-GPU fleet</strong> (36,000/month) pays <strong><code>$2.96M</code>&ndash;<code>$3.74M</code>/year</strong> at non-member rates.
+          </p>
+          <p>
+            More relevant for large strips is <strong>Exhibit B</strong> (<a href="https://www.cftc.gov/filings/ptc/ptc08112615406.xlsx" target="_blank" rel="noopener noreferrer"><code>ptc08112615406.xlsx</code></a>), classifying both contracts under NYMEX&rsquo;s <strong>Power</strong> group as <strong>diminishing-balance</strong> contracts (25-contract reportable) with spot-month limits (3 business days prior to last trading day) of <strong>7,500</strong> (<code>$17.08M</code>) on H100 and <strong>5,500</strong> (<code>$29.47M</code>) on B200, single-month accountability of <strong>15,000 / 11,000</strong>, and all-month of <strong>22,500 / 16,500</strong>.
+          </p>
+          <p>
+            The spot caps are less restrictive than they look. In a diminishing-balance contract (<a href="https://www.cmegroup.com/rulebook/files/cme-group-Rule-562.pdf" target="_blank" rel="noopener noreferrer">CME RA2601-5</a>), counted exposure shrinks each business day as the monthly average accumulates. By our calculation, a 10,000-contract month counts as <strong>1,304&ndash;2,105 contracts</strong> when the cap starts (well under both limits), while 36,000 counts as <strong>4,696&ndash;7,579</strong> (near H100&rsquo;s cap, possibly over B200&rsquo;s). All-month accountability matters more: a 10,000-GPU, 12-month strip (120,000 contracts) is <strong>5.3&times;</strong> H100&rsquo;s level and <strong>7.3&times;</strong> B200&rsquo;s (36,000/month is <strong>19.2&times;</strong> / <strong>26.2&times;</strong>), reaching accountability at <strong>1,875 H100s</strong> or <strong>1,375 B200s</strong>. Exceeding accountability is not a violation, though NYMEX can inquire and cap additions; spot exemptions sit at Market Regulation&rsquo;s sole discretion (<code>1045102.E</code>/<code>1047102.E</code>). Exhibit E is redacted.
+          </p>
+
+          <figure class="report-figure">
+            <div class="report-figure-frame">
+              <img src="assets/note01_chart2_fees_and_limits.png" alt="Figure 2: NYMEX Exhibit C hold-to-settlement fee drag across H100 and B200 reference prices, diminishing-balance spot-month counted ranges vs. spot caps, and 10,000-GPU 12-month strip vs. all-month accountability." width="1720" height="910" loading="lazy" />
+            </div>
+            <figcaption>
+              <strong>Figure 2.</strong> Exhibit C hold-to-settlement exchange fee drag in basis points across four reference prices (Panel A), diminishing-balance spot-month counted ranges versus Exhibit B hard caps (Panel B1), and a 10,000-GPU 12-month strip versus Exhibit B all-month accountability thresholds (Panel B2).
+            </figcaption>
+          </figure>
+        </section>
+
+        <section id="what-to-watch" class="report-section">
+          <h2>4. What to Watch Before January 8, 2027</h2>
+          <ol>
+            <li>
+              <strong>Rulebook &amp; supplement:</strong> Watch whether unreviewed companion filing <a href="https://www.cftc.gov/filings/documents/2026/orgdcmnymexcompcontr260921.pdf" target="_blank" rel="noopener noreferrer"><code>26-370S</code></a><sup><a class="fn-ref" href="#fn-1" aria-label="Footnote 1">1</a></sup> or amendments align <code>SD-H100</code>/<code>SD-B200</code> with <code>SDH100RT</code>/<code>SDB200RT</code>, handle missing Business Days, and specify baseline hardware.
+            </li>
+            <li>
+              <strong>Accountability &amp; margin:</strong> Size strips against Exhibit B&rsquo;s 22,500 / 16,500 all-month levels, confirm diminishing-balance math with CME, and check exemption timing and initial margin.
+            </li>
+            <li>
+              <strong>Fees &amp; rival filings:</strong> Weigh H100 vs. B200 fee drag against ICE&rsquo;s variable-hour spec, and watch if a rival triggers NYMEX&rsquo;s Nov 4 clock early.
+            </li>
+            <li>
+              <strong>Disruption tests:</strong> Confirm Silicon Data&rsquo;s UTC cutoff against CME settlement and stress-test long hedges for outages, 30-day staleness, and <code>&lt;5</code>-provider fallback.
+            </li>
+          </ol>
+        </section>
+
+        <section id="footnotes" class="report-section">
+          <h2>Footnotes</h2>
+          <ol class="report-footnotes">
+            <li id="fn-1">
+              <strong>Companion filing &amp; RFC:</strong> CFTC&rsquo;s <a href="https://www.cftc.gov/filings/documents/2026/orgdcmnymexcompcontr260921.pdf" target="_blank" rel="noopener noreferrer">Sep 21 extension</a> covers <code>26-370</code> and unreviewed companion filing <code>26-370S</code>; RFC <code>91 FR 54259</code> closed Oct 20, 2026. <a href="#fnref-1" class="fn-backref" aria-label="Back to reference 1">&#8617;</a>
+            </li>
+            <li id="fn-2">
+              <strong>AICPA AT-C 205 &amp; assurance limits:</strong> AICPA AT-C 205 is the U.S. CPA examination standard&mdash;an independent opinion on whether written controls are designed to meet stated criteria (here the 19 IOSCO Principles). Silicon Data&rsquo;s <a href="https://www.silicondata.com/blog/iosco-compliance-compute-benchmarks" target="_blank" rel="noopener noreferrer">Dec 1 post</a> reports a top-5 firm exam of control <em>design</em> (not operating effectiveness) as of Sep 30, 2026&mdash;before the Dec 15 framework; report not reviewed. Silicon Data notes a calculation agent <em>&ldquo;simply computes numbers from the inputs and rules handed to it&rdquo;</em>. <a href="#fnref-2" class="fn-backref" aria-label="Back to reference 2">&#8617;</a>
+            </li>
+            <li id="fn-3">
+              <strong>Transition &amp; cessation:</strong> Under Silicon Data&rsquo;s <a href="https://www.silicondata.com/documents/silicon-data-index-governance.pdf" target="_blank" rel="noopener noreferrer">Dec 15 Governance PDF (pp. 6&ndash;7)</a>, the 90-day / 30-day comment / 60-day parallel-run timeline (plus prompt differentials and deferred One-Time Adjustments) is adjustable to DCM rules; <code>&lt;5</code> providers for 30 days triggers a cessation <em>review</em>. <a href="#fnref-3" class="fn-backref" aria-label="Back to reference 3">&#8617;</a>
+            </li>
+            <li id="fn-4">
+              <strong>Providers &amp; hyperscalers:</strong> The <a href="https://www.silicondata.com/documents/silicon-data-index-methodology.pdf" target="_blank" rel="noopener noreferrer">Aug 27 Methodology</a> cites <code>40+</code> suite-wide providers; the <a href="https://www.silicondata.com/documents/silicon-data-index-governance.pdf" target="_blank" rel="noopener noreferrer">Dec 15 Governance PDF</a> sets a <code>5-provider</code> floor without per-chip counts (the <a href="https://www.silicondata.com/products/silicon-index/b200" target="_blank" rel="noopener noreferrer">B200 page</a> notes <em>&ldquo;limited initial provider rollout&rdquo;</em>). The <a href="https://www.silicondata.com/blog/practitioners-guide-to-compute-futures-part-1" target="_blank" rel="noopener noreferrer">Practitioner&rsquo;s Guide</a> warns hyperscaler users to <em>&ldquo;proceed with caution&rdquo;</em>. <a href="#fnref-4" class="fn-backref" aria-label="Back to reference 4">&#8617;</a>
+            </li>
+            <li id="fn-5">
+              <strong>Ratio-hedging math:</strong> Scaling by <code>actual_hours / 730</code> gives <code>10,000 &times; (672 / 730) = 9,205</code> contracts in February (<code>9,205 &times; 730 = 6,719,650</code> vs. <code>6,720,000</code> physical hours, a <code>0.0052%</code> residual error) and <code>10,000 &times; (744 / 730) = 10,192</code> in 31-day months, trading uniform strip legs for hour precision. <a href="#fnref-5" class="fn-backref" aria-label="Back to reference 5">&#8617;</a>
+            </li>
+            <li id="fn-6">
+              <strong>Holidays &amp; UTC cutoff:</strong> <a href="https://www.cftc.gov/filings/ptc/ptc08112615405.pdf" target="_blank" rel="noopener noreferrer">NYMEX Chapters 1045 and 1047 (Submission 26-370, pp. 4&ndash;5)</a> do not define <code>Business Day</code>; <code>114</code> non-business days assumes 10 exchange holidays incl. Good Friday (Fed-style = 113 / 31.0%). Silicon Data&rsquo;s <a href="https://www.silicondata.com/documents/silicon-data-index-governance.pdf" target="_blank" rel="noopener noreferrer">Dec 15 Governance PDF</a> cites <strong>21:00 UTC</strong> (pp. 1, 10) vs. <strong>19:00 UTC</strong> (p. 4). <a href="#fnref-6" class="fn-backref" aria-label="Back to reference 6">&#8617;</a>
+            </li>
+            <li id="fn-7">
+              <strong>Full Exhibit C, FAQ &amp; Rule 542.F:</strong> Per <a href="https://www.cftc.gov/filings/ptc/ptc08112615405.pdf" target="_blank" rel="noopener noreferrer">Submission 26-370 Exhibit C &amp; Rules 1045102.D/1047102.D</a>, member fees are <code>$3.65</code> Globex, <code>$6.00</code> Block, <code>$0.90</code> cash settlement; auxiliary fees add <code>$0.70</code> facilitation, <code>$0.05</code> give-up, <code>$0.10</code> transfer, and <code>$0.005</code> half-ticks apply only to Rule 542.F <em>inter-commodity</em> spreads. The <a href="https://www.silicondata.com/blog/practitioners-guide-to-compute-futures-part-1" target="_blank" rel="noopener noreferrer">Practitioner&rsquo;s Guide</a> cites only <code>$5.50</code> Globex. Silicon Data&rsquo;s <a href="https://www.silicondata.com/products/silicon-index/h100" target="_blank" rel="noopener noreferrer">H100</a> and <a href="https://www.silicondata.com/products/silicon-index/b200" target="_blank" rel="noopener noreferrer">B200</a> pages also carry older FAQ prices (<code>$2.53</code> / <code>$5.45</code>); we use Dec 25 readings. <a href="#fnref-7" class="fn-backref" aria-label="Back to reference 7">&#8617;</a>
+            </li>
+          </ol>
+        </section>
+
+        <section id="appendix" class="report-section">
+          <h2>Appendix: Primary Filing Corpus (15 Documents)</h2>
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Doc ID</th>
+                  <th>Filing / Source</th>
+                  <th class="num">Date</th>
+                  <th>Primary Link</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>nymex-26-370-20260811</code></td>
+                  <td>NYMEX Submission No. 26-370 (<code>ptc08112615405</code>) &mdash; GPU1 &amp; GPU2 Rulebook Ch. 1045/1047, Ex. C&ndash;E</td>
+                  <td class="num">2026-08-11</td>
+                  <td><a href="https://www.cftc.gov/filings/ptc/ptc08112615405.pdf" target="_blank" rel="noopener noreferrer">CFTC Filing PDF</a></td>
+                </tr>
+                <tr>
+                  <td><code>nymex-exhibit-b-20260811</code></td>
+                  <td>NYMEX Submission No. 26-370 Exhibit B (<code>ptc08112615406.xlsx</code>) &mdash; Ch. 5 Position Limits Table</td>
+                  <td class="num">2026-08-11</td>
+                  <td><a href="https://www.cftc.gov/filings/ptc/ptc08112615406.xlsx" target="_blank" rel="noopener noreferrer">CFTC Exhibit B XLSX</a></td>
+                </tr>
+                <tr>
+                  <td><code>cftc-nymex-extension-20260921</code></td>
+                  <td>CFTC DMO 45-Day Extension Notice (Submissions 26-370 &amp; unreviewed 26-370S)</td>
+                  <td class="num">2026-09-21</td>
+                  <td><a href="https://www.cftc.gov/filings/documents/2026/orgdcmnymexcompcontr260921.pdf" target="_blank" rel="noopener noreferrer">CFTC Extension PDF</a></td>
+                </tr>
+                <tr>
+                  <td><code>nymex-voluntary-extension-20261104</code></td>
+                  <td>NYMEX Conditional 60-Day Voluntary Extension Letter (to Jan 8, 2027)</td>
+                  <td class="num">2026-11-04</td>
+                  <td><a href="https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf" target="_blank" rel="noopener noreferrer">CFTC Voluntary Ext. PDF</a></td>
+                </tr>
+                <tr>
+                  <td><code>cftc-rfc-2026-17163</code></td>
+                  <td>CFTC Request for Comment on Listing of Compute Derivatives Contracts (91 FR 54259, RIN 3038-AF77)</td>
+                  <td class="num">2026-08-21</td>
+                  <td><a href="https://www.federalregister.gov/d/2026-17163" target="_blank" rel="noopener noreferrer">Federal Register</a></td>
+                </tr>
+                <tr>
+                  <td><code>silicondata-methodology-20260827</code></td>
+                  <td>Silicon Data GPU Rental Index Methodology Overview</td>
+                  <td class="num">2026-08-27</td>
+                  <td><a href="https://www.silicondata.com/documents/silicon-data-index-methodology.pdf" target="_blank" rel="noopener noreferrer">Silicon Data PDF</a></td>
+                </tr>
+                <tr>
+                  <td><code>silicondata-governance-20261215</code></td>
+                  <td>Silicon Data GPU Rental Index Series: Governance, Methodology &amp; Control Framework</td>
+                  <td class="num">2026-12-15</td>
+                  <td><a href="https://www.silicondata.com/documents/silicon-data-index-governance.pdf" target="_blank" rel="noopener noreferrer">Silicon Data Gov. PDF</a></td>
+                </tr>
+                <tr>
+                  <td><code>silicondata-series-a-20260811</code></td>
+                  <td>Silicon Data Press Release: Raises <code>$30.5M</code> Series A (listing CME Ventures)</td>
+                  <td class="num">2026-08-11</td>
+                  <td><a href="https://www.silicondata.com/news-room/silicon-data-raises-30-5-million-series-a" target="_blank" rel="noopener noreferrer">Silicon Data Newsroom</a></td>
+                </tr>
+                <tr>
+                  <td><code>silicondata-iosco-20261201</code></td>
+                  <td>Silicon Data: IOSCO Compliance in Compute Benchmarks &mdash; Easy Way vs. Hard Way</td>
+                  <td class="num">2026-12-01</td>
+                  <td><a href="https://www.silicondata.com/blog/iosco-compliance-compute-benchmarks" target="_blank" rel="noopener noreferrer">Silicon Data Blog</a></td>
+                </tr>
+                <tr>
+                  <td><code>silicondata-practitioners-guide-20260914</code></td>
+                  <td>Silicon Data: The Practitioner&rsquo;s Guide to the Compute Future (Part 1)</td>
+                  <td class="num">2026-09-14</td>
+                  <td><a href="https://www.silicondata.com/blog/practitioners-guide-to-compute-futures-part-1" target="_blank" rel="noopener noreferrer">Silicon Data Blog</a></td>
+                </tr>
+                <tr>
+                  <td><code>silicondata-h100-live-20261225</code></td>
+                  <td>Silicon Data H100 Rental Price Index (<code>SDH100RT</code>) &mdash; Live 30-Day Readings</td>
+                  <td class="num">2026-12-25</td>
+                  <td><a href="https://www.silicondata.com/products/silicon-index/h100" target="_blank" rel="noopener noreferrer">Silicon Data H100</a></td>
+                </tr>
+                <tr>
+                  <td><code>silicondata-b200-live-20261225</code></td>
+                  <td>Silicon Data B200 Rental Price Index (<code>SDB200RT</code>) &mdash; Live 30-Day Readings</td>
+                  <td class="num">2026-12-25</td>
+                  <td><a href="https://www.silicondata.com/products/silicon-index/b200" target="_blank" rel="noopener noreferrer">Silicon Data B200</a></td>
+                </tr>
+                <tr>
+                  <td><code>ice-ornn-ocpi-notice-20260929</code></td>
+                  <td>ICE Futures U.S. Exchange Notice &mdash; Ornn OCPI H100 (<code>HPR</code>) &amp; B200 (<code>BKL</code>) Futures</td>
+                  <td class="num">2026-09-29</td>
+                  <td><a href="https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf" target="_blank" rel="noopener noreferrer">ICE Notice PDF</a></td>
+                </tr>
+                <tr>
+                  <td><code>qcx-cover-20260820</code></td>
+                  <td>QCX LLC d/b/a Polymarket US Cover Letter &mdash; Reg. 40.2(a) Self-Certification (<code>ptc08202618956</code>)</td>
+                  <td class="num">2026-08-20</td>
+                  <td><a href="https://www.cftc.gov/filings/ptc/ptc08202618956.pdf" target="_blank" rel="noopener noreferrer">CFTC Cover PDF</a></td>
+                </tr>
+                <tr>
+                  <td><code>qcx-polymarket-civc-20260820</code></td>
+                  <td>QCX LLC d/b/a Polymarket US Terms &amp; Conditions &mdash; CIVC (<code>ptc08202618957</code>)</td>
+                  <td class="num">2026-08-20</td>
+                  <td><a href="https://www.cftc.gov/filings/ptc/ptc08202618957.pdf" target="_blank" rel="noopener noreferrer">CFTC Filing PDF</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p><strong>Verification &amp; Source Links:</strong></p>
+          <ul>
+            <li>
+              <strong>Live RegWatch Site:</strong>
+              <a href="https://dfriedman.github.io/compute-power-regwatch/">https://dfriedman.github.io/compute-power-regwatch/</a>
+            </li>
+            <li>
+              <strong>Tracked Compute Derivatives &amp; Deadlines:</strong>
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/data/matrix.json" target="_blank" rel="noopener noreferrer">data/matrix.json</a> &middot;
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/data/deadlines.json" target="_blank" rel="noopener noreferrer">data/deadlines.json</a> &middot;
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/data/dockets.json" target="_blank" rel="noopener noreferrer">data/dockets.json</a>
+            </li>
+            <li>
+              <strong>Verification Methodology:</strong>
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">docs/verification_harness_explainer.md</a> &middot;
+              <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/RESEARCH_AUDIT_CHECKLIST.md" target="_blank" rel="noopener noreferrer">docs/RESEARCH_AUDIT_CHECKLIST.md</a>
+            </li>
+          </ul>
+        </section>
+
+        <!-- SUBSTACK CTA -->
+        <aside class="report-subscribe-cta" aria-label="Subscribe to Buy the Rumor; Sell the News">
+          <div class="report-subscribe-copy">
+            <div class="report-subscribe-kicker">Newsletter &middot; Buy the Rumor; Sell the News</div>
+            <div class="report-subscribe-title">Get new primary-source AI credit &amp; power-market research by email</div>
+            <p>Subscribe to Dave Friedman&rsquo;s Substack for follow-up memos, filing breakdowns, and regulatory updates built from Compute &amp; Power RegWatch.</p>
+          </div>
+          <div class="report-subscribe-actions">
+            <button class="btn btn-outline btn-sm share-trigger-btn" type="button" data-share-trigger aria-label="Share Research Note">Share Note <span aria-hidden="true">&#8599;</span></button>
+            <a class="btn btn-primary btn-sm" href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Subscribe on Substack &#8599;</a>
+          </div>
+        </aside>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer report-footer">
+    <div class="container">
+      <p class="footer-copy">
+        Published on <a href="../index.html">Compute &amp; Power RegWatch</a>. Inspect primary CFTC, exchange, and benchmark filings directly and rely on your own judgment. Not legal, trading, or investment advice.
+        <a href="../index.html#research">All Research</a> &middot;
+        <a href="../index.html#matrix?mode=venues">Derivatives &amp; Venues</a> &middot;
+        <a href="https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md" target="_blank" rel="noopener noreferrer">Verification Methodology</a>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("report-theme-toggle");
+      if (!btn) return;
+      function sync() {
+        var dark = document.documentElement.getAttribute("data-theme") === "dark";
+        btn.textContent = dark ? "\u2600 Light" : "\u263E Dark";
+        btn.setAttribute("aria-pressed", dark ? "true" : "false");
+      }
+      sync();
+      btn.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("cprw-theme", next); } catch (e) {}
+        sync();
+      });
+    })();
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "88687ca3a4f34716a5b225280f01b1e8"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+  <script type="module" src="../js/share.js?v=20261226a"></script>
+</body>
+</html>
