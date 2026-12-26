@@ -376,6 +376,258 @@ def build_cross_reference_analysis(
     }
 
 
+def _effective_x_len(text: str) -> int:
+    """Estimate X character count (URLs count as 23 chars via t.co)."""
+    url_re = re.compile(r"https?://\S+")
+    urls = url_re.findall(text)
+    stripped = url_re.sub("", text)
+    return len(stripped) + 23 * len(urls)
+
+
+def _trim_x_post(text: str, limit: int = 275) -> str:
+    if _effective_x_len(text) <= limit:
+        return text
+    # Preserve trailing URL if present
+    url_re = re.compile(r"(\s+https?://\S+)$")
+    m = url_re.search(text)
+    suffix = m.group(1) if m else ""
+    body = text[: m.start()] if m else text
+    budget = limit - _effective_x_len(suffix) - 1
+    if budget < 40:
+        return text[:limit]
+    trimmed = body[:budget].rsplit(" ", 1)[0].rstrip(" ,;:-") + "…"
+    return f"{trimmed}{suffix}"
+
+
+def _short_sentence(text: str, max_len: int = 185) -> str:
+    clean = re.sub(r"\s+", " ", str(text or "")).strip()
+    if not clean:
+        return ""
+    # Take first sentence if reasonable
+    m = re.match(r"^(.{45,200}?[.!?])(?:\s|$)", clean)
+    if m and len(m.group(1)) <= max_len:
+        return m.group(1)
+    if len(clean) <= max_len:
+        return clean
+    return clean[: max_len - 1].rsplit(" ", 1)[0].rstrip(" ,;:-") + "…"
+
+
+def build_substack_dispatch(
+    iso_week: str,
+    since_iso: str,
+    today_iso: str,
+    primary_power: list[dict[str, Any]],
+    primary_compute: list[dict[str, Any]],
+    xref: dict[str, Any],
+    shown_deadlines: list[dict[str, Any]],
+    compute_prices: dict[str, Any] | None = None,
+    refresh_queue: dict[str, Any] | None = None,
+) -> str:
+    """Build a conversational, ready-to-paste 5-minute Monday Substack brief (internal draft)."""
+    lines: list[str] = [
+        f"# Compute & Power Weekly Brief ({iso_week})",
+        "",
+        f"*Week of {since_iso} to {today_iso} · Primary regulatory filings, credit markets & next-14-day catalysts.*",
+        "",
+        "> **[Lead-in placeholder — 2–3 sentences]:** What was the single biggest shift across power grids, GPU compute markets, or AI credit this week?",
+        "",
+        "---",
+        "",
+        "## Power Markets — What Moved",
+        "",
+    ]
+
+    if primary_power:
+        for ev in primary_power[:4]:
+            reg = ev.get("region") or "US"
+            reg_pfx = f"{reg} · " if reg != "US" else ""
+            lead = _short_sentence(ev.get("whyItMatters") or ev.get("summary") or "")
+            ev_url = f"{SITE_URL}#feed/{urllib.parse.quote(ev['id'], safe='')}" if ev.get("id") else SITE_URL
+            surl = ev.get("sourceUrl") or ""
+            src_part = f" ([primary filing]({surl}) · [RegWatch]({ev_url}))" if surl.startswith("https://") else f" ([RegWatch]({ev_url}))"
+            lines.append(f"- **{reg_pfx}{ev['agency']}: {ev['title']}** ({ev['publishedDate']}) — {lead}{src_part}")
+        lines.append("")
+    else:
+        lines.extend(["*Quiet week on primary power-grid dockets; see upcoming catalysts below.*", ""])
+
+    lines.extend(["## Compute Markets — What Moved", ""])
+    # Optional live Silicon Data GPU rental index snapshot (populated once Phase 3 lands)
+    if compute_prices and isinstance(compute_prices.get("latest"), dict):
+        lat = compute_prices["latest"]
+        h100 = lat.get("h100") or {}
+        b200 = lat.get("b200") or {}
+        parts = []
+        if h100.get("price") is not None:
+            d30 = h100.get("change30dPct")
+            d30_s = f" ({d30:+.1f}% 30d)" if isinstance(d30, (int, float)) else ""
+            parts.append(f"**H100 (SDH100RT):** ${float(h100['price']):.2f}/hr{d30_s}")
+        if b200.get("price") is not None:
+            d30 = b200.get("change30dPct")
+            d30_s = f" ({d30:+.1f}% 30d)" if isinstance(d30, (int, float)) else ""
+            parts.append(f"**B200 (SDB200RT):** ${float(b200['price']):.2f}/hr{d30_s}")
+        if parts:
+            as_of = compute_prices.get("asOfDate") or today_iso
+            lines.append(
+                f"**Live GPU Rental Benchmarks ({as_of}):** {' · '.join(parts)} "
+                f"([Compute Venues & Price Chart]({SITE_URL}#matrix?sub=venues) · [GPU Hedge Sim]({SITE_URL}#exposure?mode=calculator&sub=hedge))."
+            )
+            lines.append("")
+
+    # Asymmetric Bridge: Compute section shows direct Compute filings first, then up to 2 cross-market Power Bridge items
+    compute_bridge = [ev for ev in primary_power if ev.get("crossMarket")][:2]
+    compute_shown = primary_compute[:3] + [ev for ev in compute_bridge if ev not in primary_compute][: max(0, 3 - len(primary_compute[:3]))]
+    if compute_shown:
+        for ev in compute_shown:
+            lead = _short_sentence(ev.get("whyItMatters") or ev.get("summary") or "")
+            ev_url = f"{SITE_URL}#feed/{urllib.parse.quote(ev['id'], safe='')}" if ev.get("id") else SITE_URL
+            surl = ev.get("sourceUrl") or ""
+            bridge_lbl = " *(Power Bridge)*" if ev.get("sector") != "compute" else ""
+            src_part = f" ([primary filing]({surl}) · [RegWatch]({ev_url}))" if surl.startswith("https://") else f" ([RegWatch]({ev_url}))"
+            lines.append(f"- **{ev['agency']}: {ev['title']}**{bridge_lbl} ({ev['publishedDate']}) — {lead}{src_part}")
+        lines.append("")
+    else:
+        lines.extend(["*No new primary compute derivatives or export-control filings in the past 7 days.*", ""])
+
+    lines.extend(["## Credit & Capital Markets", ""])
+    recent_deals = xref.get("recentCreditDeals") or []
+    top_xrefs = xref.get("regulatoryCreditCrossRefs") or []
+    if recent_deals:
+        for d in recent_deals[:3]:
+            surl = d.get("sourceUrl") or ""
+            src_md = f" ([{d.get('formType') or 'SEC'}]({surl}))" if surl.startswith("https://") else ""
+            lines.append(
+                f"- **{d['ticker']} — {_fmt_usd_m(d['amountUsdM'])} {d['instrumentType']} ({d['couponOrSpread']})**: "
+                f"{_short_sentence(d.get('summary') or '')}{src_md}"
+            )
+    if top_xrefs:
+        cr = top_xrefs[0]
+        tickers_s = ", ".join(cr.get("exposedTickers") or [])
+        lines.append(
+            f"- **Top Regulatory → Credit Watch:** [{cr['agency']}] {cr['title']} ({cr['date']}) — "
+            f"intersects {cr['matchedDealCount']} tracked SEC deal(s) ({_fmt_usd_m(cr['exposedCreditUsdM'])})"
+            + (f" across `{tickers_s}`" if tickers_s else "")
+            + f" ([Credit Tape]({SITE_URL}#exposure?mode=credit) · [Insurer Schedule D]({SITE_URL}#exposure?mode=insurers))."
+        )
+    if refresh_queue and (refresh_queue.get("pendingCount") or 0) > 0:
+        lines.append(
+            f"- **Quarterly Refresh Radar:** {refresh_queue['pendingCount']} tracked BDC/DC issuer filing(s) detected in EDGAR queue for upcoming roll-forward."
+        )
+    if not recent_deals and not top_xrefs:
+        lines.append(
+            f"*No new SEC EDGAR credit tape deals in the past 7 days. Explore live tapes: "
+            f"[Credit Tape]({SITE_URL}#exposure?mode=credit) · [BDC Tape]({SITE_URL}#exposure?mode=bdc) · "
+            f"[Insurer Schedule D]({SITE_URL}#exposure?mode=insurers).*"
+        )
+    lines.append("")
+
+    lines.extend(["## Next 14 Days: Hard Catalysts", ""])
+    if shown_deadlines:
+        lines.append("| Date | Agency | Milestone | Link |")
+        lines.append("| --- | --- | --- | --- |")
+        for dl in shown_deadlines[:8]:
+            cert = "~" if dl.get("dateCertainty") in ("target", "estimated") else ""
+            dk_url = f"{SITE_URL}#dockets/{urllib.parse.quote(dl['docketId'], safe='')}" if dl.get("docketId") else f"{SITE_URL}#deadlines"
+            surl = dl.get("sourceUrl") or dk_url
+            title_clean = str(dl.get("title") or "").replace("|", "/")
+            lines.append(f"| `{cert}{dl['date']}` | {dl['agency']} | {title_clean} | [Docket]({dk_url}) · [Source]({surl}) |")
+        lines.append("")
+    else:
+        lines.extend(["*No upcoming dated catalysts in the next 14 days.*", ""])
+
+    lines.extend(
+        [
+            "---",
+            "",
+            f"*Track every primary filing, utility tariff, and credit tape live on [Compute & Power RegWatch]({SITE_URL}): "
+            f"[Power Markets]({SITE_URL}#feed) · [Compute Markets]({SITE_URL}#feed?market=compute) · "
+            f"[Credit & Insurer Schedule D]({SITE_URL}#exposure?mode=insurers) · "
+            f"[Calendar (.ics)]({SITE_URL}feeds/deadlines.ics).*",
+        ]
+    )
+    return "\n".join(lines) + "\n"
+
+
+def build_social_pack(
+    iso_week: str,
+    primary_power: list[dict[str, Any]],
+    primary_compute: list[dict[str, Any]],
+    xref: dict[str, Any],
+    shown_deadlines: list[dict[str, Any]],
+) -> str:
+    """Build ready-to-post X thread (every post <= 275 effective chars) + LinkedIn summary."""
+    posts: list[str] = []
+
+    p1 = (
+        f"Compute & Power RegWatch ({iso_week}): what moved across power tariffs, GPU compute markets & AI credit this week "
+        f"({len(primary_power)} power filings, {len(primary_compute)} compute filings, {len(shown_deadlines)} upcoming catalysts) 🧵 "
+        f"{SITE_URL}"
+    )
+    posts.append(_trim_x_post(p1))
+
+    if primary_power:
+        top_p = primary_power[0]
+        p_url = f"{SITE_URL}#feed/{urllib.parse.quote(top_p['id'], safe='')}" if top_p.get("id") else SITE_URL
+        posts.append(_trim_x_post(f"1/ Power Markets: [{top_p['agency']}] {top_p['title']} — {_short_sentence(top_p.get('whyItMatters') or '', 130)} {p_url}"))
+
+    if primary_compute:
+        top_c = primary_compute[0]
+        c_url = f"{SITE_URL}#feed/{urllib.parse.quote(top_c['id'], safe='')}" if top_c.get("id") else f"{SITE_URL}#feed?market=compute"
+        posts.append(_trim_x_post(f"2/ Compute Markets: [{top_c['agency']}] {top_c['title']} — {_short_sentence(top_c.get('whyItMatters') or '', 125)} {c_url}"))
+    else:
+        posts.append(_trim_x_post(f"2/ Compute Markets: Compare CFTC/FCA/ESMA/ASIC compute venues & run GPU futures hedge sensitivity live: {SITE_URL}#matrix?sub=venues"))
+
+    top_xrefs = xref.get("regulatoryCreditCrossRefs") or []
+    if top_xrefs:
+        cr = top_xrefs[0]
+        tks = ", ".join((cr.get("exposedTickers") or [])[:4])
+        posts.append(
+            _trim_x_post(
+                f"3/ Credit Radar: [{cr['agency']}] {cr['title']} intersects {cr['matchedDealCount']} tracked SEC deals "
+                f"({_fmt_usd_m(cr['exposedCreditUsdM'])}{', ' + tks if tks else ''}). {SITE_URL}#exposure?mode=credit"
+            )
+        )
+
+    if shown_deadlines:
+        next_dls = "; ".join(f"{d['date']} {d['agency']}" for d in shown_deadlines[:3])
+        posts.append(_trim_x_post(f"4/ Next hard catalysts on the calendar: {next_dls}. Full calendar & .ics feed: {SITE_URL}#deadlines"))
+
+    lines: list[str] = [
+        f"# Social Distribution Pack ({iso_week})",
+        "",
+        "## X Thread (Every Post Mechanically Checked ≤ 275 Effective Chars)",
+        "",
+    ]
+    for idx, post in enumerate(posts, 1):
+        lines.append(f"### Post {idx} ({_effective_x_len(post)} chars)")
+        lines.append("")
+        lines.append(post)
+        lines.append("")
+
+    # LinkedIn compact summary
+    li_bullets = []
+    if primary_power:
+        li_bullets.append(f"• Power Markets: [{primary_power[0]['agency']}] {primary_power[0]['title']}")
+    if primary_compute:
+        li_bullets.append(f"• Compute Markets: [{primary_compute[0]['agency']}] {primary_compute[0]['title']}")
+    if shown_deadlines:
+        li_bullets.append(f"• Next Catalyst: {shown_deadlines[0]['date']} — [{shown_deadlines[0]['agency']}] {shown_deadlines[0]['title']}")
+    lines.extend(
+        [
+            "---",
+            "",
+            "## LinkedIn Post Draft",
+            "",
+            f"Weekly Compute & Power RegWatch Dispatch ({iso_week}) — tracking primary utility tariffs, GPU compute derivatives, and AI infrastructure credit filings:",
+            "",
+            *li_bullets,
+            "",
+            f"Explore the live Power & Compute hubs, 127-CUSIP Insurer Schedule D tape, and primary source dockets (free & open data): {SITE_URL}",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
 def build_weekly_digest(
     data_dir: Path = DATA_DIR,
     out_dir: Path = DIGESTS_DIR,
@@ -396,6 +648,8 @@ def build_weekly_digest(
     changelog = _load_json_optional(data_dir / "changelog.json", {}).get("entries", [])
     credit_deals = _load_json_optional(data_dir / "credit_deals.json", {}).get("deals", [])
     comp_issuers = _load_json_optional(data_dir / "dc_loans_comps.json", {}).get("issuers", [])
+    compute_prices = _load_json_optional(data_dir / "compute_prices.json", None)
+    refresh_queue = _load_json_optional(data_dir / "refresh_queue.json", None)
 
     recent_active = sorted(
         [
@@ -587,6 +841,31 @@ def build_weekly_digest(
     out_path = out_dir / f"{iso_year}-W{iso_week:02d}.md"
     out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
+    # Internal reader-ready Substack Monday Brief + X/LinkedIn social pack
+    substack_path = out_dir / f"{iso_year}-W{iso_week:02d}-substack.md"
+    substack_md = build_substack_dispatch(
+        iso_week=f"{iso_year}-W{iso_week:02d}",
+        since_iso=since_iso,
+        today_iso=today_iso,
+        primary_power=primary_power,
+        primary_compute=primary_compute,
+        xref=xref,
+        shown_deadlines=shown_deadlines,
+        compute_prices=compute_prices,
+        refresh_queue=refresh_queue,
+    )
+    substack_path.write_text(substack_md, encoding="utf-8")
+
+    social_path = out_dir / f"{iso_year}-W{iso_week:02d}-social.md"
+    social_md = build_social_pack(
+        iso_week=f"{iso_year}-W{iso_week:02d}",
+        primary_power=primary_power,
+        primary_compute=primary_compute,
+        xref=xref,
+        shown_deadlines=shown_deadlines,
+    )
+    social_path.write_text(social_md, encoding="utf-8")
+
     # Write machine-readable JSON twin for Open Data, pandas & automated workflows
     target_json = json_out if json_out is not None else (data_dir / "weekly_digest.json")
     digest_payload = {
@@ -596,6 +875,8 @@ def build_weekly_digest(
         "windowEnd": today_iso,
         "horizonEnd": horizon_iso,
         "markdownPath": f"digests/{iso_year}-W{iso_week:02d}.md",
+        "substackDraftPath": f"digests/{iso_year}-W{iso_week:02d}-substack.md",
+        "socialDraftPath": f"digests/{iso_year}-W{iso_week:02d}-social.md",
         "summaryCounts": {
             "primaryEvents": len(primary_events),
             "secondaryEvents": len(secondary_events),

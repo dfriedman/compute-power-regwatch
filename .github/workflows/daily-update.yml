@@ -178,16 +178,40 @@ jobs:
           fi
           ISO_WEEK=$(date -u +%G-W%V)
           DIGEST_FILE="digests/${ISO_WEEK}.md"
+          SUBSTACK_FILE="digests/${ISO_WEEK}-substack.md"
+          SOCIAL_FILE="digests/${ISO_WEEK}-social.md"
           if [ ! -f "$DIGEST_FILE" ]; then
             exit 0
           fi
+          ISSUE_BODY="/tmp/monday-digest-issue.md"
+          {
+            if [ -f "$SUBSTACK_FILE" ]; then
+              cat "$SUBSTACK_FILE"
+              echo ""
+              echo "---"
+              echo ""
+            fi
+            if [ -f "$SOCIAL_FILE" ]; then
+              echo "<details><summary><strong>X Thread &amp; LinkedIn Distribution Pack (click to copy)</strong></summary>"
+              echo ""
+              cat "$SOCIAL_FILE"
+              echo ""
+              echo "</details>"
+              echo ""
+            fi
+            echo "<details><summary><strong>Full Technical Filing-to-Credit Cross-Reference Radar</strong></summary>"
+            echo ""
+            cat "$DIGEST_FILE"
+            echo ""
+            echo "</details>"
+          } > "$ISSUE_BODY"
           gh label create weekly-digest --color 0F766E --description "Weekly RegWatch Filing-to-Credit Cross-Reference Digest" --force
-          TITLE="Weekly Filing-to-Credit Digest (${ISO_WEEK})"
+          TITLE="Weekly Monday Brief & Credit Digest (${ISO_WEEK})"
           EXISTING=$(gh issue list --label weekly-digest --search "\"${TITLE}\" in:title" --state all --json number --jq '.[0].number // empty')
           if [ -n "$EXISTING" ]; then
-            gh issue edit "$EXISTING" --body-file "$DIGEST_FILE"
+            gh issue edit "$EXISTING" --body-file "$ISSUE_BODY"
           else
-            gh issue create --title "$TITLE" --label weekly-digest --body-file "$DIGEST_FILE"
+            gh issue create --title "$TITLE" --label weekly-digest --body-file "$ISSUE_BODY"
           fi
 
       - name: Alert on collector degradation or LLM failure

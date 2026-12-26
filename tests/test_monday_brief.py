@@ -1,0 +1,70 @@
+import json
+import re
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+
+from scripts.build_digest import (
+    _effective_x_len,
+    _trim_x_post,
+    build_weekly_digest,
+)
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT_DIR / "data"
+
+
+class MondayBriefGeneratorTests(unittest.TestCase):
+    def test_trim_x_post_enforces_280_char_limit_preserving_url(self) -> None:
+        long_post = (
+            "1/ Power Markets: " + ("very long regulatory description about interconnection queues " * 8)
+            + "https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-23-test"
+        )
+        trimmed = _trim_x_post(long_post, limit=275)
+        self.assertLessEqual(_effective_x_len(trimmed), 275)
+        self.assertTrue(trimmed.endswith("https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-23-test"))
+
+    def test_build_weekly_digest_emits_substack_and_social_drafts(self) -> None:
+        ref = datetime(2026, 12, 26, 12, 0, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as td:
+            out_dir = Path(td) / "digests"
+            json_out = Path(td) / "weekly_digest.json"
+            main_md = build_weekly_digest(
+                data_dir=DATA_DIR,
+                out_dir=out_dir,
+                reference_date=ref,
+                lookback_days=14,
+                horizon_days=21,
+                json_out=json_out,
+            )
+            substack_md = out_dir / "2026-W52-substack.md"
+            social_md = out_dir / "2026-W52-social.md"
+
+            self.assertTrue(main_md.exists())
+            self.assertTrue(substack_md.exists())
+            self.assertTrue(social_md.exists())
+
+            stxt = substack_md.read_text(encoding="utf-8")
+            self.assertIn("## Power Markets — What Moved", stxt)
+            self.assertIn("## Compute Markets — What Moved", stxt)
+            self.assertIn("## Credit & Capital Markets", stxt)
+            self.assertIn("## Next 14 Days: Hard Catalysts", stxt)
+
+            soctxt = social_md.read_text(encoding="utf-8")
+            self.assertIn("## X Thread", soctxt)
+            self.assertIn("## LinkedIn Post Draft", soctxt)
+            # Every X post body must stay <= 280 effective chars
+            for m in re.finditer(r"### Post \d+ \((\d+) chars\)\n\n([^\n]+)", soctxt):
+                reported = int(m.group(1))
+                actual = _effective_x_len(m.group(2))
+                self.assertEqual(reported, actual)
+                self.assertLessEqual(actual, 280)
+
+            payload = json.loads(json_out.read_text(encoding="utf-8"))
+            self.assertEqual(payload["substackDraftPath"], "digests/2026-W52-substack.md")
+            self.assertEqual(payload["socialDraftPath"], "digests/2026-W52-social.md")
+
+
+if __name__ == "__main__":
+    unittest.main()
