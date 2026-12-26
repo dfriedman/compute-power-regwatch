@@ -1070,6 +1070,21 @@ async function runDesktopAudit(browser) {
     const repXHref = await repPage.locator('#cprw-share-popover a[data-share-action="x"]').getAttribute("href");
     assert.ok(repXHref && repXHref.includes(encodeURIComponent(rep.reportPath)), `${rep.reportPath} X share link should target canonical report path, got: ${repXHref}`);
     await repPage.keyboard.press("Escape");
+
+    // Verify full-screen chart magnification lightbox on reports with PNG figures
+    const visibleZoomBtn = repPage.locator(".report-figure-frame .figure-zoom-btn:visible").first();
+    if ((await visibleZoomBtn.count()) > 0) {
+      await visibleZoomBtn.click();
+      await repPage.waitForSelector("#cprw-lightbox:not(.hidden)");
+      const lbSrc = await repPage.locator("#cprw-lightbox .cprw-lb-img").getAttribute("src");
+      assert.ok(lbSrc && lbSrc.includes("assets/"), `${rep.reportPath} lightbox should load chart PNG, got: ${lbSrc}`);
+      await runAxeCheck(repPage, `Desktop Published Report Lightbox (${rep.reportPath})`);
+      await repPage.click('#cprw-lightbox [data-lb-zoom]');
+      assert.equal(await repPage.locator('#cprw-lightbox [data-lb-zoom]').getAttribute("aria-pressed"), "true", `${rep.reportPath} lightbox 100% zoom toggle should activate`);
+      await repPage.keyboard.press("Escape");
+      assert.ok(await repPage.locator("#cprw-lightbox").isHidden(), `${rep.reportPath} lightbox should close on Escape`);
+    }
+
     await repPage.click("#report-theme-toggle");
     await repPage.waitForTimeout(200);
     await runAxeCheck(repPage, `Desktop Published Report Dark (${rep.reportPath})`);

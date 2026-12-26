@@ -6,6 +6,8 @@
  * Strictly XSS-safe DOM construction (createElement / textContent / safe SVG).
  */
 
+import { initFigureLightbox } from "./lightbox.js?v=20261226b";
+
 export const CANONICAL_SITE_URL = "https://dfriedman.github.io/compute-power-regwatch/";
 export const DEFAULT_X_VIA = "friedmandave";
 
@@ -431,9 +433,13 @@ export function initDeclarativeShareButtons(root = typeof document !== "undefine
 }
 
 if (typeof document !== "undefined") {
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => initDeclarativeShareButtons());
-  } else {
+  const bootSharedReportUi = () => {
     initDeclarativeShareButtons();
+    initFigureLightbox();
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootSharedReportUi);
+  } else {
+    bootSharedReportUi();
   }
 }
