@@ -242,16 +242,18 @@ export function renderLineChart(seriesList, opts = {}) {
   const xPos = (idx) => pad.left + (idx / Math.max(1, xLabels.length - 1)) * plotW;
   const yPos = (val) => pad.top + ((yMax - val) / ySpan) * plotH;
 
+  const fmtY = typeof opts.formatY === "function" ? opts.formatY : (val) => `${val.toFixed(1)}x`;
   for (let i = 0; i <= 4; i += 1) {
     const val = yMin + (ySpan * i) / 4;
     const y = yPos(val);
     svg.appendChild(svgEl("line", { x1: pad.left, y1: y, x2: w - pad.right, y2: y, class: "chart-grid-line" }));
     svg.appendChild(
-      svgEl("text", { x: pad.left - 8, y: y + 4, "text-anchor": "end", class: "chart-axis-text" }, `${val.toFixed(1)}x`)
+      svgEl("text", { x: pad.left - 8, y: y + 4, "text-anchor": "end", class: "chart-axis-text" }, fmtY(val))
     );
   }
 
   xLabels.forEach((lbl, idx) => {
+    if (!lbl) return;
     svg.appendChild(
       svgEl("text", { x: xPos(idx), y: h - pad.bottom + 16, "text-anchor": "middle", class: "chart-axis-text" }, lbl)
     );
@@ -270,6 +272,7 @@ export function renderLineChart(seriesList, opts = {}) {
     );
   }
 
+  const hideDotsAt = Number(opts.hideDotsThreshold) || 0;
   seriesList.forEach((ser) => {
     const pts = ser.values.map((v, idx) => `${xPos(idx).toFixed(1)},${yPos(Number(v) || 0).toFixed(1)}`).join(" ");
     svg.appendChild(
@@ -279,7 +282,9 @@ export function renderLineChart(seriesList, opts = {}) {
         class: ser.lineClass || "chart-line-accent",
       })
     );
+    const sparseDots = hideDotsAt > 0 && ser.values.length > hideDotsAt;
     ser.values.forEach((v, idx) => {
+      if (sparseDots && idx !== 0 && idx !== ser.values.length - 1) return;
       svg.appendChild(
         svgEl("circle", {
           cx: xPos(idx),

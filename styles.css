@@ -7283,3 +7283,70 @@ html.cprw-lb-open body {
   color: #c7d2fe;
   border-color: rgba(165, 180, 252, 0.35);
 }
+
+/* ============================================================
+   Phase 3: Live Compute Price Anchor Strip
+   ============================================================ */
+.compute-price-card {
+  margin-bottom: 1rem;
+}
+
+.compute-price-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.compute-ticker-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 0.7rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 0.82rem;
+}
+
+.compute-ticker-quotes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  font-family: var(--font-mono);
+}
+
+.compute-ticker-delta {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.compute-ticker-meta {
+  color: var(--text-soft);
+  font-size: 0.76rem;
+}
+
+.compute-ticker-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.hedge-live-spot-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+  padding: 0.45rem 0.7rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.79rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}

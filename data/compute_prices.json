@@ -1,0 +1,304 @@
+{
+  "schemaVersion": "1.0",
+  "provider": "Silicon Data",
+  "asOfDate": "2026-12-25",
+  "updatedAt": "2026-12-26T17:37:16Z",
+  "stale": false,
+  "sources": {
+    "h100": {
+      "ticker": "SDH100RT",
+      "label": "Nvidia H100 Rental Index",
+      "url": "https://www.silicondata.com/products/silicon-index/h100"
+    },
+    "b200": {
+      "ticker": "SDB200RT",
+      "label": "Nvidia B200 Rental Index",
+      "url": "https://www.silicondata.com/products/silicon-index/b200"
+    }
+  },
+  "latest": {
+    "h100": {
+      "date": "2026-12-25",
+      "price": 3.12,
+      "change7dPct": -2.19,
+      "change30dPct": 1.63,
+      "min30d": 3.04,
+      "max30d": 3.21,
+      "realizedVol30dPct": 15.7,
+      "pointCount": 30
+    },
+    "b200": {
+      "date": "2026-12-25",
+      "price": 7.34,
+      "change7dPct": -2.65,
+      "change30dPct": 4.56,
+      "min30d": 7.02,
+      "max30d": 7.68,
+      "realizedVol30dPct": 21.9,
+      "pointCount": 30
+    },
+    "b200ToH100Ratio": 2.35
+  },
+  "exchangeStatus": [
+    {
+      "venue": "NYMEX / CME Group",
+      "contracts": "GPU1 (H100) · GPU2 (B200) · 730 GPU-hr",
+      "status": "40.3 review extended to Jan 8, 2027; Oct 5 launch postponed",
+      "docketId": "cftc-nymex-silicon-data-gpu-futures",
+      "sourceUrl": "https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf"
+    },
+    {
+      "venue": "ICE Futures U.S.",
+      "contracts": "Ornn OCPI H100 (HPR) & B200 (BKL) Compute Futures",
+      "status": "Not yet listed; awaiting CFTC RFC process",
+      "docketId": "cftc-compute-index-venues-oversight",
+      "sourceUrl": "https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf"
+    }
+  ],
+  "series": {
+    "h100": [
+      {
+        "date": "2026-11-26",
+        "price": 3.07
+      },
+      {
+        "date": "2026-11-27",
+        "price": 3.07
+      },
+      {
+        "date": "2026-11-28",
+        "price": 3.07
+      },
+      {
+        "date": "2026-11-29",
+        "price": 3.08
+      },
+      {
+        "date": "2026-11-30",
+        "price": 3.04
+      },
+      {
+        "date": "2026-12-01",
+        "price": 3.1
+      },
+      {
+        "date": "2026-12-02",
+        "price": 3.12
+      },
+      {
+        "date": "2026-12-03",
+        "price": 3.21
+      },
+      {
+        "date": "2026-12-04",
+        "price": 3.19
+      },
+      {
+        "date": "2026-12-05",
+        "price": 3.18
+      },
+      {
+        "date": "2026-12-06",
+        "price": 3.19
+      },
+      {
+        "date": "2026-12-07",
+        "price": 3.18
+      },
+      {
+        "date": "2026-12-08",
+        "price": 3.19
+      },
+      {
+        "date": "2026-12-09",
+        "price": 3.19
+      },
+      {
+        "date": "2026-12-10",
+        "price": 3.19
+      },
+      {
+        "date": "2026-12-11",
+        "price": 3.18
+      },
+      {
+        "date": "2026-12-12",
+        "price": 3.17
+      },
+      {
+        "date": "2026-12-13",
+        "price": 3.19
+      },
+      {
+        "date": "2026-12-14",
+        "price": 3.2
+      },
+      {
+        "date": "2026-12-15",
+        "price": 3.2
+      },
+      {
+        "date": "2026-12-16",
+        "price": 3.19
+      },
+      {
+        "date": "2026-12-17",
+        "price": 3.19
+      },
+      {
+        "date": "2026-12-18",
+        "price": 3.19
+      },
+      {
+        "date": "2026-12-19",
+        "price": 3.18
+      },
+      {
+        "date": "2026-12-20",
+        "price": 3.19
+      },
+      {
+        "date": "2026-12-21",
+        "price": 3.19
+      },
+      {
+        "date": "2026-12-22",
+        "price": 3.2
+      },
+      {
+        "date": "2026-12-23",
+        "price": 3.19
+      },
+      {
+        "date": "2026-12-24",
+        "price": 3.17
+      },
+      {
+        "date": "2026-12-25",
+        "price": 3.12
+      }
+    ],
+    "b200": [
+      {
+        "date": "2026-11-26",
+        "price": 7.02
+      },
+      {
+        "date": "2026-11-27",
+        "price": 7.02
+      },
+      {
+        "date": "2026-11-28",
+        "price": 7.21
+      },
+      {
+        "date": "2026-11-29",
+        "price": 7.21
+      },
+      {
+        "date": "2026-11-30",
+        "price": 7.21
+      },
+      {
+        "date": "2026-12-01",
+        "price": 7.48
+      },
+      {
+        "date": "2026-12-02",
+        "price": 7.49
+      },
+      {
+        "date": "2026-12-03",
+        "price": 7.68
+      },
+      {
+        "date": "2026-12-04",
+        "price": 7.64
+      },
+      {
+        "date": "2026-12-05",
+        "price": 7.64
+      },
+      {
+        "date": "2026-12-06",
+        "price": 7.65
+      },
+      {
+        "date": "2026-12-07",
+        "price": 7.65
+      },
+      {
+        "date": "2026-12-08",
+        "price": 7.68
+      },
+      {
+        "date": "2026-12-09",
+        "price": 7.68
+      },
+      {
+        "date": "2026-12-10",
+        "price": 7.68
+      },
+      {
+        "date": "2026-12-11",
+        "price": 7.68
+      },
+      {
+        "date": "2026-12-12",
+        "price": 7.68
+      },
+      {
+        "date": "2026-12-13",
+        "price": 7.5
+      },
+      {
+        "date": "2026-12-14",
+        "price": 7.55
+      },
+      {
+        "date": "2026-12-15",
+        "price": 7.55
+      },
+      {
+        "date": "2026-12-16",
+        "price": 7.55
+      },
+      {
+        "date": "2026-12-17",
+        "price": 7.55
+      },
+      {
+        "date": "2026-12-18",
+        "price": 7.54
+      },
+      {
+        "date": "2026-12-19",
+        "price": 7.54
+      },
+      {
+        "date": "2026-12-20",
+        "price": 7.54
+      },
+      {
+        "date": "2026-12-21",
+        "price": 7.57
+      },
+      {
+        "date": "2026-12-22",
+        "price": 7.52
+      },
+      {
+        "date": "2026-12-23",
+        "price": 7.52
+      },
+      {
+        "date": "2026-12-24",
+        "price": 7.47
+      },
+      {
+        "date": "2026-12-25",
+        "price": 7.34
+      }
+    ]
+  }
+}

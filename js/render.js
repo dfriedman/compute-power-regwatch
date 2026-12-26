@@ -12,20 +12,21 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261226i";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261226i";
-import { triggerCsvDownload } from "./csv.js?v=20261226i";
-import { downloadDeadlineIcs } from "./ics.js?v=20261226i";
-import { appendWithGlossary } from "./glossary.js?v=20261226i";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261226i";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261226i";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261226i";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261226i";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261226i";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261226i";
-import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261226i";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261226i";
-import { createShareButton } from "./share.js?v=20261226i";
+} from "./filters.js?v=20261226j";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261226j";
+import { triggerCsvDownload } from "./csv.js?v=20261226j";
+import { downloadDeadlineIcs } from "./ics.js?v=20261226j";
+import { appendWithGlossary } from "./glossary.js?v=20261226j";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261226j";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261226j";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261226j";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261226j";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261226j";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261226j";
+import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261226j";
+import { renderComputePriceStrip } from "./compute_prices_ui.js?v=20261226j";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261226j";
+import { createShareButton } from "./share.js?v=20261226j";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -1370,6 +1371,7 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
     frag.appendChild(
       renderStressTesterView(docketsById, {
         initialInputs: opts.calcParams || {},
+        computePrices: opts.computePrices || null,
         onParamsChange: opts.onCalcParamsChange,
         onSubChange: opts.onCalcSubChange,
       })
@@ -1913,6 +1915,11 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
       "Compact comparison of regulated compute derivative venues and international venue-oversight frameworks (US CFTC, UK FCA, EU ESMA, Australia ASIC), distinguishing $1.00 binary event contracts, linear monthly futures, and regulatory frameworks. Click Details on any row for settlement specs, regulatory pathway, and primary filings."
     )
   );
+
+  if (opts.computePrices) {
+    const priceStrip = renderComputePriceStrip(opts.computePrices);
+    if (priceStrip) cSec.appendChild(priceStrip);
+  }
 
   let activeVenueKind = "all";
   const allVenueRows = (matrixData.computeDerivativesMatrix || []).filter(
@@ -2590,6 +2597,7 @@ export function renderOpenDataView(data = {}) {
     ["data/insurer_schedule_d.json", "insurer_schedule_d.json"],
     ["data/dc_loans_comps.json", "dc_loans_comps.json"],
     ["data/weekly_digest.json", "weekly_digest.json"],
+    ["data/compute_prices.json", "compute_prices.json"],
     ["data/market_signals.json", "market_signals.json"],
     ["feeds/scenarios.json", "scenarios.json (public)"],
     ["https://github.com/dfriedman/compute-power-regwatch/tree/main/notebooks", "Jupyter Notebooks ↗"],
@@ -2710,6 +2718,7 @@ export function renderOpenDataView(data = {}) {
     ["data/insurer_schedule_d.json", "Life-Insurer NAIC Schedule D AI & Data-Center Tape: 127 primary YE 2025 CUSIPs ($4.24B BACV) across Corebridge (AGL), MetLife (MLIC) & Prudential (PICA) plus Q3 2026 NAIC migration watch."],
     ["data/dc_loans_comps.json", compsDesc],
     ["data/weekly_digest.json", "Automated weekly Filing-to-Credit cross-reference radar, candidate research leads & comp-table refresh triggers."],
+    ["data/compute_prices.json", "Daily Silicon Data H100 (SDH100RT) & B200 (SDB200RT) GPU rental benchmark series with 7d/30d changes & realized volatility."],
     ["data/market_signals.json", signalsDesc],
     ["feeds/scenarios.json", "Public scenario analysis entries paired with reproducible Python notebooks in notebooks/."],
   ]) {
