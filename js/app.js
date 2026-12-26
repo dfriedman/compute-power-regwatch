@@ -5,8 +5,8 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261226f";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261226f";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261226g";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261226g";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -17,11 +17,11 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261226f";
-import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261226f";
-import { renderBriefingBand } from "./briefing.js?v=20261226f";
-import { initOnboarding } from "./tour.js?v=20261226f";
-import { initGlossary } from "./glossary.js?v=20261226f";
+} from "./render.js?v=20261226g";
+import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261226g";
+import { renderBriefingBand } from "./briefing.js?v=20261226g";
+import { initOnboarding } from "./tour.js?v=20261226g";
+import { initGlossary } from "./glossary.js?v=20261226g";
 
 const REGION_NAMES = {
   US: "United States",
@@ -517,15 +517,17 @@ function syncFilterInputsFromState() {
   const agencySelect = document.getElementById("agency-select");
   const impactSelect = document.getElementById("impact-select");
   const recencySelect = document.getElementById("recency-select");
-  const hubLabel = state.marketContext === "compute" ? "Compute" : "Power";
-  if (optHub) optHub.textContent = `${hubLabel} + Bridge`;
+  const isCompute = state.marketContext === "compute";
+  if (optHub) optHub.textContent = isCompute ? "Compute + Bridge" : "Power Markets";
   if (searchInput) searchInput.value = state.filters.query;
   if (sectorSelect) sectorSelect.value = state.filters.sector || "hub";
   if (directBtn) {
-    directBtn.textContent = `Direct ${hubLabel} only`;
-    directBtn.classList.toggle("active", Boolean(state.filters.directOnly));
-    directBtn.setAttribute("aria-pressed", state.filters.directOnly ? "true" : "false");
-    directBtn.disabled = state.filters.sector !== "hub";
+    directBtn.textContent = "Direct Compute only";
+    const showDirect = isCompute && state.filters.sector === "hub";
+    directBtn.classList.toggle("hidden", !showDirect);
+    directBtn.classList.toggle("active", Boolean(state.filters.directOnly && showDirect));
+    directBtn.setAttribute("aria-pressed", state.filters.directOnly && showDirect ? "true" : "false");
+    directBtn.disabled = !showDirect;
   }
   if (agencySelect) agencySelect.value = state.filters.agency;
   if (impactSelect) impactSelect.value = state.filters.impact;
@@ -1416,8 +1418,8 @@ function syncNavAndDisabledControls() {
       wireHeading.textContent = state.filters.directOnly ? "Compute Markets (Direct) — The Wire" : "Compute Markets — The Wire";
       wireSub.textContent = "GPU futures, compute derivatives rules, export controls & cross-market grid impacts";
     } else {
-      wireHeading.textContent = state.filters.directOnly ? "Power Markets (Direct) — The Wire" : "Power Markets — The Wire";
-      wireSub.textContent = "Utility tariffs, interconnection queues, ISO/RTO orders & cross-market grid developments";
+      wireHeading.textContent = "Power Markets — The Wire";
+      wireSub.textContent = "Utility tariffs, interconnection queues, ISO/RTO orders & power grid proceedings";
     }
   }
 
@@ -1536,7 +1538,11 @@ function render() {
     }
     const scopeParts = [];
     if (activeBriefMarket !== "all") {
-      scopeParts.push(activeBriefMarket === "compute" ? (state.filters.directOnly ? "Compute Direct" : "Compute + Bridge") : (state.filters.directOnly ? "Power Direct" : "Power + Bridge"));
+      scopeParts.push(
+        activeBriefMarket === "compute"
+          ? state.filters.directOnly ? "Compute Direct" : "Compute + Bridge"
+          : "Power"
+      );
     }
     if (activeRegions.length) scopeParts.push(activeRegions.join(" + "));
     const scopeSuffix = scopeParts.length ? ` (${scopeParts.join(" · ")})` : "";

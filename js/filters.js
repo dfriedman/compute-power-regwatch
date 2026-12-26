@@ -93,7 +93,10 @@ export function matchesMarket(record, market, { includeBridge = true, bridgeOnly
 
   const direct = String(record.sector || "").toLowerCase() === m;
   if (direct) return true;
-  return Boolean(includeBridge && isCrossMarket);
+  // Asymmetric Bridge rule: Compute Markets includes cross-market Power Bridge items (ERCOT, Dominion, PJM)
+  // because grid tariffs & queues directly affect GPU clusters; Power Markets stays clean of pure Compute
+  // filings (e.g., BIS semiconductor export controls, NYMEX GPU futures).
+  return Boolean(m === "compute" && includeBridge && isCrossMarket);
 }
 
 /**

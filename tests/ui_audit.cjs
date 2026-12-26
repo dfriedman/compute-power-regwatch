@@ -230,30 +230,30 @@ async function runDesktopAudit(browser) {
   assert.ok(await page.isVisible("#sub-nav"), "Expected persistent 1-click sub-nav strip below primary pillars");
   assert.ok(await page.isVisible("#sector-select"), "Expected inline Market dropdown (#sector-select)");
 
-  // Tighter Intelligence Briefing band (Top 3 Signals + Catalyst Timeline; Pulse moved to About)
-  assert.ok(await page.isVisible("#briefing-band"), "Intelligence Briefing band should be visible on Feed");
+  // Streamlined single-row Next Catalysts Briefing Band (Option A — zero repetition with The Wire)
+  assert.ok(await page.isVisible("#briefing-band"), "Next Catalysts band should be visible on Feed");
   const briefingBox = await page.locator("#briefing-band").boundingBox();
   assert.ok(
     briefingBox && briefingBox.y < 360,
-    `Desktop Briefing band should appear near top of viewport with collapsed guide (got y=${Math.round(briefingBox?.y || 9999)})`
+    `Desktop Next Catalysts band should appear near top of viewport with collapsed guide (got y=${Math.round(briefingBox?.y || 9999)})`
   );
   const signalCount = await page.locator("#briefing-band .signal-card").count();
   const milestoneCount = await page.locator("#briefing-band .catalyst-milestone").count();
-  const digestCount = await page.locator("#weekly-digest-panel .weekly-digest-item").count();
+  const digestCount = await page.locator("#weekly-digest-panel").count();
   const homePulseCount = await page.locator("#briefing-band .pulse-card").count();
-  assert.equal(signalCount, 3, `Expected 3 Top Signals cards, found ${signalCount}`);
-  assert.ok(milestoneCount >= 3, `Expected >= 3 Catalyst Timeline milestones, found ${milestoneCount}`);
-  assert.equal(digestCount, 4, `Expected 4 'This Week in 60 Seconds' digest items on desktop, found ${digestCount}`);
+  assert.equal(signalCount, 0, `Option A removes repetitive Top Signals cards, found ${signalCount}`);
+  assert.ok(milestoneCount >= 3, `Expected >= 3 Next Catalysts timeline milestones, found ${milestoneCount}`);
+  assert.equal(digestCount, 0, `Option A removes repetitive 'This Week in 60 Seconds' digest, found ${digestCount}`);
   assert.equal(homePulseCount, 0, "Activity Pulse should be moved off the homepage to About");
 
-  // Collapsible Briefing Band toggle check
-  assert.ok(await page.isVisible("#briefing-collapse-btn"), "Expected collapsible Briefing toggle button");
+  // Collapsible Next Catalysts toggle check
+  assert.ok(await page.isVisible("#briefing-collapse-btn"), "Expected collapsible Next Catalysts toggle button");
   await page.click("#briefing-collapse-btn");
-  assert.ok(await page.locator("#briefing-body-wrap").isHidden(), "Clicking Hide brief should collapse briefing body");
+  assert.ok(await page.locator("#briefing-body-wrap").isHidden(), "Clicking Hide should collapse Next Catalysts body");
   await page.click("#briefing-collapse-btn");
-  assert.ok(await page.isVisible("#briefing-body-wrap"), "Clicking Show brief should re-expand briefing body");
+  assert.ok(await page.isVisible("#briefing-body-wrap"), "Clicking Show should re-expand Next Catalysts body");
 
-  // Milestone click opens exact proceeding directly (deduplicated Catalyst Timeline)
+  // Milestone click opens exact proceeding directly
   const firstDocketMilestone = page.locator("#briefing-band .catalyst-milestone[data-docket-id]").first();
   const targetDocketId = await firstDocketMilestone.getAttribute("data-docket-id");
   assert.ok(targetDocketId, "Expected Catalyst Timeline milestone with linked docketId");
@@ -263,8 +263,8 @@ async function runDesktopAudit(browser) {
   await page.waitForSelector("#view-container .card");
 
   pass(
-    "Desktop Briefing band, collapsible drawer & direct milestone nav",
-    `Nav height=${Math.round(navBox.height)}px; Briefing at y=${Math.round(briefingBox.y)}px (${signalCount} signals, ${milestoneCount} milestones); milestone opened ${targetDocketId} directly`
+    "Desktop Next Catalysts band, collapsible drawer & direct milestone nav",
+    `Nav height=${Math.round(navBox.height)}px; Next Catalysts at y=${Math.round(briefingBox.y)}px (${milestoneCount} milestones, 0 duplicate signal/digest blocks); milestone opened ${targetDocketId} directly`
   );
 
   // Verify Compact default + quiet inline provenance metadata (no 'Depth unrecorded' noise) + per-card expand + Detailed toggle
@@ -303,13 +303,17 @@ async function runDesktopAudit(browser) {
   await page.click("#reset-filters-btn");
   assert.equal(await page.inputValue("#sector-select"), "hub", "Expected Reset to restore #sector-select to 'hub'");
 
-  // Pattern B + Option 2A: Switch between Power Markets & Compute Markets, test 1-click Direct Compute toggle & scoped agencies
+  // Pattern B + Asymmetric Bridge + Option 2A:
+  // Power Markets hides Direct-only chip and excludes Compute agencies (BIS/CFTC); Compute Markets shows Direct Compute chip
   const powerWireTotal = Number(await page.locator("#stat-events").textContent());
   assert.match((await page.locator("#wire-heading").textContent()) || "", /Power Markets/);
+  assert.ok(await page.locator("#direct-only-btn").isHidden(), "Direct-only chip should be hidden on Power Markets (asymmetric Bridge)");
+  assert.equal(await page.locator('#agency-select option[value="BIS"]').count(), 0, "BIS (Compute) must not leak into Power Markets agency dropdown");
   await page.click('.nav-tab[data-pillar="compute"]');
   await page.waitForSelector("#view-container .card");
   assert.match((await page.locator("#wire-heading").textContent()) || "", /Compute Markets/);
   assert.match((await page.locator("#briefing-band .briefing-kicker").first().textContent()) || "", /Compute Markets/);
+  assert.ok(await page.isVisible("#direct-only-btn"), "Direct Compute only chip should be visible on Compute Markets");
   const computeWithBridgeCount = Number(await page.locator("#stat-events").textContent());
   assert.ok(computeWithBridgeCount >= 35 && computeWithBridgeCount < powerWireTotal, `Expected Compute+Bridge count (${computeWithBridgeCount}) between 35 and Power (${powerWireTotal})`);
   // Direct Compute only toggle narrows to pure Compute records
@@ -947,8 +951,8 @@ async function runDesktopAudit(browser) {
       await page.click('#activity-pulse-panel .pulse-card[data-pulse-id="au"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#feed?region=au");
       assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "AU");
-      const auSignalAgencies = await page.locator("#briefing-band .signal-agency").allTextContents();
-      assert.ok(auSignalAgencies.length > 0 && auSignalAgencies.every((s) => s.startsWith("AU ·")), `Expected AU-only Top Signals, got ${JSON.stringify(auSignalAgencies)}`);
+      const auCatalystAgencies = await page.locator("#briefing-band .catalyst-agency").allTextContents();
+      assert.ok(auCatalystAgencies.length > 0 && auCatalystAgencies.every((s) => s.startsWith("AU ·")), `Expected AU-only Next Catalysts, got ${JSON.stringify(auCatalystAgencies)}`);
       assert.ok(Number(await page.locator("#stat-events").textContent()) >= 6, "Tab count should scope to >= 6 AU Power+Bridge events");
       assert.ok(Number(await page.locator("#stat-dockets").textContent()) >= 4, "Tab count should scope to >= 4 AU Power+Bridge proceedings");
       assert.ok(Number(await page.locator("#stat-deadlines").textContent()) >= 2, "Tab count should scope to >= 2 upcoming AU Power+Bridge deadlines");

@@ -7,7 +7,7 @@
  * Strictly XSS-safe (createElement / textContent only).
  */
 
-import { isPrimaryDocumentUrl, matchesAgencyOrMarket } from "./filters.js?v=20261226f";
+import { isPrimaryDocumentUrl, matchesAgencyOrMarket } from "./filters.js?v=20261226g";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -319,16 +319,14 @@ export const PULSE_BUCKETS = [
 ];
 
 /**
- * Homepage Briefing Band: Top 3 Signals + Upcoming Catalysts Timeline (Activity Pulse lives on About).
+ * Homepage Briefing Band (Option A): Single-row Next Catalysts Timeline scoped to the active market
+ * (Activity Pulse lives on About & Changelog). Zero repetition with The Wire below.
  */
 export function renderBriefingBand(container, {
-  events,
   deadlines,
-  schema,
   selectedRegions = [],
   selectedMarket = "all",
   directOnly = false,
-  onSelectEvent,
   onSelectDocket,
   onViewDeadlines,
 }) {
@@ -339,7 +337,7 @@ export function renderBriefingBand(container, {
     selectedMarket === "compute"
       ? directOnly ? "Compute (Direct)" : "Compute Markets"
       : selectedMarket === "power"
-        ? directOnly ? "Power (Direct)" : "Power Markets"
+        ? "Power Markets"
         : "";
   const regionTag = Array.isArray(selectedRegions) && selectedRegions.length ? selectedRegions.join(" + ") : "";
   const scopeLabel = [marketTag, regionTag].filter(Boolean).join(" · ");
@@ -351,30 +349,31 @@ export function renderBriefingBand(container, {
     isCollapsed = false;
   }
 
-  // 1. TOP 3 SIGNALS HERO BAND (collapsible briefing drawer)
-  const topSignals = selectTopSignals(events, deadlines, schema, todayIso);
   const upcomingAll = (deadlines || [])
     .filter((d) => d.reviewStatus !== "rejected" && (d.status === "upcoming" || d.status === "extended") && d.date >= todayIso)
     .sort((a, b) => a.date.localeCompare(b.date));
 
-  if (!topSignals.length && !upcomingAll.length) return;
+  if (!upcomingAll.length) return;
 
   const kickerRow = el("div", "briefing-kicker-row");
   kickerRow.appendChild(
-    el("h2", "briefing-kicker", scopeLabel ? `Top Signals This Week · ${scopeLabel}` : "Top Signals This Week")
+    el("h2", "briefing-kicker", scopeLabel ? `Next Catalysts · ${scopeLabel}` : "Next Catalysts")
   );
 
   const kickerRight = el("div", "briefing-kicker-actions");
-  if (upcomingAll.length) {
-    const allDlLink = el("a", "briefing-panel-link", `All ${upcomingAll.length} upcoming →`);
-    allDlLink.href = "#deadlines";
-    allDlLink.addEventListener("click", (e) => {
-      e.preventDefault();
-      onViewDeadlines();
-    });
-    kickerRight.appendChild(allDlLink);
-  }
-  const collapseBtn = el("button", "briefing-collapse-btn", isCollapsed ? "Show brief ▾" : "Hide brief ▴");
+  const allDlLink = el("a", "briefing-panel-link", `All ${upcomingAll.length} upcoming →`);
+  allDlLink.href = "#deadlines";
+  allDlLink.addEventListener("click", (e) => {
+    e.preventDefault();
+    onViewDeadlines();
+  });
+  kickerRight.appendChild(allDlLink);
+
+  const icsLink = el("a", "briefing-panel-link", "Calendar (.ics)");
+  icsLink.href = "webcal://dfriedman.github.io/compute-power-regwatch/feeds/deadlines.ics";
+  kickerRight.appendChild(icsLink);
+
+  const collapseBtn = el("button", "briefing-collapse-btn", isCollapsed ? "Show ▾" : "Hide ▴");
   collapseBtn.type = "button";
   collapseBtn.id = "briefing-collapse-btn";
   collapseBtn.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
@@ -389,7 +388,7 @@ export function renderBriefingBand(container, {
   collapseBtn.addEventListener("click", () => {
     const nextHidden = bodyWrap.classList.toggle("hidden");
     collapseBtn.setAttribute("aria-expanded", nextHidden ? "false" : "true");
-    collapseBtn.textContent = nextHidden ? "Show brief ▾" : "Hide brief ▴";
+    collapseBtn.textContent = nextHidden ? "Show ▾" : "Hide ▴";
     try {
       localStorage.setItem("cprw-briefing-collapsed", nextHidden ? "1" : "0");
     } catch {
@@ -397,148 +396,47 @@ export function renderBriefingBand(container, {
     }
   });
 
-  const signalDocketIds = new Set();
-  if (topSignals.length) {
-    const signalsSec = el("div", "signals-section");
-    const grid = el("div", "signals-grid");
-    for (const { ev, linkedDl } of topSignals) {
-      if (ev.docketId) signalDocketIds.add(ev.docketId);
-      if (linkedDl && linkedDl.docketId) signalDocketIds.add(linkedDl.docketId);
-      const info = extractSignalStat(ev, linkedDl, todayIso);
-      const card = el("article", "signal-card");
+  // Next 5 chronological catalysts for the active market
+  const shown = upcomingAll.slice(0, 5);
+  const panel = el("div", "catalyst-section");
 
-      const top = el("div");
-      const meta = el("div", "signal-meta");
-      meta.appendChild(
-        el("span", "signal-agency", ev.region && ev.region !== "US" ? `${ev.region} · ${ev.agency}` : ev.agency)
-      );
-      meta.appendChild(el("span", info.urgent ? "signal-tag signal-tag-urgent" : "signal-tag", info.tag));
-      top.appendChild(meta);
+  const scrollWrap = el("div", "catalyst-scroll");
+  const track = el("div", "catalyst-track");
+  track.style.setProperty("--catalyst-cols", String(shown.length));
+  track.appendChild(el("div", "catalyst-rail"));
 
-      const statRow = el("div", "signal-stat-row");
-      statRow.appendChild(el("span", info.accent ? "signal-stat signal-stat-accent" : "signal-stat", info.stat));
-      statRow.appendChild(el("span", "signal-stat-unit", info.unit));
-      top.appendChild(statRow);
+  for (const dl of shown) {
+    const dLeft = daysBetweenIso(todayIso, dl.date);
+    const isUrgent = dl.dateCertainty === "hard" && dLeft !== null && dLeft <= 10;
+    const isSoft = dl.dateCertainty !== "hard";
 
-      const h3 = el("h3", "signal-title");
-      const titleLink = el("a", "signal-title-link", truncateText(ev.title, 92));
-      titleLink.href = `#feed/${encodeURIComponent(ev.id)}`;
-      titleLink.addEventListener("click", (e) => {
-        e.preventDefault();
-        onSelectEvent(ev.id);
-      });
-      h3.appendChild(titleLink);
-      top.appendChild(h3);
+    const btn = el("button", "catalyst-milestone");
+    btn.type = "button";
+    btn.dataset.deadlineId = dl.id;
+    if (dl.docketId) btn.dataset.docketId = dl.docketId;
+    btn.title = `${dl.date} · ${dl.agency}: ${dl.title} — click to open proceeding`;
 
-      const whyText = ev.whyItMatters || ev.summary || "";
-      if (whyText) {
-        top.appendChild(el("p", "signal-why", truncateText(whyText, 128)));
+    const dotCls = isUrgent ? "catalyst-dot catalyst-dot-urgent" : isSoft ? "catalyst-dot catalyst-dot-soft" : "catalyst-dot";
+    btn.appendChild(el("span", dotCls));
+    btn.appendChild(el("span", "catalyst-date", `${formatShortDate(dl.date)}${dLeft !== null && dLeft <= 14 ? ` (${dLeft}d)` : ""}`));
+    btn.appendChild(el("span", "catalyst-title", truncateText(dl.title, 54)));
+    const regPrefix = dl.region && dl.region !== "US" ? `${dl.region} · ` : "";
+    btn.appendChild(el("span", "catalyst-agency", `${regPrefix}${dl.agency} · ${dl.deadlineType}`));
+
+    btn.addEventListener("click", () => {
+      if (dl.docketId && typeof onSelectDocket === "function") {
+        onSelectDocket(dl.docketId);
+      } else if (typeof onViewDeadlines === "function") {
+        onViewDeadlines();
       }
-      card.append(top);
-      grid.appendChild(card);
-    }
-    signalsSec.appendChild(grid);
-    bodyWrap.appendChild(signalsSec);
+    });
+
+    track.appendChild(btn);
   }
 
-  // 2. UPCOMING CATALYSTS TIMELINE (deduplicated against Top Signals where >5 deadlines exist, open hairline style)
-  if (upcomingAll.length) {
-    const distinct = upcomingAll.filter((dl) => !dl.docketId || !signalDocketIds.has(dl.docketId));
-    const chosen = distinct.slice(0, 5);
-    if (chosen.length < 5) {
-      const seen = new Set(chosen.map((d) => d.id));
-      for (const dl of upcomingAll) {
-        if (chosen.length >= 5) break;
-        if (!seen.has(dl.id)) {
-          chosen.push(dl);
-          seen.add(dl.id);
-        }
-      }
-    }
-    const shown = chosen.sort((a, b) => a.date.localeCompare(b.date));
-    const panel = el("div", "catalyst-section");
-
-    const head = el("div", "catalyst-head");
-    head.appendChild(el("h3", "briefing-kicker", "Next Catalysts"));
-    const icsLink = el("a", "briefing-panel-link", "Calendar (.ics)");
-    icsLink.href = "webcal://dfriedman.github.io/compute-power-regwatch/feeds/deadlines.ics";
-    head.appendChild(icsLink);
-    panel.appendChild(head);
-
-    const scrollWrap = el("div", "catalyst-scroll");
-    const track = el("div", "catalyst-track");
-    track.style.setProperty("--catalyst-cols", String(shown.length));
-    track.appendChild(el("div", "catalyst-rail"));
-
-    for (const dl of shown) {
-      const dLeft = daysBetweenIso(todayIso, dl.date);
-      const isUrgent = dl.dateCertainty === "hard" && dLeft !== null && dLeft <= 10;
-      const isSoft = dl.dateCertainty !== "hard";
-
-      const btn = el("button", "catalyst-milestone");
-      btn.type = "button";
-      btn.dataset.deadlineId = dl.id;
-      if (dl.docketId) btn.dataset.docketId = dl.docketId;
-      btn.title = `${dl.date} · ${dl.agency}: ${dl.title} — click to open proceeding`;
-
-      const dotCls = isUrgent ? "catalyst-dot catalyst-dot-urgent" : isSoft ? "catalyst-dot catalyst-dot-soft" : "catalyst-dot";
-      btn.appendChild(el("span", dotCls));
-      btn.appendChild(el("span", "catalyst-date", `${formatShortDate(dl.date)}${dLeft !== null && dLeft <= 14 ? ` (${dLeft}d)` : ""}`));
-      btn.appendChild(el("span", "catalyst-title", truncateText(dl.title, 44)));
-      btn.appendChild(el("span", "catalyst-agency", `${dl.agency} · ${dl.deadlineType}`));
-
-      btn.addEventListener("click", () => {
-        if (dl.docketId && typeof onSelectDocket === "function") {
-          onSelectDocket(dl.docketId);
-        } else if (typeof onViewDeadlines === "function") {
-          onViewDeadlines();
-        }
-      });
-
-      track.appendChild(btn);
-    }
-
-    scrollWrap.appendChild(track);
-    panel.appendChild(scrollWrap);
-    bodyWrap.appendChild(panel);
-  }
-
-  // 3. THIS WEEK IN 60 SECONDS — Compact 4-bullet digest deduplicated against Top 3 Signals
-  const signalIds = new Set(topSignals.map((s) => s.ev.id));
-  const digestEvents = selectWeeklyDigest(events, signalIds, todayIso, 4);
-  if (digestEvents.length) {
-    const det = el("details", "weekly-digest");
-    det.id = "weekly-digest-panel";
-    if (typeof window === "undefined" || (window.innerWidth || 1024) >= 860) {
-      det.open = true;
-    }
-    const sum = el("summary", "weekly-digest-summary");
-    const sumLeft = el("span", "weekly-digest-kicker", "This Week in 60 Seconds");
-    const sumRight = el(
-      "span",
-      "weekly-digest-meta",
-      `${digestEvents.length} additional notable filing${digestEvents.length === 1 ? "" : "s"} · click to expand/hide`
-    );
-    sum.append(sumLeft, sumRight);
-    det.appendChild(sum);
-
-    const ul = el("ul", "weekly-digest-list");
-    for (const ev of digestEvents) {
-      const li = el("li", "weekly-digest-item");
-      const meta = el("span", "weekly-digest-tag", `${formatShortDate(ev.publishedDate)} · ${ev.agency}`);
-      const a = el("a", "weekly-digest-link", truncateText(ev.title, 108));
-      a.href = `#feed/${encodeURIComponent(ev.id)}`;
-      a.addEventListener("click", (e) => {
-        e.preventDefault();
-        onSelectEvent(ev.id);
-      });
-      li.append(meta, a);
-      ul.appendChild(li);
-    }
-    det.appendChild(ul);
-    bodyWrap.appendChild(det);
-  }
-
+  scrollWrap.appendChild(track);
+  panel.appendChild(scrollWrap);
+  bodyWrap.appendChild(panel);
   container.appendChild(bodyWrap);
 }
 

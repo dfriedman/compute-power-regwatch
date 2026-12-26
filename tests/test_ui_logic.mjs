@@ -221,6 +221,12 @@ test("matchesMarket & filterDeadlines enforce Pattern B + Option 2A (Bridge-incl
   assert.equal(matchesMarket(powerBridge, "compute", { includeBridge: true }), true);
   assert.equal(matchesMarket(powerDirect, "compute", { includeBridge: true }), false);
 
+  // Asymmetric Bridge rule: Power Markets stays strictly Power (never leaks Compute filings like BIS/NYMEX)
+  assert.equal(matchesMarket(powerDirect, "power", { includeBridge: true }), true);
+  assert.equal(matchesMarket(powerBridge, "power", { includeBridge: true }), true);
+  assert.equal(matchesMarket(computeDirect, "power", { includeBridge: true }), false);
+  assert.equal(matchesMarket(computeBridge, "power", { includeBridge: true }), false);
+
   // Direct Compute only excludes Bridge power items
   assert.equal(matchesMarket(computeDirect, "compute", { includeBridge: false }), true);
   assert.equal(matchesMarket(powerBridge, "compute", { includeBridge: false }), false);
