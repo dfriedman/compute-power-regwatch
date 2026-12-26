@@ -96,10 +96,9 @@ function formatUtcStamp(dateObj) {
   return dateObj.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
 }
 
-export function downloadDeadlineIcs(deadline) {
+export function buildDeadlineVeventLines(deadline, stamp) {
   const startDate = String(deadline.date || "").replace(/-/g, "");
   const endDate = nextDayIso(deadline.date);
-  const stamp = formatUtcStamp(new Date());
   const prefix = deadline.dateCertainty === "target" || deadline.dateCertainty === "estimated" ? "~" : "";
 
   let dtLines;
@@ -124,11 +123,7 @@ export function downloadDeadlineIcs(deadline) {
     dtLines = [`DTSTART;VALUE=DATE:${startDate}`, `DTEND;VALUE=DATE:${endDate}`];
   }
 
-  const rawLines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN",
-    "CALSCALE:GREGORIAN",
+  return [
     "BEGIN:VEVENT",
     `UID:${escapeIcsText(deadline.id)}@compute-power-regwatch`,
     `DTSTAMP:${stamp}`,
@@ -137,17 +132,44 @@ export function downloadDeadlineIcs(deadline) {
     `DESCRIPTION:${escapeIcsText(`Certainty: ${deadline.dateCertainty || "hard"}.${tzNote} ${deadline.notes || ""} Source: ${deadline.sourceUrl || ""}`)}`,
     `URL:${deadline.sourceUrl || ""}`,
     "END:VEVENT",
-    "END:VCALENDAR",
   ];
+}
 
-  const payload = rawLines.map((ln) => foldLine(ln, 75)).join("\r\n") + "\r\n";
+export function buildMultiDeadlineIcsContent(deadlines, calName = "Compute & Power RegWatch — My Watchlist") {
+  const stamp = formatUtcStamp(new Date());
+  const rawLines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Compute & Power RegWatch//Regulatory Calendar//EN",
+    "CALSCALE:GREGORIAN",
+    `X-WR-CALNAME:${escapeIcsText(calName)}`,
+  ];
+  for (const dl of deadlines || []) {
+    if (!dl || !dl.date) continue;
+    rawLines.push(...buildDeadlineVeventLines(dl, stamp));
+  }
+  rawLines.push("END:VCALENDAR");
+  return rawLines.map((ln) => foldLine(ln, 75)).join("\r\n") + "\r\n";
+}
+
+function triggerIcsBlobDownload(payload, filename) {
   const blob = new Blob([payload], { type: "text/calendar;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `${deadline.id || "regulatory-deadline"}.ics`;
+  link.download = filename;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function downloadDeadlineIcs(deadline) {
+  const payload = buildMultiDeadlineIcsContent([deadline], `RegWatch — ${deadline.agency || "Deadline"}`);
+  triggerIcsBlobDownload(payload, `${deadline.id || "regulatory-deadline"}.ics`);
+}
+
+export function downloadMultiDeadlineIcs(deadlines, filename = "regwatch-watchlist.ics", calName = "Compute & Power RegWatch — My Watchlist") {
+  const payload = buildMultiDeadlineIcsContent(deadlines, calName);
+  triggerIcsBlobDownload(payload, filename);
 }

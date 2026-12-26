@@ -5,7 +5,7 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { mountVisualStrip, renderLineChart } from "./charts.js?v=20261226j";
+import { mountVisualStrip, renderLineChart } from "./charts.js?v=20261226k";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

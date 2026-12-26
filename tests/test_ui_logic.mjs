@@ -17,6 +17,13 @@ import {
 import { selectTopSignals, extractSignalStat, selectWeeklyDigest } from "../js/briefing.js";
 import { deriveDynamicDocketStatus } from "../js/render.js";
 import { resolveShareUrl, buildShareLinks } from "../js/share.js";
+import {
+  encodeWatchlistParam,
+  decodeWatchlistParam,
+  matchesWatchlistEvent,
+  matchesWatchlistDeadline,
+} from "../js/watchlist.js";
+import { buildMultiDeadlineIcsContent } from "../js/ics.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.resolve(__dirname, "..", "data");
@@ -267,4 +274,27 @@ test("matchesMarket & filterDeadlines enforce Pattern B + Option 2A (Bridge-incl
   assert.equal(matchesCreditMarket(reitDeal, "power", { includeBridge: true }), true);
   assert.equal(matchesCreditMarket(reitDeal, "compute", { includeBridge: true }), true);
   assert.equal(matchesCreditMarket(reitDeal, "compute", { includeBridge: false }), false);
+});
+
+test("watchlist encode/decode, matching, and multi-deadline RFC 5545 .ics generation work cleanly", () => {
+  const wl = {
+    dockets: ["va-scc-pur-2025-00058-dominion-gs5", "cftc-nymex-silicon-data-gpu-futures"],
+    tariffs: ["puct-58481-ercot-large-load-sb6"],
+    issuers: ["CRWV"],
+  };
+  const encoded = encodeWatchlistParam(wl);
+  const decoded = decodeWatchlistParam(encoded);
+  assert.deepEqual(decoded, wl, `Round-trip watchlist encoding failed: ${encoded}`);
+
+  const matchedEvs = events.filter((e) => e.reviewStatus !== "rejected" && matchesWatchlistEvent(e, docketsById, wl));
+  const matchedDls = deadlines.filter((d) => d.reviewStatus !== "rejected" && matchesWatchlistDeadline(d, docketsById, wl));
+  assert.ok(matchedEvs.length >= 4, `Expected >= 4 watched events, got ${matchedEvs.length}`);
+  assert.ok(matchedDls.length >= 2, `Expected >= 2 watched deadlines, got ${matchedDls.length}`);
+
+  const ics = buildMultiDeadlineIcsContent(matchedDls.slice(0, 3), "Test Watchlist");
+  assert.ok(ics.startsWith("BEGIN:VCALENDAR\r\n"));
+  assert.ok(ics.includes("X-WR-CALNAME:Test Watchlist\r\n"));
+  const veventCount = (ics.match(/BEGIN:VEVENT\r\n/g) || []).length;
+  assert.equal(veventCount, Math.min(3, matchedDls.length), `Expected ${Math.min(3, matchedDls.length)} VEVENT blocks, got ${veventCount}`);
+  assert.ok(ics.trimEnd().endsWith("END:VCALENDAR"));
 });

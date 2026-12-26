@@ -5,8 +5,22 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261226j";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261226j";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261226k";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261226k";
+import { downloadMultiDeadlineIcs } from "./ics.js?v=20261226k";
+import {
+  clearWatchlist,
+  countWatchlist,
+  decodeWatchlistParam,
+  encodeWatchlistParam,
+  loadWatchlist,
+  matchesWatchlistDeadline,
+  matchesWatchlistDocket,
+  matchesWatchlistEvent,
+  mergeWatchlists,
+  saveWatchlist,
+  toggleWatchItem,
+} from "./watchlist.js?v=20261226k";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -17,11 +31,11 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261226j";
-import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261226j";
-import { renderBriefingBand } from "./briefing.js?v=20261226j";
-import { initOnboarding } from "./tour.js?v=20261226j";
-import { initGlossary } from "./glossary.js?v=20261226j";
+} from "./render.js?v=20261226k";
+import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261226k";
+import { renderBriefingBand } from "./briefing.js?v=20261226k";
+import { initOnboarding } from "./tour.js?v=20261226k";
+import { initGlossary } from "./glossary.js?v=20261226k";
 
 const REGION_NAMES = {
   US: "United States",
@@ -53,11 +67,13 @@ const state = {
   page: 1,
   lastVisitIso: null,
   showNewMarks: false,
+  sharedWatchlist: null,
   filters: {
     query: "",
     regions: [],
     sector: "hub",
     directOnly: false,
+    watchlistOnly: false,
     agency: "all",
     impact: "all",
     days: "all",
@@ -150,6 +166,7 @@ function defaultFilters(preserveRegions = false) {
     regions: preserveRegions ? [...(state.filters.regions || [])] : [],
     sector: "hub",
     directOnly: false,
+    watchlistOnly: false,
     agency: "all",
     impact: "all",
     days: "all",
@@ -232,13 +249,23 @@ function getHubScopedBaseRecords() {
   };
 }
 
+function getActiveWatchlist() {
+  return state.sharedWatchlist || loadWatchlist();
+}
+
 function getFilteredRecords() {
-  const active = getActiveFilters();
-  return {
-    events: filterEvents(state.data.events, state.data.docketsById, active, state.data.schema),
-    dockets: filterDockets(state.data.dockets, active, state.data.schema),
-    deadlines: filterDeadlines(state.data.deadlines, active, state.data.schema, state.data.docketsById),
-  };
+  const wl = getActiveWatchlist();
+  const wlActive = Boolean((state.filters.watchlistOnly || state.sharedWatchlist) && countWatchlist(wl) > 0);
+  const active = wlActive ? { ...getActiveFilters(), market: "all", marketScopeOverride: "all" } : getActiveFilters();
+  let evs = filterEvents(state.data.events, state.data.docketsById, active, state.data.schema);
+  let dks = filterDockets(state.data.dockets, active, state.data.schema);
+  let dls = filterDeadlines(state.data.deadlines, active, state.data.schema, state.data.docketsById);
+  if (wlActive) {
+    evs = evs.filter((e) => matchesWatchlistEvent(e, state.data.docketsById, wl));
+    dks = dks.filter((d) => matchesWatchlistDocket(d, wl));
+    dls = dls.filter((dl) => matchesWatchlistDeadline(dl, state.data.docketsById, wl));
+  }
+  return { events: evs, dockets: dks, deadlines: dls };
 }
 
 function parseHash() {
@@ -386,6 +413,15 @@ function parseHash() {
       state.filters.sector = "hub";
     }
     state.filters.directOnly = params.get("direct") === "1";
+    const watchParam = (params.get("watch") || "").trim();
+    if (watchParam) {
+      const decoded = decodeWatchlistParam(watchParam);
+      state.sharedWatchlist = countWatchlist(decoded) > 0 ? decoded : null;
+      state.filters.watchlistOnly = Boolean(state.sharedWatchlist);
+    } else {
+      state.sharedWatchlist = null;
+      state.filters.watchlistOnly = params.get("watchlist") === "1";
+    }
     state.filters.agency = params.get("agency") || "all";
     state.filters.impact = params.get("impact") || "all";
     const rawDays = (params.get("days") || "all").trim();
@@ -496,6 +532,11 @@ function writeFiltersToHash() {
   }
   if (state.filters.sector === "bridge") params.set("sector", "bridge");
   if (state.filters.directOnly) params.set("direct", "1");
+  if (state.sharedWatchlist && countWatchlist(state.sharedWatchlist) > 0) {
+    params.set("watch", encodeWatchlistParam(state.sharedWatchlist));
+  } else if (state.filters.watchlistOnly) {
+    params.set("watchlist", "1");
+  }
   if (state.filters.query.trim()) params.set("q", state.filters.query.trim());
   if (regVal) params.set("region", regVal);
   if (state.filters.agency !== "all") params.set("agency", state.filters.agency);
@@ -598,6 +639,7 @@ function initTheme() {
 
 function closeAllPopovers(restoreFocus = false) {
   for (const [btnId, popId] of [
+    ["watchlist-btn", "watchlist-popover"],
     ["updates-btn", "updates-popover"],
     ["help-menu-btn", "help-popover"],
     ["mobile-menu-btn", "mobile-menu"],
@@ -616,6 +658,7 @@ function closeAllPopovers(restoreFocus = false) {
 
 function wirePopovers() {
   for (const [btnId, popId] of [
+    ["watchlist-btn", "watchlist-popover"],
     ["updates-btn", "updates-popover"],
     ["help-menu-btn", "help-popover"],
     ["mobile-menu-btn", "mobile-menu"],
@@ -944,6 +987,19 @@ function renderActiveFilterChips() {
       onRemove: () => {
         state.filters.onlyNew = false;
         state.filters.sinceIso = null;
+        state.page = 1;
+        syncFilterInputsFromState();
+        writeFiltersToHash();
+        render();
+      },
+    });
+  }
+  if (state.filters.watchlistOnly || state.sharedWatchlist) {
+    chips.push({
+      label: state.sharedWatchlist ? "★ Shared Watchlist" : "★ My Watchlist",
+      onRemove: () => {
+        state.filters.watchlistOnly = false;
+        state.sharedWatchlist = null;
         state.page = 1;
         syncFilterInputsFromState();
         writeFiltersToHash();
@@ -1478,8 +1534,202 @@ function scrollAndFocusTarget(elemId) {
   }
 }
 
+function renderSharedWatchlistBanner() {
+  const banner = document.getElementById("shared-watchlist-banner");
+  if (!banner) return;
+  if (!state.sharedWatchlist || countWatchlist(state.sharedWatchlist) === 0) {
+    banner.classList.add("hidden");
+    banner.replaceChildren();
+    return;
+  }
+  const n = countWatchlist(state.sharedWatchlist);
+  banner.replaceChildren();
+  const msg = document.createElement("span");
+  msg.textContent = `Viewing shared watchlist (${n} item${n === 1 ? "" : "s"}).`;
+  const actions = document.createElement("div");
+  actions.className = "card-links";
+  const saveBtn = document.createElement("button");
+  saveBtn.type = "button";
+  saveBtn.className = "btn btn-primary btn-sm";
+  saveBtn.id = "save-shared-watchlist-btn";
+  saveBtn.textContent = "Save to My Watchlist";
+  saveBtn.addEventListener("click", () => {
+    const merged = mergeWatchlists(loadWatchlist(), state.sharedWatchlist);
+    saveWatchlist(merged);
+    state.sharedWatchlist = null;
+    state.filters.watchlistOnly = true;
+    writeFiltersToHash();
+    render();
+  });
+  const exitBtn = document.createElement("button");
+  exitBtn.type = "button";
+  exitBtn.className = "btn btn-subtle btn-sm";
+  exitBtn.textContent = "Exit shared view";
+  exitBtn.addEventListener("click", () => {
+    state.sharedWatchlist = null;
+    state.filters.watchlistOnly = false;
+    writeFiltersToHash();
+    render();
+  });
+  actions.append(saveBtn, exitBtn);
+  banner.append(msg, actions);
+  banner.classList.remove("hidden");
+}
+
+function renderWatchlistPopover() {
+  const btn = document.getElementById("watchlist-btn");
+  const badge = document.getElementById("watchlist-count-badge");
+  const pop = document.getElementById("watchlist-popover");
+  if (!btn || !pop) return;
+
+  const wl = getActiveWatchlist();
+  const total = countWatchlist(wl);
+  btn.classList.toggle("is-active", Boolean(state.filters.watchlistOnly || state.sharedWatchlist));
+  if (badge) {
+    badge.textContent = String(total);
+    badge.classList.toggle("hidden", total === 0);
+  }
+
+  pop.replaceChildren();
+  const head = document.createElement("div");
+  head.className = "watchlist-pop-head";
+  const title = document.createElement("span");
+  title.className = "popover-heading";
+  title.textContent = state.sharedWatchlist ? `Shared Watchlist (${total})` : `My Watchlist (${total})`;
+  head.appendChild(title);
+  if (total > 0 && !state.sharedWatchlist) {
+    const clr = document.createElement("button");
+    clr.type = "button";
+    clr.className = "btn btn-subtle btn-sm";
+    clr.textContent = "Clear";
+    clr.addEventListener("click", (e) => {
+      e.stopPropagation();
+      clearWatchlist();
+      state.filters.watchlistOnly = false;
+      writeFiltersToHash();
+      render();
+    });
+    head.appendChild(clr);
+  }
+  pop.appendChild(head);
+
+  if (total === 0) {
+    const empty = document.createElement("p");
+    empty.className = "date-stamp";
+    empty.textContent = "Click ☆ Watch on any Proceeding, Power Tariff, or Credit Tape issuer to pin items here for custom filtering and .ics calendar export.";
+    pop.appendChild(empty);
+    return;
+  }
+
+  const list = document.createElement("div");
+  list.className = "watchlist-pop-list";
+  const addRow = (kind, id, label, href) => {
+    const row = document.createElement("div");
+    row.className = "watchlist-pop-item";
+    const a = document.createElement("a");
+    a.className = "watchlist-pop-link";
+    a.href = href;
+    const kSpan = document.createElement("span");
+    kSpan.className = "watchlist-pop-kind";
+    kSpan.textContent = kind === "dockets" ? "DOCKET" : kind === "tariffs" ? "TARIFF" : "ISSUER";
+    a.append(kSpan, document.createTextNode(label));
+    a.addEventListener("click", () => closeAllPopovers(false));
+    row.appendChild(a);
+    if (!state.sharedWatchlist) {
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "watchlist-pop-remove";
+      rm.textContent = "×";
+      rm.setAttribute("aria-label", `Remove ${label} from watchlist`);
+      rm.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleWatchItem(kind, id);
+      });
+      row.appendChild(rm);
+    }
+    list.appendChild(row);
+  };
+
+  for (const did of wl.dockets) {
+    const dk = state.data.docketsById.get(did);
+    addRow("dockets", did, dk ? `${dk.agency} · ${dk.docketNumber || dk.title}` : did, `#dockets/${encodeURIComponent(did)}`);
+  }
+  for (const tid of wl.tariffs) {
+    const dk = state.data.docketsById.get(tid);
+    addRow("tariffs", tid, dk ? `${dk.jurisdiction} (${dk.docketNumber})` : tid, "#matrix");
+  }
+  for (const ticker of wl.issuers) {
+    addRow("issuers", ticker, ticker, "#exposure?mode=credit");
+  }
+  pop.appendChild(list);
+
+  const actions = document.createElement("div");
+  actions.className = "watchlist-pop-actions";
+
+  const filterBtn = document.createElement("button");
+  filterBtn.type = "button";
+  filterBtn.id = "watchlist-filter-toggle-btn";
+  filterBtn.className = `btn ${state.filters.watchlistOnly ? "btn-primary" : "btn-outline"} btn-sm btn-block`;
+  filterBtn.textContent = state.filters.watchlistOnly ? "✓ Filtering Wire & Deadlines" : "Filter Wire & Deadlines to Watchlist";
+  filterBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    state.filters.watchlistOnly = !state.filters.watchlistOnly;
+    if (state.filters.watchlistOnly && !["feed", "dockets", "deadlines"].includes(state.view)) {
+      state.view = "feed";
+    }
+    clearFocusRecord();
+    state.page = 1;
+    writeFiltersToHash();
+    closeAllPopovers(false);
+    render();
+  });
+  actions.appendChild(filterBtn);
+
+  const rowBtns = document.createElement("div");
+  rowBtns.className = "watchlist-pop-row";
+
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const matchedUpcoming = state.data.deadlines.filter(
+    (dl) => (dl.status === "upcoming" || dl.status === "extended") && dl.date >= todayIso && matchesWatchlistDeadline(dl, state.data.docketsById, wl)
+  );
+  const icsBtn = document.createElement("button");
+  icsBtn.type = "button";
+  icsBtn.id = "watchlist-export-ics-btn";
+  icsBtn.className = "btn btn-outline btn-sm";
+  icsBtn.textContent = `Export .ics (${matchedUpcoming.length})`;
+  icsBtn.disabled = matchedUpcoming.length === 0;
+  icsBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    downloadMultiDeadlineIcs(matchedUpcoming, `regwatch-watchlist-${todayIso}.ics`);
+  });
+
+  const shareBtn = document.createElement("button");
+  shareBtn.type = "button";
+  shareBtn.id = "watchlist-copy-link-btn";
+  shareBtn.className = "btn btn-outline btn-sm";
+  shareBtn.textContent = "Copy share link";
+  shareBtn.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    const encoded = encodeWatchlistParam(wl);
+    const shareUrl = `${window.location.origin}${window.location.pathname}#feed?watch=${encodeURIComponent(encoded)}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      shareBtn.textContent = "Link copied!";
+      setTimeout(() => { shareBtn.textContent = "Copy share link"; }, 1800);
+    } catch {
+      window.location.hash = `#feed?watch=${encodeURIComponent(encoded)}`;
+    }
+  });
+
+  rowBtns.append(icsBtn, shareBtn);
+  actions.appendChild(rowBtns);
+  pop.appendChild(actions);
+}
+
 function render() {
   renderJurisdictionPopover();
+  renderWatchlistPopover();
+  renderSharedWatchlistBanner();
   renderActiveFilterChips();
   syncNavAndDisabledControls();
   const container = document.getElementById("view-container");
@@ -2140,6 +2390,24 @@ function wireControls() {
   };
   window.addEventListener("hashchange", onHistoryRestore);
   window.addEventListener("popstate", onHistoryRestore);
+  window.addEventListener("cprw-watchlist-changed", (e) => {
+    const det = e && e.detail;
+    if (det && det.kind && det.id) {
+      for (const node of document.querySelectorAll(`.watch-toggle-btn[data-watch-kind="${det.kind}"]`)) {
+        if (node.dataset.watchId === det.id) {
+          node.classList.toggle("is-watched", Boolean(det.watched));
+          node.setAttribute("aria-pressed", det.watched ? "true" : "false");
+          node.textContent = det.watched ? "★ Watching" : "☆ Watch";
+        }
+      }
+    }
+    if (countWatchlist(loadWatchlist()) === 0 && state.filters.watchlistOnly && !state.sharedWatchlist) {
+      state.filters.watchlistOnly = false;
+      writeFiltersToHash();
+    }
+    renderWatchlistPopover();
+    if (state.filters.watchlistOnly) render();
+  });
 }
 
 async function fetchJson(path) {

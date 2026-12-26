@@ -7350,3 +7350,143 @@ html.cprw-lb-open body {
   font-family: var(--font-mono);
   color: var(--text-muted);
 }
+
+/* ============================================================
+   Phase 5: Zero-Backend My Watchlist
+   ============================================================ */
+.watchlist-header-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
+.watchlist-header-btn.is-active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.watchlist-popover {
+  width: min(340px, calc(100vw - 24px));
+  padding: 0.85rem;
+}
+
+.watchlist-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.watchlist-pop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-height: 240px;
+  overflow-y: auto;
+  margin: 0.5rem 0 0.7rem;
+}
+
+.watchlist-pop-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.35rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-alt);
+  font-size: 0.78rem;
+}
+
+.watchlist-pop-link {
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.watchlist-pop-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.watchlist-pop-kind {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-soft);
+  margin-right: 0.35rem;
+}
+
+.watchlist-pop-remove {
+  background: transparent;
+  border: none;
+  color: var(--text-soft);
+  cursor: pointer;
+  padding: 0.1rem 0.3rem;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.watchlist-pop-remove:hover {
+  color: var(--text);
+}
+
+.watchlist-pop-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.watchlist-pop-row {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.watch-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.52rem;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.watch-toggle-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.watch-toggle-btn.is-watched {
+  background: #fef3c7;
+  border-color: #d97706;
+  color: #92400e;
+}
+
+[data-theme="dark"] .watch-toggle-btn.is-watched {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: #fbbf24;
+  color: #fde68a;
+}
+
+@media (max-width: 640px) {
+  .watchlist-btn-text {
+    display: none;
+  }
+  .watchlist-header-btn {
+    padding-left: 0.55rem;
+    padding-right: 0.55rem;
+  }
+}

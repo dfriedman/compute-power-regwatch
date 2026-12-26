@@ -3,10 +3,11 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261226j";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261226j";
-import { createShareButton } from "./share.js?v=20261226j";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261226j";
+import { matchesSearch } from "./filters.js?v=20261226k";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261226k";
+import { createShareButton } from "./share.js?v=20261226k";
+import { createWatchButton } from "./watchlist.js?v=20261226k";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261226k";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -499,6 +500,9 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       const issTop = el("div", "credit-issuer-top");
       issTop.appendChild(el("span", "badge badge-agency", d.ticker));
       issTop.appendChild(el("span", "calc-row-status", d.issuerCategory));
+      if (d.ticker) {
+        issTop.appendChild(createWatchButton({ kind: "issuers", id: d.ticker, label: `${d.issuer} (${d.ticker})` }));
+      }
       tdIss.appendChild(issTop);
       tdIss.appendChild(el("div", "venue-name", d.issuer));
       tr.appendChild(tdIss);

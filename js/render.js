@@ -12,21 +12,22 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261226j";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261226j";
-import { triggerCsvDownload } from "./csv.js?v=20261226j";
-import { downloadDeadlineIcs } from "./ics.js?v=20261226j";
-import { appendWithGlossary } from "./glossary.js?v=20261226j";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261226j";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261226j";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261226j";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261226j";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261226j";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261226j";
-import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261226j";
-import { renderComputePriceStrip } from "./compute_prices_ui.js?v=20261226j";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261226j";
-import { createShareButton } from "./share.js?v=20261226j";
+} from "./filters.js?v=20261226k";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261226k";
+import { triggerCsvDownload } from "./csv.js?v=20261226k";
+import { downloadDeadlineIcs } from "./ics.js?v=20261226k";
+import { appendWithGlossary } from "./glossary.js?v=20261226k";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261226k";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261226k";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261226k";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261226k";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261226k";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261226k";
+import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261226k";
+import { renderComputePriceStrip } from "./compute_prices_ui.js?v=20261226k";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261226k";
+import { createShareButton } from "./share.js?v=20261226k";
+import { createWatchButton } from "./watchlist.js?v=20261226k";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -855,6 +856,7 @@ export function renderDocketsView(dockets, events, schema, meta, agenciesById, f
     });
     docketToggleControllers.push(setExpanded);
     followLinks.appendChild(expandBtn);
+    followLinks.appendChild(createWatchButton({ kind: "dockets", id: d.id, label: d.docketNumber || d.title }));
 
     followLinks.appendChild(el("span", "date-stamp", "Follow:"));
     const rssA = el("a", "", "RSS");
@@ -2462,6 +2464,13 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
       expBtn.setAttribute("aria-expanded", "false");
       expBtn.setAttribute("aria-controls", detailId);
       actStack.appendChild(expBtn);
+      actStack.appendChild(
+        createWatchButton({
+          kind: "tariffs",
+          id: row.docketId || row.docket || row.jurisdiction,
+          label: `${row.jurisdiction} tariff`,
+        })
+      );
       tdAct.appendChild(actStack);
       tr.appendChild(tdAct);
 

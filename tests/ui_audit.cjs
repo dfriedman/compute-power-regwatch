@@ -1210,6 +1210,37 @@ async function runDesktopAudit(browser) {
 
   pass("Filter, Skip-link, About anchors, ?since=, >50 pagination, Back history & Site-Wide Search", "All workflow consistency, Browser Back, Site-Wide Search & Credit Tape calculator link checks passed");
 
+  // 6c) Phase 5: Zero-Backend My Watchlist (star docket, filter Wire, Light/Dark axe-core, shared ?watch= URL)
+  await page.click('.nav-tab[data-pillar="power"]');
+  await page.click("#sub-dockets");
+  await page.waitForSelector("#view-container .docket-card .watch-toggle-btn");
+  const firstWatchBtn = page.locator("#view-container .docket-card .watch-toggle-btn").first();
+  const watchedDocketId = await firstWatchBtn.getAttribute("data-watch-id");
+  await firstWatchBtn.click();
+  assert.equal(await firstWatchBtn.getAttribute("aria-pressed"), "true", "Watch button should activate on click");
+  assert.equal(await page.locator("#watchlist-count-badge").textContent(), "1", "Header Watchlist badge should show 1");
+  await page.click("#watchlist-btn");
+  await page.waitForSelector("#watchlist-popover:not(.hidden)");
+  await runAxeCheck(page, "Desktop Watchlist Popover Open Light");
+  await page.click("#watchlist-filter-toggle-btn");
+  assert.ok((await page.evaluate(() => window.location.hash)).includes("watchlist=1"), "Filtering to Watchlist should set watchlist=1 in hash");
+  assert.ok(await page.locator("#active-filters-strip .active-filter-chip", { hasText: "My Watchlist" }).isVisible(), "Expected removable My Watchlist active filter chip");
+  // Verify shared ?watch=... URL opens with Save banner in a fresh tab
+  const wlCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await wlCtx.route("https://static.cloudflareinsights.com/**", (route) =>
+    route.fulfill({ status: 200, contentType: "application/javascript", body: "" })
+  );
+  const wlPage = await wlCtx.newPage();
+  await wlPage.goto(`${BASE_URL}#feed?watch=${encodeURIComponent(`d:${watchedDocketId}`)}`, { waitUntil: "networkidle" });
+  await wlPage.waitForSelector("#shared-watchlist-banner:not(.hidden)");
+  assert.ok(await wlPage.isVisible("#save-shared-watchlist-btn"), "Shared ?watch= URL should display Save to My Watchlist button");
+  await wlCtx.close();
+  // Clean up local watchlist state
+  await page.click("#watchlist-btn");
+  await page.click('#watchlist-popover button:has-text("Clear")');
+  await page.keyboard.press("Escape");
+  pass("Zero-Backend My Watchlist & Shared URL", `Starred ${watchedDocketId}, verified popover axe-core, Wire filtering & shared ?watch= import banner`);
+
   // 7) Published Research Report pages — Light/Dark WCAG AA, 0 overflow, no WARNING draft banner
   const publicReports = (RESEARCH_DATA.reports || []).filter((r) => r && r.visibility !== "hidden" && r.reportPath);
   for (const rep of publicReports) {
