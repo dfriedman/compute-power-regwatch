@@ -309,7 +309,7 @@ async function runDesktopAudit(browser) {
   await page.click('.nav-tab[data-pillar="compute"]');
   await page.waitForSelector("#view-container .card");
   assert.match((await page.locator("#wire-heading").textContent()) || "", /Compute Markets/);
-  assert.match((await page.locator("#briefing-band .briefing-kicker").textContent()) || "", /Compute Markets/);
+  assert.match((await page.locator("#briefing-band .briefing-kicker").first().textContent()) || "", /Compute Markets/);
   const computeWithBridgeCount = Number(await page.locator("#stat-events").textContent());
   assert.ok(computeWithBridgeCount >= 35 && computeWithBridgeCount < powerWireTotal, `Expected Compute+Bridge count (${computeWithBridgeCount}) between 35 and Power (${powerWireTotal})`);
   // Direct Compute only toggle narrows to pure Compute records
@@ -677,7 +677,8 @@ async function runDesktopAudit(browser) {
       await page.click("#theme-toggle");
       await page.waitForTimeout(200);
 
-      // Milestone 4 + Phase 3: SEC EDGAR AI Credit Deal Tape via #sub-credit
+      // Milestone 4 + Phase 3: SEC EDGAR AI Credit Deal Tape via Credit pillar (Option 3A from Compute -> Credit opens Credit Tape)
+      await page.click('.nav-tab[data-pillar="lab"]');
       await page.click("#sub-credit");
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=credit");
       assert.ok(await page.isVisible("#credit-tape-section"), "Expected AI Credit Tape section on mode=credit");
