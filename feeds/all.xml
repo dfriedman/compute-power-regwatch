@@ -5,8 +5,27 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canada, EU &amp; Australia regulatory tracker covering compute derivatives (CFTC, FCA, ESMA, ASIC) and data-center power markets (FERC, NERC, ERCOT, PJM, US PUCs, Ofgem, NESO, DSIT, AESO, IESO, Hydro-Québec, BC Hydro, EC DG Energy, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy).</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 26 Dec 2026 16:42:13 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 17:19:49 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/all.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] AESO Tightens Rules Ahead Of First BYOG Window - Legal 500</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-26-other-aeso-tightens-rules-ahead-of-first-b</link>
+      <guid isPermaLink="false">evt-2026-12-26-other-aeso-tightens-rules-ahead-of-first-b</guid>
+      <pubDate>Sat, 26 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Alberta AESO tightened rules ahead of its first BYOG window. The policy details and requirements continue to draw scrutiny from energy and environmental organizations.
+
+Key Takeaways:
+- Alberta AESO tightened rules ahead of the first BYOG window.
+- The regulatory update impacts large-load connection procedures in Alberta.
+
+Why It Matters: Alberta AESO tightened rules ahead of its first BYOG window, while the full operational impact remains under review.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMivAFBVV95cUxNTjFHdC0yaXMyM2xaZDgtYTRLUFE3cnc5VV94QlltdE1FamFCWDFRYk44b1M4dnhGMHdtcmppSW5Rb1diQ3hQUV94ekVTRkQwRktRMHZtMjk4dFV4VVRBSl9HLXh2Zm56c0toaWxFWFVDdnF3OHFlWmhTRTlKWkFsNDFENWZuV2dtUlJKWVlfSTFOME96SEhaeXdZdnFPZGxXUzVaQW5QUi1aU29peEctRkUzWGZZbTJDT1BXMQ?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[Other] Federal regulators approve Wisconsin utility’s plan to bill Microsoft for data center grid upgrades - Wisconsin Watch</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-23-other-federal-regulators-approve-wisconsin</link>
@@ -677,7 +696,7 @@ Why It Matters: Turns NSW's voluntary policy expectations into binding energy re
 
 Status: Automated summary
 Source (NSW Ministerial Release (Dec 11, 2026)): https://www.nsw.gov.au/ministerial-releases/data-centre-reforms-finalised
-Also reported by: Infrastructure NSW Data Centre Guidelines (Aug 2026 PDF): https://www.infrastructure.nsw.gov.au/media/4jlictae/id0073_nsw-data-centre_guidelines.pdf; News (secondary): https://news.google.com/rss/articles/CBMi8AFBVV95cUxQQnU5cndHYUt0SVR4X3RWMUhVbkNCdWdXTnltVHdwTkQ5bVo2a0VaZEg5N0R1NVQyTXk5UVhsU0FtYWdjRXJJZlk0QzFDMWdVX190R2NHRlpERDZYMzZZbjVLVDc0el80SngwZUhIbXh1N0FaOVN4Y051UDVCV1p6czRJYmRxU3dEeG1QN0RmTnlMSGJvNmJBSHFVd3ludkRod2pUX0FPM2Z0cEp6S0hKTHFKNE5YMUNESXZBdDNLR3FySEhHTkpRNURmeVhWaHZTbkVKSGMzMndoc1V3d1ZOaE1qdUMyc1V4Nl9lQldreDE?oc=5; News (secondary): https://news.google.com/rss/articles/CBMigAFBVV95cUxOTVItTGtoaklrNzRBaFlCUm92QTd5US1rQ2dnWmVFSERKTW51bEY1Mlk0ZmVSdjdKZEZOb0NRQktrbFBXWDNiVk9TTWZYcDc2WEhKSVNpZ0w1N1RETzMxYTcwWXdKZU5rR1ZRbnBSanlBY0FadVhySTQxdDZWbWEzSA?oc=5
+Also reported by: Infrastructure NSW Data Centre Guidelines (Aug 2026 PDF): https://www.infrastructure.nsw.gov.au/media/4jlictae/id0073_nsw-data-centre_guidelines.pdf; News (secondary): https://news.google.com/rss/articles/CBMi8AFBVV95cUxQQnU5cndHYUt0SVR4X3RWMUhVbkNCdWdXTnltVHdwTkQ5bVo2a0VaZEg5N0R1NVQyTXk5UVhsU0FtYWdjRXJJZlk0QzFDMWdVX190R2NHRlpERDZYMzZZbjVLVDc0el80SngwZUhIbXh1N0FaOVN4Y051UDVCV1p6czRJYmRxU3dEeG1QN0RmTnlMSGJvNmJBSHFVd3ludkRod2pUX0FPM2Z0cEp6S0hKTHFKNE5YMUNESXZBdDNLR3FySEhHTkpRNURmeVhWaHZTbkVKSGMzMndoc1V3d1ZOaE1qdUMyc1V4Nl9lQldreDE?oc=5; News (secondary): https://news.google.com/rss/articles/CBMigAFBVV95cUxOTVItTGtoaklrNzRBaFlCUm92QTd5US1rQ2dnWmVFSERKTW51bEY1Mlk0ZmVSdjdKZEZOb0NRQktrbFBXWDNiVk9TTWZYcDc2WEhKSVNpZ0w1N1RETzMxYTcwWXdKZU5rR1ZRbnBSanlBY0FadVhySTQxdDZWbWEzSA?oc=5; News (secondary): https://news.google.com/rss/articles/CBMifkFVX3lxTFBUaVpzbTZ6WkdhTWFadmlTaWJsY1FDVktxajdUT0VpeDBNWWV2QVFyV1J6WURGdEwxT1JQdlNMNHRBSkhLV2VLaldabHh4MTg2a1g1OWxxVnlKZXhYT2tLV1RpUThOQXc1WWJKeWhlbjF0ZHhxUDhGRGlrVUZjUQ?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1963,25 +1982,6 @@ Why It Matters: Defines the ongoing tariff compliance requirements for behind-th
 Status: Automated summary
 Source (Willkie [Secondary]): https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates
 Also reported by: FERC notice of extension of time (Aug 14, 2026): https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260814-el25-49-002-et-al.pdf
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[Other] AEMC advances data centre grid rules as chair warns consumers must not bear cost - W.Media</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-15-other-aemc-advances-data-centre-grid-rules</link>
-      <guid isPermaLink="false">evt-2026-06-15-other-aemc-advances-data-centre-grid-rules</guid>
-      <pubDate>Mon, 15 Jun 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>W.Media reports that the Australian Energy Market Commission (AEMC) is advancing data centre grid rules while the agency's chair warns that consumers must not bear the cost.
-
-Key Takeaways:
-- AEMC is advancing grid rules specifically targeting data centres.
-- The AEMC chair emphasized that consumers must not bear the cost of grid expansion.
-
-Why It Matters: The regulatory proceedings advanced by the AEMC regarding grid connection rules and consumer cost protection changed, while the specific final rule provisions and cost allocation mechanisms remain unresolved.
-
-Status: Automated summary
-Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMingFBVV95cUxPN3dwbl9yMVpNTnkyN1dwMzNMbmY3WXI2di1yakc0SHVjUFF6bjNLeUJrZVRXQjBORnE2LS1BZTE1TlRVRXpPMk5uN3NhWVpSM3JvSXZzdG0zdEpsWDhpM05hTU40UUxtS0dzWW1JSEpWVl9ZS0ZlRjNuempCRk1MUUJreGc3NmM2X3Z2bGt2Q0JlaEswdzEtbTcxZmk0QQ?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

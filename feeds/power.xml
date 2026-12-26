@@ -5,8 +5,27 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canadian, EU, and Australian proceedings on co-location, large-load interconnection, grid congestion, efficiency mandates, and data-center tariffs.</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 26 Dec 2026 16:42:13 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 17:19:49 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/power.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] AESO Tightens Rules Ahead Of First BYOG Window - Legal 500</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-26-other-aeso-tightens-rules-ahead-of-first-b</link>
+      <guid isPermaLink="false">evt-2026-12-26-other-aeso-tightens-rules-ahead-of-first-b</guid>
+      <pubDate>Sat, 26 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Alberta AESO tightened rules ahead of its first BYOG window. The policy details and requirements continue to draw scrutiny from energy and environmental organizations.
+
+Key Takeaways:
+- Alberta AESO tightened rules ahead of the first BYOG window.
+- The regulatory update impacts large-load connection procedures in Alberta.
+
+Why It Matters: Alberta AESO tightened rules ahead of its first BYOG window, while the full operational impact remains under review.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMivAFBVV95cUxNTjFHdC0yaXMyM2xaZDgtYTRLUFE3cnc5VV94QlltdE1FamFCWDFRYk44b1M4dnhGMHdtcmppSW5Rb1diQ3hQUV94ekVTRkQwRktRMHZtMjk4dFV4VVRBSl9HLXh2Zm56c0toaWxFWFVDdnF3OHFlWmhTRTlKWkFsNDFENWZuV2dtUlJKWVlfSTFOME96SEhaeXdZdnFPZGxXUzVaQW5QUi1aU29peEctRkUzWGZZbTJDT1BXMQ?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[Other] Federal regulators approve Wisconsin utility’s plan to bill Microsoft for data center grid upgrades - Wisconsin Watch</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-23-other-federal-regulators-approve-wisconsin</link>
@@ -597,7 +616,7 @@ Why It Matters: Turns NSW's voluntary policy expectations into binding energy re
 
 Status: Automated summary
 Source (NSW Ministerial Release (Dec 11, 2026)): https://www.nsw.gov.au/ministerial-releases/data-centre-reforms-finalised
-Also reported by: Infrastructure NSW Data Centre Guidelines (Aug 2026 PDF): https://www.infrastructure.nsw.gov.au/media/4jlictae/id0073_nsw-data-centre_guidelines.pdf; News (secondary): https://news.google.com/rss/articles/CBMi8AFBVV95cUxQQnU5cndHYUt0SVR4X3RWMUhVbkNCdWdXTnltVHdwTkQ5bVo2a0VaZEg5N0R1NVQyTXk5UVhsU0FtYWdjRXJJZlk0QzFDMWdVX190R2NHRlpERDZYMzZZbjVLVDc0el80SngwZUhIbXh1N0FaOVN4Y051UDVCV1p6czRJYmRxU3dEeG1QN0RmTnlMSGJvNmJBSHFVd3ludkRod2pUX0FPM2Z0cEp6S0hKTHFKNE5YMUNESXZBdDNLR3FySEhHTkpRNURmeVhWaHZTbkVKSGMzMndoc1V3d1ZOaE1qdUMyc1V4Nl9lQldreDE?oc=5; News (secondary): https://news.google.com/rss/articles/CBMigAFBVV95cUxOTVItTGtoaklrNzRBaFlCUm92QTd5US1rQ2dnWmVFSERKTW51bEY1Mlk0ZmVSdjdKZEZOb0NRQktrbFBXWDNiVk9TTWZYcDc2WEhKSVNpZ0w1N1RETzMxYTcwWXdKZU5rR1ZRbnBSanlBY0FadVhySTQxdDZWbWEzSA?oc=5
+Also reported by: Infrastructure NSW Data Centre Guidelines (Aug 2026 PDF): https://www.infrastructure.nsw.gov.au/media/4jlictae/id0073_nsw-data-centre_guidelines.pdf; News (secondary): https://news.google.com/rss/articles/CBMi8AFBVV95cUxQQnU5cndHYUt0SVR4X3RWMUhVbkNCdWdXTnltVHdwTkQ5bVo2a0VaZEg5N0R1NVQyTXk5UVhsU0FtYWdjRXJJZlk0QzFDMWdVX190R2NHRlpERDZYMzZZbjVLVDc0el80SngwZUhIbXh1N0FaOVN4Y051UDVCV1p6czRJYmRxU3dEeG1QN0RmTnlMSGJvNmJBSHFVd3ludkRod2pUX0FPM2Z0cEp6S0hKTHFKNE5YMUNESXZBdDNLR3FySEhHTkpRNURmeVhWaHZTbkVKSGMzMndoc1V3d1ZOaE1qdUMyc1V4Nl9lQldreDE?oc=5; News (secondary): https://news.google.com/rss/articles/CBMigAFBVV95cUxOTVItTGtoaklrNzRBaFlCUm92QTd5US1rQ2dnWmVFSERKTW51bEY1Mlk0ZmVSdjdKZEZOb0NRQktrbFBXWDNiVk9TTWZYcDc2WEhKSVNpZ0w1N1RETzMxYTcwWXdKZU5rR1ZRbnBSanlBY0FadVhySTQxdDZWbWEzSA?oc=5; News (secondary): https://news.google.com/rss/articles/CBMifkFVX3lxTFBUaVpzbTZ6WkdhTWFadmlTaWJsY1FDVktxajdUT0VpeDBNWWV2QVFyV1J6WURGdEwxT1JQdlNMNHRBSkhLV2VLaldabHh4MTg2a1g1OWxxVnlKZXhYT2tLV1RpUThOQXc1WWJKeWhlbjF0ZHhxUDhGRGlrVUZjUQ?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1954,26 +1973,6 @@ Why It Matters: Would roughly double electricity operating costs for &gt;5 MW Qu
 
 Status: Automated summary
 Source (Hydro-Québec Press Release (Feb 19, 2026)): https://news.hydroquebec.com/news/press-releases/all-quebec/hydro-quebec-proposing-regie-energie-new-rate-large-data-centres-adjustment-rate-cryptographic-use-applied-blockchains.html
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[Ofgem] Ofgem Opens Demand Connections Reform Call for Input (Curate, Plan &amp; Connect Pillars)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-02-13-ofgem-demand-connections-cfi</link>
-      <guid isPermaLink="false">evt-2026-02-13-ofgem-demand-connections-cfi</guid>
-      <pubDate>Fri, 13 Feb 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On Feb 13, 2026, Ofgem launched its Demand Connections Reform Call for Input (closed Mar 14, 2026; 120 responses; followed by a Jun 16 Connect Update) to address rapid growth in GB transmission and distribution demand applications led by data centres. The framework organized reform into three pillars: Curate (queue filtering via financial commitments and milestones), Plan (strategic network capacity planning), and Connect (faster, more flexible grid access).
-
-Key Takeaways:
-- Established Ofgem's three-pillar Demand Connections Reform framework (Curate, Plan, Connect) after GB contracted demand surged past peak system load.
-- Drew 120 stakeholder responses by Mar 14, 2026, directly shaping the Jul 29 Curate commitment-fee consultation and Jun 16 Connect Update.
-
-Why It Matters: Initiated Great Britain's shift from generation-only TMO4+ reforms to dedicated demand-side queue curation for large data-centre loads, laying the groundwork for the Jul 29 DCCF proposal.
-
-Status: Automated summary
-Source (Ofgem Call for Input): https://www.ofgem.gov.uk/call-for-input/demand-connections-reform
-Also reported by: Ofgem Connect Update (Jun 16, 2026): https://www.ofgem.gov.uk/policy/connect-update-demand-connections-reform
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

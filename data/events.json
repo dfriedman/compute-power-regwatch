@@ -2,6 +2,50 @@
   "schemaVersion": "2.0",
   "events": [
     {
+      "id": "evt-2026-12-26-other-aeso-tightens-rules-ahead-of-first-b",
+      "docketId": "ca-aeso-large-load-byog",
+      "title": "AESO Tightens Rules Ahead Of First BYOG Window - Legal 500",
+      "publishedDate": "2026-12-26",
+      "updatedAt": "2026-12-26",
+      "firstSeen": "2026-12-26T17:19:18Z",
+      "ingestedAt": "2026-12-26T17:19:18Z",
+      "status": "active",
+      "region": "CA",
+      "agency": "Other",
+      "jurisdiction": "Canada",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "high",
+      "summary": "Alberta AESO tightened rules ahead of its first BYOG window. The policy details and requirements continue to draw scrutiny from energy and environmental organizations.",
+      "keyTakeaways": [
+        "Alberta AESO tightened rules ahead of the first BYOG window.",
+        "The regulatory update impacts large-load connection procedures in Alberta."
+      ],
+      "whyItMatters": "Alberta AESO tightened rules ahead of its first BYOG window, while the full operational impact remains under review.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNTjFHdC0yaXMyM2xaZDgtYTRLUFE3cnc5VV94QlltdE1FamFCWDFRYk44b1M4dnhGMHdtcmppSW5Rb1diQ3hQUV94ekVTRkQwRktRMHZtMjk4dFV4VVRBSl9HLXh2Zm56c0toaWxFWFVDdnF3OHFlWmhTRTlKWkFsNDFENWZuV2dtUlJKWVlfSTFOME96SEhaeXdZdnFPZGxXUzVaQW5QUi1aU29peEctRkUzWGZZbTJDT1BXMQ?oc=5",
+      "documentId": "",
+      "evidenceDepth": "headline_only",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNTjFHdC0yaXMyM2xaZDgtYTRLUFE3cnc5VV94QlltdE1FamFCWDFRYk44b1M4dnhGMHdtcmppSW5Rb1diQ3hQUV94ekVTRkQwRktRMHZtMjk4dFV4VVRBSl9HLXh2Zm56c0toaWxFWFVDdnF3OHFlWmhTRTlKWkFsNDFENWZuV2dtUlJKWVlfSTFOME96SEhaeXdZdnFPZGxXUzVaQW5QUi1aU29peEctRkUzWGZZbTJDT1BXMQ?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "aeso",
+        "byog",
+        "canada",
+        "power-grid"
+      ]
+    },
+    {
       "id": "evt-2026-12-23-other-federal-regulators-approve-wisconsin",
       "docketId": null,
       "title": "Federal regulators approve Wisconsin utility\u2019s plan to bill Microsoft for data center grid upgrades - Wisconsin Watch",
@@ -1695,7 +1739,7 @@
       "docketId": "au-nsw-mandatory-data-centre-energy-reforms",
       "title": "NSW Finalises Mandatory Data-Centre Energy Regulations: New Renewables & Storage, Grid-Stress Curtailment & Full Network Costs",
       "publishedDate": "2026-12-11",
-      "updatedAt": "2026-12-19",
+      "updatedAt": "2026-12-26",
       "firstSeen": "2026-12-14T16:15:00Z",
       "ingestedAt": "2026-12-14T16:15:00Z",
       "status": "active",
@@ -1743,6 +1787,11 @@
         },
         {
           "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOTVItTGtoaklrNzRBaFlCUm92QTd5US1rQ2dnWmVFSERKTW51bEY1Mlk0ZmVSdjdKZEZOb0NRQktrbFBXWDNiVk9TTWZYcDc2WEhKSVNpZ0w1N1RETzMxYTcwWXdKZU5rR1ZRbnBSanlBY0FadVhySTQxdDZWbWEzSA?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBUaVpzbTZ6WkdhTWFadmlTaWJsY1FDVktxajdUT0VpeDBNWWV2QVFyV1J6WURGdEwxT1JQdlNMNHRBSkhLV2VLaldabHh4MTg2a1g1OWxxVnlKZXhYT2tLV1RpUThOQXc1WWJKeWhlbjF0ZHhxUDhGRGlrVUZjUQ?oc=5",
           "label": "News (secondary)",
           "documentId": ""
         }
