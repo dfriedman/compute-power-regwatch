@@ -48,25 +48,25 @@
   <link rel="alternate" type="application/rss+xml" title="European Union Feed" href="feeds/eu.xml" />
   <link rel="alternate" type="application/rss+xml" title="Australia Feed" href="feeds/au.xml" />
   <link rel="preload" href="data/events.json" as="fetch" crossorigin="anonymous" />
-  <link rel="modulepreload" href="js/app.js?v=20261226e" />
-  <link rel="modulepreload" href="js/render.js?v=20261226e" />
-  <link rel="modulepreload" href="js/filters.js?v=20261226e" />
-  <link rel="modulepreload" href="js/csv.js?v=20261226e" />
-  <link rel="modulepreload" href="js/charts.js?v=20261226e" />
-  <link rel="modulepreload" href="js/calculator.js?v=20261226e" />
-  <link rel="modulepreload" href="js/calculator_ui.js?v=20261226e" />
-  <link rel="modulepreload" href="js/credit_tape.js?v=20261226e" />
-  <link rel="modulepreload" href="js/bdc_private_credit.js?v=20261226e" />
-  <link rel="modulepreload" href="js/dc_loans_comps.js?v=20261226e" />
-  <link rel="modulepreload" href="js/signals_ui.js?v=20261226e" />
-  <link rel="modulepreload" href="js/research_ui.js?v=20261226e" />
-  <link rel="modulepreload" href="js/share.js?v=20261226e" />
-  <link rel="modulepreload" href="js/ics.js?v=20261226e" />
-  <link rel="modulepreload" href="js/briefing.js?v=20261226e" />
-  <link rel="modulepreload" href="js/roles.js?v=20261226e" />
-  <link rel="modulepreload" href="js/tour.js?v=20261226e" />
-  <link rel="modulepreload" href="js/glossary.js?v=20261226e" />
-  <link rel="stylesheet" href="styles.css?v=20261226e" />
+  <link rel="modulepreload" href="js/app.js?v=20261226f" />
+  <link rel="modulepreload" href="js/render.js?v=20261226f" />
+  <link rel="modulepreload" href="js/filters.js?v=20261226f" />
+  <link rel="modulepreload" href="js/csv.js?v=20261226f" />
+  <link rel="modulepreload" href="js/charts.js?v=20261226f" />
+  <link rel="modulepreload" href="js/calculator.js?v=20261226f" />
+  <link rel="modulepreload" href="js/calculator_ui.js?v=20261226f" />
+  <link rel="modulepreload" href="js/credit_tape.js?v=20261226f" />
+  <link rel="modulepreload" href="js/bdc_private_credit.js?v=20261226f" />
+  <link rel="modulepreload" href="js/dc_loans_comps.js?v=20261226f" />
+  <link rel="modulepreload" href="js/signals_ui.js?v=20261226f" />
+  <link rel="modulepreload" href="js/research_ui.js?v=20261226f" />
+  <link rel="modulepreload" href="js/share.js?v=20261226f" />
+  <link rel="modulepreload" href="js/ics.js?v=20261226f" />
+  <link rel="modulepreload" href="js/briefing.js?v=20261226f" />
+  <link rel="modulepreload" href="js/roles.js?v=20261226f" />
+  <link rel="modulepreload" href="js/tour.js?v=20261226f" />
+  <link rel="modulepreload" href="js/glossary.js?v=20261226f" />
+  <link rel="stylesheet" href="styles.css?v=20261226f" />
 
   <!-- Prevent dark-mode flash and flip no-js class before first paint -->
   <script>
@@ -253,9 +253,9 @@
   <nav class="primary-nav" aria-label="Primary Pillars">
     <div class="container nav-tabs-wrap">
       <div class="nav-tabs">
-        <a href="#feed" class="nav-tab active" data-pillar="monitor" data-view="feed" aria-current="page">Monitor</a>
-        <a href="#matrix" class="nav-tab" data-pillar="markets" data-view="matrix">Markets &amp; Tariffs</a>
-        <a href="#exposure?mode=credit" class="nav-tab" data-pillar="lab" data-view="exposure">Credit</a>
+        <a href="#feed?market=power" class="nav-tab active" data-pillar="power" data-view="feed" aria-current="page">Power Markets</a>
+        <a href="#feed?market=compute" class="nav-tab" data-pillar="compute" data-view="feed">Compute Markets</a>
+        <a href="#exposure?mode=calculator" class="nav-tab" data-pillar="lab" data-view="exposure">Credit</a>
         <a href="#research" class="nav-tab" data-pillar="research" data-view="research">Research</a>
       </div>
       <div class="nav-scope-wrap popover-anchor" id="nav-scope-wrap">
@@ -296,8 +296,8 @@
     <section id="filter-bar" class="filter-bar" aria-label="Filters">
       <div id="wire-header-row" class="wire-header-row">
         <div class="wire-header-left">
-          <h2 class="wire-heading">The Wire</h2>
-          <span class="wire-sub">Chronological regulatory filings &amp; secondary coverage</span>
+          <h2 id="wire-heading" class="wire-heading">Power Markets — The Wire</h2>
+          <span id="wire-sub" class="wire-sub">Utility tariffs, interconnection queues, ISO/RTO orders &amp; cross-market grid developments</span>
         </div>
         <a class="meta-freshness" id="kpi-freshness" href="#about/health" title="View sources, methodology, and collector health">
           <span>Latest: <strong id="stat-latest">2026-12-23</strong></span>
@@ -330,13 +330,22 @@
         </div>
 
         <div id="filter-controls-panel" class="filter-controls">
-          <label for="sector-select" class="sr-only">Filter by market</label>
+          <label for="sector-select" class="sr-only">Filter by market scope</label>
           <select id="sector-select">
-            <option value="all">All Markets</option>
-            <option value="compute">Compute Derivatives</option>
-            <option value="power">Power Markets</option>
-            <option value="bridge" id="opt-sector-bridge">Cross-Market Bridge (5)</option>
+            <option value="hub" id="opt-sector-hub">Power + Bridge</option>
+            <option value="bridge" id="opt-sector-bridge">Cross-Market Bridge</option>
+            <option value="all">All Markets (Combined)</option>
           </select>
+
+          <button
+            id="direct-only-btn"
+            class="chip chip-toggle"
+            type="button"
+            aria-pressed="false"
+            title="Hide cross-market bridge items and show only direct filings for this market"
+          >
+            Direct only
+          </button>
 
           <label for="agency-select" class="sr-only">Filter by agency</label>
           <select id="agency-select">
@@ -453,7 +462,7 @@
     </div>
   </footer>
 
-  <script type="module" src="js/app.js?v=20261226e"></script>
+  <script type="module" src="js/app.js?v=20261226f"></script>
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "88687ca3a4f34716a5b225280f01b1e8"}'></script>
   <!-- End Cloudflare Web Analytics -->

@@ -259,7 +259,7 @@ async function runDesktopAudit(browser) {
   assert.ok(targetDocketId, "Expected Catalyst Timeline milestone with linked docketId");
   await firstDocketMilestone.click();
   await page.waitForSelector(`#docket-${targetDocketId}.highlight-target`);
-  await page.click('.nav-tab[data-view="feed"]');
+  await page.click('.nav-tab[data-pillar="power"]');
   await page.waitForSelector("#view-container .card");
 
   pass(
@@ -301,7 +301,35 @@ async function runDesktopAudit(browser) {
   assert.ok(hashAfterPreset.includes("sector=bridge"), `Expected sector=bridge in hash, got ${hashAfterPreset}`);
   assert.equal(await page.inputValue("#sector-select"), "bridge", "Expected #sector-select to sync to 'bridge'");
   await page.click("#reset-filters-btn");
-  assert.equal(await page.inputValue("#sector-select"), "all", "Expected Reset to restore #sector-select to 'all'");
+  assert.equal(await page.inputValue("#sector-select"), "hub", "Expected Reset to restore #sector-select to 'hub'");
+
+  // Pattern B + Option 2A: Switch between Power Markets & Compute Markets, test 1-click Direct Compute toggle & scoped agencies
+  const powerWireTotal = Number(await page.locator("#stat-events").textContent());
+  assert.match((await page.locator("#wire-heading").textContent()) || "", /Power Markets/);
+  await page.click('.nav-tab[data-pillar="compute"]');
+  await page.waitForSelector("#view-container .card");
+  assert.match((await page.locator("#wire-heading").textContent()) || "", /Compute Markets/);
+  assert.match((await page.locator("#briefing-band .briefing-kicker").textContent()) || "", /Compute Markets/);
+  const computeWithBridgeCount = Number(await page.locator("#stat-events").textContent());
+  assert.ok(computeWithBridgeCount >= 35 && computeWithBridgeCount < powerWireTotal, `Expected Compute+Bridge count (${computeWithBridgeCount}) between 35 and Power (${powerWireTotal})`);
+  // Direct Compute only toggle narrows to pure Compute records
+  await page.click("#direct-only-btn");
+  assert.equal(await page.getAttribute("#direct-only-btn", "aria-pressed"), "true");
+  assert.ok((await page.evaluate(() => window.location.hash)).includes("direct=1"), "Expected direct=1 in hash");
+  const computeDirectCount = Number(await page.locator("#stat-events").textContent());
+  assert.ok(computeDirectCount >= 10 && computeDirectCount < computeWithBridgeCount, `Expected Direct Compute (${computeDirectCount}) < Compute+Bridge (${computeWithBridgeCount})`);
+  await page.click("#direct-only-btn");
+  assert.equal(Number(await page.locator("#stat-events").textContent()), computeWithBridgeCount, "Un-toggling Direct Compute should restore Bridge-inclusive count");
+
+  // Milestone 3: BIS semiconductor export-control agency filter inside Compute Markets
+  await page.selectOption("#agency-select", "BIS");
+  const bisCards = await page.locator("#view-container .card").count();
+  assert.ok(bisCards >= 3, `Expected >= 3 BIS export-control events when filtering by BIS, found ${bisCards}`);
+  await page.click("#reset-filters-btn");
+
+  // Return to Power Markets for primary-only & recency checks
+  await page.click('.nav-tab[data-pillar="power"]');
+  await page.waitForSelector("#view-container .card");
 
   // Primary filings only filter toggle (excludes both Secondary coverage AND Official portal doc-pending landing pages)
   await page.click("#primary-only-btn");
@@ -322,13 +350,7 @@ async function runDesktopAudit(browser) {
   await page.click("#reset-filters-btn");
   assert.equal(await page.inputValue("#recency-select"), "all", "Expected Reset to restore recency filter to all");
 
-  // Milestone 3: BIS semiconductor export-control agency filter
-  await page.selectOption("#agency-select", "BIS");
-  const bisCards = await page.locator("#view-container .card").count();
-  assert.ok(bisCards >= 3, `Expected >= 3 BIS export-control events when filtering by BIS, found ${bisCards}`);
-  await page.click("#reset-filters-btn");
-
-  pass("Goal preset, Recency, BIS & Primary-only filter", "Preset, Recency (7d/30d), BIS export controls, and Primary-only filter work cleanly");
+  pass("Pattern B hubs, Direct-only toggle, Goal preset, Recency, BIS & Primary-only filter", "Power/Compute hub separation, Direct toggle, Preset, Recency, BIS export controls & Primary-only filter work cleanly");
 
   // Acronym glossary inline tooltips + modal (target visible glossary term in Compact mode)
   const visibleTerm = page.locator("#view-container .card-lead .glossary-term").first();
@@ -374,36 +396,49 @@ async function runDesktopAudit(browser) {
   assert.ok(await page.locator(".tour-dialog").isHidden(), "Tour dialog should close after clicking Done");
   pass("Desktop 6-step Spotlight Tour", "Steps 1–5 traverse all 4 pillars with non-overlapping Step 1; Step 6 shows 6 Role Shortcuts");
 
-  // All 4 Pillars + Persistent Sub-Nav destinations + synchronous results-meta + Exposure Matrix + Credit Tape + Stress-Tester + Research + Tabbed About
+  // All 4 Pillars (Pattern B: Power Markets | Compute Markets | Credit | Research) + Persistent Sub-Nav destinations
   const openRoute = async (routeKey) => {
     if (routeKey === "dockets") {
-      await page.click('.nav-tab[data-pillar="monitor"]');
+      await page.click('.nav-tab[data-pillar="power"]');
       await page.click("#sub-dockets");
     } else if (routeKey === "deadlines") {
-      await page.click('.nav-tab[data-pillar="monitor"]');
+      await page.click('.nav-tab[data-pillar="power"]');
       await page.click("#sub-deadlines");
     } else if (routeKey === "exposure") {
       await page.click('.nav-tab[data-pillar="lab"]');
       await page.click("#sub-exposure");
     } else if (routeKey === "matrix") {
-      await page.click('.nav-tab[data-pillar="markets"]');
+      await page.click('.nav-tab[data-pillar="power"]');
+      await page.click("#sub-tariffs");
     } else if (routeKey === "research") {
       await page.click('.nav-tab[data-pillar="research"]');
     } else if (routeKey === "about") {
       await page.click("#header-about-link");
     } else {
-      await page.click('.nav-tab[data-pillar="monitor"]');
+      await page.click('.nav-tab[data-pillar="power"]');
       await page.click("#sub-feed");
     }
   };
 
-  // Acceptance criterion: Top-level nav shows exactly Monitor, Markets & Tariffs, Credit, Research
+  // Acceptance criterion: Top-level nav shows exactly Power Markets, Compute Markets, Credit, Research
   const topNavLabels = (await page.locator(".primary-nav .nav-tab").allTextContents()).map((s) => s.trim());
   assert.deepEqual(
     topNavLabels,
-    ["Monitor", "Markets & Tariffs", "Credit", "Research"],
+    ["Power Markets", "Compute Markets", "Credit", "Research"],
     `Expected exact 4 top-level nav tabs, got ${JSON.stringify(topNavLabels)}`
   );
+
+  // Option 3A Smart Credit Entry: Power -> Credit opens Collateral Calculator; Compute -> Credit opens Credit Tape
+  await page.click('.nav-tab[data-pillar="power"]');
+  await page.click('.nav-tab[data-pillar="lab"]');
+  assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=calculator", "Power -> Credit must open Collateral Calculator (Option 3A)");
+  assert.ok(await page.isVisible("#stress-tester-section"), "Expected Collateral Calculator visible on Power -> Credit");
+  await page.click('.nav-tab[data-pillar="compute"]');
+  await page.click('.nav-tab[data-pillar="lab"]');
+  assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=credit", "Compute -> Credit must open Credit Tape (Option 3A)");
+  assert.ok(await page.isVisible("#credit-tape-section"), "Expected Credit Tape visible on Compute -> Credit");
+  await page.click('.nav-tab[data-pillar="power"]');
+  await page.waitForSelector("#view-container .card");
 
   // Public aggregator mode: no human-verification or 'Unreviewed' badges appear on Top Signals or Next Catalysts
   const sigReviewBadges = await page.locator("#briefing-band .signal-review-badge").count();
@@ -751,10 +786,15 @@ async function runDesktopAudit(browser) {
       const mwAriaSort = await page.locator('#power-tariff-section th:has(button[data-sort-col="thresholdMw"])').getAttribute("aria-sort");
       assert.equal(mwAriaSort, "ascending", "Expected Threshold column to set aria-sort=ascending on click");
 
-      // Compute Venues sub-tab (#sub-venues)
+      // Compute Venues sub-tab (#sub-venues lives inside Compute Markets pillar)
+      await page.click('.nav-tab[data-pillar="compute"]');
       await page.click("#sub-venues");
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix?sub=venues");
       assert.ok(await page.isVisible("#venue-board-section"), "Expected compact Venue Board on #matrix?sub=venues");
+      // Also verify GPU Hedge Sim is 1 click away inside Compute Markets
+      await page.click("#sub-hedge");
+      assert.ok(await page.isVisible("#hedge-simulator-section"), "Expected GPU Hedge Sim under Compute Markets -> #sub-hedge");
+      await page.click("#sub-venues");
       const venueOverflow = await page.evaluate(() => {
         const wrap = document.querySelector("#venue-board-section .table-wrap");
         const tbl = document.querySelector("#venue-board-section .venue-table");
@@ -776,6 +816,7 @@ async function runDesktopAudit(browser) {
       assert.ok(await page.isVisible("#export-venues-csv-btn"), "Expected Export CSV button on Venue Board");
 
       // Verify sticky Jurisdiction Scope Popover filters Power Tariffs cleanly (UK, CA, EU, AU)
+      await page.click('.nav-tab[data-pillar="power"]');
       await page.click("#sub-tariffs");
       await page.click("#jurisdiction-btn");
       await page.click('#jurisdiction-popover button[data-region-only="UK"]');
@@ -813,9 +854,16 @@ async function runDesktopAudit(browser) {
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix");
     }
     if (view === "research") {
-      // Research Reports + P0-1 Scenario Analysis: verify published reports render above public scenarios, hidden memos never appear, and every scenario card has an authorship badge
+      // Research Reports + Market Focus pill bar: clicking from Power Markets starts scoped to Power & Grid; verify Direct Compute & All
+      assert.ok(await page.isVisible(".research-market-bar"), "Expected Market Focus pill bar on #research");
+      const powerScopedReports = await page.locator("#view-container .research-report-card").count();
+      assert.ok(powerScopedReports >= 5 && powerScopedReports < EXPECTED_PUBLIC_REPORTS, `Expected Power-scoped Research to show subset (${powerScopedReports}/${EXPECTED_PUBLIC_REPORTS})`);
+      await page.click('.research-market-bar button[data-research-market="compute_direct"]');
+      const directComputeReports = await page.locator("#view-container .research-report-card").count();
+      assert.equal(directComputeReports, 2, `Expected 2 Direct Compute reports (Report 03 + Note 01), found ${directComputeReports}`);
+      await page.click('.research-market-bar button[data-research-market="all"]');
       const reportCards = await page.locator("#view-container .research-report-card").count();
-      assert.equal(reportCards, EXPECTED_PUBLIC_REPORTS, `Expected ${EXPECTED_PUBLIC_REPORTS} public Research Report card(s) on #research, found ${reportCards}`);
+      assert.equal(reportCards, EXPECTED_PUBLIC_REPORTS, `Expected ${EXPECTED_PUBLIC_REPORTS} public Research Report card(s) on #research All, found ${reportCards}`);
       const memoCards = await page.locator("#view-container .research-index-grid .research-card").count();
       assert.equal(memoCards, EXPECTED_PUBLIC_MEMOS, `Expected ${EXPECTED_PUBLIC_MEMOS} public Scenario card(s) on #research, found ${memoCards}`);
       const authorshipBadges = await page.locator("#view-container .research-index-grid .research-card .badge-authorship").count();
@@ -900,9 +948,9 @@ async function runDesktopAudit(browser) {
       assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "AU");
       const auSignalAgencies = await page.locator("#briefing-band .signal-agency").allTextContents();
       assert.ok(auSignalAgencies.length > 0 && auSignalAgencies.every((s) => s.startsWith("AU ·")), `Expected AU-only Top Signals, got ${JSON.stringify(auSignalAgencies)}`);
-      assert.ok(Number(await page.locator("#stat-events").textContent()) >= 6, "Tab count should scope to >= 6 AU events");
-      assert.ok(Number(await page.locator("#stat-dockets").textContent()) >= 5, "Tab count should scope to >= 5 AU proceedings");
-      assert.ok(Number(await page.locator("#stat-deadlines").textContent()) >= 3, "Tab count should scope to >= 3 upcoming AU deadlines");
+      assert.ok(Number(await page.locator("#stat-events").textContent()) >= 6, "Tab count should scope to >= 6 AU Power+Bridge events");
+      assert.ok(Number(await page.locator("#stat-dockets").textContent()) >= 4, "Tab count should scope to >= 4 AU Power+Bridge proceedings");
+      assert.ok(Number(await page.locator("#stat-deadlines").textContent()) >= 2, "Tab count should scope to >= 2 upcoming AU Power+Bridge deadlines");
       await page.locator("#active-filters-strip .active-filter-chip").first().click();
       assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "All regions");
 
@@ -948,25 +996,31 @@ async function runDesktopAudit(browser) {
   await page.waitForTimeout(260);
 
   // Filter / URL / Skip-link / About-anchor workflow consistency regressions
-  // 1) "All N upcoming" clears active market filter
+  // 1) Legacy #feed?sector=compute routes into Compute Markets; "All N upcoming" resets sub-filters inside active market
   await page.goto(`${BASE_URL}#feed?sector=compute`, { waitUntil: "networkidle" });
   await page.waitForSelector("#briefing-band .briefing-panel-link");
+  assert.ok(await page.locator('.nav-tab[data-pillar="compute"].active').isVisible(), "Legacy #feed?sector=compute must activate Compute Markets hub");
   await page.click('#briefing-band a.briefing-panel-link[href="#deadlines"]');
-  assert.equal(await page.evaluate(() => window.location.hash), "#deadlines", '"All upcoming" should clear active filters');
-  assert.equal(await page.inputValue("#sector-select"), "all");
+  assert.equal(await page.evaluate(() => window.location.hash), "#deadlines?market=compute", '"All upcoming" should preserve active Compute hub on Deadlines');
+  assert.equal(await page.inputValue("#sector-select"), "hub");
+
+  // 1b) Backwards-compat #matrix?mode=venues opens Compute Venues under Compute Markets
+  await page.goto(`${BASE_URL}#matrix?mode=venues`, { waitUntil: "networkidle" });
+  await page.waitForSelector("#venue-board-section");
+  assert.ok(await page.locator('.nav-tab[data-pillar="compute"].active').isVisible(), "Legacy #matrix?mode=venues must activate Compute Markets hub");
 
   // 2) Changing filter from a focused event or docket clears focus (no false not-found banner)
   await page.goto(`${BASE_URL}#feed/evt-2026-12-10-tx-ercot-audit-scheduled`, { waitUntil: "networkidle" });
   await page.waitForSelector("#event-evt-2026-12-10-tx-ercot-audit-scheduled");
-  await page.selectOption("#sector-select", "compute");
+  await page.selectOption("#sector-select", "bridge");
   assert.equal(await page.locator("#not-found-alert").count(), 0, "Filter edit from focused event must not show false Event not found");
-  assert.equal(await page.evaluate(() => window.location.hash), "#feed?sector=compute");
+  assert.equal(await page.evaluate(() => window.location.hash), "#feed?sector=bridge");
 
   await page.goto(`${BASE_URL}#dockets/oh-puco-26-1227-curtailment-coi`, { waitUntil: "networkidle" });
   await page.waitForSelector("#docket-oh-puco-26-1227-curtailment-coi");
-  await page.selectOption("#sector-select", "compute");
+  await page.selectOption("#sector-select", "bridge");
   assert.equal(await page.locator("#not-found-alert").count(), 0, "Filter edit from focused docket must not show false Proceeding not found");
-  assert.equal(await page.evaluate(() => window.location.hash), "#dockets?sector=compute");
+  assert.equal(await page.evaluate(() => window.location.hash), "#dockets?sector=bridge");
 
   // 3) Skip to main content on #about moves focus without changing route
   await page.goto(`${BASE_URL}#about`, { waitUntil: "networkidle" });
@@ -1084,9 +1138,12 @@ async function runDesktopAudit(browser) {
   assert.ok(crossTabPills >= 2, `Expected >= 2 cross-tab search match pills for 'ERCOT', found ${crossTabPills}`);
   await page.click("#reset-filters-btn");
 
-  await page.click('.nav-tab[data-pillar="markets"]');
+  await page.click('.nav-tab[data-pillar="power"]');
+  await page.click("#sub-tariffs");
   await page.waitForSelector("#power-tariff-section");
   await page.click('.nav-tab[data-pillar="lab"]');
+  await page.waitForSelector("#stress-tester-section");
+  await page.click("#sub-credit");
   await page.waitForSelector("#credit-tape-section");
   const expectedCalcLinks = CREDIT_DATA.deals.filter((d) => Boolean(d.stressJurisdiction)).length;
   const renderedCalcLinks = await page.locator("#credit-tape-table .tariff-stress-link").count();
@@ -1100,10 +1157,12 @@ async function runDesktopAudit(browser) {
 
   await page.goBack();
   await page.waitForTimeout(150);
+  await page.goBack();
+  await page.waitForTimeout(150);
   const hashAfterBack = await page.evaluate(() => window.location.hash);
   assert.ok(
     hashAfterBack.startsWith("#matrix"),
-    `Browser Back from Credit should return to Markets (#matrix), got '${hashAfterBack}'`
+    `Browser Back from Credit should return to Power Tariffs (#matrix), got '${hashAfterBack}'`
   );
 
   pass("Filter, Skip-link, About anchors, ?since=, >50 pagination, Back history & Site-Wide Search", "All workflow consistency, Browser Back, Site-Wide Search & Credit Tape calculator link checks passed");
@@ -1204,10 +1263,10 @@ async function runMobileAudit(browser) {
   assert.ok(await page.isVisible("#jurisdiction-popover"), "Mobile sticky Jurisdiction popover should open cleanly");
   await assertNoHorizontalOverflow(page, "Mobile sticky Jurisdiction popover open");
   await page.keyboard.press("Escape");
-  // Zero horizontal overflow across all 4 pillars & every sub-nav tab on 390x844
+  // Zero horizontal overflow across all 4 Pattern B pillars & every sub-nav tab on 390x844
   for (const [pillar, subs] of [
-    ["monitor", ["#sub-feed", "#sub-dockets", "#sub-deadlines"]],
-    ["markets", ["#sub-tariffs", "#sub-venues", "#sub-signals"]],
+    ["power", ["#sub-feed", "#sub-dockets", "#sub-deadlines", "#sub-tariffs", "#sub-signals"]],
+    ["compute", ["#sub-feed", "#sub-dockets", "#sub-deadlines", "#sub-venues", "#sub-hedge"]],
     ["lab", ["#sub-credit", "#sub-bdc", "#sub-comps", "#sub-exposure", "#sub-calc-tariff"]],
     ["research", ["#sub-memos", "#sub-data"]],
   ]) {
@@ -1221,11 +1280,11 @@ async function runMobileAudit(browser) {
       });
     }
   }
-  await page.click('.nav-tab[data-pillar="monitor"]');
+  await page.click('.nav-tab[data-pillar="power"]');
   await page.click("#sub-feed");
   pass(
     "Mobile 390px layout, nav & table stacking",
-    `0px overflow, 0 clipped nav tabs, full-width stacked tariff/venue tables across all 4 pillars & 11 sub-views; Briefing at y=${Math.round(mobileBriefingBox.y)}px`
+    `0px overflow, 0 clipped nav tabs, full-width stacked tariff/venue tables across all 4 pillars & 17 sub-views; Briefing at y=${Math.round(mobileBriefingBox.y)}px`
   );
 
   // Open mobile Quick Guide via menu (collapsed by default on first visit)
@@ -1336,10 +1395,16 @@ async function runMobileAudit(browser) {
     const dPage = await dCtx.newPage();
     await dPage.goto(BASE_URL, { waitUntil: "networkidle" });
     await dPage.waitForSelector("#view-container .card");
-    await assertNoMobileCropping(dPage, `${dev.name} #feed`);
-    await dPage.click('.nav-tab[data-pillar="markets"]');
+    await assertNoMobileCropping(dPage, `${dev.name} #feed (Power)`);
+    await dPage.click("#sub-tariffs");
     await dPage.waitForTimeout(100);
-    await assertNoMobileCropping(dPage, `${dev.name} #matrix`, { checkStackedTable: dev.w <= 640 });
+    await assertNoMobileCropping(dPage, `${dev.name} Power Tariffs`, { checkStackedTable: dev.w <= 640 });
+    await dPage.click('.nav-tab[data-pillar="compute"]');
+    await dPage.waitForTimeout(100);
+    await assertNoMobileCropping(dPage, `${dev.name} Compute Markets`);
+    await dPage.click("#sub-venues");
+    await dPage.waitForTimeout(100);
+    await assertNoMobileCropping(dPage, `${dev.name} Compute Venues`, { checkStackedTable: dev.w <= 640 });
     await dPage.goto(`${BASE_URL}reports/nymex-jan8-cftc-gpu-futures.html`, { waitUntil: "networkidle" });
     await dPage.waitForSelector(".report-h1");
     await assertNoMobileCropping(dPage, `${dev.name} Note 01`, { isReport: true });
@@ -1369,21 +1434,30 @@ async function runWebKitMobileAudit(webkitBrowser) {
 
     await page.goto(BASE_URL, { waitUntil: "networkidle" });
     await page.waitForSelector("#view-container .card");
-    await assertNoMobileCropping(page, `${prof.name} #feed`);
-    await saveMobileShot(page, `${prof.name}-feed.png`);
+    await assertNoMobileCropping(page, `${prof.name} Power Markets`);
+    await saveMobileShot(page, `${prof.name}-power-feed.png`);
 
-    await page.click('.nav-tab[data-pillar="markets"]');
+    await page.click("#sub-tariffs");
     await page.waitForTimeout(120);
-    await assertNoMobileCropping(page, `${prof.name} #matrix`, { checkStackedTable: true });
-    await saveMobileShot(page, `${prof.name}-matrix.png`);
+    await assertNoMobileCropping(page, `${prof.name} Power Tariffs`, { checkStackedTable: true });
+    await saveMobileShot(page, `${prof.name}-tariffs.png`);
+
+    await page.click('.nav-tab[data-pillar="compute"]');
+    await page.waitForTimeout(120);
+    await assertNoMobileCropping(page, `${prof.name} Compute Markets`);
+    await saveMobileShot(page, `${prof.name}-compute-feed.png`);
+
+    await page.click("#sub-venues");
+    await page.waitForTimeout(120);
+    await assertNoMobileCropping(page, `${prof.name} Compute Venues`, { checkStackedTable: true });
 
     await page.click('.nav-tab[data-pillar="lab"]');
     await page.waitForTimeout(120);
-    await assertNoMobileCropping(page, `${prof.name} #exposure`);
+    await assertNoMobileCropping(page, `${prof.name} Credit`);
 
     await page.click('.nav-tab[data-pillar="research"]');
     await page.waitForTimeout(120);
-    await assertNoMobileCropping(page, `${prof.name} #research`);
+    await assertNoMobileCropping(page, `${prof.name} Research`);
 
     for (const rpath of ["reports/nymex-jan8-cftc-gpu-futures.html", "reports/ai-credit-ledgers.html"]) {
       await page.goto(`${BASE_URL}${rpath}`, { waitUntil: "networkidle" });

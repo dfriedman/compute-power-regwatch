@@ -209,6 +209,7 @@
     "ASIC": ["asic"]
   },
   "sectors": ["compute", "power"],
+  "markets": ["compute", "power"],
   "impactLevels": ["high", "medium", "low"],
   "reviewStatuses": ["verified", "ai_generated", "needs_review", "rejected"],
   "researchAuthorships": ["model", "dave", "model_reviewed"],

@@ -58,6 +58,69 @@ export function matchesRegion(record, filterRegions) {
 }
 
 /**
+ * Pure market-scope matcher supporting:
+ * - Multi-valued `record.markets` arrays (research.json, exposureMatrix)
+ * - Regulatory `record.sector` ("compute" | "power") + `record.crossMarket` boolean
+ * - Fallback `docketsById` inheritance when a deadline/record lacks explicit `crossMarket`
+ * Option 2A: `includeBridge = true` includes cross-market Bridge items inside both hubs;
+ * toggling `Direct only` passes `includeBridge = false`.
+ */
+export function matchesMarket(record, market, { includeBridge = true, bridgeOnly = false, docketsById = null } = {}) {
+  if (!record || typeof record !== "object") return false;
+  const linkedDocket = record.docketId && docketsById && typeof docketsById.get === "function"
+    ? docketsById.get(record.docketId)
+    : null;
+  const hasExplicitCm = typeof record.crossMarket === "boolean";
+  const isCrossMarket = hasExplicitCm
+    ? record.crossMarket
+    : Boolean(
+        (linkedDocket && linkedDocket.crossMarket === true) ||
+          (Array.isArray(record.markets) && record.markets.includes("compute") && record.markets.includes("power"))
+      );
+
+  if (bridgeOnly) {
+    return isCrossMarket;
+  }
+  if (!market || market === "all") return true;
+  const m = String(market).toLowerCase();
+
+  if (Array.isArray(record.markets) && record.markets.length) {
+    if (includeBridge) {
+      return record.markets.includes(m);
+    }
+    return record.markets.length === 1 && record.markets[0] === m;
+  }
+
+  const direct = String(record.sector || "").toLowerCase() === m;
+  if (direct) return true;
+  return Boolean(includeBridge && isCrossMarket);
+}
+
+/**
+ * Maps Credit Tape deals & BDC positions to "compute" vs "power" market lenses.
+ * Powered-shell / AI-HPC / DC REIT instruments are Bridge (match both when includeBridge=true).
+ */
+export function matchesCreditMarket(item, market, { includeBridge = true } = {}) {
+  if (!market || market === "all") return true;
+  if (!item || typeof item !== "object") return false;
+  const m = String(market).toLowerCase();
+  const isComputeDirect =
+    item.issuerCategory === "Neocloud" ||
+    item.collateralType === "GPU Hardware" ||
+    item.tier === "gpu_spv" ||
+    item.tier === "private_neocloud_fixed" ||
+    item.tier === "unsecured_parent_bond";
+  if (m === "compute") {
+    return isComputeDirect || includeBridge;
+  }
+  if (m === "power") {
+    // Pure GPU / Neocloud corporate instruments are Compute-only; powered-shell / DC real estate / hyperscaler deals are Bridge
+    return !isComputeDirect;
+  }
+  return true;
+}
+
+/**
  * Parses a human-readable threshold string (e.g. "25 MW+", ">=500 kW", ">=10 MVA", "100 MW+")
  * into an approximate numeric MW value for sorting; non-numeric strings sort to the end.
  */
@@ -174,6 +237,25 @@ export function matchesAgencyOrMarket(record, filterAgency) {
   return false;
 }
 
+function passesMonitorMarketFilter(record, filters, docketsById = null) {
+  if (filters.sector === "bridge") {
+    return matchesMarket(record, "all", { bridgeOnly: true, docketsById });
+  }
+  if (filters.sector === "compute" || filters.sector === "power") {
+    return matchesMarket(record, filters.sector, { includeBridge: false, docketsById });
+  }
+  if (filters.sector === "all" && filters.marketScopeOverride === "all") {
+    return true;
+  }
+  if (filters.market && filters.market !== "all") {
+    return matchesMarket(record, filters.market, {
+      includeBridge: !filters.directOnly,
+      docketsById,
+    });
+  }
+  return true;
+}
+
 export function filterEvents(events, docketsById, filters, schema) {
   return events.filter((ev) => {
     if (filters.onlyNew && filters.lastVisitIso && (!ev.firstSeen || ev.firstSeen <= filters.lastVisitIso)) {
@@ -182,9 +264,7 @@ export function filterEvents(events, docketsById, filters, schema) {
     if (!matchesRegion(ev, filters.regions !== undefined ? filters.regions : filters.region)) return false;
     if (filters.days && filters.days !== "all" && !matchesRecencyDays(ev.publishedDate, filters.days)) return false;
     if (filters.primaryOnly && !isPrimaryDocumentUrl(ev.sourceUrl, schema)) return false;
-    if (filters.sector === "compute" && ev.sector !== "compute") return false;
-    if (filters.sector === "power" && ev.sector !== "power") return false;
-    if (filters.sector === "bridge" && !ev.crossMarket) return false;
+    if (!passesMonitorMarketFilter(ev, filters, docketsById)) return false;
     if (!matchesAgencyOrMarket(ev, filters.agency)) return false;
     if (filters.impact !== "all" && ev.impact !== filters.impact) return false;
 
@@ -214,9 +294,7 @@ export function filterDockets(dockets, filters, schema) {
   return dockets.filter((d) => {
     if (!matchesRegion(d, filters.regions !== undefined ? filters.regions : filters.region)) return false;
     if (filters.primaryOnly && !isPrimaryDocumentUrl(d.primaryUrl, schema)) return false;
-    if (filters.sector === "compute" && d.sector !== "compute") return false;
-    if (filters.sector === "power" && d.sector !== "power") return false;
-    if (filters.sector === "bridge" && !d.crossMarket) return false;
+    if (!passesMonitorMarketFilter(d, filters, null)) return false;
     if (!matchesAgencyOrMarket(d, filters.agency)) return false;
     if (filters.impact !== "all" && d.significance !== filters.impact) return false;
 
@@ -238,15 +316,14 @@ export function filterDockets(dockets, filters, schema) {
   });
 }
 
-export function filterDeadlines(deadlines, filters, schema) {
+export function filterDeadlines(deadlines, filters, schema, docketsById = null) {
   return deadlines.filter((dl) => {
     if (filters.onlyNew && filters.lastVisitIso && (!dl.firstSeen || dl.firstSeen <= filters.lastVisitIso)) {
       return false;
     }
     if (!matchesRegion(dl, filters.regions !== undefined ? filters.regions : filters.region)) return false;
     if (filters.primaryOnly && !isPrimaryDocumentUrl(dl.sourceUrl, schema)) return false;
-    if (filters.sector === "compute" && dl.sector !== "compute") return false;
-    if (filters.sector === "power" && dl.sector !== "power") return false;
+    if (!passesMonitorMarketFilter(dl, filters, docketsById)) return false;
     if (!matchesAgencyOrMarket(dl, filters.agency)) return false;
 
     return matchesSearch([dl.title, dl.agency, dl.deadlineType, dl.notes, dl.date, dl.documentId], filters.query);

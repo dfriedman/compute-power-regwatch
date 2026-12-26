@@ -517,6 +517,11 @@ def validate_payloads_in_memory(
                     errors.append(f"matrix.exposureMatrix[{idx}]: dangling docketId '{row['docketId']}'.")
                 if row.get("region") is not None and row.get("region") not in schema.get("regions", ["US", "UK"]):
                     errors.append(f"matrix.exposureMatrix[{idx}]: invalid region '{row.get('region')}'.")
+                if row.get("markets") is not None:
+                    allowed_mkts = set(schema.get("markets", ["compute", "power"]))
+                    mkts = row.get("markets")
+                    if not isinstance(mkts, list) or not mkts or any(m not in allowed_mkts for m in mkts):
+                        errors.append(f"matrix.exposureMatrix[{idx}]: markets must be a non-empty subset of {sorted(allowed_mkts)}.")
 
     # 5. State, Status, Meta, Changelog
     if not isinstance(state_doc.get("seenUrls"), dict):

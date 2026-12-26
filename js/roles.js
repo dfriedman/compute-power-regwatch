@@ -72,7 +72,7 @@ export const ROLE_PLAYBOOKS = [
     exampleHref: "#dockets/uk-fca-ps25-1-commodity-derivatives",
     ctaLabel: "Open Derivatives lens →",
     href: "#exposure?lens=derivatives",
-    target: { view: "exposure", lens: "derivatives" },
+    target: { view: "exposure", lens: "derivatives", market: "compute" },
   },
   {
     id: "counsel",
@@ -94,7 +94,7 @@ export const ROLE_PLAYBOOKS = [
     exampleHref: "#dockets/uk-dsit-nps-data-centres-nsip",
     ctaLabel: "Open Deadlines calendar →",
     href: "#deadlines",
-    target: { view: "deadlines", sector: "all", agency: "all", impact: "all", query: "" },
+    target: { view: "deadlines", market: "power", sector: "hub", agency: "all", impact: "all", query: "" },
   },
   {
     id: "analyst",

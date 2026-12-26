@@ -5,8 +5,8 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesRegion, matchesSearch } from "./filters.js?v=20261226e";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261226e";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261226f";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261226f";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -17,11 +17,11 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261226e";
-import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261226e";
-import { renderBriefingBand } from "./briefing.js?v=20261226e";
-import { initOnboarding } from "./tour.js?v=20261226e";
-import { initGlossary } from "./glossary.js?v=20261226e";
+} from "./render.js?v=20261226f";
+import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261226f";
+import { renderBriefingBand } from "./briefing.js?v=20261226f";
+import { initOnboarding } from "./tour.js?v=20261226f";
+import { initGlossary } from "./glossary.js?v=20261226f";
 
 const REGION_NAMES = {
   US: "United States",
@@ -33,10 +33,11 @@ const REGION_NAMES = {
 
 const state = {
   view: "feed",
+  marketContext: "power",
   density: "compact",
   deadlinesLayout: "list",
   exposureLens: "all",
-  exposureMode: "matrix",
+  exposureMode: "calculator",
   exposureStatus: "all",
   exposureRisk: "",
   calcSub: "tariff",
@@ -44,6 +45,7 @@ const state = {
   matrixMode: "tariffs",
   matrixStatus: "all",
   researchSub: "memos",
+  researchMarket: "all",
   aboutTab: "roles",
   focusDocketId: null,
   focusEventId: null,
@@ -54,7 +56,8 @@ const state = {
   filters: {
     query: "",
     regions: [],
-    sector: "all",
+    sector: "hub",
+    directOnly: false,
     agency: "all",
     impact: "all",
     days: "all",
@@ -128,11 +131,23 @@ function getAvailableRegions() {
   return fromSchema && fromSchema.length ? fromSchema.map((r) => String(r).toUpperCase()) : ["US", "UK", "CA", "EU", "AU"];
 }
 
+function loadSavedMarket() {
+  const saved = String(safeStorageGet("cprw-market") || "").toLowerCase();
+  return saved === "compute" || saved === "power" ? saved : "power";
+}
+
+function saveSelectedMarket(mkt) {
+  if (mkt === "compute" || mkt === "power") {
+    safeStorageSet("cprw-market", mkt);
+  }
+}
+
 function defaultFilters(preserveRegions = false) {
   return {
     query: "",
     regions: preserveRegions ? [...(state.filters.regions || [])] : [],
-    sector: "all",
+    sector: "hub",
+    directOnly: false,
     agency: "all",
     impact: "all",
     days: "all",
@@ -188,9 +203,30 @@ function getEffectiveSinceIso() {
 }
 
 function getActiveFilters() {
+  const sec = state.filters.sector || "hub";
   return {
     ...state.filters,
+    market: sec === "all" ? "all" : state.marketContext,
+    marketScopeOverride: sec === "all" ? "all" : null,
+    sector: sec === "bridge" ? "bridge" : "all",
+    directOnly: Boolean(state.filters.directOnly),
     lastVisitIso: getEffectiveSinceIso(),
+  };
+}
+
+function getHubScopedBaseRecords() {
+  const activeRegions = state.filters.regions || [];
+  const sec = state.filters.sector || "hub";
+  const mkt = sec === "all" ? "all" : state.marketContext;
+  const opts = {
+    includeBridge: !state.filters.directOnly,
+    bridgeOnly: sec === "bridge",
+    docketsById: state.data.docketsById,
+  };
+  return {
+    events: state.data.events.filter((e) => matchesRegion(e, activeRegions) && matchesMarket(e, mkt, opts)),
+    dockets: state.data.dockets.filter((d) => matchesRegion(d, activeRegions) && matchesMarket(d, mkt, opts)),
+    deadlines: state.data.deadlines.filter((dl) => matchesRegion(dl, activeRegions) && matchesMarket(dl, mkt, opts)),
   };
 }
 
@@ -199,7 +235,7 @@ function getFilteredRecords() {
   return {
     events: filterEvents(state.data.events, state.data.docketsById, active, state.data.schema),
     dockets: filterDockets(state.data.dockets, active, state.data.schema),
-    deadlines: filterDeadlines(state.data.deadlines, active, state.data.schema),
+    deadlines: filterDeadlines(state.data.deadlines, active, state.data.schema, state.data.docketsById),
   };
 }
 
@@ -234,6 +270,14 @@ function parseHash() {
   const params = new URLSearchParams(queryPart || "");
   const hasExplicitRegion = params.has("region");
   const parsedRegions = hasExplicitRegion ? parseRegionsParam(params.get("region")) : null;
+  const rawMarketParam = (params.get("market") || "").toLowerCase();
+  const rawSectorParam = (params.get("sector") || "").toLowerCase();
+
+  if (rawMarketParam === "compute" || rawMarketParam === "power") {
+    state.marketContext = rawMarketParam;
+  } else if (rawSectorParam === "compute" || rawSectorParam === "power") {
+    state.marketContext = rawSectorParam;
+  }
 
   if (state.view === "exposure") {
     const rawMode = (params.get("mode") || "matrix").toLowerCase();
@@ -260,6 +304,7 @@ function parseHash() {
         rawSub === "hedge" || cp.shockPreset || cp.hedgeRatioPct !== undefined || cp.debtLtvPct !== undefined
           ? "hedge"
           : "tariff";
+      if (state.calcSub === "hedge") state.marketContext = "compute";
       cp.sub = state.calcSub;
       state.calcParams = cp;
     } else {
@@ -276,9 +321,16 @@ function parseHash() {
   if (state.view === "matrix") {
     const rawMMode = (params.get("mode") || "").toLowerCase();
     const rawMSub = (params.get("sub") || "").toLowerCase();
-    if (rawMMode === "signals" || rawMSub === "signals") state.matrixMode = "signals";
-    else if (rawMSub === "venues") state.matrixMode = "venues";
-    else state.matrixMode = "tariffs";
+    if (rawMMode === "signals" || rawMSub === "signals") {
+      state.matrixMode = "signals";
+      state.marketContext = "power";
+    } else if (rawMSub === "venues" || rawMMode === "venues") {
+      state.matrixMode = "venues";
+      state.marketContext = "compute";
+    } else {
+      state.matrixMode = "tariffs";
+      state.marketContext = "power";
+    }
     const rawMSt = (params.get("status") || "all").toLowerCase();
     state.matrixStatus = ["all", "in_force", "pending"].includes(rawMSt) ? rawMSt : "all";
     if (hasExplicitRegion) state.filters.regions = parsedRegions;
@@ -289,6 +341,11 @@ function parseHash() {
     const rawRSub = (params.get("sub") || "").toLowerCase();
     if (rawRSub === "data") state.researchSub = "data";
     else if (aboutSec !== "data") state.researchSub = "memos";
+    if (["all", "power", "compute", "compute_direct"].includes(rawMarketParam)) {
+      state.researchMarket = rawMarketParam;
+    } else if (!hasBooted) {
+      state.researchMarket = "all";
+    }
     if (hasExplicitRegion) state.filters.regions = parsedRegions;
     return;
   }
@@ -299,6 +356,18 @@ function parseHash() {
   }
 
   if (state.focusDocketId || state.focusEventId) {
+    // Route directly to the focused record's market hub so shared deep links never 404
+    if (state.focusEventId) {
+      const targetEv = state.data.events.find((e) => e.id === state.focusEventId);
+      if (targetEv && (targetEv.sector === "compute" || targetEv.sector === "power")) {
+        state.marketContext = targetEv.sector;
+      }
+    } else if (state.focusDocketId) {
+      const targetDk = state.data.docketsById.get(state.focusDocketId);
+      if (targetDk && (targetDk.sector === "compute" || targetDk.sector === "power")) {
+        state.marketContext = targetDk.sector;
+      }
+    }
     state.filters = defaultFilters(false);
     syncFilterInputsFromState();
     return;
@@ -307,7 +376,14 @@ function parseHash() {
   if (queryPart !== undefined) {
     state.filters.query = params.get("q") || "";
     if (hasExplicitRegion) state.filters.regions = parsedRegions;
-    state.filters.sector = params.get("sector") || "all";
+    if (rawSectorParam === "bridge") {
+      state.filters.sector = "bridge";
+    } else if (rawMarketParam === "all" || rawSectorParam === "all") {
+      state.filters.sector = rawMarketParam === "all" ? "all" : "hub";
+    } else {
+      state.filters.sector = "hub";
+    }
+    state.filters.directOnly = params.get("direct") === "1";
     state.filters.agency = params.get("agency") || "all";
     state.filters.impact = params.get("impact") || "all";
     const rawDays = (params.get("days") || "all").trim();
@@ -331,7 +407,7 @@ function hashRouteKey(rawHash) {
   const [pathPart, queryPart] = clean.split("?");
   const params = new URLSearchParams(queryPart || "");
   const base = pathPart || "feed";
-  return `${base}|${params.get("mode") || ""}|${params.get("sub") || ""}`;
+  return `${base}|${params.get("market") || ""}|${params.get("mode") || ""}|${params.get("sub") || ""}`;
 }
 
 function commitHash(nextHash, forceReplace = false) {
@@ -356,6 +432,7 @@ function writeFiltersToHash() {
   if (state.view === "research") {
     const rParams = new URLSearchParams();
     if (state.researchSub === "data") rParams.set("sub", "data");
+    else if (state.researchMarket && state.researchMarket !== "all") rParams.set("market", state.researchMarket);
     if (regVal && state.researchSub !== "data") rParams.set("region", regVal);
     const rqs = rParams.toString();
     const rHash = `#research${rqs ? "?" + rqs : ""}`;
@@ -408,9 +485,15 @@ function writeFiltersToHash() {
     return;
   }
   const params = new URLSearchParams();
+  if (state.filters.sector === "all") {
+    params.set("market", "all");
+  } else if (state.marketContext === "compute") {
+    params.set("market", "compute");
+  }
+  if (state.filters.sector === "bridge") params.set("sector", "bridge");
+  if (state.filters.directOnly) params.set("direct", "1");
   if (state.filters.query.trim()) params.set("q", state.filters.query.trim());
   if (regVal) params.set("region", regVal);
-  if (state.filters.sector !== "all") params.set("sector", state.filters.sector);
   if (state.filters.agency !== "all") params.set("agency", state.filters.agency);
   if (state.filters.impact !== "all") params.set("impact", state.filters.impact);
   if (state.view === "feed" && state.filters.days && state.filters.days !== "all") params.set("days", state.filters.days);
@@ -429,11 +512,21 @@ function writeFiltersToHash() {
 function syncFilterInputsFromState() {
   const searchInput = document.getElementById("search-input");
   const sectorSelect = document.getElementById("sector-select");
+  const optHub = document.getElementById("opt-sector-hub");
+  const directBtn = document.getElementById("direct-only-btn");
   const agencySelect = document.getElementById("agency-select");
   const impactSelect = document.getElementById("impact-select");
   const recencySelect = document.getElementById("recency-select");
+  const hubLabel = state.marketContext === "compute" ? "Compute" : "Power";
+  if (optHub) optHub.textContent = `${hubLabel} + Bridge`;
   if (searchInput) searchInput.value = state.filters.query;
-  if (sectorSelect) sectorSelect.value = state.filters.sector;
+  if (sectorSelect) sectorSelect.value = state.filters.sector || "hub";
+  if (directBtn) {
+    directBtn.textContent = `Direct ${hubLabel} only`;
+    directBtn.classList.toggle("active", Boolean(state.filters.directOnly));
+    directBtn.setAttribute("aria-pressed", state.filters.directOnly ? "true" : "false");
+    directBtn.disabled = state.filters.sector !== "hub";
+  }
   if (agencySelect) agencySelect.value = state.filters.agency;
   if (impactSelect) impactSelect.value = state.filters.impact;
   if (recencySelect) recencySelect.value = state.filters.days || "all";
@@ -458,7 +551,8 @@ function updateMobileFilterCount() {
   const btn = document.getElementById("mobile-filters-toggle");
   if (!btn) return;
   let activeCount = 0;
-  if (state.filters.sector !== "all") activeCount += 1;
+  if (state.filters.sector && state.filters.sector !== "hub") activeCount += 1;
+  if (state.filters.directOnly) activeCount += 1;
   if (state.filters.agency !== "all") activeCount += 1;
   if (state.filters.impact !== "all") activeCount += 1;
   if (state.filters.days && state.filters.days !== "all") activeCount += 1;
@@ -752,13 +846,28 @@ function renderActiveFilterChips() {
       },
     });
   }
-  if (state.filters.sector !== "all") {
-    const sectorLabels = { compute: "Compute Derivatives", power: "Power Markets", bridge: "Cross-Market Bridge" };
+  if (state.filters.sector && state.filters.sector !== "hub") {
+    const sectorLabels = { bridge: "Cross-Market Bridge only", all: "All Markets (Combined)" };
     chips.push({
-      label: `Market: ${sectorLabels[state.filters.sector] || state.filters.sector}`,
+      label: `Scope: ${sectorLabels[state.filters.sector] || state.filters.sector}`,
       onRemove: () => {
-        state.filters.sector = "all";
+        state.filters.sector = "hub";
         state.page = 1;
+        populateStatsAndAgencies();
+        syncFilterInputsFromState();
+        writeFiltersToHash();
+        render();
+      },
+    });
+  }
+  if (state.filters.directOnly) {
+    const hubLabel = state.marketContext === "compute" ? "Compute" : "Power";
+    chips.push({
+      label: `Direct ${hubLabel} only`,
+      onRemove: () => {
+        state.filters.directOnly = false;
+        state.page = 1;
+        populateStatsAndAgencies();
         syncFilterInputsFromState();
         writeFiltersToHash();
         render();
@@ -880,11 +989,10 @@ function renderActiveFilterChips() {
 }
 
 function populateStatsAndAgencies() {
-  const { dockets: allDockets, events: allEvents, deadlines: allDeadlines, meta, status } = state.data;
+  const { meta, status } = state.data;
   const activeRegions = state.filters.regions || [];
-  const dockets = allDockets.filter((d) => matchesRegion(d, activeRegions));
-  const events = allEvents.filter((e) => matchesRegion(e, activeRegions));
-  const deadlines = allDeadlines.filter((dl) => matchesRegion(dl, activeRegions));
+  const { events, dockets, deadlines } = getHubScopedBaseRecords();
+  const regionEvents = state.data.events.filter((e) => matchesRegion(e, activeRegions));
   const todayIso = new Date().toISOString().slice(0, 10);
 
   // R1-6: Show "—" on failed loads instead of "0"
@@ -898,9 +1006,8 @@ function populateStatsAndAgencies() {
   if (statEvents) statEvents.textContent = state.loaded.events ? String(events.length) : "—";
 
   if (state.loaded.events) {
-    const bridgeCount = events.filter((e) => e.crossMarket === true).length;
+    const bridgeCount = regionEvents.filter((e) => e.crossMarket === true).length;
     if (optBridge) optBridge.textContent = `Cross-Market Bridge (${bridgeCount})`;
-    // Phase 1 UX simplification: keep #launch-banner hidden (provenance & AI disclaimer live cleanly in footer + #about/sources)
     const launchBanner = document.getElementById("launch-banner");
     if (launchBanner) launchBanner.classList.add("hidden");
   } else {
@@ -1166,8 +1273,15 @@ function announceMeta(text) {
 }
 
 function getActivePillar() {
-  if (state.view === "feed" || state.view === "dockets" || state.view === "deadlines") return "monitor";
-  if (state.view === "matrix") return "markets";
+  if (state.view === "matrix") {
+    return state.matrixMode === "venues" ? "compute" : "power";
+  }
+  if (state.view === "exposure" && state.exposureMode === "calculator" && state.calcSub === "hedge") {
+    return "compute";
+  }
+  if (state.view === "feed" || state.view === "dockets" || state.view === "deadlines") {
+    return state.marketContext === "compute" ? "compute" : "power";
+  }
   if (state.view === "exposure") return "lab";
   if (state.view === "research") return "research";
   return "about";
@@ -1179,14 +1293,12 @@ function renderSubNav() {
   host.replaceChildren();
 
   const pillar = getActivePillar();
-  const activeRegions = state.filters.regions || [];
-  const evCount = state.loaded.events ? state.data.events.filter((e) => matchesRegion(e, activeRegions)).length : null;
-  const dkCount = state.loaded.dockets ? state.data.dockets.filter((d) => matchesRegion(d, activeRegions)).length : null;
+  const { events: hubEvents, dockets: hubDockets, deadlines: hubDeadlines } = getHubScopedBaseRecords();
+  const evCount = state.loaded.events ? hubEvents.length : null;
+  const dkCount = state.loaded.dockets ? hubDockets.length : null;
   const todayIso = new Date().toISOString().slice(0, 10);
   const dlCount = state.loaded.deadlines
-    ? state.data.deadlines.filter(
-        (d) => matchesRegion(d, activeRegions) && (d.status === "upcoming" || d.status === "extended") && d.date >= todayIso
-      ).length
+    ? hubDeadlines.filter((d) => (d.status === "upcoming" || d.status === "extended") && d.date >= todayIso).length
     : null;
   const creditCount = Array.isArray(state.data.creditDeals?.deals) ? state.data.creditDeals.deals.length : null;
   const bdcCount = Array.isArray(state.data.bdcPrivateCredit?.positions) && state.data.bdcPrivateCredit.positions.length
@@ -1197,17 +1309,21 @@ function renderSubNav() {
     : null;
 
   let items = [];
-  if (pillar === "monitor") {
+  if (pillar === "power") {
     items = [
-      { id: "sub-feed", label: "The Wire", href: "#feed", count: evCount, countId: "stat-events", active: state.view === "feed", onClick: () => { state.view = "feed"; clearFocusRecord(); state.page = 1; writeFiltersToHash(); render(); } },
-      { id: "sub-dockets", label: "Proceedings", href: "#dockets", count: dkCount, countId: "stat-dockets", active: state.view === "dockets", onClick: () => { state.view = "dockets"; clearFocusRecord(); state.page = 1; writeFiltersToHash(); render(); } },
-      { id: "sub-deadlines", label: "Deadlines", href: "#deadlines", count: dlCount, countId: "stat-deadlines", active: state.view === "deadlines", onClick: () => { state.view = "deadlines"; clearFocusRecord(); state.page = 1; writeFiltersToHash(); render(); } },
+      { id: "sub-feed", label: "The Wire", href: "#feed?market=power", count: evCount, countId: "stat-events", active: state.view === "feed", onClick: () => { state.marketContext = "power"; saveSelectedMarket("power"); state.view = "feed"; clearFocusRecord(); state.page = 1; populateStatsAndAgencies(); writeFiltersToHash(); render(); } },
+      { id: "sub-dockets", label: "Proceedings", href: "#dockets?market=power", count: dkCount, countId: "stat-dockets", active: state.view === "dockets", onClick: () => { state.marketContext = "power"; saveSelectedMarket("power"); state.view = "dockets"; clearFocusRecord(); state.page = 1; populateStatsAndAgencies(); writeFiltersToHash(); render(); } },
+      { id: "sub-deadlines", label: "Deadlines", href: "#deadlines?market=power", count: dlCount, countId: "stat-deadlines", active: state.view === "deadlines", onClick: () => { state.marketContext = "power"; saveSelectedMarket("power"); state.view = "deadlines"; clearFocusRecord(); state.page = 1; populateStatsAndAgencies(); writeFiltersToHash(); render(); } },
+      { id: "sub-tariffs", label: "Power Tariffs", href: "#matrix", active: state.view === "matrix" && state.matrixMode === "tariffs", onClick: () => { state.marketContext = "power"; saveSelectedMarket("power"); state.view = "matrix"; state.matrixMode = "tariffs"; writeFiltersToHash(); render(); } },
+      { id: "sub-signals", label: "12-Hub Siting & Queues", href: "#matrix?mode=signals", active: state.view === "matrix" && state.matrixMode === "signals", onClick: () => { state.marketContext = "power"; saveSelectedMarket("power"); state.view = "matrix"; state.matrixMode = "signals"; writeFiltersToHash(); render(); } },
     ];
-  } else if (pillar === "markets") {
+  } else if (pillar === "compute") {
     items = [
-      { id: "sub-tariffs", label: "Power Tariffs", href: "#matrix", active: state.matrixMode === "tariffs", onClick: () => { state.view = "matrix"; state.matrixMode = "tariffs"; writeFiltersToHash(); render(); } },
-      { id: "sub-venues", label: "Compute Venues", href: "#matrix?sub=venues", active: state.matrixMode === "venues", onClick: () => { state.view = "matrix"; state.matrixMode = "venues"; writeFiltersToHash(); render(); } },
-      { id: "sub-signals", label: "12-Hub Siting & Grid Signals", href: "#matrix?mode=signals", active: state.matrixMode === "signals", onClick: () => { state.view = "matrix"; state.matrixMode = "signals"; writeFiltersToHash(); render(); } },
+      { id: "sub-feed", label: "The Wire", href: "#feed?market=compute", count: evCount, countId: "stat-events", active: state.view === "feed", onClick: () => { state.marketContext = "compute"; saveSelectedMarket("compute"); state.view = "feed"; clearFocusRecord(); state.page = 1; populateStatsAndAgencies(); writeFiltersToHash(); render(); } },
+      { id: "sub-dockets", label: "Proceedings", href: "#dockets?market=compute", count: dkCount, countId: "stat-dockets", active: state.view === "dockets", onClick: () => { state.marketContext = "compute"; saveSelectedMarket("compute"); state.view = "dockets"; clearFocusRecord(); state.page = 1; populateStatsAndAgencies(); writeFiltersToHash(); render(); } },
+      { id: "sub-deadlines", label: "Deadlines", href: "#deadlines?market=compute", count: dlCount, countId: "stat-deadlines", active: state.view === "deadlines", onClick: () => { state.marketContext = "compute"; saveSelectedMarket("compute"); state.view = "deadlines"; clearFocusRecord(); state.page = 1; populateStatsAndAgencies(); writeFiltersToHash(); render(); } },
+      { id: "sub-venues", label: "Compute Venues", href: "#matrix?sub=venues", active: state.view === "matrix" && state.matrixMode === "venues", onClick: () => { state.marketContext = "compute"; saveSelectedMarket("compute"); state.view = "matrix"; state.matrixMode = "venues"; writeFiltersToHash(); render(); } },
+      { id: "sub-hedge", label: "GPU Hedge Sim", href: "#exposure?mode=calculator&sub=hedge&market=compute", active: state.view === "exposure" && state.exposureMode === "calculator" && state.calcSub === "hedge", onClick: () => { state.marketContext = "compute"; saveSelectedMarket("compute"); state.view = "exposure"; state.exposureMode = "calculator"; state.calcSub = "hedge"; state.calcParams = { ...state.calcParams, sub: "hedge" }; writeFiltersToHash(); render(); } },
     ];
   } else if (pillar === "lab") {
     items = [
@@ -1290,6 +1406,29 @@ function syncNavAndDisabledControls() {
     densityToggle.classList.toggle("hidden", state.view !== "feed");
   }
 
+  const wireHeading = document.getElementById("wire-heading");
+  const wireSub = document.getElementById("wire-sub");
+  if (wireHeading && wireSub) {
+    if (state.filters.sector === "all") {
+      wireHeading.textContent = "All Markets — The Wire";
+      wireSub.textContent = "Combined chronological regulatory filings across Power & Compute markets";
+    } else if (state.marketContext === "compute") {
+      wireHeading.textContent = state.filters.directOnly ? "Compute Markets (Direct) — The Wire" : "Compute Markets — The Wire";
+      wireSub.textContent = "GPU futures, compute derivatives rules, export controls & cross-market grid impacts";
+    } else {
+      wireHeading.textContent = state.filters.directOnly ? "Power Markets (Direct) — The Wire" : "Power Markets — The Wire";
+      wireSub.textContent = "Utility tariffs, interconnection queues, ISO/RTO orders & cross-market grid developments";
+    }
+  }
+
+  const creditTab = document.querySelector('.nav-tab[data-pillar="lab"]');
+  if (creditTab) {
+    creditTab.setAttribute(
+      "href",
+      state.marketContext === "compute" ? "#exposure?mode=credit" : "#exposure?mode=calculator"
+    );
+  }
+
   const isDeadlines = state.view === "deadlines";
   const isFeed = state.view === "feed";
   const impactSelect = document.getElementById("impact-select");
@@ -1308,11 +1447,7 @@ function syncNavAndDisabledControls() {
     recencySelect.title = !isFeed ? "Applies to Regulatory Feed" : "Filter events published in the last 7 or 30 days";
   }
   if (optBridge) {
-    optBridge.disabled = isDeadlines;
-    if (isDeadlines && state.filters.sector === "bridge") {
-      state.filters.sector = "all";
-      syncFilterInputsFromState();
-    }
+    optBridge.disabled = false;
   }
 }
 
@@ -1339,9 +1474,8 @@ function render() {
   container.replaceChildren();
   const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
   const activeRegions = state.filters.regions || [];
-  const regionEvents = state.data.events.filter((e) => matchesRegion(e, activeRegions));
-  const regionDockets = state.data.dockets.filter((d) => matchesRegion(d, activeRegions));
-  const regionDeadlines = state.data.deadlines.filter((dl) => matchesRegion(dl, activeRegions));
+  const { events: hubEvents, dockets: hubDockets, deadlines: hubDeadlines } = getHubScopedBaseRecords();
+  const activeBriefMarket = state.filters.sector === "all" ? "all" : state.marketContext;
 
   if (state.view === "feed") {
     if (!state.loaded.events) {
@@ -1354,10 +1488,12 @@ function render() {
 
     const briefingBand = document.getElementById("briefing-band");
     renderBriefingBand(briefingBand, {
-      events: regionEvents,
-      deadlines: regionDeadlines,
+      events: hubEvents,
+      deadlines: hubDeadlines,
       schema: state.data.schema,
       selectedRegions: activeRegions,
+      selectedMarket: activeBriefMarket,
+      directOnly: Boolean(state.filters.directOnly),
       onSelectEvent: (eventId) => {
         state.view = "feed";
         state.focusEventId = eventId;
@@ -1398,8 +1534,13 @@ function render() {
         state.page = Math.floor(targetIdx / PAGE_SIZE) + 1;
       }
     }
-    const scopeSuffix = activeRegions.length ? ` (${activeRegions.join(" + ")})` : "";
-    announceMeta(`Showing ${filtered.length} of ${regionEvents.length} regulatory developments${scopeSuffix}`);
+    const scopeParts = [];
+    if (activeBriefMarket !== "all") {
+      scopeParts.push(activeBriefMarket === "compute" ? (state.filters.directOnly ? "Compute Direct" : "Compute + Bridge") : (state.filters.directOnly ? "Power Direct" : "Power + Bridge"));
+    }
+    if (activeRegions.length) scopeParts.push(activeRegions.join(" + "));
+    const scopeSuffix = scopeParts.length ? ` (${scopeParts.join(" · ")})` : "";
+    announceMeta(`Showing ${filtered.length} of ${hubEvents.length} regulatory developments${scopeSuffix}`);
     container.appendChild(
       renderFeedView(filtered, state.data.docketsById, state.data.schema, {
         page: state.page,
@@ -1426,7 +1567,7 @@ function render() {
     }
     const { dockets: filtered } = getFilteredRecords();
     const scopeSuffix = activeRegions.length ? ` (${activeRegions.join(" + ")})` : "";
-    announceMeta(`Showing ${filtered.length} of ${regionDockets.length} tracked proceedings${scopeSuffix}`);
+    announceMeta(`Showing ${filtered.length} of ${hubDockets.length} tracked proceedings${scopeSuffix}`);
     container.appendChild(
       renderDocketsView(
         filtered,
@@ -1538,6 +1679,12 @@ function render() {
       container.appendChild(
         renderResearchView(state.data.research, state.data.docketsById, {
           selectedRegions: activeRegions,
+          selectedMarket: state.researchMarket,
+          onMarketChange: (nextMkt) => {
+            state.researchMarket = nextMkt;
+            writeFiltersToHash();
+            render();
+          },
         })
       );
     }
@@ -1561,10 +1708,15 @@ function render() {
           state.focusDocketId = null;
           state.page = 1;
           const nextRegions = Array.isArray(patch.regions) ? patch.regions : [];
+          if (patch.sector === "compute" || patch.sector === "power") {
+            state.marketContext = patch.sector;
+            saveSelectedMarket(patch.sector);
+          }
           state.filters = {
             query: "",
             regions: nextRegions,
-            sector: patch.sector !== undefined ? patch.sector : "all",
+            sector: patch.sector === "bridge" ? "bridge" : "hub",
+            directOnly: false,
             agency: patch.agency !== undefined ? patch.agency : "all",
             impact: "all",
             days: "all",
@@ -1596,6 +1748,19 @@ function applyRoleTarget(target = {}) {
   state.focusEventId = null;
   state.focusAboutSection = null;
   state.page = 1;
+  if (target.market === "compute" || target.market === "power") {
+    state.marketContext = target.market;
+    saveSelectedMarket(target.market);
+  } else if (target.sector === "compute" || target.sector === "power") {
+    state.marketContext = target.sector;
+    saveSelectedMarket(target.sector);
+  }
+  if (target.matrixMode) {
+    state.matrixMode = target.matrixMode;
+  }
+  if (target.exposureMode) {
+    state.exposureMode = target.exposureMode;
+  }
   if (target.lens) {
     state.exposureLens = target.lens;
     state.exposureMode = "matrix";
@@ -1603,7 +1768,8 @@ function applyRoleTarget(target = {}) {
   state.filters = {
     query: target.query || "",
     regions: Array.isArray(target.regions) ? [...target.regions] : [...(state.filters.regions || [])],
-    sector: target.sector || "all",
+    sector: target.sector === "bridge" ? "bridge" : "hub",
+    directOnly: Boolean(target.directOnly),
     agency: target.agency || "all",
     impact: target.impact || "all",
     days: target.days || "all",
@@ -1611,6 +1777,7 @@ function applyRoleTarget(target = {}) {
     sinceIso: null,
     primaryOnly: Boolean(target.primaryOnly),
   };
+  populateStatsAndAgencies();
   syncFilterInputsFromState();
   writeFiltersToHash();
   render();
@@ -1741,24 +1908,45 @@ function wireControls() {
     }
   });
 
-  // R1-6: Switching top-level 4-pillar tabs opens the pillar's default sub-view cleanly
+  // Pattern B 4-pillar nav: Power Markets | Compute Markets | Credit | Research
   for (const tab of document.querySelectorAll(".nav-tab")) {
     tab.addEventListener("click", (e) => {
       e.preventDefault();
       const pillar = tab.dataset.pillar;
       clearFocusRecord();
       state.page = 1;
-      if (pillar === "monitor") {
+      if (pillar === "power") {
+        state.marketContext = "power";
+        saveSelectedMarket("power");
         state.view = "feed";
-      } else if (pillar === "markets") {
-        state.view = "matrix";
-        state.matrixMode = "tariffs";
+        state.filters.sector = "hub";
+        state.filters.directOnly = false;
+        state.filters.agency = "all";
+        populateStatsAndAgencies();
+        syncFilterInputsFromState();
+      } else if (pillar === "compute") {
+        state.marketContext = "compute";
+        saveSelectedMarket("compute");
+        state.view = "feed";
+        state.filters.sector = "hub";
+        state.filters.directOnly = false;
+        state.filters.agency = "all";
+        populateStatsAndAgencies();
+        syncFilterInputsFromState();
       } else if (pillar === "lab") {
         state.view = "exposure";
-        state.exposureMode = "credit";
+        // Option 3A: Power users land on Collateral Calculator; Compute users land on Credit Tape
+        if (state.marketContext === "power") {
+          state.exposureMode = "calculator";
+          state.calcSub = "tariff";
+          state.calcParams = { ...state.calcParams, sub: "tariff" };
+        } else {
+          state.exposureMode = "credit";
+        }
       } else if (pillar === "research") {
         state.view = "research";
         state.researchSub = "memos";
+        state.researchMarket = state.marketContext;
       } else {
         state.view = tab.dataset.view || "feed";
       }
@@ -1799,9 +1987,24 @@ function wireControls() {
   sectorSelect?.addEventListener("change", () => {
     clearFocusRecord();
     state.filters.sector = sectorSelect.value;
+    if (state.filters.sector !== "hub") state.filters.directOnly = false;
     state.page = 1;
     onboardingController?.clearActivePreset();
-    updateMobileFilterCount();
+    populateStatsAndAgencies();
+    syncFilterInputsFromState();
+    writeFiltersToHash();
+    render();
+  });
+
+  const directBtn = document.getElementById("direct-only-btn");
+  directBtn?.addEventListener("click", () => {
+    clearFocusRecord();
+    state.filters.sector = "hub";
+    state.filters.directOnly = !state.filters.directOnly;
+    state.page = 1;
+    onboardingController?.clearActivePreset();
+    populateStatsAndAgencies();
+    syncFilterInputsFromState();
     writeFiltersToHash();
     render();
   });
@@ -1875,6 +2078,7 @@ function wireControls() {
     state.filters = defaultFilters(true);
     state.page = 1;
     onboardingController?.clearActivePreset();
+    populateStatsAndAgencies();
     syncFilterInputsFromState();
     writeFiltersToHash();
     render();
@@ -2014,6 +2218,7 @@ async function boot() {
   if (changelogR.status === "fulfilled") state.data.changelog = changelogR.value.entries || [];
 
   state.filters.regions = loadSavedRegions();
+  state.marketContext = loadSavedMarket();
   parseHash();
   populateStatsAndAgencies();
   syncFilterInputsFromState();
@@ -2029,14 +2234,23 @@ onboardingController = initOnboarding({
   onApplyPreset: (target) => applyRoleTarget(target),
   onNavigateView: (view, opts = {}) => {
     state.view = view || "feed";
+    if (opts && (opts.market === "compute" || opts.market === "power")) {
+      state.marketContext = opts.market;
+      saveSelectedMarket(opts.market);
+    }
+    if (opts && opts.matrixMode) {
+      state.matrixMode = opts.matrixMode;
+    }
     if (opts && opts.exposureMode) {
       state.exposureMode = opts.exposureMode;
     } else if (state.view === "exposure" && !state.exposureMode) {
-      state.exposureMode = "credit";
+      state.exposureMode = state.marketContext === "power" ? "calculator" : "credit";
     }
     state.focusDocketId = null;
     state.focusEventId = null;
     state.page = 1;
+    populateStatsAndAgencies();
+    syncFilterInputsFromState();
     writeFiltersToHash();
     render();
   },

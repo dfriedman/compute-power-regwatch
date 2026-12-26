@@ -7,7 +7,7 @@
  * ONBOARDING_CONFIG.goalPresetsPosition between "start" and "end".
  */
 
-import { ROLE_PLAYBOOKS } from "./roles.js?v=20261226e";
+import { ROLE_PLAYBOOKS } from "./roles.js?v=20261226f";
 
 export const ONBOARDING_CONFIG = {
   goalPresetsPosition: "end", // "start" | "end"
@@ -25,23 +25,25 @@ export const GOAL_PRESETS = ROLE_PLAYBOOKS.map((role) => ({
 const SITE_MAP_ITEMS = [
   {
     view: "feed",
-    title: "Monitor",
-    desc: "The Wire, Proceedings & Deadlines across US, UK, Canada, EU & Australia.",
+    market: "power",
+    title: "Power Markets",
+    desc: "Power Wire, Proceedings, Deadlines, 27 Power Tariffs & 12-Hub Siting & Queues.",
   },
   {
-    view: "matrix",
-    title: "Markets & Tariffs",
-    desc: "27 power tariffs, compute venues, PJM/ISO signals & 12-hub siting.",
+    view: "feed",
+    market: "compute",
+    title: "Compute Markets",
+    desc: "Compute Wire, Proceedings, Deadlines, 7 Compute Venues & GPU Hedge Simulator.",
   },
   {
     view: "exposure",
     title: "Credit",
-    desc: "EDGAR Credit Tape, Private-Credit BDC Tape, Issuer Comps, Exposure Matrix & Collateral Calculator.",
+    desc: "Collateral Calculator, EDGAR Credit Tape, Private-Credit BDC Tape, Issuer Comps & Exposure Matrix.",
   },
   {
     view: "research",
     title: "Research",
-    desc: "Six verified empirical Research Reports (Brief / Full Dossier toggle), Scenarios & Open Data.",
+    desc: "Reports 01–07 (Brief / Full Dossier toggle), Research Note 01, Scenarios & Open Data.",
   },
 ];
 
@@ -49,11 +51,12 @@ const SPOTLIGHT_STOPS = [
   {
     id: "views",
     view: "feed",
+    market: "power",
     selector: ".primary-nav",
     dialogBelowSelector: "#sub-nav",
     scrollTop: true,
-    title: "Four pillars, sub-views & jurisdiction scope",
-    body: "Switch between Monitor, Markets & Tariffs, Credit, and Research. Each pillar opens its named sub-views in the strip right below, and All regions filters across the US, UK, Canada, EU, and Australia.",
+    title: "Four pillars: Power Markets, Compute Markets, Credit & Research",
+    body: "Switch cleanly between Power Markets, Compute Markets, Credit, and Research. Each hub opens its dedicated sub-views in the strip below, and All regions filters across the US, UK, Canada, EU, and Australia.",
   },
   {
     id: "wire",
@@ -61,25 +64,27 @@ const SPOTLIGHT_STOPS = [
     requiresFeed: true,
     selector: "#filter-bar",
     expandMobileFilters: true,
-    title: "Briefing, search & source-verified Wire",
-    body: "Scan Top Signals This Week above, press / to search, or filter by Market, Agency, Impact, Recency, or Primary only. Hover or tap dotted-underlined acronyms for glossary definitions, and open Details, Proceedings, or Deadlines.",
+    title: "Scoped Briefing, Direct-only toggle & source-verified Wire",
+    body: "Each market hub includes cross-market bridge items by default—click Direct only for strict filings, press / to search, or filter by Agency, Impact, Recency, or Primary only.",
   },
   {
-    id: "markets",
+    id: "compute",
     view: "matrix",
+    market: "compute",
+    matrixMode: "venues",
     selector: "#sub-nav",
     scrollTop: true,
-    title: "Markets & Tariffs: tariffs, venues & 12-hub siting",
-    body: "Compare 27 large-load utility tariffs (with 1-click Collateral Calculator links), regulated compute derivatives venues across CFTC, FCA, ESMA & ASIC, and the 12-Hub Siting Scorecard & official grid queue audits.",
+    title: "Compute Markets: venues, GPU Hedge Sim & filings",
+    body: "Compare regulated compute derivatives venues across CFTC, FCA, ESMA & ASIC, model GPU futures hedges on GPU Hedge Sim, or switch to Power Markets for 27 large-load utility tariffs and 12-hub siting.",
   },
   {
     id: "credit",
     view: "exposure",
-    exposureMode: "credit",
+    exposureMode: "calculator",
     selector: "#sub-nav",
     scrollTop: true,
-    title: "Credit: EDGAR tapes, BDCs & Collateral Calculator",
-    body: "Inspect primary SEC EDGAR financings on Credit Tape, 49 Q3 positions on Private-Credit BDC Tape, 9-issuer capital stacks on Issuer Comps, the 22-regime Exposure Matrix, and the 6-jurisdiction Collateral Calculator.",
+    title: "Credit: Collateral Calculator, EDGAR tapes & BDCs",
+    body: "Credit opens Collateral Calculator from Power Markets and Credit Tape from Compute Markets—with 49 Q3 positions on Private-Credit BDC Tape, 9-issuer capital stacks on Issuer Comps, and the 22-regime Exposure Matrix.",
   },
   {
     id: "research",
@@ -87,7 +92,7 @@ const SPOTLIGHT_STOPS = [
     selector: "#updates-btn",
     scrollTop: true,
     title: "Research reports, notes, Open Data & updates",
-    body: "Read Reports 01–07 (Executive Brief + Full Dossier toggle) and focused single-edition Research Note 01, or grab raw JSON/CSV/Python feeds in Open Data. Open Get updates anytime for Substack, RSS feeds, the .ics deadlines calendar, and filtered exports.",
+    body: "Read Reports 01–07 (Executive Brief + Full Dossier toggle) and focused single-edition Research Note 01 filtered by Power or Compute, or grab raw JSON/CSV/Python feeds in Open Data and Get updates.",
   },
 ];
 
@@ -299,7 +304,11 @@ export function initOnboarding({ onApplyPreset, onNavigateView, onEnsureFeedView
       cardBtn.addEventListener("click", () => {
         activePresetId = null;
         updateActivePresetHighlight();
-        onNavigateView(item.view);
+        onNavigateView(item.view, {
+          market: item.market,
+          matrixMode: item.matrixMode,
+          exposureMode: item.exposureMode,
+        });
         const viewEl = document.getElementById("view-container");
         if (viewEl) {
           viewEl.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
@@ -437,7 +446,11 @@ export function initOnboarding({ onApplyPreset, onNavigateView, onEnsureFeedView
 
     // Ensure required view and mobile controls are visible before measuring
     if (step.view && typeof onNavigateView === "function") {
-      onNavigateView(step.view, { exposureMode: step.exposureMode || null });
+      onNavigateView(step.view, {
+        exposureMode: step.exposureMode || null,
+        matrixMode: step.matrixMode || null,
+        market: step.market || null,
+      });
     } else if (step.requiresFeed && typeof onEnsureFeedView === "function") {
       onEnsureFeedView();
     }

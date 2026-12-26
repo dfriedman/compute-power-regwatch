@@ -5,7 +5,15 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { parseFixedCouponRange, extractBackstopTag } from "../js/credit_tape.js";
-import { matchesAgencyOrMarket, filterEvents, extractKeyFigures, extractCompactLead } from "../js/filters.js";
+import {
+  matchesAgencyOrMarket,
+  matchesMarket,
+  matchesCreditMarket,
+  filterEvents,
+  filterDeadlines,
+  extractKeyFigures,
+  extractCompactLead,
+} from "../js/filters.js";
 import { selectTopSignals, extractSignalStat, selectWeeklyDigest } from "../js/briefing.js";
 import { deriveDynamicDocketStatus } from "../js/render.js";
 import { resolveShareUrl, buildShareLinks } from "../js/share.js";
@@ -199,4 +207,58 @@ test("selectWeeklyDigest picks 4 distinct recent filings excluded from Top 3 Sig
     assert.ok(!topIds.has(ev.id), `Weekly digest must not duplicate Top Signal ${ev.id}`);
     assert.ok(ev.title && !ev.title.includes("undefined"));
   }
+});
+
+test("matchesMarket & filterDeadlines enforce Pattern B + Option 2A (Bridge-inclusive vs Direct-only)", () => {
+  const powerDirect = { id: "p1", sector: "power", crossMarket: false };
+  const powerBridge = { id: "pb1", sector: "power", crossMarket: true };
+  const computeDirect = { id: "c1", sector: "compute", crossMarket: false };
+  const computeBridge = { id: "cb1", sector: "compute", crossMarket: true };
+
+  // Compute hub default (Bridge-inclusive) includes compute + cross-market power Bridge, excludes pure Power
+  assert.equal(matchesMarket(computeDirect, "compute", { includeBridge: true }), true);
+  assert.equal(matchesMarket(computeBridge, "compute", { includeBridge: true }), true);
+  assert.equal(matchesMarket(powerBridge, "compute", { includeBridge: true }), true);
+  assert.equal(matchesMarket(powerDirect, "compute", { includeBridge: true }), false);
+
+  // Direct Compute only excludes Bridge power items
+  assert.equal(matchesMarket(computeDirect, "compute", { includeBridge: false }), true);
+  assert.equal(matchesMarket(powerBridge, "compute", { includeBridge: false }), false);
+
+  // Bridge-only mode matches only crossMarket === true
+  assert.equal(matchesMarket(powerBridge, "compute", { bridgeOnly: true }), true);
+  assert.equal(matchesMarket(computeDirect, "compute", { bridgeOnly: true }), false);
+
+  // Multi-tag markets array (research.json & exposureMatrix)
+  const reportComputeOnly = { id: "r3", markets: ["compute"] };
+  const reportBridge = { id: "r1", markets: ["compute", "power"] };
+  assert.equal(matchesMarket(reportComputeOnly, "compute", { includeBridge: false }), true);
+  assert.equal(matchesMarket(reportBridge, "compute", { includeBridge: false }), false);
+  assert.equal(matchesMarket(reportBridge, "compute", { includeBridge: true }), true);
+  assert.equal(matchesMarket(reportComputeOnly, "power", { includeBridge: true }), false);
+
+  // Live datasets: Compute+Bridge Wire > Direct Compute Wire; Bridge-only Deadlines works
+  const activeEvents = events.filter((e) => e.reviewStatus !== "rejected");
+  const computeWithBridge = activeEvents.filter((e) => matchesMarket(e, "compute", { includeBridge: true }));
+  const computeStrict = activeEvents.filter((e) => matchesMarket(e, "compute", { includeBridge: false }));
+  assert.ok(computeWithBridge.length > computeStrict.length, `Expected Bridge-inclusive Compute (${computeWithBridge.length}) > Direct Compute (${computeStrict.length})`);
+  assert.ok(computeStrict.length >= 10, `Expected >= 10 Direct Compute events, got ${computeStrict.length}`);
+
+  const bridgeDeadlines = filterDeadlines(
+    deadlines.filter((d) => d.reviewStatus !== "rejected"),
+    { market: "power", sector: "bridge", agency: "all", query: "", regions: [], primaryOnly: false },
+    schema,
+    docketsById
+  );
+  assert.ok(bridgeDeadlines.length >= 15 && bridgeDeadlines.length < deadlines.length, `Expected filtered Bridge deadlines, got ${bridgeDeadlines.length}/${deadlines.length}`);
+
+  // matchesCreditMarket isolates pure GPU/Neocloud deals on Compute vs powered-shell/REIT Bridge on both
+  const crwvDeal = creditDeals.find((d) => d.issuerCategory === "Neocloud");
+  const reitDeal = creditDeals.find((d) => d.issuerCategory === "DC REIT");
+  assert.ok(crwvDeal && reitDeal, "Expected both Neocloud and DC REIT deals in credit_deals.json");
+  assert.equal(matchesCreditMarket(crwvDeal, "compute", { includeBridge: false }), true);
+  assert.equal(matchesCreditMarket(crwvDeal, "power", { includeBridge: true }), false);
+  assert.equal(matchesCreditMarket(reitDeal, "power", { includeBridge: true }), true);
+  assert.equal(matchesCreditMarket(reitDeal, "compute", { includeBridge: true }), true);
+  assert.equal(matchesCreditMarket(reitDeal, "compute", { includeBridge: false }), false);
 });

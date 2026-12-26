@@ -7,7 +7,7 @@
  * Strictly XSS-safe (createElement / textContent only).
  */
 
-import { isPrimaryDocumentUrl, matchesAgencyOrMarket } from "./filters.js?v=20261226e";
+import { isPrimaryDocumentUrl, matchesAgencyOrMarket } from "./filters.js?v=20261226f";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -326,6 +326,8 @@ export function renderBriefingBand(container, {
   deadlines,
   schema,
   selectedRegions = [],
+  selectedMarket = "all",
+  directOnly = false,
   onSelectEvent,
   onSelectDocket,
   onViewDeadlines,
@@ -333,7 +335,14 @@ export function renderBriefingBand(container, {
   if (!container) return;
   container.replaceChildren();
   const todayIso = new Date().toISOString().slice(0, 10);
-  const scopeLabel = Array.isArray(selectedRegions) && selectedRegions.length ? selectedRegions.join(" + ") : "";
+  const marketTag =
+    selectedMarket === "compute"
+      ? directOnly ? "Compute (Direct)" : "Compute Markets"
+      : selectedMarket === "power"
+        ? directOnly ? "Power (Direct)" : "Power Markets"
+        : "";
+  const regionTag = Array.isArray(selectedRegions) && selectedRegions.length ? selectedRegions.join(" + ") : "";
+  const scopeLabel = [marketTag, regionTag].filter(Boolean).join(" · ");
 
   let isCollapsed = false;
   try {

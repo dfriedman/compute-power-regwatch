@@ -100,7 +100,12 @@
       ],
       "notebookPath": "notebooks/01_utility_tariff_collateral_study.ipynb",
       "notebookGithubUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/notebooks/01_utility_tariff_collateral_study.ipynb",
-      "notebookRawUrl": "https://raw.githubusercontent.com/dfriedman/compute-power-regwatch/main/notebooks/01_utility_tariff_collateral_study.ipynb"
+      "notebookRawUrl": "https://raw.githubusercontent.com/dfriedman/compute-power-regwatch/main/notebooks/01_utility_tariff_collateral_study.ipynb",
+      "markets": [
+        "compute",
+        "power"
+      ],
+      "primaryMarket": "power"
     }
   ]
 }

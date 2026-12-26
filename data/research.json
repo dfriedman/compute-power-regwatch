@@ -11,7 +11,9 @@
       "publishedDate": "2026-12-19",
       "datasetAsOf": "2026-12-17",
       "category": "AI Credit & Power Markets",
-      "regions": ["US"],
+      "regions": [
+        "US"
+      ],
       "readingTime": "6 min read",
       "title": "Counterparty Spreads, Structural Escrows, and Grid Friction",
       "subtitle": "What $51.5B of 2026 SEC Filings Show: Evidence Consistent with Counterparty Pricing, While Grid Risk Appears in Escrows and Forward Tariff Conditions.",
@@ -41,7 +43,12 @@
           "value": "-250 bps",
           "note": "Ba2/BB+ (SOFR+550) vs. A-/Baa1 IG contract (+300)"
         }
-      ]
+      ],
+      "markets": [
+        "compute",
+        "power"
+      ],
+      "primaryMarket": "power"
     },
     {
       "id": "report-02-compute-spark-spread-2026",
@@ -52,14 +59,16 @@
       "publishedDate": "2026-12-19",
       "datasetAsOf": "2026-12-18",
       "category": "Compute Derivatives & Power Markets",
-      "regions": ["US"],
+      "regions": [
+        "US"
+      ],
       "readingTime": "8 min read",
       "title": "Why the Compute Spark Spread Analogy Breaks Down",
       "subtitle": "Economic Dispatch, Utility Tariff Lock-In, and Hedging Mechanics Ahead of January 8, 2027.",
       "summary": "Examines why AI power economics break the gas-turbine spark-spread analogy across 11 primary CFTC, exchange, benchmark, and utility filings—comparing how rarely variable power (~4% of GPU rent) triggers GPU shutoff against multi-year Dominion and AEP tariff lock-in, pending NYMEX/ICE futures specs, and hypothetical merchant curtailment and liquidity stress tests.",
       "reportPath": "reports/compute-spark-spread.html",
       "methodologyUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md",
-      "liveAppHref": "#matrix?mode=venues",
+      "liveAppHref": "#matrix?sub=venues",
       "liveAppLabel": "Open Derivatives & Tariffs",
       "keyMetrics": [
         {
@@ -82,7 +91,12 @@
           "value": "-$28.9M",
           "note": "-24% vs. target (-$4.5M wrong-way loss)"
         }
-      ]
+      ],
+      "markets": [
+        "compute",
+        "power"
+      ],
+      "primaryMarket": "compute"
     },
     {
       "id": "report-03-gpu-debt-useful-life-2026",
@@ -93,7 +107,9 @@
       "publishedDate": "2026-12-19",
       "datasetAsOf": "2026-12-19",
       "category": "Neocloud Credit & Silicon Risk",
-      "regions": ["US"],
+      "regions": [
+        "US"
+      ],
       "readingTime": "8 min read",
       "title": "GPU Debt Tenor vs. Silicon Useful Life",
       "subtitle": "Who Carries Residual Hardware Risk in Years 4–6 Across CoreWeave, Nebius, and IREN.",
@@ -123,7 +139,11 @@
           "value": "+$4.6B/yr",
           "note": "Illustrative delta on $59.9B GPU/server PPE"
         }
-      ]
+      ],
+      "markets": [
+        "compute"
+      ],
+      "primaryMarket": "compute"
     },
     {
       "id": "report-04-dc-loans-powered-shell-2026",
@@ -134,7 +154,9 @@
       "publishedDate": "2026-12-20",
       "datasetAsOf": "2026-12-20",
       "category": "Data-Center Credit & Bank Lending",
-      "regions": ["US"],
+      "regions": [
+        "US"
+      ],
       "readingTime": "8 min read",
       "title": "Who Lends to the Powered Shell?",
       "subtitle": "Bank Credit, L/C Engines, and Project Bonds Across $98.1B of Consolidated Debt at Nine Public Data-Center Issuers.",
@@ -164,7 +186,12 @@
           "value": "10.63%",
           "note": "DB Q3 incurred vs. ~10.0% Helios II (2.5x scale)"
         }
-      ]
+      ],
+      "markets": [
+        "compute",
+        "power"
+      ],
+      "primaryMarket": "power"
     },
     {
       "id": "report-05-crwv-debt-grid-exposure-2026",
@@ -175,7 +202,10 @@
       "publishedDate": "2026-12-21",
       "datasetAsOf": "2026-12-20",
       "category": "Neocloud Credit & Power Markets",
-      "regions": ["US", "UK"],
+      "regions": [
+        "US",
+        "UK"
+      ],
       "readingTime": "8 min read",
       "title": "CoreWeave's Debt Clock vs. Grid Reality",
       "subtitle": "Triangulating Regulatory Exposure Across a $47.5B Balance Sheet and $81.2B Undiscounted Lease Stack.",
@@ -205,7 +235,12 @@
           "value": "2.05x → 1.38x",
           "note": "Q3 run-rate at 10%–20% delay · 1.15x floor"
         }
-      ]
+      ],
+      "markets": [
+        "compute",
+        "power"
+      ],
+      "primaryMarket": "power"
     },
     {
       "id": "report-06-private-credit-ai-infra-2026",
@@ -216,7 +251,9 @@
       "publishedDate": "2026-12-21",
       "datasetAsOf": "2026-09-30",
       "category": "Private Credit & AI Infrastructure",
-      "regions": ["US"],
+      "regions": [
+        "US"
+      ],
       "readingTime": "9 min read",
       "title": "Private-Credit AI Infrastructure Debt",
       "subtitle": "Pricing, Subordination, and Valuation Marks Across 25 Q3 2026 SEC Form 10-Q Filings.",
@@ -246,7 +283,12 @@
           "value": "$462.7M → Par",
           "note": "Funded to $584.4M in 9M · +1.72–8.40 pts"
         }
-      ]
+      ],
+      "markets": [
+        "compute",
+        "power"
+      ],
+      "primaryMarket": "compute"
     },
     {
       "id": "report-07-ai-credit-ledgers-2026",
@@ -257,7 +299,9 @@
       "publishedDate": "2026-12-22",
       "datasetAsOf": "2026-09-30",
       "category": "Life Insurers, Private Credit & Grid Risk",
-      "regions": ["US"],
+      "regions": [
+        "US"
+      ],
       "readingTime": "5–16 min read",
       "title": "Opening the Ledgers Behind the AI Credit Buildout",
       "subtitle": "Testing Josh Wolfe's macro framework against 127 statutory NAIC Schedule D insurer CUSIPs ($4.24B), 24 BDC 10-Qs, and utility grid dockets.",
@@ -287,7 +331,12 @@
           "value": "95.0¢–98.9¢",
           "note": "3.9 pt spread on same loan · BCRED L3 −2.9 vs. −21.5 pts"
         }
-      ]
+      ],
+      "markets": [
+        "compute",
+        "power"
+      ],
+      "primaryMarket": "power"
     },
     {
       "id": "note-01-nymex-jan8-cftc-gpu-futures-2026",
@@ -300,14 +349,16 @@
       "publishedDate": "2026-12-26",
       "datasetAsOf": "2026-12-26",
       "category": "Compute Derivatives & Market Microstructure",
-      "regions": ["US"],
+      "regions": [
+        "US"
+      ],
       "readingTime": "8 min read",
       "title": "NYMEX's Jan 8 CFTC Deadline: What the 730 GPU-Hr Contract Spec Gets Right, and Four Open Design Questions",
       "subtitle": "Auditing NYMEX Submission 26-370, CFTC Exhibit B Position Limits, Silicon Data's Dec 15 Governance Framework, and ICE/Polymarket Peers Across 15 Primary Documents.",
       "summary": "Audits NYMEX's proposed Silicon Data H100 (GPU1) and B200 (GPU2) rental futures ahead of the January 8, 2027 CFTC Regulation 40.3 review deadline—evaluating Silicon Data's December 15 IOSCO-aligned control stack alongside four open market-design trade-offs in rulebook specificity, outage/30-day staleness fallbacks, 730-hour calendar sizing, and Exhibit B/C fees and accountability thresholds.",
       "reportPath": "reports/nymex-jan8-cftc-gpu-futures.html",
       "methodologyUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md",
-      "liveAppHref": "#matrix?mode=venues",
+      "liveAppHref": "#matrix?sub=venues",
       "liveAppLabel": "Open Derivatives & Venues",
       "keyMetrics": [
         {
@@ -325,7 +376,11 @@
           "value": "5.3× / 7.3×",
           "note": "All-month accountability (spot caps don't bind on 10k)"
         }
-      ]
+      ],
+      "markets": [
+        "compute"
+      ],
+      "primaryMarket": "compute"
     }
   ],
   "memos": [
@@ -346,7 +401,10 @@
         ]
       },
       "category": "AI Credit & Project Finance",
-      "regions": ["US", "UK"],
+      "regions": [
+        "US",
+        "UK"
+      ],
       "readingTime": "6 min read",
       "title": "Hidden Debt on Neocloud Balance Sheets: Quantifying Utility Tariff Collateral & Take-or-Pay Floors Across 6 Grids",
       "subtitle": "How utility collateral schedules, MAC downgrade triggers, and 80%-100% minimum billing floors behave like senior off-balance-sheet debt for GPU-backed borrowers.",
@@ -424,7 +482,12 @@
       ],
       "notebookPath": "notebooks/01_utility_tariff_collateral_study.ipynb",
       "notebookGithubUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/notebooks/01_utility_tariff_collateral_study.ipynb",
-      "notebookRawUrl": "https://raw.githubusercontent.com/dfriedman/compute-power-regwatch/main/notebooks/01_utility_tariff_collateral_study.ipynb"
+      "notebookRawUrl": "https://raw.githubusercontent.com/dfriedman/compute-power-regwatch/main/notebooks/01_utility_tariff_collateral_study.ipynb",
+      "markets": [
+        "compute",
+        "power"
+      ],
+      "primaryMarket": "power"
     },
     {
       "id": "memo-02-gpu-futures-curtailment-hedging",
@@ -434,7 +497,9 @@
       "status": "draft",
       "publishedDate": "2026-12-14",
       "category": "Compute Derivatives & Risk",
-      "regions": ["US"],
+      "regions": [
+        "US"
+      ],
       "readingTime": "6 min read",
       "title": "Why Linear GPU Futures Don't Hedge Grid Curtailment — And How GPU Credit Desks Should Size Liquidity Lines",
       "subtitle": "Ahead of the Jan 8, 2027 CFTC Reg. 40.3 review deadline for NYMEX 730 GPU-hr futures, stress-testing when short compute hedges protect DSCR versus when curtailment turns them into a liquidity trap.",
@@ -511,7 +576,12 @@
       ],
       "notebookPath": "notebooks/02_gpu_futures_curtailment_hedge_study.ipynb",
       "notebookGithubUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/notebooks/02_gpu_futures_curtailment_hedge_study.ipynb",
-      "notebookRawUrl": "https://raw.githubusercontent.com/dfriedman/compute-power-regwatch/main/notebooks/02_gpu_futures_curtailment_hedge_study.ipynb"
+      "notebookRawUrl": "https://raw.githubusercontent.com/dfriedman/compute-power-regwatch/main/notebooks/02_gpu_futures_curtailment_hedge_study.ipynb",
+      "markets": [
+        "compute",
+        "power"
+      ],
+      "primaryMarket": "compute"
     },
     {
       "id": "memo-03-bis-remote-access-offshore-gpu",
@@ -521,7 +591,13 @@
       "status": "draft",
       "publishedDate": "2026-12-14",
       "category": "Semiconductor Policy & Siting",
-      "regions": ["US", "UK", "CA", "EU", "AU"],
+      "regions": [
+        "US",
+        "UK",
+        "CA",
+        "EU",
+        "AU"
+      ],
       "readingTime": "5 min read",
       "title": "From AI Diffusion to Remote Access: How BIS's Nov 19 Rule Reshapes Offshore GPU Supply",
       "subtitle": "Ahead of the Jan 19, 2027 public comment deadline on 91 FR 74970, mapping how BIS's 2026 export-control triad redirects neocloud buildouts back into power-constrained US and allied grids.",
@@ -598,7 +674,12 @@
       ],
       "notebookPath": "notebooks/03_bis_remote_access_supply_study.ipynb",
       "notebookGithubUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/notebooks/03_bis_remote_access_supply_study.ipynb",
-      "notebookRawUrl": "https://raw.githubusercontent.com/dfriedman/compute-power-regwatch/main/notebooks/03_bis_remote_access_supply_study.ipynb"
+      "notebookRawUrl": "https://raw.githubusercontent.com/dfriedman/compute-power-regwatch/main/notebooks/03_bis_remote_access_supply_study.ipynb",
+      "markets": [
+        "compute",
+        "power"
+      ],
+      "primaryMarket": "compute"
     }
   ]
 }

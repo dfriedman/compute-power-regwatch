@@ -7147,15 +7147,17 @@ html.cprw-lb-open body {
   .nav-tabs {
     flex: 1 1 100%;
     width: 100%;
+    flex-wrap: wrap;
     justify-content: space-between;
+    gap: 0.1rem 0.2rem;
     -webkit-mask-image: none;
     mask-image: none;
-    overflow-x: auto;
+    overflow-x: visible;
   }
 
   .nav-tab {
-    padding: 0.5rem 0.32rem;
-    font-size: 0.77rem;
+    padding: 0.48rem 0.25rem;
+    font-size: 0.75rem;
   }
 
   .jurisdiction-wrap {
@@ -7231,4 +7233,51 @@ html.cprw-lb-open body {
     padding: 0.48rem 0.22rem;
     font-size: 0.73rem;
   }
+}
+
+/* ============================================================
+   Pattern B Market Focus Badges & Research Filter Bar
+   ============================================================ */
+.research-market-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0 0 1rem;
+}
+
+.badge-market-compute {
+  background: #ecfeff;
+  color: #155e75;
+  border: 1px solid #a5f3fc;
+}
+
+.badge-market-power {
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.badge-market-bridge {
+  background: #eef2ff;
+  color: #3730a3;
+  border: 1px solid #c7d2fe;
+}
+
+[data-theme="dark"] .badge-market-compute {
+  background: rgba(6, 182, 212, 0.16);
+  color: #67e8f9;
+  border-color: rgba(103, 232, 249, 0.35);
+}
+
+[data-theme="dark"] .badge-market-power {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+  border-color: rgba(252, 211, 77, 0.35);
+}
+
+[data-theme="dark"] .badge-market-bridge {
+  background: rgba(129, 140, 248, 0.18);
+  color: #c7d2fe;
+  border-color: rgba(165, 180, 252, 0.35);
 }

@@ -5,7 +5,7 @@
  * Strictly XSS-safe DOM construction (createElement / textContent only, zero innerHTML).
  */
 
-import { createShareButton } from "./share.js?v=20261226e";
+import { createShareButton } from "./share.js?v=20261226f";
 
 function el(tag, className = "", text = null) {
   const node = document.createElement(tag);
@@ -53,25 +53,66 @@ export function getPublicResearchMemos(researchData) {
   return raw.filter((m) => m && m.visibility !== "hidden");
 }
 
-function renderResearchReportsSection(reports, selectedRegions) {
-  const filtered = selectedRegions.length
+function marketBadge(item) {
+  const mkts = Array.isArray(item?.markets) ? item.markets : ["compute", "power"];
+  const hasC = mkts.includes("compute");
+  const hasP = mkts.includes("power");
+  if (hasC && !hasP) return el("span", "badge badge-market-compute", "Compute");
+  if (hasP && !hasC) return el("span", "badge badge-market-power", "Power");
+  return el("span", "badge badge-market-bridge", "Compute × Power");
+}
+
+function filterByResearchMarket(items, selectedMarket) {
+  const m = String(selectedMarket || "all").toLowerCase();
+  if (m === "all") return items;
+  if (m === "compute_direct") {
+    return items.filter((r) => {
+      const mkts = Array.isArray(r.markets) ? r.markets : ["compute", "power"];
+      return mkts.length === 1 && mkts[0] === "compute";
+    });
+  }
+  if (m === "compute") {
+    const matched = items.filter((r) => {
+      const mkts = Array.isArray(r.markets) ? r.markets : ["compute", "power"];
+      return mkts.includes("compute");
+    });
+    // Pin direct Compute & Compute-primary reports first when browsing Compute
+    return [...matched].sort((a, b) => {
+      const aDirect = Array.isArray(a.markets) && a.markets.length === 1 && a.markets[0] === "compute" ? 0 : (a.primaryMarket === "compute" ? 1 : 2);
+      const bDirect = Array.isArray(b.markets) && b.markets.length === 1 && b.markets[0] === "compute" ? 0 : (b.primaryMarket === "compute" ? 1 : 2);
+      return aDirect - bDirect;
+    });
+  }
+  if (m === "power") {
+    return items.filter((r) => {
+      const mkts = Array.isArray(r.markets) ? r.markets : ["compute", "power"];
+      return mkts.includes("power");
+    });
+  }
+  return items;
+}
+
+function renderResearchReportsSection(reports, selectedRegions, selectedMarket, onMarketChange) {
+  const regionFiltered = selectedRegions.length
     ? reports.filter((r) => {
         const rRegs = Array.isArray(r.regions) ? r.regions : ["US"];
         return rRegs.some((reg) => selectedRegions.includes(reg));
       })
     : reports;
-  const toShow = filtered.length ? filtered : reports;
+  const regionBase = regionFiltered.length ? regionFiltered : reports;
+  const marketFiltered = filterByResearchMarket(regionBase, selectedMarket);
+  const toShow = marketFiltered.length ? marketFiltered : regionBase;
   if (!toShow.length) return null;
 
   const sec = el("section", "research-reports-section");
   const head = el("div", "research-header-top research-reports-head");
   const titleWrap = el("div");
-  titleWrap.appendChild(el("h2", "section-heading", "Research Reports"));
+  titleWrap.appendChild(el("h2", "section-heading", "Research Reports & Notes"));
   titleWrap.appendChild(
     el(
       "p",
       "matrix-intro",
-      "Long-form empirical reports built from primary SEC EDGAR and utility tariff filings under RegWatch's 4-stage verification harness. Not legal or investment advice."
+      "Empirical reports and focused Research Notes built from primary SEC EDGAR, CFTC, and utility tariff filings under RegWatch's 4-stage verification harness. Not legal or investment advice."
     )
   );
   head.appendChild(titleWrap);
@@ -83,6 +124,32 @@ function renderResearchReportsSection(reports, selectedRegions) {
   head.appendChild(headActions);
   sec.appendChild(head);
 
+  // Market focus filter pills (All | Power & Grid | Compute & AI | Direct Compute)
+  if (typeof onMarketChange === "function") {
+    const bar = el("div", "research-market-bar");
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", "Filter research by market focus");
+    const mkt = String(selectedMarket || "all").toLowerCase();
+    const powerN = filterByResearchMarket(regionBase, "power").length;
+    const computeN = filterByResearchMarket(regionBase, "compute").length;
+    const computeDirectN = filterByResearchMarket(regionBase, "compute_direct").length;
+    const pills = [
+      { id: "all", label: `All (${regionBase.length})` },
+      { id: "power", label: `Power & Grid (${powerN})` },
+      { id: "compute", label: `Compute & Bridge (${computeN})` },
+      { id: "compute_direct", label: `Direct Compute (${computeDirectN})` },
+    ];
+    for (const p of pills) {
+      const btn = el("button", `chip chip-toggle${mkt === p.id ? " active" : ""}`, p.label);
+      btn.type = "button";
+      btn.dataset.researchMarket = p.id;
+      btn.setAttribute("aria-pressed", mkt === p.id ? "true" : "false");
+      btn.addEventListener("click", () => onMarketChange(p.id));
+      bar.appendChild(btn);
+    }
+    sec.appendChild(bar);
+  }
+
   const list = el("div", "research-reports-list");
   for (const rep of toShow) {
     const card = el("article", "research-card research-report-card");
@@ -91,6 +158,7 @@ function renderResearchReportsSection(reports, selectedRegions) {
     const metaRow = el("div", "research-meta-row");
     const metaLeft = el("div", "research-meta-left");
     metaLeft.appendChild(el("span", "badge badge-research-num", rep.number || "Report"));
+    metaLeft.appendChild(marketBadge(rep));
     if (rep.statusLabel) {
       metaLeft.appendChild(el("span", "badge badge-research-cat", rep.statusLabel));
     }
@@ -156,8 +224,9 @@ function renderResearchReportsSection(reports, selectedRegions) {
 export function renderResearchView(researchData, docketsById, opts = {}) {
   const frag = document.createDocumentFragment();
   const selectedRegions = Array.isArray(opts.selectedRegions) ? opts.selectedRegions : [];
+  const selectedMarket = opts.selectedMarket || "all";
   const allReports = getPublicResearchReports(researchData);
-  const reportsSection = renderResearchReportsSection(allReports, selectedRegions);
+  const reportsSection = renderResearchReportsSection(allReports, selectedRegions, selectedMarket, opts.onMarketChange);
   if (reportsSection) {
     frag.appendChild(reportsSection);
   }
