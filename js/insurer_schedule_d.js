@@ -5,10 +5,10 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261226h";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261226h";
-import { createShareButton } from "./share.js?v=20261226h";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261226h";
+import { matchesSearch } from "./filters.js?v=20261226i";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261226i";
+import { createShareButton } from "./share.js?v=20261226i";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261226i";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -270,38 +270,38 @@ export function renderInsurerScheduleDView(schedDoc) {
       toggleWrap.appendChild(btn);
     }
 
-    const rows =
+    const items =
       activeChartMode === "bucket"
         ? bucketBreakdown.map((b) => ({
-            id: b.bucket,
+            key: b.bucket,
             label: b.short,
             value: b.bacvM,
             valueLabel: `${fmtUsdM(b.bacvM)} (${b.sharePct.toFixed(1)}%) · ${b.positionCount} CUSIPs`,
-            color: b.bucket === "neocloud_gpu" ? "var(--amber)" : "var(--accent)",
-            active: activeBucket === b.bucket,
+            tone: b.bucket === "neocloud_gpu" ? "alert" : "accent",
           }))
         : insurers.map((ins) => ({
-            id: ins.id,
+            key: ins.id,
             label: ins.shortName,
             value: ins.bacvM,
             valueLabel: `${fmtUsdM(ins.bacvM)} · ${ins.positionCount} CUSIPs${ins.pctOfSurplus ? ` · ${ins.pctOfSurplus}% surplus` : ""}`,
-            color: "var(--accent)",
-            active: activeInsurer === ins.id,
+            tone: "accent",
           }));
 
-    const svgChart = renderHorizontalBarChart({
-      ariaLabel:
+    const svgChart = renderHorizontalBarChart(items, {
+      title:
         activeChartMode === "bucket"
           ? "Life-insurer Schedule D carrying value by collateral bucket"
           : "Life-insurer Schedule D carrying value by insurer",
-      rows,
-      heightPerRow: 34,
-      onRowClick: (row) => {
+      rowHeight: 34,
+      labelWidth: 145,
+      rightWidth: 210,
+      activeKey: activeChartMode === "bucket" ? (activeBucket === "all" ? null : activeBucket) : (activeInsurer === "all" ? null : activeInsurer),
+      onSelect: (row) => {
         if (activeChartMode === "bucket") {
-          activeBucket = activeBucket === row.id ? "all" : row.id;
+          activeBucket = activeBucket === row.key ? "all" : row.key;
           bucketSelect.value = activeBucket;
         } else {
-          activeInsurer = activeInsurer === row.id ? "all" : row.id;
+          activeInsurer = activeInsurer === row.key ? "all" : row.key;
           insSelect.value = activeInsurer;
         }
         activeSubView = "positions";
