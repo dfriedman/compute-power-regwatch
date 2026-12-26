@@ -11,7 +11,7 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 
 let lightboxEl = null;
 let lastTriggerEl = null;
-let isZoomed100 = false;
+let isFitMode = false;
 
 function makeSvgIcon(paths, size = 15, viewBox = "0 0 20 20") {
   const svg = document.createElementNS(SVG_NS, "svg");
@@ -75,19 +75,19 @@ function getFocusableInside(container) {
   ).filter((el) => el.offsetParent !== null);
 }
 
-function setZoomMode(zoomed) {
+function setFitMode(fit) {
   if (!lightboxEl) return;
-  isZoomed100 = Boolean(zoomed);
+  isFitMode = Boolean(fit);
   const stage = lightboxEl.querySelector(".cprw-lb-stage");
   const zoomBtn = lightboxEl.querySelector("[data-lb-zoom]");
   if (stage) {
-    stage.classList.toggle("is-zoomed", isZoomed100);
+    stage.classList.toggle("is-fit", isFitMode);
     stage.scrollTop = 0;
     stage.scrollLeft = 0;
   }
   if (zoomBtn) {
-    zoomBtn.textContent = isZoomed100 ? "Fit to screen" : "100% Zoom";
-    zoomBtn.setAttribute("aria-pressed", isZoomed100 ? "true" : "false");
+    zoomBtn.textContent = isFitMode ? "Fill width" : "Fit to screen";
+    zoomBtn.setAttribute("aria-pressed", isFitMode ? "true" : "false");
   }
 }
 
@@ -95,7 +95,7 @@ export function closeFigureLightbox(restoreFocus = true) {
   if (!lightboxEl || lightboxEl.classList.contains("hidden")) return;
   lightboxEl.classList.add("hidden");
   document.documentElement.classList.remove("cprw-lb-open");
-  setZoomMode(false);
+  setFitMode(false);
   const trigger = lastTriggerEl;
   lastTriggerEl = null;
   if (restoreFocus && trigger && typeof trigger.focus === "function") {
@@ -131,8 +131,8 @@ function ensureLightboxEl() {
   zoomBtn.className = "cprw-lb-btn";
   zoomBtn.dataset.lbZoom = "true";
   zoomBtn.setAttribute("aria-pressed", "false");
-  zoomBtn.textContent = "100% Zoom";
-  zoomBtn.addEventListener("click", () => setZoomMode(!isZoomed100));
+  zoomBtn.textContent = "Fit to screen";
+  zoomBtn.addEventListener("click", () => setFitMode(!isFitMode));
 
   const openLink = document.createElement("a");
   openLink.className = "cprw-lb-btn";
@@ -160,7 +160,7 @@ function ensureLightboxEl() {
   const imgEl = document.createElement("img");
   imgEl.className = "cprw-lb-img";
   imgEl.alt = "";
-  imgEl.addEventListener("click", () => setZoomMode(!isZoomed100));
+  imgEl.addEventListener("click", () => setFitMode(!isFitMode));
   stage.appendChild(imgEl);
 
   const captionEl = document.createElement("p");
@@ -209,7 +209,7 @@ export function openFigureLightbox(img, triggerEl = null) {
   if (!meta.src) return;
 
   lastTriggerEl = triggerEl || document.activeElement;
-  setZoomMode(false);
+  setFitMode(false);
 
   const titleEl = overlay.querySelector("#cprw-lb-title");
   const imgEl = overlay.querySelector(".cprw-lb-img");
