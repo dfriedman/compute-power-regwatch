@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US federal and state regulatory filings covering CFTC compute derivatives and FERC, NERC, ERCOT, PJM, SPP, and state PUC power rules.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 25 Dec 2026 18:19:57 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 02:02:14 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/us.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[Other] Federal regulators approve Wisconsin utility’s plan to bill Microsoft for data center grid upgrades - Wisconsin Watch</title>
@@ -1425,6 +1425,25 @@ Why It Matters: Eliminates the proposed 25% generation-cost discount (75% -&gt; 
 Status: Automated summary
 Source (Wisconsin PSC Press Release (Apr 24, 2026)): https://psc.wi.gov/Documents/PressReleases/04.24.2026PressRelease.PDF
 Also reported by: PSCW CMS Docket Detail — 6630-TE-113: https://apps.psc.wi.gov/APPS/dockets/content/detail.aspx?id=6630&amp;case=TE&amp;num=113; News (secondary): https://news.google.com/rss/articles/CBMijwFBVV95cUxOdjU3eUc5RmRJT3Y2WkRvM0JvdnJrNWR0Y1JTQS1sNndFaEhxdjlZWmtkQndzbGdIdS11aWtibm1aNDBweHM0ejgxaTNBU3dPZ3I5cDBUc0dDZmxIX1E5dmJyUmJrS1Y2aU1kd2tBSkQ4VEpfd1Bkc2FsNFBwN29IOGthem9MS2dJTmRGQW1RTQ?oc=5; News (secondary): https://news.google.com/rss/articles/CBMiqwFBVV95cUxPQ25tcTlVeW1SMkVRM3ljem5yN1ZwelNuOXVmajdmNWdzenRSd0hqUzNyeVpLZGVodjl2ZFNGRnNRWWRETWpWYmhUM1VzNGk4ZXRVa2JjNzU4anRLOUxhaDd2bUF4MmpmN1JtX1RzeWF5eVR5WDctM1p2cFVmMGMxYlJieFVoUjVHRlhzNU93d2tHUlBUaFdmaHpRSV90WTZxU283OHQ2SHRaOUE?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] LPSC approves request by Entergy Louisiana to fast-track gas power plant construction plan for Meta’s Richland Parish data center - louisianaradionetwork.com</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-04-16-other-lpsc-approves-request-by-entergy-lou</link>
+      <guid isPermaLink="false">evt-2026-04-16-other-lpsc-approves-request-by-entergy-lou</guid>
+      <pubDate>Thu, 16 Apr 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Louisiana Public Service Commission approved Entergy Louisiana's request to fast-track gas power plant construction for Meta's Richland Parish data center. Secondary news coverage highlights the regulatory approval.
+
+Key Takeaways:
+- LPSC approved Entergy Louisiana's fast-track gas power plant plan.
+- The project supports Meta's Richland Parish data center.
+
+Why It Matters: LPSC approved Entergy Louisiana's request to fast-track gas power plant construction for Meta's Richland Parish data center, while the broader regional generation impact remains under review.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiYEFVX3lxTE1wbm1kaEUzVTYzMkExc1dBSEdwU0QzZGNHUm1Jdk9ZSUIta25EUmdSY0k0aUhsSTJUT2dGb2JGcTZmM2ZuaWZaUmdqMFEtbkZlRW5xaUc2NUl6NWtKaS1YSw?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

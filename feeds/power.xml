@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canadian, EU, and Australian proceedings on co-location, large-load interconnection, grid congestion, efficiency mandates, and data-center tariffs.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 25 Dec 2026 18:19:57 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 02:02:14 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/power.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[Other] Federal regulators approve Wisconsin utility’s plan to bill Microsoft for data center grid upgrades - Wisconsin Watch</title>
@@ -1863,6 +1863,25 @@ Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMi
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[Other] LPSC approves request by Entergy Louisiana to fast-track gas power plant construction plan for Meta’s Richland Parish data center - louisianaradionetwork.com</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-04-16-other-lpsc-approves-request-by-entergy-lou</link>
+      <guid isPermaLink="false">evt-2026-04-16-other-lpsc-approves-request-by-entergy-lou</guid>
+      <pubDate>Thu, 16 Apr 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Louisiana Public Service Commission approved Entergy Louisiana's request to fast-track gas power plant construction for Meta's Richland Parish data center. Secondary news coverage highlights the regulatory approval.
+
+Key Takeaways:
+- LPSC approved Entergy Louisiana's fast-track gas power plant plan.
+- The project supports Meta's Richland Parish data center.
+
+Why It Matters: LPSC approved Entergy Louisiana's request to fast-track gas power plant construction for Meta's Richland Parish data center, while the broader regional generation impact remains under review.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiYEFVX3lxTE1wbm1kaEUzVTYzMkExc1dBSEdwU0QzZGNHUm1Jdk9ZSUIta25EUmdSY0k0aUhsSTJUT2dGb2JGcTZmM2ZuaWZaUmdqMFEtbkZlRW5xaUc2NUl6NWtKaS1YSw?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[NERC] NERC Board Votes to Approve Level 3 Alert on Large Computational Loads</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-04-16-nerc-level-3-alert-large-loads</link>
       <guid isPermaLink="false">evt-2026-04-16-nerc-level-3-alert-large-loads</guid>
@@ -1955,25 +1974,6 @@ Why It Matters: Initiated Great Britain's shift from generation-only TMO4+ refor
 Status: Automated summary
 Source (Ofgem Call for Input): https://www.ofgem.gov.uk/call-for-input/demand-connections-reform
 Also reported by: Ofgem Connect Update (Jun 16, 2026): https://www.ofgem.gov.uk/policy/connect-update-demand-connections-reform
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[Other] Supreme Court ruling leaves CRU data centre policy legally untenable – Boylan - sinnfein.ie</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-02-04-other-supreme-court-ruling-leaves-cru-data</link>
-      <guid isPermaLink="false">evt-2026-02-04-other-supreme-court-ruling-leaves-cru-data</guid>
-      <pubDate>Wed, 04 Feb 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>Recent news coverage reports that a Supreme Court ruling has left the Commission for Regulation of Utilities (CRU) data centre policy legally untenable, according to Boylan.
-
-Key Takeaways:
-- A Supreme Court ruling impacts the legal status of the CRU data centre policy.
-- The regulatory framework governing data centres in Ireland faces legal challenges.
-
-Why It Matters: The legal validity of the CRU data centre policy shifted following the Supreme Court ruling, while the long-term regulatory adjustments and replacement policy terms remain unresolved.
-
-Status: Automated summary
-Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiowFBVV95cUxNUndVVjdMVVdVMU9ZT2tfcXR4d0VhVjl6cl8zekN0em03c1ZiQVd3NWNERDM3NVZsSXV1NnhyWjU2VFR6cDZCR2lpQmF1ZHNXcG8wZlJWMlN0emFWM1ZQX2ZqeGQ1ek1ZTm1qaUpPbkJDMkE0YU5Td2l3THJmUkxiSXYyZGdCZWhSSTR4RzVtR1o3TU1Nel85ZHJaNXdWRWlabHRv?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

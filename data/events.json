@@ -5556,6 +5556,54 @@
       ]
     },
     {
+      "id": "evt-2026-04-16-other-lpsc-approves-request-by-entergy-lou",
+      "docketId": "la-lpsc-u37882-entergy-meta-evest",
+      "title": "LPSC approves request by Entergy Louisiana to fast-track gas power plant construction plan for Meta\u2019s Richland Parish data center - louisianaradionetwork.com",
+      "publishedDate": "2026-04-16",
+      "updatedAt": "2026-12-26",
+      "firstSeen": "2026-12-26T02:01:50Z",
+      "ingestedAt": "2026-12-26T02:01:50Z",
+      "status": "active",
+      "region": "US",
+      "agency": "Other",
+      "jurisdiction": "US State PUCs (LA, CA, AZ, OR, WI)",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "high",
+      "summary": "The Louisiana Public Service Commission approved Entergy Louisiana's request to fast-track gas power plant construction for Meta's Richland Parish data center. Secondary news coverage highlights the regulatory approval.",
+      "keyTakeaways": [
+        "LPSC approved Entergy Louisiana's fast-track gas power plant plan.",
+        "The project supports Meta's Richland Parish data center."
+      ],
+      "whyItMatters": "LPSC approved Entergy Louisiana's request to fast-track gas power plant construction for Meta's Richland Parish data center, while the broader regional generation impact remains under review.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1wbm1kaEUzVTYzMkExc1dBSEdwU0QzZGNHUm1Jdk9ZSUIta25EUmdSY0k0aUhsSTJUT2dGb2JGcTZmM2ZuaWZaUmdqMFEtbkZlRW5xaUc2NUl6NWtKaS1YSw?oc=5",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1wbm1kaEUzVTYzMkExc1dBSEdwU0QzZGNHUm1Jdk9ZSUIta25EUmdSY0k0aUhsSTJUT2dGb2JGcTZmM2ZuaWZaUmdqMFEtbkZlRW5xaUc2NUl6NWtKaS1YSw?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "lpsc",
+        "entergy-louisiana",
+        "meta",
+        "richland-parish",
+        "data-center"
+      ],
+      "secondaryDocketIds": [
+        "la-lpsc-u37425-entergy-meta-richland"
+      ]
+    },
+    {
       "id": "evt-2026-04-16-nerc-level-3-alert-large-loads",
       "docketId": "nerc-rd26-7-computational-loads",
       "title": "NERC Board Votes to Approve Level 3 Alert on Large Computational Loads",

@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/la-lpsc-u37425-entergy-meta-richland</link>
     <description>Louisiana PSC Large-Load Guidelines, Entergy/Meta Richland Parish Approval &amp; Private-Network Rulemaking</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 25 Dec 2026 18:19:57 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 02:02:14 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/la-lpsc-u37425-entergy-meta-richland.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[LPSC] Louisiana PSC Issues Large-Load Cost &amp; Exit-Risk Guidelines (X-37921) Following Entergy/Meta U-37425 Approval &amp; Opens Private-Network Docket R-37905</title>
@@ -25,6 +25,25 @@ Why It Matters: Codifies Louisiana's post-U-37425 review checklist for multi-gig
 Status: Automated summary
 Source (LPSC Large-Load Guidelines PDF): https://www.lpsc.louisiana.gov/docs/general/Non-Binding_Guidelines_for_Potential_Large_Load_Customers.pdf
 Also reported by: Entergy Louisiana U-37425 Release (Aug 20, 2025): https://www.entergy.com/news/entergy-louisiana-receives-lpsc-approval-for-major-infrastructure-investments-to-support-metas-data-center-and-improve-reliability
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] LPSC approves request by Entergy Louisiana to fast-track gas power plant construction plan for Meta’s Richland Parish data center - louisianaradionetwork.com</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-04-16-other-lpsc-approves-request-by-entergy-lou</link>
+      <guid isPermaLink="false">evt-2026-04-16-other-lpsc-approves-request-by-entergy-lou</guid>
+      <pubDate>Thu, 16 Apr 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Louisiana Public Service Commission approved Entergy Louisiana's request to fast-track gas power plant construction for Meta's Richland Parish data center. Secondary news coverage highlights the regulatory approval.
+
+Key Takeaways:
+- LPSC approved Entergy Louisiana's fast-track gas power plant plan.
+- The project supports Meta's Richland Parish data center.
+
+Why It Matters: LPSC approved Entergy Louisiana's request to fast-track gas power plant construction for Meta's Richland Parish data center, while the broader regional generation impact remains under review.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiYEFVX3lxTE1wbm1kaEUzVTYzMkExc1dBSEdwU0QzZGNHUm1Jdk9ZSUIta25EUmdSY0k0aUhsSTJUT2dGb2JGcTZmM2ZuaWZaUmdqMFEtbkZlRW5xaUc2NUl6NWtKaS1YSw?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
