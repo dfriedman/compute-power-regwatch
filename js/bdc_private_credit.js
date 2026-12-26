@@ -4,10 +4,10 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261226c";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261226c";
-import { createShareButton } from "./share.js?v=20261226c";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261226c";
+import { matchesSearch } from "./filters.js?v=20261226d";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261226d";
+import { createShareButton } from "./share.js?v=20261226d";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261226d";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -422,6 +422,7 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
         const tr = el("tr", "credit-summary-row");
 
         const tdFund = el("td");
+        tdFund.dataset.label = "Fund / Vehicle";
         tdFund.appendChild(el("strong", "", p.fund));
         if (p.vehicle === "unconsolidated_jv") {
           tdFund.appendChild(el("div", "calc-row-status", `${p.jvOwnershipPct}% JV slice`));
@@ -431,22 +432,28 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
         tr.appendChild(tdFund);
 
         const tdBorr = el("td");
+        tdBorr.dataset.label = "Borrower / SPV";
         tdBorr.appendChild(el("strong", "", p.borrower));
         tdBorr.appendChild(el("div", "calc-row-status", `${p.spv} · ${p.seniority}`));
         tr.appendChild(tdBorr);
 
         const tdRate = el("td");
+        tdRate.dataset.label = "Rate & Tier";
         tdRate.appendChild(el("span", "", fmtRate(p)));
         tdRate.appendChild(el("div", "calc-row-status", p.tierLabel));
         tr.appendChild(tdRate);
 
-        tr.appendChild(el("td", "", p.maturity || "—"));
+        const tdMat = el("td", "", p.maturity || "—");
+        tdMat.dataset.label = "Maturity";
+        tr.appendChild(tdMat);
 
         const tdAsc = el("td");
+        tdAsc.dataset.label = "ASC 820";
         tdAsc.appendChild(el("span", `status-pill ${ascBadgeClass(p.asc820)}`, fmtAscLabel(p.asc820)));
         tr.appendChild(tdAsc);
 
         const tdFv = el("td", "num");
+        tdFv.dataset.label = "Q3 Fair Value";
         tdFv.appendChild(el("strong", "", fmtUsdM(p.fvM)));
         if (p.nineMoParChangePct !== null && p.nineMoParChangePct !== undefined) {
           const sign = p.nineMoParChangePct > 0 ? "+" : "";
@@ -455,6 +462,7 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
         tr.appendChild(tdFv);
 
         const tdUnf = el("td", "num");
+        tdUnf.dataset.label = "Unfunded";
         if (p.unfundedM === null) {
           tdUnf.appendChild(el("span", "calc-row-status", "Undisclosed*"));
         } else {
@@ -466,12 +474,16 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
         tr.appendChild(tdUnf);
 
         const tdFvPar = el("td", "num");
+        tdFvPar.dataset.label = "FV / Par";
         tdFvPar.appendChild(el("strong", "", p.fvPctFundedPar !== null ? fmtPctVal(p.fvPctFundedPar) : "Excl.*"));
         tr.appendChild(tdFvPar);
 
-        tr.appendChild(el("td", "num", fmtPctVal(p.fvPctCost)));
+        const tdFvCost = el("td", "num", fmtPctVal(p.fvPctCost));
+        tdFvCost.dataset.label = "FV / Cost";
+        tr.appendChild(tdFvCost);
 
         const tdLink = el("td");
+        tdLink.dataset.label = "Filing";
         tdLink.appendChild(safeExternalLink(p.sourceUrl, "10-Q ↗", "btn btn-subtle btn-sm"));
         tr.appendChild(tdLink);
 

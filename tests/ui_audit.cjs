@@ -9,12 +9,13 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { chromium } = require("playwright");
+const { chromium, webkit } = require("playwright");
 const AxeModule = require("@axe-core/playwright");
 const AxeBuilder = AxeModule.default || AxeModule.AxeBuilder || AxeModule;
 
 const BASE_URL = process.env.SITE_URL || "http://127.0.0.1:8765/";
 const SUMMARY_FILE = process.env.GITHUB_STEP_SUMMARY || "";
+const MOBILE_SCREENSHOT_DIR = process.env.MOBILE_SCREENSHOT_DIR || "";
 const DATA_DIR = path.resolve(__dirname, "..", "data");
 
 // Compute expected dataset counts dynamically from data/*.json so UI tests verify
@@ -96,6 +97,82 @@ async function assertNoHorizontalOverflow(page, contextLabel) {
     dims.scrollWidth <= dims.innerWidth + 1,
     `${contextLabel}: horizontal overflow detected (scrollWidth=${dims.scrollWidth} > innerWidth=${dims.innerWidth})`
   );
+}
+
+async function assertNoMobileCropping(page, contextLabel, opts = {}) {
+  await assertNoHorizontalOverflow(page, contextLabel);
+  const report = await page.evaluate((options) => {
+    const vw = window.innerWidth;
+    const issues = [];
+
+    // 1. Check top nav & sub-nav tabs are never silently clipped off-screen
+    if (!options.isReport) {
+      for (const sel of [".primary-nav .nav-tab", ".sub-nav .sub-nav-tab"]) {
+        for (const el of document.querySelectorAll(sel)) {
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) continue;
+          if (r.left < -1 || r.right > vw + 2) {
+            issues.push(`Nav tab clipped (${sel} "${el.textContent.trim().slice(0, 28)}": x=${Math.round(r.left)}..${Math.round(r.right)} vs vw=${vw})`);
+          }
+        }
+      }
+    }
+
+    // 2. Report-specific mobile layout checks (header crush, report-main blowout, prose clipping)
+    if (options.isReport) {
+      const header = document.querySelector(".report-site-header");
+      if (header) {
+        const hr = header.getBoundingClientRect();
+        if (hr.height > 175) {
+          issues.push(`Report header crushed vertically (height=${Math.round(hr.height)}px > 175px)`);
+        }
+      }
+      const mainEl = document.querySelector("#report-main");
+      if (mainEl) {
+        const mr = mainEl.getBoundingClientRect();
+        if (mr.right > vw + 2) {
+          issues.push(`#report-main overflows viewport (right=${Math.round(mr.right)} > vw=${vw})`);
+        }
+      }
+      for (const sel of [".report-hero", ".report-h1", ".report-prose", ".report-figure"]) {
+        for (const el of document.querySelectorAll(sel)) {
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) continue;
+          if (r.right > vw + 2) {
+            issues.push(`Report block clipped (${sel}: right=${Math.round(r.right)} > vw=${vw})`);
+            break;
+          }
+        }
+      }
+    }
+
+    // 3. Stacked mobile matrix/tariff tables must never collapse into narrow vertical strips
+    if (options.checkStackedTable && vw <= 640) {
+      const cells = Array.from(document.querySelectorAll(".matrix-table tbody tr:not(.hidden) td"))
+        .filter((td) => {
+          const r = td.getBoundingClientRect();
+          return r.width > 0 && r.height > 0 && !td.classList.contains("venue-detail-cell");
+        })
+        .slice(0, 6);
+      for (const td of cells) {
+        const r = td.getBoundingClientRect();
+        if (r.width < vw * 0.65) {
+          issues.push(`Stacked table cell collapsed to narrow strip (width=${Math.round(r.width)}px on vw=${vw}px)`);
+          break;
+        }
+      }
+    }
+
+    return issues;
+  }, opts);
+
+  assert.equal(report.length, 0, `${contextLabel}: mobile cropping/layout regression(s): ${report.join(" | ")}`);
+}
+
+async function saveMobileShot(page, filename) {
+  if (!MOBILE_SCREENSHOT_DIR) return;
+  fs.mkdirSync(MOBILE_SCREENSHOT_DIR, { recursive: true });
+  await page.screenshot({ path: path.join(MOBILE_SCREENSHOT_DIR, filename), fullPage: false });
 }
 
 async function runAxeCheck(page, contextLabel) {
@@ -1139,14 +1216,16 @@ async function runMobileAudit(browser) {
     for (const subSel of subs) {
       await page.click(subSel);
       await page.waitForTimeout(80);
-      await assertNoHorizontalOverflow(page, `Mobile ${pillar} ${subSel}`);
+      await assertNoMobileCropping(page, `Mobile 390px ${pillar} ${subSel}`, {
+        checkStackedTable: subSel === "#sub-tariffs" || subSel === "#sub-venues",
+      });
     }
   }
   await page.click('.nav-tab[data-pillar="monitor"]');
   await page.click("#sub-feed");
   pass(
-    "Mobile 390px layout & overflow",
-    `0px horizontal overflow across all 4 pillars & 11 sub-nav views; Briefing at y=${Math.round(mobileBriefingBox.y)}px`
+    "Mobile 390px layout, nav & table stacking",
+    `0px overflow, 0 clipped nav tabs, full-width stacked tariff/venue tables across all 4 pillars & 11 sub-views; Briefing at y=${Math.round(mobileBriefingBox.y)}px`
   );
 
   // Open mobile Quick Guide via menu (collapsed by default on first visit)
@@ -1217,14 +1296,128 @@ async function runMobileAudit(browser) {
     await mCtx.close();
   }
   pass("Mobile tour across 320/375/390/430px", "0px overflow on Steps 1–6; Step 2 Next button tappable; Step 6 role launch verified");
+
+  // Published Research Reports on Mobile 390x844 (iPhone 14/15/16) — verify zero clipping, compact header, lightbox & axe-core
+  const publicReports = (RESEARCH_DATA.reports || []).filter((r) => r && r.visibility !== "hidden" && r.reportPath);
+  for (const rep of publicReports) {
+    const mRepCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    await mRepCtx.route("https://static.cloudflareinsights.com/**", (route) =>
+      route.fulfill({ status: 200, contentType: "application/javascript", body: "" })
+    );
+    const mRepPage = await mRepCtx.newPage();
+    await mRepPage.goto(`${BASE_URL}${rep.reportPath}`, { waitUntil: "networkidle" });
+    await mRepPage.waitForSelector(".report-h1");
+    await assertNoMobileCropping(mRepPage, `Mobile 390px Report (${rep.reportPath})`, { isReport: true });
+
+    const zoomBtn = mRepPage.locator(".report-figure-frame .figure-zoom-btn:visible").first();
+    if ((await zoomBtn.count()) > 0) {
+      await zoomBtn.click();
+      await mRepPage.waitForSelector("#cprw-lightbox:not(.hidden)");
+      await assertNoHorizontalOverflow(mRepPage, `Mobile 390px Report Lightbox (${rep.reportPath})`);
+      await mRepPage.keyboard.press("Escape");
+      assert.ok(await mRepPage.locator("#cprw-lightbox").isHidden(), `Mobile lightbox should close on Escape (${rep.reportPath})`);
+    }
+    await mRepCtx.close();
+  }
+  pass(`Mobile 390px Published Reports (${publicReports.length} pages)`, "0px overflow, compact header, unclipped prose/figures, and working chart lightbox across all published reports/notes");
+
+  // Multi-device matrix (Android 360px, iPhone SE 375px, iPhone Pro Max 430px, iPad 768px)
+  const deviceProfiles = [
+    { name: "Android-360", w: 360, h: 800, touch: true },
+    { name: "iPhoneSE-375", w: 375, h: 812, touch: true },
+    { name: "iPhoneProMax-430", w: 430, h: 932, touch: true },
+    { name: "iPad-768", w: 768, h: 1024, touch: true },
+  ];
+  for (const dev of deviceProfiles) {
+    const dCtx = await browser.newContext({ viewport: { width: dev.w, height: dev.h }, hasTouch: dev.touch });
+    await dCtx.route("https://static.cloudflareinsights.com/**", (route) =>
+      route.fulfill({ status: 200, contentType: "application/javascript", body: "" })
+    );
+    const dPage = await dCtx.newPage();
+    await dPage.goto(BASE_URL, { waitUntil: "networkidle" });
+    await dPage.waitForSelector("#view-container .card");
+    await assertNoMobileCropping(dPage, `${dev.name} #feed`);
+    await dPage.click('.nav-tab[data-pillar="markets"]');
+    await dPage.waitForTimeout(100);
+    await assertNoMobileCropping(dPage, `${dev.name} #matrix`, { checkStackedTable: dev.w <= 640 });
+    await dPage.goto(`${BASE_URL}reports/nymex-jan8-cftc-gpu-futures.html`, { waitUntil: "networkidle" });
+    await dPage.waitForSelector(".report-h1");
+    await assertNoMobileCropping(dPage, `${dev.name} Note 01`, { isReport: true });
+    await saveMobileShot(dPage, `chromium-${dev.name}-note01.png`);
+    await dCtx.close();
+  }
+  pass("Multi-device Chromium matrix (360/375/430/768px)", "0px overflow, unclipped nav/tables & clean Note 01 layout across Android, iPhone SE, Pro Max & iPad");
+}
+
+async function runWebKitMobileAudit(webkitBrowser) {
+  const iosProfiles = [
+    { name: "iOS-WebKit-iPhone15-390", w: 390, h: 844 },
+    { name: "iOS-WebKit-iPhoneSE-375", w: 375, h: 812 },
+  ];
+  for (const prof of iosProfiles) {
+    const ctx = await webkitBrowser.newContext({
+      viewport: { width: prof.w, height: prof.h },
+      hasTouch: true,
+      isMobile: true,
+    });
+    await ctx.route("https://static.cloudflareinsights.com/**", (route) =>
+      route.fulfill({ status: 200, contentType: "application/javascript", body: "" })
+    );
+    const page = await ctx.newPage();
+    const errs = [];
+    page.on("pageerror", (e) => errs.push(e.message));
+
+    await page.goto(BASE_URL, { waitUntil: "networkidle" });
+    await page.waitForSelector("#view-container .card");
+    await assertNoMobileCropping(page, `${prof.name} #feed`);
+    await saveMobileShot(page, `${prof.name}-feed.png`);
+
+    await page.click('.nav-tab[data-pillar="markets"]');
+    await page.waitForTimeout(120);
+    await assertNoMobileCropping(page, `${prof.name} #matrix`, { checkStackedTable: true });
+    await saveMobileShot(page, `${prof.name}-matrix.png`);
+
+    await page.click('.nav-tab[data-pillar="lab"]');
+    await page.waitForTimeout(120);
+    await assertNoMobileCropping(page, `${prof.name} #exposure`);
+
+    await page.click('.nav-tab[data-pillar="research"]');
+    await page.waitForTimeout(120);
+    await assertNoMobileCropping(page, `${prof.name} #research`);
+
+    for (const rpath of ["reports/nymex-jan8-cftc-gpu-futures.html", "reports/ai-credit-ledgers.html"]) {
+      await page.goto(`${BASE_URL}${rpath}`, { waitUntil: "networkidle" });
+      await page.waitForSelector(".report-h1");
+      await assertNoMobileCropping(page, `${prof.name} ${rpath}`, { isReport: true });
+      if (rpath.includes("nymex")) {
+        await saveMobileShot(page, `${prof.name}-note01.png`);
+      }
+    }
+
+    assert.equal(errs.length, 0, `${prof.name} WebKit page errors: ${errs.join("; ")}`);
+    await ctx.close();
+  }
+  pass("WebKit (iOS Safari engine) Mobile Audit (375px & 390px)", "0 page errors, 0 overflow, 0 clipped nav/prose/tables across SPA tabs & reports");
 }
 
 (async () => {
   let browser;
+  let wkBrowser;
   try {
     browser = await chromium.launch({ headless: true });
     await runDesktopAudit(browser);
     await runMobileAudit(browser);
+
+    try {
+      wkBrowser = await webkit.launch({ headless: true });
+    } catch (wkErr) {
+      if (process.env.REQUIRE_WEBKIT === "1") throw wkErr;
+      console.warn(`WebKit not installed locally (${wkErr.message}); skipping WebKit mobile pass.`);
+    }
+    if (wkBrowser) {
+      await runWebKitMobileAudit(wkBrowser);
+    }
+
     writeSummary(null);
     console.log("\nAll UI & accessibility checks PASSED.");
   } catch (err) {
@@ -1234,5 +1427,6 @@ async function runMobileAudit(browser) {
     process.exitCode = 1;
   } finally {
     if (browser) await browser.close();
+    if (wkBrowser) await wkBrowser.close();
   }
 })();

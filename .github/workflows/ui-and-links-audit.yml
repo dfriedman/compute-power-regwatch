@@ -46,13 +46,13 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install Playwright & axe-core outside repo
+      - name: Install Playwright (Chromium + WebKit) & axe-core outside repo
         run: |
           mkdir -p /tmp/ui-audit
           npm --prefix /tmp/ui-audit install --no-save playwright @axe-core/playwright
-          npx --prefix /tmp/ui-audit playwright install chromium
+          npx --prefix /tmp/ui-audit playwright install --with-deps chromium webkit
 
-      - name: Serve site locally and run Playwright + axe-core audit
+      - name: Serve site locally and run Playwright (Chromium + WebKit) + axe-core audit
         run: |
           python -m http.server --bind 127.0.0.1 8765 >/tmp/http.log 2>&1 &
           SERVER_PID=$!
@@ -67,7 +67,16 @@ jobs:
             echo "::error::Local HTTP server failed to start: $(cat /tmp/http.log)"
             exit 1
           fi
-          NODE_PATH=/tmp/ui-audit/node_modules SITE_URL=http://127.0.0.1:8765/ node tests/ui_audit.cjs
+          REQUIRE_WEBKIT=1 MOBILE_SCREENSHOT_DIR=/tmp/mobile-screenshots NODE_PATH=/tmp/ui-audit/node_modules SITE_URL=http://127.0.0.1:8765/ node tests/ui_audit.cjs
+
+      - name: Upload mobile device screenshots (iOS WebKit & Chromium)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-audit-screenshots
+          path: /tmp/mobile-screenshots
+          if-no-files-found: ignore
+          retention-days: 14
 
   link-check:
     name: External Source Link & System Health Audit

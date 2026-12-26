@@ -539,6 +539,8 @@ export function mountVisualStrip(host, { chartKey, title, legendNodes = [], char
   const body = document.createElement("div");
   body.id = bodyId;
   body.className = "visual-strip-body";
+  body.tabIndex = 0;
+  body.setAttribute("aria-label", `${title} chart`);
   if (chartEl) body.appendChild(chartEl);
 
   const toggleBtn = document.createElement("button");
