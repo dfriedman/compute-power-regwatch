@@ -12,22 +12,21 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261226k";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261226k";
-import { triggerCsvDownload } from "./csv.js?v=20261226k";
-import { downloadDeadlineIcs } from "./ics.js?v=20261226k";
-import { appendWithGlossary } from "./glossary.js?v=20261226k";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261226k";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261226k";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261226k";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261226k";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261226k";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261226k";
-import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261226k";
-import { renderComputePriceStrip } from "./compute_prices_ui.js?v=20261226k";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261226k";
-import { createShareButton } from "./share.js?v=20261226k";
-import { createWatchButton } from "./watchlist.js?v=20261226k";
+} from "./filters.js?v=20261226l";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261226l";
+import { triggerCsvDownload } from "./csv.js?v=20261226l";
+import { downloadDeadlineIcs } from "./ics.js?v=20261226l";
+import { appendWithGlossary } from "./glossary.js?v=20261226l";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261226l";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261226l";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261226l";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261226l";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261226l";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261226l";
+import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261226l";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261226l";
+import { createShareButton } from "./share.js?v=20261226l";
+import { createWatchButton } from "./watchlist.js?v=20261226l";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -1373,7 +1372,6 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
     frag.appendChild(
       renderStressTesterView(docketsById, {
         initialInputs: opts.calcParams || {},
-        computePrices: opts.computePrices || null,
         onParamsChange: opts.onCalcParamsChange,
         onSubChange: opts.onCalcSubChange,
       })
@@ -1918,10 +1916,20 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
     )
   );
 
-  if (opts.computePrices) {
-    const priceStrip = renderComputePriceStrip(opts.computePrices);
-    if (priceStrip) cSec.appendChild(priceStrip);
-  }
+  // Outbound benchmark provider reference strip (direct links to official index publishers; no redistributed series)
+  const benchBar = el("div", "benchmark-links-bar");
+  benchBar.id = "compute-benchmark-links";
+  benchBar.appendChild(el("span", "benchmark-links-label", "Official GPU index publishers:"));
+  const benchLinks = el("div", "benchmark-links-items");
+  benchLinks.append(
+    safeExternalLink("https://www.silicondata.com/products/silicon-index/h100", "Silicon Data H100 (SDH100RT) ↗", "source-link"),
+    safeExternalLink("https://www.silicondata.com/products/silicon-index/b200", "Silicon Data B200 (SDB200RT) ↗", "source-link"),
+    safeExternalLink("https://www.ornn.ai/", "Ornn Compute Index (OCPI) ↗", "source-link")
+  );
+  const simCta = el("a", "btn btn-outline btn-sm", "GPU Hedge Sim →");
+  simCta.href = "#exposure?mode=calculator&sub=hedge&market=compute";
+  benchBar.append(benchLinks, simCta);
+  cSec.appendChild(benchBar);
 
   let activeVenueKind = "all";
   const allVenueRows = (matrixData.computeDerivativesMatrix || []).filter(
@@ -2606,7 +2614,6 @@ export function renderOpenDataView(data = {}) {
     ["data/insurer_schedule_d.json", "insurer_schedule_d.json"],
     ["data/dc_loans_comps.json", "dc_loans_comps.json"],
     ["data/weekly_digest.json", "weekly_digest.json"],
-    ["data/compute_prices.json", "compute_prices.json"],
     ["data/market_signals.json", "market_signals.json"],
     ["feeds/scenarios.json", "scenarios.json (public)"],
     ["https://github.com/dfriedman/compute-power-regwatch/tree/main/notebooks", "Jupyter Notebooks ↗"],
@@ -2727,7 +2734,6 @@ export function renderOpenDataView(data = {}) {
     ["data/insurer_schedule_d.json", "Life-Insurer NAIC Schedule D AI & Data-Center Tape: 127 primary YE 2025 CUSIPs ($4.24B BACV) across Corebridge (AGL), MetLife (MLIC) & Prudential (PICA) plus Q3 2026 NAIC migration watch."],
     ["data/dc_loans_comps.json", compsDesc],
     ["data/weekly_digest.json", "Automated weekly Filing-to-Credit cross-reference radar, candidate research leads & comp-table refresh triggers."],
-    ["data/compute_prices.json", "Daily Silicon Data H100 (SDH100RT) & B200 (SDB200RT) GPU rental benchmark series with 7d/30d changes & realized volatility."],
     ["data/market_signals.json", signalsDesc],
     ["feeds/scenarios.json", "Public scenario analysis entries paired with reproducible Python notebooks in notebooks/."],
   ]) {

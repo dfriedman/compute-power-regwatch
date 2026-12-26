@@ -7285,54 +7285,36 @@ html.cprw-lb-open body {
 }
 
 /* ============================================================
-   Phase 3: Live Compute Price Anchor Strip
+   Outbound GPU Index Publisher Reference Strip
    ============================================================ */
-.compute-price-card {
-  margin-bottom: 1rem;
-}
-
-.compute-price-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-}
-
-.compute-ticker-bar {
+.benchmark-links-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
-  padding: 0.5rem 0.7rem;
+  margin-bottom: 0.9rem;
+  padding: 0.55rem 0.75rem;
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 7px;
   font-size: 0.82rem;
 }
 
-.compute-ticker-quotes {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.35rem 1rem;
-  font-family: var(--font-mono);
-}
-
-.compute-ticker-delta {
-  color: var(--accent);
+.benchmark-links-label {
   font-weight: 600;
-}
-
-.compute-ticker-meta {
   color: var(--text-soft);
   font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
-.compute-ticker-actions {
+.benchmark-links-items {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
   flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+  margin-right: auto;
 }
 
 .hedge-live-spot-note {

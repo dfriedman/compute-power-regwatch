@@ -827,13 +827,10 @@ async function runDesktopAudit(browser) {
       await page.click("#sub-venues");
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix?sub=venues");
       assert.ok(await page.isVisible("#venue-board-section"), "Expected compact Venue Board on #matrix?sub=venues");
-      assert.ok(await page.isVisible("#compute-price-anchor"), "Expected Live Silicon Data GPU Price Anchor on Compute Venues");
-      await page.click('#compute-price-anchor button[data-price-window="90"]');
-      await page.click('#compute-price-anchor button[data-price-window="30"]');
-      // Also verify GPU Hedge Sim is 1 click away inside Compute Markets & displays live spot attribution
+      assert.ok(await page.isVisible("#compute-benchmark-links"), "Expected outbound GPU index publisher reference strip on Compute Venues");
+      // Also verify GPU Hedge Sim is 1 click away inside Compute Markets
       await page.click("#sub-hedge");
       assert.ok(await page.isVisible("#hedge-simulator-section"), "Expected GPU Hedge Sim under Compute Markets -> #sub-hedge");
-      assert.ok(await page.isVisible("#hedge-live-spot-note"), "Expected live Silicon Data spot attribution in GPU Hedge Sim");
       await page.click("#sub-venues");
       const venueOverflow = await page.evaluate(() => {
         const wrap = document.querySelector("#venue-board-section .table-wrap");
@@ -937,7 +934,6 @@ async function runDesktopAudit(browser) {
       assert.ok(await page.locator('#about-data a[href="data/insurer_schedule_d.json"]').isVisible(), "Expected insurer_schedule_d.json link in #about-data");
       assert.ok(await page.locator('#about-data a[href="data/dc_loans_comps.json"]').isVisible(), "Expected dc_loans_comps.json link in #about-data");
       assert.ok(await page.locator('#about-data a[href="data/weekly_digest.json"]').isVisible(), "Expected weekly_digest.json link in #about-data");
-      assert.ok(await page.locator('#about-data a[href="data/compute_prices.json"]').isVisible(), "Expected compute_prices.json link in #about-data");
       assert.ok(await page.isVisible("#opendata-csv-credit"), "Expected one-click Credit Tape CSV button in #about-data");
       assert.ok(await page.isVisible("#opendata-csv-comps"), "Expected one-click DC Issuer Comps CSV button in #about-data");
       assert.ok(await page.isVisible("#opendata-csv-insurers"), "Expected one-click Insurer Schedule D CSV button in #about-data");

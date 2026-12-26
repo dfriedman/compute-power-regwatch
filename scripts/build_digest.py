@@ -420,7 +420,6 @@ def build_substack_dispatch(
     primary_compute: list[dict[str, Any]],
     xref: dict[str, Any],
     shown_deadlines: list[dict[str, Any]],
-    compute_prices: dict[str, Any] | None = None,
     refresh_queue: dict[str, Any] | None = None,
 ) -> str:
     """Build a conversational, ready-to-paste 5-minute Monday Substack brief (internal draft)."""
@@ -451,27 +450,6 @@ def build_substack_dispatch(
         lines.extend(["*Quiet week on primary power-grid dockets; see upcoming catalysts below.*", ""])
 
     lines.extend(["## Compute Markets — What Moved", ""])
-    # Optional live Silicon Data GPU rental index snapshot (populated once Phase 3 lands)
-    if compute_prices and isinstance(compute_prices.get("latest"), dict):
-        lat = compute_prices["latest"]
-        h100 = lat.get("h100") or {}
-        b200 = lat.get("b200") or {}
-        parts = []
-        if h100.get("price") is not None:
-            d30 = h100.get("change30dPct")
-            d30_s = f" ({d30:+.1f}% 30d)" if isinstance(d30, (int, float)) else ""
-            parts.append(f"**H100 (SDH100RT):** ${float(h100['price']):.2f}/hr{d30_s}")
-        if b200.get("price") is not None:
-            d30 = b200.get("change30dPct")
-            d30_s = f" ({d30:+.1f}% 30d)" if isinstance(d30, (int, float)) else ""
-            parts.append(f"**B200 (SDB200RT):** ${float(b200['price']):.2f}/hr{d30_s}")
-        if parts:
-            as_of = compute_prices.get("asOfDate") or today_iso
-            lines.append(
-                f"**Live GPU Rental Benchmarks ({as_of}):** {' · '.join(parts)} "
-                f"([Compute Venues & Price Chart]({SITE_URL}#matrix?sub=venues) · [GPU Hedge Sim]({SITE_URL}#exposure?mode=calculator&sub=hedge))."
-            )
-            lines.append("")
 
     # Asymmetric Bridge: Compute section shows direct Compute filings first, then up to 2 cross-market Power Bridge items
     compute_bridge = [ev for ev in primary_power if ev.get("crossMarket")][:2]
@@ -648,7 +626,6 @@ def build_weekly_digest(
     changelog = _load_json_optional(data_dir / "changelog.json", {}).get("entries", [])
     credit_deals = _load_json_optional(data_dir / "credit_deals.json", {}).get("deals", [])
     comp_issuers = _load_json_optional(data_dir / "dc_loans_comps.json", {}).get("issuers", [])
-    compute_prices = _load_json_optional(data_dir / "compute_prices.json", None)
     refresh_queue = _load_json_optional(data_dir / "refresh_queue.json", None)
 
     recent_active = sorted(
@@ -851,7 +828,6 @@ def build_weekly_digest(
         primary_compute=primary_compute,
         xref=xref,
         shown_deadlines=shown_deadlines,
-        compute_prices=compute_prices,
         refresh_queue=refresh_queue,
     )
     substack_path.write_text(substack_md, encoding="utf-8")

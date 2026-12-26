@@ -15,14 +15,14 @@ import {
   computeNeocloudHedgeSimulation,
   computeRevolverCarryComparison,
   normalizeInputs,
-} from "./calculator.js?v=20261226k";
+} from "./calculator.js?v=20261226l";
 import {
   renderHorizontalBarChart,
   renderLineChart,
   renderWaterfallChart,
-} from "./charts.js?v=20261226k";
-import { triggerCsvDownload } from "./csv.js?v=20261226k";
-import { createShareButton } from "./share.js?v=20261226k";
+} from "./charts.js?v=20261226l";
+import { triggerCsvDownload } from "./csv.js?v=20261226l";
+import { createShareButton } from "./share.js?v=20261226l";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -69,22 +69,8 @@ export function renderStressTesterView(docketsById, opts = {}) {
   const section = el("section", "matrix-section calc-section");
   section.id = "stress-tester-section";
 
-  const computePrices = opts.computePrices || null;
-  const liveSpotFor = (profile) => {
-    const lat = computePrices && computePrices.latest;
-    if (!lat) return GPU_PROFILES[profile === "h100" ? "h100" : "b200"].defaultSpotGpuHrUsd;
-    const rec = profile === "h100" ? lat.h100 : lat.b200;
-    const p = rec && Number(rec.price);
-    return Number.isFinite(p) && p > 0 ? p : GPU_PROFILES[profile === "h100" ? "h100" : "b200"].defaultSpotGpuHrUsd;
-  };
-
+  let inputs = normalizeInputs(opts.initialInputs || {});
   const initRaw = opts.initialInputs || {};
-  const initProfile = initRaw.gpuProfile === "h100" ? "h100" : "b200";
-  const seedInputs =
-    initRaw.spotGpuHr === undefined && computePrices && computePrices.latest
-      ? { ...initRaw, spotGpuHr: liveSpotFor(initProfile) }
-      : initRaw;
-  let inputs = normalizeInputs(seedInputs);
   let activeSubTab =
     initRaw.sub === "hedge" ||
     initRaw.shockPreset ||
@@ -330,14 +316,14 @@ export function renderStressTesterView(docketsById, opts = {}) {
     gpuH100Btn.setAttribute("aria-pressed", isH100 ? "true" : "false");
   };
   gpuB200Btn.addEventListener("click", () => {
-    inputs = normalizeInputs({ ...inputs, gpuProfile: "b200", spotGpuHr: liveSpotFor("b200") });
+    inputs = normalizeInputs({ ...inputs, gpuProfile: "b200", spotGpuHr: GPU_PROFILES.b200.defaultSpotGpuHrUsd });
     if (hedgeSpotInput) hedgeSpotInput.value = String(inputs.spotGpuHr);
     syncGpuBtns();
     emitChange();
     renderOutputs();
   });
   gpuH100Btn.addEventListener("click", () => {
-    inputs = normalizeInputs({ ...inputs, gpuProfile: "h100", spotGpuHr: liveSpotFor("h100") });
+    inputs = normalizeInputs({ ...inputs, gpuProfile: "h100", spotGpuHr: GPU_PROFILES.h100.defaultSpotGpuHrUsd });
     if (hedgeSpotInput) hedgeSpotInput.value = String(inputs.spotGpuHr);
     syncGpuBtns();
     emitChange();
@@ -528,28 +514,10 @@ export function renderStressTesterView(docketsById, opts = {}) {
   hedgeAdvDetails.append(hedgeAdvSummary, hedgeInputsGrid);
   hedgeSimSection.appendChild(hedgeAdvDetails);
 
-  if (computePrices && computePrices.latest) {
-    const hLat = computePrices.latest.h100 || {};
-    const bLat = computePrices.latest.b200 || {};
-    const liveNote = el("div", "hedge-live-spot-note");
-    liveNote.id = "hedge-live-spot-note";
-    const parts = [];
-    if (hLat.price) parts.push(`H100 $${Number(hLat.price).toFixed(2)}/hr`);
-    if (bLat.price) parts.push(`B200 $${Number(bLat.price).toFixed(2)}/hr`);
-    liveNote.appendChild(
-      el("span", "", `Live Silicon Data spot (${computePrices.asOfDate || "latest"}): ${parts.join(" · ")}`)
-    );
-    const resetSpotBtn = el("button", "btn btn-subtle btn-sm", "Use live spot");
-    resetSpotBtn.type = "button";
-    resetSpotBtn.addEventListener("click", () => {
-      inputs = normalizeInputs({ ...inputs, spotGpuHr: liveSpotFor(inputs.gpuProfile) });
-      if (hedgeSpotInput) hedgeSpotInput.value = String(inputs.spotGpuHr);
-      emitChange();
-      renderOutputs(false);
-    });
-    liveNote.appendChild(resetSpotBtn);
-    hedgeSimSection.appendChild(liveNote);
-  }
+  const benchRefNote = el("div", "hedge-live-spot-note");
+  benchRefNote.appendChild(el("span", "", "Illustrative user-editable spot rate — check current published indices at "));
+  benchRefNote.appendChild(safeExternalLink("https://www.silicondata.com/products/silicon-index/h100", "Silicon Data ↗"));
+  hedgeSimSection.appendChild(benchRefNote);
 
   const hedgeKpiGrid = el("div", "calc-kpi-grid");
   const hedgeChartsGrid = el("div", "hedge-charts-grid");

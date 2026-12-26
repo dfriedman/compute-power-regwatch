@@ -980,32 +980,6 @@ def validate_insurer_schedule_d(doc: dict[str, Any]) -> list[str]:
     return errors
 
 
-def validate_compute_prices(doc: dict[str, Any]) -> list[str]:
-    """Validate optional data/compute_prices.json (Silicon Data daily H100 & B200 series)."""
-    errors: list[str] = []
-    _check_text_fields(doc, "compute_prices", errors)
-    series = doc.get("series")
-    if not isinstance(series, dict):
-        return ["compute_prices.json: 'series' must be an object."]
-    for key in ("h100", "b200"):
-        pts = series.get(key)
-        if not isinstance(pts, list) or not pts:
-            errors.append(f"compute_prices.json: series.{key} must be a non-empty list.")
-            continue
-        prev_d = ""
-        for idx, pt in enumerate(pts):
-            d = pt.get("date")
-            p = pt.get("price")
-            if not is_valid_iso_date(d):
-                errors.append(f"compute_prices.series.{key}[{idx}]: invalid date '{d}'.")
-            elif prev_d and d <= prev_d:
-                errors.append(f"compute_prices.series.{key}[{idx}]: non-monotonic date '{d}' after '{prev_d}'.")
-            prev_d = str(d or prev_d)
-            if not isinstance(p, (int, float)) or isinstance(p, bool) or not (0.50 <= float(p) <= 25.0):
-                errors.append(f"compute_prices.series.{key}[{idx}]: out-of-bounds price '{p}'.")
-    return errors
-
-
 def validate_data_dir(
     data_dir: Path = DATA_DIR,
     strict: bool = False,
@@ -1051,7 +1025,6 @@ def validate_data_dir(
     dc_comps_doc = _opt("dc_loans_comps.json")
     bdc_credit_doc = _opt("bdc_private_credit.json")
     insurer_sched_doc = _opt("insurer_schedule_d.json")
-    compute_prices_doc = _opt("compute_prices.json")
     weekly_digest_doc = _opt("weekly_digest.json")
     signals_doc = _opt("market_signals.json")
     research_doc = _opt("research.json")
@@ -1080,8 +1053,6 @@ def validate_data_dir(
         errors.extend(validate_bdc_private_credit(bdc_credit_doc))
     if insurer_sched_doc is not None:
         errors.extend(validate_insurer_schedule_d(insurer_sched_doc))
-    if compute_prices_doc is not None:
-        errors.extend(validate_compute_prices(compute_prices_doc))
     if weekly_digest_doc is not None:
         errors.extend(validate_weekly_digest(weekly_digest_doc))
     if signals_doc is not None:

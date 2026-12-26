@@ -79,11 +79,6 @@ jobs:
             python scripts/run_pipeline.py --since-days "$INPUT_SINCE_DAYS" --summary-file /tmp/regwatch-summary.md --alert-file /tmp/regwatch-alert.json
           fi
 
-      - name: Update daily Silicon Data GPU rental prices (non-fatal on upstream drift)
-        if: ${{ inputs.dry_run != true }}
-        run: |
-          python scripts/collect_compute_prices.py --allow-stale
-
       - name: Build weekly Filing-to-Credit Cross-Reference Digest (Mondays or on-demand)
         if: ${{ inputs.dry_run != true }}
         env:
@@ -120,7 +115,7 @@ jobs:
 
           if [ "$PUBLISH_MODE" = "auto_commit" ]; then
             git add -A -- data feeds digests index.html sitemap.xml
-            if ! git diff --cached --quiet -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/compute_prices.json data/weekly_digest.json digests/; then
+            if ! git diff --cached --quiet -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/weekly_digest.json digests/; then
               python scripts/build_feeds.py
               python scripts/validate.py --strict
               git add -A -- data feeds digests index.html sitemap.xml

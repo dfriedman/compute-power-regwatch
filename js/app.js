@@ -5,9 +5,9 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261226k";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261226k";
-import { downloadMultiDeadlineIcs } from "./ics.js?v=20261226k";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261226l";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261226l";
+import { downloadMultiDeadlineIcs } from "./ics.js?v=20261226l";
 import {
   clearWatchlist,
   countWatchlist,
@@ -20,7 +20,7 @@ import {
   mergeWatchlists,
   saveWatchlist,
   toggleWatchItem,
-} from "./watchlist.js?v=20261226k";
+} from "./watchlist.js?v=20261226l";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -31,11 +31,11 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261226k";
-import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261226k";
-import { renderBriefingBand } from "./briefing.js?v=20261226k";
-import { initOnboarding } from "./tour.js?v=20261226k";
-import { initGlossary } from "./glossary.js?v=20261226k";
+} from "./render.js?v=20261226l";
+import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261226l";
+import { renderBriefingBand } from "./briefing.js?v=20261226l";
+import { initOnboarding } from "./tour.js?v=20261226l";
+import { initGlossary } from "./glossary.js?v=20261226l";
 
 const REGION_NAMES = {
   US: "United States",
@@ -100,7 +100,6 @@ const state = {
     bdcPrivateCredit: { positions: [], funds: [], trancheSummary: [] },
     insurerScheduleD: { positions: [], insurers: [], naicBreakdown: [], bucketBreakdown: [], migrationWatch: [] },
     dcLoansComps: { issuers: [], bridges2026: [] },
-    computePrices: null,
     marketSignals: {},
     research: { memos: [] },
     meta: {},
@@ -1880,7 +1879,6 @@ function render() {
       renderExposureView(state.data.matrix, state.data.docketsById, {
         mode: state.exposureMode,
         calcParams: { ...state.calcParams, sub: state.calcSub },
-        computePrices: state.data.computePrices,
         creditDeals: state.data.creditDeals,
         bdcPrivateCredit: state.data.bdcPrivateCredit,
         insurerScheduleD: state.data.insurerScheduleD,
@@ -1926,7 +1924,6 @@ function render() {
     container.appendChild(
       renderMatrixView(state.data.matrix, state.data.docketsById, state.data.schema, {
         mode: state.matrixMode,
-        computePrices: state.data.computePrices,
         marketSignals: state.data.marketSignals,
         selectedRegions: activeRegions,
         statusFilter: state.matrixStatus,
@@ -2431,7 +2428,6 @@ async function boot() {
     fetchJson("data/bdc_private_credit.json"),
     fetchJson("data/insurer_schedule_d.json"),
     fetchJson("data/dc_loans_comps.json"),
-    fetchJson("data/compute_prices.json"),
     fetchJson("data/market_signals.json"),
     fetchJson("data/research.json"),
     fetchJson("data/meta.json"),
@@ -2440,7 +2436,7 @@ async function boot() {
     fetchJson("data/changelog.json"),
   ]);
 
-  const [schemaR, agenciesR, docketsR, eventsR, deadlinesR, matrixR, creditR, bdcR, insurerR, compsR, pricesR, signalsR, researchR, metaR, statusR, sourcesR, changelogR] = results;
+  const [schemaR, agenciesR, docketsR, eventsR, deadlinesR, matrixR, creditR, bdcR, insurerR, compsR, signalsR, researchR, metaR, statusR, sourcesR, changelogR] = results;
 
   if (schemaR.status === "fulfilled") state.data.schema = schemaR.value;
   if (agenciesR.status === "fulfilled") {
@@ -2496,9 +2492,6 @@ async function boot() {
   }
   if (compsR.status === "fulfilled") {
     state.data.dcLoansComps = compsR.value || { issuers: [], bridges2026: [] };
-  }
-  if (pricesR.status === "fulfilled") {
-    state.data.computePrices = pricesR.value || null;
   }
   if (signalsR.status === "fulfilled") {
     state.data.marketSignals = signalsR.value || {};
