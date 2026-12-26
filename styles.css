@@ -7047,6 +7047,13 @@ html.cprw-lb-open body {
   overflow-wrap: anywhere;
 }
 
+.report-eyebrow-row .date-stamp,
+.report-eyebrow-row .badge {
+  white-space: normal;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
 .report-subscribe-copy {
   min-width: 0;
 }
