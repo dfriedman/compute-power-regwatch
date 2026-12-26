@@ -24,6 +24,7 @@ const MATRIX_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "matrix.json"
 const SIGNALS_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "market_signals.json"), "utf8"));
 const CREDIT_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "credit_deals.json"), "utf8"));
 const BDC_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "bdc_private_credit.json"), "utf8"));
+const INSURER_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "insurer_schedule_d.json"), "utf8"));
 const COMPS_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "dc_loans_comps.json"), "utf8"));
 const RESEARCH_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "research.json"), "utf8"));
 
@@ -63,6 +64,7 @@ const EXPECTED_QUEUE_AUDITS = (SIGNALS_DATA.queueAudits || []).length;
 const EXPECTED_SITING_HUBS = (SIGNALS_DATA.sitingScorecard || []).length;
 const EXPECTED_CREDIT_DEALS = (CREDIT_DATA.deals || []).length;
 const EXPECTED_BDC_POSITIONS = (BDC_DATA.positions || []).length;
+const EXPECTED_INSURER_POSITIONS = (INSURER_DATA.positions || []).length;
 const EXPECTED_COMP_ISSUERS = (COMPS_DATA.issuers || []).length;
 const EXPECTED_PUBLIC_REPORTS = (RESEARCH_DATA.reports || []).filter((r) => r && r.visibility !== "hidden").length;
 const EXPECTED_PUBLIC_MEMOS = (RESEARCH_DATA.memos || []).filter((m) => m && m.visibility !== "hidden").length;
@@ -730,6 +732,35 @@ async function runDesktopAudit(browser) {
       await page.click("#theme-toggle");
       await page.waitForTimeout(200);
 
+      // Life-Insurer Schedule D AI & Data-Center Tape via #sub-insurers
+      await page.click("#sub-insurers");
+      assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=insurers");
+      assert.ok(await page.isVisible("#insurer-schedule-d-section"), "Expected Insurer Schedule D section on mode=insurers");
+      assert.ok(await page.isVisible("#insurer-visual-chart"), "Expected interactive chart on Insurer Schedule D Tape");
+      const allInsPos = await page.locator("#insurer-positions-table .credit-summary-row").count();
+      assert.equal(allInsPos, EXPECTED_INSURER_POSITIONS, `Expected ${EXPECTED_INSURER_POSITIONS} insurer Schedule D positions, found ${allInsPos}`);
+      await page.selectOption("#insurer-naic-filter", "plr");
+      const plrRows = await page.locator("#insurer-positions-table .credit-summary-row").count();
+      assert.equal(plrRows, 16, `Expected 16 Private Letter Rated (PL) positions, found ${plrRows}`);
+      await page.selectOption("#insurer-naic-filter", "all");
+      await page.click("#insurer-wall-btn");
+      const wallRows = await page.locator("#insurer-positions-table .credit-summary-row").count();
+      assert.ok(wallRows > 20 && wallRows < allInsPos, `Expected 2045+ wall toggle to narrow rows (${wallRows}/${allInsPos})`);
+      await page.click("#insurer-wall-btn");
+      await page.click('#insurer-schedule-d-section button[data-insurer-view="insurers"]');
+      await page.click('#insurer-schedule-d-section button[data-insurer-view="naic"]');
+      await page.click('#insurer-schedule-d-section button[data-insurer-view="migrations"]');
+      await page.click('#insurer-schedule-d-section button[data-insurer-view="positions"]');
+      assert.ok(await page.isVisible("#export-insurers-csv-btn"), "Expected Export CSV button on Insurer Schedule D Tape");
+      assert.ok(await page.isVisible("#export-insurers-json-btn"), "Expected Export JSON button on Insurer Schedule D Tape");
+      await assertNoHorizontalOverflow(page, "Desktop #exposure Insurer Schedule D Tape");
+      await runAxeCheck(page, "Desktop #exposure Insurer Schedule D Tape Light");
+      await page.click("#theme-toggle");
+      await page.waitForTimeout(200);
+      await runAxeCheck(page, "Desktop #exposure Insurer Schedule D Tape Dark");
+      await page.click("#theme-toggle");
+      await page.waitForTimeout(200);
+
       // Living 9-Issuer Data-Center Debt, Bank Revolver & 2026 Bridge Comps via #sub-comps
       await page.click("#sub-comps");
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=comps");
@@ -899,10 +930,12 @@ async function runDesktopAudit(browser) {
       assert.ok(await page.isVisible("#about-data"), "Expected Open Data panel under Research -> Open Data");
       assert.ok(await page.isVisible("#copy-python-snippet-btn"), "Expected Copy Python snippet button in #about-data");
       assert.ok(await page.locator('#about-data a[href="feeds/scenarios.json"]').isVisible(), "Expected public feeds/scenarios.json export link in #about-data");
+      assert.ok(await page.locator('#about-data a[href="data/insurer_schedule_d.json"]').isVisible(), "Expected insurer_schedule_d.json link in #about-data");
       assert.ok(await page.locator('#about-data a[href="data/dc_loans_comps.json"]').isVisible(), "Expected dc_loans_comps.json link in #about-data");
       assert.ok(await page.locator('#about-data a[href="data/weekly_digest.json"]').isVisible(), "Expected weekly_digest.json link in #about-data");
       assert.ok(await page.isVisible("#opendata-csv-credit"), "Expected one-click Credit Tape CSV button in #about-data");
       assert.ok(await page.isVisible("#opendata-csv-comps"), "Expected one-click DC Issuer Comps CSV button in #about-data");
+      assert.ok(await page.isVisible("#opendata-csv-insurers"), "Expected one-click Insurer Schedule D CSV button in #about-data");
       assert.ok(await page.isVisible("#opendata-csv-tariffs"), "Expected one-click Power Tariffs CSV button in #about-data");
       assert.equal(await page.locator('#about-data a[href="data/research.json"]').count(), 0, "Raw data/research.json should not be linked as public export");
       assert.ok(await page.locator('#about-data a[href="feeds/au.xml"]').isVisible(), "Expected Australia RSS link in #about-data");
@@ -1272,7 +1305,7 @@ async function runMobileAudit(browser) {
   for (const [pillar, subs] of [
     ["power", ["#sub-feed", "#sub-dockets", "#sub-deadlines", "#sub-tariffs", "#sub-signals"]],
     ["compute", ["#sub-feed", "#sub-dockets", "#sub-deadlines", "#sub-venues", "#sub-hedge"]],
-    ["lab", ["#sub-credit", "#sub-bdc", "#sub-comps", "#sub-exposure", "#sub-calc-tariff"]],
+    ["lab", ["#sub-credit", "#sub-bdc", "#sub-insurers", "#sub-comps", "#sub-exposure", "#sub-calc-tariff"]],
     ["research", ["#sub-memos", "#sub-data"]],
   ]) {
     await page.click(`.nav-tab[data-pillar="${pillar}"]`);

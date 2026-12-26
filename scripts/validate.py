@@ -925,6 +925,61 @@ def validate_weekly_digest(doc: dict[str, Any]) -> list[str]:
     return errors
 
 
+def validate_insurer_schedule_d(doc: dict[str, Any]) -> list[str]:
+    """Validate data/insurer_schedule_d.json (Life-Insurer NAIC Schedule D AI & Data-Center Tape)."""
+    errors: list[str] = []
+    _check_text_fields(doc, "insurer_schedule_d", errors)
+    positions = doc.get("positions")
+    insurers = doc.get("insurers")
+    summary = doc.get("summary")
+    if not isinstance(positions, list) or not positions:
+        return ["insurer_schedule_d.json: 'positions' must be a non-empty list."]
+    if not isinstance(insurers, list) or not insurers:
+        errors.append("insurer_schedule_d.json: 'insurers' must be a non-empty list.")
+    if not isinstance(summary, dict):
+        errors.append("insurer_schedule_d.json: 'summary' must be an object.")
+        return errors
+
+    allowed_buckets = {"dc_abs_lease_backed", "dc_single_site_or_jv", "hyperscaler_spv_project", "neocloud_gpu"}
+    seen_ids: set[str] = set()
+    sum_bacv = sum_fv = sum_par = sum_plr = sum_m45 = 0.0
+    for idx, p in enumerate(positions):
+        pid = p.get("id")
+        if not isinstance(pid, str) or not pid or pid in seen_ids:
+            errors.append(f"insurer_schedule_d.positions[{idx}]: invalid or duplicate id '{pid}'.")
+        else:
+            seen_ids.add(pid)
+        if p.get("bucket") not in allowed_buckets:
+            errors.append(f"insurer_schedule_d.positions[{idx}] ({pid}): invalid bucket '{p.get('bucket')}'.")
+        if not is_valid_https_url(p.get("sourceUrl")):
+            errors.append(f"insurer_schedule_d.positions[{idx}] ({pid}): invalid sourceUrl.")
+        for nf in ("bacvM", "fairValueM", "parM"):
+            v = p.get(nf)
+            if not isinstance(v, (int, float)) or isinstance(v, bool) or v < 0:
+                errors.append(f"insurer_schedule_d.positions[{idx}] ({pid}): {nf} must be non-negative number.")
+        sum_bacv += float(p.get("bacvM") or 0)
+        sum_fv += float(p.get("fairValueM") or 0)
+        sum_par += float(p.get("parM") or 0)
+        if p.get("isPlr"):
+            sum_plr += float(p.get("bacvM") or 0)
+        if p.get("isExtensionWall"):
+            sum_m45 += float(p.get("bacvM") or 0)
+
+    if summary.get("positionCount") != len(positions):
+        errors.append(f"insurer_schedule_d.summary.positionCount ({summary.get('positionCount')}) != len(positions) ({len(positions)}).")
+    for field, calc in (
+        ("bacvM", sum_bacv),
+        ("fairValueM", sum_fv),
+        ("parM", sum_par),
+        ("plrBacvM", sum_plr),
+        ("mat2045PlusBacvM", sum_m45),
+    ):
+        stored = float(summary.get(field) or -1)
+        if abs(stored - calc) > 0.05:
+            errors.append(f"insurer_schedule_d.summary.{field} ({stored}) does not reconcile to positions sum ({calc:.2f}).")
+    return errors
+
+
 def validate_data_dir(
     data_dir: Path = DATA_DIR,
     strict: bool = False,
@@ -969,6 +1024,7 @@ def validate_data_dir(
     credit_deals_doc = _opt("credit_deals.json")
     dc_comps_doc = _opt("dc_loans_comps.json")
     bdc_credit_doc = _opt("bdc_private_credit.json")
+    insurer_sched_doc = _opt("insurer_schedule_d.json")
     weekly_digest_doc = _opt("weekly_digest.json")
     signals_doc = _opt("market_signals.json")
     research_doc = _opt("research.json")
@@ -995,6 +1051,8 @@ def validate_data_dir(
         errors.extend(validate_dc_loans_comps(dc_comps_doc))
     if bdc_credit_doc is not None:
         errors.extend(validate_bdc_private_credit(bdc_credit_doc))
+    if insurer_sched_doc is not None:
+        errors.extend(validate_insurer_schedule_d(insurer_sched_doc))
     if weekly_digest_doc is not None:
         errors.extend(validate_weekly_digest(weekly_digest_doc))
     if signals_doc is not None:

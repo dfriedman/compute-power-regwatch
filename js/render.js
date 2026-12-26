@@ -12,19 +12,20 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261226g";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261226g";
-import { triggerCsvDownload } from "./csv.js?v=20261226g";
-import { downloadDeadlineIcs } from "./ics.js?v=20261226g";
-import { appendWithGlossary } from "./glossary.js?v=20261226g";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261226g";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261226g";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261226g";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261226g";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261226g";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261226g";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261226g";
-import { createShareButton } from "./share.js?v=20261226g";
+} from "./filters.js?v=20261226h";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261226h";
+import { triggerCsvDownload } from "./csv.js?v=20261226h";
+import { downloadDeadlineIcs } from "./ics.js?v=20261226h";
+import { appendWithGlossary } from "./glossary.js?v=20261226h";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261226h";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261226h";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261226h";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261226h";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261226h";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261226h";
+import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261226h";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261226h";
+import { createShareButton } from "./share.js?v=20261226h";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -1363,7 +1364,7 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
  */
 export function renderExposureView(matrixData, docketsById, opts = {}) {
   const frag = document.createDocumentFragment();
-  const activeMode = ["matrix", "calculator", "credit", "bdc", "comps"].includes(opts.mode) ? opts.mode : "matrix";
+  const activeMode = ["matrix", "calculator", "credit", "bdc", "insurers", "comps"].includes(opts.mode) ? opts.mode : "matrix";
 
   if (activeMode === "calculator") {
     frag.appendChild(
@@ -1390,6 +1391,13 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
       renderBdcPrivateCreditView(opts.bdcPrivateCredit || { positions: [], funds: [], trancheSummary: [] }, {
         selectedRegions: opts.selectedRegions || [],
       })
+    );
+    return frag;
+  }
+
+  if (activeMode === "insurers") {
+    frag.appendChild(
+      renderInsurerScheduleDView(opts.insurerScheduleD || { positions: [], insurers: [], naicBreakdown: [], bucketBreakdown: [], migrationWatch: [] })
     );
     return frag;
   }
@@ -2579,6 +2587,7 @@ export function renderOpenDataView(data = {}) {
     ["data/matrix.json", "matrix.json"],
     ["data/credit_deals.json", "credit_deals.json"],
     ["data/bdc_private_credit.json", "bdc_private_credit.json"],
+    ["data/insurer_schedule_d.json", "insurer_schedule_d.json"],
     ["data/dc_loans_comps.json", "dc_loans_comps.json"],
     ["data/weekly_digest.json", "weekly_digest.json"],
     ["data/market_signals.json", "market_signals.json"],
@@ -2670,7 +2679,23 @@ export function renderOpenDataView(data = {}) {
     triggerCsvDownload(headers, rows, `regwatch-power-tariffs-${todayIso}.csv`);
   });
 
-  csvBtns.append(csvCreditBtn, csvCompsBtn, csvTariffsBtn);
+  const insurerPosCount = Array.isArray(data.insurerScheduleD?.positions) ? data.insurerScheduleD.positions.length : 0;
+  const csvInsurersBtn = el("button", "btn btn-outline btn-sm", `Insurer Schedule D CSV (${insurerPosCount || 0})`);
+  csvInsurersBtn.type = "button";
+  csvInsurersBtn.id = "opendata-csv-insurers";
+  csvInsurersBtn.addEventListener("click", () => {
+    const pos = Array.isArray(data.insurerScheduleD?.positions) ? data.insurerScheduleD.positions : [];
+    const headers = [
+      "insurer", "naicCode", "periodEnd", "section", "page", "cusip", "description",
+      "bucket", "naicDesignation", "naicTier", "isPlr", "couponPct", "acquiredDate",
+      "maturityDate", "maturityYear", "isExtensionWall", "parM", "costM", "bacvM",
+      "fairValueM", "fvToParPct", "sourceUrl",
+    ];
+    const rows = pos.map((p) => headers.map((k) => (p[k] === null || p[k] === undefined ? "" : p[k])));
+    triggerCsvDownload(headers, rows, `regwatch-insurer-schedule-d-${todayIso}.csv`);
+  });
+
+  csvBtns.append(csvCreditBtn, csvCompsBtn, csvInsurersBtn, csvTariffsBtn);
   csvWrap.appendChild(csvBtns);
   endpointsCard.appendChild(csvWrap);
 
@@ -2682,6 +2707,7 @@ export function renderOpenDataView(data = {}) {
     ["data/matrix.json", matrixDesc],
     ["data/credit_deals.json", creditDesc],
     ["data/bdc_private_credit.json", "Quarterly Private-Credit BDC AI Infrastructure Tape: 49 USD positions across 8 borrowers & 24 BDC/credit fund 10-Qs with ASC 820 dispersion & footnote audits."],
+    ["data/insurer_schedule_d.json", "Life-Insurer NAIC Schedule D AI & Data-Center Tape: 127 primary YE 2025 CUSIPs ($4.24B BACV) across Corebridge (AGL), MetLife (MLIC) & Prudential (PICA) plus Q3 2026 NAIC migration watch."],
     ["data/dc_loans_comps.json", compsDesc],
     ["data/weekly_digest.json", "Automated weekly Filing-to-Credit cross-reference radar, candidate research leads & comp-table refresh triggers."],
     ["data/market_signals.json", signalsDesc],

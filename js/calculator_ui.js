@@ -15,14 +15,14 @@ import {
   computeNeocloudHedgeSimulation,
   computeRevolverCarryComparison,
   normalizeInputs,
-} from "./calculator.js?v=20261226g";
+} from "./calculator.js?v=20261226h";
 import {
   renderHorizontalBarChart,
   renderLineChart,
   renderWaterfallChart,
-} from "./charts.js?v=20261226g";
-import { triggerCsvDownload } from "./csv.js?v=20261226g";
-import { createShareButton } from "./share.js?v=20261226g";
+} from "./charts.js?v=20261226h";
+import { triggerCsvDownload } from "./csv.js?v=20261226h";
+import { createShareButton } from "./share.js?v=20261226h";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

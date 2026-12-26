@@ -5,8 +5,8 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261226g";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261226g";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261226h";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261226h";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -17,11 +17,11 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261226g";
-import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261226g";
-import { renderBriefingBand } from "./briefing.js?v=20261226g";
-import { initOnboarding } from "./tour.js?v=20261226g";
-import { initGlossary } from "./glossary.js?v=20261226g";
+} from "./render.js?v=20261226h";
+import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261226h";
+import { renderBriefingBand } from "./briefing.js?v=20261226h";
+import { initOnboarding } from "./tour.js?v=20261226h";
+import { initGlossary } from "./glossary.js?v=20261226h";
 
 const REGION_NAMES = {
   US: "United States",
@@ -82,6 +82,7 @@ const state = {
     matrix: {},
     creditDeals: { deals: [] },
     bdcPrivateCredit: { positions: [], funds: [], trancheSummary: [] },
+    insurerScheduleD: { positions: [], insurers: [], naicBreakdown: [], bucketBreakdown: [], migrationWatch: [] },
     dcLoansComps: { issuers: [], bridges2026: [] },
     marketSignals: {},
     research: { memos: [] },
@@ -281,7 +282,7 @@ function parseHash() {
 
   if (state.view === "exposure") {
     const rawMode = (params.get("mode") || "matrix").toLowerCase();
-    state.exposureMode = ["matrix", "calculator", "credit", "bdc", "comps"].includes(rawMode) ? rawMode : "matrix";
+    state.exposureMode = ["matrix", "calculator", "credit", "bdc", "insurers", "comps"].includes(rawMode) ? rawMode : "matrix";
     if (state.exposureMode === "calculator") {
       const cp = {};
       if (params.get("jur")) cp.jurisdiction = params.get("jur");
@@ -471,6 +472,8 @@ function writeFiltersToHash() {
       eParams.set("mode", "credit");
     } else if (state.exposureMode === "bdc") {
       eParams.set("mode", "bdc");
+    } else if (state.exposureMode === "insurers") {
+      eParams.set("mode", "insurers");
     } else if (state.exposureMode === "comps") {
       eParams.set("mode", "comps");
     } else {
@@ -1223,6 +1226,7 @@ function renderSitewideSearchStrip() {
   const tariffsN = countMatches(state.data.matrix?.powerTariffsMatrix, (r) => [r.jurisdiction, r.regulator, r.docket, r.status, r.thresholdMw, r.minimumDemand, r.curtailmentColocation]);
   const creditN = countMatches(state.data.creditDeals?.deals, (d) => [d.ticker, d.issuer, d.instrumentType, d.couponOrSpread, d.collateralType, d.collateralSummary, d.creditBackstop, d.summary]);
   const bdcN = countMatches(state.data.bdcPrivateCredit?.positions, (p) => [p.borrower, p.fundTicker, p.fundName, p.instrument, p.spread, p.notes]);
+  const insN = countMatches(state.data.insurerScheduleD?.positions, (p) => [p.insurer, p.cusip, p.description, p.bucketLabel, p.naicDesignation]);
   const researchItems = [
     ...getPublicResearchReports(state.data.research),
     ...getPublicResearchMemos(state.data.research),
@@ -1247,6 +1251,7 @@ function renderSitewideSearchStrip() {
     { id: "tariffs", label: "Power Tariffs", n: tariffsN, active: false, go: () => { state.view = "matrix"; state.matrixMode = "tariffs"; writeFiltersToHash(); render(); jumpWithInput("tariff-search-input"); } },
     { id: "credit", label: "Credit Tape", n: creditN, active: false, go: () => { state.view = "exposure"; state.exposureMode = "credit"; writeFiltersToHash(); render(); jumpWithInput("credit-search-input"); } },
     { id: "bdc", label: "BDC Tape", n: bdcN, active: false, go: () => { state.view = "exposure"; state.exposureMode = "bdc"; writeFiltersToHash(); render(); jumpWithInput("bdc-search-input"); } },
+    { id: "insurers", label: "Insurer Sched D", n: insN, active: false, go: () => { state.view = "exposure"; state.exposureMode = "insurers"; writeFiltersToHash(); render(); jumpWithInput("insurer-search-input"); } },
     { id: "research", label: "Research", n: researchN, active: false, go: () => { state.view = "research"; state.researchSub = "reports"; writeFiltersToHash(); render(); } },
   ];
 
@@ -1306,6 +1311,9 @@ function renderSubNav() {
   const bdcCount = Array.isArray(state.data.bdcPrivateCredit?.positions) && state.data.bdcPrivateCredit.positions.length
     ? state.data.bdcPrivateCredit.positions.length
     : null;
+  const insurerCount = Array.isArray(state.data.insurerScheduleD?.positions) && state.data.insurerScheduleD.positions.length
+    ? state.data.insurerScheduleD.positions.length
+    : null;
   const compsCount = Array.isArray(state.data.dcLoansComps?.issuers) && state.data.dcLoansComps.issuers.length
     ? state.data.dcLoansComps.issuers.length
     : null;
@@ -1330,7 +1338,8 @@ function renderSubNav() {
   } else if (pillar === "lab") {
     items = [
       { id: "sub-credit", label: "Credit Tape", href: "#exposure?mode=credit", count: creditCount, active: state.exposureMode === "credit", onClick: () => { state.view = "exposure"; state.exposureMode = "credit"; writeFiltersToHash(); render(); } },
-      { id: "sub-bdc", label: "Private-Credit BDC Tape", href: "#exposure?mode=bdc", count: bdcCount, active: state.exposureMode === "bdc", onClick: () => { state.view = "exposure"; state.exposureMode = "bdc"; writeFiltersToHash(); render(); } },
+      { id: "sub-bdc", label: "BDC Tape", href: "#exposure?mode=bdc", count: bdcCount, active: state.exposureMode === "bdc", onClick: () => { state.view = "exposure"; state.exposureMode = "bdc"; writeFiltersToHash(); render(); } },
+      { id: "sub-insurers", label: "Insurer Schedule D", href: "#exposure?mode=insurers", count: insurerCount, active: state.exposureMode === "insurers", onClick: () => { state.view = "exposure"; state.exposureMode = "insurers"; writeFiltersToHash(); render(); } },
       { id: "sub-comps", label: "Issuer Comps", href: "#exposure?mode=comps", count: compsCount, active: state.exposureMode === "comps", onClick: () => { state.view = "exposure"; state.exposureMode = "comps"; writeFiltersToHash(); render(); } },
       { id: "sub-exposure", label: "Exposure Matrix", href: "#exposure", active: state.exposureMode === "matrix", onClick: () => { state.view = "exposure"; state.exposureMode = "matrix"; writeFiltersToHash(); render(); } },
       { id: "sub-calc-tariff", label: "Collateral Calculator", href: "#exposure?mode=calculator", active: state.exposureMode === "calculator", onClick: () => { state.view = "exposure"; state.exposureMode = "calculator"; state.calcSub = "tariff"; state.calcParams = { ...state.calcParams, sub: "tariff" }; writeFiltersToHash(); render(); } },
@@ -1622,13 +1631,14 @@ function render() {
         calcParams: { ...state.calcParams, sub: state.calcSub },
         creditDeals: state.data.creditDeals,
         bdcPrivateCredit: state.data.bdcPrivateCredit,
+        insurerScheduleD: state.data.insurerScheduleD,
         dcLoansComps: state.data.dcLoansComps,
         activeLens: state.exposureLens,
         statusFilter: state.exposureStatus,
         riskFilter: state.exposureRisk,
         selectedRegions: activeRegions,
         onModeChange: (nextMode) => {
-          state.exposureMode = ["matrix", "calculator", "credit", "bdc", "comps"].includes(nextMode) ? nextMode : "matrix";
+          state.exposureMode = ["matrix", "calculator", "credit", "bdc", "insurers", "comps"].includes(nextMode) ? nextMode : "matrix";
           writeFiltersToHash();
           render();
         },
@@ -2148,6 +2158,7 @@ async function boot() {
     fetchJson("data/matrix.json"),
     fetchJson("data/credit_deals.json"),
     fetchJson("data/bdc_private_credit.json"),
+    fetchJson("data/insurer_schedule_d.json"),
     fetchJson("data/dc_loans_comps.json"),
     fetchJson("data/market_signals.json"),
     fetchJson("data/research.json"),
@@ -2157,7 +2168,7 @@ async function boot() {
     fetchJson("data/changelog.json"),
   ]);
 
-  const [schemaR, agenciesR, docketsR, eventsR, deadlinesR, matrixR, creditR, bdcR, compsR, signalsR, researchR, metaR, statusR, sourcesR, changelogR] = results;
+  const [schemaR, agenciesR, docketsR, eventsR, deadlinesR, matrixR, creditR, bdcR, insurerR, compsR, signalsR, researchR, metaR, statusR, sourcesR, changelogR] = results;
 
   if (schemaR.status === "fulfilled") state.data.schema = schemaR.value;
   if (agenciesR.status === "fulfilled") {
@@ -2207,6 +2218,9 @@ async function boot() {
   }
   if (bdcR.status === "fulfilled") {
     state.data.bdcPrivateCredit = bdcR.value || { positions: [], funds: [], trancheSummary: [] };
+  }
+  if (insurerR.status === "fulfilled") {
+    state.data.insurerScheduleD = insurerR.value || { positions: [], insurers: [], naicBreakdown: [], bucketBreakdown: [], migrationWatch: [] };
   }
   if (compsR.status === "fulfilled") {
     state.data.dcLoansComps = compsR.value || { issuers: [], bridges2026: [] };
