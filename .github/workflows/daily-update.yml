@@ -90,6 +90,7 @@ jobs:
           INPUT_BUILD_DIGEST: ${{ inputs.build_digest || false }}
         run: |
           if [ "$(date -u +%u)" = "1" ] || [ "$INPUT_BUILD_DIGEST" = "true" ]; then
+            python scripts/roll_forward_quarterly.py --allow-offline-fallback
             python scripts/build_digest.py
           fi
 
