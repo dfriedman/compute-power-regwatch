@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T17:32:14Z",
+  "generatedAt": "2026-12-26T19:33:06Z",
   "isoWeek": "2026-W52",
   "windowStart": "2026-12-19",
   "windowEnd": "2026-12-26",
@@ -158,49 +158,6 @@
     },
     {
       "kind": "deadline",
-      "id": "dl-2027-01-04-ferc-comment-deadline-ferc-filing-er2",
-      "docketId": null,
-      "date": "2027-01-04",
-      "agency": "FERC",
-      "title": "Comment Deadline: NYISO Large-Load Integration Tariff Amendment (FERC ER27-529-001)",
-      "sourceUrl": "https://www.federalregister.gov/documents/2026/12/17/2026-25689/combined-notice-of-filings-1",
-      "regimes": [
-        "PJM_VA"
-      ],
-      "regimeLabels": [
-        "PJM / Virginia (Dominion)"
-      ],
-      "directDocketMatch": false,
-      "matchedDealCount": 7,
-      "exposedCreditUsdM": 8631.0,
-      "exposedTickers": [
-        "CORZ",
-        "DLR",
-        "EQIX",
-        "IRM",
-        "WULF"
-      ],
-      "matchedDealIds": [
-        "deal-2026-11-04-wulf-anthropic-google-backstop",
-        "deal-2026-10-23-wulf-revolver-upsize-400m",
-        "deal-2026-07-29-eqix-revolver-5500m",
-        "deal-2026-06-26-irm-senior-notes-1500m",
-        "deal-2026-06-09-irm-virginia9-dc-loan-298m",
-        "deal-2026-03-16-wulf-hawesville-bridge-500m",
-        "deal-2026-01-09-irm-virginia3-dc-loan-433m"
-      ],
-      "compIssuersExposed": [
-        "CORZ",
-        "DLR",
-        "EQIX",
-        "IRM",
-        "WULF"
-      ],
-      "score": 62,
-      "whyItMatters": "Comment close date from Federal Register."
-    },
-    {
-      "kind": "deadline",
       "id": "dl-2026-12-28-ferc-er27-520-001-comments",
       "docketId": "ferc-er27-520-pjm-tos-cost-allocation",
       "date": "2026-12-28",
@@ -344,6 +301,49 @@
       ],
       "score": 45,
       "whyItMatters": "Stakeholder meeting at 10:00 a.m. ET in Columbus in PUCO Commission-Ordered Investigation 26-1227-EL-COI (exploratory inquiry; imposes no curtailment requirement)."
+    },
+    {
+      "kind": "event",
+      "id": "evt-2026-12-22-pjm-pjm-capacity-auction-underscores-urg",
+      "docketId": "pjm-capacity-auctions-bra",
+      "date": "2026-12-22",
+      "agency": "PJM",
+      "title": "PJM Capacity Auction Underscores Urgent Need for New Electricity Supply",
+      "sourceUrl": "https://insidelines.pjm.com/pjm-capacity-auction-underscores-urgent-need-for-new-electricity-supply/",
+      "regimes": [
+        "PJM_VA"
+      ],
+      "regimeLabels": [
+        "PJM / Virginia (Dominion)"
+      ],
+      "directDocketMatch": false,
+      "matchedDealCount": 7,
+      "exposedCreditUsdM": 8631.0,
+      "exposedTickers": [
+        "CORZ",
+        "DLR",
+        "EQIX",
+        "IRM",
+        "WULF"
+      ],
+      "matchedDealIds": [
+        "deal-2026-11-04-wulf-anthropic-google-backstop",
+        "deal-2026-10-23-wulf-revolver-upsize-400m",
+        "deal-2026-07-29-eqix-revolver-5500m",
+        "deal-2026-06-26-irm-senior-notes-1500m",
+        "deal-2026-06-09-irm-virginia9-dc-loan-298m",
+        "deal-2026-03-16-wulf-hawesville-bridge-500m",
+        "deal-2026-01-09-irm-virginia3-dc-loan-433m"
+      ],
+      "compIssuersExposed": [
+        "CORZ",
+        "DLR",
+        "EQIX",
+        "IRM",
+        "WULF"
+      ],
+      "score": 37,
+      "whyItMatters": "PJM published its 2029/2030 Base Residual Auction results securing 131,466 MW of UCAP and Demand Response while highlighting a growing capacity shortfall, leaving the long-term impact on regional reliability and resource adequacy unresolved."
     }
   ],
   "recentCreditDeals": [],

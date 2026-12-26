@@ -2,17 +2,17 @@
 
 ## X Thread (Every Post Mechanically Checked ≤ 275 Effective Chars)
 
-### Post 1 (197 chars)
+### Post 1 (196 chars)
 
-Compute & Power RegWatch (2026-W52): what moved across power tariffs, GPU compute markets & AI credit this week (2 power filings, 1 compute filings, 10 upcoming catalysts) 🧵 https://dfriedman.github.io/compute-power-regwatch/
+Compute & Power RegWatch (2026-W52): what moved across power tariffs, GPU compute markets & AI credit this week (2 power filings, 1 compute filing, 10 upcoming catalysts) 🧵 https://dfriedman.github.io/compute-power-regwatch/
 
 ### Post 2 (269 chars)
 
-1/ Power Markets: [FERC] FERC Filing (ER26-3650-001): Tariff Amendment: 2026-12-18_Deficiency Response to IRR for Large Loads to be effective 12/4/2026. — FERC set a January 8, 2027 comment deadline for MISO's deficiency response on large loads… https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-23-ferc-ferc-filing-er26-3650-001-tariff-ame
+1/ Power Markets: [FERC] (ER26-3650-001): Tariff Amendment: Deficiency Response to IRR for Large Loads (eff. 12/4/2026) — FERC set a January 8, 2027 comment deadline for MISO's deficiency response on large loads, while final commission approval… https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-23-ferc-ferc-filing-er26-3650-001-tariff-ame
 
-### Post 3 (210 chars)
+### Post 3 (211 chars)
 
-2/ Compute Markets: [BIS] Additions and Revisions to the Entity List — On December 18, 2026, BIS added 47 entities to the Entity List and modified three existing entries under Docket No. https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-bis-additions-and-revisions-to-the-entit
+2/ Compute Markets: [BIS] Additions and Revisions to the Entity List — On December 18, 2026, BIS added 47 entities to the Entity List and modified three existing entries under Docket No.… https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-bis-additions-and-revisions-to-the-entit
 
 ### Post 4 (185 chars)
 
@@ -28,7 +28,7 @@ Compute & Power RegWatch (2026-W52): what moved across power tariffs, GPU comput
 
 Weekly Compute & Power RegWatch Dispatch (2026-W52) — tracking primary utility tariffs, GPU compute derivatives, and AI infrastructure credit filings:
 
-• Power Markets: [FERC] FERC Filing (ER26-3650-001): Tariff Amendment: 2026-12-18_Deficiency Response to IRR for Large Loads to be effective 12/4/2026.
+• Power Markets: [FERC] (ER26-3650-001): Tariff Amendment: Deficiency Response to IRR for Large Loads (eff. 12/4/2026)
 • Compute Markets: [BIS] Additions and Revisions to the Entity List
 • Next Catalyst: 2026-12-28 — [FERC] Comments due on PJM TOs large-load cost allocation amendment (ER27-520-001)
 

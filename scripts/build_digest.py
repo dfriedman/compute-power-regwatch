@@ -40,7 +40,12 @@ REGIME_PATTERNS: list[tuple[str, str, re.Pattern[str]]] = [
     (
         "PJM_VA",
         "PJM / Virginia (Dominion)",
-        re.compile(r"\b(dominion|va\s*scc|pur-2025-00058|gs-5|northern\s+virginia|virginia|pjm|bra|er27-)\b", re.I),
+        re.compile(r"\b(dominion|va\s*scc|pur-2025-00058|gs-5|northern\s+virginia|virginia|pjm|bra|er27-520|er27-522|er27-531)\b", re.I),
+    ),
+    (
+        "NYISO",
+        "New York (NYISO)",
+        re.compile(r"\b(nyiso|new\s+york\s+iso|er27-529)\b", re.I),
     ),
     (
         "PJM_OH",
@@ -399,14 +404,45 @@ def _trim_x_post(text: str, limit: int = 275) -> str:
     return f"{trimmed}{suffix}"
 
 
-def _short_sentence(text: str, max_len: int = 185) -> str:
+_ABBREV_END_RE = re.compile(
+    r"(?:\b(?:No|Nos|Inc|Corp|Co|Ltd|LLC|Sec|Art|Fig|Dr|Mr|Ms|St|vs|v|U\.S|U\.K|Jan|Feb|Mar|Apr|Aug|Sep|Sept|Oct|Nov|Dec)|(?:^|\s)[A-Z])\.$",
+    re.I,
+)
+
+
+def _plural(n: int, singular: str, plural: str | None = None) -> str:
+    word = singular if n == 1 else (plural or f"{singular}s")
+    return f"{n} {word}"
+
+
+def _clean_headline(title: str, agency: str = "") -> str:
+    """Clean raw FERC/agency filename artifacts (YYYY-MM-DD_ prefixes, double agency stutter)."""
+    s = re.sub(r"\s+", " ", str(title or "")).strip()
+    # Strip raw FERC eLibrary date-underscore prefix inside titles (e.g. '2026-12-18_Deficiency Response')
+    s = re.sub(r"\b20\d{2}-\d{2}-\d{2}_+", "", s)
+    # Remove redundant leading '<AGENCY> Filing ' or '<AGENCY>: ' when agency prefix is rendered separately
+    if agency:
+        s = re.sub(rf"^{re.escape(agency)}\s+Filing\s+", "", s, flags=re.I)
+        s = re.sub(rf"^{re.escape(agency)}\s*:\s*", "", s, flags=re.I)
+    s = re.sub(r"\s+to be effective\s+(\d{1,2}/\d{1,2}/\d{2,4})\.?$", r" (eff. \1)", s, flags=re.I)
+    return s.rstrip(".")
+
+
+def _short_sentence(text: str, max_len: int = 195) -> str:
     clean = re.sub(r"\s+", " ", str(text or "")).strip()
     if not clean:
         return ""
-    # Take first sentence if reasonable
-    m = re.match(r"^(.{45,200}?[.!?])(?:\s|$)", clean)
-    if m and len(m.group(1)) <= max_len:
-        return m.group(1)
+    # Find first true sentence boundary (ignoring abbreviations like 'Docket No.', 'U.S.', 'Inc.')
+    for m in re.finditer(r"[.!?](?:\s|$)", clean):
+        end = m.start() + 1
+        if end < 45:
+            continue
+        candidate = clean[:end]
+        if _ABBREV_END_RE.search(candidate):
+            continue
+        if len(candidate) <= max_len:
+            return candidate
+        break
     if len(clean) <= max_len:
         return clean
     return clean[: max_len - 1].rsplit(" ", 1)[0].rstrip(" ,;:-") + "…"
@@ -420,6 +456,7 @@ def build_substack_dispatch(
     primary_compute: list[dict[str, Any]],
     xref: dict[str, Any],
     shown_deadlines: list[dict[str, Any]],
+    secondary_events: list[dict[str, Any]] | None = None,
     refresh_queue: dict[str, Any] | None = None,
 ) -> str:
     """Build a conversational, ready-to-paste 5-minute Monday Substack brief (internal draft)."""
@@ -440,14 +477,27 @@ def build_substack_dispatch(
         for ev in primary_power[:4]:
             reg = ev.get("region") or "US"
             reg_pfx = f"{reg} · " if reg != "US" else ""
+            headline = _clean_headline(ev.get("title") or "", ev.get("agency") or "")
             lead = _short_sentence(ev.get("whyItMatters") or ev.get("summary") or "")
             ev_url = f"{SITE_URL}#feed/{urllib.parse.quote(ev['id'], safe='')}" if ev.get("id") else SITE_URL
             surl = ev.get("sourceUrl") or ""
             src_part = f" ([primary filing]({surl}) · [RegWatch]({ev_url}))" if surl.startswith("https://") else f" ([RegWatch]({ev_url}))"
-            lines.append(f"- **{reg_pfx}{ev['agency']}: {ev['title']}** ({ev['publishedDate']}) — {lead}{src_part}")
+            lines.append(f"- **{reg_pfx}{ev['agency']}: {headline}** ({ev['publishedDate']}) — {lead}{src_part}")
         lines.append("")
     else:
-        lines.extend(["*Quiet week on primary power-grid dockets; see upcoming catalysts below.*", ""])
+        lines.extend(["*Quiet week on primary power-grid dockets; see coverage and upcoming catalysts below.*", ""])
+
+    sec_list = list(secondary_events or [])
+    if sec_list:
+        lines.extend(["### Also in Coverage (Trade Press & ISO Reporting)", ""])
+        for ev in sec_list[:4]:
+            headline = _clean_headline(ev.get("title") or "")
+            lead = _short_sentence(ev.get("whyItMatters") or ev.get("summary") or "", max_len=165)
+            surl = ev.get("sourceUrl") or ""
+            ev_url = f"{SITE_URL}#feed/{urllib.parse.quote(ev['id'], safe='')}" if ev.get("id") else SITE_URL
+            title_md = f"[{headline}]({surl})" if surl.startswith("https://") else headline
+            lines.append(f"- **{title_md}** ({ev['publishedDate']}) — {lead} ([RegWatch]({ev_url}))")
+        lines.append("")
 
     lines.extend(["## Compute Markets — What Moved", ""])
 
@@ -456,12 +506,13 @@ def build_substack_dispatch(
     compute_shown = primary_compute[:3] + [ev for ev in compute_bridge if ev not in primary_compute][: max(0, 3 - len(primary_compute[:3]))]
     if compute_shown:
         for ev in compute_shown:
+            headline = _clean_headline(ev.get("title") or "", ev.get("agency") or "")
             lead = _short_sentence(ev.get("whyItMatters") or ev.get("summary") or "")
             ev_url = f"{SITE_URL}#feed/{urllib.parse.quote(ev['id'], safe='')}" if ev.get("id") else SITE_URL
             surl = ev.get("sourceUrl") or ""
             bridge_lbl = " *(Power Bridge)*" if ev.get("sector") != "compute" else ""
             src_part = f" ([primary filing]({surl}) · [RegWatch]({ev_url}))" if surl.startswith("https://") else f" ([RegWatch]({ev_url}))"
-            lines.append(f"- **{ev['agency']}: {ev['title']}**{bridge_lbl} ({ev['publishedDate']}) — {lead}{src_part}")
+            lines.append(f"- **{ev['agency']}: {headline}**{bridge_lbl} ({ev['publishedDate']}) — {lead}{src_part}")
         lines.append("")
     else:
         lines.extend(["*No new primary compute derivatives or export-control filings in the past 7 days.*", ""])
@@ -537,20 +588,22 @@ def build_social_pack(
 
     p1 = (
         f"Compute & Power RegWatch ({iso_week}): what moved across power tariffs, GPU compute markets & AI credit this week "
-        f"({len(primary_power)} power filings, {len(primary_compute)} compute filings, {len(shown_deadlines)} upcoming catalysts) 🧵 "
-        f"{SITE_URL}"
+        f"({_plural(len(primary_power), 'power filing')}, {_plural(len(primary_compute), 'compute filing')}, "
+        f"{_plural(len(shown_deadlines), 'upcoming catalyst')}) 🧵 {SITE_URL}"
     )
     posts.append(_trim_x_post(p1))
 
     if primary_power:
         top_p = primary_power[0]
+        p_head = _clean_headline(top_p.get("title") or "", top_p.get("agency") or "")
         p_url = f"{SITE_URL}#feed/{urllib.parse.quote(top_p['id'], safe='')}" if top_p.get("id") else SITE_URL
-        posts.append(_trim_x_post(f"1/ Power Markets: [{top_p['agency']}] {top_p['title']} — {_short_sentence(top_p.get('whyItMatters') or '', 130)} {p_url}"))
+        posts.append(_trim_x_post(f"1/ Power Markets: [{top_p['agency']}] {p_head} — {_short_sentence(top_p.get('whyItMatters') or '', 130)} {p_url}"))
 
     if primary_compute:
         top_c = primary_compute[0]
+        c_head = _clean_headline(top_c.get("title") or "", top_c.get("agency") or "")
         c_url = f"{SITE_URL}#feed/{urllib.parse.quote(top_c['id'], safe='')}" if top_c.get("id") else f"{SITE_URL}#feed?market=compute"
-        posts.append(_trim_x_post(f"2/ Compute Markets: [{top_c['agency']}] {top_c['title']} — {_short_sentence(top_c.get('whyItMatters') or '', 125)} {c_url}"))
+        posts.append(_trim_x_post(f"2/ Compute Markets: [{top_c['agency']}] {c_head} — {_short_sentence(top_c.get('whyItMatters') or '', 125)} {c_url}"))
     else:
         posts.append(_trim_x_post(f"2/ Compute Markets: Compare CFTC/FCA/ESMA/ASIC compute venues & run GPU futures hedge sensitivity live: {SITE_URL}#matrix?sub=venues"))
 
@@ -584,9 +637,9 @@ def build_social_pack(
     # LinkedIn compact summary
     li_bullets = []
     if primary_power:
-        li_bullets.append(f"• Power Markets: [{primary_power[0]['agency']}] {primary_power[0]['title']}")
+        li_bullets.append(f"• Power Markets: [{primary_power[0]['agency']}] {_clean_headline(primary_power[0].get('title') or '', primary_power[0].get('agency') or '')}")
     if primary_compute:
-        li_bullets.append(f"• Compute Markets: [{primary_compute[0]['agency']}] {primary_compute[0]['title']}")
+        li_bullets.append(f"• Compute Markets: [{primary_compute[0]['agency']}] {_clean_headline(primary_compute[0].get('title') or '', primary_compute[0].get('agency') or '')}")
     if shown_deadlines:
         li_bullets.append(f"• Next Catalyst: {shown_deadlines[0]['date']} — [{shown_deadlines[0]['agency']}] {shown_deadlines[0]['title']}")
     lines.extend(
@@ -828,6 +881,7 @@ def build_weekly_digest(
         primary_compute=primary_compute,
         xref=xref,
         shown_deadlines=shown_deadlines,
+        secondary_events=secondary_events,
         refresh_queue=refresh_queue,
     )
     substack_path.write_text(substack_md, encoding="utf-8")

@@ -6,7 +6,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from scripts.build_digest import (
+    _clean_headline,
     _effective_x_len,
+    _extract_regime_tags,
+    _plural,
+    _short_sentence,
     _trim_x_post,
     build_weekly_digest,
 )
@@ -16,6 +20,22 @@ DATA_DIR = ROOT_DIR / "data"
 
 
 class MondayBriefGeneratorTests(unittest.TestCase):
+    def test_polish_helpers_handle_abbreviations_headlines_plurals_and_nyiso(self) -> None:
+        bis_txt = "On December 18, 2026, BIS added 47 entities to the Entity List under Docket No. 271217-0005, affecting global supply chains."
+        s = _short_sentence(bis_txt)
+        self.assertIn("271217-0005", s, f"_short_sentence must not truncate at 'Docket No.': got {s}")
+        self.assertEqual(_plural(1, "compute filing"), "1 compute filing")
+        self.assertEqual(_plural(2, "power filing"), "2 power filings")
+        cleaned = _clean_headline(
+            "FERC Filing (ER26-3650-001): Tariff Amendment: 2026-12-18_Deficiency Response to IRR for Large Loads to be effective 12/4/2026.",
+            "FERC",
+        )
+        self.assertNotIn("2026-12-18_", cleaned)
+        self.assertFalse(cleaned.startswith("FERC Filing"))
+        nyiso_tags = _extract_regime_tags("Comment Deadline: NYISO Large-Load Integration Tariff Amendment (FERC ER27-529-001)")
+        self.assertIn("NYISO", nyiso_tags)
+        self.assertNotIn("PJM_VA", nyiso_tags)
+
     def test_trim_x_post_enforces_280_char_limit_preserving_url(self) -> None:
         long_post = (
             "1/ Power Markets: " + ("very long regulatory description about interconnection queues " * 8)
