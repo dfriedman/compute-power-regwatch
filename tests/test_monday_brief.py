@@ -130,6 +130,7 @@ class MondayBriefGeneratorTests(unittest.TestCase):
             self.assertIn("Preview Draft", html_out)
             self.assertIn('tabindex="0"', html_out)
             self.assertIn("brief-catalyst-table", html_out)
+            self.assertNotIn("](https://", html_out, "Nested bold Markdown links must render as <a> tags, not raw URLs")
             self.assertTrue((digests_dir / "2026-W52-substack-teaser.md").exists())
             idx_doc = json.loads((data_dir / "briefs.json").read_text(encoding="utf-8"))
             self.assertEqual(len(idx_doc["briefs"]), 1)

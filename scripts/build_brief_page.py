@@ -55,7 +55,7 @@ def _safe_href(raw_url: str) -> str:
 
 
 def _render_inline_md(text: str) -> str:
-    """Convert inline Markdown links, code, bold, and italic into XSS-safe HTML."""
+    """Convert inline Markdown links, code, bold, and italic (including nested **[text](url)**) into XSS-safe HTML."""
     out: list[str] = []
     pos = 0
     for m in INLINE_TOKEN_RE.finditer(text):
@@ -70,9 +70,9 @@ def _render_inline_md(text: str) -> str:
         elif m.group(4) is not None:
             out.append(f'<code class="open-data-code-inline">{html.escape(m.group(4))}</code>')
         elif m.group(5) is not None:
-            out.append(f"<strong>{html.escape(m.group(5))}</strong>")
+            out.append(f"<strong>{_render_inline_md(m.group(5))}</strong>")
         elif m.group(6) is not None:
-            out.append(f"<em>{html.escape(m.group(6))}</em>")
+            out.append(f"<em>{_render_inline_md(m.group(6))}</em>")
         pos = m.end()
     if pos < len(text):
         out.append(html.escape(text[pos:]))

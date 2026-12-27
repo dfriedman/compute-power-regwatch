@@ -7817,6 +7817,11 @@ html.cprw-lb-open body {
   line-height: 1.55;
 }
 
+.brief-list .open-data-code-inline,
+.brief-catalyst-table .open-data-code-inline {
+  white-space: nowrap;
+}
+
 .brief-catalyst-table td,
 .brief-catalyst-table th {
   vertical-align: top;
