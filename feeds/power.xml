@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canadian, EU &amp; Nordic, Australian, and Asia-Pacific proceedings on co-location, large-load interconnection, grid congestion, efficiency mandates, and data-center tariffs.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 27 Dec 2026 18:22:49 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 22:12:56 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/power.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[Other] AESO Tightens Rules Ahead Of First BYOG Window - Legal 500</title>
@@ -514,7 +514,7 @@ Why It Matters: The threshold for classifying large data centers was lowered to 
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153259-aeso-cuts-large-data-center-threshold/
-Also reported by: News (secondary): https://news.google.com/rss/articles/CBMioAFBVV95cUxOMDVsMmdEYmQ0TU5CYkM3ZkR0UnVlQzM4V3lmdE9RRUN6WkdwNFRYa09SeFlfWndtM3hJU1RnQmx2N3V1dWVENmJ5R1dDb0kzMFpRR0ttSVh2WlJZcFJLcHRRaVVnSkJ5RWhEVmc3NGlVNEVXOEJWeE1EdHc2TDY2RXY3NHoyeUNMTFpJUVExc0ZOUm9haU5NdFhCU0FMX2w4?oc=5; News (secondary): https://news.google.com/rss/articles/CBMiswFBVV95cUxPWWVRb0RRRGRURUNxSW5ZZU1jNXNEZzhmYV8xTHBmRHJpR3lycTctZmt2R0puSDl5WThRMzNPdHBoLTI4eWNWUnZHN1l1OS16Vzl1bXhpOU5kRUJtcDgtNlZPbzdOcVN0bG1QTWhPbENqT0VLRFJBUGJkSlRSRTJHQ2VaT0o5bFI0Y1B4UVMta1VBVmVOSUZNVmJiZkZzQ0lUQTRhdXZ0MnpHRjAzczNIU1BmMA?oc=5; News (secondary): https://news.google.com/rss/articles/CBMifEFVX3lxTFBJTnY1VkRGTlJWUGx5a0xHc1VWOHJJWWJXdmRxRzY2c1RyaU9KZE1qLVVoNHN5UkVDcTVnVmdPeThvd1pNcHp1ME9WREJKMEdiNGRFSWVoLV9JamtraWdmQTQwVHpoSmxreEZoalNRamtxeVpadU1tT3dTc1Q?oc=5; News (secondary): https://news.google.com/rss/articles/CBMikAFBVV95cUxOWmFicC01eDJBeXhwbW92Nk1JMm11OHl6QUhNWGZ3eGhQNWloOThtYkdRX0hpZjZ5UFZlYmtUZ19veUVMWVcyTjBuaGxabnMxNW9tVjFpNjFFTVlnb3laY2pURjl2Q3gzOVBXQUthUk95ZjlVcVJhWnpZdTNkQ1NEcmFmd1gwVkw1aUZ2QXR2RFA?oc=5; News (secondary): https://news.google.com/rss/articles/CBMi5wFBVV95cUxNc1dUZ2lBVjJMWGU2NGZELTdYRVIzaHR1cU9mZzZSSW8zWkFQeVM2RUNiMm5yTVlBWEVoUXBKVGhSb3Zidm1zVDhTSGxYdnlHOVFMLUFLdnlFT3NfcWJWUUdUZEVhWnd2cjBaTWUzZjJBSlBzNXRldmVOTHh5YkY1YndqdnVJYXlXeDNOYmVQYkdLX1NFRlVuVU5rMFFIT1AxY3UtY3RFcFQtZ25CaVFXVXgxOGpkWXRfTG1SQVJFUFNwQTItTHVYLWRaN1dMQ0RQNmlmbVRsd3ZmVndkSlczb2hPQjFXcE0?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMioAFBVV95cUxOMDVsMmdEYmQ0TU5CYkM3ZkR0UnVlQzM4V3lmdE9RRUN6WkdwNFRYa09SeFlfWndtM3hJU1RnQmx2N3V1dWVENmJ5R1dDb0kzMFpRR0ttSVh2WlJZcFJLcHRRaVVnSkJ5RWhEVmc3NGlVNEVXOEJWeE1EdHc2TDY2RXY3NHoyeUNMTFpJUVExc0ZOUm9haU5NdFhCU0FMX2w4?oc=5; News (secondary): https://news.google.com/rss/articles/CBMiswFBVV95cUxPWWVRb0RRRGRURUNxSW5ZZU1jNXNEZzhmYV8xTHBmRHJpR3lycTctZmt2R0puSDl5WThRMzNPdHBoLTI4eWNWUnZHN1l1OS16Vzl1bXhpOU5kRUJtcDgtNlZPbzdOcVN0bG1QTWhPbENqT0VLRFJBUGJkSlRSRTJHQ2VaT0o5bFI0Y1B4UVMta1VBVmVOSUZNVmJiZkZzQ0lUQTRhdXZ0MnpHRjAzczNIU1BmMA?oc=5; News (secondary): https://news.google.com/rss/articles/CBMifEFVX3lxTFBJTnY1VkRGTlJWUGx5a0xHc1VWOHJJWWJXdmRxRzY2c1RyaU9KZE1qLVVoNHN5UkVDcTVnVmdPeThvd1pNcHp1ME9WREJKMEdiNGRFSWVoLV9JamtraWdmQTQwVHpoSmxreEZoalNRamtxeVpadU1tT3dTc1Q?oc=5; News (secondary): https://news.google.com/rss/articles/CBMikAFBVV95cUxOWmFicC01eDJBeXhwbW92Nk1JMm11OHl6QUhNWGZ3eGhQNWloOThtYkdRX0hpZjZ5UFZlYmtUZ19veUVMWVcyTjBuaGxabnMxNW9tVjFpNjFFTVlnb3laY2pURjl2Q3gzOVBXQUthUk95ZjlVcVJhWnpZdTNkQ1NEcmFmd1gwVkw1aUZ2QXR2RFA?oc=5; News (secondary): https://news.google.com/rss/articles/CBMi5wFBVV95cUxNc1dUZ2lBVjJMWGU2NGZELTdYRVIzaHR1cU9mZzZSSW8zWkFQeVM2RUNiMm5yTVlBWEVoUXBKVGhSb3Zidm1zVDhTSGxYdnlHOVFMLUFLdnlFT3NfcWJWUUdUZEVhWnd2cjBaTWUzZjJBSlBzNXRldmVOTHh5YkY1YndqdnVJYXlXeDNOYmVQYkdLX1NFRlVuVU5rMFFIT1AxY3UtY3RFcFQtZ25CaVFXVXgxOGpkWXRfTG1SQVJFUFNwQTItTHVYLWRaN1dMQ0RQNmlmbVRsd3ZmVndkSlczb2hPQjFXcE0?oc=5; News (secondary): https://news.google.com/rss/articles/CBMizgFBVV95cUxPS3JxWktjT0ZhSWZONUMyOUZaV19PZXBaZWszZ2kza0pkSkh0N3RZdmxFZ0F5SDduYnQ1QldfSkpVWGVWZlV2WEVnbzNUT09wajllTHZjZ3pJeE9qQXFzTHJnNGZjVVVyb2FzWWlmWFpGWHprUExHb0ZYV0FoV2xFVktoRmFmblpGeEh3eERKb1lMS28ycFZhS1MxMi1Dbmk3U1RoZDYwTExMdHc1Y0V1dkVPUG1JXzJtZk9pc3ZtN19PQzVRLVktZWFzWmh4Zw?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1119,6 +1119,25 @@ Why It Matters: Imposes a credit-differentiated $1.5M/MVA collateral regime ($45
 Status: Automated summary
 Source (VA SCC Tariff — Sec. XXVII Collateral (PDF p. 4)): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4
 Also reported by: Dominion Accepted Tariff Filing — Rate Schedule GS-5 (PDF p. 164, Oct 14, 2026): https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=164
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Data centres may be allowed to “build first, catch up later” on renewable mandate, AEMC’s... - Renew Economy</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-12-other-data-centres-may-be-allowed-to-build</link>
+      <guid isPermaLink="false">evt-2026-10-12-other-data-centres-may-be-allowed-to-build</guid>
+      <pubDate>Mon, 12 Oct 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Renew Economy reports that data centres in Australia may be permitted to build infrastructure first and meet renewable mandates later under potential AEMC framework changes. The regulatory adjustment addresses grid connection timelines and renewable compliance requirements for large electricity users.
+
+Key Takeaways:
+- AEMC is reviewing potential flexibility for data centres regarding renewable energy mandates.
+- Proposed adjustments could allow facilities to build infrastructure before fully meeting clean energy requirements.
+
+Why It Matters: AEMC considered allowing data centres to build infrastructure first and catch up on renewable mandates later, while the final rule adoption remains pending.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMixAFBVV95cUxPb2toaEZQQ24tSkYwOTBrQnlEQmIyaDlRRTIyWFoyak1KOFBVY2t6d2FEZGY3c3pVNU1HZ1lTR0k5TUhob2hQcEtaVDZxSWFQdTA5dnBVLXFNYU81X0h5V2wxaFhPWDFROGlwMFdFWUxCRkVZUUVNNTBLZlYxOThIN3BwSmh6NVpvWXhxYzBBQmRiZDVBSktkbHltVjJHMDY5XzBVWU91Umk1bmNfdG1Qb1RXU1J5ak9uRUR0MkRxX3J6NDdM0gHKAUFVX3lxTFBBQmlUbGV5MXZQSUtabzA2ZXAtN0dscEJnWlhyNDh4UW55SlVFREZ0V0pTSExOTG84cnZlY0MxSm9yZEk4TEtGRnFLU3huVmsyTVVyUWhXU1NwWmJYQW4wZkRRWEJXTG1fZWZIM3I1NUJhMWRKeDlpYnRhbi1PcnU4aUZ1Vmh2ZEM2U1l5S1lxWloyYnNoVHBaYXduUldMQVp4Ql9VQzZJMW5adWY3WENiUlJIelBaTVE1eU02bVA0NGYybFAwNjc5UWc?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1954,25 +1973,6 @@ Why It Matters: The regulatory scrutiny parameters for the Alliant-Meta data cen
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMijgFBVV95cUxOM19mcEJtejgwRGFkN3FwSHZWaG9odmJ6Y2wzcjR4Wkd6Ukc5a0hVZ0c3Y0FxS3VLSWs2ZkVkaVJyd0J5Ny1VRlA5enBPc1dkUTluLXFPUGdqVVVvN1VYLWM3VjBCb3V0bGRST3g2eDNndlhCV2ladjFjWnczZEJzRDNvVGRsTWVncjhVVjhn?oc=5
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[Hydro-Québec] Hydro-Québec Proposes ~13¢ CAD/kWh Rate for Large Data Centres (&gt;5 MW) &amp; 19.5¢ CAD/kWh Blockchain Rate</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-02-19-hydro-quebec-tarif-cd-13-cents</link>
-      <guid isPermaLink="false">evt-2026-02-19-hydro-quebec-tarif-cd-13-cents</guid>
-      <pubDate>Thu, 19 Feb 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On Feb 19, 2026, Hydro-Québec proposed to the Régie de l'énergie — backed by Québec government Orders in Council — a new dedicated electricity rate for data centres exceeding 5 MW averaging 13¢ CAD/kWh (roughly double what existing large-power industrial customers pay), alongside an adjusted 19.5¢ CAD/kWh rate for cryptographic blockchain loads (~115 MW). Nearly 190 MW of Québec's 200 MW existing data-centre peak load would be covered (with a 5-year transitional phase-in for connected incumbents), while all &gt;5 MW new projects remain subject to Québec's allocation selection process as sector demand is projected to climb to ~1,000 MW by 2035.
-
-Key Takeaways:
-- Proposed &gt;5 MW data-centre rate averages 13¢ CAD/kWh (~2x large-power industrial tariffs), with a 5-year transition for existing connected facilities and 19.5¢ CAD/kWh (3-year transition) for blockchains.
-- Applies to ~190 MW of Québec's current ~200 MW data-centre load ahead of projected growth to ~1,000 MW by 2035; &gt;5 MW projects also require provincial selection approval.
-
-Why It Matters: Would roughly double electricity operating costs for &gt;5 MW Québec AI campuses if approved by the Régie de l'énergie, compressing Québec's long-standing low-cost hydro advantage while phasing in over 5 years for incumbents.
-
-Status: Automated summary
-Source (Hydro-Québec Press Release (Feb 19, 2026)): https://news.hydroquebec.com/news/press-releases/all-quebec/hydro-quebec-proposing-regie-energie-new-rate-large-data-centres-adjustment-rate-cryptographic-use-applied-blockchains.html
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

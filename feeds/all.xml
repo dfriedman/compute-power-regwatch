@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canada, EU &amp; Nordics, Australia, and Asia-Pacific regulatory tracker covering compute derivatives (CFTC, FCA, ESMA, ASIC, BIS) and data-center power markets (FERC, NERC, EIA, NRC, EPA, ERCOT, PJM, MISO, US PUCs, Ofgem, NESO, DSIT, AESO, IESO, Hydro-Québec, BC Hydro, EC DG Energy, ENTSO-E, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy, EMA, IMDA, ST Malaysia, METI, OCCTO).</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 27 Dec 2026 18:22:49 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 22:12:56 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/all.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[Other] AESO Tightens Rules Ahead Of First BYOG Window - Legal 500</title>
@@ -534,7 +534,7 @@ Why It Matters: The threshold for classifying large data centers was lowered to 
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://www.rtoinsider.com/153259-aeso-cuts-large-data-center-threshold/
-Also reported by: News (secondary): https://news.google.com/rss/articles/CBMioAFBVV95cUxOMDVsMmdEYmQ0TU5CYkM3ZkR0UnVlQzM4V3lmdE9RRUN6WkdwNFRYa09SeFlfWndtM3hJU1RnQmx2N3V1dWVENmJ5R1dDb0kzMFpRR0ttSVh2WlJZcFJLcHRRaVVnSkJ5RWhEVmc3NGlVNEVXOEJWeE1EdHc2TDY2RXY3NHoyeUNMTFpJUVExc0ZOUm9haU5NdFhCU0FMX2w4?oc=5; News (secondary): https://news.google.com/rss/articles/CBMiswFBVV95cUxPWWVRb0RRRGRURUNxSW5ZZU1jNXNEZzhmYV8xTHBmRHJpR3lycTctZmt2R0puSDl5WThRMzNPdHBoLTI4eWNWUnZHN1l1OS16Vzl1bXhpOU5kRUJtcDgtNlZPbzdOcVN0bG1QTWhPbENqT0VLRFJBUGJkSlRSRTJHQ2VaT0o5bFI0Y1B4UVMta1VBVmVOSUZNVmJiZkZzQ0lUQTRhdXZ0MnpHRjAzczNIU1BmMA?oc=5; News (secondary): https://news.google.com/rss/articles/CBMifEFVX3lxTFBJTnY1VkRGTlJWUGx5a0xHc1VWOHJJWWJXdmRxRzY2c1RyaU9KZE1qLVVoNHN5UkVDcTVnVmdPeThvd1pNcHp1ME9WREJKMEdiNGRFSWVoLV9JamtraWdmQTQwVHpoSmxreEZoalNRamtxeVpadU1tT3dTc1Q?oc=5; News (secondary): https://news.google.com/rss/articles/CBMikAFBVV95cUxOWmFicC01eDJBeXhwbW92Nk1JMm11OHl6QUhNWGZ3eGhQNWloOThtYkdRX0hpZjZ5UFZlYmtUZ19veUVMWVcyTjBuaGxabnMxNW9tVjFpNjFFTVlnb3laY2pURjl2Q3gzOVBXQUthUk95ZjlVcVJhWnpZdTNkQ1NEcmFmd1gwVkw1aUZ2QXR2RFA?oc=5; News (secondary): https://news.google.com/rss/articles/CBMi5wFBVV95cUxNc1dUZ2lBVjJMWGU2NGZELTdYRVIzaHR1cU9mZzZSSW8zWkFQeVM2RUNiMm5yTVlBWEVoUXBKVGhSb3Zidm1zVDhTSGxYdnlHOVFMLUFLdnlFT3NfcWJWUUdUZEVhWnd2cjBaTWUzZjJBSlBzNXRldmVOTHh5YkY1YndqdnVJYXlXeDNOYmVQYkdLX1NFRlVuVU5rMFFIT1AxY3UtY3RFcFQtZ25CaVFXVXgxOGpkWXRfTG1SQVJFUFNwQTItTHVYLWRaN1dMQ0RQNmlmbVRsd3ZmVndkSlczb2hPQjFXcE0?oc=5
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMioAFBVV95cUxOMDVsMmdEYmQ0TU5CYkM3ZkR0UnVlQzM4V3lmdE9RRUN6WkdwNFRYa09SeFlfWndtM3hJU1RnQmx2N3V1dWVENmJ5R1dDb0kzMFpRR0ttSVh2WlJZcFJLcHRRaVVnSkJ5RWhEVmc3NGlVNEVXOEJWeE1EdHc2TDY2RXY3NHoyeUNMTFpJUVExc0ZOUm9haU5NdFhCU0FMX2w4?oc=5; News (secondary): https://news.google.com/rss/articles/CBMiswFBVV95cUxPWWVRb0RRRGRURUNxSW5ZZU1jNXNEZzhmYV8xTHBmRHJpR3lycTctZmt2R0puSDl5WThRMzNPdHBoLTI4eWNWUnZHN1l1OS16Vzl1bXhpOU5kRUJtcDgtNlZPbzdOcVN0bG1QTWhPbENqT0VLRFJBUGJkSlRSRTJHQ2VaT0o5bFI0Y1B4UVMta1VBVmVOSUZNVmJiZkZzQ0lUQTRhdXZ0MnpHRjAzczNIU1BmMA?oc=5; News (secondary): https://news.google.com/rss/articles/CBMifEFVX3lxTFBJTnY1VkRGTlJWUGx5a0xHc1VWOHJJWWJXdmRxRzY2c1RyaU9KZE1qLVVoNHN5UkVDcTVnVmdPeThvd1pNcHp1ME9WREJKMEdiNGRFSWVoLV9JamtraWdmQTQwVHpoSmxreEZoalNRamtxeVpadU1tT3dTc1Q?oc=5; News (secondary): https://news.google.com/rss/articles/CBMikAFBVV95cUxOWmFicC01eDJBeXhwbW92Nk1JMm11OHl6QUhNWGZ3eGhQNWloOThtYkdRX0hpZjZ5UFZlYmtUZ19veUVMWVcyTjBuaGxabnMxNW9tVjFpNjFFTVlnb3laY2pURjl2Q3gzOVBXQUthUk95ZjlVcVJhWnpZdTNkQ1NEcmFmd1gwVkw1aUZ2QXR2RFA?oc=5; News (secondary): https://news.google.com/rss/articles/CBMi5wFBVV95cUxNc1dUZ2lBVjJMWGU2NGZELTdYRVIzaHR1cU9mZzZSSW8zWkFQeVM2RUNiMm5yTVlBWEVoUXBKVGhSb3Zidm1zVDhTSGxYdnlHOVFMLUFLdnlFT3NfcWJWUUdUZEVhWnd2cjBaTWUzZjJBSlBzNXRldmVOTHh5YkY1YndqdnVJYXlXeDNOYmVQYkdLX1NFRlVuVU5rMFFIT1AxY3UtY3RFcFQtZ25CaVFXVXgxOGpkWXRfTG1SQVJFUFNwQTItTHVYLWRaN1dMQ0RQNmlmbVRsd3ZmVndkSlczb2hPQjFXcE0?oc=5; News (secondary): https://news.google.com/rss/articles/CBMizgFBVV95cUxPS3JxWktjT0ZhSWZONUMyOUZaV19PZXBaZWszZ2kza0pkSkh0N3RZdmxFZ0F5SDduYnQ1QldfSkpVWGVWZlV2WEVnbzNUT09wajllTHZjZ3pJeE9qQXFzTHJnNGZjVVVyb2FzWWlmWFpGWHprUExHb0ZYV0FoV2xFVktoRmFmblpGeEh3eERKb1lMS28ycFZhS1MxMi1Dbmk3U1RoZDYwTExMdHc1Y0V1dkVPUG1JXzJtZk9pc3ZtN19PQzVRLVktZWFzWmh4Zw?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1304,6 +1304,25 @@ Also reported by: Dominion Accepted Tariff Filing — Rate Schedule GS-5 (PDF p.
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[Other] Data centres may be allowed to “build first, catch up later” on renewable mandate, AEMC’s... - Renew Economy</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-12-other-data-centres-may-be-allowed-to-build</link>
+      <guid isPermaLink="false">evt-2026-10-12-other-data-centres-may-be-allowed-to-build</guid>
+      <pubDate>Mon, 12 Oct 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Renew Economy reports that data centres in Australia may be permitted to build infrastructure first and meet renewable mandates later under potential AEMC framework changes. The regulatory adjustment addresses grid connection timelines and renewable compliance requirements for large electricity users.
+
+Key Takeaways:
+- AEMC is reviewing potential flexibility for data centres regarding renewable energy mandates.
+- Proposed adjustments could allow facilities to build infrastructure before fully meeting clean energy requirements.
+
+Why It Matters: AEMC considered allowing data centres to build infrastructure first and catch up on renewable mandates later, while the final rule adoption remains pending.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMixAFBVV95cUxPb2toaEZQQ24tSkYwOTBrQnlEQmIyaDlRRTIyWFoyak1KOFBVY2t6d2FEZGY3c3pVNU1HZ1lTR0k5TUhob2hQcEtaVDZxSWFQdTA5dnBVLXFNYU81X0h5V2wxaFhPWDFROGlwMFdFWUxCRkVZUUVNNTBLZlYxOThIN3BwSmh6NVpvWXhxYzBBQmRiZDVBSktkbHltVjJHMDY5XzBVWU91Umk1bmNfdG1Qb1RXU1J5ak9uRUR0MkRxX3J6NDdM0gHKAUFVX3lxTFBBQmlUbGV5MXZQSUtabzA2ZXAtN0dscEJnWlhyNDh4UW55SlVFREZ0V0pTSExOTG84cnZlY0MxSm9yZEk4TEtGRnFLU3huVmsyTVVyUWhXU1NwWmJYQW4wZkRRWEJXTG1fZWZIM3I1NUJhMWRKeDlpYnRhbi1PcnU4aUZ1Vmh2ZEM2U1l5S1lxWloyYnNoVHBaYXduUldMQVp4Ql9VQzZJMW5adWY3WENiUlJIelBaTVE1eU02bVA0NGYybFAwNjc5UWc?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[Other] European Commission Advances Data Center Sustainability Ratings And Consults On Minimum Performance Standards - Legal 500</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-09-other-european-commission-advances-data-ce</link>
       <guid isPermaLink="false">evt-2026-10-09-other-european-commission-advances-data-ce</guid>
@@ -1707,7 +1726,7 @@ Why It Matters: First major US futures exchange filing for GPU rental index deri
 
 Status: Automated summary
 Source (CME Group Press Release): https://www.cmegroup.com/media-room/press-releases/2026/8/11/cme_group_and_silicondatatolaunchcomputefuturesonoctober5tounloc.html
-Also reported by: CFTC 45-Day Extension Notice (Sep 21, 2026): https://www.cftc.gov/filings/documents/2026/orgdcmnymexcompcontr260921.pdf
+Also reported by: CFTC 45-Day Extension Notice (Sep 21, 2026): https://www.cftc.gov/filings/documents/2026/orgdcmnymexcompcontr260921.pdf; News (secondary): https://news.google.com/rss/articles/CBMimwFBVV95cUxOeVdQWDMzbjlSWWtEY2xnUEdyY3pLcUktZFNGMWZkb2J3eGpPempMWDJseHNSc1Z0d3FrNGU0M2hGVElSUEtBRUZ1RmFRZDZwWGYtTU9SUjdkSEJweGhkRTRUU3pxYWhUVG9EUmFMQ1FWZXRGNW5DNE5TMFpQSERjcDFtcFZvcVZ1dEFpZnZPTDZqbW1SbWh3M19vRQ?oc=5; News (secondary): https://news.google.com/rss/articles/CBMiwgFBVV95cUxOOU5CSVVHak1hZmxTWnNnWDU4S1hDSGdocUsxcGJJMFRQeDBRVzJzdThiUzZzUHRyZkQ4a3FUR0E1bC04VDRKMlNjNkJldGhWb0NJVXRib3UteGRLMHhqUEkyUTB6aElZbko4UEJxOUJCWlNsRFNZQnF0NjhWWkh4NktkSVlRLW0wcGFSQkZHRmhTd3NJV3V2X3hfNmxvWmpTUGZJMmNJNUdlVjFHV0FMVl81Umw4aDZqNGFHNzZUVXdDZw?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1962,26 +1981,6 @@ Why It Matters: Requires every FERC-jurisdictional wholesale grid operator to ju
 
 Status: Automated summary
 Source (McGuireWoods [Secondary]): https://www.mcguirewoods.com/client-resources/alerts/2026/6/ferc-issues-section-206-show-cause-orders-directing-all-six-rtos-isos-to-justify-or-reform-large-load-integration-rules/
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[FERC] FERC Issues Order on Rehearing and Compliance in PJM Co-Location Proceeding (EL25-49-002)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-18-ferc-el25-49-002-rehearing-compliance</link>
-      <guid isPermaLink="false">evt-2026-06-18-ferc-el25-49-002-rehearing-compliance</guid>
-      <pubDate>Thu, 18 Jun 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On Jun 18, 2026, FERC issued its order on rehearing and compliance in EL25-49-002, accepting parts of PJM's co-located load framework while directing further tariff updates (compliance remainder later extended to Nov 16, 2026; PJM proposed implementation Jun 1, 2029).
-
-Key Takeaways:
-- Accepted elements of PJM's co-located load framework while ordering further tariff updates.
-- FERC's Aug 14, 2026 notice extended remaining compliance filings to Nov 16, 2026.
-
-Why It Matters: Defines the ongoing tariff compliance requirements for behind-the-meter co-location in PJM.
-
-Status: Automated summary
-Source (Willkie [Secondary]): https://www.willkie.com/publications/2026/07/ferc-greenlights-pjm-co-located-load-framework-in-part-calls-for-further-tariff-updates
-Also reported by: FERC notice of extension of time (Aug 14, 2026): https://www.pjm.com/-/media/DotCom/documents/ferc/orders/2026/20260814-el25-49-002-et-al.pdf
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

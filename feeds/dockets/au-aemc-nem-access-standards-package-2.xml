@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/au-aemc-nem-access-standards-package-2</link>
     <description>AEMC Improving the NEM Access Standards — Package 2 (&gt;=30 MW Inverter-Based Loads) &amp; OIV Consultation</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 27 Dec 2026 18:22:49 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 22:12:56 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/au-aemc-nem-access-standards-package-2.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[AEMC] AEMC Final Rule Sets 30 MW Threshold &amp; Mandatory Fault Ride-Through Standards for Large Data Centres (Package 2) &amp; Opens OIV Consultation</title>
@@ -25,6 +25,25 @@ Why It Matters: Applies binding grid-code ride-through and cluster-study obligat
 Status: Automated summary
 Source (AEMC Final Rule Media Release): https://www.aemc.gov.au/news-centre/media-releases/aemc-determination-strengthens-framework-address-anticipated-data-centre-impacts-national
 Also reported by: News (secondary): https://news.google.com/rss/articles/CBMiiwFBVV95cUxQbkl6X2lEQnk2NzduN1dMaUFMdlZHVUU1X3pVQkJIZGU2U0lFMWNib01LajI2N2tkdkszT2lra2FuNTlyREZOX29xTkpYbkNkcEVHTm52ZUFLMU8wV21BR0NRc0NUaG5sVDItN2ZIb3Yzbkl4STJob3VNb25NS05xeHR5UGxJNGlWWURV?oc=5; News (secondary): https://news.google.com/rss/articles/CBMiggFBVV95cUxPMU1UY2Y1Y0N4NlBLM1dfcU1qZGRqbDB1X1hzS2o4QjVPZVMyWE04UGxXbmJna3FJOUNBakc0Q3hOU09EaVB4ZEt1ci1xWkQ2VTRXN21ONTQ5UktybmNHNEVLRk5xQkxxdGJOM2ZUUms4Zy1SVjFWVXJXN2ZmZzROVHFB?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Data centres may be allowed to “build first, catch up later” on renewable mandate, AEMC’s... - Renew Economy</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-12-other-data-centres-may-be-allowed-to-build</link>
+      <guid isPermaLink="false">evt-2026-10-12-other-data-centres-may-be-allowed-to-build</guid>
+      <pubDate>Mon, 12 Oct 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Renew Economy reports that data centres in Australia may be permitted to build infrastructure first and meet renewable mandates later under potential AEMC framework changes. The regulatory adjustment addresses grid connection timelines and renewable compliance requirements for large electricity users.
+
+Key Takeaways:
+- AEMC is reviewing potential flexibility for data centres regarding renewable energy mandates.
+- Proposed adjustments could allow facilities to build infrastructure before fully meeting clean energy requirements.
+
+Why It Matters: AEMC considered allowing data centres to build infrastructure first and catch up on renewable mandates later, while the final rule adoption remains pending.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMixAFBVV95cUxPb2toaEZQQ24tSkYwOTBrQnlEQmIyaDlRRTIyWFoyak1KOFBVY2t6d2FEZGY3c3pVNU1HZ1lTR0k5TUhob2hQcEtaVDZxSWFQdTA5dnBVLXFNYU81X0h5V2wxaFhPWDFROGlwMFdFWUxCRkVZUUVNNTBLZlYxOThIN3BwSmh6NVpvWXhxYzBBQmRiZDVBSktkbHltVjJHMDY5XzBVWU91Umk1bmNfdG1Qb1RXU1J5ak9uRUR0MkRxX3J6NDdM0gHKAUFVX3lxTFBBQmlUbGV5MXZQSUtabzA2ZXAtN0dscEJnWlhyNDh4UW55SlVFREZ0V0pTSExOTG84cnZlY0MxSm9yZEk4TEtGRnFLU3huVmsyTVVyUWhXU1NwWmJYQW4wZkRRWEJXTG1fZWZIM3I1NUJhMWRKeDlpYnRhbi1PcnU4aUZ1Vmh2ZEM2U1l5S1lxWloyYnNoVHBaYXduUldMQVp4Ql9VQzZJMW5adWY3WENiUlJIelBaTVE1eU02bVA0NGYybFAwNjc5UWc?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

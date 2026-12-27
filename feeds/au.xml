@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Australian regulatory filings covering AEMC NEM Access Standards Package 2 &amp; ERC0448/ERC0456 network cost recovery, AEMO ESOO/ISP data-centre forecasts, NSW mandatory data-centre energy reforms, and ASIC futures/digital-asset rules.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 27 Dec 2026 18:22:49 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 22:12:56 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/au.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[NSW Energy] NSW Finalises Mandatory Data-Centre Energy Regulations: New Renewables &amp; Storage, Grid-Stress Curtailment &amp; Full Network Costs</title>
@@ -104,6 +104,25 @@ Why It Matters: Sets Australia's 2027–2028 market-integrity baseline for licen
 
 Status: Automated summary
 Source (ASIC Market Integrity Update Issue 179): https://www.asic.gov.au/about-asic/corporate-publications/newsletters/market-integrity-update/miu-issue-179-october-2026
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Data centres may be allowed to “build first, catch up later” on renewable mandate, AEMC’s... - Renew Economy</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-10-12-other-data-centres-may-be-allowed-to-build</link>
+      <guid isPermaLink="false">evt-2026-10-12-other-data-centres-may-be-allowed-to-build</guid>
+      <pubDate>Mon, 12 Oct 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Renew Economy reports that data centres in Australia may be permitted to build infrastructure first and meet renewable mandates later under potential AEMC framework changes. The regulatory adjustment addresses grid connection timelines and renewable compliance requirements for large electricity users.
+
+Key Takeaways:
+- AEMC is reviewing potential flexibility for data centres regarding renewable energy mandates.
+- Proposed adjustments could allow facilities to build infrastructure before fully meeting clean energy requirements.
+
+Why It Matters: AEMC considered allowing data centres to build infrastructure first and catch up on renewable mandates later, while the final rule adoption remains pending.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMixAFBVV95cUxPb2toaEZQQ24tSkYwOTBrQnlEQmIyaDlRRTIyWFoyak1KOFBVY2t6d2FEZGY3c3pVNU1HZ1lTR0k5TUhob2hQcEtaVDZxSWFQdTA5dnBVLXFNYU81X0h5V2wxaFhPWDFROGlwMFdFWUxCRkVZUUVNNTBLZlYxOThIN3BwSmh6NVpvWXhxYzBBQmRiZDVBSktkbHltVjJHMDY5XzBVWU91Umk1bmNfdG1Qb1RXU1J5ak9uRUR0MkRxX3J6NDdM0gHKAUFVX3lxTFBBQmlUbGV5MXZQSUtabzA2ZXAtN0dscEJnWlhyNDh4UW55SlVFREZ0V0pTSExOTG84cnZlY0MxSm9yZEk4TEtGRnFLU3huVmsyTVVyUWhXU1NwWmJYQW4wZkRRWEJXTG1fZWZIM3I1NUJhMWRKeDlpYnRhbi1PcnU4aUZ1Vmh2ZEM2U1l5S1lxWloyYnNoVHBaYXduUldMQVp4Ql9VQzZJMW5adWY3WENiUlJIelBaTVE1eU02bVA0NGYybFAwNjc5UWc?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

@@ -1320,7 +1320,7 @@
       "docketId": "ca-aeso-large-load-byog",
       "title": "AESO Cuts Large Data Center Threshold to 20 MW",
       "publishedDate": "2026-12-15",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-27",
       "firstSeen": "2026-12-15T20:12:58Z",
       "ingestedAt": "2026-12-15T20:12:58Z",
       "status": "active",
@@ -1369,6 +1369,11 @@
         },
         {
           "url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxNc1dUZ2lBVjJMWGU2NGZELTdYRVIzaHR1cU9mZzZSSW8zWkFQeVM2RUNiMm5yTVlBWEVoUXBKVGhSb3Zidm1zVDhTSGxYdnlHOVFMLUFLdnlFT3NfcWJWUUdUZEVhWnd2cjBaTWUzZjJBSlBzNXRldmVOTHh5YkY1YndqdnVJYXlXeDNOYmVQYkdLX1NFRlVuVU5rMFFIT1AxY3UtY3RFcFQtZ25CaVFXVXgxOGpkWXRfTG1SQVJFUFNwQTItTHVYLWRaN1dMQ0RQNmlmbVRsd3ZmVndkSlczb2hPQjFXcE0?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPS3JxWktjT0ZhSWZONUMyOUZaV19PZXBaZWszZ2kza0pkSkh0N3RZdmxFZ0F5SDduYnQ1QldfSkpVWGVWZlV2WEVnbzNUT09wajllTHZjZ3pJeE9qQXFzTHJnNGZjVVVyb2FzWWlmWFpGWHprUExHb0ZYV0FoV2xFVktoRmFmblpGeEh3eERKb1lMS28ycFZhS1MxMi1Dbmk3U1RoZDYwTExMdHc1Y0V1dkVPUG1JXzJtZk9pc3ZtN19PQzVRLVktZWFzWmh4Zw?oc=5",
           "label": "News (secondary)",
           "documentId": ""
         }
@@ -3387,6 +3392,50 @@
       "region": "US"
     },
     {
+      "id": "evt-2026-10-12-other-data-centres-may-be-allowed-to-build",
+      "docketId": "au-aemc-nem-access-standards-package-2",
+      "title": "Data centres may be allowed to \u201cbuild first, catch up later\u201d on renewable mandate, AEMC\u2019s... - Renew Economy",
+      "publishedDate": "2026-10-12",
+      "updatedAt": "2026-12-27",
+      "firstSeen": "2026-12-27T22:09:58Z",
+      "ingestedAt": "2026-12-27T22:09:58Z",
+      "status": "active",
+      "region": "AU",
+      "agency": "Other",
+      "jurisdiction": "Australia",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "medium",
+      "summary": "Renew Economy reports that data centres in Australia may be permitted to build infrastructure first and meet renewable mandates later under potential AEMC framework changes. The regulatory adjustment addresses grid connection timelines and renewable compliance requirements for large electricity users.",
+      "keyTakeaways": [
+        "AEMC is reviewing potential flexibility for data centres regarding renewable energy mandates.",
+        "Proposed adjustments could allow facilities to build infrastructure before fully meeting clean energy requirements."
+      ],
+      "whyItMatters": "AEMC considered allowing data centres to build infrastructure first and catch up on renewable mandates later, while the final rule adoption remains pending.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPb2toaEZQQ24tSkYwOTBrQnlEQmIyaDlRRTIyWFoyak1KOFBVY2t6d2FEZGY3c3pVNU1HZ1lTR0k5TUhob2hQcEtaVDZxSWFQdTA5dnBVLXFNYU81X0h5V2wxaFhPWDFROGlwMFdFWUxCRkVZUUVNNTBLZlYxOThIN3BwSmh6NVpvWXhxYzBBQmRiZDVBSktkbHltVjJHMDY5XzBVWU91Umk1bmNfdG1Qb1RXU1J5ak9uRUR0MkRxX3J6NDdM0gHKAUFVX3lxTFBBQmlUbGV5MXZQSUtabzA2ZXAtN0dscEJnWlhyNDh4UW55SlVFREZ0V0pTSExOTG84cnZlY0MxSm9yZEk4TEtGRnFLU3huVmsyTVVyUWhXU1NwWmJYQW4wZkRRWEJXTG1fZWZIM3I1NUJhMWRKeDlpYnRhbi1PcnU4aUZ1Vmh2ZEM2U1l5S1lxWloyYnNoVHBaYXduUldMQVp4Ql9VQzZJMW5adWY3WENiUlJIelBaTVE1eU02bVA0NGYybFAwNjc5UWc?oc=5",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPb2toaEZQQ24tSkYwOTBrQnlEQmIyaDlRRTIyWFoyak1KOFBVY2t6d2FEZGY3c3pVNU1HZ1lTR0k5TUhob2hQcEtaVDZxSWFQdTA5dnBVLXFNYU81X0h5V2wxaFhPWDFROGlwMFdFWUxCRkVZUUVNNTBLZlYxOThIN3BwSmh6NVpvWXhxYzBBQmRiZDVBSktkbHltVjJHMDY5XzBVWU91Umk1bmNfdG1Qb1RXU1J5ak9uRUR0MkRxX3J6NDdM0gHKAUFVX3lxTFBBQmlUbGV5MXZQSUtabzA2ZXAtN0dscEJnWlhyNDh4UW55SlVFREZ0V0pTSExOTG84cnZlY0MxSm9yZEk4TEtGRnFLU3huVmsyTVVyUWhXU1NwWmJYQW4wZkRRWEJXTG1fZWZIM3I1NUJhMWRKeDlpYnRhbi1PcnU4aUZ1Vmh2ZEM2U1l5S1lxWloyYnNoVHBaYXduUldMQVp4Ql9VQzZJMW5adWY3WENiUlJIelBaTVE1eU02bVA0NGYybFAwNjc5UWc?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "aemc",
+        "australia",
+        "renewable-mandate",
+        "data-centres"
+      ]
+    },
+    {
       "id": "evt-2026-10-09-other-european-commission-advances-data-ce",
       "docketId": "eu-ec-data-centre-rating-mps",
       "title": "European Commission Advances Data Center Sustainability Ratings And Consults On Minimum Performance Standards - Legal 500",
@@ -4325,7 +4374,7 @@
       "docketId": "cftc-nymex-silicon-data-gpu-futures",
       "title": "CME/NYMEX File Silicon Data GPU Rental Futures for Oct 5 Launch",
       "publishedDate": "2026-08-11",
-      "updatedAt": "2026-12-10",
+      "updatedAt": "2026-12-27",
       "firstSeen": "2026-12-10T00:00:00Z",
       "ingestedAt": "2026-12-10T00:00:00Z",
       "status": "active",
@@ -4353,6 +4402,16 @@
         {
           "url": "https://www.cftc.gov/filings/documents/2026/orgdcmnymexcompcontr260921.pdf",
           "label": "CFTC 45-Day Extension Notice (Sep 21, 2026)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOeVdQWDMzbjlSWWtEY2xnUEdyY3pLcUktZFNGMWZkb2J3eGpPempMWDJseHNSc1Z0d3FrNGU0M2hGVElSUEtBRUZ1RmFRZDZwWGYtTU9SUjdkSEJweGhkRTRUU3pxYWhUVG9EUmFMQ1FWZXRGNW5DNE5TMFpQSERjcDFtcFZvcVZ1dEFpZnZPTDZqbW1SbWh3M19vRQ?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxOOU5CSVVHak1hZmxTWnNnWDU4S1hDSGdocUsxcGJJMFRQeDBRVzJzdThiUzZzUHRyZkQ4a3FUR0E1bC04VDRKMlNjNkJldGhWb0NJVXRib3UteGRLMHhqUEkyUTB6aElZbko4UEJxOUJCWlNsRFNZQnF0NjhWWkh4NktkSVlRLW0wcGFSQkZHRmhTd3NJV3V2X3hfNmxvWmpTUGZJMmNJNUdlVjFHV0FMVl81Umw4aDZqNGFHNzZUVXdDZw?oc=5",
+          "label": "News (secondary)",
           "documentId": ""
         }
       ],
