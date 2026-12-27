@@ -962,6 +962,7 @@ async function runDesktopAudit(browser) {
       assert.ok(await page.isVisible("#opendata-csv-tariffs"), "Expected one-click Power Tariffs CSV button in #about-data");
       assert.equal(await page.locator('#about-data a[href="data/research.json"]').count(), 0, "Raw data/research.json should not be linked as public export");
       assert.ok(await page.locator('#about-data a[href="feeds/au.xml"]').isVisible(), "Expected Australia RSS link in #about-data");
+      assert.ok(await page.locator('#about-data a[href="feeds/apac.xml"]').isVisible(), "Expected APAC RSS link in #about-data");
       await assertNoOriginalResearch("Desktop Research Open Data");
       await runAxeCheck(page, "Desktop Research Open Data");
       await page.click("#sub-memos");
@@ -1003,7 +1004,7 @@ async function runDesktopAudit(browser) {
       // Source Health & Coverage Pulse sub-tab (#sub-about-health)
       await page.click("#sub-about-health");
       const aboutPulseCount = await page.locator("#activity-pulse-panel .pulse-card").count();
-      assert.equal(aboutPulseCount, 9, `Expected 9 Activity Pulse cards on #about/health (5 US + UK + CA + EU + AU), found ${aboutPulseCount}`);
+      assert.equal(aboutPulseCount, 10, `Expected 10 Activity Pulse cards on #about/health (5 US + UK + CA + EU + AU + APAC), found ${aboutPulseCount}`);
       await page.click('#activity-pulse-panel .pulse-card[data-pulse-id="au"]');
       assert.equal(await page.evaluate(() => window.location.hash), "#feed?region=au");
       assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "AU");
