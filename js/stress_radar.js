@@ -3,7 +3,7 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { createShareButton } from "./share.js?v=20261227d";
+import { createShareButton } from "./share.js?v=20261227e";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -136,7 +136,7 @@ export function renderStressRadarView(stressData, { onNavigateMode } = {}) {
     createShareButton({
       label: "Share radar",
       className: "btn btn-outline btn-sm share-trigger-btn",
-      ariaLabel: "Share Neocloud Stress Radar",
+      ariaLabel: "Share radar: Neocloud Stress Radar",
       getShareData: () => ({
         url: window.location.href,
         title: "Neocloud & AI-Infrastructure Stress Radar — Compute & Power RegWatch",

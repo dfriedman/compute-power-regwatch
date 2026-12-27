@@ -7,7 +7,7 @@
  * Strictly XSS-safe (createElement / textContent only).
  */
 
-import { isPrimaryDocumentUrl, matchesAgencyOrMarket } from "./filters.js?v=20261227d";
+import { isPrimaryDocumentUrl, matchesAgencyOrMarket } from "./filters.js?v=20261227e";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
