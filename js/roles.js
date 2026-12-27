@@ -18,9 +18,9 @@ export const ROLE_PLAYBOOKS = [
     watching:
       "Which grid-access fees, large-load tariffs, or connection-security rules create fixed, debt-like liabilities, collateral calls, or exit penalties—and what contract terms determine whether the borrower or a rated counterparty actually bears them.",
     workflow: [
+      "Open the Neocloud Stress Radar under Credit to scan HoldCo vs. SPV spreads, BDC mark dispersion, L/C sublimits, 2027 bridge walls, NAIC migrations, and GPU loan contract-tail triggers—then jump straight into the GPU Hedge & DSCR Simulator to stress-test re-rent rates.",
       "Open the Lender lens on Exposure Matrix — or switch to the Collateral Calculator — to quantify MW collateral, IG vs. Non-IG credit gaps, and $/GPU-hr floors.",
-      "Click through to Venues & Tariffs for exact security formulas, minimum-demand floors, and primary regulator PDFs across tracked jurisdictions.",
-      "Track binding effective dates and timed consultation or comment cutoffs (in each regulator's local timezone) on Deadlines.",
+      "Click through to Power Markets & Tariffs for exact security formulas, minimum-demand floors, and primary regulator PDFs across tracked jurisdictions.",
     ],
     example:
       "Comparing grid-security regimes across markets: Great Britain's proposed commitment fee would require £23.8M–£71.3M per 100 MW from connection offer acceptance plus credit-support and compute-offtaker milestones; Virginia's accepted large-load tariff sets $1.5M/MVA collateral ($450k/MVA only if the utility customer qualifies via rating, parent guaranty, or liquidity—not an unaffiliated tenant's rating alone).",
@@ -40,8 +40,8 @@ export const ROLE_PLAYBOOKS = [
     watching:
       "Which grid-connection and planning rules affect time to power, which upfront security deposits, progression milestones, or curtailment rules alter site economics, and which grid-reliability standards apply to large compute campuses.",
     workflow: [
-      "Open the Neocloud lens on Exposure Matrix or run the 6-jurisdiction Collateral Calculator to compare upfront collateral, minimum-billing floors, and utilization squeeze across build markets.",
-      "Filter Regulatory Feed by Region or Affected Market with Primary only enabled to isolate official filings in your target build zones.",
+      "Open the Neocloud lens on Exposure Matrix, run the 6-jurisdiction Collateral Calculator, or test GPU re-contracting and curtailment math in the GPU Hedge & DSCR Simulator.",
+      "Filter The Wire by Region or Affected Market with Primary only enabled to isolate official filings across US, UK, Canada, EU/Nordics, Australia, and APAC build zones.",
       "Subscribe to per-proceeding RSS or .ics feeds on Proceedings for the jurisdictions where you are developing or operating capacity.",
     ],
     example:
@@ -106,7 +106,7 @@ export const ROLE_PLAYBOOKS = [
     watching:
       "What actually changed in primary regulator filings this week across covered jurisdictions—separated cleanly from secondary press coverage and conditional economic framing—and where second-order market stories live.",
     workflow: [
-      "Scan Top Signals This Week and Next Catalysts at the top of The Wire in 60 seconds, or filter by Region and subscribe to regional RSS feeds.",
+      "Scan Next Catalysts at the top of The Wire in 60 seconds, check the Neocloud Stress Radar for live credit signals, or filter by Region and subscribe to regional RSS feeds.",
       "Filter to Cross-Market Bridge and expand cards to read primary facts alongside separated Analytical Framing (Mechanism + Counterargument).",
       "Check Evidence Depth pills (Full document vs. Extracted passage vs. Headline only) and click through to primary PDFs before citing.",
     ],
@@ -129,8 +129,8 @@ export const ROLE_PLAYBOOKS = [
       "Deep-dive empirical studies audited against primary SEC EDGAR filings, BDC Schedules of Investments, and binding utility tariffs—available in both Executive Brief and Full Institutional Dossier reading modes.",
     workflow: [
       "Open Research to read Reports 01–07 (Executive Brief + Full Institutional Dossier toggle) and focused single-edition Research Note 01 with primary filing links and exact tables.",
-      "Cross-check report figures interactively on Credit Tape, Private-Credit BDC Tape, Issuer Comps, and the Collateral Calculator.",
-      "Use Open Data to download unauthenticated static JSON endpoints, Excel-ready CSVs, and Python/Jupyter notebook templates.",
+      "Cross-check report figures interactively on Credit Tape, Stress Radar, Private-Credit BDC Tape, Insurer Schedule D Tape, Issuer Comps, and the Collateral Calculator.",
+      "Use Open Data to download unauthenticated static JSON endpoints (including stress_radar.json & source_catalog.json), Excel-ready CSVs, and Python/Jupyter notebook templates.",
     ],
     example:
       "Report 06 audits 49 USD private-credit debt slices across 24 Q3 2026 BDC Form 10-Qs, showing how raw Fair-Value-to-Par screens misread par loans due to total-commitment reporting and fee capitalization.",

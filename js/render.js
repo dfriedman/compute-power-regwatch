@@ -12,22 +12,22 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261227g";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261227g";
-import { triggerCsvDownload } from "./csv.js?v=20261227g";
-import { downloadDeadlineIcs } from "./ics.js?v=20261227g";
-import { appendWithGlossary } from "./glossary.js?v=20261227g";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261227g";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261227g";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261227g";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261227g";
-import { renderStressRadarView } from "./stress_radar.js?v=20261227g";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261227g";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261227g";
-import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261227g";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261227g";
-import { createShareButton } from "./share.js?v=20261227g";
-import { createWatchButton } from "./watchlist.js?v=20261227g";
+} from "./filters.js?v=20261227h";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261227h";
+import { triggerCsvDownload } from "./csv.js?v=20261227h";
+import { downloadDeadlineIcs } from "./ics.js?v=20261227h";
+import { appendWithGlossary } from "./glossary.js?v=20261227h";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261227h";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261227h";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261227h";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261227h";
+import { renderStressRadarView } from "./stress_radar.js?v=20261227h";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261227h";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261227h";
+import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261227h";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261227h";
+import { createShareButton } from "./share.js?v=20261227h";
+import { createWatchButton } from "./watchlist.js?v=20261227h";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -2766,7 +2766,9 @@ export function renderOpenDataView(data = {}) {
     ["data/bdc_private_credit.json", "Quarterly Private-Credit BDC AI Infrastructure Tape: 49 USD positions across 8 borrowers & 24 BDC/credit fund 10-Qs with ASC 820 dispersion & footnote audits."],
     ["data/insurer_schedule_d.json", "Life-Insurer NAIC Schedule D AI & Data-Center Tape: 127 primary YE 2025 CUSIPs ($4.24B BACV) across Corebridge (AGL), MetLife (MLIC) & Prudential (PICA) plus Q3 2026 NAIC migration watch."],
     ["data/dc_loans_comps.json", compsDesc],
-    ["data/weekly_digest.json", "Automated weekly Filing-to-Credit cross-reference radar, candidate research leads & comp-table refresh triggers."],
+    ["data/stress_radar.json", "Deterministic Neocloud Stress Radar signals across 7 categories (HoldCo vs. SPV, BDC dispersion, 144A OID, L/C squeeze, 2027 refi wall, NAIC downgrades, and GPU loan contract-tail terms)."],
+    ["data/source_catalog.json", "Auto-generated directory of all tracked agencies, official API/RSS collectors, SEC EDGAR issuers, datasets, and provenance guardrails."],
+    ["data/weekly_digest.json", "Automated weekly Filing-to-Credit cross-reference radar, Neocloud Stress Watch, candidate research leads & comp-table refresh triggers."],
     ["data/market_signals.json", signalsDesc],
     ["feeds/scenarios.json", "Public scenario analysis entries paired with reproducible Python notebooks in notebooks/."],
   ]) {
@@ -2830,7 +2832,7 @@ export function renderOpenDataView(data = {}) {
   return frag;
 }
 
-function renderHowItsBuiltSection({ meta = {}, sources = {}, rawEvents = [], rawDeadlines = [], schema = null }) {
+function renderHowItsBuiltSection({ meta = {}, sources = {}, rawEvents = [], rawDeadlines = [], schema = null, onOpenDirectory = null }) {
   const sec = el("section", "matrix-section how-built-section");
   sec.id = "about-how-its-built";
   sec.setAttribute("tabindex", "-1");
@@ -2903,12 +2905,29 @@ function renderHowItsBuiltSection({ meta = {}, sources = {}, rawEvents = [], raw
 
   const primaryCollectors = enabledCollectors.filter((c) => !isSecondaryCollector(c));
   const secondaryCollectors = enabledCollectors.filter((c) => isSecondaryCollector(c));
-  const collectorPreview = primaryCollectors
-    .slice(0, 10)
+  // Highlight a representative cross-section across federal/energy/credit/grid/international APIs
+  const HIGHLIGHT_IDS = [
+    "federal-register-ferc",
+    "federal-register-nrc",
+    "federal-register-epa",
+    "sec-edgar-ai-credit",
+    "sec-edgar-hyperscalers-oems",
+    "sec-edgar-dc-abs15g",
+    "eia-open-data",
+    "miso-gi-queue-api",
+    "usdm-drought-api",
+    "neso-connections-api",
+    "entsoe-news-rss",
+    "cftc-dcm-product-filings",
+  ];
+  const byId = new Map(primaryCollectors.map((c) => [c.id, c]));
+  const highlighted = HIGHLIGHT_IDS.map((id) => byId.get(id)).filter(Boolean);
+  const previewList = highlighted.length >= 8 ? highlighted : primaryCollectors.slice(0, 12);
+  const collectorPreview = previewList
     .map(labelCollector)
     .filter(Boolean)
     .join(", ");
-  const extraCount = Math.max(0, primaryCollectors.length - 10);
+  const extraCount = Math.max(0, primaryCollectors.length - previewList.length);
   const modelName = (meta && meta.pipelineModel) || "gemini-3.5-flash-lite";
   const publishBranch = (meta && meta.publishBranch) || "auto/regwatch-pending";
 
@@ -2917,17 +2936,25 @@ function renderHowItsBuiltSection({ meta = {}, sources = {}, rawEvents = [], raw
   const li1 = el("li");
   li1.appendChild(
     document.createTextNode(
-      `Collectors poll ${primaryCollectors.length || "official"} official APIs and agency feeds twice daily at 12:00 & 22:00 UTC, plus ${secondaryCollectors.length || "labeled"} secondary news monitor${secondaryCollectors.length === 1 ? "" : "s"}.`
+      `Collectors poll ${primaryCollectors.length || "official"} official APIs and agency feeds twice daily at 12:00 & 22:00 UTC across 6 regions (US, UK, CA, EU/Nordics, AU, APAC), plus ${secondaryCollectors.length || "labeled"} secondary news monitor${secondaryCollectors.length === 1 ? "" : "s"}.`
     )
   );
   if (collectorPreview) {
-    li1.appendChild(
-      el(
-        "div",
-        "how-built-collectors",
-        `Enabled official collectors (${primaryCollectors.length}): ${collectorPreview}${extraCount > 0 ? `, plus ${extraCount} more in data/sources.json` : ""}.`
-      )
+    const prevDiv = el(
+      "div",
+      "how-built-collectors",
+      `Enabled official collectors (${primaryCollectors.length}): ${collectorPreview}${extraCount > 0 ? `, plus ${extraCount} more` : ""}. `
     );
+    if (typeof onOpenDirectory === "function") {
+      const dirLink = el("button", "btn btn-outline btn-sm", "Browse full Source Directory →");
+      dirLink.type = "button";
+      dirLink.style.marginTop = "0.45rem";
+      dirLink.addEventListener("click", () => onOpenDirectory());
+      const btnWrap = el("div");
+      btnWrap.appendChild(dirLink);
+      prevDiv.appendChild(btnWrap);
+    }
+    li1.appendChild(prevDiv);
   }
   ol.appendChild(li1);
 
@@ -2990,8 +3017,9 @@ function renderHowItsBuiltSection({ meta = {}, sources = {}, rawEvents = [], raw
   for (const [comp, owner] of [
     ["Site code & collectors", "Built with Gemini Neon in Antigravity"],
     ["Automated feed summaries", `Model (${modelName})`],
+    ["Neocloud Stress Radar & Source Directory", "Deterministic Python engines over audited tapes & sources.json (zero LLM generation)"],
     ["Source selection, tariffs & editorial moderation", "Dave Friedman"],
-    ["Research Reports (01–07)", "AI-drafted (Gemini) under 4-stage verification harness + cross-model audit; framing, edits & sign-off by Dave Friedman"],
+    ["Research Reports (01–07) & Research Note 01", "AI-drafted (Gemini) under 4-stage verification harness + cross-model audit; framing, edits & sign-off by Dave Friedman"],
     ["Scenario Analysis", "Per-memo authorship badge (model-generated drafts until reviewed)"],
     ["Framing & product direction", "Dave Friedman"],
   ]) {
@@ -3403,7 +3431,7 @@ export function renderAboutView(
   frag.appendChild(el("h2", "sr-only", "About Compute & Power RegWatch"));
 
   if (tab === "how-its-built") {
-    frag.appendChild(renderHowItsBuiltSection({ meta, sources, rawEvents, rawDeadlines, schema }));
+    frag.appendChild(renderHowItsBuiltSection({ meta, sources, rawEvents, rawDeadlines, schema, onOpenDirectory }));
     return frag;
   }
 

@@ -80,11 +80,11 @@ jobs:
             python scripts/run_pipeline.py --since-days "$INPUT_SINCE_DAYS" --summary-file /tmp/regwatch-summary.md --alert-file /tmp/regwatch-alert.json
           fi
 
-      - name: Rebuild derived Source Catalog and Stress Radar artifacts
+      - name: Rebuild derived Stress Radar and Source Catalog artifacts
         if: ${{ inputs.dry_run != true }}
         run: |
-          python scripts/build_source_catalog.py
           python scripts/build_stress_radar.py
+          python scripts/build_source_catalog.py
 
       - name: Build weekly Filing-to-Credit Cross-Reference Digest (Mondays or on-demand)
         if: ${{ inputs.dry_run != true }}
@@ -126,8 +126,8 @@ jobs:
             git add -A -- data docs/DATA_SOURCES_GUIDE.md feeds digests index.html sitemap.xml
             if ! git diff --cached --quiet -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/weekly_digest.json data/stress_radar.json data/source_catalog.json docs/DATA_SOURCES_GUIDE.md digests/; then
               python scripts/build_feeds.py
-              python scripts/build_source_catalog.py
               python scripts/build_stress_radar.py
+              python scripts/build_source_catalog.py
               python scripts/validate.py --strict
               git add -A -- data docs/DATA_SOURCES_GUIDE.md feeds digests index.html sitemap.xml
               git commit -m "chore(data): daily regulatory update ($(date -u +%Y-%m-%d))"
@@ -145,8 +145,8 @@ jobs:
             git add -A -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/weekly_digest.json data/stress_radar.json data/source_catalog.json docs/DATA_SOURCES_GUIDE.md data/meta.json data/changelog.json data/rejected.json feeds digests index.html sitemap.xml
             if ! git diff --cached --quiet -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/weekly_digest.json data/stress_radar.json data/source_catalog.json docs/DATA_SOURCES_GUIDE.md digests/; then
               python scripts/build_feeds.py
-              python scripts/build_source_catalog.py
               python scripts/build_stress_radar.py
+              python scripts/build_source_catalog.py
               python scripts/validate.py --strict
               git add -A -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/weekly_digest.json data/stress_radar.json data/source_catalog.json docs/DATA_SOURCES_GUIDE.md data/meta.json data/changelog.json data/rejected.json feeds digests index.html sitemap.xml
               git commit -m "chore(data): pending regulatory update ($(date -u +%Y-%m-%d))"

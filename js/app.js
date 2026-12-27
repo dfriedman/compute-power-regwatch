@@ -5,9 +5,9 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261227g";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261227g";
-import { downloadMultiDeadlineIcs } from "./ics.js?v=20261227g";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261227h";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261227h";
+import { downloadMultiDeadlineIcs } from "./ics.js?v=20261227h";
 import {
   clearWatchlist,
   countWatchlist,
@@ -20,7 +20,7 @@ import {
   mergeWatchlists,
   saveWatchlist,
   toggleWatchItem,
-} from "./watchlist.js?v=20261227g";
+} from "./watchlist.js?v=20261227h";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -31,11 +31,11 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261227g";
-import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261227g";
-import { renderBriefingBand } from "./briefing.js?v=20261227g";
-import { initOnboarding } from "./tour.js?v=20261227g";
-import { initGlossary } from "./glossary.js?v=20261227g";
+} from "./render.js?v=20261227h";
+import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261227h";
+import { renderBriefingBand } from "./briefing.js?v=20261227h";
+import { initOnboarding } from "./tour.js?v=20261227h";
+import { initGlossary } from "./glossary.js?v=20261227h";
 
 const REGION_NAMES = {
   US: "United States",

@@ -136,6 +136,7 @@ def build_catalog_payload(data_dir: Path = DATA_DIR) -> dict[str, Any]:
     credit_doc = _load_json(data_dir / "credit_deals.json") if (data_dir / "credit_deals.json").exists() else {"deals": []}
     bdc_doc = _load_json(data_dir / "bdc_private_credit.json") if (data_dir / "bdc_private_credit.json").exists() else {"positions": []}
     ins_doc = _load_json(data_dir / "insurer_schedule_d.json") if (data_dir / "insurer_schedule_d.json").exists() else {"insurers": []}
+    stress_doc = _load_json(data_dir / "stress_radar.json") if (data_dir / "stress_radar.json").exists() else {}
     research_doc = _load_json(data_dir / "research.json") if (data_dir / "research.json").exists() else {"reports": [], "memos": []}
     status_doc = _load_json(data_dir / "status.json") if (data_dir / "status.json").exists() else {}
 
@@ -319,6 +320,19 @@ def build_catalog_payload(data_dir: Path = DATA_DIR) -> dict[str, Any]:
             ),
         },
         {
+            "id": "stress-radar",
+            "name": "Neocloud Stress Radar & GPU Loan Contract-Tail Terms",
+            "files": ["data/stress_radar.json"],
+            "cadence": "Rebuilt automatically on every daily run & credit-tape update",
+            "provenance": "Deterministic Python rules across audited SEC, BDC, NAIC & catalyst datasets (no LLM)",
+            "recordSummary": (
+                f"{(stress_doc.get('summary') or {}).get('totalSignals', len(stress_doc.get('signals') or []))} signals "
+                f"({(stress_doc.get('summary') or {}).get('elevatedSignals', 0)} elevated) · "
+                f"{len(stress_doc.get('buckets') or [])} buckets · "
+                f"{len(stress_doc.get('contractTailDeals') or [])} GPU contract-tail deals"
+            ),
+        },
+        {
             "id": "weekly-digest",
             "name": "Monday Filing-to-Credit Cross-Reference Brief",
             "files": ["data/weekly_digest.json", "digests/"],
@@ -332,7 +346,7 @@ def build_catalog_payload(data_dir: Path = DATA_DIR) -> dict[str, Any]:
             "files": ["data/research.json", "reports/"],
             "cadence": "Published on completion of 4-stage verification harness",
             "provenance": "Primary SEC/regulatory filings audited with Python math & cross-model red-teaming",
-            "recordSummary": f"{len(pub_reports)} published reports · {len(pub_memos)} scenario memos",
+            "recordSummary": f"{len(pub_reports)} published reports · {len(pub_memos)} scenario {'memo' if len(pub_memos) == 1 else 'memos'}",
         },
         {
             "id": "open-feeds",
@@ -340,7 +354,7 @@ def build_catalog_payload(data_dir: Path = DATA_DIR) -> dict[str, Any]:
             "files": ["feeds/*.xml", "feeds/deadlines.ics", "data/*.json"],
             "cadence": "Rebuilt on every content publish",
             "provenance": "Zero-auth RSS 2.0 (by market, region & docket) and RFC 5545 .ics calendars",
-            "recordSummary": "All/Compute/Power/Bridge + 5 regional + per-docket RSS & ICS",
+            "recordSummary": "All/Compute/Power/Bridge + 6 regional + per-docket RSS & ICS",
         },
     ]
 

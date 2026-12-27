@@ -14,7 +14,7 @@
     "enabledSecondaryRss": 4,
     "newsMonitorQueries": 24,
     "secIssuersTracked": 36,
-    "datasetsCount": 6
+    "datasetsCount": 7
   },
   "regions": [
     {
@@ -91,6 +91,16 @@
       "recordSummary": "30 credit deals · 49 BDC positions · 3 life insurers"
     },
     {
+      "id": "stress-radar",
+      "name": "Neocloud Stress Radar & GPU Loan Contract-Tail Terms",
+      "files": [
+        "data/stress_radar.json"
+      ],
+      "cadence": "Rebuilt automatically on every daily run & credit-tape update",
+      "provenance": "Deterministic Python rules across audited SEC, BDC, NAIC & catalyst datasets (no LLM)",
+      "recordSummary": "27 signals (12 elevated) · 7 buckets · 3 GPU contract-tail deals"
+    },
+    {
       "id": "weekly-digest",
       "name": "Monday Filing-to-Credit Cross-Reference Brief",
       "files": [
@@ -110,7 +120,7 @@
       ],
       "cadence": "Published on completion of 4-stage verification harness",
       "provenance": "Primary SEC/regulatory filings audited with Python math & cross-model red-teaming",
-      "recordSummary": "8 published reports · 1 scenario memos"
+      "recordSummary": "8 published reports · 1 scenario memo"
     },
     {
       "id": "open-feeds",
@@ -122,7 +132,7 @@
       ],
       "cadence": "Rebuilt on every content publish",
       "provenance": "Zero-auth RSS 2.0 (by market, region & docket) and RFC 5545 .ics calendars",
-      "recordSummary": "All/Compute/Power/Bridge + 5 regional + per-docket RSS & ICS"
+      "recordSummary": "All/Compute/Power/Bridge + 6 regional + per-docket RSS & ICS"
     }
   ],
   "agencies": [
