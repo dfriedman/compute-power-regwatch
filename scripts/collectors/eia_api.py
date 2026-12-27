@@ -8,6 +8,7 @@ so large-load demand forecasts can be cross-checked against scheduled capacity b
 from __future__ import annotations
 
 import os
+import re
 import urllib.parse
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -17,6 +18,7 @@ from .regulations_gov import CollectorSkipped
 
 BASE_URL = "https://api.eia.gov/v2/electricity/operating-generator-capacity/data/"
 EIA_860M_URL = "https://www.eia.gov/electricity/data/eia860m/"
+_API_KEY_RE = re.compile(r"(api_key=)[^&\s]+", re.IGNORECASE)
 
 
 def parse_eia_860m_payload(
@@ -47,6 +49,9 @@ def parse_eia_860m_payload(
             continue
         if mw < min_capacity_mw:
             continue
+        op_ym = str(row.get("operating-year-month") or "").strip()
+        if op_ym and len(op_ym) >= 7 and op_ym[:7] < period[:7]:
+            continue
         state_id = str(row.get("stateid") or row.get("stateName") or "US").strip().upper()
         by_period_state.setdefault((pub_date, state_id), []).append(row)
 
@@ -60,13 +65,14 @@ def parse_eia_860m_payload(
             pmw = float(r.get("nameplate-capacity-mw") or 0)
             sample_plants.append(f"{pname} ({pmw:.0f} MW {tech})".strip())
         period_ym = pub_date[:7]
+        unit_lbl = "unit" if len(group) == 1 else "units"
         title = (
-            f"EIA Form 860M ({period_ym}): {state_id} tracks {len(group)} large-scale "
-            f"planned generation/storage units totaling {total_mw:,.0f} MW"
+            f"EIA Form 860M ({period_ym}): {state_id} added {len(group)} large-scale "
+            f"newly commissioned generation/storage {unit_lbl} totaling {total_mw:,.0f} MW"
         )
         raw_text = (
-            f"EIA Form 860M planned utility-scale capacity additions in {state_id} for period {period_ym}: "
-            f"{len(group)} units >= {min_capacity_mw:.0f} MW totaling {total_mw:,.1f} MW nameplate capacity "
+            f"EIA Form 860M newly commissioned utility-scale capacity additions in {state_id} for period {period_ym}: "
+            f"{len(group)} {unit_lbl} >= {min_capacity_mw:.0f} MW totaling {total_mw:,.1f} MW nameplate capacity "
             f"supporting regional resource adequacy and large-load power supply. "
             f"Top units: {'; '.join(sample_plants)}."
         )
@@ -97,28 +103,37 @@ def collect(source_cfg: dict[str, Any], since_days: int = 35) -> list[RawCandida
     if not api_key:
         raise CollectorSkipped("skipped (no API key)")
 
-    lookback = max(since_days, int(source_cfg.get("minLookbackDays", 35)))
+    lookback = max(since_days, int(source_cfg.get("minLookbackDays", 75)))
     since_dt = datetime.now(timezone.utc) - timedelta(days=lookback)
     since_date = since_dt.strftime("%Y-%m-%d")
     start_period = since_dt.strftime("%Y-%m")
-    states = source_cfg.get("states") or ["TX", "VA", "OH", "GA", "PA", "IN", "LA", "CA", "AZ", "OR", "WI", "NV", "MS", "WA", "NC"]
+    states = source_cfg.get("states") or [
+        "TX", "VA", "OH", "GA", "PA", "IN", "LA", "CA", "AZ", "OR", "WI",
+        "NV", "MS", "WA", "NC", "ND", "IL", "IA", "NY", "UT", "SC",
+    ]
 
     params: list[tuple[str, str]] = [
         ("api_key", api_key),
         ("frequency", "monthly"),
         ("data[0]", "nameplate-capacity-mw"),
-        ("facets[status][]", "V"),  # Under construction, >50% complete
-        ("facets[status][]", "U"),  # Under construction, <=50% complete
+        ("data[1]", "operating-year-month"),
+        ("facets[status][]", "OP"),
         ("start", start_period),
         ("sort[0][column]", "period"),
         ("sort[0][direction]", "desc"),
-        ("length", str(int(source_cfg.get("maxRows", 250)))),
+        ("sort[1][column]", "operating-year-month"),
+        ("sort[1][direction]", "desc"),
+        ("length", str(int(source_cfg.get("maxRows", 500)))),
     ]
     for st in states:
         params.append(("facets[stateid][]", str(st).upper()))
 
     url = f"{BASE_URL}?{urllib.parse.urlencode(params)}"
-    payload = http_get_json(url, timeout=25)
+    try:
+        payload = http_get_json(url, timeout=25)
+    except Exception as exc:
+        redacted = _API_KEY_RE.sub(r"\1REDACTED", str(exc))
+        raise RuntimeError(redacted) from None
     return parse_eia_860m_payload(
         payload=payload,
         since_date=since_date,

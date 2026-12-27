@@ -597,7 +597,7 @@
       "jurisdiction": "Federal (US)",
       "hintSector": "power",
       "minCapacityMw": 100,
-      "minLookbackDays": 35,
+      "minLookbackDays": 75,
       "sourceName": "EIA Form 860M (API v2)",
       "description": "Official EIA Open Data API v2 Form 860M planned generation and storage capacity tracker across major US data-center states (activates when EIA_API_KEY is set)."
     },
