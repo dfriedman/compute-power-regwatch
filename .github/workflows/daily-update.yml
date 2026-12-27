@@ -80,6 +80,12 @@ jobs:
             python scripts/run_pipeline.py --since-days "$INPUT_SINCE_DAYS" --summary-file /tmp/regwatch-summary.md --alert-file /tmp/regwatch-alert.json
           fi
 
+      - name: Rebuild derived Source Catalog and Stress Radar artifacts
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          python scripts/build_source_catalog.py
+          python scripts/build_stress_radar.py
+
       - name: Build weekly Filing-to-Credit Cross-Reference Digest (Mondays or on-demand)
         if: ${{ inputs.dry_run != true }}
         env:
@@ -89,6 +95,7 @@ jobs:
             python scripts/roll_forward_quarterly.py --allow-offline-fallback
             python scripts/build_stress_radar.py
             python scripts/build_digest.py
+            python scripts/build_source_catalog.py
           fi
 
       - name: Run strict validation, consistency checks, and unit tests before publishing
@@ -116,11 +123,13 @@ jobs:
           cp data/status.json /tmp/regwatch-status.json
 
           if [ "$PUBLISH_MODE" = "auto_commit" ]; then
-            git add -A -- data feeds digests index.html sitemap.xml
-            if ! git diff --cached --quiet -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/weekly_digest.json digests/; then
+            git add -A -- data docs/DATA_SOURCES_GUIDE.md feeds digests index.html sitemap.xml
+            if ! git diff --cached --quiet -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/weekly_digest.json data/stress_radar.json data/source_catalog.json docs/DATA_SOURCES_GUIDE.md digests/; then
               python scripts/build_feeds.py
+              python scripts/build_source_catalog.py
+              python scripts/build_stress_radar.py
               python scripts/validate.py --strict
-              git add -A -- data feeds digests index.html sitemap.xml
+              git add -A -- data docs/DATA_SOURCES_GUIDE.md feeds digests index.html sitemap.xml
               git commit -m "chore(data): daily regulatory update ($(date -u +%Y-%m-%d))"
             else
               git reset
@@ -133,11 +142,13 @@ jobs:
             git push origin HEAD:main
           else
             # 1. Stage ONLY content files on auto/regwatch-pending (state.json + status.json live exclusively on main -> zero merge conflicts)
-            git add -A -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/weekly_digest.json data/stress_radar.json data/meta.json data/changelog.json data/rejected.json feeds digests index.html sitemap.xml
-            if ! git diff --cached --quiet -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/weekly_digest.json data/stress_radar.json digests/; then
+            git add -A -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/weekly_digest.json data/stress_radar.json data/source_catalog.json docs/DATA_SOURCES_GUIDE.md data/meta.json data/changelog.json data/rejected.json feeds digests index.html sitemap.xml
+            if ! git diff --cached --quiet -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/weekly_digest.json data/stress_radar.json data/source_catalog.json docs/DATA_SOURCES_GUIDE.md digests/; then
               python scripts/build_feeds.py
+              python scripts/build_source_catalog.py
+              python scripts/build_stress_radar.py
               python scripts/validate.py --strict
-              git add -A -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/weekly_digest.json data/stress_radar.json data/meta.json data/changelog.json data/rejected.json feeds digests index.html sitemap.xml
+              git add -A -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/weekly_digest.json data/stress_radar.json data/source_catalog.json docs/DATA_SOURCES_GUIDE.md data/meta.json data/changelog.json data/rejected.json feeds digests index.html sitemap.xml
               git commit -m "chore(data): pending regulatory update ($(date -u +%Y-%m-%d))"
               git push origin auto/regwatch-pending
 
