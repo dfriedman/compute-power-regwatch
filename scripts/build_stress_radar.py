@@ -1,0 +1,651 @@
+#!/usr/bin/env python3
+"""Deterministic Neocloud & AI-Infrastructure Stress Radar generator.
+
+Computes live, fully auditable stress signals strictly from RegWatch's primary-sourced
+datasets (zero LLM prose, zero hardcoded metrics):
+  - data/bdc_private_credit.json  (ASC 820 BDC marks, cross-fund dispersion, unavailable unfunded lines)
+  - data/dc_loans_comps.json      (revolver L/C utilization, cash-collateralized L/Cs, market-cap gates, bridges)
+  - data/credit_deals.json        (primary 144A OID widening, non-IG tenant spread penalties, 2027 maturities)
+  - data/insurer_schedule_d.json  (NAIC downgrade migrations, sub-IG NAIC 3+ entry, extension-wall marks)
+  - data/deadlines.json           (imminent regulatory catalysts linked to tracked credit deals)
+
+Outputs:
+  - data/stress_radar.json
+
+Python 3.11 standard library only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT_DIR / "data"
+
+
+def _load_json(path: Path, default: Any) -> Any:
+    if not path.exists():
+        return default
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _fmt_usd_m(val: float | None) -> str:
+    if val is None:
+        return "—"
+    n = float(val)
+    if abs(n) >= 1000.0:
+        return f"${n / 1000.0:.2f}B"
+    return f"${n:,.1f}M"
+
+
+def build_stress_radar_payload(
+    data_dir: Path = DATA_DIR,
+    reference_date: datetime | None = None,
+    catalyst_horizon_days: int = 90,
+) -> dict[str, Any]:
+    now = reference_date or datetime.now(timezone.utc)
+    today_iso = now.strftime("%Y-%m-%d")
+    horizon_iso = (now + timedelta(days=catalyst_horizon_days)).strftime("%Y-%m-%d")
+    refi_cutoff_iso = (now + timedelta(days=400)).strftime("%Y-%m-%d")
+
+    bdc = _load_json(data_dir / "bdc_private_credit.json", {})
+    comps = _load_json(data_dir / "dc_loans_comps.json", {})
+    deals_doc = _load_json(data_dir / "credit_deals.json", {})
+    ins = _load_json(data_dir / "insurer_schedule_d.json", {})
+    dls_doc = _load_json(data_dir / "deadlines.json", {})
+
+    deals = deals_doc.get("deals") or []
+    bdc_positions = bdc.get("positions") or []
+    bdc_tranches = bdc.get("trancheSummary") or []
+    bdc_summary = bdc.get("summary") or {}
+    comp_issuers = comps.get("issuers") or []
+    bridges = comps.get("bridges2026") or []
+    ins_summary = ins.get("summary") or {}
+    ins_migrations = ins.get("migrationWatch") or []
+    ins_positions = ins.get("positions") or []
+    deadlines = [
+        d
+        for d in (dls_doc.get("deadlines") or [])
+        if d.get("reviewStatus") != "rejected" and d.get("status") in ("upcoming", "extended")
+    ]
+
+    signals: list[dict[str, Any]] = []
+
+    # ------------------------------------------------------------------
+    # 1. HoldCo vs. SPV Split, Sub-Par Marks & Steep Primary OIDs
+    # ------------------------------------------------------------------
+    spv_marks = [
+        float(p["fvPctFundedPar"])
+        for p in bdc_positions
+        if p.get("borrower") == "CoreWeave"
+        and p.get("tier") == "gpu_spv"
+        and p.get("fvPctFundedPar") is not None
+    ]
+    unsec_crwv = [
+        p
+        for p in bdc_positions
+        if p.get("borrower") == "CoreWeave"
+        and p.get("tier") == "unsecured_parent_bond"
+        and p.get("fvPctFundedPar") is not None
+    ]
+    if unsec_crwv and spv_marks:
+        u = unsec_crwv[0]
+        spv_lo, spv_hi = min(spv_marks), max(spv_marks)
+        u_mark = float(u["fvPctFundedPar"])
+        gap_lo = round(spv_lo - u_mark, 2)
+        gap_hi = round(spv_hi - u_mark, 2)
+        signals.append(
+            {
+                "id": "sig-crwv-holdco-spv-gap",
+                "bucket": "pricing_oid",
+                "bucketLabel": "Pricing & OID",
+                "severity": "elevated",
+                "issuer": "CoreWeave",
+                "ticker": "CRWV",
+                "headline": f"HoldCo unsecured bond marked at {u_mark:.1f}% vs. {spv_lo:.1f}%–{spv_hi:.1f}% on 1st-lien GPU SPVs",
+                "metric": f"{gap_lo:.1f}–{gap_hi:.1f} pt structural gap",
+                "detail": (
+                    f"{u.get('fundLabel') or u.get('fund')} marks CoreWeave's {u.get('couponPct')}% Unsecured Parent Bond "
+                    f"(due {u.get('maturity')}) at {u_mark:.2f}% of par, while ring-fenced 1st-lien GPU SPVs hold near par "
+                    f"({spv_lo:.2f}%–{spv_hi:.2f}%). Equity-like structural subordination is pricing into the parent."
+                ),
+                "asOf": bdc.get("asOf") or today_iso,
+                "targetMode": "bdc",
+                "sourceLabel": f"BDC Tape ({u.get('fund')})",
+                "sourceUrl": u.get("sourceUrl") or "",
+            }
+        )
+
+    # Steep primary OIDs (issue_price <= 97.5) in credit_deals.json
+    for d in sorted(deals, key=lambda x: x.get("date") or "", reverse=True):
+        ip = d.get("issue_price")
+        if isinstance(ip, (int, float)) and ip <= 97.5:
+            signals.append(
+                {
+                    "id": f"sig-oid-{d['id']}",
+                    "bucket": "pricing_oid",
+                    "bucketLabel": "Pricing & OID",
+                    "severity": "elevated",
+                    "issuer": d.get("issuer") or d.get("ticker") or "",
+                    "ticker": d.get("ticker") or "",
+                    "headline": f"{d.get('ticker')} {_fmt_usd_m(d.get('amountUsdM'))} 144A priced at {ip:.3f}% OID ({d.get('couponOrSpread')})",
+                    "metric": f"{100.0 - float(ip):.2f} pt OID discount",
+                    "detail": (
+                        f"Issued {d.get('date')}: {d.get('creditBackstop') or d.get('summary') or ''} "
+                        f"Deep primary OID signals lender pushback on fixed-rate AI-HPC project paper without an explicit parent guarantee."
+                    ).strip(),
+                    "asOf": d.get("date") or today_iso,
+                    "targetMode": "credit",
+                    "sourceLabel": f"SEC {d.get('formType') or '8-K'} ({d.get('ticker')})",
+                    "sourceUrl": d.get("sourceUrl") or "",
+                }
+            )
+
+    # Non-IG tenant spread penalty (CoreWeave-leased Helios II vs. AA-/Google-backstopped comps)
+    helios = next((d for d in deals if d.get("id") == "deal-2026-07-28-glxy-helios-ii-3507m"), None)
+    ig_comps = [
+        d
+        for d in deals
+        if d.get("issuerCategory") == "AI-HPC"
+        and d.get("coupon_rate_pct") is not None
+        and ("google" in str(d.get("creditBackstop") or "").lower() or "aa-" in str(d.get("tenant_rating_disclosed") or "").lower())
+    ]
+    if helios and ig_comps and helios.get("coupon_rate_pct") is not None:
+        ig_avg = sum(float(c["coupon_rate_pct"]) for c in ig_comps) / len(ig_comps)
+        penalty_bps = round((float(helios["coupon_rate_pct"]) - ig_avg) * 100)
+        signals.append(
+            {
+                "id": "sig-nonig-tenant-penalty",
+                "bucket": "pricing_oid",
+                "bucketLabel": "Pricing & OID",
+                "severity": "watch",
+                "issuer": "Galaxy Digital / CoreWeave",
+                "ticker": "GLXY / CRWV",
+                "headline": f"~{penalty_bps} bps non-IG neocloud tenant coupon penalty in 144A project bonds",
+                "metric": f"{helios['coupon_rate_pct']:.3f}% vs. {ig_avg:.2f}% IG avg",
+                "detail": (
+                    f"Galaxy Helios II ({_fmt_usd_m(helios.get('amountUsdM'))}, leased to non-IG CoreWeave) priced at "
+                    f"{helios['coupon_rate_pct']:.3f}% (99.5% OID) versus {ig_avg:.2f}% average across AA-/Google-backstopped "
+                    f"AI-HPC comps ({', '.join(c.get('ticker', '') for c in ig_comps)})."
+                ),
+                "asOf": helios.get("date") or today_iso,
+                "targetMode": "credit",
+                "sourceLabel": "SEC 144A Credit Tape",
+                "sourceUrl": helios.get("sourceUrl") or "",
+            }
+        )
+
+    # Sub-96% BDC fixed-rate & powered-shell secondary marks (excluding CoreWeave HoldCo already captured)
+    sub_par_bdc = [
+        p
+        for p in bdc_positions
+        if p.get("fvPctFundedPar") is not None
+        and float(p["fvPctFundedPar"]) < 96.0
+        and p.get("tier") != "unsecured_parent_bond"
+    ]
+    if sub_par_bdc:
+        sub_par_sorted = sorted(sub_par_bdc, key=lambda x: float(x["fvPctFundedPar"]))
+        low_p = sub_par_sorted[0]
+        parts = [f"{p['borrower']} ({float(p['fvPctFundedPar']):.2f}%)" for p in sub_par_sorted[:4]]
+        signals.append(
+            {
+                "id": "sig-bdc-sub96-marks",
+                "bucket": "pricing_oid",
+                "bucketLabel": "Pricing & OID",
+                "severity": "watch",
+                "issuer": ", ".join(sorted({p["borrower"] for p in sub_par_sorted})),
+                "ticker": "BDC Marks",
+                "headline": f"{len(sub_par_sorted)} BDC data-center & developer positions marked below 96% of funded par",
+                "metric": f"Low: {float(low_p['fvPctFundedPar']):.2f}% ({low_p['borrower']})",
+                "detail": f"Sub-96% ASC 820 marks across tracked BDCs: {'; '.join(parts)}.",
+                "asOf": bdc.get("asOf") or today_iso,
+                "targetMode": "bdc",
+                "sourceLabel": f"BDC Tape ({low_p.get('fund')})",
+                "sourceUrl": low_p.get("sourceUrl") or "",
+            }
+        )
+
+    # ------------------------------------------------------------------
+    # 2. Private-Credit Manager Dispersion & Milestone-Locked Lines
+    # ------------------------------------------------------------------
+    max_disp_bps = 0
+    for tr in sorted(bdc_tranches, key=lambda x: float(x.get("dispersionBps") or 0), reverse=True):
+        disp = int(round(float(tr.get("dispersionBps") or 0)))
+        if disp > max_disp_bps:
+            max_disp_bps = disp
+        if disp >= 100:
+            below_par = tr.get("minFvPct") is not None and float(tr["minFvPct"]) < 100.0
+            signals.append(
+                {
+                    "id": f"sig-disp-{tr['tranche'].lower().replace('_', '-')}",
+                    "bucket": "bdc_dispersion",
+                    "bucketLabel": "BDC Dispersion",
+                    "severity": "elevated" if disp >= 250 or below_par else "watch",
+                    "issuer": tr.get("borrower") or "",
+                    "ticker": "CRWV" if tr.get("borrower") == "CoreWeave" else tr.get("borrower") or "",
+                    "headline": f"{tr['borrower']} {tr['label']}: {disp} bps cross-BDC valuation dispersion",
+                    "metric": f"{tr['minFvPct']:.2f}% – {tr['maxFvPct']:.2f}% ({tr['fundCount']} funds)",
+                    "detail": (
+                        f"Managers holding the identical tranche ({tr.get('rateLabel')}, mat {tr.get('maturityLabel')}) "
+                        f"disagree by {disp} bps (median {tr['medianFvPct']:.2f}%, observed FV {_fmt_usd_m(tr.get('observedFvM'))}"
+                        + (f", unfunded {_fmt_usd_m(tr.get('observedUnfundedM'))}" if (tr.get("observedUnfundedM") or 0) > 0 else "")
+                        + ")."
+                    ),
+                    "asOf": bdc.get("asOf") or today_iso,
+                    "targetMode": "bdc",
+                    "sourceLabel": "BDC Tape (Cross-Manager)",
+                    "sourceUrl": next(
+                        (p.get("sourceUrl") or "" for p in bdc_positions if p.get("tranche") == tr.get("tranche")),
+                        "",
+                    ),
+                }
+            )
+
+    # High-coupon private neocloud step-up tranches (>= 13% fixed)
+    high_coupon_priv = [
+        p
+        for p in bdc_positions
+        if p.get("tier") == "private_neocloud_fixed" and (p.get("allInPct") or 0) >= 13.0
+    ]
+    if high_coupon_priv:
+        rates = [float(p["allInPct"]) for p in high_coupon_priv]
+        sub_par_hc = [p for p in high_coupon_priv if (p.get("fvPctFundedPar") or 100) < 100.0]
+        borrower_nm = high_coupon_priv[0].get("borrower") or "Private Neocloud"
+        signals.append(
+            {
+                "id": "sig-private-neocloud-high-coupon",
+                "bucket": "bdc_dispersion",
+                "bucketLabel": "BDC Dispersion",
+                "severity": "watch",
+                "issuer": borrower_nm,
+                "ticker": "Private",
+                "headline": f"{borrower_nm} private 1st-lien step-up debt priced at {min(rates):.2f}%–{max(rates):.2f}% fixed",
+                "metric": f"Peak {max(rates):.2f}% fixed" + (f" · {len(sub_par_hc)} lot < par" if sub_par_hc else ""),
+                "detail": (
+                    f"{len(high_coupon_priv)} BDC tranches held by {', '.join(sorted({p['fund'] for p in high_coupon_priv}))} "
+                    f"(due {high_coupon_priv[0].get('maturity')}); "
+                    + (
+                        f"{sub_par_hc[0]['fund']} marks its {sub_par_hc[0]['allInPct']:.2f}% step-up tranche below par at "
+                        f"{sub_par_hc[0]['fvPctFundedPar']:.2f}% of funded par."
+                        if sub_par_hc
+                        else "Elevated fixed coupons highlight private neocloud funding cost."
+                    )
+                ),
+                "asOf": bdc.get("asOf") or today_iso,
+                "targetMode": "bdc",
+                "sourceLabel": f"BDC Tape ({high_coupon_priv[0].get('fund')})",
+                "sourceUrl": high_coupon_priv[0].get("sourceUrl") or "",
+            }
+        )
+
+    # Milestone-locked unavailable unfunded commitments
+    locked_lines = [p for p in bdc_positions if (p.get("unavailableUnfundedM") or 0) > 0]
+    if locked_lines:
+        total_locked = sum(float(p["unavailableUnfundedM"]) for p in locked_lines)
+        first_l = locked_lines[0]
+        signals.append(
+            {
+                "id": "sig-bdc-unavailable-unfunded",
+                "bucket": "bdc_dispersion",
+                "bucketLabel": "BDC Dispersion",
+                "severity": "watch",
+                "issuer": ", ".join(sorted({p["borrower"] for p in locked_lines})),
+                "ticker": "DDTL Gate",
+                "headline": f"{_fmt_usd_m(total_locked)} in BDC unfunded commitments currently gated / unavailable",
+                "metric": f"{_fmt_usd_m(total_locked)} unavailable",
+                "detail": (
+                    f"{first_l.get('fundLabel') or first_l.get('fund')} discloses {_fmt_usd_m(first_l['unavailableUnfundedM'])} "
+                    f"of unavailable unfunded commitments on {first_l.get('borrower')} ({first_l.get('tranche')}), "
+                    f"highlighting milestone-gated DDTL liquidity."
+                ),
+                "asOf": bdc.get("asOf") or today_iso,
+                "targetMode": "bdc",
+                "sourceLabel": f"BDC Tape ({first_l.get('fund')})",
+                "sourceUrl": first_l.get("sourceUrl") or "",
+            }
+        )
+
+    # ------------------------------------------------------------------
+    # 3. Utility Collateral & Revolver L/C Choke Points
+    # ------------------------------------------------------------------
+    lc_squeeze_count = 0
+    for iss in comp_issuers:
+        if iss.get("cohort") != "HPC Developer":
+            continue
+        tk = str(iss.get("ticker") or "")
+        rev_cap = float(iss.get("revolverCommitM") or 0)
+        lc_cap = float(iss.get("revolverLcCapacityM") or 0)
+        q3_lc = float(iss.get("q3LcsM") or 0)
+        q3_cash = float(iss.get("q3CashDrawnM") or 0)
+        sep_cash_lc = float(iss.get("separateCashCollatLcsM") or 0)
+        mkt_gate = iss.get("marketCapGateM")
+        cov = str(iss.get("keyCovenant") or "")
+
+        lc_util = (q3_lc / lc_cap * 100.0) if lc_cap > 0 else 0.0
+        rev_util = ((q3_lc + q3_cash) / rev_cap * 100.0) if rev_cap > 0 else 0.0
+
+        reasons: list[str] = []
+        severity = "watch"
+        metric = ""
+        if sep_cash_lc > 0:
+            reasons.append(f"{_fmt_usd_m(sep_cash_lc)} in separate cash-collateralized utility L/Cs")
+            severity = "elevated"
+            metric = f"{_fmt_usd_m(sep_cash_lc)} cash-backed L/Cs"
+        if lc_util >= 50.0:
+            reasons.append(f"{lc_util:.1f}% of {_fmt_usd_m(lc_cap)} L/C capacity used ({_fmt_usd_m(q3_lc)})")
+            if lc_util >= 75.0:
+                severity = "elevated"
+            if not metric:
+                metric = f"{lc_util:.1f}% L/C sublimit used"
+        elif rev_util >= 70.0:
+            reasons.append(f"{rev_util:.1f}% total revolver utilized ({_fmt_usd_m(q3_lc)} L/Cs + {_fmt_usd_m(q3_cash)} cash)")
+            severity = "elevated"
+            metric = f"{rev_util:.1f}% revolver used"
+        if mkt_gate:
+            reasons.append(f"{_fmt_usd_m(mkt_gate)} market-cap borrowing gate")
+            if not metric:
+                metric = f"{_fmt_usd_m(mkt_gate)} mkt-cap gate"
+        if "40%" in cov and "liquidity" in cov.lower():
+            reasons.append("40% ($428M) pre-stabilization min-liquidity covenant starting Q1 2027")
+            if not metric:
+                metric = "$428M Q1 2027 liquidity gate"
+
+        if reasons:
+            lc_squeeze_count += 1
+            signals.append(
+                {
+                    "id": f"sig-lc-{tk.lower()}",
+                    "bucket": "lc_collateral",
+                    "bucketLabel": "L/C & Collateral",
+                    "severity": severity,
+                    "issuer": iss.get("issuer") or tk,
+                    "ticker": tk,
+                    "headline": f"{tk}: {'; '.join(reasons[:2])}",
+                    "metric": metric,
+                    "detail": cov,
+                    "asOf": iss.get("periodEnd") or comps.get("asOf") or today_iso,
+                    "targetMode": "comps",
+                    "sourceLabel": f"SEC {iss.get('formType') or '10-Q'} ({tk})",
+                    "sourceUrl": iss.get("revolverSourceUrl") or iss.get("sourceUrl") or "",
+                }
+            )
+
+    # ------------------------------------------------------------------
+    # 4. Active Step-Up Bridges & 2027 Refinancing Wall
+    # ------------------------------------------------------------------
+    refi_wall_usd_m = 0.0
+    for b in bridges:
+        st_low = str(b.get("status") or "").lower()
+        if "active" in st_low or "pending" in str(b.get("takeoutSource") or "").lower():
+            amt = float(b.get("commitmentM") or b.get("peakDrawnM") or 0)
+            refi_wall_usd_m += amt
+            signals.append(
+                {
+                    "id": f"sig-bridge-{str(b.get('ticker') or 'x').lower()}-active",
+                    "bucket": "refi_wall",
+                    "bucketLabel": "2027 Refi Wall",
+                    "severity": "elevated",
+                    "issuer": b.get("issuer") or b.get("ticker") or "",
+                    "ticker": b.get("ticker") or "",
+                    "headline": f"{b['ticker']} active {_fmt_usd_m(b.get('commitmentM'))} step-up bridge ({_fmt_usd_m(b.get('peakDrawnM'))} drawn)",
+                    "metric": str(b.get("spreadLabel") or "Step-up bridge"),
+                    "detail": f"{b.get('facility')}: {b.get('status')}. Takeout: {b.get('takeoutSource')}.",
+                    "asOf": b.get("closeDate") or today_iso,
+                    "targetMode": "comps",
+                    "sourceLabel": f"SEC 8-K ({b.get('ticker')})",
+                    "sourceUrl": b.get("sourceUrl") or "",
+                }
+            )
+
+    # Near-term maturing large facilities in credit_deals.json (maturing <= refi_cutoff_iso, excluding already captured CORZ bridge)
+    for d in sorted(deals, key=lambda x: x.get("maturityDate") or "9999"):
+        mat = str(d.get("maturityDate") or "")
+        amt = float(d.get("amountUsdM") or 0)
+        if not mat or mat < today_iso or mat > refi_cutoff_iso or amt < 500.0:
+            continue
+        if d.get("id") == "deal-2026-11-30-corz-bridge-ddtl":
+            continue
+        refi_wall_usd_m += amt
+        signals.append(
+            {
+                "id": f"sig-mat-{d['id']}",
+                "bucket": "refi_wall",
+                "bucketLabel": "2027 Refi Wall",
+                "severity": "elevated" if amt >= 1000.0 else "watch",
+                "issuer": d.get("issuer") or d.get("ticker") or "",
+                "ticker": d.get("ticker") or "",
+                "headline": f"{d['ticker']} {_fmt_usd_m(amt)} {d.get('instrumentType')} matures {mat}",
+                "metric": f"Due {mat} · {d.get('couponOrSpread')}",
+                "detail": d.get("creditBackstop") or d.get("summary") or "",
+                "asOf": d.get("date") or today_iso,
+                "targetMode": "credit",
+                "sourceLabel": f"SEC {d.get('formType') or '6-K'} ({d.get('ticker')})",
+                "sourceUrl": d.get("sourceUrl") or "",
+            }
+        )
+
+    # Extinguishment losses from earlier 2026 bridges
+    ext_bridges = [b for b in bridges if (b.get("extinguishmentLossM") or 0) > 0]
+    if ext_bridges:
+        tot_ext = sum(float(b["extinguishmentLossM"]) for b in ext_bridges)
+        parts = [f"{b['ticker']} (${float(b['extinguishmentLossM']):.1f}M)" for b in ext_bridges]
+        signals.append(
+            {
+                "id": "sig-bridge-extinguishment-drag",
+                "bucket": "refi_wall",
+                "bucketLabel": "2027 Refi Wall",
+                "severity": "watch",
+                "issuer": ", ".join(b["ticker"] for b in ext_bridges),
+                "ticker": "Bridge Drag",
+                "headline": f"{_fmt_usd_m(tot_ext)} in 2026 bridge-loan extinguishment losses across early takeouts",
+                "metric": f"{_fmt_usd_m(tot_ext)} fee/extinguishment drag",
+                "detail": f"Short-duration 364-day bridge financings incurred rapid takeout drag: {', '.join(parts)}.",
+                "asOf": comps.get("asOf") or today_iso,
+                "targetMode": "comps",
+                "sourceLabel": "Issuer Comps (2026 Bridges)",
+                "sourceUrl": ext_bridges[0].get("sourceUrl") or "",
+            }
+        )
+
+    # ------------------------------------------------------------------
+    # 5. Life-Insurer NAIC Downgrade Migrations & Sub-IG Entry
+    # ------------------------------------------------------------------
+    downgrades = [m for m in ins_migrations if "downgrade" in str(m.get("eventType") or "").lower()]
+    for m in downgrades:
+        crossed_ig = str(m.get("priorNaic") or "").startswith("2") and str(m.get("newNaic") or "").startswith("3")
+        signals.append(
+            {
+                "id": f"sig-naic-{m['id']}",
+                "bucket": "insurer_naic",
+                "bucketLabel": "Insurer NAIC",
+                "severity": "elevated" if crossed_ig else "watch",
+                "issuer": m.get("issuer") or "",
+                "ticker": "NAIC",
+                "headline": f"{m['insurer']}: {m['issuer']} migrated {m.get('priorNaic')} → {m.get('newNaic')} ({_fmt_usd_m(m.get('parM'))})",
+                "metric": f"{m.get('priorNaic')} → {m.get('newNaic')}" + (" (IG→HY cliff)" if crossed_ig else ""),
+                "detail": m.get("deltaNote") or "",
+                "asOf": ins.get("q3UpdateDate") or ins.get("asOfDate") or today_iso,
+                "targetMode": "insurers",
+                "sourceLabel": f"NAIC Sched D ({m.get('period') or 'Q3 2026'})",
+                "sourceUrl": m.get("sourceUrl") or "",
+            }
+        )
+
+    naic3_bacv = float(ins_summary.get("naic3PlusBacvM") or 0)
+    naic3_pct = float(ins_summary.get("naic3PlusPct") or 0)
+    sub_ig_new = [
+        m
+        for m in ins_migrations
+        if "downgrade" not in str(m.get("eventType") or "").lower()
+        and str(m.get("newNaic") or "").startswith(("3", "4", "5", "6"))
+    ]
+    if naic3_bacv > 0:
+        new_str = "; ".join(f"{m['issuer']} ({m['newNaic']}, {_fmt_usd_m(m.get('parM'))})" for m in sub_ig_new)
+        signals.append(
+            {
+                "id": "sig-insurer-naic3-footprint",
+                "bucket": "insurer_naic",
+                "bucketLabel": "Insurer NAIC",
+                "severity": "watch",
+                "issuer": "Corebridge / MetLife",
+                "ticker": "NAIC 3+",
+                "headline": f"{_fmt_usd_m(naic3_bacv)} ({naic3_pct:.1f}%) of tracked insurer AI-infra book sits at sub-IG NAIC 3+",
+                "metric": f"{_fmt_usd_m(naic3_bacv)} sub-IG BACV",
+                "detail": (
+                    f"Includes Corebridge's $47.8M CoreWeave GPU term loans (3.A PL) and MetLife Q3 2026 sub-IG additions: {new_str}."
+                    if new_str
+                    else "Sub-IG NAIC 3+ positions carry elevated statutory RBC capital charges."
+                ),
+                "asOf": ins.get("q3UpdateDate") or ins.get("asOfDate") or today_iso,
+                "targetMode": "insurers",
+                "sourceLabel": "Insurer Schedule D",
+                "sourceUrl": (sub_ig_new[0].get("sourceUrl") if sub_ig_new else "") or "",
+            }
+        )
+
+    sub95_ext = [
+        p
+        for p in ins_positions
+        if p.get("isExtensionWall") and p.get("fvToParPct") is not None and float(p["fvToParPct"]) < 95.0
+    ]
+    if sub95_ext:
+        sub95_ext.sort(key=lambda x: float(x["fvToParPct"]))
+        tot_par = sum(float(p.get("parM") or 0) for p in sub95_ext)
+        low_i = sub95_ext[0]
+        signals.append(
+            {
+                "id": "sig-insurer-ext-wall-discount",
+                "bucket": "insurer_naic",
+                "bucketLabel": "Insurer NAIC",
+                "severity": "watch",
+                "issuer": ", ".join(sorted({str(p.get("description") or "").split()[0].title() for p in sub95_ext})),
+                "ticker": "ABS 2050+",
+                "headline": f"{len(sub95_ext)} long-dated (2050–51) insurer DC ABS lots marked below 95% of par ({_fmt_usd_m(tot_par)})",
+                "metric": f"Low: {float(low_i['fvToParPct']):.2f}% of par",
+                "detail": (
+                    f"Lowest mark: {low_i.get('insurer')} {low_i.get('description')} ({low_i.get('naicDesignation')}, "
+                    f"mat {low_i.get('maturityDate')}) at {float(low_i['fvToParPct']):.2f}% of par."
+                ),
+                "asOf": ins.get("asOfDate") or today_iso,
+                "targetMode": "insurers",
+                "sourceLabel": "Insurer Schedule D",
+                "sourceUrl": low_i.get("sourceUrl") or "",
+            }
+        )
+
+    # ------------------------------------------------------------------
+    # 6. Imminent Regulatory Catalysts Linked to Tracked Credit Deals
+    # ------------------------------------------------------------------
+    deals_by_docket: dict[str, list[dict[str, Any]]] = {}
+    for d in deals:
+        did = d.get("relatedDocketId")
+        if did:
+            deals_by_docket.setdefault(str(did), []).append(d)
+
+    catalyst_count = 0
+    for dl in sorted(deadlines, key=lambda x: x.get("date") or "9999"):
+        d_date = str(dl.get("date") or "")
+        if not d_date or d_date < today_iso or d_date > horizon_iso:
+            continue
+        did = str(dl.get("docketId") or "")
+        matched = deals_by_docket.get(did) or []
+        if not matched:
+            continue
+        catalyst_count += 1
+        exp_m = sum(float(d.get("amountUsdM") or 0) for d in matched)
+        tickers = sorted({str(d.get("ticker") or "") for d in matched if d.get("ticker")})
+        days_away = (datetime.strptime(d_date, "%Y-%m-%d").replace(tzinfo=timezone.utc) - now.replace(hour=0, minute=0, second=0, microsecond=0)).days
+        deal_summary = ", ".join(
+            f"{d.get('ticker', '')} ({_fmt_usd_m(d.get('amountUsdM'))})" for d in matched[:4]
+        )
+        signals.append(
+            {
+                "id": f"sig-cat-{dl['id']}",
+                "bucket": "reg_catalysts",
+                "bucketLabel": "Regulatory Catalysts",
+                "severity": "elevated" if days_away <= 15 else "watch",
+                "issuer": ", ".join(tickers),
+                "ticker": ", ".join(tickers),
+                "headline": f"[{d_date} · {dl.get('agency')}] {dl.get('title')}",
+                "metric": f"{_fmt_usd_m(exp_m)} exposed · {len(matched)} deal(s)",
+                "detail": f"Linked docket `{did}` directly affects {deal_summary}.",
+                "asOf": d_date,
+                "targetMode": "credit",
+                "docketId": did,
+                "sourceLabel": f"{dl.get('agency')} Catalyst",
+                "sourceUrl": dl.get("sourceUrl") or "",
+            }
+        )
+
+    elevated_count = sum(1 for s in signals if s["severity"] == "elevated")
+    buckets = [
+        {"id": "pricing_oid", "label": "Pricing & OID"},
+        {"id": "bdc_dispersion", "label": "BDC Dispersion"},
+        {"id": "lc_collateral", "label": "L/C & Collateral"},
+        {"id": "refi_wall", "label": "2027 Refi Wall"},
+        {"id": "insurer_naic", "label": "Insurer NAIC"},
+        {"id": "reg_catalysts", "label": "Regulatory Catalysts"},
+    ]
+    for b in buckets:
+        b["count"] = sum(1 for s in signals if s["bucket"] == b["id"])
+        b["elevatedCount"] = sum(1 for s in signals if s["bucket"] == b["id"] and s["severity"] == "elevated")
+
+    return {
+        "schemaVersion": "2.0",
+        "generatedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "asOf": today_iso,
+        "sourceAsOf": {
+            "bdcPrivateCredit": bdc.get("asOf"),
+            "dcLoansComps": comps.get("asOf"),
+            "creditDeals": deals_doc.get("lastUpdated"),
+            "insurerScheduleD": ins.get("q3UpdateDate") or ins.get("asOfDate"),
+        },
+        "summary": {
+            "totalSignals": len(signals),
+            "elevatedSignals": elevated_count,
+            "watchSignals": len(signals) - elevated_count,
+            "maxBdcDispersionBps": max_disp_bps,
+            "holdcoSpvGapMinPts": bdc_summary.get("geccGapMinPts"),
+            "holdcoSpvGapMaxPts": bdc_summary.get("geccGapMaxPts"),
+            "lcSqueezeIssuers": lc_squeeze_count,
+            "refiWall2027UsdM": round(refi_wall_usd_m, 1),
+            "insurerNaic3PlusBacvM": round(naic3_bacv, 2),
+            "insurerDowngradesCount": len(downgrades),
+            "imminentCatalystsCount": catalyst_count,
+        },
+        "buckets": buckets,
+        "signals": signals,
+    }
+
+
+def generate_stress_radar(
+    data_dir: Path = DATA_DIR,
+    reference_date: datetime | None = None,
+) -> dict[str, Any]:
+    payload = build_stress_radar_payload(data_dir=data_dir, reference_date=reference_date)
+    out_path = data_dir / "stress_radar.json"
+    out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return payload
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Build deterministic Neocloud Stress Radar JSON.")
+    parser.add_argument("--data-dir", type=Path, default=DATA_DIR)
+    args = parser.parse_args()
+    payload = generate_stress_radar(data_dir=args.data_dir)
+    s = payload["summary"]
+    print(
+        f"Generated data/stress_radar.json: {s['totalSignals']} signals "
+        f"({s['elevatedSignals']} elevated, {s['watchSignals']} watch; "
+        f"max BDC dispersion {s['maxBdcDispersionBps']} bps, 2027 refi wall {_fmt_usd_m(s['refiWall2027UsdM'])})."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

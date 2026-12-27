@@ -69,7 +69,12 @@ class MondayBriefGeneratorTests(unittest.TestCase):
             self.assertIn("## Power Markets — What Moved", stxt)
             self.assertIn("## Compute Markets — What Moved", stxt)
             self.assertIn("## Credit & Capital Markets", stxt)
+            self.assertIn("### Neocloud Stress Watch", stxt)
+            self.assertIn("#exposure?mode=stress", stxt)
             self.assertIn("## Next 14 Days: Hard Catalysts", stxt)
+
+            mtxt = main_md.read_text(encoding="utf-8")
+            self.assertIn("## Neocloud Stress Watch", mtxt)
 
             soctxt = social_md.read_text(encoding="utf-8")
             self.assertIn("## X Thread", soctxt)
@@ -84,6 +89,9 @@ class MondayBriefGeneratorTests(unittest.TestCase):
             payload = json.loads(json_out.read_text(encoding="utf-8"))
             self.assertEqual(payload["substackDraftPath"], "digests/2026-W52-substack.md")
             self.assertEqual(payload["socialDraftPath"], "digests/2026-W52-social.md")
+            self.assertIn("stressWatch", payload)
+            self.assertGreater(payload["summaryCounts"]["stressRadarElevated"], 0)
+            self.assertGreater(len(payload["stressWatch"]["elevatedSignals"]), 0)
 
 
 if __name__ == "__main__":

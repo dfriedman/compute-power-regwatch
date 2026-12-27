@@ -25,6 +25,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from scripts.build_stress_radar import build_stress_radar_payload
 from scripts.schema_loader import is_primary_domain, load_schema
 
 DATA_DIR = ROOT_DIR / "data"
@@ -458,6 +459,7 @@ def build_substack_dispatch(
     shown_deadlines: list[dict[str, Any]],
     secondary_events: list[dict[str, Any]] | None = None,
     refresh_queue: dict[str, Any] | None = None,
+    stress_radar: dict[str, Any] | None = None,
 ) -> str:
     """Build a conversational, ready-to-paste 5-minute Monday Substack brief (internal draft)."""
     lines: list[str] = [
@@ -544,10 +546,33 @@ def build_substack_dispatch(
     if not recent_deals and not top_xrefs:
         lines.append(
             f"*No new SEC EDGAR credit tape deals in the past 7 days. Explore live tapes: "
-            f"[Credit Tape]({SITE_URL}#exposure?mode=credit) · [BDC Tape]({SITE_URL}#exposure?mode=bdc) · "
+            f"[Credit Tape]({SITE_URL}#exposure?mode=credit) · [Stress Radar]({SITE_URL}#exposure?mode=stress) · "
+            f"[BDC Tape]({SITE_URL}#exposure?mode=bdc) · "
             f"[Insurer Schedule D]({SITE_URL}#exposure?mode=insurers).*"
         )
     lines.append("")
+
+    # Automated Neocloud Stress Watch block (deterministic from audited tapes)
+    sr_signals = (stress_radar or {}).get("signals") or []
+    sr_elevated = [sig for sig in sr_signals if sig.get("severity") == "elevated"]
+    if sr_elevated:
+        sr_sum = (stress_radar or {}).get("summary") or {}
+        lines.extend(
+            [
+                "### Neocloud Stress Watch",
+                "",
+                f"*{sr_sum.get('elevatedSignals', len(sr_elevated))} elevated / {sr_sum.get('watchSignals', 0)} watch signals firing "
+                f"across BDC marks, 144A OIDs, utility L/Cs, 2027 bridges & NAIC migrations — "
+                f"[Open Live Stress Radar]({SITE_URL}#exposure?mode=stress).* ",
+                "",
+            ]
+        )
+        for sig in sr_elevated[:4]:
+            surl = sig.get("sourceUrl") or ""
+            src_md = f" ([source]({surl}))" if surl.startswith("https://") else ""
+            metric_s = f" — `{sig['metric']}`" if sig.get("metric") else ""
+            lines.append(f"- **[{sig.get('bucketLabel') or sig.get('bucket')}] {sig['headline']}**{metric_s}{src_md}")
+        lines.append("")
 
     lines.extend(["## Next 14 Days: Hard Catalysts", ""])
     if shown_deadlines:
@@ -735,6 +760,11 @@ def build_weekly_digest(
         horizon_iso=horizon_iso,
     )
 
+    stress_radar = build_stress_radar_payload(
+        data_dir=data_dir,
+        reference_date=now,
+    )
+
     lines: list[str] = [
         f"# Compute & Power RegWatch — Weekly Roundup & Credit Radar ({iso_year}-W{iso_week:02d})",
         "",
@@ -805,6 +835,39 @@ def build_weekly_digest(
                     f"{_fmt_usd_m(trig['amountUsdM'])} {trig['instrumentType']} ({trig['couponOrSpread']}){src_md}"
                 )
             lines.append("")
+
+    # Section C2: Automated Neocloud Stress Watch
+    sr_signals = stress_radar.get("signals") or []
+    sr_summary = stress_radar.get("summary") or {}
+    if sr_signals:
+        lines.extend(
+            [
+                "## Neocloud Stress Watch",
+                "",
+                f"*{sr_summary.get('elevatedSignals', 0)} elevated and {sr_summary.get('watchSignals', 0)} watch signals "
+                f"computed deterministically across audited tapes — peak BDC dispersion **{sr_summary.get('maxBdcDispersionBps', 0)} bps**, "
+                f"2027 refi/bridge wall **{_fmt_usd_m(sr_summary.get('refiWall2027UsdM') or 0)}**, "
+                f"insurer sub-IG (NAIC 3+) **{_fmt_usd_m(sr_summary.get('insurerNaic3PlusBacvM') or 0)}** "
+                f"([Live Stress Radar]({SITE_URL}#exposure?mode=stress)).*",
+                "",
+                "| Severity | Category | Issuer / Ticker | Signal | Key Metric | Source |",
+                "| --- | --- | --- | --- | --- | --- |",
+            ]
+        )
+        ordered_sr = sorted(sr_signals, key=lambda x: 0 if x.get("severity") == "elevated" else 1)
+        for sig in ordered_sr[:12]:
+            sev_lbl = "Elevated" if sig.get("severity") == "elevated" else "Watch"
+            surl = sig.get("sourceUrl") or ""
+            slbl = sig.get("sourceLabel") or "Source"
+            src_cell = f"[{slbl}]({surl})" if surl.startswith("https://") else slbl
+            headline_clean = str(sig.get("headline") or "").replace("|", "/")
+            metric_clean = str(sig.get("metric") or "—").replace("|", "/")
+            issuer_clean = str(sig.get("ticker") or sig.get("issuer") or "—").replace("|", "/")
+            lines.append(
+                f"| **{sev_lbl}** | {sig.get('bucketLabel') or sig.get('bucket')} | `{issuer_clean}` | "
+                f"{headline_clean} | {metric_clean} | {src_cell} |"
+            )
+        lines.append("")
 
     lines.extend(["---", "", "## Primary Filings & Agency Actions", ""])
 
@@ -883,6 +946,7 @@ def build_weekly_digest(
         shown_deadlines=shown_deadlines,
         secondary_events=secondary_events,
         refresh_queue=refresh_queue,
+        stress_radar=stress_radar,
     )
     substack_path.write_text(substack_md, encoding="utf-8")
 
@@ -914,6 +978,12 @@ def build_weekly_digest(
             "recentCreditDeals": len(xref["recentCreditDeals"]),
             "regulatoryCreditCrossRefs": len(xref["regulatoryCreditCrossRefs"]),
             "compTableRefreshTriggers": len(xref["compTableRefreshTriggers"]),
+            "stressRadarElevated": int(sr_summary.get("elevatedSignals", 0)),
+            "stressRadarTotal": int(sr_summary.get("totalSignals", 0)),
+        },
+        "stressWatch": {
+            "summary": sr_summary,
+            "elevatedSignals": [sig for sig in sr_signals if sig.get("severity") == "elevated"][:10],
         },
         "candidateLeads": xref["candidateLeads"],
         "regulatoryCreditCrossRefs": xref["regulatoryCreditCrossRefs"],

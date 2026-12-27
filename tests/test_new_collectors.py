@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from scripts.build_source_catalog import build_catalog_payload, render_markdown
+from scripts.build_stress_radar import build_stress_radar_payload
 from scripts.collectors.eia_api import collect as collect_eia_api, parse_eia_860m_payload
 from scripts.collectors.federal_register import extract_combined_notice_filings
 from scripts.collectors.neso_portal import parse_neso_ckan_payload
@@ -258,6 +259,27 @@ class TestExpandedCollectors(unittest.TestCase):
         self.assertEqual(disk_catalog["summary"]["totalAgencies"], catalog["summary"]["totalAgencies"])
         disk_md = (ROOT_DIR / "docs" / "DATA_SOURCES_GUIDE.md").read_text(encoding="utf-8")
         self.assertEqual(disk_md, md)
+
+    def test_stress_radar_deterministic_signals_and_buckets(self) -> None:
+        ref = datetime(2026, 12, 27, 12, 0, tzinfo=timezone.utc)
+        payload = build_stress_radar_payload(DATA_DIR, reference_date=ref)
+        summary = payload["summary"]
+        self.assertGreaterEqual(summary["totalSignals"], 15)
+        self.assertGreaterEqual(summary["elevatedSignals"], 5)
+        self.assertEqual(summary["maxBdcDispersionBps"], 401)
+        self.assertGreater(summary["refiWall2027UsdM"], 4000.0)
+        self.assertGreater(summary["insurerNaic3PlusBacvM"], 100.0)
+        self.assertGreaterEqual(summary["insurerDowngradesCount"], 2)
+
+        bucket_ids = {b["id"] for b in payload["buckets"]}
+        self.assertEqual(
+            bucket_ids,
+            {"pricing_oid", "bdc_dispersion", "lc_collateral", "refi_wall", "insurer_naic", "reg_catalysts"},
+        )
+        sig_ids = {s["id"] for s in payload["signals"]}
+        self.assertIn("sig-crwv-holdco-spv-gap", sig_ids)
+        self.assertIn("sig-disp-ccac-iv", sig_ids)
+        self.assertIn("sig-bridge-corz-active", sig_ids)
 
 
 if __name__ == "__main__":

@@ -87,6 +87,7 @@ def main(argv: list[str] | None = None) -> int:
 
     steps: list[tuple[str, list[str]]] = []
     steps.append(("Rebuild Data Sources Guide & source_catalog.json", [sys.executable, "scripts/build_source_catalog.py"]))
+    steps.append(("Rebuild Neocloud Stress Radar (data/stress_radar.json)", [sys.executable, "scripts/build_stress_radar.py"]))
     if not args.skip_feeds:
         steps.append(("Rebuild RSS/ICS feeds, meta.json & sitemap.xml", [sys.executable, "scripts/build_feeds.py"]))
     steps.extend(

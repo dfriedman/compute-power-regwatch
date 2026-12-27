@@ -3,11 +3,12 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261227b";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261227b";
-import { createShareButton } from "./share.js?v=20261227b";
-import { createWatchButton } from "./watchlist.js?v=20261227b";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261227b";
+import { matchesSearch } from "./filters.js?v=20261227c";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261227c";
+import { createShareButton } from "./share.js?v=20261227c";
+import { createWatchButton } from "./watchlist.js?v=20261227c";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261227c";
+import { renderStressRadarBanner } from "./stress_radar.js?v=20261227c";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -155,6 +156,14 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
         `Note: SEC EDGAR filings track US-listed public issuers (region filter ${selectedRegions.join(" + ")} does not filter US SEC filings).`
       )
     );
+  }
+
+  // Neocloud Stress Radar summary card (compact live signal strip)
+  const stressBanner = renderStressRadarBanner(opts.stressRadar, {
+    onOpenStressTab: opts.onOpenStressTab,
+  });
+  if (stressBanner) {
+    section.appendChild(stressBanner);
   }
 
   // Interactive Issuer Volume Bar Chart (click any bar to filter Credit Tape)

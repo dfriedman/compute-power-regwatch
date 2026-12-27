@@ -1,6 +1,6 @@
 # Compute & Power Weekly Brief (2026-W52)
 
-*Week of 2026-12-19 to 2026-12-26 · Primary regulatory filings, credit markets & next-14-day catalysts.*
+*Week of 2026-12-20 to 2026-12-27 · Primary regulatory filings, credit markets & next-14-day catalysts.*
 
 > **[Lead-in placeholder — 2–3 sentences]:** What was the single biggest shift across power grids, GPU compute markets, or AI credit this week?
 
@@ -25,6 +25,15 @@
 ## Credit & Capital Markets
 
 - **Top Regulatory → Credit Watch:** [CFTC] CFTC review of NYMEX GPU futures ends (subject to early termination triggers) (2027-01-08) — intersects 6 tracked SEC deal(s) ($24.00B) across `CRWV, IREN, NBIS` ([Credit Tape](https://dfriedman.github.io/compute-power-regwatch/#exposure?mode=credit) · [Insurer Schedule D](https://dfriedman.github.io/compute-power-regwatch/#exposure?mode=insurers)).
+
+### Neocloud Stress Watch
+
+*11 elevated / 15 watch signals firing across BDC marks, 144A OIDs, utility L/Cs, 2027 bridges & NAIC migrations — [Open Live Stress Radar](https://dfriedman.github.io/compute-power-regwatch/#exposure?mode=stress).* 
+
+- **[Pricing & OID] HoldCo unsecured bond marked at 85.1% vs. 99.0%–103.0% on 1st-lien GPU SPVs** — `13.9–17.9 pt structural gap` ([source](https://www.sec.gov/Archives/edgar/data/1675033/000119312526443697/gecc-20260930.htm))
+- **[Pricing & OID] APLD $1.49B 144A priced at 95.607% OID (8.500% Fixed (95.607% OID))** — `4.39 pt OID discount` ([source](https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm))
+- **[BDC Dispersion] CoreWeave CCAC IV (1st-Lien GPU SPV): 401 bps cross-BDC valuation dispersion** — `98.99% – 103.00% (4 funds)` ([source](https://www.sec.gov/Archives/edgar/data/1675033/000119312526443697/gecc-20260930.htm))
+- **[L/C & Collateral] CIFR: 81.2% of $50.0M L/C capacity used ($40.6M); $3.00B market-cap borrowing gate** — `81.2% L/C sublimit used` ([source](https://www.sec.gov/Archives/edgar/data/1819989/000095010326004609/dp244113_8k.htm))
 
 ## Next 14 Days: Hard Catalysts
 
