@@ -15,14 +15,14 @@ import {
   computeNeocloudHedgeSimulation,
   computeRevolverCarryComparison,
   normalizeInputs,
-} from "./calculator.js?v=20261227h";
+} from "./calculator.js?v=20261227i";
 import {
   renderHorizontalBarChart,
   renderLineChart,
   renderWaterfallChart,
-} from "./charts.js?v=20261227h";
-import { triggerCsvDownload } from "./csv.js?v=20261227h";
-import { createShareButton } from "./share.js?v=20261227h";
+} from "./charts.js?v=20261227i";
+import { triggerCsvDownload } from "./csv.js?v=20261227i";
+import { createShareButton } from "./share.js?v=20261227i";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -109,8 +109,8 @@ export function renderStressTesterView(docketsById, opts = {}) {
     className: "btn btn-outline btn-sm share-trigger-btn",
     ariaLabel: "Share scenario: Collateral Calculator",
     getShareData: () => {
-      const jur = JURISDICTION_MODELS[inputs.jurisdiction];
-      const jurName = jur ? jur.name : inputs.jurisdiction;
+      const jur = JURISDICTION_MODELS.find((j) => j.id === inputs.jurisdiction);
+      const jurName = jur ? jur.shortName : inputs.jurisdiction;
       const cred = inputs.creditProfile === "ig" ? "IG" : "Non-IG";
       return {
         url: window.location.href,
@@ -1028,6 +1028,7 @@ export function renderStressTesterView(docketsById, opts = {}) {
     );
 
     const tWrap = el("div", "table-wrap");
+    tWrap.setAttribute("tabindex", "0");
     const tbl = el("table", "matrix-table calc-comp-table");
     tbl.id = "calc-comparison-table";
     const thead = el("thead");

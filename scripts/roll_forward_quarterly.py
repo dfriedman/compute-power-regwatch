@@ -163,32 +163,34 @@ def run_roll_forward(
 
     if not offline:
         # 1. Poll 24 tracked BDCs
+        bdc_as_of = str(bdc_doc.get("asOf") or bdc_doc.get("asOfDate") or "2026-09-30")
         for fund in bdc_doc.get("funds") or []:
             cik10 = extract_cik(fund)
             if not cik10:
                 continue
+            fund_name = fund.get("shortName") or fund.get("label") or fund.get("name") or fund.get("docId") or cik10
             try:
                 sub = fetcher(cik10)
                 hits = find_new_submissions(
                     sub,
                     cik10=cik10,
-                    baseline_period_end=str(fund.get("latestPeriodEnd") or bdc_doc.get("asOfDate") or "2026-09-30"),
+                    baseline_period_end=str(fund.get("latestPeriodEnd") or bdc_as_of),
                     baseline_filing_date=str(fund.get("filingDate") or ""),
                     target_forms={"10-K", "10-Q"},
                 )
                 if hits:
                     bdc_updates.append(
                         {
-                            "shortName": fund.get("shortName") or fund.get("name"),
+                            "shortName": fund_name,
                             "cik": cik10,
-                            "baselinePeriodEnd": fund.get("latestPeriodEnd") or bdc_doc.get("asOfDate"),
+                            "baselinePeriodEnd": fund.get("latestPeriodEnd") or bdc_as_of,
                             "newFilings": hits[:3],
                         }
                     )
                 if sleep_sec > 0:
                     time.sleep(sleep_sec)
             except Exception as exc:
-                poll_errors.append(f"BDC {fund.get('shortName') or cik10}: {exc}")
+                poll_errors.append(f"BDC {fund_name}: {exc}")
                 if not allow_offline_fallback and len(poll_errors) >= 3:
                     break
 
@@ -233,7 +235,7 @@ def run_roll_forward(
         "generatedAt": now_iso,
         "mode": "offline" if offline else "live_edgar",
         "pendingCount": pending_count,
-        "bdcBaselineAsOf": bdc_doc.get("asOfDate") or "2026-09-30",
+        "bdcBaselineAsOf": bdc_doc.get("asOf") or bdc_doc.get("asOfDate") or "2026-09-30",
         "compsBaselineAsOf": comps_doc.get("asOf") or "2026-09-30",
         "insurerBaselineAsOf": sched_doc.get("asOfDate") or "2025-12-31",
         "bdcRefreshCandidates": bdc_updates,

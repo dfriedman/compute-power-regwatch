@@ -36,7 +36,7 @@ TAG_RE = re.compile(r"<[^>]+>")
 # Common non-glossary uppercase tokens (units, months, states, tickers, Roman numerals, currencies, legal suffixes)
 COMMON_IGNORE = {
     # Currencies, units, time, generic abbreviations
-    "AI", "AM", "API", "APR", "AS", "AT", "AU", "AUD", "AUG", "AVG", "BN", "BPS",
+    "AI", "AM", "AND", "API", "APR", "AS", "AT", "AU", "AUD", "AUG", "AVG", "BN", "BOTH", "BPS",
     "BY", "CA", "CAD", "CET", "CNY", "CO", "CORP", "CPU", "CSV", "CT", "DEC",
     "DO", "DOC", "DOCS", "DR", "EDT", "EST", "ET", "EU", "EUR", "EXT", "FEB",
     "FIG", "FM", "FR", "FY", "FY25", "FY26", "FY27", "FY31", "GB", "GBP", "GMT",
@@ -82,8 +82,8 @@ COMMON_IGNORE = {
     "ECCN", "TPP", "PD", "IC", "AI2", "V2", "V1", "V3", "M1", "M2", "M6",
     "HQ", "BYOG1", "NE", "W51", "W52", "W01", "D1", "D2", "D3", "P1", "P2",
     "R1", "R2", "T1", "S2", "S5", "E1", "E2", "B4", "B5", "C1", "C2",
-    # Docket/filing code fragments & company names
-    "AFS", "ATA", "BP", "BSP", "CP", "DG", "EN", "FAC", "FRN", "GBK", "GOV", "OMA", "PG", "PUR", "QTS", "RG", "TC", "TE", "XML",
+    # Docket/filing code fragments & company/campus codes
+    "AC", "AFS", "AGL", "ATA", "BP", "BSP", "CP", "DC1", "DC2", "DC3", "DC4", "DC9", "DG", "EN", "FAC", "FRN", "GBK", "GOV", "ISSUER", "LL", "MLIC", "OH11", "OMA", "PG", "PICA", "PUR", "QTS", "RG", "TC", "TE", "XML",
 }
 
 
@@ -149,7 +149,7 @@ def audit_glossary_coverage(repo_root: Path, min_hits: int = 5, min_files: int =
     for fname, list_key, ticker_field in [
         ("credit_deals.json", "deals", "ticker"),
         ("dc_loans_comps.json", "issuers", "ticker"),
-        ("bdc_private_credit.json", "funds", "shortName"),
+        ("bdc_private_credit.json", "positions", "fund"),
     ]:
         p = data_dir / fname
         if p.exists():
@@ -173,8 +173,8 @@ def audit_glossary_coverage(repo_root: Path, min_hits: int = 5, min_files: int =
 
     scan_json_files = [
         "events.json", "dockets.json", "deadlines.json", "matrix.json",
-        "credit_deals.json", "bdc_private_credit.json", "dc_loans_comps.json",
-        "research.json", "market_signals.json",
+        "credit_deals.json", "bdc_private_credit.json", "insurer_schedule_d.json",
+        "dc_loans_comps.json", "stress_radar.json", "research.json", "market_signals.json",
     ]
     for fname in scan_json_files:
         p = data_dir / fname

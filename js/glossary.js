@@ -1223,6 +1223,164 @@ export const GLOSSARY_ENTRIES = [
     expansion: "SEC Electronic Data Gathering, Analysis, and Retrieval (Central Index Key)",
     definition: "Official SEC primary-filing database (indexed by issuer CIK) from which RegWatch sources 8-K, 6-K, 10-Q, 10-K, and 424B2 AI infrastructure credit disclosures.",
   },
+  {
+    term: "IOSCO",
+    category: "compute",
+    expansion: "International Organization of Securities Commissions",
+    definition: "Global standard-setter for securities and derivatives markets whose Principles for Financial Benchmarks govern settlement indices used in regulated GPU rental futures.",
+  },
+  {
+    term: "NYISO",
+    category: "power",
+    expansion: "New York Independent System Operator",
+    definition: "Grid operator and wholesale electricity market administrator for New York State, managing interconnection queues, capacity zones, and large-load tariffs.",
+  },
+  {
+    term: "ISO-NE",
+    category: "power",
+    expansion: "ISO New England",
+    definition: "Regional transmission organization operating the six-state New England bulk power grid and capacity market, including Bring Your Own New Capacity (BYONC) large-load rules.",
+  },
+  {
+    term: "EIA",
+    category: "power",
+    expansion: "U.S. Energy Information Administration",
+    definition: "Independent U.S. Department of Energy statistical agency publishing Form 860M generator interconnection/commissioning data, electricity pricing, and demand forecasts.",
+  },
+  {
+    term: "NRC",
+    category: "power",
+    expansion: "U.S. Nuclear Regulatory Commission",
+    definition: "Federal agency licensing commercial nuclear reactors, uprates, restarts, SMRs, and co-located data-center behind-the-meter nuclear power arrangements.",
+  },
+  {
+    term: "EPA",
+    category: "power",
+    expansion: "U.S. Environmental Protection Agency",
+    definition: "Federal environmental regulator governing Clean Air Act PSD/NSR permits, gas-turbine emissions, and backup diesel generator caps for AI campuses.",
+  },
+  {
+    term: "USDM",
+    category: "power",
+    expansion: "U.S. Drought Monitor",
+    definition: "Federal/academic weekly drought severity tracker (D0–D4) monitored across water-constrained data-center corridors such as Arizona, Texas, Nevada, and Utah.",
+  },
+  {
+    term: "UCAP",
+    category: "power",
+    expansion: "Unforced Capacity",
+    definition: "Derated generation capacity adjusted for forced outage rates and ELCC accreditation—the clearing unit in PJM Base Residual Auctions ($/MW-day UCAP).",
+  },
+  {
+    term: "SMR",
+    category: "power",
+    expansion: "Small Modular Reactor",
+    definition: "Factory-fabricated nuclear fission reactor (typically 50–300 MW per module) targeted by hyperscalers and data-center developers for firm zero-carbon baseload power.",
+  },
+  {
+    term: "ENTSO-E",
+    category: "power",
+    expansion: "European Network of Transmission System Operators for Electricity",
+    definition: "Pan-European association of national electricity TSOs coordinating grid adequacy assessments, cross-border capacity, and network codes across Europe.",
+  },
+  {
+    term: "ACER",
+    category: "power",
+    expansion: "EU Agency for the Cooperation of Energy Regulators",
+    definition: "European Union agency overseeing cross-border electricity market integration, grid congestion frameworks, and EU-wide transmission tariff rules.",
+  },
+  {
+    term: "EMA",
+    category: "power",
+    expansion: "Energy Market Authority (Singapore)",
+    definition: "Singapore's electricity and gas market regulator overseeing power generation capacity, grid planning, and energy approvals for green data-center allocations.",
+  },
+  {
+    term: "IMDA",
+    category: "compute",
+    expansion: "Infocomm Media Development Authority (Singapore)",
+    definition: "Singapore's digital infrastructure regulator administering the DC-CFA (Data Centre Call for Application) green capacity allocation and PUE/sustainability framework.",
+  },
+  {
+    term: "METI",
+    category: "power",
+    expansion: "Ministry of Economy, Trade and Industry (Japan)",
+    definition: "Japanese ministry setting national energy policy, AI data-center siting incentives, and electricity market reforms alongside OCCTO.",
+  },
+  {
+    term: "OCCTO",
+    category: "power",
+    expansion: "Organization for Cross-regional Coordination of Transmission Operators (Japan)",
+    definition: "Japan's national grid coordination body publishing multi-year electricity demand forecasts and inter-regional transmission expansion plans driven by AI data centers.",
+  },
+  {
+    term: "NAIC",
+    category: "credit",
+    expansion: "National Association of Insurance Commissioners",
+    definition: "U.S. insurance standard-setter whose SVO assigns NAIC 1–6 credit designations (1–2 IG; 3+ sub-IG) driving life-insurer statutory RBC capital charges on Schedule D holdings.",
+  },
+  {
+    term: "AVR",
+    category: "credit",
+    expansion: "Asset Valuation Reserve",
+    definition: "Statutory life-insurer balance-sheet reserve cushioning credit and equity losses on invested assets; often combined with capital & surplus when measuring concentration risk.",
+  },
+  {
+    term: "BACV",
+    category: "credit",
+    expansion: "Book/Adjusted Carrying Value",
+    definition: "Statutory accounting carrying value reported on life-insurer NAIC Schedule D Part 1 bond filings (typically amortized cost for NAIC 1–5 bonds unless impaired).",
+  },
+  {
+    term: "PLR",
+    aliases: ["PL"],
+    category: "credit",
+    expansion: "Private Letter Rating (NAIC PL)",
+    definition: "Non-public rating from an NAIC-approved Credit Rating Provider used to assign NAIC designations to private placements and off-balance-sheet data-center SPVs.",
+  },
+  {
+    term: "FE",
+    category: "credit",
+    modalOnly: true,
+    expansion: "Filing Exempt (NAIC FE)",
+    definition: "NAIC Securities Valuation Office designation suffix indicating a security's credit designation was mapped automatically from a public rating by an NAIC-approved Credit Rating Provider.",
+  },
+  {
+    term: "RBC",
+    category: "credit",
+    expansion: "Risk-Based Capital",
+    definition: "NAIC statutory capital adequacy framework imposing progressively steeper C-1 asset risk charges when insurer bonds migrate from NAIC 1/2 (IG) into NAIC 3+ (sub-IG).",
+  },
+  {
+    term: "CUSIP",
+    category: "credit",
+    expansion: "Committee on Uniform Securities Identification Procedures",
+    definition: "Nine-character alphanumeric identifier uniquely identifying North American bond tranches and private placements across NAIC Schedule D and SEC filings.",
+  },
+  {
+    term: "ABS-15G",
+    category: "credit",
+    expansion: "SEC Form ABS-15G (Asset-Backed Securitizer Filing)",
+    definition: "SEC disclosure filing containing third-party due-diligence reports (Rule 15Ga-2) that reveal upcoming 144A data-center ABS and CMBS securitizations before pricing.",
+  },
+  {
+    term: "CVR",
+    category: "credit",
+    expansion: "Projected Contract Value Ratio",
+    definition: "GPU-backed loan re-contracting covenant (e.g., ≥ 2.40x in CoreWeave DDTL 5.5) comparing contracted customer cash flows against remaining debt principal to trigger cash traps or mandatory prepayments.",
+  },
+  {
+    term: "CMBS",
+    category: "credit",
+    expansion: "Commercial Mortgage-Backed Securities",
+    definition: "Securitized commercial real-estate loans—including Single-Asset Single-Borrower (SASB) deals—used to finance stabilized hyperscale and colocation data-center campuses.",
+  },
+  {
+    term: "SASB",
+    category: "credit",
+    expansion: "Single-Asset Single-Borrower Securitization",
+    definition: "Commercial mortgage securitization backed by a single large data-center campus or single-sponsor portfolio rather than a diversified conduit pool.",
+  },
 ];
 
 // Build lookup map & single compiled regex (longest tokens first; modalOnly entries skip inline auto-highlighting)
@@ -1457,9 +1615,9 @@ export function initGlossary({ onClosePopovers } = {}) {
     }
 
     for (const [cat, heading] of [
-      ["compute", "Compute, Export Controls & Derivatives (CFTC / FCA / ESMA / ASIC / BIS)"],
-      ["power", "Power & Grid Markets (US, UK, Canada, EU & Australia)"],
-      ["credit", "AI Credit, Project Finance & Private Credit (SEC EDGAR / BDCs)"],
+      ["compute", "Compute, Export Controls & Derivatives (CFTC / FCA / ESMA / ASIC / BIS / IMDA)"],
+      ["power", "Power & Grid Markets (US, UK, Canada, EU/Nordics, Australia & APAC)"],
+      ["credit", "AI Credit, Project Finance, Private Credit & Life Insurers (SEC EDGAR / BDCs / NAIC)"],
     ]) {
       const group = matches.filter((m) => m.category === cat);
       if (!group.length) continue;

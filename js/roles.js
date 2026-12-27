@@ -20,7 +20,7 @@ export const ROLE_PLAYBOOKS = [
     workflow: [
       "Open the Neocloud Stress Radar under Credit to scan HoldCo vs. SPV spreads, BDC mark dispersion, L/C sublimits, 2027 bridge walls, NAIC migrations, and GPU loan contract-tail triggers—then jump straight into the GPU Hedge & DSCR Simulator to stress-test re-rent rates.",
       "Open the Lender lens on Exposure Matrix — or switch to the Collateral Calculator — to quantify MW collateral, IG vs. Non-IG credit gaps, and $/GPU-hr floors.",
-      "Click through to Power Markets & Tariffs for exact security formulas, minimum-demand floors, and primary regulator PDFs across tracked jurisdictions.",
+      "Click through to Power Tariffs for exact security formulas, minimum-demand floors, and primary regulator PDFs across tracked jurisdictions.",
     ],
     example:
       "Comparing grid-security regimes across markets: Great Britain's proposed commitment fee would require £23.8M–£71.3M per 100 MW from connection offer acceptance plus credit-support and compute-offtaker milestones; Virginia's accepted large-load tariff sets $1.5M/MVA collateral ($450k/MVA only if the utility customer qualifies via rating, parent guaranty, or liquidity—not an unaffiliated tenant's rating alone).",
@@ -63,7 +63,7 @@ export const ROLE_PLAYBOOKS = [
       "Which compute derivatives are clearing regulatory review, how exchange listing and position-limit frameworks operate across jurisdictions, how linear futures compare against binary event contracts, and which post-hedge risks break naive revenue hedges.",
     workflow: [
       "Open the Derivatives lens on Exposure Matrix alongside the 6-category Post-Hedge Risk Key (Price basis, Volume, Availability, Timing, Counterparty, Liquidity).",
-      "Compare contract units (linear monthly futures vs. binary event contracts) and regulatory approval pathways on Venues & Tariffs.",
+      "Compare contract units (linear monthly futures vs. binary event contracts) and regulatory approval pathways on Compute Venues.",
       "Subscribe to the Compute and Cross-Market Bridge RSS feeds to catch product-review extensions, venue-governance rule changes, and grid-curtailment shocks.",
     ],
     example:

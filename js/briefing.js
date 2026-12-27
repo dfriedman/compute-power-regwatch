@@ -1,13 +1,12 @@
 /**
  * Direction #3 ("Intelligence Briefing") visual anchors:
- * 1. Top 3 Signals This Week (homepage hero — auto-selected from primary high-impact filings)
- * 2. Upcoming Catalysts Timeline (homepage horizontal ruler — clicks open the exact proceeding directly!)
- * 3. Jurisdiction Activity Pulse (rendered on About & Changelog — clicks filter The Wire by affected market)
+ * 1. Upcoming Catalysts Timeline (homepage horizontal ruler — clicks open the exact proceeding directly!)
+ * 2. Jurisdiction Activity Pulse (rendered on About -> Source Health & Pulse — clicks filter The Wire by affected market)
  *
  * Strictly XSS-safe (createElement / textContent only).
  */
 
-import { isPrimaryDocumentUrl, matchesAgencyOrMarket } from "./filters.js?v=20261227h";
+import { isPrimaryDocumentUrl, matchesAgencyOrMarket } from "./filters.js?v=20261227i";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -254,8 +253,8 @@ export const PULSE_BUCKETS = [
   },
   {
     id: "ferc-nerc",
-    label: "FERC / NERC / DOE",
-    sub: "Federal grid & CLO standards",
+    label: "FERC / NERC / DOE / EIA / NRC / EPA",
+    sub: "Federal grid, nuclear, air, EIA & CLO standards",
     matchEvent: (ev) => matchesAgencyOrMarket(ev, "market:ferc-nerc"),
     filterPatch: { sector: "all", agency: "market:ferc-nerc" },
     isActive: (f) => f.agency === "market:ferc-nerc",
@@ -279,7 +278,7 @@ export const PULSE_BUCKETS = [
   {
     id: "state-pucs",
     label: "State PUCs",
-    sub: "VA, OH, GA, PA, IN, LA, CA, AZ, OR, WI",
+    sub: "20 US State PUCs (excl. TX/ERCOT)",
     matchEvent: (ev) => matchesAgencyOrMarket(ev, "market:state-pucs"),
     filterPatch: { regions: [], sector: "all", agency: "market:state-pucs" },
     isActive: (f) => f.agency === "market:state-pucs",
@@ -302,8 +301,8 @@ export const PULSE_BUCKETS = [
   },
   {
     id: "eu",
-    label: "European Union (All)",
-    sub: "EC, CRU, ACM, EnEfG, BNetzA & ESMA",
+    label: "EU & Nordics (All)",
+    sub: "EC, ENTSO-E, ACER, CRU, ACM, EnEfG, Nordics & ESMA",
     matchEvent: (ev) => String(ev.region || "US").toUpperCase() === "EU",
     filterPatch: { regions: ["EU"], sector: "all", agency: "all" },
     isActive: (f) => Array.isArray(f.regions) && f.regions.length === 1 && f.regions[0] === "EU",
@@ -315,6 +314,14 @@ export const PULSE_BUCKETS = [
     matchEvent: (ev) => String(ev.region || "US").toUpperCase() === "AU",
     filterPatch: { regions: ["AU"], sector: "all", agency: "all" },
     isActive: (f) => Array.isArray(f.regions) && f.regions.length === 1 && f.regions[0] === "AU",
+  },
+  {
+    id: "apac",
+    label: "Asia-Pacific (SG/MY/JP)",
+    sub: "EMA, IMDA, ST Malaysia, METI & OCCTO",
+    matchEvent: (ev) => String(ev.region || "US").toUpperCase() === "APAC",
+    filterPatch: { regions: ["APAC"], sector: "all", agency: "all" },
+    isActive: (f) => Array.isArray(f.regions) && f.regions.length === 1 && f.regions[0] === "APAC",
   },
 ];
 

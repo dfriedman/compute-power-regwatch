@@ -71,6 +71,38 @@ def collect_urls(data_dir: Path = DATA_DIR) -> dict[str, list[str]]:
             for idx, row in enumerate(matrix.get(board_key, [])):
                 add(row.get("sourceUrl"), f"{board_key}[{idx}]")
 
+    for fname, list_key, url_fields in [
+        ("credit_deals.json", "deals", ("sourceUrl",)),
+        ("dc_loans_comps.json", "issuers", ("sourceUrl",)),
+        ("bdc_private_credit.json", "positions", ("sourceUrl",)),
+        ("insurer_schedule_d.json", "positions", ("sourceUrl",)),
+        ("agencies.json", "agencies", ("url",)),
+        ("stress_radar.json", "signals", ("sourceUrl",)),
+        ("research.json", "reports", ("methodologyUrl",)),
+    ]:
+        p = data_dir / fname
+        if not p.exists():
+            continue
+        payload = json.loads(p.read_text(encoding="utf-8"))
+        for idx, item in enumerate(payload.get(list_key, [])):
+            rec_id = item.get("id") or item.get("ticker") or f"{fname}[{idx}]"
+            for field in url_fields:
+                add(item.get(field), str(rec_id))
+            for u in item.get("supplemental_source_urls") or []:
+                add(u, str(rec_id))
+            ct = item.get("contractTail")
+            if isinstance(ct, dict):
+                add(ct.get("agreementUrl"), str(rec_id))
+
+    signals_path = data_dir / "market_signals.json"
+    if signals_path.exists():
+        sig = json.loads(signals_path.read_text(encoding="utf-8"))
+        add((sig.get("pjmBra") or {}).get("sourceUrl"), "market_signals.pjmBra")
+        for idx, row in enumerate(sig.get("queueAudits") or []):
+            add(row.get("sourceUrl"), f"queueAudits[{idx}]")
+        for idx, row in enumerate(sig.get("sitingScorecard") or []):
+            add(row.get("sourceUrl"), f"sitingScorecard[{idx}]")
+
     return urls
 
 

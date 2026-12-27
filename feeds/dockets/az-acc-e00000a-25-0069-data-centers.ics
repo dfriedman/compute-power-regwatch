@@ -5,17 +5,17 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:RegWatch — E-00000A-25-0069
 BEGIN:VEVENT
 UID:dl-2026-12-17-acc-aps-rate-case-vote@compute-power-regwatch
-DTSTAMP:20261226T171949Z
+DTSTAMP:20261227T182249Z
 DTSTART;VALUE=DATE:20261217
 DTEND;VALUE=DATE:20261218
 SUMMARY:[ACC] Arizona ACC Open Meeting vote on APS Rate Case Recommended Op
  inion and Order
-DESCRIPTION:Certainty: hard. Commissioners are scheduled to discuss\, amend
- \, and vote on the ALJ's Recommended Opinion and Order in the Arizona Publ
- ic Service (APS) rate case (11.15% recommended overall base revenue increa
- se)\, with public comment taken during the Open Meeting. Source: https://w
- ww.azcc.gov/news/home/2026/12/01/acc-to-vote-on-aps-rate-case-at-december-
- 17--2026-open-meeting
+DESCRIPTION:Certainty: hard. Commissioners met on Dec 17\, 2026 to discuss\
+ , amend\, and vote on the ALJ's Recommended Opinion and Order in the Arizo
+ na Public Service (APS) rate case (11.15% recommended overall base revenue
+  increase)\, with public comment taken during the Open Meeting. Source: ht
+ tps://www.azcc.gov/news/home/2026/12/01/acc-to-vote-on-aps-rate-case-at-de
+ cember-17--2026-open-meeting
 URL:https://www.azcc.gov/news/home/2026/12/01/acc-to-vote-on-aps-rate-case-
  at-december-17--2026-open-meeting
 END:VEVENT

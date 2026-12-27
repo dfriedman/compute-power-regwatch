@@ -93,6 +93,8 @@ def build_stress_radar_payload(
         and p.get("tier") == "unsecured_parent_bond"
         and p.get("fvPctFundedPar") is not None
     ]
+    gap_lo: float | None = None
+    gap_hi: float | None = None
     if unsec_crwv and spv_marks:
         u = unsec_crwv[0]
         spv_lo, spv_hi = min(spv_marks), max(spv_marks)
@@ -127,6 +129,9 @@ def build_stress_radar_payload(
     for d in sorted(deals, key=lambda x: x.get("date") or "", reverse=True):
         ip = d.get("issue_price")
         if isinstance(ip, (int, float)) and ip <= 97.5:
+            raw_cpn = str(d.get("couponOrSpread") or "")
+            # Strip embedded "(95.607% OID)" to avoid nested duplicate OID text in headline
+            clean_cpn = raw_cpn.split(" (")[0].strip() if "oid" in raw_cpn.lower() else raw_cpn
             signals.append(
                 {
                     "id": f"sig-oid-{d['id']}",
@@ -135,7 +140,7 @@ def build_stress_radar_payload(
                     "severity": "elevated",
                     "issuer": d.get("issuer") or d.get("ticker") or "",
                     "ticker": d.get("ticker") or "",
-                    "headline": f"{d.get('ticker')} {_fmt_usd_m(d.get('amountUsdM'))} 144A priced at {ip:.3f}% OID ({d.get('couponOrSpread')})",
+                    "headline": f"{d.get('ticker')} {_fmt_usd_m(d.get('amountUsdM'))} 144A priced at {ip:.3f}% OID ({clean_cpn})",
                     "metric": f"{100.0 - float(ip):.2f} pt OID discount",
                     "detail": (
                         f"Issued {d.get('date')}: {d.get('creditBackstop') or d.get('summary') or ''} "
@@ -160,6 +165,15 @@ def build_stress_radar_payload(
     if helios and ig_comps and helios.get("coupon_rate_pct") is not None:
         ig_avg = sum(float(c["coupon_rate_pct"]) for c in ig_comps) / len(ig_comps)
         penalty_bps = round((float(helios["coupon_rate_pct"]) - ig_avg) * 100)
+        comp_labels = []
+        for c in ig_comps:
+            iss_nm = str(c.get("issuer") or "")
+            tk = str(c.get("ticker") or "")
+            if "(" in iss_nm and ")" in iss_nm:
+                site = iss_nm.split("(", 1)[1].rsplit(")", 1)[0].strip()
+                comp_labels.append(f"{tk} {site}" if site else tk)
+            else:
+                comp_labels.append(tk)
         signals.append(
             {
                 "id": "sig-nonig-tenant-penalty",
@@ -173,7 +187,7 @@ def build_stress_radar_payload(
                 "detail": (
                     f"Galaxy Helios II ({_fmt_usd_m(helios.get('amountUsdM'))}, leased to non-IG CoreWeave) priced at "
                     f"{helios['coupon_rate_pct']:.3f}% (99.5% OID) versus {ig_avg:.2f}% average across AA-/Google-backstopped "
-                    f"AI-HPC comps ({', '.join(c.get('ticker', '') for c in ig_comps)})."
+                    f"AI-HPC comps ({', '.join(comp_labels)})."
                 ),
                 "asOf": helios.get("date") or today_iso,
                 "targetMode": "credit",
@@ -593,8 +607,9 @@ def build_stress_radar_payload(
                 "headline": "CRWV DDTL 5.5 ($2.60B): ~2-yr contract tail with 2.40x Contract Value / 1.35x DSCR prepayment trigger & parent recourse",
                 "metric": "2.40x CVR · 1.35x DSCR · $1.3B floor",
                 "detail": (
-                    f"{ct55.get('recontractingTest')} {ct55.get('cashTrapAndFloor')}. "
-                    f"{ct55.get('parentRecourse')}."
+                    f"{str(ct55.get('recontractingTest') or '').rstrip('.')}. "
+                    f"{str(ct55.get('cashTrapAndFloor') or '').rstrip('.')}. "
+                    f"{str(ct55.get('parentRecourse') or '').rstrip('.')}."
                 ),
                 "asOf": ddtl55.get("date") or today_iso,
                 "targetMode": "calculator_hedge",
@@ -640,6 +655,8 @@ def build_stress_radar_payload(
     # ------------------------------------------------------------------
     deals_by_docket: dict[str, list[dict[str, Any]]] = {}
     for d in deals:
+        if str(d.get("sourceUrl") or "") in repaid_bridge_urls:
+            continue
         did = d.get("relatedDocketId")
         if did:
             deals_by_docket.setdefault(str(did), []).append(d)
@@ -657,9 +674,13 @@ def build_stress_radar_payload(
         exp_m = sum(float(d.get("amountUsdM") or 0) for d in matched)
         tickers = sorted({str(d.get("ticker") or "") for d in matched if d.get("ticker")})
         days_away = (datetime.strptime(d_date, "%Y-%m-%d").replace(tzinfo=timezone.utc) - now.replace(hour=0, minute=0, second=0, microsecond=0)).days
+        shown_deals = sorted(matched, key=lambda x: float(x.get("amountUsdM") or 0), reverse=True)[:4]
         deal_summary = ", ".join(
-            f"{d.get('ticker', '')} ({_fmt_usd_m(d.get('amountUsdM'))})" for d in matched[:4]
+            f"{d.get('ticker', '')} ({_fmt_usd_m(d.get('amountUsdM')) if float(d.get('amountUsdM') or 0) > 0 else 'Lease/Backstop'})"
+            for d in shown_deals
         )
+        if len(matched) > 4:
+            deal_summary += f" (+{len(matched) - 4} more)"
         signals.append(
             {
                 "id": f"sig-cat-{dl['id']}",
@@ -670,7 +691,7 @@ def build_stress_radar_payload(
                 "ticker": ", ".join(tickers),
                 "headline": f"[{d_date} · {dl.get('agency')}] {dl.get('title')}",
                 "metric": f"{_fmt_usd_m(exp_m)} exposed · {len(matched)} deal(s)",
-                "detail": f"Linked docket `{did}` directly affects {deal_summary}.",
+                "detail": f"Linked docket {did} directly affects {deal_summary}.",
                 "asOf": d_date,
                 "targetMode": "credit",
                 "docketId": did,
@@ -708,8 +729,8 @@ def build_stress_radar_payload(
             "elevatedSignals": elevated_count,
             "watchSignals": len(signals) - elevated_count,
             "maxBdcDispersionBps": max_disp_bps,
-            "holdcoSpvGapMinPts": bdc_summary.get("geccGapMinPts"),
-            "holdcoSpvGapMaxPts": bdc_summary.get("geccGapMaxPts"),
+            "holdcoSpvGapMinPts": gap_lo if gap_lo is not None else bdc_summary.get("geccGapMinPts"),
+            "holdcoSpvGapMaxPts": gap_hi if gap_hi is not None else bdc_summary.get("geccGapMaxPts"),
             "lcSqueezeIssuers": lc_squeeze_count,
             "refiWall2027UsdM": round(refi_wall_usd_m, 1),
             "insurerNaic3PlusBacvM": round(naic3_bacv, 2),

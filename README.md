@@ -2,7 +2,7 @@
 
 Regulatory and credit research tool for compute markets and data-center power by **Dave Friedman** (*[Buy the Rumor; Sell the News](https://davefriedman.substack.com)*) — **US-led, with UK, Canada, EU/Nordics, Australia and Asia-Pacific (SG, MY, JP) coverage** across compute derivatives (CFTC, FCA, ESMA, ASIC), BIS semiconductor export controls, SEC EDGAR AI-infrastructure / utility / hyperscaler & OEM credit filings + ABS-15G securitizations, and data-center power markets (FERC, NERC, EIA, NRC, EPA, USDM, PJM, ERCOT, SPP, MISO, CAISO, NYISO, ISO-NE, 21 US state jurisdictions, Ofgem, NESO, AESO, IESO, Hydro-Québec, BC Hydro, EC, ENTSO-E, ACER, CRU/EirGrid, ACM/TenneT, BNetzA, Statnett/Svk/Fingrid, AEMC, AEMO, NSW Energy, Singapore EMA/IMDA, Malaysia ST, and Japan METI/OCCTO).
 
-Built as a **zero-build static site on GitHub Pages** backed by a **Python 3.11 standard-library ingestion and Google Gemini pipeline** with **pull-request review (`auto/regwatch-pending`) enabled by default**.
+Built as a **zero-build static site on GitHub Pages** backed by a **Python 3.11 standard-library ingestion and Google Gemini pipeline** (direct commits to `main` by default, with optional `pull_request` staging on `auto/regwatch-pending`).
 
 ---
 
@@ -13,7 +13,7 @@ Built as a **zero-build static site on GitHub Pages** backed by a **Python 3.11 
 - **Direct official APIs & feeds (`data/sources.json`):** Federal Register API (CFTC, BIS, DOE, NRC, EPA, BPA & filtered FERC Rule/Proposed Rule/Notice plus watched FERC dockets), Regulations.gov v4 API (CFTC when `REGULATIONS_GOV_API_KEY` is set), SEC EDGAR submissions (36 public issuers across AI-infra/REITs, US utilities/IPPs, hyperscalers & power/chip OEMs) + SEC EDGAR EFTS Form ABS-15G securitizations, MISO Generator Interconnection Queue live JSON API, U.S. Drought Monitor REST API, EIA Today in Energy & Press RSS (plus Form 860M Open Data API v2 when `EIA_API_KEY` is set), CFTC Press RSS & DCM product/rule filing pages, PJM Inside Lines RSS, ERCOT & PUCT news releases, ISO Newswire RSS, GOV.UK Search JSON API, UK NESO Open Data Portal CKAN API, FCA RSS, BC Gov News RSS, EC DG Energy RSS, ENTSO-E News RSS, Statnett (Norway TSO) RSS, and ESMA RSS.
 - **Secondary news monitoring:** State utility commission coverage and international trade developments are monitored via labeled secondary news feeds (`News (secondary)` / `News Coverage`), tagged `reviewStatus: "needs_review"`, and assigned `agency: "Other"` unless the link domain belongs to the regulator itself.
 - **Provenance & human verification:** Collectors supply all URLs, titles, and published dates; LLM-extracted deadlines are capped at `estimated` and discarded unless the exact date appears verbatim in the source text. New records enter as `needs_review`; human verification via `scripts/verify.py` is preserved across future runs (collector changes to verified dates or titles are logged as pending revisions rather than overwriting verified records).
-- **Split run state vs. content:** Daily runs commit `data/state.json` and `data/status.json` directly to `main` (which keeps the site's freshness indicator accurate on quiet days and prevents GitHub's 60-day schedule disablement). New regulatory content and `data/REVIEW_QUEUE.md` go through a single reusable pull request on branch `auto/regwatch-pending`.
+- **Split run state vs. content:** Daily runs always persist `data/state.json` and `data/status.json` to `main` (keeping the site's freshness indicator accurate on quiet days and preventing GitHub's 60-day schedule disablement). By default (`PUBLISH_MODE=auto_commit`), validated regulatory updates, `data/stress_radar.json`, `data/source_catalog.json`, `docs/DATA_SOURCES_GUIDE.md`, and feeds commit directly to `main`; setting `PUBLISH_MODE=pull_request` stages content updates on a single reusable PR branch (`auto/regwatch-pending`).
 
 ---
 
@@ -33,11 +33,15 @@ python scripts/verify.py --id <record-id> --by DF
 python scripts/verify.py --id <deadline-id> --by DF --correct-date YYYY-MM-DD
 python scripts/verify.py --id <record-id> --by DF --reject "<reason>"
 
-# 4. Strict schema, calendar-date, URL, TODO(, XSS, and verified-link validation
-python scripts/validate.py --strict
+# 4. Run full site sync (bump cache-busters, rebuild Stress Radar, Source Catalog, RSS/ICS feeds, strict validation, consistency audit, and all Python + Node tests)
+python scripts/sync_site.py --bump-version
 
-# 5. Rebuild RSS feeds (all/compute/power/bridge/us/uk/ca/eu/au + per-docket), CRLF deadlines.ics, public scenarios.json, meta.json, and static HTML snapshot
-python scripts/build_feeds.py
+# 5. Or run individual generators & validators directly
+python scripts/build_stress_radar.py
+python scripts/build_source_catalog.py
+python scripts/build_digest.py
+python scripts/build_feeds.py   # all/compute/power/bridge/us/uk/ca/eu/au/apac + per-docket RSS, deadlines.ics, meta.json, sitemap.xml
+python scripts/validate.py --strict
 
 # 6. Run unit tests (collectors, verification workflow, local review console, hidden-memo exclusion, ICS, outage safety, idempotency)
 python -m unittest discover -s tests -v
@@ -85,7 +89,7 @@ python scripts/diff_extractions.py --primary data/credit_deals.json --secondary 
    - `REGULATIONS_GOV_API_KEY` (optional free key from `api.data.gov`)
    - `EIA_API_KEY` (optional free key from `eia.gov/opendata/` for Form 860M planned generation/storage capacity tracking)
 4. **Optional Variables (`Settings -> Secrets and variables -> Actions -> Variables`):**
-   - `PUBLISH_MODE`: defaults to `pull_request` (single long-lived branch `auto/regwatch-pending`). Set to `auto_commit` only if you want direct pushes to `main`.
+   - `PUBLISH_MODE`: defaults to `auto_commit` (direct pushes to `main` after passing strict validation, consistency checks, and all Python + Node tests). Set to `pull_request` to stage content updates on a single long-lived PR branch (`auto/regwatch-pending`).
    - `LLM_PROVIDER`: `gemini` (default), `openai`, or `anthropic`.
    - `GEMINI_MODEL` / `OPENAI_MODEL` / `ANTHROPIC_MODEL`: model overrides (defaults to `gemini-3.5-flash-lite`).
 5. **Automated Failure Alerts:**

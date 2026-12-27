@@ -1,14 +1,16 @@
 {
   "schemaVersion": "2.0",
-  "lastUpdated": "2026-12-14",
+  "lastUpdated": "2026-12-27",
   "pjmBra": {
     "title": "PJM Base Residual Auction (BRA) RTO Clearing Prices ($/MW-day UCAP)",
-    "subtitle": "Step-function jump from $28.92 (2024/25) to three consecutive FERC price-cap prints ($329.17 → $333.44 → $325.00), with the 2028/29 auction finishing 6,831 MW short of reliability requirements.",
-    "nextAuctionNote": "2029/30 Delivery Year BRA bidding window closes Dec 15, 2026; results scheduled after 4:00 p.m. ET on Dec 22, 2026.",
+    "subtitle": "Step-function jump from $28.92 (2024/25) to consecutive FERC price-cap prints ($329.17 → $333.44 → $325.00), with the 2028/29 auction finishing 6,831 MW short of reliability requirements and the Dec 22, 2026 2029/30 BRA remaining at the federal cap with a growing shortfall.",
+    "nextAuctionNote": "2029/30 Delivery Year BRA results published Dec 22, 2026: PJM secured 131,466 MW of UCAP and Demand Response at the federally approved price cap while warning of a growing resource shortfall.",
+    "noteLabel": "Latest",
     "docketId": "pjm-capacity-auctions-bra",
-    "sourceName": "PJM Inside Lines (2028/29 Results & 2029/30 Opening)",
+    "sourceName": "PJM Inside Lines (2028/29 BRA Results)",
     "sourceUrl": "https://insidelines.pjm.com/pjm-capacity-auction-procures-138318-mw-of-generation-resources-as-work-continues-to-address-growing-electricity-demand/",
-    "companionUrl": "https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/",
+    "companionUrl": "https://insidelines.pjm.com/pjm-capacity-auction-underscores-urgent-need-for-new-electricity-supply/",
+    "companionLabel": "2029/30 BRA Results (Dec 22, 2026) ↗",
     "series": [
       {
         "deliveryYear": "2024/25",

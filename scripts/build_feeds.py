@@ -458,8 +458,8 @@ def generate_all(
     feed_specs = [
         (
             "all.xml",
-            "Compute & Power RegWatch — All Regulatory Developments (US + UK + CA + EU + AU)",
-            "US, UK, Canada, EU & Australia regulatory tracker covering compute derivatives (CFTC, FCA, ESMA, ASIC) and data-center power markets (FERC, NERC, ERCOT, PJM, US PUCs, Ofgem, NESO, DSIT, AESO, IESO, Hydro-Québec, BC Hydro, EC DG Energy, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy).",
+            "Compute & Power RegWatch — All Regulatory Developments (US + UK + CA + EU + AU + APAC)",
+            "US, UK, Canada, EU & Nordics, Australia, and Asia-Pacific regulatory tracker covering compute derivatives (CFTC, FCA, ESMA, ASIC, BIS) and data-center power markets (FERC, NERC, EIA, NRC, EPA, ERCOT, PJM, MISO, US PUCs, Ofgem, NESO, DSIT, AESO, IESO, Hydro-Québec, BC Hydro, EC DG Energy, ENTSO-E, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy, EMA, IMDA, ST Malaysia, METI, OCCTO).",
             events,
         ),
         (
@@ -471,7 +471,7 @@ def generate_all(
         (
             "power.xml",
             "Compute & Power RegWatch — Power Markets & Large-Load Tariffs",
-            "US, UK, Canadian, EU, and Australian proceedings on co-location, large-load interconnection, grid congestion, efficiency mandates, and data-center tariffs.",
+            "US, UK, Canadian, EU & Nordic, Australian, and Asia-Pacific proceedings on co-location, large-load interconnection, grid congestion, efficiency mandates, and data-center tariffs.",
             [e for e in events if e.get("sector") == "power"],
         ),
         (
@@ -595,6 +595,7 @@ def generate_all(
             "caEvents": len(ca_events),
             "euEvents": len(eu_events),
             "auEvents": len(au_events),
+            "apacEvents": len(apac_events),
             "upcomingDeadlines": len(upcoming_deadlines),
             "activeCollectors": sum(1 for c in sources.get("collectors", []) if c.get("enabled")),
         },
@@ -652,7 +653,7 @@ def _write_sitemap_xml(sitemap_path: Path, site_url: str, data_dir: Path, fallba
 def main() -> int:
     meta = generate_all()
     print(
-        f"Generated RSS feeds (all/compute/power/bridge/us/uk/ca/eu/au + {meta['counts']['dockets']} per-docket), "
+        f"Generated RSS feeds (all/compute/power/bridge/us/uk/ca/eu/au/apac + {meta['counts']['dockets']} per-docket), "
         f"deadlines.ics + {len(meta['docketIcsIds'])} docket ICS files, and meta.json ({meta['counts']['events']} events)."
     )
     return 0

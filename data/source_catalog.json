@@ -2830,7 +2830,7 @@
     }
   ],
   "scopeGuardrails": [
-    "Primary vs. Secondary separation: Only official regulator, Federal Register, SEC EDGAR, and exchange domains receive the 'Primary' badge; trade press and law-firm blogs are labeled 'Secondary' and excluded when 'Primary filings only' is toggled.",
+    "Primary vs. Secondary separation: Only official regulator, Federal Register, SEC EDGAR, and exchange domains receive the 'Primary' badge; trade press and law-firm blogs are labeled 'Secondary' and excluded when 'Primary only' is toggled.",
     "Strict collector grounding: URLs, titles, and published dates are sourced strictly from collectors and never invented by the LLM. Extracted deadline dates are discarded unless the exact date appears verbatim in the source text.",
     "No commercial index scraping: Per repository policy (commit e16c689), proprietary third-party GPU spot price databases are linked directly to official index publishers rather than scraped.",
     "Optional API-key collectors: Regulations.gov v4 (REGULATIONS_GOV_API_KEY) and EIA Form 860M Open Data API v2 (EIA_API_KEY) skip cleanly without error until keys are configured in GitHub Secrets.",

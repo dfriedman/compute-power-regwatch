@@ -6,30 +6,29 @@ X-WR-CALNAME:RegWatch — PJM RPM Base Residual Auctions (2028/29 & 2029/30
  )
 BEGIN:VEVENT
 UID:dl-2026-12-15-pjm-2029-30-bra-closes@compute-power-regwatch
-DTSTAMP:20261226T171949Z
+DTSTAMP:20261227T182249Z
 DTSTART;VALUE=DATE:20261215
 DTEND;VALUE=DATE:20261216
-SUMMARY:[PJM] PJM 2029/30 Base Residual Auction bidding window closes
+SUMMARY:[PJM] PJM 2029/30 Base Residual Auction bidding window closed
 DESCRIPTION:Certainty: hard. Bidding window for the June 2029 to May 2030 D
- elivery Year Base Residual Auction closes Dec 15\, 2026. Source: https://i
+ elivery Year Base Residual Auction closed Dec 15\, 2026. Source: https://i
  nsidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/
 URL:https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery
  -year-opens/
 END:VEVENT
 BEGIN:VEVENT
 UID:dl-2026-12-22-pjm-2029-30-bra-results@compute-power-regwatch
-DTSTAMP:20261226T171949Z
+DTSTAMP:20261227T182249Z
 DTSTART:20261222T210000Z
 DTEND:20261222T213000Z
-SUMMARY:[PJM] PJM 2029/30 Base Residual Auction results (watch after 4:00 p
- .m. ET)
+SUMMARY:[PJM] PJM 2029/30 Base Residual Auction results published
 DESCRIPTION:Certainty: hard. Watch reminder (expected after 16:00 America/N
- ew_York). Watch for results after 4:00 p.m. ET on Dec 22\, 2026 (calendar 
- reminder\; PJM posts clearing prices and capacity procurement results for 
- the 2029/30 Delivery Year BRA after 4:00 p.m. ET\, not at a fixed filing c
- utoff). Source: https://insidelines.pjm.com/pjm-capacity-auction-for-2029-
- 2030-delivery-year-opens/
-URL:https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery
- -year-opens/
+ ew_York). PJM published 2029/30 Delivery Year BRA results on Dec 22\, 2026
+ \, securing 131\,466 MW of unforced capacity generation and Demand Respons
+ e at the federally approved price cap while warning of a growing resource 
+ shortfall. Source: https://insidelines.pjm.com/pjm-capacity-auction-unders
+ cores-urgent-need-for-new-electricity-supply/
+URL:https://insidelines.pjm.com/pjm-capacity-auction-underscores-urgent-nee
+ d-for-new-electricity-supply/
 END:VEVENT
 END:VCALENDAR

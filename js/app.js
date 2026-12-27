@@ -5,9 +5,9 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261227h";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261227h";
-import { downloadMultiDeadlineIcs } from "./ics.js?v=20261227h";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261227i";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261227i";
+import { downloadMultiDeadlineIcs } from "./ics.js?v=20261227i";
 import {
   clearWatchlist,
   countWatchlist,
@@ -20,7 +20,7 @@ import {
   mergeWatchlists,
   saveWatchlist,
   toggleWatchItem,
-} from "./watchlist.js?v=20261227h";
+} from "./watchlist.js?v=20261227i";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -31,11 +31,11 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261227h";
-import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261227h";
-import { renderBriefingBand } from "./briefing.js?v=20261227h";
-import { initOnboarding } from "./tour.js?v=20261227h";
-import { initGlossary } from "./glossary.js?v=20261227h";
+} from "./render.js?v=20261227i";
+import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261227i";
+import { renderBriefingBand } from "./briefing.js?v=20261227i";
+import { initOnboarding } from "./tour.js?v=20261227i";
+import { initGlossary } from "./glossary.js?v=20261227i";
 
 const REGION_NAMES = {
   US: "United States",
@@ -149,7 +149,7 @@ const ABOUT_SECTION_IDS = {
 
 function getAvailableRegions() {
   const fromSchema = state.data.schema && Array.isArray(state.data.schema.regions) ? state.data.schema.regions : null;
-  return fromSchema && fromSchema.length ? fromSchema.map((r) => String(r).toUpperCase()) : ["US", "UK", "CA", "EU", "AU"];
+  return fromSchema && fromSchema.length ? fromSchema.map((r) => String(r).toUpperCase()) : ["US", "UK", "CA", "EU", "AU", "APAC"];
 }
 
 function loadSavedMarket() {
@@ -1145,7 +1145,7 @@ function populateStatsAndAgencies() {
       { value: "market:pjm", label: "PJM Footprint (PJM + FERC & state orders)" },
       { value: "market:ercot", label: "Texas / ERCOT (ERCOT, PUCT, TCEQ)" },
       { value: "market:ferc-nerc", label: "Federal Grid & Nuclear (FERC, NERC, DOE, EIA, NRC, EPA, BPA)" },
-      { value: "market:state-pucs", label: "US State PUCs (20 States: VA, OH, GA, PA, IN, LA, CA, AZ, OR, WI, NV, MS, WA, NC, ND, IL, IA, NY, UT, SC)" }
+      { value: "market:state-pucs", label: "US State PUCs (20 States, excl. TX/ERCOT)" }
     );
   }
   if (!activeRegions.length || activeRegions.includes("UK")) {
@@ -1291,8 +1291,8 @@ function renderSitewideSearchStrip() {
   const docketsN = countMatches(state.data.dockets, (d) => [d.title, d.docketNumber, d.summary, d.agency, d.jurisdiction, ...(d.tags || [])]);
   const dlN = countMatches(state.data.deadlines, (d) => [d.title, d.notes, d.agency, d.docketId, d.date]);
   const tariffsN = countMatches(state.data.matrix?.powerTariffsMatrix, (r) => [r.jurisdiction, r.regulator, r.docket, r.status, r.thresholdMw, r.minimumDemand, r.curtailmentColocation]);
-  const creditN = countMatches(state.data.creditDeals?.deals, (d) => [d.ticker, d.issuer, d.instrumentType, d.couponOrSpread, d.collateralType, d.collateralSummary, d.creditBackstop, d.summary]);
-  const bdcN = countMatches(state.data.bdcPrivateCredit?.positions, (p) => [p.borrower, p.fundTicker, p.fundName, p.instrument, p.spread, p.notes]);
+  const creditN = countMatches(state.data.creditDeals?.deals, (d) => [d.ticker, d.issuer, d.instrumentType, d.couponOrSpread, d.collateralType, d.collateralSummary, d.creditBackstop, d.summary, d.tenant_name, d.grid_region, d.contractTail?.recontractingTest]);
+  const bdcN = countMatches(state.data.bdcPrivateCredit?.positions, (p) => [p.borrower, p.fund, p.fundLabel, p.tranche, p.spv, p.tierLabel, p.seniority, p.asc820, p.spreadBps ? String(p.spreadBps) : ""]);
   const insN = countMatches(state.data.insurerScheduleD?.positions, (p) => [p.insurer, p.cusip, p.description, p.bucketLabel, p.naicDesignation]);
   const researchItems = [
     ...getPublicResearchReports(state.data.research),
@@ -1319,7 +1319,7 @@ function renderSitewideSearchStrip() {
     { id: "credit", label: "Credit Tape", n: creditN, active: false, go: () => { state.view = "exposure"; state.exposureMode = "credit"; writeFiltersToHash(); render(); jumpWithInput("credit-search-input"); } },
     { id: "bdc", label: "BDC Tape", n: bdcN, active: false, go: () => { state.view = "exposure"; state.exposureMode = "bdc"; writeFiltersToHash(); render(); jumpWithInput("bdc-search-input"); } },
     { id: "insurers", label: "Insurer Sched D", n: insN, active: false, go: () => { state.view = "exposure"; state.exposureMode = "insurers"; writeFiltersToHash(); render(); jumpWithInput("insurer-search-input"); } },
-    { id: "research", label: "Research", n: researchN, active: false, go: () => { state.view = "research"; state.researchSub = "reports"; writeFiltersToHash(); render(); } },
+    { id: "research", label: "Research", n: researchN, active: false, go: () => { state.view = "research"; state.researchSub = "memos"; writeFiltersToHash(); render(); } },
   ];
 
   host.replaceChildren();
@@ -2395,9 +2395,13 @@ function wireControls() {
       document.getElementById("search-input"),
       document.getElementById("exposure-search-input"),
       document.getElementById("credit-search-input"),
+      document.getElementById("bdc-search-input"),
+      document.getElementById("insurer-search-input"),
+      document.getElementById("stress-search-input"),
       document.getElementById("comps-search-input"),
       document.getElementById("tariff-search-input"),
       document.getElementById("siting-search-input"),
+      document.getElementById("source-dir-search-input"),
     ];
     const visibleInput = candidates.find((el) => el && el.offsetParent !== null);
     if (!visibleInput) return;

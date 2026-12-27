@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Compute &amp; Power RegWatch | US, UK, Canada, EU &amp; Australia Compute Derivatives &amp; Data-Center Power Regulation Tracker</title>
+  <title>Compute &amp; Power RegWatch | US, UK, Canada, EU, Australia &amp; APAC Compute Derivatives &amp; Data-Center Power Regulation Tracker</title>
   <meta
     name="description"
-    content="Tracker of US, UK, Canada, EU &amp; Australia compute-derivatives (CFTC, FCA, ESMA, ASIC) and data-center power regulation (FERC, NERC, PJM, ERCOT, US PUCs, Ofgem, NESO, AESO, IESO, Hydro-Québec, BC Hydro, EC, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy), with dockets, deadlines and source links."
+    content="Tracker of US, UK, Canada, EU &amp; Nordics, Australia &amp; APAC compute-derivatives (CFTC, FCA, ESMA, ASIC, BIS) and data-center power regulation (FERC, NERC, EIA, NRC, EPA, PJM, ERCOT, MISO, 20 US State PUCs, Ofgem, NESO, AESO, IESO, Hydro-Québec, BC Hydro, EC, ENTSO-E, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy, EMA, IMDA, ST Malaysia, METI, OCCTO), with dockets, deadlines and source links."
   />
   <meta name="theme-color" content="#18181b" />
   <link rel="canonical" href="https://dfriedman.github.io/compute-power-regwatch/" />
@@ -19,21 +19,21 @@
   <!-- Open Graph & Twitter -->
   <meta property="og:site_name" content="Compute &amp; Power RegWatch" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Compute &amp; Power RegWatch — US, UK, Canada, EU &amp; Australia compute derivatives &amp; power-market regulation" />
+  <meta property="og:title" content="Compute &amp; Power RegWatch — US, UK, Canada, EU, Australia &amp; APAC compute derivatives &amp; power-market regulation" />
   <meta
     property="og:description"
-    content="Tracker of US, UK, Canada, EU &amp; Australia compute-derivatives (CFTC, FCA, ESMA, ASIC) and data-center power regulation (FERC, PJM, ERCOT, US PUCs, Ofgem, NESO, AESO, IESO, Hydro-Québec, BC Hydro, EC, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy), with dockets, deadlines and source links."
+    content="Tracker of US, UK, Canada, EU &amp; Nordics, Australia &amp; APAC compute-derivatives (CFTC, FCA, ESMA, ASIC, BIS) and data-center power regulation (FERC, NERC, EIA, NRC, EPA, PJM, ERCOT, MISO, US PUCs, Ofgem, NESO, AESO, IESO, Hydro-Québec, BC Hydro, EC, ENTSO-E, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy, EMA, IMDA, ST Malaysia, METI, OCCTO), with dockets, deadlines and source links."
   />
   <meta property="og:url" content="https://dfriedman.github.io/compute-power-regwatch/" />
   <meta property="og:image" content="https://dfriedman.github.io/compute-power-regwatch/assets/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Compute & Power RegWatch — US, UK, Canada, EU & Australia regulatory tracker for compute derivatives and data-center power markets" />
+  <meta property="og:image:alt" content="Compute & Power RegWatch — US, UK, Canada, EU, Australia & APAC regulatory tracker for compute derivatives and data-center power markets" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Compute &amp; Power RegWatch — US, UK, Canada, EU &amp; Australia compute derivatives &amp; power-market regulation" />
+  <meta name="twitter:title" content="Compute &amp; Power RegWatch — US, UK, Canada, EU, Australia &amp; APAC compute derivatives &amp; power-market regulation" />
   <meta
     name="twitter:description"
-    content="Tracker of US, UK, Canada, EU &amp; Australia compute-derivatives (CFTC, FCA, ESMA, ASIC) and data-center power regulation (FERC, PJM, ERCOT, US PUCs, Ofgem, NESO, AESO, IESO, Hydro-Québec, BC Hydro, EC, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy), with dockets, deadlines and source links."
+    content="Tracker of US, UK, Canada, EU &amp; Nordics, Australia &amp; APAC compute-derivatives (CFTC, FCA, ESMA, ASIC, BIS) and data-center power regulation (FERC, NERC, EIA, NRC, EPA, PJM, ERCOT, MISO, US PUCs, Ofgem, NESO, AESO, IESO, Hydro-Québec, BC Hydro, EC, ENTSO-E, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy, EMA, IMDA, ST Malaysia, METI, OCCTO), with dockets, deadlines and source links."
   />
   <meta name="twitter:image" content="https://dfriedman.github.io/compute-power-regwatch/assets/og.png" />
 
@@ -47,26 +47,31 @@
   <link rel="alternate" type="application/rss+xml" title="Canada Feed" href="feeds/ca.xml" />
   <link rel="alternate" type="application/rss+xml" title="European Union Feed" href="feeds/eu.xml" />
   <link rel="alternate" type="application/rss+xml" title="Australia Feed" href="feeds/au.xml" />
+  <link rel="alternate" type="application/rss+xml" title="Asia-Pacific Feed" href="feeds/apac.xml" />
   <link rel="preload" href="data/events.json" as="fetch" crossorigin="anonymous" />
-  <link rel="modulepreload" href="js/app.js?v=20261227h" />
-  <link rel="modulepreload" href="js/render.js?v=20261227h" />
-  <link rel="modulepreload" href="js/filters.js?v=20261227h" />
-  <link rel="modulepreload" href="js/csv.js?v=20261227h" />
-  <link rel="modulepreload" href="js/charts.js?v=20261227h" />
-  <link rel="modulepreload" href="js/calculator.js?v=20261227h" />
-  <link rel="modulepreload" href="js/calculator_ui.js?v=20261227h" />
-  <link rel="modulepreload" href="js/credit_tape.js?v=20261227h" />
-  <link rel="modulepreload" href="js/bdc_private_credit.js?v=20261227h" />
-  <link rel="modulepreload" href="js/dc_loans_comps.js?v=20261227h" />
-  <link rel="modulepreload" href="js/signals_ui.js?v=20261227h" />
-  <link rel="modulepreload" href="js/research_ui.js?v=20261227h" />
-  <link rel="modulepreload" href="js/share.js?v=20261227h" />
-  <link rel="modulepreload" href="js/ics.js?v=20261227h" />
-  <link rel="modulepreload" href="js/briefing.js?v=20261227h" />
-  <link rel="modulepreload" href="js/roles.js?v=20261227h" />
-  <link rel="modulepreload" href="js/tour.js?v=20261227h" />
-  <link rel="modulepreload" href="js/glossary.js?v=20261227h" />
-  <link rel="stylesheet" href="styles.css?v=20261227h" />
+  <link rel="modulepreload" href="js/app.js?v=20261227i" />
+  <link rel="modulepreload" href="js/render.js?v=20261227i" />
+  <link rel="modulepreload" href="js/filters.js?v=20261227i" />
+  <link rel="modulepreload" href="js/csv.js?v=20261227i" />
+  <link rel="modulepreload" href="js/charts.js?v=20261227i" />
+  <link rel="modulepreload" href="js/calculator.js?v=20261227i" />
+  <link rel="modulepreload" href="js/calculator_ui.js?v=20261227i" />
+  <link rel="modulepreload" href="js/credit_tape.js?v=20261227i" />
+  <link rel="modulepreload" href="js/stress_radar.js?v=20261227i" />
+  <link rel="modulepreload" href="js/bdc_private_credit.js?v=20261227i" />
+  <link rel="modulepreload" href="js/insurer_schedule_d.js?v=20261227i" />
+  <link rel="modulepreload" href="js/dc_loans_comps.js?v=20261227i" />
+  <link rel="modulepreload" href="js/signals_ui.js?v=20261227i" />
+  <link rel="modulepreload" href="js/research_ui.js?v=20261227i" />
+  <link rel="modulepreload" href="js/share.js?v=20261227i" />
+  <link rel="modulepreload" href="js/watchlist.js?v=20261227i" />
+  <link rel="modulepreload" href="js/lightbox.js?v=20261227i" />
+  <link rel="modulepreload" href="js/ics.js?v=20261227i" />
+  <link rel="modulepreload" href="js/briefing.js?v=20261227i" />
+  <link rel="modulepreload" href="js/roles.js?v=20261227i" />
+  <link rel="modulepreload" href="js/tour.js?v=20261227i" />
+  <link rel="modulepreload" href="js/glossary.js?v=20261227i" />
+  <link rel="stylesheet" href="styles.css?v=20261227i" />
 
   <!-- Prevent dark-mode flash and flip no-js class before first paint -->
   <script>
@@ -91,7 +96,7 @@
         "@type": "WebSite",
         "name": "Compute & Power RegWatch",
         "url": "https://dfriedman.github.io/compute-power-regwatch/",
-        "description": "Tracker of US, UK, Canada, EU & Australia compute-derivatives (CFTC, FCA, ESMA, ASIC) and data-center power regulation (FERC, PJM, ERCOT, US PUCs, Ofgem, NESO, AESO, IESO, Hydro-Québec, BC Hydro, EC, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy), with dockets, deadlines and source links.",
+        "description": "Tracker of US, UK, Canada, EU & Nordics, Australia & APAC compute-derivatives (CFTC, FCA, ESMA, ASIC, BIS) and data-center power regulation (FERC, NERC, EIA, NRC, EPA, PJM, ERCOT, MISO, US PUCs, Ofgem, NESO, AESO, IESO, Hydro-Québec, BC Hydro, EC, ENTSO-E, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy, EMA, IMDA, ST Malaysia, METI, OCCTO), with dockets, deadlines and source links.",
         "author": {
           "@type": "Person",
           "name": "Dave Friedman"
@@ -100,10 +105,10 @@
       {
         "@type": "Dataset",
         "name": "Compute & Power RegWatch Regulatory Dataset",
-        "description": "Structured JSON and RSS dataset of US, UK, Canada, EU & Australia compute derivatives (CFTC, FCA, ESMA, ASIC) and data-center power market proceedings, events, deadlines, and tariff boards.",
+        "description": "Structured JSON and RSS dataset of US, UK, Canada, EU & Nordics, Australia & APAC compute derivatives (CFTC, FCA, ESMA, ASIC, BIS), data-center power market proceedings, events, deadlines, tariff boards, credit tapes, and Neocloud Stress Radar signals.",
         "url": "https://dfriedman.github.io/compute-power-regwatch/",
         "isAccessibleForFree": true,
-        "dateModified": "2026-12-26",
+        "dateModified": "2026-12-27",
         "creator": {
           "@type": "Person",
           "name": "Dave Friedman"
@@ -112,11 +117,17 @@
           { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/data/dockets.json" },
           { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/data/events.json" },
           { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/data/deadlines.json" },
+          { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/data/matrix.json" },
+          { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/data/market_signals.json" },
           { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/data/credit_deals.json" },
           { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/data/bdc_private_credit.json" },
+          { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/data/insurer_schedule_d.json" },
           { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/data/dc_loans_comps.json" },
+          { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/data/stress_radar.json" },
+          { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/data/source_catalog.json" },
           { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/data/weekly_digest.json" },
           { "@type": "DataDownload", "encodingFormat": "application/rss+xml", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/feeds/all.xml" },
+          { "@type": "DataDownload", "encodingFormat": "application/rss+xml", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/feeds/apac.xml" },
           { "@type": "DataDownload", "encodingFormat": "text/calendar", "contentUrl": "https://dfriedman.github.io/compute-power-regwatch/feeds/deadlines.ics" }
         ]
       }
@@ -136,7 +147,7 @@
           <p class="brand-byline">
             By Dave Friedman · <a href="https://davefriedman.substack.com" target="_blank" rel="noopener noreferrer">Buy the Rumor; Sell the News</a>
           </p>
-          <p class="brand-subtitle">Regulatory and credit research tool for compute markets and data-center power. US-led, with UK, Canada, EU and Australia coverage.</p>
+          <p class="brand-subtitle">Regulatory and credit research tool for compute markets and data-center power. US-led, with UK, Canada, EU/Nordics, Australia &amp; APAC coverage.</p>
         </div>
       </div>
 
@@ -187,6 +198,7 @@
                 <a class="popover-link" href="feeds/ca.xml" target="_blank" rel="noopener noreferrer">Canada</a>
                 <a class="popover-link" href="feeds/eu.xml" target="_blank" rel="noopener noreferrer">EU</a>
                 <a class="popover-link" href="feeds/au.xml" target="_blank" rel="noopener noreferrer">Australia</a>
+                <a class="popover-link" href="feeds/apac.xml" target="_blank" rel="noopener noreferrer">Asia-Pacific</a>
               </div>
             </div>
             <div class="popover-section">
@@ -231,6 +243,8 @@
             </button>
             <button id="help-tour-btn" class="btn btn-subtle btn-block" type="button">Take 60-sec tour</button>
             <button id="glossary-btn" class="btn btn-subtle btn-block" type="button">Acronym Glossary</button>
+            <a class="popover-link" href="#about/roles">Role Playbooks</a>
+            <a class="popover-link" href="#about/directory">Source Directory</a>
           </div>
         </div>
 
@@ -250,10 +264,11 @@
             ⋯
           </button>
           <div id="mobile-menu" class="popover hidden" aria-label="More options">
-            <button id="mobile-guide-btn" class="btn btn-subtle btn-block" type="button">Site Guide</button>
+            <button id="mobile-guide-btn" class="btn btn-subtle btn-block" type="button">Quick Guide</button>
             <button id="mobile-tour-btn" class="btn btn-subtle btn-block" type="button">Take 60-sec tour</button>
             <button id="mobile-glossary-btn" class="btn btn-subtle btn-block" type="button">Acronym Glossary</button>
             <a class="popover-link" href="#about/how-its-built">How this is built</a>
+            <a class="popover-link" href="#about/directory">Source Directory</a>
             <a class="popover-link" href="#about/roles">Playbooks &amp; About</a>
             <button id="mobile-theme-toggle" class="btn btn-subtle btn-block" type="button">Toggle Theme</button>
             <button id="mobile-export-json" class="btn btn-subtle btn-block" type="button">Download JSON</button>
@@ -439,7 +454,7 @@
 <article class="card"><div class="card-top-line"><span class="badge badge-agency">AESO</span> <span class="date-stamp">~2027-01-06 · target</span></div><h3 class="card-title">Alberta AESO opens Bring Your Own Generation intake window (BYOG1)</h3><p class="card-summary">AESO plans to open BYOG1 on Wednesday, Jan 6, 2027 for 6 weeks with a 0 MW bridging load limit and a 1,250 MW aggregate cap for data-centre loads tethering to Underutilized or Mothballed Generating Units (UGUs/MGUs).</p></article>
 <article class="card"><div class="card-top-line"><span class="badge badge-agency">PUCO</span> <span class="date-stamp">2027-01-07 · hard</span></div><h3 class="card-title">PUCO stakeholder meeting: data-center curtailment inquiry</h3><p class="card-summary">Stakeholder meeting at 10:00 a.m. ET in Columbus in PUCO Commission-Ordered Investigation 26-1227-EL-COI (exploratory inquiry; imposes no curtailment requirement).</p></article>
 <article class="card"><div class="card-top-line"><span class="badge badge-agency">CFTC</span> <span class="date-stamp">2027-01-08 · hard</span></div><h3 class="card-title">CFTC review of NYMEX GPU futures ends (subject to early termination triggers)</h3><p class="card-summary">Voluntary Regulation 40.3 review extension for NYMEX Submission 26-370 (Silicon Data H100 &amp; B200 GPU rental index futures); terminates early upon self-certification, approval, listing of a comparable contract, or mutual agreement to a shorter review period.</p></article>
-<article class="card"><div class="card-top-line"><span class="badge badge-agency">FERC</span> <span class="date-stamp">2027-01-08 · hard</span></div><h3 class="card-title">Comment Deadline: FERC Filing (ER26-3650-001): Tariff Amendment: 2026-12-18_Deficiency Response to</h3><p class="card-summary">Comment close date from Federal Register.</p></article>
+<article class="card"><div class="card-top-line"><span class="badge badge-agency">FERC</span> <span class="date-stamp">2027-01-08 · hard</span></div><h3 class="card-title">Comment Deadline: MISO Large-Load IRR Tariff Amendment Deficiency Response (FERC ER26-3650-001)</h3><p class="card-summary">Comment close date from Federal Register.</p></article>
 <article class="card"><div class="card-top-line"><span class="badge badge-agency">DSIT</span> <span class="date-stamp">2027-01-08 · hard</span></div><h3 class="card-title">UK consultation closes on Draft National Policy Statement for Data Centres (NSIP)</h3><p class="card-summary">Public consultation closes at 11:59 p.m. GMT (Europe/London) on Jan 8, 2027 for DSIT&#x27;s Draft National Policy Statement governing major data centres directed into England&#x27;s NSIP consenting regime.</p></article>
 <article class="card"><div class="card-top-line"><span class="badge badge-agency">FERC</span> <span class="date-stamp">2027-01-15 · hard</span></div><h3 class="card-title">Comments due on PJM Fast Energization &amp; large-load tariff revisions (ER27-531)</h3><p class="card-summary">Public comments due 5:00 p.m. ET Jan 15, 2027 on PJM&#x27;s Nov 16 Section 205 filing in Docket No. ER27-531-000 (Accession 20261116-5340) proposing Fast Energization and new large-load transmission services in response to EL26-67 and EL25-49.</p></article>
 <article class="card"><div class="card-top-line"><span class="badge badge-agency">BIS</span> <span class="date-stamp">2027-01-19 · hard</span></div><h3 class="card-title">Comments due on BIS Remote Access to Advanced Semiconductors Interim Final Rule (91 FR 74970)</h3><p class="card-summary">Public comments close Jan 19, 2027 on BIS Interim Final Rule 91 FR 74970 (Docket No. 261116-0005, RIN 0694-AK50) governing overseas data-center remote compute restrictions, five-country semiconductor diversion licensing (ID, MY, SG, TH, BR), and AI Diffusion Rule rescission.</p></article>
@@ -468,8 +483,9 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p class="footer-copy">
-        Automated twice-daily research aggregator across US, UK, Canada, EU &amp; Australia regulatory filings. Summaries are AI-drafted; inspect primary sources directly and rely on your own judgment. Not legal or investment advice.
+        Automated twice-daily research aggregator across US, UK, Canada, EU/Nordics, Australia &amp; APAC regulatory filings. Summaries are AI-drafted; inspect primary sources directly and rely on your own judgment. Not legal or investment advice.
         <a href="#about/how-its-built">How this is built</a> ·
+        <a href="#about/directory">Source Directory</a> ·
         <a href="#about/sources">Methodology</a> ·
         <a href="#about/changelog">Changelog</a> ·
         <a href="mailto:dave@davefriedman.co?subject=RegWatch%20Tip%3A%20Filing%20or%20Docket%20Suggestion&amp;body=Docket%20or%20Agency%3A%0ALink%20to%20primary%20filing%3A%0AWhy%20it%20matters%3A">Suggest a filing</a>
@@ -477,7 +493,7 @@
     </div>
   </footer>
 
-  <script type="module" src="js/app.js?v=20261227h"></script>
+  <script type="module" src="js/app.js?v=20261227i"></script>
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "88687ca3a4f34716a5b225280f01b1e8"}'></script>
   <!-- End Cloudflare Web Analytics -->

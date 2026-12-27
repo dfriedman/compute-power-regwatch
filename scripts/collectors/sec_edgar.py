@@ -166,7 +166,9 @@ def collect(source_cfg: dict[str, Any], since_days: int = 7) -> tuple[list[RawCa
 
     def _fetch_doc(url: str) -> str:
         time.sleep(0.14)
-        return _sec_get(url, timeout=18, max_bytes=160000)
+        # Multi-MB 10-Q/10-K iXBRL filings place lease & purchase-obligation footnotes well past 160 KB
+        limit = 3_000_000 if include_periodic else 160_000
+        return _sec_get(url, timeout=22 if include_periodic else 18, max_bytes=limit)
 
     for issuer in issuers:
         cik_str = str(issuer.get("cik") or "").zfill(10)

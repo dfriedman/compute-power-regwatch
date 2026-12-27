@@ -980,6 +980,131 @@ def validate_insurer_schedule_d(doc: dict[str, Any]) -> list[str]:
     return errors
 
 
+def validate_stress_radar(doc: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(doc, dict):
+        return ["stress_radar.json must be an object."]
+    signals = doc.get("signals")
+    buckets = doc.get("buckets")
+    summary = doc.get("summary")
+    if not isinstance(signals, list) or not isinstance(buckets, list) or not isinstance(summary, dict):
+        return ["stress_radar.json missing required 'signals', 'buckets', or 'summary'."]
+    seen_ids: set[str] = set()
+    elevated = 0
+    watch = 0
+    for idx, sig in enumerate(signals):
+        if not isinstance(sig, dict):
+            errors.append(f"stress_radar.json signals[{idx}] must be an object.")
+            continue
+        sid = str(sig.get("id") or "")
+        if not sid or sid in seen_ids:
+            errors.append(f"stress_radar.json signals[{idx}] missing or duplicate id '{sid}'.")
+        seen_ids.add(sid)
+        sev = sig.get("severity")
+        if sev == "elevated":
+            elevated += 1
+        elif sev == "watch":
+            watch += 1
+        else:
+            errors.append(f"stress_radar.json signals[{idx}] invalid severity '{sev}'.")
+        for fld in ("headline", "metric", "detail"):
+            val = str(sig.get(fld) or "")
+            if TODO_RE.search(val):
+                errors.append(f"stress_radar.json {sid}.{fld} contains forbidden TODO placeholder.")
+            if HTML_ANGLE_TAG_RE.search(val):
+                errors.append(f"stress_radar.json {sid}.{fld} contains raw HTML tag.")
+    if summary.get("totalSignals") != len(signals):
+        errors.append(f"stress_radar.json summary.totalSignals ({summary.get('totalSignals')}) != {len(signals)}.")
+    if summary.get("elevatedSignals") != elevated:
+        errors.append(f"stress_radar.json summary.elevatedSignals ({summary.get('elevatedSignals')}) != {elevated}.")
+    if summary.get("watchSignals") != watch:
+        errors.append(f"stress_radar.json summary.watchSignals ({summary.get('watchSignals')}) != {watch}.")
+    return errors
+
+
+def validate_source_catalog(doc: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(doc, dict):
+        return ["source_catalog.json must be an object."]
+    for key in ("summary", "regions", "datasets", "agencies", "secIssuers"):
+        if key not in doc:
+            errors.append(f"source_catalog.json missing required key '{key}'.")
+    if errors:
+        return errors
+    agencies = doc.get("agencies") or []
+    named_count = len([a for a in agencies if isinstance(a, dict) and a.get("id") != "Other"])
+    if (doc.get("summary") or {}).get("totalAgencies") != named_count:
+        errors.append(
+            f"source_catalog.json summary.totalAgencies ({(doc.get('summary') or {}).get('totalAgencies')}) != {named_count}."
+        )
+    return errors
+
+
+def validate_agencies(doc: dict[str, Any], schema: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    agencies = doc.get("agencies") if isinstance(doc, dict) else None
+    if not isinstance(agencies, list) or not agencies:
+        return ["agencies.json must contain a non-empty 'agencies' array."]
+    allowed_regions = set(schema.get("regions") or [])
+    allowed_agencies = set(schema.get("agencies") or [])
+    seen: set[str] = set()
+    for idx, ag in enumerate(agencies):
+        if not isinstance(ag, dict):
+            errors.append(f"agencies.json[{idx}] must be an object.")
+            continue
+        aid = str(ag.get("id") or "")
+        if not aid or aid in seen:
+            errors.append(f"agencies.json[{idx}] missing or duplicate id '{aid}'.")
+        seen.add(aid)
+        if allowed_agencies and aid not in allowed_agencies:
+            errors.append(f"agencies.json id '{aid}' is not in schema.json agencies.")
+        reg = str(ag.get("region") or "")
+        if allowed_regions and reg not in allowed_regions:
+            errors.append(f"agencies.json '{aid}' has invalid region '{reg}'.")
+        if not str(ag.get("function") or "").strip():
+            errors.append(f"agencies.json '{aid}' missing function description.")
+        if not str(ag.get("whyItMatters") or "").strip():
+            errors.append(f"agencies.json '{aid}' missing whyItMatters description.")
+    return errors
+
+
+def validate_sources(doc: dict[str, Any], schema: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    collectors = doc.get("collectors") if isinstance(doc, dict) else None
+    if not isinstance(collectors, list) or not collectors:
+        return ["sources.json must contain a non-empty 'collectors' array."]
+    allowed_agencies = set(schema.get("agencies") or [])
+    allowed_regions = set(schema.get("regions") or [])
+    seen_ids: set[str] = set()
+    for idx, c in enumerate(collectors):
+        if not isinstance(c, dict):
+            errors.append(f"sources.json collectors[{idx}] must be an object.")
+            continue
+        cid = str(c.get("id") or "")
+        if not cid or cid in seen_ids:
+            errors.append(f"sources.json collectors[{idx}] missing or duplicate id '{cid}'.")
+        seen_ids.add(cid)
+        if not str(c.get("type") or "").strip():
+            errors.append(f"sources.json collector '{cid}' missing 'type'.")
+        ag = c.get("agency")
+        if ag and allowed_agencies and ag not in allowed_agencies:
+            errors.append(f"sources.json collector '{cid}' has invalid agency '{ag}'.")
+        reg = c.get("region")
+        if reg and allowed_regions and reg not in allowed_regions:
+            errors.append(f"sources.json collector '{cid}' has invalid region '{reg}'.")
+    return errors
+
+
+def validate_refresh_queue(doc: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(doc, dict):
+        return ["refresh_queue.json must be an object."]
+    for key in ("generatedAt", "pendingCount", "bdcRefreshCandidates", "compsRefreshCandidates", "insurerStatutoryWindows"):
+        if key not in doc:
+            errors.append(f"refresh_queue.json missing required key '{key}'.")
+    return errors
+
+
 def validate_data_dir(
     data_dir: Path = DATA_DIR,
     strict: bool = False,
@@ -1028,6 +1153,10 @@ def validate_data_dir(
     weekly_digest_doc = _opt("weekly_digest.json")
     signals_doc = _opt("market_signals.json")
     research_doc = _opt("research.json")
+    stress_radar_doc = _opt("stress_radar.json")
+    source_catalog_doc = _opt("source_catalog.json")
+    agencies_doc = _opt("agencies.json")
+    refresh_queue_doc = _opt("refresh_queue.json")
 
     mem_errors, mem_warnings = validate_payloads_in_memory(
         loaded["dockets.json"],
@@ -1061,6 +1190,15 @@ def validate_data_dir(
     if research_doc is not None:
         docket_ids = {d.get("id") for d in loaded["dockets.json"].get("dockets", []) if d.get("id")}
         errors.extend(validate_research(research_doc, docket_ids, schema, repo_root=data_dir.parent))
+    if stress_radar_doc is not None:
+        errors.extend(validate_stress_radar(stress_radar_doc))
+    if source_catalog_doc is not None:
+        errors.extend(validate_source_catalog(source_catalog_doc))
+    if agencies_doc is not None:
+        errors.extend(validate_agencies(agencies_doc, schema))
+    errors.extend(validate_sources(loaded["sources.json"], schema))
+    if refresh_queue_doc is not None:
+        errors.extend(validate_refresh_queue(refresh_queue_doc))
 
     # R0-8: Fail if TODO( appears in index.html
     target_index = index_path if index_path is not None else (data_dir.parent / "index.html")

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-27",
   "description": "Model-generated scenario analysis and verification-harness research reports grounded in Compute & Power RegWatch's tracked regulatory filings, SEC EDGAR AI credit tape, and collateral calculator. Outputs are built from tracked filings and are not investment, trading or hedging advice.",
   "reports": [
     {
@@ -64,7 +64,7 @@
       ],
       "readingTime": "8 min read",
       "title": "Why the Compute Spark Spread Analogy Breaks Down",
-      "subtitle": "Economic Dispatch, Utility Tariff Lock-In, and Hedging Mechanics Ahead of January 8, 2027.",
+      "subtitle": "Cost Structure, Utility Tariff Lock-In, and Hedging Mechanics Ahead of January 8, 2027.",
       "summary": "Examines why AI power economics break the gas-turbine spark-spread analogy across 11 primary CFTC, exchange, benchmark, and utility filings—comparing how rarely variable power (~4% of GPU rent) triggers GPU shutoff against multi-year Dominion and AEP tariff lock-in, pending NYMEX/ICE futures specs, and hypothetical merchant curtailment and liquidity stress tests.",
       "reportPath": "reports/compute-spark-spread.html",
       "methodologyUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md",
@@ -308,8 +308,8 @@
       "summary": "Audits 127 specialized AI/DC bond positions ($4.24B BACV) across Corebridge, MetLife, and Prudential's NAIC Schedule D filings alongside the complete Q3 2026 portfolios of eight flagship BDCs ($239B FV: $52.5B legacy software vs. $2.37B funded / $3.70B combined AI infrastructure), BCRED matched-loan software marks, and 7-BDC Zendesk dispersion.",
       "reportPath": "reports/ai-credit-ledgers.html",
       "methodologyUrl": "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md",
-      "liveAppHref": "#exposure?mode=bdc",
-      "liveAppLabel": "Open Private-Credit BDC Tape",
+      "liveAppHref": "#exposure?mode=insurers",
+      "liveAppLabel": "Open Insurer Schedule D Tape",
       "keyMetrics": [
         {
           "label": "3-Insurer Schedule D Book",
@@ -455,7 +455,7 @@
         {
           "heading": "3. Evidence from the Live 2026 SEC EDGAR AI Credit Tape",
           "paragraphs": [
-            "RegWatch's live SEC EDGAR deal tape tracks 16 public-issuer AI-infrastructure financings filed in 2026 totaling $46.4B across neoclouds, converted miners, and listed data-center REITs. Deals backed by long-dated hyperscaler leases or parent credit enhancements (such as IREN's $3.6B Microsoft-backed GPU facility at 5.96% and Hut 8's $4.25B AA- tenant-backed Beacon Point financing at 6.129%) absorb utility collateral and minimum-bill covenants inside investment-grade wrappers.",
+            "At the Dec 14, 2026 publication snapshot, RegWatch's SEC EDGAR deal tape tracked 16 public-issuer AI-infrastructure financings totaling $46.4B across neoclouds, converted miners, and listed data-center REITs (the expanded live Credit Tape now tracks 30 filings totaling $69.2B). Deals backed by long-dated hyperscaler leases or parent credit enhancements (such as IREN's $3.6B Microsoft-backed GPU facility at 5.96% and Hut 8's $4.25B AA- tenant-backed Beacon Point financing at 6.129%) absorb utility collateral and minimum-bill covenants inside investment-grade wrappers.",
             "Stand-alone neoclouds and merchant conversions without parent guaranties absorb both higher borrowing coupons (8.50%-9.88% fixed or SOFR+550) and full non-IG utility collateral calls, making utility tariff due diligence a first-order determinant of equity IRR and debt service coverage."
           ]
         }

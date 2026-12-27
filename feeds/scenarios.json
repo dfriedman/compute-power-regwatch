@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-27",
   "description": "Model-generated scenario analysis and verification-harness research reports grounded in Compute & Power RegWatch's tracked regulatory filings, SEC EDGAR AI credit tape, and collateral calculator. Outputs are built from tracked filings and are not investment, trading or hedging advice.",
   "memos": [
     {
@@ -73,7 +73,7 @@
         {
           "heading": "3. Evidence from the Live 2026 SEC EDGAR AI Credit Tape",
           "paragraphs": [
-            "RegWatch's live SEC EDGAR deal tape tracks 16 public-issuer AI-infrastructure financings filed in 2026 totaling $46.4B across neoclouds, converted miners, and listed data-center REITs. Deals backed by long-dated hyperscaler leases or parent credit enhancements (such as IREN's $3.6B Microsoft-backed GPU facility at 5.96% and Hut 8's $4.25B AA- tenant-backed Beacon Point financing at 6.129%) absorb utility collateral and minimum-bill covenants inside investment-grade wrappers.",
+            "At the Dec 14, 2026 publication snapshot, RegWatch's SEC EDGAR deal tape tracked 16 public-issuer AI-infrastructure financings totaling $46.4B across neoclouds, converted miners, and listed data-center REITs (the expanded live Credit Tape now tracks 30 filings totaling $69.2B). Deals backed by long-dated hyperscaler leases or parent credit enhancements (such as IREN's $3.6B Microsoft-backed GPU facility at 5.96% and Hut 8's $4.25B AA- tenant-backed Beacon Point financing at 6.129%) absorb utility collateral and minimum-bill covenants inside investment-grade wrappers.",
             "Stand-alone neoclouds and merchant conversions without parent guaranties absorb both higher borrowing coupons (8.50%-9.88% fixed or SOFR+550) and full non-IG utility collateral calls, making utility tariff due diligence a first-order determinant of equity IRR and debt service coverage."
           ]
         }

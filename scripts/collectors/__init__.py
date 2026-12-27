@@ -190,9 +190,19 @@ def _child_text(elem: ET.Element, names: tuple[str, ...]) -> str:
     return ""
 
 
+_INVALID_XML_CTRL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+_BARE_AMP_RE = re.compile(r"&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)")
+
+
 def parse_rss_or_atom(xml_text: str) -> list[dict[str, str]]:
-    """Parse RSS 2.0 or Atom XML using stdlib ElementTree."""
-    root = ET.fromstring(xml_text.strip())
+    """Parse RSS 2.0 or Atom XML using stdlib ElementTree, with safe fallback for malformed feeds."""
+    raw = xml_text.lstrip("\ufeff").strip()
+    try:
+        root = ET.fromstring(raw)
+    except ET.ParseError:
+        cleaned = _INVALID_XML_CTRL_RE.sub("", raw)
+        cleaned = _BARE_AMP_RE.sub("&amp;", cleaned)
+        root = ET.fromstring(cleaned)
     items: list[dict[str, str]] = []
 
     for elem in root.iter():

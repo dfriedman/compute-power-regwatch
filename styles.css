@@ -1194,6 +1194,22 @@ table.matrix-table {
   font-weight: 600;
 }
 
+.matrix-table td.venue-detail-cell:first-child {
+  position: static;
+  z-index: auto;
+  font-weight: 400;
+}
+
+@media (max-width: 900px) {
+  table.matrix-table {
+    min-width: 0;
+  }
+  .matrix-table td:first-child {
+    position: static;
+    z-index: auto;
+  }
+}
+
 .matrix-table th:first-child {
   background: var(--surface-alt);
   z-index: 4;
@@ -3461,6 +3477,20 @@ table.matrix-table.tariff-table {
   background: #064e3b;
   color: #d1fae5;
   border-color: #059669;
+}
+
+.badge-region-apac {
+  background: #f0f9ff;
+  color: #075985;
+  border: 1px solid #bae6fd;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+[data-theme="dark"] .badge-region-apac {
+  background: #0c4a6e;
+  color: #e0f2fe;
+  border-color: #0284c7;
 }
 
 .exposure-controls-wrap {
@@ -6563,6 +6593,7 @@ table.matrix-table.tariff-table {
 .card .badge-row .badge-region-ca,
 .card .badge-row .badge-region-eu,
 .card .badge-row .badge-region-au,
+.card .badge-row .badge-region-apac,
 .card .badge-row .badge-agency,
 .deadline-card .badge-row .status-exploratory {
   background: transparent;
@@ -6581,6 +6612,7 @@ table.matrix-table.tariff-table {
 .card .badge-row .badge-region-ca,
 .card .badge-row .badge-region-eu,
 .card .badge-row .badge-region-au,
+.card .badge-row .badge-region-apac,
 .deadline-card .badge-row .status-exploratory {
   color: var(--text-muted);
   font-weight: 700;
@@ -6603,6 +6635,7 @@ table.matrix-table.tariff-table {
 .card .badge-row .badge-region-ca::after,
 .card .badge-row .badge-region-eu::after,
 .card .badge-row .badge-region-au::after,
+.card .badge-row .badge-region-apac::after,
 .card .badge-row .badge-agency::after {
   content: "·";
   margin-left: 0.42rem;

@@ -7,7 +7,7 @@
  * ONBOARDING_CONFIG.goalPresetsPosition between "start" and "end".
  */
 
-import { ROLE_PLAYBOOKS } from "./roles.js?v=20261227h";
+import { ROLE_PLAYBOOKS } from "./roles.js?v=20261227i";
 
 export const ONBOARDING_CONFIG = {
   goalPresetsPosition: "end", // "start" | "end"
@@ -38,7 +38,7 @@ const SITE_MAP_ITEMS = [
   {
     view: "exposure",
     title: "Credit",
-    desc: "Collateral Calculator, EDGAR Credit Tape, Private-Credit BDC Tape, Issuer Comps & Exposure Matrix.",
+    desc: "Collateral Calculator, EDGAR Credit Tape, Neocloud Stress Radar, Private-Credit BDC Tape, Insurer Schedule D, Issuer Comps & Exposure Matrix.",
   },
   {
     view: "research",
@@ -56,7 +56,7 @@ const SPOTLIGHT_STOPS = [
     dialogBelowSelector: "#sub-nav",
     scrollTop: true,
     title: "Four pillars: Power Markets, Compute Markets, Credit & Research",
-    body: "Switch cleanly between Power Markets, Compute Markets, Credit, and Research. Each hub opens its dedicated sub-views in the strip below, and All regions filters across the US, UK, Canada, EU, and Australia.",
+    body: "Switch cleanly between Power Markets, Compute Markets, Credit, and Research. Each hub opens its dedicated sub-views in the strip below, and All regions filters across the US, UK, Canada, EU/Nordics, Australia, and APAC.",
   },
   {
     id: "wire",
@@ -64,8 +64,8 @@ const SPOTLIGHT_STOPS = [
     requiresFeed: true,
     selector: "#filter-bar",
     expandMobileFilters: true,
-    title: "Scoped Briefing, Direct-only toggle & source-verified Wire",
-    body: "Each market hub includes cross-market bridge items by default—click Direct only for strict filings, press / to search, or filter by Agency, Impact, Recency, or Primary only.",
+    title: "Scoped Briefing, Direct-Compute toggle & source-verified Wire",
+    body: "Each market hub includes cross-market bridge items by default—switch to Compute Markets and click Direct Compute only for strict compute filings, press / to search, or filter by Agency, Impact, Recency, or Primary only.",
   },
   {
     id: "compute",
@@ -83,16 +83,16 @@ const SPOTLIGHT_STOPS = [
     exposureMode: "calculator",
     selector: "#sub-nav",
     scrollTop: true,
-    title: "Credit: Collateral Calculator, EDGAR tapes & BDCs",
-    body: "Credit opens Collateral Calculator from Power Markets and Credit Tape from Compute Markets—with 49 Q3 positions on Private-Credit BDC Tape, 9-issuer capital stacks on Issuer Comps, and the 22-regime Exposure Matrix.",
+    title: "Credit: Collateral Calculator, Stress Radar & primary tapes",
+    body: "Credit opens Collateral Calculator from Power Markets and Credit Tape from Compute Markets—plus Neocloud Stress Radar (27 signals & GPU contract-tail terms), Private-Credit BDC Tape (49 positions), Insurer Schedule D (127 CUSIPs / $4.24B BACV), Issuer Comps, and Exposure Matrix.",
   },
   {
     id: "research",
     view: "research",
     selector: "#updates-btn",
     scrollTop: true,
-    title: "Research reports, notes, Open Data & updates",
-    body: "Read Reports 01–07 (Executive Brief + Full Dossier toggle) and focused single-edition Research Note 01 filtered by Power or Compute, or grab raw JSON/CSV/Python feeds in Open Data and Get updates.",
+    title: "Research reports, Open Data, Source Directory & updates",
+    body: "Read Reports 01–07 (Executive Brief + Full Dossier toggle) and Research Note 01, explore all 75 agencies & 36 collectors in About → Source Directory, or grab raw JSON/CSV/RSS feeds in Open Data and Get updates.",
   },
 ];
 
@@ -142,7 +142,7 @@ function buildTourSteps() {
         : "Jump straight to what you track",
     body:
       ONBOARDING_CONFIG.goalPresetsPosition === "start"
-        ? "This tracker pairs US, UK, Canada, EU & Australia compute derivatives (CFTC, FCA, ESMA, ASIC) and BIS export controls with the power-market rules shaping data-center supply. Pick a shortcut below to jump right in, or click Start tour for a 60-second walkthrough."
+        ? "This tracker pairs US, UK, Canada, EU/Nordics, Australia & APAC compute derivatives (CFTC, FCA, ESMA, ASIC) and BIS export controls with the power-market rules shaping data-center supply. Pick a shortcut below to jump right in, or click Start tour for a 60-second walkthrough."
         : "You're all set. Pick one of these shortcuts to jump straight into a filtered view, or click Done to keep browsing.",
   };
 
@@ -260,7 +260,7 @@ export function initOnboarding({ onApplyPreset, onNavigateView, onEnsureFeedView
       el(
         "p",
         "guide-subtitle",
-        "Tracks US, UK, Canada, EU & Australia compute derivatives, BIS export controls, SEC AI credit filings, and data-center power-market rules."
+        "Tracks US, UK, Canada, EU/Nordics, Australia & APAC compute derivatives, BIS export controls, SEC AI credit filings, Neocloud Stress Radar, and data-center power-market rules (75 agencies in About → Source Directory)."
       )
     );
 
@@ -334,7 +334,7 @@ export function initOnboarding({ onApplyPreset, onNavigateView, onEnsureFeedView
 
     guideHost.append(header, bodyWrap);
 
-    // Collapsed by default on first visit so visitors hit Top Signals, Timeline & The Wire immediately
+    // Collapsed by default on first visit so visitors hit Next Catalysts & The Wire immediately
     setGuideVisible(false, { persist: false });
   }
 

@@ -28,10 +28,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
 OUTPUT_PATH = DATA_DIR / "insurer_schedule_d.json"
 
-DEFAULT_SOURCE = Path(
-    r"C:\Users\dave\.gemini\antigravity\brain\752876b6-9019-4432-81da-823d2e5aa29c"
-    r"\scratch\insurer_sources\track1_sched_d_r2_verified.json"
-)
+DEFAULT_SOURCE = ROOT_DIR / ".cache" / "insurer_sources" / "track1_sched_d_r2_verified.json"
 
 BUCKET_META: dict[str, dict[str, str]] = {
     "dc_abs_lease_backed": {

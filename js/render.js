@@ -12,22 +12,22 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261227h";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261227h";
-import { triggerCsvDownload } from "./csv.js?v=20261227h";
-import { downloadDeadlineIcs } from "./ics.js?v=20261227h";
-import { appendWithGlossary } from "./glossary.js?v=20261227h";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261227h";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261227h";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261227h";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261227h";
-import { renderStressRadarView } from "./stress_radar.js?v=20261227h";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261227h";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261227h";
-import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261227h";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261227h";
-import { createShareButton } from "./share.js?v=20261227h";
-import { createWatchButton } from "./watchlist.js?v=20261227h";
+} from "./filters.js?v=20261227i";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261227i";
+import { triggerCsvDownload } from "./csv.js?v=20261227i";
+import { downloadDeadlineIcs } from "./ics.js?v=20261227i";
+import { appendWithGlossary } from "./glossary.js?v=20261227i";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261227i";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261227i";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261227i";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261227i";
+import { renderStressRadarView } from "./stress_radar.js?v=20261227i";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261227i";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261227i";
+import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261227i";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261227i";
+import { createShareButton } from "./share.js?v=20261227i";
+import { createWatchButton } from "./watchlist.js?v=20261227i";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -80,7 +80,7 @@ function regionBadge(record) {
     return b;
   }
   if (reg === "APAC") {
-    const b = el("span", "badge badge-region-au", "APAC");
+    const b = el("span", "badge badge-region-apac", "APAC");
     b.title = "Asia-Pacific (SG, MY, JP) regulatory filing";
     return b;
   }
@@ -928,6 +928,11 @@ const TZ_LABELS = {
   "Europe/Berlin": "CET",
   "Europe/Amsterdam": "CET",
   "Europe/Paris": "CET",
+  "Australia/Sydney": "AEST",
+  "Australia/Melbourne": "AEST",
+  "Asia/Singapore": "SGT",
+  "Asia/Kuala_Lumpur": "MYT",
+  "Asia/Tokyo": "JST",
   UTC: "UTC",
 };
 
@@ -1580,6 +1585,7 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
   wbBar.append(expSearchLabel, expSearch, expStatusGroup);
 
   const eWrap = el("div", "table-wrap");
+  eWrap.setAttribute("tabindex", "0");
   const eTable = el("table", "matrix-table exposure-table");
   const eHead = el("thead");
   const eHr = el("tr");
@@ -1710,7 +1716,7 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
     const lensObj = LENSES.find((l) => l.id === activeLens) || LENSES[0];
     const regNote = selectedRegions.length ? ` · ${selectedRegions.join(" + ")}` : "";
     const riskNote = activeRisk ? ` · Risk: ${activeRisk}` : "";
-    lensMeta.textContent = `Showing ${matched.length} of ${exposureRows.length} regimes${regNote}${riskNote}${activeLens !== "all" ? ` · ${lensObj.hint}` : ""}`;
+    lensMeta.textContent = `Showing ${matched.length} of ${exposureRows.length} ${matched.length === 1 ? "regime" : "regimes"}${regNote}${riskNote}${activeLens !== "all" ? ` · ${lensObj.hint}` : ""}`;
 
     if (!matched.length) {
       const emptyTr = el("tr");
@@ -1903,9 +1909,13 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
 
   const crossLink = el("p", "matrix-crosslink");
   crossLink.appendChild(document.createTextNode("Need contract specifications or regional tariff & connection-fee formulas? "));
-  const linkA = el("a", "", "Open Venues & Tariffs →");
-  linkA.href = "#matrix";
-  crossLink.appendChild(linkA);
+  const linkTariffs = el("a", "", "Open Power Tariffs →");
+  linkTariffs.href = "#matrix";
+  crossLink.appendChild(linkTariffs);
+  crossLink.appendChild(document.createTextNode(" · "));
+  const linkVenues = el("a", "", "Compute Venues →");
+  linkVenues.href = "#matrix?sub=venues";
+  crossLink.appendChild(linkVenues);
   eSec.appendChild(crossLink);
 
   renderExposureRows();
@@ -2043,6 +2053,7 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
   cSec.appendChild(vToolbar);
 
   const cWrap = el("div", "table-wrap");
+  cWrap.setAttribute("tabindex", "0");
   const cTable = el("table", "matrix-table venue-table");
   const cHead = el("thead");
   const cHr = el("tr");
@@ -2293,6 +2304,7 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
   pSec.appendChild(pToolbar);
 
   const pWrap = el("div", "table-wrap");
+  pWrap.setAttribute("tabindex", "0");
   const pTable = el("table", "matrix-table tariff-table");
   const pHead = el("thead");
   const pHr = el("tr");
@@ -2434,7 +2446,7 @@ export function renderMatrixView(matrixData, docketsById, schema, opts = {}) {
     }
 
     lastPowerRows = filtered;
-    pCountMeta.textContent = `Showing ${filtered.length} of ${basePowerRows.length} tariffs`;
+    pCountMeta.textContent = `Showing ${filtered.length} of ${basePowerRows.length} ${filtered.length === 1 ? "tariff" : "tariffs"}`;
 
     if (!filtered.length) {
       const emptyTr = el("tr");
@@ -2687,13 +2699,20 @@ export function renderOpenDataView(data = {}) {
     const headers = [
       "date", "ticker", "issuer", "issuerCategory", "instrumentType", "currency",
       "amountUsdM", "issue_price", "couponOrSpread", "maturityDate", "collateralType",
-      "tenant_name", "grid_region", "it_mw", "parent_guarantee", "min_dscr", "formType", "sourceUrl",
+      "tenant_name", "grid_region", "it_mw", "parent_guarantee", "min_dscr",
+      "contractTailLoanTerm", "contractTailDisclosedTerm", "contractTailExposure",
+      "contractTailRecontractingTest", "contractTailCashTrap", "contractTailParentRecourse",
+      "contractTailAgreementUrl", "formType", "sourceUrl",
     ];
     const rows = deals.map((d) => [
       d.date, d.ticker, d.issuer, d.issuerCategory, d.instrumentType, d.currency || "USD",
       d.amountUsdM, d.issue_price ?? "not_disclosed", d.couponOrSpread, d.maturityDate || "",
       d.collateralType, d.tenant_name || "", d.grid_region || "", d.it_mw ?? "",
-      d.parent_guarantee || "", d.min_dscr ?? "", d.formType, d.sourceUrl,
+      d.parent_guarantee || "", d.min_dscr ?? "",
+      d.contractTail?.loanTermLabel || "", d.contractTail?.disclosedContractTerm || "",
+      d.contractTail?.tailExposure || "", d.contractTail?.recontractingTest || "",
+      d.contractTail?.cashTrapAndFloor || "", d.contractTail?.parentRecourse || "",
+      d.contractTail?.agreementUrl || "", d.formType, d.sourceUrl,
     ]);
     triggerCsvDownload(headers, rows, `regwatch-ai-credit-tape-${todayIso}.csv`);
   });
@@ -2724,14 +2743,15 @@ export function renderOpenDataView(data = {}) {
   csvTariffsBtn.addEventListener("click", () => {
     const tariffs = (matrix.powerTariffsMatrix || []).filter((r) => r.trackForCompute !== false);
     const headers = [
-      "region", "jurisdiction", "utilityOrIso", "docketOrRule", "status",
-      "threshold", "minTerm", "minDemandFloor", "collateral", "sourceUrl",
+      "region", "jurisdiction", "regulator", "docket", "status",
+      "statusCategory", "lastChange", "thresholdMw", "minimumDemand",
+      "curtailmentColocation", "sourceName", "sourceUrl",
     ];
     const rows = tariffs.map((t) => [
-      t.region || "US", t.jurisdiction || "", t.utilityOrIso || t.utility || "",
-      t.docketOrRule || t.docket || "", t.status || "", t.threshold || "",
-      t.minTerm || t.contractTerm || "", t.minDemandFloor || t.minimumBill || "",
-      t.collateral || t.collateralRule || "", t.sourceUrl || "",
+      t.region || "US", t.jurisdiction || "", t.regulator || "",
+      t.docket || "", t.status || "", t.statusCategory || "",
+      t.lastChange || "", t.thresholdMw || "", t.minimumDemand || "",
+      t.curtailmentColocation || "", t.sourceName || "", t.sourceUrl || "",
     ]);
     triggerCsvDownload(headers, rows, `regwatch-power-tariffs-${todayIso}.csv`);
   });
@@ -2756,6 +2776,12 @@ export function renderOpenDataView(data = {}) {
   csvWrap.appendChild(csvBtns);
   endpointsCard.appendChild(csvWrap);
 
+  const bdcPosN = Array.isArray(data.bdcPrivateCredit?.positions) ? data.bdcPrivateCredit.positions.length : 49;
+  const bdcFundN = Array.isArray(data.bdcPrivateCredit?.funds) ? data.bdcPrivateCredit.funds.length : 24;
+  const bdcBorN = Array.isArray(data.bdcPrivateCredit?.borrowers) ? data.bdcPrivateCredit.borrowers.length : 8;
+  const insBacvB = data.insurerScheduleD?.summary?.bacvM ? `$${(Number(data.insurerScheduleD.summary.bacvM) / 1000).toFixed(2)}B` : "$4.24B";
+  const insEntityN = Array.isArray(data.insurerScheduleD?.insurers) ? data.insurerScheduleD.insurers.length : 3;
+
   const schemaList = el("ul", "open-data-schema-list");
   for (const [file, desc] of [
     ["data/events.json", "Chronological filings & news (region, agency, sector, crossMarket, impact, evidenceDepth, sourceUrl)."],
@@ -2763,8 +2789,8 @@ export function renderOpenDataView(data = {}) {
     ["data/deadlines.json", "Hard & target regulatory catalysts with local cutoffTime, cutoffTimezone, and calendar-ready dates."],
     ["data/matrix.json", matrixDesc],
     ["data/credit_deals.json", creditDesc],
-    ["data/bdc_private_credit.json", "Quarterly Private-Credit BDC AI Infrastructure Tape: 49 USD positions across 8 borrowers & 24 BDC/credit fund 10-Qs with ASC 820 dispersion & footnote audits."],
-    ["data/insurer_schedule_d.json", "Life-Insurer NAIC Schedule D AI & Data-Center Tape: 127 primary YE 2025 CUSIPs ($4.24B BACV) across Corebridge (AGL), MetLife (MLIC) & Prudential (PICA) plus Q3 2026 NAIC migration watch."],
+    ["data/bdc_private_credit.json", `Quarterly Private-Credit BDC AI Infrastructure Tape: ${bdcPosN} USD positions across ${bdcBorN} borrowers & ${bdcFundN} BDC/credit fund 10-Qs with ASC 820 dispersion & footnote audits.`],
+    ["data/insurer_schedule_d.json", `Life-Insurer NAIC Schedule D AI & Data-Center Tape: ${insurerPosCount || 127} primary YE 2025 CUSIPs (${insBacvB} BACV) across ${insEntityN} flagship life insurers plus Q3 2026 NAIC migration watch.`],
     ["data/dc_loans_comps.json", compsDesc],
     ["data/stress_radar.json", "Deterministic Neocloud Stress Radar signals across 7 categories (HoldCo vs. SPV, BDC dispersion, 144A OID, L/C squeeze, 2027 refi wall, NAIC downgrades, and GPU loan contract-tail terms)."],
     ["data/source_catalog.json", "Auto-generated directory of all tracked agencies, official API/RSS collectors, SEC EDGAR issuers, datasets, and provenance guardrails."],
@@ -3124,7 +3150,7 @@ function renderSourceDirectorySection(sourceCatalog) {
   const s = sourceCatalog.summary || {};
   const kpiBar = el("div", "source-dir-kpis");
   for (const [val, lbl] of [
-    [String(s.totalAgencies ?? sourceCatalog.agencies.length), "Agencies & Organizations"],
+    [String(s.totalAgencies ?? sourceCatalog.agencies.length), "Named Agencies & Organizations"],
     [String(s.enabledOfficialCollectors ?? 0), "Official API / RSS Collectors"],
     [String(s.secIssuersTracked ?? 0), "SEC EDGAR Public Issuers"],
     [
@@ -3171,6 +3197,7 @@ function renderSourceDirectorySection(sourceCatalog) {
 
   const searchInput = document.createElement("input");
   searchInput.type = "search";
+  searchInput.id = "source-dir-search-input";
   searchInput.className = "search-input source-dir-search";
   searchInput.placeholder = "Search agency, regulator function, tariff, or collector…";
   searchInput.setAttribute("aria-label", "Search agencies and sources");
@@ -3209,7 +3236,9 @@ function renderSourceDirectorySection(sourceCatalog) {
       return true;
     });
 
-    matchCountEl.textContent = `Showing ${filtered.length} of ${(sourceCatalog.agencies || []).length}`;
+    const totalEntries = (sourceCatalog.agencies || []).length;
+    const hasSecondaryRow = (sourceCatalog.agencies || []).some((a) => a.id === "Other");
+    matchCountEl.textContent = `Showing ${filtered.length} of ${totalEntries}${hasSecondaryRow ? " entries (incl. Secondary)" : ""}`;
     directoryHost.replaceChildren();
 
     if (!filtered.length) {
@@ -3582,6 +3611,7 @@ export function renderAboutView(
       );
     } else {
       const hWrap = el("div", "table-wrap");
+      hWrap.setAttribute("tabindex", "0");
       const hTable = el("table", "matrix-table");
       const hHead = el("thead");
       const hHr = el("tr");

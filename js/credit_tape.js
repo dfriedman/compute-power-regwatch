@@ -3,12 +3,12 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261227h";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261227h";
-import { createShareButton } from "./share.js?v=20261227h";
-import { createWatchButton } from "./watchlist.js?v=20261227h";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261227h";
-import { renderStressRadarBanner } from "./stress_radar.js?v=20261227h";
+import { matchesSearch } from "./filters.js?v=20261227i";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261227i";
+import { createShareButton } from "./share.js?v=20261227i";
+import { createWatchButton } from "./watchlist.js?v=20261227i";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261227i";
+import { renderStressRadarBanner } from "./stress_radar.js?v=20261227i";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -282,6 +282,13 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       "min_dscr",
       "collateralSummary",
       "creditBackstop",
+      "contractTailLoanTerm",
+      "contractTailDisclosedTerm",
+      "contractTailExposure",
+      "contractTailRecontractingTest",
+      "contractTailCashTrap",
+      "contractTailParentRecourse",
+      "contractTailAgreementUrl",
       "formType",
       "accessionNumber",
       "sourceUrl",
@@ -311,6 +318,13 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       d.min_dscr ?? "",
       d.collateralSummary,
       d.creditBackstop || "",
+      d.contractTail?.loanTermLabel || "",
+      d.contractTail?.disclosedContractTerm || "",
+      d.contractTail?.tailExposure || "",
+      d.contractTail?.recontractingTest || "",
+      d.contractTail?.cashTrapAndFloor || "",
+      d.contractTail?.parentRecourse || "",
+      d.contractTail?.agreementUrl || "",
       d.formType,
       d.accessionNumber,
       d.sourceUrl,
@@ -336,6 +350,7 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
 
   // Table
   const wrap = el("div", "table-wrap");
+  wrap.setAttribute("tabindex", "0");
   const tbl = el("table", "matrix-table credit-table");
   tbl.id = "credit-tape-table";
   const thead = el("thead");
@@ -466,6 +481,13 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
           d.collateralType,
           d.collateralSummary,
           d.creditBackstop,
+          d.tenant_name,
+          d.grid_region,
+          d.contractTail?.loanTermLabel,
+          d.contractTail?.tailExposure,
+          d.contractTail?.recontractingTest,
+          d.contractTail?.cashTrapAndFloor,
+          d.contractTail?.parentRecourse,
           d.summary,
           d.formType,
           d.accessionNumber,
@@ -482,7 +504,7 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
 
     lastFiltered = matched;
     const filtVolM = matched.reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
-    countMeta.textContent = `Showing ${matched.length} of ${deals.length} deals ($${(filtVolM / 1000).toFixed(1)}B)`;
+    countMeta.textContent = `Showing ${matched.length} of ${deals.length} ${matched.length === 1 ? "deal" : "deals"} ($${(filtVolM / 1000).toFixed(1)}B)`;
 
     if (!matched.length) {
       const emptyTr = el("tr");

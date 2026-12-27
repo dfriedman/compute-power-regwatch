@@ -5,10 +5,10 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261227h";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261227h";
-import { createShareButton } from "./share.js?v=20261227h";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261227h";
+import { matchesSearch } from "./filters.js?v=20261227i";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261227i";
+import { createShareButton } from "./share.js?v=20261227i";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261227i";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -87,11 +87,19 @@ export function renderInsurerScheduleDView(schedDoc) {
     label: "Share tape",
     className: "btn btn-outline btn-sm share-trigger-btn",
     ariaLabel: "Share tape: Life-Insurer Schedule D AI & Data-Center Tape",
-    getShareData: () => ({
-      url: "#exposure?mode=insurers",
-      title: "Life-Insurer Schedule D AI & Data-Center Tape — Compute & Power RegWatch",
-      text: "127 primary NAIC Schedule D CUSIPs ($4.24B BACV) across Corebridge, MetLife & Prudential: 98.9% real estate, 1.1% neocloud GPU, $488.5M PLR, 85.0% 2045+ wall.",
-    }),
+    getShareData: () => {
+      const cnt = summary.positionCount || positions.length;
+      const bacvStr = fmtUsdM(summary.bacvM);
+      const plrStr = fmtUsdM(summary.plrBacvM);
+      const rePct = Number(summary.realEstatePct ?? 98.9).toFixed(1);
+      const neoPct = Number(summary.neocloudPct ?? 1.1).toFixed(1);
+      const wallPct = Number(summary.mat2045PlusPct ?? 85.0).toFixed(1);
+      return {
+        url: "#exposure?mode=insurers",
+        title: "Life-Insurer Schedule D AI & Data-Center Tape — Compute & Power RegWatch",
+        text: `${cnt} primary NAIC Schedule D CUSIPs (${bacvStr} BACV) across ${insurers.length} life insurers: ${rePct}% real estate, ${neoPct}% neocloud GPU, ${plrStr} PLR, ${wallPct}% 2045+ wall.`,
+      };
+    },
   });
   const csvBtn = el("button", "btn btn-outline btn-sm", "Export CSV");
   csvBtn.type = "button";
@@ -165,7 +173,7 @@ export function renderInsurerScheduleDView(schedDoc) {
   const insSelect = el("select", "credit-select");
   insSelect.id = "insurer-entity-filter";
   insSelect.setAttribute("aria-label", "Filter by life insurer");
-  insSelect.appendChild(new Option("All Insurers (3)", "all"));
+  insSelect.appendChild(new Option(`All Insurers (${insurers.length})`, "all"));
   for (const ins of insurers) {
     insSelect.appendChild(new Option(`${ins.shortName} (${ins.positionCount})`, ins.id));
   }
@@ -276,14 +284,14 @@ export function renderInsurerScheduleDView(schedDoc) {
             key: b.bucket,
             label: b.short,
             value: b.bacvM,
-            valueLabel: `${fmtUsdM(b.bacvM)} (${b.sharePct.toFixed(1)}%) · ${b.positionCount} CUSIPs`,
+            valueLabel: `${fmtUsdM(b.bacvM)} (${b.sharePct.toFixed(1)}%) · ${b.positionCount} ${b.positionCount === 1 ? "CUSIP" : "CUSIPs"}`,
             tone: b.bucket === "neocloud_gpu" ? "alert" : "accent",
           }))
         : insurers.map((ins) => ({
             key: ins.id,
             label: ins.shortName,
             value: ins.bacvM,
-            valueLabel: `${fmtUsdM(ins.bacvM)} · ${ins.positionCount} CUSIPs${ins.pctOfSurplus ? ` · ${ins.pctOfSurplus}% surplus` : ""}`,
+            valueLabel: `${fmtUsdM(ins.bacvM)} · ${ins.positionCount} ${ins.positionCount === 1 ? "CUSIP" : "CUSIPs"}${ins.pctOfSurplus ? ` · ${ins.pctOfSurplus}% surplus` : ""}`,
             tone: "accent",
           }));
 
@@ -292,9 +300,10 @@ export function renderInsurerScheduleDView(schedDoc) {
         activeChartMode === "bucket"
           ? "Life-insurer Schedule D carrying value by collateral bucket"
           : "Life-insurer Schedule D carrying value by insurer",
+      width: 780,
       rowHeight: 34,
-      labelWidth: 145,
-      rightWidth: 210,
+      leftPad: 145,
+      rightPad: 230,
       activeKey: activeChartMode === "bucket" ? (activeBucket === "all" ? null : activeBucket) : (activeInsurer === "all" ? null : activeInsurer),
       onSelect: (row) => {
         if (activeChartMode === "bucket") {
@@ -330,7 +339,7 @@ export function renderInsurerScheduleDView(schedDoc) {
     const sumBacv = rows.reduce((acc, r) => acc + (Number(r.bacvM) || 0), 0);
     const sumFv = rows.reduce((acc, r) => acc + (Number(r.fairValueM) || 0), 0);
     const sumPlr = rows.filter((r) => r.isPlr).reduce((acc, r) => acc + (Number(r.bacvM) || 0), 0);
-    metaLine.textContent = `Showing ${rows.length} of ${positions.length} CUSIPs · ${fmtUsdM(sumBacv)} carrying value (BACV) · ${fmtUsdM(sumFv)} fair value · ${fmtUsdM(sumPlr)} PLR`;
+    metaLine.textContent = `Showing ${rows.length} of ${positions.length} ${rows.length === 1 ? "CUSIP" : "CUSIPs"} · ${fmtUsdM(sumBacv)} carrying value (BACV) · ${fmtUsdM(sumFv)} fair value · ${fmtUsdM(sumPlr)} PLR`;
 
     if (!rows.length) {
       bodyHost.appendChild(el("p", "empty-state", "No Schedule D positions match the current filters."));
@@ -338,6 +347,7 @@ export function renderInsurerScheduleDView(schedDoc) {
     }
 
     const wrap = el("div", "table-wrap");
+    wrap.setAttribute("tabindex", "0");
     const table = el("table", "matrix-table credit-table bdc-table");
     table.id = "insurer-positions-table";
 
@@ -440,6 +450,7 @@ export function renderInsurerScheduleDView(schedDoc) {
   const renderInsurersTable = () => {
     metaLine.textContent = `${insurers.length} flagship U.S. life-insurer general accounts (YE 2025 NAIC Annual Statements) · ${fmtUsdM(summary.bacvM)} combined specialized AI/DC carrying value`;
     const wrap = el("div", "table-wrap");
+    wrap.setAttribute("tabindex", "0");
     const table = el("table", "matrix-table credit-table");
     const thead = el("thead");
     const hr = el("tr");
@@ -484,6 +495,7 @@ export function renderInsurerScheduleDView(schedDoc) {
   const renderNaicTable = () => {
     metaLine.textContent = `NAIC sub-designation distribution across ${summary.positionCount || positions.length} CUSIPs: ${fmtPct(summary.naic1Pct)} NAIC 1 · ${fmtPct(summary.naic12Pct)} NAIC 1–2 · ${fmtPct(summary.naic3PlusPct)} NAIC 3+ · ${fmtUsdM(summary.plrBacvM)} PLR`;
     const wrap = el("div", "table-wrap");
+    wrap.setAttribute("tabindex", "0");
     const table = el("table", "matrix-table credit-table");
     const thead = el("thead");
     const hr = el("tr");
@@ -519,6 +531,7 @@ export function renderInsurerScheduleDView(schedDoc) {
   const renderMigrationsTable = () => {
     metaLine.textContent = "MetLife (MLIC) Q3 2026 Schedule D Part 3 acquisitions & downward NAIC rating migrations from YE 2025 provisional (IF) marks";
     const wrap = el("div", "table-wrap");
+    wrap.setAttribute("tabindex", "0");
     const table = el("table", "matrix-table credit-table");
     const thead = el("thead");
     const hr = el("tr");

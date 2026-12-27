@@ -3,7 +3,7 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { createShareButton } from "./share.js?v=20261227h";
+import { createShareButton } from "./share.js?v=20261227i";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -210,6 +210,7 @@ export function renderStressRadarView(stressData, { onNavigateMode } = {}) {
 
   const searchInput = document.createElement("input");
   searchInput.type = "search";
+  searchInput.id = "stress-search-input";
   searchInput.className = "search-input source-dir-search";
   searchInput.placeholder = "Filter by ticker, issuer, facility, or docket…";
   searchInput.setAttribute("aria-label", "Search stress signals");
@@ -248,7 +249,7 @@ export function renderStressRadarView(stressData, { onNavigateMode } = {}) {
       return sa - sb;
     });
 
-    countLabel.textContent = `Showing ${filtered.length} of ${stressData.signals.length} signals`;
+    countLabel.textContent = `Showing ${filtered.length} of ${stressData.signals.length} ${filtered.length === 1 ? "signal" : "signals"}`;
     cardsHost.replaceChildren();
 
     if (!filtered.length) {

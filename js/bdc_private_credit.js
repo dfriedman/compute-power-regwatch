@@ -4,10 +4,10 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261227h";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261227h";
-import { createShareButton } from "./share.js?v=20261227h";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261227h";
+import { matchesSearch } from "./filters.js?v=20261227i";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261227i";
+import { createShareButton } from "./share.js?v=20261227i";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261227i";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -343,6 +343,7 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
   section.appendChild(wbBar);
 
   const tableHost = el("div", "table-wrap");
+  tableHost.setAttribute("tabindex", "0");
   section.appendChild(tableHost);
 
   const makeSortableTh = (label, colKey, isNum = false) => {

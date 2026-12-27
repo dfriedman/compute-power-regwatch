@@ -5,9 +5,9 @@
 
 ## At a Glance
 
-- **Agencies & Grid/Market Organizations Tracked:** **75** across **6 regions** (US, UK, Canada, EU & Nordics, Australia)
+- **Agencies & Grid/Market Organizations Tracked:** **75** across **6 regions** (US, UK, Canada, EU & Nordics, Australia, Asia-Pacific)
 - **Active Official API / RSS / Filing Collectors:** **36** (plus 3 explicitly disabled WAF/404 endpoints)
-- **SEC EDGAR Public Issuers Polled:** **36** (AI-infrastructure / DC REITs + major US regulated utilities & IPPs)
+- **SEC EDGAR Public Issuers Polled:** **36** (AI-infrastructure / DC REITs, US regulated utilities & IPPs, and hyperscalers / hardware & power OEMs)
 - **Labeled Secondary Feeds:** **4** energy/legal trade RSS feeds + **24** scoped news-monitor queries
 - **Ingestion Cadence:** Twice daily at `12:00 UTC` and `22:00 UTC` via GitHub Actions, plus weekly Monday Brief and quarterly credit/BDC/insurer roll-forwards
 
@@ -154,7 +154,7 @@
 
 ## 3. SEC EDGAR Tracked Public Issuers
 
-Polled via the official SEC EDGAR Submissions API (`data.sec.gov/submissions/CIK*.json`) for material `8-K` (Items 1.01/2.03), `6-K`, and `424B2`/`424B5` debt/financing filings.
+Polled via the official SEC EDGAR Submissions API (`data.sec.gov/submissions/CIK*.json`) for material `8-K` (Items 1.01/2.03), `6-K`, `424B2`/`424B5`, and periodic `10-Q`/`10-K` lease & purchase-obligation filings.
 
 | Ticker | Issuer | Cohort | Collector | EDGAR Portal |
 | --- | --- | --- | --- | --- |
@@ -286,7 +286,7 @@ Polled via the official SEC EDGAR Submissions API (`data.sec.gov/submissions/CIK
 
 ## 5. Provenance & Scope Guardrails
 
-- Primary vs. Secondary separation: Only official regulator, Federal Register, SEC EDGAR, and exchange domains receive the 'Primary' badge; trade press and law-firm blogs are labeled 'Secondary' and excluded when 'Primary filings only' is toggled.
+- Primary vs. Secondary separation: Only official regulator, Federal Register, SEC EDGAR, and exchange domains receive the 'Primary' badge; trade press and law-firm blogs are labeled 'Secondary' and excluded when 'Primary only' is toggled.
 - Strict collector grounding: URLs, titles, and published dates are sourced strictly from collectors and never invented by the LLM. Extracted deadline dates are discarded unless the exact date appears verbatim in the source text.
 - No commercial index scraping: Per repository policy (commit e16c689), proprietary third-party GPU spot price databases are linked directly to official index publishers rather than scraped.
 - Optional API-key collectors: Regulations.gov v4 (REGULATIONS_GOV_API_KEY) and EIA Form 860M Open Data API v2 (EIA_API_KEY) skip cleanly without error until keys are configured in GitHub Secrets.

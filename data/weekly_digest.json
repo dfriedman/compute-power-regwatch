@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T17:49:26Z",
+  "generatedAt": "2026-12-27T18:22:48Z",
   "isoWeek": "2026-W52",
   "windowStart": "2026-12-20",
   "windowEnd": "2026-12-27",
@@ -23,7 +23,7 @@
       "elevatedSignals": 12,
       "watchSignals": 15,
       "maxBdcDispersionBps": 401,
-      "holdcoSpvGapMinPts": 15.55,
+      "holdcoSpvGapMinPts": 13.89,
       "holdcoSpvGapMaxPts": 17.9,
       "lcSqueezeIssuers": 5,
       "refiWall2027UsdM": 4625.0,
@@ -55,7 +55,7 @@
         "severity": "elevated",
         "issuer": "Applied Digital Corp. (APLD ComputeCo 4 LLC)",
         "ticker": "APLD",
-        "headline": "APLD $1.49B 144A priced at 95.607% OID (8.500% Fixed (95.607% OID))",
+        "headline": "APLD $1.49B 144A priced at 95.607% OID (8.500% Fixed)",
         "metric": "4.39 pt OID discount",
         "detail": "Issued 2026-12-14: Facility leased to a subsidiary of Meta Platforms, Inc. (filing does not state whether a Meta parent guarantee exists); Applied Digital completion guarantee; Goldman Sachs lead. Deep primary OID signals lender pushback on fixed-rate AI-HPC project paper without an explicit parent guarantee.",
         "asOf": "2026-12-14",
@@ -162,7 +162,7 @@
         "ticker": "CRWV",
         "headline": "CRWV DDTL 5.5 ($2.60B): ~2-yr contract tail with 2.40x Contract Value / 1.35x DSCR prepayment trigger & parent recourse",
         "metric": "2.40x CVR · 1.35x DSCR · $1.3B floor",
-        "detail": "Section 2.09(b)(iii): mandatory prepayment within 5 Business Days after (redacted) Renewal Deadline if Projected DSCR falls below 1.35:1.00 or Projected Contract Value Ratio falls below 2.40:1.00 (uncontracted DSCR uses Borrower Base Case assumptions; min replacement tenor: 6 months) Cash Trap Event on any Monthly Payment Date if Projected Contract Value Ratio falls below 2.40:1.00 (Cash Sweep Event after 3 consecutive months); Minimum DDTL Amount $1.3B before SPV equity distributions. Unconditional CoreWeave, Inc. parent guarantee & pledge (re-contracting cash call propagates to HoldCo).",
+        "detail": "Section 2.09(b)(iii): mandatory prepayment within 5 Business Days after (redacted) Renewal Deadline if Projected DSCR falls below 1.35:1.00 or Projected Contract Value Ratio falls below 2.40:1.00 (uncontracted DSCR uses Borrower Base Case assumptions; min replacement tenor: 6 months). Cash Trap Event on any Monthly Payment Date if Projected Contract Value Ratio falls below 2.40:1.00 (Cash Sweep Event after 3 consecutive months); Minimum DDTL Amount $1.3B before SPV equity distributions. Unconditional CoreWeave, Inc. parent guarantee & pledge (re-contracting cash call propagates to HoldCo).",
         "asOf": "2026-08-10",
         "targetMode": "calculator_hedge",
         "sourceLabel": "SEC Ex. 10.1 Credit Agreement",
@@ -177,7 +177,7 @@
         "ticker": "DLR, IRM",
         "headline": "[2027-01-01 · DE Federal Law] Germany EnEfG § 11(5): 100% renewable electricity balance mandate takes effect for data centres",
         "metric": "$2.10B exposed · 2 deal(s)",
-        "detail": "Linked docket `eu-de-enefg-data-centre-mandates` directly affects IRM ($977.0M), DLR ($1.12B).",
+        "detail": "Linked docket eu-de-enefg-data-centre-mandates directly affects DLR ($1.12B), IRM ($977.0M).",
         "asOf": "2027-01-01",
         "targetMode": "credit",
         "docketId": "eu-de-enefg-data-centre-mandates",
@@ -474,47 +474,41 @@
       "whyItMatters": "Stakeholder meeting at 10:00 a.m. ET in Columbus in PUCO Commission-Ordered Investigation 26-1227-EL-COI (exploratory inquiry; imposes no curtailment requirement)."
     },
     {
-      "kind": "event",
-      "id": "evt-2026-12-22-pjm-pjm-capacity-auction-underscores-urg",
-      "docketId": "pjm-capacity-auctions-bra",
-      "date": "2026-12-22",
-      "agency": "PJM",
-      "title": "PJM Capacity Auction Underscores Urgent Need for New Electricity Supply",
-      "sourceUrl": "https://insidelines.pjm.com/pjm-capacity-auction-underscores-urgent-need-for-new-electricity-supply/",
+      "kind": "deadline",
+      "id": "dl-2027-01-08-ferc-comment-deadline-ferc-filing-er2",
+      "docketId": null,
+      "date": "2027-01-08",
+      "agency": "FERC",
+      "title": "Comment Deadline: MISO Large-Load IRR Tariff Amendment Deficiency Response (FERC ER26-3650-001)",
+      "sourceUrl": "https://www.federalregister.gov/documents/2026/12/23/2026-26214/combined-notice-of-filings-1",
       "regimes": [
-        "PJM_VA"
+        "MISO_LA"
       ],
       "regimeLabels": [
-        "PJM / Virginia (Dominion)"
+        "MISO / Louisiana"
       ],
       "directDocketMatch": false,
-      "matchedDealCount": 7,
-      "exposedCreditUsdM": 8631.0,
+      "matchedDealCount": 6,
+      "exposedCreditUsdM": 7260.0,
       "exposedTickers": [
-        "CORZ",
-        "DLR",
-        "EQIX",
-        "IRM",
+        "APLD",
+        "HUT",
         "WULF"
       ],
       "matchedDealIds": [
+        "deal-2026-12-14-apld-computeco4-notes",
         "deal-2026-11-04-wulf-anthropic-google-backstop",
-        "deal-2026-10-23-wulf-revolver-upsize-400m",
-        "deal-2026-07-29-eqix-revolver-5500m",
-        "deal-2026-06-26-irm-senior-notes-1500m",
-        "deal-2026-06-09-irm-virginia9-dc-loan-298m",
-        "deal-2026-03-16-wulf-hawesville-bridge-500m",
-        "deal-2026-01-09-irm-virginia3-dc-loan-433m"
+        "deal-2026-06-26-apld-revolver-lc-430m",
+        "deal-2026-06-16-apld-computeco3-1590m",
+        "deal-2026-05-01-hut-river-bend-3250m",
+        "deal-2026-03-16-wulf-hawesville-bridge-500m"
       ],
       "compIssuersExposed": [
-        "CORZ",
-        "DLR",
-        "EQIX",
-        "IRM",
-        "WULF"
+        "APLD",
+        "HUT"
       ],
-      "score": 37,
-      "whyItMatters": "PJM published its 2029/2030 Base Residual Auction results securing 131,466 MW of UCAP and Demand Response while highlighting a growing capacity shortfall, leaving the long-term impact on regional reliability and resource adequacy unresolved."
+      "score": 44,
+      "whyItMatters": "Comment close date from Federal Register."
     }
   ],
   "recentCreditDeals": [],
@@ -643,7 +637,7 @@
       "date": "2027-01-08",
       "dateCertainty": "hard",
       "agency": "FERC",
-      "title": "Comment Deadline: FERC Filing (ER26-3650-001): Tariff Amendment: 2026-12-18_Deficiency Response to",
+      "title": "Comment Deadline: MISO Large-Load IRR Tariff Amendment Deficiency Response (FERC ER26-3650-001)",
       "docketId": null,
       "sourceUrl": "https://www.federalregister.gov/documents/2026/12/23/2026-26214/combined-notice-of-filings-1"
     },

@@ -386,6 +386,57 @@ class TestExpandedCollectors(unittest.TestCase):
         self.assertGreaterEqual(catalog["summary"]["secIssuersTracked"], 36)
         self.assertGreaterEqual(catalog["summary"]["totalAgencies"], 75)
 
+    def test_schema_primary_domains_rss_recovery_and_wave2_dispatch(self) -> None:
+        from scripts.collectors import parse_rss_or_atom
+        from scripts.schema_loader import is_primary_domain
+
+        # 1. Every domain listed in agencyDomains must classify as a primary domain
+        schema = load_schema(DATA_DIR / "schema.json")
+        for agency, domains in (schema.get("agencyDomains") or {}).items():
+            for dom in domains:
+                self.assertTrue(
+                    is_primary_domain(f"https://{dom}/filing", schema),
+                    f"agencyDomains[{agency}] domain '{dom}' is missing from primaryDomains",
+                )
+
+        # 2. Malformed RSS with bare & and XML 1.0 control chars parses cleanly
+        bad_xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>\x0b'
+            "<rss version='2.0'><channel><title>PJM & News</title>"
+            "<item><title>Capacity & Reliability Update</title>"
+            "<link>https://insidelines.pjm.com/test</link>"
+            "<pubDate>Tue, 22 Dec 2026 16:00:00 GMT</pubDate></item></channel></rss>"
+        )
+        parsed = parse_rss_or_atom(bad_xml)
+        self.assertEqual(len(parsed), 1)
+        self.assertIn("Capacity & Reliability", parsed[0]["title"])
+
+        # 3. Wave 2 pipeline dispatch for sec_abs15g, miso_queue, and usdm_drought
+        with patch("scripts.run_pipeline.sec_abs15g.collect", return_value=[]) as m_abs:
+            self.assertEqual(_run_collector({"id": "sec-edgar-dc-abs15g", "type": "sec_abs15g"}, since_days=3), ([], []))
+            m_abs.assert_called_once()
+        with patch("scripts.run_pipeline.miso_queue.collect", return_value=[]) as m_miso:
+            self.assertEqual(_run_collector({"id": "miso-gi-queue-api", "type": "miso_queue"}, since_days=3), ([], []))
+            m_miso.assert_called_once()
+        with patch("scripts.run_pipeline.usdm_drought.collect", return_value=([], [])) as m_usdm:
+            self.assertEqual(_run_collector({"id": "usdm-drought-api", "type": "usdm_drought"}, since_days=3), ([], []))
+            m_usdm.assert_called_once()
+
+        # 4. Stress Radar KPI parity, no raw backticks, no retired bridge in reg_catalysts
+        ref = datetime(2026, 12, 27, 12, 0, tzinfo=timezone.utc)
+        radar = build_stress_radar_payload(DATA_DIR, reference_date=ref)
+        gap_sig = next(s for s in radar["signals"] if s["id"] == "sig-crwv-holdco-spv-gap")
+        s = radar["summary"]
+        self.assertIn(f"{s['holdcoSpvGapMinPts']:.1f}–{s['holdcoSpvGapMaxPts']:.1f}", gap_sig["metric"])
+        for sig in radar["signals"]:
+            self.assertNotIn("`", sig.get("detail") or "", f"Raw backtick found in {sig['id']}")
+            self.assertNotIn("($0.0M)", sig.get("detail") or "", f"Zero-dollar label found in {sig['id']}")
+
+        # 5. APAC RSS feed and meta.json count exist
+        self.assertTrue((ROOT_DIR / "feeds" / "apac.xml").exists())
+        meta = json.loads((DATA_DIR / "meta.json").read_text(encoding="utf-8"))
+        self.assertIn("apacEvents", meta.get("counts") or {})
+
 
 if __name__ == "__main__":
     unittest.main()

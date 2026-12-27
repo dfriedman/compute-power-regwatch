@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0",
   "lastManualReview": null,
-  "autoCompiledAt": "2026-12-14",
+  "autoCompiledAt": "2026-12-27",
   "computeDerivativesMatrix": [
     {
       "venue": "CME Group (NYMEX)",
@@ -369,7 +369,7 @@
         "lender": "If FERC approves RD27-3, verify electrical-protection CapEx, ride-through engineering audits, and NERC penalty allocation across landlord, operator, and tenant agreements—and check registration criteria separately from standard applicability.",
         "neocloud": "If FERC approves the proposed standards and registration criteria, covered campuses would face direct NERC registration, ride-through engineering standards, and compliance workflows—potentially extending commissioning schedules for non-standard designs."
       },
-      "counterargument": "Pending FERC review (comments due Dec 17, 2026 at 5:00 p.m. ET); uniform federal standards could reduce utility-by-utility interconnection disputes, and major hyperscalers already meet many ride-through requirements.",
+      "counterargument": "Pending FERC review (comments closed Dec 17, 2026); uniform federal standards could reduce utility-by-utility interconnection disputes, and major hyperscalers already meet many ride-through requirements.",
       "region": "US",
       "markets": [
         "compute",
@@ -1565,7 +1565,7 @@
       "docket": "NSW Mandatory Data Centre Reforms (Dec 2026)",
       "thresholdMw": "Large NSW data centres (66% of NEM load)",
       "minimumDemand": "Mandatory supply agreements with new renewable energy & storage capacity + full network infrastructure upgrade costs + NSW Roadmap contributions for largest sites",
-      "curtailmentColocation": "Mandatory demand reduction during grid stress events; prioritised connection-ready project queue; technical detail consultation opening mid-Dec 2026",
+      "curtailmentColocation": "Mandatory demand reduction during grid stress events; prioritised connection-ready project queue; technical detail consultation launched mid-Dec 2026",
       "status": "Regulations Finalised (Dec 11, 2026)",
       "statusCategory": "adopted",
       "lastChange": "2026-12-11",

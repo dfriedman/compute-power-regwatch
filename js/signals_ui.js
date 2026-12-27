@@ -6,9 +6,9 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesRegion, matchesSearch } from "./filters.js?v=20261227h";
-import { triggerCsvDownload } from "./csv.js?v=20261227h";
-import { renderHorizontalBarChart, renderVerticalBarChart } from "./charts.js?v=20261227h";
+import { matchesRegion, matchesSearch } from "./filters.js?v=20261227i";
+import { triggerCsvDownload } from "./csv.js?v=20261227i";
+import { renderHorizontalBarChart, renderVerticalBarChart } from "./charts.js?v=20261227i";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -114,6 +114,7 @@ export function renderMarketSignalsView(signalsDoc, docketsById, opts = {}) {
   scSec.appendChild(wbBar);
 
   const tWrap = el("div", "table-wrap");
+  tWrap.setAttribute("tabindex", "0");
   const tbl = el("table", "matrix-table");
   tbl.id = "siting-scorecard-table";
   const thead = el("thead");
@@ -175,7 +176,7 @@ export function renderMarketSignalsView(signalsDoc, docketsById, opts = {}) {
       matched.sort((a, b) => String(a[sortState.col] || "").localeCompare(String(b[sortState.col] || "")) * mult);
     }
     lastFilteredHubs = matched;
-    countMeta.textContent = `Showing ${matched.length} of ${scopedHubs.length} hubs`;
+    countMeta.textContent = `Showing ${matched.length} of ${scopedHubs.length} ${scopedHubs.length === 1 && matched.length === 1 ? "hub" : matched.length === 1 ? "hub" : "hubs"}`;
 
     if (!matched.length) {
       const tr = el("tr");
@@ -192,7 +193,12 @@ export function renderMarketSignalsView(signalsDoc, docketsById, opts = {}) {
       const tdHub = el("td");
       tdHub.dataset.label = "Build Hub & Grid";
       tdHub.appendChild(el("div", "venue-name", h.hub));
-      const bisTag = h.region === "US" ? "US Domestic" : "Allied · BIS KYC";
+      const bisTag =
+        h.region === "US"
+          ? "US Domestic"
+          : h.region === "APAC"
+            ? "APAC · BIS Export Screening"
+            : "Allied · BIS KYC";
       tdHub.appendChild(el("div", "calc-row-status", `${h.region} · ${h.grid} · ${bisTag}`));
       tr.appendChild(tdHub);
 
@@ -259,9 +265,11 @@ export function renderMarketSignalsView(signalsDoc, docketsById, opts = {}) {
       valueLabel: `$${s.priceUsdMwDay.toFixed(2)}`,
       tone: s.atCap ? "alert" : "accent",
     }));
+    const firstYr = pjm.series[0]?.deliveryYear || "2024/25";
+    const lastYr = pjm.series[pjm.series.length - 1]?.deliveryYear || "2028/29";
     chartCard.appendChild(
       renderVerticalBarChart(items, {
-        title: "PJM Base Residual Auction clearing prices in dollars per megawatt-day from 2024/25 to 2028/29",
+        title: `PJM Base Residual Auction clearing prices in dollars per megawatt-day from ${firstYr} to ${lastYr}`,
         desc: pjm.subtitle,
         height: 240,
         formatY: (v) => `$${Math.round(v)}`,
@@ -269,7 +277,8 @@ export function renderMarketSignalsView(signalsDoc, docketsById, opts = {}) {
     );
 
     const braFoot = el("div", "signals-card-foot");
-    const watchSpan = el("span", "signals-watch-note", `Watch: ${pjm.nextAuctionNote}`);
+    const notePrefix = pjm.noteLabel || "Latest";
+    const watchSpan = el("span", "signals-watch-note", `${notePrefix}: ${pjm.nextAuctionNote}`);
     const links = el("div", "card-links");
     if (pjm.docketId && docketsById && docketsById.has(pjm.docketId)) {
       const dA = el("a", "", "Open PJM BRA docket →");
@@ -278,7 +287,7 @@ export function renderMarketSignalsView(signalsDoc, docketsById, opts = {}) {
     }
     links.appendChild(safeExternalLink(pjm.sourceUrl, `${pjm.sourceName} ↗`));
     if (pjm.companionUrl) {
-      links.appendChild(safeExternalLink(pjm.companionUrl, "2029/30 BRA Opening Notice ↗"));
+      links.appendChild(safeExternalLink(pjm.companionUrl, pjm.companionLabel || "2029/30 BRA Results (Dec 22, 2026) ↗"));
     }
     braFoot.append(watchSpan, links);
     chartCard.appendChild(braFoot);

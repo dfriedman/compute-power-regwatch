@@ -5,17 +5,17 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:RegWatch — ERCOT LLWG / PGRR 145 (Batch Zero)
 BEGIN:VEVENT
 UID:dl-2026-12-17-puct-open-meeting-audit@compute-power-regwatch
-DTSTAMP:20261226T171949Z
+DTSTAMP:20261227T182249Z
 DTSTART;VALUE=DATE:20261217
 DTEND;VALUE=DATE:20261218
 SUMMARY:[PUCT] PUCT open meeting: discussion of ERCOT large-load audit find
  ings
-DESCRIPTION:Certainty: hard. ERCOT will present its Dec 10 Data Center Impa
- ct Report and Batch Zero Audit (180.1 GW qualified\; 24.5 GW already initi
- ally energized\; 155.6 GW verified\; 107.3 GW requiring further study and 
- allocation\, with study work resuming in January 2027) at the Dec 17 PUCT 
- open meeting. Source: https://www.ercot.com/news/release/12102026-ercot-pu
- blishes-data
+DESCRIPTION:Certainty: hard. ERCOT presented its Dec 10 Data Center Impact 
+ Report and Batch Zero Audit (180.1 GW qualified\; 24.5 GW already initiall
+ y energized\; 155.6 GW verified\; 107.3 GW requiring further study and all
+ ocation\, with study work resuming in January 2027) at the Dec 17 PUCT ope
+ n meeting. Source: https://www.ercot.com/news/release/12102026-ercot-publi
+ shes-data
 URL:https://www.ercot.com/news/release/12102026-ercot-publishes-data
 END:VEVENT
 END:VCALENDAR
