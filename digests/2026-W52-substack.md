@@ -28,7 +28,7 @@
 
 ### Neocloud Stress Watch
 
-*11 elevated / 15 watch signals firing across BDC marks, 144A OIDs, utility L/Cs, 2027 bridges & NAIC migrations — [Open Live Stress Radar](https://dfriedman.github.io/compute-power-regwatch/#exposure?mode=stress).* 
+*11 elevated / 14 watch signals firing across BDC marks, 144A OIDs, utility L/Cs, 2027 bridges & NAIC migrations — [Open Live Stress Radar](https://dfriedman.github.io/compute-power-regwatch/#exposure?mode=stress).* 
 
 - **[Pricing & OID] HoldCo unsecured bond marked at 85.1% vs. 99.0%–103.0% on 1st-lien GPU SPVs** — `13.9–17.9 pt structural gap` ([source](https://www.sec.gov/Archives/edgar/data/1675033/000119312526443697/gecc-20260930.htm))
 - **[Pricing & OID] APLD $1.49B 144A priced at 95.607% OID (8.500% Fixed (95.607% OID))** — `4.39 pt OID discount` ([source](https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm))

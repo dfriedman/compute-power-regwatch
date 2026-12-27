@@ -3,7 +3,7 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { createShareButton } from "./share.js?v=20261227c";
+import { createShareButton } from "./share.js?v=20261227d";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -193,7 +193,7 @@ export function renderStressRadarView(stressData, { onNavigateMode } = {}) {
   let searchQuery = "";
 
   const pillBar = el("div", "stress-pill-bar");
-  pillBar.setAttribute("role", "tablist");
+  pillBar.setAttribute("role", "group");
   pillBar.setAttribute("aria-label", "Stress signal categories");
 
   const bucketDefs = [
@@ -305,14 +305,13 @@ export function renderStressRadarView(stressData, { onNavigateMode } = {}) {
   for (const b of bucketDefs) {
     const btn = el("button", `stress-pill${b.id === "all" ? " active" : ""}`, `${b.label} (${b.count ?? 0})`);
     btn.type = "button";
-    btn.setAttribute("role", "tab");
-    btn.setAttribute("aria-selected", b.id === "all" ? "true" : "false");
+    btn.setAttribute("aria-pressed", b.id === "all" ? "true" : "false");
     btn.addEventListener("click", () => {
       activeBucket = b.id;
       for (const pb of pillButtons) {
         const isAct = pb.dataset.bucket === b.id;
         pb.classList.toggle("active", isAct);
-        pb.setAttribute("aria-selected", isAct ? "true" : "false");
+        pb.setAttribute("aria-pressed", isAct ? "true" : "false");
       }
       renderSignals();
     });

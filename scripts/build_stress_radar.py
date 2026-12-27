@@ -99,6 +99,8 @@ def build_stress_radar_payload(
         u_mark = float(u["fvPctFundedPar"])
         gap_lo = round(spv_lo - u_mark, 2)
         gap_hi = round(spv_hi - u_mark, 2)
+        u_coupon = u.get("couponPct") if u.get("couponPct") is not None else u.get("allInPct")
+        coupon_str = f"{float(u_coupon):.2f}%" if u_coupon is not None else "unsecured"
         signals.append(
             {
                 "id": "sig-crwv-holdco-spv-gap",
@@ -110,7 +112,7 @@ def build_stress_radar_payload(
                 "headline": f"HoldCo unsecured bond marked at {u_mark:.1f}% vs. {spv_lo:.1f}%–{spv_hi:.1f}% on 1st-lien GPU SPVs",
                 "metric": f"{gap_lo:.1f}–{gap_hi:.1f} pt structural gap",
                 "detail": (
-                    f"{u.get('fundLabel') or u.get('fund')} marks CoreWeave's {u.get('couponPct')}% Unsecured Parent Bond "
+                    f"{u.get('fundLabel') or u.get('fund')} marks CoreWeave's {coupon_str} Unsecured Parent Bond "
                     f"(due {u.get('maturity')}) at {u_mark:.2f}% of par, while ring-fenced 1st-lien GPU SPVs hold near par "
                     f"({spv_lo:.2f}%–{spv_hi:.2f}%). Equity-like structural subordination is pricing into the parent."
                 ),
@@ -402,13 +404,23 @@ def build_stress_radar_payload(
                 }
             )
 
-    # Near-term maturing large facilities in credit_deals.json (maturing <= refi_cutoff_iso, excluding already captured CORZ bridge)
+    # Track repaid/terminated bridge URLs from bridges2026 so we never double-count retired bridges
+    repaid_bridge_urls = {
+        str(b.get("sourceUrl") or "")
+        for b in bridges
+        if any(tok in str(b.get("status") or "").lower() for tok in ("repaid", "terminated"))
+        and b.get("sourceUrl")
+    }
+
+    # Near-term maturing large facilities in credit_deals.json (maturing <= refi_cutoff_iso, excluding already captured/repaid bridges)
     for d in sorted(deals, key=lambda x: x.get("maturityDate") or "9999"):
         mat = str(d.get("maturityDate") or "")
         amt = float(d.get("amountUsdM") or 0)
         if not mat or mat < today_iso or mat > refi_cutoff_iso or amt < 500.0:
             continue
         if d.get("id") == "deal-2026-11-30-corz-bridge-ddtl":
+            continue
+        if str(d.get("sourceUrl") or "") in repaid_bridge_urls:
             continue
         refi_wall_usd_m += amt
         signals.append(

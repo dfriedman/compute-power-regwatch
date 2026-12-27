@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T12:33:33Z",
+  "generatedAt": "2026-12-27T12:56:25Z",
   "isoWeek": "2026-W52",
   "windowStart": "2026-12-20",
   "windowEnd": "2026-12-27",
@@ -15,18 +15,18 @@
     "regulatoryCreditCrossRefs": 8,
     "compTableRefreshTriggers": 3,
     "stressRadarElevated": 11,
-    "stressRadarTotal": 26
+    "stressRadarTotal": 25
   },
   "stressWatch": {
     "summary": {
-      "totalSignals": 26,
+      "totalSignals": 25,
       "elevatedSignals": 11,
-      "watchSignals": 15,
+      "watchSignals": 14,
       "maxBdcDispersionBps": 401,
       "holdcoSpvGapMinPts": 15.55,
       "holdcoSpvGapMaxPts": 17.9,
       "lcSqueezeIssuers": 5,
-      "refiWall2027UsdM": 5125.0,
+      "refiWall2027UsdM": 4625.0,
       "insurerNaic3PlusBacvM": 164.27,
       "insurerDowngradesCount": 2,
       "imminentCatalystsCount": 4
@@ -41,7 +41,7 @@
         "ticker": "CRWV",
         "headline": "HoldCo unsecured bond marked at 85.1% vs. 99.0%–103.0% on 1st-lien GPU SPVs",
         "metric": "13.9–17.9 pt structural gap",
-        "detail": "Great Elm Capital Corp (GECC) marks CoreWeave's None% Unsecured Parent Bond (due 2032-07-15) at 85.10% of par, while ring-fenced 1st-lien GPU SPVs hold near par (98.99%–103.00%). Equity-like structural subordination is pricing into the parent.",
+        "detail": "Great Elm Capital Corp (GECC) marks CoreWeave's 9.63% Unsecured Parent Bond (due 2032-07-15) at 85.10% of par, while ring-fenced 1st-lien GPU SPVs hold near par (98.99%–103.00%). Equity-like structural subordination is pricing into the parent.",
         "asOf": "2026-09-30",
         "targetMode": "bdc",
         "sourceLabel": "BDC Tape (GECC)",

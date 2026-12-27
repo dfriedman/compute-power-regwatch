@@ -706,6 +706,19 @@ async function runDesktopAudit(browser) {
       await page.click("#theme-toggle");
       await page.waitForTimeout(200);
 
+      // Neocloud Stress Radar panel via #sub-stress
+      await page.click("#sub-stress");
+      assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=stress");
+      assert.ok(await page.isVisible("#stress-radar-section"), "Expected Neocloud Stress Radar section on mode=stress");
+      assert.ok((await page.locator("#stress-radar-section .stress-card").count()) >= 15, "Expected >= 15 deterministic stress signal cards");
+      await assertNoHorizontalOverflow(page, "Desktop #exposure Stress Radar");
+      await runAxeCheck(page, "Desktop #exposure Stress Radar Light");
+      await page.click("#theme-toggle");
+      await page.waitForTimeout(200);
+      await runAxeCheck(page, "Desktop #exposure Stress Radar Dark");
+      await page.click("#theme-toggle");
+      await page.waitForTimeout(200);
+
       // Private-Credit BDC AI Infrastructure Tape via #sub-bdc
       await page.click("#sub-bdc");
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=bdc");
@@ -951,7 +964,7 @@ async function runDesktopAudit(browser) {
       pass("Desktop #research Reports, Scenario Analysis & Open Data", `${reportCards} report(s), ${memoCards} public scenario(s) with authorship badge, hidden memos excluded, Open Data scenarios.json & Light/Dark axe-core passed`);
     }
     if (view === "about") {
-      assert.equal(await page.locator("#sub-nav .sub-nav-tab").count(), 5, "Expected 5 About sub-nav tabs (How it's built, Playbooks, Methodology, Source Health, Changelog)");
+      assert.equal(await page.locator("#sub-nav .sub-nav-tab").count(), 6, "Expected 6 About sub-nav tabs (How it's built, Playbooks, Methodology, Source Directory, Source Health, Changelog)");
       assert.ok(await page.isVisible("#about-how-its-built"), "Expected #about/how-its-built as default About view");
       const howTxt = await page.locator("#about-how-its-built").textContent();
       assert.ok(howTxt.includes("gemini-3.5-flash-lite"), "How it's built should show workflow model name");
@@ -1008,6 +1021,15 @@ async function runDesktopAudit(browser) {
       await page.click("#sub-about-sources");
       await assertNoOriginalResearch("Desktop #about/sources");
       await runAxeCheck(page, "Desktop #about Methodology");
+      await page.click("#sub-about-directory");
+      assert.ok(await page.isVisible("#about-directory"), "Expected #about-directory on Source Directory sub-tab");
+      await assertNoHorizontalOverflow(page, "Desktop #about/directory");
+      await runAxeCheck(page, "Desktop #about Source Directory Light");
+      await page.click("#theme-toggle");
+      await page.waitForTimeout(200);
+      await runAxeCheck(page, "Desktop #about Source Directory Dark");
+      await page.click("#theme-toggle");
+      await page.waitForTimeout(200);
       await page.click("#sub-about-changelog");
       await assertNoOriginalResearch("Desktop #about/changelog");
       const firstClToggle = page.locator("#about-changelog .changelog-details-btn").first();
@@ -1075,6 +1097,7 @@ async function runDesktopAudit(browser) {
     ["roles", "role-playbooks-section"],
     ["changelog", "about-changelog"],
     ["sources", "about-sources"],
+    ["directory", "about-directory"],
     ["pulse", "activity-pulse-panel"],
     ["health", "about-health"],
   ]) {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0",
-  "generatedAt": "2026-12-27T12:33:34Z",
+  "generatedAt": "2026-12-27T13:21:10Z",
   "asOf": "2026-12-27",
   "sourceAsOf": {
     "bdcPrivateCredit": "2026-09-30",
@@ -9,14 +9,14 @@
     "insurerScheduleD": "2026-09-30"
   },
   "summary": {
-    "totalSignals": 26,
+    "totalSignals": 25,
     "elevatedSignals": 11,
-    "watchSignals": 15,
+    "watchSignals": 14,
     "maxBdcDispersionBps": 401,
     "holdcoSpvGapMinPts": 15.55,
     "holdcoSpvGapMaxPts": 17.9,
     "lcSqueezeIssuers": 5,
-    "refiWall2027UsdM": 5125.0,
+    "refiWall2027UsdM": 4625.0,
     "insurerNaic3PlusBacvM": 164.27,
     "insurerDowngradesCount": 2,
     "imminentCatalystsCount": 4
@@ -43,7 +43,7 @@
     {
       "id": "refi_wall",
       "label": "2027 Refi Wall",
-      "count": 4,
+      "count": 3,
       "elevatedCount": 2
     },
     {
@@ -69,7 +69,7 @@
       "ticker": "CRWV",
       "headline": "HoldCo unsecured bond marked at 85.1% vs. 99.0%–103.0% on 1st-lien GPU SPVs",
       "metric": "13.9–17.9 pt structural gap",
-      "detail": "Great Elm Capital Corp (GECC) marks CoreWeave's None% Unsecured Parent Bond (due 2032-07-15) at 85.10% of par, while ring-fenced 1st-lien GPU SPVs hold near par (98.99%–103.00%). Equity-like structural subordination is pricing into the parent.",
+      "detail": "Great Elm Capital Corp (GECC) marks CoreWeave's 9.63% Unsecured Parent Bond (due 2032-07-15) at 85.10% of par, while ring-fenced 1st-lien GPU SPVs hold near par (98.99%–103.00%). Equity-like structural subordination is pricing into the parent.",
       "asOf": "2026-09-30",
       "targetMode": "bdc",
       "sourceLabel": "BDC Tape (GECC)",
@@ -284,21 +284,6 @@
       "targetMode": "comps",
       "sourceLabel": "SEC 8-K (CORZ)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000033/core-20261123.htm"
-    },
-    {
-      "id": "sig-mat-deal-2026-03-16-wulf-hawesville-bridge-500m",
-      "bucket": "refi_wall",
-      "bucketLabel": "2027 Refi Wall",
-      "severity": "watch",
-      "issuer": "TeraWulf Inc. (Raylan Data LLC)",
-      "ticker": "WULF",
-      "headline": "WULF $500.0M Project Finance / SPV matures 2027-03-12",
-      "metric": "Due 2027-03-12 · Term SOFR + 2.75% (364-Day Construction Bridge)",
-      "detail": "Raylan Finance LLC (Holdings), Justified DataPower LLC (Real Estate Guarantor); Morgan Stanley Senior Funding administrative & collateral agent.",
-      "asOf": "2026-03-16",
-      "targetMode": "credit",
-      "sourceLabel": "SEC 8-K (WULF)",
-      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000095014226000720/eh260751501_8k.htm"
     },
     {
       "id": "sig-mat-deal-2026-10-22-nbis-gpu-term-loan",
