@@ -453,6 +453,7 @@ def generate_all(
     ca_events = [e for e in events if e.get("region") == "CA"]
     eu_events = [e for e in events if e.get("region") == "EU"]
     au_events = [e for e in events if e.get("region") == "AU"]
+    apac_events = [e for e in events if e.get("region") == "APAC"]
 
     feed_specs = [
         (
@@ -508,6 +509,12 @@ def generate_all(
             "Compute & Power RegWatch — Australia Regulatory Developments",
             "Australian regulatory filings covering AEMC NEM Access Standards Package 2 & ERC0448/ERC0456 network cost recovery, AEMO ESOO/ISP data-centre forecasts, NSW mandatory data-centre energy reforms, and ASIC futures/digital-asset rules.",
             au_events,
+        ),
+        (
+            "apac.xml",
+            "Compute & Power RegWatch — Asia-Pacific (SG, MY, JP) Regulatory Developments",
+            "Asia-Pacific regulatory developments covering Singapore EMA/IMDA DC-CFA allocations, Malaysia Johor data-centre electricity tariffs (Suruhanjaya Tenaga / TNB), and Japan METI/OCCTO AI grid queues.",
+            apac_events,
         ),
     ]
 

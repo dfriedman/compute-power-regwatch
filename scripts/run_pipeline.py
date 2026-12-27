@@ -26,11 +26,14 @@ from scripts.collectors import (
     eia_api,
     federal_register,
     gov_uk,
+    miso_queue,
     neso_portal,
     pre_score_candidate,
     regulations_gov,
     rss_and_web,
+    sec_abs15g,
     sec_edgar,
+    usdm_drought,
 )
 from scripts.collectors.regulations_gov import CollectorSkipped
 from scripts.schema_loader import (
@@ -106,10 +109,16 @@ def _run_collector(cfg: dict[str, Any], since_days: int) -> tuple[list[RawCandid
         return gov_uk.collect(cfg, since_days=since_days)
     if ctype == "sec_edgar":
         return sec_edgar.collect(cfg, since_days=since_days)
+    if ctype == "sec_abs15g":
+        return sec_abs15g.collect(cfg, since_days=since_days), []
     if ctype == "neso_portal":
         return neso_portal.collect(cfg, since_days=since_days)
     if ctype == "eia_api":
         return eia_api.collect(cfg, since_days=since_days), []
+    if ctype == "miso_queue":
+        return miso_queue.collect(cfg, since_days=since_days), []
+    if ctype == "usdm_drought":
+        return usdm_drought.collect(cfg, since_days=since_days)
     if ctype == "news_monitor":
         return rss_and_web.collect_news_monitor(cfg, since_days=since_days)
     raise ValueError(f"Unknown collector type: {ctype}")

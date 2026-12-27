@@ -24,14 +24,18 @@ REGION_META: list[tuple[str, str]] = [
     ("CA", "Canada"),
     ("EU", "European Union & Nordics"),
     ("AU", "Australia"),
+    ("APAC", "Asia-Pacific (SG, MY, JP)"),
 ]
 
 COLLECTOR_TYPE_LABELS: dict[str, str] = {
     "federal_register": "Official Federal Register API",
     "ferc_fr_docket_search": "Official Federal Register Docket Search",
     "sec_edgar": "Official SEC EDGAR Submissions API",
+    "sec_abs15g": "Official SEC EDGAR ABS-15G (EFTS API)",
     "regulations_gov": "Official Regulations.gov API v4 (optional key)",
     "eia_api": "Official EIA Open Data API v2 (optional key)",
+    "miso_queue": "Official MISO GI Queue JSON API",
+    "usdm_drought": "Official U.S. Drought Monitor REST API",
     "gov_uk": "Official GOV.UK Search JSON API",
     "neso_portal": "Official NESO Open Data CKAN API",
     "cftc_dcm_products": "Official CFTC DCM Product Filings Table",
@@ -64,6 +68,11 @@ QUERY_AGENCY_HINTS: dict[str, list[str]] = {
     "exchange-notices-compute-news": ["CFTC"],
     "gpu-benchmarks-bis-supply-news": ["CFTC", "BIS"],
     "eu-nordics-tso-eed-news": ["ENTSO-E", "ACER", "EirGrid", "TenneT", "Svenska kraftnät", "Statnett", "Fingrid", "EC DG Energy"],
+    "dc-abs-insurer-trace-credit-news": ["SEC", "Other"],
+    "nrc-queue-air-permits-news": ["NRC", "EPA", "ERCOT", "PJM", "MISO"],
+    "power-hubs-water-cooling-news": ["EIA", "USDM", "PJM", "ERCOT"],
+    "nd-il-ia-ny-ut-sc-pucs-news": ["NDPSC", "ICC", "IUC", "NY PSC", "UPSC", "PSCSC"],
+    "apac-sg-my-jp-compute-power-news": ["EMA", "IMDA", "ST Malaysia", "METI", "OCCTO"],
 }
 
 
@@ -84,7 +93,7 @@ def _agency_group_key(agency: dict[str, Any]) -> str:
     reg = str(agency.get("region") or "US").upper()
     lvl = str(agency.get("level") or "")
     if reg == "US":
-        if lvl in ("Federal", "Federal / ERO", "Federal PMA", "Executive / Multistate"):
+        if lvl in ("Federal", "Federal / ERO", "Federal / National", "Federal PMA", "Executive / Multistate"):
             return "US Federal & National"
         if lvl in ("RTO/ISO", "RTO/State PUC"):
             return "US Grid Operators (RTO / ISO)"
@@ -99,6 +108,8 @@ def _agency_group_key(agency: dict[str, Any]) -> str:
         return "European Union & Nordics"
     if reg == "AU":
         return "Australia"
+    if reg == "APAC":
+        return "Asia-Pacific (SG, MY, JP)"
     return "Other"
 
 
@@ -110,6 +121,7 @@ GROUP_ORDER: list[str] = [
     "Canada",
     "European Union & Nordics",
     "Australia",
+    "Asia-Pacific (SG, MY, JP)",
     "Secondary / Cross-Cutting",
 ]
 
@@ -225,7 +237,13 @@ def build_catalog_payload(data_dir: Path = DATA_DIR) -> dict[str, Any]:
     sec_issuers: list[dict[str, Any]] = []
     for c in collectors:
         if c.get("type") == "sec_edgar" and c.get("enabled") is not False:
-            cohort = "AI Infrastructure / Neocloud / DC REIT" if c.get("hintSector") == "compute" else "US Regulated Utility / IPP"
+            cid = str(c.get("id") or "")
+            if cid == "sec-edgar-hyperscalers-oems":
+                cohort = "Hyperscaler / AI Hardware & Power OEM"
+            elif c.get("hintSector") == "compute":
+                cohort = "AI Infrastructure / Neocloud / DC REIT"
+            else:
+                cohort = "US Regulated Utility / IPP"
             for iss in c.get("issuers") or []:
                 cik = str(iss.get("cik") or "").zfill(10)
                 sec_issuers.append(

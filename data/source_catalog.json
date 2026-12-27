@@ -7,13 +7,13 @@
   ],
   "lastPipelineRun": "2026-12-27T01:11:07Z",
   "summary": {
-    "totalAgencies": 61,
-    "regionsCount": 5,
-    "enabledOfficialCollectors": 30,
+    "totalAgencies": 75,
+    "regionsCount": 6,
+    "enabledOfficialCollectors": 36,
     "disabledOfficialCollectors": 3,
     "enabledSecondaryRss": 4,
-    "newsMonitorQueries": 19,
-    "secIssuersTracked": 23,
+    "newsMonitorQueries": 24,
+    "secIssuersTracked": 36,
     "datasetsCount": 6
   },
   "regions": [
@@ -36,6 +36,10 @@
     {
       "code": "AU",
       "label": "Australia"
+    },
+    {
+      "code": "APAC",
+      "label": "Asia-Pacific (SG, MY, JP)"
     }
   ],
   "groupOrder": [
@@ -46,6 +50,7 @@
     "Canada",
     "European Union & Nordics",
     "Australia",
+    "Asia-Pacific (SG, MY, JP)",
     "Secondary / Cross-Cutting"
   ],
   "datasets": [
@@ -224,7 +229,9 @@
         "pjm-rss-news"
       ],
       "newsQueryIds": [
-        "rto-puc-discovery-news"
+        "rto-puc-discovery-news",
+        "nrc-queue-air-permits-news",
+        "power-hubs-water-cooling-news"
       ],
       "docketCount": 1,
       "eventCount": 3
@@ -248,7 +255,9 @@
         "ercot-news-releases"
       ],
       "newsQueryIds": [
-        "puct-ercot-news"
+        "puct-ercot-news",
+        "nrc-queue-air-permits-news",
+        "power-hubs-water-cooling-news"
       ],
       "docketCount": 1,
       "eventCount": 1
@@ -306,12 +315,16 @@
       "function": "Regional transmission organization operating wholesale electricity and capacity markets across 15 Midwest/South US states and Manitoba.",
       "whyItMatters": "Implements the Expedited Resource Addition Study (ERAS) and large-load forecasting reforms critical to hyperscale builds in IA, IL, IN, MI, MN, LA, and MS.",
       "collectionMethods": [
+        "Official MISO GI Queue JSON API",
         "Secondary News Monitor"
       ],
-      "officialCollectorIds": [],
+      "officialCollectorIds": [
+        "miso-gi-queue-api"
+      ],
       "newsQueryIds": [
         "rto-puc-discovery-news",
-        "miso-spp-eras-hill-news"
+        "miso-spp-eras-hill-news",
+        "nrc-queue-air-permits-news"
       ],
       "docketCount": 0,
       "eventCount": 0
@@ -696,6 +709,126 @@
       "eventCount": 0
     },
     {
+      "id": "NDPSC",
+      "name": "North Dakota Public Service Commission",
+      "level": "State PUC",
+      "region": "US",
+      "group": "US State Regulators & Executive",
+      "sector": "power",
+      "url": "https://www.psc.nd.gov/",
+      "function": "North Dakota state regulator overseeing electric utility siting, transmission permits, and industrial rate proceedings.",
+      "whyItMatters": "Regulates grid siting and utility service around Ellendale and western North Dakota—directly tied to Applied Digital (APLD) AI-HPC campuses.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "nd-il-ia-ny-ut-sc-pucs-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "ICC",
+      "name": "Illinois Commerce Commission",
+      "level": "State PUC",
+      "region": "US",
+      "group": "US State Regulators & Executive",
+      "sector": "power",
+      "url": "https://www.icc.illinois.gov/",
+      "function": "Illinois state utility regulator overseeing ComEd and Ameren Illinois distribution tariffs, grid plans, and large-load cost allocation.",
+      "whyItMatters": "Governs Northern Illinois (PJM / ComEd)—one of the largest US hyperscale data-center markets facing acute capacity-auction and transmission pressure.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "nd-il-ia-ny-ut-sc-pucs-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "IUC",
+      "name": "Iowa Utilities Commission",
+      "level": "State PUC",
+      "region": "US",
+      "group": "US State Regulators & Executive",
+      "sector": "power",
+      "url": "https://iuc.iowa.gov/",
+      "function": "Iowa state utility regulator overseeing MidAmerican Energy and Alliant Energy rate cases, generation siting, and large-load tariffs.",
+      "whyItMatters": "Oversees major MISO Midwest hyperscale clusters (Meta, Google, Microsoft) competing for wind, gas, and transmission capacity.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "nd-il-ia-ny-ut-sc-pucs-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "NY PSC",
+      "name": "New York State Public Service Commission",
+      "level": "State PUC",
+      "region": "US",
+      "group": "US State Regulators & Executive",
+      "sector": "power",
+      "url": "https://dps.ny.gov/",
+      "function": "New York state regulator overseeing electric utilities (ConEd, National Grid, NYSEG), clean-energy mandates, and large-load service rules.",
+      "whyItMatters": "Complements NYISO wholesale rules by governing utility interconnection deposits, retail tariffs, and Upstate/Metro NY data-center load approvals.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "nd-il-ia-ny-ut-sc-pucs-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "UPSC",
+      "name": "Utah Public Service Commission",
+      "level": "State PUC",
+      "region": "US",
+      "group": "US State Regulators & Executive",
+      "sector": "power",
+      "url": "https://psc.utah.gov/",
+      "function": "Utah state regulator overseeing Rocky Mountain Power (PacifiCorp) rate cases, large-load schedules, and integrated resource plans.",
+      "whyItMatters": "Sets large-load rate classes, customer-funded transmission terms, and clean-energy procurement options for Silicon Slopes AI campuses.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "nd-il-ia-ny-ut-sc-pucs-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "PSCSC",
+      "name": "Public Service Commission of South Carolina",
+      "level": "State PUC",
+      "region": "US",
+      "group": "US State Regulators & Executive",
+      "sector": "power",
+      "url": "https://www.psc.sc.gov/",
+      "function": "South Carolina utility regulator overseeing Duke Energy and Dominion Energy South Carolina tariffs, IRPs, and generation siting.",
+      "whyItMatters": "Controls Southeast data-center tariff protections and multi-GW generation expansions across Duke Carolinas and Dominion SC.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "nd-il-ia-ny-ut-sc-pucs-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
       "id": "TX Gov / TCEQ",
       "name": "Texas Governor / TCEQ",
       "level": "State Executive",
@@ -766,14 +899,86 @@
       "whyItMatters": "Provides ground-truth planned generation and battery storage additions to stress-test utility load-growth claims and regional reserve margins.",
       "collectionMethods": [
         "Official Agency RSS",
-        "Official EIA Open Data API v2 (optional key)"
+        "Official EIA Open Data API v2 (optional key)",
+        "Secondary News Monitor"
       ],
       "officialCollectorIds": [
         "eia-today-in-energy-rss",
         "eia-press-rss",
         "eia-open-data"
       ],
-      "newsQueryIds": [],
+      "newsQueryIds": [
+        "power-hubs-water-cooling-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "NRC",
+      "name": "U.S. Nuclear Regulatory Commission",
+      "level": "Federal",
+      "region": "US",
+      "group": "US Federal & National",
+      "sector": "power",
+      "url": "https://www.nrc.gov/",
+      "function": "US federal agency licensing and regulating commercial nuclear reactors, power uprates, license renewals, and small modular reactors (SMRs).",
+      "whyItMatters": "Controls timelines for nuclear restarts, uprates, and co-located baseload deals backing Constellation, Vistra, Talen, and hyperscale AI campuses.",
+      "collectionMethods": [
+        "Official Federal Register API",
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [
+        "federal-register-nrc"
+      ],
+      "newsQueryIds": [
+        "nrc-queue-air-permits-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "EPA",
+      "name": "U.S. Environmental Protection Agency",
+      "level": "Federal",
+      "region": "US",
+      "group": "US Federal & National",
+      "sector": "power",
+      "url": "https://www.epa.gov/",
+      "function": "US federal environmental regulator administering Clean Air Act Title V / PSD permitting rules and New Source Performance Standards for combustion turbines and gensets.",
+      "whyItMatters": "Air-permitting rules and state-delegated PSD approvals govern how fast behind-the-meter gas turbines and diesel backup generators can deploy.",
+      "collectionMethods": [
+        "Official Federal Register API",
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [
+        "federal-register-epa"
+      ],
+      "newsQueryIds": [
+        "nrc-queue-air-permits-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "USDM",
+      "name": "U.S. Drought Monitor (NDMC / NOAA / USDA)",
+      "level": "Federal / National",
+      "region": "US",
+      "group": "US Federal & National",
+      "sector": "power",
+      "url": "https://droughtmonitor.unl.edu/",
+      "function": "Weekly authoritative US drought classification dataset (D0–D4 severity) produced jointly by NOAA, USDA, and the National Drought Mitigation Center.",
+      "whyItMatters": "Quantifies severe water scarcity across key data-center cooling corridors (AZ, NV, TX, VA, CA) where municipal water limits increasingly veto campuses.",
+      "collectionMethods": [
+        "Official U.S. Drought Monitor REST API",
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [
+        "usdm-drought-api"
+      ],
+      "newsQueryIds": [
+        "power-hubs-water-cooling-news"
+      ],
       "docketCount": 0,
       "eventCount": 0
     },
@@ -837,14 +1042,18 @@
       "whyItMatters": "Primary source for 8-K/6-K/424B AI-infra debt facilities, GPU-backed SPV terms, hyperscaler lease backstops, and utility/IPP large-load PPAs.",
       "collectionMethods": [
         "Official SEC EDGAR Submissions API",
+        "Official SEC EDGAR ABS-15G (EFTS API)",
         "Secondary News Monitor"
       ],
       "officialCollectorIds": [
         "sec-edgar-ai-credit",
-        "sec-edgar-utility-ipp-credit"
+        "sec-edgar-utility-ipp-credit",
+        "sec-edgar-hyperscalers-oems",
+        "sec-edgar-dc-abs15g"
       ],
       "newsQueryIds": [
-        "rating-agency-power-compute-credit-news"
+        "rating-agency-power-compute-credit-news",
+        "dc-abs-insurer-trace-credit-news"
       ],
       "docketCount": 0,
       "eventCount": 2
@@ -1460,6 +1669,106 @@
       "eventCount": 1
     },
     {
+      "id": "EMA",
+      "name": "Energy Market Authority (Singapore)",
+      "level": "APAC Energy Regulator",
+      "region": "APAC",
+      "group": "Asia-Pacific (SG, MY, JP)",
+      "sector": "power",
+      "url": "https://www.ema.gov.sg/",
+      "function": "Singapore's electricity and gas regulator managing power-system reliability, cross-border green electricity imports, and data-centre energy pathways.",
+      "whyItMatters": "Co-administers Singapore's tight data-centre power allocation caps and low-carbon import rules that drive spillover into Johor and Batam.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "apac-sg-my-jp-compute-power-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "IMDA",
+      "name": "Infocomm Media Development Authority (Singapore)",
+      "level": "APAC Digital Regulator",
+      "region": "APAC",
+      "group": "Asia-Pacific (SG, MY, JP)",
+      "sector": "compute",
+      "url": "https://www.imda.gov.sg/",
+      "function": "Singapore's digital infrastructure authority administering the Data Centre Call for Application (DC-CFA) and Green Data Centre Roadmap.",
+      "whyItMatters": "Controls tropical PUE thresholds, compute-capacity quotas, and sovereign AI infrastructure allocations in Asia's primary connectivity hub.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "apac-sg-my-jp-compute-power-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "ST Malaysia",
+      "name": "Suruhanjaya Tenaga (Energy Commission of Malaysia)",
+      "level": "APAC Energy Regulator",
+      "region": "APAC",
+      "group": "Asia-Pacific (SG, MY, JP)",
+      "sector": "power",
+      "url": "https://www.st.gov.my/",
+      "function": "Malaysia's federal energy regulator overseeing Tenaga Nasional Berhad (TNB) grid tariffs, generation capacity, and data-centre electricity rate tiers.",
+      "whyItMatters": "Sets tariff structures and grid-upgrade cost recovery for Johor—Southeast Asia's fastest-growing hyperscale AI spillover hub.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "apac-sg-my-jp-compute-power-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "METI",
+      "name": "Ministry of Economy, Trade and Industry (Japan)",
+      "level": "APAC Government Ministry",
+      "region": "APAC",
+      "group": "Asia-Pacific (SG, MY, JP)",
+      "sector": "power",
+      "url": "https://www.meti.go.jp/english/",
+      "function": "Japan's national industrial and energy ministry overseeing the Strategic Energy Plan, nuclear restarts, semiconductor subsidies, and Watt-Bit Collaboration.",
+      "whyItMatters": "Coordinates Tokyo/Osaka grid buildout, nuclear baseload restarts, and national AI compute infrastructure policy.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "apac-sg-my-jp-compute-power-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "OCCTO",
+      "name": "Organization for Cross-regional Coordination of Transmission Operators (Japan)",
+      "level": "APAC Grid Coordinator",
+      "region": "APAC",
+      "group": "Asia-Pacific (SG, MY, JP)",
+      "sector": "power",
+      "url": "https://www.occto.or.jp/en/",
+      "function": "Japan's nationwide grid-coordination body managing inter-regional transmission planning, capacity markets, and long-term electricity demand forecasts.",
+      "whyItMatters": "Publishes official Japanese data-center load-growth projections and regional transmission interconnection bottlenecks.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "apac-sg-my-jp-compute-power-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
       "id": "Other",
       "name": "Secondary / Other Regulatory Source",
       "level": "Other",
@@ -1475,7 +1784,8 @@
       "officialCollectorIds": [],
       "newsQueryIds": [
         "muni-public-power-credit-news",
-        "rating-agency-power-compute-credit-news"
+        "rating-agency-power-compute-credit-news",
+        "dc-abs-insurer-trace-credit-news"
       ],
       "docketCount": 0,
       "eventCount": 54
@@ -1688,6 +1998,123 @@
       "sector": "power",
       "collectorId": "sec-edgar-utility-ipp-credit",
       "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001622536"
+    },
+    {
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "name": "Microsoft Corp.",
+      "cohort": "Hyperscaler / AI Hardware & Power OEM",
+      "sector": "compute",
+      "collectorId": "sec-edgar-hyperscalers-oems",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0000789019"
+    },
+    {
+      "ticker": "META",
+      "cik": "0001326801",
+      "name": "Meta Platforms, Inc.",
+      "cohort": "Hyperscaler / AI Hardware & Power OEM",
+      "sector": "compute",
+      "collectorId": "sec-edgar-hyperscalers-oems",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001326801"
+    },
+    {
+      "ticker": "AMZN",
+      "cik": "0001018724",
+      "name": "Amazon.com, Inc.",
+      "cohort": "Hyperscaler / AI Hardware & Power OEM",
+      "sector": "compute",
+      "collectorId": "sec-edgar-hyperscalers-oems",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001018724"
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "name": "Alphabet Inc.",
+      "cohort": "Hyperscaler / AI Hardware & Power OEM",
+      "sector": "compute",
+      "collectorId": "sec-edgar-hyperscalers-oems",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001652044"
+    },
+    {
+      "ticker": "NVDA",
+      "cik": "0001045810",
+      "name": "NVIDIA Corp.",
+      "cohort": "Hyperscaler / AI Hardware & Power OEM",
+      "sector": "compute",
+      "collectorId": "sec-edgar-hyperscalers-oems",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001045810"
+    },
+    {
+      "ticker": "AVGO",
+      "cik": "0001730168",
+      "name": "Broadcom Inc.",
+      "cohort": "Hyperscaler / AI Hardware & Power OEM",
+      "sector": "compute",
+      "collectorId": "sec-edgar-hyperscalers-oems",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001730168"
+    },
+    {
+      "ticker": "AMD",
+      "cik": "0000002488",
+      "name": "Advanced Micro Devices, Inc.",
+      "cohort": "Hyperscaler / AI Hardware & Power OEM",
+      "sector": "compute",
+      "collectorId": "sec-edgar-hyperscalers-oems",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0000002488"
+    },
+    {
+      "ticker": "TSM",
+      "cik": "0001046179",
+      "name": "Taiwan Semiconductor Manufacturing Co. Ltd.",
+      "cohort": "Hyperscaler / AI Hardware & Power OEM",
+      "sector": "compute",
+      "collectorId": "sec-edgar-hyperscalers-oems",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001046179"
+    },
+    {
+      "ticker": "DELL",
+      "cik": "0001571996",
+      "name": "Dell Technologies Inc.",
+      "cohort": "Hyperscaler / AI Hardware & Power OEM",
+      "sector": "compute",
+      "collectorId": "sec-edgar-hyperscalers-oems",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001571996"
+    },
+    {
+      "ticker": "SMCI",
+      "cik": "0001375365",
+      "name": "Super Micro Computer, Inc.",
+      "cohort": "Hyperscaler / AI Hardware & Power OEM",
+      "sector": "compute",
+      "collectorId": "sec-edgar-hyperscalers-oems",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001375365"
+    },
+    {
+      "ticker": "GEV",
+      "cik": "0001996810",
+      "name": "GE Vernova Inc.",
+      "cohort": "Hyperscaler / AI Hardware & Power OEM",
+      "sector": "compute",
+      "collectorId": "sec-edgar-hyperscalers-oems",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001996810"
+    },
+    {
+      "ticker": "VRT",
+      "cik": "0001674101",
+      "name": "Vertiv Holdings Co",
+      "cohort": "Hyperscaler / AI Hardware & Power OEM",
+      "sector": "compute",
+      "collectorId": "sec-edgar-hyperscalers-oems",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001674101"
+    },
+    {
+      "ticker": "ETN",
+      "cik": "0001551182",
+      "name": "Eaton Corp plc",
+      "cohort": "Hyperscaler / AI Hardware & Power OEM",
+      "sector": "compute",
+      "collectorId": "sec-edgar-hyperscalers-oems",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001551182"
     }
   ],
   "officialCollectors": [
@@ -1740,6 +2167,30 @@
       "description": "Official Federal Register API notices and orders from the U.S. Department of Energy on data-center load and grid reliability."
     },
     {
+      "id": "federal-register-nrc",
+      "type": "federal_register",
+      "typeLabel": "Official Federal Register API",
+      "enabled": true,
+      "region": "US",
+      "agency": "NRC",
+      "sector": "power",
+      "sourceName": "federal-register-nrc",
+      "url": "",
+      "description": "Official Federal Register API notices and licensing actions from the U.S. Nuclear Regulatory Commission (power uprates, restarts, SMRs, and baseload nuclear supply)."
+    },
+    {
+      "id": "federal-register-epa",
+      "type": "federal_register",
+      "typeLabel": "Official Federal Register API",
+      "enabled": true,
+      "region": "US",
+      "agency": "EPA",
+      "sector": "power",
+      "sourceName": "federal-register-epa",
+      "url": "",
+      "description": "Official Federal Register API rules and notices from the U.S. EPA covering combustion turbines, PSD/Title V air permitting, and backup generation for data centers."
+    },
+    {
       "id": "federal-register-bpa",
       "type": "federal_register",
       "typeLabel": "Official Federal Register API",
@@ -1786,6 +2237,54 @@
       "sourceName": "sec-edgar-utility-ipp-credit",
       "url": "",
       "description": "Official SEC EDGAR Submissions API polling 8-K/424B power-utility and IPP financings, large-load PPAs, nuclear/co-location agreements, and grid-capex debt issuances across 10 major US power issuers."
+    },
+    {
+      "id": "sec-edgar-hyperscalers-oems",
+      "type": "sec_edgar",
+      "typeLabel": "Official SEC EDGAR Submissions API",
+      "enabled": true,
+      "region": "US",
+      "agency": "SEC",
+      "sector": "compute",
+      "sourceName": "sec-edgar-hyperscalers-oems",
+      "url": "",
+      "description": "Official SEC EDGAR Submissions API polling 8-K/6-K/10-Q/10-K filings across 13 hyperscalers, AI chip/foundry leaders (incl. TSMC monthly 6-Ks), and power/cooling OEMs (GE Vernova, Vertiv, Eaton)."
+    },
+    {
+      "id": "sec-edgar-dc-abs15g",
+      "type": "sec_abs15g",
+      "typeLabel": "Official SEC EDGAR ABS-15G (EFTS API)",
+      "enabled": true,
+      "region": "US",
+      "agency": "SEC",
+      "sector": "compute",
+      "sourceName": "SEC EDGAR ABS-15G (EFTS)",
+      "url": "",
+      "description": "Official SEC EDGAR Full-Text Search (EFTS) API polling Form ABS-15G data-center asset-backed securitization (ABS / SASB CMBS) due-diligence filings."
+    },
+    {
+      "id": "miso-gi-queue-api",
+      "type": "miso_queue",
+      "typeLabel": "Official MISO GI Queue JSON API",
+      "enabled": true,
+      "region": "US",
+      "agency": "MISO",
+      "sector": "power",
+      "sourceName": "MISO GI Queue API",
+      "url": "https://www.misoenergy.org/api/giqueue/getprojects",
+      "description": "Official MISO Generator Interconnection Queue live JSON API tracking newly queued >=200 MW generation and battery storage projects across MISO Midwest and South."
+    },
+    {
+      "id": "usdm-drought-api",
+      "type": "usdm_drought",
+      "typeLabel": "Official U.S. Drought Monitor REST API",
+      "enabled": true,
+      "region": "US",
+      "agency": "USDM",
+      "sector": "power",
+      "sourceName": "U.S. Drought Monitor API",
+      "url": "",
+      "description": "Official U.S. Drought Monitor REST API monitoring weekly Severe-to-Exceptional drought (D2–D4 >= 35%) across AZ, NV, TX, VA, and CA data-center cooling corridors."
     },
     {
       "id": "eia-today-in-energy-rss",
@@ -2283,6 +2782,41 @@
       "jurisdiction": "European Union & Nordics",
       "hintSector": "power",
       "query": "(\"ENTSO-E\" OR ACER OR EirGrid OR TenneT OR \"Svenska kraftnät\" OR Statnett OR Fingrid OR \"European Data Centre Database\") (\"data centre\" OR \"data center\" OR \"EED\" OR \"grid connection\" OR queue OR congestion)"
+    },
+    {
+      "id": "dc-abs-insurer-trace-credit-news",
+      "region": "US",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "compute",
+      "query": "(KBRA OR \"S&P\" OR Moody's OR Fitch OR Athene OR \"Global Atlantic\" OR MassMutual OR TRACE) (\"data center ABS\" OR \"SASB\" OR \"CMBS\" OR CoreWeave OR \"Applied Digital\" OR Compass OR Vantage OR DataBank OR Stack OR Switch) (presale OR securitization OR spread OR yield OR bond)"
+    },
+    {
+      "id": "nrc-queue-air-permits-news",
+      "region": "US",
+      "jurisdiction": "Federal / State Permitting",
+      "hintSector": "power",
+      "query": "(NRC OR \"Title V\" OR \"PSD permit\" OR \"VA DEQ\" OR \"Ohio EPA\" OR \"LDEQ\" OR \"ADEQ\" OR \"Georgia EPD\" OR \"Queued Up\" OR \"ERCOT GIS\") (\"data center\" OR \"large load\" OR \"gas turbine\" OR \"nuclear\" OR \"SMR\" OR \"interconnection queue\")"
+    },
+    {
+      "id": "power-hubs-water-cooling-news",
+      "region": "US",
+      "jurisdiction": "US Power Hubs & Water",
+      "hintSector": "power",
+      "query": "(\"PJM West\" OR \"ERCOT North\" OR \"Dominion Hub\" OR \"EIA-930\" OR \"water usage\" OR WUE OR \"water permit\") (\"data center\" OR \"large load\" OR \"peak demand\" OR curtailment OR drought)"
+    },
+    {
+      "id": "nd-il-ia-ny-ut-sc-pucs-news",
+      "region": "US",
+      "jurisdiction": "US State PUCs (ND, IL, IA, NY, UT, SC)",
+      "hintSector": "power",
+      "query": "(NDPSC OR \"North Dakota PSC\" OR Ellendale OR \"Illinois Commerce Commission\" OR ComEd OR \"Iowa Utilities\" OR MidAmerican OR \"NY PSC\" OR \"Utah PSC\" OR \"Rocky Mountain Power\" OR PSCSC) (\"data center\" OR \"large load\") (tariff OR rate OR docket OR filing OR power)"
+    },
+    {
+      "id": "apac-sg-my-jp-compute-power-news",
+      "region": "APAC",
+      "jurisdiction": "Asia-Pacific (SG, MY, JP)",
+      "hintSector": "power",
+      "query": "(Singapore EMA OR IMDA OR \"DC-CFA\" OR Johor OR \"Suruhanjaya Tenaga\" OR \"Tenaga Nasional\" OR METI OR OCCTO OR TSMC) (\"data centre\" OR \"data center\" OR \"Watt-Bit\" OR \"CoWoS\" OR \"electricity tariff\" OR \"grid connection\")"
     }
   ],
   "scopeGuardrails": [

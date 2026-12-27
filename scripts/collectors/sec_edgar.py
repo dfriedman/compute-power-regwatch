@@ -61,6 +61,7 @@ def parse_sec_submissions_payload(
     hint_sector: str = "compute",
     trigger_terms: tuple[str, ...] | list[str] | None = None,
     title_suffix: str = "Financing / Material Agreement",
+    include_quarterly_annual: bool = False,
 ) -> list[RawCandidate]:
     """Parse a single issuer's SEC EDGAR submissions JSON into grounded RawCandidate items."""
     ticker = str(issuer.get("ticker") or "").upper()
@@ -98,7 +99,8 @@ def parse_sec_submissions_payload(
 
         is_material_8k = form in ("8-K", "8-K/A") and any(it in ("1.01", "2.03") for it in item_tokens)
         is_foreign_or_debt = form in ("6-K", "424B2", "424B5")
-        if not (is_material_8k or is_foreign_or_debt):
+        is_periodic = include_quarterly_annual and form in ("10-Q", "10-K")
+        if not (is_material_8k or is_foreign_or_debt or is_periodic):
             continue
 
         acc_num = str(accessions[idx] or "").strip()
@@ -158,6 +160,7 @@ def collect(source_cfg: dict[str, Any], since_days: int = 7) -> tuple[list[RawCa
     hint_sector = str(source_cfg.get("hintSector") or "compute")
     trigger_terms = source_cfg.get("triggerTerms") or FINANCING_TRIGGER_TERMS
     title_suffix = str(source_cfg.get("titleSuffix") or "Financing / Material Agreement")
+    include_periodic = bool(source_cfg.get("includeQuarterlyAnnual", False))
     all_candidates: list[RawCandidate] = []
     warnings: list[str] = []
 
@@ -180,6 +183,7 @@ def collect(source_cfg: dict[str, Any], since_days: int = 7) -> tuple[list[RawCa
                 hint_sector=hint_sector,
                 trigger_terms=trigger_terms,
                 title_suffix=title_suffix,
+                include_quarterly_annual=include_periodic,
             )
             all_candidates.extend(found)
         except Exception as exc:

@@ -262,6 +262,66 @@
       "whyItMatters": "Controls Duke Energy's large-load tariff protections, generation buildouts, and interconnection timelines across the Southeast corridor."
     },
     {
+      "id": "NDPSC",
+      "name": "North Dakota Public Service Commission",
+      "level": "State PUC",
+      "region": "US",
+      "sector": "power",
+      "url": "https://www.psc.nd.gov/",
+      "function": "North Dakota state regulator overseeing electric utility siting, transmission permits, and industrial rate proceedings.",
+      "whyItMatters": "Regulates grid siting and utility service around Ellendale and western North Dakota—directly tied to Applied Digital (APLD) AI-HPC campuses."
+    },
+    {
+      "id": "ICC",
+      "name": "Illinois Commerce Commission",
+      "level": "State PUC",
+      "region": "US",
+      "sector": "power",
+      "url": "https://www.icc.illinois.gov/",
+      "function": "Illinois state utility regulator overseeing ComEd and Ameren Illinois distribution tariffs, grid plans, and large-load cost allocation.",
+      "whyItMatters": "Governs Northern Illinois (PJM / ComEd)—one of the largest US hyperscale data-center markets facing acute capacity-auction and transmission pressure."
+    },
+    {
+      "id": "IUC",
+      "name": "Iowa Utilities Commission",
+      "level": "State PUC",
+      "region": "US",
+      "sector": "power",
+      "url": "https://iuc.iowa.gov/",
+      "function": "Iowa state utility regulator overseeing MidAmerican Energy and Alliant Energy rate cases, generation siting, and large-load tariffs.",
+      "whyItMatters": "Oversees major MISO Midwest hyperscale clusters (Meta, Google, Microsoft) competing for wind, gas, and transmission capacity."
+    },
+    {
+      "id": "NY PSC",
+      "name": "New York State Public Service Commission",
+      "level": "State PUC",
+      "region": "US",
+      "sector": "power",
+      "url": "https://dps.ny.gov/",
+      "function": "New York state regulator overseeing electric utilities (ConEd, National Grid, NYSEG), clean-energy mandates, and large-load service rules.",
+      "whyItMatters": "Complements NYISO wholesale rules by governing utility interconnection deposits, retail tariffs, and Upstate/Metro NY data-center load approvals."
+    },
+    {
+      "id": "UPSC",
+      "name": "Utah Public Service Commission",
+      "level": "State PUC",
+      "region": "US",
+      "sector": "power",
+      "url": "https://psc.utah.gov/",
+      "function": "Utah state regulator overseeing Rocky Mountain Power (PacifiCorp) rate cases, large-load schedules, and integrated resource plans.",
+      "whyItMatters": "Sets large-load rate classes, customer-funded transmission terms, and clean-energy procurement options for Silicon Slopes AI campuses."
+    },
+    {
+      "id": "PSCSC",
+      "name": "Public Service Commission of South Carolina",
+      "level": "State PUC",
+      "region": "US",
+      "sector": "power",
+      "url": "https://www.psc.sc.gov/",
+      "function": "South Carolina utility regulator overseeing Duke Energy and Dominion Energy South Carolina tariffs, IRPs, and generation siting.",
+      "whyItMatters": "Controls Southeast data-center tariff protections and multi-GW generation expansions across Duke Carolinas and Dominion SC."
+    },
+    {
       "id": "TX Gov / TCEQ",
       "name": "Texas Governor / TCEQ",
       "level": "State Executive",
@@ -300,6 +360,36 @@
       "url": "https://www.eia.gov/",
       "function": "Independent statistical and analytical agency within DOE publishing Form EIA-860M capacity inventories, hourly grid data (EIA-930), and energy outlooks.",
       "whyItMatters": "Provides ground-truth planned generation and battery storage additions to stress-test utility load-growth claims and regional reserve margins."
+    },
+    {
+      "id": "NRC",
+      "name": "U.S. Nuclear Regulatory Commission",
+      "level": "Federal",
+      "region": "US",
+      "sector": "power",
+      "url": "https://www.nrc.gov/",
+      "function": "US federal agency licensing and regulating commercial nuclear reactors, power uprates, license renewals, and small modular reactors (SMRs).",
+      "whyItMatters": "Controls timelines for nuclear restarts, uprates, and co-located baseload deals backing Constellation, Vistra, Talen, and hyperscale AI campuses."
+    },
+    {
+      "id": "EPA",
+      "name": "U.S. Environmental Protection Agency",
+      "level": "Federal",
+      "region": "US",
+      "sector": "power",
+      "url": "https://www.epa.gov/",
+      "function": "US federal environmental regulator administering Clean Air Act Title V / PSD permitting rules and New Source Performance Standards for combustion turbines and gensets.",
+      "whyItMatters": "Air-permitting rules and state-delegated PSD approvals govern how fast behind-the-meter gas turbines and diesel backup generators can deploy."
+    },
+    {
+      "id": "USDM",
+      "name": "U.S. Drought Monitor (NDMC / NOAA / USDA)",
+      "level": "Federal / National",
+      "region": "US",
+      "sector": "power",
+      "url": "https://droughtmonitor.unl.edu/",
+      "function": "Weekly authoritative US drought classification dataset (D0–D4 severity) produced jointly by NOAA, USDA, and the National Drought Mitigation Center.",
+      "whyItMatters": "Quantifies severe water scarcity across key data-center cooling corridors (AZ, NV, TX, VA, CA) where municipal water limits increasingly veto campuses."
     },
     {
       "id": "BPA",
@@ -610,6 +700,56 @@
       "url": "https://www.asic.gov.au/",
       "function": "Australia's corporate, markets, and financial-services regulator supervising licensed derivatives markets (RG 265/266) and market integrity rules.",
       "whyItMatters": "Oversees Australian exchange rule changes (e.g., CP 392) governing listed energy and emerging compute/commodity derivatives."
+    },
+    {
+      "id": "EMA",
+      "name": "Energy Market Authority (Singapore)",
+      "level": "APAC Energy Regulator",
+      "region": "APAC",
+      "sector": "power",
+      "url": "https://www.ema.gov.sg/",
+      "function": "Singapore's electricity and gas regulator managing power-system reliability, cross-border green electricity imports, and data-centre energy pathways.",
+      "whyItMatters": "Co-administers Singapore's tight data-centre power allocation caps and low-carbon import rules that drive spillover into Johor and Batam."
+    },
+    {
+      "id": "IMDA",
+      "name": "Infocomm Media Development Authority (Singapore)",
+      "level": "APAC Digital Regulator",
+      "region": "APAC",
+      "sector": "compute",
+      "url": "https://www.imda.gov.sg/",
+      "function": "Singapore's digital infrastructure authority administering the Data Centre Call for Application (DC-CFA) and Green Data Centre Roadmap.",
+      "whyItMatters": "Controls tropical PUE thresholds, compute-capacity quotas, and sovereign AI infrastructure allocations in Asia's primary connectivity hub."
+    },
+    {
+      "id": "ST Malaysia",
+      "name": "Suruhanjaya Tenaga (Energy Commission of Malaysia)",
+      "level": "APAC Energy Regulator",
+      "region": "APAC",
+      "sector": "power",
+      "url": "https://www.st.gov.my/",
+      "function": "Malaysia's federal energy regulator overseeing Tenaga Nasional Berhad (TNB) grid tariffs, generation capacity, and data-centre electricity rate tiers.",
+      "whyItMatters": "Sets tariff structures and grid-upgrade cost recovery for Johor—Southeast Asia's fastest-growing hyperscale AI spillover hub."
+    },
+    {
+      "id": "METI",
+      "name": "Ministry of Economy, Trade and Industry (Japan)",
+      "level": "APAC Government Ministry",
+      "region": "APAC",
+      "sector": "power",
+      "url": "https://www.meti.go.jp/english/",
+      "function": "Japan's national industrial and energy ministry overseeing the Strategic Energy Plan, nuclear restarts, semiconductor subsidies, and Watt-Bit Collaboration.",
+      "whyItMatters": "Coordinates Tokyo/Osaka grid buildout, nuclear baseload restarts, and national AI compute infrastructure policy."
+    },
+    {
+      "id": "OCCTO",
+      "name": "Organization for Cross-regional Coordination of Transmission Operators (Japan)",
+      "level": "APAC Grid Coordinator",
+      "region": "APAC",
+      "sector": "power",
+      "url": "https://www.occto.or.jp/en/",
+      "function": "Japan's nationwide grid-coordination body managing inter-regional transmission planning, capacity markets, and long-term electricity demand forecasts.",
+      "whyItMatters": "Publishes official Japanese data-center load-growth projections and regional transmission interconnection bottlenecks."
     },
     {
       "id": "Other",

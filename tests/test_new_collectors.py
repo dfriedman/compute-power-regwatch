@@ -13,10 +13,13 @@ from scripts.build_source_catalog import build_catalog_payload, render_markdown
 from scripts.build_stress_radar import build_stress_radar_payload
 from scripts.collectors.eia_api import collect as collect_eia_api, parse_eia_860m_payload
 from scripts.collectors.federal_register import extract_combined_notice_filings
+from scripts.collectors.miso_queue import parse_miso_queue_payload
 from scripts.collectors.neso_portal import parse_neso_ckan_payload
 from scripts.collectors.regulations_gov import CollectorSkipped
 from scripts.collectors.rss_and_web import parse_rss_candidates
+from scripts.collectors.sec_abs15g import parse_sec_abs15g_payload
 from scripts.collectors.sec_edgar import parse_sec_submissions_payload
+from scripts.collectors.usdm_drought import parse_usdm_state_csv
 from scripts.run_pipeline import _run_collector
 from scripts.schema_loader import is_primary_domain, load_schema, resolve_agency_from_url
 
@@ -280,6 +283,105 @@ class TestExpandedCollectors(unittest.TestCase):
         self.assertIn("sig-crwv-holdco-spv-gap", sig_ids)
         self.assertIn("sig-disp-ccac-iv", sig_ids)
         self.assertIn("sig-bridge-corz-active", sig_ids)
+
+    def test_wave2_collectors_abs15g_miso_usdm_and_periodic_sec(self) -> None:
+        # 1. SEC EDGAR periodic 10-Q support for hyperscalers / OEMs
+        sub_payload = {
+            "name": "MICROSOFT CORP",
+            "filings": {
+                "recent": {
+                    "form": ["10-Q"],
+                    "filingDate": ["2026-12-20"],
+                    "accessionNumber": ["0000789019-26-000055"],
+                    "primaryDocument": ["msft-20260930.htm"],
+                    "items": [[]],
+                }
+            },
+        }
+        sec_items = parse_sec_submissions_payload(
+            payload=sub_payload,
+            issuer={"ticker": "MSFT", "cik": "0000789019", "name": "Microsoft Corp."},
+            since_date="2026-12-01",
+            doc_fetcher=lambda _u: "<html><body>Note 14: Data center leases that have not yet commenced total $108B.</body></html>",
+            trigger_terms=["leases that have not yet commenced", "data center"],
+            include_quarterly_annual=True,
+        )
+        self.assertEqual(len(sec_items), 1)
+        self.assertEqual(sec_items[0].source_name, "SEC EDGAR (10-Q)")
+
+        # 2. SEC EDGAR ABS-15G EFTS parser
+        efts_payload = {
+            "hits": {
+                "hits": [
+                    {
+                        "_id": "0001193125-26-326890:d137344dex991.htm",
+                        "_source": {
+                            "ciks": ["0002143281"],
+                            "display_names": ["Cologix Canada, Inc. (CIK 0002143281)"],
+                            "form": "ABS-15G",
+                            "file_type": "EX-99.1",
+                            "file_date": "2026-12-18",
+                            "adsh": "0001193125-26-326890",
+                            "biz_locations": ["Denver, CO"],
+                            "items": ["2.01"],
+                        },
+                    }
+                ]
+            }
+        }
+        abs_items = parse_sec_abs15g_payload(efts_payload, since_date="2026-12-01")
+        self.assertEqual(len(abs_items), 1)
+        self.assertEqual(
+            abs_items[0].url,
+            "https://www.sec.gov/Archives/edgar/data/2143281/000119312526326890/d137344dex991.htm",
+        )
+
+        # 3. MISO GI Queue JSON parser
+        miso_projects = [
+            {
+                "projectNumber": "J4527",
+                "state": "LA",
+                "county": "Richland",
+                "fuelType": "Gas",
+                "summerNetMW": 1500.0,
+                "applicationStatus": "Active",
+                "queueDate": "2026-12-20T00:00:00+00:00",
+                "inService": "2031-06-01T00:00:00+00:00",
+            },
+            {
+                "projectNumber": "J4528",
+                "state": "IA",
+                "fuelType": "Solar",
+                "summerNetMW": 50.0,
+                "applicationStatus": "Active",
+                "queueDate": "2026-12-21T00:00:00+00:00",
+            },
+        ]
+        miso_items = parse_miso_queue_payload(miso_projects, since_date="2026-12-01", min_mw=200.0)
+        self.assertEqual(len(miso_items), 1)
+        self.assertEqual(miso_items[0].agency, "MISO")
+        self.assertIn("1,500 MW", miso_items[0].title)
+
+        # 4. USDM Drought Monitor CSV parser (triggers at >= 35% D2+, suppresses quiet state)
+        severe_csv = (
+            "MapDate,StateAbbreviation,None,D0,D1,D2,D3,D4,ValidStart,ValidEnd,StatisticFormatID\n"
+            "20261222,AZ,10.0,90.0,70.0,48.5,22.0,5.0,2026-12-22,2026-12-28,1\n"
+        )
+        quiet_csv = (
+            "MapDate,StateAbbreviation,None,D0,D1,D2,D3,D4,ValidStart,ValidEnd,StatisticFormatID\n"
+            "20261222,VA,95.0,5.0,1.0,0.0,0.0,0.0,2026-12-22,2026-12-28,1\n"
+        )
+        self.assertEqual(len(parse_usdm_state_csv(severe_csv, "Arizona", since_date="2026-12-10")), 1)
+        self.assertEqual(len(parse_usdm_state_csv(quiet_csv, "Virginia", since_date="2026-12-10")), 0)
+
+        # 5. Schema, agencies & catalog include Wave 2 additions (APAC, 14 new agencies, 36 SEC issuers)
+        schema = load_schema(DATA_DIR / "schema.json")
+        self.assertIn("APAC", schema["regions"])
+        for ag in ("NRC", "EPA", "USDM", "NDPSC", "ICC", "IUC", "NY PSC", "UPSC", "PSCSC", "EMA", "IMDA", "ST Malaysia", "METI", "OCCTO"):
+            self.assertIn(ag, schema["agencies"])
+        catalog = build_catalog_payload(DATA_DIR)
+        self.assertGreaterEqual(catalog["summary"]["secIssuersTracked"], 36)
+        self.assertGreaterEqual(catalog["summary"]["totalAgencies"], 75)
 
 
 if __name__ == "__main__":

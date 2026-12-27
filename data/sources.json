@@ -58,7 +58,19 @@
       "prime intellect",
       "semianalysis",
       "gb200",
-      "rubin"
+      "rubin",
+      "abs-15g",
+      "securitization",
+      "sasb",
+      "cmbs",
+      "finra trace",
+      "residual value guarantee",
+      "leases not yet commenced",
+      "cowos",
+      "tsmc",
+      "liquid cooling",
+      "ge vernova",
+      "vertiv"
     ],
     "power": [
       "co-location",
@@ -243,7 +255,29 @@
       "fingrid",
       "grid connection requests",
       "tec register",
-      "future energy scenarios"
+      "future energy scenarios",
+      "nrc",
+      "power uprate",
+      "small modular reactor",
+      "smr",
+      "title v",
+      "psd permit",
+      "combustion turbine",
+      "miso queue",
+      "drought monitor",
+      "ndpsc",
+      "ellendale",
+      "comed",
+      "midamerican",
+      "ny psc",
+      "upsc",
+      "pscsc",
+      "dc-cfa",
+      "johor",
+      "suruhanjaya tenaga",
+      "tenaga nasional",
+      "watt-bit",
+      "occto"
     ],
     "excludePatterns": [
       "combined notice of filings",
@@ -341,6 +375,30 @@
       "description": "Official Federal Register API notices and orders from the U.S. Department of Energy on data-center load and grid reliability."
     },
     {
+      "id": "federal-register-nrc",
+      "type": "federal_register",
+      "enabled": true,
+      "agency": "NRC",
+      "agencySlug": "nuclear-regulatory-commission",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "power",
+      "documentTypes": ["RULE", "PRORULE", "NOTICE"],
+      "searchTerm": "\"power uprate\" | \"license renewal\" | \"small modular\" | \"SMR\" | \"data center\" | \"co-location\" | \"construction permit\" | \"restart\"",
+      "description": "Official Federal Register API notices and licensing actions from the U.S. Nuclear Regulatory Commission (power uprates, restarts, SMRs, and baseload nuclear supply)."
+    },
+    {
+      "id": "federal-register-epa",
+      "type": "federal_register",
+      "enabled": true,
+      "agency": "EPA",
+      "agencySlug": "environmental-protection-agency",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "power",
+      "documentTypes": ["RULE", "PRORULE", "NOTICE"],
+      "searchTerm": "\"data center\" | \"data centers\" | \"combustion turbine\" | \"stationary combustion\" | \"backup generator\" | \"prevention of significant deterioration\"",
+      "description": "Official Federal Register API rules and notices from the U.S. EPA covering combustion turbines, PSD/Title V air permitting, and backup generation for data centers."
+    },
+    {
       "id": "federal-register-bpa",
       "type": "federal_register",
       "enabled": true,
@@ -428,6 +486,86 @@
         { "ticker": "TLN", "cik": "0001622536", "name": "Talen Energy Corp." }
       ],
       "description": "Official SEC EDGAR Submissions API polling 8-K/424B power-utility and IPP financings, large-load PPAs, nuclear/co-location agreements, and grid-capex debt issuances across 10 major US power issuers."
+    },
+    {
+      "id": "sec-edgar-hyperscalers-oems",
+      "type": "sec_edgar",
+      "enabled": true,
+      "agency": "SEC",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "compute",
+      "maxPerIssuer": 2,
+      "includeQuarterlyAnnual": true,
+      "titleSuffix": "Hyperscaler / Hardware & Power OEM Filing",
+      "triggerTerms": [
+        "data center",
+        "leases that have not yet commenced",
+        "lease commitments",
+        "purchase obligations",
+        "residual value guarantee",
+        "capital expenditure",
+        "gas turbine",
+        "liquid cooling",
+        "power management",
+        "backlog",
+        "monthly revenue",
+        "cowos",
+        "blackwell",
+        "ai infrastructure"
+      ],
+      "issuers": [
+        { "ticker": "MSFT", "cik": "0000789019", "name": "Microsoft Corp." },
+        { "ticker": "META", "cik": "0001326801", "name": "Meta Platforms, Inc." },
+        { "ticker": "AMZN", "cik": "0001018724", "name": "Amazon.com, Inc." },
+        { "ticker": "GOOGL", "cik": "0001652044", "name": "Alphabet Inc." },
+        { "ticker": "NVDA", "cik": "0001045810", "name": "NVIDIA Corp." },
+        { "ticker": "AVGO", "cik": "0001730168", "name": "Broadcom Inc." },
+        { "ticker": "AMD", "cik": "0000002488", "name": "Advanced Micro Devices, Inc." },
+        { "ticker": "TSM", "cik": "0001046179", "name": "Taiwan Semiconductor Manufacturing Co. Ltd." },
+        { "ticker": "DELL", "cik": "0001571996", "name": "Dell Technologies Inc." },
+        { "ticker": "SMCI", "cik": "0001375365", "name": "Super Micro Computer, Inc." },
+        { "ticker": "GEV", "cik": "0001996810", "name": "GE Vernova Inc." },
+        { "ticker": "VRT", "cik": "0001674101", "name": "Vertiv Holdings Co" },
+        { "ticker": "ETN", "cik": "0001551182", "name": "Eaton Corp plc" }
+      ],
+      "description": "Official SEC EDGAR Submissions API polling 8-K/6-K/10-Q/10-K filings across 13 hyperscalers, AI chip/foundry leaders (incl. TSMC monthly 6-Ks), and power/cooling OEMs (GE Vernova, Vertiv, Eaton)."
+    },
+    {
+      "id": "sec-edgar-dc-abs15g",
+      "type": "sec_abs15g",
+      "enabled": true,
+      "agency": "SEC",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "compute",
+      "minLookbackDays": 14,
+      "sourceName": "SEC EDGAR ABS-15G (EFTS)",
+      "description": "Official SEC EDGAR Full-Text Search (EFTS) API polling Form ABS-15G data-center asset-backed securitization (ABS / SASB CMBS) due-diligence filings."
+    },
+    {
+      "id": "miso-gi-queue-api",
+      "type": "miso_queue",
+      "enabled": true,
+      "agency": "MISO",
+      "jurisdiction": "MISO",
+      "hintSector": "power",
+      "minMw": 200,
+      "maxItems": 15,
+      "minLookbackDays": 30,
+      "url": "https://www.misoenergy.org/api/giqueue/getprojects",
+      "sourceName": "MISO GI Queue API",
+      "description": "Official MISO Generator Interconnection Queue live JSON API tracking newly queued >=200 MW generation and battery storage projects across MISO Midwest and South."
+    },
+    {
+      "id": "usdm-drought-api",
+      "type": "usdm_drought",
+      "enabled": true,
+      "agency": "USDM",
+      "jurisdiction": "US Water-Constrained Hubs",
+      "hintSector": "power",
+      "minD2PlusPct": 35.0,
+      "minLookbackDays": 14,
+      "sourceName": "U.S. Drought Monitor API",
+      "description": "Official U.S. Drought Monitor REST API monitoring weekly Severe-to-Exceptional drought (D2–D4 >= 35%) across AZ, NV, TX, VA, and CA data-center cooling corridors."
     },
     {
       "id": "eia-today-in-energy-rss",
@@ -940,6 +1078,41 @@
           "jurisdiction": "European Union & Nordics",
           "hintSector": "power",
           "query": "(\"ENTSO-E\" OR ACER OR EirGrid OR TenneT OR \"Svenska kraftnät\" OR Statnett OR Fingrid OR \"European Data Centre Database\") (\"data centre\" OR \"data center\" OR \"EED\" OR \"grid connection\" OR queue OR congestion)"
+        },
+        {
+          "id": "dc-abs-insurer-trace-credit-news",
+          "region": "US",
+          "jurisdiction": "Federal (US)",
+          "hintSector": "compute",
+          "query": "(KBRA OR \"S&P\" OR Moody's OR Fitch OR Athene OR \"Global Atlantic\" OR MassMutual OR TRACE) (\"data center ABS\" OR \"SASB\" OR \"CMBS\" OR CoreWeave OR \"Applied Digital\" OR Compass OR Vantage OR DataBank OR Stack OR Switch) (presale OR securitization OR spread OR yield OR bond)"
+        },
+        {
+          "id": "nrc-queue-air-permits-news",
+          "region": "US",
+          "jurisdiction": "Federal / State Permitting",
+          "hintSector": "power",
+          "query": "(NRC OR \"Title V\" OR \"PSD permit\" OR \"VA DEQ\" OR \"Ohio EPA\" OR \"LDEQ\" OR \"ADEQ\" OR \"Georgia EPD\" OR \"Queued Up\" OR \"ERCOT GIS\") (\"data center\" OR \"large load\" OR \"gas turbine\" OR \"nuclear\" OR \"SMR\" OR \"interconnection queue\")"
+        },
+        {
+          "id": "power-hubs-water-cooling-news",
+          "region": "US",
+          "jurisdiction": "US Power Hubs & Water",
+          "hintSector": "power",
+          "query": "(\"PJM West\" OR \"ERCOT North\" OR \"Dominion Hub\" OR \"EIA-930\" OR \"water usage\" OR WUE OR \"water permit\") (\"data center\" OR \"large load\" OR \"peak demand\" OR curtailment OR drought)"
+        },
+        {
+          "id": "nd-il-ia-ny-ut-sc-pucs-news",
+          "region": "US",
+          "jurisdiction": "US State PUCs (ND, IL, IA, NY, UT, SC)",
+          "hintSector": "power",
+          "query": "(NDPSC OR \"North Dakota PSC\" OR Ellendale OR \"Illinois Commerce Commission\" OR ComEd OR \"Iowa Utilities\" OR MidAmerican OR \"NY PSC\" OR \"Utah PSC\" OR \"Rocky Mountain Power\" OR PSCSC) (\"data center\" OR \"large load\") (tariff OR rate OR docket OR filing OR power)"
+        },
+        {
+          "id": "apac-sg-my-jp-compute-power-news",
+          "region": "APAC",
+          "jurisdiction": "Asia-Pacific (SG, MY, JP)",
+          "hintSector": "power",
+          "query": "(Singapore EMA OR IMDA OR \"DC-CFA\" OR Johor OR \"Suruhanjaya Tenaga\" OR \"Tenaga Nasional\" OR METI OR OCCTO OR TSMC) (\"data centre\" OR \"data center\" OR \"Watt-Bit\" OR \"CoWoS\" OR \"electricity tariff\" OR \"grid connection\")"
         }
       ]
     }

@@ -12,22 +12,22 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261227e";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261227e";
-import { triggerCsvDownload } from "./csv.js?v=20261227e";
-import { downloadDeadlineIcs } from "./ics.js?v=20261227e";
-import { appendWithGlossary } from "./glossary.js?v=20261227e";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261227e";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261227e";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261227e";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261227e";
-import { renderStressRadarView } from "./stress_radar.js?v=20261227e";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261227e";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261227e";
-import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261227e";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261227e";
-import { createShareButton } from "./share.js?v=20261227e";
-import { createWatchButton } from "./watchlist.js?v=20261227e";
+} from "./filters.js?v=20261227f";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261227f";
+import { triggerCsvDownload } from "./csv.js?v=20261227f";
+import { downloadDeadlineIcs } from "./ics.js?v=20261227f";
+import { appendWithGlossary } from "./glossary.js?v=20261227f";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261227f";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261227f";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261227f";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261227f";
+import { renderStressRadarView } from "./stress_radar.js?v=20261227f";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261227f";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261227f";
+import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261227f";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261227f";
+import { createShareButton } from "./share.js?v=20261227f";
+import { createWatchButton } from "./watchlist.js?v=20261227f";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -77,6 +77,11 @@ function regionBadge(record) {
   if (reg === "AU") {
     const b = el("span", "badge badge-region-au", "AU");
     b.title = "Australia regulatory filing";
+    return b;
+  }
+  if (reg === "APAC") {
+    const b = el("span", "badge badge-region-au", "APAC");
+    b.title = "Asia-Pacific (SG, MY, JP) regulatory filing";
     return b;
   }
   return null;
@@ -970,6 +975,16 @@ const US_STATE_PUC_AGENCIES = new Set([
   "ACC",
   "OPUC",
   "PSCW",
+  "PUCN",
+  "MPSC",
+  "WUTC",
+  "NCUC",
+  "NDPSC",
+  "ICC",
+  "IUC",
+  "NY PSC",
+  "UPSC",
+  "PSCSC",
 ]);
 
 function classifyDeadlineLane(dl) {
@@ -979,6 +994,7 @@ function classifyDeadlineLane(dl) {
   if (reg === "CA") return "ca";
   if (reg === "EU") return "eu";
   if (reg === "AU") return "au";
+  if (reg === "APAC") return "apac";
   if (US_STATE_PUC_AGENCIES.has(dl.agency)) return "us_pucs";
   return "us_fed";
 }
@@ -1152,6 +1168,7 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
       { id: "ca", label: "Canada" },
       { id: "eu", label: "European Union" },
       { id: "au", label: "Australia" },
+      { id: "apac", label: "Asia-Pacific (SG/MY/JP)" },
     ];
     const BUCKETS = [
       { id: "d30", label: "Next 30 Days" },
@@ -2642,6 +2659,7 @@ export function renderOpenDataView(data = {}) {
     ["feeds/ca.xml", "RSS: Canada"],
     ["feeds/eu.xml", "RSS: EU"],
     ["feeds/au.xml", "RSS: Australia"],
+    ["feeds/apac.xml", "RSS: Asia-Pacific"],
     ["feeds/compute.xml", "RSS: Compute"],
     ["feeds/power.xml", "RSS: Power"],
     ["feeds/bridge.xml", "RSS: Bridge"],
@@ -2844,10 +2862,16 @@ function renderHowItsBuiltSection({ meta = {}, sources = {}, rawEvents = [], raw
     "federal-register-ferc": "Federal Register (FERC)",
     "federal-register-docket-search": "Federal Register (FERC watched dockets)",
     "federal-register-doe": "Federal Register (DOE)",
+    "federal-register-nrc": "Federal Register (NRC Nuclear)",
+    "federal-register-epa": "Federal Register (EPA Air/Turbines)",
     "federal-register-bpa": "Federal Register (BPA)",
     "federal-register-bis": "Federal Register (BIS)",
     "sec-edgar-ai-credit": "SEC EDGAR (AI credit)",
     "sec-edgar-utility-ipp-credit": "SEC EDGAR (Utilities & IPPs)",
+    "sec-edgar-hyperscalers-oems": "SEC EDGAR (Hyperscalers & OEMs)",
+    "sec-edgar-dc-abs15g": "SEC EDGAR (DC ABS-15G)",
+    "miso-gi-queue-api": "MISO GI Queue API",
+    "usdm-drought-api": "U.S. Drought Monitor API",
     "eia-today-in-energy-rss": "EIA Today in Energy",
     "eia-press-rss": "EIA Press Releases",
     "eia-open-data": "EIA Form 860M (API v2)",
@@ -3094,7 +3118,7 @@ function renderSourceDirectorySection(sourceCatalog) {
   regionSelect.setAttribute("aria-label", "Filter agencies by region");
   const allRegOpt = document.createElement("option");
   allRegOpt.value = "ALL";
-  allRegOpt.textContent = "All Regions (5)";
+  allRegOpt.textContent = `All Regions (${(sourceCatalog.regions || []).length || 6})`;
   regionSelect.appendChild(allRegOpt);
   for (const r of sourceCatalog.regions || []) {
     const opt = document.createElement("option");
@@ -3403,7 +3427,7 @@ export function renderAboutView(
       el(
         "p",
         "",
-        "Scope: US (federal, EIA, 14 state PUCs, BIS export controls, SEC EDGAR across 13 AI-infra & 10 utility/IPP issuers), UK (Ofgem, NESO Data Portal, DSIT/DESNZ, FCA), Canada (AB, ON, QC, BC), EU & Nordics (EC, ENTSO-E, ACER, ESMA, IE/EirGrid, NL/TenneT, DE, Statnett/Svk/Fingrid), and Australia (AEMC, AEMO, NSW Energy, ASIC). An automated GitHub Actions pipeline polls official APIs and RSS feeds twice daily at 12:00 & 22:00 UTC."
+        "Scope: US (federal incl. NRC/EPA/EIA/USDM, 21 state jurisdictions, BIS export controls, SEC EDGAR across 36 public AI-infra, utility/IPP, hyperscaler & OEM issuers plus ABS-15G), UK (Ofgem, NESO Data Portal, DSIT/DESNZ, FCA), Canada (AB, ON, QC, BC), EU & Nordics (EC, ENTSO-E, ACER, ESMA, IE/EirGrid, NL/TenneT, DE, Statnett/Svk/Fingrid), Australia (AEMC, AEMO, NSW Energy, ASIC), and Asia-Pacific (Singapore EMA/IMDA, Malaysia ST, Japan METI/OCCTO). An automated GitHub Actions pipeline polls official APIs and RSS feeds twice daily at 12:00 & 22:00 UTC."
       )
     );
     methCard.appendChild(

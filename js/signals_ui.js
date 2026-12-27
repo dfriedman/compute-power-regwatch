@@ -6,9 +6,9 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesRegion, matchesSearch } from "./filters.js?v=20261227e";
-import { triggerCsvDownload } from "./csv.js?v=20261227e";
-import { renderHorizontalBarChart, renderVerticalBarChart } from "./charts.js?v=20261227e";
+import { matchesRegion, matchesSearch } from "./filters.js?v=20261227f";
+import { triggerCsvDownload } from "./csv.js?v=20261227f";
+import { renderHorizontalBarChart, renderVerticalBarChart } from "./charts.js?v=20261227f";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

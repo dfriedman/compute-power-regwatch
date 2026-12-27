@@ -206,6 +206,12 @@ export function matchesAgencyOrMarket(record, filterAgency) {
       String(record.region || "").toUpperCase() === "AU"
     );
   }
+  if (filterAgency === "market:apac") {
+    return (
+      ["EMA", "IMDA", "ST Malaysia", "METI", "OCCTO"].includes(agency) ||
+      String(record.region || "").toUpperCase() === "APAC"
+    );
+  }
   if (filterAgency === "market:pjm") {
     return agency === "PJM" || jur.includes("pjm") || tags.includes("pjm") || (agency === "Other" && /\bpjm\b/i.test(hay));
   }
@@ -228,8 +234,11 @@ export function matchesAgencyOrMarket(record, filterAgency) {
       agency === "NERC" ||
       agency === "DOE" ||
       agency === "EIA" ||
+      agency === "NRC" ||
+      agency === "EPA" ||
+      agency === "USDM" ||
       agency === "BPA" ||
-      (agency === "Other" && /\bferc\b|\bnerc\b|\beia\b/i.test(hay))
+      (agency === "Other" && /\bferc\b|\bnerc\b|\beia\b|\bnrc\b|\bepa\b/i.test(hay))
     );
   }
   if (filterAgency === "market:state-pucs") {
@@ -248,6 +257,12 @@ export function matchesAgencyOrMarket(record, filterAgency) {
       "MPSC",
       "WUTC",
       "NCUC",
+      "NDPSC",
+      "ICC",
+      "IUC",
+      "NY PSC",
+      "UPSC",
+      "PSCSC",
     ].includes(agency);
   }
   if (filterAgency.includes(",")) {

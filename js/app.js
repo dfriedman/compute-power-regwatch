@@ -5,9 +5,9 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261227e";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261227e";
-import { downloadMultiDeadlineIcs } from "./ics.js?v=20261227e";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261227f";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261227f";
+import { downloadMultiDeadlineIcs } from "./ics.js?v=20261227f";
 import {
   clearWatchlist,
   countWatchlist,
@@ -20,7 +20,7 @@ import {
   mergeWatchlists,
   saveWatchlist,
   toggleWatchItem,
-} from "./watchlist.js?v=20261227e";
+} from "./watchlist.js?v=20261227f";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -31,11 +31,11 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261227e";
-import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261227e";
-import { renderBriefingBand } from "./briefing.js?v=20261227e";
-import { initOnboarding } from "./tour.js?v=20261227e";
-import { initGlossary } from "./glossary.js?v=20261227e";
+} from "./render.js?v=20261227f";
+import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261227f";
+import { renderBriefingBand } from "./briefing.js?v=20261227f";
+import { initOnboarding } from "./tour.js?v=20261227f";
+import { initGlossary } from "./glossary.js?v=20261227f";
 
 const REGION_NAMES = {
   US: "United States",
@@ -43,6 +43,7 @@ const REGION_NAMES = {
   CA: "Canada",
   EU: "European Union",
   AU: "Australia",
+  APAC: "Asia-Pacific (SG/MY/JP)",
 };
 
 const state = {
@@ -938,6 +939,7 @@ function renderActiveFilterChips() {
       "market:ca": "Canada",
       "market:eu": "European Union",
       "market:au": "Australia",
+      "market:apac": "Asia-Pacific (SG, MY, JP)",
     };
     chips.push({
       label: `Agency: ${agencyLabelMap[state.filters.agency] || state.filters.agency}`,
@@ -1142,8 +1144,8 @@ function populateStatsAndAgencies() {
     groupPresets.push(
       { value: "market:pjm", label: "PJM Footprint (PJM + FERC & state orders)" },
       { value: "market:ercot", label: "Texas / ERCOT (ERCOT, PUCT, TCEQ)" },
-      { value: "market:ferc-nerc", label: "Federal Grid (FERC, NERC, DOE, EIA, BPA)" },
-      { value: "market:state-pucs", label: "US State PUCs (VA, OH, GA, PA, IN, LA, CA, AZ, OR, WI, NV, MS, WA, NC)" }
+      { value: "market:ferc-nerc", label: "Federal Grid & Nuclear (FERC, NERC, DOE, EIA, NRC, EPA, BPA)" },
+      { value: "market:state-pucs", label: "US State PUCs (20 States: VA, OH, GA, PA, IN, LA, CA, AZ, OR, WI, NV, MS, WA, NC, ND, IL, IA, NY, UT, SC)" }
     );
   }
   if (!activeRegions.length || activeRegions.includes("UK")) {
@@ -1157,6 +1159,9 @@ function populateStatsAndAgencies() {
   }
   if (!activeRegions.length || activeRegions.includes("AU")) {
     groupPresets.push({ value: "market:au", label: "Australia (AEMC, AEMO, NSW Energy, ASIC)" });
+  }
+  if (!activeRegions.length || activeRegions.includes("APAC")) {
+    groupPresets.push({ value: "market:apac", label: "Asia-Pacific (Singapore EMA/IMDA, Malaysia ST, Japan METI/OCCTO)" });
   }
   const optGroup = document.createElement("optgroup");
   optGroup.label = "Affected Markets";
