@@ -429,8 +429,29 @@ def _clean_headline(title: str, agency: str = "") -> str:
     return s.rstrip(".")
 
 
-def _short_sentence(text: str, max_len: int = 195) -> str:
-    clean = re.sub(r"\s+", " ", str(text or "")).strip()
+_AI_FILLER_TAIL_RE = re.compile(
+    r"(?:,?\s+while\s+(?:the\s+)?(?:full|broader|final|long-term|overall)\b[^.!?]*?(?:remains?\s+(?:under\s+review|pending|unresolved|unclear)|is\s+(?:still\s+)?(?:pending|under\s+review))"
+    r"|,?\s+while\s+final\s+[^.!?]*?remains?\s+pending"
+    r"|,\s+leaving\s+the\s+(?:long-term|broader|full)\s+impact[^.!?]*?unresolved"
+    r"|;\s*(?:a\s+)?(?:final\s+)?(?:FERC\s+)?(?:order|rule\s+text|adoption|decision)[^.!?]*?remains?\s+pending)"
+    r"\.?\s*$",
+    re.I,
+)
+
+
+def _strip_ai_filler(text: str) -> str:
+    """Remove repetitive automated hedging clauses ('while final approval remains pending', etc.)."""
+    s = re.sub(r"\s+", " ", str(text or "")).strip()
+    if not s:
+        return ""
+    cleaned = _AI_FILLER_TAIL_RE.sub("", s).strip().rstrip(" ,;:-")
+    if cleaned and cleaned[-1] not in ".!?":
+        cleaned += "."
+    return cleaned or s
+
+
+def _short_sentence(text: str, max_len: int = 215) -> str:
+    clean = _strip_ai_filler(text)
     if not clean:
         return ""
     # Find first true sentence boundary (ignoring abbreviations like 'Docket No.', 'U.S.', 'Inc.')
@@ -461,20 +482,116 @@ def build_substack_dispatch(
     refresh_queue: dict[str, Any] | None = None,
     stress_radar: dict[str, Any] | None = None,
 ) -> str:
-    """Build a conversational, ready-to-paste 5-minute Monday Substack brief (internal draft)."""
+    """Build a 5-block Monday Institutional Brief (ready for 20-30 min human editing in Dave's voice)."""
+    top_xrefs = xref.get("regulatoryCreditCrossRefs") or []
+    candidate_leads = xref.get("candidateLeads") or []
+    lead_hint = (
+        f"Auto-triage top hook: {candidate_leads[0]['headline']} ({candidate_leads[0].get('date') or today_iso}) — {candidate_leads[0]['angle']}"
+        if candidate_leads
+        else "What was the single development this week that actually moved credit spreads, utility collateral, or time-to-power?"
+    )
+
     lines: list[str] = [
-        f"# Compute & Power Weekly Brief ({iso_week})",
+        f"# Compute & Power Monday Institutional Brief ({iso_week})",
         "",
-        f"*Week of {since_iso} to {today_iso} · Primary regulatory filings, credit markets & next-14-day catalysts.*",
-        "",
-        "> **[Lead-in placeholder — 2–3 sentences]:** What was the single biggest shift across power grids, GPU compute markets, or AI credit this week?",
+        f"*Week of {since_iso} to {today_iso} · 4-minute desk brief across primary power tariffs, GPU compute markets & AI infrastructure credit.*",
         "",
         "---",
         "",
-        "## Power Markets — What Moved",
+        "## 1. The Lead: What Actually Mattered This Week",
+        "",
+        f"> **[150–200 words — Dave's take]:** {lead_hint}",
+        "",
+        "## 2. Filing (or Clause) of the Week",
+        "",
+        "> **[200–300 words + 1 mini-table — Dave's primary-document teardown]:** Pick one primary filing, Exhibit 10.1 covenant, tariff formula, or NAIC Schedule D line item and walk through the exact dollar/cash-call mechanism. Link directly to the interactive RegWatch tool below.",
+        "",
+        "---",
+        "",
+        "## 3. Credit & Stress Radar Delta",
         "",
     ]
 
+    # 1-line Live Radar Baseline Strip (compact; avoids repeating 4 static bullets every Monday)
+    sr_sum = (stress_radar or {}).get("summary") or {}
+    sr_signals = (stress_radar or {}).get("signals") or []
+    sr_elevated = [sig for sig in sr_signals if sig.get("severity") == "elevated"]
+    if sr_signals:
+        gap_min = sr_sum.get("holdcoSpvGapMinPts")
+        gap_max = sr_sum.get("holdcoSpvGapMaxPts")
+        gap_part = f" · HoldCo/SPV gap **{gap_min:.1f}–{gap_max:.1f} pts**" if gap_min is not None and gap_max is not None else ""
+        lines.append(
+            f"**Radar Baseline:** **{sr_sum.get('elevatedSignals', len(sr_elevated))} Elevated** · "
+            f"**{sr_sum.get('watchSignals', 0)} Watch**{gap_part} · "
+            f"Peak BDC dispersion **{sr_sum.get('maxBdcDispersionBps', 0)} bps** · "
+            f"2027 refi wall **{_fmt_usd_m(sr_sum.get('refiWall2027UsdM') or 0)}** · "
+            f"Insurer NAIC 3+ **{_fmt_usd_m(sr_sum.get('insurerNaic3PlusBacvM') or 0)}** "
+            f"([Open Live Stress Radar]({SITE_URL}#exposure?mode=stress))"
+        )
+        lines.append("")
+
+    # Delta bullets: only what moved or entered the 14-day window this week
+    recent_deals = xref.get("recentCreditDeals") or []
+    delta_lines: list[str] = []
+    if recent_deals:
+        for d in recent_deals[:3]:
+            surl = d.get("sourceUrl") or ""
+            src_md = f" ([{d.get('formType') or 'SEC'}]({surl}))" if surl.startswith("https://") else ""
+            delta_lines.append(
+                f"- **New SEC Financing — {d['ticker']} ({_fmt_usd_m(d['amountUsdM'])} {d['instrumentType']}, {d['couponOrSpread']}):** "
+                f"{_short_sentence(d.get('summary') or '')}{src_md}"
+            )
+    else:
+        delta_lines.append(
+            f"- **Primary SEC Credit Tape:** No new AI-infrastructure financings filed in the past 7 days "
+            f"([Credit Tape]({SITE_URL}#exposure?mode=credit) · [BDC Tape]({SITE_URL}#exposure?mode=bdc) · [Insurer Schedule D]({SITE_URL}#exposure?mode=insurers))."
+        )
+
+    for cr in top_xrefs[:3]:
+        if not cr.get("matchedDealCount"):
+            continue
+        tickers_s = ", ".join(cr.get("exposedTickers") or [])
+        surl = cr.get("sourceUrl") or ""
+        src_md = f" ([source]({surl}))" if surl.startswith("https://") else ""
+        delta_lines.append(
+            f"- **Regulatory → Credit Hit ({cr['date']} · {cr['agency']}):** {cr['title']} — "
+            f"intersects **{cr['matchedDealCount']} deal(s) / {_fmt_usd_m(cr['exposedCreditUsdM'])}**"
+            + (f" (`{tickers_s}`)" if tickers_s else "")
+            + src_md
+        )
+
+    if refresh_queue and (refresh_queue.get("pendingCount") or 0) > 0:
+        delta_lines.append(
+            f"- **Quarterly Roll-Forward Queue:** {refresh_queue['pendingCount']} new tracked BDC/issuer filing(s) queued in EDGAR for upcoming tape refresh."
+        )
+
+    lines.extend(delta_lines)
+    lines.append("")
+
+    # Highlight 1 top signal per distinct elevated category (max 4, prioritizing Contract Tail & catalysts)
+    if sr_elevated:
+        bucket_priority = ["contract_tail", "pricing_oid", "lc_collateral", "refi_wall", "insurer_naic", "bdc_dispersion"]
+        picked: list[dict[str, Any]] = []
+        seen_buckets: set[str] = set()
+        for b_id in bucket_priority:
+            match = next((s for s in sr_elevated if s.get("bucket") == b_id), None)
+            if match and b_id not in seen_buckets:
+                seen_buckets.add(b_id)
+                picked.append(match)
+            if len(picked) >= 4:
+                break
+        if picked:
+            lines.extend(["### Neocloud Stress Watch (Key Active Flags)", ""])
+            for sig in picked:
+                surl = sig.get("sourceUrl") or ""
+                src_md = f" ([source]({surl}))" if surl.startswith("https://") else ""
+                metric_s = f" — `{sig['metric']}`" if sig.get("metric") else ""
+                lines.append(f"- **[{sig.get('bucketLabel') or sig.get('bucket')}] {sig['headline']}**{metric_s}{src_md}")
+            lines.append("")
+
+    lines.extend(["---", "", "## 4. Primary Regulatory Tape (Power & Compute)", ""])
+
+    lines.extend(["### Power Markets", ""])
     if primary_power:
         for ev in primary_power[:4]:
             reg = ev.get("region") or "US"
@@ -483,29 +600,15 @@ def build_substack_dispatch(
             lead = _short_sentence(ev.get("whyItMatters") or ev.get("summary") or "")
             ev_url = f"{SITE_URL}#feed/{urllib.parse.quote(ev['id'], safe='')}" if ev.get("id") else SITE_URL
             surl = ev.get("sourceUrl") or ""
-            src_part = f" ([primary filing]({surl}) · [RegWatch]({ev_url}))" if surl.startswith("https://") else f" ([RegWatch]({ev_url}))"
-            lines.append(f"- **{reg_pfx}{ev['agency']}: {headline}** ({ev['publishedDate']}) — {lead}{src_part}")
+            src_part = f" ([Primary PDF]({surl}) · [RegWatch]({ev_url}))" if surl.startswith("https://") else f" ([RegWatch]({ev_url}))"
+            lines.append(f"- **[{reg_pfx}{ev['agency']}] {headline}** (`{ev['publishedDate']}`) — {lead}{src_part}")
         lines.append("")
     else:
-        lines.extend(["*Quiet week on primary power-grid dockets; see coverage and upcoming catalysts below.*", ""])
+        lines.extend(["*Quiet week on primary power-grid dockets; see upcoming binding catalysts below.*", ""])
 
-    sec_list = list(secondary_events or [])
-    if sec_list:
-        lines.extend(["### Also in Coverage (Trade Press & ISO Reporting)", ""])
-        for ev in sec_list[:4]:
-            headline = _clean_headline(ev.get("title") or "")
-            lead = _short_sentence(ev.get("whyItMatters") or ev.get("summary") or "", max_len=165)
-            surl = ev.get("sourceUrl") or ""
-            ev_url = f"{SITE_URL}#feed/{urllib.parse.quote(ev['id'], safe='')}" if ev.get("id") else SITE_URL
-            title_md = f"[{headline}]({surl})" if surl.startswith("https://") else headline
-            lines.append(f"- **{title_md}** ({ev['publishedDate']}) — {lead} ([RegWatch]({ev_url}))")
-        lines.append("")
-
-    lines.extend(["## Compute Markets — What Moved", ""])
-
-    # Asymmetric Bridge: Compute section shows direct Compute filings first, then up to 2 cross-market Power Bridge items
+    lines.extend(["### Compute Markets", ""])
     compute_bridge = [ev for ev in primary_power if ev.get("crossMarket")][:2]
-    compute_shown = primary_compute[:3] + [ev for ev in compute_bridge if ev not in primary_compute][: max(0, 3 - len(primary_compute[:3]))]
+    compute_shown = primary_compute[:3] + [ev for ev in compute_bridge if ev not in primary_compute][: max(0, 2 - len(primary_compute[:3]))]
     if compute_shown:
         for ev in compute_shown:
             headline = _clean_headline(ev.get("title") or "", ev.get("agency") or "")
@@ -513,77 +616,48 @@ def build_substack_dispatch(
             ev_url = f"{SITE_URL}#feed/{urllib.parse.quote(ev['id'], safe='')}" if ev.get("id") else SITE_URL
             surl = ev.get("sourceUrl") or ""
             bridge_lbl = " *(Power Bridge)*" if ev.get("sector") != "compute" else ""
-            src_part = f" ([primary filing]({surl}) · [RegWatch]({ev_url}))" if surl.startswith("https://") else f" ([RegWatch]({ev_url}))"
-            lines.append(f"- **{ev['agency']}: {headline}**{bridge_lbl} ({ev['publishedDate']}) — {lead}{src_part}")
+            src_part = f" ([Primary PDF]({surl}) · [RegWatch]({ev_url}))" if surl.startswith("https://") else f" ([RegWatch]({ev_url}))"
+            lines.append(f"- **[{ev['agency']}] {headline}**{bridge_lbl} (`{ev['publishedDate']}`) — {lead}{src_part}")
         lines.append("")
     else:
         lines.extend(["*No new primary compute derivatives or export-control filings in the past 7 days.*", ""])
 
-    lines.extend(["## Credit & Capital Markets", ""])
-    recent_deals = xref.get("recentCreditDeals") or []
-    top_xrefs = xref.get("regulatoryCreditCrossRefs") or []
-    if recent_deals:
-        for d in recent_deals[:3]:
-            surl = d.get("sourceUrl") or ""
-            src_md = f" ([{d.get('formType') or 'SEC'}]({surl}))" if surl.startswith("https://") else ""
-            lines.append(
-                f"- **{d['ticker']} — {_fmt_usd_m(d['amountUsdM'])} {d['instrumentType']} ({d['couponOrSpread']})**: "
-                f"{_short_sentence(d.get('summary') or '')}{src_md}"
-            )
-    if top_xrefs:
-        cr = top_xrefs[0]
-        tickers_s = ", ".join(cr.get("exposedTickers") or [])
-        lines.append(
-            f"- **Top Regulatory → Credit Watch:** [{cr['agency']}] {cr['title']} ({cr['date']}) — "
-            f"intersects {cr['matchedDealCount']} tracked SEC deal(s) ({_fmt_usd_m(cr['exposedCreditUsdM'])})"
-            + (f" across `{tickers_s}`" if tickers_s else "")
-            + f" ([Credit Tape]({SITE_URL}#exposure?mode=credit) · [Insurer Schedule D]({SITE_URL}#exposure?mode=insurers))."
-        )
-    if refresh_queue and (refresh_queue.get("pendingCount") or 0) > 0:
-        lines.append(
-            f"- **Quarterly Refresh Radar:** {refresh_queue['pendingCount']} tracked BDC/DC issuer filing(s) detected in EDGAR queue for upcoming roll-forward."
-        )
-    if not recent_deals and not top_xrefs:
-        lines.append(
-            f"*No new SEC EDGAR credit tape deals in the past 7 days. Explore live tapes: "
-            f"[Credit Tape]({SITE_URL}#exposure?mode=credit) · [Stress Radar]({SITE_URL}#exposure?mode=stress) · "
-            f"[BDC Tape]({SITE_URL}#exposure?mode=bdc) · "
-            f"[Insurer Schedule D]({SITE_URL}#exposure?mode=insurers).*"
-        )
-    lines.append("")
-
-    # Automated Neocloud Stress Watch block (deterministic from audited tapes)
-    sr_signals = (stress_radar or {}).get("signals") or []
-    sr_elevated = [sig for sig in sr_signals if sig.get("severity") == "elevated"]
-    if sr_elevated:
-        sr_sum = (stress_radar or {}).get("summary") or {}
-        lines.extend(
-            [
-                "### Neocloud Stress Watch",
-                "",
-                f"*{sr_sum.get('elevatedSignals', len(sr_elevated))} elevated / {sr_sum.get('watchSignals', 0)} watch signals firing "
-                f"across BDC marks, 144A OIDs, utility L/Cs, 2027 bridges & NAIC migrations — "
-                f"[Open Live Stress Radar]({SITE_URL}#exposure?mode=stress).* ",
-                "",
-            ]
-        )
-        for sig in sr_elevated[:4]:
-            surl = sig.get("sourceUrl") or ""
-            src_md = f" ([source]({surl}))" if surl.startswith("https://") else ""
-            metric_s = f" — `{sig['metric']}`" if sig.get("metric") else ""
-            lines.append(f"- **[{sig.get('bucketLabel') or sig.get('bucket')}] {sig['headline']}**{metric_s}{src_md}")
+    sec_list = list(secondary_events or [])
+    if sec_list:
+        lines.extend(["### Also Worth Noting (Trade Press)", ""])
+        for ev in sec_list[:3]:
+            headline = _clean_headline(ev.get("title") or "")
+            lead = _short_sentence(ev.get("whyItMatters") or ev.get("summary") or "", max_len=165)
+            surl = ev.get("sourceUrl") or ""
+            ev_url = f"{SITE_URL}#feed/{urllib.parse.quote(ev['id'], safe='')}" if ev.get("id") else SITE_URL
+            title_md = f"[{headline}]({surl})" if surl.startswith("https://") else headline
+            lines.append(f"- **{title_md}** (`{ev['publishedDate']}`) — {lead} ([RegWatch]({ev_url}))")
         lines.append("")
 
-    lines.extend(["## Next 14 Days: Hard Catalysts", ""])
+    # Block 5: Next 14 Days table with Exposed Tape column
+    xref_by_deadline_title = {
+        (cr.get("date"), cr.get("agency"), cr.get("title")): cr
+        for cr in top_xrefs
+        if cr.get("kind") == "deadline"
+    }
+    lines.extend(["---", "", "## 5. Next 14 Days: Binding Catalysts & Exposed Credit", ""])
     if shown_deadlines:
-        lines.append("| Date | Agency | Milestone | Link |")
-        lines.append("| --- | --- | --- | --- |")
+        lines.append("| Date | Agency | Binding Milestone | Exposed Tape | Links |")
+        lines.append("| --- | --- | --- | --- | --- |")
         for dl in shown_deadlines[:8]:
             cert = "~" if dl.get("dateCertainty") in ("target", "estimated") else ""
             dk_url = f"{SITE_URL}#dockets/{urllib.parse.quote(dl['docketId'], safe='')}" if dl.get("docketId") else f"{SITE_URL}#deadlines"
             surl = dl.get("sourceUrl") or dk_url
             title_clean = str(dl.get("title") or "").replace("|", "/")
-            lines.append(f"| `{cert}{dl['date']}` | {dl['agency']} | {title_clean} | [Docket]({dk_url}) · [Source]({surl}) |")
+            cr_match = xref_by_deadline_title.get((dl.get("date"), dl.get("agency"), dl.get("title")))
+            if cr_match and cr_match.get("matchedDealCount"):
+                tks = ", ".join((cr_match.get("exposedTickers") or [])[:5])
+                exp_cell = f"`{tks}` ({_fmt_usd_m(cr_match['exposedCreditUsdM'])})" if tks else _fmt_usd_m(cr_match["exposedCreditUsdM"])
+            else:
+                exp_cell = "—"
+            lines.append(
+                f"| `{cert}{dl['date']}` | {dl['agency']} | {title_clean} | {exp_cell} | [Docket]({dk_url}) · [PDF]({surl}) |"
+            )
         lines.append("")
     else:
         lines.extend(["*No upcoming dated catalysts in the next 14 days.*", ""])
@@ -592,9 +666,12 @@ def build_substack_dispatch(
         [
             "---",
             "",
-            f"*Track every primary filing, utility tariff, and credit tape live on [Compute & Power RegWatch]({SITE_URL}): "
-            f"[Power Markets]({SITE_URL}#feed) · [Compute Markets]({SITE_URL}#feed?market=compute) · "
-            f"[Credit & Insurer Schedule D]({SITE_URL}#exposure?mode=insurers) · "
+            f"*Live datasets & downloads on [Compute & Power RegWatch]({SITE_URL}): "
+            f"[Stress Radar]({SITE_URL}#exposure?mode=stress) · "
+            f"[Credit Tape]({SITE_URL}#exposure?mode=credit) · "
+            f"[Insurer Schedule D]({SITE_URL}#exposure?mode=insurers) · "
+            f"[Open Data CSVs]({SITE_URL}#research?sub=data) · "
+            f"[Source Directory]({SITE_URL}#about/directory) · "
             f"[Calendar (.ics)]({SITE_URL}feeds/deadlines.ics).*",
         ]
     )

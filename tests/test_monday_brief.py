@@ -11,6 +11,7 @@ from scripts.build_digest import (
     _extract_regime_tags,
     _plural,
     _short_sentence,
+    _strip_ai_filler,
     _trim_x_post,
     build_weekly_digest,
 )
@@ -35,6 +36,8 @@ class MondayBriefGeneratorTests(unittest.TestCase):
         nyiso_tags = _extract_regime_tags("Comment Deadline: NYISO Large-Load Integration Tariff Amendment (FERC ER27-529-001)")
         self.assertIn("NYISO", nyiso_tags)
         self.assertNotIn("PJM_VA", nyiso_tags)
+        cleaned_filler = _strip_ai_filler("Alberta AESO tightened rules ahead of its first BYOG window, while the full operational impact remains under review.")
+        self.assertEqual(cleaned_filler, "Alberta AESO tightened rules ahead of its first BYOG window.")
 
     def test_trim_x_post_enforces_280_char_limit_preserving_url(self) -> None:
         long_post = (
@@ -66,12 +69,15 @@ class MondayBriefGeneratorTests(unittest.TestCase):
             self.assertTrue(social_md.exists())
 
             stxt = substack_md.read_text(encoding="utf-8")
-            self.assertIn("## Power Markets — What Moved", stxt)
-            self.assertIn("## Compute Markets — What Moved", stxt)
-            self.assertIn("## Credit & Capital Markets", stxt)
-            self.assertIn("### Neocloud Stress Watch", stxt)
+            self.assertIn("## 1. The Lead: What Actually Mattered This Week", stxt)
+            self.assertIn("## 2. Filing (or Clause) of the Week", stxt)
+            self.assertIn("## 3. Credit & Stress Radar Delta", stxt)
+            self.assertIn("### Neocloud Stress Watch (Key Active Flags)", stxt)
+            self.assertIn("## 4. Primary Regulatory Tape (Power & Compute)", stxt)
+            self.assertIn("## 5. Next 14 Days: Binding Catalysts & Exposed Credit", stxt)
+            self.assertIn("| Date | Agency | Binding Milestone | Exposed Tape | Links |", stxt)
             self.assertIn("#exposure?mode=stress", stxt)
-            self.assertIn("## Next 14 Days: Hard Catalysts", stxt)
+            self.assertNotIn("remains under review", stxt)
 
             mtxt = main_md.read_text(encoding="utf-8")
             self.assertIn("## Neocloud Stress Watch", mtxt)

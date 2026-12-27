@@ -6,9 +6,9 @@
 
 Compute & Power RegWatch (2026-W52): what moved across power tariffs, GPU compute markets & AI credit this week (2 power filings, 1 compute filing, 10 upcoming catalysts) 🧵 https://dfriedman.github.io/compute-power-regwatch/
 
-### Post 2 (269 chars)
+### Post 2 (236 chars)
 
-1/ Power Markets: [FERC] (ER26-3650-001): Tariff Amendment: Deficiency Response to IRR for Large Loads (eff. 12/4/2026) — FERC set a January 8, 2027 comment deadline for MISO's deficiency response on large loads, while final commission approval… https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-23-ferc-ferc-filing-er26-3650-001-tariff-ame
+1/ Power Markets: [FERC] (ER26-3650-001): Tariff Amendment: Deficiency Response to IRR for Large Loads (eff. 12/4/2026) — FERC set a January 8, 2027 comment deadline for MISO's deficiency response on large loads. https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-23-ferc-ferc-filing-er26-3650-001-tariff-ame
 
 ### Post 3 (211 chars)
 
