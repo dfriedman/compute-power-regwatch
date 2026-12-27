@@ -3,12 +3,12 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261227f";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261227f";
-import { createShareButton } from "./share.js?v=20261227f";
-import { createWatchButton } from "./watchlist.js?v=20261227f";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261227f";
-import { renderStressRadarBanner } from "./stress_radar.js?v=20261227f";
+import { matchesSearch } from "./filters.js?v=20261227g";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261227g";
+import { createShareButton } from "./share.js?v=20261227g";
+import { createWatchButton } from "./watchlist.js?v=20261227g";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261227g";
+import { renderStressRadarBanner } from "./stress_radar.js?v=20261227g";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -568,10 +568,22 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       addItem("Collateral & Covenant Structure", d.collateralSummary);
       addItem("Credit Backstop / Lead Arrangers", d.creditBackstop);
       addItem("SEC Filing Reference", `Form ${d.formType} · Accession ${d.accessionNumber} · CIK ${d.cik}`);
+      if (d.contractTail && typeof d.contractTail === "object") {
+        addItem(
+          "Contract Tail & Re-Contracting",
+          `${d.contractTail.loanTermLabel} · Contracts: ${d.contractTail.disclosedContractTerm} · ${d.contractTail.recontractingTest}`
+        );
+        if (d.contractTail.cashTrapAndFloor && d.contractTail.cashTrapAndFloor !== "Not disclosed in Form 8-K") {
+          addItem("Cash Trap & Distribution Floor", d.contractTail.cashTrapAndFloor);
+        }
+      }
 
       const linkRow = el("div", "venue-detail-links");
       linkRow.appendChild(el("span", "badge badge-primary-doc", `SEC EDGAR ${d.formType}`));
       linkRow.appendChild(safeExternalLink(d.sourceUrl, "Open Primary SEC Filing ↗"));
+      if (d.contractTail && d.contractTail.agreementUrl && d.contractTail.agreementUrl !== d.sourceUrl) {
+        linkRow.appendChild(safeExternalLink(d.contractTail.agreementUrl, "Exhibit 10.1 Credit Agreement ↗"));
+      }
       if (d.relatedDocketId && docketsById && docketsById.has(d.relatedDocketId)) {
         const dk = docketsById.get(d.relatedDocketId);
         const dkA = el("a", "", `Related Grid Docket: ${dk.docketNumber} →`);

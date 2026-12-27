@@ -551,7 +551,92 @@ def build_stress_radar_payload(
         )
 
     # ------------------------------------------------------------------
-    # 6. Imminent Regulatory Catalysts Linked to Tracked Credit Deals
+    # 6. GPU Loan Contract-Tail, Re-Contracting Triggers & Parent Recourse
+    # ------------------------------------------------------------------
+    gpu_tail_deals = [d for d in deals if isinstance(d.get("contractTail"), dict)]
+    contract_tail_rows: list[dict[str, Any]] = []
+    for d in sorted(gpu_tail_deals, key=lambda x: float(x.get("spread_bps_initial") or 0), reverse=True):
+        ct = d["contractTail"]
+        contract_tail_rows.append(
+            {
+                "dealId": d.get("id"),
+                "ticker": d.get("ticker"),
+                "issuer": d.get("issuer"),
+                "amountUsdM": d.get("amountUsdM"),
+                "couponOrSpread": d.get("couponOrSpread"),
+                "spreadBps": d.get("spread_bps_initial"),
+                "maturityDate": d.get("maturityDate"),
+                "minDscr": d.get("min_dscr"),
+                "parentGuarantee": d.get("parent_guarantee"),
+                "loanTermLabel": ct.get("loanTermLabel") or "Not disclosed",
+                "disclosedContractTerm": ct.get("disclosedContractTerm") or "Not disclosed",
+                "tailExposure": ct.get("tailExposure") or "Not disclosed",
+                "recontractingTest": ct.get("recontractingTest") or "Not disclosed",
+                "cashTrapAndFloor": ct.get("cashTrapAndFloor") or "Not disclosed",
+                "parentRecourse": ct.get("parentRecourse") or "Not disclosed",
+                "amortizationSchedule": ct.get("amortizationSchedule") or "Not disclosed",
+                "agreementUrl": ct.get("agreementUrl") or d.get("sourceUrl") or "",
+            }
+        )
+
+    ddtl55 = next((d for d in gpu_tail_deals if d.get("id") == "deal-2026-08-10-crwv-ddtl-55-2600m"), None)
+    if ddtl55:
+        ct55 = ddtl55["contractTail"]
+        signals.append(
+            {
+                "id": "sig-contract-tail-crwv-ddtl55",
+                "bucket": "contract_tail",
+                "bucketLabel": "Contract Tail",
+                "severity": "elevated",
+                "issuer": ddtl55.get("issuer") or "CoreWeave",
+                "ticker": "CRWV",
+                "headline": "CRWV DDTL 5.5 ($2.60B): ~2-yr contract tail with 2.40x Contract Value / 1.35x DSCR prepayment trigger & parent recourse",
+                "metric": "2.40x CVR · 1.35x DSCR · $1.3B floor",
+                "detail": (
+                    f"{ct55.get('recontractingTest')} {ct55.get('cashTrapAndFloor')}. "
+                    f"{ct55.get('parentRecourse')}."
+                ),
+                "asOf": ddtl55.get("date") or today_iso,
+                "targetMode": "calculator_hedge",
+                "sourceLabel": "SEC Ex. 10.1 Credit Agreement",
+                "sourceUrl": ct55.get("agreementUrl") or ddtl55.get("sourceUrl") or "",
+            }
+        )
+
+    gpu_spread_deals = [
+        d
+        for d in gpu_tail_deals
+        if isinstance(d.get("spread_bps_initial"), (int, float))
+    ]
+    if len(gpu_spread_deals) >= 2:
+        gpu_spread_deals.sort(key=lambda x: float(x["spread_bps_initial"]), reverse=True)
+        hi_g = gpu_spread_deals[0]
+        lo_g = gpu_spread_deals[-1]
+        spread_gap = int(round(float(hi_g["spread_bps_initial"]) - float(lo_g["spread_bps_initial"])))
+        comp_parts = [
+            f"{d['ticker']} ({d['couponOrSpread']}, DSCR {d.get('min_dscr')}x, parent={d.get('parent_guarantee')})"
+            for d in gpu_spread_deals
+        ]
+        signals.append(
+            {
+                "id": "sig-contract-tail-spread-recourse",
+                "bucket": "contract_tail",
+                "bucketLabel": "Contract Tail",
+                "severity": "watch",
+                "issuer": ", ".join(sorted({str(d.get("ticker") or "") for d in gpu_spread_deals})),
+                "ticker": "GPU SPVs",
+                "headline": f"GPU-backed loan spread widens +{spread_gap} bps where lenders underwrite re-contracting risk & parent recourse",
+                "metric": f"SOFR +{int(lo_g['spread_bps_initial'])} to +{int(hi_g['spread_bps_initial'])} bps",
+                "detail": f"Audited GPU-backed facilities in Credit Tape: {'; '.join(comp_parts)}.",
+                "asOf": hi_g.get("date") or today_iso,
+                "targetMode": "credit",
+                "sourceLabel": "SEC GPU Loan Comps",
+                "sourceUrl": hi_g.get("sourceUrl") or "",
+            }
+        )
+
+    # ------------------------------------------------------------------
+    # 7. Imminent Regulatory Catalysts Linked to Tracked Credit Deals
     # ------------------------------------------------------------------
     deals_by_docket: dict[str, list[dict[str, Any]]] = {}
     for d in deals:
@@ -597,6 +682,7 @@ def build_stress_radar_payload(
     elevated_count = sum(1 for s in signals if s["severity"] == "elevated")
     buckets = [
         {"id": "pricing_oid", "label": "Pricing & OID"},
+        {"id": "contract_tail", "label": "Contract Tail"},
         {"id": "bdc_dispersion", "label": "BDC Dispersion"},
         {"id": "lc_collateral", "label": "L/C & Collateral"},
         {"id": "refi_wall", "label": "2027 Refi Wall"},
@@ -629,8 +715,10 @@ def build_stress_radar_payload(
             "insurerNaic3PlusBacvM": round(naic3_bacv, 2),
             "insurerDowngradesCount": len(downgrades),
             "imminentCatalystsCount": catalyst_count,
+            "contractTailDealsCount": len(contract_tail_rows),
         },
         "buckets": buckets,
+        "contractTailDeals": contract_tail_rows,
         "signals": signals,
     }
 

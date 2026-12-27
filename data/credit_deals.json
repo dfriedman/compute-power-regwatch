@@ -49,7 +49,17 @@
         "min_dscr": "the Borrower is required to maintain a debt service coverage ratio for the most recently ended three full calendar month period of at least 1.15x.",
         "use_of_proceeds": "The DDTL 4.5 Facility was entered into primarily to finance capital expenditures required to perform a customer contract, including the acquisition of GPU servers and related infrastructure."
       },
-      "summary": "CoreWeave Financing DDTL IV-V, LLC entered a $4.347B GPU-backed delayed draw term loan due Dec 11, 2032 at daily compounded SOFR + 3.00% with a bad-acts-only parent guarantee and 1.15x minimum DSCR covenant."
+      "summary": "CoreWeave Financing DDTL IV-V, LLC entered a $4.347B GPU-backed delayed draw term loan due Dec 11, 2032 at daily compounded SOFR + 3.00% with a bad-acts-only parent guarantee and 1.15x minimum DSCR covenant.",
+      "contractTail": {
+        "loanTermLabel": "6 yrs (due Dec 11, 2032)",
+        "disclosedContractTerm": "Not disclosed in Form 8-K",
+        "tailExposure": "Not disclosed (priced 250 bps tighter than DDTL 5.5)",
+        "recontractingTest": "1.15x 3-month trailing DSCR covenant; full credit agreement & renewal schedule not disclosed in Form 8-K",
+        "cashTrapAndFloor": "Not disclosed in Form 8-K",
+        "parentRecourse": "Limited-recourse parent guarantee ('bad acts' only)",
+        "amortizationSchedule": "Not disclosed in Form 8-K",
+        "agreementUrl": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000496/crwv-20261211.htm"
+      }
     },
     {
       "id": "deal-2026-12-14-apld-computeco4-notes",
@@ -746,6 +756,9 @@
       "formType": "8-K",
       "accessionNumber": "0001769628-26-000357",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000357/crwv-20260807.htm",
+      "supplemental_source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000357/ex101creditagreement.htm"
+      ],
       "source_quotes": {
         "amount": "providing for a $2.6 billion delayed draw term loan facility (the “DDTL 5.5 Facility”).",
         "pricing": "Term SOFR (subject to a 0.00% floor) plus an applicable margin of 5.50% per annum",
@@ -754,7 +767,17 @@
         "min_dscr": "the Borrower is required to maintain a debt service coverage ratio of at least 1.35x.",
         "use_of_proceeds": "The DDTL 5.5 Facility was entered into primarily to finance capital expenditures required to perform certain customer contracts, including the acquisition of GPU servers and related infrastructure."
       },
-      "summary": "CoreWeave Financing DDTL V-V, LLC entered a $2.6B GPU-backed delayed draw term loan due Sep 1, 2031 at Term SOFR + 5.50% (JPMorgan/MUFG), unconditionally guaranteed by CoreWeave, Inc. with a 1.35x minimum DSCR covenant."
+      "summary": "CoreWeave Financing DDTL V-V, LLC entered a $2.6B GPU-backed delayed draw term loan due Sep 1, 2031 at Term SOFR + 5.50% (JPMorgan/MUFG), unconditionally guaranteed by CoreWeave, Inc. with a 1.35x minimum DSCR covenant.",
+      "contractTail": {
+        "loanTermLabel": "~5 yrs (due Sep 1, 2031)",
+        "disclosedContractTerm": "~3 yrs average (per CoreWeave Aug 2026 release); exact end dates not disclosed in Exhibit 10.1",
+        "tailExposure": "~2-year re-contracting / renewal gap (explicitly underwritten)",
+        "recontractingTest": "Section 2.09(b)(iii): mandatory prepayment within 5 Business Days after (redacted) Renewal Deadline if Projected DSCR falls below 1.35:1.00 or Projected Contract Value Ratio falls below 2.40:1.00 (uncontracted DSCR uses Borrower Base Case assumptions; min replacement tenor: 6 months)",
+        "cashTrapAndFloor": "Cash Trap Event on any Monthly Payment Date if Projected Contract Value Ratio falls below 2.40:1.00 (Cash Sweep Event after 3 consecutive months); Minimum DDTL Amount $1.3B before SPV equity distributions",
+        "parentRecourse": "Unconditional CoreWeave, Inc. parent guarantee & pledge (re-contracting cash call propagates to HoldCo)",
+        "amortizationSchedule": "Schedule 2.08 omitted from Exhibit 10.1; 54 monthly payments Feb 2027–Jul 2031 per Q3 2026 10-Q",
+        "agreementUrl": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000357/ex101creditagreement.htm"
+      }
     },
     {
       "id": "deal-2026-07-28-glxy-helios-ii-3507m",
@@ -1232,7 +1255,17 @@
         "special_covenant": "entered into hedge agreements with respect to (a) the interest rate under the DDTL, initially with JPMorgan Chase Bank, N.A., and J. Aron & Company LLC (an affiliate of Goldman Sachs) (together, the “Hedge Counterparties”), for an aggregate amortizing notional balance not greater than 105% and not less than 85% of the aggregate expected amortization profile of the borrowings, and (b) power, with the Hedge Counterparties, to hedge the cost of energy to Hardware 3.",
         "use_of_proceeds": "to partially fund the acquisition of the GPU infrastructure and other costs to support Hardware 3’s agreement dated November 2, 2025 (the “Microsoft Contract”) with Microsoft Corporation (“Microsoft”) to provide dedicated GPU services in tranches at data center facilities located in Childress, Texas."
       },
-      "summary": "IREN's IE US Hardware 3 LLC closed $3.6B of Microsoft-contract-backed GPU financing at Childress, TX ($1.5B DDTL at Term SOFR + 2.25% + $2.1B 5.96% notes, issue price not disclosed), with a 1.05x min DSCR covenant and required interest-rate and power hedges."
+      "summary": "IREN's IE US Hardware 3 LLC closed $3.6B of Microsoft-contract-backed GPU financing at Childress, TX ($1.5B DDTL at Term SOFR + 2.25% + $2.1B 5.96% notes, issue price not disclosed), with a 1.05x min DSCR covenant and required interest-rate and power hedges.",
+      "contractTail": {
+        "loanTermLabel": "~5.6 yrs (due Dec 31, 2031)",
+        "disclosedContractTerm": "Backed by Nov 2, 2025 Microsoft GPU services contract (exact contract end date not disclosed in 8-K)",
+        "tailExposure": "Microsoft-contracted; DDTL tranche priced 325 bps tighter than DDTL 5.5",
+        "recontractingTest": "1.05:1.00 quarterly DSCR covenant; mandatory interest-rate (85%–105% amortizing notional) & power hedges",
+        "cashTrapAndFloor": "Not disclosed in Form 8-K",
+        "parentRecourse": "Limited Parent Guarantees (manager performance & non-acceptance/termination shortfall)",
+        "amortizationSchedule": "Amortizing profile referenced in 8-K hedge covenant; exact schedule not disclosed",
+        "agreementUrl": "https://www.sec.gov/Archives/edgar/data/1878848/000114036126023427/ef20075181_8k.htm"
+      }
     },
     {
       "id": "deal-2026-05-06-corz-finance1-3300m",

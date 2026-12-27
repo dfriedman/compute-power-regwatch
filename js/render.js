@@ -12,22 +12,22 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261227f";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261227f";
-import { triggerCsvDownload } from "./csv.js?v=20261227f";
-import { downloadDeadlineIcs } from "./ics.js?v=20261227f";
-import { appendWithGlossary } from "./glossary.js?v=20261227f";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261227f";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261227f";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261227f";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261227f";
-import { renderStressRadarView } from "./stress_radar.js?v=20261227f";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261227f";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261227f";
-import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261227f";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261227f";
-import { createShareButton } from "./share.js?v=20261227f";
-import { createWatchButton } from "./watchlist.js?v=20261227f";
+} from "./filters.js?v=20261227g";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261227g";
+import { triggerCsvDownload } from "./csv.js?v=20261227g";
+import { downloadDeadlineIcs } from "./ics.js?v=20261227g";
+import { appendWithGlossary } from "./glossary.js?v=20261227g";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261227g";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261227g";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261227g";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261227g";
+import { renderStressRadarView } from "./stress_radar.js?v=20261227g";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261227g";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261227g";
+import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261227g";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261227g";
+import { createShareButton } from "./share.js?v=20261227g";
+import { createWatchButton } from "./watchlist.js?v=20261227g";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

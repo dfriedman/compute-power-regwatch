@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T12:56:25Z",
+  "generatedAt": "2026-12-27T17:49:26Z",
   "isoWeek": "2026-W52",
   "windowStart": "2026-12-20",
   "windowEnd": "2026-12-27",
@@ -14,14 +14,14 @@
     "recentCreditDeals": 0,
     "regulatoryCreditCrossRefs": 8,
     "compTableRefreshTriggers": 3,
-    "stressRadarElevated": 11,
-    "stressRadarTotal": 25
+    "stressRadarElevated": 12,
+    "stressRadarTotal": 27
   },
   "stressWatch": {
     "summary": {
-      "totalSignals": 25,
-      "elevatedSignals": 11,
-      "watchSignals": 14,
+      "totalSignals": 27,
+      "elevatedSignals": 12,
+      "watchSignals": 15,
       "maxBdcDispersionBps": 401,
       "holdcoSpvGapMinPts": 15.55,
       "holdcoSpvGapMaxPts": 17.9,
@@ -29,7 +29,8 @@
       "refiWall2027UsdM": 4625.0,
       "insurerNaic3PlusBacvM": 164.27,
       "insurerDowngradesCount": 2,
-      "imminentCatalystsCount": 4
+      "imminentCatalystsCount": 4,
+      "contractTailDealsCount": 3
     },
     "elevatedSignals": [
       {
@@ -153,6 +154,21 @@
         "sourceUrl": "https://s201.q4cdn.com/280976757/files/doc_downloads/statutory-filings/metropolitan/2026/MLIC-Q3-2026-Final-Statement.pdf"
       },
       {
+        "id": "sig-contract-tail-crwv-ddtl55",
+        "bucket": "contract_tail",
+        "bucketLabel": "Contract Tail",
+        "severity": "elevated",
+        "issuer": "CoreWeave, Inc. (DDTL V-V, LLC)",
+        "ticker": "CRWV",
+        "headline": "CRWV DDTL 5.5 ($2.60B): ~2-yr contract tail with 2.40x Contract Value / 1.35x DSCR prepayment trigger & parent recourse",
+        "metric": "2.40x CVR · 1.35x DSCR · $1.3B floor",
+        "detail": "Section 2.09(b)(iii): mandatory prepayment within 5 Business Days after (redacted) Renewal Deadline if Projected DSCR falls below 1.35:1.00 or Projected Contract Value Ratio falls below 2.40:1.00 (uncontracted DSCR uses Borrower Base Case assumptions; min replacement tenor: 6 months) Cash Trap Event on any Monthly Payment Date if Projected Contract Value Ratio falls below 2.40:1.00 (Cash Sweep Event after 3 consecutive months); Minimum DDTL Amount $1.3B before SPV equity distributions. Unconditional CoreWeave, Inc. parent guarantee & pledge (re-contracting cash call propagates to HoldCo).",
+        "asOf": "2026-08-10",
+        "targetMode": "calculator_hedge",
+        "sourceLabel": "SEC Ex. 10.1 Credit Agreement",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000357/ex101creditagreement.htm"
+      },
+      {
         "id": "sig-cat-dl-2027-01-01-de-enefg-100pct-renewables",
         "bucket": "reg_catalysts",
         "bucketLabel": "Regulatory Catalysts",
@@ -167,22 +183,6 @@
         "docketId": "eu-de-enefg-data-centre-mandates",
         "sourceLabel": "DE Federal Law Catalyst",
         "sourceUrl": "https://www.gesetze-im-internet.de/enefg/__11.html"
-      },
-      {
-        "id": "sig-cat-dl-2027-01-01-va-gs5-effective",
-        "bucket": "reg_catalysts",
-        "bucketLabel": "Regulatory Catalysts",
-        "severity": "elevated",
-        "issuer": "EQIX, IRM",
-        "ticker": "EQIX, IRM",
-        "headline": "[2027-01-01 · VA SCC] Dominion GS-5 rate class & Section XXVII $1.5M/MVA collateral rules take effect",
-        "metric": "$7.73B exposed · 4 deal(s)",
-        "detail": "Linked docket `va-scc-pur-2025-00058-dominion-gs5` directly affects EQIX ($5.50B), IRM ($1.50B), IRM ($298.0M), IRM ($433.0M).",
-        "asOf": "2027-01-01",
-        "targetMode": "credit",
-        "docketId": "va-scc-pur-2025-00058-dominion-gs5",
-        "sourceLabel": "VA SCC Catalyst",
-        "sourceUrl": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4"
       }
     ]
   },

@@ -714,6 +714,7 @@ async function runDesktopAudit(browser) {
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=stress");
       assert.ok(await page.isVisible("#stress-radar-section"), "Expected Neocloud Stress Radar section on mode=stress");
       assert.ok((await page.locator("#stress-radar-section .stress-card").count()) >= 15, "Expected >= 15 deterministic stress signal cards");
+      assert.ok((await page.locator("#stress-contract-tail-table tbody tr").count()) >= 3, "Expected >= 3 GPU loan rows in Contract-Tail comparison matrix");
       await assertNoHorizontalOverflow(page, "Desktop #exposure Stress Radar");
       await runAxeCheck(page, "Desktop #exposure Stress Radar Light");
       await page.click("#theme-toggle");
@@ -721,6 +722,11 @@ async function runDesktopAudit(browser) {
       await runAxeCheck(page, "Desktop #exposure Stress Radar Dark");
       await page.click("#theme-toggle");
       await page.waitForTimeout(200);
+      // Verify one-click jump from Contract-Tail matrix into GPU Hedge & DSCR Simulator
+      await page.click("#stress-tail-sim-btn");
+      assert.ok(await page.isVisible("#hedge-simulator-section"), "Expected Contract-Tail simulator CTA to open GPU Hedge & DSCR Simulator");
+      await page.click('.nav-tab[data-pillar="lab"]');
+      await page.click("#sub-stress");
 
       // Private-Credit BDC AI Infrastructure Tape via #sub-bdc
       await page.click("#sub-bdc");

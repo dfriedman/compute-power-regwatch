@@ -3,7 +3,7 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { createShareButton } from "./share.js?v=20261227f";
+import { createShareButton } from "./share.js?v=20261227g";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -34,6 +34,7 @@ const MODE_LABELS = {
   comps: "Open Issuer Comps →",
   insurers: "Open Insurer Schedule D →",
   credit: "Open Credit Tape →",
+  calculator_hedge: "Model Re-Rent Shock →",
 };
 
 /**
@@ -335,5 +336,99 @@ export function renderStressRadarView(stressData, { onNavigateMode } = {}) {
 
   sec.append(pillBar, controls, cardsHost);
   renderSignals();
+
+  // GPU Loan Contract-Tail & Re-Contracting Comparison Matrix (primary-filing verbatim terms)
+  if (Array.isArray(stressData.contractTailDeals) && stressData.contractTailDeals.length) {
+    const tailSec = el("div", "source-dir-group");
+    const tailHead = el("div", "source-dir-header");
+    const tailTitleWrap = el("div");
+    tailTitleWrap.appendChild(
+      el("h3", "source-dir-group-head", "GPU Loan Contract-Tail & Re-Contracting Terms (Primary SEC Filings)")
+    );
+    tailTitleWrap.appendChild(
+      el(
+        "p",
+        "matrix-intro",
+        "Tracks disclosed maturity gaps, re-contracting prepayment tests, cash-trap floors, and parent recourse verbatim from SEC credit agreements and 8-Ks—explicitly marking omitted schedules as 'Not disclosed'. Use the GPU Hedge & DSCR Simulator to stress-test your own re-rental rate assumptions."
+      )
+    );
+    tailHead.appendChild(tailTitleWrap);
+    if (typeof onNavigateMode === "function") {
+      const simBtn = el("button", "btn btn-primary btn-sm", "Model Re-Rent Shock in GPU Hedge Sim →");
+      simBtn.id = "stress-tail-sim-btn";
+      simBtn.type = "button";
+      simBtn.addEventListener("click", () => onNavigateMode("calculator_hedge"));
+      tailHead.appendChild(simBtn);
+    }
+    tailSec.appendChild(tailHead);
+
+    const wrap = el("div", "table-wrap");
+    wrap.setAttribute("tabindex", "0");
+    const tbl = el("table", "matrix-table");
+    tbl.id = "stress-contract-tail-table";
+    const thead = el("thead");
+    const hr = el("tr");
+    for (const h of [
+      "Facility & Spread",
+      "Loan Term vs. Disclosed Contract Term",
+      "Re-Contracting & Cash-Trap Triggers",
+      "Parent Recourse & Amortization",
+    ]) {
+      hr.appendChild(el("th", "", h));
+    }
+    thead.appendChild(hr);
+    tbl.appendChild(thead);
+
+    const tbody = el("tbody");
+    for (const row of stressData.contractTailDeals) {
+      const tr = el("tr");
+
+      const tdFac = el("td");
+      tdFac.dataset.label = "Facility & Spread";
+      const facTop = el("div", "source-dir-agency-name");
+      if (row.agreementUrl && row.agreementUrl.startsWith("https://")) {
+        facTop.appendChild(safeExternalLink(row.agreementUrl, `${row.ticker} · ${fmtUsdM(row.amountUsdM)} ↗`));
+      } else {
+        facTop.appendChild(el("strong", "", `${row.ticker} · ${fmtUsdM(row.amountUsdM)}`));
+      }
+      tdFac.appendChild(facTop);
+      tdFac.appendChild(el("div", "source-dir-agency-full", row.issuer || ""));
+      if (row.couponOrSpread) {
+        const spBadge = el("div", "badge-row");
+        spBadge.style.marginTop = "0.3rem";
+        spBadge.appendChild(el("span", "badge badge-secondary", row.couponOrSpread));
+        if (row.minDscr != null) {
+          spBadge.appendChild(el("span", "badge badge-primary-doc", `Min DSCR ${row.minDscr}x`));
+        }
+        tdFac.appendChild(spBadge);
+      }
+
+      const tdTerm = el("td");
+      tdTerm.dataset.label = "Loan vs. Contract Term";
+      tdTerm.appendChild(el("strong", "", row.loanTermLabel || "Not disclosed"));
+      tdTerm.appendChild(el("div", "source-dir-agency-full", `Contracts: ${row.disclosedContractTerm || "Not disclosed"}`));
+      tdTerm.appendChild(el("div", "source-dir-agency-full", `Gap: ${row.tailExposure || "Not disclosed"}`));
+
+      const tdTest = el("td");
+      tdTest.dataset.label = "Re-Contracting & Cash Trap";
+      tdTest.appendChild(el("div", "", row.recontractingTest || "Not disclosed"));
+      if (row.cashTrapAndFloor && row.cashTrapAndFloor !== "Not disclosed") {
+        tdTest.appendChild(el("div", "source-dir-agency-full", `Cash Trap / Floor: ${row.cashTrapAndFloor}`));
+      }
+
+      const tdRec = el("td");
+      tdRec.dataset.label = "Parent Recourse & Amortization";
+      tdRec.appendChild(el("div", "", row.parentRecourse || "Not disclosed"));
+      tdRec.appendChild(el("div", "source-dir-agency-full", `Amortization: ${row.amortizationSchedule || "Not disclosed"}`));
+
+      tr.append(tdFac, tdTerm, tdTest, tdRec);
+      tbody.appendChild(tr);
+    }
+    tbl.appendChild(tbody);
+    wrap.appendChild(tbl);
+    tailSec.appendChild(wrap);
+    sec.appendChild(tailSec);
+  }
+
   return sec;
 }

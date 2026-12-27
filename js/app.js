@@ -5,9 +5,9 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261227f";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261227f";
-import { downloadMultiDeadlineIcs } from "./ics.js?v=20261227f";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261227g";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261227g";
+import { downloadMultiDeadlineIcs } from "./ics.js?v=20261227g";
 import {
   clearWatchlist,
   countWatchlist,
@@ -20,7 +20,7 @@ import {
   mergeWatchlists,
   saveWatchlist,
   toggleWatchItem,
-} from "./watchlist.js?v=20261227f";
+} from "./watchlist.js?v=20261227g";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -31,11 +31,11 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261227f";
-import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261227f";
-import { renderBriefingBand } from "./briefing.js?v=20261227f";
-import { initOnboarding } from "./tour.js?v=20261227f";
-import { initGlossary } from "./glossary.js?v=20261227f";
+} from "./render.js?v=20261227g";
+import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261227g";
+import { renderBriefingBand } from "./briefing.js?v=20261227g";
+import { initOnboarding } from "./tour.js?v=20261227g";
+import { initGlossary } from "./glossary.js?v=20261227g";
 
 const REGION_NAMES = {
   US: "United States",
@@ -1905,7 +1905,13 @@ function render() {
         riskFilter: state.exposureRisk,
         selectedRegions: activeRegions,
         onModeChange: (nextMode) => {
-          state.exposureMode = ["matrix", "calculator", "credit", "stress", "bdc", "insurers", "comps"].includes(nextMode) ? nextMode : "matrix";
+          if (nextMode === "calculator_hedge") {
+            state.exposureMode = "calculator";
+            state.calcSub = "hedge";
+            state.calcParams = { ...state.calcParams, sub: "hedge" };
+          } else {
+            state.exposureMode = ["matrix", "calculator", "credit", "stress", "bdc", "insurers", "comps"].includes(nextMode) ? nextMode : "matrix";
+          }
           writeFiltersToHash();
           render();
         },

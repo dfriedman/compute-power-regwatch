@@ -277,12 +277,15 @@ class TestExpandedCollectors(unittest.TestCase):
         bucket_ids = {b["id"] for b in payload["buckets"]}
         self.assertEqual(
             bucket_ids,
-            {"pricing_oid", "bdc_dispersion", "lc_collateral", "refi_wall", "insurer_naic", "reg_catalysts"},
+            {"pricing_oid", "contract_tail", "bdc_dispersion", "lc_collateral", "refi_wall", "insurer_naic", "reg_catalysts"},
         )
         sig_ids = {s["id"] for s in payload["signals"]}
         self.assertIn("sig-crwv-holdco-spv-gap", sig_ids)
+        self.assertIn("sig-contract-tail-crwv-ddtl55", sig_ids)
+        self.assertIn("sig-contract-tail-spread-recourse", sig_ids)
         self.assertIn("sig-disp-ccac-iv", sig_ids)
         self.assertIn("sig-bridge-corz-active", sig_ids)
+        self.assertGreaterEqual(len(payload.get("contractTailDeals") or []), 3)
 
     def test_wave2_collectors_abs15g_miso_usdm_and_periodic_sec(self) -> None:
         # 1. SEC EDGAR periodic 10-Q support for hyperscalers / OEMs
