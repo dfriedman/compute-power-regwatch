@@ -5,9 +5,9 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261227a";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261227a";
-import { downloadMultiDeadlineIcs } from "./ics.js?v=20261227a";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261227b";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261227b";
+import { downloadMultiDeadlineIcs } from "./ics.js?v=20261227b";
 import {
   clearWatchlist,
   countWatchlist,
@@ -20,7 +20,7 @@ import {
   mergeWatchlists,
   saveWatchlist,
   toggleWatchItem,
-} from "./watchlist.js?v=20261227a";
+} from "./watchlist.js?v=20261227b";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -31,11 +31,11 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261227a";
-import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261227a";
-import { renderBriefingBand } from "./briefing.js?v=20261227a";
-import { initOnboarding } from "./tour.js?v=20261227a";
-import { initGlossary } from "./glossary.js?v=20261227a";
+} from "./render.js?v=20261227b";
+import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261227b";
+import { renderBriefingBand } from "./briefing.js?v=20261227b";
+import { initOnboarding } from "./tour.js?v=20261227b";
+import { initGlossary } from "./glossary.js?v=20261227b";
 
 const REGION_NAMES = {
   US: "United States",
@@ -105,6 +105,7 @@ const state = {
     meta: {},
     status: {},
     sources: {},
+    sourceCatalog: null,
     rawEvents: [],
     rawDeadlines: [],
     changelog: [],
@@ -137,6 +138,7 @@ const ABOUT_SECTION_IDS = {
   "how-its-built": "about-how-its-built",
   roles: "role-playbooks-section",
   sources: "about-sources",
+  directory: "about-directory",
   data: "about-data",
   pulse: "activity-pulse-panel",
   health: "about-health",
@@ -288,6 +290,7 @@ function parseHash() {
     if (aboutSec === "how-its-built") state.aboutTab = "how-its-built";
     else if (aboutSec === "pulse" || aboutSec === "health") state.aboutTab = "health";
     else if (aboutSec === "sources") state.aboutTab = "sources";
+    else if (aboutSec === "directory") state.aboutTab = "directory";
     else if (aboutSec === "changelog") state.aboutTab = "changelog";
     else if (aboutSec === "roles") state.aboutTab = "roles";
     else state.aboutTab = "how-its-built";
@@ -1413,6 +1416,7 @@ function renderSubNav() {
       { id: "sub-about-how", label: "How it's built", href: "#about/how-its-built", active: state.aboutTab === "how-its-built", onClick: () => { state.view = "about"; state.aboutTab = "how-its-built"; state.focusAboutSection = null; writeFiltersToHash(); render(); } },
       { id: "sub-about-roles", label: "Playbooks", href: "#about/roles", active: state.aboutTab === "roles", onClick: () => { state.view = "about"; state.aboutTab = "roles"; state.focusAboutSection = null; writeFiltersToHash(); render(); } },
       { id: "sub-about-sources", label: "Methodology & Labels", href: "#about/sources", active: state.aboutTab === "sources", onClick: () => { state.view = "about"; state.aboutTab = "sources"; state.focusAboutSection = null; writeFiltersToHash(); render(); } },
+      { id: "sub-about-directory", label: "Source Directory", href: "#about/directory", active: state.aboutTab === "directory", onClick: () => { state.view = "about"; state.aboutTab = "directory"; state.focusAboutSection = null; writeFiltersToHash(); render(); } },
       { id: "sub-about-health", label: "Source Health & Pulse", href: "#about/health", active: state.aboutTab === "health", onClick: () => { state.view = "about"; state.aboutTab = "health"; state.focusAboutSection = null; writeFiltersToHash(); render(); } },
       { id: "sub-about-changelog", label: "Changelog", href: "#about/changelog", active: state.aboutTab === "changelog", onClick: () => { state.view = "about"; state.aboutTab = "changelog"; state.focusAboutSection = null; writeFiltersToHash(); render(); } },
     ];
@@ -1960,9 +1964,17 @@ function render() {
         activeTab: state.aboutTab,
         meta: state.data.meta,
         sources: state.data.sources,
+        sourceCatalog: state.data.sourceCatalog,
         rawEvents: state.data.rawEvents,
         rawDeadlines: state.data.rawDeadlines,
         schema: state.data.schema,
+        onOpenDirectory: () => {
+          state.view = "about";
+          state.aboutTab = "directory";
+          state.focusAboutSection = null;
+          writeFiltersToHash();
+          render();
+        },
         onOpenGuide: () => onboardingController?.openGuide(),
         onStartTour: (triggerEl) => onboardingController?.startTour(triggerEl),
         onOpenGlossary: (triggerEl) => glossaryController?.openGlossary(triggerEl),
@@ -2434,9 +2446,10 @@ async function boot() {
     fetchJson("data/status.json"),
     fetchJson("data/sources.json"),
     fetchJson("data/changelog.json"),
+    fetchJson("data/source_catalog.json"),
   ]);
 
-  const [schemaR, agenciesR, docketsR, eventsR, deadlinesR, matrixR, creditR, bdcR, insurerR, compsR, signalsR, researchR, metaR, statusR, sourcesR, changelogR] = results;
+  const [schemaR, agenciesR, docketsR, eventsR, deadlinesR, matrixR, creditR, bdcR, insurerR, compsR, signalsR, researchR, metaR, statusR, sourcesR, changelogR, sourceCatalogR] = results;
 
   if (schemaR.status === "fulfilled") state.data.schema = schemaR.value;
   if (agenciesR.status === "fulfilled") {
@@ -2504,6 +2517,7 @@ async function boot() {
   if (statusR.status === "fulfilled") state.data.status = statusR.value || {};
   if (sourcesR.status === "fulfilled") state.data.sources = sourcesR.value || {};
   if (changelogR.status === "fulfilled") state.data.changelog = changelogR.value.entries || [];
+  if (sourceCatalogR.status === "fulfilled") state.data.sourceCatalog = sourceCatalogR.value || null;
 
   state.filters.regions = loadSavedRegions();
   state.marketContext = loadSavedMarket();

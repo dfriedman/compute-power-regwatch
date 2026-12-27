@@ -1,0 +1,2295 @@
+{
+  "schemaVersion": "2.0",
+  "generatedFrom": [
+    "data/agencies.json",
+    "data/sources.json",
+    "data/schema.json"
+  ],
+  "lastPipelineRun": "2026-12-27T01:11:07Z",
+  "summary": {
+    "totalAgencies": 61,
+    "regionsCount": 5,
+    "enabledOfficialCollectors": 30,
+    "disabledOfficialCollectors": 3,
+    "enabledSecondaryRss": 4,
+    "newsMonitorQueries": 19,
+    "secIssuersTracked": 23,
+    "datasetsCount": 6
+  },
+  "regions": [
+    {
+      "code": "US",
+      "label": "United States"
+    },
+    {
+      "code": "UK",
+      "label": "United Kingdom"
+    },
+    {
+      "code": "CA",
+      "label": "Canada"
+    },
+    {
+      "code": "EU",
+      "label": "European Union & Nordics"
+    },
+    {
+      "code": "AU",
+      "label": "Australia"
+    }
+  ],
+  "groupOrder": [
+    "US Federal & National",
+    "US Grid Operators (RTO / ISO)",
+    "US State Regulators & Executive",
+    "United Kingdom",
+    "Canada",
+    "European Union & Nordics",
+    "Australia",
+    "Secondary / Cross-Cutting"
+  ],
+  "datasets": [
+    {
+      "id": "regulatory-wire",
+      "name": "Regulatory Feed (The Wire) & Deadlines",
+      "files": [
+        "data/events.json",
+        "data/dockets.json",
+        "data/deadlines.json"
+      ],
+      "cadence": "Twice daily (12:00 & 22:00 UTC via GitHub Actions)",
+      "provenance": "Official APIs, agency RSS, SEC EDGAR + labeled secondary news",
+      "recordSummary": "138 developments · 60 proceedings · 46 milestones"
+    },
+    {
+      "id": "exposure-tariff-matrix",
+      "name": "Tariff, Derivative Venue & Exposure Matrices",
+      "files": [
+        "data/matrix.json",
+        "data/market_signals.json"
+      ],
+      "cadence": "Curated on regulatory orders & tariff adoptions",
+      "provenance": "Primary PUC orders, RTO tariffs, exchange rulebooks, and FERC dockets",
+      "recordSummary": "27 tariffs · 7 venues · 22 exposure rows"
+    },
+    {
+      "id": "credit-tapes",
+      "name": "AI Infrastructure Credit, BDC Private Credit & Life-Insurer Schedule D Tapes",
+      "files": [
+        "data/credit_deals.json",
+        "data/dc_loans_comps.json",
+        "data/bdc_private_credit.json",
+        "data/insurer_schedule_d.json"
+      ],
+      "cadence": "Event-driven (8-K/424B) + quarterly 10-Q/10-K/NAIC roll-forward",
+      "provenance": "Primary SEC EDGAR filings, BDC Schedules of Investments, NAIC statutory Schedule D",
+      "recordSummary": "30 credit deals · 49 BDC positions · 3 life insurers"
+    },
+    {
+      "id": "weekly-digest",
+      "name": "Monday Filing-to-Credit Cross-Reference Brief",
+      "files": [
+        "data/weekly_digest.json",
+        "digests/"
+      ],
+      "cadence": "Weekly (Mondays via GitHub Actions)",
+      "provenance": "Deterministic cross-reference of Wire filings against tracked credit/tariff books",
+      "recordSummary": "Automated Substack draft, social pack & full technical radar"
+    },
+    {
+      "id": "research-reports",
+      "name": "Audited Research Reports & Scenario Memos",
+      "files": [
+        "data/research.json",
+        "reports/"
+      ],
+      "cadence": "Published on completion of 4-stage verification harness",
+      "provenance": "Primary SEC/regulatory filings audited with Python math & cross-model red-teaming",
+      "recordSummary": "8 published reports · 1 scenario memos"
+    },
+    {
+      "id": "open-feeds",
+      "name": "Open Feeds & Calendar Subscriptions",
+      "files": [
+        "feeds/*.xml",
+        "feeds/deadlines.ics",
+        "data/*.json"
+      ],
+      "cadence": "Rebuilt on every content publish",
+      "provenance": "Zero-auth RSS 2.0 (by market, region & docket) and RFC 5545 .ics calendars",
+      "recordSummary": "All/Compute/Power/Bridge + 5 regional + per-docket RSS & ICS"
+    }
+  ],
+  "agencies": [
+    {
+      "id": "CFTC",
+      "name": "Commodity Futures Trading Commission",
+      "level": "Federal",
+      "region": "US",
+      "group": "US Federal & National",
+      "sector": "compute",
+      "url": "https://www.cftc.gov/",
+      "function": "US federal derivatives regulator overseeing Designated Contract Markets (DCMs), clearinghouses, swaps, and Part 40 product self-certifications and approvals.",
+      "whyItMatters": "Governs exchange-listed GPU and compute-index futures (NYMEX, ICE, Nodal, prediction venues), margin rules, and benchmark-manipulation oversight.",
+      "collectionMethods": [
+        "Official Federal Register API",
+        "Official Regulations.gov API v4 (optional key)",
+        "Official Agency RSS",
+        "Official CFTC DCM Product Filings Table",
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [
+        "federal-register-cftc",
+        "regulations-gov-cftc",
+        "cftc-press-rss",
+        "cftc-speeches-rss",
+        "cftc-enforcement-rss",
+        "cftc-general-rss",
+        "cftc-dcm-product-filings"
+      ],
+      "newsQueryIds": [
+        "compute-derivatives-news",
+        "exchange-notices-compute-news",
+        "gpu-benchmarks-bis-supply-news"
+      ],
+      "docketCount": 3,
+      "eventCount": 7
+    },
+    {
+      "id": "FERC",
+      "name": "Federal Energy Regulatory Commission",
+      "level": "Federal",
+      "region": "US",
+      "group": "US Federal & National",
+      "sector": "power",
+      "url": "https://www.ferc.gov/",
+      "function": "US federal regulator of interstate electricity transmission, wholesale power markets, RTO/ISO tariffs (Section 205/206), and NERC reliability standards.",
+      "whyItMatters": "Sets binding precedent on co-located data centers, large-load interconnection tariffs, cost allocation, and six-RTO reliability show-cause orders.",
+      "collectionMethods": [
+        "Official Federal Register API",
+        "Official Federal Register Docket Search",
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [
+        "federal-register-ferc",
+        "federal-register-docket-search"
+      ],
+      "newsQueryIds": [
+        "nerc-ferc-discovery-news",
+        "miso-spp-eras-hill-news"
+      ],
+      "docketCount": 7,
+      "eventCount": 14
+    },
+    {
+      "id": "NERC",
+      "name": "North American Electric Reliability Corporation",
+      "level": "Federal / ERO",
+      "region": "US",
+      "group": "US Federal & National",
+      "sector": "power",
+      "url": "https://www.nerc.com/",
+      "function": "FERC-certified Electric Reliability Organization that develops and enforces mandatory Bulk Power System reliability standards across North America.",
+      "whyItMatters": "Drafts large computational-load standards (CLO-001/002/003), ride-through/fault-response rules, and resource adequacy assessments affecting data-center grid connection.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "ga-pa-in-nerc-news",
+        "nerc-ferc-discovery-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 3
+    },
+    {
+      "id": "PJM",
+      "name": "PJM Interconnection",
+      "level": "RTO/ISO",
+      "region": "US",
+      "group": "US Grid Operators (RTO / ISO)",
+      "sector": "power",
+      "url": "https://www.pjm.com/",
+      "function": "Regional transmission organization operating the wholesale electricity grid and capacity market (Base Residual Auction) across 13 Mid-Atlantic/Midwest states and DC.",
+      "whyItMatters": "Covers Northern Virginia and Central Ohio data-center hubs; its capacity auction clears, co-location rules, and expedited generation tracks directly drive power costs and timelines.",
+      "collectionMethods": [
+        "Official Agency RSS",
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [
+        "pjm-rss-news"
+      ],
+      "newsQueryIds": [
+        "rto-puc-discovery-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 3
+    },
+    {
+      "id": "ERCOT",
+      "name": "Electric Reliability Council of Texas",
+      "level": "RTO/ISO",
+      "region": "US",
+      "group": "US Grid Operators (RTO / ISO)",
+      "sector": "power",
+      "url": "https://www.ercot.com/",
+      "function": "Independent system operator managing the Texas electricity grid (~90% of state load) outside federal FERC wholesale jurisdiction.",
+      "whyItMatters": "Administers Texas large-load interconnection queues (Batch Zero / PGRR 145), voltage ride-through compliance, and curtailment obligations for hyperscale sites.",
+      "collectionMethods": [
+        "Official ERCOT News Releases",
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [
+        "ercot-news-releases"
+      ],
+      "newsQueryIds": [
+        "puct-ercot-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 1
+    },
+    {
+      "id": "ERCOT/PUCT",
+      "name": "ERCOT & Public Utility Commission of Texas",
+      "level": "RTO/State PUC",
+      "region": "US",
+      "group": "US Grid Operators (RTO / ISO)",
+      "sector": "power",
+      "url": "https://www.puc.texas.gov/",
+      "function": "Joint state-level regulatory and grid-operator proceedings pairing PUCT rulemaking with ERCOT protocol implementation in Texas.",
+      "whyItMatters": "Executes Texas SB 6 large-load interconnection reforms, collateral/CIAC requirements, and load-forecast audits across the fastest-growing US power queue.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "puct-ercot-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "SPP",
+      "name": "Southwest Power Pool",
+      "level": "RTO/ISO",
+      "region": "US",
+      "group": "US Grid Operators (RTO / ISO)",
+      "sector": "power",
+      "url": "https://www.spp.org/",
+      "function": "Regional transmission organization managing wholesale power and transmission planning across 14 central US states.",
+      "whyItMatters": "Develops High Impact Large Load (HILL) interconnection tariffs and expedited resource-adequacy rules for Plains and Midwest data-center campuses.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "rto-puc-discovery-news",
+        "miso-spp-eras-hill-news"
+      ],
+      "docketCount": 2,
+      "eventCount": 2
+    },
+    {
+      "id": "MISO",
+      "name": "Midcontinent Independent System Operator",
+      "level": "RTO/ISO",
+      "region": "US",
+      "group": "US Grid Operators (RTO / ISO)",
+      "sector": "power",
+      "url": "https://www.misoenergy.org/",
+      "function": "Regional transmission organization operating wholesale electricity and capacity markets across 15 Midwest/South US states and Manitoba.",
+      "whyItMatters": "Implements the Expedited Resource Addition Study (ERAS) and large-load forecasting reforms critical to hyperscale builds in IA, IL, IN, MI, MN, LA, and MS.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "rto-puc-discovery-news",
+        "miso-spp-eras-hill-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "CAISO",
+      "name": "California Independent System Operator",
+      "level": "RTO/ISO",
+      "region": "US",
+      "group": "US Grid Operators (RTO / ISO)",
+      "sector": "power",
+      "url": "https://www.caiso.com/",
+      "function": "Independent system operator managing California's high-voltage transmission grid and Western Energy Imbalance Market.",
+      "whyItMatters": "Oversees transmission planning, interconnection queue cluster reforms, and resource adequacy affecting Silicon Valley and Western data centers.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "rto-puc-discovery-news",
+        "miso-spp-eras-hill-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "NYISO",
+      "name": "New York Independent System Operator",
+      "level": "RTO/ISO",
+      "region": "US",
+      "group": "US Grid Operators (RTO / ISO)",
+      "sector": "power",
+      "url": "https://www.nyiso.com/",
+      "function": "Independent system operator administering wholesale electricity markets, capacity auctions, and reliability planning across New York State.",
+      "whyItMatters": "Sets interconnection timelines, clean-energy siting constraints, and zone-level capacity pricing for Upstate and Metro NY compute sites.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "rto-puc-discovery-news",
+        "miso-spp-eras-hill-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "ISO-NE",
+      "name": "ISO New England",
+      "level": "RTO/ISO",
+      "region": "US",
+      "group": "US Grid Operators (RTO / ISO)",
+      "sector": "power",
+      "url": "https://www.iso-ne.com/",
+      "function": "Regional transmission organization managing bulk power generation, transmission, and wholesale electricity markets across six New England states.",
+      "whyItMatters": "Publishes regional load forecasts, capacity-market reforms, and winter gas-electric reliability assessments affecting Northeast data centers.",
+      "collectionMethods": [
+        "Official Agency RSS",
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [
+        "isone-rss-news"
+      ],
+      "newsQueryIds": [
+        "rto-puc-discovery-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "PUCT",
+      "name": "Public Utility Commission of Texas",
+      "level": "State PUC",
+      "region": "US",
+      "group": "US State Regulators & Executive",
+      "sector": "power",
+      "url": "https://www.puc.texas.gov/",
+      "function": "Texas state utility regulator overseeing ERCOT protocols, transmission cost recovery, and retail/interconnection rulemakings.",
+      "whyItMatters": "Sets binding Texas large-load rules (16 TAC §25.194, Project No. 58481 / SB 6), financial security postings, and curtailment frameworks.",
+      "collectionMethods": [
+        "Official PUCT PDF News Releases",
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [
+        "puct-news-releases"
+      ],
+      "newsQueryIds": [
+        "puct-ercot-news"
+      ],
+      "docketCount": 2,
+      "eventCount": 1
+    },
+    {
+      "id": "VA SCC",
+      "name": "Virginia State Corporation Commission",
+      "level": "State PUC",
+      "region": "US",
+      "group": "US State Regulators & Executive",
+      "sector": "power",
+      "url": "https://scc.virginia.gov/",
+      "function": "Virginia state regulator with authority over electric utility rate cases, large-load tariffs, transmission siting, and integrated resource plans.",
+      "whyItMatters": "Regulates Dominion Energy in Data Center Alley (Northern Virginia), including Schedule GS-5 minimum-demand floors, Section XXVII, and Rider T-1 CIAC collateral.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "va-scc-news"
+      ],
+      "docketCount": 2,
+      "eventCount": 3
+    },
+    {
+      "id": "PUCO",
+      "name": "Public Utilities Commission of Ohio",
+      "level": "State PUC",
+      "region": "US",
+      "group": "US State Regulators & Executive",
+      "sector": "power",
+      "url": "https://puco.ohio.gov/",
+      "function": "Ohio state utility regulator overseeing distribution tariffs, standard service offers, and retail reliability inquiries.",
+      "whyItMatters": "Approved AEP Ohio's landmark Schedule DCT (85% minimum demand, 50% full-term collateral, A-/A3 credit gate) and opened Ohio's data-center curtailment inquiry.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "oh-puco-news"
+      ],
+      "docketCount": 3,
+      "eventCount": 3
+    },
+    {
+      "id": "GA PSC",
+      "name": "Georgia Public Service Commission",
+      "level": "State PUC",
+      "region": "US",
+      "group": "US State Regulators & Executive",
+      "sector": "power",
+      "url": "https://psc.ga.gov/",
+      "function": "Georgia state utility regulator approving Georgia Power rate cases, integrated resource plans, and large-load billing terms.",
+      "whyItMatters": "Established >100 MW large-load billing rules, minimum contract terms, and transmission-upgrade cost protections in the Atlanta metro corridor.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "ga-pa-in-nerc-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 2
+    },
+    {
+      "id": "PA PUC",
+      "name": "Pennsylvania Public Utility Commission",
+      "level": "State PUC",
+      "region": "US",
+      "group": "US State Regulators & Executive",
+      "sector": "power",
+      "url": "https://www.puc.pa.gov/",
+      "function": "Pennsylvania state regulator overseeing electric distribution companies, default-service tariffs, and large-load model frameworks.",
+      "whyItMatters": "Develops statewide large-load model tariff terms (Docket M-2025-3054271) for nuclear-adjacent and PJM-connected Pennsylvania data centers.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "ga-pa-in-nerc-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 1
+    },
+    {
+      "id": "IURC",
+      "name": "Indiana Utility Regulatory Commission",
+      "level": "State PUC",
+      "region": "US",
+      "group": "US State Regulators & Executive",
+      "sector": "power",
+      "url": "https://www.in.gov/iurc/",
+      "function": "Indiana state utility commission approving electric rate cases, special contracts, and resource-adequacy settlements.",
+      "whyItMatters": "Approved Indiana Michigan Power's large-load settlement (Cause No. 46097), a closely copied template for 12-year terms, exit fees, and collateral.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "ga-pa-in-nerc-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 1
+    },
+    {
+      "id": "LPSC",
+      "name": "Louisiana Public Service Commission",
+      "level": "State PUC",
+      "region": "US",
+      "group": "US State Regulators & Executive",
+      "sector": "power",
+      "url": "https://www.lpsc.louisiana.gov/",
+      "function": "Louisiana state regulator overseeing Entergy Louisiana generation builds, transmission certificates, and large-load riders.",
+      "whyItMatters": "Reviews multi-GW gas generation and hyperscale tariff structures (e.g., Docket U-37425) backing major AI campuses in MISO South.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "la-ca-az-or-wi-pucs-news"
+      ],
+      "docketCount": 2,
+      "eventCount": 1
+    },
+    {
+      "id": "CPUC",
+      "name": "California Public Utilities Commission",
+      "level": "State PUC",
+      "region": "US",
+      "group": "US State Regulators & Executive",
+      "sector": "power",
+      "url": "https://www.cpuc.ca.gov/",
+      "function": "California state regulator overseeing investor-owned utilities (PG&E, SCE, SDG&E), interconnection Rule 30, and resource adequacy.",
+      "whyItMatters": "Sets Electric Rule 30 transmission-level upfront financing and cost-allocation rules for California large-load clusters.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "la-ca-az-or-wi-pucs-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 1
+    },
+    {
+      "id": "ACC",
+      "name": "Arizona Corporation Commission",
+      "level": "State PUC",
+      "region": "US",
+      "group": "US State Regulators & Executive",
+      "sector": "power",
+      "url": "https://www.azcc.gov/",
+      "function": "Arizona constitutional utility regulator overseeing APS and Tucson Electric Power rates, siting, and large-load service rules.",
+      "whyItMatters": "Governs large-load tariff design, clean-energy riders, and grid-upgrade cost recovery in the Phoenix data-center hub.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "la-ca-az-or-wi-pucs-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 1
+    },
+    {
+      "id": "OPUC",
+      "name": "Public Utility Commission of Oregon",
+      "level": "State PUC",
+      "region": "US",
+      "group": "US State Regulators & Executive",
+      "sector": "power",
+      "url": "https://www.oregon.gov/puc/",
+      "function": "Oregon state regulator implementing utility rate classes, clean-energy mandates, and HB 3546 (POWER Act) large-load rules.",
+      "whyItMatters": "Oversees Portland General Electric Schedule 96 (>=100 MW surcharges and minimum bills) and ring-fencing protections for Pacific Northwest data centers.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "la-ca-az-or-wi-pucs-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 1
+    },
+    {
+      "id": "PSCW",
+      "name": "Public Service Commission of Wisconsin",
+      "level": "State PUC",
+      "region": "US",
+      "group": "US State Regulators & Executive",
+      "sector": "power",
+      "url": "https://psc.wi.gov/",
+      "function": "Wisconsin state utility regulator approving generation certificates, transmission lines, and Very Large Customer (VLC) tariffs.",
+      "whyItMatters": "Reviews 100%-dedicated bespoke-resource tariffs (e.g., We Energies 6630-TE-113) shielding retail ratepayers from hyperscale capex.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "la-ca-az-or-wi-pucs-news"
+      ],
+      "docketCount": 2,
+      "eventCount": 1
+    },
+    {
+      "id": "PUCN",
+      "name": "Public Utilities Commission of Nevada",
+      "level": "State PUC",
+      "region": "US",
+      "group": "US State Regulators & Executive",
+      "sector": "power",
+      "url": "https://puc.nv.gov/",
+      "function": "Nevada state regulator overseeing NV Energy integrated resource plans, large-customer exit rules, and Clean Transition Tariffs.",
+      "whyItMatters": "Sets power procurement, collateral, and transmission rules for major AI campuses in Reno/Tahoe and Las Vegas.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "nv-ms-wa-nc-pucs-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "MPSC",
+      "name": "Mississippi Public Service Commission",
+      "level": "State PUC",
+      "region": "US",
+      "group": "US State Regulators & Executive",
+      "sector": "power",
+      "url": "https://www.psc.ms.gov/",
+      "function": "Mississippi state regulator overseeing Entergy Mississippi and Mississippi Power generation approvals and large-load contracts.",
+      "whyItMatters": "Approves dedicated natural-gas generation and special-contract rate structures supporting multi-billion-dollar hyperscale campuses in MISO South.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "nv-ms-wa-nc-pucs-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "WUTC",
+      "name": "Washington Utilities and Transportation Commission",
+      "level": "State PUC",
+      "region": "US",
+      "group": "US State Regulators & Executive",
+      "sector": "power",
+      "url": "https://www.utc.wa.gov/",
+      "function": "Washington state regulator overseeing investor-owned electric utilities (PSE, Avista, PacifiCorp) and clean-energy compliance.",
+      "whyItMatters": "Governs large-load rate structures, clean-electricity compliance, and interconnection cost sharing alongside BPA in the Pacific Northwest.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "nv-ms-wa-nc-pucs-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "NCUC",
+      "name": "North Carolina Utilities Commission",
+      "level": "State PUC",
+      "region": "US",
+      "group": "US State Regulators & Executive",
+      "sector": "power",
+      "url": "https://www.ncuc.gov/",
+      "function": "North Carolina state regulator overseeing Duke Energy Carolinas/Progress rates, Carbon Plan IRPs, and large-load service terms.",
+      "whyItMatters": "Controls Duke Energy's large-load tariff protections, generation buildouts, and interconnection timelines across the Southeast corridor.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "nv-ms-wa-nc-pucs-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "TX Gov / TCEQ",
+      "name": "Texas Governor / TCEQ",
+      "level": "State Executive",
+      "region": "US",
+      "group": "US State Regulators & Executive",
+      "sector": "power",
+      "url": "https://www.tceq.texas.gov/",
+      "function": "Texas executive branch and Texas Commission on Environmental Quality overseeing state energy directives and air/generator permitting.",
+      "whyItMatters": "Issues air-quality permits for behind-the-meter gas turbines/backup gensets and directs PUCT/ERCOT large-load queue audits.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "puct-ercot-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 2
+    },
+    {
+      "id": "White House / Governors",
+      "name": "White House & PJM State Governors",
+      "level": "Executive / Multistate",
+      "region": "US",
+      "group": "US Federal & National",
+      "sector": "power",
+      "url": "https://www.whitehouse.gov/",
+      "function": "Federal executive office and multistate gubernatorial coalitions issuing energy-emergency directives and joint grid-procurement principles.",
+      "whyItMatters": "Drives federal siting fast-tracks, emergency procurement directives, and coordinated PJM capacity-market reform pressure.",
+      "collectionMethods": [
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [],
+      "docketCount": 1,
+      "eventCount": 1
+    },
+    {
+      "id": "DOE",
+      "name": "U.S. Department of Energy",
+      "level": "Federal",
+      "region": "US",
+      "group": "US Federal & National",
+      "sector": "power",
+      "url": "https://www.energy.gov/",
+      "function": "US cabinet department administering Federal Power Act Section 202(c) emergency orders, federal land siting, loan guarantees, and grid studies.",
+      "whyItMatters": "Can keep retiring plants online under Section 202(c), designate transmission corridors, and publish authoritative US data-center load forecasts.",
+      "collectionMethods": [
+        "Official Federal Register API"
+      ],
+      "officialCollectorIds": [
+        "federal-register-doe"
+      ],
+      "newsQueryIds": [],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "EIA",
+      "name": "U.S. Energy Information Administration",
+      "level": "Federal",
+      "region": "US",
+      "group": "US Federal & National",
+      "sector": "power",
+      "url": "https://www.eia.gov/",
+      "function": "Independent statistical and analytical agency within DOE publishing Form EIA-860M capacity inventories, hourly grid data (EIA-930), and energy outlooks.",
+      "whyItMatters": "Provides ground-truth planned generation and battery storage additions to stress-test utility load-growth claims and regional reserve margins.",
+      "collectionMethods": [
+        "Official Agency RSS",
+        "Official EIA Open Data API v2 (optional key)"
+      ],
+      "officialCollectorIds": [
+        "eia-today-in-energy-rss",
+        "eia-press-rss",
+        "eia-open-data"
+      ],
+      "newsQueryIds": [],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "BPA",
+      "name": "Bonneville Power Administration (DOE PMA)",
+      "level": "Federal PMA",
+      "region": "US",
+      "group": "US Federal & National",
+      "sector": "power",
+      "url": "https://www.bpa.gov/",
+      "function": "Federal power marketing administration operating ~75% of high-voltage transmission in the Pacific Northwest and marketing federal hydro/nuclear power.",
+      "whyItMatters": "Its TC-27R/BP-27R transmission tariffs, SPRINT open seasons, and PLAID non-firm curtailment products govern Pacific Northwest data-center expansion.",
+      "collectionMethods": [
+        "Official Federal Register API",
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [
+        "federal-register-bpa"
+      ],
+      "newsQueryIds": [
+        "rto-puc-discovery-news"
+      ],
+      "docketCount": 2,
+      "eventCount": 2
+    },
+    {
+      "id": "BIS",
+      "name": "Bureau of Industry and Security",
+      "level": "Federal",
+      "region": "US",
+      "group": "US Federal & National",
+      "sector": "compute",
+      "url": "https://www.bis.gov/",
+      "function": "US Department of Commerce agency administering the Export Administration Regulations (EAR) for dual-use advanced semiconductors and compute hardware.",
+      "whyItMatters": "Controls ECCN 3A090/4A090 AI chip exports, HBM restrictions, remote cloud-access rules, and sovereign GPU supply shocks that move forward compute curves.",
+      "collectionMethods": [
+        "Official Federal Register API",
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [
+        "federal-register-bis"
+      ],
+      "newsQueryIds": [
+        "gpu-benchmarks-bis-supply-news"
+      ],
+      "docketCount": 3,
+      "eventCount": 5
+    },
+    {
+      "id": "SEC",
+      "name": "Securities and Exchange Commission",
+      "level": "Federal",
+      "region": "US",
+      "group": "US Federal & National",
+      "sector": "compute",
+      "url": "https://www.sec.gov/",
+      "function": "US federal securities regulator maintaining the EDGAR public-filing repository for corporate disclosures, debt indentures, and material contracts.",
+      "whyItMatters": "Primary source for 8-K/6-K/424B AI-infra debt facilities, GPU-backed SPV terms, hyperscaler lease backstops, and utility/IPP large-load PPAs.",
+      "collectionMethods": [
+        "Official SEC EDGAR Submissions API",
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [
+        "sec-edgar-ai-credit",
+        "sec-edgar-utility-ipp-credit"
+      ],
+      "newsQueryIds": [
+        "rating-agency-power-compute-credit-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 2
+    },
+    {
+      "id": "Ofgem",
+      "name": "Office of Gas and Electricity Markets (Great Britain)",
+      "level": "UK Regulator",
+      "region": "UK",
+      "group": "United Kingdom",
+      "sector": "power",
+      "url": "https://www.ofgem.gov.uk/",
+      "function": "Great Britain's independent energy regulator overseeing transmission/distribution network codes, price controls, and connection queue reforms.",
+      "whyItMatters": "Designs GB data-centre connection reforms (Curate consultation, Data Centre Commitment Fee, milestone security, and queue-clearing rules).",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "uk-ofgem-neso-dsit-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 3
+    },
+    {
+      "id": "NESO",
+      "name": "National Energy System Operator (Great Britain)",
+      "level": "UK System Operator",
+      "region": "UK",
+      "group": "United Kingdom",
+      "sector": "power",
+      "url": "https://www.neso.energy/",
+      "function": "Great Britain's public-sector independent system operator managing electricity grid balancing, Future Energy Scenarios, and connection-queue gates.",
+      "whyItMatters": "Executes TMO4+ / Gate 2 connections reform and publishes the TEC Register and demand-connection queue data determining which GB projects energize.",
+      "collectionMethods": [
+        "Official NESO Open Data CKAN API",
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [
+        "neso-connections-api"
+      ],
+      "newsQueryIds": [
+        "uk-ofgem-neso-dsit-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 1
+    },
+    {
+      "id": "DESNZ",
+      "name": "UK Department for Energy Security and Net Zero",
+      "level": "UK Government",
+      "region": "UK",
+      "group": "United Kingdom",
+      "sector": "power",
+      "url": "https://www.gov.uk/government/organisations/department-for-energy-security-and-net-zero",
+      "function": "UK ministerial department setting national energy policy, transmission planning policy, and grid-connections legislation.",
+      "whyItMatters": "Co-leads the UK AI Energy Council, National Policy Statements, and statutory powers accelerating transmission buildout for large loads.",
+      "collectionMethods": [
+        "Official GOV.UK Search JSON API",
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [
+        "gov-uk-desnz-dsit"
+      ],
+      "newsQueryIds": [
+        "uk-ofgem-neso-dsit-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "DSIT",
+      "name": "UK Department for Science, Innovation and Technology",
+      "level": "UK Government",
+      "region": "UK",
+      "group": "United Kingdom",
+      "sector": "power",
+      "url": "https://www.gov.uk/government/organisations/department-for-science-innovation-and-technology",
+      "function": "UK ministerial department responsible for digital infrastructure, AI compute strategy, and Critical National Infrastructure (CNI) designation.",
+      "whyItMatters": "Designates AI Growth Zones, streamlines Nationally Significant Infrastructure Project (NSIP) planning for data centres, and oversees UK sovereign compute.",
+      "collectionMethods": [
+        "Official GOV.UK Search JSON API",
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [
+        "gov-uk-desnz-dsit"
+      ],
+      "newsQueryIds": [
+        "uk-ofgem-neso-dsit-news"
+      ],
+      "docketCount": 2,
+      "eventCount": 2
+    },
+    {
+      "id": "FCA",
+      "name": "UK Financial Conduct Authority",
+      "level": "UK Financial Regulator",
+      "region": "UK",
+      "group": "United Kingdom",
+      "sector": "compute",
+      "url": "https://www.fca.org.uk/",
+      "function": "UK financial conduct and markets regulator supervising Recognized Investment Exchanges, commodity-derivatives position limits (MAR 10), and market integrity.",
+      "whyItMatters": "Governs UK commodity-derivatives position management and reporting (PS25/1) relevant to any UK-listed compute or power derivatives venue.",
+      "collectionMethods": [
+        "Official Agency RSS",
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [
+        "fca-news-rss",
+        "fca-publications-rss"
+      ],
+      "newsQueryIds": [
+        "uk-ofgem-neso-dsit-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 1
+    },
+    {
+      "id": "AESO",
+      "name": "Alberta Electric System Operator",
+      "level": "Canadian System Operator",
+      "region": "CA",
+      "group": "Canada",
+      "sector": "power",
+      "url": "https://www.aeso.ca/",
+      "function": "Independent system operator managing Alberta's deregulated energy-only electricity market and transmission-connection queue.",
+      "whyItMatters": "Administers Alberta's large-load allocation limits and Bring-Your-Own-Generation (BYOG) rules for transmission-connected data centres.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "ca-aeso-ieso-hq-bc-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 2
+    },
+    {
+      "id": "IESO",
+      "name": "Independent Electricity System Operator (Ontario)",
+      "level": "Canadian System Operator",
+      "region": "CA",
+      "group": "Canada",
+      "sector": "power",
+      "url": "https://www.ieso.ca/",
+      "function": "Ontario's grid operator and wholesale market administrator responsible for reliability, market rules, and long-term electricity procurement.",
+      "whyItMatters": "Proposes technical market rules for large computational loads (>10 MW, MR-00497-R00), including ramp-rate caps and telemetry requirements.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "ca-aeso-ieso-hq-bc-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 1
+    },
+    {
+      "id": "Ontario Energy",
+      "name": "Ontario Ministry of Energy and Mines / MEDJCT",
+      "level": "Canadian Provincial Ministry",
+      "region": "CA",
+      "group": "Canada",
+      "sector": "power",
+      "url": "https://www.ontario.ca/",
+      "function": "Provincial ministries setting Ontario's statutory energy policy, industrial electricity intake rules, and data-centre economic siting criteria.",
+      "whyItMatters": "Administers Ontario's >50 MW provincial data-centre intake test and provincial grid-allocation priorities.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "ca-aeso-ieso-hq-bc-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 1
+    },
+    {
+      "id": "Hydro-Québec",
+      "name": "Hydro-Québec (Régie de l'énergie Filings)",
+      "level": "Canadian Provincial Utility",
+      "region": "CA",
+      "group": "Canada",
+      "sector": "power",
+      "url": "https://www.hydroquebec.com/",
+      "function": "Québec's provincially owned hydro utility filing electricity tariffs, curtailment rates, and industrial block allocations with the Régie de l'énergie.",
+      "whyItMatters": "Proposes dedicated data-centre rates (Tarif CD / R-4333-2026) and strict allocation caps on low-cost Québec hydropower.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "ca-aeso-ieso-hq-bc-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 1
+    },
+    {
+      "id": "BC Hydro",
+      "name": "BC Hydro (British Columbia)",
+      "level": "Canadian Provincial Utility",
+      "region": "CA",
+      "group": "Canada",
+      "sector": "power",
+      "url": "https://www.bchydro.com/",
+      "function": "British Columbia's crown electric utility managing hydropower generation, transmission interconnections, and emerging-industry load calls.",
+      "whyItMatters": "Runs competitive electricity allocation frameworks and intake windows for AI/data-centre loads under BC's updated utility rules.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "ca-aeso-ieso-hq-bc-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 1
+    },
+    {
+      "id": "BC Energy",
+      "name": "B.C. Ministry of Energy and Climate Solutions",
+      "level": "Canadian Provincial Ministry",
+      "region": "CA",
+      "group": "Canada",
+      "sector": "power",
+      "url": "https://www2.gov.bc.ca/",
+      "function": "British Columbia provincial ministry issuing energy legislation (Bill 31) and statutory allocation regulations for large industrial electricity users.",
+      "whyItMatters": "Sets the legal priority order between AI data centres, crypto mining, and industrial electrification competing for BC Hydro supply.",
+      "collectionMethods": [
+        "Official Agency RSS",
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [
+        "bc-gov-news-rss"
+      ],
+      "newsQueryIds": [
+        "ca-aeso-ieso-hq-bc-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 0
+    },
+    {
+      "id": "EC DG Energy",
+      "name": "European Commission Directorate-General for Energy",
+      "level": "EU Institution",
+      "region": "EU",
+      "group": "European Union & Nordics",
+      "sector": "power",
+      "url": "https://energy.ec.europa.eu/",
+      "function": "European Commission directorate drafting EU-wide energy directives, Energy Efficiency Directive (EED) delegated acts, and European Grids Package policy.",
+      "whyItMatters": "Establishes mandatory EU data-centre reporting (>=500 kW), EU sustainability rating schemes (2024/1364), and minimum performance standards.",
+      "collectionMethods": [
+        "Official Agency RSS",
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [
+        "ec-dg-energy-rss"
+      ],
+      "newsQueryIds": [
+        "eu-ec-cru-acm-bnetza-esma-news",
+        "eu-nordics-tso-eed-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 1
+    },
+    {
+      "id": "ENTSO-E",
+      "name": "European Network of Transmission System Operators for Electricity",
+      "level": "EU Grid Operator Association",
+      "region": "EU",
+      "group": "European Union & Nordics",
+      "sector": "power",
+      "url": "https://www.entsoe.eu/",
+      "function": "Statutory association of 40 European TSOs publishing Ten-Year Network Development Plans (TYNDP), adequacy assessments, and cross-border network codes.",
+      "whyItMatters": "Tracks pan-European grid congestion, adequacy shortfalls, and transmission bottlenecks constraining FLAP-D and emerging EU compute hubs.",
+      "collectionMethods": [
+        "Official Agency RSS",
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [
+        "entsoe-news-rss"
+      ],
+      "newsQueryIds": [
+        "eu-nordics-tso-eed-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "ACER",
+      "name": "EU Agency for the Cooperation of Energy Regulators",
+      "level": "EU Regulator",
+      "region": "EU",
+      "group": "European Union & Nordics",
+      "sector": "power",
+      "url": "https://www.acer.europa.eu/",
+      "function": "EU agency coordinating national energy regulators, monitoring wholesale power markets (REMIT), and approving cross-border grid-code rules.",
+      "whyItMatters": "Influences harmonized EU grid-connection rules, congestion management, and wholesale power market integrity affecting large European loads.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "eu-nordics-tso-eed-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "CRU",
+      "name": "Commission for Regulation of Utilities (Ireland)",
+      "level": "EU Member-State Regulator",
+      "region": "EU",
+      "group": "European Union & Nordics",
+      "sector": "power",
+      "url": "https://www.cru.ie/",
+      "function": "Ireland's independent energy regulator setting electricity grid-connection policy for Large Energy Users (LEUs) and network tariffs.",
+      "whyItMatters": "Issued Decision CRU2025236 requiring Dublin/Irish data centres to bring derated dispatchable generation/storage plus renewable additionality.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "eu-ec-cru-acm-bnetza-esma-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 1
+    },
+    {
+      "id": "EirGrid",
+      "name": "EirGrid (Ireland TSO)",
+      "level": "EU Transmission System Operator",
+      "region": "EU",
+      "group": "European Union & Nordics",
+      "sector": "power",
+      "url": "https://www.eirgrid.ie/",
+      "function": "Ireland's state-owned transmission system operator managing high-voltage grid operations, generation adequacy, and connection queues.",
+      "whyItMatters": "Implements CRU's Large Energy User connection rules and manages severe Dublin transmission constraints (~20%+ of national electricity demand).",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "eu-ec-cru-acm-bnetza-esma-news",
+        "eu-nordics-tso-eed-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "ACM",
+      "name": "Netherlands Authority for Consumers and Markets",
+      "level": "EU Member-State Regulator",
+      "region": "EU",
+      "group": "European Union & Nordics",
+      "sector": "power",
+      "url": "https://www.acm.nl/en",
+      "function": "Dutch regulator establishing grid-code prioritization frameworks (prioriteringskader), congestion rules, and alternative transmission contracts.",
+      "whyItMatters": "Governs non-firm / time-dependent transmission rights (TDTR / ATR85) and queue-priority tiers in congested Dutch/Amsterdam grids.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "eu-ec-cru-acm-bnetza-esma-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 1
+    },
+    {
+      "id": "TenneT",
+      "name": "TenneT (Netherlands & Germany TSO)",
+      "level": "EU Transmission System Operator",
+      "region": "EU",
+      "group": "European Union & Nordics",
+      "sector": "power",
+      "url": "https://www.tennet.eu/",
+      "function": "Cross-border transmission system operator running the high-voltage grid across the Netherlands and a major portion of Germany.",
+      "whyItMatters": "Administers grid-congestion queues, flexible connection contracts, and multi-billion-euro expansion plans across Amsterdam and German hubs.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "eu-ec-cru-acm-bnetza-esma-news",
+        "eu-nordics-tso-eed-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "DE Federal Law",
+      "name": "German Federal Energy Efficiency Act (EnEfG)",
+      "level": "EU Member-State Statute",
+      "region": "EU",
+      "group": "European Union & Nordics",
+      "sector": "power",
+      "url": "https://www.gesetze-im-internet.de/enefg/",
+      "function": "German statutory law imposing binding PUE ceilings, waste-heat reuse percentages, and 100% renewable-electricity mandates on data centres.",
+      "whyItMatters": "Creates Europe's strictest statutory compliance costs for Frankfurt and German AI data-centre builds and retrofits.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "eu-ec-cru-acm-bnetza-esma-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 1
+    },
+    {
+      "id": "BNetzA",
+      "name": "Bundesnetzagentur (German Federal Network Agency)",
+      "level": "EU Member-State Regulator",
+      "region": "EU",
+      "group": "European Union & Nordics",
+      "sector": "power",
+      "url": "https://www.bundesnetzagentur.de/EN/Home/home_node.html",
+      "function": "Germany's federal grid regulator overseeing transmission expansion plans (Netzentwicklungsplan), grid-fee reform (AgNes), and flexible load rules.",
+      "whyItMatters": "Reforms German network-fee structures and large-load grid-connection rules directly affecting Frankfurt data-center operating costs.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "eu-ec-cru-acm-bnetza-esma-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 2
+    },
+    {
+      "id": "Statnett",
+      "name": "Statnett (Norway TSO)",
+      "level": "Nordic Transmission System Operator",
+      "region": "EU",
+      "group": "European Union & Nordics",
+      "sector": "power",
+      "url": "https://www.statnett.no/en/",
+      "function": "Norway's state-owned transmission system operator managing the national power grid, hydro interconnectors, and large-load maturity queues.",
+      "whyItMatters": "Controls grid-connection access to low-cost Nordic hydropower, a primary overflow destination for grid-constrained FLAP-D AI workloads.",
+      "collectionMethods": [
+        "Official Agency RSS",
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [
+        "statnett-news-rss"
+      ],
+      "newsQueryIds": [
+        "eu-nordics-tso-eed-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "Svenska kraftnät",
+      "name": "Svenska kraftnät (Sweden TSO)",
+      "level": "Nordic Transmission System Operator",
+      "region": "EU",
+      "group": "European Union & Nordics",
+      "sector": "power",
+      "url": "https://www.svk.se/en/",
+      "function": "Sweden's state-owned transmission system operator managing national grid reliability, regional transmission capacity, and connection queues.",
+      "whyItMatters": "Allocates high-voltage capacity for hyperscale AI facilities across northern and central Sweden.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "eu-nordics-tso-eed-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "Fingrid",
+      "name": "Fingrid (Finland TSO)",
+      "level": "Nordic Transmission System Operator",
+      "region": "EU",
+      "group": "European Union & Nordics",
+      "sector": "power",
+      "url": "https://www.fingrid.fi/en/",
+      "function": "Finland's electricity transmission system operator managing grid connections, adequacy, and Nordic-Baltic interconnectors.",
+      "whyItMatters": "Handles surging gigawatt-scale data-centre connection requests across Finland's low-carbon nuclear/wind power grid.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "eu-nordics-tso-eed-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "ESMA",
+      "name": "European Securities and Markets Authority",
+      "level": "EU Financial Regulator",
+      "region": "EU",
+      "group": "European Union & Nordics",
+      "sector": "compute",
+      "url": "https://www.esma.europa.eu/",
+      "function": "EU securities markets authority drafting MiFID II / MiFIR technical standards (RTS 21a) on commodity-derivatives position limits and weekly reporting.",
+      "whyItMatters": "Sets the EU venue-level regulatory perimeter for any European exchange listing compute or power-linked derivatives.",
+      "collectionMethods": [
+        "Official Agency RSS",
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [
+        "esma-news-rss"
+      ],
+      "newsQueryIds": [
+        "eu-ec-cru-acm-bnetza-esma-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 1
+    },
+    {
+      "id": "AEMC",
+      "name": "Australian Energy Market Commission",
+      "level": "Australian Rule Maker",
+      "region": "AU",
+      "group": "Australia",
+      "sector": "power",
+      "url": "https://www.aemc.gov.au/",
+      "function": "Rule-making body for Australia's National Electricity Market (NEM) amending National Electricity Rules on access standards and connections.",
+      "whyItMatters": "Determines NEM inverter-based large-load access standards (ERC0448/ERC0456) governing Sydney and Melbourne hyperscale interconnections.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "au-aemc-aemo-nsw-asic-news"
+      ],
+      "docketCount": 2,
+      "eventCount": 2
+    },
+    {
+      "id": "AEMO",
+      "name": "Australian Energy Market Operator",
+      "level": "Australian System Operator",
+      "region": "AU",
+      "group": "Australia",
+      "sector": "power",
+      "url": "https://www.aemo.com.au/",
+      "function": "System and market operator for Australia's NEM and Western Australia's WEM, publishing the Integrated System Plan and demand forecasts.",
+      "whyItMatters": "Quantifies Australian data-centre load growth and enforces grid-connection technical standards for large inverter-based loads.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "au-aemc-aemo-nsw-asic-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 1
+    },
+    {
+      "id": "NSW Energy",
+      "name": "New South Wales Government (Energy & Infrastructure)",
+      "level": "Australian State Government",
+      "region": "AU",
+      "group": "Australia",
+      "sector": "power",
+      "url": "https://www.nsw.gov.au/",
+      "function": "NSW state government administering the Electricity Infrastructure Roadmap, Renewable Energy Zones, and state planning guidelines.",
+      "whyItMatters": "Sets PUE/WUE efficiency conditions and grid-planning pathways for Sydney—Australia's largest AI data-centre cluster.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "au-aemc-aemo-nsw-asic-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 2
+    },
+    {
+      "id": "ASIC",
+      "name": "Australian Securities and Investments Commission",
+      "level": "Australian Financial Regulator",
+      "region": "AU",
+      "group": "Australia",
+      "sector": "compute",
+      "url": "https://www.asic.gov.au/",
+      "function": "Australia's corporate, markets, and financial-services regulator supervising licensed derivatives markets (RG 265/266) and market integrity rules.",
+      "whyItMatters": "Oversees Australian exchange rule changes (e.g., CP 392) governing listed energy and emerging compute/commodity derivatives.",
+      "collectionMethods": [
+        "Secondary News Monitor",
+        "Curated Proceedings / Tariffs"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "au-aemc-aemo-nsw-asic-news"
+      ],
+      "docketCount": 1,
+      "eventCount": 1
+    },
+    {
+      "id": "Other",
+      "name": "Secondary / Other Regulatory Source",
+      "level": "Other",
+      "region": "US",
+      "group": "Secondary / Cross-Cutting",
+      "sector": "power",
+      "url": "https://www.federalregister.gov/",
+      "function": "Catch-all bucket assigned automatically to labeled secondary trade press and legal-alert items when the article URL is not hosted on an official agency domain.",
+      "whyItMatters": "Surfaces breaking state-PUC, muni-bond, rating-agency, and exchange news while preserving strict Primary vs. Secondary separation on the Wire.",
+      "collectionMethods": [
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [],
+      "newsQueryIds": [
+        "muni-public-power-credit-news",
+        "rating-agency-power-compute-credit-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 54
+    }
+  ],
+  "secIssuers": [
+    {
+      "ticker": "CRWV",
+      "cik": "0001769628",
+      "name": "CoreWeave, Inc.",
+      "cohort": "AI Infrastructure / Neocloud / DC REIT",
+      "sector": "compute",
+      "collectorId": "sec-edgar-ai-credit",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001769628"
+    },
+    {
+      "ticker": "NBIS",
+      "cik": "0001513845",
+      "name": "Nebius Group N.V.",
+      "cohort": "AI Infrastructure / Neocloud / DC REIT",
+      "sector": "compute",
+      "collectorId": "sec-edgar-ai-credit",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001513845"
+    },
+    {
+      "ticker": "IREN",
+      "cik": "0001878848",
+      "name": "IREN Ltd",
+      "cohort": "AI Infrastructure / Neocloud / DC REIT",
+      "sector": "compute",
+      "collectorId": "sec-edgar-ai-credit",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001878848"
+    },
+    {
+      "ticker": "APLD",
+      "cik": "0001144879",
+      "name": "Applied Digital Corp.",
+      "cohort": "AI Infrastructure / Neocloud / DC REIT",
+      "sector": "compute",
+      "collectorId": "sec-edgar-ai-credit",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001144879"
+    },
+    {
+      "ticker": "WULF",
+      "cik": "0001083301",
+      "name": "TeraWulf Inc.",
+      "cohort": "AI Infrastructure / Neocloud / DC REIT",
+      "sector": "compute",
+      "collectorId": "sec-edgar-ai-credit",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001083301"
+    },
+    {
+      "ticker": "CIFR",
+      "cik": "0001819989",
+      "name": "Cipher Digital Inc.",
+      "cohort": "AI Infrastructure / Neocloud / DC REIT",
+      "sector": "compute",
+      "collectorId": "sec-edgar-ai-credit",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001819989"
+    },
+    {
+      "ticker": "CORZ",
+      "cik": "0001839341",
+      "name": "Core Scientific, Inc.",
+      "cohort": "AI Infrastructure / Neocloud / DC REIT",
+      "sector": "compute",
+      "collectorId": "sec-edgar-ai-credit",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001839341"
+    },
+    {
+      "ticker": "HUT",
+      "cik": "0001964789",
+      "name": "Hut 8 Corp.",
+      "cohort": "AI Infrastructure / Neocloud / DC REIT",
+      "sector": "compute",
+      "collectorId": "sec-edgar-ai-credit",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001964789"
+    },
+    {
+      "ticker": "GLXY",
+      "cik": "0001859392",
+      "name": "Galaxy Digital Inc.",
+      "cohort": "AI Infrastructure / Neocloud / DC REIT",
+      "sector": "compute",
+      "collectorId": "sec-edgar-ai-credit",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001859392"
+    },
+    {
+      "ticker": "EQIX",
+      "cik": "0001101239",
+      "name": "Equinix, Inc.",
+      "cohort": "AI Infrastructure / Neocloud / DC REIT",
+      "sector": "compute",
+      "collectorId": "sec-edgar-ai-credit",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001101239"
+    },
+    {
+      "ticker": "DLR",
+      "cik": "0001297996",
+      "name": "Digital Realty Trust, Inc.",
+      "cohort": "AI Infrastructure / Neocloud / DC REIT",
+      "sector": "compute",
+      "collectorId": "sec-edgar-ai-credit",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001297996"
+    },
+    {
+      "ticker": "IRM",
+      "cik": "0001020569",
+      "name": "Iron Mountain Incorporated",
+      "cohort": "AI Infrastructure / Neocloud / DC REIT",
+      "sector": "compute",
+      "collectorId": "sec-edgar-ai-credit",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001020569"
+    },
+    {
+      "ticker": "ORCL",
+      "cik": "0001341439",
+      "name": "Oracle Corp.",
+      "cohort": "AI Infrastructure / Neocloud / DC REIT",
+      "sector": "compute",
+      "collectorId": "sec-edgar-ai-credit",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001341439"
+    },
+    {
+      "ticker": "D",
+      "cik": "0000715957",
+      "name": "Dominion Energy, Inc.",
+      "cohort": "US Regulated Utility / IPP",
+      "sector": "power",
+      "collectorId": "sec-edgar-utility-ipp-credit",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0000715957"
+    },
+    {
+      "ticker": "AEP",
+      "cik": "0000004904",
+      "name": "American Electric Power Co., Inc.",
+      "cohort": "US Regulated Utility / IPP",
+      "sector": "power",
+      "collectorId": "sec-edgar-utility-ipp-credit",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0000004904"
+    },
+    {
+      "ticker": "SO",
+      "cik": "0000092122",
+      "name": "Southern Company",
+      "cohort": "US Regulated Utility / IPP",
+      "sector": "power",
+      "collectorId": "sec-edgar-utility-ipp-credit",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0000092122"
+    },
+    {
+      "ticker": "ETR",
+      "cik": "0000065984",
+      "name": "Entergy Corp.",
+      "cohort": "US Regulated Utility / IPP",
+      "sector": "power",
+      "collectorId": "sec-edgar-utility-ipp-credit",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0000065984"
+    },
+    {
+      "ticker": "DUK",
+      "cik": "0001326160",
+      "name": "Duke Energy Corp.",
+      "cohort": "US Regulated Utility / IPP",
+      "sector": "power",
+      "collectorId": "sec-edgar-utility-ipp-credit",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001326160"
+    },
+    {
+      "ticker": "NEE",
+      "cik": "0000753308",
+      "name": "NextEra Energy, Inc.",
+      "cohort": "US Regulated Utility / IPP",
+      "sector": "power",
+      "collectorId": "sec-edgar-utility-ipp-credit",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0000753308"
+    },
+    {
+      "ticker": "EXC",
+      "cik": "0001109357",
+      "name": "Exelon Corp.",
+      "cohort": "US Regulated Utility / IPP",
+      "sector": "power",
+      "collectorId": "sec-edgar-utility-ipp-credit",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001109357"
+    },
+    {
+      "ticker": "VST",
+      "cik": "0001692819",
+      "name": "Vistra Corp.",
+      "cohort": "US Regulated Utility / IPP",
+      "sector": "power",
+      "collectorId": "sec-edgar-utility-ipp-credit",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001692819"
+    },
+    {
+      "ticker": "CEG",
+      "cik": "0001868275",
+      "name": "Constellation Energy Corp.",
+      "cohort": "US Regulated Utility / IPP",
+      "sector": "power",
+      "collectorId": "sec-edgar-utility-ipp-credit",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001868275"
+    },
+    {
+      "ticker": "TLN",
+      "cik": "0001622536",
+      "name": "Talen Energy Corp.",
+      "cohort": "US Regulated Utility / IPP",
+      "sector": "power",
+      "collectorId": "sec-edgar-utility-ipp-credit",
+      "edgarUrl": "https://www.sec.gov/edgar/browse/?CIK=0001622536"
+    }
+  ],
+  "officialCollectors": [
+    {
+      "id": "federal-register-cftc",
+      "type": "federal_register",
+      "typeLabel": "Official Federal Register API",
+      "enabled": true,
+      "region": "US",
+      "agency": "CFTC",
+      "sector": "compute",
+      "sourceName": "federal-register-cftc",
+      "url": "",
+      "description": "Official Federal Register API notices, proposed rules, and final rules from CFTC."
+    },
+    {
+      "id": "federal-register-ferc",
+      "type": "federal_register",
+      "typeLabel": "Official Federal Register API",
+      "enabled": true,
+      "region": "US",
+      "agency": "FERC",
+      "sector": "power",
+      "sourceName": "federal-register-ferc",
+      "url": "",
+      "description": "Official Federal Register API FERC Rule, Proposed Rule, and Notice documents filtered to large-load/co-location topics."
+    },
+    {
+      "id": "federal-register-docket-search",
+      "type": "ferc_fr_docket_search",
+      "typeLabel": "Official Federal Register Docket Search",
+      "enabled": true,
+      "region": "US",
+      "agency": "FERC",
+      "sector": "power",
+      "sourceName": "Federal Register",
+      "url": "",
+      "description": "Federal Register docket search covering watched FERC dockets."
+    },
+    {
+      "id": "federal-register-doe",
+      "type": "federal_register",
+      "typeLabel": "Official Federal Register API",
+      "enabled": true,
+      "region": "US",
+      "agency": "DOE",
+      "sector": "power",
+      "sourceName": "federal-register-doe",
+      "url": "",
+      "description": "Official Federal Register API notices and orders from the U.S. Department of Energy on data-center load and grid reliability."
+    },
+    {
+      "id": "federal-register-bpa",
+      "type": "federal_register",
+      "typeLabel": "Official Federal Register API",
+      "enabled": true,
+      "region": "US",
+      "agency": "BPA",
+      "sector": "power",
+      "sourceName": "federal-register-bpa",
+      "url": "",
+      "description": "Official Federal Register API notices for Bonneville Power Administration (BPA) transmission tariff, rate case (BP-27R/TC-27R), and large-load interconnection proceedings."
+    },
+    {
+      "id": "federal-register-bis",
+      "type": "federal_register",
+      "typeLabel": "Official Federal Register API",
+      "enabled": true,
+      "region": "US",
+      "agency": "BIS",
+      "sector": "compute",
+      "sourceName": "federal-register-bis",
+      "url": "",
+      "description": "Official Federal Register API rules and notices from the Bureau of Industry and Security (BIS) on advanced AI semiconductors, remote compute access, and EAR export controls."
+    },
+    {
+      "id": "sec-edgar-ai-credit",
+      "type": "sec_edgar",
+      "typeLabel": "Official SEC EDGAR Submissions API",
+      "enabled": true,
+      "region": "US",
+      "agency": "SEC",
+      "sector": "compute",
+      "sourceName": "sec-edgar-ai-credit",
+      "url": "",
+      "description": "Official SEC EDGAR Submissions API polling 8-K/6-K/424B AI-infrastructure credit facilities, GPU-backed term loans, data-center bank loans, SPV notes, and hyperscaler lease backstops across 13 public issuers."
+    },
+    {
+      "id": "sec-edgar-utility-ipp-credit",
+      "type": "sec_edgar",
+      "typeLabel": "Official SEC EDGAR Submissions API",
+      "enabled": true,
+      "region": "US",
+      "agency": "SEC",
+      "sector": "power",
+      "sourceName": "sec-edgar-utility-ipp-credit",
+      "url": "",
+      "description": "Official SEC EDGAR Submissions API polling 8-K/424B power-utility and IPP financings, large-load PPAs, nuclear/co-location agreements, and grid-capex debt issuances across 10 major US power issuers."
+    },
+    {
+      "id": "eia-today-in-energy-rss",
+      "type": "rss",
+      "typeLabel": "Official Agency RSS",
+      "enabled": true,
+      "region": "US",
+      "agency": "EIA",
+      "sector": "power",
+      "sourceName": "EIA Today in Energy RSS",
+      "url": "https://www.eia.gov/rss/todayinenergy.xml",
+      "description": "Official U.S. Energy Information Administration Today in Energy briefings covering electricity demand growth, planned generation/storage capacity, and grid constraints."
+    },
+    {
+      "id": "eia-press-rss",
+      "type": "rss",
+      "typeLabel": "Official Agency RSS",
+      "enabled": true,
+      "region": "US",
+      "agency": "EIA",
+      "sector": "power",
+      "sourceName": "EIA Press Releases RSS",
+      "url": "https://www.eia.gov/rss/press_rss.xml",
+      "description": "Official U.S. Energy Information Administration press releases on Short-Term Energy Outlook, Electric Power Monthly, and capacity forecasts."
+    },
+    {
+      "id": "eia-open-data",
+      "type": "eia_api",
+      "typeLabel": "Official EIA Open Data API v2 (optional key)",
+      "enabled": true,
+      "region": "US",
+      "agency": "EIA",
+      "sector": "power",
+      "sourceName": "EIA Form 860M (API v2)",
+      "url": "",
+      "description": "Official EIA Open Data API v2 Form 860M planned generation and storage capacity tracker across major US data-center states (activates when EIA_API_KEY is set)."
+    },
+    {
+      "id": "regulations-gov-cftc",
+      "type": "regulations_gov",
+      "typeLabel": "Official Regulations.gov API v4 (optional key)",
+      "enabled": true,
+      "region": "US",
+      "agency": "",
+      "sector": "power",
+      "sourceName": "regulations-gov-cftc",
+      "url": "",
+      "description": "Regulations.gov API v4 open comment periods and dockets for CFTC (activates when REGULATIONS_GOV_API_KEY is set)."
+    },
+    {
+      "id": "cftc-press-rss",
+      "type": "rss",
+      "typeLabel": "Official Agency RSS",
+      "enabled": true,
+      "region": "US",
+      "agency": "CFTC",
+      "sector": "compute",
+      "sourceName": "CFTC Press Room RSS",
+      "url": "https://www.cftc.gov/RSS/RSSGP/rssgp.xml",
+      "description": "Official CFTC Press Releases and Regulatory Announcements."
+    },
+    {
+      "id": "cftc-speeches-rss",
+      "type": "rss",
+      "typeLabel": "Official Agency RSS",
+      "enabled": true,
+      "region": "US",
+      "agency": "CFTC",
+      "sector": "compute",
+      "sourceName": "CFTC Speeches & Testimony RSS",
+      "url": "https://www.cftc.gov/RSS/RSSST/rssst.xml",
+      "description": "Official CFTC Commissioner speeches, statements, and congressional testimony."
+    },
+    {
+      "id": "cftc-enforcement-rss",
+      "type": "rss",
+      "typeLabel": "Official Agency RSS",
+      "enabled": true,
+      "region": "US",
+      "agency": "CFTC",
+      "sector": "compute",
+      "sourceName": "CFTC Enforcement RSS",
+      "url": "https://www.cftc.gov/RSS/RSSENF/rssenf.xml",
+      "description": "Official CFTC enforcement actions and litigation releases."
+    },
+    {
+      "id": "cftc-general-rss",
+      "type": "rss",
+      "typeLabel": "Official Agency RSS",
+      "enabled": true,
+      "region": "US",
+      "agency": "CFTC",
+      "sector": "compute",
+      "sourceName": "CFTC Official Updates RSS",
+      "url": "https://www.cftc.gov/rss.xml",
+      "description": "Official CFTC general site feed covering policy statements, advisories, and releases."
+    },
+    {
+      "id": "cftc-dcm-product-filings",
+      "type": "cftc_dcm_products",
+      "typeLabel": "Official CFTC DCM Product Filings Table",
+      "enabled": true,
+      "region": "US",
+      "agency": "CFTC",
+      "sector": "compute",
+      "sourceName": "CFTC DCM Product Filings",
+      "url": "https://www.cftc.gov/IndustryOversight/IndustryFilings/TradingOrganizationProducts",
+      "description": "Official CFTC Trading Organization Products table covering DCM self-certifications and Regulation 40.3 product filings (NYMEX, ICE, QCX/Polymarket, Kalshi, Nodal)."
+    },
+    {
+      "id": "cftc-org-rules",
+      "type": "html_list",
+      "typeLabel": "Official Agency Filing List",
+      "enabled": false,
+      "region": "US",
+      "agency": "CFTC",
+      "sector": "compute",
+      "sourceName": "CFTC Organization Rule Filings",
+      "url": "https://www.cftc.gov/filings/orgrules",
+      "description": "Disabled pending verified CFTC URL (returned HTTP 404 on live runner)."
+    },
+    {
+      "id": "ferc-news-html",
+      "type": "ferc_news",
+      "typeLabel": "Official FERC News Releases",
+      "enabled": false,
+      "region": "US",
+      "agency": "FERC",
+      "sector": "power",
+      "sourceName": "FERC News Releases",
+      "url": "https://www.ferc.gov/news-events/news",
+      "description": "Disabled on GitHub Actions runners (ferc.gov returns HTTP 403 WAF block to datacenter IPs; Federal Register FERC collectors remain active)."
+    },
+    {
+      "id": "pjm-rss-news",
+      "type": "rss",
+      "typeLabel": "Official Agency RSS",
+      "enabled": true,
+      "region": "US",
+      "agency": "PJM",
+      "sector": "power",
+      "sourceName": "PJM Inside Lines",
+      "url": "https://insidelines.pjm.com/feed/",
+      "description": "Official PJM news and capacity auction updates."
+    },
+    {
+      "id": "ercot-news-releases",
+      "type": "ercot_news",
+      "typeLabel": "Official ERCOT News Releases",
+      "enabled": true,
+      "region": "US",
+      "agency": "ERCOT",
+      "sector": "power",
+      "sourceName": "ERCOT News Releases",
+      "url": "https://www.ercot.com/news/releases",
+      "description": "Official ERCOT news releases covering large-load rules, Batch Zero, and load forecasts."
+    },
+    {
+      "id": "puct-news-releases",
+      "type": "puct_news",
+      "typeLabel": "Official PUCT PDF News Releases",
+      "enabled": true,
+      "region": "US",
+      "agency": "PUCT",
+      "sector": "power",
+      "sourceName": "PUCT News Releases",
+      "url": "https://www.puc.texas.gov/agency/resources/pubs/news/",
+      "description": "Official Public Utility Commission of Texas PDF news releases and rulemaking announcements."
+    },
+    {
+      "id": "isone-rss-news",
+      "type": "rss",
+      "typeLabel": "Official Agency RSS",
+      "enabled": true,
+      "region": "US",
+      "agency": "ISO-NE",
+      "sector": "power",
+      "sourceName": "ISO Newswire",
+      "url": "https://isonewswire.com/feed/",
+      "description": "Official ISO New England news feed covering grid reliability, capacity markets, and large-load forecasts."
+    },
+    {
+      "id": "gov-uk-desnz-dsit",
+      "type": "gov_uk",
+      "typeLabel": "Official GOV.UK Search JSON API",
+      "enabled": true,
+      "region": "UK",
+      "agency": "DSIT",
+      "sector": "power",
+      "sourceName": "GOV.UK Official API",
+      "url": "",
+      "description": "Official GOV.UK Search JSON API covering DSIT & DESNZ publications and consultations on UK data centres, NSIP planning, AI Growth Zones, and grid connections."
+    },
+    {
+      "id": "neso-connections-api",
+      "type": "neso_portal",
+      "typeLabel": "Official NESO Open Data CKAN API",
+      "enabled": true,
+      "region": "UK",
+      "agency": "NESO",
+      "sector": "power",
+      "sourceName": "NESO Data Portal (CKAN API)",
+      "url": "",
+      "description": "Official UK National Energy System Operator (NESO) Open Data Portal CKAN API polling updates to Connections Reform (TMO4+ / Gate 2), TEC Register, and Future Energy Scenarios datasets."
+    },
+    {
+      "id": "fca-news-rss",
+      "type": "rss",
+      "typeLabel": "Official Agency RSS",
+      "enabled": true,
+      "region": "UK",
+      "agency": "FCA",
+      "sector": "compute",
+      "sourceName": "FCA News RSS",
+      "url": "https://www.fca.org.uk/news/rss.xml",
+      "description": "Official UK Financial Conduct Authority news feed covering commodity derivatives, UK trading venues, and MAR 10 market-structure updates."
+    },
+    {
+      "id": "fca-publications-rss",
+      "type": "rss",
+      "typeLabel": "Official Agency RSS",
+      "enabled": true,
+      "region": "UK",
+      "agency": "FCA",
+      "sector": "compute",
+      "sourceName": "FCA Publications RSS",
+      "url": "https://www.fca.org.uk/publications/rss.xml",
+      "description": "Official UK Financial Conduct Authority policy statements, consultations, and market-structure publications."
+    },
+    {
+      "id": "bc-gov-news-rss",
+      "type": "rss",
+      "typeLabel": "Official Agency RSS",
+      "enabled": true,
+      "region": "CA",
+      "agency": "BC Energy",
+      "sector": "power",
+      "sourceName": "BC Gov News RSS",
+      "url": "https://news.gov.bc.ca/feed",
+      "description": "Official Government of British Columbia newsroom RSS covering BC Hydro electricity allocation calls, Bill 31 regulations, and energy-sector policy."
+    },
+    {
+      "id": "ec-dg-energy-rss",
+      "type": "rss",
+      "typeLabel": "Official Agency RSS",
+      "enabled": true,
+      "region": "EU",
+      "agency": "EC DG Energy",
+      "sector": "power",
+      "sourceName": "European Commission DG Energy RSS",
+      "url": "https://energy.ec.europa.eu/node/2/rss_en",
+      "description": "Official European Commission DG Energy news feed covering EED data centre rating/MPS rules, European Grids Package, and TEN-E infrastructure policy."
+    },
+    {
+      "id": "entsoe-news-rss",
+      "type": "rss",
+      "typeLabel": "Official Agency RSS",
+      "enabled": true,
+      "region": "EU",
+      "agency": "ENTSO-E",
+      "sector": "power",
+      "sourceName": "ENTSO-E Official News RSS",
+      "url": "https://www.entsoe.eu/rss/news.xml",
+      "description": "Official ENTSO-E news feed covering European grid adequacy, TYNDP congestion assessments, and cross-border transmission capacity."
+    },
+    {
+      "id": "statnett-news-rss",
+      "type": "rss",
+      "typeLabel": "Official Agency RSS",
+      "enabled": true,
+      "region": "EU",
+      "agency": "Statnett",
+      "sector": "power",
+      "sourceName": "Statnett Official News RSS",
+      "url": "https://www.statnett.no/en/rss/",
+      "description": "Official Norwegian TSO (Statnett) RSS feed covering Nordic grid connection queues, data-center demand growth, and grid investment plans."
+    },
+    {
+      "id": "esma-news-rss",
+      "type": "rss",
+      "typeLabel": "Official Agency RSS",
+      "enabled": true,
+      "region": "EU",
+      "agency": "ESMA",
+      "sector": "compute",
+      "sourceName": "ESMA News RSS",
+      "url": "https://www.esma.europa.eu/rss.xml",
+      "description": "Official European Securities and Markets Authority RSS covering MiFID II / MiFIR commodity derivatives position limits, position reporting, and EU venue rules."
+    },
+    {
+      "id": "aemc-news-rss",
+      "type": "rss",
+      "typeLabel": "Official Agency RSS",
+      "enabled": false,
+      "region": "AU",
+      "agency": "AEMC",
+      "sector": "power",
+      "sourceName": "AEMC Official RSS",
+      "url": "https://www.aemc.gov.au/rss.xml",
+      "description": "Disabled (AEMC does not expose a public RSS feed; /rss.xml returns HTTP 403 Forbidden from GitHub Actions). Australian coverage continues via news-monitor (au-aemc-aemo-nsw-asic-news)."
+    }
+  ],
+  "secondaryRss": [
+    {
+      "id": "utility-dive-rss",
+      "type": "rss",
+      "typeLabel": "Official Agency RSS",
+      "enabled": true,
+      "region": "US",
+      "agency": "Other",
+      "sector": "power",
+      "sourceName": "Utility Dive (secondary)",
+      "url": "https://www.utilitydive.com/feeds/news/",
+      "description": "Secondary energy trade press RSS covering FERC, NERC, RTO capacity markets, and state PUC large-load tariffs."
+    },
+    {
+      "id": "troutman-energy-rss",
+      "type": "rss",
+      "typeLabel": "Official Agency RSS",
+      "enabled": true,
+      "region": "US",
+      "agency": "Other",
+      "sector": "power",
+      "sourceName": "Troutman Energy Report (secondary)",
+      "url": "https://www.troutmanenergyreport.com/feed/",
+      "description": "Secondary energy regulatory law firm blog RSS covering FERC, NERC, DOE, and RTO proceedings."
+    },
+    {
+      "id": "rto-insider-rss",
+      "type": "rss",
+      "typeLabel": "Official Agency RSS",
+      "enabled": true,
+      "region": "US",
+      "agency": "Other",
+      "sector": "power",
+      "sourceName": "RTO Insider (secondary)",
+      "url": "https://www.rtoinsider.com/feed/",
+      "description": "Secondary RTO/ISO specialist trade press RSS covering PJM, ERCOT, MISO, SPP, ISO-NE, NYISO, FERC, and NERC."
+    },
+    {
+      "id": "canary-media-rss",
+      "type": "rss",
+      "typeLabel": "Official Agency RSS",
+      "enabled": true,
+      "region": "US",
+      "agency": "Other",
+      "sector": "power",
+      "sourceName": "Canary Media (secondary)",
+      "url": "https://www.canarymedia.com/rss.rss",
+      "description": "Secondary grid & clean-energy trade press RSS covering utility rate cases, state PUCs, and data-center power policy."
+    },
+    {
+      "id": "appa-publicpower-rss",
+      "type": "rss",
+      "typeLabel": "Official Agency RSS",
+      "enabled": false,
+      "region": "US",
+      "agency": "Other",
+      "sector": "power",
+      "sourceName": "APPA Public Power (secondary)",
+      "url": "https://www.publicpower.org/rss.xml",
+      "description": "Disabled (publicpower.org/rss.xml returns HTTP 403 Forbidden from GitHub Actions; US FERC/NERC/wholesale coverage is already covered by Federal Register, Utility Dive, RTO Insider, Troutman Energy, Canary Media & news-monitor)."
+    }
+  ],
+  "newsMonitorQueries": [
+    {
+      "id": "compute-derivatives-news",
+      "region": "US",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "compute",
+      "query": "(CFTC OR NYMEX OR ICE OR Nodal OR Kalshi OR Polymarket) (\"compute derivatives\" OR \"compute futures\" OR \"GPU futures\" OR \"Silicon Data\" OR \"Ornn\" OR \"OCPI\" OR \"Compute Desk\")"
+    },
+    {
+      "id": "puct-ercot-news",
+      "region": "US",
+      "jurisdiction": "Texas / ERCOT",
+      "hintSector": "power",
+      "query": "(PUCT OR ERCOT OR TCEQ) (\"58481\" OR \"large load\" OR \"SB 6\" OR \"Batch Zero\" OR \"PGRR 145\" OR \"data center\" audit)"
+    },
+    {
+      "id": "va-scc-news",
+      "region": "US",
+      "jurisdiction": "Virginia (PJM)",
+      "hintSector": "power",
+      "query": "(\"Virginia SCC\" OR Dominion) (\"GS-5\" OR \"PUR-2025-00058\" OR \"Rider T-1\" OR \"CIAC\") \"data center\""
+    },
+    {
+      "id": "oh-puco-news",
+      "region": "US",
+      "jurisdiction": "Ohio (PJM)",
+      "hintSector": "power",
+      "query": "(PUCO OR \"AEP Ohio\") (\"24-0508\" OR \"26-113\" OR \"26-1227\" OR \"curtailment\") \"data center\""
+    },
+    {
+      "id": "ga-pa-in-nerc-news",
+      "region": "US",
+      "jurisdiction": "US State / NERC",
+      "hintSector": "power",
+      "query": "(\"Georgia PSC\" OR \"PA PUC\" OR \"IURC\" OR \"NERC\") (\"computational load\" OR \"RD26-7\" OR \"RD27-3\" OR \"RR27-1\" OR \"CLO-001\" OR \"55378\" OR \"3054271\" OR \"large load\")"
+    },
+    {
+      "id": "la-ca-az-or-wi-pucs-news",
+      "region": "US",
+      "jurisdiction": "US State PUCs (LA, CA, AZ, OR, WI)",
+      "hintSector": "power",
+      "query": "(LPSC OR CPUC OR \"Arizona Corporation Commission\" OR \"Oregon PUC\" OR \"PSCW\" OR \"Wisconsin PSC\") (\"data center\" OR \"large load\" OR \"U-37425\" OR \"R-37905\" OR \"Rule 30\" OR \"A.24-11-007\" OR \"E-00000A-25-0069\" OR \"HB 3546\" OR \"UM 2377\" OR \"Schedule 96\" OR \"6630-TE-113\" OR \"Very Large Customer\")"
+    },
+    {
+      "id": "nerc-ferc-discovery-news",
+      "region": "US",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "power",
+      "query": "(NERC OR FERC) (\"reliability standard\" OR \"computational load\" OR \"large load\" OR \"co-location\" OR \"data center\") (filing OR petition OR order OR deadline OR docket)"
+    },
+    {
+      "id": "rto-puc-discovery-news",
+      "region": "US",
+      "jurisdiction": "US State / RTO",
+      "hintSector": "power",
+      "query": "(MISO OR SPP OR CAISO OR NYISO OR \"ISO-NE\" OR BPA OR \"Bonneville Power\" OR PUC OR PSC) (\"large load\" OR \"data center\" OR \"TC-27R\" OR \"BP-27R\" OR \"EL26-68\" OR SPRINT OR PLAID) (tariff OR interconnection OR curtailment OR \"minimum demand\" OR \"cost allocation\" OR \"open season\")"
+    },
+    {
+      "id": "uk-ofgem-neso-dsit-news",
+      "region": "UK",
+      "jurisdiction": "United Kingdom",
+      "hintSector": "power",
+      "query": "(Ofgem OR NESO OR DSIT OR DESNZ OR FCA) (\"data centre\" OR \"data centres\" OR \"demand connections\" OR \"commitment fee\" OR \"AI Growth Zone\" OR \"connections reform\" OR \"PS25/1\")"
+    },
+    {
+      "id": "ca-aeso-ieso-hq-bc-news",
+      "region": "CA",
+      "jurisdiction": "Canada",
+      "hintSector": "power",
+      "query": "(AESO OR IESO OR OEB OR AUC OR \"Hydro-Québec\" OR \"Hydro-Quebec\" OR \"BC Hydro\" OR BCUC) (\"data centre\" OR \"data center\" OR \"large load\" OR \"BYOG\" OR \"Tarif CD\" OR \"computational load\" OR \"electricity allocation\")"
+    },
+    {
+      "id": "eu-ec-cru-acm-bnetza-esma-news",
+      "region": "EU",
+      "jurisdiction": "European Union",
+      "hintSector": "power",
+      "query": "(CRU OR EirGrid OR ACM OR TenneT OR Bundesnetzagentur OR \"European Commission\" OR ESMA) (\"data centre\" OR \"data center\" OR \"EnEfG\" OR \"CRU2025236\" OR \"prioriteringskader\" OR \"TDTR\" OR \"AgNes\" OR \"2024/1364\" OR \"commodity derivatives\")"
+    },
+    {
+      "id": "au-aemc-aemo-nsw-asic-news",
+      "region": "AU",
+      "jurisdiction": "Australia",
+      "hintSector": "power",
+      "query": "(AEMC OR AEMO OR AER OR \"NSW Government\" OR ASIC) (\"data centre\" OR \"data centres\" OR \"data center\" OR \"ERC0448\" OR \"ERC0456\" OR \"inverter-based load\" OR \"NSW Roadmap\" OR \"market integrity rules\" OR \"CP 392\")"
+    },
+    {
+      "id": "muni-public-power-credit-news",
+      "region": "US",
+      "jurisdiction": "US Public Power / Muni",
+      "hintSector": "power",
+      "query": "(TVA OR \"Salt River Project\" OR OPPD OR \"Chelan County PUD\" OR \"Grant County PUD\" OR \"Austin Energy\" OR MSRB OR EMMA) (\"data center\" OR \"large load\" OR \"bond\" OR \"transmission\" OR \"generation\")"
+    },
+    {
+      "id": "rating-agency-power-compute-credit-news",
+      "region": "US",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "compute",
+      "query": "(\"Moody's\" OR \"S&P Global Ratings\" OR \"Fitch Ratings\") (\"data center\" OR \"neocloud\" OR \"GPU\" OR \"large load\" OR \"utility capex\") (rating OR outlook OR downgrade OR ABS OR CMBS OR debt)"
+    },
+    {
+      "id": "miso-spp-eras-hill-news",
+      "region": "US",
+      "jurisdiction": "US RTO/ISO (MISO, SPP, CAISO, NYISO)",
+      "hintSector": "power",
+      "query": "(MISO OR SPP OR CAISO OR NYISO) (\"ERAS\" OR \"Expedited Resource Addition\" OR \"HILL\" OR \"High Impact Large Load\" OR \"large load\" OR \"data center\") (tariff OR FERC OR queue OR interconnection OR \"Section 205\")"
+    },
+    {
+      "id": "nv-ms-wa-nc-pucs-news",
+      "region": "US",
+      "jurisdiction": "US State PUCs (NV, MS, WA, NC)",
+      "hintSector": "power",
+      "query": "(\"Nevada PUC\" OR PUCN OR \"NV Energy\" OR \"Mississippi PSC\" OR \"Entergy Mississippi\" OR WUTC OR \"Washington UTC\" OR NCUC OR \"Duke Energy\") (\"data center\" OR \"large load\") (tariff OR rate OR docket OR filing OR IRP)"
+    },
+    {
+      "id": "exchange-notices-compute-news",
+      "region": "US",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "compute",
+      "query": "(\"CME Group\" OR NYMEX OR \"ICE Futures\" OR \"ICE Clear\" OR \"Nodal Exchange\") (\"Special Executive Report\" OR \"Market Regulation Advisory\" OR circular OR margin OR \"GPU futures\" OR \"compute futures\" OR \"730\")"
+    },
+    {
+      "id": "gpu-benchmarks-bis-supply-news",
+      "region": "US",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "compute",
+      "query": "(\"Silicon Data\" OR \"Ornn AI\" OR Shadeform OR \"Prime Intellect\" OR SemiAnalysis OR \"BIS\") (\"GPU rental\" OR \"GPU index\" OR \"compute futures\" OR \"export control\" OR \"H200\" OR \"B200\" OR \"GB200\")"
+    },
+    {
+      "id": "eu-nordics-tso-eed-news",
+      "region": "EU",
+      "jurisdiction": "European Union & Nordics",
+      "hintSector": "power",
+      "query": "(\"ENTSO-E\" OR ACER OR EirGrid OR TenneT OR \"Svenska kraftnät\" OR Statnett OR Fingrid OR \"European Data Centre Database\") (\"data centre\" OR \"data center\" OR \"EED\" OR \"grid connection\" OR queue OR congestion)"
+    }
+  ],
+  "scopeGuardrails": [
+    "Primary vs. Secondary separation: Only official regulator, Federal Register, SEC EDGAR, and exchange domains receive the 'Primary' badge; trade press and law-firm blogs are labeled 'Secondary' and excluded when 'Primary filings only' is toggled.",
+    "Strict collector grounding: URLs, titles, and published dates are sourced strictly from collectors and never invented by the LLM. Extracted deadline dates are discarded unless the exact date appears verbatim in the source text.",
+    "No commercial index scraping: Per repository policy (commit e16c689), proprietary third-party GPU spot price databases are linked directly to official index publishers rather than scraped.",
+    "Optional API-key collectors: Regulations.gov v4 (REGULATIONS_GOV_API_KEY) and EIA Form 860M Open Data API v2 (EIA_API_KEY) skip cleanly without error until keys are configured in GitHub Secrets.",
+    "Disabled WAF/404 endpoints: Endpoints that block GitHub Actions datacenter IPs (e.g., ferc.gov HTML, aemc.gov.au RSS, publicpower.org RSS) remain explicitly documented as disabled while coverage continues via Federal Register APIs and labeled secondary news."
+  ]
+}

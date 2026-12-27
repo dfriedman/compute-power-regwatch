@@ -7472,3 +7472,86 @@ html.cprw-lb-open body {
     padding-right: 0.55rem;
   }
 }
+
+/* Data Sources & Agency Directory (#about/directory) */
+.source-dir-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.source-dir-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.source-dir-kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 0.9rem;
+}
+
+.source-dir-kpi-val {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.source-dir-kpi-lbl {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+
+.source-dir-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.source-dir-search {
+  flex: 1 1 240px;
+  min-width: 200px;
+}
+
+.source-dir-count {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.source-dir-group {
+  margin-top: 1.25rem;
+}
+
+.source-dir-group-head {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 0.5rem 0;
+}
+
+.source-dir-agency-name {
+  font-weight: 600;
+}
+
+.source-dir-agency-full {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+
+.source-dir-method-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}

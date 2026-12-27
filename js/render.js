@@ -12,21 +12,21 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261227a";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261227a";
-import { triggerCsvDownload } from "./csv.js?v=20261227a";
-import { downloadDeadlineIcs } from "./ics.js?v=20261227a";
-import { appendWithGlossary } from "./glossary.js?v=20261227a";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261227a";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261227a";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261227a";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261227a";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261227a";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261227a";
-import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261227a";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261227a";
-import { createShareButton } from "./share.js?v=20261227a";
-import { createWatchButton } from "./watchlist.js?v=20261227a";
+} from "./filters.js?v=20261227b";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261227b";
+import { triggerCsvDownload } from "./csv.js?v=20261227b";
+import { downloadDeadlineIcs } from "./ics.js?v=20261227b";
+import { appendWithGlossary } from "./glossary.js?v=20261227b";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261227b";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261227b";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261227b";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261227b";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261227b";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261227b";
+import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261227b";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261227b";
+import { createShareButton } from "./share.js?v=20261227b";
+import { createWatchButton } from "./watchlist.js?v=20261227b";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -2618,6 +2618,8 @@ export function renderOpenDataView(data = {}) {
     ["feeds/scenarios.json", "scenarios.json (public)"],
     ["https://github.com/dfriedman/compute-power-regwatch/tree/main/notebooks", "Jupyter Notebooks ↗"],
     ["data/agencies.json", "agencies.json"],
+    ["data/source_catalog.json", "source_catalog.json"],
+    ["https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/DATA_SOURCES_GUIDE.md", "Data Sources Guide (Markdown) ↗"],
     ["data/schema.json", "schema.json"],
     ["data/status.json", "status.json"],
     ["data/changelog.json", "changelog.json"],
@@ -3015,7 +3017,326 @@ function renderHowItsBuiltSection({ meta = {}, sources = {}, rawEvents = [], raw
 }
 
 /**
- * Utility About View (tabbed via #sub-nav: How it's built | Playbooks | Methodology & Labels | Source Health & Pulse | Changelog).
+ * Interactive Data Sources & Agency Directory (backed by data/source_catalog.json).
+ */
+function renderSourceDirectorySection(sourceCatalog) {
+  const sec = el("section", "matrix-section");
+  sec.id = "about-directory";
+  sec.setAttribute("tabindex", "-1");
+
+  const headerRow = el("div", "source-dir-header");
+  const titleWrap = el("div");
+  titleWrap.appendChild(el("h3", "section-heading", "Data Sources & Agency Directory"));
+  titleWrap.appendChild(
+    el(
+      "p",
+      "matrix-intro",
+      "Auto-generated map of every agency, grid operator, exchange venue, SEC EDGAR issuer, and dataset tracked by RegWatch—what each entity regulates, why it matters to compute and power markets, and how RegWatch collects it."
+    )
+  );
+  headerRow.appendChild(titleWrap);
+
+  const docLinks = el("div", "card-links");
+  docLinks.appendChild(
+    safeExternalLink(
+      "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/DATA_SOURCES_GUIDE.md",
+      "Read Markdown Guide ↗"
+    )
+  );
+  const rawJsonLink = el("a", "", "source_catalog.json ↗");
+  rawJsonLink.href = "data/source_catalog.json";
+  rawJsonLink.target = "_blank";
+  rawJsonLink.rel = "noopener noreferrer";
+  docLinks.appendChild(rawJsonLink);
+  headerRow.appendChild(docLinks);
+  sec.appendChild(headerRow);
+
+  if (!sourceCatalog || !Array.isArray(sourceCatalog.agencies)) {
+    sec.appendChild(renderEmpty("Source catalog is loading or unavailable. See data/source_catalog.json."));
+    return sec;
+  }
+
+  const s = sourceCatalog.summary || {};
+  const kpiBar = el("div", "source-dir-kpis");
+  for (const [val, lbl] of [
+    [String(s.totalAgencies ?? sourceCatalog.agencies.length), "Agencies & Organizations"],
+    [String(s.enabledOfficialCollectors ?? 0), "Official API / RSS Collectors"],
+    [String(s.secIssuersTracked ?? 0), "SEC EDGAR Public Issuers"],
+    [
+      `${s.enabledSecondaryRss ?? 0} RSS · ${s.newsMonitorQueries ?? 0} queries`,
+      "Labeled Secondary Feeds",
+    ],
+  ]) {
+    const box = el("div", "source-dir-kpi");
+    box.appendChild(el("div", "source-dir-kpi-val", val));
+    box.appendChild(el("div", "source-dir-kpi-lbl", lbl));
+    kpiBar.appendChild(box);
+  }
+  sec.appendChild(kpiBar);
+
+  // Filter controls
+  const controls = el("div", "source-dir-controls");
+  const regionSelect = document.createElement("select");
+  regionSelect.className = "filter-select";
+  regionSelect.setAttribute("aria-label", "Filter agencies by region");
+  const allRegOpt = document.createElement("option");
+  allRegOpt.value = "ALL";
+  allRegOpt.textContent = "All Regions (5)";
+  regionSelect.appendChild(allRegOpt);
+  for (const r of sourceCatalog.regions || []) {
+    const opt = document.createElement("option");
+    opt.value = r.code;
+    opt.textContent = `${r.label} (${r.code})`;
+    regionSelect.appendChild(opt);
+  }
+
+  const marketSelect = document.createElement("select");
+  marketSelect.className = "filter-select";
+  marketSelect.setAttribute("aria-label", "Filter agencies by market");
+  for (const [val, lbl] of [
+    ["all", "All Markets"],
+    ["power", "Power Markets"],
+    ["compute", "Compute Markets"],
+  ]) {
+    const opt = document.createElement("option");
+    opt.value = val;
+    opt.textContent = lbl;
+    marketSelect.appendChild(opt);
+  }
+
+  const searchInput = document.createElement("input");
+  searchInput.type = "search";
+  searchInput.className = "search-input source-dir-search";
+  searchInput.placeholder = "Search agency, regulator function, tariff, or collector…";
+  searchInput.setAttribute("aria-label", "Search agencies and sources");
+
+  const matchCountEl = el("span", "source-dir-count", "");
+  controls.append(regionSelect, marketSelect, searchInput, matchCountEl);
+  sec.appendChild(controls);
+
+  const directoryHost = el("div", "source-dir-groups");
+  sec.appendChild(directoryHost);
+
+  const renderAgencyGroups = () => {
+    const regVal = regionSelect.value;
+    const mktVal = marketSelect.value;
+    const q = (searchInput.value || "").trim().toLowerCase();
+
+    const filtered = (sourceCatalog.agencies || []).filter((ag) => {
+      if (regVal !== "ALL" && String(ag.region || "").toUpperCase() !== regVal) return false;
+      if (mktVal !== "all" && String(ag.sector || "").toLowerCase() !== mktVal) return false;
+      if (q) {
+        const hay = [
+          ag.id,
+          ag.name,
+          ag.level,
+          ag.region,
+          ag.group,
+          ag.function,
+          ag.whyItMatters,
+          ...(ag.collectionMethods || []),
+          ...(ag.officialCollectorIds || []),
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!q.split(/\s+/).every((tok) => hay.includes(tok))) return false;
+      }
+      return true;
+    });
+
+    matchCountEl.textContent = `Showing ${filtered.length} of ${(sourceCatalog.agencies || []).length}`;
+    directoryHost.replaceChildren();
+
+    if (!filtered.length) {
+      directoryHost.appendChild(renderEmpty("No agencies match your current filters."));
+      return;
+    }
+
+    const byGroup = new Map();
+    for (const ag of filtered) {
+      const grp = ag.group || "Other";
+      if (!byGroup.has(grp)) byGroup.set(grp, []);
+      byGroup.get(grp).push(ag);
+    }
+
+    const order = sourceCatalog.groupOrder || Array.from(byGroup.keys());
+    for (const grp of order) {
+      const rows = byGroup.get(grp);
+      if (!rows || !rows.length) continue;
+
+      const grpWrap = el("div", "source-dir-group");
+      grpWrap.appendChild(el("h4", "source-dir-group-head", `${grp} (${rows.length})`));
+
+      const wrap = el("div", "table-wrap");
+      wrap.setAttribute("tabindex", "0");
+      const table = el("table", "matrix-table");
+      const thead = el("thead");
+      const hr = el("tr");
+      for (const h of ["Agency / Organization", "Core Function", "Why It Matters for Compute & Power", "Collection Method"]) {
+        hr.appendChild(el("th", "", h));
+      }
+      thead.appendChild(hr);
+      table.appendChild(thead);
+
+      const tbody = el("tbody");
+      for (const ag of rows) {
+        const tr = el("tr");
+
+        const tdAgency = el("td");
+        tdAgency.dataset.label = "Agency / Organization";
+        const nameLine = el("div", "source-dir-agency-name");
+        if (ag.url) {
+          nameLine.appendChild(safeExternalLink(ag.url, `${ag.id} ↗`));
+        } else {
+          nameLine.appendChild(el("strong", "", ag.id));
+        }
+        tdAgency.appendChild(nameLine);
+        if (ag.name && ag.name !== ag.id) {
+          tdAgency.appendChild(el("div", "source-dir-agency-full", ag.name));
+        }
+        const metaRow = el("div", "badge-row");
+        metaRow.style.marginTop = "0.3rem";
+        if (ag.level) metaRow.appendChild(el("span", "badge badge-secondary", ag.level));
+        metaRow.appendChild(
+          el(
+            "span",
+            `badge ${ag.sector === "compute" ? "badge-compute" : "badge-power"}`,
+            ag.sector === "compute" ? "Compute" : "Power"
+          )
+        );
+        tdAgency.appendChild(metaRow);
+
+        const tdFn = el("td", "", ag.function || "—");
+        tdFn.dataset.label = "Core Function";
+
+        const tdWhy = el("td", "", ag.whyItMatters || "—");
+        tdWhy.dataset.label = "Why It Matters";
+
+        const tdMethods = el("td");
+        tdMethods.dataset.label = "Collection Method";
+        const mList = el("div", "source-dir-method-list");
+        for (const m of ag.collectionMethods || []) {
+          const isPrimaryMethod = m.startsWith("Official ");
+          mList.appendChild(
+            el("span", `badge ${isPrimaryMethod ? "badge-primary-doc" : "badge-secondary"}`, m)
+          );
+        }
+        tdMethods.appendChild(mList);
+
+        tr.append(tdAgency, tdFn, tdWhy, tdMethods);
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      grpWrap.appendChild(wrap);
+      directoryHost.appendChild(grpWrap);
+    }
+  };
+
+  regionSelect.addEventListener("change", renderAgencyGroups);
+  marketSelect.addEventListener("change", renderAgencyGroups);
+  searchInput.addEventListener("input", renderAgencyGroups);
+  renderAgencyGroups();
+
+  // Datasets & Refresh Cadence
+  if (Array.isArray(sourceCatalog.datasets) && sourceCatalog.datasets.length) {
+    const dsWrap = el("div", "source-dir-group");
+    dsWrap.appendChild(el("h4", "source-dir-group-head", "Datasets & Refresh Cadence"));
+    const wrap = el("div", "table-wrap");
+    wrap.setAttribute("tabindex", "0");
+    const tbl = el("table", "matrix-table");
+    const thead = el("thead");
+    const hr = el("tr");
+    for (const h of ["Dataset", "Refresh Cadence", "Provenance", "Current Scale"]) {
+      hr.appendChild(el("th", "", h));
+    }
+    thead.appendChild(hr);
+    tbl.appendChild(thead);
+    const tbody = el("tbody");
+    for (const ds of sourceCatalog.datasets) {
+      const tr = el("tr");
+      const tdName = el("td");
+      tdName.dataset.label = "Dataset";
+      tdName.appendChild(el("strong", "", ds.name));
+      if (Array.isArray(ds.files) && ds.files.length) {
+        tdName.appendChild(el("div", "source-dir-agency-full", ds.files.join(" · ")));
+      }
+      const tdCad = el("td", "", ds.cadence || "");
+      tdCad.dataset.label = "Refresh Cadence";
+      const tdProv = el("td", "", ds.provenance || "");
+      tdProv.dataset.label = "Provenance";
+      const tdScale = el("td", "", ds.recordSummary || "");
+      tdScale.dataset.label = "Current Scale";
+      tr.append(tdName, tdCad, tdProv, tdScale);
+      tbody.appendChild(tr);
+    }
+    tbl.appendChild(tbody);
+    wrap.appendChild(tbl);
+    dsWrap.appendChild(wrap);
+    sec.appendChild(dsWrap);
+  }
+
+  // SEC EDGAR Tracked Public Issuers
+  if (Array.isArray(sourceCatalog.secIssuers) && sourceCatalog.secIssuers.length) {
+    const issWrap = el("div", "source-dir-group");
+    issWrap.appendChild(
+      el("h4", "source-dir-group-head", `SEC EDGAR Tracked Public Issuers (${sourceCatalog.secIssuers.length})`)
+    );
+    const wrap = el("div", "table-wrap");
+    wrap.setAttribute("tabindex", "0");
+    const tbl = el("table", "matrix-table");
+    const thead = el("thead");
+    const hr = el("tr");
+    for (const h of ["Ticker", "Issuer", "Cohort", "Collector", "EDGAR Filings"]) {
+      hr.appendChild(el("th", "", h));
+    }
+    thead.appendChild(hr);
+    tbl.appendChild(thead);
+    const tbody = el("tbody");
+    for (const iss of sourceCatalog.secIssuers) {
+      const tr = el("tr");
+      const tdTk = el("td", "docket-number", iss.ticker);
+      tdTk.dataset.label = "Ticker";
+      const tdNm = el("td", "", iss.name);
+      tdNm.dataset.label = "Issuer";
+      const tdCo = el("td", "", iss.cohort);
+      tdCo.dataset.label = "Cohort";
+      const tdCid = el("td", "docket-number", iss.collectorId);
+      tdCid.dataset.label = "Collector";
+      const tdLink = el("td");
+      tdLink.dataset.label = "EDGAR Filings";
+      if (iss.edgarUrl) {
+        tdLink.appendChild(safeExternalLink(iss.edgarUrl, `CIK ${iss.cik} ↗`));
+      } else {
+        tdLink.textContent = iss.cik || "";
+      }
+      tr.append(tdTk, tdNm, tdCo, tdCid, tdLink);
+      tbody.appendChild(tr);
+    }
+    tbl.appendChild(tbody);
+    wrap.appendChild(tbl);
+    issWrap.appendChild(wrap);
+    sec.appendChild(issWrap);
+  }
+
+  // Provenance & Scope Guardrails
+  if (Array.isArray(sourceCatalog.scopeGuardrails) && sourceCatalog.scopeGuardrails.length) {
+    const guardCard = el("section", "about-card");
+    guardCard.style.marginTop = "1.25rem";
+    guardCard.appendChild(el("h4", "", "Provenance & Scope Guardrails"));
+    const ul = el("ul", "takeaways-list");
+    for (const rule of sourceCatalog.scopeGuardrails) {
+      ul.appendChild(el("li", "", rule));
+    }
+    guardCard.appendChild(ul);
+    sec.appendChild(guardCard);
+  }
+
+  return sec;
+}
+
+/**
+ * Utility About View (tabbed via #sub-nav: How it's built | Playbooks | Methodology & Labels | Source Directory | Source Health & Pulse | Changelog).
  */
 export function renderAboutView(
   statusData,
@@ -3024,12 +3345,14 @@ export function renderAboutView(
     activeTab = "how-its-built",
     meta = {},
     sources = {},
+    sourceCatalog = null,
     rawEvents = [],
     rawDeadlines = [],
     schema = null,
     onOpenGuide,
     onStartTour,
     onOpenGlossary,
+    onOpenDirectory,
     events,
     filters,
     onApplyMarketFilter,
@@ -3037,7 +3360,7 @@ export function renderAboutView(
   } = {}
 ) {
   const frag = document.createDocumentFragment();
-  const tab = ["how-its-built", "roles", "sources", "health", "changelog"].includes(activeTab)
+  const tab = ["how-its-built", "roles", "sources", "directory", "health", "changelog"].includes(activeTab)
     ? activeTab
     : "how-its-built";
   frag.appendChild(el("h2", "sr-only", "About Compute & Power RegWatch"));
@@ -3049,6 +3372,11 @@ export function renderAboutView(
 
   if (tab === "roles") {
     frag.appendChild(renderRolePlaybooksSection(onLaunchRole));
+    return frag;
+  }
+
+  if (tab === "directory") {
+    frag.appendChild(renderSourceDirectorySection(sourceCatalog));
     return frag;
   }
 
@@ -3086,8 +3414,14 @@ export function renderAboutView(
     subP.appendChild(tipLink);
     methCard.appendChild(subP);
 
-    if (typeof onOpenGuide === "function" || typeof onStartTour === "function" || typeof onOpenGlossary === "function") {
+    if (typeof onOpenGuide === "function" || typeof onStartTour === "function" || typeof onOpenGlossary === "function" || typeof onOpenDirectory === "function") {
       const guideRow = el("div", "about-guide-actions");
+      if (typeof onOpenDirectory === "function") {
+        const dirBtn = el("button", "btn btn-primary btn-sm", "Browse Source Directory");
+        dirBtn.type = "button";
+        dirBtn.addEventListener("click", () => onOpenDirectory());
+        guideRow.appendChild(dirBtn);
+      }
       if (typeof onOpenGuide === "function") {
         const openBtn = el("button", "btn btn-outline btn-sm", "Open Quick Guide");
         openBtn.type = "button";
@@ -3095,7 +3429,7 @@ export function renderAboutView(
         guideRow.appendChild(openBtn);
       }
       if (typeof onStartTour === "function") {
-        const tourBtn = el("button", "btn btn-primary btn-sm", "Take 60-sec tour");
+        const tourBtn = el("button", "btn btn-outline btn-sm", "Take 60-sec tour");
         tourBtn.type = "button";
         tourBtn.addEventListener("click", () => onStartTour(tourBtn));
         guideRow.appendChild(tourBtn);

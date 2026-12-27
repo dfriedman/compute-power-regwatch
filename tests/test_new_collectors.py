@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
+from scripts.build_source_catalog import build_catalog_payload, render_markdown
 from scripts.collectors.eia_api import collect as collect_eia_api, parse_eia_860m_payload
 from scripts.collectors.federal_register import extract_combined_notice_filings
 from scripts.collectors.neso_portal import parse_neso_ckan_payload
@@ -234,6 +235,29 @@ class TestExpandedCollectors(unittest.TestCase):
         with patch("scripts.run_pipeline.eia_api.collect", side_effect=CollectorSkipped("skipped (no API key)")):
             with self.assertRaises(CollectorSkipped):
                 _run_collector({"id": "eia-open-data", "type": "eia_api"}, since_days=3)
+
+    def test_source_catalog_covers_all_agencies_issuers_and_markdown_sync(self) -> None:
+        agencies_doc = json.loads((DATA_DIR / "agencies.json").read_text(encoding="utf-8"))
+        for ag in agencies_doc["agencies"]:
+            self.assertTrue(str(ag.get("function") or "").strip(), f"Agency {ag['id']} missing function")
+            self.assertTrue(str(ag.get("whyItMatters") or "").strip(), f"Agency {ag['id']} missing whyItMatters")
+
+        catalog = build_catalog_payload(DATA_DIR)
+        self.assertEqual(len(catalog["agencies"]), len(agencies_doc["agencies"]))
+        self.assertGreaterEqual(catalog["summary"]["secIssuersTracked"], 23)
+        self.assertGreaterEqual(catalog["summary"]["enabledOfficialCollectors"], 25)
+        self.assertGreaterEqual(len(catalog["datasets"]), 5)
+
+        md = render_markdown(catalog)
+        self.assertIn("# Compute & Power RegWatch — Data Sources & Agency Directory", md)
+        self.assertIn("NESO", md)
+        self.assertIn("ENTSO-E", md)
+        self.assertIn("sec-edgar-utility-ipp-credit", md)
+
+        disk_catalog = json.loads((DATA_DIR / "source_catalog.json").read_text(encoding="utf-8"))
+        self.assertEqual(disk_catalog["summary"]["totalAgencies"], catalog["summary"]["totalAgencies"])
+        disk_md = (ROOT_DIR / "docs" / "DATA_SOURCES_GUIDE.md").read_text(encoding="utf-8")
+        self.assertEqual(disk_md, md)
 
 
 if __name__ == "__main__":
