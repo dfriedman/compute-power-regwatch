@@ -7789,3 +7789,35 @@ html.cprw-lb-open body {
 .stress-source-link:hover {
   text-decoration: underline;
 }
+
+/* Monday Institutional Brief pages (briefs/YYYY-Wxx.html) */
+.brief-kpi-strip {
+  margin: 0.75rem 0 1rem;
+}
+
+.brief-draft-slot {
+  border-left-color: #d97706;
+  background: #fffbeb;
+}
+
+[data-theme="dark"] .brief-draft-slot {
+  border-left-color: #fbbf24;
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.brief-list {
+  margin: 0.6rem 0 1rem;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.brief-list li {
+  line-height: 1.55;
+}
+
+.brief-catalyst-table td,
+.brief-catalyst-table th {
+  vertical-align: top;
+}

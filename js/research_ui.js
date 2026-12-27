@@ -5,7 +5,7 @@
  * Strictly XSS-safe DOM construction (createElement / textContent only, zero innerHTML).
  */
 
-import { createShareButton } from "./share.js?v=20261227i";
+import { createShareButton } from "./share.js?v=20261227j";
 
 function el(tag, className = "", text = null) {
   const node = document.createElement(tag);
@@ -417,5 +417,117 @@ export function renderResearchView(researchData, docketsById, opts = {}) {
   }
 
   frag.appendChild(listWrap);
+  return frag;
+}
+
+/**
+ * Render Research -> Monday Briefs archive (#research?sub=briefs).
+ * Lists standalone weekly institutional desk briefs compiled into briefs/YYYY-Wxx.html.
+ */
+export function renderMondayBriefsView(briefsData) {
+  const frag = document.createDocumentFragment();
+  const sec = el("section", "research-reports-section");
+  sec.id = "monday-briefs-section";
+
+  const head = el("div", "research-header-top research-reports-head");
+  const titleWrap = el("div");
+  titleWrap.appendChild(el("h2", "section-heading", "Monday Institutional Briefs"));
+  titleWrap.appendChild(
+    el(
+      "p",
+      "matrix-intro",
+      "Weekly 4-minute desk briefs pairing primary power tariffs, GPU compute filings, Neocloud Stress Radar deltas, and 14-day binding catalysts mapped to exposed credit. Hosted natively on RegWatch with email alerts via Substack."
+    )
+  );
+  head.appendChild(titleWrap);
+
+  const headActions = el("div", "research-header-actions");
+  headActions.appendChild(
+    safeExternalLink("https://davefriedman.substack.com/subscribe", "Email Alerts on Substack ↗", "btn btn-primary btn-sm")
+  );
+  const stressLink = el("a", "btn btn-outline btn-sm", "Live Stress Radar →");
+  stressLink.href = "#exposure?mode=stress";
+  headActions.appendChild(stressLink);
+  head.appendChild(headActions);
+  sec.appendChild(head);
+
+  const briefs = Array.isArray(briefsData?.briefs) ? briefsData.briefs : [];
+  if (!briefs.length) {
+    sec.appendChild(
+      el(
+        "p",
+        "empty-state",
+        "No Monday Briefs have been compiled yet. Run scripts/build_brief_page.py --week YYYY-Wxx to compile an issue."
+      )
+    );
+    frag.appendChild(sec);
+    return frag;
+  }
+
+  const list = el("div", "research-reports-list");
+  for (const b of briefs) {
+    const card = el("article", "research-card research-report-card");
+    card.id = `brief-${b.isoWeek || b.id}`;
+
+    const metaRow = el("div", "research-meta-row");
+    const metaLeft = el("div", "research-meta-left");
+    metaLeft.appendChild(el("span", "badge badge-research-num", `Monday Brief · ${b.isoWeek || ""}`));
+    const isPub = b.status === "published";
+    metaLeft.appendChild(
+      el("span", `badge ${isPub ? "badge-verified" : "badge-ai_generated"}`, b.statusLabel || (isPub ? "Published" : "Preview Draft"))
+    );
+    metaRow.appendChild(metaLeft);
+
+    const winStr = b.windowStart && b.windowEnd ? `Window: ${b.windowStart} to ${b.windowEnd}` : (b.publishedDate || "");
+    metaRow.appendChild(el("span", "date-stamp", winStr));
+    card.appendChild(metaRow);
+
+    const h3 = el("h3", "research-title");
+    const titleLink = el("a", "research-report-title-link", b.title || `Monday Institutional Brief (${b.isoWeek})`);
+    titleLink.href = typeof b.briefPath === "string" && !b.briefPath.includes("://") ? b.briefPath : "#research?sub=briefs";
+    h3.appendChild(titleLink);
+    card.appendChild(h3);
+
+    if (b.leadSummary) {
+      card.appendChild(el("p", "research-summary", b.leadSummary));
+    }
+
+    if (Array.isArray(b.keyMetrics) && b.keyMetrics.length) {
+      const mGrid = el("div", "research-metrics-grid");
+      for (const km of b.keyMetrics) {
+        const box = el("div", "research-metric-box");
+        box.appendChild(el("div", "research-metric-val", km.value || "—"));
+        box.appendChild(el("div", "research-metric-lbl", km.label || ""));
+        if (km.note) box.appendChild(el("div", "research-metric-note", km.note));
+        mGrid.appendChild(box);
+      }
+      card.appendChild(mGrid);
+    }
+
+    const footer = el("div", "research-footer");
+    const readA = el("a", "btn btn-primary btn-sm", "Read Brief →");
+    readA.href = typeof b.briefPath === "string" && !b.briefPath.includes("://") ? b.briefPath : "#research?sub=briefs";
+    footer.appendChild(readA);
+
+    const radarA = el("a", "btn btn-outline btn-sm", "Open Stress Radar →");
+    radarA.href = "#exposure?mode=stress";
+    footer.appendChild(radarA);
+
+    footer.appendChild(
+      createShareButton({
+        url: b.briefPath ? b.briefPath : "#research?sub=briefs",
+        title: b.title || `Monday Brief (${b.isoWeek})`,
+        text: b.leadSummary || b.title || "",
+        className: "btn btn-subtle btn-sm share-trigger-btn",
+        ariaLabel: `Share ${b.title || b.isoWeek}`,
+      })
+    );
+
+    card.appendChild(footer);
+    list.appendChild(card);
+  }
+
+  sec.appendChild(list);
+  frag.appendChild(sec);
   return frag;
 }

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0",
+  "updatedAt": "2026-12-27",
+  "description": "Weekly Monday Institutional Briefs hosted directly on Compute & Power RegWatch.",
+  "briefs": [
+    {
+      "id": "brief-2026-w52",
+      "isoWeek": "2026-W52",
+      "title": "Compute & Power Monday Institutional Brief (2026-W52)",
+      "subtitle": "Week of 2026-12-20 to 2026-12-27 · 4-minute desk brief across primary power tariffs, GPU compute markets & AI infrastructure credit.",
+      "windowStart": "2026-12-20",
+      "windowEnd": "2026-12-27",
+      "publishedDate": "2026-12-27",
+      "status": "preview",
+      "statusLabel": "Preview Draft",
+      "hasDraftPlaceholders": true,
+      "briefPath": "briefs/2026-W52.html",
+      "leadSummary": "Regulatory → Credit Hit (2027-01-08 · CFTC): CFTC review of NYMEX GPU futures ends (subject to early termination triggers) — intersects 6 deal(s) / $24.00B (CRWV, IREN, NBIS) (source)",
+      "keyMetrics": [
+        {
+          "label": "Stress Radar",
+          "value": "12 Elevated",
+          "note": "15 Watch signals"
+        },
+        {
+          "label": "HoldCo / SPV Gap",
+          "value": "13.9–17.9 pts",
+          "note": "CoreWeave BDC marks"
+        },
+        {
+          "label": "Peak BDC Dispersion",
+          "value": "401 bps",
+          "note": "Cross-manager ASC 820"
+        },
+        {
+          "label": "2027 Refi Wall",
+          "value": "$4.62B",
+          "note": "Tracked bridges & maturities"
+        }
+      ]
+    }
+  ]
+}

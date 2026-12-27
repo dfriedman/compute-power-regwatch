@@ -645,6 +645,21 @@ def _write_sitemap_xml(sitemap_path: Path, site_url: str, data_dir: Path, fallba
             lastmod = str(rep.get("publishedDate") or rdoc.get("updatedAt") or fallback_lastmod)[:10]
             add_url(base + rpath, lastmod, "monthly", "0.9")
 
+    briefs_path = data_dir / "briefs.json"
+    if briefs_path.exists():
+        try:
+            bdoc = json.loads(briefs_path.read_text(encoding="utf-8"))
+        except Exception:
+            bdoc = {}
+        for br in bdoc.get("briefs") or []:
+            if br.get("status") != "published":
+                continue
+            bpath = str(br.get("briefPath") or "").lstrip("/")
+            if not bpath:
+                continue
+            lastmod = str(br.get("publishedDate") or bdoc.get("updatedAt") or fallback_lastmod)[:10]
+            add_url(base + bpath, lastmod, "weekly", "0.8")
+
     ET.indent(urlset, space="  ")
     xml_bytes = ET.tostring(urlset, encoding="utf-8", xml_declaration=True)
     sitemap_path.write_bytes(xml_bytes + b"\n")

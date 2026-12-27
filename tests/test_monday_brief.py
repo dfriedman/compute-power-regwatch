@@ -99,6 +99,69 @@ class MondayBriefGeneratorTests(unittest.TestCase):
             self.assertGreater(payload["summaryCounts"]["stressRadarElevated"], 0)
             self.assertGreater(len(payload["stressWatch"]["elevatedSignals"]), 0)
 
+    def test_build_brief_page_compiles_html_guards_placeholders_and_updates_index(self) -> None:
+        from scripts.build_brief_page import build_brief_page
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            digests_dir = root / "digests"
+            briefs_dir = root / "briefs"
+            data_dir = root / "data"
+            digests_dir.mkdir()
+            data_dir.mkdir()
+            # Copy live stress_radar.json + 2026-W52-substack.md into temp workspace
+            (data_dir / "stress_radar.json").write_text(
+                (DATA_DIR / "stress_radar.json").read_text(encoding="utf-8"), encoding="utf-8"
+            )
+            src_md = (ROOT_DIR / "digests" / "2026-W52-substack.md").read_text(encoding="utf-8")
+            (digests_dir / "2026-W52-substack.md").write_text(src_md, encoding="utf-8")
+
+            # 1. Preview build succeeds cleanly without adding a premature author byline
+            res = build_brief_page(
+                "2026-W52",
+                digests_dir=digests_dir,
+                briefs_dir=briefs_dir,
+                data_dir=data_dir,
+                repo_root=ROOT_DIR,
+                publish=False,
+            )
+            self.assertEqual(res["status"], "preview")
+            html_out = (briefs_dir / "2026-W52.html").read_text(encoding="utf-8")
+            self.assertIn("Preview Draft", html_out)
+            self.assertIn('tabindex="0"', html_out)
+            self.assertIn("brief-catalyst-table", html_out)
+            self.assertTrue((digests_dir / "2026-W52-substack-teaser.md").exists())
+            idx_doc = json.loads((data_dir / "briefs.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(idx_doc["briefs"]), 1)
+
+            # 2. --publish must refuse while draft placeholders remain
+            with self.assertRaises(RuntimeError):
+                build_brief_page(
+                    "2026-W52",
+                    digests_dir=digests_dir,
+                    briefs_dir=briefs_dir,
+                    data_dir=data_dir,
+                    repo_root=ROOT_DIR,
+                    publish=True,
+                    byline="By Dave Friedman",
+                )
+
+            # 3. Replacing placeholders allows --publish with explicit byline
+            clean_md = re.sub(r"> \*\*\[.*?\n", "> Custom weekly analysis for credit desks.\n", src_md)
+            (digests_dir / "2026-W52-substack.md").write_text(clean_md, encoding="utf-8")
+            pub = build_brief_page(
+                "2026-W52",
+                digests_dir=digests_dir,
+                briefs_dir=briefs_dir,
+                data_dir=data_dir,
+                repo_root=ROOT_DIR,
+                publish=True,
+                byline="By Dave Friedman",
+            )
+            self.assertEqual(pub["status"], "published")
+            pub_html = (briefs_dir / "2026-W52.html").read_text(encoding="utf-8")
+            self.assertIn("By Dave Friedman", pub_html)
+
 
 if __name__ == "__main__":
     unittest.main()

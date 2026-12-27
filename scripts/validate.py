@@ -1105,6 +1105,35 @@ def validate_refresh_queue(doc: dict[str, Any]) -> list[str]:
     return errors
 
 
+def validate_briefs(doc: dict[str, Any], repo_root: Path | None = None) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(doc, dict) or not isinstance(doc.get("briefs"), list):
+        return ["briefs.json must contain a 'briefs' array."]
+    seen: set[str] = set()
+    for idx, b in enumerate(doc.get("briefs") or []):
+        if not isinstance(b, dict):
+            errors.append(f"briefs.json briefs[{idx}] must be an object.")
+            continue
+        bid = str(b.get("id") or "")
+        if not bid or bid in seen:
+            errors.append(f"briefs.json briefs[{idx}] missing or duplicate id '{bid}'.")
+        seen.add(bid)
+        if b.get("status") not in ("preview", "published"):
+            errors.append(f"briefs.json {bid} invalid status '{b.get('status')}'.")
+        bpath = str(b.get("briefPath") or "")
+        if not bpath or ".." in bpath or "://" in bpath:
+            errors.append(f"briefs.json {bid} invalid briefPath '{bpath}'.")
+        elif repo_root is not None and not (repo_root / bpath).exists():
+            errors.append(f"briefs.json {bid} references missing file '{bpath}'.")
+        for fld in ("title", "subtitle", "leadSummary"):
+            val = str(b.get(fld) or "")
+            if TODO_RE.search(val):
+                errors.append(f"briefs.json {bid}.{fld} contains forbidden TODO placeholder.")
+            if HTML_ANGLE_TAG_RE.search(val):
+                errors.append(f"briefs.json {bid}.{fld} contains raw HTML tag.")
+    return errors
+
+
 def validate_data_dir(
     data_dir: Path = DATA_DIR,
     strict: bool = False,
@@ -1157,6 +1186,7 @@ def validate_data_dir(
     source_catalog_doc = _opt("source_catalog.json")
     agencies_doc = _opt("agencies.json")
     refresh_queue_doc = _opt("refresh_queue.json")
+    briefs_doc = _opt("briefs.json")
 
     mem_errors, mem_warnings = validate_payloads_in_memory(
         loaded["dockets.json"],
@@ -1199,6 +1229,8 @@ def validate_data_dir(
     errors.extend(validate_sources(loaded["sources.json"], schema))
     if refresh_queue_doc is not None:
         errors.extend(validate_refresh_queue(refresh_queue_doc))
+    if briefs_doc is not None:
+        errors.extend(validate_briefs(briefs_doc, repo_root=data_dir.parent))
 
     # R0-8: Fail if TODO( appears in index.html
     target_index = index_path if index_path is not None else (data_dir.parent / "index.html")

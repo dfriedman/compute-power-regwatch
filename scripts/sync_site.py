@@ -29,6 +29,7 @@ def compute_next_version(repo_root: Path) -> str:
         [repo_root / "index.html"]
         + sorted((repo_root / "js").glob("*.js"))
         + sorted((repo_root / "reports").glob("*.html"))
+        + sorted((repo_root / "briefs").glob("*.html"))
     )
     for p in targets:
         if not p.exists():
@@ -50,6 +51,7 @@ def unify_cache_busters(repo_root: Path, version: str) -> int:
         [repo_root / "index.html"]
         + sorted((repo_root / "js").glob("*.js"))
         + sorted((repo_root / "reports").glob("*.html"))
+        + sorted((repo_root / "briefs").glob("*.html"))
     )
     changed = 0
     for p in targets:

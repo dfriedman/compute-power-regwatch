@@ -5,9 +5,9 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261227i";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261227i";
-import { downloadMultiDeadlineIcs } from "./ics.js?v=20261227i";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261227j";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261227j";
+import { downloadMultiDeadlineIcs } from "./ics.js?v=20261227j";
 import {
   clearWatchlist,
   countWatchlist,
@@ -20,7 +20,7 @@ import {
   mergeWatchlists,
   saveWatchlist,
   toggleWatchItem,
-} from "./watchlist.js?v=20261227i";
+} from "./watchlist.js?v=20261227j";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -31,11 +31,11 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261227i";
-import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261227i";
-import { renderBriefingBand } from "./briefing.js?v=20261227i";
-import { initOnboarding } from "./tour.js?v=20261227i";
-import { initGlossary } from "./glossary.js?v=20261227i";
+} from "./render.js?v=20261227j";
+import { getPublicResearchMemos, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261227j";
+import { renderBriefingBand } from "./briefing.js?v=20261227j";
+import { initOnboarding } from "./tour.js?v=20261227j";
+import { initGlossary } from "./glossary.js?v=20261227j";
 
 const REGION_NAMES = {
   US: "United States",
@@ -373,6 +373,7 @@ function parseHash() {
   if (state.view === "research") {
     const rawRSub = (params.get("sub") || "").toLowerCase();
     if (rawRSub === "data") state.researchSub = "data";
+    else if (rawRSub === "briefs") state.researchSub = "briefs";
     else if (aboutSec !== "data") state.researchSub = "memos";
     if (["all", "power", "compute", "compute_direct"].includes(rawMarketParam)) {
       state.researchMarket = rawMarketParam;
@@ -474,8 +475,9 @@ function writeFiltersToHash() {
   if (state.view === "research") {
     const rParams = new URLSearchParams();
     if (state.researchSub === "data") rParams.set("sub", "data");
+    else if (state.researchSub === "briefs") rParams.set("sub", "briefs");
     else if (state.researchMarket && state.researchMarket !== "all") rParams.set("market", state.researchMarket);
-    if (regVal && state.researchSub !== "data") rParams.set("region", regVal);
+    if (regVal && state.researchSub === "memos") rParams.set("region", regVal);
     const rqs = rParams.toString();
     const rHash = `#research${rqs ? "?" + rqs : ""}`;
     commitHash(rHash);
@@ -1419,8 +1421,12 @@ function renderSubNav() {
     const publicMemoCount = getPublicResearchMemos(state.data.research).length;
     const publicReportCount = getPublicResearchReports(state.data.research).length;
     const researchTotalCount = publicMemoCount + publicReportCount;
+    const briefsCount = Array.isArray(state.data.briefs?.briefs) && state.data.briefs.briefs.length
+      ? state.data.briefs.briefs.length
+      : null;
     items = [
-      { id: "sub-memos", label: "Reports & Scenarios", href: "#research", count: researchTotalCount || null, active: state.researchSub !== "data", onClick: () => { state.view = "research"; state.researchSub = "memos"; writeFiltersToHash(); render(); } },
+      { id: "sub-memos", label: "Reports & Scenarios", href: "#research", count: researchTotalCount || null, active: state.researchSub !== "data" && state.researchSub !== "briefs", onClick: () => { state.view = "research"; state.researchSub = "memos"; writeFiltersToHash(); render(); } },
+      { id: "sub-briefs", label: "Monday Briefs", href: "#research?sub=briefs", count: briefsCount, active: state.researchSub === "briefs", onClick: () => { state.view = "research"; state.researchSub = "briefs"; writeFiltersToHash(); render(); } },
       { id: "sub-data", label: "Open Data", href: "#research?sub=data", active: state.researchSub === "data", onClick: () => { state.view = "research"; state.researchSub = "data"; writeFiltersToHash(); render(); } },
     ];
   } else {
@@ -1964,6 +1970,8 @@ function render() {
   } else if (state.view === "research") {
     if (state.researchSub === "data") {
       container.appendChild(renderOpenDataView(state.data));
+    } else if (state.researchSub === "briefs") {
+      container.appendChild(renderMondayBriefsView(state.data.briefs));
     } else {
       container.appendChild(
         renderResearchView(state.data.research, state.data.docketsById, {
@@ -2471,9 +2479,10 @@ async function boot() {
     fetchJson("data/changelog.json"),
     fetchJson("data/source_catalog.json"),
     fetchJson("data/stress_radar.json"),
+    fetchJson("data/briefs.json"),
   ]);
 
-  const [schemaR, agenciesR, docketsR, eventsR, deadlinesR, matrixR, creditR, bdcR, insurerR, compsR, signalsR, researchR, metaR, statusR, sourcesR, changelogR, sourceCatalogR, stressRadarR] = results;
+  const [schemaR, agenciesR, docketsR, eventsR, deadlinesR, matrixR, creditR, bdcR, insurerR, compsR, signalsR, researchR, metaR, statusR, sourcesR, changelogR, sourceCatalogR, stressRadarR, briefsR] = results;
 
   if (schemaR.status === "fulfilled") state.data.schema = schemaR.value;
   if (agenciesR.status === "fulfilled") {
@@ -2543,6 +2552,7 @@ async function boot() {
   if (changelogR.status === "fulfilled") state.data.changelog = changelogR.value.entries || [];
   if (sourceCatalogR.status === "fulfilled") state.data.sourceCatalog = sourceCatalogR.value || null;
   if (stressRadarR.status === "fulfilled") state.data.stressRadar = stressRadarR.value || null;
+  if (briefsR.status === "fulfilled") state.data.briefs = briefsR.value || { briefs: [] };
 
   state.filters.regions = loadSavedRegions();
   state.marketContext = loadSavedMarket();

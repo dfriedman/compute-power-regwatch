@@ -947,6 +947,18 @@ async function runDesktopAudit(browser) {
       await runAxeCheck(page, "Desktop #research Dark");
       await page.click("#theme-toggle");
       await page.waitForTimeout(200);
+      // Monday Briefs sub-tab (#sub-briefs)
+      await page.click("#sub-briefs");
+      assert.equal(await page.evaluate(() => window.location.hash), "#research?sub=briefs");
+      assert.ok(await page.isVisible("#monday-briefs-section"), "Expected Monday Briefs panel under Research -> Monday Briefs");
+      assert.ok((await page.locator("#monday-briefs-section .research-report-card").count()) >= 1, "Expected >= 1 compiled Monday Brief card");
+      await assertNoHorizontalOverflow(page, "Desktop Research Monday Briefs");
+      await runAxeCheck(page, "Desktop Research Monday Briefs Light");
+      await page.click("#theme-toggle");
+      await page.waitForTimeout(200);
+      await runAxeCheck(page, "Desktop Research Monday Briefs Dark");
+      await page.click("#theme-toggle");
+      await page.waitForTimeout(200);
       // Open Data sub-tab (#sub-data)
       await page.click("#sub-data");
       assert.equal(await page.evaluate(() => window.location.hash), "#research?sub=data");
