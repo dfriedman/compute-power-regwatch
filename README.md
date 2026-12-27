@@ -1,6 +1,6 @@
 # Compute & Power RegWatch
 
-Regulatory and credit research tool for compute markets and data-center power by **Dave Friedman** (*[Buy the Rumor; Sell the News](https://davefriedman.substack.com)*) — **US-led, with UK, Canada, EU and Australia coverage** across compute derivatives (CFTC, FCA, ESMA, ASIC), BIS semiconductor export controls, SEC EDGAR AI-infrastructure credit filings, and data-center power markets (FERC, NERC, PJM, ERCOT, SPP, 10 US state PUCs, Ofgem, NESO, AESO, IESO, Hydro-Québec, BC Hydro, EC, CRU, ACM, BNetzA, AEMC, AEMO, and NSW Energy).
+Regulatory and credit research tool for compute markets and data-center power by **Dave Friedman** (*[Buy the Rumor; Sell the News](https://davefriedman.substack.com)*) — **US-led, with UK, Canada, EU/Nordics and Australia coverage** across compute derivatives (CFTC, FCA, ESMA, ASIC), BIS semiconductor export controls, SEC EDGAR AI-infrastructure and utility/IPP credit filings, and data-center power markets (FERC, NERC, EIA, PJM, ERCOT, SPP, MISO, CAISO, NYISO, ISO-NE, 14 US state PUCs, Ofgem, NESO, AESO, IESO, Hydro-Québec, BC Hydro, EC, ENTSO-E, ACER, CRU/EirGrid, ACM/TenneT, BNetzA, Statnett/Svk/Fingrid, AEMC, AEMO, and NSW Energy).
 
 Built as a **zero-build static site on GitHub Pages** backed by a **Python 3.11 standard-library ingestion and Google Gemini pipeline** with **pull-request review (`auto/regwatch-pending`) enabled by default**.
 
@@ -8,7 +8,7 @@ Built as a **zero-build static site on GitHub Pages** backed by a **Python 3.11 
 
 ## Architecture & Source Honesty
 
-- **Direct official APIs & feeds (`data/sources.json`):** Federal Register API (CFTC, BIS & filtered FERC Rule/Proposed Rule/Notice plus watched FERC dockets), Regulations.gov v4 API (CFTC when `REGULATIONS_GOV_API_KEY` is set), SEC EDGAR submissions, CFTC Press RSS & DCM product/rule filing pages, FERC news releases, PJM Inside Lines RSS, GOV.UK Search JSON API, FCA RSS, BC Gov News RSS, EC DG Energy & ESMA RSS, and AEMC RSS.
+- **Direct official APIs & feeds (`data/sources.json`):** Federal Register API (CFTC, BIS, DOE, BPA & filtered FERC Rule/Proposed Rule/Notice plus watched FERC dockets), Regulations.gov v4 API (CFTC when `REGULATIONS_GOV_API_KEY` is set), SEC EDGAR submissions (13 AI-infra/REIT issuers + 10 major US power utilities & IPPs), EIA Today in Energy & Press RSS (plus Form 860M Open Data API v2 when `EIA_API_KEY` is set), CFTC Press RSS & DCM product/rule filing pages, PJM Inside Lines RSS, ERCOT & PUCT news releases, ISO Newswire RSS, GOV.UK Search JSON API, UK NESO Open Data Portal CKAN API, FCA RSS, BC Gov News RSS, EC DG Energy RSS, ENTSO-E News RSS, Statnett (Norway TSO) RSS, and ESMA RSS.
 - **Secondary news monitoring:** State utility commission coverage and international trade developments are monitored via labeled secondary news feeds (`News (secondary)` / `News Coverage`), tagged `reviewStatus: "needs_review"`, and assigned `agency: "Other"` unless the link domain belongs to the regulator itself.
 - **Provenance & human verification:** Collectors supply all URLs, titles, and published dates; LLM-extracted deadlines are capped at `estimated` and discarded unless the exact date appears verbatim in the source text. New records enter as `needs_review`; human verification via `scripts/verify.py` is preserved across future runs (collector changes to verified dates or titles are logged as pending revisions rather than overwriting verified records).
 - **Split run state vs. content:** Daily runs commit `data/state.json` and `data/status.json` directly to `main` (which keeps the site's freshness indicator accurate on quiet days and prevents GitHub's 60-day schedule disablement). New regulatory content and `data/REVIEW_QUEUE.md` go through a single reusable pull request on branch `auto/regwatch-pending`.
@@ -81,6 +81,7 @@ python scripts/diff_extractions.py --primary data/credit_deals.json --secondary 
 3. **Add API Secrets (`Settings -> Secrets and variables -> Actions -> Secrets`):**
    - `GEMINI_API_KEY` (required for automated AI triage & summarization; sent via `x-goog-api-key` header)
    - `REGULATIONS_GOV_API_KEY` (optional free key from `api.data.gov`)
+   - `EIA_API_KEY` (optional free key from `eia.gov/opendata/` for Form 860M planned generation/storage capacity tracking)
 4. **Optional Variables (`Settings -> Secrets and variables -> Actions -> Variables`):**
    - `PUBLISH_MODE`: defaults to `pull_request` (single long-lived branch `auto/regwatch-pending`). Set to `auto_commit` only if you want direct pushes to `main`.
    - `LLM_PROVIDER`: `gemini` (default), `openai`, or `anthropic`.

@@ -12,21 +12,21 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261226l";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261226l";
-import { triggerCsvDownload } from "./csv.js?v=20261226l";
-import { downloadDeadlineIcs } from "./ics.js?v=20261226l";
-import { appendWithGlossary } from "./glossary.js?v=20261226l";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261226l";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261226l";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261226l";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261226l";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261226l";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261226l";
-import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261226l";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261226l";
-import { createShareButton } from "./share.js?v=20261226l";
-import { createWatchButton } from "./watchlist.js?v=20261226l";
+} from "./filters.js?v=20261227a";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261227a";
+import { triggerCsvDownload } from "./csv.js?v=20261227a";
+import { downloadDeadlineIcs } from "./ics.js?v=20261227a";
+import { appendWithGlossary } from "./glossary.js?v=20261227a";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261227a";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261227a";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261227a";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261227a";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261227a";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261227a";
+import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261227a";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261227a";
+import { createShareButton } from "./share.js?v=20261227a";
+import { createWatchButton } from "./watchlist.js?v=20261227a";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -2832,6 +2832,10 @@ function renderHowItsBuiltSection({ meta = {}, sources = {}, rawEvents = [], raw
     "federal-register-bpa": "Federal Register (BPA)",
     "federal-register-bis": "Federal Register (BIS)",
     "sec-edgar-ai-credit": "SEC EDGAR (AI credit)",
+    "sec-edgar-utility-ipp-credit": "SEC EDGAR (Utilities & IPPs)",
+    "eia-today-in-energy-rss": "EIA Today in Energy",
+    "eia-press-rss": "EIA Press Releases",
+    "eia-open-data": "EIA Form 860M (API v2)",
     "regulations-gov-cftc": "Regulations.gov (CFTC)",
     "cftc-press-rss": "CFTC Press",
     "cftc-speeches-rss": "CFTC Speeches",
@@ -2843,10 +2847,13 @@ function renderHowItsBuiltSection({ meta = {}, sources = {}, rawEvents = [], raw
     "puct-news-releases": "Texas PUCT",
     "isone-rss-news": "ISO-NE",
     "gov-uk-desnz-dsit": "GOV.UK (DSIT/DESNZ)",
+    "neso-connections-api": "UK NESO Data Portal",
     "fca-news-rss": "UK FCA News",
     "fca-publications-rss": "UK FCA Publications",
     "bc-gov-news-rss": "BC Gov News",
     "ec-dg-energy-rss": "EC DG Energy",
+    "entsoe-news-rss": "ENTSO-E News",
+    "statnett-news-rss": "Statnett (Norway TSO)",
     "esma-news-rss": "ESMA",
     "aemc-news-rss": "AEMC",
   };
@@ -3055,7 +3062,7 @@ export function renderAboutView(
       el(
         "p",
         "",
-        "Scope: US (federal, state PUCs, BIS export controls, SEC EDGAR across 12 public AI-infra issuers), UK, Canada (AB, ON, QC, BC), EU (EC, ESMA, IE, NL, DE), and Australia (AEMC, AEMO, NSW Energy, ASIC). An automated GitHub Actions pipeline polls official APIs and RSS feeds twice daily at 12:00 & 22:00 UTC."
+        "Scope: US (federal, EIA, 14 state PUCs, BIS export controls, SEC EDGAR across 13 AI-infra & 10 utility/IPP issuers), UK (Ofgem, NESO Data Portal, DSIT/DESNZ, FCA), Canada (AB, ON, QC, BC), EU & Nordics (EC, ENTSO-E, ACER, ESMA, IE/EirGrid, NL/TenneT, DE, Statnett/Svk/Fingrid), and Australia (AEMC, AEMO, NSW Energy, ASIC). An automated GitHub Actions pipeline polls official APIs and RSS feeds twice daily at 12:00 & 22:00 UTC."
       )
     );
     methCard.appendChild(

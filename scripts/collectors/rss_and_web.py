@@ -219,7 +219,7 @@ def parse_rss_candidates(
         if not item["published_date"] or not _is_recent(item["published_date"], since_days):
             continue
         item_url = item["url"].strip()
-        if item_url.startswith("//"):
+        if item_url.startswith("/"):
             item_url = urllib.parse.urljoin(base_url, item_url)
         if is_secondary and "/sponsored/" in item_url.lower():
             continue
@@ -468,6 +468,8 @@ def collect_news_monitor(source_cfg: dict[str, Any], since_days: int = 7) -> tup
             feed_url = f"https://news.google.com/rss/search?q={encoded_q}&hl=en-CA&gl=CA&ceid=CA:en"
         elif q_region == "EU":
             feed_url = f"https://news.google.com/rss/search?q={encoded_q}&hl=en-IE&gl=IE&ceid=IE:en"
+        elif q_region == "AU":
+            feed_url = f"https://news.google.com/rss/search?q={encoded_q}&hl=en-AU&gl=AU&ceid=AU:en"
         else:
             feed_url = f"https://news.google.com/rss/search?q={encoded_q}&hl=en-US&gl=US&ceid=US:en"
         try:

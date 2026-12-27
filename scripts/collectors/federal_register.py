@@ -35,6 +35,11 @@ DEFAULT_COMBINED_NOTICE_TERMS: tuple[str, ...] = (
     "pgrr 145",
     "iras",
     "byonc",
+    "expedited resource addition",
+    "high impact large load",
+    "large-load tariff",
+    "large load tariff",
+    "minimum demand",
 )
 
 PRINTED_PAGE_SPAN_RE = re.compile(

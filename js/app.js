@@ -5,9 +5,9 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261226l";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261226l";
-import { downloadMultiDeadlineIcs } from "./ics.js?v=20261226l";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261227a";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261227a";
+import { downloadMultiDeadlineIcs } from "./ics.js?v=20261227a";
 import {
   clearWatchlist,
   countWatchlist,
@@ -20,7 +20,7 @@ import {
   mergeWatchlists,
   saveWatchlist,
   toggleWatchItem,
-} from "./watchlist.js?v=20261226l";
+} from "./watchlist.js?v=20261227a";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -31,11 +31,11 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261226l";
-import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261226l";
-import { renderBriefingBand } from "./briefing.js?v=20261226l";
-import { initOnboarding } from "./tour.js?v=20261226l";
-import { initGlossary } from "./glossary.js?v=20261226l";
+} from "./render.js?v=20261227a";
+import { getPublicResearchMemos, getPublicResearchReports, renderResearchView } from "./research_ui.js?v=20261227a";
+import { renderBriefingBand } from "./briefing.js?v=20261227a";
+import { initOnboarding } from "./tour.js?v=20261227a";
+import { initGlossary } from "./glossary.js?v=20261227a";
 
 const REGION_NAMES = {
   US: "United States",
@@ -1136,8 +1136,8 @@ function populateStatsAndAgencies() {
     groupPresets.push(
       { value: "market:pjm", label: "PJM Footprint (PJM + FERC & state orders)" },
       { value: "market:ercot", label: "Texas / ERCOT (ERCOT, PUCT, TCEQ)" },
-      { value: "market:ferc-nerc", label: "Federal Grid (FERC, NERC, DOE)" },
-      { value: "market:state-pucs", label: "US State PUCs (VA, OH, GA, PA, IN, LA, CA, AZ, OR, WI)" }
+      { value: "market:ferc-nerc", label: "Federal Grid (FERC, NERC, DOE, EIA, BPA)" },
+      { value: "market:state-pucs", label: "US State PUCs (VA, OH, GA, PA, IN, LA, CA, AZ, OR, WI, NV, MS, WA, NC)" }
     );
   }
   if (!activeRegions.length || activeRegions.includes("UK")) {
@@ -1147,7 +1147,7 @@ function populateStatsAndAgencies() {
     groupPresets.push({ value: "market:ca", label: "Canada (AESO, IESO, Hydro-Québec, BC Hydro)" });
   }
   if (!activeRegions.length || activeRegions.includes("EU")) {
-    groupPresets.push({ value: "market:eu", label: "European Union (EC, CRU, ACM, EnEfG, BNetzA, ESMA)" });
+    groupPresets.push({ value: "market:eu", label: "European Union & Nordics (EC, ENTSO-E, ACER, CRU, ACM, BNetzA, Statnett, ESMA)" });
   }
   if (!activeRegions.length || activeRegions.includes("AU")) {
     groupPresets.push({ value: "market:au", label: "Australia (AEMC, AEMO, NSW Energy, ASIC)" });

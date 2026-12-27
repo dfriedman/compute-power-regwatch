@@ -58,6 +58,9 @@ def parse_sec_submissions_payload(
     since_date: str,
     doc_fetcher: Any = None,
     max_per_issuer: int = 3,
+    hint_sector: str = "compute",
+    trigger_terms: tuple[str, ...] | list[str] | None = None,
+    title_suffix: str = "Financing / Material Agreement",
 ) -> list[RawCandidate]:
     """Parse a single issuer's SEC EDGAR submissions JSON into grounded RawCandidate items."""
     ticker = str(issuer.get("ticker") or "").upper()
@@ -66,6 +69,8 @@ def parse_sec_submissions_payload(
     company_name = str(issuer.get("name") or payload.get("name") or ticker)
     if not cik_int:
         return []
+
+    active_triggers = tuple(str(t).lower() for t in (trigger_terms or FINANCING_TRIGGER_TERMS) if str(t).strip())
 
     recent = (payload.get("filings") or {}).get("recent") or {}
     forms = recent.get("form") or []
@@ -106,10 +111,10 @@ def parse_sec_submissions_payload(
                 raw_html = doc_fetcher(doc_url)
                 plain = _strip_edgar_html(raw_html)
                 low = plain.lower()
-                if not any(term in low for term in FINANCING_TRIGGER_TERMS):
+                if not any(term in low for term in active_triggers):
                     continue
                 m = re.search(
-                    r"(Item\s+1\.01|Item\s+2\.03|Senior\s+Secured|Convertible\s+Senior|Credit\s+Agreement|Facility\s+Agreement|Lease\s+Agreement)",
+                    r"(Item\s+1\.01|Item\s+2\.03|Senior\s+Secured|Convertible\s+Senior|First\s+Mortgage|Power\s+Purchase|Credit\s+Agreement|Facility\s+Agreement|Lease\s+Agreement|Data\s+Center)",
                     plain,
                     re.IGNORECASE,
                 )
@@ -121,7 +126,7 @@ def parse_sec_submissions_payload(
             snippet = f"SEC Form {form} ({', '.join(item_tokens) or 'Filing'}) filed by {company_name} ({ticker}), accession {acc_num}."
 
         items_suffix = f" (Items {', '.join(item_tokens)})" if item_tokens else ""
-        title = f"{company_name} ({ticker}) SEC Form {form}{items_suffix} — Financing / Material Agreement"
+        title = f"{company_name} ({ticker}) SEC Form {form}{items_suffix} — {title_suffix}"
         results.append(
             RawCandidate(
                 source_id=f"sec:{cik_str}:{acc_num}",
@@ -132,7 +137,7 @@ def parse_sec_submissions_payload(
                 jurisdiction="Federal (US)",
                 raw_text=snippet,
                 source_name=f"SEC EDGAR ({form})",
-                hint_sector="compute",
+                hint_sector=hint_sector,
                 document_type="Notice",
                 docket_hint=f"{ticker} {form} {acc_num}",
                 document_id=acc_num,
@@ -147,9 +152,12 @@ def parse_sec_submissions_payload(
 
 
 def collect(source_cfg: dict[str, Any], since_days: int = 7) -> tuple[list[RawCandidate], list[str]]:
-    """Poll SEC EDGAR submissions JSON for configured AI-infrastructure issuers."""
+    """Poll SEC EDGAR submissions JSON for configured AI-infrastructure or power-utility issuers."""
     since_date = (datetime.now(timezone.utc) - timedelta(days=since_days)).strftime("%Y-%m-%d")
     issuers = source_cfg.get("issuers") or []
+    hint_sector = str(source_cfg.get("hintSector") or "compute")
+    trigger_terms = source_cfg.get("triggerTerms") or FINANCING_TRIGGER_TERMS
+    title_suffix = str(source_cfg.get("titleSuffix") or "Financing / Material Agreement")
     all_candidates: list[RawCandidate] = []
     warnings: list[str] = []
 
@@ -169,6 +177,9 @@ def collect(source_cfg: dict[str, Any], since_days: int = 7) -> tuple[list[RawCa
                 since_date=since_date,
                 doc_fetcher=_fetch_doc,
                 max_per_issuer=int(source_cfg.get("maxPerIssuer", 2)),
+                hint_sector=hint_sector,
+                trigger_terms=trigger_terms,
+                title_suffix=title_suffix,
             )
             all_candidates.extend(found)
         except Exception as exc:

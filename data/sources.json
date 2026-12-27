@@ -48,7 +48,17 @@
       "gpu infrastructure",
       "credit support agreement",
       "senior secured notes",
-      "data center lease"
+      "data center lease",
+      "special executive report",
+      "market regulation advisory",
+      "ice futures",
+      "ice clear",
+      "gpu rental index",
+      "shadeform",
+      "prime intellect",
+      "semianalysis",
+      "gb200",
+      "rubin"
     ],
     "power": [
       "co-location",
@@ -207,7 +217,33 @@
       "sprint open season",
       "paired load and integrated dispatch",
       "lt-nf-ptp",
-      "el26-68"
+      "el26-68",
+      "expedited resource addition",
+      "high impact large load",
+      "miso eras",
+      "spp hill",
+      "nv energy",
+      "entergy mississippi",
+      "duke energy",
+      "eia-860m",
+      "form 860m",
+      "first mortgage bonds",
+      "take-or-pay",
+      "power purchase agreement",
+      "msrb",
+      "emma",
+      "entso-e",
+      "acer",
+      "eirgrid",
+      "tennet",
+      "european data centre database",
+      "svenska kraftnät",
+      "svenska kraftnat",
+      "statnett",
+      "fingrid",
+      "grid connection requests",
+      "tec register",
+      "future energy scenarios"
     ],
     "excludePatterns": [
       "combined notice of filings",
@@ -259,7 +295,7 @@
       "jurisdiction": "Federal (US)",
       "hintSector": "power",
       "documentTypes": ["RULE", "PRORULE", "NOTICE"],
-      "searchTerm": "\"large load\" | \"large loads\" | \"co-location\" | \"co-located\" | \"data center\" | \"data centers\" | \"computational load\" | \"computational loads\" | \"reliability backstop\" | \"behind-the-meter\" | \"CLO-001\" | \"CLO-002\" | \"CLO-003\"",
+      "searchTerm": "\"large load\" | \"large loads\" | \"co-location\" | \"co-located\" | \"data center\" | \"data centers\" | \"computational load\" | \"computational loads\" | \"reliability backstop\" | \"behind-the-meter\" | \"CLO-001\" | \"CLO-002\" | \"CLO-003\" | \"expedited resource addition\" | \"high impact large load\"",
       "description": "Official Federal Register API FERC Rule, Proposed Rule, and Notice documents filtered to large-load/co-location topics."
     },
     {
@@ -352,6 +388,80 @@
         { "ticker": "ORCL", "cik": "0001341439", "name": "Oracle Corp." }
       ],
       "description": "Official SEC EDGAR Submissions API polling 8-K/6-K/424B AI-infrastructure credit facilities, GPU-backed term loans, data-center bank loans, SPV notes, and hyperscaler lease backstops across 13 public issuers."
+    },
+    {
+      "id": "sec-edgar-utility-ipp-credit",
+      "type": "sec_edgar",
+      "enabled": true,
+      "agency": "SEC",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "power",
+      "maxPerIssuer": 2,
+      "titleSuffix": "Utility / IPP Power & Financing Filing",
+      "triggerTerms": [
+        "data center",
+        "large load",
+        "colocation",
+        "co-location",
+        "power purchase agreement",
+        "take-or-pay",
+        "ciac",
+        "minimum demand",
+        "nuclear",
+        "first mortgage",
+        "credit agreement",
+        "credit facility",
+        "term loan",
+        "senior notes",
+        "capital expenditure"
+      ],
+      "issuers": [
+        { "ticker": "D", "cik": "0000715957", "name": "Dominion Energy, Inc." },
+        { "ticker": "AEP", "cik": "0000004904", "name": "American Electric Power Co., Inc." },
+        { "ticker": "SO", "cik": "0000092122", "name": "Southern Company" },
+        { "ticker": "ETR", "cik": "0000065984", "name": "Entergy Corp." },
+        { "ticker": "DUK", "cik": "0001326160", "name": "Duke Energy Corp." },
+        { "ticker": "NEE", "cik": "0000753308", "name": "NextEra Energy, Inc." },
+        { "ticker": "EXC", "cik": "0001109357", "name": "Exelon Corp." },
+        { "ticker": "VST", "cik": "0001692819", "name": "Vistra Corp." },
+        { "ticker": "CEG", "cik": "0001868275", "name": "Constellation Energy Corp." },
+        { "ticker": "TLN", "cik": "0001622536", "name": "Talen Energy Corp." }
+      ],
+      "description": "Official SEC EDGAR Submissions API polling 8-K/424B power-utility and IPP financings, large-load PPAs, nuclear/co-location agreements, and grid-capex debt issuances across 10 major US power issuers."
+    },
+    {
+      "id": "eia-today-in-energy-rss",
+      "type": "rss",
+      "enabled": true,
+      "agency": "EIA",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "power",
+      "url": "https://www.eia.gov/rss/todayinenergy.xml",
+      "sourceName": "EIA Today in Energy RSS",
+      "description": "Official U.S. Energy Information Administration Today in Energy briefings covering electricity demand growth, planned generation/storage capacity, and grid constraints."
+    },
+    {
+      "id": "eia-press-rss",
+      "type": "rss",
+      "enabled": true,
+      "agency": "EIA",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "power",
+      "url": "https://www.eia.gov/rss/press_rss.xml",
+      "sourceName": "EIA Press Releases RSS",
+      "description": "Official U.S. Energy Information Administration press releases on Short-Term Energy Outlook, Electric Power Monthly, and capacity forecasts."
+    },
+    {
+      "id": "eia-open-data",
+      "type": "eia_api",
+      "enabled": true,
+      "agency": "EIA",
+      "jurisdiction": "Federal (US)",
+      "hintSector": "power",
+      "minCapacityMw": 100,
+      "minLookbackDays": 35,
+      "sourceName": "EIA Form 860M (API v2)",
+      "description": "Official EIA Open Data API v2 Form 860M planned generation and storage capacity tracker across major US data-center states (activates when EIA_API_KEY is set)."
     },
     {
       "id": "regulations-gov-cftc",
@@ -522,6 +632,27 @@
       ]
     },
     {
+      "id": "neso-connections-api",
+      "type": "neso_portal",
+      "enabled": true,
+      "region": "UK",
+      "agency": "NESO",
+      "jurisdiction": "United Kingdom",
+      "hintSector": "power",
+      "sourceName": "NESO Data Portal (CKAN API)",
+      "description": "Official UK National Energy System Operator (NESO) Open Data Portal CKAN API polling updates to Connections Reform (TMO4+ / Gate 2), TEC Register, and Future Energy Scenarios datasets.",
+      "queries": [
+        {
+          "id": "neso-connections-reform",
+          "q": "\"connections reform\" OR \"gate 2\" OR \"tec register\" OR \"tmo4\""
+        },
+        {
+          "id": "neso-demand-fes",
+          "q": "\"future energy scenarios\" OR \"data centre\" OR \"demand connections\""
+        }
+      ]
+    },
+    {
       "id": "fca-news-rss",
       "type": "rss",
       "enabled": true,
@@ -568,6 +699,30 @@
       "url": "https://energy.ec.europa.eu/node/2/rss_en",
       "sourceName": "European Commission DG Energy RSS",
       "description": "Official European Commission DG Energy news feed covering EED data centre rating/MPS rules, European Grids Package, and TEN-E infrastructure policy."
+    },
+    {
+      "id": "entsoe-news-rss",
+      "type": "rss",
+      "enabled": true,
+      "region": "EU",
+      "agency": "ENTSO-E",
+      "jurisdiction": "European Union",
+      "hintSector": "power",
+      "url": "https://www.entsoe.eu/rss/news.xml",
+      "sourceName": "ENTSO-E Official News RSS",
+      "description": "Official ENTSO-E news feed covering European grid adequacy, TYNDP congestion assessments, and cross-border transmission capacity."
+    },
+    {
+      "id": "statnett-news-rss",
+      "type": "rss",
+      "enabled": true,
+      "region": "EU",
+      "agency": "Statnett",
+      "jurisdiction": "Nordics (Norway)",
+      "hintSector": "power",
+      "url": "https://www.statnett.no/en/rss/",
+      "sourceName": "Statnett Official News RSS",
+      "description": "Official Norwegian TSO (Statnett) RSS feed covering Nordic grid connection queues, data-center demand growth, and grid investment plans."
     },
     {
       "id": "esma-news-rss",
@@ -736,6 +891,55 @@
           "jurisdiction": "Australia",
           "hintSector": "power",
           "query": "(AEMC OR AEMO OR AER OR \"NSW Government\" OR ASIC) (\"data centre\" OR \"data centres\" OR \"data center\" OR \"ERC0448\" OR \"ERC0456\" OR \"inverter-based load\" OR \"NSW Roadmap\" OR \"market integrity rules\" OR \"CP 392\")"
+        },
+        {
+          "id": "muni-public-power-credit-news",
+          "region": "US",
+          "jurisdiction": "US Public Power / Muni",
+          "hintSector": "power",
+          "query": "(TVA OR \"Salt River Project\" OR OPPD OR \"Chelan County PUD\" OR \"Grant County PUD\" OR \"Austin Energy\" OR MSRB OR EMMA) (\"data center\" OR \"large load\" OR \"bond\" OR \"transmission\" OR \"generation\")"
+        },
+        {
+          "id": "rating-agency-power-compute-credit-news",
+          "region": "US",
+          "jurisdiction": "Federal (US)",
+          "hintSector": "compute",
+          "query": "(\"Moody's\" OR \"S&P Global Ratings\" OR \"Fitch Ratings\") (\"data center\" OR \"neocloud\" OR \"GPU\" OR \"large load\" OR \"utility capex\") (rating OR outlook OR downgrade OR ABS OR CMBS OR debt)"
+        },
+        {
+          "id": "miso-spp-eras-hill-news",
+          "region": "US",
+          "jurisdiction": "US RTO/ISO (MISO, SPP, CAISO, NYISO)",
+          "hintSector": "power",
+          "query": "(MISO OR SPP OR CAISO OR NYISO) (\"ERAS\" OR \"Expedited Resource Addition\" OR \"HILL\" OR \"High Impact Large Load\" OR \"large load\" OR \"data center\") (tariff OR FERC OR queue OR interconnection OR \"Section 205\")"
+        },
+        {
+          "id": "nv-ms-wa-nc-pucs-news",
+          "region": "US",
+          "jurisdiction": "US State PUCs (NV, MS, WA, NC)",
+          "hintSector": "power",
+          "query": "(\"Nevada PUC\" OR PUCN OR \"NV Energy\" OR \"Mississippi PSC\" OR \"Entergy Mississippi\" OR WUTC OR \"Washington UTC\" OR NCUC OR \"Duke Energy\") (\"data center\" OR \"large load\") (tariff OR rate OR docket OR filing OR IRP)"
+        },
+        {
+          "id": "exchange-notices-compute-news",
+          "region": "US",
+          "jurisdiction": "Federal (US)",
+          "hintSector": "compute",
+          "query": "(\"CME Group\" OR NYMEX OR \"ICE Futures\" OR \"ICE Clear\" OR \"Nodal Exchange\") (\"Special Executive Report\" OR \"Market Regulation Advisory\" OR circular OR margin OR \"GPU futures\" OR \"compute futures\" OR \"730\")"
+        },
+        {
+          "id": "gpu-benchmarks-bis-supply-news",
+          "region": "US",
+          "jurisdiction": "Federal (US)",
+          "hintSector": "compute",
+          "query": "(\"Silicon Data\" OR \"Ornn AI\" OR Shadeform OR \"Prime Intellect\" OR SemiAnalysis OR \"BIS\") (\"GPU rental\" OR \"GPU index\" OR \"compute futures\" OR \"export control\" OR \"H200\" OR \"B200\" OR \"GB200\")"
+        },
+        {
+          "id": "eu-nordics-tso-eed-news",
+          "region": "EU",
+          "jurisdiction": "European Union & Nordics",
+          "hintSector": "power",
+          "query": "(\"ENTSO-E\" OR ACER OR EirGrid OR TenneT OR \"Svenska kraftnät\" OR Statnett OR Fingrid OR \"European Data Centre Database\") (\"data centre\" OR \"data center\" OR \"EED\" OR \"grid connection\" OR queue OR congestion)"
         }
       ]
     }

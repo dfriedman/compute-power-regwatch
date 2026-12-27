@@ -182,7 +182,21 @@ export function matchesAgencyOrMarket(record, filterAgency) {
   }
   if (filterAgency === "market:eu") {
     return (
-      ["EC DG Energy", "CRU", "ACM", "DE Federal Law", "BNetzA", "ESMA"].includes(agency) ||
+      [
+        "EC DG Energy",
+        "ENTSO-E",
+        "ACER",
+        "CRU",
+        "EirGrid",
+        "ACM",
+        "TenneT",
+        "DE Federal Law",
+        "BNetzA",
+        "Statnett",
+        "Svenska kraftnät",
+        "Fingrid",
+        "ESMA",
+      ].includes(agency) ||
       String(record.region || "").toUpperCase() === "EU"
     );
   }
@@ -213,11 +227,28 @@ export function matchesAgencyOrMarket(record, filterAgency) {
       agency === "FERC" ||
       agency === "NERC" ||
       agency === "DOE" ||
-      (agency === "Other" && /\bferc\b|\bnerc\b/i.test(hay))
+      agency === "EIA" ||
+      agency === "BPA" ||
+      (agency === "Other" && /\bferc\b|\bnerc\b|\beia\b/i.test(hay))
     );
   }
   if (filterAgency === "market:state-pucs") {
-    return ["VA SCC", "PUCO", "GA PSC", "PA PUC", "IURC", "LPSC", "CPUC", "ACC", "OPUC", "PSCW"].includes(agency);
+    return [
+      "VA SCC",
+      "PUCO",
+      "GA PSC",
+      "PA PUC",
+      "IURC",
+      "LPSC",
+      "CPUC",
+      "ACC",
+      "OPUC",
+      "PSCW",
+      "PUCN",
+      "MPSC",
+      "WUTC",
+      "NCUC",
+    ].includes(agency);
   }
   if (filterAgency.includes(",")) {
     const allowed = filterAgency.split(",").map((s) => s.trim());
