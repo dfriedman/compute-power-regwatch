@@ -6,20 +6,20 @@
  * Reads live filing datasets from data/dc_loans_comps.json & data/credit_deals.json.
  */
 
-import { JURISDICTION_MODELS } from "./calculator.js?v=20261228i";
+import { JURISDICTION_MODELS } from "./calculator.js?v=20261228j";
 import {
   DEFAULT_SHELL_INPUTS,
   SWEEP_CSV_FIELDS,
   computeAllIssuersSqueezeTable,
   computePoweredShellModel,
   normalizeShellInputs,
-} from "./powered_shell_model.js?v=20261228i";
+} from "./powered_shell_model.js?v=20261228j";
 import {
   renderHorizontalBarChart,
   renderWaterfallChart,
-} from "./charts.js?v=20261228i";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261228i";
-import { createShareButton } from "./share.js?v=20261228i";
+} from "./charts.js?v=20261228j";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261228j";
+import { createShareButton } from "./share.js?v=20261228j";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -223,6 +223,69 @@ export function renderPoweredShellModelView(compsDoc, dealsDoc, opts = {}) {
   headActions.append(exportCsvBtn, exportJsonBtn, shareBtn, methLink, resetBtn);
   headRow.append(headText, headActions);
   section.appendChild(headRow);
+
+  // Collapsible First-Time Visitor Quickstart Guide (closed by default so power users go straight to controls)
+  const guideBox = el("details", "report-details-box shell-quickstart-guide");
+  guideBox.id = "shell-quickstart-guide";
+  guideBox.appendChild(el("summary", "", "New here? How this model works & 60-second quickstart"));
+
+  guideBox.appendChild(
+    el(
+      "p",
+      "matrix-intro",
+      "Post-2026 utility tariffs require large AI data centers to post $50M–$300M+ in upfront letters of credit (L/Cs) or cash before energization. This tool checks whether a public developer's actual SEC-filed bank revolver can absorb that collateral bill—or whether it hits an L/C wall and has to post cash—and shows how that friction hits debt coverage and equity returns."
+    )
+  );
+
+  const stepsList = el("ol", "takeaways-list");
+  const s1 = el("li");
+  s1.appendChild(el("strong", "", "1. Start with a preset card below: "));
+  s1.appendChild(
+    document.createTextNode(
+      "Click Preset #1 (APLD in Dominion VA) to see a non-IG developer hit its L/C wall at 54 IT MW, then switch Public Issuer to EQIX (Equinix) to compare an investment-grade REIT on the exact same 150 IT MW campus."
+    )
+  );
+  const s2 = el("li");
+  s2.appendChild(el("strong", "", "2. Read the 4 KPI cards & waterfall: "));
+  s2.appendChild(
+    document.createTextNode(
+      "Utility tariffs scale on Gross Utility MW (IT MW × PUE), while CapEx and rent scale on Critical IT MW. Any collateral above Active L/C Headroom spills into Upfront Cash Required; Max IT MW Before L/C Wall shows the largest campus the revolver supports without cash."
+    )
+  );
+  const s3 = el("li");
+  s3.appendChild(el("strong", "", "3. Compare financing & peers: "));
+  s3.appendChild(
+    document.createTextNode(
+      "Scroll to compare USD 144A project bonds vs. bank loans, click any ticker in the 9-Issuer League Table to switch issuers instantly, or open Advanced Assumptions to edit CapEx, rent, bridge loans, or escrows."
+    )
+  );
+  stepsList.append(s1, s2, s3);
+  guideBox.appendChild(stepsList);
+
+  const keyP = el("p", "table-footnote");
+  keyP.appendChild(el("strong", "", "Filed vs. illustrative & special labels: "));
+  keyP.appendChild(
+    document.createTextNode(
+      "Revolver limits, caps, earmarks, USD bond benchmarks, and tariff formulas come from primary Q3 2026 SEC filings and utility orders; default $16M/IT MW CapEx and $195/kW-mo rent are illustrative (editable) assumptions. 'Unquantified' (WI/OR) means the regulator requires security without a published dollar formula (never $0); 'N/A (DSCR < 1.0x)' suppresses equity yield when cash flow is negative."
+    )
+  );
+  guideBox.appendChild(keyP);
+
+  const guideActions = el("div", "card-links");
+  guideActions.append(
+    safeExternalLink(
+      "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/POWERED_SHELL_MODEL_GUIDE.md",
+      "Read Full User Guide (Worked Example & Glossary) ↗",
+      "btn btn-outline btn-sm"
+    ),
+    safeExternalLink(
+      "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/model_verification_harness_explainer.md",
+      "How This Model Is Verified ↗",
+      "btn btn-subtle btn-sm"
+    )
+  );
+  guideBox.appendChild(guideActions);
+  section.appendChild(guideBox);
 
   // Executive Question Preset Cards (Metrics computed dynamically from live engine — zero stale numbers)
   const presetStrip = el("div", "calc-exec-presets shell-exec-presets");
@@ -1182,6 +1245,11 @@ export function renderPoweredShellModelView(compsDoc, dealsDoc, opts = {}) {
   );
   const harnessLinks = el("div", "card-links");
   harnessLinks.append(
+    safeExternalLink(
+      "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/POWERED_SHELL_MODEL_GUIDE.md",
+      "Model User Guide ↗",
+      "btn btn-outline btn-sm"
+    ),
     safeExternalLink(
       "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/model_verification_harness_explainer.md",
       "Financial Model Verification Harness ↗",

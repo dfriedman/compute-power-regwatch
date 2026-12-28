@@ -80,7 +80,7 @@ python scripts/diff_extractions.py --primary data/credit_deals.json --secondary 
 
 ## Financial Model Verification Harness (CLI)
 
-Executable financial models (dual Python + JavaScript engines) run through the zero-dependency verification and fuzz parity harness documented in [`docs/model_verification_harness_explainer.md`](docs/model_verification_harness_explainer.md) and [`docs/MODEL_AUDIT_CHECKLIST.md`](docs/MODEL_AUDIT_CHECKLIST.md):
+Executable financial models (dual Python + JavaScript engines—starting with the Powered-Shell Liquidity Waterfall & L/C Squeeze Model, documented in [`docs/POWERED_SHELL_MODEL_GUIDE.md`](docs/POWERED_SHELL_MODEL_GUIDE.md)) run through the zero-dependency verification and fuzz parity harness documented in [`docs/model_verification_harness_explainer.md`](docs/model_verification_harness_explainer.md) and [`docs/MODEL_AUDIT_CHECKLIST.md`](docs/MODEL_AUDIT_CHECKLIST.md):
 
 ```bash
 # List all registered financial models
