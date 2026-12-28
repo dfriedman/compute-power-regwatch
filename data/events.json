@@ -2,6 +2,51 @@
   "schemaVersion": "2.0",
   "events": [
     {
+      "id": "evt-2026-12-28-sec-terawulf-inc-wulf-sec-form-8-k-items",
+      "docketId": null,
+      "title": "TeraWulf Inc. (WULF) SEC Form 8-K (Items 1.01, 2.03, 9.01) \u2014 Financing / Material Agreement",
+      "publishedDate": "2026-12-28",
+      "updatedAt": "2026-12-28",
+      "firstSeen": "2026-12-28T21:58:48Z",
+      "ingestedAt": "2026-12-28T21:58:48Z",
+      "status": "active",
+      "region": "US",
+      "agency": "SEC",
+      "jurisdiction": "Federal (US)",
+      "sector": "compute",
+      "crossMarket": false,
+      "eventType": "Notice",
+      "impact": "high",
+      "summary": "On December 28, 2026, Raylan Finance LLC completed a private offering of $5.25 billion in 10.250% Senior Secured Notes due 2031. Net proceeds will finance a portion of the construction and development costs for TeraWulf's Justified Data Campus.",
+      "keyTakeaways": [
+        "Raylan Finance LLC completed a $5.25 billion senior secured notes offering due 2031 on December 28, 2026.",
+        "The notes were sold at 97.500% of their principal amount to qualified institutional buyers and non-U.S. persons.",
+        "Proceeds will help finance the construction and development of TeraWulf's Justified Data Campus."
+      ],
+      "whyItMatters": "Raylan Finance completed a $5.25 billion senior secured notes offering on December 28, 2026, to fund TeraWulf's Justified Data Campus, while broader financing terms remain under review.",
+      "sourceName": "SEC EDGAR (8-K)",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026081321/wulf-20261228.htm",
+      "documentId": "0001628280-26-081321",
+      "evidenceDepth": "extracted_passage",
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026081321/wulf-20261228.htm",
+          "label": "SEC EDGAR (8-K)",
+          "documentId": "0001628280-26-081321"
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "sec-8k",
+        "terawulf",
+        "senior-secured-notes",
+        "data-campus-financing"
+      ]
+    },
+    {
       "id": "evt-2026-12-26-other-aeso-tightens-rules-ahead-of-first-b",
       "docketId": "ca-aeso-large-load-byog",
       "title": "AESO Tightens Rules Ahead Of First BYOG Window - Legal 500",
@@ -4240,7 +4285,7 @@
       "docketId": "au-nsw-mandatory-data-centre-energy-reforms",
       "title": "Infrastructure NSW Publishes August 2026 Data Centre Guidelines Setting Energy, Water & Environmental Assessment Standards",
       "publishedDate": "2026-08-15",
-      "updatedAt": "2026-12-14",
+      "updatedAt": "2026-12-28",
       "firstSeen": "2026-12-14T16:15:00Z",
       "ingestedAt": "2026-12-14T16:15:00Z",
       "status": "active",
@@ -4267,6 +4312,11 @@
           "url": "https://www.infrastructure.nsw.gov.au/media/4jlictae/id0073_nsw-data-centre_guidelines.pdf",
           "label": "Infrastructure NSW Data Centre Guidelines (Aug 2026 PDF)",
           "documentId": "ID0073"
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPR19aLTNnZmRwTmFiSVV2QUxzWWxZTTkwaWFZaTE1aUZQZU9OZm1oT2QweGpLaDR2X1FITDVnaGZGaGhFeTJYSFFscmlYR0hYVUo3cjNvMEVtTXMxdlBLcVdJdUV6SFdneFRRVG1GNjF4M2I0Z1hTOHl2M05XWV9SZGpLZ29fbHFBcXlFb3BXN3lNVm1HTm1NZER4OA?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
         }
       ],
       "reviewStatus": "needs_review",
@@ -5829,6 +5879,50 @@
         "ic-designer",
         "foundry",
         "semiconductors"
+      ]
+    },
+    {
+      "id": "evt-2026-03-27-other-nsw-government-backs-data-centre-inv",
+      "docketId": "au-nsw-mandatory-data-centre-energy-reforms",
+      "title": "NSW Government backs data centre investment, sets course for sustainable development - NSW Government",
+      "publishedDate": "2026-03-27",
+      "updatedAt": "2026-12-28",
+      "firstSeen": "2026-12-28T21:58:48Z",
+      "ingestedAt": "2026-12-28T21:58:48Z",
+      "status": "active",
+      "region": "AU",
+      "agency": "Other",
+      "jurisdiction": "Australia",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "medium",
+      "summary": "The NSW Government backed data centre investment and set a course for sustainable development. The initiative aligns with ongoing regional energy and infrastructure reforms.",
+      "keyTakeaways": [
+        "NSW Government backed data centre investment.",
+        "Framework aims to set a course for sustainable development."
+      ],
+      "whyItMatters": "NSW Government backed data centre investment and set a course for sustainable development, while the specific implementation guidelines and mandatory requirements remain under review.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOZEcwT2hKaDdNOUdzalBHMDJ0eFJxamhQbGU5UG1DQTVWYS1SVnhkMDN4Rm5saU5fT0c3SDZ6SE1nLVEyeUhfanRlVGM1RjNseEM1SHlsaHo3ajNKRkdfYTNIbVhmNkRzZUhZM25naGRxTEd3djVObEVOSjRtbkExMHQteHZla29DRWJyYTNVRmFNMm9L?oc=5",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOZEcwT2hKaDdNOUdzalBHMDJ0eFJxamhQbGU5UG1DQTVWYS1SVnhkMDN4Rm5saU5fT0c3SDZ6SE1nLVEyeUhfanRlVGM1RjNseEM1SHlsaHo3ajNKRkdfYTNIbVhmNkRzZUhZM25naGRxTEd3djVObEVOSjRtbkExMHQteHZla29DRWJyYTNVRmFNMm9L?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "nsw-government",
+        "data-centre",
+        "sustainable-development",
+        "australia-power"
       ]
     },
     {

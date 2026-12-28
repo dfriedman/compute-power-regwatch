@@ -5,7 +5,7 @@
     "data/sources.json",
     "data/schema.json"
   ],
-  "lastPipelineRun": "2026-12-28T01:56:31Z",
+  "lastPipelineRun": "2026-12-28T21:58:48Z",
   "summary": {
     "totalAgencies": 75,
     "regionsCount": 6,
@@ -64,7 +64,7 @@
       ],
       "cadence": "Twice daily (12:00 & 22:00 UTC via GitHub Actions)",
       "provenance": "Official APIs, agency RSS, SEC EDGAR + labeled secondary news",
-      "recordSummary": "139 developments · 60 proceedings · 46 milestones"
+      "recordSummary": "141 developments · 60 proceedings · 46 milestones"
     },
     {
       "id": "exposure-tariff-matrix",
@@ -1066,7 +1066,7 @@
         "dc-abs-insurer-trace-credit-news"
       ],
       "docketCount": 0,
-      "eventCount": 2
+      "eventCount": 3
     },
     {
       "id": "Ofgem",
@@ -1798,7 +1798,7 @@
         "dc-abs-insurer-trace-credit-news"
       ],
       "docketCount": 0,
-      "eventCount": 55
+      "eventCount": 56
     }
   ],
   "secIssuers": [

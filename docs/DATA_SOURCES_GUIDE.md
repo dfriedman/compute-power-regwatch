@@ -17,7 +17,7 @@
 
 | Dataset | Files | Refresh Cadence | Provenance | Current Scale |
 | --- | --- | --- | --- | --- |
-| **Regulatory Feed (The Wire) & Deadlines** | `data/events.json`, `data/dockets.json`, `data/deadlines.json` | Twice daily (12:00 & 22:00 UTC via GitHub Actions) | Official APIs, agency RSS, SEC EDGAR + labeled secondary news | 139 developments · 60 proceedings · 46 milestones |
+| **Regulatory Feed (The Wire) & Deadlines** | `data/events.json`, `data/dockets.json`, `data/deadlines.json` | Twice daily (12:00 & 22:00 UTC via GitHub Actions) | Official APIs, agency RSS, SEC EDGAR + labeled secondary news | 141 developments · 60 proceedings · 46 milestones |
 | **Tariff, Derivative Venue & Exposure Matrices** | `data/matrix.json`, `data/market_signals.json` | Curated on regulatory orders & tariff adoptions | Primary PUC orders, RTO tariffs, exchange rulebooks, and FERC dockets | 27 tariffs · 7 venues · 22 exposure rows |
 | **AI Infrastructure Credit, BDC Private Credit & Life-Insurer Schedule D Tapes** | `data/credit_deals.json`, `data/dc_loans_comps.json`, `data/bdc_private_credit.json`, `data/insurer_schedule_d.json` | Event-driven (8-K/424B) + quarterly 10-Q/10-K/NAIC roll-forward | Primary SEC EDGAR filings, BDC Schedules of Investments, NAIC statutory Schedule D | 30 credit deals · 49 BDC positions · 3 life insurers |
 | **Neocloud Stress Radar & GPU Loan Contract-Tail Terms** | `data/stress_radar.json` | Rebuilt automatically on every daily run & credit-tape update | Deterministic Python rules across audited SEC, BDC, NAIC & catalyst datasets (no LLM) | 27 signals (12 elevated) · 7 buckets · 3 GPU contract-tail deals |

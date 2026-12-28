@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-28T01:59:31Z",
+  "generatedAt": "2026-12-28T22:02:21Z",
   "mode": "live_edgar",
   "pendingCount": 8,
   "bdcBaselineAsOf": "2026-09-30",
@@ -160,6 +160,13 @@
       "baselinePeriodEnd": "2026-09-30",
       "baselineFilingDate": "2026-11-06",
       "newFilings": [
+        {
+          "form": "8-K",
+          "filingDate": "2026-12-28",
+          "reportDate": "2026-12-28",
+          "accessionNumber": "0001628280-26-081321",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026081321/wulf-20261228.htm"
+        },
         {
           "form": "8-K",
           "filingDate": "2026-12-16",

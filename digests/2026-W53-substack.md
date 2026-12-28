@@ -4,7 +4,7 @@
 
 ---
 
-## 1. The Lead: What Actually Mattered This Week
+## 1. The Lead: What Mattered This Week
 
 > **[150–200 words — Dave's take]:** Auto-triage top hook: [CFTC] CFTC review of NYMEX GPU futures ends (subject to early termination triggers) (2027-01-08) — Compute Derivatives (CFTC / Exchanges) deadline intersects 6 tracked SEC deal(s) ($24.00B) [CRWV, IREN, NBIS].
 
@@ -42,6 +42,7 @@
 
 ### Compute Markets
 
+- **[SEC] TeraWulf Inc. (WULF) SEC Form 8-K (Items 1.01, 2.03, 9.01) — Financing / Material Agreement** (`2026-12-28`) — Raylan Finance completed a $5.25 billion senior secured notes offering on December 28, 2026, to fund TeraWulf's Justified Data Campus. ([Primary PDF](https://www.sec.gov/Archives/edgar/data/1083301/000162828026081321/wulf-20261228.htm) · [RegWatch](https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-28-sec-terawulf-inc-wulf-sec-form-8-k-items))
 - **[BIS] Additions and Revisions to the Entity List** (`2026-12-22`) — On December 18, 2026, BIS added 47 entities to the Entity List and modified three existing entries under Docket No. 271217-0005. ([Primary PDF](https://www.federalregister.gov/documents/2026/12/22/2026-26009/additions-and-revisions-to-the-entity-list) · [RegWatch](https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-22-bis-additions-and-revisions-to-the-entit))
 
 ### Also Worth Noting (Trade Press)

@@ -5,8 +5,28 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US federal and state regulatory filings covering CFTC compute derivatives and FERC, NERC, ERCOT, PJM, SPP, and state PUC power rules.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 27 Dec 2026 22:12:56 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 22:02:21 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/us.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[SEC] TeraWulf Inc. (WULF) SEC Form 8-K (Items 1.01, 2.03, 9.01) — Financing / Material Agreement</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-28-sec-terawulf-inc-wulf-sec-form-8-k-items</link>
+      <guid isPermaLink="false">evt-2026-12-28-sec-terawulf-inc-wulf-sec-form-8-k-items</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>On December 28, 2026, Raylan Finance LLC completed a private offering of $5.25 billion in 10.250% Senior Secured Notes due 2031. Net proceeds will finance a portion of the construction and development costs for TeraWulf's Justified Data Campus.
+
+Key Takeaways:
+- Raylan Finance LLC completed a $5.25 billion senior secured notes offering due 2031 on December 28, 2026.
+- The notes were sold at 97.500% of their principal amount to qualified institutional buyers and non-U.S. persons.
+- Proceeds will help finance the construction and development of TeraWulf's Justified Data Campus.
+
+Why It Matters: Raylan Finance completed a $5.25 billion senior secured notes offering on December 28, 2026, to fund TeraWulf's Justified Data Campus, while broader financing terms remain under review.
+
+Status: Automated summary
+Source (SEC EDGAR (8-K)): https://www.sec.gov/Archives/edgar/data/1083301/000162828026081321/wulf-20261228.htm
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[Other] Federal regulators approve Wisconsin utility’s plan to bill Microsoft for data center grid upgrades - Wisconsin Watch</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-23-other-federal-regulators-approve-wisconsin</link>

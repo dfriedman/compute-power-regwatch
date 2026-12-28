@@ -5,8 +5,28 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canada, EU &amp; Nordics, Australia, and Asia-Pacific regulatory tracker covering compute derivatives (CFTC, FCA, ESMA, ASIC, BIS) and data-center power markets (FERC, NERC, EIA, NRC, EPA, ERCOT, PJM, MISO, US PUCs, Ofgem, NESO, DSIT, AESO, IESO, Hydro-Québec, BC Hydro, EC DG Energy, ENTSO-E, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy, EMA, IMDA, ST Malaysia, METI, OCCTO).</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 27 Dec 2026 22:12:56 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 22:02:21 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/all.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[SEC] TeraWulf Inc. (WULF) SEC Form 8-K (Items 1.01, 2.03, 9.01) — Financing / Material Agreement</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-28-sec-terawulf-inc-wulf-sec-form-8-k-items</link>
+      <guid isPermaLink="false">evt-2026-12-28-sec-terawulf-inc-wulf-sec-form-8-k-items</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>On December 28, 2026, Raylan Finance LLC completed a private offering of $5.25 billion in 10.250% Senior Secured Notes due 2031. Net proceeds will finance a portion of the construction and development costs for TeraWulf's Justified Data Campus.
+
+Key Takeaways:
+- Raylan Finance LLC completed a $5.25 billion senior secured notes offering due 2031 on December 28, 2026.
+- The notes were sold at 97.500% of their principal amount to qualified institutional buyers and non-U.S. persons.
+- Proceeds will help finance the construction and development of TeraWulf's Justified Data Campus.
+
+Why It Matters: Raylan Finance completed a $5.25 billion senior secured notes offering on December 28, 2026, to fund TeraWulf's Justified Data Campus, while broader financing terms remain under review.
+
+Status: Automated summary
+Source (SEC EDGAR (8-K)): https://www.sec.gov/Archives/edgar/data/1083301/000162828026081321/wulf-20261228.htm
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[Other] AESO Tightens Rules Ahead Of First BYOG Window - Legal 500</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-26-other-aeso-tightens-rules-ahead-of-first-b</link>
@@ -1669,6 +1689,7 @@ Why It Matters: Establishes NSW's site-permitting compliance checklist for backu
 
 Status: Automated summary
 Source (Infrastructure NSW Guidelines (PDF)): https://www.infrastructure.nsw.gov.au/media/4jlictae/id0073_nsw-data-centre_guidelines.pdf
+Also reported by: News (secondary): https://news.google.com/rss/articles/CBMimwFBVV95cUxPR19aLTNnZmRwTmFiSVV2QUxzWWxZTTkwaWFZaTE1aUZQZU9OZm1oT2QweGpLaDR2X1FITDVnaGZGaGhFeTJYSFFscmlYR0hYVUo3cjNvMEVtTXMxdlBLcVdJdUV6SFdneFRRVG1GNjF4M2I0Z1hTOHl2M05XWV9SZGpLZ29fbHFBcXlFb3BXN3lNVm1HTm1NZER4OA?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1962,25 +1983,6 @@ Why It Matters: The long-term demand projection parameters for Australian electr
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMinAFBVV95cUxPTC15bFY2RUpEZmVXSG5LRXJWdHJjbEtvV2JVWUtBZ29xSWNkYWx2WmhoalhNYWNYY2N6bWtkS0o2SFFzMlAwOGtERldybUNlWFpHMF90eVpIREtQeExQVmM2ZTFHcGVpVlZxQjJEamZIUmttZFZhaE0yZjktNUlJdnJ1cVNlc3hmSkwyeVdkRVhoWWN5bnd0akdWcy0?oc=5
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[FERC] FERC Issues FPA §206 Large-Load Show Cause Orders to All Six RTOs/ISOs (EL26-67 to EL26-72)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-18-ferc-six-rto-large-load-show-cause</link>
-      <guid isPermaLink="false">evt-2026-06-18-ferc-six-rto-large-load-show-cause</guid>
-      <pubDate>Thu, 18 Jun 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>FERC issued Section 206 show cause orders on Jun 18, 2026 requiring PJM (EL26-67), SPP (EL26-68), NYISO (EL26-69), MISO (EL26-70), CAISO (EL26-71), and ISO-NE (EL26-72) to justify or reform their large-load rules, alongside DOE-directed docket RM26-4-000.
-
-Key Takeaways:
-- Directs all six FERC-jurisdictional RTOs/ISOs to justify or reform large-load integration rules.
-- Runs alongside open docket RM26-4-000 stemming from DOE's Oct 2025 direction to FERC.
-
-Why It Matters: Requires every FERC-jurisdictional wholesale grid operator to justify or reform large-load rules.
-
-Status: Automated summary
-Source (McGuireWoods [Secondary]): https://www.mcguirewoods.com/client-resources/alerts/2026/6/ferc-issues-section-206-show-cause-orders-directing-all-six-rtos-isos-to-justify-or-reform-large-load-integration-rules/
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

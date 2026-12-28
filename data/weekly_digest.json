@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T01:59:38Z",
+  "generatedAt": "2026-12-28T22:02:36Z",
   "isoWeek": "2026-W53",
   "windowStart": "2026-12-21",
   "windowEnd": "2026-12-28",
@@ -8,7 +8,7 @@
   "substackDraftPath": "digests/2026-W53-substack.md",
   "socialDraftPath": "digests/2026-W53-social.md",
   "summaryCounts": {
-    "primaryEvents": 3,
+    "primaryEvents": 4,
     "secondaryEvents": 11,
     "upcomingDeadlinesWithinHorizon": 10,
     "recentCreditDeals": 0,
