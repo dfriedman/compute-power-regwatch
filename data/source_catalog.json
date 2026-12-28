@@ -5,7 +5,7 @@
     "data/sources.json",
     "data/schema.json"
   ],
-  "lastPipelineRun": "2026-12-27T22:09:58Z",
+  "lastPipelineRun": "2026-12-28T01:56:31Z",
   "summary": {
     "totalAgencies": 75,
     "regionsCount": 6,

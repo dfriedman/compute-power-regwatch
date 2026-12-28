@@ -1,18 +1,217 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-26T17:43:21Z",
-  "mode": "offline",
-  "pendingCount": 0,
+  "generatedAt": "2026-12-28T01:59:31Z",
+  "mode": "live_edgar",
+  "pendingCount": 8,
   "bdcBaselineAsOf": "2026-09-30",
   "compsBaselineAsOf": "2026-09-30",
   "insurerBaselineAsOf": "2025-12-31",
   "bdcRefreshCandidates": [],
-  "compsRefreshCandidates": [],
+  "compsRefreshCandidates": [
+    {
+      "ticker": "EQIX",
+      "issuer": "Equinix, Inc.",
+      "cik": "0001101239",
+      "baselinePeriodEnd": "2026-09-30",
+      "baselineFilingDate": "2026-10-28",
+      "newFilings": [
+        {
+          "form": "8-K",
+          "filingDate": "2026-12-14",
+          "reportDate": "2026-12-14",
+          "accessionNumber": "0001104659-26-136948",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1101239/000110465926136948/tm2631772d1_8k.htm"
+        },
+        {
+          "form": "8-K",
+          "filingDate": "2026-11-09",
+          "reportDate": "2026-11-09",
+          "accessionNumber": "0001104659-26-124509",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1101239/000110465926124509/tm2628000d9_8k.htm"
+        }
+      ]
+    },
+    {
+      "ticker": "DLR",
+      "issuer": "Digital Realty Trust, Inc.",
+      "cik": "0001297996",
+      "baselinePeriodEnd": "2026-09-30",
+      "baselineFilingDate": "2026-10-30",
+      "newFilings": [
+        {
+          "form": "8-K",
+          "filingDate": "2026-12-09",
+          "reportDate": "2026-12-03",
+          "accessionNumber": "0001193125-26-492021",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1297996/000119312526492021/d158533d8k.htm"
+        }
+      ]
+    },
+    {
+      "ticker": "IRM",
+      "issuer": "Iron Mountain Incorporated",
+      "cik": "0001020569",
+      "baselinePeriodEnd": "2026-09-30",
+      "baselineFilingDate": "2026-11-05",
+      "newFilings": [
+        {
+          "form": "8-K",
+          "filingDate": "2026-12-02",
+          "reportDate": "2026-12-02",
+          "accessionNumber": "0001020569-26-000090",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1020569/000102056926000090/irm-20261202.htm"
+        }
+      ]
+    },
+    {
+      "ticker": "HUT",
+      "issuer": "Hut 8 Corp.",
+      "cik": "0001964789",
+      "baselinePeriodEnd": "2026-09-30",
+      "baselineFilingDate": "2026-11-04",
+      "newFilings": [
+        {
+          "form": "8-K",
+          "filingDate": "2026-12-01",
+          "reportDate": "2026-11-27",
+          "accessionNumber": "0001104659-26-133026",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1964789/000110465926133026/tm2630922d1_8k.htm"
+        },
+        {
+          "form": "8-K",
+          "filingDate": "2026-11-30",
+          "reportDate": "2026-11-30",
+          "accessionNumber": "0001104659-26-132818",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1964789/000110465926132818/tm2630556d1_8k.htm"
+        }
+      ]
+    },
+    {
+      "ticker": "GLXY",
+      "issuer": "Galaxy Digital Inc.",
+      "cik": "0001859392",
+      "baselinePeriodEnd": "2026-09-30",
+      "baselineFilingDate": "2026-11-09",
+      "newFilings": [
+        {
+          "form": "8-K",
+          "filingDate": "2026-12-22",
+          "reportDate": "2026-12-22",
+          "accessionNumber": "0001859392-26-000122",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1859392/000185939226000122/glxy-20261222.htm"
+        },
+        {
+          "form": "8-K",
+          "filingDate": "2026-12-15",
+          "reportDate": "2026-12-15",
+          "accessionNumber": "0001859392-26-000119",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1859392/000185939226000119/glxy-20261215.htm"
+        }
+      ]
+    },
+    {
+      "ticker": "APLD",
+      "issuer": "Applied Digital Corp.",
+      "cik": "0001144879",
+      "baselinePeriodEnd": "2026-08-31",
+      "baselineFilingDate": "2026-10-07",
+      "newFilings": [
+        {
+          "form": "8-K",
+          "filingDate": "2026-12-14",
+          "reportDate": "2026-12-11",
+          "accessionNumber": "0001493152-26-056589",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm"
+        },
+        {
+          "form": "8-K",
+          "filingDate": "2026-12-08",
+          "reportDate": "2026-12-08",
+          "accessionNumber": "0001493152-26-055870",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1144879/000149315226055870/form8-k.htm"
+        },
+        {
+          "form": "8-K",
+          "filingDate": "2026-12-07",
+          "reportDate": "2026-12-07",
+          "accessionNumber": "0001493152-26-055548",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1144879/000149315226055548/form8-k.htm"
+        },
+        {
+          "form": "8-K",
+          "filingDate": "2026-11-27",
+          "reportDate": "2026-11-25",
+          "accessionNumber": "0001144879-26-000069",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1144879/000114487926000069/apld-20261125.htm"
+        },
+        {
+          "form": "8-K",
+          "filingDate": "2026-11-24",
+          "reportDate": "2026-11-23",
+          "accessionNumber": "0001493152-26-054002",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1144879/000149315226054002/form8-k.htm"
+        }
+      ]
+    },
+    {
+      "ticker": "WULF",
+      "issuer": "TeraWulf Inc.",
+      "cik": "0001083301",
+      "baselinePeriodEnd": "2026-09-30",
+      "baselineFilingDate": "2026-11-06",
+      "newFilings": [
+        {
+          "form": "8-K",
+          "filingDate": "2026-12-16",
+          "reportDate": "2026-12-16",
+          "accessionNumber": "0001628280-26-079803",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026079803/wulf-20261216.htm"
+        },
+        {
+          "form": "8-K",
+          "filingDate": "2026-12-14",
+          "reportDate": "2026-12-14",
+          "accessionNumber": "0001628280-26-078720",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026078720/wulf-20261214.htm"
+        }
+      ]
+    },
+    {
+      "ticker": "CORZ",
+      "issuer": "Core Scientific, Inc.",
+      "cik": "0001839341",
+      "baselinePeriodEnd": "2026-09-30",
+      "baselineFilingDate": "2026-11-05",
+      "newFilings": [
+        {
+          "form": "8-K",
+          "filingDate": "2026-12-21",
+          "reportDate": "2026-12-18",
+          "accessionNumber": "0001839341-26-000037",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000037/core-20261218.htm"
+        },
+        {
+          "form": "8-K",
+          "filingDate": "2026-12-17",
+          "reportDate": "2026-12-16",
+          "accessionNumber": "0001839341-26-000035",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000035/core-20261216.htm"
+        },
+        {
+          "form": "8-K",
+          "filingDate": "2026-11-30",
+          "reportDate": "2026-11-23",
+          "accessionNumber": "0001839341-26-000033",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000033/core-20261123.htm"
+        }
+      ]
+    }
+  ],
   "insurerStatutoryWindows": [
     {
       "window": "YE 2026 NAIC Annual Statement",
       "expectedDate": "2027-03-01",
-      "daysUntil": 65,
+      "daysUntil": 63,
       "status": "scheduled",
       "scope": "Schedule D Part 1 full bond ledger + surplus/AVR roll-forward",
       "trackedInsurers": [
@@ -29,7 +228,7 @@
     {
       "window": "Q1 2027 NAIC Quarterly Statement",
       "expectedDate": "2027-05-15",
-      "daysUntil": 140,
+      "daysUntil": 138,
       "status": "scheduled",
       "scope": "Schedule D Part 3 acquisitions & NAIC rating migrations",
       "trackedInsurers": [
