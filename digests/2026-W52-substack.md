@@ -4,7 +4,7 @@
 
 ---
 
-## 1. The Lead: What Actually Mattered This Week
+## 1. The Lead: What Mattered This Week
 
 The end of the year is fast approaching. There have been no new SEC AI-infrastructure credit filings over the holiday week—and regulatory activity slowed to a trickle after Dec. 23—but five binding deadlines hit before people are back at their desks on Jan. 8:
 

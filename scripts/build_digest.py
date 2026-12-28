@@ -498,7 +498,7 @@ def build_substack_dispatch(
         "",
         "---",
         "",
-        "## 1. The Lead: What Actually Mattered This Week",
+        "## 1. The Lead: What Mattered This Week",
         "",
         f"> **[150–200 words — Dave's take]:** {lead_hint}",
         "",

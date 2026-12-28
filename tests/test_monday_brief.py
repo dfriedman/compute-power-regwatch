@@ -69,7 +69,7 @@ class MondayBriefGeneratorTests(unittest.TestCase):
             self.assertTrue(social_md.exists())
 
             stxt = substack_md.read_text(encoding="utf-8")
-            self.assertIn("## 1. The Lead: What Actually Mattered This Week", stxt)
+            self.assertIn("## 1. The Lead: What Mattered This Week", stxt)
             self.assertIn("## 2. Filing (or Clause) of the Week", stxt)
             self.assertIn("## 3. Credit & Stress Radar Delta", stxt)
             self.assertIn("### Neocloud Stress Watch (Key Active Flags)", stxt)
