@@ -78,6 +78,26 @@ python scripts/diff_extractions.py --primary data/credit_deals.json --secondary 
 
 ---
 
+## Financial Model Verification Harness (CLI)
+
+Executable financial models (dual Python + JavaScript engines) run through the zero-dependency verification and fuzz parity harness documented in [`docs/model_verification_harness_explainer.md`](docs/model_verification_harness_explainer.md) and [`docs/MODEL_AUDIT_CHECKLIST.md`](docs/MODEL_AUDIT_CHECKLIST.md):
+
+```bash
+# List all registered financial models
+python scripts/model_audit_harness.py --list
+
+# Stages 1–3 — Run full-grid invariants, filing/covenant hygiene, empirical backtest, UI hygiene & randomized Python <-> JS fuzz parity (numeric + text fields)
+python scripts/model_audit_harness.py --model powered_shell --fuzz 2000 --json-out .cache/filings/model_audit_powered_shell.json
+
+# Run across every registered financial model
+python scripts/model_audit_harness.py --all --fuzz 1000
+
+# Stage 4 — Package blindness-checked full-source cross-model red-team bundle (.zip + SHA-256 MANIFEST.json)
+python scripts/build_model_redteam_bundle.py --model powered_shell --fuzz 2000 --out-dir .cache/redteam_bundle_powered_shell_model
+```
+
+---
+
 ## GitHub Pages & Automated PR-Review Setup
 
 1. **Enable GitHub Pages:** **Settings -> Pages -> Build and deployment -> Deploy from a branch -> `main` / `/ (root)` -> Save**.

@@ -12,23 +12,23 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261228h";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261228h";
-import { triggerCsvDownload } from "./csv.js?v=20261228h";
-import { downloadDeadlineIcs } from "./ics.js?v=20261228h";
-import { appendWithGlossary } from "./glossary.js?v=20261228h";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261228h";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261228h";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261228h";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261228h";
-import { renderStressRadarView } from "./stress_radar.js?v=20261228h";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261228h";
-import { renderPoweredShellModelView } from "./powered_shell_ui.js?v=20261228h";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261228h";
-import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261228h";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261228h";
-import { createShareButton } from "./share.js?v=20261228h";
-import { createWatchButton } from "./watchlist.js?v=20261228h";
+} from "./filters.js?v=20261228i";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261228i";
+import { triggerCsvDownload } from "./csv.js?v=20261228i";
+import { downloadDeadlineIcs } from "./ics.js?v=20261228i";
+import { appendWithGlossary } from "./glossary.js?v=20261228i";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261228i";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261228i";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261228i";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261228i";
+import { renderStressRadarView } from "./stress_radar.js?v=20261228i";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261228i";
+import { renderPoweredShellModelView } from "./powered_shell_ui.js?v=20261228i";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261228i";
+import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261228i";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261228i";
+import { createShareButton } from "./share.js?v=20261228i";
+import { createWatchButton } from "./watchlist.js?v=20261228i";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -2673,6 +2673,8 @@ export function renderOpenDataView(data = {}) {
     ["data/agencies.json", "agencies.json"],
     ["data/source_catalog.json", "source_catalog.json"],
     ["https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/DATA_SOURCES_GUIDE.md", "Data Sources Guide (Markdown) ↗"],
+    ["https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md", "Research Verification Harness ↗"],
+    ["https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/model_verification_harness_explainer.md", "Financial Model Verification Harness ↗"],
     ["data/schema.json", "schema.json"],
     ["data/status.json", "status.json"],
     ["data/changelog.json", "changelog.json"],
@@ -3057,6 +3059,7 @@ function renderHowItsBuiltSection({ meta = {}, sources = {}, rawEvents = [], raw
     ["Neocloud Stress Radar & Source Directory", "Deterministic Python engines over audited tapes & sources.json (zero LLM generation)"],
     ["Source selection, tariffs & editorial moderation", "Dave Friedman"],
     ["Research Reports (01–07) & Research Note 01", "AI-drafted (Gemini) under 4-stage verification harness + cross-model audit; framing, edits & sign-off by Dave Friedman"],
+    ["Interactive Financial Models (Powered-Shell)", "Deterministic Python + JS engines under 4-stage financial model harness (invariants, randomized Python↔JS fuzz parity & blind cross-model code audit); assumptions & sign-off by Dave Friedman"],
     ["Scenario Analysis", "Per-memo authorship badge (model-generated drafts until reviewed)"],
     ["Framing & product direction", "Dave Friedman"],
   ]) {
@@ -3073,6 +3076,21 @@ function renderHowItsBuiltSection({ meta = {}, sources = {}, rawEvents = [], raw
     "Analytics: Cloudflare Web Analytics (static.cloudflareinsights.com) is the site's only analytics script — measuring visits, page views, and load times without cookies or ad tracking."
   );
   splitCard.appendChild(analyticsNote);
+
+  const harnessLinksRow = el("div", "about-guide-actions");
+  harnessLinksRow.append(
+    safeExternalLink(
+      "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md",
+      "Research Verification Harness ↗",
+      "btn btn-outline btn-sm"
+    ),
+    safeExternalLink(
+      "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/model_verification_harness_explainer.md",
+      "Financial Model Verification Harness ↗",
+      "btn btn-outline btn-sm"
+    )
+  );
+  splitCard.appendChild(harnessLinksRow);
 
   const statsCard = el("section", "about-card");
   statsCard.style.marginTop = "1rem";
@@ -3505,6 +3523,42 @@ export function renderAboutView(
         "Grounding rule: URLs, titles, and published dates come strictly from collectors—never generated by Gemini. Automated summaries are drafted from collected source passages; always verify against the primary filing for legal or trading decisions. Deadline dates extracted by the LLM are capped at 'estimated' unless the exact calendar date appears verbatim in the source text."
       )
     );
+    const harnessP = el("p");
+    harnessP.appendChild(el("strong", "", "Verification harnesses: "));
+    harnessP.appendChild(
+      document.createTextNode(
+        "Analytical reports and executable financial models follow separate 4-stage mechanical audit pipelines plus blind cross-model review — "
+      )
+    );
+    harnessP.appendChild(
+      safeExternalLink(
+        "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/verification_harness_explainer.md",
+        "Research Reports Harness ↗"
+      )
+    );
+    harnessP.appendChild(document.createTextNode(" ("));
+    harnessP.appendChild(
+      safeExternalLink(
+        "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/RESEARCH_AUDIT_CHECKLIST.md",
+        "Checklist ↗"
+      )
+    );
+    harnessP.appendChild(document.createTextNode(") · "));
+    harnessP.appendChild(
+      safeExternalLink(
+        "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/model_verification_harness_explainer.md",
+        "Financial Models Harness ↗"
+      )
+    );
+    harnessP.appendChild(document.createTextNode(" ("));
+    harnessP.appendChild(
+      safeExternalLink(
+        "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/MODEL_AUDIT_CHECKLIST.md",
+        "Checklist ↗"
+      )
+    );
+    harnessP.appendChild(document.createTextNode(")."));
+    methCard.appendChild(harnessP);
     const subP = el("p");
     subP.appendChild(document.createTextNode("More analysis: "));
     subP.appendChild(safeExternalLink("https://davefriedman.substack.com", "Buy the Rumor; Sell the News ↗"));

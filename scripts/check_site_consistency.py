@@ -390,6 +390,38 @@ def check_reports_and_scenarios_parity(repo_root: Path) -> tuple[list[str], list
     return errors, warnings
 
 
+def check_financial_model_harness_parity(repo_root: Path) -> tuple[list[str], list[str]]:
+    """Verify Financial Model Verification Harness docs exist and are linked in live model UIs and About/Methodology."""
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    checklist = repo_root / "docs" / "MODEL_AUDIT_CHECKLIST.md"
+    explainer = repo_root / "docs" / "model_verification_harness_explainer.md"
+    if not checklist.exists():
+        errors.append("model_harness: missing docs/MODEL_AUDIT_CHECKLIST.md.")
+    if not explainer.exists():
+        errors.append("model_harness: missing docs/model_verification_harness_explainer.md.")
+
+    for ui_rel in ("js/powered_shell_ui.js",):
+        ui_path = repo_root / ui_rel
+        if not ui_path.exists():
+            errors.append(f"model_harness: missing model UI file '{ui_rel}'.")
+            continue
+        ui_text = ui_path.read_text(encoding="utf-8", errors="ignore")
+        if "model_verification_harness_explainer.md" not in ui_text:
+            errors.append(f"model_harness: '{ui_rel}' missing model_verification_harness_explainer.md link.")
+
+    render_path = repo_root / "js" / "render.js"
+    if render_path.exists():
+        render_text = render_path.read_text(encoding="utf-8", errors="ignore")
+        if "model_verification_harness_explainer.md" not in render_text:
+            errors.append("model_harness: 'js/render.js' missing model_verification_harness_explainer.md link in About/Open Data.")
+        if "verification_harness_explainer.md" not in render_text:
+            errors.append("model_harness: 'js/render.js' missing verification_harness_explainer.md link in About/Open Data.")
+
+    return errors, warnings
+
+
 def run_consistency_checks(
     repo_root: Path = ROOT_DIR,
     reference_date: dt.date | None = None,
@@ -403,6 +435,7 @@ def run_consistency_checks(
         check_cache_buster_unity(repo_root),
         check_deadline_and_docket_hygiene(repo_root, reference_date=reference_date),
         check_reports_and_scenarios_parity(repo_root),
+        check_financial_model_harness_parity(repo_root),
     ]
     for errs, warns in checks:
         all_errors.extend(errs)

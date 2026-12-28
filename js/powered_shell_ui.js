@@ -6,20 +6,20 @@
  * Reads live filing datasets from data/dc_loans_comps.json & data/credit_deals.json.
  */
 
-import { JURISDICTION_MODELS } from "./calculator.js?v=20261228h";
+import { JURISDICTION_MODELS } from "./calculator.js?v=20261228i";
 import {
   DEFAULT_SHELL_INPUTS,
   SWEEP_CSV_FIELDS,
   computeAllIssuersSqueezeTable,
   computePoweredShellModel,
   normalizeShellInputs,
-} from "./powered_shell_model.js?v=20261228h";
+} from "./powered_shell_model.js?v=20261228i";
 import {
   renderHorizontalBarChart,
   renderWaterfallChart,
-} from "./charts.js?v=20261228h";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261228h";
-import { createShareButton } from "./share.js?v=20261228h";
+} from "./charts.js?v=20261228i";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261228i";
+import { createShareButton } from "./share.js?v=20261228i";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -213,7 +213,14 @@ export function renderPoweredShellModelView(compsDoc, dealsDoc, opts = {}) {
   resetBtn.type = "button";
   resetBtn.id = "shell-reset-btn";
 
-  headActions.append(exportCsvBtn, exportJsonBtn, shareBtn, resetBtn);
+  const methLink = safeExternalLink(
+    "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/model_verification_harness_explainer.md",
+    "Verification Methodology ↗",
+    "btn btn-subtle btn-sm"
+  );
+  methLink.id = "shell-methodology-link";
+
+  headActions.append(exportCsvBtn, exportJsonBtn, shareBtn, methLink, resetBtn);
   headRow.append(headText, headActions);
   section.appendChild(headRow);
 
@@ -1157,5 +1164,47 @@ export function renderPoweredShellModelView(compsDoc, dealsDoc, opts = {}) {
 
   syncControlsFromInputs();
   renderOutputs();
+
+  // Persistent Methodology & Verification Harness Footer (mirrors Research Report footer)
+  const harnessCard = el("div", "calc-breakdown-card shell-harness-footer");
+  const harnessHead = el("div", "calc-breakdown-head");
+  harnessHead.appendChild(el("h3", "calc-subhead", "Model Verification Methodology & Audit Trail"));
+  harnessHead.appendChild(
+    el("span", "calc-lc-bench-sub", "4-Stage Financial Model Verification Harness · Zero-Dependency Python + JS")
+  );
+  harnessCard.appendChild(harnessHead);
+  harnessCard.appendChild(
+    el(
+      "p",
+      "matrix-intro",
+      "Every financial model on RegWatch runs through a four-stage mechanical audit (primary-source filing & covenant fidelity, full-grid conservation & economic sanity invariants, randomized Python ↔ JavaScript fuzz parity across numeric and text fields, and a blind cross-model Stage 4 code & filing audit). Model outputs are analytical tools only; confirm contractual figures against the linked primary SEC and tariff filings."
+    )
+  );
+  const harnessLinks = el("div", "card-links");
+  harnessLinks.append(
+    safeExternalLink(
+      "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/model_verification_harness_explainer.md",
+      "Financial Model Verification Harness ↗",
+      "btn btn-outline btn-sm"
+    ),
+    safeExternalLink(
+      "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/MODEL_AUDIT_CHECKLIST.md",
+      "Model Audit Checklist ↗",
+      "btn btn-subtle btn-sm"
+    ),
+    safeExternalLink(
+      "https://github.com/dfriedman/compute-power-regwatch/blob/main/scripts/model_powered_shell.py",
+      "Python Engine ↗",
+      "btn btn-subtle btn-sm"
+    ),
+    safeExternalLink(
+      "https://github.com/dfriedman/compute-power-regwatch/blob/main/scripts/model_audit_harness.py",
+      "Fuzz & Invariant Harness ↗",
+      "btn btn-subtle btn-sm"
+    )
+  );
+  harnessCard.appendChild(harnessLinks);
+  section.appendChild(harnessCard);
+
   return section;
 }

@@ -18,6 +18,18 @@ description: Core architectural, verification, and editorial guardrails for Comp
   4. Pass `scripts/audit_quotes.py`, `scripts/lint_report.py`, and
      `scripts/check_report_numbers.py`, and package full raw filings via
      `scripts/build_redteam_bundle.py` for independent second-model red-teaming.
+- **Executable Financial Models:** Any standalone Python or live JavaScript financial
+  model MUST follow the 4-stage Financial Model Verification Harness documented in
+  `docs/MODEL_AUDIT_CHECKLIST.md` and `docs/model_verification_harness_explainer.md`:
+  1. Emit strict `null` (never `$0`) for unquantified regulatory/contractual rules,
+     strictly separate `IT MW` vs. `Utility MW` vs. `MVA` and `USD` vs. `EUR` ladders,
+     and apply covenant/earmark reductions to both headroom and utilization.
+  2. Pass `scripts/model_audit_harness.py --model <id> --fuzz 2000` (full-grid
+     conservation/monotonicity invariants, negative-CF sign-reversal guard, zero-headroom
+     utilization lock, UI static hygiene, and randomized Python↔JS numeric + text parity).
+  3. Package full source code (incl. `charts.js`), deterministic outputs, audit log,
+     and cached filings via `scripts/build_model_redteam_bundle.py --model <id>` for
+     independent Stage 4 cross-model red-teaming until PASS (`0` Critical, `0` Major).
 - **No self-certification & no premature byline:** Never stamp drafts `"Verified"` or
   add `By Dave Friedman` until the user has reviewed and approved the final framing.
 
