@@ -8,11 +8,11 @@
 
 The end of the year is fast approaching. There have been no new SEC AI-infrastructure credit filings over the holiday week—and regulatory activity slowed to a trickle after Dec. 23—but five binding deadlines hit before people are back at their desks on Jan. 8:
 
-- **Dec. 28 (FERC):** Comment deadline on PJM Transmission Owners' large-load cost-allocation amendment (`ER27-520-001`) — intersects **$8.63B** of tracked credit (`CORZ, DLR, EQIX, IRM, WULF`).
-- **Dec. 31 (BIS):** Approved Integrated Circuit (IC) Designer application deadline (`91 FR 17851`) — intersects **$24.00B** (`CRWV, IREN, NBIS`).
-- **Jan. 1 (VA SCC):** Dominion Virginia's GS-5 rate class and Section XXVII $1.5M/MVA collateral rules take legal effect (**$8.63B** tape).
-- **Jan. 1 (Germany):** EnEfG § 11(5) 100% renewable electricity balance mandate takes effect for data centers (**$2.10B** tape: `DLR, EQIX, IRM`).
-- **Jan. 8 (CFTC):** Review window ends for NYMEX / Silicon Data GPU futures — directly relevant to how neoclouds and lenders price GPU re-rental risk (**$24.00B** tape).
+- **Dec. 28 (FERC):** Comment deadline on [PJM Transmission Owners' large-load cost-allocation amendment](https://dfriedman.github.io/compute-power-regwatch/#dockets/ferc-er27-520-pjm-tos-cost-allocation) (`ER27-520-001`) — intersects **$8.63B** of tracked credit (`CORZ, DLR, EQIX, IRM, WULF`).
+- **Dec. 31 (BIS):** [Approved Integrated Circuit (IC) Designer application deadline](https://dfriedman.github.io/compute-power-regwatch/#dockets/bis-2026-approved-ic-designer-deadline) (`91 FR 17851`) — intersects **$24.00B** (`CRWV, IREN, NBIS`).
+- **Jan. 1 (VA SCC):** [Dominion Virginia's GS-5 rate class and Section XXVII $1.5M/MVA collateral rules](https://dfriedman.github.io/compute-power-regwatch/#dockets/va-scc-pur-2025-00058-dominion-gs5) take legal effect (**$8.63B** tape; [model in Collateral Calculator](https://dfriedman.github.io/compute-power-regwatch/#exposure?mode=calculator)).
+- **Jan. 1 (Germany):** [EnEfG § 11(5) 100% renewable electricity balance mandate](https://dfriedman.github.io/compute-power-regwatch/#dockets/eu-de-enefg-data-centre-mandates) takes effect for data centers (**$2.10B** tape: `DLR, EQIX, IRM`).
+- **Jan. 8 (CFTC):** [Review window ends for NYMEX / Silicon Data GPU futures](https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-nymex-silicon-data-gpu-futures) — directly relevant to how neoclouds and lenders price GPU re-rental risk (**$24.00B** tape; [full RegWatch report](https://dfriedman.github.io/compute-power-regwatch/reports/nymex-jan8-cftc-gpu-futures.html)).
 
 ## 2. Filing (or Clause) of the Week
 
