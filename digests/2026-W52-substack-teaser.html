@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Substack Teaser — Compute &amp; Power Monday Institutional Brief (2026-W52)</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 720px; margin: 28px auto; padding: 0 20px 40px; color: #18181b; background: #f8fafc; line-height: 1.6; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #0f172a; color: #f8fafc; padding: 14px 16px; border-radius: 10px; margin-bottom: 18px; }
+    .toolbar-title { font-size: 13px; color: #cbd5e1; margin-right: auto; }
+    .toolbar button { background: #2563eb; color: #ffffff; border: 0; border-radius: 6px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .toolbar button.secondary { background: #334155; }
+    .toolbar button:hover { filter: brightness(1.08); }
+    .title-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px 16px; margin-bottom: 14px; font-size: 14px; }
+    .title-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #64748b; margin-bottom: 4px; }
+    .card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 24px 28px; box-shadow: 0 1px 3px rgba(15,23,42,.06); }
+    .card h3 { margin: 20px 0 10px; font-size: 18px; }
+    .card ul { padding-left: 22px; }
+    .card li { margin-bottom: 10px; }
+    .card a { color: #1d4ed8; text-decoration: underline; }
+    #copy-status { font-size: 12px; color: #86efac; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-title">Substack Rich-Text Teaser (2026-W52)</div>
+    <button type="button" class="secondary" id="copy-title-btn">Copy Title</button>
+    <button type="button" id="copy-body-btn">Copy Formatted Teaser for Substack</button>
+    <span id="copy-status" aria-live="polite"></span>
+  </div>
+  <div class="title-box">
+    <div class="title-label">Substack Post Title</div>
+    <div id="substack-teaser-title"><strong>Compute &amp; Power Monday Institutional Brief (2026-W52)</strong></div>
+  </div>
+  <div class="card" id="substack-teaser-content">
+      <p><em>The full institutional brief—with responsive catalyst &amp; credit-exposure tables, Stress Radar deltas, and primary PDF links—is live on Compute &amp; Power RegWatch.</em></p>
+      <p>&#128073; <strong><a href="https://dfriedman.github.io/compute-power-regwatch/briefs/2026-W52.html">Read the full Monday Institutional Brief (2026-W52) on Compute &amp; Power RegWatch &rarr;</a></strong></p>
+      <h3>Inside This Week&#x27;s Brief</h3>
+      <ul>
+        <li><strong>The Lead:</strong> The end of the year is fast approaching. There have been no new SEC AI-infrastructure credit filings over the holiday week—and regulatory activity slowed to a trickle after Dec. 23—but five binding deadlines hit before people are back at their desks on Jan. 8.</li>
+        <li><strong>Clause of the Week:</strong> CoreWeave DDTL 5.5 (Exhibit 10.1, Section 2.09(b)(iii)): Where Re-Rental Risk Hits HoldCo First.</li>
+        <li><strong>Stress Radar Baseline:</strong> 12 Elevated · 15 Watch · HoldCo/SPV gap 13.9–17.9 pts · Peak BDC dispersion 401 bps · 2027 refi wall $4.62B.</li>
+        <li><strong>Next 14 Days:</strong> Full binding catalyst calendar mapped to exposed credit tickers &amp; dollar volumes (<a href="https://dfriedman.github.io/compute-power-regwatch/feeds/deadlines.ics">subscribe via .ics</a>).</li>
+      </ul>
+      <p><a href="https://dfriedman.github.io/compute-power-regwatch/briefs/2026-W52.html">Open the full brief (2026-W52) &rarr;</a> &middot; <a href="https://dfriedman.github.io/compute-power-regwatch/#exposure?mode=stress">Explore Live Stress Radar &rarr;</a></p>
+  </div>
+  <script>
+    (function () {
+      var statusEl = document.getElementById("copy-status");
+      function flash(msg) {
+        statusEl.textContent = msg;
+        setTimeout(function () { statusEl.textContent = ""; }, 3000);
+      }
+      function fallbackSelectCopy(el) {
+        var range = document.createRange();
+        range.selectNodeContents(el);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        var ok = document.execCommand("copy");
+        sel.removeAllRanges();
+        return ok;
+      }
+      document.getElementById("copy-title-btn").addEventListener("click", function () {
+        var txt = document.getElementById("substack-teaser-title").textContent.trim();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () { flash("Title copied!"); }).catch(function () {
+            fallbackSelectCopy(document.getElementById("substack-teaser-title"));
+            flash("Title copied!");
+          });
+        } else {
+          fallbackSelectCopy(document.getElementById("substack-teaser-title"));
+          flash("Title copied!");
+        }
+      });
+      document.getElementById("copy-body-btn").addEventListener("click", function () {
+        var el = document.getElementById("substack-teaser-content");
+        if (navigator.clipboard && window.ClipboardItem) {
+          var htmlBlob = new Blob([el.innerHTML], { type: "text/html" });
+          var textBlob = new Blob([el.innerText], { type: "text/plain" });
+          navigator.clipboard.write([new ClipboardItem({ "text/html": htmlBlob, "text/plain": textBlob })])
+            .then(function () { flash("Formatted teaser copied — paste into Substack!"); })
+            .catch(function () {
+              fallbackSelectCopy(el);
+              flash("Formatted teaser copied — paste into Substack!");
+            });
+        } else {
+          fallbackSelectCopy(el);
+          flash("Formatted teaser copied — paste into Substack!");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

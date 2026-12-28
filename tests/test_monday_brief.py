@@ -132,6 +132,13 @@ class MondayBriefGeneratorTests(unittest.TestCase):
             self.assertIn("brief-catalyst-table", html_out)
             self.assertNotIn("](https://", html_out, "Nested bold Markdown links must render as <a> tags, not raw URLs")
             self.assertTrue((digests_dir / "2026-W52-substack-teaser.md").exists())
+            teaser_html_file = digests_dir / "2026-W52-substack-teaser.html"
+            self.assertTrue(teaser_html_file.exists())
+            teaser_html_out = teaser_html_file.read_text(encoding="utf-8")
+            self.assertIn("substack-teaser-content", teaser_html_out)
+            self.assertIn("Copy Formatted Teaser for Substack", teaser_html_out)
+            self.assertIn('href="https://dfriedman.github.io/compute-power-regwatch/briefs/2026-W52.html"', teaser_html_out)
+            self.assertNotIn("](https://", teaser_html_out)
             idx_doc = json.loads((data_dir / "briefs.json").read_text(encoding="utf-8"))
             self.assertEqual(len(idx_doc["briefs"]), 1)
 

@@ -253,6 +253,41 @@ def _extract_lead_summary(parsed: dict[str, Any], stress_summary: dict[str, Any]
     )
 
 
+def _extract_clause_summary(parsed: dict[str, Any]) -> str:
+    """Extract clean summary for Section 2 (Filing / Clause of the Week) once written."""
+    if len(parsed["sections"]) < 2:
+        return ""
+    sec = parsed["sections"][1]
+    heading = ""
+    first_para = ""
+    for line in sec["lines"]:
+        s = line.strip().lstrip(">").strip()
+        if not s or s == "---" or s.startswith(("- ", "|")) or PLACEHOLDER_RE.search(s):
+            continue
+        if s.startswith("### "):
+            heading = s[4:].strip().replace("**", "").replace("`", "")
+            continue
+        if not first_para and not s.startswith("#"):
+            clean = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
+            clean = clean.replace("**", "").replace("`", "").strip()
+            if len(clean) >= 30:
+                first_para = clean
+                break
+    if heading:
+        combined = heading if heading.endswith((".", "!", "?")) else f"{heading}."
+    elif first_para:
+        # Take first complete sentence when no ### subheading is present
+        m = re.search(r"[.!?](?:\s|$)", first_para)
+        combined = first_para[: m.start() + 1] if (m and m.start() >= 25) else first_para
+    else:
+        combined = ""
+    if not combined:
+        return ""
+    if len(combined) <= 280:
+        return combined
+    return combined[:277].rsplit(" ", 1)[0].rstrip(" ,;:-") + "…"
+
+
 def build_brief_page(
     iso_week: str,
     *,
@@ -560,32 +595,167 @@ def build_brief_page(
     briefs_doc["briefs"] = existing
     briefs_json_path.write_text(json.dumps(briefs_doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    # Emit ready-to-paste compact Substack teaser email linking directly to the hosted RegWatch page
+    # Emit ready-to-paste compact Substack teaser (Markdown + rich-text HTML for Substack ProseMirror)
+    clause_summary = _extract_clause_summary(parsed)
+    gap_min = sr_sum.get("holdcoSpvGapMinPts")
+    gap_max = sr_sum.get("holdcoSpvGapMaxPts")
+    gap_txt = f" · HoldCo/SPV gap {float(gap_min):.1f}–{float(gap_max):.1f} pts" if gap_min is not None and gap_max is not None else ""
+    radar_line = (
+        f"{sr_sum.get('elevatedSignals', 0)} Elevated · {sr_sum.get('watchSignals', 0)} Watch"
+        f"{gap_txt} · Peak BDC dispersion {sr_sum.get('maxBdcDispersionBps', 0)} bps"
+        f" · 2027 refi wall {_fmt_usd_m(sr_sum.get('refiWall2027UsdM'))}."
+    )
+    ics_url = f"{SITE_URL}feeds/deadlines.ics"
+    radar_url = f"{SITE_URL}#exposure?mode=stress"
+
+    lead_bullet_md = (
+        f"- **The Lead:** {lead_summary}"
+        if not has_placeholders
+        else "- **The Lead & Clause of the Week:** [Paste 2-sentence hook from Blocks 1 & 2]"
+    )
+    clause_bullet_md = f"- **Clause of the Week:** {clause_summary}" if (not has_placeholders and clause_summary) else None
+
     teaser_path = digests_dir / f"{iso_week}-substack-teaser.md"
-    teaser_md = "\n".join(
+    teaser_lines = [
+        f"# {page_title}",
+        "",
+        "*The full institutional brief—with responsive catalyst & credit-exposure tables, Stress Radar deltas, and primary PDF links—is live on Compute & Power RegWatch.*",
+        "",
+        f"👉 **[Read the full Monday Institutional Brief ({iso_week}) on Compute & Power RegWatch →]({canonical_url})**",
+        "",
+        "### Inside This Week's Brief",
+        "",
+        lead_bullet_md,
+    ]
+    if clause_bullet_md:
+        teaser_lines.append(clause_bullet_md)
+    teaser_lines.extend(
         [
-            f"# {page_title}",
+            f"- **Stress Radar Baseline:** {radar_line}",
+            f"- **Next 14 Days:** Full binding catalyst calendar mapped to exposed credit tickers & dollar volumes ([subscribe via .ics]({ics_url})).",
             "",
-            "*The full institutional brief—with responsive catalyst & credit-exposure tables, Stress Radar deltas, and primary PDF links—is live on Compute & Power RegWatch.*",
-            "",
-            f"👉 **[Read the full Monday Institutional Brief ({iso_week}) on Compute & Power RegWatch →]({canonical_url})**",
-            "",
-            "### Inside This Week's Brief",
-            "",
-            f"- **The Lead & Clause of the Week:** {lead_summary if not has_placeholders else '[Paste 2-sentence hook from Blocks 1 & 2]'}",
-            f"- **Stress Radar Baseline:** {sr_sum.get('elevatedSignals', 0)} Elevated · {sr_sum.get('watchSignals', 0)} Watch · Peak BDC dispersion {sr_sum.get('maxBdcDispersionBps', 0)} bps · 2027 refi wall {_fmt_usd_m(sr_sum.get('refiWall2027UsdM'))}",
-            f"- **Next 14 Days:** Full binding catalyst calendar mapped to exposed credit tickers & dollar volumes ([subscribe via .ics]({SITE_URL}feeds/deadlines.ics))",
-            "",
-            f"[Open the full brief ({iso_week}) →]({canonical_url}) · [Explore Live Stress Radar →]({SITE_URL}#exposure?mode=stress)",
+            f"[Open the full brief ({iso_week}) →]({canonical_url}) · [Explore Live Stress Radar →]({radar_url})",
             "",
         ]
     )
-    teaser_path.write_text(teaser_md, encoding="utf-8")
+    teaser_path.write_text("\n".join(teaser_lines), encoding="utf-8")
+
+    # Rich-text HTML teaser designed for direct copy-paste into Substack's ProseMirror editor
+    teaser_html_path = digests_dir / f"{iso_week}-substack-teaser.html"
+    lead_li = (
+        f"<li><strong>The Lead:</strong> {html.escape(lead_summary)}</li>"
+        if not has_placeholders
+        else "<li><strong>The Lead &amp; Clause of the Week:</strong> [Paste 2-sentence hook from Blocks 1 &amp; 2]</li>"
+    )
+    clause_li = (
+        f"\n        <li><strong>Clause of the Week:</strong> {html.escape(clause_summary)}</li>"
+        if (not has_placeholders and clause_summary)
+        else ""
+    )
+    teaser_body_html = f"""      <p><em>The full institutional brief—with responsive catalyst &amp; credit-exposure tables, Stress Radar deltas, and primary PDF links—is live on Compute &amp; Power RegWatch.</em></p>
+      <p>&#128073; <strong><a href="{esc_canonical}">Read the full Monday Institutional Brief ({html.escape(iso_week)}) on Compute &amp; Power RegWatch &rarr;</a></strong></p>
+      <h3>Inside This Week&#x27;s Brief</h3>
+      <ul>
+        {lead_li}{clause_li}
+        <li><strong>Stress Radar Baseline:</strong> {html.escape(radar_line)}</li>
+        <li><strong>Next 14 Days:</strong> Full binding catalyst calendar mapped to exposed credit tickers &amp; dollar volumes (<a href="{html.escape(ics_url, quote=True)}">subscribe via .ics</a>).</li>
+      </ul>
+      <p><a href="{esc_canonical}">Open the full brief ({html.escape(iso_week)}) &rarr;</a> &middot; <a href="{html.escape(radar_url, quote=True)}">Explore Live Stress Radar &rarr;</a></p>"""
+
+    teaser_html_doc = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Substack Teaser — {esc_title}</title>
+  <style>
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 720px; margin: 28px auto; padding: 0 20px 40px; color: #18181b; background: #f8fafc; line-height: 1.6; }}
+    .toolbar {{ display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #0f172a; color: #f8fafc; padding: 14px 16px; border-radius: 10px; margin-bottom: 18px; }}
+    .toolbar-title {{ font-size: 13px; color: #cbd5e1; margin-right: auto; }}
+    .toolbar button {{ background: #2563eb; color: #ffffff; border: 0; border-radius: 6px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }}
+    .toolbar button.secondary {{ background: #334155; }}
+    .toolbar button:hover {{ filter: brightness(1.08); }}
+    .title-box {{ background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px 16px; margin-bottom: 14px; font-size: 14px; }}
+    .title-label {{ font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #64748b; margin-bottom: 4px; }}
+    .card {{ background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 24px 28px; box-shadow: 0 1px 3px rgba(15,23,42,.06); }}
+    .card h3 {{ margin: 20px 0 10px; font-size: 18px; }}
+    .card ul {{ padding-left: 22px; }}
+    .card li {{ margin-bottom: 10px; }}
+    .card a {{ color: #1d4ed8; text-decoration: underline; }}
+    #copy-status {{ font-size: 12px; color: #86efac; font-weight: 600; }}
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-title">Substack Rich-Text Teaser ({html.escape(iso_week)})</div>
+    <button type="button" class="secondary" id="copy-title-btn">Copy Title</button>
+    <button type="button" id="copy-body-btn">Copy Formatted Teaser for Substack</button>
+    <span id="copy-status" aria-live="polite"></span>
+  </div>
+  <div class="title-box">
+    <div class="title-label">Substack Post Title</div>
+    <div id="substack-teaser-title"><strong>{esc_title}</strong></div>
+  </div>
+  <div class="card" id="substack-teaser-content">
+{teaser_body_html}
+  </div>
+  <script>
+    (function () {{
+      var statusEl = document.getElementById("copy-status");
+      function flash(msg) {{
+        statusEl.textContent = msg;
+        setTimeout(function () {{ statusEl.textContent = ""; }}, 3000);
+      }}
+      function fallbackSelectCopy(el) {{
+        var range = document.createRange();
+        range.selectNodeContents(el);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        var ok = document.execCommand("copy");
+        sel.removeAllRanges();
+        return ok;
+      }}
+      document.getElementById("copy-title-btn").addEventListener("click", function () {{
+        var txt = document.getElementById("substack-teaser-title").textContent.trim();
+        if (navigator.clipboard && navigator.clipboard.writeText) {{
+          navigator.clipboard.writeText(txt).then(function () {{ flash("Title copied!"); }}).catch(function () {{
+            fallbackSelectCopy(document.getElementById("substack-teaser-title"));
+            flash("Title copied!");
+          }});
+        }} else {{
+          fallbackSelectCopy(document.getElementById("substack-teaser-title"));
+          flash("Title copied!");
+        }}
+      }});
+      document.getElementById("copy-body-btn").addEventListener("click", function () {{
+        var el = document.getElementById("substack-teaser-content");
+        if (navigator.clipboard && window.ClipboardItem) {{
+          var htmlBlob = new Blob([el.innerHTML], {{ type: "text/html" }});
+          var textBlob = new Blob([el.innerText], {{ type: "text/plain" }});
+          navigator.clipboard.write([new ClipboardItem({{ "text/html": htmlBlob, "text/plain": textBlob }})])
+            .then(function () {{ flash("Formatted teaser copied — paste into Substack!"); }})
+            .catch(function () {{
+              fallbackSelectCopy(el);
+              flash("Formatted teaser copied — paste into Substack!");
+            }});
+        }} else {{
+          fallbackSelectCopy(el);
+          flash("Formatted teaser copied — paste into Substack!");
+        }}
+      }});
+    }})();
+  </script>
+</body>
+</html>
+"""
+    teaser_html_path.write_text(teaser_html_doc, encoding="utf-8")
 
     return {
         "htmlPath": str(out_html_path),
         "briefsJsonPath": str(briefs_json_path),
         "teaserPath": str(teaser_path),
+        "teaserHtmlPath": str(teaser_html_path),
         "status": status,
         "entry": entry,
     }
@@ -605,7 +775,10 @@ def main() -> int:
         byline=args.byline,
         headline_override=args.title,
     )
-    print(f"Built {res['htmlPath']} (status={res['status']}), updated {res['briefsJsonPath']}, wrote {res['teaserPath']}.")
+    print(
+        f"Built {res['htmlPath']} (status={res['status']}), updated {res['briefsJsonPath']}, "
+        f"wrote {res['teaserPath']} and {res['teaserHtmlPath']}."
+    )
     return 0
 
 
