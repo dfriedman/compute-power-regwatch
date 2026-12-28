@@ -27,16 +27,16 @@
   <div class="toolbar">
     <div class="toolbar-title">Monday Brief Distribution (2026-W52)</div>
     <button type="button" class="secondary" id="copy-title-btn">Copy Title</button>
-    <button type="button" id="copy-body-btn">Copy Rich Text (Substack &amp; X Articles)</button>
-    <button type="button" class="linkedin" id="copy-linkedin-btn">Copy Plain Text (LinkedIn)</button>
+    <button type="button" id="copy-body-btn">Copy Rich Text (Substack, X &amp; LinkedIn Articles)</button>
+    <button type="button" class="linkedin" id="copy-linkedin-btn">Copy Plain Text (LinkedIn Feed Post)</button>
     <div id="copy-status" aria-live="polite"></div>
   </div>
   <div class="title-box">
-    <div class="section-label">Post Title (Substack &amp; X Articles)</div>
+    <div class="section-label">Post Title (Substack, X Articles &amp; LinkedIn Newsletter/Articles)</div>
     <div id="substack-teaser-title"><strong>Compute &amp; Power Monday Institutional Brief (2026-W52)</strong></div>
   </div>
   <div class="card">
-    <div class="section-label">Rich-Text Teaser (Substack &amp; X Articles — preserves bold, italics, bullets &amp; links)</div>
+    <div class="section-label">Rich-Text Teaser (Substack, X Articles &amp; LinkedIn Newsletters/Articles — preserves bold, italics, bullets &amp; links)</div>
     <div id="substack-teaser-content">
       <p><em>The full institutional brief—with responsive catalyst &amp; credit-exposure tables, Stress Radar deltas, and primary PDF links—is live on Compute &amp; Power RegWatch.</em></p>
       <p>&#128073; <strong><a href="https://dfriedman.github.io/compute-power-regwatch/briefs/2026-W52.html">Read the full Monday Institutional Brief (2026-W52) on Compute &amp; Power RegWatch &rarr;</a></strong></p>
@@ -51,8 +51,8 @@
     </div>
   </div>
   <div class="card">
-    <div class="section-label">Plain-Text Post (LinkedIn — bare URLs for link preview card)</div>
-    <pre class="plain-pre" id="linkedin-post-content">Compute &amp; Power Monday Institutional Brief (2026-W52)
+    <div class="section-label">Plain-Text Post (Regular LinkedIn Feed Posts only — bare URLs for link preview card)</div>
+    <div class="plain-pre" id="linkedin-post-content">Compute &amp; Power Monday Institutional Brief (2026-W52)
 
 The full institutional brief—with responsive catalyst &amp; credit-exposure tables, Stress Radar deltas, and primary PDF links—is live on Compute &amp; Power RegWatch:
 https://dfriedman.github.io/compute-power-regwatch/briefs/2026-W52.html
@@ -63,7 +63,7 @@ Inside this week&#x27;s brief:
 • Stress Radar Baseline: 12 Elevated · 15 Watch · HoldCo/SPV gap 13.9–17.9 pts · Peak BDC dispersion 401 bps · 2027 refi wall $4.62B.
 • Next 14 Days: Full binding catalyst calendar mapped to exposed credit tickers &amp; dollar volumes (.ics feed: https://dfriedman.github.io/compute-power-regwatch/feeds/deadlines.ics)
 
-Live Stress Radar: https://dfriedman.github.io/compute-power-regwatch/#exposure?mode=stress</pre>
+Live Stress Radar: https://dfriedman.github.io/compute-power-regwatch/#exposure?mode=stress</div>
   </div>
   <script>
     (function () {
@@ -84,18 +84,28 @@ Live Stress Radar: https://dfriedman.github.io/compute-power-regwatch/#exposure?
       }
       function copyPlain(el, msg) {
         var txt = el.textContent.trim();
+        function textareaCopy() {
+          var ta = document.createElement("textarea");
+          ta.value = txt;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(txt).then(function () { flash(msg); }).catch(function () {
-            fallbackSelectCopy(el);
+            textareaCopy();
             flash(msg);
           });
         } else {
-          fallbackSelectCopy(el);
+          textareaCopy();
           flash(msg);
         }
       }
       document.getElementById("copy-title-btn").addEventListener("click", function () {
-        copyPlain(document.getElementById("substack-teaser-title"), "Title copied — paste into Substack or X Articles title field!");
+        copyPlain(document.getElementById("substack-teaser-title"), "Title copied — paste into Substack, X Articles, or LinkedIn Articles!");
       });
       document.getElementById("copy-body-btn").addEventListener("click", function () {
         var el = document.getElementById("substack-teaser-content");
@@ -103,18 +113,18 @@ Live Stress Radar: https://dfriedman.github.io/compute-power-regwatch/#exposure?
           var htmlBlob = new Blob([el.innerHTML], { type: "text/html" });
           var textBlob = new Blob([el.innerText], { type: "text/plain" });
           navigator.clipboard.write([new ClipboardItem({ "text/html": htmlBlob, "text/plain": textBlob })])
-            .then(function () { flash("Rich text copied — paste into Substack or X Articles!"); })
+            .then(function () { flash("Rich text copied — paste into Substack, X Articles, or LinkedIn Articles!"); })
             .catch(function () {
               fallbackSelectCopy(el);
-              flash("Rich text copied — paste into Substack or X Articles!");
+              flash("Rich text copied — paste into Substack, X Articles, or LinkedIn Articles!");
             });
         } else {
           fallbackSelectCopy(el);
-          flash("Rich text copied — paste into Substack or X Articles!");
+          flash("Rich text copied — paste into Substack, X Articles, or LinkedIn Articles!");
         }
       });
       document.getElementById("copy-linkedin-btn").addEventListener("click", function () {
-        copyPlain(document.getElementById("linkedin-post-content"), "LinkedIn plain-text post copied — paste into LinkedIn!");
+        copyPlain(document.getElementById("linkedin-post-content"), "Plain-text LinkedIn Feed post copied!");
       });
     })();
   </script>

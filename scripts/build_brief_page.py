@@ -712,23 +712,23 @@ def build_brief_page(
   <div class="toolbar">
     <div class="toolbar-title">Monday Brief Distribution ({html.escape(iso_week)})</div>
     <button type="button" class="secondary" id="copy-title-btn">Copy Title</button>
-    <button type="button" id="copy-body-btn">Copy Rich Text (Substack &amp; X Articles)</button>
-    <button type="button" class="linkedin" id="copy-linkedin-btn">Copy Plain Text (LinkedIn)</button>
+    <button type="button" id="copy-body-btn">Copy Rich Text (Substack, X &amp; LinkedIn Articles)</button>
+    <button type="button" class="linkedin" id="copy-linkedin-btn">Copy Plain Text (LinkedIn Feed Post)</button>
     <div id="copy-status" aria-live="polite"></div>
   </div>
   <div class="title-box">
-    <div class="section-label">Post Title (Substack &amp; X Articles)</div>
+    <div class="section-label">Post Title (Substack, X Articles &amp; LinkedIn Newsletter/Articles)</div>
     <div id="substack-teaser-title"><strong>{esc_title}</strong></div>
   </div>
   <div class="card">
-    <div class="section-label">Rich-Text Teaser (Substack &amp; X Articles — preserves bold, italics, bullets &amp; links)</div>
+    <div class="section-label">Rich-Text Teaser (Substack, X Articles &amp; LinkedIn Newsletters/Articles — preserves bold, italics, bullets &amp; links)</div>
     <div id="substack-teaser-content">
 {teaser_body_html}
     </div>
   </div>
   <div class="card">
-    <div class="section-label">Plain-Text Post (LinkedIn — bare URLs for link preview card)</div>
-    <pre class="plain-pre" id="linkedin-post-content">{html.escape(linkedin_plain)}</pre>
+    <div class="section-label">Plain-Text Post (Regular LinkedIn Feed Posts only — bare URLs for link preview card)</div>
+    <div class="plain-pre" id="linkedin-post-content">{html.escape(linkedin_plain)}</div>
   </div>
   <script>
     (function () {{
@@ -749,18 +749,28 @@ def build_brief_page(
       }}
       function copyPlain(el, msg) {{
         var txt = el.textContent.trim();
+        function textareaCopy() {{
+          var ta = document.createElement("textarea");
+          ta.value = txt;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }}
         if (navigator.clipboard && navigator.clipboard.writeText) {{
           navigator.clipboard.writeText(txt).then(function () {{ flash(msg); }}).catch(function () {{
-            fallbackSelectCopy(el);
+            textareaCopy();
             flash(msg);
           }});
         }} else {{
-          fallbackSelectCopy(el);
+          textareaCopy();
           flash(msg);
         }}
       }}
       document.getElementById("copy-title-btn").addEventListener("click", function () {{
-        copyPlain(document.getElementById("substack-teaser-title"), "Title copied — paste into Substack or X Articles title field!");
+        copyPlain(document.getElementById("substack-teaser-title"), "Title copied — paste into Substack, X Articles, or LinkedIn Articles!");
       }});
       document.getElementById("copy-body-btn").addEventListener("click", function () {{
         var el = document.getElementById("substack-teaser-content");
@@ -768,18 +778,18 @@ def build_brief_page(
           var htmlBlob = new Blob([el.innerHTML], {{ type: "text/html" }});
           var textBlob = new Blob([el.innerText], {{ type: "text/plain" }});
           navigator.clipboard.write([new ClipboardItem({{ "text/html": htmlBlob, "text/plain": textBlob }})])
-            .then(function () {{ flash("Rich text copied — paste into Substack or X Articles!"); }})
+            .then(function () {{ flash("Rich text copied — paste into Substack, X Articles, or LinkedIn Articles!"); }})
             .catch(function () {{
               fallbackSelectCopy(el);
-              flash("Rich text copied — paste into Substack or X Articles!");
+              flash("Rich text copied — paste into Substack, X Articles, or LinkedIn Articles!");
             }});
         }} else {{
           fallbackSelectCopy(el);
-          flash("Rich text copied — paste into Substack or X Articles!");
+          flash("Rich text copied — paste into Substack, X Articles, or LinkedIn Articles!");
         }}
       }});
       document.getElementById("copy-linkedin-btn").addEventListener("click", function () {{
-        copyPlain(document.getElementById("linkedin-post-content"), "LinkedIn plain-text post copied — paste into LinkedIn!");
+        copyPlain(document.getElementById("linkedin-post-content"), "Plain-text LinkedIn Feed post copied!");
       }});
     }})();
   </script>
