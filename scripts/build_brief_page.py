@@ -219,7 +219,22 @@ def _fmt_usd_m(val: float | None) -> str:
 
 
 def _extract_lead_summary(parsed: dict[str, Any], stress_summary: dict[str, Any]) -> str:
-    """Extract clean 1-sentence summary for data/briefs.json card without placeholder text."""
+    """Extract clean summary for data/briefs.json card and meta description without placeholder text."""
+    # Prefer the author's own Lead paragraph in Section 1 once written
+    if parsed["sections"]:
+        lead_sec = parsed["sections"][0]
+        for line in lead_sec["lines"]:
+            s = line.strip().lstrip(">").strip()
+            if not s or s == "---" or s.startswith(("#", "- ", "|")) or PLACEHOLDER_RE.search(s):
+                continue
+            clean = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
+            clean = clean.replace("**", "").replace("`", "").strip()
+            if clean.endswith(":"):
+                clean = clean[:-1] + "."
+            if len(clean) >= 30:
+                if len(clean) <= 280:
+                    return clean
+                return clean[:277].rsplit(" ", 1)[0].rstrip(" ,;:-") + "…"
     for sec in parsed["sections"]:
         for line in sec["lines"]:
             s = line.strip().lstrip(">").strip()
@@ -557,7 +572,7 @@ def build_brief_page(
             "",
             "### Inside This Week's Brief",
             "",
-            "- **The Lead & Clause of the Week:** [Paste 2-sentence hook from Blocks 1 & 2]",
+            f"- **The Lead & Clause of the Week:** {lead_summary if not has_placeholders else '[Paste 2-sentence hook from Blocks 1 & 2]'}",
             f"- **Stress Radar Baseline:** {sr_sum.get('elevatedSignals', 0)} Elevated · {sr_sum.get('watchSignals', 0)} Watch · Peak BDC dispersion {sr_sum.get('maxBdcDispersionBps', 0)} bps · 2027 refi wall {_fmt_usd_m(sr_sum.get('refiWall2027UsdM'))}",
             f"- **Next 14 Days:** Full binding catalyst calendar mapped to exposed credit tickers & dollar volumes ([subscribe via .ics]({SITE_URL}feeds/deadlines.ics))",
             "",

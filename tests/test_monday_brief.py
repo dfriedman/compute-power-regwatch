@@ -136,9 +136,16 @@ class MondayBriefGeneratorTests(unittest.TestCase):
             self.assertEqual(len(idx_doc["briefs"]), 1)
 
             # 2. --publish must refuse while draft placeholders remain
+            draft_with_placeholder = (
+                "# Compute & Power Monday Institutional Brief (2026-W53)\n\n"
+                "*Week of 2026-12-27 to 2027-01-03 · 4-minute desk brief.*\n\n"
+                "## 1. The Lead: What Actually Mattered This Week\n\n"
+                "> **[150–200 words — Dave's take]:** Auto-triage top hook.\n"
+            )
+            (digests_dir / "2026-W53-substack.md").write_text(draft_with_placeholder, encoding="utf-8")
             with self.assertRaises(RuntimeError):
                 build_brief_page(
-                    "2026-W52",
+                    "2026-W53",
                     digests_dir=digests_dir,
                     briefs_dir=briefs_dir,
                     data_dir=data_dir,

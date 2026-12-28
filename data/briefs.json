@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-28",
   "description": "Weekly Monday Institutional Briefs hosted directly on Compute & Power RegWatch.",
   "briefs": [
     {
@@ -10,12 +10,12 @@
       "subtitle": "Week of 2026-12-20 to 2026-12-27 · 4-minute desk brief across primary power tariffs, GPU compute markets & AI infrastructure credit.",
       "windowStart": "2026-12-20",
       "windowEnd": "2026-12-27",
-      "publishedDate": "2026-12-27",
+      "publishedDate": "2026-12-28",
       "status": "preview",
       "statusLabel": "Preview Draft",
-      "hasDraftPlaceholders": true,
+      "hasDraftPlaceholders": false,
       "briefPath": "briefs/2026-W52.html",
-      "leadSummary": "Regulatory → Credit Hit (2027-01-08 · CFTC): CFTC review of NYMEX GPU futures ends (subject to early termination triggers) — intersects 6 deal(s) / $24.00B (CRWV, IREN, NBIS) (source)",
+      "leadSummary": "The end of the year is fast approaching. There have been no new SEC AI-infrastructure credit filings over the holiday week—and regulatory activity slowed to a trickle after Dec. 23—but five binding deadlines hit before people are back at their desks on Jan. 8.",
       "keyMetrics": [
         {
           "label": "Stress Radar",

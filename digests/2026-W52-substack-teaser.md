@@ -6,7 +6,7 @@
 
 ### Inside This Week's Brief
 
-- **The Lead & Clause of the Week:** [Paste 2-sentence hook from Blocks 1 & 2]
+- **The Lead & Clause of the Week:** The end of the year is fast approaching. There have been no new SEC AI-infrastructure credit filings over the holiday week—and regulatory activity slowed to a trickle after Dec. 23—but five binding deadlines hit before people are back at their desks on Jan. 8.
 - **Stress Radar Baseline:** 12 Elevated · 15 Watch · Peak BDC dispersion 401 bps · 2027 refi wall $4.62B
 - **Next 14 Days:** Full binding catalyst calendar mapped to exposed credit tickers & dollar volumes ([subscribe via .ics](https://dfriedman.github.io/compute-power-regwatch/feeds/deadlines.ics))
 

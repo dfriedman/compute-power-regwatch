@@ -6,11 +6,33 @@
 
 ## 1. The Lead: What Actually Mattered This Week
 
-> **[150–200 words — Dave's take]:** Auto-triage top hook: [CFTC] CFTC review of NYMEX GPU futures ends (subject to early termination triggers) (2027-01-08) — Compute Derivatives (CFTC / Exchanges) deadline intersects 6 tracked SEC deal(s) ($24.00B) [CRWV, IREN, NBIS].
+The end of the year is fast approaching. There have been no new SEC AI-infrastructure credit filings over the holiday week—and regulatory activity slowed to a trickle after Dec. 23—but five binding deadlines hit before people are back at their desks on Jan. 8:
+
+- **Dec. 28 (FERC):** Comment deadline on PJM Transmission Owners' large-load cost-allocation amendment (`ER27-520-001`) — intersects **$8.63B** of tracked credit (`CORZ, DLR, EQIX, IRM, WULF`).
+- **Dec. 31 (BIS):** Approved Integrated Circuit (IC) Designer application deadline (`91 FR 17851`) — intersects **$24.00B** (`CRWV, IREN, NBIS`).
+- **Jan. 1 (VA SCC):** Dominion Virginia's GS-5 rate class and Section XXVII $1.5M/MVA collateral rules take legal effect (**$8.63B** tape).
+- **Jan. 1 (Germany):** EnEfG § 11(5) 100% renewable electricity balance mandate takes effect for data centers (**$2.10B** tape: `DLR, EQIX, IRM`).
+- **Jan. 8 (CFTC):** Review window ends for NYMEX / Silicon Data GPU futures — directly relevant to how neoclouds and lenders price GPU re-rental risk (**$24.00B** tape).
 
 ## 2. Filing (or Clause) of the Week
 
-> **[200–300 words + 1 mini-table — Dave's primary-document teardown]:** Pick one primary filing, Exhibit 10.1 covenant, tariff formula, or NAIC Schedule D line item and walk through the exact dollar/cash-call mechanism. Link directly to the interactive RegWatch tool below.
+### CoreWeave DDTL 5.5 (`Exhibit 10.1`, Section 2.09(b)(iii)): Where Re-Rental Risk Hits HoldCo First
+
+First-lien GPU SPV loans tend to trade near par while their initial customer contracts are running—across 11 tracked BDCs as of Q3 2026, CoreWeave's DDTL 5.5 still marks between **100.0% and 101.4%**. The harder credit test arrives when the first contract expires and the hardware has to be re-leased into a spot or term market two or three years older.
+
+CoreWeave's **$2.6B DDTL 5.5** (SOFR + 550 bps, maturing Sept. 1, 2031) is the clearest public example of that gap. Unlike earlier matched-term facilities, CoreWeave disclosed an average customer contract length of roughly **three years** against a **five-year** loan—explicitly asking lenders to underwrite a **~2-year re-contracting tail** (with 54 monthly payments running Feb. 2027–Jul. 2031 per the Q3 10-Q; exact Schedule 2.08 percentages and contract end dates are omitted from the filed exhibit).
+
+**Section 2.09(b)(iii)** of the [filed credit agreement](https://www.sec.gov/Archives/edgar/data/1769628/000176962826000357/ex101creditagreement.htm) spells out the mechanism when a contract rolls off: the borrower must renew or replace it (minimum 6-month replacement tenor) by a redacted Renewal Deadline at rates that keep **Projected DSCR ≥ 1.35x** and **Projected Contract Value Ratio ≥ 2.40x**. Miss either test, and the borrower must **prepay enough principal within five business days** to cure both ratios. Crucially, unlike CoreWeave's December DDTL 4.5 (SOFR + 300 bps, "bad acts" only), DDTL 5.5 carries an **unconditional CoreWeave, Inc. parent guarantee**. Weak re-rent pricing therefore shows up as a cash call on the parent—where unsecured HoldCo debt already marks at **85.1%**—long before the SPV loan mark looks impaired.
+
+| Clause / Metric | CoreWeave DDTL 5.5 (Aug. 2026) | CoreWeave DDTL 4.5 (Dec. 2026) |
+| --- | --- | --- |
+| **Size & Pricing** | $2.60B · Term SOFR + 550 bps | $4.35B · Daily SOFR + 300 bps |
+| **Maturity vs. Contracts** | ~5 yrs (Sep. 2031) vs. ~3 yrs avg (~2-yr tail) | 6 yrs (Dec. 2032) · Contract term not disclosed |
+| **Re-Contracting Cure** | **1.35x** Projected DSCR & **2.40x** CVR; **5-bus.-day** mandatory prepayment | **1.15x** 3-mo trailing DSCR (full agreement not filed) |
+| **Cash Trap / Floor** | Trap < 2.40x CVR (sweep after 3 mos); **$1.3B** min DDTL balance before SPV distributions | Not disclosed in 8-K |
+| **Parent Recourse** | **Unconditional CoreWeave, Inc. guarantee & pledge** | Limited recourse ("bad acts" only) |
+
+*Explore the full comparison on the [Neocloud Stress Radar](https://dfriedman.github.io/compute-power-regwatch/#exposure?mode=stress) or stress-test re-rent rates in the [GPU Hedge Simulator](https://dfriedman.github.io/compute-power-regwatch/#exposure?mode=calculator&sub=hedge&market=compute).*
 
 ---
 
