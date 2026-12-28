@@ -173,7 +173,7 @@ export const JURISDICTION_MODELS = [
     regulator: "PSCW",
     docket: "6630-TE-113",
     docketId: "wi-pscw-6630-te-113-we-energies-vlc",
-    legalStatus: "Adopted (Modified Apr 24, 2026)",
+    legalStatus: "Adopted (May 2026 Final Order · Under Court Challenge)",
     isProposed: false,
     thresholdMw: 100,
     currency: "USD",

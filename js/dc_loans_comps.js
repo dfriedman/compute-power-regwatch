@@ -4,9 +4,9 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261228b";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261228b";
-import { createShareButton } from "./share.js?v=20261228b";
+import { matchesSearch } from "./filters.js?v=20261228h";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261228h";
+import { createShareButton } from "./share.js?v=20261228h";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -68,6 +68,9 @@ export function renderDcLoansCompsView(compsDoc, opts = {}) {
   headRow.appendChild(headText);
 
   const headActions = el("div", "calc-head-actions");
+  const modelLink = el("a", "btn btn-primary btn-sm", "Open L/C Squeeze Model →");
+  modelLink.href = "#exposure?mode=shell_model";
+  headActions.appendChild(modelLink);
   if (compsDoc?.reportPath && !String(compsDoc.reportPath).includes("://")) {
     const repLink = el("a", "btn btn-outline btn-sm", "Read Report 04 →");
     repLink.href = compsDoc.reportPath;

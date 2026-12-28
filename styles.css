@@ -7826,3 +7826,95 @@ html.cprw-lb-open body {
 .brief-catalyst-table th {
   vertical-align: top;
 }
+
+/* Powered-Shell Liquidity Waterfall & L/C Squeeze Model */
+.shell-exec-presets {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 1039px) {
+  .shell-exec-presets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599px) {
+  .shell-exec-presets {
+    grid-template-columns: 1fr;
+  }
+}
+
+.shell-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin-top: 0.45rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.shell-check-row input[type="checkbox"] {
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+}
+
+.shell-banner-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.shell-banner-text {
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.shell-banner-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  font-size: 0.82rem;
+}
+
+.shell-status-exhausted {
+  border-left: 4px solid #dc2626;
+}
+
+.shell-status-tight {
+  border-left: 4px solid #d97706;
+}
+
+.shell-status-sufficient {
+  border-left: 4px solid #059669;
+}
+
+.shell-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.calc-comp-row-active {
+  background: var(--accent-soft, rgba(37, 99, 235, 0.08));
+}
+
+[data-theme="dark"] .calc-comp-row-active {
+  background: rgba(96, 165, 250, 0.14);
+}
+
+.table-subnote {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+  line-height: 1.35;
+}
+
+.table-footnote {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin: 0.65rem 0 0;
+  line-height: 1.45;
+}

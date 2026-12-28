@@ -5,9 +5,9 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261228b";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261228b";
-import { downloadMultiDeadlineIcs } from "./ics.js?v=20261228b";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261228h";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261228h";
+import { downloadMultiDeadlineIcs } from "./ics.js?v=20261228h";
 import {
   clearWatchlist,
   countWatchlist,
@@ -20,7 +20,7 @@ import {
   mergeWatchlists,
   saveWatchlist,
   toggleWatchItem,
-} from "./watchlist.js?v=20261228b";
+} from "./watchlist.js?v=20261228h";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -31,11 +31,11 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261228b";
-import { getPublicResearchMemos, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261228b";
-import { renderBriefingBand } from "./briefing.js?v=20261228b";
-import { initOnboarding } from "./tour.js?v=20261228b";
-import { initGlossary } from "./glossary.js?v=20261228b";
+} from "./render.js?v=20261228h";
+import { getPublicResearchMemos, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261228h";
+import { renderBriefingBand } from "./briefing.js?v=20261228h";
+import { initOnboarding } from "./tour.js?v=20261228h";
+import { initGlossary } from "./glossary.js?v=20261228h";
 
 const REGION_NAMES = {
   US: "United States",
@@ -57,6 +57,7 @@ const state = {
   exposureRisk: "",
   calcSub: "tariff",
   calcParams: {},
+  shellParams: {},
   matrixMode: "tariffs",
   matrixStatus: "all",
   researchSub: "memos",
@@ -314,8 +315,24 @@ function parseHash() {
 
   if (state.view === "exposure") {
     const rawMode = (params.get("mode") || "matrix").toLowerCase();
-    state.exposureMode = ["matrix", "calculator", "credit", "stress", "bdc", "insurers", "comps"].includes(rawMode) ? rawMode : "matrix";
-    if (state.exposureMode === "calculator") {
+    state.exposureMode = ["matrix", "calculator", "credit", "stress", "bdc", "insurers", "comps", "shell_model"].includes(rawMode) ? rawMode : "matrix";
+    if (state.exposureMode === "shell_model") {
+      const sp = {};
+      if (params.get("issuer")) sp.ticker = params.get("issuer").toUpperCase();
+      if (params.get("jur")) sp.jurisdiction = params.get("jur");
+      if (params.get("mw")) sp.criticalItMw = Number(params.get("mw"));
+      if (params.get("pue")) sp.pue = Number(params.get("pue"));
+      if (params.get("basis")) sp.headroomBasis = params.get("basis");
+      if (params.get("credit")) sp.creditProfile = params.get("credit");
+      if (params.get("mac") === "1") sp.macDowngrade = true;
+      if (params.get("tier")) sp.takeoutTier = params.get("tier");
+      if (params.get("escrow")) sp.escrowHoldPct = Number(params.get("escrow"));
+      if (params.get("capex")) sp.capexPerItMwM = Number(params.get("capex"));
+      if (params.get("ltc")) sp.projectLtcPct = Number(params.get("ltc"));
+      if (params.get("amort")) sp.spvAnnualAmortPct = Number(params.get("amort"));
+      if (params.get("rent")) sp.leaseRentKwMo = Number(params.get("rent"));
+      state.shellParams = sp;
+    } else if (state.exposureMode === "calculator") {
       const cp = {};
       if (params.get("jur")) cp.jurisdiction = params.get("jur");
       if (params.get("mw")) cp.mw = Number(params.get("mw"));
@@ -521,6 +538,22 @@ function writeFiltersToHash() {
       eParams.set("mode", "insurers");
     } else if (state.exposureMode === "comps") {
       eParams.set("mode", "comps");
+    } else if (state.exposureMode === "shell_model") {
+      eParams.set("mode", "shell_model");
+      const sp = state.shellParams || {};
+      if (sp.ticker && sp.ticker !== "APLD") eParams.set("issuer", sp.ticker);
+      if (sp.jurisdiction && sp.jurisdiction !== "va_dominion") eParams.set("jur", sp.jurisdiction);
+      if (sp.criticalItMw && sp.criticalItMw !== 150) eParams.set("mw", String(sp.criticalItMw));
+      if (sp.pue && sp.pue !== 1.25) eParams.set("pue", String(sp.pue));
+      if (sp.headroomBasis && sp.headroomBasis !== "covenant_capped") eParams.set("basis", sp.headroomBasis);
+      if (sp.creditProfile && sp.creditProfile !== "auto") eParams.set("credit", sp.creditProfile);
+      if (sp.macDowngrade) eParams.set("mac", "1");
+      if (sp.takeoutTier && sp.takeoutTier !== "spv_wide_usd") eParams.set("tier", sp.takeoutTier);
+      if (sp.escrowHoldPct && sp.escrowHoldPct > 0) eParams.set("escrow", String(sp.escrowHoldPct));
+      if (sp.capexPerItMwM && sp.capexPerItMwM !== 16) eParams.set("capex", String(sp.capexPerItMwM));
+      if (sp.projectLtcPct && sp.projectLtcPct !== 75) eParams.set("ltc", String(sp.projectLtcPct));
+      if (sp.spvAnnualAmortPct !== undefined && sp.spvAnnualAmortPct !== 7) eParams.set("amort", String(sp.spvAnnualAmortPct));
+      if (sp.leaseRentKwMo && sp.leaseRentKwMo !== 195) eParams.set("rent", String(sp.leaseRentKwMo));
     } else {
       if (state.exposureLens && state.exposureLens !== "all") eParams.set("lens", state.exposureLens);
       if (state.exposureStatus && state.exposureStatus !== "all") eParams.set("status", state.exposureStatus);
@@ -1414,6 +1447,7 @@ function renderSubNav() {
       { id: "sub-bdc", label: "BDC Tape", href: "#exposure?mode=bdc", count: bdcCount, active: state.exposureMode === "bdc", onClick: () => { state.view = "exposure"; state.exposureMode = "bdc"; writeFiltersToHash(); render(); } },
       { id: "sub-insurers", label: "Insurer Schedule D", href: "#exposure?mode=insurers", count: insurerCount, active: state.exposureMode === "insurers", onClick: () => { state.view = "exposure"; state.exposureMode = "insurers"; writeFiltersToHash(); render(); } },
       { id: "sub-comps", label: "Issuer Comps", href: "#exposure?mode=comps", count: compsCount, active: state.exposureMode === "comps", onClick: () => { state.view = "exposure"; state.exposureMode = "comps"; writeFiltersToHash(); render(); } },
+      { id: "sub-shell-model", label: "Shell Model", href: "#exposure?mode=shell_model", active: state.exposureMode === "shell_model", onClick: () => { state.view = "exposure"; state.exposureMode = "shell_model"; writeFiltersToHash(); render(); } },
       { id: "sub-exposure", label: "Exposure Matrix", href: "#exposure", active: state.exposureMode === "matrix", onClick: () => { state.view = "exposure"; state.exposureMode = "matrix"; writeFiltersToHash(); render(); } },
       { id: "sub-calc-tariff", label: "Collateral Calculator", href: "#exposure?mode=calculator", active: state.exposureMode === "calculator", onClick: () => { state.view = "exposure"; state.exposureMode = "calculator"; state.calcSub = "tariff"; state.calcParams = { ...state.calcParams, sub: "tariff" }; writeFiltersToHash(); render(); } },
     ];
@@ -1901,6 +1935,7 @@ function render() {
       renderExposureView(state.data.matrix, state.data.docketsById, {
         mode: state.exposureMode,
         calcParams: { ...state.calcParams, sub: state.calcSub },
+        shellParams: state.shellParams || {},
         creditDeals: state.data.creditDeals,
         bdcPrivateCredit: state.data.bdcPrivateCredit,
         insurerScheduleD: state.data.insurerScheduleD,
@@ -1916,10 +1951,14 @@ function render() {
             state.calcSub = "hedge";
             state.calcParams = { ...state.calcParams, sub: "hedge" };
           } else {
-            state.exposureMode = ["matrix", "calculator", "credit", "stress", "bdc", "insurers", "comps"].includes(nextMode) ? nextMode : "matrix";
+            state.exposureMode = ["matrix", "calculator", "credit", "stress", "bdc", "insurers", "comps", "shell_model"].includes(nextMode) ? nextMode : "matrix";
           }
           writeFiltersToHash();
           render();
+        },
+        onShellParamsChange: (nextShellParams) => {
+          state.shellParams = nextShellParams || {};
+          writeFiltersToHash();
         },
         onCalcSubChange: (nextSub) => {
           state.calcSub = nextSub === "hedge" ? "hedge" : "tariff";

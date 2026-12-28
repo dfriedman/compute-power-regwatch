@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   computeAepOhioFloorMw,
   computeAllJurisdictionsComparison,
@@ -8,6 +11,15 @@ import {
   computeNeocloudHedgeSimulation,
   computeRevolverCarryComparison,
 } from "../js/calculator.js";
+import {
+  computeAllIssuersSqueezeTable,
+  computeBondYtmPct,
+  computePoweredShellModel,
+  deriveCreditTapeBenchmarks,
+} from "../js/powered_shell_model.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DATA_DIR = path.resolve(__dirname, "..", "data");
 
 test("Dominion Virginia PUR-2025-00058 collateral & MAC downgrade shock", () => {
   // 100 MW at PF=1.0 -> 100 MVA -> $150M Non-IG, $45M IG, +$105M downgrade shock
@@ -207,4 +219,79 @@ test("Report 04 Bank Revolver L/C Fee-Drag Benchmark Comparison", () => {
   assert.equal(cmp.dev225AnnualUsd, 3_375_000);
   assert.equal(cmp.rows.length, 5);
   assert.ok(cmp.dev225AnnualUsd > cmp.igReitAnnualUsd);
+});
+
+test("Powered-Shell Liquidity Waterfall, L/C Squeeze & Bridge-to-144A Pro Forma (v2.0)", () => {
+  const compsDoc = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "dc_loans_comps.json"), "utf8"));
+  const dealsDoc = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "credit_deals.json"), "utf8"));
+
+  // Dynamic USD-only credit-tape benchmark derivation
+  const bm = deriveCreditTapeBenchmarks(dealsDoc);
+  assert.ok(bm.disclosedProjectMwComps.length >= 5, "Expected >=5 disclosed $/IT MW project note comps");
+  assert.ok(bm.excludedNonUsdDeals.some((x) => x.includes("EUR")), "DLR EUR notes must be excluded from USD benchmarks");
+  assert.equal(bm.tiers.hy_reit_usd.couponPct, 6.25);
+  assert.ok(Math.abs(bm.tiers.spv_wide_usd.medianYtmPct - 8.784) < 0.05);
+  assert.ok(Math.abs(computeBondYtmPct(8.5, 95.607, 5) - 9.63) < 0.05);
+
+  // APLD 150 IT MW @ 1.25 PUE (= 187.5 util. MW) Dominion VA squeeze
+  const apld = computePoweredShellModel(compsDoc, dealsDoc, {
+    ticker: "APLD",
+    jurisdiction: "va_dominion",
+    criticalItMw: 150,
+    pue: 1.25,
+  });
+  assert.equal(apld.inputs.utilityContractMw, 187.5);
+  assert.equal(apld.baseline.incrementalLcHeadroomM, 106.61);
+  assert.equal(apld.waterfall.revolverLcAbsorbedM, 106.61);
+  assert.equal(apld.waterfall.lcOverflowM, 189.44);
+  assert.equal(apld.waterfall.totalUpfrontCashRequiredM, 189.44);
+  assert.equal(apld.waterfall.squeezeStatus, "exhausted");
+  assert.equal(apld.waterfall.maxItMwBeforeSqueeze, 54.0);
+  assert.equal(apld.proForma.debtPerItMwM, 12.0);
+  assert.ok(apld.proForma.cashDscrX < apld.proForma.interestCoverageX);
+  assert.equal(apld.tierComparison.length, 4);
+
+  // All 9 issuers sweep (default covenant_capped basis)
+  const sweep = computeAllIssuersSqueezeTable(compsDoc, dealsDoc, {
+    jurisdiction: "va_dominion",
+    criticalItMw: 150,
+  });
+  assert.equal(sweep.length, 9);
+  const wulf = sweep.find((r) => r.ticker === "WULF");
+  const glxy = sweep.find((r) => r.ticker === "GLXY");
+  const irm = sweep.find((r) => r.ticker === "IRM");
+  const eqix = sweep.find((r) => r.ticker === "EQIX");
+  assert.equal(wulf.squeezeStatus, "exhausted");
+  assert.equal(glxy.squeezeStatus, "no_revolver");
+  assert.equal(irm.incrementalLcHeadroomM, 2218.2);
+  assert.equal(eqix.squeezeStatus, "sufficient");
+
+  // Stage 4 red-team regression guards: CORZ $300M earmark + utilization, WULF $395.3M KY claims, WI/OR null collateral, bankable DSCR & negative-CF guard
+  const corz = sweep.find((r) => r.ticker === "CORZ");
+  assert.equal(corz.incrementalLcHeadroomM, 200.0);
+  assert.equal(corz.squeezeStatus, "exhausted");
+  assert.equal(wulf.incrementalLcHeadroomM, 0.0);
+  const corzOh = computePoweredShellModel(compsDoc, dealsDoc, { ticker: "CORZ", jurisdiction: "oh_aep", criticalItMw: 160, pue: 1.25 });
+  assert.equal(corzOh.waterfall.squeezeStatus, "tight");
+  assert.equal(corzOh.waterfall.bindingUtilPct, 95.7);
+  assert.ok(apld.proForma.cashDscrX >= 1.1, `Expected bankable default Cash DSCR >= 1.10x, got ${apld.proForma.cashDscrX}`);
+  assert.ok(apld.proForma.equityYieldDragBps > 0, "Positive CF collateral lockup must create positive yield drag");
+
+  const wi = computePoweredShellModel(compsDoc, dealsDoc, { ticker: "APLD", jurisdiction: "wi_we_energies", criticalItMw: 150 });
+  assert.equal(wi.waterfall.squeezeStatus, "unquantified_collateral");
+  assert.equal(wi.waterfall.totalCollateralRequiredM, null);
+  assert.equal(wi.waterfall.lcOverflowM, null);
+  assert.equal(wi.waterfall.maxItMwBeforeSqueeze, null);
+  assert.equal(wi.proForma.leveredYieldPostCollatPct, null);
+
+  const negCf = computePoweredShellModel(compsDoc, dealsDoc, {
+    ticker: "GLXY",
+    jurisdiction: "va_dominion",
+    criticalItMw: 150,
+    leaseRentKwMo: 120,
+    ebitdaMarginPct: 85,
+  });
+  assert.equal(negCf.proForma.equityYieldStatus, "negative_cf");
+  assert.equal(negCf.proForma.leveredYieldPostCollatPct, null);
+  assert.equal(negCf.proForma.equityYieldDragBps, null);
 });
