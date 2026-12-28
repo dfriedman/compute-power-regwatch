@@ -640,7 +640,7 @@ def build_brief_page(
     )
     teaser_path.write_text("\n".join(teaser_lines), encoding="utf-8")
 
-    # Rich-text HTML teaser designed for direct copy-paste into Substack's ProseMirror editor
+    # Rich-text HTML distribution sheet for Substack, X Articles, and LinkedIn
     teaser_html_path = digests_dir / f"{iso_week}-substack-teaser.html"
     lead_li = (
         f"<li><strong>The Lead:</strong> {html.escape(lead_summary)}</li>"
@@ -662,42 +662,73 @@ def build_brief_page(
       </ul>
       <p><a href="{esc_canonical}">Open the full brief ({html.escape(iso_week)}) &rarr;</a> &middot; <a href="{html.escape(radar_url, quote=True)}">Explore Live Stress Radar &rarr;</a></p>"""
 
+    linkedin_lines = [
+        f"{page_title}",
+        "",
+        "The full institutional brief—with responsive catalyst & credit-exposure tables, Stress Radar deltas, and primary PDF links—is live on Compute & Power RegWatch:",
+        canonical_url,
+        "",
+        "Inside this week's brief:",
+        f"• The Lead: {lead_summary}" if not has_placeholders else "• The Lead & Clause of the Week: [Paste 2-sentence hook from Blocks 1 & 2]",
+    ]
+    if not has_placeholders and clause_summary:
+        linkedin_lines.append(f"• Clause of the Week: {clause_summary}")
+    linkedin_lines.extend(
+        [
+            f"• Stress Radar Baseline: {radar_line}",
+            f"• Next 14 Days: Full binding catalyst calendar mapped to exposed credit tickers & dollar volumes (.ics feed: {ics_url})",
+            "",
+            f"Live Stress Radar: {radar_url}",
+        ]
+    )
+    linkedin_plain = "\n".join(linkedin_lines)
+
     teaser_html_doc = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Substack Teaser — {esc_title}</title>
+  <title>Distribution Sheet — {esc_title}</title>
   <style>
-    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 720px; margin: 28px auto; padding: 0 20px 40px; color: #18181b; background: #f8fafc; line-height: 1.6; }}
-    .toolbar {{ display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #0f172a; color: #f8fafc; padding: 14px 16px; border-radius: 10px; margin-bottom: 18px; }}
-    .toolbar-title {{ font-size: 13px; color: #cbd5e1; margin-right: auto; }}
-    .toolbar button {{ background: #2563eb; color: #ffffff; border: 0; border-radius: 6px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }}
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 760px; margin: 28px auto; padding: 0 20px 44px; color: #18181b; background: #f8fafc; line-height: 1.6; }}
+    .toolbar {{ display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #0f172a; color: #f8fafc; padding: 14px 16px; border-radius: 10px; margin-bottom: 18px; }}
+    .toolbar-title {{ font-size: 13px; color: #cbd5e1; margin-right: auto; font-weight: 600; }}
+    .toolbar button {{ background: #2563eb; color: #ffffff; border: 0; border-radius: 6px; padding: 8px 13px; font-size: 13px; font-weight: 600; cursor: pointer; }}
     .toolbar button.secondary {{ background: #334155; }}
+    .toolbar button.linkedin {{ background: #0a66c2; }}
     .toolbar button:hover {{ filter: brightness(1.08); }}
-    .title-box {{ background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px 16px; margin-bottom: 14px; font-size: 14px; }}
-    .title-label {{ font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #64748b; margin-bottom: 4px; }}
-    .card {{ background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 24px 28px; box-shadow: 0 1px 3px rgba(15,23,42,.06); }}
-    .card h3 {{ margin: 20px 0 10px; font-size: 18px; }}
+    .title-box {{ background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; font-size: 14px; }}
+    .section-label {{ font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #64748b; margin-bottom: 6px; }}
+    .card {{ background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 22px 26px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(15,23,42,.06); }}
+    .card h3 {{ margin: 18px 0 10px; font-size: 18px; }}
     .card ul {{ padding-left: 22px; }}
     .card li {{ margin-bottom: 10px; }}
     .card a {{ color: #1d4ed8; text-decoration: underline; }}
-    #copy-status {{ font-size: 12px; color: #86efac; font-weight: 600; }}
+    .plain-pre {{ white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: 14px; margin: 0; color: #18181b; }}
+    #copy-status {{ width: 100%; font-size: 12px; color: #86efac; font-weight: 600; min-height: 16px; }}
   </style>
 </head>
 <body>
   <div class="toolbar">
-    <div class="toolbar-title">Substack Rich-Text Teaser ({html.escape(iso_week)})</div>
+    <div class="toolbar-title">Monday Brief Distribution ({html.escape(iso_week)})</div>
     <button type="button" class="secondary" id="copy-title-btn">Copy Title</button>
-    <button type="button" id="copy-body-btn">Copy Formatted Teaser for Substack</button>
-    <span id="copy-status" aria-live="polite"></span>
+    <button type="button" id="copy-body-btn">Copy Rich Text (Substack &amp; X Articles)</button>
+    <button type="button" class="linkedin" id="copy-linkedin-btn">Copy Plain Text (LinkedIn)</button>
+    <div id="copy-status" aria-live="polite"></div>
   </div>
   <div class="title-box">
-    <div class="title-label">Substack Post Title</div>
+    <div class="section-label">Post Title (Substack &amp; X Articles)</div>
     <div id="substack-teaser-title"><strong>{esc_title}</strong></div>
   </div>
-  <div class="card" id="substack-teaser-content">
+  <div class="card">
+    <div class="section-label">Rich-Text Teaser (Substack &amp; X Articles — preserves bold, italics, bullets &amp; links)</div>
+    <div id="substack-teaser-content">
 {teaser_body_html}
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-label">Plain-Text Post (LinkedIn — bare URLs for link preview card)</div>
+    <pre class="plain-pre" id="linkedin-post-content">{html.escape(linkedin_plain)}</pre>
   </div>
   <script>
     (function () {{
@@ -716,17 +747,20 @@ def build_brief_page(
         sel.removeAllRanges();
         return ok;
       }}
-      document.getElementById("copy-title-btn").addEventListener("click", function () {{
-        var txt = document.getElementById("substack-teaser-title").textContent.trim();
+      function copyPlain(el, msg) {{
+        var txt = el.textContent.trim();
         if (navigator.clipboard && navigator.clipboard.writeText) {{
-          navigator.clipboard.writeText(txt).then(function () {{ flash("Title copied!"); }}).catch(function () {{
-            fallbackSelectCopy(document.getElementById("substack-teaser-title"));
-            flash("Title copied!");
+          navigator.clipboard.writeText(txt).then(function () {{ flash(msg); }}).catch(function () {{
+            fallbackSelectCopy(el);
+            flash(msg);
           }});
         }} else {{
-          fallbackSelectCopy(document.getElementById("substack-teaser-title"));
-          flash("Title copied!");
+          fallbackSelectCopy(el);
+          flash(msg);
         }}
+      }}
+      document.getElementById("copy-title-btn").addEventListener("click", function () {{
+        copyPlain(document.getElementById("substack-teaser-title"), "Title copied — paste into Substack or X Articles title field!");
       }});
       document.getElementById("copy-body-btn").addEventListener("click", function () {{
         var el = document.getElementById("substack-teaser-content");
@@ -734,15 +768,18 @@ def build_brief_page(
           var htmlBlob = new Blob([el.innerHTML], {{ type: "text/html" }});
           var textBlob = new Blob([el.innerText], {{ type: "text/plain" }});
           navigator.clipboard.write([new ClipboardItem({{ "text/html": htmlBlob, "text/plain": textBlob }})])
-            .then(function () {{ flash("Formatted teaser copied — paste into Substack!"); }})
+            .then(function () {{ flash("Rich text copied — paste into Substack or X Articles!"); }})
             .catch(function () {{
               fallbackSelectCopy(el);
-              flash("Formatted teaser copied — paste into Substack!");
+              flash("Rich text copied — paste into Substack or X Articles!");
             }});
         }} else {{
           fallbackSelectCopy(el);
-          flash("Formatted teaser copied — paste into Substack!");
+          flash("Rich text copied — paste into Substack or X Articles!");
         }}
+      }});
+      document.getElementById("copy-linkedin-btn").addEventListener("click", function () {{
+        copyPlain(document.getElementById("linkedin-post-content"), "LinkedIn plain-text post copied — paste into LinkedIn!");
       }});
     }})();
   </script>
