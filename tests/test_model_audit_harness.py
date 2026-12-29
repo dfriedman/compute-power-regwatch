@@ -141,6 +141,24 @@ class TestModelAuditHarnessPrimitives(unittest.TestCase):
             css_p.write_text(".calc-inputs-card { padding: 1rem; }\n.calc-input { width: 100%; }\n", encoding="utf-8")
             self.assertEqual(mah.check_ui_css_coverage(ui_p, css_p), [])
 
+    def test_ui_hygiene_requires_collapsible_60sec_guide(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            ui_p = Path(td) / "mock_model_ui.js"
+            ui_p.write_text(
+                'const link = "docs/model_verification_harness_explainer.md";\n',
+                encoding="utf-8",
+            )
+            errs = mah.check_ui_hygiene_static(ui_p)
+            self.assertTrue(any("60-second" in e for e in errs), f"Expected 60-second guide failure, got {errs}")
+
+            ui_p.write_text(
+                'const link = "docs/model_verification_harness_explainer.md";\n'
+                'const guide = el("details", "shell-guide-drawer");\n'
+                'guide.append(el("summary", "shell-guide-summary", "New to this model? Read the 60-second guide"));\n',
+                encoding="utf-8",
+            )
+            self.assertEqual(mah.check_ui_hygiene_static(ui_p), [])
+
 
 class TestPoweredShellModelHarnessIntegration(unittest.TestCase):
     def test_registry_and_blindness_gate(self) -> None:

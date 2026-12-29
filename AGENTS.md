@@ -32,11 +32,12 @@ description: Core architectural, verification, and editorial guardrails for Comp
      `styles.css`, and standalone runnable `model_audit_harness.py`), deterministic
      outputs, audit log, and cached filings via `scripts/build_model_redteam_bundle.py --model <id>`
      for independent Stage 4 cross-model red-teaming until PASS (`0` Critical, `0` Major).
-  4. Apply the Stage 5 Progressive-Disclosure UX Standard (question presets, above-the-fold
-     Plain-English Verdict + collapsible legal caveats, 3–4 core stress sliders + grouped
-     Advanced Drawer with inactive-lever & cap feedback, signature conceptual SVG diagram,
-     and URL-persisted sub-tabs with sticky ledgers) and run a dedicated live browser UX/UI
-     testing agent across desktop (`1440×900`) and mobile (`390×844`) before pushing to `main`.
+  4. Apply the Stage 5 Progressive-Disclosure UX Standard (collapsible 60-second
+     quickstart guide drawer, question presets, above-the-fold Plain-English Verdict +
+     collapsible legal caveats, 3–4 core stress sliders + grouped Advanced Drawer with
+     inactive-lever & cap feedback, signature conceptual SVG diagram, and URL-persisted
+     sub-tabs with sticky ledgers) and run a dedicated live browser UX/UI testing agent
+     across desktop (`1440×900`) and mobile (`390×844`) before pushing to `main`.
 - **No self-certification & no premature byline:** Never stamp drafts `"Verified"` or
   add `By Dave Friedman` until the user has reviewed and approved the final framing.
 

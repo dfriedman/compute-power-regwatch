@@ -198,7 +198,7 @@ def check_ui_hygiene_static(
     ui_path: Path,
     expected_explainer_ref: str = "model_verification_harness_explainer.md",
 ) -> list[str]:
-    """Static checks on a live model UI module: zero innerHTML, explainer link present, no public 'Verified' badge."""
+    """Static checks on a live model UI module: zero innerHTML, collapsible 60-second quickstart guide, explainer link, no public 'Verified' badge."""
     failures: list[str] = []
     if not ui_path.exists():
         return [f"ui_hygiene: missing UI file {ui_path}"]
@@ -209,6 +209,13 @@ def check_ui_hygiene_static(
         failures.append(f"ui_hygiene ({ui_path.name}): missing link reference to '{expected_explainer_ref}'")
     if re.search(r"badge-verified|status-verified", text):
         failures.append(f"ui_hygiene ({ui_path.name}): public model UI must not render human-verification badges")
+    has_guide_drawer = bool(re.search(r'el\(\s*"details"\s*,\s*"[^"]*(?:shell-guide-drawer|shell-quickstart-guide)', text))
+    has_60sec_copy = bool(re.search(r"60-second\s+(?:guide|quickstart)", text, re.IGNORECASE))
+    if not (has_guide_drawer and has_60sec_copy):
+        failures.append(
+            f"ui_hygiene ({ui_path.name}): missing collapsible 60-second quickstart guide drawer "
+            "(Stage 5 requires a <details> drawer with 'shell-guide-drawer'/'shell-quickstart-guide' and '60-second guide/quickstart')"
+        )
     return failures
 
 
