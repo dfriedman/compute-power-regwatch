@@ -5,8 +5,27 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Canadian regulatory filings covering Alberta AESO Large Load / BYOG, Ontario IESO &amp; Data Centre Playbook, Hydro-Québec Tarif CD, and B.C. Industrial Electricity Allocation Framework.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 28 Dec 2026 22:02:21 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 19:59:28 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/ca.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[Other] Hydro-Québec Seeks Double Power Rates for Large Data Centers - cwibc.co.id</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-29-other-hydro-qu-bec-seeks-double-power-rate</link>
+      <guid isPermaLink="false">evt-2026-12-29-other-hydro-qu-bec-seeks-double-power-rate</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Hydro-Québec is reportedly seeking double power rates for large data centers. Secondary coverage highlights potential cost pressures facing large computing infrastructure in the province.
+
+Key Takeaways:
+- Hydro-Québec reportedly seeks double power rates for large data centers.
+- Coverage originates from secondary news reporting.
+
+Why It Matters: Hydro-Québec is reportedly seeking double power rates for large data centers, while final regulatory approvals remain unconfirmed.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiY0FVX3lxTE1uX25lVlNHUVJoZmhOWjd3ZWVuTEJNblBEVFZuWFk0VmpJQ2lCS3lhMnJyQ1RXOTRMaTFfZHJ6Q2JpOENENWVqNmkwNWdneWFsRFZ3NERnQnJQV1U2bzF5eDQ3RQ?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[Other] AESO Tightens Rules Ahead Of First BYOG Window - Legal 500</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-26-other-aeso-tightens-rules-ahead-of-first-b</link>

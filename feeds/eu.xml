@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>EU regulatory filings covering European Commission data-centre rating &amp; minimum performance standards, Ireland CRU LEU policy, Netherlands ACM congestion/ATR rules, Germany EnEfG &amp; BNetzA, and ESMA commodity derivatives.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 28 Dec 2026 22:02:21 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 19:59:28 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/eu.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[BNetzA] BNetzA Confirms German Electricity Network Development Plan 2025-2037/2045 (2,850 km New Lines; 41 AC Measures Cut)</title>
@@ -24,6 +24,25 @@ Why It Matters: Locks in Germany's multi-year transmission backbone for Frankfur
 
 Status: Automated summary
 Source (Bundesnetzagentur Press Release (EN)): https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/EN/2026/20261210_NEP.html
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Statnett pauses new data center grid reservations until at least August 2027 - Crypto Briefing</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-11-29-other-statnett-pauses-new-data-center-grid</link>
+      <guid isPermaLink="false">evt-2026-11-29-other-statnett-pauses-new-data-center-grid</guid>
+      <pubDate>Sun, 29 Nov 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Statnett has paused new data center grid reservations until at least August 2027. The restriction directly affects incoming data center capacity requests in the region.
+
+Key Takeaways:
+- Statnett paused new data center grid reservations.
+- The pause remains in effect until at least August 2027.
+
+Why It Matters: Statnett paused new data center grid reservations until August 2027, leaving the long-term queue reopening terms unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMifkFVX3lxTE5OWmtZY3ZYUUU0ZHdILUJHRzFFSFhaTXVEbWgtV290UXA1MnZxdnFTMXp1eEJuRDRwRWJXenpuWml3aEdmMlhrY3l2M0NjbTFFbUpCOVFsQlZveFdkWVBQM2k4THBkUkxzenB6MUhNc3hXejV1a0xRTU1iMG9rZw?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

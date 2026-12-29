@@ -5,7 +5,7 @@
     "data/sources.json",
     "data/schema.json"
   ],
-  "lastPipelineRun": "2026-12-28T21:58:48Z",
+  "lastPipelineRun": "2026-12-29T19:56:01Z",
   "summary": {
     "totalAgencies": 80,
     "regionsCount": 6,
@@ -64,7 +64,7 @@
       ],
       "cadence": "Twice daily (12:00 & 22:00 UTC via GitHub Actions)",
       "provenance": "Official APIs, agency RSS, SEC EDGAR + labeled secondary news",
-      "recordSummary": "141 developments · 60 proceedings · 46 milestones"
+      "recordSummary": "147 developments · 60 proceedings · 46 milestones"
     },
     {
       "id": "exposure-tariff-matrix",
@@ -1908,7 +1908,7 @@
         "dc-abs-insurer-trace-credit-news"
       ],
       "docketCount": 0,
-      "eventCount": 56
+      "eventCount": 62
     }
   ],
   "secIssuers": [

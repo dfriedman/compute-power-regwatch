@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US federal and state regulatory filings covering CFTC compute derivatives and FERC, NERC, ERCOT, PJM, SPP, and state PUC power rules.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 28 Dec 2026 22:02:21 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 19:59:28 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/us.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[SEC] TeraWulf Inc. (WULF) SEC Form 8-K (Items 1.01, 2.03, 9.01) — Financing / Material Agreement</title>
@@ -24,6 +24,44 @@ Why It Matters: Raylan Finance completed a $5.25 billion senior secured notes of
 
 Status: Automated summary
 Source (SEC EDGAR (8-K)): https://www.sec.gov/Archives/edgar/data/1083301/000162828026081321/wulf-20261228.htm
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Texas data center projects seek nearly twice the state's record peak power demand - The Cool Down</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-28-other-texas-data-center-projects-seek-near</link>
+      <guid isPermaLink="false">evt-2026-12-28-other-texas-data-center-projects-seek-near</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Texas data center projects are reportedly seeking nearly twice the state's record peak power demand. The secondary news coverage highlights ongoing load growth challenges in the ERCOT region.
+
+Key Takeaways:
+- Texas data center projects seek power demand approaching twice the state's record peak.
+- Highlights significant load growth pressure on the ERCOT electricity grid.
+
+Why It Matters: Texas data center projects seek power demand approaching twice the state's record peak, while the ultimate grid integration terms remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMigAFBVV95cUxPVzhZQ2RGblY1N3RZYnpSUWpHNVFLVjcyV0UzMUp0QmhoNF9oRVJOWjVnNXkxWWhvR2ZjcnF5SmJjOGxOcF9mYVpobnU1RUdGS2JTWmF1OXlRbm5fenY5NmtYNzU2eXpVMm0xenN0X2V5X29HRnVtSS0zYnhRRDgteg?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Bloomberg: 286 of 429 Texas data center projects seeking grid connections lack customers - Digg</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-28-other-bloomberg-286-of-429-texas-data-cent</link>
+      <guid isPermaLink="false">evt-2026-12-28-other-bloomberg-286-of-429-texas-data-cent</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Bloomberg reported that 286 out of 429 Texas data center projects seeking grid connections currently lack customers. The findings highlight significant speculative queue volume within the ERCOT interconnection process.
+
+Key Takeaways:
+- Bloomberg reports 286 of 429 Texas data center projects seeking grid connections lack customers.
+- The data underscores speculative volume within ERCOT grid connection pipelines.
+
+Why It Matters: 286 of 429 Texas data center projects seeking grid connections lack customers, while the ultimate grid impact remains under evaluation.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiREFVX3lxTFBYcktfSlEza2pjXzV4VDZXNDFFMlE1S2VkNHBGdlpNNC1hWkxtNGJJNnR0S1NiRlVrS1ptWjJXSC1pT2tB?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1288,6 +1326,25 @@ Why It Matters: Moves Oregon from statutory mandate (HB 3546) to binding tariff 
 Status: Automated summary
 Source (Oregon PUC Media Release (PR-202609)): https://www.oregon.gov/puc/news-events/Documents/PR-202609.pdf
 Also reported by: OPUC Media Release PR-202615 (PDF): https://www.oregon.gov/puc/news-events/Documents/PR-202615.pdf; Oregon Enrolled HB 3546 (PDF): https://olis.oregonlegislature.gov/liz/2025R1/Downloads/MeasureDocument/HB3546/Enrolled
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] FERC Issues Section 206 Show Cause Orders Directing All Six RTOs/ISOs to Justify or Reform Large Load Integration Rules - McGuireWoods</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-06-22-other-ferc-issues-section-206-show-cause-o</link>
+      <guid isPermaLink="false">evt-2026-06-22-other-ferc-issues-section-206-show-cause-o</guid>
+      <pubDate>Mon, 22 Jun 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>FERC issued Section 206 show cause orders directing all six RTOs and ISOs to justify or reform their large load integration rules. The regulatory changes aim to standardize grid interconnection terms for large data-center loads.
+
+Key Takeaways:
+- FERC issued Section 206 show cause orders to all six RTOs/ISOs.
+- The orders mandate justification or reform of large load integration rules.
+
+Why It Matters: FERC directed all six RTOs/ISOs to justify or reform large load integration rules under Section 206, while final compliance outcomes remain pending.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMijAJBVV95cUxNTkdFbHF3MEVPc2lqLVgzdWFNUTdTT1lCQUZQTUNMc0VkT3BwTWpDZDF1dkY2bWE4aC1BaDNFaElxVnAxbTAyYy1uV2xiTFA1dFNEYkF4NWJvSVpDT3hjV0I5R3MtS0lpU2s3VnFuVF9ycjR5ZEFYcnUtdUhXYm5IRlIxaEZNS1ZqNjNSSjJhWTVJbjN2el9JdHQ5ZFA5QlNkNXRfQW5FX09JQm1aVEdZTE5BRWtHdXNZSlV0WDMybFh5U2VjaHVuZ3owcVlDWkpBRTFwM3NoZjRJZUtLeEEtZ2dZT0s4RVNyZjB2TG5aSVhsTjREakRyRW9ncnpDZnYzcDJJR3VSbkRFb2pB?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
