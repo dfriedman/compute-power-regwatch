@@ -221,11 +221,11 @@ async function runDesktopAudit(browser) {
 
   await assertNoHorizontalOverflow(page, "Desktop #feed");
 
-  // Phase 3 Option B layout: 4 top-level pillars + persistent 1-click sub-nav strip
+  // Phase 3 layout: 5 top-level pillars + persistent 1-click sub-nav strip
   assert.ok(await page.locator("#launch-banner").isHidden(), "Launch banner should stay hidden by default (footer + About handle disclosure)");
   assert.ok(await page.locator("#onboarding-guide").isHidden(), "Quick Guide should be collapsed by default on first visit");
   assert.equal(await page.locator("#kpi-grid").count(), 0, "Duplicate KPI strip should be removed");
-  assert.equal(await page.locator(".primary-nav .nav-tab").count(), 4, "Expected 4 single-row top-level pillar tabs");
+  assert.equal(await page.locator(".primary-nav .nav-tab").count(), 5, "Expected 5 single-row top-level pillar tabs");
   assert.equal(await page.locator("#sub-nav .nav-count").count(), 3, "Expected 3 live count badges on Monitor sub-nav tabs");
   const navBox = await page.locator(".primary-nav").boundingBox();
   assert.ok(navBox && navBox.height <= 52, `Primary nav should stay strictly 1 row (height=${Math.round(navBox?.height || 0)}px)`);
@@ -426,23 +426,27 @@ async function runDesktopAudit(browser) {
     }
   };
 
-  // Acceptance criterion: Top-level nav shows exactly Power Markets, Compute Markets, Credit, Research
+  // Acceptance criterion: Top-level nav shows exactly Power Markets, Compute Markets, Credit, Models, Research
   const topNavLabels = (await page.locator(".primary-nav .nav-tab").allTextContents()).map((s) => s.trim());
   assert.deepEqual(
     topNavLabels,
-    ["Power Markets", "Compute Markets", "Credit", "Research"],
-    `Expected exact 4 top-level nav tabs, got ${JSON.stringify(topNavLabels)}`
+    ["Power Markets", "Compute Markets", "Credit", "Models", "Research"],
+    `Expected exact 5 top-level nav tabs, got ${JSON.stringify(topNavLabels)}`
   );
 
-  // Option 3A Smart Credit Entry: Power -> Credit opens Collateral Calculator; Compute -> Credit opens Credit Tape
-  await page.click('.nav-tab[data-pillar="power"]');
+  // 5-Pillar Entry: Credit opens Credit Tape; Models opens Powered-Shell Model (+ GPU SPV, Insurer RBC, Collateral Calculator)
   await page.click('.nav-tab[data-pillar="lab"]');
-  assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=calculator", "Power -> Credit must open Collateral Calculator (Option 3A)");
-  assert.ok(await page.isVisible("#stress-tester-section"), "Expected Collateral Calculator visible on Power -> Credit");
-  await page.click('.nav-tab[data-pillar="compute"]');
-  await page.click('.nav-tab[data-pillar="lab"]');
-  assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=credit", "Compute -> Credit must open Credit Tape (Option 3A)");
-  assert.ok(await page.isVisible("#credit-tape-section"), "Expected Credit Tape visible on Compute -> Credit");
+  assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=credit", "Credit pillar must open Credit Tape");
+  assert.ok(await page.isVisible("#credit-tape-section"), "Expected Credit Tape visible on Credit pillar");
+  await page.click('.nav-tab[data-pillar="models"]');
+  assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=shell_model", "Models pillar must open Powered-Shell Model");
+  assert.ok(await page.isVisible("#powered-shell-model-section"), "Expected Powered-Shell Model visible on Models pillar");
+  await page.click("#sub-gpu-spv");
+  assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=gpu_spv");
+  assert.ok(await page.isVisible("#gpu-spv-model-section"), "Expected GPU SPV Model visible on #sub-gpu-spv");
+  await page.click("#sub-insurer-rbc");
+  assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=insurer_rbc");
+  assert.ok(await page.isVisible("#insurer-rbc-model-section"), "Expected Insurer RBC Model visible on #sub-insurer-rbc");
   await page.click('.nav-tab[data-pillar="power"]');
   await page.waitForSelector("#view-container .card");
 
@@ -643,7 +647,8 @@ async function runDesktopAudit(browser) {
 
       await runAxeCheck(page, "Desktop #exposure Matrix");
 
-      // Milestone 2 + P1-1: Collateral Calculator via #sub-calc-tariff (GPU Hedge hidden from sub-nav, still loads via direct hash)
+      // Milestone 2 + P1-1: Collateral Calculator lives under Models pillar (#sub-calc-tariff; GPU Hedge still loads via direct hash)
+      await page.click('.nav-tab[data-pillar="models"]');
       assert.equal(await page.locator("#sub-calc-hedge").count(), 0, "GPU Hedge & DSCR Sim must be hidden from sub-nav");
       await page.click("#sub-calc-tariff");
       assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=calculator");
@@ -1378,11 +1383,12 @@ async function runMobileAudit(browser) {
   assert.ok(await page.isVisible("#jurisdiction-popover"), "Mobile sticky Jurisdiction popover should open cleanly");
   await assertNoHorizontalOverflow(page, "Mobile sticky Jurisdiction popover open");
   await page.keyboard.press("Escape");
-  // Zero horizontal overflow across all 4 Pattern B pillars & every sub-nav tab on 390x844
+  // Zero horizontal overflow across all 5 pillars & every sub-nav tab on 390x844
   for (const [pillar, subs] of [
     ["power", ["#sub-feed", "#sub-dockets", "#sub-deadlines", "#sub-tariffs", "#sub-signals"]],
     ["compute", ["#sub-feed", "#sub-dockets", "#sub-deadlines", "#sub-venues", "#sub-hedge"]],
-    ["lab", ["#sub-credit", "#sub-bdc", "#sub-insurers", "#sub-comps", "#sub-exposure", "#sub-calc-tariff"]],
+    ["lab", ["#sub-credit", "#sub-stress", "#sub-bdc", "#sub-insurers", "#sub-comps", "#sub-exposure"]],
+    ["models", ["#sub-shell-model", "#sub-gpu-spv", "#sub-insurer-rbc", "#sub-calc-tariff"]],
     ["research", ["#sub-memos", "#sub-data"]],
   ]) {
     await page.click(`.nav-tab[data-pillar="${pillar}"]`);
@@ -1399,7 +1405,7 @@ async function runMobileAudit(browser) {
   await page.click("#sub-feed");
   pass(
     "Mobile 390px layout, nav & table stacking",
-    `0px overflow, 0 clipped nav tabs, full-width stacked tariff/venue tables across all 4 pillars & 17 sub-views; Briefing at y=${Math.round(mobileBriefingBox.y)}px`
+    `0px overflow, 0 clipped nav tabs, full-width stacked tariff/venue tables across all 5 pillars & 22 sub-views; Briefing at y=${Math.round(mobileBriefingBox.y)}px`
   );
 
   // Open mobile Quick Guide via menu (collapsed by default on first visit)
@@ -1569,6 +1575,10 @@ async function runWebKitMobileAudit(webkitBrowser) {
     await page.click('.nav-tab[data-pillar="lab"]');
     await page.waitForTimeout(120);
     await assertNoMobileCropping(page, `${prof.name} Credit`);
+
+    await page.click('.nav-tab[data-pillar="models"]');
+    await page.waitForTimeout(120);
+    await assertNoMobileCropping(page, `${prof.name} Models`);
 
     await page.click('.nav-tab[data-pillar="research"]');
     await page.waitForTimeout(120);

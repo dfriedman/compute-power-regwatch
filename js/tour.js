@@ -37,8 +37,15 @@ const SITE_MAP_ITEMS = [
   },
   {
     view: "exposure",
+    exposureMode: "credit",
     title: "Credit",
-    desc: "Collateral Calculator, EDGAR Credit Tape, Neocloud Stress Radar, Private-Credit BDC Tape, Insurer Schedule D, Issuer Comps & Exposure Matrix.",
+    desc: "EDGAR Credit Tape, Neocloud Stress Radar, Private-Credit BDC Tape, Insurer Schedule D, Issuer Comps & Exposure Matrix.",
+  },
+  {
+    view: "exposure",
+    exposureMode: "shell_model",
+    title: "Models",
+    desc: "Interactive financial models & tools: Powered-Shell Model, GPU SPV Model, Insurer RBC Model & Collateral Calculator.",
   },
   {
     view: "research",
@@ -55,8 +62,8 @@ const SPOTLIGHT_STOPS = [
     selector: ".primary-nav",
     dialogBelowSelector: "#sub-nav",
     scrollTop: true,
-    title: "Four pillars: Power Markets, Compute Markets, Credit & Research",
-    body: "Switch cleanly between Power Markets, Compute Markets, Credit, and Research. Each hub opens its dedicated sub-views in the strip below, and All regions filters across the US, UK, Canada, EU/Nordics, Australia, and APAC.",
+    title: "Five pillars: Power Markets, Compute Markets, Credit, Models & Research",
+    body: "Switch cleanly between Power Markets, Compute Markets, Credit, Models, and Research. Each hub opens its dedicated sub-views in the strip below, and All regions filters across the US, UK, Canada, EU/Nordics, Australia, and APAC.",
   },
   {
     id: "wire",
@@ -80,11 +87,11 @@ const SPOTLIGHT_STOPS = [
   {
     id: "credit",
     view: "exposure",
-    exposureMode: "calculator",
+    exposureMode: "credit",
     selector: "#sub-nav",
     scrollTop: true,
-    title: "Credit: Collateral Calculator, Stress Radar & primary tapes",
-    body: "Credit opens Collateral Calculator from Power Markets and Credit Tape from Compute Markets—plus Neocloud Stress Radar (27 signals & GPU contract-tail terms), Private-Credit BDC Tape (49 positions), Insurer Schedule D (127 CUSIPs / $4.24B BACV), Issuer Comps, and Exposure Matrix.",
+    title: "Credit & Models: primary tapes, stress radar & live models",
+    body: "Credit houses the EDGAR Credit Tape, Neocloud Stress Radar, Private-Credit BDC Tape (49 positions), Insurer Schedule D (127 CUSIPs / $4.24B BACV), Issuer Comps, and Exposure Matrix—while Models houses the Powered-Shell, GPU SPV, and Insurer RBC financial models plus the Collateral Calculator.",
   },
   {
     id: "research",
