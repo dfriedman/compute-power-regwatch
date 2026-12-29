@@ -5,9 +5,9 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261229c";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261229c";
-import { downloadMultiDeadlineIcs } from "./ics.js?v=20261229c";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261229d";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261229d";
+import { downloadMultiDeadlineIcs } from "./ics.js?v=20261229d";
 import {
   clearWatchlist,
   countWatchlist,
@@ -20,7 +20,7 @@ import {
   mergeWatchlists,
   saveWatchlist,
   toggleWatchItem,
-} from "./watchlist.js?v=20261229c";
+} from "./watchlist.js?v=20261229d";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -31,12 +31,12 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261229c";
-import { FACILITY_PROFILES as GPU_SPV_PROFILES } from "./gpu_spv_model.js?v=20261229c";
-import { getPublicResearchMemos, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261229c";
-import { renderBriefingBand } from "./briefing.js?v=20261229c";
-import { initOnboarding } from "./tour.js?v=20261229c";
-import { initGlossary } from "./glossary.js?v=20261229c";
+} from "./render.js?v=20261229d";
+import { FACILITY_PROFILES as GPU_SPV_PROFILES } from "./gpu_spv_model.js?v=20261229d";
+import { getPublicResearchMemos, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261229d";
+import { renderBriefingBand } from "./briefing.js?v=20261229d";
+import { initOnboarding } from "./tour.js?v=20261229d";
+import { initGlossary } from "./glossary.js?v=20261229d";
 
 const REGION_NAMES = {
   US: "United States",
@@ -355,6 +355,10 @@ function parseHash() {
       else if (params.get("fliq") === "1") gp.useFiledLiquidityReserve = true;
       if (params.get("iterm") === "0") gp.irenTrancheTerminated = false;
       else if (params.get("iterm") === "1") gp.irenTrancheTerminated = true;
+      const rawTab = params.get("tab");
+      if (rawTab === "overview" || rawTab === "matrix" || rawTab === "ledger") {
+        gp.activeTab = rawTab;
+      }
       state.gpuSpvParams = gp;
     } else if (state.exposureMode === "shell_model") {
       const sp = {};
@@ -616,6 +620,9 @@ function writeFiltersToHash() {
       }
       if (gp.irenTrancheTerminated !== undefined && Boolean(gp.irenTrancheTerminated) !== Boolean(fDefs.irenTrancheTerminated)) {
         eParams.set("iterm", gp.irenTrancheTerminated ? "1" : "0");
+      }
+      if (gp.activeTab && gp.activeTab !== "overview") {
+        eParams.set("tab", String(gp.activeTab));
       }
     } else if (state.exposureMode === "shell_model") {
       eParams.set("mode", "shell_model");
