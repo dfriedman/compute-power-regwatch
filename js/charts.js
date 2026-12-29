@@ -128,13 +128,15 @@ export function renderWaterfallChart(steps, opts = {}) {
   const totalRange = Math.max(1, yMax - yMin);
   const yPos = (val) => pad.top + ((yMax - val) / totalRange) * plotH;
 
+  const fmtY = typeof opts.formatY === "function" ? opts.formatY : fmtCompactDollar;
+
   // Grid + zero axis
   for (let i = 0; i <= 4; i += 1) {
     const val = yMin + (totalRange * i) / 4;
     const y = yPos(val);
     svg.appendChild(svgEl("line", { x1: pad.left, y1: y, x2: w - pad.right, y2: y, class: "chart-grid-line" }));
     svg.appendChild(
-      svgEl("text", { x: pad.left - 8, y: y + 4, "text-anchor": "end", class: "chart-axis-text" }, fmtCompactDollar(val))
+      svgEl("text", { x: pad.left - 8, y: y + 4, "text-anchor": "end", class: "chart-axis-text" }, fmtY(val))
     );
   }
   const zeroY = yPos(0);
@@ -151,17 +153,30 @@ export function renderWaterfallChart(steps, opts = {}) {
     const barH = Math.max(3, yBot - yTop);
     const x = pad.left + idx * slotW + (slotW - barW) / 2;
 
-    const cls =
-      s.kind === "total"
-        ? s.end >= refLine
-          ? "chart-bar-good"
-          : "chart-bar-alert"
-        : s.delta >= 0
-          ? "chart-bar-accent"
-          : "chart-bar-neg";
+    let cls;
+    if (s.tone === "good") cls = "chart-bar-good";
+    else if (s.tone === "alert") cls = "chart-bar-alert";
+    else if (s.tone === "neg" || s.tone === "warn") cls = "chart-bar-neg";
+    else if (s.tone === "muted") cls = "chart-bar-muted";
+    else if (s.tone === "accent") cls = "chart-bar-accent";
+    else {
+      cls =
+        s.kind === "total"
+          ? s.end >= refLine
+            ? "chart-bar-good"
+            : "chart-bar-alert"
+          : s.delta >= 0
+            ? "chart-bar-accent"
+            : "chart-bar-neg";
+    }
 
     svg.appendChild(svgEl("rect", { x, y: yTop, width: barW, height: barH, rx: 3, class: cls }));
-    const valLabel = s.kind === "total" ? fmtCompactDollar(s.end) : `${s.delta >= 0 ? "+" : ""}${fmtCompactDollar(s.delta)}`;
+    const valLabel =
+      s.valueLabel !== undefined && s.valueLabel !== null
+        ? String(s.valueLabel)
+        : s.kind === "total"
+          ? fmtY(s.end)
+          : `${s.delta >= 0 ? "+" : ""}${fmtY(s.delta)}`;
     svg.appendChild(
       svgEl(
         "text",

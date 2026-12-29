@@ -12,23 +12,24 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261229a";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261229a";
-import { triggerCsvDownload } from "./csv.js?v=20261229a";
-import { downloadDeadlineIcs } from "./ics.js?v=20261229a";
-import { appendWithGlossary } from "./glossary.js?v=20261229a";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261229a";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261229a";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261229a";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261229a";
-import { renderStressRadarView } from "./stress_radar.js?v=20261229a";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261229a";
-import { renderPoweredShellModelView } from "./powered_shell_ui.js?v=20261229a";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261229a";
-import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261229a";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261229a";
-import { createShareButton } from "./share.js?v=20261229a";
-import { createWatchButton } from "./watchlist.js?v=20261229a";
+} from "./filters.js?v=20261229b";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261229b";
+import { triggerCsvDownload } from "./csv.js?v=20261229b";
+import { downloadDeadlineIcs } from "./ics.js?v=20261229b";
+import { appendWithGlossary } from "./glossary.js?v=20261229b";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261229b";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261229b";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261229b";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261229b";
+import { renderStressRadarView } from "./stress_radar.js?v=20261229b";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261229b";
+import { renderPoweredShellModelView } from "./powered_shell_ui.js?v=20261229b";
+import { renderGpuSpvModelView } from "./gpu_spv_ui.js?v=20261229b";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261229b";
+import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261229b";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261229b";
+import { createShareButton } from "./share.js?v=20261229b";
+import { createWatchButton } from "./watchlist.js?v=20261229b";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -1390,13 +1391,23 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
  */
 export function renderExposureView(matrixData, docketsById, opts = {}) {
   const frag = document.createDocumentFragment();
-  const activeMode = ["matrix", "calculator", "credit", "stress", "bdc", "insurers", "comps", "shell_model"].includes(opts.mode) ? opts.mode : "matrix";
+  const activeMode = ["matrix", "calculator", "credit", "stress", "bdc", "insurers", "comps", "shell_model", "gpu_spv"].includes(opts.mode) ? opts.mode : "matrix";
 
   if (activeMode === "shell_model") {
     frag.appendChild(
       renderPoweredShellModelView(opts.dcLoansComps || { issuers: [], bridges2026: [] }, opts.creditDeals || { deals: [] }, {
         initialInputs: opts.shellParams || {},
         onParamsChange: opts.onShellParamsChange,
+      })
+    );
+    return frag;
+  }
+
+  if (activeMode === "gpu_spv") {
+    frag.appendChild(
+      renderGpuSpvModelView(opts.creditDeals || { deals: [] }, opts.bdcPrivateCredit || { positions: [], summary: {} }, {
+        initialInputs: opts.gpuSpvParams || {},
+        onParamsChange: opts.onGpuSpvParamsChange,
       })
     );
     return frag;

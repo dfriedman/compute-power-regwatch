@@ -295,3 +295,139 @@ test("Powered-Shell Liquidity Waterfall, L/C Squeeze & Bridge-to-144A Pro Forma 
   assert.equal(negCf.proForma.leveredYieldPostCollatPct, null);
   assert.equal(negCf.proForma.equityYieldDragBps, null);
 });
+
+test("GPU SPV Waterfall UI (v1.4): export & share button click tests + CSS class coverage", async () => {
+  const dealsDoc = JSON.parse(fs.readFileSync(new URL("../data/credit_deals.json", import.meta.url), "utf8"));
+  const bdcDoc = JSON.parse(fs.readFileSync(new URL("../data/bdc_private_credit.json", import.meta.url), "utf8"));
+  const cssText = fs.readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.ok(cssText.includes(".cell-alert"), "styles.css must define .cell-alert");
+  assert.ok(cssText.includes(".status-alert"), "styles.css must define .status-alert");
+
+  const downloads = [];
+  const blobs = new Map();
+  let seq = 0;
+  class FakeEl {
+    constructor(tag) {
+      this.tagName = tag.toUpperCase();
+      this.className = "";
+      this.id = "";
+      this.type = "";
+      this.dataset = {};
+      this.value = "";
+      this.checked = false;
+      this.disabled = false;
+      this.textContent = "";
+      this.children = [];
+      this.listeners = {};
+      this.attributes = {};
+      this.style = {};
+      this.download = "";
+      this.href = "";
+      this.classList = {
+        add: (...c) => { this.className = `${this.className} ${c.join(" ")}`.trim(); },
+        remove: () => {},
+        toggle: () => {},
+        contains: (c) => this.className.split(/\s+/).includes(c),
+      };
+    }
+    setAttribute(k, v) { this.attributes[k] = String(v); }
+    getAttribute(k) { return this.attributes[k] ?? null; }
+    appendChild(c) { if (c) this.children.push(c); return c; }
+    append(...cs) { for (const c of cs) if (c) this.children.push(c); }
+    removeChild(c) { this.children = this.children.filter((x) => x !== c); }
+    replaceChildren(...cs) { this.children = cs.filter(Boolean); }
+    addEventListener(ev, fn) { (this.listeners[ev] ||= []).push(fn); }
+    click() {
+      if (this.tagName === "A" && this.download) {
+        downloads.push({ filename: this.download, blob: blobs.get(this.href) });
+      }
+      for (const fn of (this.listeners.click || [])) {
+        fn({ preventDefault() {}, stopPropagation() {}, currentTarget: this, target: this });
+      }
+    }
+    allText() {
+      return [this.textContent, ...this.children.map((c) => (c && c.allText ? c.allText() : (c && c.textContent) || ""))].join(" ").trim();
+    }
+    getBoundingClientRect() { return { top: 40, left: 40, bottom: 72, right: 180, width: 140, height: 32 }; }
+    focus() {}
+    contains(n) { return n === this || this.children.some((c) => c && c.contains && c.contains(n)); }
+    querySelector() { return null; }
+    querySelectorAll() { return []; }
+    queryById(id) {
+      if (this.id === id) return this;
+      for (const c of this.children) {
+        if (c && c.queryById) {
+          const hit = c.queryById(id);
+          if (hit) return hit;
+        }
+      }
+      return null;
+    }
+  }
+
+  const origBlob = globalThis.Blob;
+  const origURL = globalThis.URL;
+  const origDoc = globalThis.document;
+  const origWin = globalThis.window;
+  try {
+    globalThis.Blob = class FakeBlob {
+      constructor(parts, opts) {
+        this.text = parts.join("");
+        this.type = (opts && opts.type) || "";
+      }
+    };
+    globalThis.URL = Object.assign(function (...a) { return new origURL(...a); }, {
+      createObjectURL: (b) => { const u = `blob:${++seq}`; blobs.set(u, b); return u; },
+      revokeObjectURL: () => {},
+    });
+    globalThis.document = {
+      body: new FakeEl("body"),
+      documentElement: new FakeEl("html"),
+      readyState: "complete",
+      createElement: (t) => new FakeEl(t),
+      createElementNS: (_ns, t) => new FakeEl(t),
+      createTextNode: (t) => ({ nodeType: 3, textContent: String(t) }),
+      addEventListener: () => {},
+      querySelectorAll: () => [],
+      querySelector: () => null,
+    };
+    globalThis.window = {
+      innerWidth: 1280,
+      innerHeight: 800,
+      scrollX: 0,
+      scrollY: 0,
+      location: { href: "https://dfriedman.github.io/compute-power-regwatch/#exposure?mode=gpu_spv" },
+      addEventListener: () => {},
+    };
+    globalThis.requestAnimationFrame = (cb) => cb();
+
+    const { renderGpuSpvModelView } = await import("../js/gpu_spv_ui.js");
+    const root = renderGpuSpvModelView(dealsDoc, bdcDoc, {});
+    const shareBtn = root.queryById("gpu-spv-share-btn");
+    const wfBtn = root.queryById("gpu-spv-export-waterfall-btn");
+    const cpBtn = root.queryById("gpu-spv-export-comp-btn");
+    const jsBtn = root.queryById("gpu-spv-export-json-btn");
+    assert.ok(shareBtn && shareBtn.allText().includes("Copy scenario link"));
+    assert.ok(wfBtn && cpBtn && jsBtn);
+
+    shareBtn.click();
+    wfBtn.click();
+    cpBtn.click();
+    jsBtn.click();
+    assert.equal(downloads.length, 3);
+    assert.equal(downloads[0].filename, "gpu-spv-waterfall-crwv_ddtl_55.csv");
+    assert.ok(downloads[0].blob.text.startsWith("\uFEFFquarter,year,phase"));
+    assert.equal(downloads[1].filename, "gpu-spv-4facility-comparison.csv");
+    assert.ok(downloads[1].blob.text.startsWith("\uFEFFfacilityId,shortLabel"));
+    assert.equal(downloads[2].filename, "gpu-spv-model-crwv_ddtl_55.json");
+    assert.equal(downloads[2].blob.type, "application/json");
+    const parsed = JSON.parse(downloads[2].blob.text);
+    assert.equal(parsed.result.modelVersion, "1.4");
+    assert.equal(parsed.comparison.length, 4);
+  } finally {
+    globalThis.Blob = origBlob;
+    globalThis.URL = origURL;
+    globalThis.document = origDoc;
+    globalThis.window = origWin;
+  }
+});

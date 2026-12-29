@@ -5,9 +5,9 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261229a";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261229a";
-import { downloadMultiDeadlineIcs } from "./ics.js?v=20261229a";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261229b";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261229b";
+import { downloadMultiDeadlineIcs } from "./ics.js?v=20261229b";
 import {
   clearWatchlist,
   countWatchlist,
@@ -20,7 +20,7 @@ import {
   mergeWatchlists,
   saveWatchlist,
   toggleWatchItem,
-} from "./watchlist.js?v=20261229a";
+} from "./watchlist.js?v=20261229b";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -31,11 +31,12 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261229a";
-import { getPublicResearchMemos, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261229a";
-import { renderBriefingBand } from "./briefing.js?v=20261229a";
-import { initOnboarding } from "./tour.js?v=20261229a";
-import { initGlossary } from "./glossary.js?v=20261229a";
+} from "./render.js?v=20261229b";
+import { FACILITY_PROFILES as GPU_SPV_PROFILES } from "./gpu_spv_model.js?v=20261229b";
+import { getPublicResearchMemos, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261229b";
+import { renderBriefingBand } from "./briefing.js?v=20261229b";
+import { initOnboarding } from "./tour.js?v=20261229b";
+import { initGlossary } from "./glossary.js?v=20261229b";
 
 const REGION_NAMES = {
   US: "United States",
@@ -315,8 +316,47 @@ function parseHash() {
 
   if (state.view === "exposure") {
     const rawMode = (params.get("mode") || "matrix").toLowerCase();
-    state.exposureMode = ["matrix", "calculator", "credit", "stress", "bdc", "insurers", "comps", "shell_model"].includes(rawMode) ? rawMode : "matrix";
-    if (state.exposureMode === "shell_model") {
+    state.exposureMode = ["matrix", "calculator", "credit", "stress", "bdc", "insurers", "comps", "shell_model", "gpu_spv"].includes(rawMode) ? rawMode : "matrix";
+    if (state.exposureMode === "gpu_spv") {
+      const gp = {};
+      const parseNum = (k) => {
+        const raw = params.get(k);
+        if (raw === null || raw === "") return undefined;
+        const n = Number(raw);
+        return Number.isFinite(n) ? n : undefined;
+      };
+      if (params.get("fac") && GPU_SPV_PROFILES[params.get("fac")]) gp.facilityId = params.get("fac");
+      const numFields = [
+        ["sofr", "sofrPct"],
+        ["ltc", "ltcPct"],
+        ["bal", "balloonPct"],
+        ["amortq", "amortQuarters"],
+        ["anchor", "anchorContractQuarters"],
+        ["delay", "energizationDelayQuarters"],
+        ["prepay", "prepaymentPctCapex"],
+        ["dsra", "dsraQuarters"],
+        ["rate", "contractedRatePerGpuHr"],
+        ["haircut", "tailRateHaircutPct"],
+        ["autil", "anchorUtilPct"],
+        ["tutil", "tailUtilPct"],
+        ["margin", "ebitdaMarginPct"],
+        ["gpucost", "allInCostPerGpuUsd"],
+        ["life", "siliconEconomicLifeYrs"],
+        ["resale", "secondaryMarketHaircutPct"],
+      ];
+      for (const [qKey, fKey] of numFields) {
+        const v = parseNum(qKey);
+        if (v !== undefined) gp[fKey] = v;
+      }
+      if (params.get("prof")) gp.amortProfile = params.get("prof");
+      if (params.get("sweep") === "0") gp.enableCashSweep = false;
+      else if (params.get("sweep") === "1") gp.enableCashSweep = true;
+      if (params.get("fliq") === "0") gp.useFiledLiquidityReserve = false;
+      else if (params.get("fliq") === "1") gp.useFiledLiquidityReserve = true;
+      if (params.get("iterm") === "0") gp.irenTrancheTerminated = false;
+      else if (params.get("iterm") === "1") gp.irenTrancheTerminated = true;
+      state.gpuSpvParams = gp;
+    } else if (state.exposureMode === "shell_model") {
       const sp = {};
       if (params.get("issuer")) sp.ticker = params.get("issuer").toUpperCase();
       if (params.get("jur")) sp.jurisdiction = params.get("jur");
@@ -538,6 +578,45 @@ function writeFiltersToHash() {
       eParams.set("mode", "insurers");
     } else if (state.exposureMode === "comps") {
       eParams.set("mode", "comps");
+    } else if (state.exposureMode === "gpu_spv") {
+      eParams.set("mode", "gpu_spv");
+      const gp = state.gpuSpvParams || {};
+      const fid = gp.facilityId && GPU_SPV_PROFILES[gp.facilityId] ? gp.facilityId : "crwv_ddtl_55";
+      const fDefs = { sofrPct: 4.25, ...GPU_SPV_PROFILES[fid].defaults };
+      if (fid !== "crwv_ddtl_55") eParams.set("fac", fid);
+      const persistFields = [
+        ["sofr", "sofrPct"],
+        ["ltc", "ltcPct"],
+        ["prof", "amortProfile"],
+        ["bal", "balloonPct"],
+        ["amortq", "amortQuarters"],
+        ["anchor", "anchorContractQuarters"],
+        ["delay", "energizationDelayQuarters"],
+        ["prepay", "prepaymentPctCapex"],
+        ["dsra", "dsraQuarters"],
+        ["rate", "contractedRatePerGpuHr"],
+        ["haircut", "tailRateHaircutPct"],
+        ["autil", "anchorUtilPct"],
+        ["tutil", "tailUtilPct"],
+        ["margin", "ebitdaMarginPct"],
+        ["gpucost", "allInCostPerGpuUsd"],
+        ["life", "siliconEconomicLifeYrs"],
+        ["resale", "secondaryMarketHaircutPct"],
+      ];
+      for (const [qKey, fKey] of persistFields) {
+        if (gp[fKey] !== undefined && gp[fKey] !== fDefs[fKey]) {
+          eParams.set(qKey, String(gp[fKey]));
+        }
+      }
+      if (gp.enableCashSweep !== undefined && Boolean(gp.enableCashSweep) !== Boolean(fDefs.enableCashSweep)) {
+        eParams.set("sweep", gp.enableCashSweep ? "1" : "0");
+      }
+      if (gp.useFiledLiquidityReserve !== undefined && Boolean(gp.useFiledLiquidityReserve) !== Boolean(fDefs.useFiledLiquidityReserve)) {
+        eParams.set("fliq", gp.useFiledLiquidityReserve ? "1" : "0");
+      }
+      if (gp.irenTrancheTerminated !== undefined && Boolean(gp.irenTrancheTerminated) !== Boolean(fDefs.irenTrancheTerminated)) {
+        eParams.set("iterm", gp.irenTrancheTerminated ? "1" : "0");
+      }
     } else if (state.exposureMode === "shell_model") {
       eParams.set("mode", "shell_model");
       const sp = state.shellParams || {};
@@ -1514,6 +1593,7 @@ function renderSubNav() {
       { id: "sub-insurers", label: "Insurer Schedule D", href: "#exposure?mode=insurers", count: insurerCount, active: state.exposureMode === "insurers", onClick: () => { state.view = "exposure"; state.exposureMode = "insurers"; writeFiltersToHash(); render(); } },
       { id: "sub-comps", label: "Issuer Comps", href: "#exposure?mode=comps", count: compsCount, active: state.exposureMode === "comps", onClick: () => { state.view = "exposure"; state.exposureMode = "comps"; writeFiltersToHash(); render(); } },
       { id: "sub-shell-model", label: "Shell Model", href: "#exposure?mode=shell_model", active: state.exposureMode === "shell_model", onClick: () => { state.view = "exposure"; state.exposureMode = "shell_model"; writeFiltersToHash(); render(); } },
+      { id: "sub-gpu-spv", label: "GPU SPV Model", href: "#exposure?mode=gpu_spv", active: state.exposureMode === "gpu_spv", onClick: () => { state.view = "exposure"; state.exposureMode = "gpu_spv"; writeFiltersToHash(); render(); } },
       { id: "sub-exposure", label: "Exposure Matrix", href: "#exposure", active: state.exposureMode === "matrix", onClick: () => { state.view = "exposure"; state.exposureMode = "matrix"; writeFiltersToHash(); render(); } },
       { id: "sub-calc-tariff", label: "Collateral Calculator", href: "#exposure?mode=calculator", active: state.exposureMode === "calculator", onClick: () => { state.view = "exposure"; state.exposureMode = "calculator"; state.calcSub = "tariff"; state.calcParams = { ...state.calcParams, sub: "tariff" }; writeFiltersToHash(); render(); } },
     ];
@@ -2002,6 +2082,7 @@ function render() {
         mode: state.exposureMode,
         calcParams: { ...state.calcParams, sub: state.calcSub },
         shellParams: state.shellParams || {},
+        gpuSpvParams: state.gpuSpvParams || {},
         creditDeals: state.data.creditDeals,
         bdcPrivateCredit: state.data.bdcPrivateCredit,
         insurerScheduleD: state.data.insurerScheduleD,
@@ -2017,13 +2098,17 @@ function render() {
             state.calcSub = "hedge";
             state.calcParams = { ...state.calcParams, sub: "hedge" };
           } else {
-            state.exposureMode = ["matrix", "calculator", "credit", "stress", "bdc", "insurers", "comps", "shell_model"].includes(nextMode) ? nextMode : "matrix";
+            state.exposureMode = ["matrix", "calculator", "credit", "stress", "bdc", "insurers", "comps", "shell_model", "gpu_spv"].includes(nextMode) ? nextMode : "matrix";
           }
           writeFiltersToHash();
           render();
         },
         onShellParamsChange: (nextShellParams) => {
           state.shellParams = nextShellParams || {};
+          writeFiltersToHash();
+        },
+        onGpuSpvParamsChange: (nextGpuSpvParams) => {
+          state.gpuSpvParams = nextGpuSpvParams || {};
           writeFiltersToHash();
         },
         onCalcSubChange: (nextSub) => {

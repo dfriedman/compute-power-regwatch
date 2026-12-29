@@ -119,7 +119,7 @@ def build_model_bundle(
     sec_dir.mkdir()
     combined_parts: list[str] = [
         f"# Full Cached Primary SEC EDGAR Filings — {spec.name} Stage 4 Red-Team Corpus",
-        f"# 10-Q Coverage Note: {spec.cached_10q_coverage_note}",
+        "# Pass A Blindness Notice: Primary filing text only. Coverage metadata is stored in MANIFEST.json.",
         "",
     ]
     filings_included: list[str] = []
@@ -140,9 +140,12 @@ def build_model_bundle(
     (out_dir / "05_all_sec_filings_combined.txt").write_text("\n".join(combined_parts), encoding="utf-8")
 
     # 06_regulatory_primary_extracts.txt
-    reg_txt = _extract_regulatory_sources(eff_cache)
     reg_meta = spec.build_regulatory_metadata(repo_root)
-    (out_dir / "06_regulatory_primary_extracts.txt").write_text(reg_txt + reg_meta, encoding="utf-8")
+    if spec.model_id == "powered_shell":
+        reg_txt = _extract_regulatory_sources(eff_cache)
+        (out_dir / "06_regulatory_primary_extracts.txt").write_text(reg_txt + reg_meta, encoding="utf-8")
+    else:
+        (out_dir / "06_regulatory_primary_extracts.txt").write_text(reg_meta, encoding="utf-8")
 
     # 07_input_datasets/
     ds_dir = out_dir / "07_input_datasets"

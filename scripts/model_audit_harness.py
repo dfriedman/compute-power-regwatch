@@ -38,9 +38,17 @@ from typing import Any, Callable
 ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
+_SCRIPT_DIR = Path(__file__).resolve().parent
+if str(_SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_DIR))
 
-from scripts import model_powered_shell as mps  # noqa: E402
-from scripts import verify_powered_shell_model as vps  # noqa: E402
+
+def _lazy_import(mod_name: str):
+    """Lazy-import model modules so the harness runs standalone from a single-model Stage 4 bundle."""
+    try:
+        return __import__(f"scripts.{mod_name}", fromlist=[mod_name])
+    except ImportError:
+        return __import__(mod_name)
 
 
 # ---------------------------------------------------------------------------
@@ -318,6 +326,8 @@ _PS_UNQUANTIFIED_NULL_PATHS: tuple[str, ...] = (
 
 
 def _ps_run_domain_layers(repo_root: Path) -> dict[str, Any]:
+    mps = _lazy_import("model_powered_shell")
+    vps = _lazy_import("verify_powered_shell_model")
     comps_doc, deals_doc = mps.load_datasets(repo_root)
     l1 = vps.run_layer1_invariants(comps_doc, deals_doc)
     l2 = vps.run_layer2_filing_and_covenant_hygiene(comps_doc, deals_doc)
@@ -333,6 +343,7 @@ def _ps_run_domain_layers(repo_root: Path) -> dict[str, Any]:
 
 
 def _ps_generate_fuzz_cases(repo_root: Path, n_cases: int, seed: int) -> list[dict[str, Any]]:
+    mps = _lazy_import("model_powered_shell")
     comps_doc, _ = mps.load_datasets(repo_root)
     tickers = [i["ticker"] for i in comps_doc.get("issuers") or []]
     jurs = [j["id"] for j in mps.JURISDICTION_META]
@@ -394,6 +405,7 @@ def _ps_generate_fuzz_cases(repo_root: Path, n_cases: int, seed: int) -> list[di
 
 
 def _ps_evaluate_python_batch(repo_root: Path, cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    mps = _lazy_import("model_powered_shell")
     comps_doc, deals_doc = mps.load_datasets(repo_root)
     return [mps.compute_powered_shell_model(comps_doc, deals_doc, c) for c in cases]
 
@@ -450,6 +462,7 @@ def _ps_check_fuzz_case_invariants(case: dict[str, Any], result: dict[str, Any])
 
 
 def _ps_build_stage4_outputs(repo_root: Path, out_models_dir: Path) -> list[str]:
+    mps = _lazy_import("model_powered_shell")
     comps_doc, deals_doc = mps.load_datasets(repo_root)
     written: list[str] = []
 
@@ -532,6 +545,7 @@ def _ps_build_stage4_outputs(repo_root: Path, out_models_dir: Path) -> list[str]
 
 
 def _ps_build_blind_template(repo_root: Path) -> dict[str, Any]:
+    mps = _lazy_import("model_powered_shell")
     comps_doc, deals_doc = mps.load_datasets(repo_root)
     issuers = comps_doc.get("issuers") or []
     deals = deals_doc.get("deals") or []
@@ -583,6 +597,7 @@ def _ps_build_blind_template(repo_root: Path) -> dict[str, Any]:
 
 
 def _ps_build_regulatory_metadata(_repo_root: Path) -> str:
+    mps = _lazy_import("model_powered_shell")
     lines = [
         "",
         "=" * 92,
@@ -595,6 +610,537 @@ def _ps_build_regulatory_metadata(_repo_root: Path) -> str:
             f"Threshold: {j['thresholdMw']} MW | {j['sourceName']} -> {j['sourceUrl']}"
         )
     return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------------------
+# Registered Model #2: GPU SPV Amortization, Contract-Tail & Residual Waterfall
+# ---------------------------------------------------------------------------
+
+GPU_SPV_SEC_FILINGS: tuple[str, ...] = (
+    "deal-2026-08-10-crwv-ddtl-55-2600m.txt",
+    "deal-2026-08-10-crwv-ddtl-55-ex101.txt",
+    "deal-2026-12-14-crwv-ddtl-45-4347m.txt",
+    "deal-2026-06-01-iren-hardware3-3600m.txt",
+    "deal-2026-10-22-nbis-gpu-term-loan.txt",
+)
+
+GPU_SPV_REDTEAM_INSTRUCTIONS = """# Blind Independent Stage 4 Red-Team Audit — GPU SPV Amortization, Contract-Tail & Residual-Value Waterfall
+
+You are conducting a **strictly blind, adversarial institutional credit & code red-team audit** of Model #2 (`gpu_spv`).
+Follow the three passes in strict order. Do NOT inspect code, outputs, or datasets until Pass A is complete.
+
+## Pass A — Blind Filing Extraction (Filings Only)
+1. Open ONLY `05_all_sec_filings_combined.txt` and `04_blind_extraction_template.json`.
+2. Populate every field in `04_blind_extraction_template.json` strictly from the raw SEC Form 8-K / 6-K / Exhibit 10.1 text.
+3. Leave any term not explicitly stated or redacted (`[*]`) in the filings as `null`, and note explicitly whether quarter-end balances or GAAP useful lives require Form 10-Q / 10-K filings outside this bundle.
+
+## Pass B — Engine, Formula, Conservation & Python <-> JS Parity Audit
+1. Inspect `01_model_code/` (`model_gpu_spv.py`, `gpu_spv_model.js`, `gpu_spv_ui.js`, `charts.js`) and `03_verification_audit_report.json`.
+2. Verify all debt-rollforward conservation, deferred-revenue cash-collection lag, DSRA waterfall, excess cash sweep (including floor-capped vs. full-sweep behavior), silicon residual depreciation (GAAP vs. economic life + distressed resale haircut), and recourse split (`SPV Lenders` vs. `HoldCo Parent Guarantee`).
+3. Verify zero `$0` leakage on undisclosed or redacted contractual terms (e.g., redacted contract-value formula, undisclosed contract length, undisclosed DSCR covenants).
+4. Independently run Python vs. JavaScript parity tests across fractional silicon lives, zero-sponsor-equity cases, partial/bullet balloons, and edge inputs, and confirm deterministic outputs in `02_model_outputs/` regenerate identically.
+
+## Pass C — Output Plausibility, UI Honesty & Practitioner Pushback
+1. Audit default inputs, preset state isolation, chart clarity, disclosure banners, and BDC HoldCo-vs-SPV cliff citations against `07_input_datasets/`.
+2. Classify all findings as **CRITICAL**, **MAJOR**, or **MINOR**, and issue an explicit **PASS** or **REVISE** verdict.
+"""
+
+
+def _gpu_check_invariants_single(case: dict[str, Any], res: dict[str, Any]) -> list[str]:
+    errs: list[str] = []
+    fid = res["facility"]["id"]
+    filed = res["facility"]["filed"]
+    s = res["sizing"]
+    w = res["waterfallSummary"]
+    e = res["contractExpirySnapshot"]
+    m = res["maturityRecovery"]
+
+    # 1. Undisclosed filed terms must remain strict null (zero $0 leakage)
+    if fid == "crwv_ddtl_45":
+        errs.extend(check_null_leakage(res, True, (
+            "facility.filed.amortQuartersFiled",
+            "facility.filed.contractTermYrsFiled",
+            "facility.filed.cashTrapPcvrFiled",
+            "facility.filed.equitySweepFloorFiledM",
+        )))
+    if fid == "iren_hw3":
+        errs.extend(check_null_leakage(res, True, (
+            "facility.filed.amortQuartersFiled",
+            "facility.filed.contractTermYrsFiled",
+        )))
+        if filed["sourceUrl"] != filed["agreementUrl"]:
+            errs.append(f"iren_url_mismatch: sourceUrl={filed['sourceUrl']} != agreementUrl={filed['agreementUrl']}")
+    if fid == "nbis_bridge":
+        errs.extend(check_null_leakage(res, True, (
+            "facility.filed.minDscrFiled",
+            "facility.filed.cashTrapPcvrFiled",
+            "facility.filed.equitySweepFloorFiledM",
+        )))
+
+    # 2. Tail break-even rate must be strict null when tailQuarters == 0 or debt paid off
+    if s["tailQuarters"] == 0 or m["breakevenTailStatus"] == "debt_paid_off":
+        errs.extend(check_null_leakage(res, True, (
+            "maturityRecovery.breakevenTailRate100x",
+            "maturityRecovery.breakevenTailRateCovenant",
+        )))
+
+    # 3. Principal conservation: totalPrincipalRepaid + remainingDebtAtMaturity == principalM
+    prin_sum = w["totalPrincipalRepaidM"] + w["remainingDebtAtMaturityM"]
+    if abs(prin_sum - s["principalM"]) > 0.15:
+        errs.append(f"principal_conservation: repaid({w['totalPrincipalRepaidM']}) + rem({w['remainingDebtAtMaturityM']}) != {s['principalM']}")
+
+    # 4. Maturity recourse conservation: collateralRecovery + holdcoCall + spvLenderLoss == unpaidClaim
+    rec_sum = m["collateralRecoveryM"] + m["holdcoGuaranteeCallM"] + m["spvLenderLossM"]
+    if abs(rec_sum - m["unpaidClaimM"]) > 0.15:
+        errs.append(f"maturity_recourse_conservation: {rec_sum:.2f} != unpaidClaim({m['unpaidClaimM']:.2f})")
+
+    # 5. Expiry walk-away conservation: walkAwayCollateralRec + walkAwayHoldcoCall + walkAwaySpvLoss == totalClaimAtExpiryM
+    exp_sum = e["walkAwayCollateralRecM"] + e["walkAwayHoldcoCallM"] + e["walkAwaySpvLossM"]
+    if abs(exp_sum - e["totalClaimAtExpiryM"]) > 0.15:
+        errs.append(f"expiry_recourse_conservation: {exp_sum:.2f} != totalClaimAtExpiry({e['totalClaimAtExpiryM']:.2f})")
+
+    # 6. Recourse purity: limited_bad_acts can NEVER trigger HoldCo guarantee call
+    if filed["parentGuarantee"] == "limited_bad_acts":
+        if m["holdcoGuaranteeCallM"] > 1e-6 or e["walkAwayHoldcoCallM"] > 1e-6:
+            errs.append(f"recourse_purity: limited_bad_acts facility '{fid}' emitted non-zero HoldCo call")
+    if filed["parentGuarantee"] in ("unconditional", "corporate_all_assets"):
+        if m["spvLenderLossM"] > 1e-6 or e["walkAwaySpvLossM"] > 1e-6:
+            errs.append(f"recourse_purity: full-recourse facility '{fid}' emitted non-zero standalone SPV loss")
+
+    # 7. Standard non-negative equity MOIC & zero-invested-capital guard
+    if s["totalSponsorEquityM"] + m["totalHoldcoCallsM"] <= 1e-9:
+        if w["equityMoic"] is not None or w["equityMoicStatus"] != "zero_sponsor_equity":
+            errs.append(f"zero_equity_guard: invested=0 but equityMoic={w['equityMoic']!r}")
+    elif w["equityMoic"] is not None and w["equityMoic"] < -1e-6:
+        errs.append(f"negative_moic_guard: equityMoic={w['equityMoic']} < 0")
+
+    # 8. Schedule invariants (Stage 3.5 + Stage 4 permanent regressions):
+    #    - no negative debt/DSRA/liquidation balances
+    #    - newShortfallM == 0 whenever dsraBalM > 0 (OpEx-first no double-counting)
+    #    - equityDistM == 0 whenever unpaidInterestBalM > 0 OR principalArrearsBalM > 0 (C1 arrears priority)
+    #    - pcvrTrap is None whenever pcvrFormulaRedacted is True
+    #    - no fake 'cash_trap' status when enableCashSweep is False and zero breaches/arrears
+    if len(res["schedule"]) != res["inputs"]["amortQuarters"]:
+        errs.append(f"schedule_len: got {len(res['schedule'])} != amortQuarters {res['inputs']['amortQuarters']}")
+    for row in res["schedule"]:
+        if row["endDebtM"] < -1e-6 or row["dsraBalM"] < -1e-6 or row["liquidationValM"] < -1e-6:
+            errs.append(f"negative_balance_q{row['quarter']}: endDebt={row['endDebtM']}, dsra={row['dsraBalM']}, liq={row['liquidationValM']}")
+            break
+        if row["dsraBalM"] > 0.01 and row["newShortfallM"] > 0.01:
+            errs.append(f"dsra_shortfall_contradiction_q{row['quarter']}: dsraBal={row['dsraBalM']} while newShortfall={row['newShortfallM']}")
+            break
+        if (row["unpaidInterestBalM"] > 0.01 or row["principalArrearsBalM"] > 0.01) and row["equityDistM"] > 0.01:
+            errs.append(f"arrears_equity_leak_q{row['quarter']}: unpaidInt={row['unpaidInterestBalM']}, prinArr={row['principalArrearsBalM']} while equityDist={row['equityDistM']}")
+            break
+        if filed.get("pcvrFormulaRedacted") and row["pcvrTrap"] is not None:
+            errs.append(f"redacted_pcvr_leak_q{row['quarter']}: pcvrTrap={row['pcvrTrap']!r} on redacted formula")
+            break
+        # B1: Ex. 10.1 Distribution Condition (e) — no equity distribution while DDTL 5.5 ends above $1.3B with sweep on
+        floor_m = filed.get("equitySweepFloorFiledM")
+        if floor_m is not None and res["inputs"].get("enableCashSweep") and row["endDebtM"] > float(floor_m) + 0.05:
+            if row["equityDistM"] > 0.01:
+                errs.append(f"b1_equity_above_floor_q{row['quarter']}: equityDist={row['equityDistM']} while endDebt={row['endDebtM']} > {floor_m}")
+                break
+    return errs
+
+
+def _gpu_resolve_data_dir(repo_root: Path) -> Path:
+    for cand in ("data", "07_input_datasets", "04_datasets"):
+        if (repo_root / cand / "credit_deals.json").exists():
+            return repo_root / cand
+    return repo_root / "data"
+
+
+def _gpu_resolve_code_file(repo_root: Path, rel_path: str) -> Path:
+    direct = repo_root / rel_path
+    if direct.exists():
+        return direct
+    bundled = repo_root / "01_model_code" / Path(rel_path).name
+    if bundled.exists():
+        return bundled
+    return direct
+
+
+def _gpu_run_domain_layers(repo_root: Path) -> dict[str, Any]:
+    mgpu = _lazy_import("model_gpu_spv")
+    data_dir = _gpu_resolve_data_dir(repo_root)
+    deals_doc, bdc_doc, _stress = mgpu.load_datasets(data_dir)
+    failures: list[str] = []
+
+    # Layer 1: All 4 baseline facilities + monotonicity checks + 0-6Q delay sweep + A6 prepayment conservation
+    for fid in mgpu.FACILITY_ORDER:
+        base = mgpu.compute_gpu_spv_model(deals_doc, bdc_doc, {"facilityId": fid})
+        failures.extend(f"[{fid} base] {e}" for e in _gpu_check_invariants_single({"facilityId": fid}, base))
+
+        # Monotonicity: steeper tail rate haircut cannot improve minTailDscr or reduce unpaid claim
+        low_hc = mgpu.compute_gpu_spv_model(deals_doc, bdc_doc, {"facilityId": fid, "tailRateHaircutPct": 10.0})
+        high_hc = mgpu.compute_gpu_spv_model(deals_doc, bdc_doc, {"facilityId": fid, "tailRateHaircutPct": 70.0})
+        if low_hc["waterfallSummary"]["minTailDscr"] is not None and high_hc["waterfallSummary"]["minTailDscr"] is not None:
+            if high_hc["waterfallSummary"]["minTailDscr"] > low_hc["waterfallSummary"]["minTailDscr"] + 1e-6:
+                failures.append(f"[{fid} mono_haircut]: 70% haircut gave higher minTailDscr than 10% haircut")
+        if high_hc["maturityRecovery"]["unpaidClaimM"] < low_hc["maturityRecovery"]["unpaidClaimM"] - 0.1:
+            failures.append(f"[{fid} mono_claim]: 70% haircut gave lower unpaidClaim than 10% haircut")
+
+        # Monotonicity: shorter silicon economic life cannot increase liquidation value
+        life3 = mgpu.compute_gpu_spv_model(deals_doc, bdc_doc, {"facilityId": fid, "siliconEconomicLifeYrs": 3.0})
+        life6 = mgpu.compute_gpu_spv_model(deals_doc, bdc_doc, {"facilityId": fid, "siliconEconomicLifeYrs": 6.0})
+        if life3["contractExpirySnapshot"]["liquidationValAtExpiryM"] > life6["contractExpirySnapshot"]["liquidationValAtExpiryM"] + 1e-6:
+            failures.append(f"[{fid} mono_life]: 3-yr silicon life yielded higher resale value than 6-yr life")
+
+        # C1 / n8 Monotonicity: sweep 0-6Q energization delay at facility defaults (and verify A6 prepayment conservation)
+        prev_loss = -1.0
+        for dq in range(0, 7):
+            rd = mgpu.compute_gpu_spv_model(deals_doc, bdc_doc, {"facilityId": fid, "energizationDelayQuarters": dq})
+            sz = rd["sizing"]
+            prepay_gap = abs(sz["customerPrepaymentM"] - (sz["cumDeferredRevAmortM"] + sz["uncreditedPrepaymentLiabilityM"]))
+            if prepay_gap > 0.05:
+                failures.append(f"[{fid} a6_prepay_d{dq}]: customer prepayment conservation failed (gap={prepay_gap:.2f})")
+            tot_loss = rd["maturityRecovery"]["spvLenderLossM"] + rd["maturityRecovery"]["totalHoldcoCallsM"]
+            if prev_loss >= 0.0 and tot_loss < prev_loss - 0.15:
+                failures.append(f"[{fid} mono_delay_d{dq}]: {dq}Q delay reduced total loss ({tot_loss:.2f}) vs {dq - 1}Q ({prev_loss:.2f})")
+            prev_loss = tot_loss
+
+    # Layer 2: C2 / n8 Break-Even Tail GPU Rate Feedback Verification across DDTL 5.5, DDTL 4.5, and IREN
+    for label, cfg in (
+        ("ddtl55_be", {"facilityId": "crwv_ddtl_55"}),
+        ("ddtl45_be", {"facilityId": "crwv_ddtl_45"}),
+        ("iren_term_be", {"facilityId": "iren_hw3", "anchorContractQuarters": 12, "irenTrancheTerminated": True}),
+    ):
+        r0 = mgpu.compute_gpu_spv_model(deals_doc, bdc_doc, cfg)
+        be = r0["maturityRecovery"]["breakevenTailRate100x"]
+        if be is None:
+            failures.append(f"[{label}]: expected non-null breakevenTailRate100x")
+        else:
+            hc_be = 100.0 * (1.0 - be / r0["inputs"]["contractedRatePerGpuHr"])
+            r_back = mgpu.compute_gpu_spv_model(deals_doc, bdc_doc, {**cfg, "tailRateHaircutPct": hc_be})
+            check_dscr = (
+                r_back["contractExpirySnapshot"]["projectedTailDscrAtRenewal"]
+                if cfg["facilityId"] == "crwv_ddtl_55"
+                else r_back["waterfallSummary"]["minTailDscr"]
+            )
+            if check_dscr is None or abs(check_dscr - 1.0) > 0.02:
+                failures.append(f"[{label}]: feeding BE rate ${be}/hr back gave DSCR={check_dscr} (expected 1.00x)")
+
+    # Layer 3: C3 / A1 / A2 / A3 / n2 DDTL 5.5 Renewal Resizing (Pro-Rata + Inverse-Order), 70% Cap, & Step-Down Reserve
+    r55 = mgpu.compute_gpu_spv_model(deals_doc, bdc_doc, {"facilityId": "crwv_ddtl_55"})
+    if r55["facility"]["filed"]["maxLtcFiledPct"] != 70.0 or r55["inputs"]["ltcPct"] != 70.0:
+        failures.append("ddtl55_m1: DDTL 5.5 must record 70% draw cap and default to 70% LTC")
+    if abs(r55["sizing"]["initialDsraM"] - 260.0) > 0.05:
+        failures.append(f"ddtl55_m3: DDTL 5.5 filed liquidity reserve must start at $260.0M, got {r55['sizing']['initialDsraM']}")
+    if abs(r55["contractExpirySnapshot"]["dsraAtExpiryM"] - 112.5) > 0.05:
+        failures.append(f"ddtl55_a2: DDTL 5.5 reserve must step down to $112.5M at Q12 expiry, got {r55['contractExpirySnapshot']['dsraAtExpiryM']}")
+    for row in r55["schedule"]:
+        rem_q = 18 - row["quarter"] + 1
+        exp_res = 0.0 if row["endDebtM"] <= 1e-6 else ((2.0 / 3.0) * row["opDebtServiceM"] if rem_q <= 4 else max(0.10 * row["endDebtM"], 112.5))
+        if abs(row["dsraBalM"] - exp_res) > 0.05:
+            failures.append(f"ddtl55_a2_q{row['quarter']}: reserve {row['dsraBalM']} != s.6.12(b) target {exp_res:.2f}")
+            break
+    if r55["contractExpirySnapshot"]["renewalPrepayRequiredM"] <= 0.0 or r55["contractExpirySnapshot"]["renewalPrepayInverseOrderM"] <= 0.0:
+        failures.append("ddtl55_a1: base DDTL 5.5 must report both pro-rata and inverse-order renewal prepayment > 0")
+    if r55["waterfallSummary"]["minTailDscr"] is None or r55["waterfallSummary"]["minTailDscr"] < 1.34:
+        failures.append(f"ddtl55_c3: post-resize tail DSCR must be restored to >=1.35x, got {r55['waterfallSummary']['minTailDscr']}")
+    if r55["waterfallSummary"]["stressStatus"] == "performing":
+        failures.append("ddtl55_a1_label: base DDTL 5.5 with mandatory renewal prepay must not show green Performing")
+    r55_bal = mgpu.compute_gpu_spv_model(deals_doc, bdc_doc, {
+        "facilityId": "crwv_ddtl_55", "amortProfile": "partial_balloon", "balloonPct": 60.0, "tailRateHaircutPct": 90.0
+    })
+    if r55_bal["waterfallSummary"]["minTailDscr"] is None or r55_bal["waterfallSummary"]["minTailDscr"] < 1.34:
+        failures.append(f"ddtl55_n2_balloon: 60% balloon + 90% haircut gave minTailDscr={r55_bal['waterfallSummary']['minTailDscr']} (<1.35x)")
+
+    # Layer 4: C4 Comparison active row MUST equal headline KPIs across presets
+    for preset_cfg in (
+        {"facilityId": "crwv_ddtl_55"},
+        {"facilityId": "crwv_ddtl_45"},
+        {"facilityId": "iren_hw3", "anchorContractQuarters": 12, "tailRateHaircutPct": 55.0, "irenTrancheTerminated": True},
+        {"facilityId": "nbis_bridge"},
+    ):
+        res_p = mgpu.compute_gpu_spv_model(deals_doc, bdc_doc, preset_cfg)
+        comp_p = mgpu.run_facility_comparison(deals_doc, bdc_doc, preset_cfg, active_result=res_p)
+        active_row = next(r for r in comp_p if r["facilityId"] == preset_cfg["facilityId"])
+        if active_row["stressLabel"] != res_p["waterfallSummary"]["stressLabel"]:
+            failures.append(f"c4_comp_mismatch ({preset_cfg['facilityId']}): row='{active_row['stressLabel']}' vs headline='{res_p['waterfallSummary']['stressLabel']}'")
+
+    # Layer 5: IREN 65% LTC covenant flag check
+    iren_ok = mgpu.compute_gpu_spv_model(deals_doc, bdc_doc, {"facilityId": "iren_hw3", "ltcPct": 65.0})
+    iren_bad = mgpu.compute_gpu_spv_model(deals_doc, bdc_doc, {"facilityId": "iren_hw3", "ltcPct": 75.0})
+    if iren_ok["sizing"]["ltcCovenantBreach"]:
+        failures.append("iren_ltc: 65.0% LTC falsely flagged as breach")
+    if not iren_bad["sizing"]["ltcCovenantBreach"]:
+        failures.append("iren_ltc: 75.0% LTC failed to flag 65% max LTC breach")
+
+    # Layer 6: Nebius step-up rate schedule check (275 -> 300 -> 325 -> 350 bps over Q1..Q4)
+    nbis = mgpu.compute_gpu_spv_model(deals_doc, bdc_doc, {"facilityId": "nbis_bridge", "sofrPct": 4.25})
+    expected_rates = [7.0, 7.25, 7.5, 7.75]
+    actual_rates = [r["ratePct"] for r in nbis["schedule"]]
+    if actual_rates != expected_rates:
+        failures.append(f"nbis_stepup: expected rates {expected_rates}, got {actual_rates}")
+
+    # Layer 7: BDC benchmark extraction sanity
+    bdc_b = mgpu.extract_bdc_cliff_benchmark(bdc_doc)
+    if bdc_b["ddtl55PositionCount"] < 5 or bdc_b["holdcoUnsecPx"] is None or bdc_b["observedCliffMedianPts"] is None:
+        failures.append(f"bdc_benchmark: incomplete BDC cliff extraction {bdc_b}")
+
+    # Layer 8: A4 CSS class coverage check (every class in gpu_spv_ui.js must exist in styles.css)
+    ui_path = _gpu_resolve_code_file(repo_root, "js/gpu_spv_ui.js")
+    css_path = _gpu_resolve_code_file(repo_root, "styles.css")
+    if ui_path.exists() and css_path.exists():
+        ui_src = ui_path.read_text(encoding="utf-8")
+        css_src = css_path.read_text(encoding="utf-8")
+        used_classes: set[str] = set()
+        for pat in (
+            r'\bel\(\s*"[^"]+"\s*,\s*"([^"]+)"',
+            r'classList\.(?:add|toggle)\(\s*"([^"]+)"',
+            r'safeExternalLink\([^,]+,\s*[^,]+,\s*"([^"]+)"',
+            r'return\s+"((?:status|cell|badge|row)-[a-z0-9-]+)"',
+        ):
+            for m in re.finditer(pat, ui_src):
+                used_classes.update(m.group(1).split())
+        missing_css = sorted(c for c in used_classes if not re.search(rf"\.{re.escape(c)}(?![A-Za-z0-9_-])", css_src))
+        if missing_css:
+            failures.append(f"a4_missing_css_classes: {missing_css[:10]}")
+
+    # Layer 9: A5 Live Node click test for all 3 export buttons + Share button
+    if ui_path.exists():
+        ui_url = ui_path.resolve().as_uri()
+        deals_p = str((data_dir / "credit_deals.json").resolve())
+        bdc_p = str((data_dir / "bdc_private_credit.json").resolve())
+        click_js = (
+            "import fs from 'node:fs';\n"
+            "const downloads = [];\n"
+            "class FakeEl {\n"
+            "  constructor(tag) { this.tagName = tag.toUpperCase(); this.className = ''; this.id = ''; this.type = ''; this.dataset = {}; "
+            "    this.value = ''; this.checked = false; this.disabled = false; this.textContent = ''; this.children = []; "
+            "    this.listeners = {}; this.attributes = {}; this.style = {}; this.download = ''; this.href = '';\n"
+            "    this.classList = { add: (...c) => { this.className = (this.className + ' ' + c.join(' ')).trim(); }, "
+            "      remove: () => {}, toggle: () => {}, contains: (c) => this.className.split(/\\s+/).includes(c) }; }\n"
+            "  allText() { return [this.textContent, ...this.children.map((c) => (c && c.allText ? c.allText() : (c && c.textContent) || ''))].join(' ').trim(); }\n"
+            "  getBoundingClientRect() { return { top: 40, left: 40, bottom: 72, right: 180, width: 140, height: 32 }; }\n"
+            "  focus() {}\n"
+            "  contains(n) { return n === this || this.children.some((c) => c && c.contains && c.contains(n)); }\n"
+            "  querySelector() { return null; }\n"
+            "  querySelectorAll() { return []; }\n"
+            "  setAttribute(k, v) { this.attributes[k] = String(v); }\n"
+            "  getAttribute(k) { return this.attributes[k] ?? null; }\n"
+            "  appendChild(c) { if (c) this.children.push(c); return c; }\n"
+            "  append(...cs) { for (const c of cs) if (c) this.children.push(c); }\n"
+            "  removeChild(c) { this.children = this.children.filter((x) => x !== c); }\n"
+            "  replaceChildren(...cs) { this.children = cs.filter(Boolean); }\n"
+            "  addEventListener(ev, fn) { (this.listeners[ev] ||= []).push(fn); }\n"
+            "  click() { if (this.tagName === 'A' && this.download) { downloads.push({ filename: this.download, url: this.href }); }\n"
+            "    for (const fn of (this.listeners.click || [])) fn({ preventDefault(){}, stopPropagation(){}, currentTarget: this, target: this }); }\n"
+            "  queryById(id) { if (this.id === id) return this; for (const c of this.children) { if (c && c.queryById) { const r = c.queryById(id); if (r) return r; } } return null; }\n"
+            "}\n"
+            "const blobs = new Map(); let seq = 0;\n"
+            "globalThis.Blob = class FakeBlob { constructor(parts, opts) { this.text = parts.join(''); this.type = (opts && opts.type) || ''; } };\n"
+            "globalThis.URL = { createObjectURL: (b) => { const u = 'blob:' + (++seq); blobs.set(u, b); return u; }, revokeObjectURL: () => {} };\n"
+            "globalThis.document = { body: new FakeEl('body'), documentElement: new FakeEl('html'), readyState: 'complete',\n"
+            "  createElement: (t) => new FakeEl(t), createElementNS: (_ns, t) => new FakeEl(t),\n"
+            "  createTextNode: (t) => ({ nodeType: 3, textContent: String(t) }), addEventListener: () => {},\n"
+            "  querySelectorAll: () => [], querySelector: () => null };\n"
+            "globalThis.window = { innerWidth: 1280, innerHeight: 800, scrollX: 0, scrollY: 0, location: { href: 'https://dfriedman.github.io/compute-power-regwatch/#exposure?mode=gpu_spv' }, addEventListener: () => {} };\n"
+            "globalThis.requestAnimationFrame = (cb) => cb();\n"
+            f"const {{ renderGpuSpvModelView }} = await import({json.dumps(ui_url)});\n"
+            f"const deals = JSON.parse(fs.readFileSync({json.dumps(deals_p)}, 'utf8'));\n"
+            f"const bdc = JSON.parse(fs.readFileSync({json.dumps(bdc_p)}, 'utf8'));\n"
+            "const root = renderGpuSpvModelView(deals, bdc, {});\n"
+            "const shareBtn = root.queryById('gpu-spv-share-btn');\n"
+            "const wfBtn = root.queryById('gpu-spv-export-waterfall-btn');\n"
+            "const cpBtn = root.queryById('gpu-spv-export-comp-btn');\n"
+            "const jsBtn = root.queryById('gpu-spv-export-json-btn');\n"
+            "if (!shareBtn || !wfBtn || !cpBtn || !jsBtn) throw new Error('Missing export or share buttons');\n"
+            "shareBtn.click(); wfBtn.click(); cpBtn.click(); jsBtn.click();\n"
+            "const out = { shareLabel: shareBtn.allText(), downloads: downloads.map((d) => ({ filename: d.filename, type: blobs.get(d.url).type, head: blobs.get(d.url).text.slice(0, 80), text: blobs.get(d.url).text })) };\n"
+            "process.stdout.write(JSON.stringify(out));\n"
+        )
+        proc = subprocess.run(["node", "--input-type=module", "-e", click_js], capture_output=True, text=True, timeout=30)
+        if proc.returncode != 0:
+            failures.append(f"a5_export_click_error: {proc.stderr.strip()[:250]}")
+        else:
+            click_res = json.loads(proc.stdout)
+            if "Copy scenario link" not in str(click_res.get("shareLabel", "")):
+                failures.append(f"a5_share_label: expected 'Copy scenario link', got {click_res.get('shareLabel')!r}")
+            dls = click_res.get("downloads") or []
+            if len(dls) != 3:
+                failures.append(f"a5_downloads_count: expected 3 downloads, got {len(dls)}")
+            else:
+                if dls[0]["filename"] != "gpu-spv-waterfall-crwv_ddtl_55.csv" or not dls[0]["head"].startswith("\ufeffquarter,year,phase"):
+                    failures.append(f"a5_wf_csv_bad: {dls[0]['filename']} / {dls[0]['head']!r}")
+                if dls[1]["filename"] != "gpu-spv-4facility-comparison.csv" or not dls[1]["head"].startswith("\ufefffacilityId,shortLabel"):
+                    failures.append(f"a5_comp_csv_bad: {dls[1]['filename']} / {dls[1]['head']!r}")
+                if dls[2]["filename"] != "gpu-spv-model-crwv_ddtl_55.json" or dls[2]["type"] != "application/json":
+                    failures.append(f"a5_json_bad: {dls[2]['filename']} / {dls[2]['type']!r}")
+                else:
+                    parsed_j = json.loads(dls[2]["text"])
+                    if parsed_j.get("result", {}).get("modelVersion") != "1.4":
+                        failures.append("a5_json_payload: missing modelVersion 1.4")
+
+    return {
+        "passed": len(failures) == 0,
+        "failureCount": len(failures),
+        "failures": failures,
+        "facilitiesChecked": list(mgpu.FACILITY_ORDER),
+    }
+
+
+def _gpu_generate_fuzz_cases(_repo_root: Path, n_cases: int, seed: int) -> list[dict[str, Any]]:
+    mgpu = _lazy_import("model_gpu_spv")
+    rng = random.Random(seed)
+    profiles = ("level_debt_service", "straight_line", "partial_balloon")
+    cases: list[dict[str, Any]] = []
+    # Deterministic edge seeds first (zero sponsor equity, negative CFADS + DSRA, delay unpaid interest/principal arrears,
+    # straight-line arrears, 100% bullet, 0% SOFR, fractional silicon life, early termination, malformed m12 inputs)
+    edge_cases = [
+        {"facilityId": "crwv_ddtl_55", "ltcPct": 80.0, "prepaymentPctCapex": 25.0, "dsraQuarters": 0, "useFiledLiquidityReserve": False},
+        {"facilityId": "crwv_ddtl_55", "ltcPct": 65.0, "prepaymentPctCapex": 20.0, "contractedRatePerGpuHr": 0.80, "anchorUtilPct": 50.0, "ebitdaMarginPct": 40.0, "amortQuarters": 18, "anchorContractQuarters": 4, "dsraQuarters": 4, "useFiledLiquidityReserve": False},
+        {"facilityId": "crwv_ddtl_55", "energizationDelayQuarters": 2, "tailRateHaircutPct": 60.0, "siliconEconomicLifeYrs": 3.0, "secondaryMarketHaircutPct": 45.0},
+        {"facilityId": "crwv_ddtl_45", "amortProfile": "straight_line", "energizationDelayQuarters": 2, "enableCashSweep": True},
+        {"facilityId": "crwv_ddtl_45", "amortProfile": "partial_balloon", "balloonPct": 50.0, "siliconEconomicLifeYrs": 3.5},
+        {"facilityId": "iren_hw3", "anchorContractQuarters": 10, "ltcPct": 70.0, "sofrPct": 0.0, "irenTrancheTerminated": True},
+        {"facilityId": "nbis_bridge", "sofrPct": 6.5, "energizationDelayQuarters": 2},
+        {"facilityId": "constructor", "sofrPct": "0x10", "ltcPct": "1_000", "enableCashSweep": "false", "dsraQuarters": [2]},
+    ]
+    cases.extend(edge_cases[:n_cases])
+    while len(cases) < n_cases:
+        fid = rng.choice(mgpu.FACILITY_ORDER)
+        prof = rng.choice(profiles)
+        amort_q = rng.randint(4, 28)
+        anchor_q = rng.randint(2, amort_q)
+        delay_q = rng.randint(0, min(4, amort_q - 1))
+        cases.append({
+            "facilityId": fid,
+            "sofrPct": rng.choice([0.0, 2.5, 3.75, 4.25, 5.5, 7.25]),
+            "ltcPct": rng.choice([45.0, 60.0, 65.0, 75.0, 80.0, 85.0]),
+            "amortProfile": prof,
+            "balloonPct": rng.choice([0.0, 25.0, 40.0, 60.0, 100.0]) if prof == "partial_balloon" else 0.0,
+            "amortQuarters": amort_q,
+            "anchorContractQuarters": anchor_q,
+            "energizationDelayQuarters": delay_q,
+            "prepaymentPctCapex": rng.choice([0.0, 5.0, 10.0, 20.0, 30.0]),
+            "contractedRatePerGpuHr": rng.choice([0.75, 1.50, 2.35, 2.85, 3.05, 3.60, 4.25]),
+            "tailRateHaircutPct": rng.choice([0.0, 20.0, 45.0, 60.0, 80.0]),
+            "anchorUtilPct": rng.choice([50.0, 75.0, 90.0, 95.0]),
+            "tailUtilPct": rng.choice([40.0, 60.0, 75.0, 90.0]),
+            "ebitdaMarginPct": rng.choice([35.0, 55.0, 68.0, 75.0]),
+            "allInCostPerGpuUsd": rng.choice([35000.0, 45000.0, 50000.0, 65000.0]),
+            "dsraQuarters": rng.choice([0, 1, 2, 3, 4]),
+            "siliconEconomicLifeYrs": rng.choice([2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 6.0]),
+            "secondaryMarketHaircutPct": rng.choice([0.0, 20.0, 35.0, 50.0, 70.0]),
+            "enableCashSweep": rng.choice([True, False]),
+        })
+    return cases
+
+
+def _gpu_evaluate_python_batch(repo_root: Path, cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    mgpu = _lazy_import("model_gpu_spv")
+    deals_doc, bdc_doc, _stress = mgpu.load_datasets(_gpu_resolve_data_dir(repo_root))
+    return [mgpu.compute_gpu_spv_model(deals_doc, bdc_doc, c) for c in cases]
+
+
+def _gpu_evaluate_js_batch(repo_root: Path, cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    js_path = _gpu_resolve_code_file(repo_root, "js/gpu_spv_model.js").resolve().as_posix()
+    data_dir = _gpu_resolve_data_dir(repo_root)
+    deals_path = (data_dir / "credit_deals.json").resolve().as_posix()
+    bdc_path = (data_dir / "bdc_private_credit.json").resolve().as_posix()
+    node_script = (
+        f"import fs from 'node:fs';\n"
+        f"import {{ pathToFileURL }} from 'node:url';\n"
+        f"const mod = await import(pathToFileURL({json.dumps(js_path)}).href);\n"
+        f"const deals = JSON.parse(fs.readFileSync({json.dumps(deals_path)}, 'utf8'));\n"
+        f"const bdc = JSON.parse(fs.readFileSync({json.dumps(bdc_path)}, 'utf8'));\n"
+        f"const cases = JSON.parse(fs.readFileSync(0, 'utf8'));\n"
+        f"const out = cases.map((c) => mod.computeGpuSpvModel(deals, bdc, c));\n"
+        f"process.stdout.write(JSON.stringify(out));\n"
+    )
+    proc = subprocess.run(
+        ["node", "--input-type=module", "-e", node_script],
+        input=json.dumps(cases),
+        text=True,
+        capture_output=True,
+        check=True,
+        cwd=str(repo_root),
+    )
+    return json.loads(proc.stdout)
+
+
+def _gpu_build_stage4_outputs(repo_root: Path, out_models_dir: Path) -> list[str]:
+    mgpu = _lazy_import("model_gpu_spv")
+    deals_doc, bdc_doc, _stress = mgpu.load_datasets(_gpu_resolve_data_dir(repo_root))
+    written: list[str] = []
+    base_ddtl55 = mgpu.compute_gpu_spv_model(deals_doc, bdc_doc, {"facilityId": "crwv_ddtl_55"})
+    shock_ddtl55 = mgpu.compute_gpu_spv_model(deals_doc, bdc_doc, {
+        "facilityId": "crwv_ddtl_55",
+        "energizationDelayQuarters": 2,
+        "tailRateHaircutPct": 60.0,
+        "siliconEconomicLifeYrs": 3.0,
+        "secondaryMarketHaircutPct": 45.0,
+    })
+    base_ddtl45 = mgpu.compute_gpu_spv_model(deals_doc, bdc_doc, {"facilityId": "crwv_ddtl_45"})
+    iren_term = mgpu.compute_gpu_spv_model(deals_doc, bdc_doc, {
+        "facilityId": "iren_hw3",
+        "anchorContractQuarters": 12,
+        "tailRateHaircutPct": 55.0,
+        "siliconEconomicLifeYrs": 3.5,
+        "irenTrancheTerminated": True,
+    })
+    nbis_base = mgpu.compute_gpu_spv_model(deals_doc, bdc_doc, {"facilityId": "nbis_bridge"})
+    comp = mgpu.run_facility_comparison(deals_doc, bdc_doc, {"facilityId": "crwv_ddtl_55"}, active_result=base_ddtl55)
+
+    files = [
+        ("crwv_ddtl55_base.json", json.dumps(base_ddtl55, indent=2) + "\n"),
+        ("crwv_ddtl55_delay_shock.json", json.dumps(shock_ddtl55, indent=2) + "\n"),
+        ("crwv_ddtl45_nonrecourse.json", json.dumps(base_ddtl45, indent=2) + "\n"),
+        ("iren_hw3_termination_stress.json", json.dumps(iren_term, indent=2) + "\n"),
+        ("nbis_bridge_refi_wall.json", json.dumps(nbis_base, indent=2) + "\n"),
+        ("crwv_ddtl55_waterfall.csv", mgpu.schedule_to_csv(base_ddtl55)),
+        ("all_4_facilities_comparison.csv", mgpu.comparison_to_csv(comp)),
+        ("gpu_spv_summary_memo.md", mgpu.format_markdown_memo(base_ddtl55, comp)),
+    ]
+    for fname, content in files:
+        (out_models_dir / fname).write_text(content, encoding="utf-8")
+        written.append(fname)
+    return written
+
+
+def _gpu_build_blind_template(_repo_root: Path) -> dict[str, Any]:
+    mgpu = _lazy_import("model_gpu_spv")
+    return {
+        "instructions": "Pass A Blind Extraction Template — populate strictly from 05_all_sec_filings_combined.txt BEFORE reading model code or outputs. Leave unstated or redacted ([*]) fields null.",
+        "facilities": [
+            {
+                "facilityId": fid,
+                "issuer": mgpu.FACILITY_PROFILES[fid]["issuer"],
+                "principalM": None,
+                "pricingFormula": None,
+                "undrawnFeePct": None,
+                "maturityDate": None,
+                "minDscrCovenant": None,
+                "cashTrapPcvrRatio": None,
+                "pcvrNumeratorDisclosedOrRedacted": None,
+                "minimumDdtlAmountM": None,
+                "maxLtcPct": None,
+                "parentGuaranteeScope": None,
+                "amortizationScheduleDisclosed": None,
+                "sourceFilingUsed": None,
+            }
+            for fid in mgpu.FACILITY_ORDER
+        ],
+    }
+
+
+def _gpu_build_regulatory_metadata(_repo_root: Path) -> str:
+    mgpu = _lazy_import("model_gpu_spv")
+    return (
+        "\n"
+        + "=" * 92
+        + "\nGPU SPV MODEL — PRIMARY SEC FILING LINKS & COVERAGE METADATA\n"
+        + "=" * 92
+        + "\n"
+        + "\n".join(
+            f"- {fid} | {mgpu.FACILITY_PROFILES[fid]['issuer']} | {mgpu.FACILITY_PROFILES[fid]['filed']['sourceUrl']}"
+            for fid in mgpu.FACILITY_ORDER
+        )
+        + "\n"
+    )
 
 
 MODEL_REGISTRY: dict[str, ModelSpec] = {
@@ -627,6 +1173,41 @@ MODEL_REGISTRY: dict[str, ModelSpec] = {
         build_blind_template=_ps_build_blind_template,
         build_regulatory_metadata=_ps_build_regulatory_metadata,
         redteam_instructions=POWERED_SHELL_REDTEAM_INSTRUCTIONS,
+    ),
+    "gpu_spv": ModelSpec(
+        model_id="gpu_spv",
+        name="GPU SPV Amortization, Contract-Tail & Residual-Value Waterfall Model",
+        version="1.4",
+        python_module="scripts/model_gpu_spv.py",
+        js_module="js/gpu_spv_model.js",
+        ui_module="js/gpu_spv_ui.js",
+        code_files=(
+            "scripts/model_gpu_spv.py",
+            "scripts/model_audit_harness.py",
+            "js/gpu_spv_model.js",
+            "js/gpu_spv_ui.js",
+            "js/charts.js",
+            "js/csv.js",
+            "js/share.js",
+            "js/lightbox.js",
+            "styles.css",
+        ),
+        dataset_files=(
+            "data/credit_deals.json",
+            "data/bdc_private_credit.json",
+            "data/stress_radar.json",
+        ),
+        sec_filing_files=GPU_SPV_SEC_FILINGS,
+        cached_10q_coverage_note="Full Form 8-K / 6-K filings included for CRWV DDTL 5.5 (incl. full Exhibit 10.1 credit agreement, which directly states CoreWeave's 6-year useful life in 'GPU Depreciated Amount'), CRWV DDTL 4.5, IREN Hardware 3, and NBIS Bridge; DDTL 5.5 54-month payment window, ~3-year anchor contract average, and 5-year IREN/NBIS useful lives derive from Q3 2026 10-Q/6-K filings and releases outside this cache.",
+        run_domain_layers=_gpu_run_domain_layers,
+        generate_fuzz_cases=_gpu_generate_fuzz_cases,
+        evaluate_python_batch=_gpu_evaluate_python_batch,
+        evaluate_js_batch=_gpu_evaluate_js_batch,
+        check_fuzz_case_invariants=_gpu_check_invariants_single,
+        build_stage4_outputs=_gpu_build_stage4_outputs,
+        build_blind_template=_gpu_build_blind_template,
+        build_regulatory_metadata=_gpu_build_regulatory_metadata,
+        redteam_instructions=GPU_SPV_REDTEAM_INSTRUCTIONS,
     ),
 }
 
@@ -664,16 +1245,26 @@ def run_random_parity_fuzz(
     zero_headroom_cases = 0
 
     for idx, (case, py_res, js_res) in enumerate(zip(cases, py_results, js_results)):
-        tenor = case.get("takeoutTenorYrs")
+        tenor = case.get("takeoutTenorYrs") if "takeoutTenorYrs" in case else case.get("siliconEconomicLifeYrs")
         if isinstance(tenor, (int, float)) and abs(tenor - round(tenor)) > 1e-6:
             fractional_tenor_cases += 1
-        if get_nested(py_res, "tariff.collateralUnquantified"):
+        if (
+            get_nested(py_res, "tariff.collateralUnquantified")
+            or get_nested(py_res, "facility.filed.pcvrFormulaRedacted")
+            or get_nested(py_res, "facility.filed.disclosureStatus") in ("partial_8k_only", "partial_6k_only")
+        ):
             unquantified_cases += 1
         pre_cf = get_nested(py_res, "proForma.leveredCfPreCollatM")
         if isinstance(pre_cf, (int, float)) and pre_cf <= 0:
             negative_cf_cases += 1
+        elif isinstance(py_res.get("schedule"), list) and any(
+            isinstance(r.get("cfadsM"), (int, float)) and r["cfadsM"] < 0 for r in py_res["schedule"]
+        ):
+            negative_cf_cases += 1
         rem_h = get_nested(py_res, "waterfall.postCampusLcHeadroomM")
         if isinstance(rem_h, (int, float)) and rem_h <= 1e-9:
+            zero_headroom_cases += 1
+        elif get_nested(py_res, "sizing.totalSponsorEquityM") == 0 or get_nested(py_res, "sizing.tailQuarters") == 0:
             zero_headroom_cases += 1
 
         diffs = recursive_parity_diff(py_res, js_res)
@@ -717,7 +1308,7 @@ def run_model_audit(
 
     ui_failures: list[str] = []
     if not skip_ui_check and spec.ui_module:
-        ui_failures = check_ui_hygiene_static(repo_root / spec.ui_module)
+        ui_failures = check_ui_hygiene_static(_gpu_resolve_code_file(repo_root, spec.ui_module))
     ui_report = {
         "checked": (not skip_ui_check) and bool(spec.ui_module),
         "uiModule": spec.ui_module,
