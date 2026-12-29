@@ -431,3 +431,184 @@ test("GPU SPV Waterfall UI (v1.4): export & share button click tests + CSS class
     globalThis.window = origWin;
   }
 });
+
+test("Insurer RBC Model (v1.1): Filed Vol. 1 balance sheets, synthetic null guard, post-ARD sweep & UI export/share click test", async () => {
+  const schedDoc = JSON.parse(fs.readFileSync(new URL("../data/insurer_schedule_d.json", import.meta.url), "utf8"));
+  const { computeInsurerRbcModel, normalizeSubtier } = await import("../js/insurer_rbc_model.js");
+
+  const pica = computeInsurerRbcModel(schedDoc, {
+    insurerScope: "prudential_pica",
+    migrationNotches: 2,
+    spreadWideningBps: 150,
+  });
+  assert.equal(pica.balanceSheetContext.surplusM, 15909.28);
+  assert.equal(pica.balanceSheetContext.avrM, 5247.16);
+
+  const synthDoc = structuredClone(schedDoc);
+  const picaMeta = synthDoc.insurers.find((i) => i.id === "prudential_pica");
+  picaMeta.surplusM = null;
+  picaMeta.surplusPlusAvrM = null;
+  picaMeta.totalBondsM = null;
+  const synthPica = computeInsurerRbcModel(synthDoc, {
+    insurerScope: "prudential_pica",
+    migrationNotches: 2,
+    spreadWideningBps: 150,
+  });
+  assert.equal(synthPica.balanceSheetContext.surplusM, null);
+  assert.equal(synthPica.balanceSheetContext.tacDrainPctOfSurplus, null);
+  assert.throws(() => normalizeSubtier("5*GI"));
+
+  const amort15 = computeInsurerRbcModel(schedDoc, {
+    insurerScope: "all_sample",
+    migrationNotches: 2,
+    spreadWideningBps: 150,
+    extensionSharePct: 100,
+    postArdAmortMode: "amort_15yr",
+  });
+  const bullet = computeInsurerRbcModel(schedDoc, {
+    insurerScope: "all_sample",
+    migrationNotches: 2,
+    spreadWideningBps: 150,
+    extensionSharePct: 100,
+    postArdAmortMode: "bullet_upper_bound",
+  });
+  assert.ok(amort15.economicMtm.extensionPenaltyMtmM < bullet.economicMtm.extensionPenaltyMtmM);
+
+  const zeroSpreadExt = computeInsurerRbcModel(schedDoc, {
+    insurerScope: "all_sample",
+    migrationNotches: 0,
+    spreadWideningBps: 0,
+    extensionSharePct: 100,
+    applyObservedQ3Migrations: false,
+  });
+  assert.ok(zeroSpreadExt.economicMtm.extensionPenaltyMtmM >= 0, "YTW extension penalty must never be negative");
+
+  const downloads = [];
+  const blobs = new Map();
+  let seq = 0;
+  class FakeEl {
+    constructor(tag) {
+      this.tagName = tag.toUpperCase();
+      this.className = "";
+      this.id = "";
+      this.type = "";
+      this.dataset = {};
+      this.value = "";
+      this.checked = false;
+      this.disabled = false;
+      this.textContent = "";
+      this.children = [];
+      this.listeners = {};
+      this.attributes = {};
+      this.style = {};
+      this.download = "";
+      this.href = "";
+      this.classList = {
+        add: (...c) => { this.className = `${this.className} ${c.join(" ")}`.trim(); },
+        remove: () => {},
+        toggle: () => {},
+        contains: (c) => this.className.split(/\s+/).includes(c),
+      };
+    }
+    get firstChild() { return this.children[0] || null; }
+    setAttribute(k, v) { this.attributes[k] = String(v); }
+    getAttribute(k) { return this.attributes[k] ?? null; }
+    appendChild(c) { if (c) this.children.push(c); return c; }
+    append(...cs) { for (const c of cs) if (c) this.children.push(c); }
+    removeChild(c) { this.children = this.children.filter((x) => x !== c); }
+    replaceChildren(...cs) { this.children = cs.filter(Boolean); }
+    addEventListener(ev, fn) { (this.listeners[ev] ||= []).push(fn); }
+    click() {
+      if (this.tagName === "A" && this.download) {
+        downloads.push({ filename: this.download, blob: blobs.get(this.href) });
+      }
+      for (const fn of (this.listeners.click || [])) {
+        fn({ preventDefault() {}, stopPropagation() {}, currentTarget: this, target: this });
+      }
+    }
+    allText() {
+      return [this.textContent, ...this.children.map((c) => (c && c.allText ? c.allText() : (c && c.textContent) || ""))].join(" ").trim();
+    }
+    getBoundingClientRect() { return { top: 40, left: 40, bottom: 72, right: 180, width: 140, height: 32 }; }
+    focus() {}
+    contains(n) { return n === this || this.children.some((c) => c && c.contains && c.contains(n)); }
+    querySelector() { return null; }
+    querySelectorAll() { return []; }
+    queryById(id) {
+      if (this.id === id) return this;
+      for (const c of this.children) {
+        if (c && c.queryById) {
+          const hit = c.queryById(id);
+          if (hit) return hit;
+        }
+      }
+      return null;
+    }
+  }
+
+  const origBlob = globalThis.Blob;
+  const origURL = globalThis.URL;
+  const origDoc = globalThis.document;
+  const origWin = globalThis.window;
+  try {
+    globalThis.Blob = class FakeBlob {
+      constructor(parts, opts) {
+        this.text = parts.join("");
+        this.type = (opts && opts.type) || "";
+      }
+    };
+    globalThis.URL = Object.assign(function (...a) { return new origURL(...a); }, {
+      createObjectURL: (b) => { const u = `blob:${++seq}`; blobs.set(u, b); return u; },
+      revokeObjectURL: () => {},
+    });
+    globalThis.document = {
+      body: new FakeEl("body"),
+      documentElement: new FakeEl("html"),
+      readyState: "complete",
+      createElement: (t) => new FakeEl(t),
+      createElementNS: (_ns, t) => new FakeEl(t),
+      createTextNode: (t) => ({ nodeType: 3, textContent: String(t) }),
+      addEventListener: () => {},
+      querySelectorAll: () => [],
+      querySelector: () => null,
+    };
+    globalThis.window = {
+      innerWidth: 1280,
+      innerHeight: 800,
+      scrollX: 0,
+      scrollY: 0,
+      location: { href: "https://dfriedman.github.io/compute-power-regwatch/#exposure?mode=insurer_rbc" },
+      addEventListener: () => {},
+    };
+    globalThis.requestAnimationFrame = (cb) => cb();
+
+    const { renderInsurerRbcModelView } = await import("../js/insurer_rbc_ui.js");
+    const root = renderInsurerRbcModelView(schedDoc, {});
+    const shareBtn = root.queryById("insurer-rbc-share-btn");
+    const posBtn = root.queryById("insurer-rbc-export-positions-btn");
+    const cpBtn = root.queryById("insurer-rbc-export-comp-btn");
+    const jsBtn = root.queryById("insurer-rbc-export-json-btn");
+    assert.ok(shareBtn && shareBtn.allText().includes("Copy scenario link"));
+    assert.ok(posBtn && cpBtn && jsBtn);
+
+    shareBtn.click();
+    posBtn.click();
+    cpBtn.click();
+    jsBtn.click();
+    assert.equal(downloads.length, 3);
+    assert.equal(downloads[0].filename, "insurer-rbc-positions-all_sample.csv");
+    assert.ok(downloads[0].blob.text.startsWith("\uFEFFinsurerId,insurer,cusip"));
+    assert.equal(downloads[1].filename, "insurer-rbc-3insurer-comparison.csv");
+    assert.ok(downloads[1].blob.text.startsWith("\uFEFFinsurerId,shortLabel,positionCount"));
+    assert.equal(downloads[2].filename, "insurer-rbc-model-all_sample.json");
+    assert.equal(downloads[2].blob.type, "application/json");
+    const parsed = JSON.parse(downloads[2].blob.text);
+    assert.equal(parsed.result.modelVersion, "1.1");
+    assert.equal(parsed.result.positionCount, 127);
+  } finally {
+    globalThis.Blob = origBlob;
+    globalThis.URL = origURL;
+    globalThis.document = origDoc;
+    globalThis.window = origWin;
+  }
+});

@@ -26,6 +26,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import random
 import re
@@ -1152,6 +1153,636 @@ def _gpu_build_regulatory_metadata(_repo_root: Path) -> str:
     )
 
 
+# ---------------------------------------------------------------------------
+# Model #3: Life Insurer Statutory RBC, NAIC Migration & Extension-Wall Adapter
+# ---------------------------------------------------------------------------
+
+INSURER_RBC_REDTEAM_INSTRUCTIONS = """# Stage 4 Independent Red-Team & Dual-Extraction Audit Instructions — Life Insurer Statutory RBC, NAIC Migration & Extension-Wall Model
+
+You are acting as an **independent, adversarial statutory insurance actuary, credit analyst, and financial-model auditor**.
+Your goal is to find EVERY statutory-accounting bug, NAIC factor discrepancy, mathematical error, Python/JS divergence, undisclosed assumption, or UI/export defect in the Life Insurer RBC & Extension-Wall model.
+
+## Files Included in This Bundle
+1. `04_blind_extraction_template.json`: Completely blank schema for Pass A blind verification of NAIC Life RBC C-1 bond factors (LR002 / LR030), SSAP No. 26 / SSAP No. 43 carrying rules, and Schedule D insurer balance-sheet scope.
+2. `06_regulatory_primary_extracts.txt`: Primary NAIC Annual Statement PDF source URLs and regulatory schedule references (LR002, LR030, SSAP No. 26 / SSAP No. 43, adopted 2021+ Life Bond Size Factor tiers).
+3. `07_input_datasets/`: Full 127-CUSIP Schedule D Part 1 dataset (`insurer_schedule_d.json`, incl. MetLife Q3 2026 Part 3 migration watch) and audited NAIC factor/balance-sheet reference file (`naic_rbc_reference.json`).
+4. `01_model_code/`: Full source code (`model_insurer_rbc.py`, `insurer_rbc_model.js`, `insurer_rbc_ui.js`, `charts.js`, `csv.js`, `share.js`, `lightbox.js`, `styles.css`, and standalone runnable `model_audit_harness.py`).
+5. `02_model_outputs/`: Deterministic scenario JSONs (including post-ARD level-amortization sensitivity), CUSIP & 3-insurer CSVs, and Markdown memo (LF line endings).
+6. `03_verification_audit_report.json`: Automated Stage 2/3 domain invariants, reference ground-truth pin checks, randomized Python<->JS fuzz parity, CSS class coverage, and live export/share click test log.
+
+## Mandatory 3-Pass Audit Protocol
+
+### Pass A — Blind Regulatory & Factor Verification (BEFORE Reading Code or Outputs!)
+Before opening `01_model_code/`, `02_model_outputs/`, or `07_input_datasets/`, populate `04_blind_extraction_template.json` independently from authoritative NAIC Life RBC instructions (LR002 20-designation bond base factors, LR030 tax factors for NAIC 1–5 vs. NAIC 6, SSAP No. 26 / SSAP No. 43 valuation rules, ACL/CAL definitions, and YE 2025 Annual Statement pp. 2–3 balance-sheet figures for each insurer). Lock your Pass A extraction before proceeding.
+
+### Pass B — Independent Calculation, Statutory Accounting & Edge-Case Audit
+Inspect `01_model_code/`, `02_model_outputs/`, and `07_input_datasets/` and check:
+1. **NAIC Factor, Tax & Balance-Sheet Accuracy:** Compare every pre-tax LR002 base factor, LR030 tax-effect multiplier (incl. Bond Size Factor tax treatment on NAIC 6), and every insurer's YE 2025 balance-sheet denominator against your locked Pass A table. Verify NAIC 6 lower-of-BACV-or-FV carry write-down mechanics under SSAP No. 26 / SSAP No. 43.
+2. **Undisclosed Denominator Discipline:** Verify that when any insurer lacks disclosed statutory surplus/AVR (tested via synthetic null scope), ratios emit strict `null` (never zero) and combined ratios match numerator and denominator strictly to disclosed insurers.
+3. **Extension-Wall, Post-ARD Amortization & Yield-to-Worst Math:** Rebuild semi-annual implied yield, Modified Duration, and Yield-to-Worst repricing from scratch for both bullet-to-legal-final upper bound and level post-ARD amortization modes across 2045–2055 DC ABS, Beignet (2049 sinking fund), and short-dated single-site loans. Verify zero fake "extension gains" on above-par bonds when spread widening is zero.
+4. **Python <-> JS Parity & Standalone Harness:** Run both `python 01_model_code/model_audit_harness.py --model insurer_rbc` and `python 01_model_code/model_insurer_rbc.py` directly from inside the unzipped bundle and verify all deterministic outputs regenerate byte-for-byte with LF endings.
+5. **UI Hygiene, Styling & Exports:** Verify zero `innerHTML`, 100% CSS class coverage in `styles.css`, inactive-lever feedback (e.g., Q3 MetLife migrations on non-MetLife scopes), and live CSV/JSON/Share exports.
+
+### Pass C — Structured Verdict
+Deliver an explicit **PASS** or **REVISE** verdict with findings categorized into **CRITICAL**, **MAJOR**, and **MINOR**, with exact file/line references and reproduction inputs.
+"""
+
+
+def _rbc_resolve_data_dir(repo_root: Path) -> Path:
+    """Resolve insurer_schedule_d.json directory in repo root OR standalone Stage 4 bundle."""
+    for cand in (repo_root / "data", repo_root / "07_input_datasets", repo_root / "04_datasets"):
+        if (cand / "insurer_schedule_d.json").exists():
+            return cand
+    return repo_root / "data"
+
+
+def _rbc_run_domain_layers(repo_root: Path) -> dict[str, Any]:
+    mrbc = _lazy_import("model_insurer_rbc")
+    data_dir = _rbc_resolve_data_dir(repo_root)
+    doc = mrbc.load_schedule_d(data_dir)
+    failures: list[str] = []
+
+    # Layer 0 (M4): Pin Python factors, JS factors, and Schedule D balance sheets against naic_rbc_reference.json
+    ref_path = data_dir / "naic_rbc_reference.json"
+    if not ref_path.exists():
+        failures.append(f"ref_pin_missing: {ref_path} not found")
+    else:
+        ref = json.loads(ref_path.read_text(encoding="utf-8"))
+        ref_factors = ref["naicBondPreTaxFactorsPct"]
+        ref_tax = ref["lr030TaxFactors"]
+        py_by_sub = {r["subtier"]: r for r in mrbc.NAIC_FACTOR_SCHEDULE}
+        for sub, exp_pct in ref_factors.items():
+            got = py_by_sub.get(sub)
+            if not got or abs(got["preTaxPct"] - float(exp_pct)) > 1e-9:
+                failures.append(f"ref_pin_py_factor ({sub}): got {got}, expected {exp_pct}")
+            exp_tx = float(ref_tax["naic6TaxFactor"]) if sub == "6" else float(ref_tax["naic1Through5TaxFactor"])
+            if got and abs(got["taxFactor"] - exp_tx) > 1e-9:
+                failures.append(f"ref_pin_py_tax ({sub}): got {got['taxFactor']}, expected {exp_tx}")
+        if abs(mrbc.SIZE_FACTOR_TAX_FACTOR - float(ref_tax["sizeFactorTaxFactor"])) > 1e-9:
+            failures.append(f"ref_pin_py_size_tax: got {mrbc.SIZE_FACTOR_TAX_FACTOR}")
+
+        # Verify JS module factors match reference too
+        js_path = _gpu_resolve_code_file(repo_root, "js/insurer_rbc_model.js").resolve().as_posix()
+        js_chk = subprocess.run(
+            [
+                "node",
+                "--input-type=module",
+                "-e",
+                f"import {{ pathToFileURL }} from 'node:url'; const m = await import(pathToFileURL({json.dumps(js_path)}).href); process.stdout.write(JSON.stringify(m.NAIC_FACTOR_SCHEDULE));",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        if js_chk.returncode != 0:
+            failures.append(f"ref_pin_js_import_error: {js_chk.stderr.strip()[:200]}")
+        else:
+            js_by_sub = {r["subtier"]: r for r in json.loads(js_chk.stdout)}
+            for sub, exp_pct in ref_factors.items():
+                got = js_by_sub.get(sub)
+                if not got or abs(got["preTaxPct"] - float(exp_pct)) > 1e-9:
+                    failures.append(f"ref_pin_js_factor ({sub}): got {got}, expected {exp_pct}")
+
+        # Verify Schedule D insurer balance-sheet denominators match filed Annual Statement pp. 2-3 reference
+        ins_by_id = {ins["id"]: ins for ins in (doc.get("insurers") or [])}
+        for ins_id, exp_bs in (ref.get("insurerBalanceSheetsYE2025") or {}).items():
+            got_ins = ins_by_id.get(ins_id)
+            if not got_ins:
+                failures.append(f"ref_pin_insurer_missing: {ins_id}")
+                continue
+            for fld in ("surplusM", "surplusPlusAvrM", "totalBondsM"):
+                gv = got_ins.get(fld)
+                ev = float(exp_bs[fld])
+                if gv is None or abs(float(gv) - ev) > 0.01:
+                    failures.append(f"ref_pin_bs ({ins_id}.{fld}): got {gv!r}, expected {ev}")
+
+    # Layer 1: Zero-shock exact identity across all 4 insurer scopes
+    zero_inp = {
+        "migrationNotches": 0,
+        "plrExtraNotches": 0,
+        "spreadWideningBps": 0.0,
+        "extensionSharePct": 0.0,
+        "applyObservedQ3Migrations": False,
+        "reinsuranceCessionPct": 0.0,
+    }
+    for scope in mrbc.INSURER_SCOPES:
+        res = mrbc.compute_insurer_rbc_model(doc, {**zero_inp, "insurerScope": scope})
+        if abs(res["statutoryCapital"]["deltaC1M"]) > 1e-6:
+            failures.append(f"zero_shock_delta_c1 ({scope}): got {res['statutoryCapital']['deltaC1M']}")
+        if abs(res["economicMtm"]["totalMtmLossM"]) > 1e-6:
+            failures.append(f"zero_shock_mtm ({scope}): got {res['economicMtm']['totalMtmLossM']}")
+        if abs(res["statutoryCapital"]["naic6CarryWritedownM"]) > 1e-6:
+            failures.append(f"zero_shock_naic6_wd ({scope}): got {res['statutoryCapital']['naic6CarryWritedownM']}")
+        if res["verdict"]["status"] != "baseline_filed":
+            failures.append(f"zero_shock_status ({scope}): expected baseline_filed, got {res['verdict']['status']}")
+
+    # Layer 2 (M1): All 3 insurers use filed YE 2025 Vol. 1 balance sheets + synthetic strict-null insurer guard
+    pica = mrbc.compute_insurer_rbc_model(doc, {"insurerScope": "prudential_pica", "migrationNotches": 2, "spreadWideningBps": 150.0})
+    if pica["balanceSheetContext"]["surplusM"] is None or abs(pica["balanceSheetContext"]["surplusM"] - 15909.28) > 0.02:
+        failures.append(f"pica_vol1_surplus_mismatch: got {pica['balanceSheetContext']['surplusM']!r}")
+    pica_sev = mrbc.compute_insurer_rbc_model(doc, {**mrbc.SCENARIO_PRESETS["severe_ai_bust"]["inputs"], "insurerScope": "prudential_pica"})
+    if pica_sev["verdict"]["status"] != "elevated_rbc_extension_stress":
+        failures.append(f"pica_severe_status_mismatch: expected elevated_rbc_extension_stress, got {pica_sev['verdict']['status']}")
+
+    # Synthetic null-surplus insurer test (verifies strict-null & matched numerator/denominator code path)
+    synth_doc = copy.deepcopy(doc)
+    for ins in synth_doc["insurers"]:
+        if ins["id"] == "prudential_pica":
+            ins["surplusM"] = None
+            ins["surplusPlusAvrM"] = None
+            ins["totalBondsM"] = None
+    synth_pica = mrbc.compute_insurer_rbc_model(synth_doc, {"insurerScope": "prudential_pica", "migrationNotches": 2, "spreadWideningBps": 150.0})
+    for k in ("surplusM", "avrM", "surplusPlusAvrM", "totalBondsM", "bookPctOfSurplus", "deltaC1PctOfSurplus", "tacDrainPctOfSurplus", "tacDrainPctOfAvr", "mtmLossPctOfSurplus"):
+        if synth_pica["balanceSheetContext"].get(k) is not None:
+            failures.append(f"synth_strict_null: {k} expected None, got {synth_pica['balanceSheetContext'].get(k)!r}")
+    synth_all = mrbc.compute_insurer_rbc_model(synth_doc, {"insurerScope": "all_sample", "migrationNotches": 2, "spreadWideningBps": 150.0, "applyObservedQ3Migrations": True})
+    agl_res = mrbc.compute_insurer_rbc_model(doc, {"insurerScope": "corebridge_agl", "migrationNotches": 2, "spreadWideningBps": 150.0, "applyObservedQ3Migrations": True})
+    mlic_res = mrbc.compute_insurer_rbc_model(doc, {"insurerScope": "metlife_mlic", "migrationNotches": 2, "spreadWideningBps": 150.0, "applyObservedQ3Migrations": True})
+    expected_2ins_tac_pct = mrbc.round_half_away(
+        ((agl_res["statutoryCapital"]["netTacDrainAtTargetM"] + mlic_res["statutoryCapital"]["netTacDrainAtTargetM"])
+         / (agl_res["balanceSheetContext"]["surplusM"] + mlic_res["balanceSheetContext"]["surplusM"])) * 100.0,
+        2,
+    )
+    if abs((synth_all["balanceSheetContext"]["tacDrainPctOfSurplus"] or 0.0) - expected_2ins_tac_pct) > 0.02:
+        failures.append(f"synth_all_matched_denom: got {synth_all['balanceSheetContext']['tacDrainPctOfSurplus']}%, expected ~{expected_2ins_tac_pct}%")
+
+    # R4: Verify JS engine also enforces strict null + matched numerator/denominator on synthetic null insurer
+    js_path_null = _gpu_resolve_code_file(repo_root, "js/insurer_rbc_model.js").resolve().as_posix()
+    js_null_proc = subprocess.run(
+        [
+            "node",
+            "--input-type=module",
+            "-e",
+            (
+                "import fs from 'node:fs';\n"
+                "import { pathToFileURL } from 'node:url';\n"
+                f"const mod = await import(pathToFileURL({json.dumps(js_path_null)}).href);\n"
+                "const sdoc = JSON.parse(fs.readFileSync(0, 'utf8'));\n"
+                "const picaRes = mod.computeInsurerRbcModel(sdoc, { insurerScope: 'prudential_pica', migrationNotches: 2, spreadWideningBps: 150 });\n"
+                "const allRes = mod.computeInsurerRbcModel(sdoc, { insurerScope: 'all_sample', migrationNotches: 2, spreadWideningBps: 150, applyObservedQ3Migrations: true });\n"
+                "process.stdout.write(JSON.stringify({ pica: picaRes.balanceSheetContext, all: allRes.balanceSheetContext }));\n"
+            ),
+        ],
+        input=json.dumps(synth_doc),
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    if js_null_proc.returncode != 0:
+        failures.append(f"r4_js_synth_null_error: {js_null_proc.stderr.strip()[:200]}")
+    else:
+        js_null_out = json.loads(js_null_proc.stdout)
+        if js_null_out["pica"] != synth_pica["balanceSheetContext"]:
+            failures.append(f"r4_js_synth_null_pica_mismatch: {js_null_out['pica']}")
+        if js_null_out["all"] != synth_all["balanceSheetContext"]:
+            failures.append(f"r4_js_synth_null_all_mismatch: {js_null_out['all']}")
+
+    all_res = mrbc.compute_insurer_rbc_model(doc, {"insurerScope": "all_sample", "migrationNotches": 2, "spreadWideningBps": 150.0, "applyObservedQ3Migrations": True})
+    expected_3ins_tac_pct = mrbc.round_half_away(
+        (all_res["statutoryCapital"]["netTacDrainAtTargetM"] / all_res["balanceSheetContext"]["surplusM"]) * 100.0,
+        2,
+    )
+    if abs((all_res["balanceSheetContext"]["tacDrainPctOfSurplus"] or 0.0) - expected_3ins_tac_pct) > 0.02:
+        failures.append(f"all_3ins_denom_mismatch: got {all_res['balanceSheetContext']['tacDrainPctOfSurplus']}%, expected ~{expected_3ins_tac_pct}%")
+
+    # Layer 3: Conservation across buckets, NAIC tiers, and MTM decomposition
+    b_bacv = sum(b["bacvM"] for b in all_res["bucketBreakdown"])
+    b_c1 = sum(b["stressedC1M"] for b in all_res["bucketBreakdown"])
+    b_mtm = sum(b["totalMtmLossM"] for b in all_res["bucketBreakdown"])
+    t_before = sum(t["beforeBacvM"] for t in all_res["tierMigration"])
+    t_after = sum(t["afterBacvM"] for t in all_res["tierMigration"])
+    if abs(b_bacv - all_res["portfolio"]["bacvM"]) > 0.05:
+        failures.append(f"bucket_bacv_conservation: {b_bacv} vs {all_res['portfolio']['bacvM']}")
+    if abs(b_c1 - all_res["statutoryCapital"]["stressedC1M"]) > 0.05:
+        failures.append(f"bucket_c1_conservation: {b_c1} vs {all_res['statutoryCapital']['stressedC1M']}")
+    if abs(b_mtm - all_res["economicMtm"]["totalMtmLossM"]) > 0.05:
+        failures.append(f"bucket_mtm_conservation: {b_mtm} vs {all_res['economicMtm']['totalMtmLossM']}")
+    if abs(t_before - all_res["portfolio"]["bacvM"]) > 0.05 or abs(t_after - all_res["portfolio"]["bacvM"]) > 0.05:
+        failures.append(f"tier_bacv_conservation: before={t_before}, after={t_after}, port={all_res['portfolio']['bacvM']}")
+    mtm_sum = all_res["economicMtm"]["baseSpreadMtmLossM"] + all_res["economicMtm"]["extensionPenaltyMtmM"]
+    if abs(mtm_sum - all_res["economicMtm"]["totalMtmLossM"]) > 0.02:
+        failures.append(f"mtm_decomp_conservation: {mtm_sum} vs {all_res['economicMtm']['totalMtmLossM']}")
+
+    # Layer 4: Monotonicity in spread, extension, and post-ARD amortization (M3) + YTW no fake extension gain + NAIC 6 carry write-down + strict subtier parser (m7)
+    prev_mtm = -1.0
+    for sp in (0.0, 100.0, 200.0, 400.0, 600.0):
+        r = mrbc.compute_insurer_rbc_model(doc, {"insurerScope": "all_sample", "migrationNotches": 2, "spreadWideningBps": sp, "extensionSharePct": 100.0})
+        if r["economicMtm"]["totalMtmLossM"] < prev_mtm - 1e-6:
+            failures.append(f"spread_monotonicity_fail at {sp} bps: {r['economicMtm']['totalMtmLossM']} < {prev_mtm}")
+        prev_mtm = r["economicMtm"]["totalMtmLossM"]
+
+    for sp_test in (0.0, 150.0):
+        prev_ext_mtm = -1.0
+        for ext_p in (0.0, 25.0, 50.0, 75.0, 100.0):
+            r = mrbc.compute_insurer_rbc_model(doc, {"insurerScope": "all_sample", "migrationNotches": 0, "spreadWideningBps": sp_test, "extensionSharePct": ext_p, "applyObservedQ3Migrations": False})
+            if r["economicMtm"]["extensionPenaltyMtmM"] < -1e-6:
+                failures.append(f"ytw_fake_extension_gain at sp={sp_test}, ext={ext_p}: {r['economicMtm']['extensionPenaltyMtmM']}")
+            if r["economicMtm"]["totalMtmLossM"] < prev_ext_mtm - 1e-6:
+                failures.append(f"ext_monotonicity_fail at sp={sp_test}, ext={ext_p}: {r['economicMtm']['totalMtmLossM']} < {prev_ext_mtm}")
+            prev_ext_mtm = r["economicMtm"]["totalMtmLossM"]
+
+    # M3: Post-ARD amortization monotonicity (10yr <= 15yr <= 20yr <= 30yr <= bullet_upper_bound)
+    prev_amort_ext = -1.0
+    for mode in ("amort_10yr", "amort_15yr", "amort_20yr", "amort_30yr", "bullet_upper_bound"):
+        rm = mrbc.compute_insurer_rbc_model(doc, {"insurerScope": "all_sample", "migrationNotches": 2, "spreadWideningBps": 150.0, "extensionSharePct": 100.0, "postArdAmortMode": mode})
+        if rm["economicMtm"]["extensionPenaltyMtmM"] < prev_amort_ext - 1e-6:
+            failures.append(f"m3_post_ard_amort_monotonicity ({mode}): {rm['economicMtm']['extensionPenaltyMtmM']} < {prev_amort_ext}")
+        prev_amort_ext = rm["economicMtm"]["extensionPenaltyMtmM"]
+
+    # m7 + R3: Unrecognized NAIC subtier must raise ValueError; valid '6. *' filing format must normalize to '6'
+    for bad_sub in ("5*GI", "5GI", "1", "", None):
+        try:
+            mrbc.normalize_subtier(bad_sub)
+            failures.append(f"m7_subtier_silent_default: expected ValueError for {bad_sub!r}")
+        except ValueError:
+            pass
+    for valid_6 in ("6", "6*", "6.", "6.*", "6. *"):
+        if mrbc.normalize_subtier(valid_6) != "6":
+            failures.append(f"r3_naic6_format_rejected: {valid_6!r}")
+
+    # R2: Low-coupon flag marks exactly the 2 USD PLR lots (excluding EUR/FX Equinix notes)
+    if all_res["portfolio"]["anomalousCouponCount"] != 2:
+        failures.append(f"r2_anomalous_coupon_count: expected 2, got {all_res['portfolio']['anomalousCouponCount']}")
+
+    # NAIC 6 carry write-down + m3 BSF tax treatment (base taxed at 0.2100, BSF increment taxed at 0.1680)
+    naic6_case = mrbc.compute_insurer_rbc_model(doc, {"insurerScope": "metlife_mlic", "migrationNotches": 5, "spreadWideningBps": 400.0, "bsfMultiplier": 1.30})
+    if naic6_case["portfolio"]["naic6AfterBacvM"] <= 0 or naic6_case["statutoryCapital"]["naic6CarryWritedownM"] <= 0:
+        failures.append(
+            f"naic6_ssap_writedown_missing: naic6Bacv={naic6_case['portfolio']['naic6AfterBacvM']}, wd={naic6_case['statutoryCapital']['naic6CarryWritedownM']}"
+        )
+    naic6_row = next(r for r in naic6_case["positions"] if r["stressedSubtier"] == "6")
+    exp_naic6_post = naic6_row["stressedCarriedBacvM"] * (0.30 * 0.79 + 0.30 * 0.30 * 0.832)
+    if abs(naic6_row["stressedC1PostM"] - exp_naic6_post) > 0.002:
+        failures.append(f"m3_naic6_bsf_tax: got {naic6_row['stressedC1PostM']}, expected {exp_naic6_post:.4f}")
+
+    # Layer 5: Observed Q3 2026 MetLife Part 3 migrations isolation
+    mlic_q3 = mrbc.compute_insurer_rbc_model(doc, {**zero_inp, "insurerScope": "metlife_mlic", "applyObservedQ3Migrations": True})
+    agl_q3 = mrbc.compute_insurer_rbc_model(doc, {**zero_inp, "insurerScope": "corebridge_agl", "applyObservedQ3Migrations": True})
+    if mlic_q3["q3MigrationsAppliedCount"] != 2:
+        failures.append(f"q3_mlic_count: expected 2, got {mlic_q3['q3MigrationsAppliedCount']}")
+    if agl_q3["q3MigrationsAppliedCount"] != 0:
+        failures.append(f"q3_agl_isolation: expected 0, got {agl_q3['q3MigrationsAppliedCount']}")
+
+    # Layer 6: Active row and preset consistency across all 4 presets
+    for pid, pdef in mrbc.SCENARIO_PRESETS.items():
+        pr = mrbc.compute_insurer_rbc_model(doc, pdef["inputs"])
+        if pr["inputs"]["insurerScope"] != "all_sample":
+            act_row = next(r for r in pr["insurerComparison"] if r["insurerId"] == pr["inputs"]["insurerScope"])
+            if act_row["status"] != pr["verdict"]["status"] or abs(act_row["netTacDrainAtTargetM"] - pr["statutoryCapital"]["netTacDrainAtTargetM"]) > 1e-6:
+                failures.append(f"preset_active_row_mismatch ({pid}): row={act_row['status']}/{act_row['netTacDrainAtTargetM']} vs head={pr['verdict']['status']}/{pr['statutoryCapital']['netTacDrainAtTargetM']}")
+
+    # Layer 7: Official LR030 tax factor (0.832 on NAIC 1-5), BSF scaling, and taxBasis status invariance (M3) + PICA default non-inversion (M2)
+    pre_0 = mrbc.compute_insurer_rbc_model(doc, {**zero_inp, "insurerScope": "corebridge_agl", "taxBasis": "pre_tax", "bsfMultiplier": 1.0})
+    post_0 = mrbc.compute_insurer_rbc_model(doc, {**zero_inp, "insurerScope": "corebridge_agl", "taxBasis": "after_tax", "bsfMultiplier": 1.0})
+    bsf_0 = mrbc.compute_insurer_rbc_model(doc, {**zero_inp, "insurerScope": "corebridge_agl", "taxBasis": "pre_tax", "bsfMultiplier": 0.88})
+    if abs(post_0["statutoryCapital"]["baselineC1M"] - mrbc.round_half_away(pre_0["statutoryCapital"]["baselineC1M"] * 0.832, 2)) > 0.02:
+        failures.append(f"lr030_tax_exactness: post={post_0['statutoryCapital']['baselineC1M']} vs 0.832*pre={pre_0['statutoryCapital']['baselineC1M']*0.832:.2f}")
+    if abs(bsf_0["statutoryCapital"]["baselineC1M"] - mrbc.round_half_away(pre_0["statutoryCapital"]["baselineC1M"] * 0.88, 2)) > 0.02:
+        failures.append(f"bsf_scaling_exactness: bsf088={bsf_0['statutoryCapital']['baselineC1M']} vs 0.88*pre={pre_0['statutoryCapital']['baselineC1M']*0.88:.2f}")
+
+    # M3 regression guard: switching display taxBasis must never flip verdict status
+    st_after = mrbc.compute_insurer_rbc_model(doc, {"insurerScope": "corebridge_agl", "migrationNotches": 2, "spreadWideningBps": 0.0, "extensionSharePct": 0.0, "applyObservedQ3Migrations": False, "taxBasis": "after_tax"})
+    st_pre = mrbc.compute_insurer_rbc_model(doc, {"insurerScope": "corebridge_agl", "migrationNotches": 2, "spreadWideningBps": 0.0, "extensionSharePct": 0.0, "applyObservedQ3Migrations": False, "taxBasis": "pre_tax"})
+    if st_after["verdict"]["status"] != st_pre["verdict"]["status"]:
+        failures.append(f"m3_tax_basis_flips_verdict: after={st_after['verdict']['status']} vs pre={st_pre['verdict']['status']}")
+
+    # M2 regression guard: default Preset #1 must not classify PICA (100% NAIC 1) as severe while AGL/MLIC are elevated
+    p1_res = mrbc.compute_insurer_rbc_model(doc, mrbc.SCENARIO_PRESETS["two_notch_extension"]["inputs"])
+    pica_row = next(r for r in p1_res["insurerComparison"] if r["insurerId"] == "prudential_pica")
+    if pica_row["status"] == "severe_capital_stress":
+        failures.append("m2_pica_default_inversion: PICA falsely flagged severe_capital_stress on default Preset #1")
+
+    # M1 regression guard: net extension penalty must never exceed net total MTM loss under 50% cession
+    cess50 = mrbc.compute_insurer_rbc_model(doc, {**mrbc.SCENARIO_PRESETS["two_notch_extension"]["inputs"], "reinsuranceCessionPct": 50.0})
+    if cess50["economicMtm"]["netExtensionPenaltyMtmM"] > cess50["economicMtm"]["netTotalMtmLossM"] + 1e-6:
+        failures.append("m1_net_part_exceeds_whole: netExtensionPenaltyMtmM > netTotalMtmLossM")
+
+    # Layer 8: Stage 5 CSS class coverage check (exact-boundary regex)
+    ui_path = _gpu_resolve_code_file(repo_root, "js/insurer_rbc_ui.js")
+    css_path = _gpu_resolve_code_file(repo_root, "styles.css")
+    failures.extend(check_ui_css_coverage(ui_path, css_path))
+
+    # Layer 9: Live Node DOM click test for Share + all 3 Export buttons
+    if ui_path.exists():
+        ui_url = ui_path.resolve().as_uri()
+        sched_p = str((data_dir / "insurer_schedule_d.json").resolve())
+        click_js = (
+            "import fs from 'node:fs';\n"
+            "const downloads = [];\n"
+            "class FakeEl {\n"
+            "  constructor(tag) { this.tagName = tag.toUpperCase(); this.className = ''; this.id = ''; this.type = ''; this.dataset = {}; "
+            "    this.value = ''; this.checked = false; this.disabled = false; this.textContent = ''; this.children = []; "
+            "    this.listeners = {}; this.attributes = {}; this.style = {}; this.download = ''; this.href = '';\n"
+            "    this.classList = { add: (...c) => { this.className = (this.className + ' ' + c.join(' ')).trim(); }, "
+            "      remove: () => {}, toggle: () => {}, contains: (c) => this.className.split(/\\s+/).includes(c) }; }\n"
+            "  get firstChild() { return this.children[0] || null; }\n"
+            "  allText() { return [this.textContent, ...this.children.map((c) => (c && c.allText ? c.allText() : (c && c.textContent) || ''))].join(' ').trim(); }\n"
+            "  getBoundingClientRect() { return { top: 40, left: 40, bottom: 72, right: 180, width: 140, height: 32 }; }\n"
+            "  focus() {}\n"
+            "  contains(n) { return n === this || this.children.some((c) => c && c.contains && c.contains(n)); }\n"
+            "  querySelector() { return null; }\n"
+            "  querySelectorAll() { return []; }\n"
+            "  setAttribute(k, v) { this.attributes[k] = String(v); }\n"
+            "  getAttribute(k) { return this.attributes[k] ?? null; }\n"
+            "  appendChild(c) { if (c) this.children.push(c); return c; }\n"
+            "  append(...cs) { for (const c of cs) if (c) this.children.push(c); }\n"
+            "  removeChild(c) { this.children = this.children.filter((x) => x !== c); }\n"
+            "  replaceChildren(...cs) { this.children = cs.filter(Boolean); }\n"
+            "  addEventListener(ev, fn) { (this.listeners[ev] ||= []).push(fn); }\n"
+            "  click() { if (this.tagName === 'A' && this.download) { downloads.push({ filename: this.download, url: this.href }); }\n"
+            "    for (const fn of (this.listeners.click || [])) fn({ preventDefault(){}, stopPropagation(){}, currentTarget: this, target: this }); }\n"
+            "  queryById(id) { if (this.id === id) return this; for (const c of this.children) { if (c && c.queryById) { const r = c.queryById(id); if (r) return r; } } return null; }\n"
+            "}\n"
+            "const blobs = new Map(); let seq = 0;\n"
+            "globalThis.Blob = class FakeBlob { constructor(parts, opts) { this.text = parts.join(''); this.type = (opts && opts.type) || ''; } };\n"
+            "globalThis.URL = { createObjectURL: (b) => { const u = 'blob:' + (++seq); blobs.set(u, b); return u; }, revokeObjectURL: () => {} };\n"
+            "globalThis.document = { body: new FakeEl('body'), documentElement: new FakeEl('html'), readyState: 'complete',\n"
+            "  createElement: (t) => new FakeEl(t), createElementNS: (_ns, t) => new FakeEl(t),\n"
+            "  createTextNode: (t) => ({ nodeType: 3, textContent: String(t) }), addEventListener: () => {},\n"
+            "  querySelectorAll: () => [], querySelector: () => null };\n"
+            "globalThis.window = { innerWidth: 1280, innerHeight: 800, scrollX: 0, scrollY: 0, location: { href: 'https://dfriedman.github.io/compute-power-regwatch/#exposure?mode=insurer_rbc' }, addEventListener: () => {} };\n"
+            "globalThis.requestAnimationFrame = (cb) => cb();\n"
+            f"const {{ renderInsurerRbcModelView }} = await import({json.dumps(ui_url)});\n"
+            f"const sched = JSON.parse(fs.readFileSync({json.dumps(sched_p)}, 'utf8'));\n"
+            "const root = renderInsurerRbcModelView(sched, {});\n"
+            "const shareBtn = root.queryById('insurer-rbc-share-btn');\n"
+            "const posBtn = root.queryById('insurer-rbc-export-positions-btn');\n"
+            "const cpBtn = root.queryById('insurer-rbc-export-comp-btn');\n"
+            "const jsBtn = root.queryById('insurer-rbc-export-json-btn');\n"
+            "if (!shareBtn || !posBtn || !cpBtn || !jsBtn) throw new Error('Missing export or share buttons');\n"
+            "shareBtn.click(); posBtn.click(); cpBtn.click(); jsBtn.click();\n"
+            "const out = { shareLabel: shareBtn.allText(), downloads: downloads.map((d) => ({ filename: d.filename, type: blobs.get(d.url).type, head: blobs.get(d.url).text.slice(0, 80), text: blobs.get(d.url).text })) };\n"
+            "process.stdout.write(JSON.stringify(out));\n"
+        )
+        proc = subprocess.run(["node", "--input-type=module", "-e", click_js], capture_output=True, text=True, timeout=30)
+        if proc.returncode != 0:
+            failures.append(f"rbc_export_click_error: {proc.stderr.strip()[:250]}")
+        else:
+            click_res = json.loads(proc.stdout)
+            if "Copy scenario link" not in str(click_res.get("shareLabel", "")):
+                failures.append(f"rbc_share_label: expected 'Copy scenario link', got {click_res.get('shareLabel')!r}")
+            dls = click_res.get("downloads") or []
+            if len(dls) != 3:
+                failures.append(f"rbc_downloads_count: expected 3 downloads, got {len(dls)}")
+            else:
+                if dls[0]["filename"] != "insurer-rbc-positions-all_sample.csv" or not dls[0]["head"].startswith("\ufeffinsurerId,insurer,cusip"):
+                    failures.append(f"rbc_pos_csv_bad: {dls[0]['filename']} / {dls[0]['head']!r}")
+                if dls[1]["filename"] != "insurer-rbc-3insurer-comparison.csv" or not dls[1]["head"].startswith("\ufeffinsurerId,shortLabel,positionCount"):
+                    failures.append(f"rbc_comp_csv_bad: {dls[1]['filename']} / {dls[1]['head']!r}")
+                if dls[2]["filename"] != "insurer-rbc-model-all_sample.json" or dls[2]["type"] != "application/json":
+                    failures.append(f"rbc_json_bad: {dls[2]['filename']} / {dls[2]['type']!r}")
+                else:
+                    parsed_j = json.loads(dls[2]["text"])
+                    if parsed_j.get("result", {}).get("modelVersion") != "1.1":
+                        failures.append("rbc_json_payload: missing modelVersion 1.1")
+
+    # R5: When executed inside a packaged Stage 4 bundle (02_model_outputs/ exists), verify byte-for-byte regeneration
+    shipped_out_dir = repo_root / "02_model_outputs"
+    if shipped_out_dir.is_dir() and (shipped_out_dir / "insurer_rbc_summary_memo.md").exists():
+        import tempfile as _tf
+        with _tf.TemporaryDirectory(prefix="rbc_regen_") as td_s:
+            td_p = Path(td_s)
+            regen_files = _rbc_build_stage4_outputs(repo_root, td_p)
+            for fname in regen_files:
+                sp = shipped_out_dir / fname
+                rp = td_p / fname
+                if not sp.exists():
+                    failures.append(f"r5_shipped_output_missing: {fname}")
+                elif sp.read_bytes() != rp.read_bytes():
+                    failures.append(f"r5_shipped_output_drift: {fname} does not match regenerated bytes")
+
+    return {
+        "passed": len(failures) == 0,
+        "failureCount": len(failures),
+        "failures": failures,
+        "scopesChecked": list(mrbc.INSURER_SCOPES),
+    }
+
+
+def _rbc_generate_fuzz_cases(_repo_root: Path, n_cases: int, seed: int) -> list[dict[str, Any]]:
+    mrbc = _lazy_import("model_insurer_rbc")
+    rng = random.Random(seed)
+    shock_scopes = list(mrbc.SHOCK_SCOPES.keys())
+    tax_bases = list(mrbc.TAX_BASES.keys())
+    post_ard_modes = list(mrbc.POST_ARD_AMORT_MODES.keys())
+    ard_choices = [2.0, 2.5, 3.25, 4.5, 5.0, 5.75, 7.0, 8.5, 10.0]
+
+    cases: list[dict[str, Any]] = []
+    # Include all 4 presets + malformed edge cases first
+    for p in mrbc.SCENARIO_PRESETS.values():
+        cases.append(dict(p["inputs"]))
+    cases.extend([
+        {"insurerScope": "prudential_pica", "migrationNotches": 0, "spreadWideningBps": 0, "extensionSharePct": 0, "applyObservedQ3Migrations": False},
+        {"insurerScope": "metlife_mlic", "migrationNotches": 6, "plrExtraNotches": 4, "spreadWideningBps": 600, "extensionSharePct": 100, "postArdAmortMode": "amort_15yr", "applyObservedQ3Migrations": True},
+        {"insurerScope": "bad_scope", "migrationNotches": "abc", "plrExtraNotches": None, "spreadWideningBps": "0x10", "extensionSharePct": -50, "postArdAmortMode": "bogus", "illustrativeArdYears": True, "bsfMultiplier": 99, "targetRbcPct": "NaN", "reinsuranceCessionPct": "1_0", "applyObservedQ3Migrations": "false"},
+        {"insurerScope": "all_sample", "migrationNotches": 99, "plrExtraNotches": -5, "spreadWideningBps": 9999, "extensionSharePct": 150, "illustrativeArdYears": 0.5, "bsfMultiplier": 0.1, "targetRbcPct": 50, "reinsuranceCessionPct": 80, "applyObservedQ3Migrations": "0"},
+    ])
+    while len(cases) < n_cases:
+        cases.append({
+            "insurerScope": rng.choice(mrbc.INSURER_SCOPES),
+            "migrationNotches": rng.randint(0, 6),
+            "shockScope": rng.choice(shock_scopes),
+            "plrExtraNotches": rng.randint(0, 4),
+            "applyObservedQ3Migrations": rng.choice([True, False]),
+            "spreadWideningBps": rng.choice([0.0, 50.0, 125.0, 150.0, 225.5, 350.0, 500.0, 600.0]),
+            "extensionSharePct": rng.choice([0.0, 20.0, 50.0, 75.5, 100.0]),
+            "postArdAmortMode": rng.choice(post_ard_modes),
+            "illustrativeArdYears": rng.choice(ard_choices),
+            "taxBasis": rng.choice(tax_bases),
+            "bsfMultiplier": round(rng.uniform(0.82, 1.30), 2),
+            "targetRbcPct": rng.choice([200.0, 300.0, 375.0, 400.0, 450.0, 550.0, 600.0]),
+            "reinsuranceCessionPct": rng.choice([0.0, 10.0, 25.0, 29.0, 50.0]),
+        })
+    return cases[:n_cases]
+
+
+def _rbc_evaluate_python_batch(repo_root: Path, cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    mrbc = _lazy_import("model_insurer_rbc")
+    doc = mrbc.load_schedule_d(_rbc_resolve_data_dir(repo_root))
+    out: list[dict[str, Any]] = []
+    for c in cases:
+        res = mrbc.compute_insurer_rbc_model(doc, c)
+        # Compact payload for fast 2,000-case deep recursive parity (incl. top-5 positions + full aggregates)
+        out.append({
+            "inputs": res["inputs"],
+            "positionCount": res["positionCount"],
+            "downgradedCount": res["downgradedCount"],
+            "fallenAngelsCount": res["fallenAngelsCount"],
+            "fallenAngelsBacvM": res["fallenAngelsBacvM"],
+            "extendedCount": res["extendedCount"],
+            "q3MigrationsAppliedCount": res["q3MigrationsAppliedCount"],
+            "portfolio": res["portfolio"],
+            "statutoryCapital": res["statutoryCapital"],
+            "economicMtm": res["economicMtm"],
+            "balanceSheetContext": res["balanceSheetContext"],
+            "verdict": res["verdict"],
+            "bucketBreakdown": res["bucketBreakdown"],
+            "tierMigration": res["tierMigration"],
+            "insurerComparison": res["insurerComparison"],
+            "topPositions": res["positions"][:5],
+        })
+    return out
+
+
+def _rbc_evaluate_js_batch(repo_root: Path, cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    js_path = _gpu_resolve_code_file(repo_root, "js/insurer_rbc_model.js").resolve().as_posix()
+    data_dir = _rbc_resolve_data_dir(repo_root)
+    sched_path = (data_dir / "insurer_schedule_d.json").resolve().as_posix()
+    node_script = (
+        "import fs from 'node:fs';\n"
+        "import { pathToFileURL } from 'node:url';\n"
+        f"const mod = await import(pathToFileURL({json.dumps(js_path)}).href);\n"
+        f"const doc = JSON.parse(fs.readFileSync({json.dumps(sched_path)}, 'utf8'));\n"
+        "const cases = JSON.parse(fs.readFileSync(0, 'utf8'));\n"
+        "const out = cases.map((c) => {\n"
+        "  const res = mod.computeInsurerRbcModel(doc, c);\n"
+        "  return {\n"
+        "    inputs: res.inputs,\n"
+        "    positionCount: res.positionCount,\n"
+        "    downgradedCount: res.downgradedCount,\n"
+        "    fallenAngelsCount: res.fallenAngelsCount,\n"
+        "    fallenAngelsBacvM: res.fallenAngelsBacvM,\n"
+        "    extendedCount: res.extendedCount,\n"
+        "    q3MigrationsAppliedCount: res.q3MigrationsAppliedCount,\n"
+        "    portfolio: res.portfolio,\n"
+        "    statutoryCapital: res.statutoryCapital,\n"
+        "    economicMtm: res.economicMtm,\n"
+        "    balanceSheetContext: res.balanceSheetContext,\n"
+        "    verdict: res.verdict,\n"
+        "    bucketBreakdown: res.bucketBreakdown,\n"
+        "    tierMigration: res.tierMigration,\n"
+        "    insurerComparison: res.insurerComparison,\n"
+        "    topPositions: res.positions.slice(0, 5),\n"
+        "  };\n"
+        "});\n"
+        "process.stdout.write(JSON.stringify(out));\n"
+    )
+    proc = subprocess.run(
+        ["node", "--input-type=module", "-e", node_script],
+        input=json.dumps(cases),
+        text=True,
+        capture_output=True,
+        check=True,
+        cwd=str(repo_root),
+    )
+    return json.loads(proc.stdout)
+
+
+def _rbc_check_fuzz_invariants(_case: dict[str, Any], res: dict[str, Any]) -> list[str]:
+    errs: list[str] = []
+    inp = res["inputs"]
+    mtm = res["economicMtm"]
+    sc = res["statutoryCapital"]
+    bs = res["balanceSheetContext"]
+    port = res["portfolio"]
+
+    if mtm["extensionPenaltyMtmM"] < -1e-6:
+        errs.append(f"negative_extension_penalty: {mtm['extensionPenaltyMtmM']}")
+    if mtm["baseSpreadMtmLossM"] < -1e-6 or mtm["totalMtmLossM"] < -1e-6:
+        errs.append(f"negative_mtm_loss: base={mtm['baseSpreadMtmLossM']}, tot={mtm['totalMtmLossM']}")
+    if abs((mtm["baseSpreadMtmLossM"] + mtm["extensionPenaltyMtmM"]) - mtm["totalMtmLossM"]) > 0.02:
+        errs.append("mtm_decomp_mismatch")
+    if sc["naic6CarryWritedownM"] < -1e-6:
+        errs.append(f"negative_naic6_wd: {sc['naic6CarryWritedownM']}")
+    if bs["surplusM"] is None and (bs["tacDrainPctOfSurplus"] is not None or bs["mtmLossPctOfSurplus"] is not None):
+        errs.append("undisclosed_surplus_ratio_leak")
+    naic_sum = port["naic1AfterPct"] + port["naic2AfterPct"] + port["naic3PlusAfterPct"]
+    if abs(naic_sum - 100.0) > 0.15:
+        errs.append(f"naic_share_sum: {naic_sum}")
+    return errs
+
+
+def _rbc_build_stage4_outputs(repo_root: Path, out_models_dir: Path) -> list[str]:
+    mrbc = _lazy_import("model_insurer_rbc")
+    doc = mrbc.load_schedule_d(_rbc_resolve_data_dir(repo_root))
+    written: list[str] = []
+
+    p1 = mrbc.compute_insurer_rbc_model(doc, mrbc.SCENARIO_PRESETS["two_notch_extension"]["inputs"])
+    p1_amort15 = mrbc.compute_insurer_rbc_model(
+        doc, {**mrbc.SCENARIO_PRESETS["two_notch_extension"]["inputs"], "postArdAmortMode": "amort_15yr"}
+    )
+    p2 = mrbc.compute_insurer_rbc_model(doc, mrbc.SCENARIO_PRESETS["agl_fallen_angel"]["inputs"])
+    p3 = mrbc.compute_insurer_rbc_model(doc, mrbc.SCENARIO_PRESETS["plr_svo_challenge"]["inputs"])
+    p4 = mrbc.compute_insurer_rbc_model(doc, mrbc.SCENARIO_PRESETS["severe_ai_bust"]["inputs"])
+    pica = mrbc.compute_insurer_rbc_model(doc, {"insurerScope": "prudential_pica", "migrationNotches": 2, "spreadWideningBps": 150.0})
+    mat = mrbc.build_migration_spread_matrix(doc, mrbc.SCENARIO_PRESETS["two_notch_extension"]["inputs"])
+
+    files = [
+        ("insurer_rbc_two_notch_extension.json", json.dumps(p1, indent=2) + "\n"),
+        ("insurer_rbc_post_ard_amort_15yr.json", json.dumps(p1_amort15, indent=2) + "\n"),
+        ("insurer_rbc_agl_fallen_angel.json", json.dumps(p2, indent=2) + "\n"),
+        ("insurer_rbc_plr_svo_challenge.json", json.dumps(p3, indent=2) + "\n"),
+        ("insurer_rbc_severe_ai_bust.json", json.dumps(p4, indent=2) + "\n"),
+        ("insurer_rbc_pica_filed_vol1.json", json.dumps(pica, indent=2) + "\n"),
+        ("insurer_rbc_migration_spread_matrix.json", json.dumps(mat, indent=2) + "\n"),
+        ("insurer_rbc_positions_all_sample.csv", mrbc.positions_to_csv(p1)),
+        ("insurer_rbc_3insurer_comparison.csv", mrbc.insurer_comparison_to_csv(p1)),
+        ("insurer_rbc_summary_memo.md", mrbc.format_insurer_rbc_markdown(p1)),
+    ]
+    for fname, content in files:
+        (out_models_dir / fname).write_text(content, encoding="utf-8", newline="\n")
+        written.append(fname)
+    return written
+
+
+def _rbc_build_blind_template(_repo_root: Path) -> dict[str, Any]:
+    return {
+        "instructions": "Pass A Blind Regulatory Extraction Template — populate strictly from official NAIC Life RBC instructions (LR002, LR030, SSAP No. 26 / SSAP No. 43) and YE 2025 Annual Statements pp. 2-3 BEFORE reading model code or outputs.",
+        "naicBondPreTaxFactorsPct": {
+            "1.A": None, "1.B": None, "1.C": None, "1.D": None, "1.E": None, "1.F": None, "1.G": None,
+            "2.A": None, "2.B": None, "2.C": None,
+            "3.A": None, "3.B": None, "3.C": None,
+            "4.A": None, "4.B": None, "4.C": None,
+            "5.A": None, "5.B": None, "5.C": None,
+            "6": None,
+        },
+        "lr030TaxFactors": {
+            "naic1Through5TaxFactor": None,
+            "naic6TaxFactor": None,
+            "sizeFactorTaxFactor": None,
+        },
+        "statutoryValuationRules": {
+            "naic1Through5CarryingBasis": None,
+            "naic6CarryingBasis": None,
+            "aclToCalRelationship": None,
+        },
+        "insurerBalanceSheetScope": [
+            {"insurerId": "corebridge_agl", "surplusM": None, "surplusPlusAvrM": None, "totalBondsM": None, "disclosureStatus": None},
+            {"insurerId": "metlife_mlic", "surplusM": None, "surplusPlusAvrM": None, "totalBondsM": None, "disclosureStatus": None},
+            {"insurerId": "prudential_pica", "surplusM": None, "surplusPlusAvrM": None, "totalBondsM": None, "disclosureStatus": None},
+        ],
+    }
+
+
+def _rbc_build_regulatory_metadata(repo_root: Path) -> str:
+    mrbc = _lazy_import("model_insurer_rbc")
+    doc = mrbc.load_schedule_d(_rbc_resolve_data_dir(repo_root))
+    lines = [
+        "=" * 92,
+        "INSURER RBC MODEL — PRIMARY NAIC STATUTORY FILING URLS & REGULATORY SCHEDULE CITATIONS",
+        "=" * 92,
+        "",
+        "Statutory Annual & Quarterly Statement PDFs (Balance Sheet pp. 2-3 & Schedule D Part 1 / Part 3):",
+    ]
+    for ins in doc.get("insurers") or []:
+        lines.append(f"- {ins['id']} | {ins['legalName']} (NAIC #{ins['naicCode']}) | Schedule D: {ins.get('filingUrl')}")
+        if ins.get("vol1FilingUrl"):
+            lines.append(f"  Vol. 1 Balance Sheet (pp. 2-3): {ins.get('vol1FilingUrl')}")
+        if ins.get("q3FilingUrl"):
+            lines.append(f"  Q3 2026 Part 3: {ins.get('q3FilingUrl')}")
+    lines.extend([
+        "",
+        "Authoritative NAIC Regulatory Framework References:",
+        "- NAIC Life Risk-Based Capital (RBC) Schedule LR002 (Bonds — 20-Designation C-1o Base Factors, YE 2021-present)",
+        "- NAIC Life RBC Schedule LR030 (Calculation of Tax Effect for Life and Fraternal RBC: NAIC 1-5 & Size Factor vs. NAIC 6 base)",
+        "- NAIC Life RBC 2021+ Adopted Bond Size Factor (BSF) issuer-count tiers: first 50, next 50, next 100, next 300, over 500 issuers",
+        "- NAIC SSAP No. 26 (Bonds), SSAP No. 43 (Asset-Backed Securities), and SSAP No. 7 (AVR / IMR)",
+        "- NAIC Purposes and Procedures Manual of the Investment Analysis Office (Private Letter Rating / PL & IF rules)",
+        "",
+    ])
+    return "\n".join(lines)
+
+
 MODEL_REGISTRY: dict[str, ModelSpec] = {
     "powered_shell": ModelSpec(
         model_id="powered_shell",
@@ -1218,6 +1849,40 @@ MODEL_REGISTRY: dict[str, ModelSpec] = {
         build_regulatory_metadata=_gpu_build_regulatory_metadata,
         redteam_instructions=GPU_SPV_REDTEAM_INSTRUCTIONS,
     ),
+    "insurer_rbc": ModelSpec(
+        model_id="insurer_rbc",
+        name="Life Insurer Statutory RBC, NAIC Migration & Extension-Wall Model",
+        version="1.1",
+        python_module="scripts/model_insurer_rbc.py",
+        js_module="js/insurer_rbc_model.js",
+        ui_module="js/insurer_rbc_ui.js",
+        code_files=(
+            "scripts/model_insurer_rbc.py",
+            "scripts/model_audit_harness.py",
+            "js/insurer_rbc_model.js",
+            "js/insurer_rbc_ui.js",
+            "js/charts.js",
+            "js/csv.js",
+            "js/share.js",
+            "js/lightbox.js",
+            "styles.css",
+        ),
+        dataset_files=(
+            "data/insurer_schedule_d.json",
+            "data/naic_rbc_reference.json",
+        ),
+        sec_filing_files=(),
+        cached_10q_coverage_note="Derived from YE 2025 NAIC Annual Statement pp. 2-3 & Schedule D Part 1 PDFs for Corebridge AGL, MetLife MLIC (+ Q3 2026 Part 3), and Prudential PICA (Vol. 1 pp. 2-3 & Vol. 2 Schedule D); direct primary PDF URLs and ground-truth reference table are packaged in 06_regulatory_primary_extracts.txt and 07_input_datasets/.",
+        run_domain_layers=_rbc_run_domain_layers,
+        generate_fuzz_cases=_rbc_generate_fuzz_cases,
+        evaluate_python_batch=_rbc_evaluate_python_batch,
+        evaluate_js_batch=_rbc_evaluate_js_batch,
+        check_fuzz_case_invariants=_rbc_check_fuzz_invariants,
+        build_stage4_outputs=_rbc_build_stage4_outputs,
+        build_blind_template=_rbc_build_blind_template,
+        build_regulatory_metadata=_rbc_build_regulatory_metadata,
+        redteam_instructions=INSURER_RBC_REDTEAM_INSTRUCTIONS,
+    ),
 }
 
 
@@ -1254,13 +1919,23 @@ def run_random_parity_fuzz(
     zero_headroom_cases = 0
 
     for idx, (case, py_res, js_res) in enumerate(zip(cases, py_results, js_results)):
-        tenor = case.get("takeoutTenorYrs") if "takeoutTenorYrs" in case else case.get("siliconEconomicLifeYrs")
+        tenor = (
+            case.get("takeoutTenorYrs")
+            if "takeoutTenorYrs" in case
+            else case.get("siliconEconomicLifeYrs")
+            if "siliconEconomicLifeYrs" in case
+            else case.get("illustrativeArdYears")
+        )
         if isinstance(tenor, (int, float)) and abs(tenor - round(tenor)) > 1e-6:
             fractional_tenor_cases += 1
         if (
             get_nested(py_res, "tariff.collateralUnquantified")
             or get_nested(py_res, "facility.filed.pcvrFormulaRedacted")
             or get_nested(py_res, "facility.filed.disclosureStatus") in ("partial_8k_only", "partial_6k_only")
+            or (
+                "balanceSheetContext" in py_res
+                and get_nested(py_res, "balanceSheetContext.surplusM") is None
+            )
         ):
             unquantified_cases += 1
         pre_cf = get_nested(py_res, "proForma.leveredCfPreCollatM")
@@ -1270,10 +1945,14 @@ def run_random_parity_fuzz(
             isinstance(r.get("cfadsM"), (int, float)) and r["cfadsM"] < 0 for r in py_res["schedule"]
         ):
             negative_cf_cases += 1
+        elif isinstance(get_nested(py_res, "statutoryCapital.naic6CarryWritedownM"), (int, float)) and get_nested(py_res, "statutoryCapital.naic6CarryWritedownM") > 0:
+            negative_cf_cases += 1
         rem_h = get_nested(py_res, "waterfall.postCampusLcHeadroomM")
         if isinstance(rem_h, (int, float)) and rem_h <= 1e-9:
             zero_headroom_cases += 1
         elif get_nested(py_res, "sizing.totalSponsorEquityM") == 0 or get_nested(py_res, "sizing.tailQuarters") == 0:
+            zero_headroom_cases += 1
+        elif get_nested(py_res, "inputs.extensionSharePct") == 0:
             zero_headroom_cases += 1
 
         diffs = recursive_parity_diff(py_res, js_res)

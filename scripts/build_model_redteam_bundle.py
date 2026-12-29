@@ -87,7 +87,7 @@ def build_model_bundle(
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # 00_REDTEAM_INSTRUCTIONS.md
-    (out_dir / "00_REDTEAM_INSTRUCTIONS.md").write_text(spec.redteam_instructions, encoding="utf-8")
+    (out_dir / "00_REDTEAM_INSTRUCTIONS.md").write_text(spec.redteam_instructions, encoding="utf-8", newline="\n")
 
     # 01_model_code/
     code_dir = out_dir / "01_model_code"
@@ -105,13 +105,13 @@ def build_model_bundle(
 
     # 03_verification_audit_report.json
     (out_dir / "03_verification_audit_report.json").write_text(
-        json.dumps(audit_report, indent=2) + "\n", encoding="utf-8"
+        json.dumps(audit_report, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
 
     # 04_blind_extraction_template.json
     blind_tpl = spec.build_blind_template(repo_root)
     (out_dir / "04_blind_extraction_template.json").write_text(
-        json.dumps(blind_tpl, indent=2) + "\n", encoding="utf-8"
+        json.dumps(blind_tpl, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
 
     # 05_full_sec_filings/ + 05_all_sec_filings_combined.txt
@@ -137,15 +137,15 @@ def build_model_bundle(
         combined_parts.append("=" * 92)
         combined_parts.append(txt)
         combined_parts.append("")
-    (out_dir / "05_all_sec_filings_combined.txt").write_text("\n".join(combined_parts), encoding="utf-8")
+    (out_dir / "05_all_sec_filings_combined.txt").write_text("\n".join(combined_parts), encoding="utf-8", newline="\n")
 
     # 06_regulatory_primary_extracts.txt
     reg_meta = spec.build_regulatory_metadata(repo_root)
     if spec.model_id == "powered_shell":
         reg_txt = _extract_regulatory_sources(eff_cache)
-        (out_dir / "06_regulatory_primary_extracts.txt").write_text(reg_txt + reg_meta, encoding="utf-8")
+        (out_dir / "06_regulatory_primary_extracts.txt").write_text(reg_txt + reg_meta, encoding="utf-8", newline="\n")
     else:
-        (out_dir / "06_regulatory_primary_extracts.txt").write_text(reg_meta, encoding="utf-8")
+        (out_dir / "06_regulatory_primary_extracts.txt").write_text(reg_meta, encoding="utf-8", newline="\n")
 
     # 07_input_datasets/
     ds_dir = out_dir / "07_input_datasets"
@@ -183,7 +183,7 @@ def build_model_bundle(
         "totalBytes": sum(x["bytes"] for x in file_entries),
         "files": file_entries,
     }
-    (out_dir / "MANIFEST.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    (out_dir / "MANIFEST.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     if make_zip:
         zip_path = out_dir.parent / f"{out_dir.name}.zip"

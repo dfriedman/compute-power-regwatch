@@ -4,10 +4,10 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261229d";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261229d";
-import { createShareButton } from "./share.js?v=20261229d";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261229d";
+import { matchesSearch } from "./filters.js?v=20261229e";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261229e";
+import { createShareButton } from "./share.js?v=20261229e";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261229e";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

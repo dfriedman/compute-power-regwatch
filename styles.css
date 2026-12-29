@@ -8315,6 +8315,8 @@ html.cprw-lb-open body {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 0.85rem 1rem;
+  min-width: 0;
+  overflow-x: hidden;
 }
 
 .shell-table-block {
@@ -8966,4 +8968,23 @@ html.cprw-lb-open body {
 
 .ledger-table .row-shortfall .ledger-sticky-col {
   background: var(--surface);
+}
+
+/* Model #3: Insurer RBC Ledger Filter Bar */
+.rbc-ledger-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 0.9rem;
+  margin-bottom: 0.75rem;
+}
+
+.rbc-search-input {
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+
+.rbc-bucket-select {
+  flex: 0 1 230px;
+  min-width: 170px;
 }
