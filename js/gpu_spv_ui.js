@@ -1,8 +1,9 @@
 /**
  * Compute & Power RegWatch — Interactive GPU SPV Amortization, Contract-Tail &
- * Residual-Value Waterfall UI (v1.4 — Post Stage 4 v1.3 Verification).
+ * Residual-Value Waterfall UI (v1.5 — Progressive Disclosure UX Overhaul).
  *
- * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
+ * Strictly XSS-safe (createElement / createElementNS / textContent only; zero innerHTML).
+ * Math engine unchanged from Stage 4 PASS v1.4 (scripts/model_gpu_spv.py <-> js/gpu_spv_model.js).
  * Hydrates facility sizes, spreads, maturities, min DSCRs & URLs from data/credit_deals.json
  * and Q3 2026 (Sep 30) ASC 820 BDC marks from data/bdc_private_credit.json.
  */
@@ -18,17 +19,28 @@ import {
   resolveFacility,
   runFacilityComparison,
   scheduleToCsv,
-} from "./gpu_spv_model.js?v=20261229b";
+} from "./gpu_spv_model.js?v=20261229c";
 import {
   renderHorizontalBarChart,
   renderWaterfallChart,
-} from "./charts.js?v=20261229b";
-import { triggerDownload } from "./csv.js?v=20261229b";
-import { createShareButton } from "./share.js?v=20261229b";
+} from "./charts.js?v=20261229c";
+import { triggerDownload } from "./csv.js?v=20261229c";
+import { createShareButton } from "./share.js?v=20261229c";
+
+const SVG_NS = "http://www.w3.org/2000/svg";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  return node;
+}
+
+function svgEl(tag, attrs = {}, text) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+  }
   if (text !== undefined && text !== null) node.textContent = String(text);
   return node;
 }
@@ -87,11 +99,18 @@ function statusBadgeClass(status) {
   return "status-adopted";
 }
 
+function verdictToneClass(status) {
+  const cls = statusBadgeClass(status);
+  if (cls === "status-alert") return "is-alert";
+  if (cls === "status-pending") return "is-warn";
+  return "is-ok";
+}
+
 const GPU_SPV_PRESETS = [
   {
     id: "crwv_ddtl55_base",
-    kicker: "2-Yr Tail + Sec. 2.09(b)(iii) Resize",
-    question: "CoreWeave DDTL 5.5 ($2.6B): Filed 70% Cap, s.6.12(b) Step-Down Reserve & 2-Yr Tail (-45%)",
+    kicker: "CoreWeave DDTL 5.5 ($2.6B)",
+    question: "What happens when a 3-yr contract ends with 18 months of loan left?",
     patch: {
       facilityId: "crwv_ddtl_55",
       sofrPct: 4.25,
@@ -100,8 +119,8 @@ const GPU_SPV_PRESETS = [
   },
   {
     id: "crwv_ddtl55_shock",
-    kicker: "Delay + As-Due HoldCo Calls",
-    question: "CoreWeave DDTL 5.5: +2Q Energization Delay + 3-Yr Silicon Life (-60% Tail)",
+    kicker: "Delay + GPU Price Shock",
+    question: "What if power is 6 months late AND Year 4–5 GPU prices fall 60%?",
     patch: {
       facilityId: "crwv_ddtl_55",
       sofrPct: 4.25,
@@ -114,8 +133,8 @@ const GPU_SPV_PRESETS = [
   },
   {
     id: "crwv_ddtl45_nonrecourse",
-    kicker: "Bad-Acts-Only (Illustrative 14Q Anchor)",
-    question: "CoreWeave DDTL 4.5 ($4.35B): Non-Recourse SPV — Illustrative 14Q Anchor / 20Q Amort",
+    kicker: "CoreWeave DDTL 4.5 · Illus. 14Q",
+    question: "Why do lenders lose $88M on DDTL 4.5 when they lose $0 on DDTL 5.5?",
     patch: {
       facilityId: "crwv_ddtl_45",
       sofrPct: 4.25,
@@ -124,8 +143,8 @@ const GPU_SPV_PRESETS = [
   },
   {
     id: "iren_hw3_termination",
-    kicker: "Limited Remarketing Guarantee Active",
-    question: "IREN Hardware 3 ($3.6B): Microsoft Tranche Termination Stress (Q12 Exit)",
+    kicker: "IREN Hardware 3 ($3.6B)",
+    question: "What happens if Microsoft walks away from an IREN tranche in Year 3?",
     patch: {
       facilityId: "iren_hw3",
       sofrPct: 4.25,
@@ -138,15 +157,259 @@ const GPU_SPV_PRESETS = [
   },
 ];
 
+function buildPlainEnglishVerdict(res) {
+  const f = res.facility;
+  const filed = f.filed;
+  const inp = res.inputs;
+  const s = res.sizing;
+  const w = res.waterfallSummary;
+  const e = res.contractExpirySnapshot;
+  const m = res.maturityRecovery;
+  const isCorp = filed.parentGuarantee === "corporate_all_assets";
+
+  const delayNote = inp.energizationDelayQuarters > 0
+    ? ` After a ${inp.energizationDelayQuarters}-quarter energization delay ($0 revenue while debt accrues), `
+    : " ";
+
+  let sentence1;
+  if (isCorp) {
+    sentence1 = `${f.shortLabel} is a ${m.horizonQuarters}-quarter corporate bullet bridge (not an SPV) maturing with ${fmtUsdM(m.unpaidClaimM)} due.${delayNote}Against ${fmtUsdM(m.liquidationValAtMaturityM)} in distressed Year ${m.horizonYears.toFixed(1)} GPU resale value, the co-borrowers face a ${fmtUsdM(m.totalHoldcoCallsM)} Corporate Refi Gap.`;
+  } else if (e.totalClaimAtExpiryM <= 1e-3) {
+    sentence1 = `On ${f.shortLabel}, cash flows fully retire the loan before or by anchor contract expiry (Q${e.expiryQuarter} / Yr ${e.expiryYears.toFixed(1)})—leaving $0 debt exposed to Year 4–6 GPU rental rates or secondary hardware values.`;
+  } else {
+    sentence1 = `When ${f.shortLabel}'s ${e.expiryYears.toFixed(1)}-year anchor contract ends in Q${e.expiryQuarter}, ${fmtUsdM(e.totalClaimAtExpiryM)} (${e.debtAtExpiryPctPrincipal.toFixed(1)}% of principal) is still unpaid.${delayNote}`;
+    if (s.tailQuarters > 0) {
+      const withWord = inp.energizationDelayQuarters > 0 ? "with" : "With";
+      sentence1 += `${withWord} Year 4–6 GPU rental rates modeled ${inp.tailRateHaircutPct.toFixed(0)}% lower ($${s.tailRatePerGpuHr.toFixed(2)}/GPU-hr) across the ${s.tailQuarters}-quarter tail, `;
+    }
+    if (f.id === "crwv_ddtl_55" && e.renewalPrepayRequiredM > 0) {
+      sentence1 += `Ex. 10.1's 1.35x renewal test forces a ${fmtUsdM(e.renewalPrepayRequiredM)} pro-rata resizing paydown (${fmtUsdM(e.renewalPrepayInverseOrderM)} under the s.2.09(b)(vi) inverse-order alternative).`;
+    } else if (m.spvLenderLossM > 0) {
+      sentence1 += `the non-recourse SPV runs short at maturity, leaving ${fmtUsdM(m.spvLenderLossM)} of unpaid loss on SPV lenders (parent guarantee covers bad acts only).`;
+    } else if (m.totalHoldcoCallsM > 0) {
+      sentence1 += `cash flows and hardware resale (${fmtUsdM(m.liquidationValAtMaturityM)}) fall short—shifting ${fmtUsdM(m.totalHoldcoCallsM)} onto ${w.lossBearer} while SPV lenders recover 100%.`;
+    } else {
+      sentence1 += `remaining tail cash flows retire the balance with $0 maturity loss (walk-away resale cushion at Q${e.expiryQuarter}: ${fmtSignedUsdM(e.expiryCollateralCushionM)}).`;
+    }
+  }
+
+  let sentence2;
+  if (isCorp) {
+    sentence2 = `Recourse sits directly on Nebius Group N.V. and its US/Dutch subsidiaries (senior secured all-assets) rather than a ring-fenced SPV.`;
+  } else if (f.id === "crwv_ddtl_55" && m.totalHoldcoCallsM > 0) {
+    const parts = [];
+    if (w.cumInterimHoldcoCallsM > 0) parts.push(`${fmtUsdM(w.cumInterimHoldcoCallsM)} as-due during delay/shortfall`);
+    if (w.renewalResizingCallM > 0) parts.push(`${fmtUsdM(w.renewalResizingCallM)} at Q${e.expiryQuarter} pro-rata renewal`);
+    if (w.maturityHoldcoCallM > 0) parts.push(`${fmtUsdM(w.maturityHoldcoCallM)} at maturity`);
+    sentence2 = `Because CoreWeave, Inc. unconditionally guarantees DDTL 5.5, HoldCo writes a ${fmtUsdM(m.totalHoldcoCallsM)} check (${parts.join(" + ")}; ${fmtUsdM(e.renewalInverseHoldcoCallM)} renewal call under inverse-order) and SPV lenders lose $0.`;
+  } else if (f.id === "iren_hw3" && inp.irenTrancheTerminated) {
+    sentence2 = `Because the Microsoft tranche-termination toggle is ON, IREN's Limited Remarketing Guarantee absorbs the ${fmtUsdM(m.totalHoldcoCallsM)} shortfall instead of SPV lenders.`;
+  } else if (m.spvLenderLossM > 0) {
+    sentence2 = `Break-even tail GPU rate to cover 1.00x debt service is ${fmtTailRateHr(m.breakevenTailRate100x, m.breakevenTailStatus)}; GAAP still carries the GPUs at ${fmtUsdM(e.gaapNbvAtExpiryM)} in Q${e.expiryQuarter} vs. ${fmtUsdM(e.liquidationValAtExpiryM)} distressed resale.`;
+  } else {
+    sentence2 = `At Q${e.expiryQuarter}, GAAP still carries the cluster at ${fmtUsdM(e.gaapNbvAtExpiryM)} (${filed.gaapUsefulLifeYrs.toFixed(0)}-yr life) vs. ${fmtUsdM(e.liquidationValAtExpiryM)} distressed resale (${inp.siliconEconomicLifeYrs.toFixed(1)}-yr economic life, -${inp.secondaryMarketHaircutPct.toFixed(0)}% cut).`;
+  }
+
+  return `${sentence1} ${sentence2}`;
+}
+
+function renderMismatchTimeline(res) {
+  const filed = res.facility.filed;
+  const inp = res.inputs;
+  const s = res.sizing;
+  const e = res.contractExpirySnapshot;
+  const m = res.maturityRecovery;
+
+  const gaapLife = Number(filed.gaapUsefulLifeYrs || 6.0);
+  const econLife = Number(inp.siliconEconomicLifeYrs || 4.0);
+  const loanYrs = Number(m.horizonYears || inp.amortQuarters / 4.0);
+  const delayYrs = inp.energizationDelayQuarters / 4.0;
+  const expiryYrs = Number(e.expiryYears || s.anchorEndQuarter / 4.0);
+  const maxYrs = Math.max(6.0, Math.ceil(Math.max(loanYrs, gaapLife, econLife, expiryYrs)));
+
+  const W = 780;
+  const H = 148;
+  const leftX = 148;
+  const rightPad = 24;
+  const plotW = W - leftX - rightPad;
+  const xOf = (yr) => leftX + (Math.max(0, Math.min(maxYrs, yr)) / maxYrs) * plotW;
+
+  const svg = svgEl("svg", {
+    viewBox: `0 0 ${W} ${H}`,
+    class: "gpu-timeline-svg",
+    role: "img",
+    "aria-label": `Three-track mismatch timeline for ${res.facility.shortLabel}: Loan ${loanYrs.toFixed(1)} yrs, Anchor Contract ${expiryYrs.toFixed(1)} yrs, Economic Chip Life ${econLife.toFixed(1)} yrs vs GAAP ${gaapLife.toFixed(0)} yrs`,
+  });
+
+  // Year vertical gridlines & axis labels
+  for (let yr = 0; yr <= maxYrs; yr += 1) {
+    const x = xOf(yr);
+    svg.appendChild(svgEl("line", {
+      x1: x.toFixed(1),
+      y1: 18,
+      x2: x.toFixed(1),
+      y2: 122,
+      stroke: "currentColor",
+      "stroke-opacity": yr === 0 ? "0.28" : "0.12",
+      "stroke-dasharray": yr === 0 ? "none" : "3 3",
+    }));
+    svg.appendChild(svgEl("text", {
+      x: x.toFixed(1),
+      y: 138,
+      "text-anchor": "middle",
+      class: "gpu-tl-axis",
+    }, `Yr ${yr}`));
+  }
+
+  const tracks = [
+    { y: 24, label: "1. Loan Term" },
+    { y: 60, label: "2. Anchor vs. Tail" },
+    { y: 96, label: "3. Chip Value Life" },
+  ];
+  for (const t of tracks) {
+    svg.appendChild(svgEl("text", {
+      x: leftX - 12,
+      y: t.y + 15,
+      "text-anchor": "end",
+      class: "gpu-tl-label",
+    }, t.label));
+  }
+
+  // Track 1: Loan Term bar
+  const loanW = Math.max(4, xOf(loanYrs) - xOf(0));
+  svg.appendChild(svgEl("rect", {
+    x: xOf(0).toFixed(1),
+    y: 24,
+    width: loanW.toFixed(1),
+    height: 22,
+    rx: 5,
+    class: "gpu-tl-bar-loan",
+  }));
+  svg.appendChild(svgEl("text", {
+    x: (xOf(0) + 8).toFixed(1),
+    y: 39,
+    class: "gpu-tl-bar-text",
+  }, `${loanYrs.toFixed(2).replace(/\.00$/, "")} yrs (${m.horizonQuarters}Q · ${fmtUsdM(s.principalM, 0)})`));
+
+  // Track 2: Delay + Active Anchor + Uncontracted Tail
+  if (delayYrs > 0) {
+    const dW = Math.max(3, xOf(delayYrs) - xOf(0));
+    svg.appendChild(svgEl("rect", {
+      x: xOf(0).toFixed(1),
+      y: 60,
+      width: dW.toFixed(1),
+      height: 22,
+      rx: 4,
+      class: "gpu-tl-bar-delay",
+    }));
+    if (dW > 42) {
+      svg.appendChild(svgEl("text", {
+        x: (xOf(0) + dW / 2).toFixed(1),
+        y: 75,
+        "text-anchor": "middle",
+        class: "gpu-tl-bar-text",
+      }, `${inp.energizationDelayQuarters}Q Delay`));
+    }
+  }
+  const activeStart = Math.min(delayYrs, expiryYrs);
+  if (expiryYrs > activeStart + 1e-6) {
+    const aW = Math.max(4, xOf(expiryYrs) - xOf(activeStart));
+    svg.appendChild(svgEl("rect", {
+      x: xOf(activeStart).toFixed(1),
+      y: 60,
+      width: aW.toFixed(1),
+      height: 22,
+      rx: 5,
+      class: "gpu-tl-bar-anchor",
+    }));
+    svg.appendChild(svgEl("text", {
+      x: (xOf(activeStart) + 8).toFixed(1),
+      y: 75,
+      class: "gpu-tl-bar-text",
+    }, aW > 110 ? `Contracted (${s.activeAnchorQuarters}Q)` : `${s.activeAnchorQuarters}Q`));
+  }
+  if (s.tailQuarters > 0 && loanYrs > expiryYrs + 1e-6) {
+    const tailStart = Math.max(expiryYrs, delayYrs);
+    const tW = Math.max(4, xOf(loanYrs) - xOf(tailStart));
+    svg.appendChild(svgEl("rect", {
+      x: xOf(tailStart).toFixed(1),
+      y: 60,
+      width: tW.toFixed(1),
+      height: 22,
+      rx: 5,
+      class: "gpu-tl-bar-tail",
+    }));
+    svg.appendChild(svgEl("text", {
+      x: (xOf(tailStart) + 7).toFixed(1),
+      y: 75,
+      class: "gpu-tl-bar-text",
+    }, tW > 118 ? `Uncontracted Tail (${s.tailQuarters}Q, -${inp.tailRateHaircutPct.toFixed(0)}%)` : `${s.tailQuarters}Q Tail`));
+  }
+
+  // Track 3: GAAP Book Outline vs. Economic Silicon Life
+  const gaapW = Math.max(4, xOf(gaapLife) - xOf(0));
+  svg.appendChild(svgEl("rect", {
+    x: xOf(0).toFixed(1),
+    y: 96,
+    width: gaapW.toFixed(1),
+    height: 22,
+    rx: 5,
+    class: "gpu-tl-bar-gaap",
+  }));
+  const econW = Math.max(4, xOf(econLife) - xOf(0));
+  svg.appendChild(svgEl("rect", {
+    x: xOf(0).toFixed(1),
+    y: 96,
+    width: econW.toFixed(1),
+    height: 22,
+    rx: 5,
+    class: "gpu-tl-bar-econ",
+  }));
+  svg.appendChild(svgEl("text", {
+    x: (xOf(0) + 8).toFixed(1),
+    y: 111,
+    class: "gpu-tl-bar-text",
+  }, `Economic ${econLife.toFixed(1)} yr`));
+  if (gaapLife > econLife + 0.35) {
+    const gapMid = xOf(econLife) + (xOf(gaapLife) - xOf(econLife)) / 2;
+    svg.appendChild(svgEl("text", {
+      x: gapMid.toFixed(1),
+      y: 111,
+      "text-anchor": "middle",
+      class: "gpu-tl-gaap-text",
+    }, `GAAP Book (${gaapLife.toFixed(0)} yr)`));
+  }
+
+  // Vertical Expiry Cliff Marker
+  if (expiryYrs > 0 && expiryYrs <= loanYrs + 1e-6) {
+    const ex = xOf(expiryYrs);
+    svg.appendChild(svgEl("line", {
+      x1: ex.toFixed(1),
+      y1: 16,
+      x2: ex.toFixed(1),
+      y2: 122,
+      class: "gpu-tl-cliff-line",
+    }));
+    const anchorRight = ex > W - 180;
+    svg.appendChild(svgEl("text", {
+      x: (anchorRight ? ex - 6 : ex + 6).toFixed(1),
+      y: 14,
+      "text-anchor": anchorRight ? "end" : "start",
+      class: "gpu-tl-cliff-label",
+    }, `Expiry Q${e.expiryQuarter}: ${fmtUsdM(e.totalClaimAtExpiryM)} unpaid`));
+  }
+
+  return svg;
+}
+
 export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
   const section = el("section", "matrix-section calc-section shell-model-section");
   section.id = "gpu-spv-model-section";
 
   const rawInitFid = opts.initialInputs && opts.initialInputs.facilityId;
-  const initialFid = (typeof rawInitFid === "string" && Object.prototype.hasOwnProperty.call(FACILITY_PROFILES, rawInitFid))
+  const initialFid = typeof rawInitFid === "string" && Object.prototype.hasOwnProperty.call(FACILITY_PROFILES, rawInitFid)
     ? rawInitFid
-    : "crwv_ddtl_55";
-
+    : DEFAULT_GPU_SPV_INPUTS.facilityId;
   let inputs = normalizeGpuSpvInputs(
     {
       sofrPct: DEFAULT_GPU_SPV_INPUTS.sofrPct,
@@ -158,6 +421,7 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
   );
   let lastResult = null;
   let lastComparison = [];
+  let activeTab = "overview";
 
   const emitChange = () => {
     if (typeof opts.onParamsChange === "function") {
@@ -172,7 +436,7 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
   const sub = el(
     "p",
     "section-sub",
-    "Interactive quarterly debt-service, arrears-priority, renewal-resizing, and Year 4–6 silicon residual recovery model across four filed 2026 GPU credit facilities (CoreWeave DDTL 5.5 & 4.5, IREN Hardware 3, Nebius Corporate Bridge) alongside Q3 2026 (Sep 30) ASC 820 BDC reference marks."
+    "When an AI cluster's anchor contract expires before its loan matures, how much debt is still left, what are the used GPUs worth, and who writes the check? Wired to 2026 SEC filings for CoreWeave DDTL 5.5 & 4.5, IREN Hardware 3, and Nebius."
   );
   titleWrap.append(h2, sub);
 
@@ -237,14 +501,14 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
     el(
       "p",
       "shell-guide-lead",
-      "GPU-backed credit facilities borrow billions against frontier clusters whose anchor customer contracts can expire 1–2 years before final loan maturity. This model tests arrears priority, DDTL 5.5's Section 2.09(b)(iii) renewal resizing prepayment, and who bears Year 4–6 silicon residual losses when rental rates drop or energization slips."
+      "Start with one of the 4 question cards below, drag the 3 main sliders (Year 4–5 GPU rental drop, power delay, economic chip life), and read the Plain-English Verdict and 3-Track Mismatch Timeline. Expand 'Customize Credit Agreement & Unit Economics' or switch tabs when you want the full analyst ledger."
     )
   );
   const guideGrid = el("div", "shell-guide-grid");
   const guideSteps = [
-    ["1. Pick a Filed Facility or Preset", "Compare CoreWeave DDTL 5.5 (70% draw cap, $260M s.6.12(b) reserve, s.2.09(b)(iii) renewal call, unconditional HoldCo guarantee) vs. DDTL 4.5 (bad-acts-only non-recourse SPV, 1.15x DSCR) vs. IREN Hardware 3 (65% LTC trigger, explicit Remarketing Guarantee toggle) vs. Nebius $3.5B direct corporate 1-yr bridge."],
-    ["2. Stress the Contract Tail & Delay", "Energization delays permanently eat into the fixed anchor contract window ($0 revenue during delay while interest & principal accrue). Full customer prepayments amortize across active anchor quarters (zero vanishing forfeiture; any uncredited balance if delay >= anchor is tracked in uncreditedPrepaymentLiabilityM)."],
-    ["3. Trace Recourse vs. Silicon Residual", "Compare pre-renewal claims at contract expiry against 5–6 yr GAAP NBV vs. 3–4 yr economic silicon resale value. See whether losses hit SPV Lenders (DDTL 4.5 / non-terminated IREN), trigger HoldCo calls (DDTL 5.5 / terminated IREN), or create a Corporate Refi Gap (Nebius)."],
+    ["1. Pick a Scenario Question", "Compare CoreWeave DDTL 5.5 (full HoldCo parent guarantee, 70% draw cap, s.2.09(b)(iii) renewal resizing) vs. DDTL 4.5 (non-recourse SPV, bad-acts-only guarantee) vs. IREN Hardware 3 (65% LTC trigger & Remarketing Guarantee) vs. Nebius ($3.5B 1-yr corporate bridge)."],
+    ["2. Move the 3 Core Stress Levers", "Year 4–5 GPU rental drop, power/energization delay (permanently eats into the fixed anchor contract), and economic silicon life (3–4 yr real obsolescence vs. 5–6 yr GAAP accounting)."],
+    ["3. Switch Tabs to Go Deeper", "Overview shows the timeline, KPIs, expiry charts & 4-facility comparison. Switch to Stress Matrix (4×4) or Quarterly Ledger (18Q) for the full arrears, reserve step-down, and HoldCo call waterfall."],
   ];
   for (const [stTitle, stDesc] of guideSteps) {
     const card = el("div", "shell-guide-card");
@@ -255,8 +519,9 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
   guideBox.append(guideSummary, guideBody);
   section.appendChild(guideBox);
 
-  // Preset Cards
+  // #4 Question-Style Preset Cards
   const presetStrip = el("div", "shell-preset-strip");
+  const presetButtons = [];
   for (const p of GPU_SPV_PRESETS) {
     const btn = el("button", "shell-preset-card");
     btn.type = "button";
@@ -266,7 +531,7 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
     const stat = el(
       "span",
       "shell-preset-stat",
-      `Claim @ Expiry: ${fmtUsdM(preview.contractExpirySnapshot.totalClaimAtExpiryM)} · ${preview.waterfallSummary.stressLabel}`
+      `Expiry Claim ${fmtUsdM(preview.contractExpirySnapshot.totalClaimAtExpiryM)} · ${preview.waterfallSummary.stressLabel}`
     );
     btn.append(kick, qEl, stat);
     btn.addEventListener("click", () => {
@@ -282,13 +547,15 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
       emitChange();
       renderOutputs();
     });
+    presetButtons.push({ btn, patch: p.patch });
     presetStrip.appendChild(btn);
   }
   section.appendChild(presetStrip);
 
-  // Controls Grid
+  // #3 Controls Panel: 3 Big Stress Levers + Facility Selector on top, 14 Structural Knobs Collapsed
   const controlsPanel = el("div", "calc-controls-panel shell-controls-panel");
   const controlsMap = {};
+  const sliderMap = {};
   let tailUtilHintEl = null;
   let prepayHintEl = null;
 
@@ -308,8 +575,58 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
     renderOutputs();
   };
 
-  // Row 1: Facility & Structure
-  const row1 = el("div", "calc-controls-grid");
+  const makeNumInput = (key, min, max, step, isInt = false) => {
+    const inp = el("input", "calc-input");
+    inp.type = "number";
+    inp.min = String(min);
+    inp.max = String(max);
+    inp.step = String(step);
+    inp.addEventListener("change", () => {
+      const parsed = isInt ? parseInt(inp.value, 10) : parseFloat(inp.value);
+      if (Number.isFinite(parsed)) {
+        inputs[key] = parsed;
+      }
+      commitNormalizedInputs();
+    });
+    controlsMap[key] = inp;
+    return inp;
+  };
+
+  const makeSliderField = (labelText, key, min, max, step, unitLabel, hintText, isInt = false) => {
+    const wrap = el("div", "calc-field");
+    const headRow = el("div", "gpu-slider-head");
+    headRow.appendChild(el("span", "calc-field-label", labelText));
+    const numEl = makeNumInput(key, min, max, step, isInt);
+    numEl.className = "calc-input gpu-slider-num";
+    numEl.setAttribute("aria-label", `${labelText} (${unitLabel})`);
+    const unitEl = el("span", "gpu-slider-unit", unitLabel);
+    const numWrap = el("span", "gpu-slider-num-wrap");
+    numWrap.append(numEl, unitEl);
+    headRow.appendChild(numWrap);
+
+    const rng = el("input", "gpu-range-slider");
+    rng.type = "range";
+    rng.min = String(min);
+    rng.max = String(max);
+    rng.step = String(step);
+    rng.setAttribute("aria-label", labelText);
+    rng.addEventListener("input", () => {
+      const parsed = isInt ? parseInt(rng.value, 10) : parseFloat(rng.value);
+      if (Number.isFinite(parsed)) {
+        inputs[key] = parsed;
+        commitNormalizedInputs();
+      }
+    });
+    sliderMap[key] = rng;
+
+    wrap.append(headRow, rng);
+    const hintNode = hintText ? el("span", "calc-field-hint", hintText) : null;
+    if (hintNode) wrap.appendChild(hintNode);
+    return { wrap, hintNode };
+  };
+
+  // Primary Visible Row: Facility Picker + 3 Big Stress Levers
+  const primaryRow = el("div", "gpu-primary-controls");
 
   const facSel = el("select", "calc-input");
   for (const fid of FACILITY_ORDER) {
@@ -328,8 +645,46 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
     commitNormalizedInputs();
   });
   controlsMap.facilityId = facSel;
-  row1.appendChild(makeField("Filed Facility", facSel, "Resets to facility-specific filed/default terms").wrap);
+  primaryRow.appendChild(makeField("1. Filed Facility", facSel, "Resets to facility-specific filed/default terms").wrap);
 
+  primaryRow.appendChild(
+    makeSliderField(
+      "2. Year 4–5 GPU Rental Drop",
+      "tailRateHaircutPct",
+      0, 90, 5, "%",
+      "Re-contracting rate haircut after anchor contract expires"
+    ).wrap
+  );
+  primaryRow.appendChild(
+    makeSliderField(
+      "3. Power / Energization Delay",
+      "energizationDelayQuarters",
+      0, 6, 1, "Qtrs",
+      "$0 revenue during delay; permanently eats anchor window",
+      true
+    ).wrap
+  );
+  primaryRow.appendChild(
+    makeSliderField(
+      "4. Economic Silicon Life",
+      "siliconEconomicLifeYrs",
+      2, 8, 0.5, "Yrs",
+      "Compare 3–4 yr real obsolescence vs. 5–6 yr GAAP book"
+    ).wrap
+  );
+  controlsPanel.appendChild(primaryRow);
+
+  // Collapsible Analyst Drawer: All 14 Structural Credit-Agreement & Unit-Economics Knobs + 3 Toggles
+  const advDrawer = el("details", "shell-guide-drawer gpu-advanced-drawer");
+  const advSummary = el(
+    "summary",
+    "shell-guide-summary",
+    "Customize Credit Agreement, Resale Haircut & Unit Economics (14 inputs & 3 toggles)"
+  );
+  advDrawer.appendChild(advSummary);
+  const advInner = el("div", "gpu-advanced-body");
+
+  const rowA = el("div", "calc-controls-grid");
   const amortSel = el("select", "calc-input");
   for (const [val, lbl] of [
     ["level_debt_service", "Level-Annuity % of Adjusted Loan (s.2.08 Proxy)"],
@@ -352,63 +707,33 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
     commitNormalizedInputs();
   });
   controlsMap.amortProfile = amortSel;
-  row1.appendChild(makeField("Amortization Shape", amortSel, "Illustrative shape (Schedule 2.08 % omitted)").wrap);
+  rowA.appendChild(makeField("Amortization Shape", amortSel, "Illustrative shape (Schedule 2.08 % omitted)").wrap);
+  rowA.appendChild(makeField("Balloon % (if Balloon)", makeNumInput("balloonPct", 0, 100, 5), "Active only under Partial/Bullet Balloon").wrap);
+  rowA.appendChild(makeField("SOFR (%)", makeNumInput("sofrPct", 0, 15, 0.25), "4.25% illus. default (Q3 BDC-implied ~3.76%); unhedged").wrap);
+  rowA.appendChild(makeField("Facility LTC (%)", makeNumInput("ltcPct", 20, 95, 2.5), "DDTL 5.5 s.4.02(j) draw cap: 70% · IREN trigger: 65%").wrap);
+  rowA.appendChild(makeField("Resale Haircut (%)", makeNumInput("secondaryMarketHaircutPct", 0, 80, 5), "Distressed remarketing discount off econ. NBV").wrap);
+  advInner.appendChild(rowA);
 
-  const makeNumInput = (key, min, max, step, isInt = false) => {
-    const inp = el("input", "calc-input");
-    inp.type = "number";
-    inp.min = String(min);
-    inp.max = String(max);
-    inp.step = String(step);
-    inp.addEventListener("change", () => {
-      const parsed = isInt ? parseInt(inp.value, 10) : parseFloat(inp.value);
-      if (Number.isFinite(parsed)) {
-        inputs[key] = parsed;
-      }
-      commitNormalizedInputs();
-    });
-    controlsMap[key] = inp;
-    return inp;
-  };
-
-  row1.appendChild(makeField("Balloon % (if Balloon)", makeNumInput("balloonPct", 0, 100, 5), "Active only under Partial/Bullet Balloon").wrap);
-  row1.appendChild(makeField("SOFR (%)", makeNumInput("sofrPct", 0, 15, 0.25), "4.25% illus. default (Q3 BDC-implied ~3.76%); unhedged").wrap);
-  row1.appendChild(makeField("Facility LTC (%)", makeNumInput("ltcPct", 20, 95, 2.5), "DDTL 5.5 s.4.02(j) draw cap: 70% · IREN trigger: 65%").wrap);
-  controlsPanel.appendChild(row1);
-
-  // Row 2: Contract Tail, Delay & Deferred Revenue
-  const row2 = el("div", "calc-controls-grid");
-  row2.appendChild(makeField("Loan Amort Quarters", makeNumInput("amortQuarters", 4, 28, 1, true), "DDTL 5.5 10-Q: 18Q (54 mo); Nebius: 4Q").wrap);
-  row2.appendChild(makeField("Anchor Contract Quarters", makeNumInput("anchorContractQuarters", 1, 28, 1, true), "Fixed calendar expiry; delay eats active anchor").wrap);
-  row2.appendChild(makeField("Energization Delay (Qtrs)", makeNumInput("energizationDelayQuarters", 0, 6, 1, true), "$0 rev during delay; depreciation starts in-service").wrap);
+  const rowB = el("div", "calc-controls-grid");
+  rowB.appendChild(makeField("Loan Amort Quarters", makeNumInput("amortQuarters", 4, 28, 1, true), "DDTL 5.5 10-Q: 18Q (54 mo); Nebius: 4Q").wrap);
+  rowB.appendChild(makeField("Anchor Contract Quarters", makeNumInput("anchorContractQuarters", 1, 28, 1, true), "Fixed calendar expiry; delay eats active anchor").wrap);
   const prepayField = makeField("Upfront Prepay (% CapEx)", makeNumInput("prepaymentPctCapex", 0, 35, 2.5), "Capped at equity buffer (100% - LTC%)");
   prepayHintEl = prepayField.hintNode;
-  row2.appendChild(prepayField.wrap);
-  row2.appendChild(makeField("Initial DSRA (Qtrs DS)", makeNumInput("dsraQuarters", 0, 4, 1, true), "Used when Filed Liquidity Reserve is unchecked").wrap);
-  controlsPanel.appendChild(row2);
+  rowB.appendChild(prepayField.wrap);
+  rowB.appendChild(makeField("Initial DSRA (Qtrs DS)", makeNumInput("dsraQuarters", 0, 4, 1, true), "Used when Filed Liquidity Reserve is unchecked").wrap);
+  rowB.appendChild(makeField("Anchor Rate ($/GPU-hr)", makeNumInput("contractedRatePerGpuHr", 0.5, 10, 0.05), "Illustrative committed cluster rate").wrap);
+  advInner.appendChild(rowB);
 
-  // Row 3: GPU Economics & Silicon Residual
-  const row3 = el("div", "calc-controls-grid");
-  row3.appendChild(makeField("Anchor Rate ($/GPU-hr)", makeNumInput("contractedRatePerGpuHr", 0.5, 10, 0.05), "Illustrative committed cluster rate").wrap);
-  row3.appendChild(makeField("Tail Rate Haircut (%)", makeNumInput("tailRateHaircutPct", 0, 90, 5), "Year 4–6 re-contracting price drop").wrap);
-  const tailUtilField = makeField("Tail Utilization (%)", makeNumInput("tailUtilPct", 10, 100, 5), "Post-expiry utilization (anchor util. in Advanced)");
+  const rowC = el("div", "calc-controls-grid");
+  const tailUtilField = makeField("Tail Utilization (%)", makeNumInput("tailUtilPct", 10, 100, 5), "Post-expiry utilization");
   tailUtilHintEl = tailUtilField.hintNode;
-  row3.appendChild(tailUtilField.wrap);
-  row3.appendChild(makeField("Economic Silicon Life (Yr)", makeNumInput("siliconEconomicLifeYrs", 2, 8, 0.5), "Compare 3–4 yr economic vs. 5–6 yr GAAP").wrap);
-  row3.appendChild(makeField("Resale Haircut (%)", makeNumInput("secondaryMarketHaircutPct", 0, 80, 5), "Distressed remarketing discount off econ. NBV").wrap);
-  controlsPanel.appendChild(row3);
+  rowC.appendChild(tailUtilField.wrap);
+  rowC.appendChild(makeField("Anchor Utilization (%)", makeNumInput("anchorUtilPct", 30, 100, 1), "Committed contract billing utilization").wrap);
+  rowC.appendChild(makeField("SPV EBITDA Margin (%)", makeNumInput("ebitdaMarginPct", 20, 90, 1), "Net of power, colocation lease, and ops").wrap);
+  rowC.appendChild(makeField("All-In Cost ($/GPU)", makeNumInput("allInCostPerGpuUsd", 20000, 100000, 2500), "GPU + HGX/NVL72 server + InfiniBand + rack").wrap);
+  advInner.appendChild(rowC);
 
-  // Collapsible Advanced Unit Economics Drawer
-  const advBox = el("details", "shell-guide-drawer");
-  advBox.appendChild(el("summary", "shell-guide-summary", "Advanced GPU Unit Economics (Anchor Utilization, EBITDA Margin, $/GPU Cluster Cost)"));
-  const advGrid = el("div", "calc-controls-grid");
-  advGrid.appendChild(makeField("Anchor Utilization (%)", makeNumInput("anchorUtilPct", 30, 100, 1), "Committed contract billing utilization").wrap);
-  advGrid.appendChild(makeField("SPV EBITDA Margin (%)", makeNumInput("ebitdaMarginPct", 20, 90, 1), "Net of power, colocation lease, and ops").wrap);
-  advGrid.appendChild(makeField("All-In Cost ($/GPU)", makeNumInput("allInCostPerGpuUsd", 20000, 100000, 2500), "GPU + HGX/NVL72 server + InfiniBand + rack").wrap);
-  advBox.appendChild(advGrid);
-  controlsPanel.appendChild(advBox);
-
-  // Row 4: Toggles & Reset
+  // Toggles & Reset inside Advanced Drawer
   const toggleRow = el("div", "calc-toggle-row");
 
   const sweepLbl = el("label", "calc-checkbox-label");
@@ -429,7 +754,7 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
     commitNormalizedInputs();
   });
   controlsMap.useFiledLiquidityReserve = fliqChk;
-  fliqLbl.append(fliqChk, document.createTextNode(" Use DDTL 5.5 Filed s.6.12(b) Liquidity Reserve ($260M -> max 10%, $112.5M)"));
+  fliqLbl.append(fliqChk, document.createTextNode(" Use DDTL 5.5 Filed s.6.12(b) Liquidity Reserve ($260M -> max 10%, $112.5M step-down)"));
 
   const irenTermLbl = el("label", "calc-checkbox-label");
   const irenTermChk = document.createElement("input");
@@ -452,19 +777,75 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
     commitNormalizedInputs();
   });
   toggleRow.append(sweepLbl, fliqLbl, irenTermLbl, resetBtn);
-  controlsPanel.appendChild(toggleRow);
+  advInner.appendChild(toggleRow);
+  advDrawer.appendChild(advInner);
+  controlsPanel.appendChild(advDrawer);
   section.appendChild(controlsPanel);
 
-  // Dynamic Containers
+  // #1 Plain-English Verdict + Collapsible Filing Caveats Host
+  const verdictHost = el("div", "gpu-verdict-host");
   const disclosureHost = el("div", "shell-disclosure-host");
+  section.append(verdictHost, disclosureHost);
+
+  // #5 Output Sub-Tabs (Overview | Stress Matrix | Quarterly Ledger)
+  const tabBar = el("div", "gpu-subtabs");
+  tabBar.setAttribute("role", "tablist");
+  tabBar.setAttribute("aria-label", "GPU SPV model output sections");
+  const tabDefs = [
+    { id: "overview", label: "Overview & Charts" },
+    { id: "matrix", label: "Stress Matrix (4×4)" },
+    { id: "ledger", label: "Quarterly Ledger" },
+  ];
+  const tabBtns = {};
+  const tabPanels = {};
+
+  const overviewPanel = el("div", "gpu-tabpanel");
+  overviewPanel.setAttribute("role", "tabpanel");
+  const matrixPanel = el("div", "gpu-tabpanel is-hidden");
+  matrixPanel.setAttribute("role", "tabpanel");
+  const ledgerPanel = el("div", "gpu-tabpanel is-hidden");
+  ledgerPanel.setAttribute("role", "tabpanel");
+  tabPanels.overview = overviewPanel;
+  tabPanels.matrix = matrixPanel;
+  tabPanels.ledger = ledgerPanel;
+
+  const setActiveTab = (tabId) => {
+    activeTab = tabId;
+    for (const def of tabDefs) {
+      const isOn = def.id === activeTab;
+      tabBtns[def.id].classList.toggle("is-active", isOn);
+      tabBtns[def.id].setAttribute("aria-selected", isOn ? "true" : "false");
+      tabPanels[def.id].classList.toggle("is-hidden", !isOn);
+    }
+  };
+
+  for (const def of tabDefs) {
+    const b = el("button", "gpu-subtab-btn", def.label);
+    b.type = "button";
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-selected", def.id === activeTab ? "true" : "false");
+    if (def.id === activeTab) b.classList.add("is-active");
+    b.addEventListener("click", () => setActiveTab(def.id));
+    tabBtns[def.id] = b;
+    tabBar.appendChild(b);
+  }
+  section.appendChild(tabBar);
+
+  // Mount points inside tabs
+  const timelineHost = el("div", "gpu-timeline-host");
   const kpiGrid = el("div", "kpi-grid shell-kpi-grid");
   const chartsRow = el("div", "shell-charts-grid");
-  const sensSection = el("div", "shell-table-block");
   const compSection = el("div", "shell-table-block");
-  const schedSection = el("div", "shell-table-block");
-  const footSection = el("div", "calc-methodology-foot");
+  overviewPanel.append(timelineHost, kpiGrid, chartsRow, compSection);
 
-  section.append(disclosureHost, kpiGrid, chartsRow, sensSection, compSection, schedSection, footSection);
+  const sensSection = el("div", "shell-table-block");
+  matrixPanel.appendChild(sensSection);
+
+  const schedSection = el("div", "shell-table-block");
+  ledgerPanel.appendChild(schedSection);
+
+  const footSection = el("div", "calc-methodology-foot");
+  section.append(overviewPanel, matrixPanel, ledgerPanel, footSection);
 
   function syncControlsFromInputs() {
     controlsMap.facilityId.value = inputs.facilityId;
@@ -492,15 +873,29 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
     controlsMap.useFiledLiquidityReserve.disabled = inputs.facilityId !== "crwv_ddtl_55";
     controlsMap.irenTrancheTerminated.checked = Boolean(inputs.irenTrancheTerminated);
     controlsMap.irenTrancheTerminated.disabled = inputs.facilityId !== "iren_hw3";
+
+    for (const key of Object.keys(sliderMap)) {
+      sliderMap[key].value = String(inputs[key]);
+    }
     if (tailUtilHintEl) {
       tailUtilHintEl.textContent = `Post-expiry utilization (anchor util.: ${inputs.anchorUtilPct}%)`;
+    }
+    // Highlight matching preset card
+    for (const item of presetButtons) {
+      const p = item.patch;
+      const matches =
+        inputs.facilityId === p.facilityId &&
+        inputs.energizationDelayQuarters === p.energizationDelayQuarters &&
+        inputs.tailRateHaircutPct === p.tailRateHaircutPct &&
+        inputs.anchorContractQuarters === p.anchorContractQuarters &&
+        Boolean(inputs.irenTrancheTerminated) === Boolean(p.irenTrancheTerminated);
+      item.btn.classList.toggle("is-selected", matches);
     }
   }
 
   function renderOutputs() {
     const res = computeGpuSpvModel(dealsDoc, bdcDoc, inputs);
     lastResult = res;
-    // C4 fix: pass active result directly so highlighted active row ALWAYS matches headline KPIs
     const comp = runFacilityComparison(dealsDoc, bdcDoc, inputs, res);
     lastComparison = comp;
     const sensGrid = buildResidualSensitivityGrid(dealsDoc, bdcDoc, inputs);
@@ -514,38 +909,69 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
     const b = res.bdcBenchmark;
     const isCorp = filed.parentGuarantee === "corporate_all_assets";
 
+    tabBtns.ledger.textContent = `Quarterly Ledger (${res.schedule.length}Q)`;
+
     if (prepayHintEl) {
       prepayHintEl.textContent = s.prepaymentCapBound
         ? `Capped at equity buffer (${(100 - res.inputs.ltcPct).toFixed(1)}% of CapEx = ${fmtUsdM(s.customerPrepaymentM)})`
         : `Capped at equity buffer (${(100 - res.inputs.ltcPct).toFixed(1)}% of CapEx)`;
     }
 
-    // 1. Disclosure Honesty Banner (surfaces contractTermNote, amortScheduleNote, liquidity, hedge & PCVR note)
+    // #1A Plain-English Executive Verdict Card
+    verdictHost.replaceChildren();
+    const vCard = el("div", `gpu-verdict-card ${verdictToneClass(w.stressStatus)}`);
+    const vTop = el("div", "gpu-verdict-top");
+    vTop.append(
+      el("span", "gpu-verdict-kicker", `The Bottom Line · ${f.shortLabel}`),
+      el("span", `gpu-verdict-badge ${statusBadgeClass(w.stressStatus)}`, w.stressLabel)
+    );
+    const vText = el("p", "gpu-verdict-text", buildPlainEnglishVerdict(res));
+    vCard.append(vTop, vText);
+
+    if (s.uncreditedPrepaymentLiabilityM > 0.01 || w.cumUnfundedOpexM > 0.01) {
+      const warnList = [];
+      if (s.uncreditedPrepaymentLiabilityM > 0.01) {
+        warnList.push(`Uncredited Customer Prepayment Liability: ${fmtUsdM(s.uncreditedPrepaymentLiabilityM)} (delay/horizon left upfront customer prepayment unamortized; not included in debt loss).`);
+      }
+      if (w.cumUnfundedOpexM > 0.01) {
+        warnList.push(`Unfunded SPV Operating Deficit: ${fmtUsdM(w.cumUnfundedOpexM)} (negative CFADS beyond reserve on non-unconditional facility; not included in debt principal loss).`);
+      }
+      vCard.appendChild(el("p", "gpu-verdict-extra-alert", warnList.join(" ")));
+    }
+    verdictHost.appendChild(vCard);
+
+    // #1B Collapsible Legal Disclosure & Primary SEC Links Bar
     disclosureHost.replaceChildren();
     const isWarning = filed.disclosureStatus === "partial_8k_only" || filed.disclosureStatus === "partial_6k_only" || filed.pcvrFormulaRedacted;
-    const banner = el("div", isWarning ? "shell-alert-banner is-warning" : "shell-alert-banner is-info");
-    const bTitle = el("strong", "", `Filing Disclosure Scope (${f.shortLabel}): `);
+    const discDetails = el("details", `shell-alert-banner gpu-legal-drawer ${isWarning ? "is-warning" : "is-info"}`);
+    const discSummary = el("summary", "gpu-legal-summary");
+    const discLead = el("span", "", `Filing Scope & Legal Caveats (${f.shortLabel}) — click for section citations · `);
+    discSummary.append(discLead, safeExternalLink(filed.sourceUrl, "Primary SEC Form 8-K/6-K ↗", "inline-source-link"));
+    if (filed.agreementUrl && filed.agreementUrl !== filed.sourceUrl) {
+      discSummary.append(document.createTextNode(" · "), safeExternalLink(filed.agreementUrl, "Credit Agreement Ex. 10.1 ↗", "inline-source-link"));
+    }
     const notes = [filed.disclosureNote, filed.contractTermNote, filed.amortScheduleNote];
     if (filed.minLiquidityFiledNote) notes.push(`Liquidity: ${filed.minLiquidityFiledNote}`);
     if (filed.hedgeReqNote) notes.push(`Hedge & Basis: ${filed.hedgeReqNote}`);
     if (filed.pcvrFormulaRedacted) {
       notes.push("Note: 'Total Projected Contract Value' is redacted ([*]) in Ex. 10.1; the CSV/JSON column illustrativeContractRevToDebt shows remaining anchor revenue/debt only (~1.9x-2.1x at Q1) and cannot replicate the redacted 2.40x numerator.");
     }
-    if (s.uncreditedPrepaymentLiabilityM > 0.01) {
-      notes.push(`Uncredited Customer Prepayment Liability: ${fmtUsdM(s.uncreditedPrepaymentLiabilityM)} (delay/horizon left upfront customer prepayment unamortized; not included in debt loss).`);
-    }
-    if (w.cumUnfundedOpexM > 0.01) {
-      notes.push(`Unfunded SPV Operating Deficit: ${fmtUsdM(w.cumUnfundedOpexM)} (negative CFADS beyond reserve on non-unconditional facility; not included in debt principal loss).`);
-    }
-    const bText = document.createTextNode(`${notes.filter(Boolean).join(" ")} `);
-    const link1 = safeExternalLink(filed.sourceUrl, "Primary SEC Form 8-K/6-K ↗", "inline-source-link");
-    banner.append(bTitle, bText, link1);
-    if (filed.agreementUrl && filed.agreementUrl !== filed.sourceUrl) {
-      banner.append(document.createTextNode(" · "), safeExternalLink(filed.agreementUrl, "Credit Agreement Ex. 10.1 ↗", "inline-source-link"));
-    }
-    disclosureHost.appendChild(banner);
+    const discBody = el("p", "gpu-legal-body", notes.filter(Boolean).join(" "));
+    discDetails.append(discSummary, discBody);
+    disclosureHost.appendChild(discDetails);
 
-    // 2. KPI Cards
+    // #2 Three-Track Mismatch Timeline Diagram (Tab 1: Overview)
+    timelineHost.replaceChildren();
+    const tlCard = el("div", "visual-strip gpu-timeline-card");
+    const tlHead = el("div", "gpu-timeline-head");
+    tlHead.append(
+      el("h3", "visual-strip-title", "The Three-Clock Mismatch: Loan Term vs. Anchor Contract vs. Silicon Life"),
+      el("span", "gpu-timeline-sub", `Modeled tail: ${s.tailQuarters}Q @ $${s.tailRatePerGpuHr.toFixed(2)}/GPU-hr (-${res.inputs.tailRateHaircutPct.toFixed(0)}%) · Resale cut: -${res.inputs.secondaryMarketHaircutPct.toFixed(0)}%`)
+    );
+    tlCard.append(tlHead, renderMismatchTimeline(res));
+    timelineHost.appendChild(tlCard);
+
+    // KPI Cards (Tab 1: Overview)
     kpiGrid.replaceChildren();
     const callBreakParts = [];
     if (w.cumInterimHoldcoCallsM > 0) callBreakParts.push(`Interim ${fmtUsdM(w.cumInterimHoldcoCallsM)}`);
@@ -563,14 +989,14 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
         badgeClass: statusBadgeClass(w.stressStatus),
       },
       {
-        label: `Pre-Renewal Claim @ Expiry (Q${e.expiryQuarter})`,
+        label: `Unpaid Claim @ Contract Expiry (Q${e.expiryQuarter})`,
         value: `${fmtUsdM(e.totalClaimAtExpiryM)} (${e.debtAtExpiryPctPrincipal.toFixed(1)}%)`,
         sub: e.renewalPrepayRequiredM > 0
           ? `s.2.09(b)(iii) Pro-Rata Resize ${fmtUsdM(e.renewalPrepayRequiredM)} (Call ${fmtUsdM(e.renewalResizingCallM)}) · Inv.-Order Alt. ${fmtUsdM(e.renewalPrepayInverseOrderM)} (Call ${fmtUsdM(e.renewalInverseHoldcoCallM)}) -> Post-Resize ${fmtUsdM(e.debtAtExpiryM)}`
           : `GAAP NBV ${fmtUsdM(e.gaapNbvAtExpiryM)} vs. Resale ${fmtUsdM(e.liquidationValAtExpiryM)}`,
       },
       {
-        label: "Anchor vs. Tail DSCR",
+        label: "Anchor vs. Tail Coverage (DSCR)",
         value: `${fmtDscr(w.avgAnchorDscr)} → ${fmtDscr(w.minTailDscr)}`,
         sub: `Filed min DSCR: ${filed.minDscrFiled !== null ? `${filed.minDscrFiled.toFixed(2)}x` : "Undisclosed in filing"}`,
       },
@@ -580,7 +1006,7 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
         sub: `Cushion ${fmtSignedUsdM(e.expiryCollateralCushionM)} · BE Resale ${e.breakevenResalePctCapex.toFixed(1)}% CapEx`,
       },
       {
-        label: "Contractual Tail Break-Even GPU Rate",
+        label: "Tail Break-Even GPU Rate (1.00x DSCR)",
         value: fmtTailRateHr(m.breakevenTailRate100x, m.breakevenTailStatus),
         sub: m.breakevenTailStatus === "ok" && m.breakevenTailRateCovenant !== null
           ? `Covenant (${filed.minDscrFiled.toFixed(2)}x): ${fmtTailRateHr(m.breakevenTailRateCovenant, "ok")} · Modeled tail: $${s.tailRatePerGpuHr.toFixed(2)}/hr`
@@ -603,10 +1029,9 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
       kpiGrid.appendChild(card);
     }
 
-    // 3. Inline SVG Charts
+    // Inline SVG Charts (Tab 1: Overview)
     chartsRow.replaceChildren();
 
-    // Chart A: Contract-Expiry Claim vs. Silicon Book & Resale Value
     const chartACard = el("div", "visual-strip shell-chart-card");
     chartACard.appendChild(el("h3", "visual-strip-title", `Pre-Renewal Claim vs. Silicon Collateral at Expiry (Q${e.expiryQuarter} / Yr ${e.expiryYears.toFixed(2)})`));
     const barItems = [
@@ -624,7 +1049,6 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
     );
     chartsRow.appendChild(chartACard);
 
-    // Chart B: Maturity / Walk-Away Loss Attribution Waterfall
     const chartBCard = el("div", "visual-strip shell-chart-card");
     const useMaturityClaim = m.unpaidClaimM > 1e-3;
     const wfTitle = useMaturityClaim
@@ -693,14 +1117,76 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
     }
     chartsRow.appendChild(chartBCard);
 
-    // 4. 4x4 Silicon Residual & Tail Haircut Sensitivity Surface (M11: flag BOTH maturity AND walk-away expiry losses!)
+    // 4-Facility Structural Comparison Table (Tab 1: Overview — tightened to fit cleanly on desktop)
+    compSection.replaceChildren();
+    compSection.appendChild(el("h3", "subsection-title", "4-Facility Structural Comparison"));
+    compSection.appendChild(
+      el(
+        "p",
+        "section-sub",
+        "Highlighted row matches your live scenario inputs. Peer rows run each peer's baseline defaults (e.g., illustrative 14Q anchor / 20Q amort on DDTL 4.5) plus your active macro shocks."
+      )
+    );
+    const compWrap = el("div", "table-scroll-wrap");
+    compWrap.tabIndex = 0;
+    const compTbl = el("table", "data-table comp-table");
+    const cHead = document.createElement("thead");
+    const chRow = document.createElement("tr");
+    for (const h of [
+      "Facility", "Basis", "Size", "Q1 Rate", "Recourse", "Min DSCR",
+      "Tail", "Expiry Claim", "Walk-Away Rec.", "HoldCo/Corp Calls", "SPV Loss", "Status",
+    ]) {
+      chRow.appendChild(el("th", "", h));
+    }
+    cHead.appendChild(chRow);
+    compTbl.appendChild(cHead);
+    const cBody = document.createElement("tbody");
+    for (const r of comp) {
+      const tr = el("tr", r.facilityId === inputs.facilityId ? "is-active-row" : "");
+      const nameBtn = el(
+        "button",
+        "link-btn",
+        r.facilityId === "crwv_ddtl_45" ? `${r.shortLabel} (illus. 14Q)` : r.shortLabel
+      );
+      nameBtn.type = "button";
+      nameBtn.addEventListener("click", () => {
+        inputs = {
+          sofrPct: inputs.sofrPct,
+          ...FACILITY_PROFILES[r.facilityId].defaults,
+          facilityId: r.facilityId,
+        };
+        commitNormalizedInputs();
+      });
+      const nameTd = document.createElement("td");
+      nameTd.appendChild(nameBtn);
+      tr.append(
+        nameTd,
+        el("td", "mono", r.rowBasis === "active_scenario" ? "Live" : "Defaults+macro"),
+        el("td", "num", fmtUsdM(r.principalM, 0)),
+        el("td", "num", `${r.q1RatePct.toFixed(2)}%`),
+        el("td", "", r.parentGuarantee),
+        el("td", "num", r.minDscrFiled !== null ? `${r.minDscrFiled.toFixed(2)}x` : "Undiscl."),
+        el("td", "num", `${r.tailQuarters}Q`),
+        el("td", "num", `${fmtUsdM(r.totalClaimAtExpiryM)} (${r.debtAtExpiryPctPrincipal.toFixed(0)}%)`),
+        el("td", "num", `${r.walkAwaySpvRecoveryPct.toFixed(1)}%`),
+        el("td", "num", fmtUsdM(r.totalHoldcoCallsM)),
+        el("td", r.spvLenderLossM > 0 ? "num cell-alert" : "num", fmtUsdM(r.spvLenderLossM)),
+        el("td", statusBadgeClass(r.stressStatus), r.stressLabel)
+      );
+      cBody.appendChild(tr);
+    }
+    compTbl.appendChild(cBody);
+    compWrap.appendChild(compTbl);
+    compSection.appendChild(compWrap);
+
+    // Tab 2: 4x4 Silicon Residual & Tail Haircut Sensitivity Matrix
     sensSection.replaceChildren();
     sensSection.appendChild(el("h3", "subsection-title", "Year 4–6 Silicon Residual & Tail-Haircut Sensitivity Matrix"));
     sensSection.appendChild(
       el(
         "p",
         "section-sub",
-        "Each cell shows Min Tail DSCR / Outcome (Total HoldCo/Corp Calls, Maturity SPV Loss, or Walk-Away Expiry Recovery %). Cells turn red whenever EITHER maturity loss/call > $0 OR walk-away expiry recovery < 100%."
+        "Each cell shows Min Tail DSCR · Outcome (Total HoldCo/Corp Calls, Maturity SPV Loss, or Walk-Away Expiry Recovery %). Cells turn red whenever EITHER maturity loss/call > $0 OR walk-away expiry recovery < 100%."
       )
     );
     const sensWrap = el("div", "table-scroll-wrap");
@@ -743,67 +1229,7 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
     sensWrap.appendChild(sensTbl);
     sensSection.appendChild(sensWrap);
 
-    // 5. 4-Facility Structural Comparison Table (C4: active row == live headline; peers clearly labeled defaults + macro)
-    compSection.replaceChildren();
-    compSection.appendChild(el("h3", "subsection-title", "4-Facility Structural Comparison"));
-    compSection.appendChild(
-      el(
-        "p",
-        "section-sub",
-        "Highlighted row matches your exact live scenario inputs. Peer rows run each peer's baseline defaults (e.g., illustrative 14Q anchor / 20Q amort on DDTL 4.5) plus your active macro shocks."
-      )
-    );
-    const compWrap = el("div", "table-scroll-wrap");
-    compWrap.tabIndex = 0;
-    const compTbl = el("table", "data-table");
-    const cHead = document.createElement("thead");
-    const chRow = document.createElement("tr");
-    for (const h of [
-      "Facility", "Basis", "Size", "Q1 Rate", "Parent Recourse", "Filed Min DSCR",
-      "Tail Qtrs", "Claim @ Expiry", "Walk-Away Rec.", "Total HoldCo/Corp Calls", "SPV Loss", "Status",
-    ]) {
-      chRow.appendChild(el("th", "", h));
-    }
-    cHead.appendChild(chRow);
-    compTbl.appendChild(cHead);
-    const cBody = document.createElement("tbody");
-    for (const r of comp) {
-      const tr = document.createElement("tr");
-      if (r.facilityId === inputs.facilityId) tr.classList.add("is-active-row");
-      const nameTd = el("td", "");
-      const labelTxt = r.facilityId === "crwv_ddtl_45" ? `${r.shortLabel} (illus. 14Q)` : r.shortLabel;
-      const pickBtn = el("button", "link-btn", labelTxt);
-      pickBtn.type = "button";
-      pickBtn.addEventListener("click", () => {
-        inputs = {
-          sofrPct: inputs.sofrPct,
-          ...FACILITY_PROFILES[r.facilityId].defaults,
-          facilityId: r.facilityId,
-        };
-        commitNormalizedInputs();
-      });
-      nameTd.appendChild(pickBtn);
-      tr.append(
-        nameTd,
-        el("td", "mono", r.rowBasis === "active_scenario" ? "Live inputs" : "Defaults + macro"),
-        el("td", "num", fmtUsdM(r.principalM, 0)),
-        el("td", "num", `${r.q1RatePct.toFixed(2)}%`),
-        el("td", "", r.parentGuarantee),
-        el("td", "num", r.minDscrFiled !== null ? `${r.minDscrFiled.toFixed(2)}x` : "Undisclosed"),
-        el("td", "num", String(r.tailQuarters)),
-        el("td", "num", `${fmtUsdM(r.totalClaimAtExpiryM)} (${r.debtAtExpiryPctPrincipal.toFixed(0)}%)`),
-        el("td", "num", `${r.walkAwaySpvRecoveryPct.toFixed(1)}%`),
-        el("td", "num", fmtUsdM(r.totalHoldcoCallsM)),
-        el("td", r.spvLenderLossM > 0 ? "num cell-alert" : "num", fmtUsdM(r.spvLenderLossM)),
-        el("td", statusBadgeClass(r.stressStatus), r.stressLabel)
-      );
-      cBody.appendChild(tr);
-    }
-    compTbl.appendChild(cBody);
-    compWrap.appendChild(compTbl);
-    compSection.appendChild(compWrap);
-
-    // 6. Quarterly Cash-Flow & Debt Waterfall Table
+    // Tab 3: Quarterly Cash-Flow & Debt Waterfall Ledger
     schedSection.replaceChildren();
     schedSection.appendChild(el("h3", "subsection-title", `Quarterly Cash-Flow, Arrears & Collateral Schedule (${res.schedule.length} Quarters)`));
     const schedWrap = el("div", "table-scroll-wrap");
@@ -850,11 +1276,11 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
     schedWrap.appendChild(schedTbl);
     schedSection.appendChild(schedWrap);
 
-    // 7. Accurate Methodology & Verification Harness Footnote (M10)
+    // Methodology & Verification Harness Footnote
     footSection.replaceChildren();
     const footP = el("p", "calc-methodology-note");
     footP.append(
-      document.createTextNode("Methodology & Sourcing (v1.4): Facility sizes, initial spreads, maturities, minimum DSCR covenants, and filing URLs are hydrated from "),
+      document.createTextNode("Methodology & Sourcing (v1.4 engine / v1.5 UI): Facility sizes, initial spreads, maturities, minimum DSCR covenants, and filing URLs are hydrated from "),
       el("code", "", "data/credit_deals.json"),
       document.createTextNode("; Q3 2026 (Sep 30) ASC 820 BDC marks come from "),
       el("code", "", "data/bdc_private_credit.json"),

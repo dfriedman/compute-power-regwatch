@@ -8405,3 +8405,317 @@ html.cprw-lb-open body {
   color: var(--text-muted);
   line-height: 1.5;
 }
+
+/* GPU SPV v1.5 Progressive Disclosure UX Components */
+.shell-preset-card.is-selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft, rgba(37, 99, 235, 0.16));
+}
+
+.gpu-primary-controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 0.85rem;
+}
+
+@media (max-width: 1039px) {
+  .gpu-primary-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599px) {
+  .gpu-primary-controls {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gpu-slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+}
+
+.gpu-slider-head .calc-field-label {
+  margin-bottom: 0;
+}
+
+.gpu-slider-num-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.gpu-slider-num {
+  width: 4.1rem;
+  padding: 0.2rem 0.35rem;
+  text-align: right;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.gpu-slider-unit {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.gpu-range-slider {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  margin: 0.15rem 0;
+}
+
+.gpu-advanced-drawer {
+  margin-bottom: 0;
+  background: var(--bg, var(--surface-alt, rgba(15, 23, 42, 0.02)));
+}
+
+.gpu-advanced-body {
+  margin-top: 0.75rem;
+}
+
+.gpu-verdict-host {
+  margin-bottom: 0.75rem;
+}
+
+.gpu-verdict-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 0.9rem 1.05rem;
+}
+
+.gpu-verdict-card.is-alert {
+  border-left-color: #dc2626;
+  background: rgba(220, 38, 38, 0.05);
+}
+
+[data-theme="dark"] .gpu-verdict-card.is-alert {
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.gpu-verdict-card.is-warn {
+  border-left-color: #d97706;
+  background: rgba(217, 119, 6, 0.06);
+}
+
+[data-theme="dark"] .gpu-verdict-card.is-warn {
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.gpu-verdict-card.is-ok {
+  border-left-color: #059669;
+  background: rgba(5, 150, 105, 0.05);
+}
+
+[data-theme="dark"] .gpu-verdict-card.is-ok {
+  background: rgba(16, 185, 129, 0.1);
+}
+
+.gpu-verdict-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.gpu-verdict-kicker {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.gpu-verdict-badge {
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.gpu-verdict-text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.gpu-verdict-extra-alert {
+  margin: 0.5rem 0 0;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--border);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+[data-theme="dark"] .gpu-verdict-extra-alert {
+  color: #fca5a5;
+}
+
+.gpu-legal-drawer {
+  padding: 0.6rem 0.9rem;
+}
+
+.gpu-legal-summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.gpu-legal-body {
+  margin: 0.55rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.48;
+  color: var(--text-muted);
+}
+
+.gpu-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.25rem 0 1rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.55rem;
+}
+
+.gpu-subtab-btn {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.42rem 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.gpu-subtab-btn:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.gpu-subtab-btn.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.gpu-tabpanel.is-hidden {
+  display: none;
+}
+
+.gpu-timeline-host {
+  margin-bottom: 1rem;
+}
+
+.gpu-timeline-card {
+  padding: 0.85rem 1rem 0.65rem;
+}
+
+.gpu-timeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+
+.gpu-timeline-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.gpu-timeline-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  color: var(--text);
+}
+
+.gpu-tl-axis {
+  font-size: 11px;
+  fill: var(--text-muted);
+}
+
+.gpu-tl-label {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.gpu-tl-bar-loan {
+  fill: #2563eb;
+}
+
+.gpu-tl-bar-delay {
+  fill: #dc2626;
+}
+
+.gpu-tl-bar-anchor {
+  fill: #059669;
+}
+
+.gpu-tl-bar-tail {
+  fill: #d97706;
+}
+
+.gpu-tl-bar-gaap {
+  fill: rgba(148, 163, 184, 0.22);
+  stroke: #64748b;
+  stroke-width: 1.25;
+  stroke-dasharray: 4 3;
+}
+
+.gpu-tl-bar-econ {
+  fill: #0d9488;
+}
+
+.gpu-tl-bar-text {
+  font-size: 11px;
+  font-weight: 600;
+  fill: #ffffff;
+}
+
+.gpu-tl-gaap-text {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--text-muted);
+}
+
+.gpu-tl-cliff-line {
+  stroke: #dc2626;
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.gpu-tl-cliff-label {
+  font-size: 11px;
+  font-weight: 700;
+  fill: #b91c1c;
+}
+
+[data-theme="dark"] .gpu-tl-cliff-label {
+  fill: #fca5a5;
+}
+
+.data-table.comp-table {
+  font-size: 0.74rem;
+}
+
+.data-table.comp-table th,
+.data-table.comp-table td {
+  padding: 0.42rem 0.45rem;
+}
