@@ -180,6 +180,54 @@ class TestSiteConsistencyEngine(unittest.TestCase):
         self.assertEqual(out["extractedDeadlines"][0]["title"], "FERC ER27-999-000: Effective Date")
         self.assertFalse(out["extractedDeadlines"][1]["title"].endswith("..."))
 
+    def test_auto_docket_status_rollover_clears_expired_freshness_errors(self) -> None:
+        from scripts.run_pipeline import rollover_expired_docket_status, rollover_expired_docket_statuses
+
+        # Same-day or future dates remain untouched
+        self.assertEqual(
+            rollover_expired_docket_status("Amended Dec 4 (Comments Due Dec 28, 2026)", dt.date(2026, 12, 28)),
+            "Amended Dec 4 (Comments Due Dec 28, 2026)",
+        )
+        # Past dates roll over cleanly with preserved casing
+        self.assertEqual(
+            rollover_expired_docket_status("Amended Dec 4 (Comments Due Dec 28, 2026)", dt.date(2026, 12, 29)),
+            "Amended Dec 4 (Comments Closed Dec 28, 2026)",
+        )
+        self.assertEqual(
+            rollover_expired_docket_status(
+                "Final rule effective Apr 7, 2026; applications due Dec 31, 2026",
+                dt.date(2027, 1, 1),
+            ),
+            "Final rule effective Apr 7, 2026; applications closed Dec 31, 2026",
+        )
+        self.assertEqual(
+            rollover_expired_docket_status(
+                "Consultation open; closes Jan 8, 2027 (23:59 GMT)",
+                dt.date(2027, 1, 9),
+            ),
+            "Consultation closed Jan 8, 2027 (23:59 GMT)",
+        )
+        self.assertEqual(
+            rollover_expired_docket_status(
+                "Phase 1 allocated (1,200 MW); 20 MW threshold eff. Dec 11; BYOG1 opens Jan 6, 2027",
+                dt.date(2027, 1, 7),
+            ),
+            "Phase 1 allocated (1,200 MW); 20 MW threshold eff. Dec 11; BYOG1 opened Jan 6, 2027",
+        )
+
+        # End-to-end replay: rolling over real dockets.json on 2027-02-01 clears every docket_freshness check
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "data").mkdir()
+            repo_root = Path(__file__).resolve().parent.parent
+            dockets_doc = json.loads((repo_root / "data" / "dockets.json").read_text(encoding="utf-8"))
+            changes = rollover_expired_docket_statuses(dockets_doc, today=dt.date(2027, 2, 1))
+            self.assertGreaterEqual(len(changes), 4)
+            (root / "data" / "dockets.json").write_text(json.dumps(dockets_doc), encoding="utf-8")
+            (root / "data" / "deadlines.json").write_text(json.dumps({"deadlines": []}), encoding="utf-8")
+            errs, _warns = check_deadline_and_docket_hygiene(root, reference_date=dt.date(2027, 2, 1))
+            self.assertEqual(errs, [], f"Expired docket_freshness errors remained after rollover: {errs}")
+
 
 if __name__ == "__main__":
     unittest.main()

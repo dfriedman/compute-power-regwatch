@@ -11,7 +11,7 @@ import re
 import sys
 import tempfile
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +21,12 @@ if str(ROOT_DIR) not in sys.path:
 
 from scripts.ai_processor import LLMServiceError, MalformedLLMOutputError, analyze_candidate, check_provider_key_ready
 from scripts.build_feeds import generate_all as build_feeds
+from scripts.check_site_consistency import (
+    MONTH_MAP,
+    PAST_STATUS_QUALIFIER_RE,
+    STATUS_DATE_RE,
+    UPCOMING_STATUS_HINT_RE,
+)
 from scripts.collectors import (
     RawCandidate,
     eia_api,
@@ -46,6 +52,146 @@ from scripts.validate import validate_payloads_in_memory, validate_single_deadli
 
 DATA_DIR = ROOT_DIR / "data"
 SEEN_RETENTION_DAYS = 365
+
+
+_DATE_CAPTURE_PATTERN = (
+    r"(?P<dt>(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|"
+    r"Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
+    r"\.?\s+\d{1,2},\s+20\d{2})"
+)
+_ROLLOVER_DUE_RE = re.compile(
+    r"(?P<kind>\b(?:Answers\s*&\s*Comments|Comments?|Applications?|Submissions?|Replies?|Filings?|Responses?)\b)"
+    r"\s+(?P<due>due)(?:\s+(?:by|on))?\s+" + _DATE_CAPTURE_PATTERN,
+    re.IGNORECASE,
+)
+_ROLLOVER_CLOSES_RE = re.compile(
+    r"(?P<prefix>\bConsultation\s+open;\s*)?(?P<verb>\bcloses)(?:\s+on)?\s+" + _DATE_CAPTURE_PATTERN,
+    re.IGNORECASE,
+)
+_ROLLOVER_OPEN_UNTIL_RE = re.compile(
+    r"(?P<verb>\b(?:(?:window|comment\s+period)\s+)?open\s+until)\s+" + _DATE_CAPTURE_PATTERN,
+    re.IGNORECASE,
+)
+_ROLLOVER_OPENS_RE = re.compile(
+    r"(?P<verb>\bopens)(?:\s+on)?\s+" + _DATE_CAPTURE_PATTERN,
+    re.IGNORECASE,
+)
+_ROLLOVER_SCHEDULED_RE = re.compile(
+    r"(?P<verb>\b(?:vote\s+scheduled|scheduled|set)(?:\s+for)?)\s+" + _DATE_CAPTURE_PATTERN,
+    re.IGNORECASE,
+)
+
+
+def _parse_status_date(date_str: str) -> date | None:
+    m = STATUS_DATE_RE.search(date_str)
+    if not m:
+        return None
+    mon = MONTH_MAP.get(m.group(1).lower())
+    if not mon:
+        return None
+    try:
+        return date(int(m.group(3)), mon, int(m.group(2)))
+    except ValueError:
+        return None
+
+
+def _has_past_status_date(status: str, today: date) -> bool:
+    for m in STATUS_DATE_RE.finditer(status):
+        parsed = _parse_status_date(m.group(0))
+        if parsed and parsed < today:
+            return True
+    return False
+
+
+def rollover_expired_docket_status(raw_status: str, today: date) -> str:
+    """
+    Roll over expired open/upcoming clauses inside a docket's status string once UTC
+    midnight passes the stated date, without fabricating post-deadline outcomes.
+    Future dates in the same string are left untouched.
+    """
+    s = str(raw_status or "").strip()
+    if not s or not _has_past_status_date(s, today):
+        return s
+
+    def _sub_due(m: re.Match[str]) -> str:
+        parsed = _parse_status_date(m.group("dt"))
+        if not parsed or parsed >= today:
+            return m.group(0)
+        closed_word = "Closed" if m.group("due")[0].isupper() else "closed"
+        return f"{m.group('kind')} {closed_word} {m.group('dt')}"
+
+    def _sub_closes(m: re.Match[str]) -> str:
+        parsed = _parse_status_date(m.group("dt"))
+        if not parsed or parsed >= today:
+            return m.group(0)
+        prefix = m.group("prefix") or ""
+        if prefix:
+            return f"Consultation closed {m.group('dt')}"
+        closed_word = "Closed" if m.group("verb")[0].isupper() else "closed"
+        return f"{closed_word} {m.group('dt')}"
+
+    def _sub_open_until(m: re.Match[str]) -> str:
+        parsed = _parse_status_date(m.group("dt"))
+        if not parsed or parsed >= today:
+            return m.group(0)
+        verb = m.group("verb").strip()
+        closed_word = "Closed" if verb[0].isupper() else "closed"
+        return f"{closed_word} {m.group('dt')}"
+
+    def _sub_opens(m: re.Match[str]) -> str:
+        parsed = _parse_status_date(m.group("dt"))
+        if not parsed or parsed >= today:
+            return m.group(0)
+        opened_word = "Opened" if m.group("verb")[0].isupper() else "opened"
+        return f"{opened_word} {m.group('dt')}"
+
+    def _sub_scheduled(m: re.Match[str]) -> str:
+        parsed = _parse_status_date(m.group("dt"))
+        if not parsed or parsed >= today:
+            return m.group(0)
+        # Only rewrite if the status lacks a past-tense qualifier and would trip docket_freshness
+        if PAST_STATUS_QUALIFIER_RE.search(s):
+            return m.group(0)
+        return f"date passed ({m.group('dt')})"
+
+    updated = _ROLLOVER_DUE_RE.sub(_sub_due, s)
+    updated = _ROLLOVER_CLOSES_RE.sub(_sub_closes, updated)
+    updated = _ROLLOVER_OPEN_UNTIL_RE.sub(_sub_open_until, updated)
+    updated = _ROLLOVER_OPENS_RE.sub(_sub_opens, updated)
+    updated = _ROLLOVER_SCHEDULED_RE.sub(_sub_scheduled, updated)
+
+    # Guarantee compliance with check_site_consistency.check_deadline_and_docket_hygiene
+    if (
+        UPCOMING_STATUS_HINT_RE.search(updated)
+        and not PAST_STATUS_QUALIFIER_RE.search(updated)
+        and _has_past_status_date(updated, today)
+    ):
+        updated = f"{updated} (deadline passed)"
+    return updated
+
+
+def rollover_expired_docket_statuses(
+    dockets_doc: dict[str, Any],
+    today: date | None = None,
+) -> list[dict[str, str]]:
+    """Mutate expired open/upcoming docket status strings in place and return rollover audit entries."""
+    ref_today = today or datetime.now(timezone.utc).date()
+    changes: list[dict[str, str]] = []
+    for dk in dockets_doc.get("dockets") or []:
+        old_st = str(dk.get("status") or "").strip()
+        if not old_st:
+            continue
+        new_st = rollover_expired_docket_status(old_st, ref_today)
+        if new_st != old_st:
+            dk["status"] = new_st
+            changes.append(
+                {
+                    "docketId": str(dk.get("id") or "?"),
+                    "oldStatus": old_st,
+                    "newStatus": new_st,
+                }
+            )
+    return changes
 
 
 def _slugify(text: str, max_len: int = 48) -> str:
@@ -160,6 +306,13 @@ def format_run_summary_markdown(summary: dict[str, Any]) -> str:
             )
     else:
         lines.extend(["", "_No new developments crossed the relevance threshold in this run._"])
+
+    if summary.get("docketRollovers"):
+        lines.extend(["", "## Automatic Docket Status Rollovers (Passed Deadlines)", ""])
+        for ro in summary["docketRollovers"]:
+            lines.append(
+                f"- **`{ro['docketId']}`**: `{ro['oldStatus']}` -> `{ro['newStatus']}`"
+            )
 
     if summary.get("docketStatusFlags"):
         lines.extend(["", "## Docket Status Reconsideration Flags", ""])
@@ -754,6 +907,10 @@ def run_pipeline(
             if dl.get("status") == "upcoming" and dl.get("date", "") < today_iso:
                 dl["status"] = "passed"
                 status_flipped = True
+        docket_rollovers = rollover_expired_docket_statuses(dockets_doc, today=now_dt.date())
+        if docket_rollovers:
+            status_flipped = True
+            summary["docketRollovers"] = docket_rollovers
         if status_flipped:
             content_changed = True
             summary["contentChanged"] = True
