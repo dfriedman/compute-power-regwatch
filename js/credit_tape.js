@@ -3,12 +3,12 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261228j";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261228j";
-import { createShareButton } from "./share.js?v=20261228j";
-import { createWatchButton } from "./watchlist.js?v=20261228j";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261228j";
-import { renderStressRadarBanner } from "./stress_radar.js?v=20261228j";
+import { matchesSearch } from "./filters.js?v=20261229a";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261229a";
+import { createShareButton } from "./share.js?v=20261229a";
+import { createWatchButton } from "./watchlist.js?v=20261229a";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261229a";
+import { renderStressRadarBanner } from "./stress_radar.js?v=20261229a";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

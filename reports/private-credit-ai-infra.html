@@ -63,7 +63,7 @@
     }
   }
   </script>
-  <link rel="stylesheet" href="../styles.css?v=20261228j" />
+  <link rel="stylesheet" href="../styles.css?v=20261229a" />
 
   <!-- Prevent dark-mode flash and sync theme with main RegWatch app -->
   <script>
@@ -73,6 +73,10 @@
         var saved = localStorage.getItem("cprw-theme");
         var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
         document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+        var savedTextSize = localStorage.getItem("cprw-text-size");
+        if (savedTextSize === "large" || savedTextSize === "xlarge") {
+          document.documentElement.setAttribute("data-text-size", savedTextSize);
+        }
       } catch (e) {
         document.documentElement.setAttribute("data-theme", "light");
       }
@@ -103,6 +107,7 @@
         <a class="btn btn-subtle btn-sm" href="../index.html#research">&larr; All Research</a>
         <a class="btn btn-outline btn-sm desktop-only" href="../index.html#exposure?mode=bdc">Private-Credit BDC Tape</a>
         <button id="report-share-btn" class="btn btn-outline btn-sm share-trigger-btn" type="button" data-share-trigger aria-label="Share this report">Share &#8599;</button>
+        <button id="report-text-size-toggle" class="btn btn-outline btn-sm text-size-btn" type="button" aria-pressed="false" aria-label="Text size: Standard. Tap to increase text size" title="Text size: Standard (tap for Large / Extra Large)">Aa</button>
         <button id="report-theme-toggle" class="btn btn-outline btn-sm" type="button" aria-pressed="false">&#9790; Dark</button>
       </div>
     </div>
@@ -957,6 +962,32 @@
     })();
 
     (function () {
+      var tBtn = document.getElementById("report-text-size-toggle");
+      if (!tBtn) return;
+      var order = ["normal", "large", "xlarge"];
+      function norm(s) { return s === "large" || s === "xlarge" ? s : "normal"; }
+      function syncSize() {
+        var cur = norm(document.documentElement.getAttribute("data-text-size"));
+        tBtn.textContent = cur === "xlarge" ? "Aa++" : (cur === "large" ? "Aa+" : "Aa");
+        var enlarged = cur !== "normal";
+        tBtn.setAttribute("aria-pressed", enlarged ? "true" : "false");
+        tBtn.classList.toggle("is-enlarged", enlarged);
+        var label = cur === "xlarge" ? "Extra Large" : (cur === "large" ? "Large" : "Standard");
+        tBtn.setAttribute("aria-label", "Text size: " + label + ". Tap to change text size");
+        tBtn.title = "Text size: " + label + " (tap to cycle)";
+      }
+      syncSize();
+      tBtn.addEventListener("click", function () {
+        var cur = norm(document.documentElement.getAttribute("data-text-size"));
+        var next = order[(order.indexOf(cur) + 1) % order.length];
+        if (next === "normal") document.documentElement.removeAttribute("data-text-size");
+        else document.documentElement.setAttribute("data-text-size", next);
+        try { localStorage.setItem("cprw-text-size", next); } catch (e) {}
+        syncSize();
+      });
+    })();
+
+    (function () {
       var main = document.getElementById("report-main");
       var btnBrief = document.getElementById("mode-btn-brief");
       var btnDossier = document.getElementById("mode-btn-dossier");
@@ -1027,6 +1058,6 @@
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "88687ca3a4f34716a5b225280f01b1e8"}'></script>
   <!-- End Cloudflare Web Analytics -->
-  <script type="module" src="../js/share.js?v=20261228j"></script>
+  <script type="module" src="../js/share.js?v=20261229a"></script>
 </body>
 </html>

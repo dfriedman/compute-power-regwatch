@@ -5,9 +5,9 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261228j";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261228j";
-import { downloadMultiDeadlineIcs } from "./ics.js?v=20261228j";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261229a";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261229a";
+import { downloadMultiDeadlineIcs } from "./ics.js?v=20261229a";
 import {
   clearWatchlist,
   countWatchlist,
@@ -20,7 +20,7 @@ import {
   mergeWatchlists,
   saveWatchlist,
   toggleWatchItem,
-} from "./watchlist.js?v=20261228j";
+} from "./watchlist.js?v=20261229a";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -31,11 +31,11 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261228j";
-import { getPublicResearchMemos, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261228j";
-import { renderBriefingBand } from "./briefing.js?v=20261228j";
-import { initOnboarding } from "./tour.js?v=20261228j";
-import { initGlossary } from "./glossary.js?v=20261228j";
+} from "./render.js?v=20261229a";
+import { getPublicResearchMemos, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261229a";
+import { renderBriefingBand } from "./briefing.js?v=20261229a";
+import { initOnboarding } from "./tour.js?v=20261229a";
+import { initGlossary } from "./glossary.js?v=20261229a";
 
 const REGION_NAMES = {
   US: "United States",
@@ -661,6 +661,72 @@ function applyTheme(theme) {
   if (mBtn) {
     mBtn.textContent = isDark ? "Switch to Light Mode" : "Switch to Dark Mode";
   }
+}
+
+const TEXT_SIZE_ORDER = ["normal", "large", "xlarge"];
+
+function normalizeTextSize(size) {
+  return size === "large" || size === "xlarge" ? size : "normal";
+}
+
+function applyTextSize(rawSize) {
+  const size = normalizeTextSize(rawSize);
+  if (size === "normal") {
+    document.documentElement.removeAttribute("data-text-size");
+  } else {
+    document.documentElement.setAttribute("data-text-size", size);
+  }
+  const meta = {
+    normal: {
+      btn: "Aa",
+      mobile: "Text Size: Standard",
+      aria: "Text size: Standard. Tap for Large text",
+      title: "Text size: Standard (tap for Large / Extra Large)",
+      enlarged: false,
+    },
+    large: {
+      btn: "Aa+",
+      mobile: "Text Size: Large",
+      aria: "Text size: Large. Tap for Extra Large text",
+      title: "Text size: Large (tap for Extra Large)",
+      enlarged: true,
+    },
+    xlarge: {
+      btn: "Aa++",
+      mobile: "Text Size: Extra Large",
+      aria: "Text size: Extra Large. Tap to reset to Standard text",
+      title: "Text size: Extra Large (tap to reset to Standard)",
+      enlarged: true,
+    },
+  }[size];
+
+  const btn = document.getElementById("text-size-toggle");
+  if (btn) {
+    btn.textContent = meta.btn;
+    btn.setAttribute("aria-pressed", meta.enlarged ? "true" : "false");
+    btn.setAttribute("aria-label", meta.aria);
+    btn.title = meta.title;
+    btn.classList.toggle("is-enlarged", meta.enlarged);
+  }
+  const mBtn = document.getElementById("mobile-text-size-toggle");
+  if (mBtn) {
+    mBtn.textContent = meta.mobile;
+  }
+}
+
+function initTextSize() {
+  const current = normalizeTextSize(document.documentElement.getAttribute("data-text-size") || safeStorageGet("cprw-text-size"));
+  applyTextSize(current);
+  const cycle = () => {
+    const cur = normalizeTextSize(document.documentElement.getAttribute("data-text-size"));
+    const next = TEXT_SIZE_ORDER[(TEXT_SIZE_ORDER.indexOf(cur) + 1) % TEXT_SIZE_ORDER.length];
+    applyTextSize(next);
+    safeStorageSet("cprw-text-size", next);
+  };
+  document.getElementById("text-size-toggle")?.addEventListener("click", cycle);
+  document.getElementById("mobile-text-size-toggle")?.addEventListener("click", () => {
+    cycle();
+  });
 }
 
 function initTheme() {
@@ -2604,6 +2670,7 @@ async function boot() {
 }
 
 initTheme();
+initTextSize();
 wirePopovers();
 wireControls();
 onboardingController = initOnboarding({

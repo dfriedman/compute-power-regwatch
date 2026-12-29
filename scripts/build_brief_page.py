@@ -416,6 +416,10 @@ def build_brief_page(
         var saved = localStorage.getItem("cprw-theme");
         var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
         document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+        var savedTextSize = localStorage.getItem("cprw-text-size");
+        if (savedTextSize === "large" || savedTextSize === "xlarge") {{
+          document.documentElement.setAttribute("data-text-size", savedTextSize);
+        }}
       }} catch (e) {{
         document.documentElement.setAttribute("data-theme", "light");
       }}
@@ -446,6 +450,7 @@ def build_brief_page(
         <a class="btn btn-subtle btn-sm" href="../index.html#research?sub=briefs">&larr; All Briefs</a>
         <a class="btn btn-outline btn-sm desktop-only" href="../index.html#exposure?mode=stress">Live Stress Radar</a>
         <button id="report-share-btn" class="btn btn-outline btn-sm share-trigger-btn" type="button" data-share-trigger aria-label="Share this Monday Brief">Share &#8599;</button>
+        <button id="report-text-size-toggle" class="btn btn-outline btn-sm text-size-btn" type="button" aria-pressed="false" aria-label="Text size: Standard. Tap to increase text size" title="Text size: Standard (tap for Large / Extra Large)">Aa</button>
         <button id="report-theme-toggle" class="btn btn-outline btn-sm" type="button" aria-pressed="false">&#9790; Dark</button>
       </div>
     </div>
@@ -522,6 +527,31 @@ def build_brief_page(
         document.documentElement.setAttribute("data-theme", next);
         try {{ localStorage.setItem("cprw-theme", next); }} catch (e) {{}}
         sync();
+      }});
+    }})();
+    (function () {{
+      var tBtn = document.getElementById("report-text-size-toggle");
+      if (!tBtn) return;
+      var order = ["normal", "large", "xlarge"];
+      function norm(s) {{ return s === "large" || s === "xlarge" ? s : "normal"; }}
+      function syncSize() {{
+        var cur = norm(document.documentElement.getAttribute("data-text-size"));
+        tBtn.textContent = cur === "xlarge" ? "Aa++" : (cur === "large" ? "Aa+" : "Aa");
+        var enlarged = cur !== "normal";
+        tBtn.setAttribute("aria-pressed", enlarged ? "true" : "false");
+        tBtn.classList.toggle("is-enlarged", enlarged);
+        var label = cur === "xlarge" ? "Extra Large" : (cur === "large" ? "Large" : "Standard");
+        tBtn.setAttribute("aria-label", "Text size: " + label + ". Tap to change text size");
+        tBtn.title = "Text size: " + label + " (tap to cycle)";
+      }}
+      syncSize();
+      tBtn.addEventListener("click", function () {{
+        var cur = norm(document.documentElement.getAttribute("data-text-size"));
+        var next = order[(order.indexOf(cur) + 1) % order.length];
+        if (next === "normal") document.documentElement.removeAttribute("data-text-size");
+        else document.documentElement.setAttribute("data-text-size", next);
+        try {{ localStorage.setItem("cprw-text-size", next); }} catch (e) {{}}
+        syncSize();
       }});
     }})();
   </script>

@@ -84,6 +84,8 @@ def render_note_html(spec: dict[str, Any], today_iso: str) -> str:
     try {{
       var t = localStorage.getItem("cprw-theme");
       if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      var sz = localStorage.getItem("cprw-text-size");
+      if (sz === "large" || sz === "xlarge") document.documentElement.setAttribute("data-text-size", sz);
     }} catch (e) {{}}
   </script>
 </head>
@@ -100,6 +102,7 @@ def render_note_html(spec: dict[str, Any], today_iso: str) -> str:
       <div class="header-actions">
         <a class="btn btn-outline btn-sm" href="{spec['liveAppHref']}">{html.escape(spec['liveAppLabel'])}</a>
         <button id="report-share-btn" type="button" class="btn btn-outline btn-sm share-trigger-btn">Share note</button>
+        <button id="report-text-size-toggle" type="button" class="btn btn-outline btn-sm text-size-btn" aria-pressed="false" aria-label="Text size: Standard. Tap to increase text size" title="Text size: Standard (tap for Large / Extra Large)">Aa</button>
         <button id="report-theme-toggle" type="button" class="btn btn-subtle btn-sm" aria-pressed="false">☾ Dark</button>
       </div>
     </div>
@@ -167,6 +170,26 @@ def render_note_html(spec: dict[str, Any], today_iso: str) -> str:
       document.documentElement.setAttribute("data-theme", next);
       try {{ localStorage.setItem("cprw-theme", next); }} catch (e) {{}}
       syncT();
+    }});
+    const szBtn = document.getElementById("report-text-size-toggle");
+    const szOrder = ["normal", "large", "xlarge"];
+    const normSz = (s) => (s === "large" || s === "xlarge" ? s : "normal");
+    const syncSz = () => {{
+      if (!szBtn) return;
+      const cur = normSz(document.documentElement.getAttribute("data-text-size"));
+      szBtn.textContent = cur === "xlarge" ? "Aa++" : (cur === "large" ? "Aa+" : "Aa");
+      const enlarged = cur !== "normal";
+      szBtn.setAttribute("aria-pressed", enlarged ? "true" : "false");
+      szBtn.classList.toggle("is-enlarged", enlarged);
+    }};
+    syncSz();
+    szBtn?.addEventListener("click", () => {{
+      const cur = normSz(document.documentElement.getAttribute("data-text-size"));
+      const next = szOrder[(szOrder.indexOf(cur) + 1) % szOrder.length];
+      if (next === "normal") document.documentElement.removeAttribute("data-text-size");
+      else document.documentElement.setAttribute("data-text-size", next);
+      try {{ localStorage.setItem("cprw-text-size", next); }} catch (e) {{}}
+      syncSz();
     }});
     const sBtn = document.getElementById("report-share-btn");
     if (sBtn) {{

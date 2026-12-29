@@ -81,8 +81,31 @@
 /* R0-7: Only html gets height: 100% so sticky nav stays pinned after scrolling */
 html {
   height: 100%;
+  font-size: 100%;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+/* User-selectable text size scaling (persisted via cprw-text-size in localStorage) */
+html[data-text-size="large"] {
+  font-size: 112.5%;
+}
+
+html[data-text-size="xlarge"] {
+  font-size: 125%;
+}
+
+.text-size-btn {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.text-size-btn.is-enlarged {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 
 body {
@@ -1872,6 +1895,18 @@ table.matrix-table {
     padding-top: 0.65rem;
     padding-bottom: 0.65rem;
     flex-wrap: nowrap;
+  }
+  html[data-text-size="large"] .header-inner,
+  html[data-text-size="xlarge"] .header-inner {
+    flex-wrap: wrap;
+    row-gap: 0.45rem;
+  }
+  .header-actions {
+    gap: 0.35rem;
+  }
+  .text-size-btn {
+    padding: 0.38rem 0.55rem;
+    min-width: 2.35rem;
   }
   .brand-mark {
     width: 34px;
@@ -4669,6 +4704,24 @@ table.matrix-table.tariff-table {
   font-size: 11px;
   font-weight: 700;
   font-family: var(--font-mono);
+}
+
+html[data-text-size="large"] .chart-axis-text,
+html[data-text-size="large"] .chart-val-text {
+  font-size: 12px;
+}
+
+html[data-text-size="large"] .chart-sub-text {
+  font-size: 11px;
+}
+
+html[data-text-size="xlarge"] .chart-axis-text,
+html[data-text-size="xlarge"] .chart-val-text {
+  font-size: 13px;
+}
+
+html[data-text-size="xlarge"] .chart-sub-text {
+  font-size: 12px;
 }
 
 .chart-track-bg {
