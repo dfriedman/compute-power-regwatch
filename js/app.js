@@ -5,9 +5,9 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261229e";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261229e";
-import { downloadMultiDeadlineIcs } from "./ics.js?v=20261229e";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261229f";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261229f";
+import { downloadMultiDeadlineIcs } from "./ics.js?v=20261229f";
 import {
   clearWatchlist,
   countWatchlist,
@@ -20,7 +20,7 @@ import {
   mergeWatchlists,
   saveWatchlist,
   toggleWatchItem,
-} from "./watchlist.js?v=20261229e";
+} from "./watchlist.js?v=20261229f";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -31,16 +31,16 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261229e";
-import { FACILITY_PROFILES as GPU_SPV_PROFILES } from "./gpu_spv_model.js?v=20261229e";
+} from "./render.js?v=20261229f";
+import { FACILITY_PROFILES as GPU_SPV_PROFILES } from "./gpu_spv_model.js?v=20261229f";
 import {
   DEFAULT_INSURER_RBC_INPUTS,
   INSURER_SCOPES as RBC_INSURER_SCOPES,
-} from "./insurer_rbc_model.js?v=20261229e";
-import { getPublicResearchMemos, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261229e";
-import { renderBriefingBand } from "./briefing.js?v=20261229e";
-import { initOnboarding } from "./tour.js?v=20261229e";
-import { initGlossary } from "./glossary.js?v=20261229e";
+} from "./insurer_rbc_model.js?v=20261229f";
+import { getPublicResearchMemos, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261229f";
+import { renderBriefingBand } from "./briefing.js?v=20261229f";
+import { initOnboarding } from "./tour.js?v=20261229f";
+import { initGlossary } from "./glossary.js?v=20261229f";
 
 const REGION_NAMES = {
   US: "United States",
@@ -1609,7 +1609,12 @@ function getActivePillar() {
   if (state.view === "feed" || state.view === "dockets" || state.view === "deadlines") {
     return state.marketContext === "compute" ? "compute" : "power";
   }
-  if (state.view === "exposure") return "lab";
+  if (state.view === "exposure") {
+    if (["shell_model", "gpu_spv", "insurer_rbc", "calculator"].includes(state.exposureMode)) {
+      return "models";
+    }
+    return "lab";
+  }
   if (state.view === "research") return "research";
   return "about";
 }
@@ -1665,10 +1670,13 @@ function renderSubNav() {
       { id: "sub-bdc", label: "BDC Tape", href: "#exposure?mode=bdc", count: bdcCount, active: state.exposureMode === "bdc", onClick: () => { state.view = "exposure"; state.exposureMode = "bdc"; writeFiltersToHash(); render(); } },
       { id: "sub-insurers", label: "Insurer Schedule D", href: "#exposure?mode=insurers", count: insurerCount, active: state.exposureMode === "insurers", onClick: () => { state.view = "exposure"; state.exposureMode = "insurers"; writeFiltersToHash(); render(); } },
       { id: "sub-comps", label: "Issuer Comps", href: "#exposure?mode=comps", count: compsCount, active: state.exposureMode === "comps", onClick: () => { state.view = "exposure"; state.exposureMode = "comps"; writeFiltersToHash(); render(); } },
-      { id: "sub-shell-model", label: "Shell Model", href: "#exposure?mode=shell_model", active: state.exposureMode === "shell_model", onClick: () => { state.view = "exposure"; state.exposureMode = "shell_model"; writeFiltersToHash(); render(); } },
+      { id: "sub-exposure", label: "Exposure Matrix", href: "#exposure", active: state.exposureMode === "matrix", onClick: () => { state.view = "exposure"; state.exposureMode = "matrix"; writeFiltersToHash(); render(); } },
+    ];
+  } else if (pillar === "models") {
+    items = [
+      { id: "sub-shell-model", label: "Powered-Shell Model", href: "#exposure?mode=shell_model", active: state.exposureMode === "shell_model", onClick: () => { state.view = "exposure"; state.exposureMode = "shell_model"; writeFiltersToHash(); render(); } },
       { id: "sub-gpu-spv", label: "GPU SPV Model", href: "#exposure?mode=gpu_spv", active: state.exposureMode === "gpu_spv", onClick: () => { state.view = "exposure"; state.exposureMode = "gpu_spv"; writeFiltersToHash(); render(); } },
       { id: "sub-insurer-rbc", label: "Insurer RBC Model", href: "#exposure?mode=insurer_rbc", active: state.exposureMode === "insurer_rbc", onClick: () => { state.view = "exposure"; state.exposureMode = "insurer_rbc"; writeFiltersToHash(); render(); } },
-      { id: "sub-exposure", label: "Exposure Matrix", href: "#exposure", active: state.exposureMode === "matrix", onClick: () => { state.view = "exposure"; state.exposureMode = "matrix"; writeFiltersToHash(); render(); } },
       { id: "sub-calc-tariff", label: "Collateral Calculator", href: "#exposure?mode=calculator", active: state.exposureMode === "calculator", onClick: () => { state.view = "exposure"; state.exposureMode = "calculator"; state.calcSub = "tariff"; state.calcParams = { ...state.calcParams, sub: "tariff" }; writeFiltersToHash(); render(); } },
     ];
   } else if (pillar === "research") {
@@ -1766,10 +1774,7 @@ function syncNavAndDisabledControls() {
 
   const creditTab = document.querySelector('.nav-tab[data-pillar="lab"]');
   if (creditTab) {
-    creditTab.setAttribute(
-      "href",
-      state.marketContext === "compute" ? "#exposure?mode=credit" : "#exposure?mode=calculator"
-    );
+    creditTab.setAttribute("href", "#exposure?mode=credit");
   }
 
   const isDeadlines = state.view === "deadlines";
@@ -2509,14 +2514,10 @@ function wireControls() {
         syncFilterInputsFromState();
       } else if (pillar === "lab") {
         state.view = "exposure";
-        // Option 3A: Power users land on Collateral Calculator; Compute users land on Credit Tape
-        if (state.marketContext === "power") {
-          state.exposureMode = "calculator";
-          state.calcSub = "tariff";
-          state.calcParams = { ...state.calcParams, sub: "tariff" };
-        } else {
-          state.exposureMode = "credit";
-        }
+        state.exposureMode = "credit";
+      } else if (pillar === "models") {
+        state.view = "exposure";
+        state.exposureMode = "shell_model";
       } else if (pillar === "research") {
         state.view = "research";
         state.researchSub = "memos";

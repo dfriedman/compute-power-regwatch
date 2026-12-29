@@ -22,10 +22,10 @@ import {
   insurerComparisonToCsv,
   normalizeInsurerRbcInputs,
   positionsToCsv,
-} from "./insurer_rbc_model.js?v=20261229e";
-import { renderHorizontalBarChart } from "./charts.js?v=20261229e";
-import { triggerDownload } from "./csv.js?v=20261229e";
-import { createShareButton } from "./share.js?v=20261229e";
+} from "./insurer_rbc_model.js?v=20261229f";
+import { renderHorizontalBarChart } from "./charts.js?v=20261229f";
+import { triggerDownload } from "./csv.js?v=20261229f";
+import { createShareButton } from "./share.js?v=20261229f";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -484,6 +484,49 @@ export function renderInsurerRbcModelView(scheduleDDoc, opts = {}) {
   actionsWrap.append(posCsvBtn, compCsvBtn, jsonBtn);
   head.append(titleWrap, actionsWrap);
   section.appendChild(head);
+
+  // Collapsible 60-Second Quickstart Guide (matches Models #1 and #2)
+  const guideBox = el("details", "shell-guide-drawer");
+  guideBox.id = "insurer-rbc-quickstart-guide";
+  const guideSummary = el(
+    "summary",
+    "shell-guide-summary",
+    "New to this model? Read the 60-second guide (what it tests & how to read it)"
+  );
+  const guideBody = el("div", "shell-guide-body");
+  guideBody.appendChild(
+    el(
+      "p",
+      "shell-guide-lead",
+      "Pick one of the 4 scenario cards below, read the Plain-English Verdict right underneath, then drag the 3 core stress sliders (NAIC downgrade notches, credit spread widening, and 2045+ ARD extension share). Open Advanced Assumptions or switch tabs when you want the 4×4 matrix or all 127 filed CUSIPs."
+    )
+  );
+  const guideGrid = el("div", "shell-guide-grid");
+  const guideSteps = [
+    [
+      "1. Pick an Insurer or Scenario Question",
+      "Stress all 3 flagship general accounts combined ($4.24B across 127 YE 2025 Schedule D CUSIPs) or isolate Corebridge AGL ($3.09B; 24.7% of statutory surplus), MetLife MLIC ($901M + 2 real Q3 2026 Part 3 downgrades), or Prudential PICA ($252M; 100% NAIC 1).",
+    ],
+    [
+      "2. Move the 3 Core Stress Levers",
+      "Base NAIC Downgrade shifts bonds down the official 20-tier LR002/LR030 C-1 bond ladder; Credit Spread Shock reprices every bond via semi-annual Yield-to-Worst; 2045+ ARD Extension stretches multi-site DC ABS past their illustrative 5-year ARD toward 2045–2055 legal final (with an equal-principal sweep toggle in Advanced Assumptions).",
+    ],
+    [
+      "3. Compare Statutory Capital vs. Economic MTM",
+      "Under NAIC SSAP No. 26/43, NAIC 1–5 bonds carry at amortized cost (BACV), so statutory C-1 / TAC drain hits RBC ratios immediately while unrealized duration & extension MTM losses stay off statutory surplus unless bonds are sold, impaired (OTTI), or downgraded to NAIC 6. Use the 4×4 Matrix and CUSIP Ledger tabs to inspect individual lots.",
+    ],
+  ];
+  for (const [stTitle, stDesc] of guideSteps) {
+    const card = el("div", "shell-guide-card");
+    card.append(
+      el("strong", "shell-guide-card-title", stTitle),
+      el("p", "shell-guide-card-desc", stDesc)
+    );
+    guideGrid.appendChild(card);
+  }
+  guideBody.appendChild(guideGrid);
+  guideBox.append(guideSummary, guideBody);
+  section.appendChild(guideBox);
 
   // 4 Question-Driven Preset Cards
   const presetStrip = el("div", "shell-preset-strip");
