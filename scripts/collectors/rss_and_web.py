@@ -324,6 +324,68 @@ def collect_cftc_dcm_products(source_cfg: dict[str, Any], since_days: int = 7) -
     return [item for item in all_items if _is_recent(item.published_date, since_days)]
 
 
+def parse_cftc_dcm_rules_html(html: str, base_url: str = "https://www.cftc.gov") -> list[RawCandidate]:
+    """Parse CFTC Trading Organization Rules <tbody><tr> table rows into dated Exchange Filing candidates."""
+    tbody_match = re.search(r"<tbody[^>]*>(.*?)</tbody>", html, re.IGNORECASE | re.DOTALL)
+    body = tbody_match.group(1) if tbody_match else html
+    rows = re.findall(r"<tr[^>]*>(.*?)</tr>", body, re.IGNORECASE | re.DOTALL)
+
+    results: list[RawCandidate] = []
+    seen_urls: set[str] = set()
+    for row in rows:
+        cells = re.findall(r"<td[^>]*>(.*?)</td>", row, re.IGNORECASE | re.DOTALL)
+        if len(cells) < 5:
+            continue
+        exchange = strip_html(cells[0])
+        rule_desc = strip_html(cells[1])
+        submitted_date = normalize_date(strip_html(cells[2]))
+        status = strip_html(cells[3])
+        effective_date = normalize_date(strip_html(cells[4]))
+        pub_date = submitted_date or effective_date
+        if not rule_desc or not pub_date:
+            continue
+
+        href_match = re.search(r'href=["\']([^"\']*TradingOrganizationRules/\d+[^"\']*)["\']', row, re.IGNORECASE)
+        if not href_match:
+            continue
+        full_url = urllib.parse.urljoin(base_url, href_match.group(1).strip())
+        if not full_url.startswith("https://") or full_url in seen_urls:
+            continue
+        seen_urls.add(full_url)
+
+        title = f"{exchange} {status} Rule Filing: {rule_desc}".strip()
+        raw_parts = [
+            f"Exchange: {exchange}." if exchange else "",
+            f"Rule filing: {rule_desc}.",
+            f"Status: {status}." if status else "",
+            f"Submitted: {submitted_date}." if submitted_date else "",
+            f"Effective: {effective_date}." if effective_date else "",
+        ]
+        results.append(
+            RawCandidate(
+                source_id=f"cftc-dcm-rule:{full_url}",
+                title=title[:220],
+                url=full_url,
+                published_date=pub_date,
+                agency="CFTC",
+                jurisdiction="Federal (US)",
+                raw_text=" ".join(p for p in raw_parts if p),
+                source_name="CFTC DCM Rule Filings",
+                hint_sector="compute",
+                document_type="Exchange Filing",
+            )
+        )
+    if html.strip() and not results:
+        raise EmptyParseError("empty_parse: non-empty CFTC DCM rules HTML yielded 0 rows")
+    return results
+
+
+def collect_cftc_dcm_rules(source_cfg: dict[str, Any], since_days: int = 7) -> list[RawCandidate]:
+    html = http_get_text(source_cfg["url"])
+    all_items = parse_cftc_dcm_rules_html(html, base_url=source_cfg.get("baseUrl", "https://www.cftc.gov"))
+    return [item for item in all_items if _is_recent(item.published_date, since_days)]
+
+
 def parse_ercot_news_html(html: str, base_url: str = "https://www.ercot.com") -> list[RawCandidate]:
     """Parse ERCOT /news/releases HTML where slugs encode MMDDYYYY dates (/news/release/12102026-...)."""
     results: list[RawCandidate] = []

@@ -228,6 +228,50 @@ class TestSiteConsistencyEngine(unittest.TestCase):
             errs, _warns = check_deadline_and_docket_hygiene(root, reference_date=dt.date(2027, 2, 1))
             self.assertEqual(errs, [], f"Expired docket_freshness errors remained after rollover: {errs}")
 
+    def test_source_catalog_secondary_rss_labeling(self) -> None:
+        from scripts.build_source_catalog import SECONDARY_RSS_LABEL, build_catalog_payload, render_markdown
+
+        catalog = build_catalog_payload(REPO_ROOT / "data")
+        self.assertGreaterEqual(len(catalog["secondaryRss"]), 5)
+        for entry in catalog["secondaryRss"]:
+            self.assertEqual(
+                entry["typeLabel"],
+                SECONDARY_RSS_LABEL,
+                f"Secondary RSS entry '{entry['id']}' must be labeled '{SECONDARY_RSS_LABEL}', got '{entry['typeLabel']}'",
+            )
+        serialized = json.dumps(catalog)
+        self.assertNotIn("Official Agency RSS", serialized)
+        md = render_markdown(catalog)
+        self.assertNotIn("Official Agency RSS", md)
+
+    def test_cftc_dcm_rules_parser_extracts_rows(self) -> None:
+        from scripts.collectors.rss_and_web import EmptyParseError, parse_cftc_dcm_rules_html
+
+        sample_html = """
+        <table><tbody>
+          <tr>
+            <td>QCEX</td>
+            <td class="word-break">Weekly notification of a reduction in the minimum price fluctuation for Compute Index contracts.</td>
+            <td>12/28/2026</td>
+            <td>Notified</td>
+            <td>12/28/2026</td>
+            <td class="word-break"> </td>
+            <td><a href="/IndustryOversight/IndustryFilings/TradingOrganizationRules/70929">1</a></td>
+          </tr>
+        </tbody></table>
+        """
+        items = parse_cftc_dcm_rules_html(sample_html)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0].agency, "CFTC")
+        self.assertEqual(items[0].published_date, "2026-12-28")
+        self.assertEqual(
+            items[0].url,
+            "https://www.cftc.gov/IndustryOversight/IndustryFilings/TradingOrganizationRules/70929",
+        )
+        self.assertIn("QCEX", items[0].title)
+        with self.assertRaises(EmptyParseError):
+            parse_cftc_dcm_rules_html("<html><body><p>Empty table</p></body></html>")
+
 
 if __name__ == "__main__":
     unittest.main()

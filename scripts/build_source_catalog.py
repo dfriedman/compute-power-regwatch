@@ -39,13 +39,17 @@ COLLECTOR_TYPE_LABELS: dict[str, str] = {
     "gov_uk": "Official GOV.UK Search JSON API",
     "neso_portal": "Official NESO Open Data CKAN API",
     "cftc_dcm_products": "Official CFTC DCM Product Filings Table",
+    "cftc_dcm_rules": "Official CFTC DCM Rule Filings Table",
     "ercot_news": "Official ERCOT News Releases",
     "puct_news": "Official PUCT PDF News Releases",
     "ferc_news": "Official FERC News Releases",
     "html_list": "Official Agency Filing List",
-    "rss": "Official Agency RSS",
+    "rss": "Official Source RSS",
     "news_monitor": "Secondary News Monitor (Google News RSS)",
 }
+
+# "rss" collectors flagged isSecondary (trade press, law-firm blogs) are not official sources.
+SECONDARY_RSS_LABEL = "Secondary Trade / Legal Press RSS"
 
 # Explicit mapping from news_monitor query IDs to agencies they track
 QUERY_AGENCY_HINTS: dict[str, list[str]] = {
@@ -61,7 +65,7 @@ QUERY_AGENCY_HINTS: dict[str, list[str]] = {
     "ca-aeso-ieso-hq-bc-news": ["AESO", "IESO", "Ontario Energy", "Hydro-Québec", "BC Hydro", "BC Energy"],
     "eu-ec-cru-acm-bnetza-esma-news": ["CRU", "EirGrid", "ACM", "TenneT", "BNetzA", "EC DG Energy", "ESMA", "DE Federal Law"],
     "au-aemc-aemo-nsw-asic-news": ["AEMC", "AEMO", "NSW Energy", "ASIC"],
-    "muni-public-power-credit-news": ["Other"],
+    "muni-public-power-credit-news": ["TVA", "Other"],
     "rating-agency-power-compute-credit-news": ["SEC", "Other"],
     "miso-spp-eras-hill-news": ["MISO", "SPP", "CAISO", "NYISO", "FERC"],
     "nv-ms-wa-nc-pucs-news": ["PUCN", "MPSC", "WUTC", "NCUC"],
@@ -264,10 +268,15 @@ def build_catalog_payload(data_dir: Path = DATA_DIR) -> dict[str, Any]:
     secondary_rss: list[dict[str, Any]] = []
     for c in collectors:
         ctype = str(c.get("type") or "")
+        is_sec = _is_secondary_collector(c)
         entry = {
             "id": str(c.get("id") or ""),
             "type": ctype,
-            "typeLabel": COLLECTOR_TYPE_LABELS.get(ctype, ctype),
+            "typeLabel": (
+                SECONDARY_RSS_LABEL
+                if ctype == "rss" and is_sec
+                else COLLECTOR_TYPE_LABELS.get(ctype, ctype)
+            ),
             "enabled": bool(c.get("enabled", True)),
             "region": str(c.get("region") or "US"),
             "agency": str(c.get("agency") or ""),

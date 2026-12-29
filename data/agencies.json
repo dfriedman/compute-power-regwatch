@@ -402,6 +402,36 @@
       "whyItMatters": "Its TC-27R/BP-27R transmission tariffs, SPRINT open seasons, and PLAID non-firm curtailment products govern Pacific Northwest data-center expansion."
     },
     {
+      "id": "TVA",
+      "name": "Tennessee Valley Authority",
+      "level": "Federal PMA",
+      "region": "US",
+      "sector": "power",
+      "url": "https://www.tva.com/",
+      "function": "Federally owned electric utility operating outside state PUC jurisdiction across seven Southeast states, publishing generation/interconnection EISs and board rate actions.",
+      "whyItMatters": "Self-regulates retail and wholesale power contracts for >100 MW Southeast AI campuses (including Memphis/xAI) and multi-GW new generation builds."
+    },
+    {
+      "id": "USACE",
+      "name": "U.S. Army Corps of Engineers",
+      "level": "Federal",
+      "region": "US",
+      "sector": "power",
+      "url": "https://www.usace.army.mil/",
+      "function": "Federal permitting authority administering Clean Water Act Section 404 wetland permits and Nationwide Permits (including NWP 39 expressly covering data centers).",
+      "whyItMatters": "Controls critical-path federal wetland and water-crossing permits for hyperscale campuses, power plants, and transmission corridors."
+    },
+    {
+      "id": "Permitting Council",
+      "name": "Federal Permitting Improvement Steering Council (FAST-41)",
+      "level": "Federal",
+      "region": "US",
+      "sector": "power",
+      "url": "https://www.permitting.gov/",
+      "function": "Independent federal agency coordinating multi-agency environmental reviews and enforceable permitting timetables under Title 41 of the FAST Act (FAST-41).",
+      "whyItMatters": "Tracks federal FAST-41 designations for hyperscale data centers (e.g., QTS Richmond DC 5, PORTS Technology Campus) and major power/transmission builds."
+    },
+    {
       "id": "BIS",
       "name": "Bureau of Industry and Security",
       "level": "Federal",
@@ -410,6 +440,26 @@
       "url": "https://www.bis.gov/",
       "function": "US Department of Commerce agency administering the Export Administration Regulations (EAR) for dual-use advanced semiconductors and compute hardware.",
       "whyItMatters": "Controls ECCN 3A090/4A090 AI chip exports, HBM restrictions, remote cloud-access rules, and sovereign GPU supply shocks that move forward compute curves."
+    },
+    {
+      "id": "Treasury",
+      "name": "U.S. Department of the Treasury",
+      "level": "Federal",
+      "region": "US",
+      "sector": "compute",
+      "url": "https://home.treasury.gov/",
+      "function": "US cabinet department administering the Outbound Investment Security Program (31 CFR Part 850/851), CFIUS foreign-investment reviews, and federal energy tax credits.",
+      "whyItMatters": "Restricts US capital flows into foreign AI, semiconductor, and supercomputing builds while shaping clean-electricity tax credits backing US data-center power."
+    },
+    {
+      "id": "FCC",
+      "name": "Federal Communications Commission",
+      "level": "Federal",
+      "region": "US",
+      "sector": "compute",
+      "url": "https://www.fcc.gov/",
+      "function": "US federal communications regulator overseeing telecom network security, Covered List interconnection restrictions, and submarine cable landing licenses.",
+      "whyItMatters": "Its WC Docket 26-82 data-center Covered List rules and OI Docket 24-523 submarine cable landing reforms directly govern domestic AI-campus connectivity."
     },
     {
       "id": "SEC",

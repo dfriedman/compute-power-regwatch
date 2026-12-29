@@ -7,10 +7,10 @@
   ],
   "lastPipelineRun": "2026-12-28T21:58:48Z",
   "summary": {
-    "totalAgencies": 75,
+    "totalAgencies": 80,
     "regionsCount": 6,
-    "enabledOfficialCollectors": 36,
-    "disabledOfficialCollectors": 3,
+    "enabledOfficialCollectors": 44,
+    "disabledOfficialCollectors": 2,
     "enabledSecondaryRss": 4,
     "newsMonitorQueries": 24,
     "secIssuersTracked": 36,
@@ -149,8 +149,9 @@
       "collectionMethods": [
         "Official Federal Register API",
         "Official Regulations.gov API v4 (optional key)",
-        "Official Agency RSS",
+        "Official Source RSS",
         "Official CFTC DCM Product Filings Table",
+        "Official CFTC DCM Rule Filings Table",
         "Secondary News Monitor",
         "Curated Proceedings / Tariffs"
       ],
@@ -161,7 +162,8 @@
         "cftc-speeches-rss",
         "cftc-enforcement-rss",
         "cftc-general-rss",
-        "cftc-dcm-product-filings"
+        "cftc-dcm-product-filings",
+        "cftc-dcm-rule-filings"
       ],
       "newsQueryIds": [
         "compute-derivatives-news",
@@ -231,7 +233,7 @@
       "function": "Regional transmission organization operating the wholesale electricity grid and capacity market (Base Residual Auction) across 13 Mid-Atlantic/Midwest states and DC.",
       "whyItMatters": "Covers Northern Virginia and Central Ohio data-center hubs; its capacity auction clears, co-location rules, and expedited generation tracks directly drive power costs and timelines.",
       "collectionMethods": [
-        "Official Agency RSS",
+        "Official Source RSS",
         "Secondary News Monitor",
         "Curated Proceedings / Tariffs"
       ],
@@ -392,7 +394,7 @@
       "function": "Regional transmission organization managing bulk power generation, transmission, and wholesale electricity markets across six New England states.",
       "whyItMatters": "Publishes regional load forecasts, capacity-market reforms, and winter gas-electric reliability assessments affecting Northeast data centers.",
       "collectionMethods": [
-        "Official Agency RSS",
+        "Official Source RSS",
         "Secondary News Monitor"
       ],
       "officialCollectorIds": [
@@ -870,9 +872,12 @@
       "function": "Federal executive office and multistate gubernatorial coalitions issuing energy-emergency directives and joint grid-procurement principles.",
       "whyItMatters": "Drives federal siting fast-tracks, emergency procurement directives, and coordinated PJM capacity-market reform pressure.",
       "collectionMethods": [
+        "Official Federal Register API",
         "Curated Proceedings / Tariffs"
       ],
-      "officialCollectorIds": [],
+      "officialCollectorIds": [
+        "federal-register-presidential"
+      ],
       "newsQueryIds": [],
       "docketCount": 1,
       "eventCount": 1
@@ -908,11 +913,13 @@
       "function": "Independent statistical and analytical agency within DOE publishing Form EIA-860M capacity inventories, hourly grid data (EIA-930), and energy outlooks.",
       "whyItMatters": "Provides ground-truth planned generation and battery storage additions to stress-test utility load-growth claims and regional reserve margins.",
       "collectionMethods": [
-        "Official Agency RSS",
+        "Official Federal Register API",
+        "Official Source RSS",
         "Official EIA Open Data API v2 (optional key)",
         "Secondary News Monitor"
       ],
       "officialCollectorIds": [
+        "federal-register-eia",
         "eia-today-in-energy-rss",
         "eia-press-rss",
         "eia-open-data"
@@ -1017,6 +1024,69 @@
       "eventCount": 2
     },
     {
+      "id": "TVA",
+      "name": "Tennessee Valley Authority",
+      "level": "Federal PMA",
+      "region": "US",
+      "group": "US Federal & National",
+      "sector": "power",
+      "url": "https://www.tva.com/",
+      "function": "Federally owned electric utility operating outside state PUC jurisdiction across seven Southeast states, publishing generation/interconnection EISs and board rate actions.",
+      "whyItMatters": "Self-regulates retail and wholesale power contracts for >100 MW Southeast AI campuses (including Memphis/xAI) and multi-GW new generation builds.",
+      "collectionMethods": [
+        "Official Federal Register API",
+        "Secondary News Monitor"
+      ],
+      "officialCollectorIds": [
+        "federal-register-tva"
+      ],
+      "newsQueryIds": [
+        "muni-public-power-credit-news"
+      ],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "USACE",
+      "name": "U.S. Army Corps of Engineers",
+      "level": "Federal",
+      "region": "US",
+      "group": "US Federal & National",
+      "sector": "power",
+      "url": "https://www.usace.army.mil/",
+      "function": "Federal permitting authority administering Clean Water Act Section 404 wetland permits and Nationwide Permits (including NWP 39 expressly covering data centers).",
+      "whyItMatters": "Controls critical-path federal wetland and water-crossing permits for hyperscale campuses, power plants, and transmission corridors.",
+      "collectionMethods": [
+        "Official Federal Register API"
+      ],
+      "officialCollectorIds": [
+        "federal-register-usace"
+      ],
+      "newsQueryIds": [],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "Permitting Council",
+      "name": "Federal Permitting Improvement Steering Council (FAST-41)",
+      "level": "Federal",
+      "region": "US",
+      "group": "US Federal & National",
+      "sector": "power",
+      "url": "https://www.permitting.gov/",
+      "function": "Independent federal agency coordinating multi-agency environmental reviews and enforceable permitting timetables under Title 41 of the FAST Act (FAST-41).",
+      "whyItMatters": "Tracks federal FAST-41 designations for hyperscale data centers (e.g., QTS Richmond DC 5, PORTS Technology Campus) and major power/transmission builds.",
+      "collectionMethods": [
+        "Official Source RSS"
+      ],
+      "officialCollectorIds": [
+        "permitting-council-rss"
+      ],
+      "newsQueryIds": [],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
       "id": "BIS",
       "name": "Bureau of Industry and Security",
       "level": "Federal",
@@ -1039,6 +1109,46 @@
       ],
       "docketCount": 3,
       "eventCount": 5
+    },
+    {
+      "id": "Treasury",
+      "name": "U.S. Department of the Treasury",
+      "level": "Federal",
+      "region": "US",
+      "group": "US Federal & National",
+      "sector": "compute",
+      "url": "https://home.treasury.gov/",
+      "function": "US cabinet department administering the Outbound Investment Security Program (31 CFR Part 850/851), CFIUS foreign-investment reviews, and federal energy tax credits.",
+      "whyItMatters": "Restricts US capital flows into foreign AI, semiconductor, and supercomputing builds while shaping clean-electricity tax credits backing US data-center power.",
+      "collectionMethods": [
+        "Official Federal Register API"
+      ],
+      "officialCollectorIds": [
+        "federal-register-treasury"
+      ],
+      "newsQueryIds": [],
+      "docketCount": 0,
+      "eventCount": 0
+    },
+    {
+      "id": "FCC",
+      "name": "Federal Communications Commission",
+      "level": "Federal",
+      "region": "US",
+      "group": "US Federal & National",
+      "sector": "compute",
+      "url": "https://www.fcc.gov/",
+      "function": "US federal communications regulator overseeing telecom network security, Covered List interconnection restrictions, and submarine cable landing licenses.",
+      "whyItMatters": "Its WC Docket 26-82 data-center Covered List rules and OI Docket 24-523 submarine cable landing reforms directly govern domestic AI-campus connectivity.",
+      "collectionMethods": [
+        "Official Federal Register API"
+      ],
+      "officialCollectorIds": [
+        "federal-register-fcc"
+      ],
+      "newsQueryIds": [],
+      "docketCount": 0,
+      "eventCount": 0
     },
     {
       "id": "SEC",
@@ -1171,7 +1281,7 @@
       "function": "UK financial conduct and markets regulator supervising Recognized Investment Exchanges, commodity-derivatives position limits (MAR 10), and market integrity.",
       "whyItMatters": "Governs UK commodity-derivatives position management and reporting (PS25/1) relevant to any UK-listed compute or power derivatives venue.",
       "collectionMethods": [
-        "Official Agency RSS",
+        "Official Source RSS",
         "Secondary News Monitor",
         "Curated Proceedings / Tariffs"
       ],
@@ -1300,7 +1410,7 @@
       "function": "British Columbia provincial ministry issuing energy legislation (Bill 31) and statutory allocation regulations for large industrial electricity users.",
       "whyItMatters": "Sets the legal priority order between AI data centres, crypto mining, and industrial electrification competing for BC Hydro supply.",
       "collectionMethods": [
-        "Official Agency RSS",
+        "Official Source RSS",
         "Secondary News Monitor",
         "Curated Proceedings / Tariffs"
       ],
@@ -1324,7 +1434,7 @@
       "function": "European Commission directorate drafting EU-wide energy directives, Energy Efficiency Directive (EED) delegated acts, and European Grids Package policy.",
       "whyItMatters": "Establishes mandatory EU data-centre reporting (>=500 kW), EU sustainability rating schemes (2024/1364), and minimum performance standards.",
       "collectionMethods": [
-        "Official Agency RSS",
+        "Official Source RSS",
         "Secondary News Monitor",
         "Curated Proceedings / Tariffs"
       ],
@@ -1349,7 +1459,7 @@
       "function": "Statutory association of 40 European TSOs publishing Ten-Year Network Development Plans (TYNDP), adequacy assessments, and cross-border network codes.",
       "whyItMatters": "Tracks pan-European grid congestion, adequacy shortfalls, and transmission bottlenecks constraining FLAP-D and emerging EU compute hubs.",
       "collectionMethods": [
-        "Official Agency RSS",
+        "Official Source RSS",
         "Secondary News Monitor"
       ],
       "officialCollectorIds": [
@@ -1518,7 +1628,7 @@
       "function": "Norway's state-owned transmission system operator managing the national power grid, hydro interconnectors, and large-load maturity queues.",
       "whyItMatters": "Controls grid-connection access to low-cost Nordic hydropower, a primary overflow destination for grid-constrained FLAP-D AI workloads.",
       "collectionMethods": [
-        "Official Agency RSS",
+        "Official Source RSS",
         "Secondary News Monitor"
       ],
       "officialCollectorIds": [
@@ -1581,7 +1691,7 @@
       "function": "EU securities markets authority drafting MiFID II / MiFIR technical standards (RTS 21a) on commodity-derivatives position limits and weekly reporting.",
       "whyItMatters": "Sets the EU venue-level regulatory perimeter for any European exchange listing compute or power-linked derivatives.",
       "collectionMethods": [
-        "Official Agency RSS",
+        "Official Source RSS",
         "Secondary News Monitor",
         "Curated Proceedings / Tariffs"
       ],
@@ -2225,6 +2335,90 @@
       "description": "Official Federal Register API rules and notices from the Bureau of Industry and Security (BIS) on advanced AI semiconductors, remote compute access, and EAR export controls."
     },
     {
+      "id": "federal-register-treasury",
+      "type": "federal_register",
+      "typeLabel": "Official Federal Register API",
+      "enabled": true,
+      "region": "US",
+      "agency": "Treasury",
+      "sector": "compute",
+      "sourceName": "federal-register-treasury",
+      "url": "",
+      "description": "Official Federal Register API rules and notices from the U.S. Department of the Treasury covering the Outbound Investment Security Program (Part 850/851), CFIUS, and clean-electricity tax credits."
+    },
+    {
+      "id": "federal-register-fcc",
+      "type": "federal_register",
+      "typeLabel": "Official Federal Register API",
+      "enabled": true,
+      "region": "US",
+      "agency": "FCC",
+      "sector": "compute",
+      "sourceName": "federal-register-fcc",
+      "url": "",
+      "description": "Official Federal Register API rules and notices from the FCC covering domestic data-center Covered List interconnection rules (WC Docket 26-82) and Submarine Cable Landing License rules (OI Docket 24-523)."
+    },
+    {
+      "id": "federal-register-tva",
+      "type": "federal_register",
+      "typeLabel": "Official Federal Register API",
+      "enabled": true,
+      "region": "US",
+      "agency": "TVA",
+      "sector": "power",
+      "sourceName": "federal-register-tva",
+      "url": "",
+      "description": "Official Federal Register API notices from the Tennessee Valley Authority (federal power corporation outside state PUC jurisdiction) covering new generation EISs, interconnection reviews, and board notices."
+    },
+    {
+      "id": "federal-register-usace",
+      "type": "federal_register",
+      "typeLabel": "Official Federal Register API",
+      "enabled": true,
+      "region": "US",
+      "agency": "USACE",
+      "sector": "power",
+      "sourceName": "federal-register-usace",
+      "url": "",
+      "description": "Official Federal Register API rules and notices from the U.S. Army Corps of Engineers covering Nationwide Permits (including NWP 39 for data centers) and Section 404 wetland/water permits."
+    },
+    {
+      "id": "federal-register-eia",
+      "type": "federal_register",
+      "typeLabel": "Official Federal Register API",
+      "enabled": true,
+      "region": "US",
+      "agency": "EIA",
+      "sector": "power",
+      "sourceName": "federal-register-eia",
+      "url": "",
+      "description": "Official Federal Register API notices from the U.S. Energy Information Administration covering proposed Form EIA-872 (Data Center Energy Consumption Survey) and generator/grid survey updates."
+    },
+    {
+      "id": "federal-register-presidential",
+      "type": "federal_register",
+      "typeLabel": "Official Federal Register API",
+      "enabled": true,
+      "region": "US",
+      "agency": "White House / Governors",
+      "sector": "power",
+      "sourceName": "federal-register-presidential",
+      "url": "",
+      "description": "Official Federal Register API Presidential Documents (Executive Orders and Proclamations) covering federal data-center permitting, Section 232 semiconductor/polysilicon tariffs, Ratepayer Protection Pledge, and Bulk-Power System orders."
+    },
+    {
+      "id": "permitting-council-rss",
+      "type": "rss",
+      "typeLabel": "Official Source RSS",
+      "enabled": true,
+      "region": "US",
+      "agency": "Permitting Council",
+      "sector": "power",
+      "sourceName": "Permitting Council FAST-41 RSS",
+      "url": "https://www.permitting.gov/newsroom/press-releases/feed",
+      "description": "Official Federal Permitting Improvement Steering Council RSS feed tracking FAST-41 data-center, power generation, and transmission permitting milestones."
+    },
+    {
       "id": "sec-edgar-ai-credit",
       "type": "sec_edgar",
       "typeLabel": "Official SEC EDGAR Submissions API",
@@ -2299,7 +2493,7 @@
     {
       "id": "eia-today-in-energy-rss",
       "type": "rss",
-      "typeLabel": "Official Agency RSS",
+      "typeLabel": "Official Source RSS",
       "enabled": true,
       "region": "US",
       "agency": "EIA",
@@ -2311,7 +2505,7 @@
     {
       "id": "eia-press-rss",
       "type": "rss",
-      "typeLabel": "Official Agency RSS",
+      "typeLabel": "Official Source RSS",
       "enabled": true,
       "region": "US",
       "agency": "EIA",
@@ -2347,7 +2541,7 @@
     {
       "id": "cftc-press-rss",
       "type": "rss",
-      "typeLabel": "Official Agency RSS",
+      "typeLabel": "Official Source RSS",
       "enabled": true,
       "region": "US",
       "agency": "CFTC",
@@ -2359,7 +2553,7 @@
     {
       "id": "cftc-speeches-rss",
       "type": "rss",
-      "typeLabel": "Official Agency RSS",
+      "typeLabel": "Official Source RSS",
       "enabled": true,
       "region": "US",
       "agency": "CFTC",
@@ -2371,7 +2565,7 @@
     {
       "id": "cftc-enforcement-rss",
       "type": "rss",
-      "typeLabel": "Official Agency RSS",
+      "typeLabel": "Official Source RSS",
       "enabled": true,
       "region": "US",
       "agency": "CFTC",
@@ -2383,7 +2577,7 @@
     {
       "id": "cftc-general-rss",
       "type": "rss",
-      "typeLabel": "Official Agency RSS",
+      "typeLabel": "Official Source RSS",
       "enabled": true,
       "region": "US",
       "agency": "CFTC",
@@ -2405,16 +2599,16 @@
       "description": "Official CFTC Trading Organization Products table covering DCM self-certifications and Regulation 40.3 product filings (NYMEX, ICE, QCX/Polymarket, Kalshi, Nodal)."
     },
     {
-      "id": "cftc-org-rules",
-      "type": "html_list",
-      "typeLabel": "Official Agency Filing List",
-      "enabled": false,
+      "id": "cftc-dcm-rule-filings",
+      "type": "cftc_dcm_rules",
+      "typeLabel": "Official CFTC DCM Rule Filings Table",
+      "enabled": true,
       "region": "US",
       "agency": "CFTC",
       "sector": "compute",
-      "sourceName": "CFTC Organization Rule Filings",
-      "url": "https://www.cftc.gov/filings/orgrules",
-      "description": "Disabled pending verified CFTC URL (returned HTTP 404 on live runner)."
+      "sourceName": "CFTC DCM Rule Filings",
+      "url": "https://www.cftc.gov/IndustryOversight/IndustryFilings/TradingOrganizationRules",
+      "description": "Official CFTC Trading Organization Rules table covering DCM Part 40.6 rule certifications, fee/tick changes, and stay notifications (QCEX/Polymarket, KalshiEX, NYMEX, ICE, Nodal)."
     },
     {
       "id": "ferc-news-html",
@@ -2431,7 +2625,7 @@
     {
       "id": "pjm-rss-news",
       "type": "rss",
-      "typeLabel": "Official Agency RSS",
+      "typeLabel": "Official Source RSS",
       "enabled": true,
       "region": "US",
       "agency": "PJM",
@@ -2467,7 +2661,7 @@
     {
       "id": "isone-rss-news",
       "type": "rss",
-      "typeLabel": "Official Agency RSS",
+      "typeLabel": "Official Source RSS",
       "enabled": true,
       "region": "US",
       "agency": "ISO-NE",
@@ -2503,7 +2697,7 @@
     {
       "id": "fca-news-rss",
       "type": "rss",
-      "typeLabel": "Official Agency RSS",
+      "typeLabel": "Official Source RSS",
       "enabled": true,
       "region": "UK",
       "agency": "FCA",
@@ -2515,7 +2709,7 @@
     {
       "id": "fca-publications-rss",
       "type": "rss",
-      "typeLabel": "Official Agency RSS",
+      "typeLabel": "Official Source RSS",
       "enabled": true,
       "region": "UK",
       "agency": "FCA",
@@ -2527,7 +2721,7 @@
     {
       "id": "bc-gov-news-rss",
       "type": "rss",
-      "typeLabel": "Official Agency RSS",
+      "typeLabel": "Official Source RSS",
       "enabled": true,
       "region": "CA",
       "agency": "BC Energy",
@@ -2539,7 +2733,7 @@
     {
       "id": "ec-dg-energy-rss",
       "type": "rss",
-      "typeLabel": "Official Agency RSS",
+      "typeLabel": "Official Source RSS",
       "enabled": true,
       "region": "EU",
       "agency": "EC DG Energy",
@@ -2551,7 +2745,7 @@
     {
       "id": "entsoe-news-rss",
       "type": "rss",
-      "typeLabel": "Official Agency RSS",
+      "typeLabel": "Official Source RSS",
       "enabled": true,
       "region": "EU",
       "agency": "ENTSO-E",
@@ -2563,7 +2757,7 @@
     {
       "id": "statnett-news-rss",
       "type": "rss",
-      "typeLabel": "Official Agency RSS",
+      "typeLabel": "Official Source RSS",
       "enabled": true,
       "region": "EU",
       "agency": "Statnett",
@@ -2575,7 +2769,7 @@
     {
       "id": "esma-news-rss",
       "type": "rss",
-      "typeLabel": "Official Agency RSS",
+      "typeLabel": "Official Source RSS",
       "enabled": true,
       "region": "EU",
       "agency": "ESMA",
@@ -2587,7 +2781,7 @@
     {
       "id": "aemc-news-rss",
       "type": "rss",
-      "typeLabel": "Official Agency RSS",
+      "typeLabel": "Official Source RSS",
       "enabled": false,
       "region": "AU",
       "agency": "AEMC",
@@ -2601,7 +2795,7 @@
     {
       "id": "utility-dive-rss",
       "type": "rss",
-      "typeLabel": "Official Agency RSS",
+      "typeLabel": "Secondary Trade / Legal Press RSS",
       "enabled": true,
       "region": "US",
       "agency": "Other",
@@ -2613,7 +2807,7 @@
     {
       "id": "troutman-energy-rss",
       "type": "rss",
-      "typeLabel": "Official Agency RSS",
+      "typeLabel": "Secondary Trade / Legal Press RSS",
       "enabled": true,
       "region": "US",
       "agency": "Other",
@@ -2625,7 +2819,7 @@
     {
       "id": "rto-insider-rss",
       "type": "rss",
-      "typeLabel": "Official Agency RSS",
+      "typeLabel": "Secondary Trade / Legal Press RSS",
       "enabled": true,
       "region": "US",
       "agency": "Other",
@@ -2637,7 +2831,7 @@
     {
       "id": "canary-media-rss",
       "type": "rss",
-      "typeLabel": "Official Agency RSS",
+      "typeLabel": "Secondary Trade / Legal Press RSS",
       "enabled": true,
       "region": "US",
       "agency": "Other",
@@ -2649,7 +2843,7 @@
     {
       "id": "appa-publicpower-rss",
       "type": "rss",
-      "typeLabel": "Official Agency RSS",
+      "typeLabel": "Secondary Trade / Legal Press RSS",
       "enabled": false,
       "region": "US",
       "agency": "Other",
