@@ -1233,7 +1233,7 @@ export function renderPoweredShellModelView(compsDoc, dealsDoc, opts = {}) {
   const harnessHead = el("div", "calc-breakdown-head");
   harnessHead.appendChild(el("h3", "calc-subhead", "Model Verification Methodology & Audit Trail"));
   harnessHead.appendChild(
-    el("span", "calc-lc-bench-sub", "4-Stage Financial Model Verification Harness · Zero-Dependency Python + JS")
+    el("span", "calc-lc-bench-sub", "5-Stage Financial Model Verification & UX Harness · Zero-Dependency Python + JS")
   );
   harnessCard.appendChild(harnessHead);
   harnessCard.appendChild(

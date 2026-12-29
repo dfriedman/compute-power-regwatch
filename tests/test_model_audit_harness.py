@@ -127,6 +127,20 @@ class TestModelAuditHarnessPrimitives(unittest.TestCase):
             [],
         )
 
+    def test_ui_css_coverage_enforces_exact_class_boundaries(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            ui_p = Path(td) / "mock_ui.js"
+            css_p = Path(td) / "mock.css"
+            ui_p.write_text('const x = el("input", "calc-input");\n', encoding="utf-8")
+            # Prefix-only class (.calc-inputs-card) MUST NOT satisfy .calc-input
+            css_p.write_text(".calc-inputs-card { padding: 1rem; }\n", encoding="utf-8")
+            errs = mah.check_ui_css_coverage(ui_p, css_p)
+            self.assertEqual(len(errs), 1)
+            self.assertIn("calc-input", errs[0])
+
+            css_p.write_text(".calc-inputs-card { padding: 1rem; }\n.calc-input { width: 100%; }\n", encoding="utf-8")
+            self.assertEqual(mah.check_ui_css_coverage(ui_p, css_p), [])
+
 
 class TestPoweredShellModelHarnessIntegration(unittest.TestCase):
     def test_registry_and_blindness_gate(self) -> None:

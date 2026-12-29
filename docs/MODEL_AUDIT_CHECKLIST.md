@@ -1,10 +1,10 @@
-# RegWatch Financial Model Verification Harness & Red-Team Checklist (v1.0)
+# RegWatch Financial Model Verification & UX Harness Checklist (v1.1)
 
-This document defines the **4-Stage Verification Harness (with Stage 3.5 Fresh-Context Code Red-Team and Stage 4 Blind Cross-Model Audit)** required for every executable financial model (Python research engine + live interactive JavaScript site module) built from Compute & Power RegWatch datasets. It pairs with [`docs/RESEARCH_AUDIT_CHECKLIST.md`](RESEARCH_AUDIT_CHECKLIST.md) (which governs prose research reports) and [`docs/model_verification_harness_explainer.md`](model_verification_harness_explainer.md) (the public explainer).
+This document defines the **5-Stage Verification & UX Harness (Stages 1–3 automated math/parity, Stage 3.5 fresh-context red-team, Stage 4 blind cross-model audit, and Stage 5 Progressive-Disclosure UX Standard + live browser usability gate)** required for every executable financial model (Python research engine + live interactive JavaScript site module) built from Compute & Power RegWatch datasets. It pairs with [`docs/RESEARCH_AUDIT_CHECKLIST.md`](RESEARCH_AUDIT_CHECKLIST.md) (which governs prose research reports) and [`docs/model_verification_harness_explainer.md`](model_verification_harness_explainer.md) (the public explainer).
 
 ---
 
-## The 4-Stage Pipeline for Executable Financial Models
+## The 5-Stage Pipeline for Executable Financial Models
 
 ### Stage 1 — Primary-Source Filing, Unit, Currency & Covenant Fidelity
 1. **Primary-source capture & 10-Q coverage disclosure:** Cache every primary SEC EDGAR Form 8-K, Form 10-Q, Form 10-K, credit-agreement exhibit, and utility compliance tariff / commission order PDF consumed by the model. Explicitly log in the dataset and Stage 4 manifest which issuers have cached quarterly 10-Q balance-sheet coverage vs. Form 8-K credit-agreement coverage only. Never cite a press release when a commission order or compliance tariff governs, and verify every clickable SEC 8-K / 10-Q URL points to the exact facility described.
@@ -59,4 +59,33 @@ This document defines the **4-Stage Verification Harness (with Stage 3.5 Fresh-C
    - **Pass A (Blind Filing Extraction):** Populate `04_blind_extraction_template.json` strictly from `05_all_sec_filings_combined.txt` *before* opening code, outputs, or datasets. Flag any issuers whose quarter-end balances require Form 10-Q text outside the bundle.
    - **Pass B (Engine, Formula & Parity Audit):** Audit Python and JS engines line-by-line, run an independent randomized parity sweep across fractional tenors and edge regimes, and verify CSV/JSON outputs regenerate exactly.
    - **Pass C (Output Plausibility, UI Honesty & Practitioner Pushback):** Inspect simulated or rendered UI states, charts, preset cards, footnote citations, and filing omissions; classify all findings (**CRITICAL**, **MAJOR**, **MINOR**) and issue an explicit **PASS** or **REVISE** verdict.
-3. Iterate until Stage 4 returns **PASS** (`0` Critical, `0` Major). Only after Stage 4 PASS and full repo pre-push checks (`unittest`, `node --test`, `validate.py --strict`, `check_site_consistency.py`) does the human author sign off and publish.
+3. Iterate until Stage 4 returns **PASS** (`0` Critical, `0` Major). Ensure the packaged `01_model_code/model_audit_harness.py` executes standalone directly inside the unzipped Stage 4 bundle with zero stand-ins.
+
+### Stage 5 — Progressive-Disclosure UX Standard & Live Browser Usability Gate
+Passing Stage 4 guarantees mathematical and filing integrity, **not** human clarity. Before shipping any new financial model to `main`, it MUST conform to the **RegWatch Progressive-Disclosure UX Standard** and pass a dedicated **Live Browser UX/UI Agent Audit**:
+
+#### 5A. Standardized Model Layout & Clarity Rules
+1. **Question-Driven Presets (`.is-selected`):** Present 3–4 preset cards phrased as real questions a practitioner asks, showing live preview stats and highlighting the active matching preset.
+2. **Above-the-Fold Plain-English Verdict ("The Bottom Line"):** Place a dynamic 2-sentence plain-English executive summary card directly beneath the presets (above the controls) so first-time desktop visitors see the headline takeaway immediately—followed by a collapsible **Filing Scope & Legal Caveats** bullet drawer with clickable `white-space: nowrap` primary SEC/tariff links visible even while collapsed.
+3. **3–4 Core Stress Levers on Top / Structural Knobs Collapsed:** Surface only the primary entity/facility selector and the 3–4 highest-leverage stress sliders (paired range + numeric inputs) above the fold. Tuck remaining credit-agreement, tariff, and unit-economics parameters under labeled sub-sections inside a collapsible **Advanced Drawer** with a clearly styled `Reset` button.
+   - **Inactive-lever feedback:** Whenever a slider has zero effect under current settings (e.g., `0Q` uncontracted tail on a bullet bridge), visually disable it and explain why in the helper hint rather than leaving a "dead" control.
+   - **Cap write-back:** Whenever a cap binds (e.g., prepayment capped at `100% - LTC%`), write the normalized capped value back to the input box and URL hash.
+4. **One Signature Conceptual Diagram:** Include a clear, zero-`NaN` conceptual SVG diagram illustrating the core structural tension (e.g., Three-Clock Mismatch Timeline, L/C Headroom Waterfall, Statutory RBC Stack) with an explicit color legend and horizontal scroll (`min-width: 560px`) on phones (`<640px`).
+5. **URL-Persisted Output Sub-Tabs & Scannable Tables:** Split dense lower outputs into clean ARIA sub-tabs (e.g., `Overview & Charts` | `Sensitivity Matrix` | `Detailed Ledger`) persisted via `&tab=...` in the URL hash. Wide multi-period tables MUST use sticky `<thead>` headers, a sticky first identifier column, and a subtle horizontal scroll cue.
+6. **Display Hygiene & Jargon Glosses:**
+   - Never leak raw internal `snake_case` enum strings (`limited_bad_acts`, `unquantified_collateral`) into visible tables—map every enum to human-readable labels.
+   - Format `>= $1,000M` consistently as `$X.XXB` across badges, Verdict copy, KPI cards, and tables.
+   - Explicitly stamp evaluation milestones (`@ Q12 Expiry` vs. `@ Q20 Maturity`) whenever two adjacent charts or cards show collateral at different dates.
+   - Add lightweight `<abbr>` hover tooltips for domain acronyms (`DSCR`, `CFADS`, `ASC 820`, `BE Resale`) and clearly label peer-company benchmark cards as `"Market Comp"` when viewing another issuer.
+
+#### 5B. Automated Stage 5 Mechanical Checks (`scripts/model_audit_harness.py`)
+1. **Exact-boundary CSS class audit (`check_ui_css_coverage`):** Every CSS class referenced in `js/<model>_ui.js` MUST exist in `styles.css` using exact class-boundary matching (never substring/prefix matching).
+2. **Live Node DOM export & share click gate:** Render the UI module in Node, click every CSV/JSON export button and the Share button, and assert exact filenames, MIME types, UTF-8 BOM CSV headers, and valid JSON payloads.
+
+#### 5C. Live Browser UX/UI Agent Audit (Post-Stage 4, Pre-Push)
+1. Serve the site locally and dispatch a dedicated `browser` subagent (`UX & Usability Auditor`) to systematically exercise:
+   - Every preset card, every modeled entity/facility (including ones without presets), and every top slider to its min/max extremes;
+   - All advanced-drawer controls, conditional toggles, out-of-range clamping, and extreme edge regimes (e.g., `0Q` tail, `delay >= anchor`, negative CFADS, `Reset`);
+   - All output sub-tabs, URL deep-link reload restoration, export/share controls, Light & Dark modes, and Desktop (`1440×900`) + Mobile (`390×844`) viewports.
+2. Compile prioritized P0 / P1 / P2 usability findings and resolve all **P0 and P1** defects (strictly within the UI/CSS/routing layer so Stage 4-verified math engines remain unchanged).
+3. Only after Stage 4 Math PASS, Stage 5 UX/UI clearance, and full repo pre-push checks (`unittest`, `node --test`, `validate.py --strict`, `check_site_consistency.py`) does the human author sign off and publish.

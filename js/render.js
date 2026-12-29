@@ -3070,7 +3070,7 @@ function renderHowItsBuiltSection({ meta = {}, sources = {}, rawEvents = [], raw
     ["Neocloud Stress Radar & Source Directory", "Deterministic Python engines over audited tapes & sources.json (zero LLM generation)"],
     ["Source selection, tariffs & editorial moderation", "Dave Friedman"],
     ["Research Reports (01–07) & Research Note 01", "AI-drafted (Gemini) under 4-stage verification harness + cross-model audit; framing, edits & sign-off by Dave Friedman"],
-    ["Interactive Financial Models (Powered-Shell)", "Deterministic Python + JS engines under 4-stage financial model harness (invariants, randomized Python↔JS fuzz parity & blind cross-model code audit); assumptions & sign-off by Dave Friedman"],
+    ["Interactive Financial Models (Powered-Shell & GPU SPV)", "Deterministic Python + JS engines under 5-stage financial model & UX harness (invariants, randomized Python↔JS fuzz parity, blind cross-model code audit & live browser usability gate); assumptions & sign-off by Dave Friedman"],
     ["Scenario Analysis", "Per-memo authorship badge (model-generated drafts until reviewed)"],
     ["Framing & product direction", "Dave Friedman"],
   ]) {

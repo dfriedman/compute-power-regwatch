@@ -7979,6 +7979,34 @@ html.cprw-lb-open body {
   line-height: 1.45;
 }
 
+.shell-output-mount {
+  margin-top: 0.5rem;
+}
+
+.shell-quickstart-guide {
+  margin-bottom: 1rem;
+}
+
+.shell-harness-footer {
+  margin-top: 1.1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.source-link {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.status-muted {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
 /* GPU SPV Amortization, Contract-Tail & Residual-Value Waterfall Model */
 .calc-section,
 .shell-model-section {

@@ -2,7 +2,7 @@
 
 Executable financial models built from SEC filings and utility tariffs fail in different ways than prose research reports. A model can cite every filing accurately yet silently default an unquantified state collateral rule to `$0`, reverse the sign of equity yield drag when cash flow is negative, inject equity opportunity cost into debt cost, drift across `990` of `4,000` quarter-year tenors because Python and JavaScript round ties differently, or leak a greyed-out UI toggle into a CSV export.
 
-For interactive and standalone financial models on [Compute & Power RegWatch](https://dfriedman.github.io/compute-power-regwatch/), we pair our prose research harness ([`docs/verification_harness_explainer.md`](verification_harness_explainer.md)) with a dedicated **four-stage Financial Model Verification Harness** (zero-dependency Python 3.11 stdlib + Node.js parity testing). Deterministic scripts verify primary-source covenant and currency hygiene, full-grid conservation invariants, null-leakage and negative-cash-flow guards, and randomized Python-vs.-JavaScript fuzz parity across thousands of scenarios; a separate model family audits the full source code, outputs, UI, and raw filings blind in Stage 4; and the human author owns assumptions, framing, and final sign-off.
+For interactive and standalone financial models on [Compute & Power RegWatch](https://dfriedman.github.io/compute-power-regwatch/), we pair our prose research harness ([`docs/verification_harness_explainer.md`](verification_harness_explainer.md)) with a dedicated **five-stage Financial Model Verification & UX Harness** (zero-dependency Python 3.11 stdlib + Node.js parity & DOM testing). Deterministic scripts verify primary-source covenant and currency hygiene, full-grid conservation invariants, null-leakage and negative-cash-flow guards, exact-boundary CSS coverage, live export/share click tests, and randomized Python-vs.-JavaScript fuzz parity across thousands of scenarios; a separate model family audits the full source code, outputs, UI, and raw filings blind in Stage 4; a dedicated live browser UX/UI testing agent audits real-world usability across desktop and mobile in Stage 5; and the human author owns assumptions, framing, and final sign-off.
 
 ## 1. Five Failure Modes From Model #1 (v1 → v2.2)
 
@@ -27,8 +27,9 @@ flowchart TD
     S2["Stage 2: Full-Grid Conservation, Monotonicity & Economic Sanity Invariants"] -->|"Exit 0"| S3
     S3["Stage 3: Randomized Python <-> JS Fuzz Parity + CSV/UI State Audit (model_audit_harness.py)"] -->|"Exit 0"| S35
     S35["Stage 3.5: Fresh-Context Same-Model Code & Assumption Red-Team"] --> S4
-    S4["Stage 4: Blind Cross-Model Extraction + Full Code/UI Audit (build_model_redteam_bundle.py)"] --> S5
-    S5["Human Author Review: Assumptions, Framing & Final Sign-Off"]
+    S4["Stage 4: Blind Cross-Model Extraction + Full Code/UI Audit (build_model_redteam_bundle.py)"] -->|"PASS (0 Crit / 0 Maj)"| S5
+    S5["Stage 5: Progressive-Disclosure UX Standard + Automated CSS/Click Gate + Live Browser Usability Agent"] --> S6
+    S6["Human Author Review: Assumptions, Framing & Final Sign-Off"]
 ```
 
 ### Stage 1: Primary-Source Filing, Unit, Currency & Covenant Fidelity
@@ -64,9 +65,18 @@ Before external review, an isolated subagent with zero memory of building the mo
 [`scripts/build_model_redteam_bundle.py`](https://github.com/dfriedman/compute-power-regwatch/blob/main/scripts/build_model_redteam_bundle.py) packages the full model code (`scripts/` + `js/`, including `charts.js`), deterministic JSON/MD/CSV outputs, the automated invariant and fuzz report, a blank Pass A filing extraction template, blindness-checked instructions (`0` leaked target numbers prior to Pass A), full cached SEC filings and regulatory tariff extracts, input datasets, and a SHA-256 `MANIFEST.json` into a single `.zip` bundle. An independent second model family (such as Claude) runs Pass A (blind filing extraction before opening code or outputs), Pass B (line-by-line engine audit + independent randomized parity fuzzing), and Pass C (output plausibility, simulated UI checks, and practitioner pushback), iterating until **PASS** (`0` Critical, `0` Major).
 
 - Catches: single-model filing omissions, chart/UI data-passing bugs, unquantified state-order changes, fractional-period rounding drift, and overly optimistic defaults lacking market-comp disclosure.
-- Doesn't catch: filings omitted from the cached bundle, live pixel/color layout outside a real browser, or investment judgment on whether a project is financeable.
+- Doesn't catch: filings omitted from the cached bundle, live pixel/color/mobile layout usability, or investment judgment on whether a project is financeable.
 
-## 3. Live Test Case #1 — Powered-Shell Liquidity Waterfall & L/C Squeeze Model
+### Stage 5: Progressive-Disclosure UX Standard & Live Browser Usability Gate
+
+Passing Stage 4 proves a model's math matches the filings—not that a first-time reader can grasp the story in 10 seconds. Stage 5 pairs three mechanical harness gates (`check_ui_css_coverage()` exact-boundary CSS verification, live Node DOM export/share click tests, and standalone bundle execution) with the **RegWatch Progressive-Disclosure UX Standard** (question-driven presets, above-the-fold Plain-English Verdict card, collapsible bulleted legal caveats, 3–4 primary stress levers with inactive-state explanations, a signature conceptual SVG diagram, and URL-persisted output sub-tabs with sticky ledgers) and a **dedicated live browser UX/UI testing agent** that exercises every control, facility, edge state, Light/Dark theme, and desktop (`1440×900`) + mobile (`390×844`) viewport before shipping.
+
+- Catches: missing CSS rules masked by prefix matching, broken export/share button wiring, raw `snake_case` enum leaks, inconsistent `$M`/`$B` display scaling, "dead" sliders on zero-tail facilities, expiry-vs.-maturity timestamp confusion, lost active tab on URL reload, and mobile header/SVG squishing.
+- Doesn't catch: underlying financial-formula errors (already locked in Stage 4) or editorial judgment on which scenarios deserve headline emphasis.
+
+## 3. Live Test Cases — Model #1 & Model #2
+
+### Test Case #1 — Powered-Shell Liquidity Waterfall & L/C Squeeze Model (`v1 → v2.2`)
 
 **Model #1 (`9` SEC issuers, `6` power jurisdictions, `23` cached primary SEC filings):**
 
@@ -74,6 +84,14 @@ Before external review, an isolated subagent with zero memory of building the mo
 - **v2.0 → v2.1 (Stage 4 Claude Audit Round 1 — `REVISE`):** Claude's Pass A blind extraction matched every cached filing value, while Pass B/C caught `3` Critical and `12` Major defects: Wisconsin & Oregon showing `$0` collateral despite contested/unquantified state rules, default `Cash DSCR` of `0.84x`, negative-CF sign reversal fabricating a "yield gain," Core Scientific's `$300M` earmarked L/Cs, Ohio's demand-rate proxy, Galaxy's `+122 bps` backtest miss labeled `"consistent"`, and `990 / 4,000` quarter-year tenor rounding divergences.
 - **v2.1 → v2.2 (Stage 4 Claude Audit Round 2 — `REVISE`):** `0` Critical remained; Claude caught `4` residual and `9` carried-over Major items: charts and CSV/JSON still leaking `$0` for Wisconsin/Oregon, Core Scientific utilization ignoring the `$300M` earmark (`35.7%` "Sufficient" vs. `95.7%` "Tight"), TeraWulf's `$395M` Kentucky Power claims leaving `$0` free headroom, illustrative `$195/kW-mo` rent needing filed `$116–$125/kW-mo` lease context, and presets inheriting prior edits.
 - **v2.2 (Stage 4 Claude Audit Round 3 — `PASS`):** `0` Critical and `0` Major defects; `12,000 / 12,000` independent randomized Python-vs.-JS scenarios matched exactly (numeric and text fields), all CSV/JSON outputs regenerated identically, and `130` simulated UI states rendered cleanly—followed by `3` final minor fixes (`macDowngrade` carryover cleared before sweep/CSV, TeraWulf lease footnote corrected to Note 8, banner wording aligned) shipped in [`4ba4865`](https://github.com/dfriedman/compute-power-regwatch/commit/4ba4865).
+
+### Test Case #2 — GPU SPV Amortization, Contract-Tail & Residual-Value Waterfall (`v1.0 → v1.4 PASS + v1.6 UX`)
+
+**Model #2 (`4` filed 2026 GPU credit facilities: CoreWeave DDTL 5.5 & 4.5, IREN Hardware 3, Nebius Bridge; full `538 KB` Ex. 10.1 credit agreement cached):**
+
+- **v1.0 → v1.1 (Stage 3.5 Fresh-Context Red-Team):** Caught broken `NaN` waterfall SVG coordinates, unpaid-interest cure priority, negative-CFADS double-counting, and an IREN 8-K URL/undisclosed-term fix before external review.
+- **v1.1 → v1.4 (Stage 4 Claude Audit Rounds 1–4 — `PASS`):** Because Python and JS shared the same multi-period waterfall logic, Stage 4 independent auditing caught critical stateful bugs parity testing could not see—principal arrears leaking equity distributions, stressed shortfalls distorting break-even GPU rates, DDTL 5.5's `70%` draw cap (`s.4.02(j)`), `s.2.09(b)(iii)/(vi)` renewal resizing (both pro-rata and inverse-order), `s.6.12(b)/s.2.20(e)(i)/(b)` reserve step-down routing through the Available Cash Account, prepayment conservation under energization delay, broken export button arguments, and unstyled alert classes. By v1.4, Claude's independent clean-room rebuild matched every base figure to the penny (`$637.51M` Q12 pre-renewal debt, `$330.62M` pro-rata resize, `$188.89M` HoldCo call, `23,907 / 23,907` exact Python↔JS cases, `0` Critical / `0` Major) and shipped in [`0d76f2a`](https://github.com/dfriedman/compute-power-regwatch/commit/0d76f2a).
+- **v1.5 → v1.6 (Stage 5 Progressive-Disclosure Redesign & Live Browser UX Agent Audit):** Redesigned the interface around question-driven presets, an above-the-fold Plain-English Verdict, a 3-Track Mismatch Timeline SVG, 3 primary stress sliders + grouped Advanced Drawer, and URL-persisted sub-tabs—then ran a dedicated browser UX testing agent that surfaced and closed 10 additional P0–P2 usability issues (raw `snake_case` recourse labels, `$M`/`$B` scale mismatch, zero-tail slider & matrix feedback, expiry-vs.-maturity timestamp clarity, sticky Quarterly Ledger headers, prepayment cap write-back, and mobile header/SVG sizing) in [`a31279a`](https://github.com/dfriedman/compute-power-regwatch/commit/a31279a).
 
 ## 4. What Remains Human-Owned and How to Run It
 

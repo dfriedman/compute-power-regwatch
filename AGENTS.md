@@ -19,17 +19,24 @@ description: Core architectural, verification, and editorial guardrails for Comp
      `scripts/check_report_numbers.py`, and package full raw filings via
      `scripts/build_redteam_bundle.py` for independent second-model red-teaming.
 - **Executable Financial Models:** Any standalone Python or live JavaScript financial
-  model MUST follow the 4-stage Financial Model Verification Harness documented in
+  model MUST follow the 5-stage Financial Model Verification & UX Harness documented in
   `docs/MODEL_AUDIT_CHECKLIST.md` and `docs/model_verification_harness_explainer.md`:
   1. Emit strict `null` (never `$0`) for unquantified regulatory/contractual rules,
      strictly separate `IT MW` vs. `Utility MW` vs. `MVA` and `USD` vs. `EUR` ladders,
      and apply covenant/earmark reductions to both headroom and utilization.
   2. Pass `scripts/model_audit_harness.py --model <id> --fuzz 2000` (full-grid
      conservation/monotonicity invariants, negative-CF sign-reversal guard, zero-headroom
-     utilization lock, UI static hygiene, and randomized Python↔JS numeric + text parity).
-  3. Package full source code (incl. `charts.js`), deterministic outputs, audit log,
-     and cached filings via `scripts/build_model_redteam_bundle.py --model <id>` for
-     independent Stage 4 cross-model red-teaming until PASS (`0` Critical, `0` Major).
+     utilization lock, exact-boundary CSS coverage + UI static hygiene, live export/share
+     click tests, and randomized Python↔JS numeric + text parity).
+  3. Package full source code (incl. `charts.js`, `csv.js`, `share.js`, `lightbox.js`,
+     `styles.css`, and standalone runnable `model_audit_harness.py`), deterministic
+     outputs, audit log, and cached filings via `scripts/build_model_redteam_bundle.py --model <id>`
+     for independent Stage 4 cross-model red-teaming until PASS (`0` Critical, `0` Major).
+  4. Apply the Stage 5 Progressive-Disclosure UX Standard (question presets, above-the-fold
+     Plain-English Verdict + collapsible legal caveats, 3–4 core stress sliders + grouped
+     Advanced Drawer with inactive-lever & cap feedback, signature conceptual SVG diagram,
+     and URL-persisted sub-tabs with sticky ledgers) and run a dedicated live browser UX/UI
+     testing agent across desktop (`1440×900`) and mobile (`390×844`) before pushing to `main`.
 - **No self-certification & no premature byline:** Never stamp drafts `"Verified"` or
   add `By Dave Friedman` until the user has reviewed and approved the final framing.
 

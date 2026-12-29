@@ -211,6 +211,29 @@ def check_ui_hygiene_static(
     return failures
 
 
+def check_ui_css_coverage(ui_path: Path, css_path: Path) -> list[str]:
+    """Verify every CSS class referenced in a model UI module has an exact-boundary rule in styles.css (Stage 5)."""
+    if not ui_path.exists() or not css_path.exists():
+        return []
+    ui_src = ui_path.read_text(encoding="utf-8", errors="replace")
+    css_src = css_path.read_text(encoding="utf-8", errors="replace")
+    used_classes: set[str] = set()
+    for pat in (
+        r'\bel\(\s*"[^"]+"\s*,\s*"([^"]+)"',
+        r'classList\.(?:add|toggle)\(\s*"([^"]+)"',
+        r'safeExternalLink\([^,]+,\s*[^,]+,\s*"([^"]+)"',
+        r'return\s+"((?:status|cell|badge|row)-[a-z0-9-]+)"',
+    ):
+        for m in re.finditer(pat, ui_src):
+            used_classes.update(m.group(1).split())
+    missing = sorted(
+        c for c in used_classes if not re.search(rf"\.{re.escape(c)}(?![A-Za-z0-9_-])", css_src)
+    )
+    if missing:
+        return [f"css_coverage ({ui_path.name}): missing style rules in {css_path.name} for {missing[:12]}"]
+    return []
+
+
 # ---------------------------------------------------------------------------
 # Model Registry Spec
 # ---------------------------------------------------------------------------
@@ -880,24 +903,10 @@ def _gpu_run_domain_layers(repo_root: Path) -> dict[str, Any]:
     if bdc_b["ddtl55PositionCount"] < 5 or bdc_b["holdcoUnsecPx"] is None or bdc_b["observedCliffMedianPts"] is None:
         failures.append(f"bdc_benchmark: incomplete BDC cliff extraction {bdc_b}")
 
-    # Layer 8: A4 CSS class coverage check (every class in gpu_spv_ui.js must exist in styles.css)
+    # Layer 8: A4 / Stage 5 CSS class coverage check (shared exact-boundary primitive)
     ui_path = _gpu_resolve_code_file(repo_root, "js/gpu_spv_ui.js")
     css_path = _gpu_resolve_code_file(repo_root, "styles.css")
-    if ui_path.exists() and css_path.exists():
-        ui_src = ui_path.read_text(encoding="utf-8")
-        css_src = css_path.read_text(encoding="utf-8")
-        used_classes: set[str] = set()
-        for pat in (
-            r'\bel\(\s*"[^"]+"\s*,\s*"([^"]+)"',
-            r'classList\.(?:add|toggle)\(\s*"([^"]+)"',
-            r'safeExternalLink\([^,]+,\s*[^,]+,\s*"([^"]+)"',
-            r'return\s+"((?:status|cell|badge|row)-[a-z0-9-]+)"',
-        ):
-            for m in re.finditer(pat, ui_src):
-                used_classes.update(m.group(1).split())
-        missing_css = sorted(c for c in used_classes if not re.search(rf"\.{re.escape(c)}(?![A-Za-z0-9_-])", css_src))
-        if missing_css:
-            failures.append(f"a4_missing_css_classes: {missing_css[:10]}")
+    failures.extend(check_ui_css_coverage(ui_path, css_path))
 
     # Layer 9: A5 Live Node click test for all 3 export buttons + Share button
     if ui_path.exists():
@@ -1308,7 +1317,9 @@ def run_model_audit(
 
     ui_failures: list[str] = []
     if not skip_ui_check and spec.ui_module:
-        ui_failures = check_ui_hygiene_static(_gpu_resolve_code_file(repo_root, spec.ui_module))
+        resolved_ui = _gpu_resolve_code_file(repo_root, spec.ui_module)
+        resolved_css = _gpu_resolve_code_file(repo_root, "styles.css")
+        ui_failures = check_ui_hygiene_static(resolved_ui) + check_ui_css_coverage(resolved_ui, resolved_css)
     ui_report = {
         "checked": (not skip_ui_check) and bool(spec.ui_module),
         "uiModule": spec.ui_module,

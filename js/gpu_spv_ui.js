@@ -1507,7 +1507,7 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
       document.createTextNode(". Detailed credit-agreement provisions (DDTL 5.5 Ex. 10.1 s.4.02(j) 70% draw cap, s.2.08 Adjusted Loan Amount schedule proxy, s.2.09(b)(iii)/(vi) renewal resizing — both pro-rata/voluntary and mandatory inverse-order alternative shown, 1.35x DSCR leg only because 2.40x PCVR numerator is redacted, s.6.12(b)/s.2.20(e)(i)/(b) step-down liquidity reserve routed through Available Cash Account, IREN 65% LTC / Remarketing Guarantee, Nebius step-up) are encoded from the audited primary SEC Form 8-K/6-K/Ex. 10.1 filings cached in the Stage 4 bundle. Interest uses quarterly rate/4 (vs. actual/360) and illustrative 4.25% default SOFR; on balloon loans with the cash sweep enabled, delay-triggered arrears can activate the sweep earlier and slightly reduce maturity shortfall by retaining equity cash. Audited under the "),
       safeExternalLink(
         "https://github.com/dfriedman/compute-power-regwatch/blob/main/docs/model_verification_harness_explainer.md",
-        "4-Stage Financial Model Verification Harness ↗",
+        "5-Stage Financial Model Verification & UX Harness ↗",
         "inline-source-link"
       ),
       document.createTextNode(" · "),
