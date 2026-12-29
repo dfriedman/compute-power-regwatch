@@ -235,9 +235,20 @@ class TestGpuSpvModel(unittest.TestCase):
                 self.assertEqual(manifest["secFilingsMissing"], [])
             else:
                 self.assertEqual(
-                    len(manifest["secFilingsPackaged"]) + len(manifest["secFilingsMissing"]),
+                    manifest["secFilingsIncludedCount"] + len(manifest["secFilingsMissing"]),
                     len(spec.sec_filing_files),
                 )
+            # Also exercise the empty-cache CI path explicitly so both branches are always tested locally
+            empty_cache = Path(tmp) / "empty_cache"
+            empty_cache.mkdir()
+            ci_dir = Path(tmp) / "bundle_gpu_spv_ci"
+            ci_manifest = build_model_bundle(
+                "gpu_spv", out_dir=ci_dir, repo_root=REPO_ROOT, cache_dir=empty_cache, fuzz_cases=20, make_zip=False
+            )
+            self.assertEqual(
+                ci_manifest["secFilingsIncludedCount"] + len(ci_manifest["secFilingsMissing"]),
+                len(spec.sec_filing_files),
+            )
             # Verify m13 Pass A blindness fix: no useful-life/54-month leak in combined filings header
             combined_head = (out_dir / "05_all_sec_filings_combined.txt").read_text(encoding="utf-8")[:400]
             self.assertNotIn("54-month", combined_head)
