@@ -19,13 +19,13 @@ import {
   resolveFacility,
   runFacilityComparison,
   scheduleToCsv,
-} from "./gpu_spv_model.js?v=20261230j";
+} from "./gpu_spv_model.js?v=20261230k";
 import {
   renderHorizontalBarChart,
   renderWaterfallChart,
-} from "./charts.js?v=20261230j";
-import { triggerDownload } from "./csv.js?v=20261230j";
-import { createShareButton } from "./share.js?v=20261230j";
+} from "./charts.js?v=20261230k";
+import { triggerDownload } from "./csv.js?v=20261230k";
+import { createShareButton } from "./share.js?v=20261230k";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 

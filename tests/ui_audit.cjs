@@ -1638,14 +1638,78 @@ async function runDesktopAudit(browser) {
     assert.ok(ruleCsv.includes("bdc-pos-25") && ruleCsv.includes("FBCC_SLF_JV"), "BDC Rule CSV must document excluded JV observation");
 
     // 5. Ordinary Tranche Dispersion CSV + constituent-fund search (GECC) + empty tranche filter suppression (ZZZUNMATCHED)
+    const parseCsvObjects = (csvText) => {
+      const clean = String(csvText || "").replace(/^\uFEFF/, "");
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+      for (let i = 0; i < clean.length; i += 1) {
+        const ch = clean[i];
+        if (inQuotes) {
+          if (ch === '"') {
+            if (clean[i + 1] === '"') {
+              field += '"';
+              i += 1;
+            } else {
+              inQuotes = false;
+            }
+          } else {
+            field += ch;
+          }
+        } else if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ",") {
+          row.push(field);
+          field = "";
+        } else if (ch === "\r") {
+          continue;
+        } else if (ch === "\n") {
+          row.push(field);
+          if (row.some((c) => c !== "")) rows.push(row);
+          row = [];
+          field = "";
+        } else {
+          field += ch;
+        }
+      }
+      if (field !== "" || row.length) {
+        row.push(field);
+        if (row.some((c) => c !== "")) rows.push(row);
+      }
+      const [headers, ...dataRows] = rows;
+      return dataRows.map((r) => Object.fromEntries(headers.map((h, idx) => [h, r[idx] ?? ""])));
+    };
+    const ruleCsvObjs = parseCsvObjects(ruleCsv);
+    assert.equal(ruleCsvObjs.length, mres.allObservedIds.length, "Parsed Rule CSV row count must match allObservedIds");
+    const eligRuleCsv = ruleCsvObjs.filter((r) => r.eligibilityStatus === "eligible");
+    const rebuiltMarks = eligRuleCsv.map((r) => {
+      if (r.sourceFvUsd && r.sourceFundedParUsd && Number(r.sourceFundedParUsd) > 0) {
+        return Math.round(((Number(r.sourceFvUsd) / Number(r.sourceFundedParUsd)) * 100 + 1e-9) * 100) / 100;
+      }
+      return Math.round(((Number(r.fvM) / Number(r.fundedParM)) * 100 + 1e-9) * 100) / 100;
+    });
+    assert.equal(
+      Math.round((Math.max(...rebuiltMarks) - Math.min(...rebuiltMarks)) * 100),
+      mres.dispersionBps,
+      "Rule CSV whole-dollar range rebuild must match published dispersionBps"
+    );
+
     await page.goto(`${BASE_URL}${mres.trancheEvidenceHref}`, { waitUntil: "networkidle" });
     await page.waitForSelector("#bdc-tranches-table");
     const trCsv = await readDownloadText(() => page.click("#export-bdc-csv-btn"));
-    assert.ok(
-      trCsv.includes("allObservedPositions") && trCsv.includes("eligibleMarkCount") && trCsv.includes("eligibleFundedParM"),
-      "Ordinary Tranche CSV must include both counts, gross/eligible FV, and eligible funded par"
-    );
-    assert.ok(trCsv.includes(",11,10,1,80.468,79.324,78.657,"), `Ordinary DDTL V-V Tranche CSV missing reconciled counts/FV/par: ${trCsv}`);
+    const trCsvObjs = parseCsvObjects(trCsv);
+    assert.equal(trCsvObjs.length, 1, "Focused DDTL V-V ordinary Tranche CSV must have 1 visible row");
+    const trRow = trCsvObjs[0];
+    assert.equal(trRow.tranche, "DDTL_VV_550");
+    assert.equal(trRow.allObservedPositions, String(mres.allObservedCount));
+    assert.equal(trRow.eligibleMarkCount, String(mres.eligibleFundCount));
+    assert.equal(trRow.excludedPositionCount, String(mres.excludedCount));
+    assert.equal(trRow.grossObservedFvM, String(mres.grossObservedFvM));
+    assert.equal(trRow.eligibleFvM, String(mres.eligibleFvM));
+    assert.equal(trRow.eligibleFundedParM, String(mres.eligibleFundedParM));
+    assert.equal(trRow.weightedFvPct, String(mres.weightedFvPct));
+    assert.equal(trRow.dispersionBps, String(mres.dispersionBps));
 
     const ccacSig = (STRESS_RADAR_DATA.signals || []).find((s) => s.id === "sig-disp-ccac-iv");
     if (ccacSig && ccacSig.methodologyResult) {

@@ -3,15 +3,15 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230j";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230j";
-import { createShareButton } from "./share.js?v=20261230j";
+import { matchesSearch } from "./filters.js?v=20261230k";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230k";
+import { createShareButton } from "./share.js?v=20261230k";
 import {
   buildMethodologyEvidenceHref,
   buildMethodologyExportCsv,
   buildMethodologyExportObject,
   renderMethodologySurface,
-} from "./methodology_render.js?v=20261230j";
+} from "./methodology_render.js?v=20261230k";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -765,10 +765,9 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
           : Array.isArray(mres.observationIds)
             ? mres.observationIds.length
             : 0;
-        const jsonBtn = el("button", "btn btn-subtle btn-sm", "Full calc JSON");
+        const jsonBtn = el("button", "btn btn-subtle btn-sm", "Export full calculation (JSON)");
         jsonBtn.type = "button";
         jsonBtn.dataset.methodologyExport = "json";
-        jsonBtn.setAttribute("aria-label", `Export full calculation (JSON) for ${mres.ruleId}`);
         jsonBtn.title = `Export full calculation (${mres.ruleId}) with full provenance as JSON`;
         jsonBtn.addEventListener("click", () => {
           triggerDownload(
@@ -777,11 +776,10 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
             "application/json"
           );
         });
-        const csvLabel = obsCount > 0 ? `Full calc CSV (${obsCount})` : "Full calc CSV";
+        const csvLabel = obsCount > 0 ? `Export full calculation (CSV, ${obsCount})` : "Export full calculation (CSV)";
         const csvBtn = el("button", "btn btn-subtle btn-sm", csvLabel);
         csvBtn.type = "button";
         csvBtn.dataset.methodologyExport = "csv";
-        csvBtn.setAttribute("aria-label", `Export full calculation (CSV, ${obsCount} rows) for ${mres.ruleId}`);
         csvBtn.title = `Export full calculation (${mres.ruleId}, ${obsCount} observation rows) as CSV`;
         csvBtn.addEventListener("click", () => {
           const { headers, rows } = buildMethodologyExportCsv(mres);
