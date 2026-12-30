@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>EU regulatory filings covering European Commission data-centre rating &amp; minimum performance standards, Ireland CRU LEU policy, Netherlands ACM congestion/ATR rules, Germany EnEfG &amp; BNetzA, and ESMA commodity derivatives.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 29 Dec 2026 19:59:28 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 02:30:19 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/eu.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[BNetzA] BNetzA Confirms German Electricity Network Development Plan 2025-2037/2045 (2,850 km New Lines; 41 AC Measures Cut)</title>
@@ -24,6 +24,25 @@ Why It Matters: Locks in Germany's multi-year transmission backbone for Frankfur
 
 Status: Automated summary
 Source (Bundesnetzagentur Press Release (EN)): https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/EN/2026/20261210_NEP.html
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Svenska kraftnät temporarily suspends grid connection decisions for very large power users - energynews.pro</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-04-other-svenska-kraftn-t-temporarily-suspend</link>
+      <guid isPermaLink="false">evt-2026-12-04-other-svenska-kraftn-t-temporarily-suspend</guid>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Svenska kraftnät has temporarily suspended grid connection decisions for very large power users. The suspension aims to manage grid capacity constraints amid surging demand.
+
+Key Takeaways:
+- Svenska kraftnät temporarily suspended grid connection decisions for very large power users.
+- The measure addresses severe capacity constraints across the Swedish transmission system.
+
+Why It Matters: Svenska kraftnät temporarily suspended grid connection decisions for very large power users, while the duration and long-term criteria for resumption remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMitwFBVV95cUxNM0FWNUx4T20wMzV4Q3hVLUtvd0pYR3F2Yi10Z185VEFYYWRkYzR0TWFETUVfTnNfNzJQQU10QWNrWHgyUENqU1BJQ2YxMnZFMEQ2V0o3bWwtTzBiT0tkUGhsLVR5N0oyLTNGNjlpTDRHa25FZHFPc04td0o3a1NoNE5FZTd0cEFxLXF1S2RLcTRtZ3pnWG4xSU1najlBQS1sZW5YTm1iU0hTYW1zWXZqQVIwaF9RYXc?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

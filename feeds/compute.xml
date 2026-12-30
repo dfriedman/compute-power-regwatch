@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Regulatory filings, RFCs, and venue actions affecting compute derivatives, GPU indices, and market structure.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 29 Dec 2026 19:59:28 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 02:30:19 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/compute.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[SEC] TeraWulf Inc. (WULF) SEC Form 8-K (Items 1.01, 2.03, 9.01) — Financing / Material Agreement</title>
@@ -24,6 +24,25 @@ Why It Matters: Raylan Finance completed a $5.25 billion senior secured notes of
 
 Status: Automated summary
 Source (SEC EDGAR (8-K)): https://www.sec.gov/Archives/edgar/data/1083301/000162828026081321/wulf-20261228.htm
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] U.S. Congress passes the Export Controls Modernization Act of 2026 codifying and expanding advanced semiconductor and remote access restrictions - Hogan Lovells Cadwalader</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-28-other-u-s-congress-passes-the-export-contr</link>
+      <guid isPermaLink="false">evt-2026-12-28-other-u-s-congress-passes-the-export-contr</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>U.S. Congress has passed the Export Controls Modernization Act of 2026, codifying and expanding advanced semiconductor and remote access restrictions. The legislative action impacts global compute markets and hardware export compliance.
+
+Key Takeaways:
+- U.S. Congress passed the Export Controls Modernization Act of 2026.
+- The act codifies and expands advanced semiconductor and remote access restrictions.
+
+Why It Matters: U.S. Congress passed the Export Controls Modernization Act of 2026 to codify advanced semiconductor and remote access restrictions, while the long-term impact on global supply chains remains unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiogFBVV95cUxQbVk2cllLSHFGVXp2eDVHeFFYSTk2cjJBeTV6TDFFWGo2ODNQMDVwSk01OFRtNUJpU0xRV1NMNl9kYXNleXNVWWJWSkRpOHN6OVhwTHg0d3NBbGltLVduOWZXSzZzc0JaUy1aWHM4a2l3YXRpcjNKNnRaUjlydHg1SjF4YVQwcXRobjBFcFJmS1dTX2V4dWUybE1SNkdnVnhieVE?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

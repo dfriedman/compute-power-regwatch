@@ -2,6 +2,51 @@
   "schemaVersion": "2.0",
   "events": [
     {
+      "id": "evt-2026-12-30-neso-neso-data-portal-transmission-entry",
+      "docketId": "uk-ofgem-neso-tmo4-connections-reform",
+      "title": "NESO Data Portal: Transmission Entry Capacity (TEC) register",
+      "publishedDate": "2026-12-30",
+      "updatedAt": "2026-12-30",
+      "firstSeen": "2026-12-30T02:26:04Z",
+      "ingestedAt": "2026-12-30T02:26:04Z",
+      "status": "active",
+      "region": "UK",
+      "agency": "NESO",
+      "jurisdiction": "United Kingdom",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "Agency Notice",
+      "impact": "medium",
+      "summary": "NESO updated its Transmission Entry Capacity (TEC) register dataset to include an additional 'Gate' column starting November 21, 2025. The column indicates whether connection agreements are classified as Gate 1 or Gate 2 once countersigned.",
+      "keyTakeaways": [
+        "NESO Data Portal updated the Transmission Entry Capacity (TEC) register dataset.",
+        "A new 'Gate' column has been added to indicate Gate 1 or Gate 2 classification following CUSC rule updates.",
+        "Capacity across stages and technology types is currently presented in aggregate."
+      ],
+      "whyItMatters": "NESO updated the Transmission Entry Capacity register to include a Gate classification column, while aggregate capacity reporting terms remain under review.",
+      "sourceName": "NESO Data Portal (CKAN API)",
+      "sourceUrl": "https://www.neso.energy/data-portal/transmission-entry-capacity-tec-register",
+      "documentId": "transmission-entry-capacity-tec-register",
+      "evidenceDepth": "extracted_passage",
+      "sources": [
+        {
+          "url": "https://www.neso.energy/data-portal/transmission-entry-capacity-tec-register",
+          "label": "NESO Data Portal (CKAN API)",
+          "documentId": "transmission-entry-capacity-tec-register"
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "neso",
+        "transmission-entry-capacity",
+        "grid-connection",
+        "united-kingdom"
+      ]
+    },
+    {
       "id": "evt-2026-12-29-other-stagecoach-must-wait-until-2029-to-c",
       "docketId": null,
       "title": "Stagecoach Must Wait Until 2029 to Charge 110 Electric Buses as Data Centers Fill Britain's Grid Queue - Energy News Beat",
@@ -132,6 +177,50 @@
         "terawulf",
         "senior-secured-notes",
         "data-campus-financing"
+      ]
+    },
+    {
+      "id": "evt-2026-12-28-other-u-s-congress-passes-the-export-contr",
+      "docketId": null,
+      "title": "U.S. Congress passes the Export Controls Modernization Act of 2026 codifying and expanding advanced semiconductor and remote access restrictions - Hogan Lovells Cadwalader",
+      "publishedDate": "2026-12-28",
+      "updatedAt": "2026-12-30",
+      "firstSeen": "2026-12-30T02:26:04Z",
+      "ingestedAt": "2026-12-30T02:26:04Z",
+      "status": "active",
+      "region": "US",
+      "agency": "Other",
+      "jurisdiction": "Federal (US)",
+      "sector": "compute",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "high",
+      "summary": "U.S. Congress has passed the Export Controls Modernization Act of 2026, codifying and expanding advanced semiconductor and remote access restrictions. The legislative action impacts global compute markets and hardware export compliance.",
+      "keyTakeaways": [
+        "U.S. Congress passed the Export Controls Modernization Act of 2026.",
+        "The act codifies and expands advanced semiconductor and remote access restrictions."
+      ],
+      "whyItMatters": "U.S. Congress passed the Export Controls Modernization Act of 2026 to codify advanced semiconductor and remote access restrictions, while the long-term impact on global supply chains remains unresolved.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQbVk2cllLSHFGVXp2eDVHeFFYSTk2cjJBeTV6TDFFWGo2ODNQMDVwSk01OFRtNUJpU0xRV1NMNl9kYXNleXNVWWJWSkRpOHN6OVhwTHg0d3NBbGltLVduOWZXSzZzc0JaUy1aWHM4a2l3YXRpcjNKNnRaUjlydHg1SjF4YVQwcXRobjBFcFJmS1dTX2V4dWUybE1SNkdnVnhieVE?oc=5",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQbVk2cllLSHFGVXp2eDVHeFFYSTk2cjJBeTV6TDFFWGo2ODNQMDVwSk01OFRtNUJpU0xRV1NMNl9kYXNleXNVWWJWSkRpOHN6OVhwTHg0d3NBbGltLVduOWZXSzZzc0JaUy1aWHM4a2l3YXRpcjNKNnRaUjlydHg1SjF4YVQwcXRobjBFcFJmS1dTX2V4dWUybE1SNkdnVnhieVE?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 75,
+      "tags": [
+        "export-controls",
+        "semiconductors",
+        "compute-markets",
+        "legislation"
       ]
     },
     {
@@ -2506,6 +2595,50 @@
         "co-location"
       ],
       "region": "US"
+    },
+    {
+      "id": "evt-2026-12-04-other-svenska-kraftn-t-temporarily-suspend",
+      "docketId": null,
+      "title": "Svenska kraftn\u00e4t temporarily suspends grid connection decisions for very large power users - energynews.pro",
+      "publishedDate": "2026-12-04",
+      "updatedAt": "2026-12-30",
+      "firstSeen": "2026-12-30T02:26:04Z",
+      "ingestedAt": "2026-12-30T02:26:04Z",
+      "status": "active",
+      "region": "EU",
+      "agency": "Other",
+      "jurisdiction": "European Union & Nordics",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "high",
+      "summary": "Svenska kraftn\u00e4t has temporarily suspended grid connection decisions for very large power users. The suspension aims to manage grid capacity constraints amid surging demand.",
+      "keyTakeaways": [
+        "Svenska kraftn\u00e4t temporarily suspended grid connection decisions for very large power users.",
+        "The measure addresses severe capacity constraints across the Swedish transmission system."
+      ],
+      "whyItMatters": "Svenska kraftn\u00e4t temporarily suspended grid connection decisions for very large power users, while the duration and long-term criteria for resumption remain unresolved.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNM0FWNUx4T20wMzV4Q3hVLUtvd0pYR3F2Yi10Z185VEFYYWRkYzR0TWFETUVfTnNfNzJQQU10QWNrWHgyUENqU1BJQ2YxMnZFMEQ2V0o3bWwtTzBiT0tkUGhsLVR5N0oyLTNGNjlpTDRHa25FZHFPc04td0o3a1NoNE5FZTd0cEFxLXF1S2RLcTRtZ3pnWG4xSU1najlBQS1sZW5YTm1iU0hTYW1zWXZqQVIwaF9RYXc?oc=5",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNM0FWNUx4T20wMzV4Q3hVLUtvd0pYR3F2Yi10Z185VEFYYWRkYzR0TWFETUVfTnNfNzJQQU10QWNrWHgyUENqU1BJQ2YxMnZFMEQ2V0o3bWwtTzBiT0tkUGhsLVR5N0oyLTNGNjlpTDRHa25FZHFPc04td0o3a1NoNE5FZTd0cEFxLXF1S2RLcTRtZ3pnWG4xSU1najlBQS1sZW5YTm1iU0hTYW1zWXZqQVIwaF9RYXc?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "grid-connection",
+        "transmission",
+        "sweden",
+        "power-users"
+      ]
     },
     {
       "id": "evt-2026-12-02-puco-26-1227-curtailment-coi",

@@ -5,8 +5,28 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canadian, EU &amp; Nordic, Australian, and Asia-Pacific proceedings on co-location, large-load interconnection, grid congestion, efficiency mandates, and data-center tariffs.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 29 Dec 2026 19:59:28 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 02:30:19 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/power.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[NESO] NESO Data Portal: Transmission Entry Capacity (TEC) register</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-30-neso-neso-data-portal-transmission-entry</link>
+      <guid isPermaLink="false">evt-2026-12-30-neso-neso-data-portal-transmission-entry</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>NESO updated its Transmission Entry Capacity (TEC) register dataset to include an additional 'Gate' column starting November 21, 2025. The column indicates whether connection agreements are classified as Gate 1 or Gate 2 once countersigned.
+
+Key Takeaways:
+- NESO Data Portal updated the Transmission Entry Capacity (TEC) register dataset.
+- A new 'Gate' column has been added to indicate Gate 1 or Gate 2 classification following CUSC rule updates.
+- Capacity across stages and technology types is currently presented in aggregate.
+
+Why It Matters: NESO updated the Transmission Entry Capacity register to include a Gate classification column, while aggregate capacity reporting terms remain under review.
+
+Status: Automated summary
+Source (NESO Data Portal (CKAN API)): https://www.neso.energy/data-portal/transmission-entry-capacity-tec-register
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[Other] Stagecoach Must Wait Until 2029 to Charge 110 Electric Buses as Data Centers Fill Britain's Grid Queue - Energy News Beat</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-29-other-stagecoach-must-wait-until-2029-to-c</link>
@@ -873,6 +893,25 @@ Why It Matters: Reopens a live Dec 28 FERC comment window on how PJM Transmissio
 
 Status: Automated summary
 Source (Federal Register (FR Doc. 2026-24951)): https://www.federalregister.gov/documents/2026/12/09/2026-24951/combined-notice-of-filings-1
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Svenska kraftnät temporarily suspends grid connection decisions for very large power users - energynews.pro</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-04-other-svenska-kraftn-t-temporarily-suspend</link>
+      <guid isPermaLink="false">evt-2026-12-04-other-svenska-kraftn-t-temporarily-suspend</guid>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Svenska kraftnät has temporarily suspended grid connection decisions for very large power users. The suspension aims to manage grid capacity constraints amid surging demand.
+
+Key Takeaways:
+- Svenska kraftnät temporarily suspended grid connection decisions for very large power users.
+- The measure addresses severe capacity constraints across the Swedish transmission system.
+
+Why It Matters: Svenska kraftnät temporarily suspended grid connection decisions for very large power users, while the duration and long-term criteria for resumption remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMitwFBVV95cUxNM0FWNUx4T20wMzV4Q3hVLUtvd0pYR3F2Yi10Z185VEFYYWRkYzR0TWFETUVfTnNfNzJQQU10QWNrWHgyUENqU1BJQ2YxMnZFMEQ2V0o3bWwtTzBiT0tkUGhsLVR5N0oyLTNGNjlpTDRHa25FZHFPc04td0o3a1NoNE5FZTd0cEFxLXF1S2RLcTRtZ3pnWG4xSU1najlBQS1sZW5YTm1iU0hTYW1zWXZqQVIwaF9RYXc?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1933,45 +1972,6 @@ Why It Matters: Codifies Louisiana's post-U-37425 review checklist for multi-gig
 Status: Automated summary
 Source (LPSC Large-Load Guidelines PDF): https://www.lpsc.louisiana.gov/docs/general/Non-Binding_Guidelines_for_Potential_Large_Load_Customers.pdf
 Also reported by: Entergy Louisiana U-37425 Release (Aug 20, 2025): https://www.entergy.com/news/entergy-louisiana-receives-lpsc-approval-for-major-infrastructure-investments-to-support-metas-data-center-and-improve-reliability
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[IESO] Ontario IESO Posts Technical Requirements for Large Computational Loads Ahead of Market Rule Updates</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-05-14-ieso-large-computational-load-tech-reqs</link>
-      <guid isPermaLink="false">evt-2026-05-14-ieso-large-computational-load-tech-reqs</guid>
-      <pubDate>Thu, 14 May 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On May 14, 2026, Ontario's Independent Electricity System Operator (IESO) posted its Technical Requirements for Large Computational Loads Connecting to the Ontario Power System (targeting AI compute clusters, data centres, and cryptocurrency facilities) with written stakeholder feedback due May 28, 2026. IESO cited gaps in existing Market Rules for fast-ramping, power-electronic computational loads and plans to codify the new performance and disturbance ride-through requirements into Ontario Market Rules and Market Manuals.
-
-Key Takeaways:
-- Addresses Market Rule technical performance gaps specifically for AI clusters, data centres, and cryptocurrency loads in Ontario.
-- Stakeholder feedback window closed May 28, 2026 ahead of formal Market Rule and Market Manual updates.
-
-Why It Matters: Establishes Ontario's provincial counterpart to NERC's proposed CLO reliability standards, adding engineering and disturbance ride-through compliance gates for new Ontario AI facilities.
-
-Status: Automated summary
-Source (IESO Technical Requirements PDF): https://ieso.ca/-/media/Files/IESO/Document-Library/engage/large-computational-loads/LargeComputationalLoads-20260501-Technical-Requirements.pdf
-Also reported by: IESO News Release (May 14, 2026): https://www.ieso.ca/en/Sector-Participants/IESO-News/2026/05/May-14---IESO-Technical-Requirements-for-Large-Computational-Loads-Now-Posted
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[PA PUC] Pennsylvania PUC Releases Final Order on Large-Load Model Tariff Framework (M-2025-3054271)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-05-13-pa-puc-model-tariff-final-order</link>
-      <guid isPermaLink="false">evt-2026-05-13-pa-puc-model-tariff-final-order</guid>
-      <pubDate>Wed, 13 May 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On May 13, 2026, the Pennsylvania PUC released its final order in Docket M-2025-3054271 establishing model tariff guidance for large loads exceeding 50 MW individually or 100 MW in aggregate.
-
-Key Takeaways:
-- Issues final model tariff guidance for Pennsylvania electric distribution utilities.
-- Applies to individual loads &gt;50 MW or aggregate projects &gt;100 MW.
-
-Why It Matters: Establishes statewide model tariff guidance for large loads in Pennsylvania's PJM territory.
-
-Status: Automated summary
-Source (PA PUC Press Release): https://www.puc.pa.gov/press-release/2026/puc-releases-final-order-establishing-first-of-its-kind-large-load-model-tariff-framework-05132026
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

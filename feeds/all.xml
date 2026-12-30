@@ -5,8 +5,28 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canada, EU &amp; Nordics, Australia, and Asia-Pacific regulatory tracker covering compute derivatives (CFTC, FCA, ESMA, ASIC, BIS) and data-center power markets (FERC, NERC, EIA, NRC, EPA, ERCOT, PJM, MISO, US PUCs, Ofgem, NESO, DSIT, AESO, IESO, Hydro-Québec, BC Hydro, EC DG Energy, ENTSO-E, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy, EMA, IMDA, ST Malaysia, METI, OCCTO).</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 29 Dec 2026 19:59:28 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 02:30:19 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/all.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[NESO] NESO Data Portal: Transmission Entry Capacity (TEC) register</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-30-neso-neso-data-portal-transmission-entry</link>
+      <guid isPermaLink="false">evt-2026-12-30-neso-neso-data-portal-transmission-entry</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>NESO updated its Transmission Entry Capacity (TEC) register dataset to include an additional 'Gate' column starting November 21, 2025. The column indicates whether connection agreements are classified as Gate 1 or Gate 2 once countersigned.
+
+Key Takeaways:
+- NESO Data Portal updated the Transmission Entry Capacity (TEC) register dataset.
+- A new 'Gate' column has been added to indicate Gate 1 or Gate 2 classification following CUSC rule updates.
+- Capacity across stages and technology types is currently presented in aggregate.
+
+Why It Matters: NESO updated the Transmission Entry Capacity register to include a Gate classification column, while aggregate capacity reporting terms remain under review.
+
+Status: Automated summary
+Source (NESO Data Portal (CKAN API)): https://www.neso.energy/data-portal/transmission-entry-capacity-tec-register
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[Other] Stagecoach Must Wait Until 2029 to Charge 110 Electric Buses as Data Centers Fill Britain's Grid Queue - Energy News Beat</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-29-other-stagecoach-must-wait-until-2029-to-c</link>
@@ -62,6 +82,25 @@ Why It Matters: Raylan Finance completed a $5.25 billion senior secured notes of
 
 Status: Automated summary
 Source (SEC EDGAR (8-K)): https://www.sec.gov/Archives/edgar/data/1083301/000162828026081321/wulf-20261228.htm
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] U.S. Congress passes the Export Controls Modernization Act of 2026 codifying and expanding advanced semiconductor and remote access restrictions - Hogan Lovells Cadwalader</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-28-other-u-s-congress-passes-the-export-contr</link>
+      <guid isPermaLink="false">evt-2026-12-28-other-u-s-congress-passes-the-export-contr</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>U.S. Congress has passed the Export Controls Modernization Act of 2026, codifying and expanding advanced semiconductor and remote access restrictions. The legislative action impacts global compute markets and hardware export compliance.
+
+Key Takeaways:
+- U.S. Congress passed the Export Controls Modernization Act of 2026.
+- The act codifies and expands advanced semiconductor and remote access restrictions.
+
+Why It Matters: U.S. Congress passed the Export Controls Modernization Act of 2026 to codify advanced semiconductor and remote access restrictions, while the long-term impact on global supply chains remains unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiogFBVV95cUxQbVk2cllLSHFGVXp2eDVHeFFYSTk2cjJBeTV6TDFFWGo2ODNQMDVwSk01OFRtNUJpU0xRV1NMNl9kYXNleXNVWWJWSkRpOHN6OVhwTHg0d3NBbGltLVduOWZXSzZzc0JaUy1aWHM4a2l3YXRpcjNKNnRaUjlydHg1SjF4YVQwcXRobjBFcFJmS1dTX2V4dWUybE1SNkdnVnhieVE?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -973,6 +1012,25 @@ Why It Matters: Reopens a live Dec 28 FERC comment window on how PJM Transmissio
 
 Status: Automated summary
 Source (Federal Register (FR Doc. 2026-24951)): https://www.federalregister.gov/documents/2026/12/09/2026-24951/combined-notice-of-filings-1
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] Svenska kraftnät temporarily suspends grid connection decisions for very large power users - energynews.pro</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-04-other-svenska-kraftn-t-temporarily-suspend</link>
+      <guid isPermaLink="false">evt-2026-12-04-other-svenska-kraftn-t-temporarily-suspend</guid>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>Svenska kraftnät has temporarily suspended grid connection decisions for very large power users. The suspension aims to manage grid capacity constraints amid surging demand.
+
+Key Takeaways:
+- Svenska kraftnät temporarily suspended grid connection decisions for very large power users.
+- The measure addresses severe capacity constraints across the Swedish transmission system.
+
+Why It Matters: Svenska kraftnät temporarily suspended grid connection decisions for very large power users, while the duration and long-term criteria for resumption remain unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMitwFBVV95cUxNM0FWNUx4T20wMzV4Q3hVLUtvd0pYR3F2Yi10Z185VEFYYWRkYzR0TWFETUVfTnNfNzJQQU10QWNrWHgyUENqU1BJQ2YxMnZFMEQ2V0o3bWwtTzBiT0tkUGhsLVR5N0oyLTNGNjlpTDRHa25FZHFPc04td0o3a1NoNE5FZTd0cEFxLXF1S2RLcTRtZ3pnWG4xSU1najlBQS1sZW5YTm1iU0hTYW1zWXZqQVIwaF9RYXc?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1919,65 +1977,6 @@ Why It Matters: The reported 9 GW aggregate queue volume establishes the expandi
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMijgFBVV95cUxQT05USmE0YjZNTjVnVEhWLVhnN3NPZFY4bm9oQTZ2a2o4MG1oX1hSVkhUdFo5VEMtbzR5TlNUaGVaWG1yRmtXM29xNFdfeTBBU0lZSENFTzBQVHNFa2tkTnh3RXFfcHFzUXFvaVlaMjZpbDFucnlOamF4VVgxSDg0VEE0aUp5SDREUzBRNUJR?oc=5
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[Ofgem] Ofgem Consults on £237.5k-£712.5k/MW Data Centre Commitment Fee &amp; Queue Milestones (Curate)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-07-29-ofgem-curate-dccf-consultation</link>
-      <guid isPermaLink="false">evt-2026-07-29-ofgem-curate-dccf-consultation</guid>
-      <pubDate>Wed, 29 Jul 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On Jul 29, 2026, Ofgem published its 87-page Curate consultation proposing two binding reforms for Great Britain's electricity demand queue (after contracted demand jumped from 41 GW in Nov 2024 to 125 GW in Jun 2025, including ~73 GW of data centres vs. 45 GW GB peak demand). First, Option 1A proposes a Data Centre Commitment Fee (DCCF) of 2.5%-7.5% of a £9.5M/MW benchmark (£237,500-£712,500/MW, or £23.8M-£71.3M for 100 MW) for &gt;=40 MW sites (transmission or distribution triggering a TEA), 100% secured from Gate 2 acceptance via CUSC Section 15 instruments (bank LOC, cash, or qualified parent bond) and forfeited upon termination or capacity reduction. Second, &gt;=10 MW sites face new queue milestones (M0.5.Dc, M2.Dc, M6.Dc) requiring technical design certification, BBB-/Baa3 financial capability or credit support, and a binding &gt;=20% / 1-year compute offtaker contract on the lease/sale pathway.
-
-Key Takeaways:
-- DCCF scale (pp. 6, 24-29): £237.5k-£712.5k/MW (2.5%-7.5% of £9.5M/MW capex benchmark) — explicitly benchmarked by Ofgem (p. 27) against Texas ($50k/MW), Georgia ($70k/MW), and Spain (€40k/MW) — with 20-170 bps unlevered IRR drag if posted in cash.
-- Queue milestones &gt;=10 MW (pp. 47-66): M0.5.Dc (6 mo: pathway &amp; MoU/HoT), M2.Dc (long-lead switchgear/transformers), and M6.Dc (EN 50600/TIA-942/Uptime TCDD certification, BBB-/Baa3 rating or credit support, plus &gt;=20% / 1-yr binding compute offtake contract for Lease/Sale).
-- Runs alongside CUSC modification CMP417 (recommended unanimously by the CUSC Panel in Jul 2026 to align demand securities with generation User Commitment Methodology).
-
-Why It Matters: Proposes the highest per-MW upfront grid commitment fee tracked in the US or UK (£23.8M-£71.3M per 100 MW, forfeited on exit) alongside binding compute-offtaker and investment-grade credit milestones; final fee percentage and grandfathering rules await Ofgem's decision.
-
-Status: Automated summary
-Source (Ofgem Curate Consultation PDF (p. 6)): https://www.ofgem.gov.uk/sites/default/files/2026-07/Proposed-data-centre-connection-reforms-curate-consultation-document.pdf#page=6
-Also reported by: Ofgem Consultation Page: https://www.ofgem.gov.uk/consultation/proposed-data-centre-connection-reforms
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[PJM] PJM 2028/29 Capacity Auction Clears at $325/MW-Day Cap, 6,831 MW Short</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-07-14-pjm-2028-29-bra-cap-shortfall</link>
-      <guid isPermaLink="false">evt-2026-07-14-pjm-2028-29-bra-cap-shortfall</guid>
-      <pubDate>Tue, 14 Jul 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>On Jul 14, 2026, PJM reported that its 2028/29 Base Residual Auction procured 138,318 MW, clearing at the $325/MW-day cap while finishing 6,831 MW short of the reliability requirement.
-
-Key Takeaways:
-- Cleared at the $325/MW-day cap across PJM.
-- Finished 6,831 MW short of the reliability requirement.
-
-Why It Matters: Documents a 6,831 MW capacity shortfall at the price cap in PJM's 2028/29 delivery year.
-
-Status: Automated summary
-Source (PJM Inside Lines): https://insidelines.pjm.com/pjm-capacity-auction-procures-138318-mw-of-generation-resources-as-work-continues-to-address-growing-electricity-demand/
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[Other] Wisconsin regulators refuse to loosen data center credit rules, setting up Oracle court fight - Wisconsin Watch</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-07-09-other-wisconsin-regulators-refuse-to-loose</link>
-      <guid isPermaLink="false">evt-2026-07-09-other-wisconsin-regulators-refuse-to-loose</guid>
-      <pubDate>Thu, 09 Jul 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>Wisconsin regulators have refused to loosen data center credit rules, setting up a legal dispute with Oracle according to Wisconsin Watch news coverage.
-
-Key Takeaways:
-- Wisconsin regulators declined to ease credit standards for data centers.
-- The decision sets up an impending court fight involving Oracle.
-
-Why It Matters: The regulatory parameters regarding data center credit rules in Wisconsin were confirmed without easing, while the final outcome of the upcoming court dispute with Oracle remains unresolved.
-
-Status: Automated summary
-Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMixwFBVV95cUxQN0MwNlRZOEdTRllITl9MSEpkSi1PY0lNREJGM2gwTmZnLXZRdU9PaktCaDhwWi02eVhUdjlPWVBfa1J1YkppS01uU1N3WGZVRzBINm54U0E3SXpIeVVfaHFyMzdzd1FiNWJxaVBPamZ4RlE3REtzSlFMYmVYRlZkQnRIVnRVbmdrNVJuVEhwS3Q4aFRobThYUmx3MUJDVkZfbUpFZm1BblRNelc1eDJWYkJJa0JncFhJZHBnRUltbEljdlpOd09r?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
