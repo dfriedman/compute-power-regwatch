@@ -3,15 +3,16 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230k";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230k";
-import { createShareButton } from "./share.js?v=20261230k";
+import { matchesSearch } from "./filters.js?v=20261230l";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230l";
+import { createShareButton } from "./share.js?v=20261230l";
 import {
   buildMethodologyEvidenceHref,
   buildMethodologyExportCsv,
   buildMethodologyExportObject,
+  findPublishedRefiResult,
   renderMethodologySurface,
-} from "./methodology_render.js?v=20261230k";
+} from "./methodology_render.js?v=20261230l";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -393,16 +394,19 @@ export function renderStressRadarBanner(stressData, { onOpenStressTab } = {}) {
     s.holdcoSpvGapMinPts != null && s.holdcoSpvGapMaxPts != null
       ? `${Number(s.holdcoSpvGapMinPts).toFixed(1)}–${Number(s.holdcoSpvGapMaxPts).toFixed(1)} pts`
       : "—";
-  const bannerRefiDrawn = s.refiWall2027DrawnOrMaturingUsdM ?? s.refiWall2027UsdM;
-  const bannerRefiCommitted = s.refiWall2027CommittedUsdM ?? s.refiWall2027UsdM;
+  const refiResBanner = findPublishedRefiResult(stressData);
+  const bannerRefiVal =
+    refiResBanner && refiResBanner.status === "ok"
+      ? renderMethodologySurface(refiResBanner, "kpi_value")
+      : `${fmtUsdM(s.refiWall2027CommittedAtSigningUsdM)} committed`;
   const bannerRefiLbl =
-    bannerRefiCommitted != null && Math.abs(Number(bannerRefiCommitted) - Number(bannerRefiDrawn || 0)) >= 0.5
-      ? `2027 refi drawn (${fmtUsdM(bannerRefiCommitted)} committed)`
-      : "2027 step-up / refi wall";
+    refiResBanner && refiResBanner.status === "ok"
+      ? renderMethodologySurface(refiResBanner, "kpi_label")
+      : "2027 Refi Facilities (principal due unverified)";
   for (const [val, lbl] of [
     [gapStr, "CRWV HoldCo vs. SPV gap"],
     [`${s.maxBdcDispersionBps ?? 0} bps`, "Max BDC tranche dispersion"],
-    [fmtUsdM(bannerRefiDrawn), bannerRefiLbl],
+    [bannerRefiVal, bannerRefiLbl],
     [fmtUsdM(s.insurerNaic3PlusBacvM), "Insurer sub-IG (NAIC 3+)"],
   ]) {
     const item = el("div", "stress-banner-kpi");
@@ -500,18 +504,21 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
     s.holdcoSpvGapMinPts != null && s.holdcoSpvGapMaxPts != null
       ? `${Number(s.holdcoSpvGapMinPts).toFixed(1)}–${Number(s.holdcoSpvGapMaxPts).toFixed(1)} pts`
       : "—";
-  const refiCommitted = s.refiWall2027CommittedUsdM ?? s.refiWall2027UsdM;
-  const refiDrawn = s.refiWall2027DrawnOrMaturingUsdM ?? refiCommitted;
-  const refiLbl =
-    refiCommitted != null && Math.abs(Number(refiCommitted) - Number(refiDrawn || 0)) >= 0.5
-      ? `2027 Refi Drawn/Maturing (${s.prospectiveRefiCount ?? 2} deals · ${fmtUsdM(refiCommitted)} committed)`
-      : "Tracked 2027 Step-Up / Refi Wall";
+  const refiResTop = findPublishedRefiResult(stressData);
+  const refiTopVal =
+    refiResTop && refiResTop.status === "ok"
+      ? renderMethodologySurface(refiResTop, "kpi_value")
+      : `${fmtUsdM(s.refiWall2027CommittedAtSigningUsdM)} committed`;
+  const refiTopLbl =
+    refiResTop && refiResTop.status === "ok"
+      ? renderMethodologySurface(refiResTop, "kpi_label")
+      : "Tracked 2027 Refi Facilities (total due unverified)";
   for (const [val, lbl] of [
     [`${s.elevatedSignals ?? 0} Elevated · ${s.watchSignals ?? 0} Watch`, `Active Signals (${s.totalSignals ?? stressData.signals.length} Total)`],
     [gapStr, "HoldCo vs. SPV Valuation Gap"],
     [`${s.maxBdcDispersionBps ?? 0} bps`, "Peak Cross-BDC Dispersion"],
     [`${s.lcSqueezeIssuers ?? 0} HPC Issuers`, "L/C or Collateral Choke Flags"],
-    [fmtUsdM(refiDrawn), refiLbl],
+    [refiTopVal, refiTopLbl],
     [`${fmtUsdM(s.insurerNaic3PlusBacvM)} (${s.insurerDowngradesCount ?? 0} ↓)`, "Insurer Sub-IG & NAIC Migrations"],
   ]) {
     const box = el("div", "source-dir-kpi");
@@ -604,6 +611,54 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
     countLabel.textContent = `Showing ${filtered.length} of ${stressData.signals.length} ${filtered.length === 1 ? "signal" : "signals"}`;
     cardsHost.replaceChildren();
 
+    // When viewing the 2027 Refi Wall bucket, render the canonical refinancing_exposure_v1 summary & full-calc exports
+    if (activeBucket === "refi_wall" && refiResTop) {
+      const refiBanner = el("div", "evidence-focus-bar");
+      refiBanner.id = "refi-wall-methodology-banner";
+      const rInfo = el("div", "evidence-focus-info");
+      if (refiResTop.status === "ok") {
+        refiBanner.dataset.evidenceState = "verified";
+        refiBanner.dataset.combinedPrincipalStatus = refiResTop.combinedPrincipalStatus;
+        rInfo.appendChild(el("strong", "", renderMethodologySurface(refiResTop, "summary_headline")));
+        const nHist = (refiResTop.historicalExtinguishmentRecords || []).length;
+        const cardNote = nHist
+          ? `${refiResTop.prospectiveFacilityCount} prospective ${refiResTop.targetYear} facilities · ${refiResTop.bucketCardCount} Stress Radar cards (${refiResTop.prospectiveFacilityCount} prospective + 1 historical 2026 cost card)`
+          : `${refiResTop.prospectiveFacilityCount} prospective ${refiResTop.targetYear} facilities`;
+        rInfo.appendChild(
+          el(
+            "span",
+            "evidence-focus-meta",
+            `Rule ${refiResTop.ruleId} (v${refiResTop.ruleVersion}) · Window ${refiResTop.windowStart}–${refiResTop.windowEnd} · Cutoff ${refiResTop.cutoffDate} · ${cardNote}`
+          )
+        );
+        rInfo.appendChild(el("div", "calc-row-status", refiResTop.limitationText));
+        const rActions = el("div", "evidence-focus-actions");
+        const slug = `${refiResTop.ruleId}-${refiResTop.targetYear}-${refiResTop.cutoffDate}`;
+        const jBtn = el("button", "btn btn-subtle btn-sm", "Export full calculation (JSON)");
+        jBtn.type = "button";
+        jBtn.dataset.refiRuleExport = "json";
+        jBtn.addEventListener("click", () => {
+          triggerDownload(JSON.stringify(buildMethodologyExportObject(refiResTop), null, 2), `regwatch-${slug}.json`, "application/json");
+        });
+        const totalCsvRows = (refiResTop.facilities || []).length + (refiResTop.historicalExtinguishmentRecords || []).length;
+        const cBtn = el("button", "btn btn-subtle btn-sm", `Export full calculation (CSV, ${totalCsvRows})`);
+        cBtn.type = "button";
+        cBtn.dataset.refiRuleExport = "csv";
+        cBtn.addEventListener("click", () => {
+          const { headers, rows } = buildMethodologyExportCsv(refiResTop);
+          triggerCsvDownload(headers, rows, `regwatch-${slug}.csv`);
+        });
+        rActions.append(jBtn, cBtn);
+        refiBanner.append(rInfo, rActions);
+      } else {
+        refiBanner.dataset.evidenceState = "held";
+        rInfo.appendChild(el("strong", "", `Rule ${refiResTop.ruleId} held (${refiResTop.holdCode || "validation_hold"})`));
+        rInfo.appendChild(el("span", "evidence-focus-meta", refiResTop.holdReason || "Refinancing exposure calculation held."));
+        refiBanner.appendChild(rInfo);
+      }
+      cardsHost.appendChild(refiBanner);
+    }
+
     if (!filtered.length) {
       const emptyBox = el("div", "empty-state");
       emptyBox.appendChild(el("p", "", "No stress signals match your current filters."));
@@ -666,9 +721,9 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
       card.appendChild(top);
 
       card.appendChild(
-        el("h3", "stress-card-headline", mres ? renderMethodologySurface(mres, "card_headline") : sig.headline)
+        el("h3", "stress-card-headline", mres ? renderMethodologySurface(mres, "card_headline", sig.facilityId || "") : sig.headline)
       );
-      const metricText = mres ? renderMethodologySurface(mres, "card_metric") : sig.metric;
+      const metricText = mres ? renderMethodologySurface(mres, "card_metric", sig.facilityId || "") : sig.metric;
       if (metricText) {
         card.appendChild(el("div", "stress-metric-pill", metricText));
       }
@@ -695,7 +750,7 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
         card.appendChild(fvRow);
       }
 
-      const detailText = mres ? renderMethodologySurface(mres, "card_detail") : sig.detail;
+      const detailText = mres ? renderMethodologySurface(mres, "card_detail", sig.facilityId || "") : sig.detail;
       if (detailText) {
         card.appendChild(el("p", "card-summary", detailText));
       }
@@ -759,12 +814,16 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
       if (mres) {
         const fileSlug = mres.tranche
           ? `${mres.ruleId}-${String(mres.tranche).toLowerCase()}-${mres.period || mres.snapshot}`
-          : `${mres.ruleId}-${mres.snapshot}`;
+          : mres.ruleId === "refinancing_exposure_v1"
+            ? `${mres.ruleId}-${mres.targetYear}-${mres.cutoffDate || mres.snapshot}`
+            : `${mres.ruleId}-${mres.snapshot}`;
         const obsCount = Array.isArray(mres.observations)
           ? mres.observations.length
-          : Array.isArray(mres.observationIds)
-            ? mres.observationIds.length
-            : 0;
+          : mres.ruleId === "refinancing_exposure_v1"
+            ? (mres.facilities || []).length + (mres.historicalExtinguishmentRecords || []).length
+            : Array.isArray(mres.observationIds)
+              ? mres.observationIds.length
+              : 0;
         const jsonBtn = el("button", "btn btn-subtle btn-sm", "Export full calculation (JSON)");
         jsonBtn.type = "button";
         jsonBtn.dataset.methodologyExport = "json";

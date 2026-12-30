@@ -521,11 +521,22 @@ def build_substack_dispatch(
         gap_min = sr_sum.get("holdcoSpvGapMinPts")
         gap_max = sr_sum.get("holdcoSpvGapMaxPts")
         gap_part = f" · HoldCo/SPV gap **{gap_min:.1f}–{gap_max:.1f} pts**" if gap_min is not None and gap_max is not None else ""
+        refi_comm = sr_sum.get("refiWall2027CommittedAtSigningUsdM") or 0
+        refi_ver = sr_sum.get("refiWall2027VerifiedPrincipalSubtotalUsdM")
+        refi_comb = sr_sum.get("refiWall2027CombinedPrincipalDueUsdM")
+        refi_txt = (
+            f"2027 verified principal due **{_fmt_usd_m(refi_comb)}**"
+            if refi_comb is not None
+            else (
+                f"2027 refi facilities **{_fmt_usd_m(refi_comm)} committed** "
+                f"({_fmt_usd_m(refi_ver or 0)} verified drawn in {sr_sum.get('refiWall2027VerifiedFacilityCount', 0)}/{sr_sum.get('prospectiveRefiCount', 0)}; total due unverified)"
+            )
+        )
         lines.append(
             f"**Radar Baseline:** **{sr_sum.get('elevatedSignals', len(sr_elevated))} Elevated** · "
             f"**{sr_sum.get('watchSignals', 0)} Watch**{gap_part} · "
             f"Peak BDC dispersion **{sr_sum.get('maxBdcDispersionBps', 0)} bps** · "
-            f"2027 refi wall **{_fmt_usd_m(sr_sum.get('refiWall2027UsdM') or 0)}** · "
+            f"{refi_txt} · "
             f"Insurer NAIC 3+ **{_fmt_usd_m(sr_sum.get('insurerNaic3PlusBacvM') or 0)}** "
             f"([Open Live Stress Radar]({SITE_URL}#exposure?mode=stress))"
         )
@@ -932,8 +943,13 @@ def build_weekly_digest(
                 "",
                 f"*{sr_summary.get('elevatedSignals', 0)} elevated and {sr_summary.get('watchSignals', 0)} watch signals "
                 f"computed deterministically across audited tapes — peak BDC dispersion **{sr_summary.get('maxBdcDispersionBps', 0)} bps**, "
-                f"2027 refi/bridge wall **{_fmt_usd_m(sr_summary.get('refiWall2027UsdM') or 0)}**, "
-                f"insurer sub-IG (NAIC 3+) **{_fmt_usd_m(sr_summary.get('insurerNaic3PlusBacvM') or 0)}** "
+                f"2027 refi facilities **{_fmt_usd_m(sr_summary.get('refiWall2027CommittedAtSigningUsdM') or 0)} committed** "
+                + (
+                    f"(verified principal due **{_fmt_usd_m(sr_summary['refiWall2027CombinedPrincipalDueUsdM'])}**), "
+                    if sr_summary.get("refiWall2027CombinedPrincipalDueUsdM") is not None
+                    else f"({_fmt_usd_m(sr_summary.get('refiWall2027VerifiedPrincipalSubtotalUsdM') or 0)} verified drawn; combined principal due unverified), "
+                )
+                + f"insurer sub-IG (NAIC 3+) **{_fmt_usd_m(sr_summary.get('insurerNaic3PlusBacvM') or 0)}** "
                 f"([Live Stress Radar]({SITE_URL}#exposure?mode=stress)).*",
                 "",
                 "| Severity | Category | Issuer / Ticker | Signal | Key Metric | Source |",

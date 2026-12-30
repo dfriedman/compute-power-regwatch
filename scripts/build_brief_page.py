@@ -246,10 +246,16 @@ def _extract_lead_summary(parsed: dict[str, Any], stress_summary: dict[str, Any]
                 return clean[:220]
     elev = stress_summary.get("elevatedSignals", 0)
     watch = stress_summary.get("watchSignals", 0)
-    wall = _fmt_usd_m(stress_summary.get("refiWall2027UsdM"))
+    wall_comm = _fmt_usd_m(stress_summary.get("refiWall2027CommittedAtSigningUsdM"))
+    wall_comb = stress_summary.get("refiWall2027CombinedPrincipalDueUsdM")
+    wall_desc = (
+        f"{_fmt_usd_m(wall_comb)} verified 2027 principal due"
+        if wall_comb is not None
+        else f"{wall_comm} committed 2027 refi facilities (combined principal due unverified)"
+    )
     return (
         f"Weekly desk brief covering primary power tariffs, GPU compute filings, "
-        f"{elev} elevated / {watch} watch Stress Radar signals, and {wall} 2027 refi wall."
+        f"{elev} elevated / {watch} watch Stress Radar signals, and {wall_desc}."
     )
 
 
@@ -341,7 +347,14 @@ def build_brief_page(
             (f"{sr_sum.get('elevatedSignals', 0)} Elevated · {sr_sum.get('watchSignals', 0)} Watch", "Active Stress Signals"),
             (gap_str, "HoldCo vs. SPV Gap"),
             (f"{sr_sum.get('maxBdcDispersionBps', 0)} bps", "Peak BDC Dispersion"),
-            (_fmt_usd_m(sr_sum.get("refiWall2027UsdM")), "2027 Refi / Bridge Wall"),
+            (
+                _fmt_usd_m(sr_sum.get("refiWall2027CombinedPrincipalDueUsdM"))
+                if sr_sum.get("refiWall2027CombinedPrincipalDueUsdM") is not None
+                else f"{_fmt_usd_m(sr_sum.get('refiWall2027CommittedAtSigningUsdM'))} committed",
+                "2027 Verified Principal Due"
+                if sr_sum.get("refiWall2027CombinedPrincipalDueUsdM") is not None
+                else "2027 Refi Facilities (total due unverified)",
+            ),
         ]
         kpi_boxes = "".join(
             f'<div class="source-dir-kpi"><div class="source-dir-kpi-val">{html.escape(val)}</div>'
@@ -611,9 +624,17 @@ def build_brief_page(
                 "note": "Cross-manager ASC 820",
             },
             {
-                "label": "2027 Refi Wall",
-                "value": _fmt_usd_m(sr_sum.get("refiWall2027UsdM")),
-                "note": "Tracked bridges & maturities",
+                "label": "2027 Refi Facilities",
+                "value": (
+                    _fmt_usd_m(sr_sum.get("refiWall2027CombinedPrincipalDueUsdM"))
+                    if sr_sum.get("refiWall2027CombinedPrincipalDueUsdM") is not None
+                    else f"{_fmt_usd_m(sr_sum.get('refiWall2027CommittedAtSigningUsdM'))} committed"
+                ),
+                "note": (
+                    "Verified principal due"
+                    if sr_sum.get("refiWall2027CombinedPrincipalDueUsdM") is not None
+                    else f"{_fmt_usd_m(sr_sum.get('refiWall2027VerifiedPrincipalSubtotalUsdM') or 0)} verified drawn · total due unverified"
+                ),
             },
         ],
     }
@@ -633,7 +654,11 @@ def build_brief_page(
     radar_line = (
         f"{sr_sum.get('elevatedSignals', 0)} Elevated · {sr_sum.get('watchSignals', 0)} Watch"
         f"{gap_txt} · Peak BDC dispersion {sr_sum.get('maxBdcDispersionBps', 0)} bps"
-        f" · 2027 refi wall {_fmt_usd_m(sr_sum.get('refiWall2027UsdM'))}."
+        + (
+            f" · 2027 verified principal due {_fmt_usd_m(sr_sum['refiWall2027CombinedPrincipalDueUsdM'])}."
+            if sr_sum.get("refiWall2027CombinedPrincipalDueUsdM") is not None
+            else f" · 2027 refi facilities {_fmt_usd_m(sr_sum.get('refiWall2027CommittedAtSigningUsdM'))} committed (total due unverified)."
+        )
     )
     ics_url = f"{SITE_URL}feeds/deadlines.ics"
     radar_url = f"{SITE_URL}#exposure?mode=stress"

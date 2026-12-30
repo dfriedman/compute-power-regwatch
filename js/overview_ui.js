@@ -7,8 +7,9 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { isPrimaryDocumentUrl, matchesMarket } from "./filters.js?v=20261230k";
-import { getPublicResearchReports } from "./research_ui.js?v=20261230k";
+import { isPrimaryDocumentUrl, matchesMarket } from "./filters.js?v=20261230l";
+import { getPublicResearchReports } from "./research_ui.js?v=20261230l";
+import { findPublishedRefiResult, renderMethodologySurface } from "./methodology_render.js?v=20261230l";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -292,29 +293,51 @@ export function renderOverviewView(data, loaded, opts = {}) {
     );
   }
 
-  // Indicator 3: Tracked refinancing & step-up exposure (drawn/maturing headline; committed in subtext)
+  // Indicator 3: Calendar-year refinancing exposure (rule-backed; never blends verified draw + unconfirmed commitment)
   if (srLoaded) {
-    const refiYear = deriveRefiYear(sr);
-    const refiSignals = (sr.signals || []).filter((sig) => sig.bucket === "refi_wall");
-    const committedAmt = Number(sr.summary.refiWall2027CommittedUsdM ?? sr.summary.refiWall2027UsdM ?? 0);
-    const drawnAmt = Number(sr.summary.refiWall2027DrawnOrMaturingUsdM ?? committedAmt);
-    const prospectiveN = Number(sr.summary.prospectiveRefiCount ?? refiSignals.length);
-    const histDragM = Number(sr.summary.historicalBridgeDragUsdM ?? 0);
-    const detailBits = [`${prospectiveN} prospective ${prospectiveN === 1 ? "facility" : "facilities"} · drawn/maturing`];
-    if (Math.abs(committedAmt - drawnAmt) >= 0.5) {
-      detailBits.push(`${fmtUsdM(committedAmt)} committed`);
+    const refiRes = findPublishedRefiResult(sr);
+    const refiYear = refiRes?.targetYear || deriveRefiYear(sr);
+    const committedAmt = Number(
+      refiRes?.totalCommittedAtSigningUsdM ?? sr.summary.refiWall2027CommittedAtSigningUsdM ?? 0
+    );
+    const verifiedSub = Number(
+      refiRes?.verifiedPrincipalDueInYearSubtotalUsdM ?? sr.summary.refiWall2027VerifiedPrincipalSubtotalUsdM ?? 0
+    );
+    const combinedDue =
+      refiRes?.combinedPrincipalDueInYearUsdM ?? sr.summary.refiWall2027CombinedPrincipalDueUsdM ?? null;
+    const prospectiveN = Number(refiRes?.prospectiveFacilityCount ?? sr.summary.prospectiveRefiCount ?? 0);
+    const verifiedN = Number(refiRes?.verifiedBalanceFacilityCount ?? sr.summary.refiWall2027VerifiedFacilityCount ?? 0);
+    const histDragM = Number(refiRes?.historicalExtinguishmentFeesUsdM ?? sr.summary.historicalBridgeDragUsdM ?? 0);
+    const valStr =
+      refiRes && refiRes.status === "ok"
+        ? renderMethodologySurface(refiRes, "kpi_value")
+        : combinedDue != null
+          ? fmtUsdM(combinedDue)
+          : `${fmtUsdM(committedAmt)} committed`;
+    let detailStr;
+    if (refiRes && refiRes.status === "ok") {
+      detailStr = renderMethodologySurface(refiRes, "kpi_detail");
+    } else {
+      const detailBits =
+        combinedDue != null
+          ? [`${prospectiveN} prospective ${prospectiveN === 1 ? "facility" : "facilities"} · verified principal due`, `${fmtUsdM(committedAmt)} committed`]
+          : [
+              `${prospectiveN} prospective ${prospectiveN === 1 ? "facility" : "facilities"} (${verifiedN}/${prospectiveN} balances verified: ${fmtUsdM(verifiedSub)})`,
+              "combined principal due unverified",
+            ];
+      if (histDragM > 0) {
+        detailBits.push(`excl. ${fmtUsdM(histDragM)} 2026 takeout drag`);
+      }
+      detailStr = detailBits.join(" · ");
     }
-    if (histDragM > 0) {
-      detailBits.push(`excl. ${fmtUsdM(histDragM)} 2026 takeout drag`);
-    }
-    detailBits.push(`Calculated ${sr.asOf || "—"}`);
+    const finalDetailStr = `${detailStr} · Cutoff ${refiRes?.cutoffDate || sr.asOf || "—"}`;
     kpiGrid.appendChild(
       buildIndicatorCard({
         id: "overview-kpi-refi",
         label: `Tracked ${refiYear} Refi & Step-Up Wall`,
-        value: fmtUsdM(drawnAmt),
-        unavailable: false,
-        detail: detailBits.join(" · "),
+        value: valStr,
+        unavailable: Boolean(refiRes && refiRes.status === "held"),
+        detail: finalDetailStr,
         href: "#exposure?mode=stress&bucket=refi_wall",
         actionLabel: `View ${refiYear} refi signals`,
       })

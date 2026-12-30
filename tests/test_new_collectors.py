@@ -270,7 +270,9 @@ class TestExpandedCollectors(unittest.TestCase):
         self.assertGreaterEqual(summary["totalSignals"], 15)
         self.assertGreaterEqual(summary["elevatedSignals"], 5)
         self.assertEqual(summary["maxBdcDispersionBps"], 401)
-        self.assertGreater(summary["refiWall2027UsdM"], 4000.0)
+        self.assertGreater(summary["refiWall2027CommittedAtSigningUsdM"], 4000.0)
+        self.assertNotIn("refiWall2027UsdM", summary)
+        self.assertNotIn("refiWall2027DrawnOrMaturingUsdM", summary)
         self.assertGreater(summary["insurerNaic3PlusBacvM"], 100.0)
         self.assertGreaterEqual(summary["insurerDowngradesCount"], 2)
 
@@ -307,9 +309,13 @@ class TestExpandedCollectors(unittest.TestCase):
         self.assertAlmostEqual(ccac["targetRef"]["weightedFvPct"], 99.49, places=2)
         self.assertNotIn("cross-manager", ccac["sourceLabel"].lower())
         corz = next(s for s in payload["signals"] if s["id"] == "sig-bridge-corz-active")
-        self.assertIn("$1.13B", corz["headline"])
+        self.assertIn("$1.125B", corz["headline"])
         self.assertEqual(summary["prospectiveRefiCount"], 2)
-        self.assertAlmostEqual(summary["refiWall2027DrawnOrMaturingUsdM"], 4425.0, places=1)
+        self.assertEqual(summary["refiWallBucketCardCount"], 3)
+        self.assertAlmostEqual(summary["refiWall2027CommittedAtSigningUsdM"], 4625.0, places=1)
+        self.assertAlmostEqual(summary["refiWall2027VerifiedPrincipalSubtotalUsdM"], 1125.0, places=1)
+        self.assertIsNone(summary["refiWall2027CombinedPrincipalDueUsdM"])
+        self.assertEqual(summary["refiWall2027CombinedPrincipalStatus"], "unverified")
         self.assertAlmostEqual(summary["historicalBridgeDragUsdM"], 12.5, places=1)
 
     def test_wave2_collectors_abs15g_miso_usdm_and_periodic_sec(self) -> None:

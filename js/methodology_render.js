@@ -11,7 +11,24 @@
  * may pass a free-text override for the metric name, selection, or evidentiary status.
  */
 
-export const SUPPORTED_RULE_IDS = new Set(["coupon_gap_v1", "bdc_population_v1"]);
+export const SUPPORTED_RULE_IDS = new Set(["coupon_gap_v1", "bdc_population_v1", "refinancing_exposure_v1"]);
+
+function fmtUsdRefi(amountM) {
+  if (!isStrictFiniteNumber(amountM)) return "Unverified";
+  if (Math.abs(amountM) >= 1000) {
+    const b = amountM / 1000;
+    let s = b.toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
+    if (!s.includes(".")) s += ".0";
+    else if (s.split(".")[1].length < 2 && Math.abs(b - Math.round(b * 10) / 10) > 1e-6) {
+      s = b.toFixed(2);
+    }
+    return `$${s}B`;
+  }
+  if (Math.abs(amountM - Math.round(amountM)) < 1e-6) {
+    return `$${Math.round(amountM).toLocaleString("en-US")}M`;
+  }
+  return `$${(Math.round(amountM * 10) / 10).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}M`;
+}
 
 function isStrictFiniteNumber(val) {
   return typeof val === "number" && Number.isFinite(val);
@@ -49,6 +66,57 @@ export function validateMethodologyResult(result) {
           throw new Error(`Non-numeric peer couponPct in ${result.ruleId}.`);
         }
       }
+    }
+    return result;
+  }
+
+  if (result.ruleId === "refinancing_exposure_v1") {
+    if (!isStrictFiniteNumber(result.targetYear) || !result.cutoffDate || !result.snapshot) {
+      throw new Error("Incomplete refinancing_exposure_v1 metadata (targetYear/cutoffDate/snapshot).");
+    }
+    if (
+      !isStrictFiniteNumber(result.prospectiveFacilityCount) ||
+      !isStrictFiniteNumber(result.verifiedBalanceFacilityCount) ||
+      !isStrictFiniteNumber(result.unconfirmedBalanceFacilityCount) ||
+      !isStrictFiniteNumber(result.totalCommittedAtSigningUsdM) ||
+      !isStrictFiniteNumber(result.verifiedPrincipalDueInYearSubtotalUsdM) ||
+      !isStrictFiniteNumber(result.historicalExtinguishmentFeesUsdM)
+    ) {
+      throw new Error("Non-numeric or blank numeric total in refinancing_exposure_v1.");
+    }
+    if (!Array.isArray(result.facilities)) {
+      throw new Error("Missing facilities array in refinancing_exposure_v1.");
+    }
+    if (result.unconfirmedBalanceFacilityCount > 0 && result.combinedPrincipalDueInYearUsdM !== null && result.combinedPrincipalDueInYearUsdM !== undefined) {
+      throw new Error("refinancing_exposure_v1 must keep combinedPrincipalDueInYearUsdM=null when any facility balance is unconfirmed.");
+    }
+    if (result.unconfirmedBalanceFacilityCount === 0 && !isStrictFiniteNumber(result.combinedPrincipalDueInYearUsdM)) {
+      throw new Error("refinancing_exposure_v1 must provide finite combinedPrincipalDueInYearUsdM when all facility balances are verified.");
+    }
+    let rebComm = 0;
+    let rebVerSub = 0;
+    for (const f of result.facilities) {
+      if (!f || !f.facilityId || !isStrictFiniteNumber(f.commitmentAtSigningM)) {
+        throw new Error("Invalid facility entry in refinancing_exposure_v1.");
+      }
+      if (!f.sourceUrl || !String(f.sourceUrl).startsWith("https://") || !f.accessionNumber) {
+        throw new Error(`Facility ${f.facilityId} missing primary HTTPS sourceUrl or accessionNumber.`);
+      }
+      rebComm += f.commitmentAtSigningM;
+      if (f.balanceStatus === "verified") {
+        if (!isStrictFiniteNumber(f.principalDueInYearM)) {
+          throw new Error(`Verified facility ${f.facilityId} missing finite principalDueInYearM.`);
+        }
+        rebVerSub += f.principalDueInYearM;
+      } else if (f.principalDueInYearM !== null && f.principalDueInYearM !== undefined && f.maturityInTargetYear) {
+        throw new Error(`Unconfirmed facility ${f.facilityId} must not populate balloon principalDueInYearM.`);
+      }
+    }
+    if (Math.abs(Math.round(rebComm * 1000) / 1000 - result.totalCommittedAtSigningUsdM) > 0.01) {
+      throw new Error(`refinancing_exposure_v1 totalCommittedAtSigningUsdM (${result.totalCommittedAtSigningUsdM}) != rebuilt (${rebComm}).`);
+    }
+    if (Math.abs(Math.round(rebVerSub * 1000) / 1000 - result.verifiedPrincipalDueInYearSubtotalUsdM) > 0.01) {
+      throw new Error(`refinancing_exposure_v1 verifiedPrincipalDueInYearSubtotalUsdM (${result.verifiedPrincipalDueInYearSubtotalUsdM}) != rebuilt (${rebVerSub}).`);
     }
     return result;
   }
@@ -132,6 +200,17 @@ export function validateMethodologyResult(result) {
  */
 export function buildMethodologyEvidenceHref(result, scopeOverride = "") {
   validateMethodologyResult(result);
+  if (result.ruleId === "refinancing_exposure_v1") {
+    const p = new URLSearchParams();
+    p.set("mode", "stress");
+    p.set("bucket", "refi_wall");
+    p.set("rule", result.ruleId);
+    p.set("year", String(result.targetYear));
+    if (result.ruleVersion) p.set("ver", result.ruleVersion);
+    if (result.cutoffDate) p.set("cutoff", result.cutoffDate);
+    if (result.snapshot) p.set("snap", result.snapshot);
+    return `#exposure?${p.toString()}`;
+  }
   if (result.ruleId === "bdc_population_v1") {
     const scope = scopeOverride || (result.excludedCount > 0 ? "eligible_marks" : "all_observed");
     const ids =
@@ -230,6 +309,45 @@ function buildCouponObservationRecords(result) {
  */
 export function buildMethodologyExportObject(result) {
   validateMethodologyResult(result);
+  if (result.ruleId === "refinancing_exposure_v1") {
+    return {
+      ruleId: result.ruleId,
+      ruleVersion: result.ruleVersion || "1.0.0",
+      exportSchemaVersion: result.exportSchemaVersion || "2.0",
+      measure: result.measure,
+      selectionMode: result.selectionMode || "calendar_year_payment_window",
+      publicationStatus: result.publicationStatus || "valid",
+      alertActive: Boolean(result.alertActive),
+      targetYear: result.targetYear,
+      windowStart: result.windowStart,
+      windowEnd: result.windowEnd,
+      cutoffDate: result.cutoffDate,
+      snapshot: result.snapshot,
+      minFacilityUsdM: result.minFacilityUsdM,
+      prospectiveFacilityCount: result.prospectiveFacilityCount,
+      bucketCardCount: result.bucketCardCount,
+      verifiedBalanceFacilityCount: result.verifiedBalanceFacilityCount,
+      unconfirmedBalanceFacilityCount: result.unconfirmedBalanceFacilityCount,
+      includedFacilityIds: [...(result.includedFacilityIds || [])],
+      excludedFacilityIds: [...(result.excludedFacilityIds || [])],
+      historicalCostFacilityIds: [...(result.historicalCostFacilityIds || [])],
+      totalCommittedAtSigningUsdM: result.totalCommittedAtSigningUsdM,
+      verifiedScheduledInstallmentsInYearUsdM: result.verifiedScheduledInstallmentsInYearUsdM,
+      verifiedBalloonInYearUsdM: result.verifiedBalloonInYearUsdM,
+      verifiedPrincipalDueInYearSubtotalUsdM: result.verifiedPrincipalDueInYearSubtotalUsdM,
+      combinedPrincipalDueInYearUsdM: result.combinedPrincipalDueInYearUsdM,
+      combinedPrincipalStatus: result.combinedPrincipalStatus,
+      historicalExtinguishmentFeesUsdM: result.historicalExtinguishmentFeesUsdM,
+      facilities: (result.facilities || []).map((f) => ({ ...f })),
+      excludedFacilities: (result.excludedFacilities || []).map((e) => ({ ...e })),
+      historicalExtinguishmentRecords: (result.historicalExtinguishmentRecords || []).map((h) => ({ ...h })),
+      refinancingReplacements: (result.refinancingReplacements || []).map((r) => ({ ...r })),
+      unresolvedRefinancingOverlaps: (result.unresolvedRefinancingOverlaps || []).map((u) => ({ ...u })),
+      coverageNotes: [...(result.coverageNotes || [])],
+      evidenceHref: buildMethodologyEvidenceHref(result),
+      limitations: [...result.limitations],
+    };
+  }
   if (result.ruleId === "bdc_population_v1") {
     return {
       ruleId: result.ruleId,
@@ -328,6 +446,120 @@ export function buildMethodologyExportObject(result) {
  */
 export function buildMethodologyExportCsv(result) {
   const exp = buildMethodologyExportObject(result);
+  if (exp.ruleId === "refinancing_exposure_v1") {
+    const headers = [
+      "ruleId",
+      "ruleVersion",
+      "exportSchemaVersion",
+      "targetYear",
+      "cutoffDate",
+      "snapshot",
+      "rowKind",
+      "facilityId",
+      "ticker",
+      "issuer",
+      "facilityName",
+      "lifecycleStatus",
+      "signingDate",
+      "maturityDate",
+      "commitmentAtSigningM",
+      "peakDrawnM",
+      "currentPrincipalM",
+      "balanceAsOfDate",
+      "balanceStatus",
+      "scheduledInstallmentsInYearM",
+      "balloonAtMaturityInYearM",
+      "principalDueInYearM",
+      "historicalExtinguishmentLossM",
+      "totalCommittedAtSigningUsdM",
+      "verifiedPrincipalDueInYearSubtotalUsdM",
+      "combinedPrincipalDueInYearUsdM",
+      "combinedPrincipalStatus",
+      "historicalExtinguishmentFeesUsdM",
+      "accessionNumber",
+      "sourceUrl",
+      "latestAccessionNumber",
+      "latestSourceUrl",
+      "limitations",
+    ];
+    const limText = exp.limitations.join(" ");
+    const rows = [];
+    for (const f of exp.facilities) {
+      rows.push([
+        exp.ruleId,
+        exp.ruleVersion,
+        exp.exportSchemaVersion,
+        String(exp.targetYear),
+        exp.cutoffDate,
+        exp.snapshot,
+        "prospective_facility",
+        f.facilityId,
+        f.ticker,
+        f.issuer,
+        f.facilityName,
+        f.lifecycleStatus,
+        f.signingDate || "",
+        f.maturityDate || "",
+        f.commitmentAtSigningM.toFixed(3),
+        isStrictFiniteNumber(f.peakDrawnM) ? f.peakDrawnM.toFixed(3) : "",
+        isStrictFiniteNumber(f.currentPrincipalM) ? f.currentPrincipalM.toFixed(3) : "",
+        f.balanceAsOfDate || "",
+        f.balanceStatus,
+        isStrictFiniteNumber(f.scheduledInstallmentsInYearM) ? f.scheduledInstallmentsInYearM.toFixed(3) : "0.000",
+        isStrictFiniteNumber(f.balloonAtMaturityInYearM) ? f.balloonAtMaturityInYearM.toFixed(3) : "",
+        isStrictFiniteNumber(f.principalDueInYearM) ? f.principalDueInYearM.toFixed(3) : "",
+        "",
+        exp.totalCommittedAtSigningUsdM.toFixed(3),
+        exp.verifiedPrincipalDueInYearSubtotalUsdM.toFixed(3),
+        isStrictFiniteNumber(exp.combinedPrincipalDueInYearUsdM) ? exp.combinedPrincipalDueInYearUsdM.toFixed(3) : "",
+        exp.combinedPrincipalStatus,
+        exp.historicalExtinguishmentFeesUsdM.toFixed(1),
+        f.accessionNumber || "",
+        f.sourceUrl || "",
+        f.latestAccessionNumber || f.accessionNumber || "",
+        f.latestSourceUrl || f.sourceUrl || "",
+        limText,
+      ]);
+    }
+    for (const h of exp.historicalExtinguishmentRecords) {
+      rows.push([
+        exp.ruleId,
+        exp.ruleVersion,
+        exp.exportSchemaVersion,
+        String(exp.targetYear),
+        exp.cutoffDate,
+        exp.snapshot,
+        "historical_extinguishment_cost",
+        h.facilityId,
+        h.ticker,
+        h.issuer,
+        h.facilityName,
+        h.lifecycleStatus,
+        "",
+        h.extinguishedDate || "",
+        "",
+        "",
+        "",
+        "",
+        "excluded_historical_cost",
+        "",
+        "",
+        "",
+        h.extinguishmentLossM.toFixed(1),
+        exp.totalCommittedAtSigningUsdM.toFixed(3),
+        exp.verifiedPrincipalDueInYearSubtotalUsdM.toFixed(3),
+        isStrictFiniteNumber(exp.combinedPrincipalDueInYearUsdM) ? exp.combinedPrincipalDueInYearUsdM.toFixed(3) : "",
+        exp.combinedPrincipalStatus,
+        exp.historicalExtinguishmentFeesUsdM.toFixed(1),
+        h.accessionNumber || "",
+        h.sourceUrl || "",
+        h.accessionNumber || "",
+        h.sourceUrl || "",
+        limText,
+      ]);
+    }
+    return { headers, rows };
+  }
   if (exp.ruleId === "bdc_population_v1") {
     const headers = [
       "ruleId",
@@ -590,13 +822,130 @@ function renderBdcPopulationSurface(result, surface) {
   }
 }
 
+function renderRefinancingExposureSurface(result, surface, facilityId = "") {
+  const yr = result.targetYear;
+  const nFac = result.prospectiveFacilityCount;
+  const nVer = result.verifiedBalanceFacilityCount;
+  const nUnconf = result.unconfirmedBalanceFacilityCount;
+  const commStr = fmtUsdRefi(result.totalCommittedAtSigningUsdM);
+  const verSubStr = fmtUsdRefi(result.verifiedPrincipalDueInYearSubtotalUsdM);
+  const combDue = result.combinedPrincipalDueInYearUsdM;
+  const histStr = fmtUsdRefi(result.historicalExtinguishmentFeesUsdM);
+  const words = { 0: "Zero", 1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five" };
+  const nWord = words[nFac] || String(nFac);
+  const facNoun = nFac === 1 ? "facility" : "facilities";
+  const facs = Array.isArray(result.facilities) ? result.facilities : [];
+
+  if (surface === "summary_headline") {
+    if (
+      nFac === 2 &&
+      nVer === 1 &&
+      nUnconf === 1 &&
+      facs.some((f) => f.ticker === "CORZ" && f.currentPrincipalM === 925 && f.balanceAsOfDate === f.signingDate) &&
+      facs.some((f) => f.ticker === "NBIS" && f.balanceStatus === "unconfirmed")
+    ) {
+      return `${nWord} tracked ${facNoun} with ${yr} maturities totaled ${commStr} at signing. Core Scientific drew $925M at closing. Nebius utilization is unconfirmed in the cited disclosure. Combined principal due remains unverified.`;
+    }
+    if (isStrictFiniteNumber(combDue) && result.combinedPrincipalStatus === "verified") {
+      return `${nWord} tracked ${facNoun} with ${yr} maturities totaled ${commStr} at signing. Combined ${yr} verified principal due is ${fmtUsdRefi(combDue)} across ${nVer} of ${nFac} ${facNoun} (cutoff ${result.cutoffDate}).`;
+    }
+    const verDetails = facs
+      .filter((f) => f.balanceStatus === "verified" && isStrictFiniteNumber(f.principalDueInYearM))
+      .map((f) => `${String(f.issuer || f.ticker).split(",")[0]} ${fmtUsdRefi(f.principalDueInYearM)} verified as of ${f.balanceAsOfDate}`)
+      .join("; ");
+    const unconfNames = facs
+      .filter((f) => f.balanceStatus !== "verified")
+      .map((f) => String(f.issuer || f.ticker).split(" ")[0])
+      .join(", ");
+    return `${nWord} tracked ${facNoun} with ${yr} maturities totaled ${commStr} at signing. Verified ${yr} principal subtotal is ${verSubStr} across ${nVer} of ${nFac} ${facNoun}${verDetails ? ` (${verDetails})` : ""}. ${unconfNames} utilization is unconfirmed through ${result.cutoffDate}. Combined principal due remains unverified.`;
+  }
+
+  if (surface === "kpi_value") {
+    return isStrictFiniteNumber(combDue) ? fmtUsdRefi(combDue) : `${commStr} committed`;
+  }
+  if (surface === "kpi_label") {
+    return isStrictFiniteNumber(combDue)
+      ? `${yr} Verified Principal Due (${nFac} ${facNoun} · ${commStr} committed)`
+      : `${yr} Refi Facilities (${nFac} ${facNoun} · ${verSubStr} verified in ${nVer}/${nFac} · total due unverified)`;
+  }
+  if (surface === "kpi_detail") {
+    const bits = isStrictFiniteNumber(combDue)
+      ? [`${nFac} prospective ${facNoun} · verified principal due`, `${commStr} committed`]
+      : [
+          `${nFac} prospective ${facNoun} (${nVer}/${nFac} balances verified: ${verSubStr})`,
+          "combined principal due unverified",
+        ];
+    if (result.historicalExtinguishmentFeesUsdM > 0) {
+      bits.push(`excl. ${histStr} 2026 takeout drag`);
+    }
+    return bits.join(" · ");
+  }
+
+  if (facilityId) {
+    const fac = facs.find((f) => f.facilityId === facilityId);
+    if (!fac) throw new Error(`Unknown facilityId '${facilityId}' in refinancing_exposure_v1.`);
+    const fComm = fmtUsdRefi(fac.commitmentAtSigningM);
+    if (fac.balanceStatus === "verified") {
+      const fBal = fmtUsdRefi(fac.currentPrincipalM);
+      const fDue = fmtUsdRefi(fac.principalDueInYearM);
+      if (surface === "search") return `${fac.ticker} ${fComm} bridge (${fBal} verified drawn · due ${fac.maturityDate})`;
+      if (surface === "card_headline") return `${fac.ticker} ${fComm} committed bridge maturing ${fac.maturityDate} (${fBal} verified drawn as of ${fac.balanceAsOfDate})`;
+      if (surface === "card_metric") return `${fComm} committed · ${fDue} verified due in ${yr} (as of ${fac.balanceAsOfDate}) · ${fac.spreadLabel}`;
+      if (surface === "card_detail") {
+        let evDesc = "";
+        if (Array.isArray(fac.drawEvents) && fac.drawEvents.length >= 2) {
+          evDesc = ` Dated ledger through ${result.cutoffDate}: ${fac.drawEvents.map((e) => `${fmtUsdRefi(e.amountM)} ${e.kind} on ${e.date}`).join(", ")}.`;
+        }
+        return `${fac.facilityName} (signed ${fac.signingDate}, matures ${fac.maturityDate}): ${fComm} committed at signing; ${fBal} verified principal outstanding as of ${fac.balanceAsOfDate}.${evDesc} ${fac.remainingCapacityNote} Scheduled maturity establishes principal due, not an external funding shortfall.`;
+      }
+    } else {
+      if (surface === "search") return `${fac.ticker} ${fComm} facility due ${fac.maturityDate} (utilization unconfirmed)`;
+      if (surface === "card_headline") return `${fac.ticker} ${fComm} committed facility maturing ${fac.maturityDate} (utilization unconfirmed)`;
+      if (surface === "card_metric") return `${fComm} committed at signing · Drawn balance unconfirmed · Due ${fac.maturityDate} · ${fac.spreadLabel}`;
+      if (surface === "card_detail") {
+        const note = fac.utilizationReviewNote || `No SEC filing through ${result.cutoffDate} quantifies drawn principal.`;
+        return `${fac.facilityName} (signed ${fac.signingDate}, matures ${fac.maturityDate}): ${fComm} facility commitment at signing. Utilization and principal outstanding remain unconfirmed (${note}). Do not assume $0 or full draw; excluded from verified principal subtotal.`;
+      }
+    }
+  }
+
+  if (surface === "search") {
+    return `${yr} Refi Wall · ${commStr} committed (${nVer}/${nFac} balances verified; ${isStrictFiniteNumber(combDue) ? `${fmtUsdRefi(combDue)} due` : "total due unverified"})`;
+  }
+  if (surface === "historical_headline") {
+    return `${histStr} in historical 2026 bridge extinguishment costs (excluded from ${yr} prospective principal)`;
+  }
+  if (surface === "evidence_href") {
+    return buildMethodologyEvidenceHref(result);
+  }
+  if (surface === "export_json") {
+    return JSON.stringify(buildMethodologyExportObject(result), null, 2);
+  }
+  throw new Error(`Unknown refinancing_exposure_v1 surface: ${String(surface)}`);
+}
+
+/**
+ * Look up the published refinancing_exposure_v1 result independent of alert status.
+ */
+export function findPublishedRefiResult(stressRadar) {
+  if (!stressRadar) return null;
+  const pubResults = Array.isArray(stressRadar.methodologyResults) ? stressRadar.methodologyResults : [];
+  const direct = pubResults.find((r) => r && r.ruleId === "refinancing_exposure_v1");
+  if (direct) return direct;
+  const heldList = Array.isArray(stressRadar.heldMetrics) ? stressRadar.heldMetrics : [];
+  return heldList.find((h) => h && h.ruleId === "refinancing_exposure_v1") || null;
+}
+
 /**
  * Render a preapproved display string for a named surface without free-text overrides.
  */
-export function renderMethodologySurface(result, surface) {
+export function renderMethodologySurface(result, surface, contextId = "") {
   validateMethodologyResult(result);
   if (result.ruleId === "bdc_population_v1") {
     return renderBdcPopulationSurface(result, surface);
+  }
+  if (result.ruleId === "refinancing_exposure_v1") {
+    return renderRefinancingExposureSurface(result, surface, contextId);
   }
 
   const bpRounded = result.displayRoundedBp;

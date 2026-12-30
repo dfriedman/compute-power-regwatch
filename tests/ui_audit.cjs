@@ -1731,6 +1731,51 @@ async function runDesktopAudit(browser) {
     pass("BDC Population v1 Destination Evidence, Tranche Filter Guard & Dual CSV Exports", "DDTL V-V 10 marks vs 11 positions, filter suppression + recovery + Show full BDC Tape + Back, tranche GECC/unmatched filter guard, and both visible-rows & full-calculation CSV/JSON exports passed");
   }
 
+  // 6b-6) Refinancing Exposure v1 Verification (Overview KPI, Stress Radar Refi Wall Banner, 2 facilities vs 3 cards, Rule JSON/CSV offline parity)
+  const refiRes = (STRESS_RADAR_DATA.methodologyResults || []).find((m) => m.ruleId === "refinancing_exposure_v1");
+  if (refiRes && refiRes.status === "ok") {
+    // 1. Overview KPI must show committed total + unverified combined due, NEVER $4.425B / $4.43B
+    await page.goto(`${BASE_URL}#overview`, { waitUntil: "networkidle" });
+    await page.waitForSelector("#overview-kpi-refi");
+    const ovRefiTxt = (await page.locator("#overview-kpi-refi").textContent()) || "";
+    assert.ok(ovRefiTxt.includes("$4.625B committed"), `Overview Refi KPI missing '$4.625B committed': ${ovRefiTxt}`);
+    assert.ok(ovRefiTxt.includes("combined principal due unverified"), `Overview Refi KPI missing unverified caveat: ${ovRefiTxt}`);
+    assert.ok(!/\$4\.425B|\$4\.43B|4,425/.test(ovRefiTxt), `Overview Refi KPI leaked retired $4.425B sum: ${ovRefiTxt}`);
+
+    // 2. Stress Radar 2027 Refi Wall bucket: banner, 2 prospective facilities vs 3 Stress Radar cards, Rule JSON & Rule CSV downloads
+    await page.goto(`${BASE_URL}#exposure?mode=stress&bucket=refi_wall`, { waitUntil: "networkidle" });
+    await page.waitForSelector("#refi-wall-methodology-banner");
+    const bannerTxt = (await page.locator("#refi-wall-methodology-banner").textContent()) || "";
+    assert.ok(bannerTxt.includes("$4.625B at signing"), `Refi Wall banner missing '$4.625B at signing': ${bannerTxt}`);
+    assert.ok(bannerTxt.includes("2 prospective 2027 facilities · 3 Stress Radar cards"), `Refi Wall banner must distinguish 2 facilities from 3 cards: ${bannerTxt}`);
+    assert.ok(bannerTxt.includes("Combined principal due remains unverified."), `Refi Wall banner missing unverified total statement: ${bannerTxt}`);
+    assert.ok(!/\$4\.425B|\$4\.43B|4,425/.test(bannerTxt), `Refi Wall banner leaked retired $4.425B sum: ${bannerTxt}`);
+
+    const stressPageTxt = (await page.locator("#stress-radar-section").textContent()) || "";
+    assert.ok(!/\$4\.425B|\$4\.43B|4,425/.test(stressPageTxt), "Stress Radar Refi Wall view leaked retired $4.425B sum");
+    const visibleCards = await page.locator("#stress-radar-section article.stress-card").count();
+    assert.equal(visibleCards, 3, `Expected 3 Refi Wall Stress Radar cards (2 prospective + 1 historical drag), got ${visibleCards}`);
+
+    const refiJson = JSON.parse(await readDownloadText(() => page.click('#refi-wall-methodology-banner button[data-refi-rule-export="json"]')));
+    assert.equal(refiJson.ruleId, "refinancing_exposure_v1");
+    assert.equal(refiJson.totalCommittedAtSigningUsdM, 4625);
+    assert.equal(refiJson.verifiedPrincipalDueInYearSubtotalUsdM, 1125);
+    assert.equal(refiJson.combinedPrincipalDueInYearUsdM, null);
+    assert.equal(refiJson.combinedPrincipalStatus, "unverified");
+    assert.equal(refiJson.historicalExtinguishmentFeesUsdM, 12.5);
+    assert.equal(refiJson.facilities.length, 2);
+    assert.equal(refiJson.historicalExtinguishmentRecords.length, 2);
+
+    const refiCsv = await readDownloadText(() => page.click('#refi-wall-methodology-banner button[data-refi-rule-export="csv"]'));
+    const refiCsvLines = refiCsv.replace(/^\uFEFF/, "").trim().split(/\r?\n/);
+    assert.equal(refiCsvLines.length, 5, "Refi Rule CSV must have header + 2 prospective facilities + 2 historical cost records");
+    assert.ok(refiCsv.includes("fac-corz-2026-11-bridge") && refiCsv.includes("0001839341-26-000037"), "Refi CSV missing CORZ Dec 18 draw accession");
+    assert.ok(refiCsv.includes("fac-nbis-2026-10-bridge") && refiCsv.includes("unconfirmed"), "Refi CSV missing NBIS unconfirmed balance status");
+    assert.ok(refiCsv.includes("0001628280-26-071671") && refiCsv.includes("0001839341-26-000030"), "Refi CSV missing Q3 10-Q extinguishment accessions");
+
+    pass("Refinancing Exposure v1 Banner, Overview KPI, 2 Facilities vs 3 Cards & Rule JSON/CSV Exports", "Verified Overview KPI, Refi Wall banner, 0 leaked $4.425B strings, and offline JSON/CSV parity");
+  }
+
   pass("Filter, Skip-link, About anchors, ?since=, >50 pagination, Back history & Site-Wide Search", "All workflow consistency, Browser Back, Site-Wide Search & Credit Tape calculator link checks passed");
 
   // 6c) Phase 5: Zero-Backend My Watchlist (star docket, filter Wire, Light/Dark axe-core, shared ?watch= URL)

@@ -984,14 +984,17 @@ def validate_stress_radar(
     doc: dict[str, Any],
     deals_doc: dict[str, Any] | None = None,
     bdc_doc: dict[str, Any] | None = None,
+    comps_doc: dict[str, Any] | None = None,
 ) -> list[str]:
     from scripts.methodology_rules import (
         BDC_PILOT_TRANCHES,
         COUPON_GAP_V1_RULE,
         evaluate_bdc_population_v1_safe,
         evaluate_coupon_gap_v1_safe,
+        evaluate_refinancing_exposure_v1_safe,
         render_bdc_population_v1,
         render_coupon_gap_v1,
+        render_refinancing_exposure_v1,
     )
 
     errors: list[str] = []
@@ -1408,6 +1411,80 @@ def validate_stress_radar(
         else:
             errors.append("stress_radar.json omitted active coupon_gap_v1 signal while source inputs are valid.")
 
+    # Validate refinancing_exposure_v1 published independently in methodologyResults[] & retire legacy fields
+    if summary.get("refiWall2027DrawnOrMaturingUsdM") is not None:
+        errors.append(
+            "stress_radar.json summary must not emit retired refiWall2027DrawnOrMaturingUsdM field (prevent unsupported draw+commitment sums)."
+        )
+    if summary.get("refiWall2027UsdM") is not None:
+        errors.append(
+            "stress_radar.json summary must not emit legacy refiWall2027UsdM field (prevent facility commitment from passing as debt due)."
+        )
+    if isinstance(comps_doc, dict) and isinstance(deals_doc, dict):
+        pub_refi = next(
+            (r for r in (pub_mresults or []) if isinstance(r, dict) and r.get("ruleId") == "refinancing_exposure_v1"),
+            None,
+        )
+        refi_cutoff = (pub_refi.get("cutoffDate") if isinstance(pub_refi, dict) else None) or str(doc.get("asOf") or "")
+        recomputed_refi = evaluate_refinancing_exposure_v1_safe(
+            comps_doc,
+            deals_doc,
+            target_year=2027,
+            cutoff_date=refi_cutoff or None,
+        )
+        if not pub_refi:
+            errors.append("stress_radar.json methodologyResults missing required refinancing_exposure_v1 result.")
+        else:
+            if pub_refi.get("status") != recomputed_refi.get("status") or pub_refi.get("publicationStatus") != recomputed_refi.get("publicationStatus"):
+                errors.append(
+                    f"stress_radar.json methodologyResults[refinancing_exposure_v1] status ({pub_refi.get('status')}) != recomputed ({recomputed_refi.get('status')})."
+                )
+            elif recomputed_refi.get("status") == "ok":
+                for rchk in (
+                    "targetYear",
+                    "cutoffDate",
+                    "prospectiveFacilityCount",
+                    "verifiedBalanceFacilityCount",
+                    "unconfirmedBalanceFacilityCount",
+                    "includedFacilityIds",
+                    "totalCommittedAtSigningUsdM",
+                    "verifiedPrincipalDueInYearSubtotalUsdM",
+                    "combinedPrincipalDueInYearUsdM",
+                    "combinedPrincipalStatus",
+                    "historicalExtinguishmentFeesUsdM",
+                ):
+                    if pub_refi.get(rchk) != recomputed_refi.get(rchk):
+                        errors.append(
+                            f"stress_radar.json methodologyResults[refinancing_exposure_v1].{rchk} ({pub_refi.get(rchk)!r}) != recomputed ({recomputed_refi.get(rchk)!r})."
+                        )
+                if summary.get("refiWall2027CombinedPrincipalDueUsdM") != recomputed_refi.get("combinedPrincipalDueInYearUsdM"):
+                    errors.append(
+                        f"stress_radar.json summary.refiWall2027CombinedPrincipalDueUsdM ({summary.get('refiWall2027CombinedPrincipalDueUsdM')!r}) != recomputed ({recomputed_refi.get('combinedPrincipalDueInYearUsdM')!r})."
+                    )
+                if summary.get("refiWall2027VerifiedPrincipalSubtotalUsdM") != round(float(recomputed_refi["verifiedPrincipalDueInYearSubtotalUsdM"]), 1):
+                    errors.append(
+                        f"stress_radar.json summary.refiWall2027VerifiedPrincipalSubtotalUsdM ({summary.get('refiWall2027VerifiedPrincipalSubtotalUsdM')!r}) != recomputed."
+                    )
+                # Ensure no refi_wall signal silently reintroduces the retired $4.425B / $4.43B unsupported sum when unverified
+                if recomputed_refi.get("combinedPrincipalStatus") == "unverified":
+                    for sig in signals:
+                        if sig.get("bucket") == "refi_wall":
+                            blob = f"{sig.get('headline', '')} {sig.get('metric', '')} {sig.get('detail', '')}"
+                            if "$4.425B" in blob or "$4.43B" in blob or "4,425" in blob:
+                                errors.append(
+                                    f"stress_radar.json {sig.get('id')}: contains retired unsupported $4.425B/$4.43B draw+commitment sum."
+                                )
+                # Verify refi_wall prospective signal text matches approved render_refinancing_exposure_v1
+                for sig in signals:
+                    if sig.get("bucket") == "refi_wall" and sig.get("facilityId"):
+                        fid = sig["facilityId"]
+                        if sig.get("headline") != render_refinancing_exposure_v1(recomputed_refi, "facility_headline", facility_id=fid):
+                            errors.append(f"stress_radar.json {sig.get('id')}: headline drifted from approved refinancing_exposure_v1 text.")
+                        if sig.get("metric") != render_refinancing_exposure_v1(recomputed_refi, "facility_metric", facility_id=fid):
+                            errors.append(f"stress_radar.json {sig.get('id')}: metric drifted from approved refinancing_exposure_v1 text.")
+                        if sig.get("detail") != render_refinancing_exposure_v1(recomputed_refi, "facility_detail", facility_id=fid):
+                            errors.append(f"stress_radar.json {sig.get('id')}: detail drifted from approved refinancing_exposure_v1 text.")
+
     if summary.get("totalSignals") != len(signals):
         errors.append(f"stress_radar.json summary.totalSignals ({summary.get('totalSignals')}) != {len(signals)}.")
     if summary.get("elevatedSignals") != elevated:
@@ -1616,7 +1693,14 @@ def validate_data_dir(
         docket_ids = {d.get("id") for d in loaded["dockets.json"].get("dockets", []) if d.get("id")}
         errors.extend(validate_research(research_doc, docket_ids, schema, repo_root=data_dir.parent))
     if stress_radar_doc is not None:
-        errors.extend(validate_stress_radar(stress_radar_doc, deals_doc=credit_deals_doc, bdc_doc=bdc_credit_doc))
+        errors.extend(
+            validate_stress_radar(
+                stress_radar_doc,
+                deals_doc=credit_deals_doc,
+                bdc_doc=bdc_credit_doc,
+                comps_doc=dc_comps_doc,
+            )
+        )
     if source_catalog_doc is not None:
         errors.extend(validate_source_catalog(source_catalog_doc))
     if agencies_doc is not None:

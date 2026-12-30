@@ -7,15 +7,15 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230k";
+import { matchesSearch } from "./filters.js?v=20261230l";
 import {
   classifyCreditDealMatch,
   dedupeRecordsById,
   getDisambiguationChoices,
   parseSearchQuery,
-} from "./issuers.js?v=20261230k";
-import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261230k";
-import { renderMethodologySurface } from "./methodology_render.js?v=20261230k";
+} from "./issuers.js?v=20261230l";
+import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261230l";
+import { renderMethodologySurface } from "./methodology_render.js?v=20261230l";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -140,9 +140,11 @@ export function runGlobalSearch(rawQuery, data, loaded = {}) {
         } else if (m && m.ruleId === "bdc_population_v1") {
           const dispTxt = m.dispersionStatus === "ok" && m.dispersionBps != null ? `${m.dispersionBps} bp` : "insufficient coverage";
           subLine = `${sevLabel} · ${m.ruleId} · ${dispTxt} (${m.eligibleFundCount} marks / ${m.allObservedCount} positions)`;
+        } else if (m && m.ruleId === "refinancing_exposure_v1") {
+          subLine = `${sevLabel} · ${m.ruleId} · ${s.metric || m.combinedPrincipalStatus}`;
         }
         return {
-          title: m ? renderMethodologySurface(m, "search") : s.headline,
+          title: m ? renderMethodologySurface(m, "search", s.facilityId || "") : s.headline,
           sub: subLine,
           href: `#exposure?mode=stress&q=${enc(q)}&sig=${enc(s.id)}`,
         };

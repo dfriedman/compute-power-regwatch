@@ -34,8 +34,10 @@ from scripts.methodology_rules import (  # noqa: E402
     COUPON_GAP_V1_RULE,
     evaluate_bdc_population_v1_safe,
     evaluate_coupon_gap_v1_safe,
+    evaluate_refinancing_exposure_v1_safe,
     render_bdc_population_v1,
     render_coupon_gap_v1,
+    render_refinancing_exposure_v1,
 )
 
 DATA_DIR = ROOT_DIR / "data"
@@ -67,7 +69,6 @@ def build_stress_radar_payload(
     now = reference_date or datetime.now(timezone.utc)
     today_iso = now.strftime("%Y-%m-%d")
     horizon_iso = (now + timedelta(days=catalyst_horizon_days)).strftime("%Y-%m-%d")
-    refi_cutoff_iso = (now + timedelta(days=400)).strftime("%Y-%m-%d")
 
     bdc = _load_json(data_dir / "bdc_private_credit.json", {})
     comps = _load_json(data_dir / "dc_loans_comps.json", {})
@@ -668,124 +669,127 @@ def build_stress_radar_payload(
             )
 
     # ------------------------------------------------------------------
-    # 4. Active Step-Up Bridges & 2027 Refinancing Wall
+    # 4. Calendar-Year 2027 Refinancing Exposure (refinancing_exposure_v1)
     # ------------------------------------------------------------------
-    refi_wall_usd_m = 0.0
-    refi_wall_drawn_or_maturing_m = 0.0
-    prospective_refi_count = 0
-    historical_bridge_drag_m = 0.0
-    for b in bridges:
-        st_low = str(b.get("status") or "").lower()
-        if "active" in st_low or "pending" in str(b.get("takeoutSource") or "").lower():
-            committed_m = float(b.get("commitmentM") or b.get("peakDrawnM") or 0)
-            drawn_m = float(b.get("peakDrawnM") or committed_m)
-            refi_wall_usd_m += committed_m
-            refi_wall_drawn_or_maturing_m += drawn_m
-            prospective_refi_count += 1
+    refi_res = evaluate_refinancing_exposure_v1_safe(
+        comps,
+        deals_doc,
+        target_year=2027,
+        cutoff_date=today_iso,
+    )
+    methodology_results.append(refi_res)
+    if refi_res.get("status") == "held":
+        held_metrics.append(refi_res)
+
+    refi_wall_committed_m = float(refi_res.get("totalCommittedAtSigningUsdM") or 0.0) if refi_res.get("status") == "ok" else 0.0
+    refi_wall_verified_subtotal_m = (
+        float(refi_res.get("verifiedPrincipalDueInYearSubtotalUsdM") or 0.0) if refi_res.get("status") == "ok" else 0.0
+    )
+    refi_wall_combined_due_m = (
+        refi_res.get("combinedPrincipalDueInYearUsdM") if refi_res.get("status") == "ok" else None
+    )
+    refi_wall_combined_status = (
+        str(refi_res.get("combinedPrincipalStatus") or "unverified") if refi_res.get("status") == "ok" else "held"
+    )
+    prospective_refi_count = int(refi_res.get("prospectiveFacilityCount") or 0) if refi_res.get("status") == "ok" else 0
+    verified_refi_fac_count = int(refi_res.get("verifiedBalanceFacilityCount") or 0) if refi_res.get("status") == "ok" else 0
+    historical_bridge_drag_m = (
+        float(refi_res.get("historicalExtinguishmentFeesUsdM") or 0.0) if refi_res.get("status") == "ok" else 0.0
+    )
+    refi_bucket_card_count = int(refi_res.get("bucketCardCount") or 0) if refi_res.get("status") == "ok" else 0
+
+    if refi_res.get("status") == "ok":
+        for fac in refi_res.get("facilities") or []:
+            fid = fac["facilityId"]
+            tk = fac["ticker"]
+            is_bridge_comp = "dc_loans_comps.bridges2026" in (fac.get("sources") or [])
+            if is_bridge_comp:
+                sig_id = f"sig-bridge-{tk.lower()}-active"
+                target_mode = "comps"
+                target_ref: dict[str, Any] = {
+                    "kind": "comps_issuer",
+                    "ticker": tk,
+                    "tab": "bridges",
+                    "facilityId": fid,
+                    "ruleId": refi_res["ruleId"],
+                    "ruleVersion": refi_res["ruleVersion"],
+                    "cutoffDate": refi_res["cutoffDate"],
+                    "snapshot": refi_res["snapshot"],
+                }
+            else:
+                sig_id = f"sig-mat-{fac.get('dealId') or fid}"
+                target_mode = "credit"
+                target_ref = {
+                    "kind": "credit_deal",
+                    "dealId": fac.get("dealId") or fid,
+                    "ticker": tk,
+                    "facilityId": fid,
+                    "ruleId": refi_res["ruleId"],
+                    "ruleVersion": refi_res["ruleVersion"],
+                    "cutoffDate": refi_res["cutoffDate"],
+                    "snapshot": refi_res["snapshot"],
+                }
+            sev = "elevated" if float(fac.get("commitmentAtSigningM") or 0) >= 1000.0 else "watch"
+            src_url = fac.get("latestSourceUrl") or fac.get("sourceUrl") or ""
+            src_form = fac.get("formType") or "8-K"
+            src_lbl = (
+                f"SEC {src_form} ({tk}, latest draw {fac['balanceAsOfDate']})"
+                if fac.get("latestFilingDate") and fac.get("latestSourceUrl") != fac.get("sourceUrl")
+                else f"SEC {src_form} ({tk})"
+            )
             signals.append(
                 {
-                    "id": f"sig-bridge-{str(b.get('ticker') or 'x').lower()}-active",
+                    "id": sig_id,
                     "bucket": "refi_wall",
                     "bucketLabel": "2027 Refi Wall",
-                    "severity": "elevated",
-                    "issuer": b.get("issuer") or b.get("ticker") or "",
-                    "ticker": b.get("ticker") or "",
-                    "headline": f"{b['ticker']} active {_fmt_usd_m(b.get('commitmentM'))} committed step-up bridge ({_fmt_usd_m(b.get('peakDrawnM'))} drawn)",
-                    "metric": f"{_fmt_usd_m(committed_m)} committed · {_fmt_usd_m(drawn_m)} drawn · {str(b.get('spreadLabel') or 'Step-up bridge')}",
-                    "detail": f"{b.get('facility')}: {b.get('status')}. Takeout: {b.get('takeoutSource')}.",
-                    "asOf": b.get("closeDate") or today_iso,
-                    "observedDate": b.get("closeDate"),
-                    "filedDate": b.get("closeDate"),
+                    "severity": sev,
+                    "issuer": fac.get("issuer") or tk,
+                    "ticker": tk,
+                    "facilityId": fid,
+                    "headline": render_refinancing_exposure_v1(refi_res, "facility_headline", facility_id=fid),
+                    "metric": render_refinancing_exposure_v1(refi_res, "facility_metric", facility_id=fid),
+                    "detail": render_refinancing_exposure_v1(refi_res, "facility_detail", facility_id=fid),
+                    "asOf": fac.get("balanceAsOfDate") or fac.get("signingDate") or today_iso,
+                    "observedDate": fac.get("balanceAsOfDate") or fac.get("signingDate"),
+                    "filedDate": fac.get("latestFilingDate") or fac.get("signingDate"),
                     "calculatedAt": today_iso,
-                    "targetMode": "comps",
-                    "targetRef": {
-                        "kind": "comps_issuer",
-                        "ticker": b.get("ticker") or "",
-                        "tab": "bridges",
-                    },
-                    "sourceLabel": f"SEC 8-K ({b.get('ticker')})",
-                    "sourceUrl": b.get("sourceUrl") or "",
+                    "targetMode": target_mode,
+                    "methodologyResult": refi_res,
+                    "targetRef": target_ref,
+                    "sourceLabel": src_lbl,
+                    "sourceUrl": src_url,
                 }
             )
 
-    # Track repaid/terminated bridge URLs from bridges2026 so we never double-count retired bridges
-    repaid_bridge_urls = {
-        str(b.get("sourceUrl") or "")
-        for b in bridges
-        if any(tok in str(b.get("status") or "").lower() for tok in ("repaid", "terminated"))
-        and b.get("sourceUrl")
-    }
-
-    # Near-term maturing large facilities in credit_deals.json (maturing <= refi_cutoff_iso, excluding already captured/repaid bridges)
-    for d in sorted(deals, key=lambda x: x.get("maturityDate") or "9999"):
-        mat = str(d.get("maturityDate") or "")
-        amt = float(d.get("amountUsdM") or 0)
-        if not mat or mat < today_iso or mat > refi_cutoff_iso or amt < 500.0:
-            continue
-        if d.get("id") == "deal-2026-11-30-corz-bridge-ddtl":
-            continue
-        if str(d.get("sourceUrl") or "") in repaid_bridge_urls:
-            continue
-        refi_wall_usd_m += amt
-        refi_wall_drawn_or_maturing_m += amt
-        prospective_refi_count += 1
-        signals.append(
-            {
-                "id": f"sig-mat-{d['id']}",
-                "bucket": "refi_wall",
-                "bucketLabel": "2027 Refi Wall",
-                "severity": "elevated" if amt >= 1000.0 else "watch",
-                "issuer": d.get("issuer") or d.get("ticker") or "",
-                "ticker": d.get("ticker") or "",
-                "headline": f"{d['ticker']} {_fmt_usd_m(amt)} {d.get('instrumentType')} matures {mat}",
-                "metric": f"Due {mat} · {d.get('couponOrSpread')}",
-                "detail": d.get("creditBackstop") or d.get("summary") or "",
-                "asOf": d.get("date") or today_iso,
-                "observedDate": d.get("issue_date") or d.get("date"),
-                "filedDate": d.get("date"),
-                "calculatedAt": today_iso,
-                "targetMode": "credit",
-                "targetRef": {
-                    "kind": "credit_deal",
-                    "dealId": d.get("id"),
-                    "ticker": d.get("ticker") or "",
-                },
-                "sourceLabel": f"SEC {d.get('formType') or '6-K'} ({d.get('ticker')})",
-                "sourceUrl": d.get("sourceUrl") or "",
-            }
-        )
-
-    # Extinguishment losses from earlier 2026 bridges (historical cost context — excluded from prospective refi total)
-    ext_bridges = [b for b in bridges if (b.get("extinguishmentLossM") or 0) > 0]
-    if ext_bridges:
-        tot_ext = sum(float(b["extinguishmentLossM"]) for b in ext_bridges)
-        historical_bridge_drag_m = tot_ext
-        parts = [f"{b['ticker']} (${float(b['extinguishmentLossM']):.1f}M)" for b in ext_bridges]
-        signals.append(
-            {
-                "id": "sig-bridge-extinguishment-drag",
-                "bucket": "refi_wall",
-                "bucketLabel": "2027 Refi Wall",
-                "severity": "watch",
-                "issuer": ", ".join(b["ticker"] for b in ext_bridges),
-                "ticker": "Historical 2026 Cost",
-                "headline": f"{_fmt_usd_m(tot_ext)} in historical 2026 bridge-loan extinguishment losses (excl. from prospective refi wall)",
-                "metric": f"{_fmt_usd_m(tot_ext)} historical fee/extinguishment drag",
-                "detail": f"Historical 2026 cost context (not counted in the {_fmt_usd_m(refi_wall_drawn_or_maturing_m)} drawn/maturing or {_fmt_usd_m(refi_wall_usd_m)} committed prospective 2027 refi totals): short-duration 364-day bridge financings incurred rapid takeout drag across {', '.join(parts)}.",
-                "asOf": comps.get("asOf") or today_iso,
-                "observedDate": comps.get("asOf"),
-                "filedDate": None,
-                "calculatedAt": today_iso,
-                "targetMode": "comps",
-                "targetRef": {
-                    "kind": "comps_bridges",
-                    "tickers": [b.get("ticker") for b in ext_bridges if b.get("ticker")],
-                    "tab": "bridges",
-                },
-                "sourceLabel": f"{ext_bridges[0].get('ticker')} 8-K (1 of {len(ext_bridges)} bridges)",
-                "sourceUrl": ext_bridges[0].get("sourceUrl") or "",
-            }
-        )
+        hist_recs = refi_res.get("historicalExtinguishmentRecords") or []
+        if hist_recs:
+            signals.append(
+                {
+                    "id": "sig-bridge-extinguishment-drag",
+                    "bucket": "refi_wall",
+                    "bucketLabel": "2027 Refi Wall",
+                    "severity": "watch",
+                    "issuer": ", ".join(h["ticker"] for h in hist_recs),
+                    "ticker": "Historical 2026 Cost",
+                    "headline": render_refinancing_exposure_v1(refi_res, "historical_headline"),
+                    "metric": render_refinancing_exposure_v1(refi_res, "historical_metric"),
+                    "detail": render_refinancing_exposure_v1(refi_res, "historical_detail"),
+                    "asOf": comps.get("asOf") or today_iso,
+                    "observedDate": comps.get("asOf"),
+                    "filedDate": None,
+                    "calculatedAt": today_iso,
+                    "targetMode": "comps",
+                    "targetRef": {
+                        "kind": "comps_bridges",
+                        "tickers": [h["ticker"] for h in hist_recs if h.get("ticker")],
+                        "tab": "bridges",
+                        "ruleId": refi_res["ruleId"],
+                        "historicalOnly": True,
+                    },
+                    "sourceLabel": f"{hist_recs[0]['ticker']} Q3 10-Q (1 of {len(hist_recs)} retired bridges)",
+                    "sourceUrl": hist_recs[0]["sourceUrl"],
+                }
+            )
 
     # ------------------------------------------------------------------
     # 5. Life-Insurer NAIC Downgrade Migrations & Sub-IG Entry
@@ -1013,9 +1017,17 @@ def build_stress_radar_payload(
     # ------------------------------------------------------------------
     # 7. Imminent Regulatory Catalysts Linked to Tracked Credit Deals
     # ------------------------------------------------------------------
+    retired_fids = {
+        str(b.get("facilityId") or "")
+        for b in bridges
+        if str(b.get("lifecycleStatus") or "").lower() in ("retired", "inactive", "repaid", "terminated", "cancelled", "extinguished")
+        and b.get("facilityId")
+    }
     deals_by_docket: dict[str, list[dict[str, Any]]] = {}
     for d in deals:
-        if str(d.get("sourceUrl") or "") in repaid_bridge_urls:
+        if str(d.get("lifecycleStatus") or "").lower() in ("retired", "inactive", "repaid", "terminated", "cancelled", "extinguished"):
+            continue
+        if d.get("facilityId") and str(d["facilityId"]) in retired_fids:
             continue
         did = d.get("relatedDocketId")
         if did:
@@ -1119,9 +1131,13 @@ def build_stress_radar_payload(
             "holdcoSpvGapMaxPts": gap_hi if gap_hi is not None else bdc_summary.get("geccGapMaxPts"),
             "lcSqueezeIssuers": lc_squeeze_count,
             "prospectiveRefiCount": prospective_refi_count,
-            "refiWall2027UsdM": round(refi_wall_usd_m, 1),
-            "refiWall2027CommittedUsdM": round(refi_wall_usd_m, 1),
-            "refiWall2027DrawnOrMaturingUsdM": round(refi_wall_drawn_or_maturing_m, 1),
+            "refiWallBucketCardCount": refi_bucket_card_count,
+            "refiWall2027VerifiedFacilityCount": verified_refi_fac_count,
+            "refiWall2027CommittedUsdM": round(refi_wall_committed_m, 1),
+            "refiWall2027CommittedAtSigningUsdM": round(refi_wall_committed_m, 1),
+            "refiWall2027VerifiedPrincipalSubtotalUsdM": round(refi_wall_verified_subtotal_m, 1),
+            "refiWall2027CombinedPrincipalDueUsdM": round(float(refi_wall_combined_due_m), 1) if refi_wall_combined_due_m is not None else None,
+            "refiWall2027CombinedPrincipalStatus": refi_wall_combined_status,
             "historicalBridgeDragUsdM": round(historical_bridge_drag_m, 1),
             "insurerNaic3PlusBacvM": round(naic3_bacv, 2),
             "insurerDowngradesCount": len(downgrades),
@@ -1152,10 +1168,15 @@ def main() -> int:
     args = parser.parse_args()
     payload = generate_stress_radar(data_dir=args.data_dir)
     s = payload["summary"]
+    refi_status_str = (
+        f"2027 verified principal due {_fmt_usd_m(s['refiWall2027CombinedPrincipalDueUsdM'])}"
+        if s.get("refiWall2027CombinedPrincipalDueUsdM") is not None
+        else f"2027 facilities {_fmt_usd_m(s['refiWall2027CommittedAtSigningUsdM'])} committed at signing ({_fmt_usd_m(s['refiWall2027VerifiedPrincipalSubtotalUsdM'])} verified drawn in {s['refiWall2027VerifiedFacilityCount']}/{s['prospectiveRefiCount']}; combined principal due unverified)"
+    )
     print(
         f"Generated data/stress_radar.json: {s['totalSignals']} signals "
         f"({s['elevatedSignals']} elevated, {s['watchSignals']} watch; "
-        f"max BDC dispersion {s['maxBdcDispersionBps']} bps, 2027 refi wall {_fmt_usd_m(s['refiWall2027UsdM'])})."
+        f"max BDC dispersion {s['maxBdcDispersionBps']} bps, {refi_status_str})."
     )
     return 0
 

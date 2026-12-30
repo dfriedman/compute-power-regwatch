@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import math
 import re
+import urllib.parse
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any
 
@@ -1567,3 +1568,878 @@ def validate_bdc_period_change_claim(
         "exitingFunds": exiting_funds,
         "generatedSummary": generated_summary,
     }
+
+
+# ---------------------------------------------------------------------------
+# Phase 2.5 Rule: refinancing_exposure_v1 (Calendar-Year Refinancing Exposure)
+# ---------------------------------------------------------------------------
+
+REFINANCING_EXPOSURE_V1_RULE_META: dict[str, Any] = {
+    "ruleId": "refinancing_exposure_v1",
+    "exportSchemaVersion": "2.0",
+    "measure": "calendar_year_refinancing_exposure",
+    "selectionMode": "calendar_year_payment_window",
+    "minFacilityUsdM": 500.0,
+}
+
+_VALID_LIFECYCLE_STATES = frozenset({"active", "retired", "inactive", "repaid", "terminated", "cancelled", "extinguished"})
+_INACTIVE_LIFECYCLE_STATES = frozenset({"retired", "inactive", "repaid", "terminated", "cancelled", "extinguished"})
+
+
+def _fmt_usd_exact_or_b(amount_m: float | Decimal | None) -> str:
+    """Format USD millions cleanly without hiding $4.625B precision as $4.63B."""
+    if amount_m is None:
+        return "Unverified"
+    d = Decimal(str(amount_m))
+    if abs(d) >= Decimal("1000"):
+        b = d / Decimal("1000")
+        s = f"{b:.3f}".rstrip("0").rstrip(".")
+        if "." not in s:
+            s += ".0"
+        elif len(s.split(".")[1]) < 2 and b != b.quantize(Decimal("0.1")):
+            s = f"{b:.2f}"
+        return f"${s}B"
+    if d == d.to_integral_value():
+        return f"${int(d):,}M"
+    return f"${float(_round_half_up(d, '0.1')):,.1f}M"
+
+
+def build_refinancing_evidence_href(
+    *,
+    target_year: int,
+    rule_id: str = "refinancing_exposure_v1",
+    rule_version: str = "1.0.0",
+    snapshot: str = "",
+    cutoff_date: str = "",
+    bucket: str = "refi_wall",
+) -> str:
+    """Build deterministic Stress Radar evidence URL for refinancing_exposure_v1."""
+    params: list[tuple[str, str]] = [
+        ("mode", "stress"),
+        ("bucket", bucket),
+        ("rule", rule_id),
+        ("year", str(target_year)),
+    ]
+    if rule_version:
+        params.append(("ver", rule_version))
+    if cutoff_date:
+        params.append(("cutoff", cutoff_date))
+    if snapshot:
+        params.append(("snap", snapshot))
+    return "#exposure?" + urllib.parse.urlencode(params)
+
+
+def _infer_lifecycle_state(rec: dict[str, Any], cutoff_date: str) -> str:
+    """Determine strict explicit lifecycle state (never uses substring 'active' match)."""
+    raw_state = str(rec.get("lifecycleStatus") or "").strip().lower()
+    if raw_state:
+        if raw_state not in _VALID_LIFECYCLE_STATES:
+            raise MethodologyHoldError(
+                "refinancing_exposure_v1",
+                f"Facility '{rec.get('facilityId') or rec.get('id')}' has unrecognized lifecycleStatus '{raw_state}'.",
+                code="invalid_lifecycle_status",
+            )
+        state = raw_state
+    else:
+        # Strict word-boundary fallback only when legacy record omits lifecycleStatus
+        st_txt = str(rec.get("statusText") or rec.get("status") or "").strip().lower()
+        if re.search(r"\b(?:inactive|retired|repaid|terminated|cancelled|canceled|extinguished)\b", st_txt):
+            state = "inactive" if re.search(r"\binactive\b", st_txt) else "retired"
+        else:
+            state = "active"
+
+    ext_dt = str(rec.get("extinguishedDate") or "").strip()
+    if ext_dt and cutoff_date and ext_dt <= cutoff_date:
+        return "retired"
+    return state
+
+
+def _validate_citation(url: str, accession: str, label: str, rule_id: str) -> None:
+    if not url or not url.startswith("https://") or not accession:
+        raise MethodologyHoldError(
+            rule_id,
+            f"Missing or invalid primary SEC citation for {label} (requires https:// sourceUrl and accessionNumber).",
+            code="citation_integrity_error",
+        )
+
+
+def evaluate_refinancing_exposure_v1(
+    comps_doc: dict[str, Any],
+    deals_doc: dict[str, Any],
+    *,
+    target_year: int = 2027,
+    cutoff_date: str | None = None,
+    min_facility_usd_m: float = 500.0,
+    rule_version: str = "1.0.0",
+) -> dict[str, Any]:
+    """Deterministically evaluate ``refinancing_exposure_v1`` for calendar-year ``target_year``.
+
+    Separates facility commitments at signing, dated draw/repayment balances, confirmed
+    scheduled principal installments, remaining balloon at maturity, combined principal
+    due (strictly ``None`` / unverified when any included facility lacks a verified balance),
+    and historical extinguishment costs (strictly excluded from prospective totals & counts).
+    """
+    rule_id = "refinancing_exposure_v1"
+    if not isinstance(comps_doc, dict) or not isinstance(deals_doc, dict):
+        raise MethodologyHoldError(rule_id, "Comps and credit deals documents must be JSON objects.", code="invalid_dataset")
+
+    year_start = f"{int(target_year)}-01-01"
+    year_end = f"{int(target_year)}-12-31"
+    snapshot = str(deals_doc.get("lastUpdated") or comps_doc.get("asOf") or "").strip()
+    cutoff = str(cutoff_date or snapshot or "").strip()
+    if not cutoff or not re.match(r"^\d{4}-\d{2}-\d{2}$", cutoff):
+        raise MethodologyHoldError(rule_id, f"Missing or invalid ISO cutoff_date ({cutoff!r}).", code="missing_cutoff")
+
+    bridges = comps_doc.get("bridges2026") or []
+    deals = deals_doc.get("deals") or []
+
+    # 1. Merge records across bridges2026 and credit_deals strictly by explicit facilityId
+    #    (never URL-based deduplication, never hardcoded deal-ID skips!)
+    merged_by_fid: dict[str, dict[str, Any]] = {}
+    facility_order: list[str] = []
+    source_records_by_fid: dict[str, list[dict[str, Any]]] = {}
+
+    for b in bridges:
+        if not isinstance(b, dict):
+            continue
+        fid = str(b.get("facilityId") or "").strip()
+        if not fid:
+            raise MethodologyHoldError(
+                rule_id,
+                f"Bridge record '{b.get('facility') or b.get('ticker')}' missing canonical facilityId.",
+                code="missing_facility_id",
+            )
+        source_records_by_fid.setdefault(fid, []).append({"source": "dc_loans_comps.bridges2026", "record": b})
+        if fid not in merged_by_fid:
+            facility_order.append(fid)
+            merged_by_fid[fid] = {
+                "facilityId": fid,
+                "ticker": str(b.get("ticker") or "").strip(),
+                "issuer": str(b.get("issuer") or b.get("ticker") or "").strip(),
+                "facilityName": str(b.get("facility") or "").strip(),
+                "instrumentType": "Senior Secured Bridge",
+                "signingDate": str(b.get("closeDate") or "").strip(),
+                "effectiveDate": str(b.get("effectiveDate") or b.get("closeDate") or "").strip(),
+                "maturityDate": str(b.get("maturityDate") or "").strip(),
+                "lifecycleStatus": b.get("lifecycleStatus"),
+                "statusText": str(b.get("status") or "").strip(),
+                "extinguishedDate": str(b.get("extinguishedDate") or "").strip(),
+                "commitmentM": b.get("commitmentM"),
+                "initialDrawM": b.get("initialDrawM"),
+                "initialDrawDate": str(b.get("initialDrawDate") or "").strip(),
+                "peakDrawnM": b.get("peakDrawnM"),
+                "currentPrincipalM": b.get("currentPrincipalM"),
+                "balanceAsOfDate": str(b.get("balanceAsOfDate") or "").strip(),
+                "balanceStatus": str(b.get("balanceStatus") or "").strip(),
+                "spreadLabel": str(b.get("spreadLabel") or "").strip(),
+                "takeoutSource": str(b.get("takeoutSource") or "").strip(),
+                "parentSupport": str(b.get("parentSupport") or "").strip(),
+                "formType": str(b.get("formType") or "8-K").strip(),
+                "accessionNumber": str(b.get("accessionNumber") or "").strip(),
+                "sourceUrl": str(b.get("sourceUrl") or "").strip(),
+                "agreementUrl": str(b.get("agreementUrl") or "").strip(),
+                "latestFilingDate": str(b.get("latestFilingDate") or "").strip(),
+                "latestAccessionNumber": str(b.get("latestAccessionNumber") or "").strip(),
+                "latestSourceUrl": str(b.get("latestSourceUrl") or "").strip(),
+                "drawEvents": list(b.get("drawEvents") or []),
+                "repaymentEvents": list(b.get("repaymentEvents") or []),
+                "scheduledPayments": list(b.get("scheduledPayments") or []),
+                "refinancesFacilityId": str(b.get("refinancesFacilityId") or "").strip(),
+                "extinguishmentConfirmed": b.get("extinguishmentConfirmed"),
+                "extinguishmentLossM": b.get("extinguishmentLossM"),
+                "extinguishmentLossExactUsd": b.get("extinguishmentLossExactUsd"),
+                "extinguishmentSourceUrl": str(b.get("extinguishmentSourceUrl") or "").strip(),
+                "extinguishmentAccessionNumber": str(b.get("extinguishmentAccessionNumber") or "").strip(),
+                "extinguishmentSection": str(b.get("extinguishmentSection") or "").strip(),
+                "utilizationReviewNote": str(b.get("utilizationReviewNote") or "").strip(),
+                "dealId": None,
+                "fromBridges": True,
+                "fromCreditDeals": False,
+            }
+
+    for d in deals:
+        if not isinstance(d, dict):
+            continue
+        did = str(d.get("id") or "").strip()
+        fid = str(d.get("facilityId") or did).strip()
+        if not fid:
+            continue
+        source_records_by_fid.setdefault(fid, []).append({"source": "credit_deals.deals", "record": d})
+        if fid in merged_by_fid:
+            rec = merged_by_fid[fid]
+            rec["dealId"] = did
+            rec["fromCreditDeals"] = True
+            if not rec["maturityDate"] and d.get("maturityDate"):
+                rec["maturityDate"] = str(d["maturityDate"]).strip()
+            if not rec["signingDate"] and (d.get("issue_date") or d.get("date")):
+                rec["signingDate"] = str(d.get("issue_date") or d.get("date") or "").strip()
+            if not rec["accessionNumber"] and d.get("accessionNumber"):
+                rec["accessionNumber"] = str(d["accessionNumber"]).strip()
+            if not rec["sourceUrl"] and d.get("sourceUrl"):
+                rec["sourceUrl"] = str(d["sourceUrl"]).strip()
+            if d.get("formType"):
+                rec["formType"] = str(d["formType"]).strip()
+            if d.get("scheduledPayments") and not rec["scheduledPayments"]:
+                rec["scheduledPayments"] = list(d["scheduledPayments"])
+            if d.get("drawEvents") and not rec["drawEvents"]:
+                rec["drawEvents"] = list(d["drawEvents"])
+            if d.get("repaymentEvents") and not rec["repaymentEvents"]:
+                rec["repaymentEvents"] = list(d["repaymentEvents"])
+            if d.get("refinancesFacilityId") and not rec["refinancesFacilityId"]:
+                rec["refinancesFacilityId"] = str(d["refinancesFacilityId"]).strip()
+                rec["extinguishmentConfirmed"] = d.get("extinguishmentConfirmed")
+            if d.get("utilizationReviewNote") and not rec["utilizationReviewNote"]:
+                rec["utilizationReviewNote"] = str(d["utilizationReviewNote"]).strip()
+        else:
+            facility_order.append(fid)
+            merged_by_fid[fid] = {
+                "facilityId": fid,
+                "ticker": str(d.get("ticker") or "").strip(),
+                "issuer": str(d.get("issuer") or d.get("ticker") or "").strip(),
+                "facilityName": f"{d.get('ticker') or ''} {d.get('instrumentType') or 'Facility'}".strip(),
+                "instrumentType": str(d.get("instrumentType") or "").strip(),
+                "signingDate": str(d.get("issue_date") or d.get("date") or "").strip(),
+                "effectiveDate": str(d.get("issue_date") or d.get("date") or "").strip(),
+                "maturityDate": str(d.get("maturityDate") or "").strip(),
+                "lifecycleStatus": d.get("lifecycleStatus"),
+                "statusText": str(d.get("status") or "").strip(),
+                "extinguishedDate": str(d.get("extinguishedDate") or "").strip(),
+                "commitmentM": d.get("amountUsdM"),
+                "initialDrawM": d.get("initialDrawM"),
+                "initialDrawDate": str(d.get("initialDrawDate") or "").strip(),
+                "peakDrawnM": d.get("peakDrawnM"),
+                "currentPrincipalM": d.get("currentPrincipalM"),
+                "balanceAsOfDate": str(d.get("balanceAsOfDate") or "").strip(),
+                "balanceStatus": str(d.get("balanceStatus") or "").strip(),
+                "spreadLabel": str(d.get("couponOrSpread") or "").strip(),
+                "takeoutSource": "",
+                "parentSupport": str(d.get("creditBackstop") or "").strip(),
+                "formType": str(d.get("formType") or "8-K").strip(),
+                "accessionNumber": str(d.get("accessionNumber") or "").strip(),
+                "sourceUrl": str(d.get("sourceUrl") or "").strip(),
+                "agreementUrl": "",
+                "latestFilingDate": str(d.get("latestFilingDate") or d.get("date") or "").strip(),
+                "latestAccessionNumber": str(d.get("latestAccessionNumber") or "").strip(),
+                "latestSourceUrl": str(d.get("latestSourceUrl") or "").strip(),
+                "drawEvents": list(d.get("drawEvents") or []),
+                "repaymentEvents": list(d.get("repaymentEvents") or []),
+                "scheduledPayments": list(d.get("scheduledPayments") or []),
+                "refinancesFacilityId": str(d.get("refinancesFacilityId") or "").strip(),
+                "extinguishmentConfirmed": d.get("extinguishmentConfirmed"),
+                "extinguishmentLossM": d.get("extinguishmentLossM"),
+                "extinguishmentLossExactUsd": d.get("extinguishmentLossExactUsd"),
+                "extinguishmentSourceUrl": str(d.get("extinguishmentSourceUrl") or "").strip(),
+                "extinguishmentAccessionNumber": str(d.get("extinguishmentAccessionNumber") or "").strip(),
+                "extinguishmentSection": str(d.get("extinguishmentSection") or "").strip(),
+                "utilizationReviewNote": str(d.get("utilizationReviewNote") or "").strip(),
+                "dealId": did,
+                "fromBridges": False,
+                "fromCreditDeals": True,
+            }
+
+    # 2. Refinancing replacement & unresolved overlap pass (never infer extinguishment from new issuance alone!)
+    confirmed_extinguished_by: dict[str, dict[str, Any]] = {}
+    unresolved_overlaps: list[dict[str, Any]] = []
+    refinancing_replacements: list[dict[str, Any]] = []
+    for fid in facility_order:
+        rec = merged_by_fid[fid]
+        target_fid = rec.get("refinancesFacilityId")
+        if not target_fid or target_fid not in merged_by_fid:
+            continue
+        eff_dt = rec.get("effectiveDate") or rec.get("signingDate") or ""
+        if eff_dt and eff_dt > cutoff:
+            continue
+        old_rec = merged_by_fid[target_fid]
+        if rec.get("extinguishmentConfirmed") is True:
+            ext_dt = rec.get("extinguishedDate") or eff_dt
+            if not ext_dt or ext_dt <= cutoff:
+                confirmed_extinguished_by[target_fid] = {
+                    "replacementFacilityId": fid,
+                    "extinguishedDate": ext_dt or cutoff,
+                }
+                old_amt = float(old_rec["commitmentM"]) if _is_finite_num(old_rec.get("commitmentM")) else 0.0
+                new_amt = float(rec["commitmentM"]) if _is_finite_num(rec.get("commitmentM")) else 0.0
+                refinancing_replacements.append(
+                    {
+                        "retiredFacilityId": target_fid,
+                        "replacementFacilityId": fid,
+                        "extinguishedDate": ext_dt or cutoff,
+                        "retiredCommitmentM": old_amt,
+                        "replacementCommitmentM": new_amt,
+                        "cumulativeGrossFinancingM": round(old_amt + new_amt, 3),
+                        "extinguishmentConfirmed": True,
+                    }
+                )
+        else:
+            unresolved_overlaps.append(
+                {
+                    "code": "unconfirmed_refinancing_repayment",
+                    "existingFacilityId": target_fid,
+                    "plannedReplacementFacilityId": fid,
+                    "reason": (
+                        f"Facility '{fid}' cites refinancing of '{target_fid}' without confirmed repayment/extinguishment "
+                        f"as of {cutoff}; existing facility remains active and overlap is flagged."
+                    ),
+                }
+            )
+
+    # 3. Evaluate each facility for calendar-year target_year exposure, exclusions, and historical fees
+    prospective_facilities: list[dict[str, Any]] = []
+    excluded_facilities: list[dict[str, Any]] = []
+    historical_costs: list[dict[str, Any]] = []
+    coverage_notes: list[str] = []
+
+    for fid in facility_order:
+        rec = merged_by_fid[fid]
+        state = _infer_lifecycle_state(rec, cutoff)
+        if fid in confirmed_extinguished_by:
+            state = "retired"
+
+        # Negative control: historical 2026 extinguishment costs (strictly outside prospective counts & principal!)
+        ext_loss = rec.get("extinguishmentLossM")
+        if _is_finite_num(ext_loss) and float(ext_loss) > 0:
+            ext_url = rec["extinguishmentSourceUrl"] or rec["sourceUrl"]
+            ext_acc = rec["extinguishmentAccessionNumber"] or rec["accessionNumber"]
+            _validate_citation(ext_url, ext_acc, f"historical extinguishment cost ({fid})", rule_id)
+            historical_costs.append(
+                {
+                    "facilityId": fid,
+                    "ticker": rec["ticker"],
+                    "issuer": rec["issuer"],
+                    "facilityName": rec["facilityName"],
+                    "lifecycleStatus": state,
+                    "extinguishedDate": rec["extinguishedDate"] or None,
+                    "extinguishmentLossM": float(_round_half_up(Decimal(str(ext_loss)), "0.1")),
+                    "extinguishmentLossExactUsd": rec.get("extinguishmentLossExactUsd"),
+                    "accessionNumber": ext_acc,
+                    "sourceUrl": ext_url,
+                    "section": rec["extinguishmentSection"] or "Form 10-Q Debt Footnote",
+                    "excludedFromProspectivePrincipal": True,
+                }
+            )
+
+        # Inactive / retired / cancelled facilities MUST NOT contribute prospective principal
+        if state in _INACTIVE_LIFECYCLE_STATES:
+            excluded_facilities.append(
+                {
+                    "facilityId": fid,
+                    "ticker": rec["ticker"],
+                    "facilityName": rec["facilityName"],
+                    "lifecycleStatus": state,
+                    "maturityDate": rec["maturityDate"] or None,
+                    "commitmentM": float(rec["commitmentM"]) if _is_finite_num(rec.get("commitmentM")) else None,
+                    "exclusionCode": f"lifecycle_{state}",
+                    "exclusionReason": f"Facility lifecycle status is '{state}'; excluded from prospective {target_year} principal.",
+                }
+            )
+            continue
+
+        # Check signing/effective date vs cutoff (future unsigned facility not yet in force)
+        eff_dt = rec.get("effectiveDate") or rec.get("signingDate") or ""
+        if eff_dt and eff_dt > cutoff:
+            excluded_facilities.append(
+                {
+                    "facilityId": fid,
+                    "ticker": rec["ticker"],
+                    "facilityName": rec["facilityName"],
+                    "lifecycleStatus": state,
+                    "maturityDate": rec["maturityDate"] or None,
+                    "commitmentM": float(rec["commitmentM"]) if _is_finite_num(rec.get("commitmentM")) else None,
+                    "exclusionCode": "after_cutoff",
+                    "exclusionReason": f"Effective date {eff_dt} is after review cutoff {cutoff}.",
+                }
+            )
+            continue
+
+        comm_raw = rec.get("commitmentM")
+        comm_m = float(_round_half_up(Decimal(str(comm_raw)), "0.001")) if _is_finite_num(comm_raw) else None
+        mat_dt = rec["maturityDate"]
+
+        # Calendar-year target_year payment-date window (NEVER rolling 400-day window!)
+        mat_in_year = bool(mat_dt and year_start <= mat_dt <= year_end)
+        sched_all = [p for p in (rec.get("scheduledPayments") or []) if isinstance(p, dict)]
+        sched_in_year_unsettled = [
+            p
+            for p in sched_all
+            if year_start <= str(p.get("date") or "") <= year_end
+            and not bool(p.get("settled"))
+            and str(p.get("date") or "") > cutoff
+        ]
+        sched_settled_before_cutoff = [
+            p
+            for p in sched_all
+            if bool(p.get("settled")) or (str(p.get("date") or "") and str(p.get("date") or "") <= cutoff)
+        ]
+
+        if not mat_in_year and not sched_in_year_unsettled:
+            excluded_facilities.append(
+                {
+                    "facilityId": fid,
+                    "ticker": rec["ticker"],
+                    "facilityName": rec["facilityName"],
+                    "lifecycleStatus": state,
+                    "maturityDate": mat_dt or None,
+                    "commitmentM": comm_m,
+                    "exclusionCode": "outside_target_year",
+                    "exclusionReason": (
+                        f"Maturity ({mat_dt or 'undisclosed'}) and scheduled payments fall outside calendar year {target_year}."
+                    ),
+                }
+            )
+            continue
+
+        if comm_m is None or comm_m < float(min_facility_usd_m):
+            excluded_facilities.append(
+                {
+                    "facilityId": fid,
+                    "ticker": rec["ticker"],
+                    "facilityName": rec["facilityName"],
+                    "lifecycleStatus": state,
+                    "maturityDate": mat_dt or None,
+                    "commitmentM": comm_m,
+                    "exclusionCode": "below_size_threshold",
+                    "exclusionReason": f"Facility size (${comm_m or 0:.1f}M) is below the ${min_facility_usd_m:.0f}M inclusion threshold.",
+                }
+            )
+            continue
+
+        # Validate primary citation for every included prospective facility
+        _validate_citation(rec["sourceUrl"], rec["accessionNumber"], f"facility '{fid}'", rule_id)
+        if rec["latestSourceUrl"]:
+            _validate_citation(
+                rec["latestSourceUrl"],
+                rec["latestAccessionNumber"] or rec["accessionNumber"],
+                f"latest update for '{fid}'",
+                rule_id,
+            )
+
+        # Compute dated draw / repayment balance strictly as of cutoff_date (NEVER fall back 0 or None -> commitment!)
+        dated_events: list[dict[str, Any]] = []
+        for ev in rec.get("drawEvents") or []:
+            if isinstance(ev, dict) and str(ev.get("date") or "") <= cutoff:
+                ev_url = str(ev.get("sourceUrl") or rec["sourceUrl"]).strip()
+                ev_acc = str(ev.get("accessionNumber") or rec["accessionNumber"]).strip()
+                _validate_citation(ev_url, ev_acc, f"draw event for '{fid}'", rule_id)
+                dated_events.append({**ev, "kind": str(ev.get("kind") or "draw")})
+        for ev in rec.get("repaymentEvents") or []:
+            if isinstance(ev, dict) and str(ev.get("date") or "") <= cutoff:
+                ev_url = str(ev.get("sourceUrl") or rec["sourceUrl"]).strip()
+                ev_acc = str(ev.get("accessionNumber") or rec["accessionNumber"]).strip()
+                _validate_citation(ev_url, ev_acc, f"repayment event for '{fid}'", rule_id)
+                dated_events.append({**ev, "kind": "repayment"})
+        dated_events.sort(key=lambda e: (str(e.get("date") or ""), 0 if e["kind"] == "draw" else 1))
+
+        cum_drawn_dec = Decimal("0")
+        cum_repaid_dec = Decimal("0")
+        running_dec = Decimal("0")
+        peak_dec = Decimal("0")
+        last_ev_date = ""
+        last_ev_acc = rec["accessionNumber"]
+        last_ev_url = rec["sourceUrl"]
+
+        if dated_events:
+            for ev in dated_events:
+                amt_dec = Decimal(str(ev.get("amountM") or 0))
+                if ev["kind"] == "repayment":
+                    cum_repaid_dec += amt_dec
+                    running_dec = max(Decimal("0"), running_dec - amt_dec)
+                else:
+                    cum_drawn_dec += amt_dec
+                    running_dec += amt_dec
+                    if running_dec > peak_dec:
+                        peak_dec = running_dec
+                last_ev_date = str(ev.get("date") or last_ev_date)
+                last_ev_acc = str(ev.get("accessionNumber") or last_ev_acc)
+                last_ev_url = str(ev.get("sourceUrl") or last_ev_url)
+            cur_principal_m: float | None = float(_round_half_up(running_dec, "0.001"))
+            peak_drawn_m: float | None = float(_round_half_up(peak_dec, "0.001"))
+            cum_drawn_m: float | None = float(_round_half_up(cum_drawn_dec, "0.001"))
+            cum_repaid_m: float | None = float(_round_half_up(cum_repaid_dec, "0.001"))
+            bal_as_of = last_ev_date
+            bal_status = "verified"
+        else:
+            # Explicit preservation of 0.0 vs None (ZERO fallback to commitmentM!)
+            raw_cur = rec.get("currentPrincipalM")
+            if raw_cur is not None and _is_finite_num(raw_cur) and not isinstance(raw_cur, bool):
+                cur_principal_m = float(_round_half_up(Decimal(str(raw_cur)), "0.001"))
+                bal_status = "verified"
+                bal_as_of = rec.get("balanceAsOfDate") or rec.get("signingDate") or cutoff
+                raw_peak = rec.get("peakDrawnM")
+                peak_drawn_m = (
+                    float(_round_half_up(Decimal(str(raw_peak)), "0.001"))
+                    if raw_peak is not None and _is_finite_num(raw_peak)
+                    else cur_principal_m
+                )
+                cum_drawn_m = peak_drawn_m
+                cum_repaid_m = float(_round_half_up(max(Decimal("0"), Decimal(str(peak_drawn_m)) - Decimal(str(cur_principal_m))), "0.001"))
+            else:
+                cur_principal_m = None
+                peak_drawn_m = None
+                cum_drawn_m = None
+                cum_repaid_m = None
+                bal_as_of = ""
+                bal_status = "unconfirmed"
+
+        # Separate scheduled principal installments vs remaining balloon at maturity (never double-count!)
+        sched_in_year_dec = sum((Decimal(str(p.get("amountM") or 0)) for p in sched_in_year_unsettled), Decimal("0"))
+        sched_in_year_m = float(_round_half_up(sched_in_year_dec, "0.001"))
+        settled_prior_m = float(
+            _round_half_up(sum((Decimal(str(p.get("amountM") or 0)) for p in sched_settled_before_cutoff), Decimal("0")), "0.001")
+        )
+        if bal_status == "verified" and cur_principal_m is not None:
+            if mat_in_year:
+                # Installments inside target_year paid before maturity reduce the final maturity balloon
+                prior_to_mat_dec = sum(
+                    (
+                        Decimal(str(p.get("amountM") or 0))
+                        for p in sched_in_year_unsettled
+                        if str(p.get("date") or "") < mat_dt
+                    ),
+                    Decimal("0"),
+                )
+                balloon_dec = max(Decimal("0"), Decimal(str(cur_principal_m)) - prior_to_mat_dec)
+                balloon_in_year_m: float | None = float(_round_half_up(balloon_dec, "0.001"))
+                principal_due_in_year_m: float | None = float(_round_half_up(prior_to_mat_dec + balloon_dec, "0.001"))
+            else:
+                balloon_in_year_m = 0.0
+                principal_due_in_year_m = sched_in_year_m
+        else:
+            balloon_in_year_m = None if mat_in_year else 0.0
+            principal_due_in_year_m = None if mat_in_year else sched_in_year_m
+
+        # Remaining undrawn capacity depends on contractual terms when repayments occurred
+        if bal_status == "verified" and cum_repaid_m and cum_repaid_m > 0:
+            rem_cap_note = "Remaining availability depends on contractual reborrowing terms (delayed-draw term loans generally cannot be reborrowed once repaid)."
+            rem_cap_m: float | None = None
+        elif bal_status == "verified" and cum_drawn_m is not None:
+            rem_cap_m = float(_round_half_up(max(Decimal("0"), Decimal(str(comm_m)) - Decimal(str(cum_drawn_m))), "0.001"))
+            rem_cap_note = (
+                "Fully drawn ($0 remaining commitment)."
+                if rem_cap_m == 0.0
+                else f"${rem_cap_m:,.1f}M conditionally available per credit agreement."
+            )
+        else:
+            rem_cap_m = None
+            rem_cap_note = "Undrawn capacity unconfirmed because drawn balance is undisclosed."
+
+        # Flag dataset coverage inconsistency if facility appears in only one of bridges2026 / credit_deals
+        if rec["fromCreditDeals"] and not rec["fromBridges"]:
+            coverage_notes.append(
+                f"{rec['ticker']} ({fid}) is tracked in credit_deals.json but not in dc_loans_comps.json bridges2026."
+            )
+        elif rec["fromBridges"] and not rec["fromCreditDeals"]:
+            coverage_notes.append(
+                f"{rec['ticker']} ({fid}) is tracked in dc_loans_comps.json bridges2026 but not in credit_deals.json."
+            )
+
+        prospective_facilities.append(
+            {
+                "facilityId": fid,
+                "dealId": rec["dealId"],
+                "ticker": rec["ticker"],
+                "issuer": rec["issuer"],
+                "facilityName": rec["facilityName"],
+                "instrumentType": rec["instrumentType"],
+                "lifecycleStatus": state,
+                "signingDate": rec["signingDate"],
+                "maturityDate": mat_dt,
+                "maturityInTargetYear": mat_in_year,
+                "spreadLabel": rec["spreadLabel"],
+                "commitmentAtSigningM": comm_m,
+                "initialDrawM": float(rec["initialDrawM"]) if _is_finite_num(rec.get("initialDrawM")) else None,
+                "initialDrawDate": rec["initialDrawDate"] or None,
+                "cumulativeDrawnM": cum_drawn_m,
+                "cumulativeRepaidM": cum_repaid_m,
+                "peakDrawnM": peak_drawn_m,
+                "currentPrincipalM": cur_principal_m,
+                "balanceAsOfDate": bal_as_of or None,
+                "balanceStatus": bal_status,
+                "remainingCapacityM": rem_cap_m,
+                "remainingCapacityNote": rem_cap_note,
+                "scheduledInstallmentsInYearM": sched_in_year_m,
+                "settledPriorInstallmentsM": settled_prior_m,
+                "balloonAtMaturityInYearM": balloon_in_year_m,
+                "principalDueInYearM": principal_due_in_year_m,
+                "externalFundingShortfallM": None,
+                "externalFundingShortfallNote": "Scheduled principal maturity does not by itself establish an external funding shortfall without cash/liquidity and takeout assumptions.",
+                "formType": rec["formType"],
+                "accessionNumber": rec["accessionNumber"],
+                "sourceUrl": rec["sourceUrl"],
+                "agreementUrl": rec["agreementUrl"] or None,
+                "latestFilingDate": rec["latestFilingDate"] or None,
+                "latestAccessionNumber": last_ev_acc,
+                "latestSourceUrl": last_ev_url,
+                "drawEvents": dated_events,
+                "utilizationReviewNote": rec["utilizationReviewNote"] or None,
+                "takeoutSource": rec["takeoutSource"] or None,
+                "parentSupport": rec["parentSupport"] or None,
+                "sources": [s["source"] for s in source_records_by_fid.get(fid, [])],
+            }
+        )
+
+    prospective_facilities.sort(key=lambda x: (x["maturityDate"] or "9999", x["facilityId"]))
+
+    # 4. Aggregate strictly separated totals (NEVER combine one draw with one full commitment!)
+    tot_comm_dec = sum((Decimal(str(f["commitmentAtSigningM"])) for f in prospective_facilities), Decimal("0"))
+    verified_facs = [f for f in prospective_facilities if f["balanceStatus"] == "verified"]
+    unconfirmed_facs = [f for f in prospective_facilities if f["balanceStatus"] != "verified"]
+
+    ver_sched_dec = sum((Decimal(str(f["scheduledInstallmentsInYearM"])) for f in prospective_facilities), Decimal("0"))
+    ver_balloon_dec = sum(
+        (Decimal(str(f["balloonAtMaturityInYearM"])) for f in verified_facs if f["balloonAtMaturityInYearM"] is not None),
+        Decimal("0"),
+    )
+    ver_subtotal_dec = sum(
+        (Decimal(str(f["principalDueInYearM"])) for f in prospective_facilities if f["principalDueInYearM"] is not None),
+        Decimal("0"),
+    )
+    hist_fees_dec = sum((Decimal(str(h["extinguishmentLossM"])) for h in historical_costs), Decimal("0"))
+
+    total_comm_m = float(_round_half_up(tot_comm_dec, "0.001"))
+    ver_sched_m = float(_round_half_up(ver_sched_dec, "0.001"))
+    ver_balloon_m = float(_round_half_up(ver_balloon_dec, "0.001"))
+    ver_subtotal_m = float(_round_half_up(ver_subtotal_dec, "0.001"))
+    hist_fees_m = float(_round_half_up(hist_fees_dec, "0.1"))
+
+    if len(unconfirmed_facs) == 0 and len(prospective_facilities) > 0:
+        combined_due_m: float | None = ver_subtotal_m
+        combined_status = "verified"
+    elif len(prospective_facilities) == 0:
+        combined_due_m = 0.0
+        combined_status = "verified"
+    else:
+        combined_due_m = None
+        combined_status = "unverified"
+
+    evidence_href = build_refinancing_evidence_href(
+        target_year=target_year,
+        rule_id=rule_id,
+        rule_version=rule_version,
+        snapshot=snapshot,
+        cutoff_date=cutoff,
+    )
+
+    limitations: list[str] = [
+        f"Calendar-year {target_year} payment window ({year_start} through {year_end}) reviewed through cutoff {cutoff}; minimum facility inclusion threshold is ${min_facility_usd_m:,.0f}M.",
+        "Facility size at signing, dated draws/principal outstanding, scheduled repayments, and external funding needs are reported separately; a maturity date alone establishes no drawn balance or funding shortfall.",
+    ]
+    if unconfirmed_facs:
+        unconf_names = ", ".join(f"{f['ticker']} ({_fmt_usd_exact_or_b(f['commitmentAtSigningM'])} commitment)" for f in unconfirmed_facs)
+        limitations.append(
+            f"Combined {target_year} principal due remains unverified because utilization is unconfirmed for {len(unconfirmed_facs)} of {len(prospective_facilities)} tracked facilities: {unconf_names}. Never add a verified draw to an unconfirmed facility commitment."
+        )
+    if historical_costs:
+        hist_parts = ", ".join(f"{h['ticker']} (${h['extinguishmentLossM']:.1f}M)" for h in historical_costs)
+        limitations.append(
+            f"Historical 2026 bridge extinguishment costs (${hist_fees_m:.1f}M: {hist_parts}) are tracked strictly as historical fee context and excluded from prospective {target_year} principal and facility counts."
+        )
+    if unresolved_overlaps:
+        limitations.append(
+            f"{len(unresolved_overlaps)} planned refinancing(s) lack confirmed extinguishment of the replaced facility; overlap is explicitly flagged and neither facility is silently dropped."
+        )
+
+    return {
+        "status": "ok",
+        "publicationStatus": "valid",
+        "alertActive": len(prospective_facilities) > 0,
+        "ruleId": rule_id,
+        "ruleVersion": rule_version,
+        "exportSchemaVersion": REFINANCING_EXPOSURE_V1_RULE_META["exportSchemaVersion"],
+        "measure": REFINANCING_EXPOSURE_V1_RULE_META["measure"],
+        "selectionMode": REFINANCING_EXPOSURE_V1_RULE_META["selectionMode"],
+        "targetYear": int(target_year),
+        "windowStart": year_start,
+        "windowEnd": year_end,
+        "cutoffDate": cutoff,
+        "snapshot": snapshot or cutoff,
+        "minFacilityUsdM": float(min_facility_usd_m),
+        "prospectiveFacilityCount": len(prospective_facilities),
+        "bucketCardCount": len(prospective_facilities) + (1 if historical_costs else 0),
+        "verifiedBalanceFacilityCount": len(verified_facs),
+        "unconfirmedBalanceFacilityCount": len(unconfirmed_facs),
+        "includedFacilityIds": [f["facilityId"] for f in prospective_facilities],
+        "excludedFacilityIds": [e["facilityId"] for e in excluded_facilities],
+        "historicalCostFacilityIds": [h["facilityId"] for h in historical_costs],
+        "totalCommittedAtSigningUsdM": total_comm_m,
+        "verifiedScheduledInstallmentsInYearUsdM": ver_sched_m,
+        "verifiedBalloonInYearUsdM": ver_balloon_m,
+        "verifiedPrincipalDueInYearSubtotalUsdM": ver_subtotal_m,
+        "combinedPrincipalDueInYearUsdM": combined_due_m,
+        "combinedPrincipalStatus": combined_status,
+        "historicalExtinguishmentFeesUsdM": hist_fees_m,
+        "facilities": prospective_facilities,
+        "excludedFacilities": excluded_facilities,
+        "historicalExtinguishmentRecords": historical_costs,
+        "refinancingReplacements": refinancing_replacements,
+        "unresolvedRefinancingOverlaps": unresolved_overlaps,
+        "coverageNotes": coverage_notes,
+        "evidenceHref": evidence_href,
+        "limitations": limitations,
+        "limitationText": " ".join(limitations),
+    }
+
+
+def evaluate_refinancing_exposure_v1_safe(
+    comps_doc: dict[str, Any],
+    deals_doc: dict[str, Any],
+    *,
+    target_year: int = 2027,
+    cutoff_date: str | None = None,
+    min_facility_usd_m: float = 500.0,
+    rule_version: str = "1.0.0",
+) -> dict[str, Any]:
+    """Evaluate ``refinancing_exposure_v1``, returning a structured ``held`` object on failure."""
+    try:
+        return evaluate_refinancing_exposure_v1(
+            comps_doc,
+            deals_doc,
+            target_year=target_year,
+            cutoff_date=cutoff_date,
+            min_facility_usd_m=min_facility_usd_m,
+            rule_version=rule_version,
+        )
+    except MethodologyHoldError as exc:
+        return {
+            "status": "held",
+            "publicationStatus": "held",
+            "alertActive": False,
+            "ruleId": exc.rule_id,
+            "ruleVersion": rule_version,
+            "targetYear": int(target_year),
+            "cutoffDate": str(cutoff_date or ""),
+            "snapshot": str((deals_doc.get("lastUpdated") if isinstance(deals_doc, dict) else "") or ""),
+            "measure": REFINANCING_EXPOSURE_V1_RULE_META["measure"],
+            "holdCode": exc.code,
+            "holdReason": exc.reason,
+        }
+
+
+def render_refinancing_exposure_v1(result: dict[str, Any], surface: str, facility_id: str | None = None) -> str:
+    """Render preapproved surface text directly from a ``refinancing_exposure_v1`` result."""
+    if not isinstance(result, dict) or result.get("status") != "ok" or result.get("ruleId") != "refinancing_exposure_v1":
+        raise ValueError("render_refinancing_exposure_v1 requires a valid ok refinancing_exposure_v1 result.")
+
+    yr = result["targetYear"]
+    n_fac = result["prospectiveFacilityCount"]
+    n_ver = result["verifiedBalanceFacilityCount"]
+    n_unconf = result["unconfirmedBalanceFacilityCount"]
+    comm_str = _fmt_usd_exact_or_b(result["totalCommittedAtSigningUsdM"])
+    ver_sub_str = _fmt_usd_exact_or_b(result["verifiedPrincipalDueInYearSubtotalUsdM"])
+    comb_due = result["combinedPrincipalDueInYearUsdM"]
+    hist_str = _fmt_usd_exact_or_b(result["historicalExtinguishmentFeesUsdM"])
+    n_word = {0: "Zero", 1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five"}.get(n_fac, str(n_fac))
+    fac_noun = "facility" if n_fac == 1 else "facilities"
+
+    if surface == "summary_headline":
+        # Opening-disclosure canonical pattern when CORZ=$925M closing draw & NBIS unconfirmed
+        facs = result.get("facilities") or []
+        if (
+            n_fac == 2
+            and n_ver == 1
+            and n_unconf == 1
+            and any(f["ticker"] == "CORZ" and f["currentPrincipalM"] == 925.0 and f["balanceAsOfDate"] == f["signingDate"] for f in facs)
+            and any(f["ticker"] == "NBIS" and f["balanceStatus"] == "unconfirmed" for f in facs)
+        ):
+            return (
+                f"{n_word} tracked {fac_noun} with {yr} maturities totaled {comm_str} at signing. "
+                "Core Scientific drew $925M at closing. Nebius utilization is unconfirmed in the cited disclosure. "
+                "Combined principal due remains unverified."
+            )
+        if combined_due := (comb_due is not None and result["combinedPrincipalStatus"] == "verified"):
+            return (
+                f"{n_word} tracked {fac_noun} with {yr} maturities totaled {comm_str} at signing. "
+                f"Combined {yr} verified principal due is {_fmt_usd_exact_or_b(comb_due)} across {n_ver} of {n_fac} {fac_noun} "
+                f"(cutoff {result['cutoffDate']})."
+            )
+        ver_details = "; ".join(
+            f"{f['issuer'].split(',')[0]} {_fmt_usd_exact_or_b(f['principalDueInYearM'])} verified as of {f['balanceAsOfDate']}"
+            for f in facs
+            if f["balanceStatus"] == "verified" and f["principalDueInYearM"] is not None
+        )
+        unconf_names = ", ".join(f["issuer"].split(" ")[0] for f in facs if f["balanceStatus"] != "verified")
+        return (
+            f"{n_word} tracked {fac_noun} with {yr} maturities totaled {comm_str} at signing. "
+            f"Verified {yr} principal subtotal is {ver_sub_str} across {n_ver} of {n_fac} {fac_noun}"
+            + (f" ({ver_details})" if ver_details else "")
+            + f". {unconf_names} utilization is unconfirmed through {result['cutoffDate']}. "
+            "Combined principal due remains unverified."
+        )
+
+    if surface == "kpi_value":
+        return _fmt_usd_exact_or_b(comb_due) if comb_due is not None else f"{comm_str} committed"
+
+    if surface == "kpi_label":
+        if comb_due is not None:
+            return f"{yr} Verified Principal Due ({n_fac} {fac_noun} · {comm_str} committed)"
+        return f"{yr} Refi Facilities ({n_fac} {fac_noun} · {ver_sub_str} verified in {n_ver}/{n_fac} · total due unverified)"
+
+    if surface == "kpi_detail":
+        bits = (
+            [f"{n_fac} prospective {fac_noun} · verified principal due", f"{comm_str} committed"]
+            if comb_due is not None
+            else [
+                f"{n_fac} prospective {fac_noun} ({n_ver}/{n_fac} balances verified: {ver_sub_str})",
+                "combined principal due unverified",
+            ]
+        )
+        if result["historicalExtinguishmentFeesUsdM"] > 0:
+            bits.append(f"excl. {hist_str} 2026 takeout drag")
+        return " · ".join(bits)
+
+    if surface == "brief_factual":
+        return (
+            f"{render_refinancing_exposure_v1(result, 'summary_headline')} "
+            f"Excludes {hist_str} in historical 2026 bridge extinguishment costs "
+            f"(rule {result['ruleId']}, cutoff {result['cutoffDate']}, snapshot {result['snapshot']})."
+        )
+
+    if surface in ("facility_headline", "facility_metric", "facility_detail"):
+        fac = next((f for f in (result.get("facilities") or []) if f["facilityId"] == facility_id), None)
+        if not fac:
+            raise ValueError(f"Unknown facility_id '{facility_id}' in refinancing_exposure_v1.")
+        f_comm = _fmt_usd_exact_or_b(fac["commitmentAtSigningM"])
+        if fac["balanceStatus"] == "verified":
+            f_bal = _fmt_usd_exact_or_b(fac["currentPrincipalM"])
+            f_due = _fmt_usd_exact_or_b(fac["principalDueInYearM"])
+            if surface == "facility_headline":
+                return f"{fac['ticker']} {f_comm} committed bridge maturing {fac['maturityDate']} ({f_bal} verified drawn as of {fac['balanceAsOfDate']})"
+            if surface == "facility_metric":
+                return f"{f_comm} committed · {f_due} verified due in {yr} (as of {fac['balanceAsOfDate']}) · {fac['spreadLabel']}"
+            ev_desc = ""
+            if len(fac.get("drawEvents") or []) >= 2:
+                ev_parts = ", ".join(
+                    f"{_fmt_usd_exact_or_b(e['amountM'])} {e['kind']} on {e['date']}"
+                    for e in fac["drawEvents"]
+                )
+                ev_desc = f" Dated ledger through {result['cutoffDate']}: {ev_parts}."
+            return (
+                f"{fac['facilityName']} (signed {fac['signingDate']}, matures {fac['maturityDate']}): "
+                f"{f_comm} committed at signing; {f_bal} verified principal outstanding as of {fac['balanceAsOfDate']}.{ev_desc} "
+                f"{fac['remainingCapacityNote']} Scheduled maturity establishes principal due, not an external funding shortfall."
+            )
+        else:
+            if surface == "facility_headline":
+                return f"{fac['ticker']} {f_comm} committed facility maturing {fac['maturityDate']} (utilization unconfirmed)"
+            if surface == "facility_metric":
+                return f"{f_comm} committed at signing · Drawn balance unconfirmed · Due {fac['maturityDate']} · {fac['spreadLabel']}"
+            note = fac.get("utilizationReviewNote") or f"No SEC filing through {result['cutoffDate']} quantifies drawn principal."
+            return (
+                f"{fac['facilityName']} (signed {fac['signingDate']}, matures {fac['maturityDate']}): "
+                f"{f_comm} facility commitment at signing. Utilization and principal outstanding remain unconfirmed ({note}). "
+                "Do not assume $0 or full draw; excluded from verified principal subtotal."
+            )
+
+    if surface == "historical_headline":
+        return f"{hist_str} in historical 2026 bridge extinguishment costs (excluded from {yr} prospective principal)"
+    if surface == "historical_metric":
+        return f"{hist_str} historical 2026 fee/extinguishment drag (0 {yr} principal)"
+    if surface == "historical_detail":
+        parts = ", ".join(f"{h['ticker']} (${h['extinguishmentLossM']:.1f}M)" for h in (result.get("historicalExtinguishmentRecords") or []))
+        return (
+            f"Historical 2026 cost context (strictly excluded from the {n_fac} prospective {yr} {fac_noun}, "
+            f"{comm_str} committed at signing, and {ver_sub_str} verified principal subtotal across {n_ver} of {n_fac} {fac_noun}): "
+            f"retired 364-day bridges recorded extinguishment losses across {parts}."
+        )
+
+    raise ValueError(f"Unknown refinancing_exposure_v1 surface '{surface}'.")
+

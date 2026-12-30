@@ -4,9 +4,9 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230k";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230k";
-import { createShareButton } from "./share.js?v=20261230k";
+import { matchesSearch } from "./filters.js?v=20261230l";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230l";
+import { createShareButton } from "./share.js?v=20261230l";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -510,7 +510,15 @@ export function renderDcLoansCompsView(compsDoc, opts = {}) {
         const tdSt = el("td");
         tdSt.append(el("div", "", b.status), el("div", "calc-row-status", b.takeoutSource));
         const tdSrc = el("td");
-        tdSrc.appendChild(safeExternalLink(b.sourceUrl, "SEC ↗", "btn btn-subtle btn-sm"));
+        const srcWrap = el("div", "credit-action-cell");
+        srcWrap.appendChild(safeExternalLink(b.sourceUrl, "SEC ↗", "btn btn-subtle btn-sm"));
+        if (b.latestSourceUrl && b.latestSourceUrl !== b.sourceUrl) {
+          srcWrap.appendChild(safeExternalLink(b.latestSourceUrl, "Latest 8-K ↗", "btn btn-subtle btn-sm"));
+        }
+        if (b.extinguishmentSourceUrl && b.extinguishmentSourceUrl !== b.sourceUrl) {
+          srcWrap.appendChild(safeExternalLink(b.extinguishmentSourceUrl, "Exting. 10-Q ↗", "btn btn-subtle btn-sm"));
+        }
+        tdSrc.appendChild(srcWrap);
         tr.append(tdIss, tdFac, tdAmt, tdSpr, tdPar, tdSt, tdSrc);
         tbody.appendChild(tr);
       }

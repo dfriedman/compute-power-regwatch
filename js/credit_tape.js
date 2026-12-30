@@ -3,14 +3,14 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230k";
-import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230k";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230k";
-import { createShareButton } from "./share.js?v=20261230k";
-import { createWatchButton } from "./watchlist.js?v=20261230k";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230k";
-import { renderStressRadarBanner } from "./stress_radar.js?v=20261230k";
-import { verifyMethodologyEvidenceState, verifyVisibleMethodologyRows } from "./methodology_render.js?v=20261230k";
+import { matchesSearch } from "./filters.js?v=20261230l";
+import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230l";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230l";
+import { createShareButton } from "./share.js?v=20261230l";
+import { createWatchButton } from "./watchlist.js?v=20261230l";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230l";
+import { renderStressRadarBanner } from "./stress_radar.js?v=20261230l";
+import { verifyMethodologyEvidenceState, verifyVisibleMethodologyRows } from "./methodology_render.js?v=20261230l";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

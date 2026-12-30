@@ -209,15 +209,21 @@ test("P1.1 / A01-A02: Every Stress Radar signal maps deterministically to verifi
   assert.equal(ddtlVvLinks[1].label, "View 11 positions", "DDTL V-V must view all 11 positions");
   assert.ok(ddtlVvLinks[1].href.includes("scope=all_observed") && ddtlVvLinks[1].href.includes("rule=bdc_population_v1"));
 
-  // Specific B8 Refi Wall reconciliation & half-up rounding assertions
+  // Specific Refinancing Exposure v1 reconciliation (retires legacy $4.425B / refiWall2027UsdM)
   assert.equal(sr.summary.prospectiveRefiCount, 2);
+  assert.equal(sr.summary.refiWallBucketCardCount, 3);
   assert.equal(sr.summary.refiWall2027CommittedUsdM, 4625.0);
-  assert.equal(sr.summary.refiWall2027DrawnOrMaturingUsdM, 4425.0);
+  assert.equal(sr.summary.refiWall2027CommittedAtSigningUsdM, 4625.0);
+  assert.equal(sr.summary.refiWall2027VerifiedPrincipalSubtotalUsdM, 1125.0);
+  assert.equal(sr.summary.refiWall2027CombinedPrincipalDueUsdM, null);
+  assert.equal(sr.summary.refiWall2027CombinedPrincipalStatus, "unverified");
+  assert.equal(sr.summary.refiWall2027DrawnOrMaturingUsdM, undefined);
+  assert.equal(sr.summary.refiWall2027UsdM, undefined);
   assert.equal(sr.summary.historicalBridgeDragUsdM, 12.5);
   const corzSig = sr.signals.find((s) => s.id === "sig-bridge-corz-active");
-  assert.ok(corzSig && corzSig.headline.includes("$1.13B"), `CORZ $1,125M must round half-up to $1.13B, got: ${corzSig?.headline}`);
+  assert.ok(corzSig && corzSig.headline.includes("$1.125B"), `CORZ $1,125M must format exact $1.125B, got: ${corzSig?.headline}`);
   const dragSig = sr.signals.find((s) => s.id === "sig-bridge-extinguishment-drag");
-  assert.ok(dragSig && dragSig.detail.includes("$4.63B"), `Refi wall $4,625M must round half-up to $4.63B, got: ${dragSig?.detail}`);
+  assert.ok(dragSig && dragSig.detail.includes("$4.625B"), `Refi wall $4,625M committed must format exact $4.625B, got: ${dragSig?.detail}`);
 
   // Specific Dominion & FERC catalyst assertions (B6 + Retest #5 non-principal separation)
   const vaCat = sr.signals.find((s) => s.docketId === "va-scc-pur-2025-00058-dominion-gs5");

@@ -1,0 +1,153 @@
+{
+  "description": "Frozen opening-disclosure fixture for refinancing_exposure_v1 (CORZ Nov 23, 2026 8-K $925M closing draw + NBIS Oct 22, 2026 6-K unconfirmed utilization + WULF/CORZ historical 2026 extinguishment costs).",
+  "cutoffDate": "2026-11-30",
+  "targetYear": 2027,
+  "expected": {
+    "prospectiveFacilityCount": 2,
+    "verifiedBalanceFacilityCount": 1,
+    "unconfirmedBalanceFacilityCount": 1,
+    "totalCommittedAtSigningUsdM": 4625.0,
+    "verifiedPrincipalDueInYearSubtotalUsdM": 925.0,
+    "combinedPrincipalDueInYearUsdM": null,
+    "combinedPrincipalStatus": "unverified",
+    "historicalExtinguishmentFeesUsdM": 12.5,
+    "headline": "Two tracked facilities with 2027 maturities totaled $4.625B at signing. Core Scientific drew $925M at closing. Nebius utilization is unconfirmed in the cited disclosure. Combined principal due remains unverified."
+  },
+  "compsDoc": {
+    "asOf": "2026-11-30",
+    "bridges2026": [
+      {
+        "facilityId": "fac-wulf-2026-mar-bridge-500m",
+        "ticker": "WULF",
+        "issuer": "TeraWulf Inc.",
+        "facility": "Hawesville / Justified 364-Day Bridge (Morgan Stanley)",
+        "closeDate": "2026-03-13",
+        "maturityDate": "2027-03-12",
+        "lifecycleStatus": "retired",
+        "extinguishedDate": "2026-04-16",
+        "commitmentM": 500.0,
+        "peakDrawnM": 100.0,
+        "currentPrincipalM": 0.0,
+        "balanceAsOfDate": "2026-04-16",
+        "balanceStatus": "verified",
+        "spreadLabel": "SOFR + 275 bps",
+        "extinguishmentLossM": 7.1,
+        "extinguishmentSourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026071671/wulf-20260930.htm",
+        "extinguishmentAccessionNumber": "0001628280-26-071671",
+        "accessionNumber": "0000950142-26-000720",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000095014226000720/eh260751501_8k.htm"
+      },
+      {
+        "facilityId": "fac-corz-2026-mar-bridge-1000m",
+        "ticker": "CORZ",
+        "issuer": "Core Scientific, Inc.",
+        "facility": "March 2026 364-Day Senior Secured Term Loan",
+        "closeDate": "2026-03-01",
+        "maturityDate": "2027-02-28",
+        "lifecycleStatus": "retired",
+        "extinguishedDate": "2026-05-06",
+        "commitmentM": 1000.0,
+        "peakDrawnM": 1000.0,
+        "currentPrincipalM": 0.0,
+        "balanceAsOfDate": "2026-05-06",
+        "balanceStatus": "verified",
+        "spreadLabel": "SOFR + 250 bps",
+        "extinguishmentLossM": 5.4,
+        "extinguishmentSourceUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000030/core-20260930.htm",
+        "extinguishmentAccessionNumber": "0001839341-26-000030",
+        "accessionNumber": "0001839341-26-000030",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000030/core-20260930.htm"
+      },
+      {
+        "facilityId": "fac-corz-2026-nov-bridge-1125m",
+        "ticker": "CORZ",
+        "issuer": "Core Scientific, Inc.",
+        "facility": "Nov 2026 364-Day Step-Up Bridge (Morgan Stanley)",
+        "closeDate": "2026-11-23",
+        "maturityDate": "2027-11-22",
+        "lifecycleStatus": "active",
+        "commitmentM": 1125.0,
+        "initialDrawM": 925.0,
+        "initialDrawDate": "2026-11-23",
+        "peakDrawnM": 925.0,
+        "currentPrincipalM": 925.0,
+        "balanceAsOfDate": "2026-11-23",
+        "balanceStatus": "verified",
+        "spreadLabel": "SOFR + 350 → 475 bps (+25/50/50 step-ups)",
+        "accessionNumber": "0001839341-26-000033",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000033/core-20261123.htm",
+        "drawEvents": [
+          {
+            "date": "2026-11-23",
+            "filedDate": "2026-11-30",
+            "kind": "draw",
+            "amountM": 925.0,
+            "accessionNumber": "0001839341-26-000033",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000033/core-20261123.htm",
+            "section": "Form 8-K Item 1.01"
+          }
+        ]
+      }
+    ]
+  },
+  "dealsDoc": {
+    "lastUpdated": "2026-11-30",
+    "deals": [
+      {
+        "id": "deal-2026-11-30-corz-bridge-ddtl",
+        "facilityId": "fac-corz-2026-nov-bridge-1125m",
+        "lifecycleStatus": "active",
+        "ticker": "CORZ",
+        "issuer": "Core Scientific, Inc. (Finance II & III LLC)",
+        "instrumentType": "Project Finance / SPV",
+        "amountUsdM": 1125,
+        "date": "2026-11-30",
+        "issue_date": "2026-11-23",
+        "maturityDate": "2027-11-22",
+        "couponOrSpread": "Term SOFR + 3.50% (steps to 4.75%)",
+        "formType": "8-K",
+        "accessionNumber": "0001839341-26-000033",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000033/core-20261123.htm"
+      },
+      {
+        "id": "deal-2026-10-22-nbis-gpu-term-loan",
+        "facilityId": "fac-nbis-2026-oct-bridge-3500m",
+        "lifecycleStatus": "active",
+        "ticker": "NBIS",
+        "issuer": "Nebius Group N.V.",
+        "instrumentType": "Senior Secured Bridge Term Loan",
+        "amountUsdM": 3500,
+        "currentPrincipalM": null,
+        "balanceAsOfDate": null,
+        "balanceStatus": "unconfirmed",
+        "date": "2026-10-22",
+        "issue_date": "2026-10-17",
+        "maturityDate": "2027-10-16",
+        "couponOrSpread": "Term SOFR + 2.75% (steps to 3.50%)",
+        "formType": "6-K",
+        "accessionNumber": "0001104659-26-117978",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1513845/000110465926117978/tm2628078d1_6k.htm"
+      },
+      {
+        "id": "deal-2026-03-16-wulf-hawesville-bridge-500m",
+        "facilityId": "fac-wulf-2026-mar-bridge-500m",
+        "lifecycleStatus": "retired",
+        "extinguishedDate": "2026-04-16",
+        "ticker": "WULF",
+        "issuer": "TeraWulf Inc. (Raylan Data LLC)",
+        "instrumentType": "Project Finance / SPV",
+        "amountUsdM": 500,
+        "currentPrincipalM": 0.0,
+        "balanceAsOfDate": "2026-04-16",
+        "balanceStatus": "verified",
+        "date": "2026-03-16",
+        "issue_date": "2026-03-13",
+        "maturityDate": "2027-03-12",
+        "couponOrSpread": "Term SOFR + 2.75% (364-Day Construction Bridge)",
+        "formType": "8-K",
+        "accessionNumber": "0000950142-26-000720",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000095014226000720/eh260751501_8k.htm"
+      }
+    ]
+  }
+}
