@@ -137,6 +137,7 @@ export function buildMethodologyExportObject(result) {
   return {
     ruleId: result.ruleId,
     ruleVersion: result.ruleVersion || "1.0.0",
+    exportSchemaVersion: result.exportSchemaVersion || "2.0",
     snapshot: result.snapshot,
     measure: result.measure,
     selectionMode: result.selectionMode || "fixed_historical_illustration",
@@ -152,9 +153,10 @@ export function buildMethodologyExportObject(result) {
       ? result.individualGaps.map((g) => ({ ...g }))
       : [],
     observations,
-    applicableIssueDates: { ...(result.applicableIssueDates || result.applicableDates || {}) },
+    applicableDates: { ...(result.applicableFilingDates || result.applicableDates || {}) },
+    applicableDatesBasis: result.applicableDatesBasis || "filing_date_deprecated",
+    applicableIssueDates: { ...(result.applicableIssueDates || {}) },
     applicableFilingDates: { ...(result.applicableFilingDates || {}) },
-    applicableDates: { ...(result.applicableIssueDates || result.applicableDates || {}) },
     evidenceLinks: Array.isArray(result.evidenceLinks) ? result.evidenceLinks.map((x) => ({ ...x })) : [],
     evidenceHref: buildMethodologyEvidenceHref(result),
     limitations: [...result.limitations],
@@ -173,6 +175,7 @@ export function buildMethodologyExportCsv(result) {
   const headers = [
     "ruleId",
     "ruleVersion",
+    "exportSchemaVersion",
     "snapshot",
     "measure",
     "selectionMode",
@@ -215,6 +218,7 @@ export function buildMethodologyExportCsv(result) {
   const rows = obsList.map((obs) => [
     exp.ruleId,
     exp.ruleVersion,
+    exp.exportSchemaVersion,
     exp.snapshot,
     exp.measure,
     exp.selectionMode,
@@ -489,5 +493,75 @@ export function verifyMethodologyEvidenceState({
     verifiedHref,
     expectedIds: expectedObsIds,
     subjectId: expectedSubjectId,
+  };
+}
+
+function formatNameList(names) {
+  if (!names.length) return "one or more required filings";
+  if (names.length === 1) return names[0];
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+}
+
+/**
+ * Verify that the final rows actually visible to the reader (after collateral,
+ * category, single-deal, and search filters) match the verified subject + peer set.
+ * If any filter hides required filings (or adds non-sample rows), suppress the
+ * exact-evidence claim and role badges while keeping the user's filter intact.
+ */
+export function verifyVisibleMethodologyRows(evidenceState, visibleDeals = []) {
+  if (!evidenceState || evidenceState.state !== "verified" || !evidenceState.result) {
+    return evidenceState;
+  }
+  const mres = evidenceState.result;
+  const expectedIds = Array.isArray(evidenceState.expectedIds) && evidenceState.expectedIds.length
+    ? evidenceState.expectedIds
+    : [mres.subjectId, ...mres.peerIds];
+  const expectedSet = new Set(expectedIds);
+  const visibleIds = (Array.isArray(visibleDeals) ? visibleDeals : [])
+    .map((d) => (d && typeof d === "object" ? d.id : String(d || "")))
+    .filter(Boolean);
+  const visibleSet = new Set(visibleIds);
+
+  const exactMatch =
+    visibleIds.length === expectedIds.length &&
+    visibleSet.size === expectedIds.length &&
+    expectedIds.every((id) => visibleSet.has(id));
+  if (exactMatch) {
+    return evidenceState;
+  }
+
+  const nameById = new Map();
+  if (mres.subject && mres.subject.id) {
+    nameById.set(mres.subject.id, mres.subject.name || mres.subject.id);
+  }
+  if (Array.isArray(mres.peers)) {
+    for (const p of mres.peers) {
+      if (p && p.id) nameById.set(p.id, p.name || p.id);
+    }
+  }
+  const hiddenIds = expectedIds.filter((id) => !visibleSet.has(id));
+  const hiddenNames = hiddenIds.map((id) => nameById.get(id) || id);
+  const extraIds = [...visibleSet].filter((id) => !expectedSet.has(id));
+
+  let reason;
+  if (hiddenIds.length && !extraIds.length) {
+    reason = `This filter hides ${formatNameList(hiddenNames)}. Showing ${visibleSet.size} of ${expectedIds.length} filings.`;
+  } else if (extraIds.length && !hiddenIds.length) {
+    reason = `Displayed table includes ${extraIds.length} additional filing(s) outside ${mres.ruleId}. Showing ${visibleSet.size} filings.`;
+  } else {
+    reason = `Displayed table rows do not match ${mres.ruleId} (hides ${formatNameList(hiddenNames)}). Showing ${visibleSet.size} of ${expectedIds.length} filings.`;
+  }
+
+  return {
+    ...evidenceState,
+    state: "mismatch",
+    mismatchCode: "filter_hides_evidence",
+    hiddenIds,
+    hiddenNames,
+    visibleCount: visibleSet.size,
+    expectedCount: expectedIds.length,
+    reason,
+    verifiedHref: buildMethodologyEvidenceHref(mres),
   };
 }

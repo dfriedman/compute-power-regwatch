@@ -3,14 +3,14 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230f";
-import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230f";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230f";
-import { createShareButton } from "./share.js?v=20261230f";
-import { createWatchButton } from "./watchlist.js?v=20261230f";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230f";
-import { renderStressRadarBanner } from "./stress_radar.js?v=20261230f";
-import { verifyMethodologyEvidenceState } from "./methodology_render.js?v=20261230f";
+import { matchesSearch } from "./filters.js?v=20261230g";
+import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230g";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230g";
+import { createShareButton } from "./share.js?v=20261230g";
+import { createWatchButton } from "./watchlist.js?v=20261230g";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230g";
+import { renderStressRadarBanner } from "./stress_radar.js?v=20261230g";
+import { verifyMethodologyEvidenceState, verifyVisibleMethodologyRows } from "./methodology_render.js?v=20261230g";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -729,11 +729,6 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
   };
 
   const renderRows = () => {
-    const evidenceState = evaluateEvidenceState();
-    const isVerifiedEvidence = evidenceState.state === "verified" && Boolean(evidenceState.result);
-    const verifiedSubjectId = isVerifiedEvidence ? evidenceState.result.subjectId : "";
-    renderFocusAndAlerts(evidenceState);
-    renderCreditVisual();
     tbody.replaceChildren();
     const idSet = focusedDealIds.length ? new Set(focusedDealIds) : null;
     const validFocusedDeal = focusedDealId && deals.some((d) => d.id === focusedDealId);
@@ -750,9 +745,17 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       return true;
     });
 
+    // Verify both URL provenance AND the final visible rows after all active filters
+    const baseEvidenceState = evaluateEvidenceState();
+    const evidenceState = verifyVisibleMethodologyRows(baseEvidenceState, matched);
+    const isVerifiedEvidence = evidenceState.state === "verified" && Boolean(evidenceState.result);
+    const verifiedSubjectId = isVerifiedEvidence ? evidenceState.result.subjectId : "";
+    renderFocusAndAlerts(evidenceState);
+    renderCreditVisual();
+
     const mult = sortState.dir === "asc" ? 1 : -1;
     matched.sort((a, b) => {
-      // Only pin Subject row first when destination evidence verification passed
+      // Only pin Subject row first when destination evidence verification passed on visible rows
       if (isVerifiedEvidence && verifiedSubjectId && idSet) {
         const sa = a.id === verifiedSubjectId ? 0 : 1;
         const sb = b.id === verifiedSubjectId ? 0 : 1;

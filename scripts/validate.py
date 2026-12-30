@@ -1060,11 +1060,68 @@ def validate_stress_radar(doc: dict[str, Any], deals_doc: dict[str, Any] | None 
                                 "peerIds",
                                 "observationIds",
                                 "evidenceHref",
+                                "applicableDates",
+                                "applicableIssueDates",
+                                "applicableFilingDates",
                             ):
                                 if mres.get(check_fld) != recomputed.get(check_fld):
                                     errors.append(
                                         f"stress_radar.json {sid}: methodologyResult.{check_fld} ({mres.get(check_fld)!r}) != recomputed ({recomputed.get(check_fld)!r})."
                                     )
+                            # Per-observation evidentiary cross-check by ID (catches swapped peer URLs/accessions/dates)
+                            obs_fields = (
+                                "id",
+                                "ticker",
+                                "couponPct",
+                                "issueDate",
+                                "filingDate",
+                                "maturityDate",
+                                "accessionNumber",
+                                "sourceUrl",
+                            )
+                            pub_subj = mres.get("subject") if isinstance(mres.get("subject"), dict) else {}
+                            exp_subj = recomputed["subject"]
+                            for ofld in obs_fields:
+                                if pub_subj.get(ofld) != exp_subj.get(ofld):
+                                    errors.append(
+                                        f"stress_radar.json {sid}: methodologyResult.subject.{ofld} ({pub_subj.get(ofld)!r}) != source ({exp_subj.get(ofld)!r})."
+                                    )
+                            pub_peers = mres.get("peers") if isinstance(mres.get("peers"), list) else []
+                            pub_peers_by_id = {p.get("id"): p for p in pub_peers if isinstance(p, dict) and p.get("id")}
+                            if len(pub_peers) != len(recomputed["peers"]):
+                                errors.append(
+                                    f"stress_radar.json {sid}: methodologyResult.peers count ({len(pub_peers)}) != expected ({len(recomputed['peers'])})."
+                                )
+                            for exp_p in recomputed["peers"]:
+                                pid = exp_p["id"]
+                                pub_p = pub_peers_by_id.get(pid)
+                                if not pub_p:
+                                    errors.append(f"stress_radar.json {sid}: methodologyResult.peers missing '{pid}'.")
+                                    continue
+                                for ofld in obs_fields:
+                                    if pub_p.get(ofld) != exp_p.get(ofld):
+                                        errors.append(
+                                            f"stress_radar.json {sid}: methodologyResult.peers[{pid}].{ofld} ({pub_p.get(ofld)!r}) != source ({exp_p.get(ofld)!r})."
+                                        )
+                            pub_links = mres.get("evidenceLinks") if isinstance(mres.get("evidenceLinks"), list) else []
+                            pub_links_by_id = {e.get("id"): e for e in pub_links if isinstance(e, dict) and e.get("id")}
+                            if len(pub_links) != len(recomputed["evidenceLinks"]):
+                                errors.append(
+                                    f"stress_radar.json {sid}: methodologyResult.evidenceLinks count ({len(pub_links)}) != expected ({len(recomputed['evidenceLinks'])})."
+                                )
+                            for exp_e in recomputed["evidenceLinks"]:
+                                eid = exp_e["id"]
+                                pub_e = pub_links_by_id.get(eid)
+                                if not pub_e:
+                                    errors.append(
+                                        f"stress_radar.json {sid}: methodologyResult.evidenceLinks missing '{eid}'."
+                                    )
+                                    continue
+                                for ofld in ("role", *obs_fields):
+                                    if pub_e.get(ofld) != exp_e.get(ofld):
+                                        errors.append(
+                                            f"stress_radar.json {sid}: methodologyResult.evidenceLinks[{eid}].{ofld} ({pub_e.get(ofld)!r}) != source ({exp_e.get(ofld)!r})."
+                                        )
                     try:
                         expected_hl = render_coupon_gap_v1(rebuilt_source, "card_headline")
                         expected_metric = render_coupon_gap_v1(rebuilt_source, "card_metric")
@@ -1109,8 +1166,16 @@ def validate_stress_radar(doc: dict[str, Any], deals_doc: dict[str, Any] | None 
             rule=COUPON_GAP_V1_RULE,
         )
         if recomputed.get("status") == "held":
-            if "coupon_gap_v1" not in held_rule_ids:
+            matched_held = next(
+                (h for h in (held or []) if isinstance(h, dict) and h.get("ruleId") == "coupon_gap_v1"),
+                None,
+            )
+            if not matched_held:
                 errors.append("stress_radar.json omitted coupon_gap_v1 without recording a heldMetrics entry.")
+            elif matched_held.get("holdCode") != recomputed.get("holdCode"):
+                errors.append(
+                    f"stress_radar.json heldMetrics[coupon_gap_v1].holdCode ({matched_held.get('holdCode')!r}) != recomputed ({recomputed.get('holdCode')!r})."
+                )
         else:
             errors.append("stress_radar.json omitted active coupon_gap_v1 signal while source inputs are valid.")
 

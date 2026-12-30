@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0",
-  "generatedAt": "2026-12-30T15:28:46Z",
+  "generatedAt": "2026-12-30T16:10:04Z",
   "asOf": "2026-12-30",
   "sourceAsOf": {
     "bdcPrivateCredit": "2026-09-30",
@@ -313,9 +313,10 @@
         "samePeerSponsor": true,
         "applicableDates": {
           "deal-2026-07-28-glxy-helios-ii-3507m": "2026-07-28",
-          "deal-2026-06-10-hut-beacon-point-4250m": "2026-06-09",
-          "deal-2026-05-01-hut-river-bend-3250m": "2026-04-30"
+          "deal-2026-06-10-hut-beacon-point-4250m": "2026-06-10",
+          "deal-2026-05-01-hut-river-bend-3250m": "2026-05-01"
         },
+        "applicableDatesBasis": "filing_date_deprecated",
         "applicableIssueDates": {
           "deal-2026-07-28-glxy-helios-ii-3507m": "2026-07-28",
           "deal-2026-06-10-hut-beacon-point-4250m": "2026-06-09",
@@ -326,6 +327,7 @@
           "deal-2026-06-10-hut-beacon-point-4250m": "2026-06-10",
           "deal-2026-05-01-hut-river-bend-3250m": "2026-05-01"
         },
+        "exportSchemaVersion": "2.0",
         "evidenceLinks": [
           {
             "id": "deal-2026-07-28-glxy-helios-ii-3507m",

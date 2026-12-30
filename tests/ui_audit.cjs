@@ -23,6 +23,7 @@ const DATA_DIR = path.resolve(__dirname, "..", "data");
 const MATRIX_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "matrix.json"), "utf8"));
 const SIGNALS_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "market_signals.json"), "utf8"));
 const CREDIT_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "credit_deals.json"), "utf8"));
+const STRESS_RADAR_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "stress_radar.json"), "utf8"));
 const BDC_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "bdc_private_credit.json"), "utf8"));
 const INSURER_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "insurer_schedule_d.json"), "utf8"));
 const COMPS_DATA = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "dc_loans_comps.json"), "utf8"));
@@ -1424,6 +1425,94 @@ async function runDesktopAudit(browser) {
   assert.ok(await page.locator("#global-search-panel").isHidden(), "A13: Escape must close Search RegWatch panel");
 
   pass("Phase 2 Discoverability (A08-A11 & A13)", "Overview landing, masthead Search RegWatch, Dominion docket->calculator link & Powered-Shell sticky summary passed");
+
+  // 6b-4) Coupon Gap v1 Destination Evidence Verification (visible rows, conflicting entry filters, recovery, reload & table exports)
+  const cpnActiveSig = (STRESS_RADAR_DATA.signals || []).find((s) => s.id === "sig-coupon-gap-glxy-hut-v1");
+  const readDownloadText = async (triggerFn) => {
+    const [dl] = await Promise.all([page.waitForEvent("download"), triggerFn()]);
+    const dlPath = await dl.path();
+    assert.ok(dlPath, "Expected Playwright download path");
+    return fs.readFileSync(dlPath, "utf8");
+  };
+  const readVisibleDealIds = async () =>
+    page.locator("#credit-tape-section tr.credit-summary-row").evaluateAll((rows) =>
+      rows.map((r) => r.dataset.dealId).filter(Boolean)
+    );
+  if (cpnActiveSig && cpnActiveSig.methodologyResult && cpnActiveSig.methodologyResult.status === "ok") {
+    const mres = cpnActiveSig.methodologyResult;
+    const verifiedHref = mres.evidenceHref;
+    const expectedIds = mres.observationIds;
+    const peerIds = mres.peerIds;
+
+    // 1. Direct verified link
+    await page.goto(`${BASE_URL}${verifiedHref}`, { waitUntil: "networkidle" });
+    await page.waitForSelector('#credit-focus-bar[data-evidence-state="verified"]');
+    assert.equal(await page.locator("#credit-focus-bar").getAttribute("data-vintage-status"), "exact_vintage");
+    const verifiedRowIds = await readVisibleDealIds();
+    assert.deepEqual(verifiedRowIds, expectedIds, "Verified link must display exact 3 filings with Subject pinned first");
+    assert.equal(await page.locator('[data-comparison-role="subject"]').count(), 1, "Verified link must show 1 Subject badge");
+    assert.equal(await page.locator('[data-comparison-role="peer"]').count(), 2, "Verified link must show 2 Peer badges");
+
+    // 2. Conflicting collateral filter on entry (hides Galaxy Helios II -> 2 rows, $7.50B)
+    await page.goto(`${BASE_URL}${verifiedHref}&col=Hyperscaler+Lease-Backed`, { waitUntil: "networkidle" });
+    await page.waitForSelector('#credit-methodology-mismatch-alert[data-mismatch-code="filter_hides_evidence"]');
+    assert.equal(await page.locator("#credit-focus-bar").count(), 0, "Conflicting collateral filter must suppress exact-evidence banner");
+    assert.equal(await page.locator("[data-comparison-role]").count(), 0, "Conflicting collateral filter must suppress Subject/Peer role badges");
+    const colAlertText = await page.locator("#credit-methodology-mismatch-alert").textContent();
+    assert.ok(colAlertText.includes("This filter hides Galaxy Helios II. Showing 2 of 3 filings."), `Unexpected collateral alert text: ${colAlertText}`);
+    const colRowIds = await readVisibleDealIds();
+    assert.deepEqual([...colRowIds].sort(), [...peerIds].sort(), "Conflicting collateral filter must show only the 2 matching Hut 8 filings");
+    const colExportJson = JSON.parse(await readDownloadText(() => page.click("#export-credit-json-btn")));
+    assert.deepEqual(colExportJson.deals.map((d) => d.id), colRowIds, "Filtered Credit Tape JSON export must match displayed 2 IDs");
+
+    // 3. Recovery link -> verified 3-row state -> reload -> both Credit Tape exports match displayed 3 IDs
+    await page.click('#credit-methodology-mismatch-alert [data-action="open-verified-comparison"]');
+    await page.waitForSelector('#credit-focus-bar[data-evidence-state="verified"]');
+    assert.deepEqual(await readVisibleDealIds(), expectedIds, "Recovery link must restore all 3 verified filings");
+    await page.reload({ waitUntil: "networkidle" });
+    await page.waitForSelector('#credit-focus-bar[data-evidence-state="verified"]');
+    const reloadedIds = await readVisibleDealIds();
+    assert.deepEqual(reloadedIds, expectedIds, "Reload after recovery must preserve verified 3-row state");
+    assert.equal(await page.locator('[data-comparison-role="subject"]').count(), 1);
+    assert.equal(await page.locator('[data-comparison-role="peer"]').count(), 2);
+
+    const recExportJson = JSON.parse(await readDownloadText(() => page.click("#export-credit-json-btn")));
+    assert.deepEqual(recExportJson.deals.map((d) => d.id), reloadedIds, "Recovered Credit Tape JSON export must match displayed 3 IDs");
+    const recExportCsv = await readDownloadText(() => page.click("#export-credit-csv-btn"));
+    const csvLines = recExportCsv.replace(/^\uFEFF/, "").trim().split(/\r?\n/);
+    assert.equal(csvLines.length, 4, "Recovered Credit Tape CSV export must contain header + 3 displayed rows");
+    for (const obs of [mres.subject, ...mres.peers]) {
+      assert.ok(recExportCsv.includes(obs.accessionNumber), `Recovered Credit Tape CSV missing accession ${obs.accessionNumber}`);
+    }
+
+    // 4. Conflicting restrictive issuer search (&q=Beacon)
+    await page.goto(`${BASE_URL}${verifiedHref}&q=Beacon`, { waitUntil: "networkidle" });
+    await page.waitForSelector('#credit-methodology-mismatch-alert[data-mismatch-code="filter_hides_evidence"]');
+    assert.equal(await page.locator("#credit-focus-bar").count(), 0, "Restrictive search must suppress exact-evidence banner");
+    assert.equal(await page.locator("[data-comparison-role]").count(), 0, "Restrictive search must suppress role badges");
+    assert.deepEqual(await readVisibleDealIds(), ["deal-2026-06-10-hut-beacon-point-4250m"]);
+
+    // 5. Conflicting single-deal filter (&deal=subjectId)
+    await page.goto(`${BASE_URL}${verifiedHref}&deal=${encodeURIComponent(mres.subjectId)}`, { waitUntil: "networkidle" });
+    await page.waitForSelector('#credit-methodology-mismatch-alert[data-mismatch-code="filter_hides_evidence"]');
+    assert.equal(await page.locator("#credit-focus-bar").count(), 0, "Conflicting single-deal filter must suppress exact-evidence banner");
+    assert.equal(await page.locator("[data-comparison-role]").count(), 0, "Conflicting single-deal filter must suppress role badges");
+    const singleAlertText = await page.locator("#credit-methodology-mismatch-alert").textContent();
+    assert.ok(singleAlertText.includes("Showing 1 of 3 filings."), `Unexpected single-deal alert text: ${singleAlertText}`);
+    assert.deepEqual(await readVisibleDealIds(), [mres.subjectId]);
+
+    pass("Coupon Gap v1 Destination Evidence & Conflicting Filters", "Verified 3-row state, conflicting collateral/search/single-deal suppression, recovery + reload & JSON/CSV export ID parity passed");
+  } else {
+    // Held state check: old evidence link must explain hold and suppress role badges
+    await page.goto(
+      `${BASE_URL}#exposure?mode=credit&ids=deal-2026-07-28-glxy-helios-ii-3507m,deal-2026-06-10-hut-beacon-point-4250m,deal-2026-05-01-hut-river-bend-3250m&subject=deal-2026-07-28-glxy-helios-ii-3507m&rule=coupon_gap_v1`,
+      { waitUntil: "networkidle" }
+    );
+    await page.waitForSelector('#credit-methodology-mismatch-alert[data-evidence-state="held"]');
+    assert.equal(await page.locator("#credit-focus-bar").count(), 0, "Held metric must suppress exact-evidence banner");
+    assert.equal(await page.locator("[data-comparison-role]").count(), 0, "Held metric must suppress role badges");
+    pass("Coupon Gap v1 Held-State Destination Check", "Old evidence link cleanly displays hold banner with 0 role badges");
+  }
 
   pass("Filter, Skip-link, About anchors, ?since=, >50 pagination, Back history & Site-Wide Search", "All workflow consistency, Browser Back, Site-Wide Search & Credit Tape calculator link checks passed");
 

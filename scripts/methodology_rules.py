@@ -327,9 +327,11 @@ def evaluate_coupon_gap_v1(
         "issueDatesDiffer": issue_dates_differ,
         "filingDatesDiffer": filing_dates_differ,
         "samePeerSponsor": same_peer_sponsor,
-        "applicableDates": {obs["id"]: obs["issueDate"] for obs in sample},
+        "applicableDates": {obs["id"]: obs["filingDate"] for obs in sample},
+        "applicableDatesBasis": "filing_date_deprecated",
         "applicableIssueDates": {obs["id"]: obs["issueDate"] for obs in sample},
         "applicableFilingDates": {obs["id"]: obs["filingDate"] for obs in sample},
+        "exportSchemaVersion": "2.0",
         "evidenceLinks": [
             {
                 "id": obs["id"],
