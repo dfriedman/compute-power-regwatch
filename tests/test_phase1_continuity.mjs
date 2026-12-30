@@ -208,12 +208,36 @@ test("P1.1 / A01-A02: Every Stress Radar signal maps deterministically to verifi
   const dragSig = sr.signals.find((s) => s.id === "sig-bridge-extinguishment-drag");
   assert.ok(dragSig && dragSig.detail.includes("$4.63B"), `Refi wall $4,625M must round half-up to $4.63B, got: ${dragSig?.detail}`);
 
-  // Specific Dominion catalyst assertion
+  // Specific Dominion & FERC catalyst assertions (B6 + Retest #5 non-principal separation)
   const vaCat = sr.signals.find((s) => s.docketId === "va-scc-pur-2025-00058-dominion-gs5");
   assert.ok(vaCat, "Expected Virginia Dominion catalyst signal");
   const vaLinks = buildSignalActionLinks(vaCat);
   assert.equal(vaLinks[0].href, "#dockets/va-scc-pur-2025-00058-dominion-gs5");
   assert.ok(vaLinks[1].label.includes("linked financings"), `Expected 'linked financings' CTA, got ${vaLinks[1].label}`);
+
+  const fercCat = sr.signals.find((s) => s.docketId === "ferc-er27-531-pjm-fast-energization");
+  assert.ok(fercCat, "Expected FERC ER27-531 catalyst signal");
+  assert.ok(
+    fercCat.metric.includes("1 amount-bearing financing") && fercCat.metric.includes("1 lease/backstop (no principal)"),
+    `FERC catalyst must separate revolver vs. lease/backstop, got: ${fercCat.metric}`
+  );
+  const fercLinks = buildSignalActionLinks(fercCat);
+  assert.equal(fercLinks[1].label, "View 2 linked records");
+
+  // Specific Retest #3 Pricing & OID evidentiary standard assertions
+  const gapSig = sr.signals.find((s) => s.id === "sig-crwv-holdco-spv-gap");
+  assert.ok(gapSig && gapSig.metric.includes("13.9–17.9 pt observed price gap") && gapSig.metric.includes("15.55–17.90 pts"));
+  const gapLinks = buildSignalActionLinks(gapSig);
+  assert.ok(gapLinks.some((l) => l.label === "Inspect cross-fund marks"), "Must include cross-fund marks CTA");
+  assert.ok(gapLinks.some((l) => l.label === "Inspect GECC marks" && l.href.includes("q=GECC")), "Must include within-GECC CTA");
+
+  const cpnSig = sr.signals.find((s) => s.id === "sig-nonig-tenant-penalty");
+  assert.ok(cpnSig && cpnSig.headline.includes("371 bp coupon gap across 3 transactions"));
+  assert.ok(cpnSig.detail.includes("Report 01 uses a separate two-deal yield comparison"));
+
+  const apldOid = sr.signals.find((s) => s.id === "sig-oid-deal-2026-12-14-apld-computeco4-notes");
+  assert.ok(apldOid && apldOid.metric.includes("4.393 pt OID discount"));
+  assert.ok(apldOid.detail.includes("hypothesis") && apldOid.detail.includes("undisclosed parent support is distinct from confirmed absence"));
 });
 
 test("QA A1: Unified Credit Tape selector drops false IREN match and separates borrower vs. tenant/backstop roles", () => {

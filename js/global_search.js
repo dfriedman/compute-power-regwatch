@@ -7,14 +7,14 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230c";
+import { matchesSearch } from "./filters.js?v=20261230d";
 import {
   classifyCreditDealMatch,
   dedupeRecordsById,
   getDisambiguationChoices,
   parseSearchQuery,
-} from "./issuers.js?v=20261230c";
-import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261230c";
+} from "./issuers.js?v=20261230d";
+import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261230d";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -293,13 +293,13 @@ export function runGlobalSearch(rawQuery, data, loaded = {}) {
     pushGroup({
       id: "matrix",
       label: "Exposure Matrix",
-      scope: "Cross-Market Transmission",
+      scope: "All Jurisdictions",
       count: matched.length,
-      allHref: `#exposure?mode=matrix&risk=${enc(q)}`,
+      allHref: `#exposure?mode=matrix&risk=${enc(q)}&region=all`,
       samples: matched.slice(0, 2).map((r) => ({
         title: r.regime || r.jurisdiction,
         sub: `${r.agency || ""} · ${r.jurisdiction || ""}`,
-        href: `#exposure?mode=matrix`,
+        href: `#exposure?mode=matrix&region=all`,
       })),
     });
   }
@@ -332,9 +332,9 @@ export function runGlobalSearch(rawQuery, data, loaded = {}) {
   pushGroup({
     id: "research",
     label: "Research & Briefs",
-    scope: "Empirical Reports",
+    scope: "All Regions · Empirical Reports",
     count: matchedResearch.length,
-    allHref: `#research?q=${enc(q)}`,
+    allHref: `#research?q=${enc(q)}&region=all`,
     samples: matchedResearch.slice(0, 3).map((r) => ({
       title: r.title,
       sub: r.sub,
@@ -354,7 +354,7 @@ export function runGlobalSearch(rawQuery, data, loaded = {}) {
       label: "Proceedings & Dockets",
       scope: "All Jurisdictions",
       count: matched.length,
-      allHref: `#dockets?market=all&q=${enc(q)}`,
+      allHref: `#dockets?market=all&region=all&q=${enc(q)}`,
       samples: matched.slice(0, 3).map((d) => ({
         title: `${d.agency} ${d.docketNumber}: ${d.title}`,
         sub: `${d.jurisdiction} · ${d.status}`,
@@ -375,11 +375,11 @@ export function runGlobalSearch(rawQuery, data, loaded = {}) {
       label: "Deadlines",
       scope: "All Jurisdictions",
       count: matched.length,
-      allHref: `#deadlines?market=all&q=${enc(q)}`,
+      allHref: `#deadlines?market=all&region=all&q=${enc(q)}`,
       samples: matched.slice(0, 2).map((dl) => ({
         title: `${dl.date} · ${dl.title}`,
         sub: `${dl.agency} · ${dl.deadlineType}`,
-        href: dl.docketId ? `#dockets/${enc(dl.docketId)}` : `#deadlines?market=all&q=${enc(q)}`,
+        href: dl.docketId ? `#dockets/${enc(dl.docketId)}` : `#deadlines?market=all&region=all&q=${enc(q)}`,
       })),
     });
   } else if (loaded.booted && !loaded.deadlines) {
@@ -396,9 +396,9 @@ export function runGlobalSearch(rawQuery, data, loaded = {}) {
     pushGroup({
       id: "feed",
       label: "The Wire",
-      scope: "All Markets",
+      scope: "All Markets · All Regions",
       count: matched.length,
-      allHref: `#feed?market=all&q=${enc(q)}`,
+      allHref: `#feed?market=all&region=all&q=${enc(q)}`,
       samples: matched.slice(0, 3).map((e) => ({
         title: e.title,
         sub: `${e.publishedDate} · ${e.agency}`,

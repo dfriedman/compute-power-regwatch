@@ -98,10 +98,18 @@ test("QA A1 & A3: Global Search matches Credit Tape population (4 CRWV deals), f
   assert.equal(modelsGrp.inlineExpand, true);
   assert.equal(modelsGrp.allSamples.length, modelsGrp.count);
 
-  // Research & Briefs 'View all' carries the search query to #research?q=...
+  // Research & Briefs 'View all' carries the search query + explicit region=all (Retest #1)
   const researchGrp = res.groups.find((g) => g.id === "research");
   assert.ok(researchGrp, "Expected research group");
-  assert.equal(researchGrp.allHref, "#research?q=CRWV");
+  assert.equal(researchGrp.allHref, "#research?q=CRWV&region=all");
+
+  // Retest #1: All geographically-scoped Global Search destinations carry region=all so saved UK/APAC filters never drop hits
+  for (const gid of ["dockets", "deadlines", "feed", "research", "matrix"]) {
+    const g = res.groups.find((x) => x.id === gid);
+    if (g && g.allHref) {
+      assert.ok(g.allHref.includes("region=all"), `Global Search group '${gid}' must include region=all in allHref: ${g.allHref}`);
+    }
+  }
 
   // Individual Stress Radar hits have distinct &sig=<id> URLs
   const stressGrp = res.groups.find((g) => g.id === "stress");

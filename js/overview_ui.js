@@ -7,8 +7,8 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { isPrimaryDocumentUrl, matchesMarket } from "./filters.js?v=20261230c";
-import { getPublicResearchReports } from "./research_ui.js?v=20261230c";
+import { isPrimaryDocumentUrl, matchesMarket } from "./filters.js?v=20261230d";
+import { getPublicResearchReports } from "./research_ui.js?v=20261230d";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -292,17 +292,17 @@ export function renderOverviewView(data, loaded, opts = {}) {
     );
   }
 
-  // Indicator 3: Tracked refinancing & step-up exposure
+  // Indicator 3: Tracked refinancing & step-up exposure (drawn/maturing headline; committed in subtext)
   if (srLoaded) {
     const refiYear = deriveRefiYear(sr);
     const refiSignals = (sr.signals || []).filter((sig) => sig.bucket === "refi_wall");
-    const refiAmt = Number(sr.summary.refiWall2027CommittedUsdM ?? sr.summary.refiWall2027UsdM ?? 0);
-    const drawnAmt = sr.summary.refiWall2027DrawnOrMaturingUsdM;
+    const committedAmt = Number(sr.summary.refiWall2027CommittedUsdM ?? sr.summary.refiWall2027UsdM ?? 0);
+    const drawnAmt = Number(sr.summary.refiWall2027DrawnOrMaturingUsdM ?? committedAmt);
     const prospectiveN = Number(sr.summary.prospectiveRefiCount ?? refiSignals.length);
     const histDragM = Number(sr.summary.historicalBridgeDragUsdM ?? 0);
-    const detailBits = [`${prospectiveN} prospective ${prospectiveN === 1 ? "facility" : "facilities"}`];
-    if (drawnAmt != null && Math.abs(Number(drawnAmt) - refiAmt) >= 0.5) {
-      detailBits.push(`${fmtUsdM(drawnAmt)} drawn/maturing`);
+    const detailBits = [`${prospectiveN} prospective ${prospectiveN === 1 ? "facility" : "facilities"} · drawn/maturing`];
+    if (Math.abs(committedAmt - drawnAmt) >= 0.5) {
+      detailBits.push(`${fmtUsdM(committedAmt)} committed`);
     }
     if (histDragM > 0) {
       detailBits.push(`excl. ${fmtUsdM(histDragM)} 2026 takeout drag`);
@@ -312,7 +312,7 @@ export function renderOverviewView(data, loaded, opts = {}) {
       buildIndicatorCard({
         id: "overview-kpi-refi",
         label: `Tracked ${refiYear} Refi & Step-Up Wall`,
-        value: fmtUsdM(refiAmt),
+        value: fmtUsdM(drawnAmt),
         unavailable: false,
         detail: detailBits.join(" · "),
         href: "#exposure?mode=stress&bucket=refi_wall",

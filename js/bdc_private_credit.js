@@ -4,11 +4,11 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230c";
-import { getIssuerByKey, normalizeTokenText } from "./issuers.js?v=20261230c";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230c";
-import { createShareButton } from "./share.js?v=20261230c";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230c";
+import { matchesSearch } from "./filters.js?v=20261230d";
+import { getIssuerByKey, normalizeTokenText } from "./issuers.js?v=20261230d";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230d";
+import { createShareButton } from "./share.js?v=20261230d";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230d";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -788,8 +788,12 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
       for (const p of rows) {
         const isFocusedRow = Boolean(focusPositionId && p.id === focusPositionId);
         const tr = el("tr", `credit-summary-row${isFocusedRow ? " highlight-row" : ""}`);
+        tr.id = `bdc-pos-row-${p.id}`;
         tr.dataset.positionId = p.id;
         tr.dataset.tranche = p.tranche || "";
+        if (isFocusedRow) {
+          tr.tabIndex = -1;
+        }
 
         const tdFund = el("td");
         tdFund.dataset.label = "Fund / Vehicle";
@@ -1187,6 +1191,30 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
   };
 
   renderTable();
+
+  // Scroll & focus specifically targeted BDC position row below pinned nav once chart & table render (QA retest #2)
+  if (focusPositionId && activeTab === "positions") {
+    const targetRowId = `bdc-pos-row-${focusPositionId}`;
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const targetRow = document.getElementById(targetRowId);
+        if (!targetRow) return;
+        const navBottom =
+          (document.getElementById("sub-nav")?.getBoundingClientRect().bottom ||
+            document.querySelector(".primary-nav")?.getBoundingClientRect().bottom ||
+            110) + 16;
+        const rowRect = targetRow.getBoundingClientRect();
+        const targetTop = Math.max(0, Math.round(window.scrollY + rowRect.top - navBottom));
+        window.scrollTo({ top: targetTop, behavior: "auto" });
+        if (!targetRow.hasAttribute("tabindex")) targetRow.tabIndex = -1;
+        try {
+          targetRow.focus({ preventScroll: true });
+        } catch {
+          // Ignore
+        }
+      })
+    );
+  }
 
   if (bdcDoc?.basisNote) {
     section.appendChild(el("p", "research-scope-note", `Basis & Limits: ${bdcDoc.basisNote}`));

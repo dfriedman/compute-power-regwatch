@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0",
-  "generatedAt": "2026-12-30T13:38:27Z",
+  "generatedAt": "2026-12-30T14:45:18Z",
   "asOf": "2026-12-30",
   "sourceAsOf": {
     "bdcPrivateCredit": "2026-09-30",
@@ -138,8 +138,8 @@
       "issuer": "CoreWeave",
       "ticker": "CRWV",
       "headline": "HoldCo unsecured bond marked at 85.1% vs. 99.0%–103.0% on 1st-lien GPU SPVs",
-      "metric": "13.9–17.9 pt structural gap",
-      "detail": "Great Elm Capital Corp (GECC) marks CoreWeave's 9.63% Unsecured Parent Bond (due 2032-07-15) at 85.10% of par, while ring-fenced 1st-lien GPU SPVs hold near par (98.99%–103.00%). Equity-like structural subordination is pricing into the parent.",
+      "metric": "13.9–17.9 pt observed price gap (GECC: 15.55–17.90 pts)",
+      "detail": "Single parent-bond mark: Great Elm Capital Corp (GECC) marks CoreWeave's 9.63% fixed Unsecured Parent Bond (due 2032-07-15) at 85.10% of par vs. 98.99%–103.00% across 24 floating-rate 1st-lien GPU SPV positions. Within GECC alone, 1st-lien GPU SPV marks span 100.65%–103.00% (15.55–17.90 pts above the parent bond). Reflects priority alongside fixed vs. floating coupons, duration, and ASC 820 valuation methods; do not assign the full observed gap to structural subordination.",
       "asOf": "2026-09-30",
       "observedDate": "2026-09-30",
       "filedDate": null,
@@ -151,6 +151,9 @@
         "focusPositionId": "bdc-pos-26",
         "tranche": "CRWV_UNSEC_2032",
         "positionCount": 25,
+        "withinFund": "GECC",
+        "withinFundMinGapPts": 15.55,
+        "withinFundMaxGapPts": 17.9,
         "period": "2026-09-30"
       },
       "sourceLabel": "GECC 10-Q (HoldCo bond)",
@@ -164,8 +167,8 @@
       "issuer": "Applied Digital Corp. (APLD ComputeCo 4 LLC)",
       "ticker": "APLD",
       "headline": "APLD $1.49B 144A priced at 95.607% OID (8.500% Fixed)",
-      "metric": "4.39 pt OID discount",
-      "detail": "Issued 2026-12-14: Facility leased to a subsidiary of Meta Platforms, Inc. (filing does not state whether a Meta parent guarantee exists); Applied Digital completion guarantee; Goldman Sachs lead. Deep primary OID signals lender pushback on fixed-rate AI-HPC project paper without an explicit parent guarantee.",
+      "metric": "4.393 pt OID discount",
+      "detail": "Issued 2026-12-14: Facility leased to a subsidiary of Meta Platforms, Inc. (filing does not state whether a Meta parent guarantee exists); Applied Digital completion guarantee; Goldman Sachs lead. Whether the 4.393-point discount reflects lender pushback or coupon/rate structuring is a hypothesis requiring pricing-history evidence (e.g., initial guidance vs. final pricing); undisclosed parent support is distinct from confirmed absence.",
       "asOf": "2026-12-14",
       "observedDate": "2026-12-11",
       "filedDate": "2026-12-14",
@@ -184,11 +187,11 @@
       "bucket": "pricing_oid",
       "bucketLabel": "Pricing & OID",
       "severity": "watch",
-      "issuer": "Galaxy Digital / CoreWeave",
-      "ticker": "GLXY / CRWV",
-      "headline": "~371 bps non-IG neocloud tenant coupon penalty in 144A project bonds",
-      "metric": "9.875% vs. 6.16% IG avg",
-      "detail": "Galaxy Helios II ($3.51B, leased to non-IG CoreWeave) priced at 9.875% (99.5% OID) versus 6.16% average across AA-/Google-backstopped AI-HPC comps (HUT Beacon Point DC LLC, HUT Hut 8 DC LLC).",
+      "issuer": "Galaxy Digital / Hut 8",
+      "ticker": "GLXY / HUT",
+      "headline": "371 bp coupon gap across 3 transactions: Galaxy Helios II vs. Hut 8 AA-/Google comps",
+      "metric": "371 bp coupon gap (9.875% vs. 6.16% unweighted avg · 3 deals)",
+      "detail": "Raw coupon difference of 371.45 bps across 3 transactions: Galaxy Helios II ($3.51B, CoreWeave tenant) at 9.875% (99.5% OID) vs. the 6.16% unweighted mean of HUT Beacon Point DC LLC (6.129%), HUT Hut 8 DC LLC (6.192%). Issuance dates, maturities, amortization, and guarantees differ; Report 01 uses a separate two-deal yield comparison.",
       "asOf": "2026-07-28",
       "observedDate": "2026-07-28",
       "filedDate": "2026-07-28",
@@ -603,7 +606,7 @@
       "ticker": "Historical 2026 Cost",
       "headline": "$12.5M in historical 2026 bridge-loan extinguishment losses (excl. from prospective refi wall)",
       "metric": "$12.5M historical fee/extinguishment drag",
-      "detail": "Historical 2026 cost context (not counted in the $4.63B prospective 2027 refi total): short-duration 364-day bridge financings incurred rapid takeout drag across WULF ($7.1M), CORZ ($5.4M).",
+      "detail": "Historical 2026 cost context (not counted in the $4.43B drawn/maturing or $4.63B committed prospective 2027 refi totals): short-duration 364-day bridge financings incurred rapid takeout drag across WULF ($7.1M), CORZ ($5.4M).",
       "asOf": "2026-09-30",
       "observedDate": "2026-09-30",
       "filedDate": null,
@@ -785,7 +788,7 @@
       "ticker": "DLR, IRM",
       "headline": "[2027-01-01 · DE Federal Law] Germany EnEfG § 11(5): 100% renewable electricity balance mandate takes effect for data centres",
       "metric": "2 linked financings · $2.10B aggregate deal size",
-      "detail": "Thematic/proceeding link via eu-de-enefg-data-centre-mandates across DLR ($1.12B), IRM ($977.0M). Aggregate deal size sums principal of linked financings and does not imply a documented contractual trigger or direct loss exposure.",
+      "detail": "Thematic/proceeding link via eu-de-enefg-data-centre-mandates across DLR ($1.12B), IRM ($977.0M). Aggregate deal size sums principal of amount-bearing filings only and does not imply a documented contractual trigger or direct loss exposure.",
       "asOf": "2027-01-01",
       "observedDate": null,
       "scheduledDate": "2027-01-01",
@@ -800,7 +803,9 @@
           "deal-2026-12-02-irm-eur-term-b-900m",
           "deal-2026-10-09-dlr-euro-notes-1b"
         ],
-        "dealCount": 2
+        "dealCount": 2,
+        "principalDealCount": 2,
+        "nonPrincipalCount": 0
       },
       "sourceLabel": "DE Federal Law Catalyst",
       "sourceUrl": "https://www.gesetze-im-internet.de/enefg/__11.html"
@@ -814,7 +819,7 @@
       "ticker": "EQIX, IRM",
       "headline": "[2027-01-01 · VA SCC] Dominion GS-5 rate class & Section XXVII $1.5M/MVA collateral rules take effect",
       "metric": "4 linked financings · $7.73B aggregate deal size",
-      "detail": "Thematic/proceeding link via va-scc-pur-2025-00058-dominion-gs5 across EQIX ($5.50B), IRM ($1.50B), IRM ($433.0M), IRM ($298.0M). Aggregate deal size sums principal of linked financings and does not imply a documented contractual trigger or direct loss exposure.",
+      "detail": "Thematic/proceeding link via va-scc-pur-2025-00058-dominion-gs5 across EQIX ($5.50B), IRM ($1.50B), IRM ($433.0M), IRM ($298.0M). Aggregate deal size sums principal of amount-bearing filings only and does not imply a documented contractual trigger or direct loss exposure.",
       "asOf": "2027-01-01",
       "observedDate": null,
       "scheduledDate": "2027-01-01",
@@ -831,7 +836,9 @@
           "deal-2026-06-09-irm-virginia9-dc-loan-298m",
           "deal-2026-01-09-irm-virginia3-dc-loan-433m"
         ],
-        "dealCount": 4
+        "dealCount": 4,
+        "principalDealCount": 4,
+        "nonPrincipalCount": 0
       },
       "sourceLabel": "VA SCC Catalyst",
       "sourceUrl": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4"
@@ -845,7 +852,7 @@
       "ticker": "CRWV, NBIS",
       "headline": "[2027-01-08 · CFTC] CFTC review of NYMEX GPU futures ends (subject to early termination triggers)",
       "metric": "5 linked financings · $20.40B aggregate deal size",
-      "detail": "Thematic/proceeding link via cftc-nymex-silicon-data-gpu-futures across NBIS ($5.75B), CRWV ($4.35B), CRWV ($4.20B), NBIS ($3.50B) (+1 more). Aggregate deal size sums principal of linked financings and does not imply a documented contractual trigger or direct loss exposure.",
+      "detail": "Thematic/proceeding link via cftc-nymex-silicon-data-gpu-futures across NBIS ($5.75B), CRWV ($4.35B), CRWV ($4.20B), NBIS ($3.50B) (+1 more). Aggregate deal size sums principal of amount-bearing filings only and does not imply a documented contractual trigger or direct loss exposure.",
       "asOf": "2027-01-08",
       "observedDate": null,
       "scheduledDate": "2027-01-08",
@@ -863,7 +870,9 @@
           "deal-2026-08-24-nbis-converts-5000m",
           "deal-2026-08-10-crwv-ddtl-55-2600m"
         ],
-        "dealCount": 5
+        "dealCount": 5,
+        "principalDealCount": 5,
+        "nonPrincipalCount": 0
       },
       "sourceLabel": "CFTC Catalyst",
       "sourceUrl": "https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf"
@@ -876,8 +885,8 @@
       "issuer": "WULF",
       "ticker": "WULF",
       "headline": "[2027-01-15 · FERC] Comments due on PJM Fast Energization & large-load tariff revisions (ER27-531)",
-      "metric": "2 linked financings · $400.0M aggregate deal size",
-      "detail": "Thematic/proceeding link via ferc-er27-531-pjm-fast-energization across WULF ($400.0M), WULF (Lease/Backstop). Aggregate deal size sums principal of linked financings and does not imply a documented contractual trigger or direct loss exposure.",
+      "metric": "1 amount-bearing financing ($400.0M aggregate deal size) + 1 lease/backstop (no principal)",
+      "detail": "Thematic/proceeding link via ferc-er27-531-pjm-fast-energization across WULF ($400.0M), WULF (Lease/Backstop). Aggregate deal size sums principal of amount-bearing filings only and does not imply a documented contractual trigger or direct loss exposure.",
       "asOf": "2027-01-15",
       "observedDate": null,
       "scheduledDate": "2027-01-15",
@@ -892,7 +901,9 @@
           "deal-2026-11-04-wulf-anthropic-google-backstop",
           "deal-2026-10-23-wulf-revolver-upsize-400m"
         ],
-        "dealCount": 2
+        "dealCount": 2,
+        "principalDealCount": 1,
+        "nonPrincipalCount": 1
       },
       "sourceLabel": "FERC Catalyst",
       "sourceUrl": "https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1"

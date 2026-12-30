@@ -5,8 +5,8 @@
  * Strictly XSS-safe DOM construction (createElement / textContent only, zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230c";
-import { createShareButton } from "./share.js?v=20261230c";
+import { matchesSearch } from "./filters.js?v=20261230d";
+import { createShareButton } from "./share.js?v=20261230d";
 
 function el(tag, className = "", text = null) {
   const node = document.createElement(tag);
@@ -278,7 +278,7 @@ export function renderResearchView(researchData, docketsById, opts = {}) {
       el(
         "span",
         "evidence-focus-info",
-        `Showing ${totalMatched} research ${totalMatched === 1 ? "match" : "matches"} for "${searchQuery}" (${allReports.length} ${allReports.length === 1 ? "report" : "reports"}${allMemos.length ? ` · ${allMemos.length} ${allMemos.length === 1 ? "scenario" : "scenarios"}` : ""}${matchedBriefs.length ? ` · ${matchedBriefs.length} ${matchedBriefs.length === 1 ? "brief" : "briefs"}` : ""}).`
+        `Showing ${totalMatched} global research ${totalMatched === 1 ? "match" : "matches"} (All regions) for "${searchQuery}" (${allReports.length} ${allReports.length === 1 ? "report" : "reports"}${allMemos.length ? ` · ${allMemos.length} ${allMemos.length === 1 ? "scenario" : "scenarios"}` : ""}${matchedBriefs.length ? ` · ${matchedBriefs.length} ${matchedBriefs.length === 1 ? "brief" : "briefs"}` : ""}).`
       )
     );
     const clearBtn = el("button", "btn btn-subtle btn-sm", "Show all research ×");

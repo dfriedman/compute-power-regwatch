@@ -106,9 +106,30 @@ def build_stress_radar_payload(
         u_mark = float(u["fvPctFundedPar"])
         gap_lo = round(spv_lo - u_mark, 2)
         gap_hi = round(spv_hi - u_mark, 2)
+        u_fund = str(u.get("fund") or "")
+        same_fund_spvs = [
+            float(p["fvPctFundedPar"])
+            for p in spv_positions
+            if str(p.get("fund") or "") == u_fund
+        ]
+        sf_lo = min(same_fund_spvs) if same_fund_spvs else None
+        sf_hi = max(same_fund_spvs) if same_fund_spvs else None
+        sf_gap_lo = round(sf_lo - u_mark, 2) if sf_lo is not None else None
+        sf_gap_hi = round(sf_hi - u_mark, 2) if sf_hi is not None else None
         u_coupon = u.get("couponPct") if u.get("couponPct") is not None else u.get("allInPct")
         coupon_str = f"{float(u_coupon):.2f}%" if u_coupon is not None else "unsecured"
         bdc_obs = bdc.get("asOf")
+        metric_str = (
+            f"{gap_lo:.1f}–{gap_hi:.1f} pt observed price gap ({u_fund}: {sf_gap_lo:.2f}–{sf_gap_hi:.2f} pts)"
+            if sf_gap_lo is not None and sf_gap_hi is not None
+            else f"{gap_lo:.1f}–{gap_hi:.1f} pt observed price gap"
+        )
+        sf_clause = (
+            f" Within {u_fund} alone, 1st-lien GPU SPV marks span {sf_lo:.2f}%–{sf_hi:.2f}% "
+            f"({sf_gap_lo:.2f}–{sf_gap_hi:.2f} pts above the parent bond)."
+            if sf_lo is not None and sf_hi is not None
+            else ""
+        )
         signals.append(
             {
                 "id": "sig-crwv-holdco-spv-gap",
@@ -118,11 +139,13 @@ def build_stress_radar_payload(
                 "issuer": "CoreWeave",
                 "ticker": "CRWV",
                 "headline": f"HoldCo unsecured bond marked at {u_mark:.1f}% vs. {spv_lo:.1f}%–{spv_hi:.1f}% on 1st-lien GPU SPVs",
-                "metric": f"{gap_lo:.1f}–{gap_hi:.1f} pt structural gap",
+                "metric": metric_str,
                 "detail": (
-                    f"{u.get('fundLabel') or u.get('fund')} marks CoreWeave's {coupon_str} Unsecured Parent Bond "
-                    f"(due {u.get('maturity')}) at {u_mark:.2f}% of par, while ring-fenced 1st-lien GPU SPVs hold near par "
-                    f"({spv_lo:.2f}%–{spv_hi:.2f}%). Equity-like structural subordination is pricing into the parent."
+                    f"Single parent-bond mark: {u.get('fundLabel') or u_fund} marks CoreWeave's {coupon_str} fixed "
+                    f"Unsecured Parent Bond (due {u.get('maturity')}) at {u_mark:.2f}% of par vs. {spv_lo:.2f}%–{spv_hi:.2f}% "
+                    f"across {len(spv_positions)} floating-rate 1st-lien GPU SPV positions.{sf_clause} "
+                    f"Reflects priority alongside fixed vs. floating coupons, duration, and ASC 820 valuation methods; "
+                    f"do not assign the full observed gap to structural subordination."
                 ),
                 "asOf": bdc_obs or today_iso,
                 "observedDate": bdc_obs,
@@ -135,9 +158,12 @@ def build_stress_radar_payload(
                     "focusPositionId": u.get("id"),
                     "tranche": u.get("tranche"),
                     "positionCount": len(unsec_crwv) + len(spv_positions),
+                    "withinFund": u_fund or None,
+                    "withinFundMinGapPts": sf_gap_lo,
+                    "withinFundMaxGapPts": sf_gap_hi,
                     "period": bdc_obs,
                 },
-                "sourceLabel": f"{u.get('fund')} 10-Q (HoldCo bond)",
+                "sourceLabel": f"{u_fund} 10-Q (HoldCo bond)",
                 "sourceUrl": u.get("sourceUrl") or "",
             }
         )
@@ -149,6 +175,7 @@ def build_stress_radar_payload(
             raw_cpn = str(d.get("couponOrSpread") or "")
             # Strip embedded "(95.607% OID)" to avoid nested duplicate OID text in headline
             clean_cpn = raw_cpn.split(" (")[0].strip() if "oid" in raw_cpn.lower() else raw_cpn
+            disc_pts = 100.0 - float(ip)
             signals.append(
                 {
                     "id": f"sig-oid-{d['id']}",
@@ -158,10 +185,10 @@ def build_stress_radar_payload(
                     "issuer": d.get("issuer") or d.get("ticker") or "",
                     "ticker": d.get("ticker") or "",
                     "headline": f"{d.get('ticker')} {_fmt_usd_m(d.get('amountUsdM'))} 144A priced at {ip:.3f}% OID ({clean_cpn})",
-                    "metric": f"{100.0 - float(ip):.2f} pt OID discount",
+                    "metric": f"{disc_pts:.3f} pt OID discount",
                     "detail": (
                         f"Issued {d.get('date')}: {d.get('creditBackstop') or d.get('summary') or ''} "
-                        f"Deep primary OID signals lender pushback on fixed-rate AI-HPC project paper without an explicit parent guarantee."
+                        f"Whether the {disc_pts:.3f}-point discount reflects lender pushback or coupon/rate structuring is a hypothesis requiring pricing-history evidence (e.g., initial guidance vs. final pricing); undisclosed parent support is distinct from confirmed absence."
                     ).strip(),
                     "asOf": d.get("date") or today_iso,
                     "observedDate": d.get("issue_date") or d.get("date"),
@@ -178,7 +205,7 @@ def build_stress_radar_payload(
                 }
             )
 
-    # Non-IG tenant spread penalty (CoreWeave-leased Helios II vs. AA-/Google-backstopped comps)
+    # Raw coupon gap across 3 transactions (Galaxy Helios II vs. Hut 8 AA-/Google-backstopped comps)
     helios = next((d for d in deals if d.get("id") == "deal-2026-07-28-glxy-helios-ii-3507m"), None)
     ig_comps = [
         d
@@ -189,30 +216,34 @@ def build_stress_radar_payload(
     ]
     if helios and ig_comps and helios.get("coupon_rate_pct") is not None:
         ig_avg = sum(float(c["coupon_rate_pct"]) for c in ig_comps) / len(ig_comps)
-        penalty_bps = round((float(helios["coupon_rate_pct"]) - ig_avg) * 100)
+        raw_gap_bps = (float(helios["coupon_rate_pct"]) - ig_avg) * 100.0
+        penalty_bps = round(raw_gap_bps)
+        total_tx = 1 + len(ig_comps)
         comp_labels = []
         for c in ig_comps:
             iss_nm = str(c.get("issuer") or "")
             tk = str(c.get("ticker") or "")
+            cpn_s = f"{float(c['coupon_rate_pct']):.3f}%"
             if "(" in iss_nm and ")" in iss_nm:
                 site = iss_nm.split("(", 1)[1].rsplit(")", 1)[0].strip()
-                comp_labels.append(f"{tk} {site}" if site else tk)
+                comp_labels.append(f"{tk} {site} ({cpn_s})" if site else f"{tk} ({cpn_s})")
             else:
-                comp_labels.append(tk)
+                comp_labels.append(f"{tk} ({cpn_s})")
         signals.append(
             {
                 "id": "sig-nonig-tenant-penalty",
                 "bucket": "pricing_oid",
                 "bucketLabel": "Pricing & OID",
                 "severity": "watch",
-                "issuer": "Galaxy Digital / CoreWeave",
-                "ticker": "GLXY / CRWV",
-                "headline": f"~{penalty_bps} bps non-IG neocloud tenant coupon penalty in 144A project bonds",
-                "metric": f"{helios['coupon_rate_pct']:.3f}% vs. {ig_avg:.2f}% IG avg",
+                "issuer": "Galaxy Digital / Hut 8",
+                "ticker": "GLXY / HUT",
+                "headline": f"{penalty_bps} bp coupon gap across {total_tx} transactions: Galaxy Helios II vs. Hut 8 AA-/Google comps",
+                "metric": f"{penalty_bps} bp coupon gap ({helios['coupon_rate_pct']:.3f}% vs. {ig_avg:.2f}% unweighted avg · {total_tx} deals)",
                 "detail": (
-                    f"Galaxy Helios II ({_fmt_usd_m(helios.get('amountUsdM'))}, leased to non-IG CoreWeave) priced at "
-                    f"{helios['coupon_rate_pct']:.3f}% (99.5% OID) versus {ig_avg:.2f}% average across AA-/Google-backstopped "
-                    f"AI-HPC comps ({', '.join(comp_labels)})."
+                    f"Raw coupon difference of {raw_gap_bps:.2f} bps across {total_tx} transactions: Galaxy Helios II "
+                    f"({_fmt_usd_m(helios.get('amountUsdM'))}, CoreWeave tenant) at {helios['coupon_rate_pct']:.3f}% (99.5% OID) "
+                    f"vs. the {ig_avg:.2f}% unweighted mean of {', '.join(comp_labels)}. Issuance dates, maturities, "
+                    f"amortization, and guarantees differ; Report 01 uses a separate two-deal yield comparison."
                 ),
                 "asOf": helios.get("date") or today_iso,
                 "observedDate": helios.get("issue_date") or helios.get("date"),
@@ -223,7 +254,7 @@ def build_stress_radar_payload(
                     "kind": "credit_deals",
                     "dealIds": [helios.get("id"), *[c.get("id") for c in ig_comps if c.get("id")]],
                     "primaryDealId": helios.get("id"),
-                    "label": f"Compare {1 + len(ig_comps)} 144A deals",
+                    "label": f"Compare {total_tx} 144A deals",
                 },
                 "sourceLabel": f"SEC {helios.get('formType') or '8-K'} (GLXY Helios II)",
                 "sourceUrl": helios.get("sourceUrl") or "",
@@ -654,7 +685,7 @@ def build_stress_radar_payload(
                 "ticker": "Historical 2026 Cost",
                 "headline": f"{_fmt_usd_m(tot_ext)} in historical 2026 bridge-loan extinguishment losses (excl. from prospective refi wall)",
                 "metric": f"{_fmt_usd_m(tot_ext)} historical fee/extinguishment drag",
-                "detail": f"Historical 2026 cost context (not counted in the {_fmt_usd_m(refi_wall_usd_m)} prospective 2027 refi total): short-duration 364-day bridge financings incurred rapid takeout drag across {', '.join(parts)}.",
+                "detail": f"Historical 2026 cost context (not counted in the {_fmt_usd_m(refi_wall_drawn_or_maturing_m)} drawn/maturing or {_fmt_usd_m(refi_wall_usd_m)} committed prospective 2027 refi totals): short-duration 364-day bridge financings incurred rapid takeout drag across {', '.join(parts)}.",
                 "asOf": comps.get("asOf") or today_iso,
                 "observedDate": comps.get("asOf"),
                 "filedDate": None,
@@ -924,7 +955,17 @@ def build_stress_radar_payload(
         )
         if len(matched) > 4:
             deal_summary += f" (+{len(matched) - 4} more)"
-        fin_noun = "financing" if len(matched) == 1 else "financings"
+        principal_deals = [d for d in matched if float(d.get("amountUsdM") or 0) > 0]
+        non_principal_deals = [d for d in matched if not (float(d.get("amountUsdM") or 0) > 0)]
+        fin_noun = "financing" if len(principal_deals) == 1 else "financings"
+        if non_principal_deals:
+            lease_noun = "lease/backstop" if len(non_principal_deals) == 1 else "leases/backstops"
+            cat_metric = (
+                f"{len(principal_deals)} amount-bearing {fin_noun} ({_fmt_usd_m(exp_m)} aggregate deal size) "
+                f"+ {len(non_principal_deals)} {lease_noun} (no principal)"
+            )
+        else:
+            cat_metric = f"{len(principal_deals)} linked {fin_noun} · {_fmt_usd_m(exp_m)} aggregate deal size"
         signals.append(
             {
                 "id": f"sig-cat-{dl['id']}",
@@ -934,10 +975,10 @@ def build_stress_radar_payload(
                 "issuer": ", ".join(tickers),
                 "ticker": ", ".join(tickers),
                 "headline": f"[{d_date} · {dl.get('agency')}] {dl.get('title')}",
-                "metric": f"{len(matched)} linked {fin_noun} · {_fmt_usd_m(exp_m)} aggregate deal size",
+                "metric": cat_metric,
                 "detail": (
                     f"Thematic/proceeding link via {did} across {deal_summary}. "
-                    f"Aggregate deal size sums principal of linked financings and does not imply a documented contractual trigger or direct loss exposure."
+                    f"Aggregate deal size sums principal of amount-bearing filings only and does not imply a documented contractual trigger or direct loss exposure."
                 ),
                 "asOf": d_date,
                 "observedDate": None,
@@ -951,6 +992,8 @@ def build_stress_radar_payload(
                     "docketId": did,
                     "dealIds": [d.get("id") for d in matched if d.get("id")],
                     "dealCount": len(matched),
+                    "principalDealCount": len(principal_deals),
+                    "nonPrincipalCount": len(non_principal_deals),
                 },
                 "sourceLabel": f"{dl.get('agency')} Catalyst",
                 "sourceUrl": dl.get("sourceUrl") or "",

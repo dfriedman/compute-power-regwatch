@@ -3,12 +3,13 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230c";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230c";
-import { createShareButton } from "./share.js?v=20261230c";
-import { createWatchButton } from "./watchlist.js?v=20261230c";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230c";
-import { renderStressRadarBanner } from "./stress_radar.js?v=20261230c";
+import { matchesSearch } from "./filters.js?v=20261230d";
+import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230d";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230d";
+import { createShareButton } from "./share.js?v=20261230d";
+import { createWatchButton } from "./watchlist.js?v=20261230d";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230d";
+import { renderStressRadarBanner } from "./stress_radar.js?v=20261230d";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -118,14 +119,34 @@ export function parseFixedCouponRange(list) {
   return lo === hi ? `${lo.toFixed(2)}%` : `${lo.toFixed(2)}% – ${hi.toFixed(2)}%`;
 }
 
+function isPreliminaryDeal(d) {
+  if (!d) return false;
+  return (
+    String(d.formType || "").toUpperCase() === "424B2" ||
+    /preliminary/i.test(String(d.summary || ""))
+  );
+}
+
 export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
   const section = el("section", "matrix-section credit-tape-section");
   section.id = "credit-tape-section";
 
   const deals = Array.isArray(creditDoc && creditDoc.deals) ? creditDoc.deals : [];
+  const reviewedThrough = String((creditDoc && creditDoc.lastUpdated) || "").trim();
+  const wireEvents = Array.isArray(opts.events) ? opts.events : [];
+  const postCutoffSecEvents = reviewedThrough
+    ? wireEvents.filter(
+        (ev) =>
+          ev &&
+          String(ev.agency || "").toUpperCase() === "SEC" &&
+          String(ev.publishedDate || "") > reviewedThrough
+      )
+    : [];
   const selectedRegions = Array.isArray(opts.selectedRegions) ? opts.selectedRegions : [];
 
   const totalIssuers = new Set(deals.map((d) => d.ticker)).size;
+  const principalTotalCount = deals.filter((d) => Number(d.amountUsdM) > 0).length;
+  const nonPrincipalTotalCount = deals.length - principalTotalCount;
   const headRow = el("div", "calc-head-row");
   const headText = el("div");
   headText.appendChild(el("h2", "section-heading", "AI Infrastructure Credit & Financing Deal Tape (SEC EDGAR)"));
@@ -133,7 +154,7 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     el(
       "p",
       "matrix-intro",
-      `Primary SEC EDGAR 8-K, 6-K, and 424B2 financings across ${totalIssuers} public AI-infra issuers. Compare tenant credit quality, OID pricing, parent guarantees, and DSCR covenants directly against primary filings.`
+      `Reviewed SEC EDGAR 8-K, 6-K, and 424B2 records across ${totalIssuers} public AI-infra issuers (${principalTotalCount} amount-bearing filings${nonPrincipalTotalCount ? ` + ${nonPrincipalTotalCount} non-principal lease/backstop` : ""}${reviewedThrough ? ` · reviewed through ${reviewedThrough}` : ""}). Gross totals reflect filed facility/offering amounts (not net outstanding debt or contractual backstop caps).`
     )
   );
   const headActions = el("div", "calc-head-actions");
@@ -169,10 +190,11 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     section.appendChild(stressBanner);
   }
 
-  // Missing-record alert & active focus bar
+  // Missing-record alert, active focus bar & post-cutoff Wire notice
   const alertHost = el("div", "credit-alert-host");
   const focusHost = el("div", "credit-focus-host");
-  section.append(alertHost, focusHost);
+  const postCutoffHost = el("div", "credit-post-cutoff-host");
+  section.append(alertHost, focusHost, postCutoffHost);
 
   // Interactive Issuer Volume Bar Chart (click any bar to filter Credit Tape)
   const chartHost = el("div", "visual-strip-card");
@@ -652,26 +674,109 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     });
 
     lastFiltered = matched;
-    const fmtVol = (sumM) => (sumM >= 1000 ? `$${(sumM / 1000).toFixed(2)}B` : `$${Math.round(sumM)}M`);
+    const fmtVol = (sumM) => {
+      const n = Number(sumM) || 0;
+      if (n >= 1000) {
+        const roundedB = Math.round(n / 10 + 1e-9) / 100;
+        return `$${roundedB.toFixed(2)}B`;
+      }
+      return `$${Math.round(n)}M`;
+    };
+    const describeDealBucket = (list, { prefix = "", backstopOnly = false } = {}) => {
+      const withPrin = list.filter((d) => Number(d.amountUsdM) > 0);
+      const noPrin = list.filter((d) => !(Number(d.amountUsdM) > 0));
+      const volM = withPrin.reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
+      const prelimDeals = withPrin.filter(isPreliminaryDeal);
+      const prelimM = prelimDeals.reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
+      const subParts = [];
+      if (withPrin.length) {
+        const prelimNote = prelimM > 0 ? ` incl. ${fmtVol(prelimM)} prelim. 424B2` : "";
+        const backstopNote = backstopOnly ? " — separate obligor, not contractual support cap" : "";
+        subParts.push(
+          `${withPrin.length} ${prefix ? `${prefix} ` : ""}${withPrin.length === 1 ? "debt filing" : "debt filings"} (${fmtVol(volM)}${prelimNote}${backstopNote})`
+        );
+      }
+      if (noPrin.length) {
+        subParts.push(
+          `${noPrin.length} ${noPrin.length === 1 ? "lease/backstop" : "leases/backstops"} (no debt principal)`
+        );
+      }
+      return subParts.join(" + ");
+    };
+
+    const cutoffSuffix = reviewedThrough ? ` · Reviewed through ${reviewedThrough}` : "";
     if (parsedQuery.matchedIssuers.length > 0) {
       const borrowerDeals = matched.filter((d) => matchInfoById.get(d.id)?.role === "borrower");
       const relatedDeals = matched.filter((d) => matchInfoById.get(d.id)?.role !== "borrower");
-      const borrVol = borrowerDeals.reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
-      const relVol = relatedDeals.reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
       const issLabel = parsedQuery.matchedIssuers[0].name;
       const parts = [];
       if (borrowerDeals.length) {
-        parts.push(`${borrowerDeals.length} ${issLabel} borrower (${fmtVol(borrVol)})`);
+        parts.push(describeDealBucket(borrowerDeals, { prefix: `${issLabel} borrower` }));
       }
       if (relatedDeals.length) {
-        parts.push(`${relatedDeals.length} tenant/related (${fmtVol(relVol)}, separate obligor)`);
+        const allBackstop = relatedDeals.every((d) => matchInfoById.get(d.id)?.role === "backstop");
+        parts.push(
+          describeDealBucket(relatedDeals, {
+            prefix: allBackstop ? "backstop-linked" : "tenant/related",
+            backstopOnly: allBackstop,
+          })
+        );
       }
       countMeta.textContent = parts.length
-        ? `Showing ${matched.length} ${matched.length === 1 ? "deal" : "deals"}: ${parts.join(" · ")}`
-        : `Showing 0 of ${deals.length} deals`;
+        ? `Showing ${matched.length} ${matched.length === 1 ? "record" : "records"}: ${parts.join(" · ")}${cutoffSuffix}`
+        : `Showing 0 of ${deals.length} records${cutoffSuffix}`;
     } else {
-      const filtVolM = matched.reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
-      countMeta.textContent = `Showing ${matched.length} of ${deals.length} ${matched.length === 1 ? "deal" : "deals"} ($${(filtVolM / 1000).toFixed(1)}B)`;
+      const withPrin = matched.filter((d) => Number(d.amountUsdM) > 0);
+      const noPrin = matched.filter((d) => !(Number(d.amountUsdM) > 0));
+      const filtVolM = withPrin.reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
+      const prelimM = withPrin
+        .filter(isPreliminaryDeal)
+        .reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
+      const prelimNote = prelimM > 0 ? `, incl. ${fmtVol(prelimM)} prelim. 424B2` : "";
+      const noPrinNote = noPrin.length
+        ? ` + ${noPrin.length} ${noPrin.length === 1 ? "lease/backstop" : "leases/backstops"} (no principal)`
+        : "";
+      countMeta.textContent = `Showing ${matched.length} of ${deals.length} records (${withPrin.length} amount-bearing: ${fmtVol(filtVolM)}${prelimNote}${noPrinNote})${cutoffSuffix}`;
+    }
+
+    // Surface verified post-cutoff SEC Wire filings separately without adding unreviewed gross debt to totals (QA retest #4)
+    postCutoffHost.replaceChildren();
+    if (postCutoffSecEvents.length) {
+      const relevantPost = searchQuery.trim()
+        ? postCutoffSecEvents.filter((ev) =>
+            matchesSearch([ev.title, ev.summary, ev.whyItMatters, ev.agency, ...(ev.tags || [])], parsedQuery)
+          )
+        : !focusedDealId && !focusedDealIds.length && activeCategory === "all" && activeCollateral === "all"
+          ? postCutoffSecEvents
+          : [];
+      if (relevantPost.length) {
+        const notice = el("div", "banner banner-info");
+        notice.id = "credit-post-cutoff-wire-notice";
+        notice.setAttribute("role", "status");
+        const msgWrap = el("div");
+        msgWrap.appendChild(
+          el(
+            "strong",
+            "",
+            `Newer SEC Wire ${relevantPost.length === 1 ? "filing" : "filings"} after ${reviewedThrough} tape cutoff (not in reviewed totals): `
+          )
+        );
+        relevantPost.slice(0, 3).forEach((ev, idxEv) => {
+          if (idxEv > 0) msgWrap.appendChild(document.createTextNode(" · "));
+          const a = el("a", "related-docket-link", `${ev.publishedDate}: ${ev.title} →`);
+          a.href = `#feed/${encodeURIComponent(ev.id)}`;
+          msgWrap.appendChild(a);
+        });
+        msgWrap.appendChild(
+          el(
+            "div",
+            "calc-row-status",
+            "Excluded from reviewed Credit Tape totals until issuing entity separation (e.g., Raylan Finance LLC vs. Raylan Data LLC), refinancing/use of proceeds, and non-duplication against prior bridges are verified."
+          )
+        );
+        notice.appendChild(msgWrap);
+        postCutoffHost.appendChild(notice);
+      }
     }
 
     if (!matched.length) {
@@ -713,8 +818,14 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       tdIss.appendChild(el("div", "venue-name", d.issuer));
       tr.appendChild(tdIss);
 
-      const tdAmt = el("td", "date-stamp credit-amt-cell", fmtSizeM(d.amountUsdM));
+      const tdAmt = el("td", "date-stamp credit-amt-cell");
       tdAmt.dataset.label = "Size";
+      tdAmt.appendChild(el("div", "", fmtSizeM(d.amountUsdM)));
+      if (!(Number(d.amountUsdM) > 0)) {
+        tdAmt.appendChild(el("div", "calc-row-status", "No debt principal"));
+      } else if (isPreliminaryDeal(d)) {
+        tdAmt.appendChild(el("div", "calc-row-status", "Preliminary 424B2"));
+      }
       tr.appendChild(tdAmt);
 
       const tdPrice = el("td");

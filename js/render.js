@@ -12,25 +12,25 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261230c";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230c";
-import { triggerCsvDownload } from "./csv.js?v=20261230c";
-import { downloadDeadlineIcs } from "./ics.js?v=20261230c";
-import { appendWithGlossary } from "./glossary.js?v=20261230c";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261230c";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261230c";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261230c";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261230c";
-import { renderStressRadarView } from "./stress_radar.js?v=20261230c";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261230c";
-import { renderPoweredShellModelView } from "./powered_shell_ui.js?v=20261230c";
-import { renderGpuSpvModelView } from "./gpu_spv_ui.js?v=20261230c";
-import { renderInsurerRbcModelView } from "./insurer_rbc_ui.js?v=20261230c";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261230c";
-import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261230c";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261230c";
-import { createShareButton } from "./share.js?v=20261230c";
-import { createWatchButton } from "./watchlist.js?v=20261230c";
+} from "./filters.js?v=20261230d";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230d";
+import { triggerCsvDownload } from "./csv.js?v=20261230d";
+import { downloadDeadlineIcs } from "./ics.js?v=20261230d";
+import { appendWithGlossary } from "./glossary.js?v=20261230d";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261230d";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261230d";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261230d";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261230d";
+import { renderStressRadarView } from "./stress_radar.js?v=20261230d";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261230d";
+import { renderPoweredShellModelView } from "./powered_shell_ui.js?v=20261230d";
+import { renderGpuSpvModelView } from "./gpu_spv_ui.js?v=20261230d";
+import { renderInsurerRbcModelView } from "./insurer_rbc_ui.js?v=20261230d";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261230d";
+import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261230d";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261230d";
+import { createShareButton } from "./share.js?v=20261230d";
+import { createWatchButton } from "./watchlist.js?v=20261230d";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -119,10 +119,17 @@ function createSortableTh(label, colKey, getSortState, onToggle) {
   return th;
 }
 
-function sectorIndicator(sector) {
+function sectorIndicator(sector, record = null) {
   const wrap = el("span", "sector-indicator");
   wrap.appendChild(el("span", `sector-dot sector-dot-${sector === "compute" ? "compute" : "power"}`));
-  wrap.appendChild(document.createTextNode(sector === "compute" ? "Compute Derivatives" : "Power Markets"));
+  let label = "Power Markets";
+  if (sector === "compute") {
+    const agency = String(record?.agency || "").toUpperCase();
+    if (agency === "SEC") label = "Compute financing";
+    else if (agency === "BIS") label = "Compute policy";
+    else label = "Compute Derivatives";
+  }
+  wrap.appendChild(document.createTextNode(label));
   return wrap;
 }
 
@@ -415,7 +422,7 @@ export function renderFeedView(events, docketsById, schema, options = {}) {
 
     const topLine = el("div", "card-top-line");
     const leftMeta = el("div", "badge-row");
-    leftMeta.appendChild(sectorIndicator(ev.sector));
+    leftMeta.appendChild(sectorIndicator(ev.sector, ev));
     if (ev.crossMarket) leftMeta.appendChild(el("span", "badge badge-bridge", "Cross-Market Bridge"));
     if (options.showNewMarks && options.lastVisitIso && ev.firstSeen && ev.firstSeen > options.lastVisitIso) {
       leftMeta.appendChild(el("span", "badge badge-new", "NEW"));
@@ -808,7 +815,7 @@ export function renderDocketsView(dockets, events, schema, meta, agenciesById, f
     const regB = regionBadge(d);
     if (regB) badges.appendChild(regB);
     badges.appendChild(agencyBadge(d.agency, agenciesById));
-    badges.appendChild(sectorIndicator(d.sector));
+    badges.appendChild(sectorIndicator(d.sector, d));
     if (d.crossMarket) badges.appendChild(el("span", "badge badge-bridge", "Cross-Market Bridge"));
     // R1-6: Docket status badge uses statusBadgeClass with date-derived auto-expiration
     const displayStatus = deriveDynamicDocketStatus(d.status);
@@ -1147,7 +1154,7 @@ export function renderDeadlinesView(deadlines, docketsById, schema, agenciesById
       const regB = regionBadge(dl);
       if (regB) badges.appendChild(regB);
       badges.appendChild(agencyBadge(dl.agency, agenciesById));
-      badges.appendChild(sectorIndicator(dl.sector));
+      badges.appendChild(sectorIndicator(dl.sector, dl));
       badges.appendChild(el("span", "badge status-exploratory", dl.deadlineType));
 
       const diff = daysUntil(dl.date);
@@ -1516,6 +1523,7 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
     frag.appendChild(
       renderCreditTapeView(opts.creditDeals || { deals: [] }, docketsById, {
         selectedRegions: opts.selectedRegions || [],
+        events: opts.events || [],
         stressRadar: opts.stressRadar || null,
         initialParams: opts.creditParams || {},
         onParamsChange: opts.onCreditParamsChange,

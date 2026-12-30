@@ -3,8 +3,8 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230c";
-import { createShareButton } from "./share.js?v=20261230c";
+import { matchesSearch } from "./filters.js?v=20261230d";
+import { createShareButton } from "./share.js?v=20261230d";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -91,10 +91,26 @@ export function buildSignalActionLinks(sig) {
     if (ref.period) p1.set("period", ref.period);
     links.push({
       href: `#exposure?${p1.toString()}`,
-      label: "Inspect HoldCo & SPV marks",
+      label: "Inspect cross-fund marks",
       primary: true,
       exact: true,
     });
+    if (ref.withinFund) {
+      const pFund = new URLSearchParams({
+        mode: "bdc",
+        view: "positions",
+        borrower: ref.borrower,
+        q: ref.withinFund,
+      });
+      if (ref.focusPositionId) pFund.set("focus", ref.focusPositionId);
+      if (ref.period) pFund.set("period", ref.period);
+      links.push({
+        href: `#exposure?${pFund.toString()}`,
+        label: `Inspect ${ref.withinFund} marks`,
+        primary: false,
+        exact: true,
+      });
+    }
     const p2 = new URLSearchParams({ mode: "bdc", view: "tranches", borrower: ref.borrower });
     if (ref.period) p2.set("period", ref.period);
     links.push({
@@ -230,9 +246,17 @@ export function buildSignalActionLinks(sig) {
     });
     if (ref && Array.isArray(ref.dealIds) && ref.dealIds.length) {
       const n = ref.dealIds.length;
+      const hasNonPrincipal = Number(ref.nonPrincipalCount || 0) > 0;
+      const noun = hasNonPrincipal
+        ? n === 1
+          ? "record"
+          : "records"
+        : n === 1
+          ? "financing"
+          : "financings";
       links.push({
         href: `#exposure?mode=credit&ids=${enc(ref.dealIds.join(","))}`,
-        label: `View ${n} linked ${n === 1 ? "financing" : "financings"}`,
+        label: `View ${n} linked ${noun}`,
         primary: false,
         exact: true,
       });
@@ -316,10 +340,16 @@ export function renderStressRadarBanner(stressData, { onOpenStressTab } = {}) {
     s.holdcoSpvGapMinPts != null && s.holdcoSpvGapMaxPts != null
       ? `${Number(s.holdcoSpvGapMinPts).toFixed(1)}–${Number(s.holdcoSpvGapMaxPts).toFixed(1)} pts`
       : "—";
+  const bannerRefiDrawn = s.refiWall2027DrawnOrMaturingUsdM ?? s.refiWall2027UsdM;
+  const bannerRefiCommitted = s.refiWall2027CommittedUsdM ?? s.refiWall2027UsdM;
+  const bannerRefiLbl =
+    bannerRefiCommitted != null && Math.abs(Number(bannerRefiCommitted) - Number(bannerRefiDrawn || 0)) >= 0.5
+      ? `2027 refi drawn (${fmtUsdM(bannerRefiCommitted)} committed)`
+      : "2027 step-up / refi wall";
   for (const [val, lbl] of [
     [gapStr, "CRWV HoldCo vs. SPV gap"],
     [`${s.maxBdcDispersionBps ?? 0} bps`, "Max BDC tranche dispersion"],
-    [fmtUsdM(s.refiWall2027UsdM), "2027 step-up / refi wall"],
+    [fmtUsdM(bannerRefiDrawn), bannerRefiLbl],
     [fmtUsdM(s.insurerNaic3PlusBacvM), "Insurer sub-IG (NAIC 3+)"],
   ]) {
     const item = el("div", "stress-banner-kpi");
@@ -406,17 +436,17 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
       ? `${Number(s.holdcoSpvGapMinPts).toFixed(1)}–${Number(s.holdcoSpvGapMaxPts).toFixed(1)} pts`
       : "—";
   const refiCommitted = s.refiWall2027CommittedUsdM ?? s.refiWall2027UsdM;
-  const refiDrawn = s.refiWall2027DrawnOrMaturingUsdM;
+  const refiDrawn = s.refiWall2027DrawnOrMaturingUsdM ?? refiCommitted;
   const refiLbl =
-    refiDrawn != null && Math.abs(Number(refiDrawn) - Number(refiCommitted || 0)) >= 0.5
-      ? `2027 Refi Wall (${s.prospectiveRefiCount ?? 2} deals · ${fmtUsdM(refiDrawn)} drawn/maturing)`
+    refiCommitted != null && Math.abs(Number(refiCommitted) - Number(refiDrawn || 0)) >= 0.5
+      ? `2027 Refi Drawn/Maturing (${s.prospectiveRefiCount ?? 2} deals · ${fmtUsdM(refiCommitted)} committed)`
       : "Tracked 2027 Step-Up / Refi Wall";
   for (const [val, lbl] of [
     [`${s.elevatedSignals ?? 0} Elevated · ${s.watchSignals ?? 0} Watch`, `Active Signals (${s.totalSignals ?? stressData.signals.length} Total)`],
     [gapStr, "HoldCo vs. SPV Valuation Gap"],
     [`${s.maxBdcDispersionBps ?? 0} bps`, "Peak Cross-BDC Dispersion"],
     [`${s.lcSqueezeIssuers ?? 0} HPC Issuers`, "L/C or Collateral Choke Flags"],
-    [fmtUsdM(refiCommitted), refiLbl],
+    [fmtUsdM(refiDrawn), refiLbl],
     [`${fmtUsdM(s.insurerNaic3PlusBacvM)} (${s.insurerDowngradesCount ?? 0} ↓)`, "Insurer Sub-IG & NAIC Migrations"],
   ]) {
     const box = el("div", "source-dir-kpi");
