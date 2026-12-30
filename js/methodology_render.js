@@ -11,7 +11,12 @@
  * may pass a free-text override for the metric name, selection, or evidentiary status.
  */
 
-export const SUPPORTED_RULE_IDS = new Set(["coupon_gap_v1", "bdc_population_v1", "refinancing_exposure_v1"]);
+export const SUPPORTED_RULE_IDS = new Set([
+  "coupon_gap_v1",
+  "bdc_population_v1",
+  "refinancing_exposure_v1",
+  "credit_support_v1",
+]);
 
 function fmtUsdRefi(amountM) {
   if (!isStrictFiniteNumber(amountM)) return "Unverified";
@@ -65,6 +70,50 @@ export function validateMethodologyResult(result) {
         if (!peer || !isStrictFiniteNumber(peer.couponPct)) {
           throw new Error(`Non-numeric peer couponPct in ${result.ruleId}.`);
         }
+      }
+    }
+    return result;
+  }
+
+  if (result.ruleId === "credit_support_v1") {
+    if (!result.cutoffDate || !result.reviewedThrough || !result.snapshot) {
+      throw new Error("Incomplete credit_support_v1 metadata (cutoffDate/reviewedThrough/snapshot).");
+    }
+    if (!Array.isArray(result.records) || !result.records.length) {
+      throw new Error("Missing records array in credit_support_v1.");
+    }
+    if (!Array.isArray(result.claims) || !result.claims.length) {
+      throw new Error("Missing claims array in credit_support_v1.");
+    }
+    for (const r of result.records) {
+      if (!r || !r.dealId || !r.shortLabel || !r.actualEvidenceSummary) {
+        throw new Error("Invalid record in credit_support_v1.");
+      }
+      if (r.dealId === "deal-2026-10-23-wulf-revolver-upsize-400m") {
+        if (r.googleLeaseSupportApplies !== false) {
+          throw new Error("WULF corporate revolver must keep googleLeaseSupportApplies=false.");
+        }
+        if (/\b(?:google|alphabet)\b/i.test(`${r.shortLabel} ${r.actualEvidenceSummary}`)) {
+          throw new Error("Cross-deal contamination: Google/Alphabet text found on WULF corporate revolver.");
+        }
+      }
+      if (r.dealId === "deal-2026-11-04-wulf-anthropic-google-backstop") {
+        if (r.amount && (r.amount.terminationFeeUsdM !== null || r.amount.hardCapUsdM !== null)) {
+          throw new Error("Hawesville CSA must not invent a numeric terminationFeeUsdM or hardCapUsdM without Schedule C-1.");
+        }
+      }
+      if (r.dealId === "deal-2026-11-30-corz-bridge-ddtl") {
+        if (r.amount && r.amount.hardCapUsdM !== null) {
+          throw new Error("CORZ bridge guarantee must keep hardCapUsdM=null (never infer a cap from drawn balance).");
+        }
+      }
+    }
+    for (const c of result.claims) {
+      if (!c || !c.claimKey || !c.transactionId || !c.obligationId) {
+        throw new Error("Invalid claim row in credit_support_v1.");
+      }
+      if (!c.primarySourceUrl || !String(c.primarySourceUrl).startsWith("https://")) {
+        throw new Error(`credit_support_v1 claim ${c.claimKey} missing HTTPS primarySourceUrl.`);
       }
     }
     return result;
@@ -222,6 +271,22 @@ export function validateMethodologyResult(result) {
  */
 export function buildMethodologyEvidenceHref(result, scopeOverride = "") {
   validateMethodologyResult(result);
+  if (result.ruleId === "credit_support_v1") {
+    const p = new URLSearchParams();
+    p.set("mode", "credit");
+    if (scopeOverride && String(scopeOverride).startsWith("deal-")) {
+      p.set("deal", String(scopeOverride));
+    } else if (scopeOverride === "pair_ab" && result.pairSummaryAB && Array.isArray(result.pairSummaryAB.dealIds)) {
+      p.set("ids", result.pairSummaryAB.dealIds.join(","));
+    } else if (Array.isArray(result.scopedDealIds) && result.scopedDealIds.length) {
+      p.set("ids", result.scopedDealIds.join(","));
+    }
+    p.set("rule", result.ruleId);
+    if (result.ruleVersion) p.set("ver", result.ruleVersion);
+    if (result.cutoffDate) p.set("cutoff", result.cutoffDate);
+    if (result.snapshot) p.set("snap", result.snapshot);
+    return `#exposure?${p.toString()}`;
+  }
   if (result.ruleId === "refinancing_exposure_v1") {
     const p = new URLSearchParams();
     p.set("mode", "stress");
@@ -329,8 +394,39 @@ function buildCouponObservationRecords(result) {
  * Build canonical structured JSON export object carrying full methodology provenance
  * and every individual observation so a reader can recompute the result offline.
  */
-export function buildMethodologyExportObject(result) {
+export function buildMethodologyExportObject(result, contextId = "") {
   validateMethodologyResult(result);
+  if (result.ruleId === "credit_support_v1") {
+    const cleanDid = String(contextId || "").trim();
+    const filteredRecords = cleanDid
+      ? (result.records || []).filter((r) => r.dealId === cleanDid)
+      : (result.records || []);
+    const filteredClaims = cleanDid
+      ? (result.claims || []).filter((c) => c.transactionId === cleanDid)
+      : (result.claims || []);
+    return {
+      ruleId: result.ruleId,
+      ruleVersion: result.ruleVersion || "1.0.0",
+      exportSchemaVersion: result.exportSchemaVersion || "2.0",
+      measure: result.measure,
+      selectionMode: result.selectionMode || "scoped_legal_instruments",
+      question: result.question,
+      cutoffDate: result.cutoffDate,
+      reviewedThrough: result.reviewedThrough,
+      calculatedAt: result.calculatedAt,
+      snapshot: result.snapshot,
+      exportedDealScope: cleanDid || "all_scoped_deals",
+      scopedDealIds: cleanDid ? [cleanDid] : [...(result.scopedDealIds || [])],
+      recordCount: filteredRecords.length,
+      claimCount: filteredClaims.length,
+      pairSummaryAB: cleanDid ? null : result.pairSummaryAB ? { ...result.pairSummaryAB } : null,
+      records: filteredRecords.map((r) => ({ ...r })),
+      claims: filteredClaims.map((c) => ({ ...c })),
+      evidenceHref: buildMethodologyEvidenceHref(result, cleanDid),
+      limitations: [...result.limitations],
+      interpretationReviewStatus: result.interpretationReviewStatus || "pending_dave_review",
+    };
+  }
   if (result.ruleId === "refinancing_exposure_v1") {
     return {
       ruleId: result.ruleId,
@@ -471,8 +567,111 @@ export function buildMethodologyExportObject(result) {
 /**
  * Build self-recomputable observation-level CSV headers and rows for a methodology result.
  */
-export function buildMethodologyExportCsv(result) {
-  const exp = buildMethodologyExportObject(result);
+export function buildMethodologyExportCsv(result, contextId = "") {
+  const exp = buildMethodologyExportObject(result, contextId);
+  if (exp.ruleId === "credit_support_v1") {
+    const headers = [
+      "ruleId",
+      "ruleVersion",
+      "exportSchemaVersion",
+      "cutoffDate",
+      "reviewedThrough",
+      "calculatedAt",
+      "snapshot",
+      "claimKey",
+      "legalEntity",
+      "transactionId",
+      "facilityId",
+      "obligationId",
+      "obligationLabel",
+      "leaseCode",
+      "ticker",
+      "economicEffectiveDate",
+      "evidenceAvailableDate",
+      "obligor",
+      "supportProvider",
+      "beneficiary",
+      "enforcementAgent",
+      "paymentRecipient",
+      "googleLeaseSupportApplies",
+      "evidenceStatus",
+      "operativeStatus",
+      "triggerStatus",
+      "electionStatus",
+      "amountStatus",
+      "commitmentUsdM",
+      "drawnPrincipalUsdM",
+      "uncommittedAccordionUsdM",
+      "hardCapUsdM",
+      "terminationFeeUsdM",
+      "capBasis",
+      "trigger",
+      "conditions",
+      "options",
+      "timing",
+      "scope",
+      "exclusions",
+      "release",
+      "clauseRefs",
+      "primarySourceUrl",
+      "primaryAgreementUrl",
+      "limitations",
+      "interpretationReviewStatus",
+    ];
+    const limText = exp.limitations.join(" ");
+    const rows = (exp.claims || []).map((c) => {
+      const a = c.amount || {};
+      return [
+        exp.ruleId,
+        exp.ruleVersion,
+        exp.exportSchemaVersion,
+        exp.cutoffDate,
+        exp.reviewedThrough,
+        exp.calculatedAt,
+        exp.snapshot,
+        c.claimKey || "",
+        c.legalEntity || "",
+        c.transactionId || "",
+        c.facilityId || "",
+        c.obligationId || "",
+        c.obligationLabel || "",
+        c.leaseCode || "",
+        c.ticker || "",
+        c.economicEffectiveDate || "",
+        c.evidenceAvailableDate || "",
+        c.obligor || "",
+        c.supportProvider || "",
+        c.beneficiary || "",
+        c.enforcementAgent || "",
+        c.paymentRecipient || "",
+        c.googleLeaseSupportApplies === false ? "false" : c.googleLeaseSupportApplies === true ? "true" : "",
+        c.evidenceStatus || "",
+        c.operativeStatus || "",
+        c.triggerStatus || "",
+        c.electionStatus || "",
+        a.status || "",
+        isStrictFiniteNumber(a.commitmentUsdM) ? a.commitmentUsdM.toFixed(3) : "",
+        isStrictFiniteNumber(a.drawnPrincipalUsdM) ? a.drawnPrincipalUsdM.toFixed(3) : "",
+        isStrictFiniteNumber(a.uncommittedAccordionUsdM) ? a.uncommittedAccordionUsdM.toFixed(3) : "",
+        isStrictFiniteNumber(a.hardCapUsdM) ? a.hardCapUsdM.toFixed(3) : "",
+        isStrictFiniteNumber(a.terminationFeeUsdM) ? a.terminationFeeUsdM.toFixed(3) : "",
+        c.capBasis || "",
+        c.trigger || "",
+        c.conditions || "",
+        c.options || "",
+        c.timing || "",
+        c.scope || "",
+        c.exclusions || "",
+        c.release || "",
+        c.clauseRefs || "",
+        c.primarySourceUrl || "",
+        c.primaryAgreementUrl || "",
+        limText,
+        exp.interpretationReviewStatus,
+      ];
+    });
+    return { headers, rows };
+  }
   if (exp.ruleId === "refinancing_exposure_v1") {
     const headers = [
       "ruleId",
@@ -1082,6 +1281,9 @@ export function verifyRefiEvidenceState(stressRadar, requested = {}) {
  */
 export function renderMethodologySurface(result, surface, contextId = "") {
   validateMethodologyResult(result);
+  if (result.ruleId === "credit_support_v1") {
+    return renderCreditSupportSurface(result, surface, contextId);
+  }
   if (result.ruleId === "bdc_population_v1") {
     return renderBdcPopulationSurface(result, surface);
   }
@@ -1654,4 +1856,88 @@ export function verifyVisibleBdcTranches(evidenceState, visibleTranches = [], se
     reason,
     verifiedHref: buildMethodologyEvidenceHref(mres, "tranches"),
   };
+}
+
+/**
+ * Look up the published credit_support_v1 result independent of Stress Radar alert thresholds.
+ */
+export function findPublishedCreditSupportResult(stressRadar) {
+  if (!stressRadar) return null;
+  const pubResults = Array.isArray(stressRadar.methodologyResults) ? stressRadar.methodologyResults : [];
+  const direct = pubResults.find((r) => r && r.ruleId === "credit_support_v1");
+  if (direct) return direct;
+  const heldList = Array.isArray(stressRadar.heldMetrics) ? stressRadar.heldMetrics : [];
+  return heldList.find((h) => h && h.ruleId === "credit_support_v1") || null;
+}
+
+/**
+ * Look up a single deal's reviewed credit_support_v1 record by dealId.
+ */
+export function findCreditSupportRecord(stressRadar, dealId) {
+  const cleanId = String(dealId || "").trim();
+  if (!cleanId) return null;
+  const res = findPublishedCreditSupportResult(stressRadar);
+  if (!res || res.status !== "ok" || !Array.isArray(res.records)) return null;
+  return res.records.find((r) => r && r.dealId === cleanId) || null;
+}
+
+function renderCreditSupportSurface(result, surface, dealId = "") {
+  const recs = Array.isArray(result.records) ? result.records : [];
+  const cleanId = String(dealId || "").trim();
+  if (cleanId) {
+    const rec = recs.find((r) => r && r.dealId === cleanId);
+    if (!rec) throw new Error(`Unknown dealId '${cleanId}' in credit_support_v1.`);
+    if (surface === "short_label" || surface === "search") return String(rec.shortLabel || "");
+    if (surface === "detail_actual") return String(rec.actualEvidenceSummary || "");
+    if (surface === "evidence_href") return buildMethodologyEvidenceHref(result, cleanId);
+    if (surface === "export_json") return JSON.stringify(buildMethodologyExportObject(result, cleanId), null, 2);
+    throw new Error(`Unknown credit_support_v1 deal surface: ${String(surface)}`);
+  }
+  if (surface === "pair_ab") return String((result.pairSummaryAB && result.pairSummaryAB.summary) || "");
+  if (surface === "evidence_href") return buildMethodologyEvidenceHref(result);
+  if (surface === "export_json") return JSON.stringify(buildMethodologyExportObject(result), null, 2);
+  throw new Error(`Unknown credit_support_v1 surface: ${String(surface)}`);
+}
+
+/**
+ * Validate that a single consumer's rendered snippet (search, Credit Tape, Stress Radar,
+ * summary, or export) respects credit_support_v1 legal scope boundaries.
+ * Fails that consumer even when the underlying full record is valid.
+ */
+export function validateCreditSupportConsumerText(result, dealId, consumerName, text) {
+  validateMethodologyResult(result);
+  const cleanId = String(dealId || "").trim();
+  const rec = (result.records || []).find((r) => r && r.dealId === cleanId);
+  if (!rec) {
+    throw new Error(`[credit_support_v1] Unknown dealId '${cleanId}' for consumer '${consumerName}'.`);
+  }
+  const s = String(text || "").trim();
+  if (!s) {
+    throw new Error(`[credit_support_v1] Empty output on consumer '${consumerName}' for '${cleanId}'.`);
+  }
+  if (cleanId === "deal-2026-10-23-wulf-revolver-upsize-400m") {
+    if (/\b(?:google|alphabet)\b/i.test(s)) {
+      throw new Error(
+        `[credit_support_v1] Consumer '${consumerName}' violated legal scope isolation for '${cleanId}': Google/Alphabet lease support MUST NEVER appear on TeraWulf's $400M corporate revolver (text: ${JSON.stringify(s)}).`
+      );
+    }
+    if (/\$?650\s*M\b/i.test(s)) {
+      throw new Error(
+        `[credit_support_v1] Consumer '${consumerName}' double-counted prior $250M + amended $400M revolver commitments ($650M).`
+      );
+    }
+  } else if (cleanId === "deal-2026-11-04-wulf-anthropic-google-backstop") {
+    if (/\bunconditional\s+google\s+guarantee\b/i.test(s) || /\bgoogle\s+guarantees?\s+(?:the\s+)?\$?5\.25b/i.test(s)) {
+      throw new Error(
+        `[credit_support_v1] Consumer '${consumerName}' overstated Hawesville lease support as an unconditional debt guarantee (${JSON.stringify(s)}).`
+      );
+    }
+  } else if (cleanId === "deal-2026-11-30-corz-bridge-ddtl") {
+    if (/\bcapped\s+at\s+\$?1\.125/i.test(s) || /\bhard\s+cap\s+of\s+\$?1\.125/i.test(s)) {
+      throw new Error(
+        `[credit_support_v1] Consumer '${consumerName}' falsely inferred a hard guarantee cap from CORZ's $1.125B drawn balance (${JSON.stringify(s)}).`
+      );
+    }
+  }
+  return true;
 }

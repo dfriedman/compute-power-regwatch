@@ -34,6 +34,7 @@ from scripts.methodology_rules import (  # noqa: E402
     COUPON_GAP_V1_RULE,
     evaluate_bdc_population_v1_safe,
     evaluate_coupon_gap_v1_safe,
+    evaluate_credit_support_v1_safe,
     evaluate_refinancing_exposure_v1_safe,
     render_bdc_population_v1,
     render_coupon_gap_v1,
@@ -683,6 +684,21 @@ def build_stress_radar_payload(
     methodology_results.append(refi_res)
     if refi_res.get("status") == "held":
         held_metrics.append(refi_res)
+
+    # ------------------------------------------------------------------
+    # 4b. Scoped Legal Credit Support & Guarantees (credit_support_v1)
+    #     Published unconditionally in methodologyResults[] so Credit Tape,
+    #     Global Search, comparisons, exports & summaries consume one result.
+    # ------------------------------------------------------------------
+    cs_res = evaluate_credit_support_v1_safe(
+        deals_doc,
+        refi_result=refi_res if refi_res.get("status") == "ok" else None,
+        cutoff_date=None,
+        calculated_at=today_iso,
+    )
+    methodology_results.append(cs_res)
+    if cs_res.get("status") == "held":
+        held_metrics.append(cs_res)
 
     refi_wall_committed_m = float(refi_res.get("totalCommittedAtSigningUsdM") or 0.0) if refi_res.get("status") == "ok" else 0.0
     refi_wall_verified_subtotal_m = (

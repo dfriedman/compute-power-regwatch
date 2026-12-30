@@ -7,15 +7,19 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230n";
+import { matchesSearch } from "./filters.js?v=20261230o";
 import {
   classifyCreditDealMatch,
   dedupeRecordsById,
   getDisambiguationChoices,
   parseSearchQuery,
-} from "./issuers.js?v=20261230n";
-import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261230n";
-import { renderMethodologySurface } from "./methodology_render.js?v=20261230n";
+} from "./issuers.js?v=20261230o";
+import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261230o";
+import {
+  findCreditSupportRecord,
+  findPublishedCreditSupportResult,
+  renderMethodologySurface,
+} from "./methodology_render.js?v=20261230o";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -178,17 +182,24 @@ export function runGlobalSearch(rawQuery, data, loaded = {}) {
       borrowerN > 0 && relatedN > 0
         ? `${borrowerN} borrower · ${relatedN} tenant/related`
         : "SEC EDGAR";
+    const csResSearch = findPublishedCreditSupportResult(data.stressRadar);
     pushGroup({
       id: "credit",
       label: "Financing Deals (Credit Tape)",
       scope: scopeSummary,
       count: matchedEntries.length,
       allHref: `#exposure?mode=credit&q=${enc(q)}`,
-      samples: matchedEntries.slice(0, 3).map(({ deal: d, match }) => ({
-        title: `${d.ticker} · ${d.issuer}`,
-        sub: `${d.couponOrSpread || d.instrumentType} · ${match.roleLabel || (d.tenant_name ? `Issuer/Obligor · Tenant: ${d.tenant_name}` : "Issuer / Obligor")}`,
-        href: `#exposure?mode=credit&deal=${enc(d.id)}`,
-      })),
+      samples: matchedEntries.slice(0, 3).map(({ deal: d, match }) => {
+        const csRec = csResSearch && csResSearch.status === "ok" ? findCreditSupportRecord(data.stressRadar, d.id) : null;
+        const subText = csRec
+          ? `${d.couponOrSpread || d.instrumentType} · ${renderMethodologySurface(csResSearch, "search", d.id)}`
+          : `${d.couponOrSpread || d.instrumentType} · ${match.roleLabel || (d.tenant_name ? `Issuer/Obligor · Tenant: ${d.tenant_name}` : "Issuer / Obligor")}`;
+        return {
+          title: `${d.ticker} · ${d.issuer}`,
+          sub: subText,
+          href: `#exposure?mode=credit&deal=${enc(d.id)}`,
+        };
+      }),
     });
   }
 

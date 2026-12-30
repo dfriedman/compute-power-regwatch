@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T20:55:45Z",
+  "generatedAt": "2026-12-30T21:52:51Z",
   "isoWeek": "2026-W53",
   "windowStart": "2026-12-23",
   "windowEnd": "2026-12-30",
@@ -715,9 +715,9 @@
             "deal-2026-12-14-crwv-ddtl-45-4347m",
             "deal-2026-12-14-apld-computeco4-notes",
             "deal-2026-12-02-irm-eur-term-b-900m",
-            "deal-2026-11-04-wulf-anthropic-google-backstop",
+            "cs-wulf-hawesville-google-lease-support",
             "deal-2026-11-02-orcl-senior-notes-10b",
-            "deal-2026-10-23-wulf-revolver-upsize-400m",
+            "fac-wulf-2026-revolver-400m",
             "deal-2026-10-16-cifr-converts-850m",
             "deal-2026-10-09-dlr-euro-notes-1b",
             "deal-2026-09-28-hut-revolver-lc-1070m",
@@ -949,7 +949,7 @@
               "exclusionReason": "Maturity (2033-12-02) and scheduled payments fall outside calendar year 2027."
             },
             {
-              "facilityId": "deal-2026-11-04-wulf-anthropic-google-backstop",
+              "facilityId": "cs-wulf-hawesville-google-lease-support",
               "ticker": "WULF",
               "facilityName": "WULF Hyperscaler Lease / Offtake",
               "lifecycleStatus": "active",
@@ -969,7 +969,7 @@
               "exclusionReason": "Maturity (undisclosed) and scheduled payments fall outside calendar year 2027."
             },
             {
-              "facilityId": "deal-2026-10-23-wulf-revolver-upsize-400m",
+              "facilityId": "fac-wulf-2026-revolver-400m",
               "ticker": "WULF",
               "facilityName": "WULF Senior Secured Revolver",
               "lifecycleStatus": "active",
@@ -1301,9 +1301,9 @@
             "deal-2026-12-14-crwv-ddtl-45-4347m",
             "deal-2026-12-14-apld-computeco4-notes",
             "deal-2026-12-02-irm-eur-term-b-900m",
-            "deal-2026-11-04-wulf-anthropic-google-backstop",
+            "cs-wulf-hawesville-google-lease-support",
             "deal-2026-11-02-orcl-senior-notes-10b",
-            "deal-2026-10-23-wulf-revolver-upsize-400m",
+            "fac-wulf-2026-revolver-400m",
             "deal-2026-10-16-cifr-converts-850m",
             "deal-2026-10-09-dlr-euro-notes-1b",
             "deal-2026-09-28-hut-revolver-lc-1070m",
@@ -1535,7 +1535,7 @@
               "exclusionReason": "Maturity (2033-12-02) and scheduled payments fall outside calendar year 2027."
             },
             {
-              "facilityId": "deal-2026-11-04-wulf-anthropic-google-backstop",
+              "facilityId": "cs-wulf-hawesville-google-lease-support",
               "ticker": "WULF",
               "facilityName": "WULF Hyperscaler Lease / Offtake",
               "lifecycleStatus": "active",
@@ -1555,7 +1555,7 @@
               "exclusionReason": "Maturity (undisclosed) and scheduled payments fall outside calendar year 2027."
             },
             {
-              "facilityId": "deal-2026-10-23-wulf-revolver-upsize-400m",
+              "facilityId": "fac-wulf-2026-revolver-400m",
               "ticker": "WULF",
               "facilityName": "WULF Senior Secured Revolver",
               "lifecycleStatus": "active",
@@ -1919,7 +1919,8 @@
         "sourceLabel": "DE Federal Law Catalyst",
         "sourceUrl": "https://www.gesetze-im-internet.de/enefg/__11.html"
       }
-    ]
+    ],
+    "creditSupportSummary": "Scoped credit-support review (3 transactions / 5 obligation rows, reviewed through 2026-12-30): WULF: Conditional Google lease support · final-hall commencement required per lease. | WULF: Subsidiary-guaranteed corporate revolver · contingent sub-collateral release not evidenced. | CORZ: Unconditional parent & subsidiary payment guarantee · $1.125B drawn, no hard dollar cap."
   },
   "candidateLeads": [
     {

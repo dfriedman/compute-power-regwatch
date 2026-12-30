@@ -26,7 +26,11 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from scripts.build_stress_radar import build_stress_radar_payload
-from scripts.methodology_rules import render_bdc_population_v1, render_coupon_gap_v1
+from scripts.methodology_rules import (
+    render_bdc_population_v1,
+    render_coupon_gap_v1,
+    render_credit_support_v1,
+)
 from scripts.schema_loader import is_primary_domain, load_schema
 
 DATA_DIR = ROOT_DIR / "data"
@@ -543,16 +547,32 @@ def build_substack_dispatch(
         lines.append("")
 
     # Delta bullets: only what moved or entered the 14-day window this week
+    cs_res = next(
+        (
+            r
+            for r in ((stress_radar or {}).get("methodologyResults") or [])
+            if isinstance(r, dict) and r.get("ruleId") == "credit_support_v1" and r.get("status") == "ok"
+        ),
+        None,
+    )
+    cs_deal_ids = set(cs_res.get("scopedDealIds") or []) if cs_res else set()
     recent_deals = xref.get("recentCreditDeals") or []
     delta_lines: list[str] = []
     if recent_deals:
         for d in recent_deals[:3]:
             surl = d.get("sourceUrl") or ""
             src_md = f" ([{d.get('formType') or 'SEC'}]({surl}))" if surl.startswith("https://") else ""
-            delta_lines.append(
-                f"- **New SEC Financing — {d['ticker']} ({_fmt_usd_m(d['amountUsdM'])} {d['instrumentType']}, {d['couponOrSpread']}):** "
-                f"{_short_sentence(d.get('summary') or '')}{src_md}"
-            )
+            if cs_res and d.get("id") in cs_deal_ids:
+                cs_txt = render_credit_support_v1(cs_res, "short_label", deal_id=d["id"])
+                delta_lines.append(
+                    f"- **New SEC Financing — {d['ticker']} ({_fmt_usd_m(d['amountUsdM'])} {d['instrumentType']}, {d['couponOrSpread']}):** "
+                    f"{cs_txt}{src_md}"
+                )
+            else:
+                delta_lines.append(
+                    f"- **New SEC Financing — {d['ticker']} ({_fmt_usd_m(d['amountUsdM'])} {d['instrumentType']}, {d['couponOrSpread']}):** "
+                    f"{_short_sentence(d.get('summary') or '')}{src_md}"
+                )
     else:
         delta_lines.append(
             f"- **Primary SEC Credit Tape:** No new AI-infrastructure financings filed in the past 7 days "
@@ -1086,6 +1106,24 @@ def build_weekly_digest(
         "stressWatch": {
             "summary": sr_summary,
             "elevatedSignals": [sig for sig in sr_signals if sig.get("severity") == "elevated"][:10],
+            "creditSupportSummary": (
+                render_credit_support_v1(
+                    next(
+                        (
+                            r
+                            for r in (stress_radar.get("methodologyResults") or [])
+                            if isinstance(r, dict) and r.get("ruleId") == "credit_support_v1" and r.get("status") == "ok"
+                        ),
+                        {},
+                    ),
+                    "brief_factual",
+                )
+                if any(
+                    isinstance(r, dict) and r.get("ruleId") == "credit_support_v1" and r.get("status") == "ok"
+                    for r in (stress_radar.get("methodologyResults") or [])
+                )
+                else None
+            ),
         },
         "candidateLeads": xref["candidateLeads"],
         "regulatoryCreditCrossRefs": xref["regulatoryCreditCrossRefs"],

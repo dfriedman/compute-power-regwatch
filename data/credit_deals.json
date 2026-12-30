@@ -215,7 +215,7 @@
       "maturityDate": "2027-11-22",
       "collateralType": "Data-Center Real Estate",
       "collateralSummary": "364-day senior secured delayed-draw bridge term loan (at Nov 23 closing: $925M drawn and $200M delayed-draw tranche conditionally available; remaining $200M drawn Dec 18 per Dec 21 8-K, leaving $0 undrawn capacity; Term SOFR + 3.50% stepping up +0.25% at 90d, +0.50% at 180d, +0.50% at 270d); no more than 50% of proceeds may be used for Pecos County, TX; $150M min liquidity & $3.0B min market cap condition per draw.",
-      "creditBackstop": "Parent guarantee by Core Scientific, Inc. and material domestic subsidiaries; Morgan Stanley Senior Funding administrative & collateral agent.",
+      "creditBackstop": "Unconditional parent & subsidiary payment guarantee · Core Scientific, Inc. + 8 named subsidiary guarantors (Exhibit J §§3(a), 3(c) guaranty of payment, not collection; no hard dollar cap); Morgan Stanley Senior Funding Collateral Agent.",
       "tenant_name": null,
       "tenant_rating_disclosed": null,
       "tenant_disclosure": "undisclosed",
@@ -241,7 +241,102 @@
         "parent_guarantee": "The Borrowers’ obligations under the Credit Agreement are guaranteed by the Parent Entities and certain other direct or indirect, wholly owned material domestic subsidiaries of the Company",
         "use_of_proceeds": "for general corporate purposes related to the development of data center assets, including, without limitation, equipment purchases and deposits, energy and commodity deposits, real property acquisition costs and deposits, and pre-development costs"
       },
-      "summary": "Core Scientific drew $925M at closing on November 23 and the remaining $200M on December 18. The December 21 filing confirms the full $1.125B was drawn. 364-day step-up bridge loan via Morgan Stanley (Term SOFR + 3.50% stepping up to 4.75%) maturing Nov 22, 2027 for general corporate data-center development purposes (<=50% in Pecos County, TX), with $150M min liquidity and $3.0B min market-cap draw condition."
+      "summary": "Core Scientific drew $925M at closing on November 23 and the remaining $200M on December 18. The December 21 filing confirms the full $1.125B was drawn. 364-day step-up bridge loan via Morgan Stanley (Term SOFR + 3.50% stepping up to 4.75%) maturing Nov 22, 2027 for general corporate data-center development purposes (<=50% in Pecos County, TX), with $150M min liquidity and $3.0B min market-cap draw condition.",
+      "creditSupport": {
+        "scopeTag": "corz_nov_2026_bridge",
+        "shortLabel": "Unconditional parent & subsidiary payment guarantee · $1.125B drawn, no hard dollar cap.",
+        "reviewedThrough": "2026-12-30",
+        "economicEffectiveDate": "2026-11-23",
+        "evidenceAvailableDate": "2026-11-30",
+        "latestRelatedFilingDate": "2026-12-21",
+        "instrumentBasis": "Execution Version Credit Agreement (signed Nov 23, 2026) & Exhibit J Form of Guarantee Agreement (blank signature lines in filed form) combined with Nov 30, 2026 opening 8-K issuer confirmation and Dec 21, 2026 draw update 8-K.",
+        "parties": {
+          "obligor": "Core Scientific Finance II LLC & Core Scientific Finance III LLC (Co-Borrowers)",
+          "coBorrowers": [
+            "Core Scientific Finance II LLC",
+            "Core Scientific Finance III LLC"
+          ],
+          "supportProvider": "Core Scientific, Inc. (Parent Guarantor) & 8 Named Subsidiary Guarantors (joint & several)",
+          "guarantors": [
+            "Core Scientific, Inc.",
+            "Core Scientific Finance Holding LLC",
+            "Core Scientific Finance Holding II LLC",
+            "Core Scientific Finance Holding III LLC",
+            "Core Scientific Pecos LLC",
+            "Core Scientific Muskogee II LLC",
+            "Telios Quinlan One, LLC",
+            "Core Scientific Auburn LLC",
+            "Core Scientific Dalton II LLC"
+          ],
+          "beneficiary": "Secured Parties (Lenders & Agents under the Credit Agreement)",
+          "enforcementAgent": "Morgan Stanley Senior Funding, Inc. (Collateral Agent)",
+          "paymentRecipient": "Morgan Stanley Senior Funding, Inc., as Collateral Agent for the Secured Parties"
+        },
+        "obligations": [
+          {
+            "obligationId": "corz-bridge-parent-sub-guarantee",
+            "title": "Irrevocable Unconditional Parent & Subsidiary Payment Guarantee",
+            "legalEntity": "Core Scientific Finance II LLC & Core Scientific Finance III LLC",
+            "evidenceStatus": "documented_present",
+            "operativeStatus": "in_force",
+            "triggerStatus": "no_documented_trigger",
+            "electionStatus": "not_applicable",
+            "clauseRef": "Opening 8-K Item 1.01 + Ex. 10.1 Credit Agreement §9.18 & Exhibit J §§3(a), 3(c)-(f), 3(h), 6(g), 7(c), 12"
+          }
+        ],
+        "amount": {
+          "status": "known",
+          "commitmentUsdM": 1125.0,
+          "drawnPrincipalUsdM": 1125.0,
+          "balanceAsOfDate": "2026-12-18",
+          "balanceSourceRule": "refinancing_exposure_v1",
+          "uncommittedAccordionUsdM": null,
+          "hardCapUsdM": null,
+          "terminationFeeUsdM": null,
+          "guaranteedObligationsBasis": "All Obligations / Loan Obligations (principal, interest, fees, expenses). NO hard dollar cap — solely statutory fraudulent-conveyance savings limitation (Exhibit J §3(h)). Never infer a cap from the $1.125B drawn principal; adding co-borrowers or guarantors creates $0 additional principal."
+        },
+        "clauses": {
+          "natureOfGuarantee": "Exhibit J §§3(a), 3(c): Irrevocable, unconditional, joint-and-several primary-obligor guaranty of payment and performance when due — explicitly NOT of collection. Collateral Agent need not exhaust remedies against Co-Borrowers or collateral first.",
+          "evidenceDistinction": "Nov 30, 2026 Form 8-K (issuer_summary) confirms Core Scientific, Inc. and material domestic subsidiaries guaranteed the facility at closing; Ex. 10.1 Exhibit J (filed_form) contains the Form of Guarantee Agreement with blank signature blocks naming all 9 initial guarantors.",
+          "scopeAndNoHardCap": "Exhibit J §§3(a), 3(e), 3(h), 7(c): Covers all Loan Obligations (principal, interest, fees, expenses) with NO hard dollar cap (solely §3(h) fraudulent-conveyance savings limit). Includes §3(e) insolvency clawback reinstatement and §7(c) subordination of subrogation/contribution until Termination Date. Reuses dated $1.125B drawn balance (as of 2026-12-18 per refinancing_exposure_v1) without double-counting across co-borrowers or guarantors.",
+          "releasesAndJoinders": "Exhibit J §§6(g), 12 & Credit Agreement §9.18(b): Automatic termination only upon Termination Date (commitments terminated + all Obligations paid in full in cash). Individual Subsidiary Guarantor released only upon ceasing to be a Subsidiary or becoming an Excluded Subsidiary (no EoD, non-Affiliate transfer, non-circumvention) or Required Lender consent; releasing one guarantor never impairs remaining guarantors (§6(g)(iii)). Future Restricted Subsidiaries join via §12 Supplement."
+        },
+        "linkedEvidence": [
+          {
+            "evidenceType": "issuer_summary",
+            "label": "Nov 30, 2026 Form 8-K (Item 1.01 Guarantee Confirmation)",
+            "cik": "0001839341",
+            "accessionNumber": "0001839341-26-000033",
+            "filedDate": "2026-11-30",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000033/core-20261123.htm",
+            "clauseRef": "Item 1.01 (confirms parent & subsidiary guarantees executed at Nov 23 closing; $925M initial draw)"
+          },
+          {
+            "evidenceType": "filed_form",
+            "label": "Nov 30, 2026 Ex. 10.1 Credit Agreement & Exhibit J Form of Guarantee Agreement",
+            "cik": "0001839341",
+            "accessionNumber": "0001839341-26-000033",
+            "filedDate": "2026-11-30",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000033/corescientificnovemberbr.htm",
+            "clauseRef": "Credit Agreement §9.18 & Exhibit J §§3(a), 3(c)-(f), 3(h), 6(g), 7(c), 12 & 9-guarantor signature form"
+          },
+          {
+            "evidenceType": "issuer_summary",
+            "label": "Dec 21, 2026 Form 8-K (Item 2.03 Final $200M Draw -> $1.125B Drawn)",
+            "cik": "0001839341",
+            "accessionNumber": "0001839341-26-000037",
+            "filedDate": "2026-12-21",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000037/core-20261218.htm",
+            "clauseRef": "Item 2.03 (confirms $200M draw on 2026-12-18; $1.125B total drawn, reused from refinancing_exposure_v1)"
+          }
+        ],
+        "missingInstruments": [
+          "Executed standalone signature pages of the Guarantee Agreement (Ex. 10.1 includes the Exhibit J form with blank signature blocks; execution is confirmed by the Nov 30, 2026 Form 8-K issuer summary)."
+        ],
+        "unresolvedQuestions": [
+          "Have any additional Restricted Subsidiaries joined via Exhibit J §12 Supplement between Nov 23 and Dec 30, 2026?"
+        ]
+      }
     },
     {
       "id": "deal-2026-11-04-wulf-anthropic-google-backstop",
@@ -266,7 +361,7 @@
       "maturityDate": null,
       "collateralType": "Hyperscaler Lease-Backed",
       "collateralSummary": "20-year HPC lease for ~401 MW critical IT load (halls CB-1 to CB-3, Hawesville, KY; phased delivery late 2027–Q2 2028) backed by three Google LLC Credit Support Agreements effective upon commencement of the final data hall under each lease.",
-      "creditBackstop": "Upon Anthropic payment default or insolvency, Google has the option to (i) pay rent and assume the lease or (ii) in certain circumstances pay an amortizing termination fee and acquire equity in Raylan; terminates if Anthropic (or a guaranteeing affiliate) maintains IG ratings for >=3 months.",
+      "creditBackstop": "Conditional Google lease support · final-hall commencement required per lease. Three separate Google LLC Credit Support Agreements (CB-1, CB-2, CB-3) backstop Anthropic, PBC rent to Raylan Data LLC; all three remain pending final-hall commencement as of 2026-12-30.",
       "tenant_name": "Anthropic, PBC",
       "tenant_rating_disclosed": null,
       "tenant_disclosure": "named",
@@ -291,7 +386,186 @@
         "special_covenant": "The Justified Google Backstop under each Google Credit Support Agreement will become effective as of the commencement date for the final data hall under the corresponding Justified Lease and will terminate upon the conditions described in the Google Credit Support Agreements, including Anthropic (or its affiliate, if such affiliate has agreed to guarantee Anthropic’s obligations under the applicable Justified Lease) achieving and maintaining certain investment grade credit ratings for a period of at least three months.",
         "option_terms": "Google will have the option to (i) pay all rent currently due under the applicable Justified Lease and assume the Justified Lease as the tenant thereunder, or (ii) under certain circumstances, pay a certain termination fee pursuant to the applicable Google Credit Support Agreement; provided that upon payment of such termination fee, Google would be entitled to acquire an equity interest in Raylan."
       },
-      "summary": "Hyperscaler credit-wrap structure: Google LLC entered three Credit Support Agreements for Anthropic's 20-year, ~401 MW critical IT lease at Hawesville, KY (effective upon final data hall commencement per lease; Google holds an assume-or-termination-fee-for-equity option; falls away if Anthropic or a guaranteeing affiliate holds IG ratings >=3 months)."
+      "summary": "Conditional Google lease support · final-hall commencement required per lease. Per Nov 4, 2026 8-K & Ex. 10.1 Form of Credit Support Agreement, Google LLC executed three separate CSAs (CB-1, CB-2, CB-3) supporting Anthropic, PBC's ~401 MW Hawesville, KY leases with Raylan Data LLC (master landlord Justified DataPower LLC; TeraWulf Inc. separately guarantees certain landlord obligations to Tenant under Recital C). §4 obligations remain pending final-hall commencement under each corresponding lease; Schedule C-1 fee schedule and Dec 28 Google Financial Support Agreements are not filed.",
+      "facilityId": "cs-wulf-hawesville-google-lease-support",
+      "reviewedThrough": "2026-12-30",
+      "agreementUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026069810/exhibit101-googlexterawulf.htm",
+      "supplementalEvidence": [
+        {
+          "label": "Ex. 10.1 Form of Credit Support Agreement",
+          "evidenceType": "filed_form",
+          "filedDate": "2026-11-04",
+          "accessionNumber": "0001628280-26-069810",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026069810/exhibit101-googlexterawulf.htm",
+          "clauseRef": "Recitals A-F, §§1-13 & Schedules A-E (blanks preserved; schedules omitted)"
+        },
+        {
+          "label": "Form 8-K Raylan Finance Pricing & Interest-Sharing Letter",
+          "evidenceType": "issuer_summary",
+          "filedDate": "2026-12-16",
+          "accessionNumber": "0001628280-26-079803",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026079803/wulf-20261216.htm",
+          "clauseRef": "Item 8.01 (Raylan Finance LLC notes pricing; 8.5625% / 1.6875% interest-cost sharing)"
+        },
+        {
+          "label": "Form 8-K Raylan Finance $5.25B Notes Closing & Google FSA Reference",
+          "evidenceType": "issuer_summary",
+          "filedDate": "2026-12-28",
+          "accessionNumber": "0001628280-26-081321",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026081321/wulf-20261228.htm",
+          "clauseRef": "Items 1.01 & 2.03 (Raylan Finance LLC issuer distinct from Raylan Data LLC landlord; TeraWulf completion & Raylan payment guarantees)"
+        },
+        {
+          "label": "Ex. 4.1 Raylan Finance LLC Indenture (Notes Redemption & FSA Definitions)",
+          "evidenceType": "signed_instrument",
+          "filedDate": "2026-12-28",
+          "accessionNumber": "0001628280-26-081321",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026081321/ex-41xprojecttectonicxin.htm",
+          "clauseRef": "Article 1 ('Google Financial Support Agreements') & §3.11(a) (100% Termination Fee special mandatory redemption at par)"
+        }
+      ],
+      "creditSupport": {
+        "scopeTag": "wulf_hawesville_lease_support",
+        "shortLabel": "Conditional Google lease support · final-hall commencement required per lease.",
+        "reviewedThrough": "2026-12-30",
+        "economicEffectiveDate": "2026-11-04",
+        "evidenceAvailableDate": "2026-11-04",
+        "latestRelatedFilingDate": "2026-12-28",
+        "instrumentBasis": "Three executed Credit Support Agreements reported in Nov 4, 2026 8-K; operative clause terms derived from filed Ex. 10.1 Form of Credit Support Agreement (blanks preserved; Schedules A–E omitted).",
+        "parties": {
+          "obligor": "Anthropic, PBC (Tenant)",
+          "supportProvider": "Google LLC (Credit Support Provider)",
+          "beneficiary": "Raylan Data LLC (Landlord)",
+          "masterLandlord": "Justified DataPower LLC (Ground Lease Master Landlord)",
+          "landlordGuarantor": "TeraWulf Inc. (Recital C Landlord Guaranty to Tenant; signs CSA solely for §13(e) — opposite direction from Google supporting Tenant)",
+          "financingIssuer": "Raylan Finance LLC (distinct Dec 28, 2026 $5.25B 10.250% Notes issuer; not the Lease Landlord)",
+          "enforcementAgent": "Raylan Data LLC (under CSA); U.S. Bank Trust Company, N.A. as Collateral Agent under Dec 28, 2026 Indenture & unfiled Google Financial Support Agreements (direct enforcement text undisclosed)",
+          "paymentRecipient": "Raylan Data LLC (Assumption Rent under §4(f) & Deferral Rent under §4(h)); Designated Termination Fee Account under Google Financial Support Agreement (Rejection Termination Fee under §4(d)-(e))"
+        },
+        "leases": [
+          {
+            "obligationId": "hawesville-cb1-lease-support",
+            "leaseCode": "CB-1",
+            "legalEntity": "Anthropic, PBC",
+            "landlordEntity": "Raylan Data LLC",
+            "plannedDeliveryWindow": "Late 2027 – Q2 2028 (campus-wide phased schedule per 8-K; not evidence of commencement)",
+            "evidenceStatus": "documented_present",
+            "operativeStatus": "pending_conditions",
+            "firstHallDelivered": false,
+            "finalHallCommenced": false,
+            "csaEffectiveDate": null,
+            "triggerStatus": "no_documented_trigger",
+            "electionStatus": "not_applicable"
+          },
+          {
+            "obligationId": "hawesville-cb2-lease-support",
+            "leaseCode": "CB-2",
+            "legalEntity": "Anthropic, PBC",
+            "landlordEntity": "Raylan Data LLC",
+            "plannedDeliveryWindow": "Late 2027 – Q2 2028 (campus-wide phased schedule per 8-K; not evidence of commencement)",
+            "evidenceStatus": "documented_present",
+            "operativeStatus": "pending_conditions",
+            "firstHallDelivered": false,
+            "finalHallCommenced": false,
+            "csaEffectiveDate": null,
+            "triggerStatus": "no_documented_trigger",
+            "electionStatus": "not_applicable"
+          },
+          {
+            "obligationId": "hawesville-cb3-lease-support",
+            "leaseCode": "CB-3",
+            "legalEntity": "Anthropic, PBC",
+            "landlordEntity": "Raylan Data LLC",
+            "plannedDeliveryWindow": "Late 2027 – Q2 2028 (campus-wide phased schedule per 8-K; not evidence of commencement)",
+            "evidenceStatus": "documented_present",
+            "operativeStatus": "pending_conditions",
+            "firstHallDelivered": false,
+            "finalHallCommenced": false,
+            "csaEffectiveDate": null,
+            "triggerStatus": "no_documented_trigger",
+            "electionStatus": "not_applicable"
+          }
+        ],
+        "amount": {
+          "status": "formula_missing_inputs",
+          "commitmentUsdM": null,
+          "drawnPrincipalUsdM": null,
+          "uncommittedAccordionUsdM": null,
+          "guaranteedObligationsBasis": "Scheduled rent under the applicable Justified Lease upon Assumption (§4(f)) or declining scheduled Termination Fee upon Rejection (§4(d)-(e); Schedule C-1 omitted from filed form; $[ ] max Project Debt cap and [ ]% Final S&U cap blank)",
+          "hardCapUsdM": null,
+          "terminationFeeUsdM": null,
+          "equityOptionFormula": "Termination Fee / total development & construction cost (optional Google Equity Interest in Raylan Data LLC under §4(e))",
+          "relatedFinancingContextNote": "Raylan Finance LLC closed $5.25B 10.250% Senior Secured Notes on 2026-12-28 (distinct issuer from Raylan Data LLC); CSA fee schedule informed by Project Debt does not establish a full debt guarantee."
+        },
+        "clauses": {
+          "effectiveness": "Ex. 10.1 §4(a): Google §4 obligations activate only on the CSA Effective Date = Commencement Date for the final Data Hall under each corresponding lease (CB-1, CB-2, CB-3 tracked separately). Rent starts hall-by-hall per 8-K, but planned delivery (late 2027–Q2 2028) is not evidence of commencement.",
+          "earlyPreCommencementDefault": "Ex. 10.1 §4(a): Preserves Landlord's completion rights and Google's right to verify Commencement Date Conditions prior to any Default Trigger Notice. A continuing Insolvency Event or Lease §15.1.1 EoD becomes a Default Trigger upon the CSA Effective Date (subject to prompt written notice); a cured pre-commencement default does not carry forward and creates no immediate pre-commencement §4 rent payment.",
+          "triggersAndRoutes": "Ex. 10.1 §§3(a), 4(b)-(c), 4(g): Default Trigger (§4(b)) = (i) Insolvency Event (clauses (u)-(z)) OR (ii) Lease §15.1.1 payment EoD, requiring written Default Trigger Notice and initiating a 30-day Verification Period (Landlord barred from terminating Lease during Verification Period). Separate discretionary cure right in §3(a) (right, not obligation; 15d intent / 30d payment; Cure Expenses + 5% admin fee reimbursable by Tenant) and separate non-Default-Trigger termination notice/assumption option in §4(g) (30d prior notice; option, not obligation).",
+          "deferral": "Ex. 10.1 §§4(c), 4(h): Deferral Option permitted ONLY on Lease §15.1.1 payment default without an Insolvency Event. Tolls 30-day Verification Period while Google pays overdue and newly unpaid Rent (Unpaid Deferral Amounts, owned by Landlord free & clear; reimbursable by Tenant as §3 Cure Expenses). Ends on earliest of Insolvency Event, Google nonpayment under §4(h), or Google written notice; Tenant full repayment prior to end cures trigger.",
+          "rejectionAndCapacityTrigger": "Ex. 10.1 §§4(c)-(e): During the first 6 years after that lease's CSA Effective Date, Google may NOT reject unless the Equipment Capacity Trigger occurs: installed TPU Pods within the Building, when operating, are capable of consuming strictly less than 50% (<50.0%) of Tenant Critical Power (distinct from actual electricity use, workload utilization, or campus-wide MW; missing capability is unknown; crossing threshold alone creates no payment). Deemed elections (§4(c)): expiry of Verification Period with no election/deferral = deemed Rejection, EXCEPT before the 6th anniversary when Equipment Capacity Trigger has NOT occurred = deemed Assumption.",
+          "paymentAndCaps": "Ex. 10.1 §§4(d)-(f), 11(a), 13(d): Assumption (§4(f)) requires Schedule D Novation Agreement (omitted) within 30d (deemed executed day 30), payment of due Rent within 30d of itemized invoice, and modified Lease liability (§11(a)(ii)). Rejection (§4(d)-(e)) terminates Lease immediately; Landlord sends Termination Notice + invoice within 45d; Google pays declining scheduled Termination Fee (Schedule C-1 omitted) within 30d directly to Designated Termination Fee Account under Google Financial Support Agreement, obtaining prospective Tenant release and an option to acquire Google Equity Interest in Raylan Data LLC = Termination Fee / total development & construction cost. Liability capped at Termination Fee on rejection (§11(a)(ii)), excluding consequential/lost profits/punitive damages (§11(a)(i)) and accelerated/deficiency rent (§13(d)).",
+          "lenderEnforcement": "Ex. 10.1 §4(e) & Dec 28, 2026 Indenture Art. 1 / §3.11(a): Indenture confirms execution on 2026-12-28 of Google Financial Support Agreements among Raylan Data LLC, Alphabet Inc., Google LLC, and U.S. Bank Trust Company, N.A. (Collateral Agent), and §3.11(a) mandates 100% of any received Termination Fee redeem Raylan Finance Notes at par. However, the Google Financial Support Agreements are NOT filed as exhibits, so direct lender enforcement rights, beneficiaries, and account/payment instructions remain undisclosed.",
+          "terminationAndSurvival": "Ex. 10.1 §§12(a)-(c): (a) Google may terminate on 10 business days' notice for uncured breach of Material Landlord Representation; (b) Automatic termination on Lease expiry, Default Trigger completion, non-Default-Trigger completion/expiry, OR Credit Rating Requirement ([investment grade] by S&P/Fitch or Moody's for >=3 months) by Tenant, Tenant Successor Parent, or Tenant Subsidiary — PROVIDED for a Tenant Successor Parent or Tenant Subsidiary, Tenant must deliver a binding written guaranty (Guarantee Requirement, reasonably acceptable to Landlord) within 30 days, and CSA does NOT terminate until Guarantee Requirement is satisfied; (c) Survival of §§1, 2(g), 3(a), 4(e), 7–13."
+        },
+        "linkedEvidence": [
+          {
+            "evidenceType": "issuer_summary",
+            "label": "Nov 4, 2026 Form 8-K (Items 1.01 & 8.01)",
+            "cik": "0001083301",
+            "accessionNumber": "0001628280-26-069810",
+            "filedDate": "2026-11-04",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026069810/wulf-20261104.htm",
+            "clauseRef": "Items 1.01 & 8.01 (reports execution of 3 separate Google CSAs for CB-1, CB-2, CB-3; hall-by-hall rent vs. final-hall CSA effectiveness)"
+          },
+          {
+            "evidenceType": "filed_form",
+            "label": "Nov 4, 2026 Ex. 10.1 Form of Credit Support Agreement",
+            "cik": "0001083301",
+            "accessionNumber": "0001628280-26-069810",
+            "filedDate": "2026-11-04",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026069810/exhibit101-googlexterawulf.htm",
+            "clauseRef": "Recitals A-F, §§1, 3(a), 4(a)-(h), 11(a), 12(a)-(c), 13(d)-(e) (unexecuted form; $[ ] / [ ]% / [investment grade] blanks; Schedules A-E omitted)"
+          },
+          {
+            "evidenceType": "issuer_summary",
+            "label": "Dec 16, 2026 Form 8-K (Interest-Cost Sharing Letter)",
+            "cik": "0001083301",
+            "accessionNumber": "0001628280-26-079803",
+            "filedDate": "2026-12-16",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026079803/wulf-20261216.htm",
+            "clauseRef": "Item 8.01 (8.5625% TeraWulf / 1.6875% Anthropic interest-cost sharing on Raylan Finance notes)"
+          },
+          {
+            "evidenceType": "issuer_summary",
+            "label": "Dec 28, 2026 Form 8-K (Raylan Finance $5.25B Notes Closing)",
+            "cik": "0001083301",
+            "accessionNumber": "0001628280-26-081321",
+            "filedDate": "2026-12-28",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026081321/wulf-20261228.htm",
+            "clauseRef": "Items 1.01 & 2.03 (distinguishes Raylan Finance LLC issuer from Raylan Data LLC landlord; discloses TeraWulf completion & Raylan payment guarantees, not Notes guarantee)"
+          },
+          {
+            "evidenceType": "signed_instrument",
+            "label": "Dec 28, 2026 Ex. 4.1 Raylan Finance LLC Indenture",
+            "cik": "0001083301",
+            "accessionNumber": "0001628280-26-081321",
+            "filedDate": "2026-12-28",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026081321/ex-41xprojecttectonicxin.htm",
+            "clauseRef": "Article 1 ('Google Financial Support Agreements' dated 2026-12-28 among Raylan Data, Alphabet Inc., Google LLC, U.S. Bank Collateral Agent) & §3.11(a)"
+          }
+        ],
+        "missingInstruments": [
+          "Executed Schedules A, B-1 (Lease), B-2 (Ground Lease), B-3 (Landlord Guaranty), C-1 (Termination Fee Schedule), C-2 (Projected S&U), D (Form of Novation Agreement), and E (Form of Financing SNDA) for CB-1, CB-2, and CB-3.",
+          "Exact numerical blanks in Ex. 10.1 Form of CSA ($[ ] max Project Debt cap, [ ]% Final S&U cap, [investment grade] specific rating threshold).",
+          "Executed Dec 28, 2026 Google Financial Support Agreements (referenced in Indenture Art. 1 & §3.11(a) but not filed as SEC exhibits — direct lender enforcement & account provisions undisclosed)."
+        ],
+        "unresolvedQuestions": [
+          "What are the exact declining dollar figures and cap percentages in omitted Schedule C-1 for CB-1, CB-2, and CB-3?",
+          "What are the exact direct enforcement rights, notice mechanics, and payment waterfall inside the unfiled Dec 28, 2026 Google Financial Support Agreements among Raylan Data LLC, Alphabet Inc., Google LLC, and U.S. Bank Trust Company, N.A.?",
+          "What modifications to the Lease are embedded in omitted Schedule D (Form of Novation Agreement) if Google assumes a lease under §4(f)?",
+          "Does each separate CB-1/CB-2/CB-3 executed CSA match the filed Ex. 10.1 Form identically, or do individual building schedules carry building-specific thresholds?"
+        ]
+      }
     },
     {
       "id": "deal-2026-11-02-orcl-senior-notes-10b",
@@ -363,7 +637,7 @@
       "maturityDate": "2030-05-07",
       "collateralType": "Data-Center Real Estate",
       "collateralSummary": "Amendment No. 1 upsizing Morgan Stanley senior secured revolver from $250M to $400M (+$150M accordion), eliminating the $150M L/C sublimit (100% L/C-eligible) and lifting the pre-commencement cap from $75M to $150M (at Q3 2026: $0 cash drawn, $74.2M L/Cs issued).",
-      "creditBackstop": "Guaranteed by subsidiary guarantors; secured by substantially all borrower/guarantor assets; Morgan Stanley Senior Funding administrative & collateral agent.",
+      "creditBackstop": "Subsidiary-guaranteed corporate revolver · 14 named subsidiary guarantors (affirmed in Amendment No. 1 §4(c)(ii)); contingent §4(a) subsidiary collateral release not evidenced through 2026-12-30; Morgan Stanley Senior Funding administrative & collateral agent.",
       "tenant_name": null,
       "tenant_rating_disclosed": null,
       "tenant_disclosure": "undisclosed",
@@ -388,7 +662,152 @@
         "maturity": "The Revolving Credit Facility matures on May 7, 2030, subject to a springing maturity date of 91 days prior to the maturity date of the 2030 Convertible Notes if certain conditions exist.",
         "special_covenant": "eliminate the $150 million sublimit previously applicable to the issuance of letters of credit."
       },
-      "summary": "TeraWulf amended its Morgan Stanley senior secured revolver (originally May 7, 2026) to expand commitments from $250M to $400M (+$150M accordion), eliminate the $150M L/C sublimit, and double pre-commencement availability to $150M."
+      "summary": "TeraWulf amended its Morgan Stanley senior secured revolver (originally May 7, 2026) to expand commitments from $250M to $400M (+$150M accordion), eliminate the $150M L/C sublimit, and double pre-commencement availability to $150M.",
+      "facilityId": "fac-wulf-2026-revolver-400m",
+      "reviewedThrough": "2026-12-30",
+      "agreementUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026071671/wulfform-revolveramendment.htm",
+      "supplementalEvidence": [
+        {
+          "label": "Ex. 10.1 Execution Version Amendment No. 1 (filed with Q3 10-Q)",
+          "evidenceType": "signed_instrument",
+          "filedDate": "2026-11-06",
+          "accessionNumber": "0001628280-26-071671",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026071671/wulfform-revolveramendment.htm",
+          "clauseRef": "§§1, 4(a)-(c), 14 Subsidiary Guarantor signature pages & Amended §9.17(a)-(b)"
+        },
+        {
+          "label": "Q3 2026 Form 10-Q (Revolver Utilization as of 2026-09-30)",
+          "evidenceType": "issuer_summary",
+          "filedDate": "2026-11-06",
+          "accessionNumber": "0001628280-26-071671",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026071671/wulf-20260930.htm",
+          "clauseRef": "Debt Note ($0 cash drawn, $74.2M L/Cs issued as of 2026-09-30; no TeraWulf Stable reorganization disclosed)"
+        }
+      ],
+      "creditSupport": {
+        "scopeTag": "wulf_corporate_revolver",
+        "shortLabel": "Subsidiary-guaranteed corporate revolver · contingent sub-collateral release not evidenced.",
+        "reviewedThrough": "2026-12-30",
+        "economicEffectiveDate": "2026-10-23",
+        "evidenceAvailableDate": "2026-10-23",
+        "latestRelatedFilingDate": "2026-11-06",
+        "instrumentBasis": "Executed Amendment No. 1 (signed Oct 23, 2026; filed Nov 6, 2026 as Ex. 10.1 to Q3 2026 Form 10-Q) plus Oct 23, 2026 Form 8-K summary.",
+        "googleLeaseSupportApplies": false,
+        "parties": {
+          "obligor": "TeraWulf Inc. (Borrower)",
+          "supportProvider": "14 Named Subsidiary Guarantors (joint & several payment guarantees affirmed under Amendment No. 1 §4(c)(ii))",
+          "guarantors": [
+            "Lake Mariner Data LLC",
+            "Big Country Wulf LLC",
+            "Lake Hawkeye LLC",
+            "TeraLease LLC",
+            "Chesapeake Data LLC",
+            "Upstate Advocate for Fair Business LLC",
+            "TeraCub Inc.",
+            "TeraWulf Brookings LLC",
+            "TeraWulf Ploughwind LLC",
+            "Kyalami Data LLC",
+            "TeraWulf (Thales) LLC",
+            "Beowulf E&D (NY) LLC",
+            "Beowulf E&D (MD) LLC",
+            "Beowulf Electricity & Data LLC"
+          ],
+          "beneficiary": "Revolving Credit Lenders (9 Consenting Lenders signed Amendment No. 1) & Issuing Banks",
+          "enforcementAgent": "Morgan Stanley Senior Funding, Inc. (Administrative Agent & Collateral Agent)",
+          "paymentRecipient": "Morgan Stanley Senior Funding, Inc., as Administrative Agent for the Lenders and Issuing Banks"
+        },
+        "obligations": [
+          {
+            "obligationId": "wulf-revolver-sub-guarantees",
+            "title": "Subsidiary Payment Guarantees (14 Named Guarantors)",
+            "legalEntity": "TeraWulf Inc.",
+            "evidenceStatus": "documented_present",
+            "operativeStatus": "in_force",
+            "triggerStatus": "no_documented_trigger",
+            "electionStatus": "not_applicable",
+            "clauseRef": "Amendment No. 1 §4(c)(ii) & Amended Credit Agreement §9.17(b)"
+          },
+          {
+            "obligationId": "wulf-revolver-specified-collateral-release",
+            "title": "Contingent §4(a) Specified Subsidiary Collateral & Equity Pledge Release",
+            "legalEntity": "TeraWulf Inc.",
+            "evidenceStatus": "explicit_absence_within_scope",
+            "operativeStatus": "pending_conditions",
+            "triggerStatus": "conditions_not_evidenced",
+            "electionStatus": "not_applicable",
+            "clauseRef": "Amendment No. 1 §§1, 4(a)-(b), 4(c)(iii)(y) & Amended Credit Agreement §9.17(a)(i)-(ii)",
+            "conditionsCheck": {
+              "amendmentNo1EffectiveDate": {
+                "status": "satisfied",
+                "date": "2026-10-23"
+              },
+              "amendmentNo1Reorganization": {
+                "status": "not_evidenced_within_scope",
+                "detail": "Formation of TeraWulf Stable and contribution of Borrower's direct equity in all other Subsidiaries not disclosed in SEC filings through 2026-12-30."
+              },
+              "teraWulfStableLcSupportAgreements": {
+                "status": "not_evidenced_within_scope",
+                "detail": "Entry into TeraWulf Stable L/C Support Credit Agreements (or Administrative Agent waiver) not disclosed in SEC filings through 2026-12-30."
+              }
+            }
+          }
+        ],
+        "amount": {
+          "status": "known",
+          "commitmentUsdM": 400.0,
+          "priorSupersededCommitmentUsdM": 250.0,
+          "drawnCashUsdM": 0.0,
+          "issuedLcsUsdM": 74.2,
+          "utilizationAsOfDate": "2026-09-30",
+          "uncommittedAccordionUsdM": 150.0,
+          "hardCapUsdM": null,
+          "terminationFeeUsdM": null,
+          "guaranteedObligationsBasis": "All Secured Obligations under the Revolving Credit Agreement ($400.0M amended commitment replaces prior $250.0M—never additive; $150.0M incremental accordion is uncommitted; Q3 2026 utilization was $0 cash drawn and $74.2M L/Cs issued as of 2026-09-30)."
+        },
+        "clauses": {
+          "commitmentAndUtilization": "Oct 23, 2026 8-K & Ex. 10.1 Amendment No. 1: Increases Revolving Credit Commitment from $250M to $400M (replaces prior $250M; never sum to $650M), retains $150M uncommitted incremental accordion, eliminates $150M L/C sublimit, and increases pre-commencement cap from $75M to $150M. Q3 2026 10-Q reports $0 cash drawn and $74.2M L/Cs issued as of 2026-09-30.",
+          "contingentCollateralRelease": "Amendment No. 1 §§1, 4(a)-(b) & Amended §9.17(a)(i)-(ii): Specified collateral release triggers ONLY upon the Amendment No. 1 LC Effective Date (requiring Amendment No. 1 Effective Date [satisfied Oct 23], consummation of Amendment No. 1 Reorganization forming TeraWulf Stable and contributing Borrower's direct subsidiary equity, AND entry into TeraWulf Stable L/C Support Credit Agreements unless waived by Administrative Agent). Releases ONLY Released Subsidiaries from Security Documents and releases Subsidiary asset Liens & pre-existing Equity Interest pledges — while Borrower (TeraWulf Inc.) asset Liens remain in full force (§4(c)(iii)(y), §9.17(a)(ii)). Neither reorganization nor L/C support agreements are evidenced through 2026-12-30.",
+          "guaranteeContinuityAndRelease": "Amendment No. 1 §4(c)(ii) & Amended §9.17(b): Explicitly affirms every Subsidiary Guarantor's payment guarantee continues in full force and effect. A §4(a) lien/collateral release does NOT release subsidiary payment guarantees. Separate guarantor release occurs ONLY under §9.17(b) (ceasing to be a Restricted Subsidiary, becoming an Excluded Subsidiary subject to no-Material-Assets & bona fide non-Affiliate transfer tests, Required Lender consent, or Designated Project Entity Guarantor project-debt restriction).",
+          "crossDealIsolation": "Strict legal scope boundary: third-party lease credit support at Hawesville (Raylan Data LLC / Anthropic, PBC) does NOT apply to TeraWulf Inc.'s $400M corporate revolver."
+        },
+        "linkedEvidence": [
+          {
+            "evidenceType": "issuer_summary",
+            "label": "Oct 23, 2026 Form 8-K (Item 1.01 Revolver Amendment No. 1)",
+            "cik": "0001083301",
+            "accessionNumber": "0001628280-26-067100",
+            "filedDate": "2026-10-23",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026067100/wulf-20261023.htm",
+            "clauseRef": "Item 1.01 ($250M -> $400M commitment upsize, $150M uncommitted accordion, L/C sublimit removal)"
+          },
+          {
+            "evidenceType": "signed_instrument",
+            "label": "Nov 6, 2026 Ex. 10.1 Execution Version Amendment No. 1",
+            "cik": "0001083301",
+            "accessionNumber": "0001628280-26-071671",
+            "filedDate": "2026-11-06",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026071671/wulfform-revolveramendment.htm",
+            "clauseRef": "§§1, 4(a)-(c), 14 Subsidiary Guarantor signature pages & Amended §9.17(a)-(b) (read with redline markup)"
+          },
+          {
+            "evidenceType": "issuer_summary",
+            "label": "Nov 6, 2026 Form 10-Q (Q3 2026 Utilization & Subsequent Review)",
+            "cik": "0001083301",
+            "accessionNumber": "0001628280-26-071671",
+            "filedDate": "2026-11-06",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026071671/wulf-20260930.htm",
+            "clauseRef": "Debt Footnote ($0 cash drawn, $74.2M L/Cs issued as of 2026-09-30)"
+          }
+        ],
+        "missingInstruments": [
+          "No SEC filing through 2026-12-30 evidences consummation of the Amendment No. 1 Reorganization (TeraWulf Stable formation), execution of TeraWulf Stable L/C Support Credit Agreements, or an Administrative Agent waiver.",
+          "Post-Oct 23, 2026 revolver cash/L/C utilization is not disclosed beyond the 2026-09-30 Q3 10-Q balance ($0 cash, $74.2M L/Cs)."
+        ],
+        "unresolvedQuestions": [
+          "Has TeraWulf Inc. consummated the Amendment No. 1 Reorganization or obtained an Administrative Agent waiver to trigger the Amendment No. 1 LC Effective Date after 2026-12-30?",
+          "Have any of the 14 named Subsidiary Guarantors been subsequently released as Designated Project Entity Guarantors under Amended §9.17(b) (e.g., in connection with project-level financings)?"
+        ]
+      }
     },
     {
       "id": "deal-2026-10-22-nbis-gpu-term-loan",

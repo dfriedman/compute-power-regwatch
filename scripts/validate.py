@@ -991,10 +991,13 @@ def validate_stress_radar(
         COUPON_GAP_V1_RULE,
         evaluate_bdc_population_v1_safe,
         evaluate_coupon_gap_v1_safe,
+        evaluate_credit_support_v1_safe,
         evaluate_refinancing_exposure_v1_safe,
         render_bdc_population_v1,
         render_coupon_gap_v1,
+        render_credit_support_v1,
         render_refinancing_exposure_v1,
+        validate_credit_support_consumer_text,
     )
 
     errors: list[str] = []
@@ -1488,6 +1491,72 @@ def validate_stress_radar(
                             errors.append(f"stress_radar.json {sig.get('id')}: metric drifted from approved refinancing_exposure_v1 text.")
                         if sig.get("detail") != render_refinancing_exposure_v1(recomputed_refi, "facility_detail", facility_id=fid):
                             errors.append(f"stress_radar.json {sig.get('id')}: detail drifted from approved refinancing_exposure_v1 text.")
+
+    # Validate credit_support_v1 published independently in methodologyResults[]
+    if isinstance(deals_doc, dict):
+        pub_cs = next(
+            (r for r in (pub_mresults or []) if isinstance(r, dict) and r.get("ruleId") == "credit_support_v1"),
+            None,
+        )
+        recomputed_refi_for_cs = (
+            evaluate_refinancing_exposure_v1_safe(
+                comps_doc,
+                deals_doc,
+                target_year=2027,
+                cutoff_date=None,
+                calculated_at=str(doc.get("asOf") or "") or None,
+            )
+            if isinstance(comps_doc, dict)
+            else None
+        )
+        recomputed_cs = evaluate_credit_support_v1_safe(
+            deals_doc,
+            refi_result=recomputed_refi_for_cs if (recomputed_refi_for_cs and recomputed_refi_for_cs.get("status") == "ok") else None,
+            cutoff_date=None,
+            calculated_at=str(doc.get("asOf") or "") or None,
+        )
+        if not pub_cs:
+            errors.append("stress_radar.json methodologyResults missing required credit_support_v1 result.")
+        elif pub_cs.get("status") != recomputed_cs.get("status") or pub_cs.get("publicationStatus") != recomputed_cs.get("publicationStatus"):
+            errors.append(
+                f"stress_radar.json methodologyResults[credit_support_v1] status ({pub_cs.get('status')}) != recomputed ({recomputed_cs.get('status')})."
+            )
+        elif recomputed_cs.get("status") == "ok":
+            for cchk in ("ruleVersion", "cutoffDate", "reviewedThrough", "recordCount", "claimCount", "scopedDealIds"):
+                if pub_cs.get(cchk) != recomputed_cs.get(cchk):
+                    errors.append(
+                        f"stress_radar.json methodologyResults[credit_support_v1].{cchk} ({pub_cs.get(cchk)!r}) != recomputed ({recomputed_cs.get(cchk)!r})."
+                    )
+            if (pub_cs.get("pairSummaryAB") or {}).get("googleAppliesToRevolver") is not False:
+                errors.append("stress_radar.json methodologyResults[credit_support_v1].pairSummaryAB.googleAppliesToRevolver must be False.")
+            if (pub_cs.get("pairSummaryAB") or {}).get("debtFacilityCommitmentUsdM") != 400.0:
+                errors.append("stress_radar.json methodologyResults[credit_support_v1].pairSummaryAB.debtFacilityCommitmentUsdM must be 400.0.")
+            # Verify consumer text for each scoped deal passes strict scope isolation
+            for r in pub_cs.get("records") or []:
+                did_cs = r.get("dealId")
+                if not did_cs:
+                    continue
+                try:
+                    validate_credit_support_consumer_text(
+                        recomputed_cs, did_cs, "stress_radar.shortLabel", str(r.get("shortLabel") or "")
+                    )
+                    validate_credit_support_consumer_text(
+                        recomputed_cs, did_cs, "stress_radar.actualEvidenceSummary", str(r.get("actualEvidenceSummary") or "")
+                    )
+                except Exception as exc:
+                    errors.append(f"stress_radar.json credit_support_v1 consumer check failed: {exc}")
+            # Verify published claim keys and operative/evidence statuses match recomputed claims 1:1
+            pub_claims = {c.get("claimKey"): c for c in (pub_cs.get("claims") or []) if isinstance(c, dict) and c.get("claimKey")}
+            for exp_c in recomputed_cs.get("claims") or []:
+                ck = exp_c["claimKey"]
+                if ck not in pub_claims:
+                    errors.append(f"stress_radar.json credit_support_v1 missing claim '{ck}'.")
+                    continue
+                for cfld in ("evidenceStatus", "operativeStatus", "hardCapUsdM", "primarySourceUrl"):
+                    if pub_claims[ck].get(cfld) != exp_c.get(cfld):
+                        errors.append(
+                            f"stress_radar.json credit_support_v1 claim '{ck}'.{cfld} ({pub_claims[ck].get(cfld)!r}) != recomputed ({exp_c.get(cfld)!r})."
+                        )
 
     if summary.get("totalSignals") != len(signals):
         errors.append(f"stress_radar.json summary.totalSignals ({summary.get('totalSignals')}) != {len(signals)}.")
