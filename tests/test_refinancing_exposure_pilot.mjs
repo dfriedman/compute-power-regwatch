@@ -458,20 +458,21 @@ test("refinancing_exposure_v1: Mutation 8 — restoring $4.425B / $4.43B in JUST
   }
 });
 
-test("refinancing_exposure_v1: URL vintage verifier flags Dec 19 mismatch & passes current vintage", () => {
+test("refinancing_exposure_v1: URL vintage verifier flags year, version, cutoff & snapshot mismatches & passes current vintage", () => {
   const sr = loadJson("stress_radar.json");
   const mres = findPublishedRefiResult(sr);
-  const dec19 = verifyRefiEvidenceState(sr, {
-    rule: "refinancing_exposure_v1",
-    year: "2027",
-    ver: "1.0.0",
-    cutoff: "2026-12-19",
-    snap: "2026-12-27",
-  });
-  assert.equal(dec19.state, "mismatch");
-  assert.equal(dec19.mismatchCode, "stale_cutoff");
-  assert.ok(dec19.reason.includes("cutoff=2026-12-19"));
-  assert.ok(dec19.verifiedHref.includes(`cutoff=${mres.cutoffDate}`));
+  const mismatchCases = [
+    ["stale_year", { rule: "refinancing_exposure_v1", year: "2026", ver: mres.ruleVersion, cutoff: mres.cutoffDate, snap: mres.snapshot }],
+    ["stale_version", { rule: "refinancing_exposure_v1", year: String(mres.targetYear), ver: "0.9.0", cutoff: mres.cutoffDate, snap: mres.snapshot }],
+    ["stale_cutoff", { rule: "refinancing_exposure_v1", year: String(mres.targetYear), ver: mres.ruleVersion, cutoff: "2026-12-19", snap: "2026-12-27" }],
+    ["stale_snapshot", { rule: "refinancing_exposure_v1", year: String(mres.targetYear), ver: mres.ruleVersion, cutoff: mres.cutoffDate, snap: "2026-12-27" }],
+  ];
+  for (const [expectedCode, req] of mismatchCases) {
+    const res = verifyRefiEvidenceState(sr, req);
+    assert.equal(res.state, "mismatch", `Expected mismatch for ${expectedCode}`);
+    assert.equal(res.mismatchCode, expectedCode);
+    assert.ok(res.verifiedHref.includes(`cutoff=${mres.cutoffDate}`) && res.verifiedHref.includes(`snap=${mres.snapshot}`));
+  }
 
   const current = verifyRefiEvidenceState(sr, {
     rule: mres.ruleId,

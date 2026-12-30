@@ -3,9 +3,9 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230m";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230m";
-import { createShareButton } from "./share.js?v=20261230m";
+import { matchesSearch } from "./filters.js?v=20261230n";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230n";
+import { createShareButton } from "./share.js?v=20261230n";
 import {
   buildMethodologyEvidenceHref,
   buildMethodologyExportCsv,
@@ -13,7 +13,7 @@ import {
   findPublishedRefiResult,
   renderMethodologySurface,
   verifyRefiEvidenceState,
-} from "./methodology_render.js?v=20261230m";
+} from "./methodology_render.js?v=20261230n";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -626,16 +626,22 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
     countLabel.textContent = `Showing ${filtered.length} of ${stressData.signals.length} ${filtered.length === 1 ? "signal" : "signals"}`;
     cardsHost.replaceChildren();
 
-    // When viewing the 2027 Refi Wall bucket, verify any URL-requested vintage before rendering banner & exports
-    if (activeBucket === "refi_wall" && refiResTop) {
-      const refiEvState = verifyRefiEvidenceState(stressData, {
-        rule: requestedRule,
-        year: requestedYear,
-        ver: requestedVer,
-        cutoff: requestedCutoff,
-        snap: requestedSnap,
-      });
-      if (refiEvState.state === "mismatch") {
+    // Evaluate refinancing_exposure_v1 URL vintage eligibility ONCE for both banner AND cards!
+    const refiEvState = refiResTop
+      ? verifyRefiEvidenceState(stressData, {
+          rule: requestedRule,
+          year: requestedYear,
+          ver: requestedVer,
+          cutoff: requestedCutoff,
+          snap: requestedSnap,
+        })
+      : null;
+    const refiVintageMismatched = Boolean(refiEvState && refiEvState.state === "mismatch");
+
+    // When viewing the 2027 Refi Wall bucket (or whenever a refinancing_exposure_v1 vintage mismatch is requested),
+    // show the mismatch alert + withhold ALL refinancing exports across banner and cards.
+    if (refiResTop && (activeBucket === "refi_wall" || refiVintageMismatched)) {
+      if (refiVintageMismatched) {
         const mismatchAlert = el("div", "banner banner-amber");
         mismatchAlert.id = "refi-methodology-mismatch-alert";
         mismatchAlert.setAttribute("role", "alert");
@@ -686,6 +692,7 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
           const jBtn = el("button", "btn btn-subtle btn-sm", "Export full calculation (JSON)");
           jBtn.type = "button";
           jBtn.dataset.refiRuleExport = "json";
+          jBtn.dataset.ruleId = refiResTop.ruleId;
           jBtn.addEventListener("click", () => {
             triggerDownload(JSON.stringify(buildMethodologyExportObject(refiResTop), null, 2), `regwatch-${slug}.json`, "application/json");
           });
@@ -693,6 +700,7 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
           const cBtn = el("button", "btn btn-subtle btn-sm", `Export full calculation (CSV, ${totalCsvRows})`);
           cBtn.type = "button";
           cBtn.dataset.refiRuleExport = "csv";
+          cBtn.dataset.ruleId = refiResTop.ruleId;
           cBtn.addEventListener("click", () => {
             const { headers, rows } = buildMethodologyExportCsv(refiResTop);
             triggerCsvDownload(headers, rows, `regwatch-${slug}.csv`);
@@ -758,6 +766,11 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
       }
       if (mres) {
         badges.appendChild(el("span", "doc-id-pill", `Rule: ${mres.ruleId}`));
+      }
+      if (refiVintageMismatched && (sig.bucket === "refi_wall" || (mres && mres.ruleId === "refinancing_exposure_v1"))) {
+        const curBadge = el("span", "badge status-pending", `Current calculation (${refiResTop.cutoffDate})`);
+        curBadge.dataset.currentVintageLabel = "true";
+        badges.appendChild(curBadge);
       }
       top.appendChild(badges);
 
@@ -861,7 +874,8 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
         }
         actionsWrap.appendChild(a);
       }
-      if (mres) {
+      const cardExportAllowed = Boolean(mres) && !(mres.ruleId === "refinancing_exposure_v1" && refiVintageMismatched);
+      if (cardExportAllowed) {
         const fileSlug = mres.tranche
           ? `${mres.ruleId}-${String(mres.tranche).toLowerCase()}-${mres.period || mres.snapshot}`
           : mres.ruleId === "refinancing_exposure_v1"
@@ -877,6 +891,7 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
         const jsonBtn = el("button", "btn btn-subtle btn-sm", "Export full calculation (JSON)");
         jsonBtn.type = "button";
         jsonBtn.dataset.methodologyExport = "json";
+        jsonBtn.dataset.ruleId = mres.ruleId;
         jsonBtn.title = `Export full calculation (${mres.ruleId}) with full provenance as JSON`;
         jsonBtn.addEventListener("click", () => {
           triggerDownload(
@@ -889,6 +904,7 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
         const csvBtn = el("button", "btn btn-subtle btn-sm", csvLabel);
         csvBtn.type = "button";
         csvBtn.dataset.methodologyExport = "csv";
+        csvBtn.dataset.ruleId = mres.ruleId;
         csvBtn.title = `Export full calculation (${mres.ruleId}, ${obsCount} observation rows) as CSV`;
         csvBtn.addEventListener("click", () => {
           const { headers, rows } = buildMethodologyExportCsv(mres);

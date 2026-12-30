@@ -3,14 +3,14 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230m";
-import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230m";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230m";
-import { createShareButton } from "./share.js?v=20261230m";
-import { createWatchButton } from "./watchlist.js?v=20261230m";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230m";
-import { renderStressRadarBanner } from "./stress_radar.js?v=20261230m";
-import { findPublishedRefiResult, verifyMethodologyEvidenceState, verifyVisibleMethodologyRows } from "./methodology_render.js?v=20261230m";
+import { matchesSearch } from "./filters.js?v=20261230n";
+import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230n";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230n";
+import { createShareButton } from "./share.js?v=20261230n";
+import { createWatchButton } from "./watchlist.js?v=20261230n";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230n";
+import { renderStressRadarBanner } from "./stress_radar.js?v=20261230n";
+import { findPublishedRefiResult, verifyMethodologyEvidenceState, verifyVisibleMethodologyRows } from "./methodology_render.js?v=20261230n";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

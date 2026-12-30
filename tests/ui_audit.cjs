@@ -1776,13 +1776,49 @@ async function runDesktopAudit(browser) {
     assert.ok(refiCsv.includes("7116000") && refiCsv.includes("5435000") && refiCsv.includes("12.551"), "Refi CSV missing exact-dollar historical extinguishment columns");
     assert.ok(refiCsv.includes("0001628280-26-071671") && refiCsv.includes("0001839341-26-000030"), "Refi CSV missing Q3 10-Q extinguishment accessions");
 
-    // 3. Requested historical vintage mismatch (?cutoff=2026-12-19&snap=2026-12-27) MUST show mismatch banner, WITHHOLD exports, and offer "Open current calculation"
-    await page.goto(`${BASE_URL}#exposure?mode=stress&bucket=refi_wall&rule=refinancing_exposure_v1&year=2027&ver=1.0.0&cutoff=2026-12-19&snap=2026-12-27`, { waitUntil: "networkidle" });
+    // 3. Requested historical vintage mismatch (?year / ?ver / ?cutoff / ?snap) MUST withhold ALL refinancing downloads
+    //    across the WHOLE page (banner AND cards), label visible cards as current, keep other rules usable,
+    //    and clicking "Open current calculation" must update the URL to the published result and restore parsed JSON/CSV exports!
+    const mismatchUrls = [
+      `${BASE_URL}#exposure?mode=stress&bucket=refi_wall&rule=refinancing_exposure_v1&year=2027&ver=1.0.0&cutoff=2026-12-19&snap=2026-12-27`,
+      `${BASE_URL}#exposure?mode=stress&bucket=refi_wall&rule=refinancing_exposure_v1&year=2026&ver=1.0.0&cutoff=${refiRes.cutoffDate}&snap=${refiRes.snapshot}`,
+      `${BASE_URL}#exposure?mode=stress&bucket=refi_wall&rule=refinancing_exposure_v1&year=2027&ver=0.9.0&cutoff=${refiRes.cutoffDate}&snap=${refiRes.snapshot}`,
+      `${BASE_URL}#exposure?mode=stress&bucket=refi_wall&rule=refinancing_exposure_v1&year=2027&ver=1.0.0&cutoff=${refiRes.cutoffDate}&snap=2026-12-27`,
+    ];
+    const refiExportSel =
+      'button[data-refi-rule-export], button[data-methodology-export][data-rule-id="refinancing_exposure_v1"], button[title*="refinancing_exposure_v1"]';
+    for (const mUrl of mismatchUrls) {
+      await page.goto(mUrl, { waitUntil: "networkidle" });
+      await page.waitForSelector('#refi-methodology-mismatch-alert[data-evidence-state="mismatch"]');
+      assert.equal(await page.locator(refiExportSel).count(), 0, `Mismatched vintage (${mUrl}) must leave 0 actionable refinancing downloads on whole page (banner + cards)`);
+      assert.equal(await page.locator('#stress-radar-section article.stress-card [data-current-vintage-label="true"]').count(), 3, `All 3 visible Refi Wall cards must be labeled as current calculation (${mUrl})`);
+    }
+    // Check that other rules remain usable even if refinancing mismatch params are present on All Signals
+    await page.goto(`${BASE_URL}#exposure?mode=stress&rule=refinancing_exposure_v1&year=2027&ver=1.0.0&cutoff=2026-12-19&snap=2026-12-27`, { waitUntil: "networkidle" });
     await page.waitForSelector('#refi-methodology-mismatch-alert[data-evidence-state="mismatch"]');
-    assert.equal(await page.locator('[data-refi-rule-export]').count(), 0, "Mismatched vintage must withhold full-calculation export buttons");
+    assert.equal(await page.locator(refiExportSel).count(), 0, "All-signals view with mismatched refinancing vintage must have 0 refinancing downloads");
+    assert.ok((await page.locator('button[data-methodology-export][data-rule-id="bdc_population_v1"]').count()) >= 2, "Other rules (bdc_population_v1) must remain usable");
+    assert.ok((await page.locator('button[data-methodology-export][data-rule-id="coupon_gap_v1"]').count()) >= 2, "Other rules (coupon_gap_v1) must remain usable");
+
+    // Return to Dec 19 Refi Wall mismatch, click "Open current calculation", verify URL matches published result, then download & parse BOTH JSON and CSV!
+    await page.goto(mismatchUrls[0], { waitUntil: "networkidle" });
+    await page.waitForSelector('#refi-methodology-mismatch-alert[data-evidence-state="mismatch"]');
     await page.click('#refi-methodology-mismatch-alert [data-action="open-current-calculation"]');
     await page.waitForSelector('#refi-wall-methodology-banner[data-evidence-state="verified"]');
-    assert.equal(await page.locator('#refi-wall-methodology-banner [data-refi-rule-export]').count(), 2, "Open current calculation must restore export buttons");
+    const currentHash = await page.evaluate(() => window.location.hash);
+    assert.ok(
+      currentHash.includes(`cutoff=${refiRes.cutoffDate}`) && currentHash.includes(`snap=${refiRes.snapshot}`) && currentHash.includes("rule=refinancing_exposure_v1"),
+      `Open current calculation must update URL to published vintage, got: ${currentHash}`
+    );
+    assert.equal(await page.locator('#refi-wall-methodology-banner [data-refi-rule-export]').count(), 2, "Open current calculation must restore banner export buttons");
+    const recRefiJson = JSON.parse(await readDownloadText(() => page.click('#refi-wall-methodology-banner button[data-refi-rule-export="json"]')));
+    assert.equal(recRefiJson.totalCommittedAtSigningUsdM, 4625);
+    assert.equal(recRefiJson.verifiedPrincipalDueInYearSubtotalUsdM, 1125);
+    assert.equal(recRefiJson.combinedPrincipalDueInYearUsdM, null);
+    assert.equal(recRefiJson.historicalExtinguishmentFeesExactUsdM, 12.551);
+    assert.equal(recRefiJson.historicalExtinguishmentFeesUsdM, 12.6);
+    const recRefiCsv = await readDownloadText(() => page.click('#refi-wall-methodology-banner button[data-refi-rule-export="csv"]'));
+    assert.ok(recRefiCsv.includes("4625.000") && recRefiCsv.includes("1125.000") && recRefiCsv.includes("12.551") && recRefiCsv.includes("12.6"), "Recovered Refi CSV must preserve exact totals");
 
     // 4. CORZ stress card -> routes by facilityId directly to November bridge with BOTH SEC links
     const corzInspectHref = await page.locator('#stress-radar-section article.stress-card', { hasText: "CORZ" }).first().locator('a[href*="facility=fac-corz-2026-nov-bridge-1125m"]').getAttribute("href");
