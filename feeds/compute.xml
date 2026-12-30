@@ -5,8 +5,27 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>Regulatory filings, RFCs, and venue actions affecting compute derivatives, GPU indices, and market structure.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 30 Dec 2026 02:30:19 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 19:06:54 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/compute.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>[BIS] Notice of Request for Public Comments on Section 232 National Security Investigation of Imports of Batteries and Their Derivatives, Extension of Comment Period</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-29-bis-notice-of-request-for-public-comment</link>
+      <guid isPermaLink="false">evt-2026-12-29-bis-notice-of-request-for-public-comment</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>The Bureau of Industry and Security extended the written comment deadline for its Section 232 national security investigation into imports of batteries and their derivatives from January 6, 2027, to January 15, 2027. The extension aims to provide commenters with additional time to review the notice and prepare submissions.
+
+Key Takeaways:
+- The BIS extended the comment deadline for the Section 232 battery import investigation to January 15, 2027.
+- The original comment deadline was set for January 6, 2027, following publication in the Federal Register on December 16, 2025.
+
+Why It Matters: BIS extended the Section 232 battery import comment deadline to January 15, 2027, while the final investigation findings remain pending.
+
+Status: Automated summary
+Source (Federal Register): https://www.federalregister.gov/documents/2026/12/29/2026-26454/notice-of-request-for-public-comments-on-section-232-national-security-investigation-of-imports-of
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
     <item>
       <title>[SEC] TeraWulf Inc. (WULF) SEC Form 8-K (Items 1.01, 2.03, 9.01) — Financing / Material Agreement</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-28-sec-terawulf-inc-wulf-sec-form-8-k-items</link>
@@ -243,6 +262,25 @@ Why It Matters: Adds ICE Futures U.S. as a major exchange preparing regulated GP
 
 Status: Automated summary
 Source (ICE Futures U.S. Exchange Notice): https://www.ice.com/publicdocs/futures_us/exchange_notices/ICE_Futures_US_Exchange_Notice_ORNN_Compute_4Q2026_20260929.pdf
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] CME Group's GPU futures debut stalls as CFTC flags concerns - digitimes</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-23-other-cme-group-s-gpu-futures-debut-stalls</link>
+      <guid isPermaLink="false">evt-2026-09-23-other-cme-group-s-gpu-futures-debut-stalls</guid>
+      <pubDate>Wed, 23 Sep 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>News coverage indicates that CME Group's planned GPU futures debut has stalled following intervention and flags from the CFTC. The regulatory status of the underlying exchange-listed compute derivatives remains under review.
+
+Key Takeaways:
+- CME Group's planned GPU futures debut has reportedly stalled.
+- The CFTC flagged concerns regarding the exchange-listed compute derivatives product.
+
+Why It Matters: CME Group's GPU futures debut stalled after CFTC flags, leaving the final launch timeline for silicon-backed derivatives unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMingFBVV95cUxNdDJOTU5FckJXSDZYU3BmZ2Q3eGtQaExlMUE0dkM2M0twQ1NtMDl6ZnJsU2Z5d2s1Z2JzeDhkOGhaVVk3aklfXzZJZGlKWG9aUTJCUWZQZXY5Yy1sMndQRmx5LTdUNGVKQjVLRVg1QjhUZ3Nkck8wUk1XUXJFd1dYdnQyaTN6dmYzalhxQ0R3bTVTSjB0NFpoMkQxSTVGQQ?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

@@ -135,6 +135,96 @@
       ]
     },
     {
+      "id": "evt-2026-12-29-doe-securing-the-united-states-bulk-powe",
+      "docketId": null,
+      "title": "Securing the United States Bulk-Power System",
+      "publishedDate": "2026-12-29",
+      "updatedAt": "2026-12-30",
+      "firstSeen": "2026-12-30T19:02:00Z",
+      "ingestedAt": "2026-12-30T19:02:00Z",
+      "status": "active",
+      "region": "US",
+      "agency": "DOE",
+      "jurisdiction": "Federal (US)",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "Proposed Rule",
+      "impact": "high",
+      "summary": "The U.S. Department of Energy proposed review procedures for transactions involving foreign-produced bulk-power system electric equipment under the August 26, 2026 emergency declaration. Written comments must be received on or before March 1, 2027 under Docket No. DOE-HQ-2026-1123.",
+      "keyTakeaways": [
+        "DOE proposed rules to review and potentially prohibit foreign-produced bulk-power equipment transactions.",
+        "The framework targets equipment governing remote access, updating, and availability functions.",
+        "Written comments on the proposed rulemaking are due on or before March 1, 2027."
+      ],
+      "whyItMatters": "DOE set a March 1, 2027 comment deadline for proposed bulk-power equipment review procedures under Docket No. DOE-HQ-2026-1123, while final transaction restrictions remain pending.",
+      "sourceName": "Federal Register",
+      "sourceUrl": "https://www.federalregister.gov/documents/2026/12/29/2026-26453/securing-the-united-states-bulk-power-system",
+      "documentId": "FR Doc 2026-26453",
+      "evidenceDepth": "extracted_passage",
+      "sources": [
+        {
+          "url": "https://www.federalregister.gov/documents/2026/12/29/2026-26453/securing-the-united-states-bulk-power-system",
+          "label": "Federal Register",
+          "documentId": "FR Doc 2026-26453"
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "bulk-power-system",
+        "doe",
+        "foreign-equipment",
+        "proposed-rule"
+      ]
+    },
+    {
+      "id": "evt-2026-12-29-bis-notice-of-request-for-public-comment",
+      "docketId": null,
+      "title": "Notice of Request for Public Comments on Section 232 National Security Investigation of Imports of Batteries and Their Derivatives, Extension of Comment Period",
+      "publishedDate": "2026-12-29",
+      "updatedAt": "2026-12-30",
+      "firstSeen": "2026-12-30T19:02:00Z",
+      "ingestedAt": "2026-12-30T19:02:00Z",
+      "status": "active",
+      "region": "US",
+      "agency": "BIS",
+      "jurisdiction": "Federal (US)",
+      "sector": "compute",
+      "crossMarket": false,
+      "eventType": "Extension Notice",
+      "impact": "medium",
+      "summary": "The Bureau of Industry and Security extended the written comment deadline for its Section 232 national security investigation into imports of batteries and their derivatives from January 6, 2027, to January 15, 2027. The extension aims to provide commenters with additional time to review the notice and prepare submissions.",
+      "keyTakeaways": [
+        "The BIS extended the comment deadline for the Section 232 battery import investigation to January 15, 2027.",
+        "The original comment deadline was set for January 6, 2027, following publication in the Federal Register on December 16, 2025."
+      ],
+      "whyItMatters": "BIS extended the Section 232 battery import comment deadline to January 15, 2027, while the final investigation findings remain pending.",
+      "sourceName": "Federal Register",
+      "sourceUrl": "https://www.federalregister.gov/documents/2026/12/29/2026-26454/notice-of-request-for-public-comments-on-section-232-national-security-investigation-of-imports-of",
+      "documentId": "FR Doc 2026-26454",
+      "evidenceDepth": "extracted_passage",
+      "sources": [
+        {
+          "url": "https://www.federalregister.gov/documents/2026/12/29/2026-26454/notice-of-request-for-public-comments-on-section-232-national-security-investigation-of-imports-of",
+          "label": "Federal Register",
+          "documentId": "FR Doc 2026-26454"
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 72,
+      "tags": [
+        "bis",
+        "section-232",
+        "batteries",
+        "export-controls",
+        "national-security"
+      ]
+    },
+    {
       "id": "evt-2026-12-28-sec-terawulf-inc-wulf-sec-form-8-k-items",
       "docketId": null,
       "title": "TeraWulf Inc. (WULF) SEC Form 8-K (Items 1.01, 2.03, 9.01) \u2014 Financing / Material Agreement",
@@ -4167,6 +4257,53 @@
       ]
     },
     {
+      "id": "evt-2026-09-23-other-cme-group-s-gpu-futures-debut-stalls",
+      "docketId": "cftc-nymex-silicon-data-gpu-futures",
+      "title": "CME Group's GPU futures debut stalls as CFTC flags concerns - digitimes",
+      "publishedDate": "2026-09-23",
+      "updatedAt": "2026-12-30",
+      "firstSeen": "2026-12-30T19:02:00Z",
+      "ingestedAt": "2026-12-30T19:02:00Z",
+      "status": "active",
+      "region": "US",
+      "agency": "Other",
+      "jurisdiction": "Federal (US)",
+      "sector": "compute",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "high",
+      "summary": "News coverage indicates that CME Group's planned GPU futures debut has stalled following intervention and flags from the CFTC. The regulatory status of the underlying exchange-listed compute derivatives remains under review.",
+      "keyTakeaways": [
+        "CME Group's planned GPU futures debut has reportedly stalled.",
+        "The CFTC flagged concerns regarding the exchange-listed compute derivatives product."
+      ],
+      "whyItMatters": "CME Group's GPU futures debut stalled after CFTC flags, leaving the final launch timeline for silicon-backed derivatives unresolved.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMingFBVV95cUxNdDJOTU5FckJXSDZYU3BmZ2Q3eGtQaExlMUE0dkM2M0twQ1NtMDl6ZnJsU2Z5d2s1Z2JzeDhkOGhaVVk3aklfXzZJZGlKWG9aUTJCUWZQZXY5Yy1sMndQRmx5LTdUNGVKQjVLRVg1QjhUZ3Nkck8wUk1XUXJFd1dYdnQyaTN6dmYzalhxQ0R3bTVTSjB0NFpoMkQxSTVGQQ?oc=5",
+      "documentId": "",
+      "evidenceDepth": "headline_only",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNdDJOTU5FckJXSDZYU3BmZ2Q3eGtQaExlMUE0dkM2M0twQ1NtMDl6ZnJsU2Z5d2s1Z2JzeDhkOGhaVVk3aklfXzZJZGlKWG9aUTJCUWZQZXY5Yy1sMndQRmx5LTdUNGVKQjVLRVg1QjhUZ3Nkck8wUk1XUXJFd1dYdnQyaTN6dmYzalhxQ0R3bTVTSjB0NFpoMkQxSTVGQQ?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "cme-group",
+        "gpu-futures",
+        "cftc",
+        "compute-derivatives"
+      ],
+      "secondaryDocketIds": [
+        "cftc-2026-compute-derivatives-rfc"
+      ]
+    },
+    {
       "id": "evt-2026-09-22-other-asic-addresses-the-ai-revolution-cha",
       "docketId": "au-asic-mir-ai-trading-digital-assets-2026",
       "title": "ASIC addresses the AI revolution: Changes to the Market Integrity Rules to address algorithms and AI - Ashurst Perkins Coie",
@@ -4443,6 +4580,51 @@
         "data-centre",
         "electricity-demand",
         "canada"
+      ]
+    },
+    {
+      "id": "evt-2026-09-17-other-lpsc-clears-expedited-path-for-cleco",
+      "docketId": null,
+      "title": "LPSC clears expedited path for Cleco power plan tied to data center - The Center Square",
+      "publishedDate": "2026-09-17",
+      "updatedAt": "2026-12-30",
+      "firstSeen": "2026-12-30T19:02:00Z",
+      "ingestedAt": "2026-12-30T19:02:00Z",
+      "status": "active",
+      "region": "US",
+      "agency": "Other",
+      "jurisdiction": "US State PUCs (LA, CA, AZ, OR, WI)",
+      "sector": "power",
+      "crossMarket": false,
+      "eventType": "News Coverage",
+      "impact": "medium",
+      "summary": "The Louisiana Public Service Commission cleared an expedited path for a Cleco power plan tied to a data center. The development highlights ongoing regulatory streamlining for large-load data center infrastructure in the state.",
+      "keyTakeaways": [
+        "The Louisiana PSC cleared an expedited regulatory path for a Cleco power plan.",
+        "The power plan is tied to a data center development."
+      ],
+      "whyItMatters": "LPSC cleared an expedited path for Cleco's power plan tied to a data center, while final operational timelines remain unconfirmed.",
+      "sourceName": "News (secondary)",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQVmhCTmVkN1podkw1OWVSTzl3M2w1Nkg5Q2NiOHhXZnZfVTNZaThKRFRvVHVGWVZxU0g2aXFteWwyb3hjNkhxSGsxMHUzUHVKb1dUd0o4WjNRbzh2bV81MmRhMXVUeERXMGVCenlmSnp3VlVMTm93RHRsNGowLXZRWTlobVExRlhlVnF1ZEVOajRwNmxyMGfSAZsBQVVfeXFMTmNrX3hlV19QQXB3V3hRQTlBWnlnQ0tMWkRxb1IwUm9tM3dzc3ZQM1dGckdYN016ZlVqd1I4djU4TmV1OTRNTzlka3E2UHRFNzlkMm0yWVlyaTJ0cGxnODdBMThEQ1lILXB4OGJQblVRMmdIdWR5bUdvcERJb2EzT2hhR19ETEUzZ3Z1bDBqVmR3TmpLODFzZ3EtSms?oc=5",
+      "documentId": "",
+      "evidenceDepth": "rss_excerpt",
+      "sources": [
+        {
+          "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQVmhCTmVkN1podkw1OWVSTzl3M2w1Nkg5Q2NiOHhXZnZfVTNZaThKRFRvVHVGWVZxU0g2aXFteWwyb3hjNkhxSGsxMHUzUHVKb1dUd0o4WjNRbzh2bV81MmRhMXVUeERXMGVCenlmSnp3VlVMTm93RHRsNGowLXZRWTlobVExRlhlVnF1ZEVOajRwNmxyMGfSAZsBQVVfeXFMTmNrX3hlV19QQXB3V3hRQTlBWnlnQ0tMWkRxb1IwUm9tM3dzc3ZQM1dGckdYN016ZlVqd1I4djU4TmV1OTRNTzlka3E2UHRFNzlkMm0yWVlyaTJ0cGxnODdBMThEQ1lILXB4OGJQblVRMmdIdWR5bUdvcERJb2EzT2hhR19ETEUzZ3Z1bDBqVmR3TmpLODFzZ3EtSms?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        }
+      ],
+      "reviewStatus": "needs_review",
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "relevanceScore": 85,
+      "tags": [
+        "lpsc",
+        "cleco",
+        "louisiana",
+        "data-center",
+        "power-plan"
       ]
     },
     {

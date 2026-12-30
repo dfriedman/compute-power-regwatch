@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/#dockets/cftc-2026-compute-derivatives-rfc</link>
     <description>CFTC Request for Comment on Listing of Compute Derivatives Contracts</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 30 Dec 2026 02:30:19 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 19:06:54 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/dockets/cftc-2026-compute-derivatives-rfc.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[CFTC] Public Comment Window Closes on CFTC Compute Derivatives RFC (91 FR 54259)</title>
@@ -24,6 +24,25 @@ Why It Matters: Marks completion of the public comment phase for the CFTC's comp
 Status: Automated summary
 Source (Regulations.gov): https://www.regulations.gov/docket/CFTC-2026-1850
 Also reported by: Federal Register (91 FR 54259): https://www.federalregister.gov/d/2026-17163
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] CME Group's GPU futures debut stalls as CFTC flags concerns - digitimes</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-23-other-cme-group-s-gpu-futures-debut-stalls</link>
+      <guid isPermaLink="false">evt-2026-09-23-other-cme-group-s-gpu-futures-debut-stalls</guid>
+      <pubDate>Wed, 23 Sep 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>News coverage indicates that CME Group's planned GPU futures debut has stalled following intervention and flags from the CFTC. The regulatory status of the underlying exchange-listed compute derivatives remains under review.
+
+Key Takeaways:
+- CME Group's planned GPU futures debut has reportedly stalled.
+- The CFTC flagged concerns regarding the exchange-listed compute derivatives product.
+
+Why It Matters: CME Group's GPU futures debut stalled after CFTC flags, leaving the final launch timeline for silicon-backed derivatives unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMingFBVV95cUxNdDJOTU5FckJXSDZYU3BmZ2Q3eGtQaExlMUE0dkM2M0twQ1NtMDl6ZnJsU2Z5d2s1Z2JzeDhkOGhaVVk3aklfXzZJZGlKWG9aUTJCUWZQZXY5Yy1sMndQRmx5LTdUNGVKQjVLRVg1QjhUZ3Nkck8wUk1XUXJFd1dYdnQyaTN6dmYzalhxQ0R3bTVTSjB0NFpoMkQxSTVGQQ?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>

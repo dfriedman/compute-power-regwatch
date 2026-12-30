@@ -5,7 +5,7 @@
     "data/sources.json",
     "data/schema.json"
   ],
-  "lastPipelineRun": "2026-12-30T02:26:04Z",
+  "lastPipelineRun": "2026-12-30T19:02:00Z",
   "summary": {
     "totalAgencies": 80,
     "regionsCount": 6,
@@ -64,7 +64,7 @@
       ],
       "cadence": "Twice daily (12:00 & 22:00 UTC via GitHub Actions)",
       "provenance": "Official APIs, agency RSS, SEC EDGAR + labeled secondary news",
-      "recordSummary": "150 developments · 60 proceedings · 46 milestones"
+      "recordSummary": "154 developments · 60 proceedings · 49 milestones"
     },
     {
       "id": "exposure-tariff-matrix",
@@ -900,7 +900,7 @@
       ],
       "newsQueryIds": [],
       "docketCount": 0,
-      "eventCount": 0
+      "eventCount": 1
     },
     {
       "id": "EIA",
@@ -1108,7 +1108,7 @@
         "gpu-benchmarks-bis-supply-news"
       ],
       "docketCount": 3,
-      "eventCount": 5
+      "eventCount": 6
     },
     {
       "id": "Treasury",
@@ -1908,7 +1908,7 @@
         "dc-abs-insurer-trace-credit-news"
       ],
       "docketCount": 0,
-      "eventCount": 64
+      "eventCount": 66
     }
   ],
   "secIssuers": [

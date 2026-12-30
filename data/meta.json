@@ -4,9 +4,9 @@
   "launchDate": "2026-12-10",
   "pipelineModel": "gemini-3.5-flash-lite",
   "publishBranch": "auto/regwatch-pending",
-  "contentFingerprint": "9f9eef538129f79b",
-  "generatedAt": "2026-12-30T02:30:19Z",
-  "lastBuildDateRfc2822": "Wed, 30 Dec 2026 02:30:19 +0000",
+  "contentFingerprint": "03706512f5f9ae6c",
+  "generatedAt": "2026-12-30T19:06:54Z",
+  "lastBuildDateRfc2822": "Wed, 30 Dec 2026 19:06:54 +0000",
   "latestDevelopmentDate": "2026-12-30",
   "docketIcsIds": [
     "au-aemc-erc0448-erc0456-network-cost-recovery",
@@ -47,30 +47,30 @@
   "reviewStats": {
     "events": {
       "verified": 3,
-      "unverified": 147,
+      "unverified": 151,
       "rejected": 0
     },
     "deadlines": {
       "verified": 30,
-      "unverified": 16,
+      "unverified": 19,
       "rejected": 0
     },
     "lastHumanReview": "2026-12-15T20:48:16Z"
   },
   "counts": {
     "dockets": 60,
-    "events": 150,
+    "events": 154,
     "verifiedEvents": 3,
-    "computeEvents": 20,
-    "powerEvents": 130,
+    "computeEvents": 22,
+    "powerEvents": 132,
     "crossMarketEvents": 32,
-    "usEvents": 92,
+    "usEvents": 96,
     "ukEvents": 11,
     "caEvents": 16,
     "euEvents": 15,
     "auEvents": 16,
     "apacEvents": 0,
-    "upcomingDeadlines": 27,
+    "upcomingDeadlines": 29,
     "activeCollectors": 49
   },
   "agencies": [
@@ -89,6 +89,7 @@
     "CPUC",
     "CRU",
     "DE Federal Law",
+    "DOE",
     "DSIT",
     "EC DG Energy",
     "ERCOT",

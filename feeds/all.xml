@@ -5,7 +5,7 @@
     <link>https://dfriedman.github.io/compute-power-regwatch/</link>
     <description>US, UK, Canada, EU &amp; Nordics, Australia, and Asia-Pacific regulatory tracker covering compute derivatives (CFTC, FCA, ESMA, ASIC, BIS) and data-center power markets (FERC, NERC, EIA, NRC, EPA, ERCOT, PJM, MISO, US PUCs, Ofgem, NESO, DSIT, AESO, IESO, Hydro-Québec, BC Hydro, EC DG Energy, ENTSO-E, CRU, ACM, BNetzA, AEMC, AEMO, NSW Energy, EMA, IMDA, ST Malaysia, METI, OCCTO).</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 30 Dec 2026 02:30:19 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 19:06:54 +0000</lastBuildDate>
     <atom:link href="https://dfriedman.github.io/compute-power-regwatch/feeds/all.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[NESO] NESO Data Portal: Transmission Entry Capacity (TEC) register</title>
@@ -62,6 +62,45 @@ Why It Matters: Hydro-Québec is reportedly seeking double power rates for large
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMiY0FVX3lxTE1uX25lVlNHUVJoZmhOWjd3ZWVuTEJNblBEVFZuWFk0VmpJQ2lCS3lhMnJyQ1RXOTRMaTFfZHJ6Q2JpOENENWVqNmkwNWdneWFsRFZ3NERnQnJQV1U2bzF5eDQ3RQ?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[DOE] Securing the United States Bulk-Power System</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-29-doe-securing-the-united-states-bulk-powe</link>
+      <guid isPermaLink="false">evt-2026-12-29-doe-securing-the-united-states-bulk-powe</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The U.S. Department of Energy proposed review procedures for transactions involving foreign-produced bulk-power system electric equipment under the August 26, 2026 emergency declaration. Written comments must be received on or before March 1, 2027 under Docket No. DOE-HQ-2026-1123.
+
+Key Takeaways:
+- DOE proposed rules to review and potentially prohibit foreign-produced bulk-power equipment transactions.
+- The framework targets equipment governing remote access, updating, and availability functions.
+- Written comments on the proposed rulemaking are due on or before March 1, 2027.
+
+Why It Matters: DOE set a March 1, 2027 comment deadline for proposed bulk-power equipment review procedures under Docket No. DOE-HQ-2026-1123, while final transaction restrictions remain pending.
+
+Status: Automated summary
+Source (Federal Register): https://www.federalregister.gov/documents/2026/12/29/2026-26453/securing-the-united-states-bulk-power-system
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[BIS] Notice of Request for Public Comments on Section 232 National Security Investigation of Imports of Batteries and Their Derivatives, Extension of Comment Period</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-12-29-bis-notice-of-request-for-public-comment</link>
+      <guid isPermaLink="false">evt-2026-12-29-bis-notice-of-request-for-public-comment</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>The Bureau of Industry and Security extended the written comment deadline for its Section 232 national security investigation into imports of batteries and their derivatives from January 6, 2027, to January 15, 2027. The extension aims to provide commenters with additional time to review the notice and prepare submissions.
+
+Key Takeaways:
+- The BIS extended the comment deadline for the Section 232 battery import investigation to January 15, 2027.
+- The original comment deadline was set for January 6, 2027, following publication in the Federal Register on December 16, 2025.
+
+Why It Matters: BIS extended the Section 232 battery import comment deadline to January 15, 2027, while the final investigation findings remain pending.
+
+Status: Automated summary
+Source (Federal Register): https://www.federalregister.gov/documents/2026/12/29/2026-26454/notice-of-request-for-public-comments-on-section-232-national-security-investigation-of-imports-of
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1631,6 +1670,25 @@ Also reported by: AEMC ERC0448 &amp; ERC0456 Information Sheet (PDF): https://ww
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
     <item>
+      <title>[Other] CME Group's GPU futures debut stalls as CFTC flags concerns - digitimes</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-23-other-cme-group-s-gpu-futures-debut-stalls</link>
+      <guid isPermaLink="false">evt-2026-09-23-other-cme-group-s-gpu-futures-debut-stalls</guid>
+      <pubDate>Wed, 23 Sep 2026 00:00:00 +0000</pubDate>
+      <category>compute</category>
+      <description>News coverage indicates that CME Group's planned GPU futures debut has stalled following intervention and flags from the CFTC. The regulatory status of the underlying exchange-listed compute derivatives remains under review.
+
+Key Takeaways:
+- CME Group's planned GPU futures debut has reportedly stalled.
+- The CFTC flagged concerns regarding the exchange-listed compute derivatives product.
+
+Why It Matters: CME Group's GPU futures debut stalled after CFTC flags, leaving the final launch timeline for silicon-backed derivatives unresolved.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMingFBVV95cUxNdDJOTU5FckJXSDZYU3BmZ2Q3eGtQaExlMUE0dkM2M0twQ1NtMDl6ZnJsU2Z5d2s1Z2JzeDhkOGhaVVk3aklfXzZJZGlKWG9aUTJCUWZQZXY5Yy1sMndQRmx5LTdUNGVKQjVLRVg1QjhUZ3Nkck8wUk1XUXJFd1dYdnQyaTN6dmYzalhxQ0R3bTVTSjB0NFpoMkQxSTVGQQ?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
       <title>[Other] ASIC addresses the AI revolution: Changes to the Market Integrity Rules to address algorithms and AI - Ashurst Perkins Coie</title>
       <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-22-other-asic-addresses-the-ai-revolution-cha</link>
       <guid isPermaLink="false">evt-2026-09-22-other-asic-addresses-the-ai-revolution-cha</guid>
@@ -1745,6 +1803,25 @@ Why It Matters: The commentary highlights Ontario's evolving policy framework fo
 
 Status: Automated summary
 Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMilwFBVV95cUxNbkI2UGE2ejB6TlhHcG44QnZOSzZBZUsxcXBURGJrakRkQWhjNGFBRDdra2oxOHp0VkdqS0dsaU9qZ091WUFMUnZxakoxOVJLeTZXd1FxNkZBYUx6cHhQWlhFcDJZdWpDaVV3Z0dzYV9DYXVqcU1vSjhGUzhJbFZKUVRmRmdGUnhDWHJ5M0h5UUNaSzhaSTFr?oc=5
+
+More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
+    </item>
+    <item>
+      <title>[Other] LPSC clears expedited path for Cleco power plan tied to data center - The Center Square</title>
+      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-09-17-other-lpsc-clears-expedited-path-for-cleco</link>
+      <guid isPermaLink="false">evt-2026-09-17-other-lpsc-clears-expedited-path-for-cleco</guid>
+      <pubDate>Thu, 17 Sep 2026 00:00:00 +0000</pubDate>
+      <category>power</category>
+      <description>The Louisiana Public Service Commission cleared an expedited path for a Cleco power plan tied to a data center. The development highlights ongoing regulatory streamlining for large-load data center infrastructure in the state.
+
+Key Takeaways:
+- The Louisiana PSC cleared an expedited regulatory path for a Cleco power plan.
+- The power plan is tied to a data center development.
+
+Why It Matters: LPSC cleared an expedited path for Cleco's power plan tied to a data center, while final operational timelines remain unconfirmed.
+
+Status: Automated summary
+Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMilgFBVV95cUxQVmhCTmVkN1podkw1OWVSTzl3M2w1Nkg5Q2NiOHhXZnZfVTNZaThKRFRvVHVGWVZxU0g2aXFteWwyb3hjNkhxSGsxMHUzUHVKb1dUd0o4WjNRbzh2bV81MmRhMXVUeERXMGVCenlmSnp3VlVMTm93RHRsNGowLXZRWTlobVExRlhlVnF1ZEVOajRwNmxyMGfSAZsBQVVfeXFMTmNrX3hlV19QQXB3V3hRQTlBWnlnQ0tMWkRxb1IwUm9tM3dzc3ZQM1dGckdYN016ZlVqd1I4djU4TmV1OTRNTzlka3E2UHRFNzlkMm0yWVlyaTJ0cGxnODdBMThEQ1lILXB4OGJQblVRMmdIdWR5bUdvcERJb2EzT2hhR19ETEUzZ3Z1bDBqVmR3TmpLODFzZ3EtSms?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
@@ -1901,82 +1978,6 @@ Why It Matters: First major US futures exchange filing for GPU rental index deri
 Status: Automated summary
 Source (CME Group Press Release): https://www.cmegroup.com/media-room/press-releases/2026/8/11/cme_group_and_silicondatatolaunchcomputefuturesonoctober5tounloc.html
 Also reported by: CFTC 45-Day Extension Notice (Sep 21, 2026): https://www.cftc.gov/filings/documents/2026/orgdcmnymexcompcontr260921.pdf; News (secondary): https://news.google.com/rss/articles/CBMimwFBVV95cUxOeVdQWDMzbjlSWWtEY2xnUEdyY3pLcUktZFNGMWZkb2J3eGpPempMWDJseHNSc1Z0d3FrNGU0M2hGVElSUEtBRUZ1RmFRZDZwWGYtTU9SUjdkSEJweGhkRTRUU3pxYWhUVG9EUmFMQ1FWZXRGNW5DNE5TMFpQSERjcDFtcFZvcVZ1dEFpZnZPTDZqbW1SbWh3M19vRQ?oc=5; News (secondary): https://news.google.com/rss/articles/CBMiwgFBVV95cUxOOU5CSVVHak1hZmxTWnNnWDU4S1hDSGdocUsxcGJJMFRQeDBRVzJzdThiUzZzUHRyZkQ4a3FUR0E1bC04VDRKMlNjNkJldGhWb0NJVXRib3UteGRLMHhqUEkyUTB6aElZbko4UEJxOUJCWlNsRFNZQnF0NjhWWkh4NktkSVlRLW0wcGFSQkZHRmhTd3NJV3V2X3hfNmxvWmpTUGZJMmNJNUdlVjFHV0FMVl81Umw4aDZqNGFHNzZUVXdDZw?oc=5
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[PUCO] Ohio PUCO Requires 180 Days' Notice &amp; Direct Cost Assignment for Data-Center SSO Return (26-113-EL-ATA)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-08-05-puco-sso-180-day-return-order</link>
-      <guid isPermaLink="false">evt-2026-08-05-puco-sso-180-day-return-order</guid>
-      <pubDate>Wed, 05 Aug 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>In Case No. 26-113-EL-ATA on Aug 5, 2026, PUCO issued an order requiring 180 days' advance notice and direct cost assignment before data centers return to the utility Standard Service Offer (SSO).
-
-Key Takeaways:
-- Applies a 180-day advance notice period before returning to SSO supply.
-- Requires direct cost assignment for returning data-center loads under Case No. 26-113-EL-ATA.
-
-Why It Matters: Adds advance notice and direct cost-assignment conditions for Ohio data centers seeking to return to default SSO power supply.
-
-Status: Automated summary
-Source (PUCO Bulletin): https://content.govdelivery.com/accounts/OHPUC/bulletins/423b896
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[TX Gov / TCEQ] Texas Governor Directs PUCT/ERCOT Audit of Large-Load Interconnection Requests</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-08-03-tx-gov-abbott-audit-directive</link>
-      <guid isPermaLink="false">evt-2026-08-03-tx-gov-abbott-audit-directive</guid>
-      <pubDate>Mon, 03 Aug 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>Governor Greg Abbott issued an Aug 3, 2026 directive ordering the PUCT and ERCOT to audit large-load interconnection requests.
-
-Key Takeaways:
-- Directed PUCT and ERCOT to conduct a formal audit of pending large-load interconnection requests.
-- Audit reports were scheduled for PUCT review in December 2026.
-
-Why It Matters: Initiated executive-branch scrutiny of ERCOT's large-load interconnection queue.
-
-Status: Automated summary
-Source (Holland &amp; Knight [Secondary]): https://www.hklaw.com/en/insights/publications/2026/08/texas-gov-abbott-directs-data-center-audit
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[VA SCC] Virginia SCC Directs Dominion to File Direct-Connect Transmission CIAC Policy (Rider T-1)</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-07-31-va-scc-rider-t1-ciac-order</link>
-      <guid isPermaLink="false">evt-2026-07-31-va-scc-rider-t1-ciac-order</guid>
-      <pubDate>Fri, 31 Jul 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>In the Rider T-1 proceeding on Jul 31, 2026, the Virginia SCC directed Dominion Energy Virginia to file, in a new docket within 90 days, a line-extension policy requiring contribution in aid of construction (CIAC) for direct-connect transmission serving large loads.
-
-Key Takeaways:
-- Separate proceeding from Dominion's biennial GS-5 rate class case (PUR-2025-00058).
-- Directs a line-extension CIAC filing for direct-connect transmission serving large loads.
-
-Why It Matters: Directs Dominion to propose upfront CIAC assignment of direct-connect transmission costs for Virginia large loads.
-
-Status: Automated summary
-Source (Virginia Mercury [Secondary]): https://virginiamercury.com/2026/08/05/scc-orders-dominion-to-develop-tariff-to-assign-more-transmission-costs-to-data-centers/
-
-More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
-    </item>
-    <item>
-      <title>[Other] AEMO's data centre queue hits 9GW as South Australia joins - Certified Strategic</title>
-      <link>https://dfriedman.github.io/compute-power-regwatch/#feed/evt-2026-07-29-other-aemo-s-data-centre-queue-hits-9gw-as</link>
-      <guid isPermaLink="false">evt-2026-07-29-other-aemo-s-data-centre-queue-hits-9gw-as</guid>
-      <pubDate>Wed, 29 Jul 2026 00:00:00 +0000</pubDate>
-      <category>power</category>
-      <description>AEMO's data centre connection queue has reached 9 GW as South Australia joins the Certified Strategic initiative. The report highlights the expanding geographic scope of data center infrastructure demand within Australia's National Electricity Market.
-
-Key Takeaways:
-- AEMO's data centre queue has reached 9 GW total capacity.
-- South Australia has joined the Certified Strategic framework.
-
-Why It Matters: The reported 9 GW aggregate queue volume establishes the expanding scale of national data center connection demand, while specific regional allocation and grid upgrade costs remain unelaborated in the excerpt.
-
-Status: Automated summary
-Source (News (secondary) [Secondary]): https://news.google.com/rss/articles/CBMijgFBVV95cUxQT05USmE0YjZNTjVnVEhWLVhnN3NPZFY4bm9oQTZ2a2o4MG1oX1hSVkhUdFo5VEMtbzR5TlNUaGVaWG1yRmtXM29xNFdfeTBBU0lZSENFTzBQVHNFa2tkTnh3RXFfcHFzUXFvaVlaMjZpbDFucnlOamF4VVgxSDg0VEE0aUp5SDREUzBRNUJR?oc=5
 
 More analysis: Buy the Rumor; Sell the News — https://davefriedman.substack.com</description>
     </item>
