@@ -7,8 +7,8 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { isPrimaryDocumentUrl, matchesMarket } from "./filters.js?v=20261230b";
-import { getPublicResearchReports } from "./research_ui.js?v=20261230b";
+import { isPrimaryDocumentUrl, matchesMarket } from "./filters.js?v=20261230c";
+import { getPublicResearchReports } from "./research_ui.js?v=20261230c";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -17,12 +17,18 @@ function el(tag, className, text) {
   return node;
 }
 
-function fmtUsdM(val) {
+export function fmtUsdM(val) {
   const n = Number(val);
   if (!Number.isFinite(n)) return "—";
   if (n === 0) return "$0";
-  if (Math.abs(n) >= 1000) return `$${(n / 1000).toFixed(2)}B`;
-  return `$${n.toLocaleString("en-US", { maximumFractionDigits: 1 })}M`;
+  const sign = n < 0 ? "-" : "";
+  const abs = Math.abs(n);
+  if (abs >= 1000) {
+    const roundedB = Math.round(abs / 10 + 1e-9) / 100;
+    return `${sign}$${roundedB.toFixed(2)}B`;
+  }
+  const roundedM = Math.round(abs * 10 + 1e-9) / 10;
+  return `${sign}$${roundedM.toLocaleString("en-US", { maximumFractionDigits: 1 })}M`;
 }
 
 export const RESEARCH_QUESTIONS = [
@@ -247,6 +253,7 @@ export function renderOverviewView(data, loaded, opts = {}) {
         tranche: topTr.tranche,
       });
       if (bdc.asOf) p.set("period", bdc.asOf);
+      const normCount = Number(topTr.normalizedMarkCount ?? topTr.fundCount ?? 0);
       kpiGrid.appendChild(
         buildIndicatorCard({
           id: "overview-kpi-dispersion",
@@ -255,7 +262,7 @@ export function renderOverviewView(data, loaded, opts = {}) {
           unavailable: false,
           detail: `${topTr.borrower} ${topTr.label} (${topTr.fundCount} funds) · Observed ${bdc.asOf || "—"}`,
           href: `#exposure?${p.toString()}`,
-          actionLabel: `Compare ${topTr.fundCount} marks`,
+          actionLabel: `Compare ${normCount} ${normCount === 1 ? "mark" : "marks"}`,
         })
       );
     } else {
@@ -287,14 +294,25 @@ export function renderOverviewView(data, loaded, opts = {}) {
   if (srLoaded) {
     const refiYear = deriveRefiYear(sr);
     const refiSignals = (sr.signals || []).filter((sig) => sig.bucket === "refi_wall");
-    const refiAmt = Number(sr.summary.refiWall2027UsdM ?? 0);
+    const refiAmt = Number(sr.summary.refiWall2027CommittedUsdM ?? sr.summary.refiWall2027UsdM ?? 0);
+    const drawnAmt = sr.summary.refiWall2027DrawnOrMaturingUsdM;
+    const prospectiveN = Number(sr.summary.prospectiveRefiCount ?? refiSignals.length);
+    const histDragM = Number(sr.summary.historicalBridgeDragUsdM ?? 0);
+    const detailBits = [`${prospectiveN} prospective ${prospectiveN === 1 ? "facility" : "facilities"}`];
+    if (drawnAmt != null && Math.abs(Number(drawnAmt) - refiAmt) >= 0.5) {
+      detailBits.push(`${fmtUsdM(drawnAmt)} drawn/maturing`);
+    }
+    if (histDragM > 0) {
+      detailBits.push(`excl. ${fmtUsdM(histDragM)} 2026 takeout drag`);
+    }
+    detailBits.push(`Calculated ${sr.asOf || "—"}`);
     kpiGrid.appendChild(
       buildIndicatorCard({
         id: "overview-kpi-refi",
         label: `Tracked ${refiYear} Refi & Step-Up Wall`,
         value: fmtUsdM(refiAmt),
         unavailable: false,
-        detail: `${refiSignals.length} active bridge & maturity flags · Calculated ${sr.asOf || "—"}`,
+        detail: detailBits.join(" · "),
         href: "#exposure?mode=stress&bucket=refi_wall",
         actionLabel: `View ${refiYear} refi signals`,
       })
@@ -311,7 +329,7 @@ export function renderOverviewView(data, loaded, opts = {}) {
     );
   }
 
-  // Indicator 4: Upcoming power deadlines
+  // Indicator 4: Upcoming power deadlines (explicit all-regions destination so saved regional filter never hides global count)
   const dlLoaded = Boolean(loaded.deadlines && Array.isArray(data.deadlines));
   if (dlLoaded) {
     const powerUpcoming = data.deadlines
@@ -330,9 +348,9 @@ export function renderOverviewView(data, loaded, opts = {}) {
         value: String(powerUpcoming.length),
         unavailable: false,
         detail: nextDl
-          ? `Next: ${nextDl.date} (${nextDl.agency}) · Power Markets`
-          : `0 upcoming deadlines from ${todayIso} · Power Markets`,
-        href: "#deadlines?market=power",
+          ? `Next: ${nextDl.date} (${nextDl.agency}) · All regions · Power Markets`
+          : `0 upcoming deadlines from ${todayIso} · All regions · Power Markets`,
+        href: "#deadlines?market=power&region=all",
         actionLabel: "Open Power Deadlines",
       })
     );

@@ -5,7 +5,8 @@
  * Strictly XSS-safe DOM construction (createElement / textContent only, zero innerHTML).
  */
 
-import { createShareButton } from "./share.js?v=20261230b";
+import { matchesSearch } from "./filters.js?v=20261230c";
+import { createShareButton } from "./share.js?v=20261230c";
 
 function el(tag, className = "", text = null) {
   const node = document.createElement(tag);
@@ -96,16 +97,16 @@ function filterByResearchMarket(items, selectedMarket) {
   return items;
 }
 
-function renderResearchReportsSection(reports, selectedRegions, selectedMarket, onMarketChange) {
+function renderResearchReportsSection(reports, selectedRegions, selectedMarket, onMarketChange, { strictSearch = false } = {}) {
   const regionFiltered = selectedRegions.length
     ? reports.filter((r) => {
         const rRegs = Array.isArray(r.regions) ? r.regions : ["US"];
         return rRegs.some((reg) => selectedRegions.includes(reg));
       })
     : reports;
-  const regionBase = regionFiltered.length ? regionFiltered : reports;
+  const regionBase = strictSearch ? reports : regionFiltered.length ? regionFiltered : reports;
   const marketFiltered = filterByResearchMarket(regionBase, selectedMarket);
-  const toShow = marketFiltered.length ? marketFiltered : regionBase;
+  const toShow = strictSearch ? marketFiltered : marketFiltered.length ? marketFiltered : regionBase;
   if (!toShow.length) return null;
 
   const sec = el("section", "research-reports-section");
@@ -253,8 +254,63 @@ export function renderResearchView(researchData, docketsById, opts = {}) {
   const selectedRegions = Array.isArray(opts.selectedRegions) ? opts.selectedRegions : [];
   const selectedMarket = opts.selectedMarket || "all";
   const notesOnly = Boolean(opts.notesOnly);
-  const allReports = notesOnly ? getPublicResearchNotes(researchData) : getPublicResearchReports(researchData);
-  const reportsSection = renderResearchReportsSection(allReports, selectedRegions, selectedMarket, notesOnly ? null : opts.onMarketChange);
+  const searchQuery = String(opts.searchQuery || "").trim();
+  const hasSearch = searchQuery.length > 0;
+
+  const rawReports = notesOnly ? getPublicResearchNotes(researchData) : getPublicResearchReports(researchData);
+  const allReports = hasSearch
+    ? rawReports.filter((r) => matchesSearch([r.title, r.subtitle, r.summary, r.category, r.number], searchQuery))
+    : rawReports;
+  const rawMemos = notesOnly ? [] : getPublicResearchMemos(researchData);
+  const allMemos = hasSearch
+    ? rawMemos.filter((m) => matchesSearch([m.title, m.subtitle, m.summary, m.category, m.number], searchQuery))
+    : rawMemos;
+  const rawBriefs = !notesOnly && hasSearch && Array.isArray(opts.briefsData?.briefs) ? opts.briefsData.briefs : [];
+  const matchedBriefs = hasSearch
+    ? rawBriefs.filter((b) => matchesSearch([b.title, b.subtitle, b.leadSummary], searchQuery))
+    : [];
+
+  if (hasSearch) {
+    const totalMatched = allReports.length + allMemos.length + matchedBriefs.length;
+    const focusBar = el("div", "evidence-focus-bar research-search-focus-bar");
+    focusBar.id = "research-search-focus-bar";
+    focusBar.appendChild(
+      el(
+        "span",
+        "evidence-focus-info",
+        `Showing ${totalMatched} research ${totalMatched === 1 ? "match" : "matches"} for "${searchQuery}" (${allReports.length} ${allReports.length === 1 ? "report" : "reports"}${allMemos.length ? ` · ${allMemos.length} ${allMemos.length === 1 ? "scenario" : "scenarios"}` : ""}${matchedBriefs.length ? ` · ${matchedBriefs.length} ${matchedBriefs.length === 1 ? "brief" : "briefs"}` : ""}).`
+      )
+    );
+    const clearBtn = el("button", "btn btn-subtle btn-sm", "Show all research ×");
+    clearBtn.type = "button";
+    clearBtn.id = "research-clear-search-btn";
+    clearBtn.addEventListener("click", () => {
+      if (typeof opts.onClearSearch === "function") opts.onClearSearch();
+    });
+    focusBar.appendChild(clearBtn);
+    frag.appendChild(focusBar);
+
+    if (totalMatched === 0) {
+      const emptyBox = el("div", "empty-state");
+      emptyBox.appendChild(el("p", "", `No published reports, scenarios, or briefs matched "${searchQuery}".`));
+      const resetA = el("button", "btn btn-outline btn-sm", "Show all research");
+      resetA.type = "button";
+      resetA.addEventListener("click", () => {
+        if (typeof opts.onClearSearch === "function") opts.onClearSearch();
+      });
+      emptyBox.appendChild(resetA);
+      frag.appendChild(emptyBox);
+      return frag;
+    }
+  }
+
+  const reportsSection = renderResearchReportsSection(
+    allReports,
+    selectedRegions,
+    hasSearch ? "all" : selectedMarket,
+    notesOnly || hasSearch ? null : opts.onMarketChange,
+    { strictSearch: hasSearch }
+  );
   if (reportsSection) {
     if (notesOnly) {
       const h2 = reportsSection.querySelector("h2.section-heading");
@@ -264,15 +320,47 @@ export function renderResearchView(researchData, docketsById, opts = {}) {
   }
   if (notesOnly) return frag;
 
-  const allMemos = getPublicResearchMemos(researchData);
+  if (hasSearch && matchedBriefs.length) {
+    const briefSec = el("section", "research-reports-section research-header-secondary");
+    briefSec.id = "research-matched-briefs";
+    briefSec.appendChild(el("h2", "section-heading", "Matching Monday Briefs"));
+    const bList = el("div", "research-reports-list");
+    for (const b of matchedBriefs) {
+      const card = el("article", "research-card research-report-card");
+      card.id = `research-brief-${b.id}`;
+      const metaRow = el("div", "research-meta-row");
+      const metaLeft = el("div", "research-meta-left");
+      metaLeft.appendChild(el("span", "badge badge-research-num", `Monday Brief · ${b.isoWeek || ""}`));
+      metaRow.append(metaLeft, el("span", "date-stamp", b.publishedDate || ""));
+      card.appendChild(metaRow);
+      const h3 = el("h3", "research-title");
+      const a = el("a", "research-report-title-link", b.title || `Monday Brief (${b.isoWeek})`);
+      a.href = typeof b.briefPath === "string" && !b.briefPath.includes("://") ? b.briefPath : "#research?sub=briefs";
+      h3.appendChild(a);
+      card.appendChild(h3);
+      if (b.leadSummary) card.appendChild(el("p", "research-report-summary", b.leadSummary));
+      const footer = el("div", "research-footer research-report-footer");
+      const readA = el("a", "btn btn-primary btn-sm", "Read Brief →");
+      readA.href = a.href;
+      footer.appendChild(readA);
+      card.appendChild(footer);
+      bList.appendChild(card);
+    }
+    briefSec.appendChild(bList);
+    frag.appendChild(briefSec);
+  }
 
-  const filteredMemos = selectedRegions.length
+  if (hasSearch && !allMemos.length) {
+    return frag;
+  }
+
+  const filteredMemos = !hasSearch && selectedRegions.length
     ? allMemos.filter((m) => {
         const mRegs = Array.isArray(m.regions) ? m.regions : ["US"];
         return mRegs.some((r) => selectedRegions.includes(r));
       })
     : allMemos;
-  const memosToShow = filteredMemos.length ? filteredMemos : allMemos;
+  const memosToShow = hasSearch ? allMemos : filteredMemos.length ? filteredMemos : allMemos;
 
   const headerSec = el("section", reportsSection ? "research-header research-header-secondary" : "research-header");
   const titleRow = el("div", "research-header-top");

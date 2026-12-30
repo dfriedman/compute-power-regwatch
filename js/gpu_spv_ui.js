@@ -19,13 +19,13 @@ import {
   resolveFacility,
   runFacilityComparison,
   scheduleToCsv,
-} from "./gpu_spv_model.js?v=20261230b";
+} from "./gpu_spv_model.js?v=20261230c";
 import {
   renderHorizontalBarChart,
   renderWaterfallChart,
-} from "./charts.js?v=20261230b";
-import { triggerDownload } from "./csv.js?v=20261230b";
-import { createShareButton } from "./share.js?v=20261230b";
+} from "./charts.js?v=20261230c";
+import { triggerDownload } from "./csv.js?v=20261230c";
+import { createShareButton } from "./share.js?v=20261230c";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -130,6 +130,15 @@ function verdictToneClass(status) {
   return "is-ok";
 }
 
+function formatTailQuarterWindow(amortQuarters, anchorContractQuarters, delayQuarters) {
+  const anchorEnd = Math.min(amortQuarters, anchorContractQuarters);
+  const tailStartIdx = Math.max(delayQuarters, anchorEnd);
+  const tailQ = Math.max(0, amortQuarters - tailStartIdx);
+  if (tailQ === 0) return { tailQ: 0, range: "", label: "0Q uncontracted tail" };
+  const range = `Q${tailStartIdx + 1}–Q${amortQuarters}`;
+  return { tailQ, range, label: `${range} (${tailQ}Q tail)` };
+}
+
 const GPU_SPV_PRESETS = [
   {
     id: "crwv_ddtl55_base",
@@ -144,7 +153,7 @@ const GPU_SPV_PRESETS = [
   {
     id: "crwv_ddtl55_shock",
     kicker: "Delay + GPU Price Shock",
-    question: "What if power is 6 months late AND Year 4–5 GPU prices fall 60%?",
+    question: "What if power is 6 months late AND post-contract GPU prices fall 60%?",
     patch: {
       facilityId: "crwv_ddtl_55",
       sofrPct: 4.25,
@@ -206,8 +215,9 @@ function buildPlainEnglishVerdict(res) {
   } else {
     sentence1 = `When ${f.shortLabel}'s ${e.expiryYears.toFixed(1)}-year anchor contract ends at Q${e.expiryQuarter}, ${fmtUsdM(e.totalClaimAtExpiryM)} (${e.debtAtExpiryPctPrincipal.toFixed(1)}% of principal) is still unpaid.${delayNote}`;
     if (s.tailQuarters > 0) {
+      const tw = formatTailQuarterWindow(m.horizonQuarters, inp.anchorContractQuarters, inp.energizationDelayQuarters);
       const withWord = inp.energizationDelayQuarters > 0 ? "with" : "With";
-      sentence1 += `${withWord} Year 4–6 GPU rental rates modeled ${inp.tailRateHaircutPct.toFixed(0)}% lower ($${s.tailRatePerGpuHr.toFixed(2)}/GPU-hr) across the ${s.tailQuarters}-quarter tail, `;
+      sentence1 += `${withWord} post-contract ${tw.range} GPU rental rates modeled ${inp.tailRateHaircutPct.toFixed(0)}% lower ($${s.tailRatePerGpuHr.toFixed(2)}/GPU-hr) across the ${s.tailQuarters}-quarter tail, `;
     }
     if (f.id === "crwv_ddtl_55" && e.renewalPrepayRequiredM > 0) {
       const sameResize = Math.abs(e.renewalPrepayRequiredM - e.renewalPrepayInverseOrderM) < 0.05;
@@ -598,13 +608,13 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
     el(
       "p",
       "shell-guide-lead",
-      "Pick one of the 4 question cards below, read The Bottom Line right underneath, then drag the 3 stress sliders (Year 4–5 GPU rental drop, power delay, economic chip life). Expand 'Customize Credit Agreement & Unit Economics' or switch tabs when you want the full analyst ledger."
+      "Pick one of the 4 question cards below, read The Bottom Line right underneath, then drag the 3 stress sliders (post-contract rental decline, power delay, economic chip life). Expand 'Customize Credit Agreement & Unit Economics' or switch tabs when you want the full analyst ledger."
     )
   );
   const guideGrid = el("div", "shell-guide-grid");
   const guideSteps = [
     ["1. Pick a Scenario Question", "Compare CoreWeave DDTL 5.5 (full HoldCo parent guarantee, 70% draw cap, s.2.09(b)(iii) renewal resizing) vs. DDTL 4.5 (non-recourse SPV, bad-acts-only guarantee) vs. IREN Hardware 3 (65% LTC trigger & Remarketing Guarantee) vs. Nebius ($3.5B 1-yr corporate bridge)."],
-    ["2. Move the 3 Core Stress Levers", "Year 4–5 GPU rental drop (active whenever a loan has uncontracted tail quarters), power/energization delay (permanently eats into the fixed anchor contract), and economic silicon life (3–4 yr real obsolescence vs. 5–6 yr GAAP book)."],
+    ["2. Move the 3 Core Stress Levers", "Post-contract rental decline (active across the loan's uncontracted tail quarters, e.g. Q13–Q18 on DDTL 5.5 or Q15–Q20 on DDTL 4.5), power/energization delay (permanently eats into the fixed anchor contract), and economic silicon life (3–4 yr real obsolescence vs. 5–6 yr GAAP book)."],
     ["3. Switch Tabs to Go Deeper", "Overview shows the Three-Clock Mismatch timeline, KPIs, expiry charts & 4-facility comparison. Switch to Stress Matrix (4×4) or Quarterly Ledger for full arrears, reserve step-down, and HoldCo call detail."],
   ];
   for (const [stTitle, stDesc] of guideSteps) {
@@ -759,7 +769,7 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
   primaryRow.appendChild(makeField("1. Filed Facility", facSel, "Resets to facility-specific filed/default terms").wrap);
 
   const tailRateSlider = makeSliderField(
-    "2. Year 4–5 GPU Rental Drop",
+    "2. Post-contract rental decline",
     "tailRateHaircutPct",
     0, 90, 5, "%",
     "Re-contracting rate haircut after anchor contract expires"
@@ -959,11 +969,8 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
   section.append(overviewPanel, matrixPanel, ledgerPanel, footSection);
 
   function syncControlsFromInputs() {
-    const tailQEst = Math.max(
-      0,
-      inputs.amortQuarters - Math.max(inputs.energizationDelayQuarters, Math.min(inputs.amortQuarters, inputs.anchorContractQuarters))
-    );
-    const noTail = tailQEst === 0;
+    const tw = formatTailQuarterWindow(inputs.amortQuarters, inputs.anchorContractQuarters, inputs.energizationDelayQuarters);
+    const noTail = tw.tailQ === 0;
 
     controlsMap.facilityId.value = inputs.facilityId;
     controlsMap.amortProfile.value = inputs.amortProfile;
@@ -1000,12 +1007,12 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
     if (tailRateHintEl) {
       tailRateHintEl.textContent = noTail
         ? "Inactive (0Q tail under current terms — shorten anchor or add delay to stress a tail)"
-        : "Re-contracting rate haircut after anchor contract expires";
+        : `Re-contracting rate haircut over ${tw.label} after anchor expiry`;
     }
     if (tailUtilHintEl) {
       tailUtilHintEl.textContent = noTail
         ? "Inactive (0Q tail under current terms)"
-        : `Post-expiry utilization (anchor util.: ${inputs.anchorUtilPct}%)`;
+        : `Post-expiry utilization over ${tw.range} (anchor util.: ${inputs.anchorUtilPct}%)`;
     }
     for (const item of presetButtons) {
       const p = item.patch;
@@ -1370,8 +1377,17 @@ export function renderGpuSpvModelView(dealsDoc, bdcDoc, opts = {}) {
     compSection.appendChild(compWrap);
 
     // Tab 2: 4x4 Silicon Residual & Tail Haircut Sensitivity Matrix (with zero-tail explainer banner!)
+    const twOut = formatTailQuarterWindow(m.horizonQuarters, res.inputs.anchorContractQuarters, res.inputs.energizationDelayQuarters);
     sensSection.replaceChildren();
-    sensSection.appendChild(el("h3", "subsection-title", "Year 4–6 Silicon Residual & Tail-Haircut Sensitivity Matrix"));
+    sensSection.appendChild(
+      el(
+        "h3",
+        "subsection-title",
+        s.tailQuarters > 0
+          ? `Post-Contract (${twOut.range}) Silicon Residual & Tail-Haircut Sensitivity Matrix`
+          : "Post-Contract Silicon Residual & Tail-Haircut Sensitivity Matrix (0Q Tail)"
+      )
+    );
     if (s.tailQuarters === 0) {
       sensSection.appendChild(
         el(

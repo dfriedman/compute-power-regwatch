@@ -529,3 +529,109 @@ export function describeRecordEntityRole(record, datasetKind) {
     role: "Referenced Entity",
   };
 }
+
+/**
+ * Single source of truth for matching and classifying Credit Tape deals across
+ * Global Search, Site-wide search strip, and the Credit Tape table (QA A1).
+ *
+ * Separates borrower-group transactions (ticker/issuer obligor) from tenant,
+ * guarantor, or credit-backstop relationships, and excludes editorial cross-deal
+ * comparison commentary (e.g. `contractTail.tailExposure`) so unrelated issuers
+ * (like IREN's "325 bps tighter than DDTL 5.5") are never falsely matched.
+ *
+ * Returns `null` if no match, or `{ matched: true, role: "borrower" | "tenant" | "backstop" | "text", roleLabel: string, issuerName: string | null }`.
+ */
+export function classifyCreditDealMatch(deal, rawQuery) {
+  if (!deal || typeof deal !== "object") return null;
+  const parsed =
+    typeof rawQuery === "object" && rawQuery !== null && "norm" in rawQuery
+      ? rawQuery
+      : parseSearchQuery(rawQuery);
+  if (!parsed.norm) {
+    return { matched: true, role: "all", roleLabel: "", issuerName: null };
+  }
+
+  // Structured non-editorial fields for residual/free-text checks
+  const structuredFields = [
+    deal.id,
+    deal.ticker,
+    deal.issuer,
+    deal.issuerCategory,
+    deal.instrumentType,
+    deal.couponOrSpread,
+    deal.collateralType,
+    deal.collateralSummary,
+    deal.creditBackstop,
+    deal.tenant_name,
+    deal.grid_region,
+    deal.contractTail?.loanTermLabel,
+    deal.contractTail?.recontractingTest,
+    deal.contractTail?.cashTrapAndFloor,
+    deal.contractTail?.parentRecourse,
+    deal.summary,
+    deal.formType,
+    deal.accessionNumber,
+  ];
+
+  if (parsed.matchedIssuers.length > 0) {
+    // 1. Check whether the deal's legal obligor / borrower group matches all requested canonical issuers
+    const obligorFields = [deal.ticker, deal.issuer];
+    const residualOnlyParsed = parsed.residualTokens.length
+      ? { ...parsed, matchedIssuers: [] }
+      : null;
+    const residualPasses = !residualOnlyParsed || matchesCanonicalSearch(structuredFields, residualOnlyParsed);
+    if (!residualPasses) return null;
+
+    const issuersOnlyParsed = { ...parsed, residualTokens: [], residualPhrase: "" };
+    if (matchesCanonicalSearch(obligorFields, issuersOnlyParsed)) {
+      return {
+        matched: true,
+        role: "borrower",
+        roleLabel: "Borrower / Obligor",
+        issuerName: parsed.matchedIssuers[0].name,
+      };
+    }
+
+    // 2. Check structured tenant relationship (e.g. GLXY Helios II leased to CoreWeave, IREN leased to Microsoft)
+    if (deal.tenant_name && matchesCanonicalSearch([deal.tenant_name], issuersOnlyParsed)) {
+      return {
+        matched: true,
+        role: "tenant",
+        roleLabel: `Tenant: ${deal.tenant_name}`,
+        issuerName: parsed.matchedIssuers[0].name,
+      };
+    }
+
+    // 3. Check structured credit backstop / guarantor field (e.g. Google backstop on WULF/CIFR)
+    if (deal.creditBackstop && matchesCanonicalSearch([deal.creditBackstop], issuersOnlyParsed)) {
+      return {
+        matched: true,
+        role: "backstop",
+        roleLabel: "Credit Backstop / Counterparty",
+        issuerName: parsed.matchedIssuers[0].name,
+      };
+    }
+
+    // 4. For multi-issuer queries like "GLXY CRWV", check if obligor + tenant/backstop together satisfy all matched issuers
+    if (
+      parsed.matchedIssuers.length > 1 &&
+      matchesCanonicalSearch([deal.ticker, deal.issuer, deal.tenant_name, deal.creditBackstop], issuersOnlyParsed)
+    ) {
+      return {
+        matched: true,
+        role: "tenant",
+        roleLabel: deal.tenant_name ? `Obligor + Tenant: ${deal.tenant_name}` : "Multi-Entity Counterparty",
+        issuerName: parsed.matchedIssuers[0].name,
+      };
+    }
+
+    return null;
+  }
+
+  // Free-text or non-issuer query (e.g. "144A", "SOFR", "ERCOT", "DDTL 5.5")
+  if (matchesCanonicalSearch(structuredFields, parsed)) {
+    return { matched: true, role: "text", roleLabel: "", issuerName: null };
+  }
+  return null;
+}
+

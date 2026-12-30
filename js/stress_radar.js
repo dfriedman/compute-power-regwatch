@@ -3,8 +3,8 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230b";
-import { createShareButton } from "./share.js?v=20261230b";
+import { matchesSearch } from "./filters.js?v=20261230c";
+import { createShareButton } from "./share.js?v=20261230c";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -26,8 +26,12 @@ function safeExternalLink(url, label, className = "") {
 function fmtUsdM(val) {
   const n = Number(val);
   if (!Number.isFinite(n) || n <= 0) return "$0";
-  if (n >= 1000) return `$${(n / 1000).toFixed(2)}B`;
-  return `$${n.toLocaleString("en-US", { maximumFractionDigits: 1 })}M`;
+  if (n >= 1000) {
+    const roundedB = Math.round(n / 10 + 1e-9) / 100;
+    return `$${roundedB.toFixed(2)}B`;
+  }
+  const roundedM = Math.round(n * 10 + 1e-9) / 10;
+  return `$${roundedM.toLocaleString("en-US", { maximumFractionDigits: 1 })}M`;
 }
 
 const MODE_LABELS = {
@@ -49,9 +53,10 @@ export function buildSignalActionLinks(sig) {
   const links = [];
 
   if (ref && ref.kind === "bdc_tranche" && ref.tranche) {
-    const n = Number(ref.fundCount || ref.positionCount || 0);
-    const markNoun = n === 1 ? "mark" : "marks";
-    const posNoun = n === 1 ? "position" : "positions";
+    const posCount = Number(ref.positionCount || ref.fundCount || 0);
+    const markCount = Number(ref.normalizedMarkCount || posCount);
+    const markNoun = markCount === 1 ? "mark" : "marks";
+    const posNoun = posCount === 1 ? "position" : "positions";
     const base = new URLSearchParams();
     base.set("mode", "bdc");
     if (ref.borrower) base.set("borrower", ref.borrower);
@@ -62,7 +67,7 @@ export function buildSignalActionLinks(sig) {
     cmpParams.set("view", "tranches");
     links.push({
       href: `#exposure?${cmpParams.toString()}`,
-      label: n > 0 ? `Compare ${n} ${markNoun}` : "Compare marks",
+      label: markCount > 0 ? `Compare ${markCount} ${markNoun}` : "Compare marks",
       primary: true,
       exact: true,
       kind: "compare_marks",
@@ -72,7 +77,7 @@ export function buildSignalActionLinks(sig) {
     posParams.set("view", "positions");
     links.push({
       href: `#exposure?${posParams.toString()}`,
-      label: n > 0 ? `View ${n} ${posNoun}` : "View positions",
+      label: posCount > 0 ? `View ${posCount} ${posNoun}` : "View positions",
       primary: false,
       exact: true,
       kind: "view_positions",
@@ -227,7 +232,7 @@ export function buildSignalActionLinks(sig) {
       const n = ref.dealIds.length;
       links.push({
         href: `#exposure?mode=credit&ids=${enc(ref.dealIds.join(","))}`,
-        label: `View ${n} exposed ${n === 1 ? "deal" : "deals"}`,
+        label: `View ${n} linked ${n === 1 ? "financing" : "financings"}`,
         primary: false,
         exact: true,
       });
@@ -400,12 +405,18 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
     s.holdcoSpvGapMinPts != null && s.holdcoSpvGapMaxPts != null
       ? `${Number(s.holdcoSpvGapMinPts).toFixed(1)}–${Number(s.holdcoSpvGapMaxPts).toFixed(1)} pts`
       : "—";
+  const refiCommitted = s.refiWall2027CommittedUsdM ?? s.refiWall2027UsdM;
+  const refiDrawn = s.refiWall2027DrawnOrMaturingUsdM;
+  const refiLbl =
+    refiDrawn != null && Math.abs(Number(refiDrawn) - Number(refiCommitted || 0)) >= 0.5
+      ? `2027 Refi Wall (${s.prospectiveRefiCount ?? 2} deals · ${fmtUsdM(refiDrawn)} drawn/maturing)`
+      : "Tracked 2027 Step-Up / Refi Wall";
   for (const [val, lbl] of [
     [`${s.elevatedSignals ?? 0} Elevated · ${s.watchSignals ?? 0} Watch`, `Active Signals (${s.totalSignals ?? stressData.signals.length} Total)`],
     [gapStr, "HoldCo vs. SPV Valuation Gap"],
     [`${s.maxBdcDispersionBps ?? 0} bps`, "Peak Cross-BDC Dispersion"],
     [`${s.lcSqueezeIssuers ?? 0} HPC Issuers`, "L/C or Collateral Choke Flags"],
-    [fmtUsdM(s.refiWall2027UsdM), "Tracked 2027 Step-Up / Refi Wall"],
+    [fmtUsdM(refiCommitted), refiLbl],
     [`${fmtUsdM(s.insurerNaic3PlusBacvM)} (${s.insurerDowngradesCount ?? 0} ↓)`, "Insurer Sub-IG & NAIC Migrations"],
   ]) {
     const box = el("div", "source-dir-kpi");
@@ -420,6 +431,7 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
   let activeBucket = validBuckets.has(initialParams.bucket) ? initialParams.bucket : "all";
   let elevatedOnly = initialParams.sev === "elevated";
   let searchQuery = String(initialParams.q || "");
+  let focusedSignalId = String(initialParams.sig || "").trim();
 
   const emitParams = (replaceOnly = false) => {
     if (typeof onParamsChange === "function") {
@@ -428,6 +440,7 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
           bucket: activeBucket !== "all" ? activeBucket : "",
           sev: elevatedOnly ? "elevated" : "",
           q: searchQuery.trim(),
+          sig: focusedSignalId || "",
         },
         { replace: replaceOnly }
       );
@@ -523,9 +536,11 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
     }
 
     for (const sig of filtered) {
-      const card = el("article", `card stress-card stress-card-${sig.severity}`);
+      const isFocusedSig = Boolean(focusedSignalId && sig.id === focusedSignalId);
+      const card = el("article", `card stress-card stress-card-${sig.severity}${isFocusedSig ? " highlight-row" : ""}`);
       card.id = `signal-${sig.id}`;
       card.dataset.signalId = sig.id;
+      card.tabIndex = -1;
       const top = el("div", "card-top-line");
       const badges = el("div", "badge-row");
       badges.appendChild(
@@ -541,9 +556,11 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
       }
       top.appendChild(badges);
 
-      const obsDate = sig.observedDate || sig.asOf || "";
-      if (obsDate) {
-        const dtLabel = sig.bucket === "reg_catalysts" ? `Event ${obsDate}` : `Observed ${obsDate}`;
+      if (sig.scheduledDate) {
+        top.appendChild(el("span", "date-stamp", `Scheduled ${sig.scheduledDate}`));
+      } else if (sig.observedDate || sig.asOf) {
+        const obsDate = sig.observedDate || sig.asOf || "";
+        const dtLabel = sig.bucket === "reg_catalysts" ? `Scheduled ${obsDate}` : `Observed ${obsDate}`;
         top.appendChild(el("span", "date-stamp", dtLabel));
       }
       card.appendChild(top);
@@ -567,6 +584,11 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
         fvRow.appendChild(
           el("span", "stress-fv-chip", `Weighted FV/par: ${Number(sig.targetRef.weightedFvPct).toFixed(2)}%`)
         );
+        if (sig.targetRef.exOutlierDispersionBps != null) {
+          fvRow.appendChild(
+            el("span", "stress-fv-chip", `Ex-outlier maturity: ${sig.targetRef.exOutlierDispersionBps} bps`)
+          );
+        }
         card.appendChild(fvRow);
       }
 
@@ -574,9 +596,15 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
         card.appendChild(el("p", "card-summary", sig.detail));
       }
 
-      // Evidence provenance line (Observed / Filed / Calculated)
+      const qualNote = sig.qualificationNote || sig.targetRef?.qualificationNote || "";
+      if (qualNote) {
+        card.appendChild(el("p", "research-scope-note", qualNote));
+      }
+
+      // Evidence provenance line (Scheduled / Observed / Filed / Calculated)
       const provParts = [];
-      if (sig.observedDate) provParts.push(`Observed ${sig.observedDate}`);
+      if (sig.scheduledDate) provParts.push(`Scheduled ${sig.scheduledDate}`);
+      else if (sig.observedDate) provParts.push(`Observed ${sig.observedDate}`);
       if (sig.filedDate) provParts.push(`Filed ${sig.filedDate}`);
       if (sig.calculatedAt) provParts.push(`Calculated ${sig.calculatedAt}`);
       if (provParts.length) {
@@ -616,6 +644,7 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
     btn.setAttribute("aria-pressed", isAct ? "true" : "false");
     btn.addEventListener("click", () => {
       activeBucket = b.id;
+      focusedSignalId = "";
       for (const pb of pillButtons) {
         const on = pb.dataset.bucket === b.id;
         pb.classList.toggle("active", on);
@@ -631,6 +660,7 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
 
   sevBtn.addEventListener("click", () => {
     elevatedOnly = !elevatedOnly;
+    focusedSignalId = "";
     sevBtn.classList.toggle("btn-primary", elevatedOnly);
     sevBtn.classList.toggle("btn-outline", !elevatedOnly);
     sevBtn.setAttribute("aria-pressed", elevatedOnly ? "true" : "false");
@@ -641,6 +671,7 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
   let searchTimer = null;
   searchInput.addEventListener("input", () => {
     searchQuery = searchInput.value;
+    focusedSignalId = "";
     renderSignals();
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => emitParams(true), 180);
@@ -648,6 +679,20 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
 
   sec.append(pillBar, controls, cardsHost);
   renderSignals();
+
+  if (focusedSignalId) {
+    requestAnimationFrame(() => {
+      const targetCard = document.getElementById(`signal-${focusedSignalId}`);
+      if (targetCard) {
+        targetCard.scrollIntoView({ behavior: "auto", block: "center" });
+        try {
+          targetCard.focus({ preventScroll: true });
+        } catch {
+          // Ignore
+        }
+      }
+    });
+  }
 
   // GPU Loan Contract-Tail & Re-Contracting Comparison Matrix (primary-filing verbatim terms)
   if (Array.isArray(stressData.contractTailDeals) && stressData.contractTailDeals.length) {
@@ -661,11 +706,15 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
       el(
         "p",
         "matrix-intro",
-        "Tracks disclosed maturity gaps, re-contracting prepayment tests, cash-trap floors, and parent recourse verbatim from SEC credit agreements and 8-Ks—explicitly marking omitted schedules as 'Not disclosed'. Use the GPU Hedge & DSCR Simulator to stress-test your own re-rental rate assumptions."
+        "Tracks disclosed maturity gaps, re-contracting prepayment tests, cash-trap floors, and parent recourse verbatim from SEC credit agreements and 8-Ks—explicitly marking omitted schedules as 'Not disclosed'. Use the GPU SPV Model for contract-expiry & re-leasing waterfalls, or the GPU Hedge & DSCR Simulator for spot-price & curtailment risk."
       )
     );
     tailHead.appendChild(tailTitleWrap);
-    const simLink = el("a", "btn btn-primary btn-sm", "Model Re-Rent Shock in GPU Hedge Sim →");
+    const tailActions = el("div", "calc-head-actions");
+    const gpuSpvLink = el("a", "btn btn-primary btn-sm", "Model Contract Expiry & Re-Leasing (GPU SPV) →");
+    gpuSpvLink.id = "stress-tail-gpu-spv-btn";
+    gpuSpvLink.href = "#exposure?mode=gpu_spv&fac=crwv_ddtl_55";
+    const simLink = el("a", "btn btn-outline btn-sm", "Model Spot-Price & Curtailment Risk (Hedge Sim) →");
     simLink.id = "stress-tail-sim-btn";
     simLink.href = "#exposure?mode=calculator&sub=hedge&from=models";
     if (typeof onNavigateMode === "function") {
@@ -675,7 +724,8 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
         onNavigateMode("calculator_hedge");
       });
     }
-    tailHead.appendChild(simLink);
+    tailActions.append(gpuSpvLink, simLink);
+    tailHead.appendChild(tailActions);
     tailSec.appendChild(tailHead);
 
     const wrap = el("div", "table-wrap");

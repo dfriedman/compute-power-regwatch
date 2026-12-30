@@ -7,14 +7,14 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230b";
+import { matchesSearch } from "./filters.js?v=20261230c";
 import {
+  classifyCreditDealMatch,
   dedupeRecordsById,
-  describeRecordEntityRole,
   getDisambiguationChoices,
   parseSearchQuery,
-} from "./issuers.js?v=20261230b";
-import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261230b";
+} from "./issuers.js?v=20261230c";
+import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261230c";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -127,57 +127,54 @@ export function runGlobalSearch(rawQuery, data, loaded = {}) {
     pushGroup({
       id: "stress",
       label: "Stress Radar",
-      scope: "US Credit Signals",
+      scope: "Credit + Global Catalysts",
       count: matched.length,
       allHref: `#exposure?mode=stress&q=${enc(q)}`,
       samples: matched.slice(0, 3).map((s) => ({
         title: s.headline,
         sub: `${s.severity === "elevated" ? "Elevated" : "Watch"} · ${s.metric || s.bucketLabel}`,
-        href: `#exposure?mode=stress&q=${enc(q)}`,
+        href: `#exposure?mode=stress&q=${enc(q)}&sig=${enc(s.id)}`,
       })),
     });
   } else if (loaded.booted && !loaded.stressRadar) {
     unavailableDatasets.push("Stress Radar");
   }
 
-  // 2. Financing Deals (Credit Tape)
+  // 2. Financing Deals (Credit Tape) — unified canonical issuer/role selector shared with Credit Tape
   if (data.creditDeals && Array.isArray(data.creditDeals.deals)) {
-    const matched = dedupeRecordsById(
-      data.creditDeals.deals.filter((d) =>
-        matchesSearch(
-          [
-            d.id,
-            d.ticker,
-            d.issuer,
-            d.issuerCategory,
-            d.instrumentType,
-            d.couponOrSpread,
-            d.collateralType,
-            d.collateralSummary,
-            d.creditBackstop,
-            d.tenant_name,
-            d.grid_region,
-            d.contractTail?.recontractingTest,
-            d.summary,
-          ],
-          parsed
-        )
-      )
+    const matchedEntries = [];
+    const seenDealIds = new Set();
+    for (const d of data.creditDeals.deals) {
+      if (!d || (d.id && seenDealIds.has(d.id))) continue;
+      const match = classifyCreditDealMatch(d, parsed);
+      if (match) {
+        if (d.id) seenDealIds.add(d.id);
+        matchedEntries.push({ deal: d, match });
+      }
+    }
+    const roleRank = { borrower: 0, tenant: 1, backstop: 2, text: 3, all: 4 };
+    matchedEntries.sort(
+      (a, b) =>
+        (roleRank[a.match.role] ?? 5) - (roleRank[b.match.role] ?? 5) ||
+        String(b.deal.date || "").localeCompare(String(a.deal.date || ""))
     );
+    const borrowerN = matchedEntries.filter((x) => x.match.role === "borrower").length;
+    const relatedN = matchedEntries.filter((x) => x.match.role === "tenant" || x.match.role === "backstop").length;
+    const scopeSummary =
+      borrowerN > 0 && relatedN > 0
+        ? `${borrowerN} borrower · ${relatedN} tenant/related`
+        : "SEC EDGAR";
     pushGroup({
       id: "credit",
       label: "Financing Deals (Credit Tape)",
-      scope: "SEC EDGAR",
-      count: matched.length,
+      scope: scopeSummary,
+      count: matchedEntries.length,
       allHref: `#exposure?mode=credit&q=${enc(q)}`,
-      samples: matched.slice(0, 3).map((d) => {
-        const role = describeRecordEntityRole(d, "credit");
-        return {
-          title: `${d.ticker} · ${d.issuer}`,
-          sub: `${d.couponOrSpread || d.instrumentType} · ${role.role}`,
-          href: `#exposure?mode=credit&deal=${enc(d.id)}`,
-        };
-      }),
+      samples: matchedEntries.slice(0, 3).map(({ deal: d, match }) => ({
+        title: `${d.ticker} · ${d.issuer}`,
+        sub: `${d.couponOrSpread || d.instrumentType} · ${match.roleLabel || (d.tenant_name ? `Issuer/Obligor · Tenant: ${d.tenant_name}` : "Issuer / Obligor")}`,
+        href: `#exposure?mode=credit&deal=${enc(d.id)}`,
+      })),
     });
   }
 
@@ -194,11 +191,21 @@ export function runGlobalSearch(rawQuery, data, loaded = {}) {
       scope: `Q3 10-Qs (${data.bdcPrivateCredit.asOf || "latest"})`,
       count: matched.length,
       allHref: `#exposure?mode=bdc&q=${enc(q)}`,
-      samples: matched.slice(0, 3).map((p) => ({
-        title: `${p.fund}: ${p.spv || p.borrower}`,
-        sub: `${p.tranche} · ${p.fvPctFundedPar != null ? `${Number(p.fvPctFundedPar).toFixed(2)}% FV/par` : "Excl.*"}`,
-        href: `#exposure?mode=bdc&view=positions&borrower=${enc(p.borrower)}&tranche=${enc(p.tranche)}${data.bdcPrivateCredit.asOf ? `&period=${enc(data.bdcPrivateCredit.asOf)}` : ""}`,
-      })),
+      samples: matched.slice(0, 3).map((p) => {
+        const bp = new URLSearchParams({
+          mode: "bdc",
+          view: "positions",
+          borrower: p.borrower,
+          tranche: p.tranche,
+        });
+        if (p.id) bp.set("focus", p.id);
+        if (data.bdcPrivateCredit.asOf) bp.set("period", data.bdcPrivateCredit.asOf);
+        return {
+          title: `${p.fund}: ${p.spv || p.borrower}`,
+          sub: `${p.tranche} · ${p.fvPctFundedPar != null ? `${Number(p.fvPctFundedPar).toFixed(2)}% FV/par` : "Excl.*"}`,
+          href: `#exposure?${bp.toString()}`,
+        };
+      }),
     });
   }
 
@@ -249,7 +256,7 @@ export function runGlobalSearch(rawQuery, data, loaded = {}) {
     });
   }
 
-  // 6. Named Model Presets
+  // 6. Named Model Presets (expand inline instead of routing "View all" to a single unrelated preset)
   const matchedPresets = NAMED_MODEL_PRESETS.filter((pr) =>
     matchesSearch([pr.label, pr.model, ...pr.keywords], parsed)
   );
@@ -258,8 +265,14 @@ export function runGlobalSearch(rawQuery, data, loaded = {}) {
     label: "Financial Models & Presets",
     scope: "Interactive Models",
     count: matchedPresets.length,
-    allHref: matchedPresets[0] ? matchedPresets[0].href : "#exposure?mode=shell_model",
+    allHref: null,
+    inlineExpand: true,
     samples: matchedPresets.slice(0, 3).map((pr) => ({
+      title: pr.label,
+      sub: pr.model,
+      href: pr.href,
+    })),
+    allSamples: matchedPresets.map((pr) => ({
       title: pr.label,
       sub: pr.model,
       href: pr.href,
@@ -321,7 +334,7 @@ export function runGlobalSearch(rawQuery, data, loaded = {}) {
     label: "Research & Briefs",
     scope: "Empirical Reports",
     count: matchedResearch.length,
-    allHref: "#research",
+    allHref: `#research?q=${enc(q)}`,
     samples: matchedResearch.slice(0, 3).map((r) => ({
       title: r.title,
       sub: r.sub,
@@ -531,43 +544,75 @@ export function initGlobalSearch({ getData, getLoaded, onNavigateHash }) {
     }
 
     const listWrap = el("div", "gs-groups-list");
+    const renderSampleAnchor = (s) => {
+      const a = el("a", "gs-result-link gs-item-link");
+      a.href = s.href;
+      a.appendChild(el("div", "gs-item-title", s.title));
+      if (s.sub) a.appendChild(el("div", "gs-item-sub", s.sub));
+      a.addEventListener("click", (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        closePanel(false);
+        if (s.href.startsWith("#") && typeof onNavigateHash === "function") {
+          e.preventDefault();
+          onNavigateHash(s.href);
+        }
+      });
+      return a;
+    };
+
     for (const grp of res.groups) {
       const sec = el("div", "gs-group");
       const head = el("div", "gs-group-head");
       const headLeft = el("div", "gs-group-title-wrap");
       headLeft.appendChild(el("span", "gs-group-title", grp.label));
       headLeft.appendChild(el("span", "gs-group-scope", grp.scope));
-      const allLink = el("a", "gs-result-link gs-group-all-link", `View all (${grp.count}) →`);
-      allLink.href = grp.allHref;
-      allLink.dataset.gsGroup = grp.id;
-      allLink.addEventListener("click", (e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-        closePanel(false);
-        if (grp.allHref.startsWith("#") && typeof onNavigateHash === "function") {
-          e.preventDefault();
-          onNavigateHash(grp.allHref);
-        }
-      });
-      head.append(headLeft, allLink);
-      sec.appendChild(head);
+      head.appendChild(headLeft);
 
       const itemsUl = el("div", "gs-group-items");
       for (const s of grp.samples) {
-        const a = el("a", "gs-result-link gs-item-link");
-        a.href = s.href;
-        a.appendChild(el("div", "gs-item-title", s.title));
-        if (s.sub) a.appendChild(el("div", "gs-item-sub", s.sub));
-        a.addEventListener("click", (e) => {
+        itemsUl.appendChild(renderSampleAnchor(s));
+      }
+
+      if (grp.inlineExpand) {
+        const allList = Array.isArray(grp.allSamples) ? grp.allSamples : grp.samples;
+        if (allList.length > grp.samples.length) {
+          const expandBtn = el(
+            "button",
+            "gs-disambig-btn gs-group-all-link",
+            `Show all (${grp.count}) ▾`
+          );
+          expandBtn.type = "button";
+          expandBtn.dataset.gsGroup = grp.id;
+          let expanded = false;
+          expandBtn.addEventListener("click", () => {
+            expanded = !expanded;
+            itemsUl.replaceChildren();
+            const rows = expanded ? allList : grp.samples;
+            for (const item of rows) itemsUl.appendChild(renderSampleAnchor(item));
+            expandBtn.textContent = expanded ? "Show fewer ▴" : `Show all (${grp.count}) ▾`;
+          });
+          head.appendChild(expandBtn);
+        } else {
+          head.appendChild(
+            el("span", "gs-group-scope", `${grp.count} ${grp.count === 1 ? "match" : "matches"}`)
+          );
+        }
+      } else if (grp.allHref) {
+        const allLink = el("a", "gs-result-link gs-group-all-link", `View all (${grp.count}) →`);
+        allLink.href = grp.allHref;
+        allLink.dataset.gsGroup = grp.id;
+        allLink.addEventListener("click", (e) => {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
           closePanel(false);
-          if (s.href.startsWith("#") && typeof onNavigateHash === "function") {
+          if (grp.allHref.startsWith("#") && typeof onNavigateHash === "function") {
             e.preventDefault();
-            onNavigateHash(s.href);
+            onNavigateHash(grp.allHref);
           }
         });
-        itemsUl.appendChild(a);
+        head.appendChild(allLink);
       }
-      sec.appendChild(itemsUl);
+
+      sec.append(head, itemsUl);
       listWrap.appendChild(sec);
     }
     panel.appendChild(listWrap);

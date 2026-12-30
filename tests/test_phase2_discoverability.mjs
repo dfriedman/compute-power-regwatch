@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { RESEARCH_QUESTIONS } from "../js/overview_ui.js";
+import { RESEARCH_QUESTIONS, fmtUsdM } from "../js/overview_ui.js";
 import { NAMED_MODEL_PRESETS, runGlobalSearch } from "../js/global_search.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -79,4 +79,48 @@ test("P2.3: Global Search preserves narrow CCAC IV scope and distinguishes unava
   const resMissing = runGlobalSearch("CRWV", { ...data, stressRadar: null }, { ...loaded, stressRadar: false });
   assert.ok(resMissing.unavailableDatasets.includes("Stress Radar"), "Must flag unavailable Stress Radar explicitly");
   assert.ok(NAMED_MODEL_PRESETS.length >= 8, "Expected named model presets for global search");
+});
+
+test("QA A1 & A3: Global Search matches Credit Tape population (4 CRWV deals), focuses individual hits, and uses exact View-all destinations", () => {
+  const data = loadLiveData();
+  const loaded = { booted: true, dockets: true, events: true, deadlines: true, stressRadar: true };
+
+  const res = runGlobalSearch("CRWV", data, loaded);
+  const creditGrp = res.groups.find((g) => g.id === "credit");
+  assert.ok(creditGrp, "Expected credit group");
+  assert.equal(creditGrp.count, 4, "Global Search must report 4 CRWV deals (matching Credit Tape)");
+  assert.equal(creditGrp.scope, "3 borrower · 1 tenant/related");
+
+  // Models & Presets uses inline expansion instead of routing 'View all' to a single unrelated preset
+  const modelsGrp = res.groups.find((g) => g.id === "models");
+  assert.ok(modelsGrp, "Expected models group");
+  assert.equal(modelsGrp.allHref, null, "Models group must not have a misleading single-preset allHref");
+  assert.equal(modelsGrp.inlineExpand, true);
+  assert.equal(modelsGrp.allSamples.length, modelsGrp.count);
+
+  // Research & Briefs 'View all' carries the search query to #research?q=...
+  const researchGrp = res.groups.find((g) => g.id === "research");
+  assert.ok(researchGrp, "Expected research group");
+  assert.equal(researchGrp.allHref, "#research?q=CRWV");
+
+  // Individual Stress Radar hits have distinct &sig=<id> URLs
+  const stressGrp = res.groups.find((g) => g.id === "stress");
+  assert.ok(stressGrp && stressGrp.samples.length >= 2);
+  const stressHrefs = new Set(stressGrp.samples.map((s) => s.href));
+  assert.equal(stressHrefs.size, stressGrp.samples.length, "Each Stress Radar hit must have a distinct &sig= URL");
+  assert.ok(stressGrp.samples.every((s) => s.href.includes("&sig=")));
+
+  // Individual BDC hits have distinct &focus=<posId> URLs
+  const bdcGrp = res.groups.find((g) => g.id === "bdc");
+  assert.ok(bdcGrp && bdcGrp.samples.length >= 2);
+  const bdcHrefs = new Set(bdcGrp.samples.map((s) => s.href));
+  assert.equal(bdcHrefs.size, bdcGrp.samples.length, "Each BDC hit must have a distinct &focus= URL");
+  assert.ok(bdcGrp.samples.every((s) => s.href.includes("&focus=")));
+});
+
+test("QA B8: Half-up USD billions formatting matches Python Decimal ROUND_HALF_UP across .xx5 boundaries", () => {
+  assert.equal(fmtUsdM(1125), "$1.13B");
+  assert.equal(fmtUsdM(4425), "$4.43B");
+  assert.equal(fmtUsdM(4625), "$4.63B");
+  assert.equal(fmtUsdM(925), "$925M");
 });

@@ -21,6 +21,7 @@ import argparse
 import json
 import sys
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from typing import Any
 
@@ -35,12 +36,15 @@ def _load_json(path: Path, default: Any) -> Any:
 
 
 def _fmt_usd_m(val: float | None) -> str:
+    """Format USD millions with consistent half-up rounding matching JS .toFixed()."""
     if val is None:
         return "—"
-    n = float(val)
-    if abs(n) >= 1000.0:
-        return f"${n / 1000.0:.2f}B"
-    return f"${n:,.1f}M"
+    d = Decimal(str(float(val)))
+    if abs(d) >= Decimal("1000"):
+        b = (d / Decimal("1000")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        return f"${b}B"
+    m = d.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+    return f"${m:,.1f}M"
 
 
 def build_stress_radar_payload(
@@ -278,11 +282,64 @@ def build_stress_radar_payload(
             below_par = tr.get("minFvPct") is not None and float(tr["minFvPct"]) < 100.0
             tr_positions = [p for p in bdc_positions if p.get("tranche") == tr.get("tranche")]
             first_tr_pos = tr_positions[0] if tr_positions else None
+            norm_positions = [p for p in tr_positions if p.get("fvPctFundedPar") is not None]
+            excl_positions = [p for p in tr_positions if p.get("fvPctFundedPar") is None]
+            norm_count = int(tr.get("normalizedMarkCount") or len(norm_positions))
+            pos_count = int(tr.get("fundCount") or len(tr_positions))
+            norm_fv_m = round(sum(float(p.get("fvM") or 0) for p in norm_positions), 3)
+
+            # Report 06 maturity-discrepancy & ex-outlier sensitivity check (e.g., CCAC IV GECC 2030 vs. May 2029)
+            mat_years: dict[str, list[dict[str, Any]]] = {}
+            for p in norm_positions:
+                yr = str(p.get("maturity") or "")[:4]
+                if yr:
+                    mat_years.setdefault(yr, []).append(p)
+            has_mat_discrepancy = len(mat_years) > 1
+            maturity_note: str | None = None
+            ex_outlier_bps: int | None = None
+            if has_mat_discrepancy:
+                sorted_yr_groups = sorted(mat_years.items(), key=lambda kv: len(kv[1]), reverse=True)
+                maj_yr, maj_pos = sorted_yr_groups[0]
+                out_pos = [p for yr, plist in sorted_yr_groups[1:] for p in plist]
+                if len(maj_pos) >= 2 and out_pos:
+                    maj_marks = [float(p["fvPctFundedPar"]) for p in maj_pos]
+                    ex_outlier_bps = int(round((max(maj_marks) - min(maj_marks)) * 100))
+                    out_desc = ", ".join(
+                        f"{p.get('fund')} ({p.get('maturity')}, {float(p['fvPctFundedPar']):.2f}%)"
+                        for p in out_pos
+                    )
+                    maturity_note = (
+                        f"Report 06 caveat: {out_desc} reports a different maturity than the {len(maj_pos)} "
+                        f"{maj_yr} marks ({min(maj_marks):.2f}%–{max(maj_marks):.2f}%); excluding outlier maturity, "
+                        f"dispersion is {ex_outlier_bps} bps."
+                    )
+
+            qual_notes: list[str] = []
+            if maturity_note:
+                qual_notes.append(maturity_note)
+            if excl_positions:
+                excl_funds = ", ".join(str(p.get("fund") or "") for p in excl_positions if p.get("fund"))
+                qual_notes.append(
+                    f"Basis note: {pos_count} reported positions ({_fmt_usd_m(tr.get('observedFvM'))} total FV); "
+                    f"{norm_count} normalized FV/par marks ({_fmt_usd_m(norm_fv_m)} FV; {excl_funds} excluded from FV/par)."
+                )
+            qualification_note = " ".join(qual_notes) if qual_notes else None
+
             w_fv = tr.get("weightedFvPct")
             m_fv = tr.get("medianFvPct")
             fv_stats = f"unweighted median {m_fv:.2f}%"
             if w_fv is not None:
                 fv_stats += f", weighted FV/par {float(w_fv):.2f}%"
+            count_metric = (
+                f"{pos_count} positions · {norm_count} normalized marks"
+                if norm_count != pos_count
+                else f"{pos_count} funds"
+            )
+            group_phrase = (
+                f"Positions grouped as {tr['label']} ({tr.get('rateLabel')}, mat {tr.get('maturityLabel')})"
+                if has_mat_discrepancy
+                else f"Managers holding {tr['label']} ({tr.get('rateLabel')}, mat {tr.get('maturityLabel')})"
+            )
             signals.append(
                 {
                     "id": f"sig-disp-{tr['tranche'].lower().replace('_', '-')}",
@@ -292,13 +349,15 @@ def build_stress_radar_payload(
                     "issuer": tr.get("borrower") or "",
                     "ticker": "CRWV" if tr.get("borrower") == "CoreWeave" else tr.get("borrower") or "",
                     "headline": f"{tr['borrower']} {tr['label']}: {disp} bps cross-BDC valuation dispersion",
-                    "metric": f"{tr['minFvPct']:.2f}% – {tr['maxFvPct']:.2f}% ({tr['fundCount']} funds)",
+                    "metric": f"{tr['minFvPct']:.2f}% – {tr['maxFvPct']:.2f}% ({count_metric})",
                     "detail": (
-                        f"Managers holding the identical tranche ({tr.get('rateLabel')}, mat {tr.get('maturityLabel')}) "
-                        f"disagree by {disp} bps ({fv_stats}, observed FV {_fmt_usd_m(tr.get('observedFvM'))}"
+                        f"{group_phrase} disagree by {disp} bps across {norm_count} normalized marks ({fv_stats}, "
+                        f"observed FV {_fmt_usd_m(tr.get('observedFvM'))}"
+                        + (f", normalized FV {_fmt_usd_m(norm_fv_m)}" if excl_positions else "")
                         + (f", unfunded {_fmt_usd_m(tr.get('observedUnfundedM'))}" if (tr.get("observedUnfundedM") or 0) > 0 else "")
                         + ")."
                     ),
+                    "qualificationNote": qualification_note,
                     "asOf": bdc.get("asOf") or today_iso,
                     "observedDate": bdc.get("asOf"),
                     "filedDate": None,
@@ -310,15 +369,21 @@ def build_stress_radar_payload(
                         "tranche": tr.get("tranche") or "",
                         "trancheLabel": tr.get("label") or tr.get("tranche") or "",
                         "period": bdc.get("asOf"),
-                        "fundCount": int(tr.get("fundCount") or len(tr_positions)),
+                        "fundCount": pos_count,
                         "positionCount": len(tr_positions),
+                        "normalizedMarkCount": norm_count,
+                        "normalizedFvM": norm_fv_m,
+                        "excludedFunds": [p.get("fund") for p in excl_positions if p.get("fund")],
+                        "hasMaturityDiscrepancy": has_mat_discrepancy,
+                        "exOutlierDispersionBps": ex_outlier_bps,
+                        "qualificationNote": qualification_note,
                         "positionIds": [p.get("id") for p in tr_positions if p.get("id")],
                         "medianFvPct": m_fv,
                         "weightedFvPct": w_fv,
                         "observedFvM": tr.get("observedFvM"),
                     },
                     "sourceLabel": (
-                        f"{first_tr_pos.get('fund')} 10-Q (1 of {tr['fundCount']} funds)"
+                        f"{first_tr_pos.get('fund')} 10-Q (1 of {pos_count} positions)"
                         if first_tr_pos
                         else "BDC 10-Q filings"
                     ),
@@ -489,11 +554,17 @@ def build_stress_radar_payload(
     # 4. Active Step-Up Bridges & 2027 Refinancing Wall
     # ------------------------------------------------------------------
     refi_wall_usd_m = 0.0
+    refi_wall_drawn_or_maturing_m = 0.0
+    prospective_refi_count = 0
+    historical_bridge_drag_m = 0.0
     for b in bridges:
         st_low = str(b.get("status") or "").lower()
         if "active" in st_low or "pending" in str(b.get("takeoutSource") or "").lower():
-            amt = float(b.get("commitmentM") or b.get("peakDrawnM") or 0)
-            refi_wall_usd_m += amt
+            committed_m = float(b.get("commitmentM") or b.get("peakDrawnM") or 0)
+            drawn_m = float(b.get("peakDrawnM") or committed_m)
+            refi_wall_usd_m += committed_m
+            refi_wall_drawn_or_maturing_m += drawn_m
+            prospective_refi_count += 1
             signals.append(
                 {
                     "id": f"sig-bridge-{str(b.get('ticker') or 'x').lower()}-active",
@@ -502,8 +573,8 @@ def build_stress_radar_payload(
                     "severity": "elevated",
                     "issuer": b.get("issuer") or b.get("ticker") or "",
                     "ticker": b.get("ticker") or "",
-                    "headline": f"{b['ticker']} active {_fmt_usd_m(b.get('commitmentM'))} step-up bridge ({_fmt_usd_m(b.get('peakDrawnM'))} drawn)",
-                    "metric": str(b.get("spreadLabel") or "Step-up bridge"),
+                    "headline": f"{b['ticker']} active {_fmt_usd_m(b.get('commitmentM'))} committed step-up bridge ({_fmt_usd_m(b.get('peakDrawnM'))} drawn)",
+                    "metric": f"{_fmt_usd_m(committed_m)} committed · {_fmt_usd_m(drawn_m)} drawn · {str(b.get('spreadLabel') or 'Step-up bridge')}",
                     "detail": f"{b.get('facility')}: {b.get('status')}. Takeout: {b.get('takeoutSource')}.",
                     "asOf": b.get("closeDate") or today_iso,
                     "observedDate": b.get("closeDate"),
@@ -539,6 +610,8 @@ def build_stress_radar_payload(
         if str(d.get("sourceUrl") or "") in repaid_bridge_urls:
             continue
         refi_wall_usd_m += amt
+        refi_wall_drawn_or_maturing_m += amt
+        prospective_refi_count += 1
         signals.append(
             {
                 "id": f"sig-mat-{d['id']}",
@@ -565,10 +638,11 @@ def build_stress_radar_payload(
             }
         )
 
-    # Extinguishment losses from earlier 2026 bridges
+    # Extinguishment losses from earlier 2026 bridges (historical cost context — excluded from prospective refi total)
     ext_bridges = [b for b in bridges if (b.get("extinguishmentLossM") or 0) > 0]
     if ext_bridges:
         tot_ext = sum(float(b["extinguishmentLossM"]) for b in ext_bridges)
+        historical_bridge_drag_m = tot_ext
         parts = [f"{b['ticker']} (${float(b['extinguishmentLossM']):.1f}M)" for b in ext_bridges]
         signals.append(
             {
@@ -577,10 +651,10 @@ def build_stress_radar_payload(
                 "bucketLabel": "2027 Refi Wall",
                 "severity": "watch",
                 "issuer": ", ".join(b["ticker"] for b in ext_bridges),
-                "ticker": "Bridge Drag",
-                "headline": f"{_fmt_usd_m(tot_ext)} in 2026 bridge-loan extinguishment losses across early takeouts",
-                "metric": f"{_fmt_usd_m(tot_ext)} fee/extinguishment drag",
-                "detail": f"Short-duration 364-day bridge financings incurred rapid takeout drag: {', '.join(parts)}.",
+                "ticker": "Historical 2026 Cost",
+                "headline": f"{_fmt_usd_m(tot_ext)} in historical 2026 bridge-loan extinguishment losses (excl. from prospective refi wall)",
+                "metric": f"{_fmt_usd_m(tot_ext)} historical fee/extinguishment drag",
+                "detail": f"Historical 2026 cost context (not counted in the {_fmt_usd_m(refi_wall_usd_m)} prospective 2027 refi total): short-duration 364-day bridge financings incurred rapid takeout drag across {', '.join(parts)}.",
                 "asOf": comps.get("asOf") or today_iso,
                 "observedDate": comps.get("asOf"),
                 "filedDate": None,
@@ -850,6 +924,7 @@ def build_stress_radar_payload(
         )
         if len(matched) > 4:
             deal_summary += f" (+{len(matched) - 4} more)"
+        fin_noun = "financing" if len(matched) == 1 else "financings"
         signals.append(
             {
                 "id": f"sig-cat-{dl['id']}",
@@ -859,10 +934,14 @@ def build_stress_radar_payload(
                 "issuer": ", ".join(tickers),
                 "ticker": ", ".join(tickers),
                 "headline": f"[{d_date} · {dl.get('agency')}] {dl.get('title')}",
-                "metric": f"{_fmt_usd_m(exp_m)} exposed · {len(matched)} deal(s)",
-                "detail": f"Linked docket {did} directly affects {deal_summary}.",
+                "metric": f"{len(matched)} linked {fin_noun} · {_fmt_usd_m(exp_m)} aggregate deal size",
+                "detail": (
+                    f"Thematic/proceeding link via {did} across {deal_summary}. "
+                    f"Aggregate deal size sums principal of linked financings and does not imply a documented contractual trigger or direct loss exposure."
+                ),
                 "asOf": d_date,
-                "observedDate": d_date,
+                "observedDate": None,
+                "scheduledDate": d_date,
                 "filedDate": None,
                 "calculatedAt": today_iso,
                 "targetMode": "dockets",
@@ -910,7 +989,11 @@ def build_stress_radar_payload(
             "holdcoSpvGapMinPts": gap_lo if gap_lo is not None else bdc_summary.get("geccGapMinPts"),
             "holdcoSpvGapMaxPts": gap_hi if gap_hi is not None else bdc_summary.get("geccGapMaxPts"),
             "lcSqueezeIssuers": lc_squeeze_count,
+            "prospectiveRefiCount": prospective_refi_count,
             "refiWall2027UsdM": round(refi_wall_usd_m, 1),
+            "refiWall2027CommittedUsdM": round(refi_wall_usd_m, 1),
+            "refiWall2027DrawnOrMaturingUsdM": round(refi_wall_drawn_or_maturing_m, 1),
+            "historicalBridgeDragUsdM": round(historical_bridge_drag_m, 1),
             "insurerNaic3PlusBacvM": round(naic3_bacv, 2),
             "insurerDowngradesCount": len(downgrades),
             "imminentCatalystsCount": catalyst_count,

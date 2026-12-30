@@ -5,10 +5,10 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261230b";
-import { dedupeRecordsById } from "./issuers.js?v=20261230b";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230b";
-import { downloadMultiDeadlineIcs } from "./ics.js?v=20261230b";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261230c";
+import { classifyCreditDealMatch, dedupeRecordsById } from "./issuers.js?v=20261230c";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230c";
+import { downloadMultiDeadlineIcs } from "./ics.js?v=20261230c";
 import {
   clearWatchlist,
   countWatchlist,
@@ -21,7 +21,7 @@ import {
   mergeWatchlists,
   saveWatchlist,
   toggleWatchItem,
-} from "./watchlist.js?v=20261230b";
+} from "./watchlist.js?v=20261230c";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -32,18 +32,18 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261230b";
-import { FACILITY_PROFILES as GPU_SPV_PROFILES } from "./gpu_spv_model.js?v=20261230b";
+} from "./render.js?v=20261230c";
+import { FACILITY_PROFILES as GPU_SPV_PROFILES } from "./gpu_spv_model.js?v=20261230c";
 import {
   DEFAULT_INSURER_RBC_INPUTS,
   INSURER_SCOPES as RBC_INSURER_SCOPES,
-} from "./insurer_rbc_model.js?v=20261230b";
-import { getPublicResearchMemos, getPublicResearchNotes, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261230b";
-import { renderOverviewView } from "./overview_ui.js?v=20261230b";
-import { initGlobalSearch } from "./global_search.js?v=20261230b";
-import { renderBriefingBand } from "./briefing.js?v=20261230b";
-import { initOnboarding } from "./tour.js?v=20261230b";
-import { initGlossary } from "./glossary.js?v=20261230b";
+} from "./insurer_rbc_model.js?v=20261230c";
+import { getPublicResearchMemos, getPublicResearchNotes, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261230c";
+import { renderOverviewView } from "./overview_ui.js?v=20261230c";
+import { initGlobalSearch } from "./global_search.js?v=20261230c";
+import { renderBriefingBand } from "./briefing.js?v=20261230c";
+import { initOnboarding } from "./tour.js?v=20261230c";
+import { initGlossary } from "./glossary.js?v=20261230c";
 
 const REGION_NAMES = {
   US: "United States",
@@ -80,6 +80,8 @@ const state = {
   matrixStatus: "all",
   researchSub: "memos",
   researchMarket: "all",
+  researchQuery: "",
+  regionOverrideAll: false,
   aboutTab: "roles",
   focusDocketId: null,
   focusEventId: null,
@@ -320,6 +322,8 @@ function parseHash() {
     state.focusEventId = null;
     state.focusAboutSection = null;
     state.fromDocketId = null;
+    state.regionOverrideAll = false;
+    state.filters.regions = loadSavedRegions();
     if (startPref === "power") {
       state.view = "feed";
       state.marketContext = "power";
@@ -347,6 +351,8 @@ function parseHash() {
   state.fromDocketId = null;
   if (state.view === "overview") {
     state.focusAboutSection = null;
+    state.regionOverrideAll = false;
+    state.filters.regions = loadSavedRegions();
     return;
   }
   const aboutSec = state.view === "about" && segments[1] ? decodeURIComponent(segments[1]).toLowerCase() : null;
@@ -370,9 +376,22 @@ function parseHash() {
 
   const params = new URLSearchParams(queryPart || "");
   const hasExplicitRegion = params.has("region");
+  const rawRegionParam = (params.get("region") || "").trim().toLowerCase();
+  const isExplicitAllRegions = hasExplicitRegion && rawRegionParam === "all";
   const parsedRegions = hasExplicitRegion ? parseRegionsParam(params.get("region")) : null;
   const rawMarketParam = (params.get("market") || "").toLowerCase();
   const rawSectorParam = (params.get("sector") || "").toLowerCase();
+
+  if (isExplicitAllRegions) {
+    state.filters.regions = [];
+    state.regionOverrideAll = true;
+  } else if (hasExplicitRegion) {
+    state.filters.regions = parsedRegions;
+    state.regionOverrideAll = false;
+  } else {
+    state.filters.regions = loadSavedRegions();
+    state.regionOverrideAll = false;
+  }
 
   if (rawMarketParam === "compute" || rawMarketParam === "power") {
     state.marketContext = rawMarketParam;
@@ -519,6 +538,7 @@ function parseHash() {
         bucket: params.get("bucket") || params.get("category") || "",
         sev: params.get("sev") || "",
         q: params.get("q") || "",
+        sig: params.get("sig") || "",
       };
     } else if (state.exposureMode === "bdc") {
       state.bdcParams = {
@@ -603,12 +623,12 @@ function parseHash() {
     else if (rawRSub === "briefs") state.researchSub = "briefs";
     else if (rawRSub === "notes") state.researchSub = "notes";
     else if (aboutSec !== "data") state.researchSub = "memos";
+    state.researchQuery = (params.get("q") || "").trim();
     if (["all", "power", "compute", "compute_direct"].includes(rawMarketParam)) {
       state.researchMarket = rawMarketParam;
     } else {
       state.researchMarket = "all";
     }
-    if (hasExplicitRegion) state.filters.regions = parsedRegions;
     return;
   }
 
@@ -672,6 +692,26 @@ function parseHash() {
 
 let isRestoringHistory = false;
 let hasBooted = false;
+const routePositionCache = new Map();
+let lastHandledHash = null;
+
+function captureDepartingPosition(departingHash, explicitFocusId = null) {
+  const key = departingHash || "#overview";
+  const scrollY = Math.max(0, Math.round(window.scrollY || 0));
+  const activeId =
+    explicitFocusId ||
+    (document.activeElement && document.activeElement.id ? document.activeElement.id : null);
+  const snapshot = { scrollY, focusId: activeId };
+  routePositionCache.set(key, snapshot);
+  try {
+    const curState = history.state && typeof history.state === "object" ? { ...history.state } : {};
+    curState.scrollY = scrollY;
+    if (activeId) curState.focusId = activeId;
+    history.replaceState(curState, "", key);
+  } catch {
+    // Ignore history state quota errors
+  }
+}
 
 function hashRouteKey(rawHash) {
   const clean = String(rawHash || "").replace(/^#/, "");
@@ -686,6 +726,7 @@ function hashRouteKey(rawHash) {
     params.get("view") || "",
     params.get("bucket") || params.get("category") || "",
     params.get("sev") || "",
+    params.get("sig") || "",
     params.get("borrower") || "",
     params.get("tranche") || "",
     params.get("deal") || "",
@@ -693,33 +734,29 @@ function hashRouteKey(rawHash) {
     params.get("tab") || "",
     params.get("issuer") || "",
     params.get("focus") || "",
+    params.get("region") || "",
   ].join("|");
 }
 
 function commitHash(nextHash, forceReplace = false) {
-  if (window.location.hash === nextHash) return;
+  if (window.location.hash === nextHash) {
+    lastHandledHash = nextHash;
+    return;
+  }
   const routeChanged = hashRouteKey(window.location.hash) !== hashRouteKey(nextHash);
   if (!forceReplace && !isRestoringHistory && hasBooted && routeChanged) {
-    // Save departing scroll position and focused element ID so Back restores investigation context
-    try {
-      const curState = history.state && typeof history.state === "object" ? { ...history.state } : {};
-      curState.scrollY = window.scrollY || 0;
-      const activeId = document.activeElement && document.activeElement.id ? document.activeElement.id : null;
-      if (activeId) curState.focusId = activeId;
-      history.replaceState(curState, "", window.location.hash || "#feed");
-    } catch {
-      // Ignore history state quota errors
-    }
+    captureDepartingPosition(window.location.hash || "#overview");
     history.pushState({ scrollY: 0, focusId: null }, "", nextHash);
   } else {
     const curState = history.state && typeof history.state === "object" ? history.state : null;
     history.replaceState(curState, "", nextHash);
   }
+  lastHandledHash = nextHash;
 }
 
 function writeFiltersToHash({ replace = false } = {}) {
   if (state.focusDocketId || state.focusEventId) return;
-  const regVal = regionsQueryValue();
+  const regVal = state.regionOverrideAll ? "all" : regionsQueryValue();
   if (state.view === "overview") {
     commitHash("#overview", replace);
     return;
@@ -736,6 +773,9 @@ function writeFiltersToHash({ replace = false } = {}) {
     else if (state.researchSub === "briefs") rParams.set("sub", "briefs");
     else if (state.researchSub === "notes") rParams.set("sub", "notes");
     else if (state.researchMarket && state.researchMarket !== "all") rParams.set("market", state.researchMarket);
+    if (state.researchQuery && (state.researchSub === "memos" || state.researchSub === "notes")) {
+      rParams.set("q", state.researchQuery);
+    }
     if (regVal && (state.researchSub === "memos" || state.researchSub === "notes")) rParams.set("region", regVal);
     const rqs = rParams.toString();
     const rHash = `#research${rqs ? "?" + rqs : ""}`;
@@ -791,6 +831,7 @@ function writeFiltersToHash({ replace = false } = {}) {
       if (srp.bucket) eParams.set("bucket", srp.bucket);
       if (srp.sev) eParams.set("sev", srp.sev);
       if (srp.q) eParams.set("q", srp.q);
+      if (srp.sig) eParams.set("sig", srp.sig);
     } else if (state.exposureMode === "bdc") {
       eParams.set("mode", "bdc");
       const bp = state.bdcParams || {};
@@ -1212,6 +1253,7 @@ function applyRegionScope(nextRegions, { closePopover = false } = {}) {
   const avail = getAvailableRegions();
   const normalized = !nextRegions || !nextRegions.length || nextRegions.length >= avail.length ? [] : [...nextRegions];
   clearFocusRecord();
+  state.regionOverrideAll = false;
   state.filters.regions = normalized;
   saveSelectedRegions(normalized);
   state.page = 1;
@@ -1236,6 +1278,9 @@ function getRegionScopeNoticeLabel() {
   if (state.view === "exposure") {
     if (["shell_model", "gpu_spv", "insurer_rbc", "calculator"].includes(state.exposureMode)) {
       return "Model jurisdiction";
+    }
+    if (state.exposureMode === "stress") {
+      return "Credit + catalysts";
     }
     return "US filings";
   }
@@ -1389,6 +1434,23 @@ function renderActiveFilterChips() {
 
   const chips = [];
   const activeRegions = state.filters.regions || [];
+  if (state.regionOverrideAll) {
+    const savedRegs = loadSavedRegions();
+    if (savedRegs.length) {
+      chips.push({
+        label: `All regions (saved: ${savedRegs.join(" + ")})`,
+        onRemove: () => {
+          state.regionOverrideAll = false;
+          state.filters.regions = savedRegs;
+          state.page = 1;
+          populateStatsAndAgencies();
+          syncFilterInputsFromState();
+          writeFiltersToHash();
+          render();
+        },
+      });
+    }
+  }
   for (const code of activeRegions) {
     chips.push({
       label: `Jurisdiction: ${REGION_NAMES[code] || code}`,
@@ -1806,7 +1868,9 @@ function renderSitewideSearchStrip() {
     state.data.stressRadar?.signals,
     (s) => [s.id, s.issuer, s.ticker, s.bucketLabel, s.headline, s.metric, s.detail, s.docketId, s.targetRef?.tranche, s.targetRef?.trancheLabel]
   );
-  const creditN = countMatches(state.data.creditDeals?.deals, (d) => [d.id, d.ticker, d.issuer, d.issuerCategory, d.instrumentType, d.couponOrSpread, d.collateralType, d.collateralSummary, d.creditBackstop, d.summary, d.tenant_name, d.grid_region, d.contractTail?.recontractingTest]);
+  const creditN = Array.isArray(state.data.creditDeals?.deals)
+    ? dedupeRecordsById(state.data.creditDeals.deals.filter((d) => Boolean(classifyCreditDealMatch(d, q)))).length
+    : 0;
   const bdcN = countMatches(state.data.bdcPrivateCredit?.positions, (p) => [p.borrower, p.fund, p.fundLabel, p.tranche, p.spv, p.tierLabel, p.seniority, p.asc820, p.maturity]);
   const insN = countMatches(
     state.data.insurerScheduleD?.positions,
@@ -1845,7 +1909,7 @@ function renderSitewideSearchStrip() {
     { id: "bdc", label: "BDC Tape", n: bdcN, active: false, go: () => { state.view = "exposure"; state.exposureMode = "bdc"; state.bdcParams = { q }; writeFiltersToHash(); render(); } },
     { id: "insurers", label: "Insurer Sched D", n: insN, active: false, go: () => { state.view = "exposure"; state.exposureMode = "insurers"; state.insurerParams = { q }; writeFiltersToHash(); render(); } },
     { id: "comps", label: "Issuer Comps", n: compsN, active: false, go: () => { state.view = "exposure"; state.exposureMode = "comps"; state.compsParams = { q }; writeFiltersToHash(); render(); } },
-    { id: "research", label: "Research", n: researchN, active: false, go: () => { state.view = "research"; state.researchSub = "memos"; state.researchMarket = "all"; writeFiltersToHash(); render(); } },
+    { id: "research", label: "Research", n: researchN, active: false, go: () => { state.view = "research"; state.researchSub = "memos"; state.researchMarket = "all"; state.researchQuery = q; writeFiltersToHash(); render(); } },
   ];
 
   host.replaceChildren();
@@ -2268,7 +2332,7 @@ function renderWatchlistPopover() {
     addRow("tariffs", tid, dk ? `${dk.jurisdiction} (${dk.docketNumber})` : tid, "#matrix");
   }
   for (const ticker of wl.issuers) {
-    addRow("issuers", ticker, ticker, "#exposure?mode=credit");
+    addRow("issuers", ticker, ticker, `#exposure?mode=credit&q=${encodeURIComponent(ticker)}`);
   }
   pop.appendChild(list);
 
@@ -2619,9 +2683,16 @@ function render() {
         renderResearchView(state.data.research, state.data.docketsById, {
           selectedRegions: activeRegions,
           selectedMarket: state.researchMarket,
+          searchQuery: state.researchQuery,
+          briefsData: state.data.briefs,
           notesOnly: state.researchSub === "notes",
           onMarketChange: (nextMkt) => {
             state.researchMarket = nextMkt;
+            writeFiltersToHash();
+            render();
+          },
+          onClearSearch: () => {
+            state.researchQuery = "";
             writeFiltersToHash();
             render();
           },
@@ -2868,6 +2939,8 @@ function wireControls() {
       if (pillar === "overview") {
         state.view = "overview";
       } else if (pillar === "power") {
+        state.regionOverrideAll = false;
+        state.filters.regions = loadSavedRegions();
         state.marketContext = "power";
         saveSelectedMarket("power");
         state.view = "feed";
@@ -2877,6 +2950,8 @@ function wireControls() {
         populateStatsAndAgencies();
         syncFilterInputsFromState();
       } else if (pillar === "compute") {
+        state.regionOverrideAll = false;
+        state.filters.regions = loadSavedRegions();
         state.marketContext = "compute";
         saveSelectedMarket("compute");
         state.view = "feed";
@@ -2896,6 +2971,7 @@ function wireControls() {
         state.view = "research";
         state.researchSub = "memos";
         state.researchMarket = "all";
+        state.researchQuery = "";
       } else {
         state.view = tab.dataset.view || "overview";
       }
@@ -3067,31 +3143,79 @@ function wireControls() {
     visibleInput.focus();
   });
 
+  // Capture departing scroll position & originating card/anchor ID before native <a href="#..."> navigation (QA A5)
+  document.addEventListener(
+    "click",
+    (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      const anchor = e.target && e.target.closest ? e.target.closest('#view-container a[href^="#"]') : null;
+      if (!anchor) return;
+      const href = anchor.getAttribute("href") || "";
+      if (!href || href === "#" || href === "#main-content") return;
+      const cardOrRow = anchor.closest("article[id], section[id] tr[id], [data-signal-id], [data-position-id]") || anchor.closest("[id]") || anchor;
+      const focusId = cardOrRow && cardOrRow.id ? cardOrRow.id : anchor.id || null;
+      captureDepartingPosition(window.location.hash || "#overview", focusId);
+      // Forward clicks to a target hash should open fresh at top, while Back returns to departingHash's saved position
+      routePositionCache.delete(href);
+    },
+    true
+  );
+
+  const restoreScrollAndFocus = (savedState) => {
+    if (!savedState || typeof savedState !== "object") return;
+    const targetScrollY = typeof savedState.scrollY === "number" && savedState.scrollY >= 0 ? savedState.scrollY : null;
+    const targetFocusId = savedState.focusId ? String(savedState.focusId) : null;
+    if (targetScrollY === null && !targetFocusId) return;
+
+    const applyRestore = () => {
+      const target = targetFocusId ? document.getElementById(targetFocusId) : null;
+      if (targetScrollY !== null) {
+        window.scrollTo(0, targetScrollY);
+      }
+      if (target) {
+        // If sort order or layout shifted the card off-screen, center it cleanly
+        const rect = target.getBoundingClientRect();
+        const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+        if (targetScrollY === null || rect.bottom < 40 || rect.top > vh - 40) {
+          target.scrollIntoView({ behavior: "auto", block: "center" });
+        }
+        if (!target.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(target.tagName)) {
+          target.tabIndex = -1;
+        }
+        if (typeof target.focus === "function") {
+          try {
+            target.focus({ preventScroll: true });
+          } catch {
+            // Ignore
+          }
+        }
+      }
+    };
+    requestAnimationFrame(() => requestAnimationFrame(applyRestore));
+  };
+
   const onHistoryRestore = (ev) => {
-    const savedState = (ev && ev.state) || history.state || null;
+    const curHash = window.location.hash || "#overview";
+    // Avoid double-rendering when browsers fire popstate followed immediately by hashchange for the same URL
+    if (ev && ev.type === "hashchange" && lastHandledHash === curHash) {
+      return;
+    }
+    const cached = routePositionCache.get(curHash) || null;
+    const evState = ev && ev.state && typeof ev.state === "object" ? ev.state : null;
+    const histState = history.state && typeof history.state === "object" ? history.state : null;
+    const savedState =
+      (evState && (evState.focusId || typeof evState.scrollY === "number") ? evState : null) ||
+      (histState && (histState.focusId || typeof histState.scrollY === "number") ? histState : null) ||
+      cached;
+
+    lastHandledHash = curHash;
     isRestoringHistory = true;
     try {
       parseHash();
       state.page = 1;
       populateStatsAndAgencies();
       render();
-      if (savedState && typeof savedState === "object") {
-        requestAnimationFrame(() => {
-          if (typeof savedState.scrollY === "number" && savedState.scrollY >= 0) {
-            window.scrollTo(0, savedState.scrollY);
-          }
-          if (savedState.focusId) {
-            const target = document.getElementById(savedState.focusId);
-            if (target && typeof target.focus === "function") {
-              try {
-                target.focus({ preventScroll: true });
-              } catch {
-                // Ignore
-              }
-            }
-          }
-        });
-      }
+      restoreScrollAndFocus(savedState);
     } finally {
       isRestoringHistory = false;
     }
@@ -3249,6 +3373,7 @@ async function boot() {
   initNewSinceLastVisit();
   render();
   hasBooted = true;
+  lastHandledHash = window.location.hash || "#overview";
   globalSearchController?.refreshIfOpen();
 }
 

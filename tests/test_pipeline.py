@@ -2772,7 +2772,7 @@ class TestValidationPipelineAndRound2Regressions(unittest.TestCase):
         self.assertEqual(live["glossary"]["duplicateTerms"], [])
         self.assertEqual(live["tour"]["issues"], [])
         self.assertGreaterEqual(live["glossary"]["glossaryEntryCount"], 180)
-        self.assertEqual(live["tour"]["visitedViews"], ["exposure", "feed", "matrix", "research"])
+        self.assertEqual(live["tour"]["visitedViews"], ["exposure", "feed", "matrix", "overview", "research"])
 
         # Synthetic drift detection test
         with tempfile.TemporaryDirectory() as td:

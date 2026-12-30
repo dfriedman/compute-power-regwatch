@@ -4,11 +4,11 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230b";
-import { getIssuerByKey, normalizeTokenText } from "./issuers.js?v=20261230b";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230b";
-import { createShareButton } from "./share.js?v=20261230b";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230b";
+import { matchesSearch } from "./filters.js?v=20261230c";
+import { getIssuerByKey, normalizeTokenText } from "./issuers.js?v=20261230c";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230c";
+import { createShareButton } from "./share.js?v=20261230c";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230c";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -32,8 +32,14 @@ function fmtUsdM(val) {
   const n = Number(val);
   if (!Number.isFinite(n)) return "—";
   if (n === 0) return "$0";
-  if (Math.abs(n) >= 1000) return `$${(n / 1000).toFixed(2)}B`;
-  return `$${n.toLocaleString("en-US", { maximumFractionDigits: 1 })}M`;
+  const sign = n < 0 ? "-" : "";
+  const abs = Math.abs(n);
+  if (abs >= 1000) {
+    const roundedB = Math.round(abs / 10 + 1e-9) / 100;
+    return `${sign}$${roundedB.toFixed(2)}B`;
+  }
+  const roundedM = Math.round(abs * 10 + 1e-9) / 10;
+  return `${sign}$${roundedM.toLocaleString("en-US", { maximumFractionDigits: 1 })}M`;
 }
 
 function fmtPctVal(val) {
@@ -533,6 +539,56 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
     return filtered;
   };
 
+  const describeTrancheQualification = (trancheKey) => {
+    const trPositions = positions.filter((p) => p.tranche === trancheKey);
+    const normPos = trPositions.filter((p) => p.fvPctFundedPar !== null && p.fvPctFundedPar !== undefined);
+    const exclPos = trPositions.filter((p) => p.fvPctFundedPar === null || p.fvPctFundedPar === undefined);
+    const normFvM = normPos.reduce((s, p) => s + (Number(p.fvM) || 0), 0);
+    const totalFvM = trPositions.reduce((s, p) => s + (Number(p.fvM) || 0), 0);
+
+    const byYear = new Map();
+    for (const p of normPos) {
+      const yr = String(p.maturity || "").slice(0, 4);
+      if (!yr) continue;
+      if (!byYear.has(yr)) byYear.set(yr, []);
+      byYear.get(yr).push(p);
+    }
+    let hasMaturityDiscrepancy = false;
+    let exOutlierBps = null;
+    let maturityNote = "";
+    if (byYear.size > 1) {
+      hasMaturityDiscrepancy = true;
+      const groups = Array.from(byYear.entries()).sort((a, b) => b[1].length - a[1].length);
+      const [majYr, majList] = groups[0];
+      const outList = groups.slice(1).flatMap((g) => g[1]);
+      if (majList.length >= 2 && outList.length) {
+        const marks = majList.map((p) => Number(p.fvPctFundedPar));
+        const minM = Math.min(...marks);
+        const maxM = Math.max(...marks);
+        exOutlierBps = Math.round((maxM - minM) * 100);
+        const outDesc = outList.map((p) => `${p.fund} (${p.maturity}, ${Number(p.fvPctFundedPar).toFixed(2)}%)`).join(", ");
+        maturityNote = `Report 06 caveat: ${outDesc} reports a different maturity than the ${majList.length} ${majYr} marks (${minM.toFixed(2)}%–${maxM.toFixed(2)}%); excluding outlier maturity, dispersion is ${exOutlierBps} bps.`;
+      }
+    }
+
+    let basisNote = "";
+    if (exclPos.length) {
+      const exclNames = exclPos.map((p) => p.fund).filter(Boolean).join(", ");
+      basisNote = `${fmtUsdM(normFvM)} normalized FV (${normPos.length} marks) vs. ${fmtUsdM(totalFvM)} total FV (${trPositions.length} positions; ${exclNames} excluded from FV/par).`;
+    }
+
+    return {
+      totalPositions: trPositions.length,
+      normalizedMarkCount: normPos.length,
+      normFvM,
+      totalFvM,
+      hasMaturityDiscrepancy,
+      exOutlierBps,
+      maturityNote,
+      basisNote,
+    };
+  };
+
   const renderFocusAndAlerts = () => {
     alertHost.replaceChildren();
     focusBarHost.replaceChildren();
@@ -601,14 +657,27 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
       if (activeTranche) {
         const trObj = tranches.find((t) => t.tranche === activeTranche);
         const trPositions = positions.filter((p) => p.tranche === activeTranche);
+        const qual = describeTrancheQualification(activeTranche);
         const obsFv = trPositions.reduce((sum, p) => sum + (Number(p.fvM) || 0), 0);
         const titleStr = trObj ? `${trObj.borrower} · ${trObj.label}` : activeTranche;
-        info.appendChild(el("strong", "", `Focused tranche: ${titleStr}`));
-        const metaParts = [`Observed ${currentPeriod}`, `${trPositions.length} ${trPositions.length === 1 ? "fund position" : "fund positions"}`, `${fmtUsdM(obsFv)} observed FV`];
+        info.appendChild(
+          el("strong", "", qual.hasMaturityDiscrepancy ? `Positions grouped as ${titleStr}` : `Focused tranche: ${titleStr}`)
+        );
+        const countStr =
+          qual.normalizedMarkCount !== trPositions.length
+            ? `${trPositions.length} positions · ${qual.normalizedMarkCount} normalized marks`
+            : `${trPositions.length} ${trPositions.length === 1 ? "fund position" : "fund positions"}`;
+        const metaParts = [`Observed ${currentPeriod}`, countStr, `${fmtUsdM(obsFv)} observed FV`];
         if (trObj && trObj.medianFvPct != null) metaParts.push(`Median ${fmtPctVal(trObj.medianFvPct)}`);
         if (trObj && trObj.weightedFvPct != null) metaParts.push(`Weighted ${fmtPctVal(trObj.weightedFvPct)}`);
         if (trObj && trObj.dispersionBps > 0) metaParts.push(`${trObj.dispersionBps} bps dispersion`);
+        if (qual.exOutlierBps != null) metaParts.push(`Ex-outlier maturity: ${qual.exOutlierBps} bps`);
         info.appendChild(el("span", "evidence-focus-meta", metaParts.join(" · ")));
+        if (qual.maturityNote || qual.basisNote) {
+          info.appendChild(
+            el("div", "calc-row-status", [qual.maturityNote, qual.basisNote].filter(Boolean).join(" "))
+          );
+        }
       } else if (activeIds.length) {
         const matchedPos = positions.filter((p) => activeIds.includes(p.id));
         const obsFv = matchedPos.reduce((sum, p) => sum + (Number(p.fvM) || 0), 0);
@@ -810,7 +879,7 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
       el("th", "", "Borrower"),
       el("th", "", "Rate / Spread"),
       el("th", "", "ASC 820"),
-      el("th", "num", "Funds"),
+      el("th", "num", "Positions / Marks"),
       el("th", "num", "Observed FV"),
       el("th", "num", "Min–Max FV/Par"),
       el("th", "num", "Median FV/Par"),
@@ -830,13 +899,20 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
       tbody.appendChild(tr);
     } else {
       for (const t of filtered) {
+        const qual = describeTrancheQualification(t.tranche);
         const isFocusedTranche = Boolean(activeTranche && t.tranche === activeTranche);
         const tr = el("tr", `credit-summary-row${isFocusedTranche ? " highlight-row" : ""}`);
         tr.dataset.tranche = t.tranche;
         const tdLbl = el("td");
         tdLbl.dataset.label = "Tranche";
-        tdLbl.appendChild(el("strong", "", t.label));
+        tdLbl.appendChild(el("strong", "", qual.hasMaturityDiscrepancy ? `Positions grouped as ${t.label}` : t.label));
         tdLbl.appendChild(el("div", "calc-row-status", `Maturity: ${t.maturityLabel} · Period: ${currentPeriod}`));
+        if (qual.maturityNote) {
+          tdLbl.appendChild(el("div", "calc-row-status", qual.maturityNote));
+        }
+        if (qual.basisNote) {
+          tdLbl.appendChild(el("div", "calc-row-status", qual.basisNote));
+        }
         tr.appendChild(tdLbl);
 
         const tdBorr = el("td", "", t.borrower);
@@ -851,8 +927,15 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
         tdAsc.dataset.label = "ASC 820";
         tr.appendChild(tdAsc);
 
-        const tdFunds = el("td", "num", `${t.fundCount} (${t.normalizedMarkCount})`);
-        tdFunds.dataset.label = "Funds";
+        const posN = Number(t.fundCount || 0);
+        const markN = Number(t.normalizedMarkCount ?? posN);
+        const tdFunds = el(
+          "td",
+          "num",
+          `${posN} ${posN === 1 ? "position" : "positions"} · ${markN} ${markN === 1 ? "mark" : "marks"}`
+        );
+        tdFunds.dataset.label = "Positions / Marks";
+        tdFunds.title = `${posN} reported BDC positions; ${markN} normalized FV/par marks`;
         tr.appendChild(tdFunds);
 
         const tdFv = el("td", "num", fmtUsdM(t.observedFvM));

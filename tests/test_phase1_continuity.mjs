@@ -5,9 +5,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { matchesSearch } from "../js/filters.js";
-import { dedupeRecordsById, parseSearchQuery } from "../js/issuers.js";
+import { classifyCreditDealMatch, dedupeRecordsById, parseSearchQuery } from "../js/issuers.js";
 import { buildSignalActionLinks } from "../js/stress_radar.js";
 import { deriveDynamicDocketStatus, docketStageIndex } from "../js/render.js";
+import { matchesWatchlistDeadline, matchesWatchlistDocket, matchesWatchlistEvent } from "../js/watchlist.js";
+import { buildMultiDeadlineIcsContent } from "../js/ics.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.resolve(__dirname, "..", "data");
@@ -130,7 +132,20 @@ test("P1.1 / A01-A02: Every Stress Radar signal maps deterministically to verifi
   for (const sig of sr.signals) {
     assert.ok(sig.targetRef && sig.targetRef.kind, `Signal ${sig.id} missing deterministic targetRef`);
     assert.ok(sig.calculatedAt, `Signal ${sig.id} missing calculatedAt`);
-    assert.ok(sig.observedDate, `Signal ${sig.id} missing observedDate`);
+    if (sig.bucket === "reg_catalysts") {
+      assert.ok(sig.scheduledDate, `Catalyst signal ${sig.id} missing scheduledDate`);
+      assert.equal(sig.observedDate, null, `Future catalyst ${sig.id} must not set observedDate`);
+      assert.ok(
+        !String(sig.metric || "").toLowerCase().includes("exposed"),
+        `Catalyst ${sig.id} metric must not claim dollar amounts are 'exposed'`
+      );
+      assert.ok(
+        String(sig.metric || "").includes("aggregate deal size"),
+        `Catalyst ${sig.id} metric should state aggregate deal size`
+      );
+    } else {
+      assert.ok(sig.observedDate, `Signal ${sig.id} missing observedDate`);
+    }
 
     const actions = buildSignalActionLinks(sig);
     assert.ok(actions.length >= 1, `Signal ${sig.id} produced no action links`);
@@ -153,11 +168,21 @@ test("P1.1 / A01-A02: Every Stress Radar signal maps deterministically to verifi
     }
   }
 
-  // Specific A01 / A02 CCAC IV assertion
+  // Specific A01 / A02 / B7 CCAC IV & DDTL V-V assertions
   const ccacSig = sr.signals.find((s) => s.id === "sig-disp-ccac-iv");
   assert.ok(ccacSig, "Expected sig-disp-ccac-iv");
   assert.equal(ccacSig.targetRef.medianFvPct, 100.89);
   assert.equal(ccacSig.targetRef.weightedFvPct, 99.49);
+  assert.equal(ccacSig.targetRef.exOutlierDispersionBps, 379, "CCAC IV must expose 379 bps ex-GECC sensitivity");
+  assert.ok(
+    !String(ccacSig.detail || "").toLowerCase().includes("identical tranche"),
+    "CCAC IV must not claim 'identical tranche' given GECC May 2030 vs. May 2029 maturity discrepancy"
+  );
+  assert.ok(
+    String(ccacSig.qualificationNote || "").includes("379 bps") &&
+      String(ccacSig.qualificationNote || "").includes("2030-05-16"),
+    "CCAC IV must carry Report 06 maturity-discrepancy caveat"
+  );
   const ccacLinks = buildSignalActionLinks(ccacSig);
   assert.equal(ccacLinks.length, 2);
   assert.equal(ccacLinks[0].label, "Compare 4 marks");
@@ -165,11 +190,105 @@ test("P1.1 / A01-A02: Every Stress Radar signal maps deterministically to verifi
   assert.equal(ccacLinks[1].label, "View 4 positions");
   assert.ok(ccacLinks[1].href.includes("view=positions") && ccacLinks[1].href.includes("tranche=CCAC_IV"));
 
+  const ddtlVvSig = sr.signals.find((s) => s.id === "sig-disp-ddtl-vv-550");
+  assert.ok(ddtlVvSig, "Expected sig-disp-ddtl-vv-550");
+  assert.equal(ddtlVvSig.targetRef.positionCount, 11);
+  assert.equal(ddtlVvSig.targetRef.normalizedMarkCount, 10);
+  const ddtlVvLinks = buildSignalActionLinks(ddtlVvSig);
+  assert.equal(ddtlVvLinks[0].label, "Compare 10 marks", "DDTL V-V must compare 10 normalized marks");
+  assert.equal(ddtlVvLinks[1].label, "View 11 positions", "DDTL V-V must view all 11 positions");
+
+  // Specific B8 Refi Wall reconciliation & half-up rounding assertions
+  assert.equal(sr.summary.prospectiveRefiCount, 2);
+  assert.equal(sr.summary.refiWall2027CommittedUsdM, 4625.0);
+  assert.equal(sr.summary.refiWall2027DrawnOrMaturingUsdM, 4425.0);
+  assert.equal(sr.summary.historicalBridgeDragUsdM, 12.5);
+  const corzSig = sr.signals.find((s) => s.id === "sig-bridge-corz-active");
+  assert.ok(corzSig && corzSig.headline.includes("$1.13B"), `CORZ $1,125M must round half-up to $1.13B, got: ${corzSig?.headline}`);
+  const dragSig = sr.signals.find((s) => s.id === "sig-bridge-extinguishment-drag");
+  assert.ok(dragSig && dragSig.detail.includes("$4.63B"), `Refi wall $4,625M must round half-up to $4.63B, got: ${dragSig?.detail}`);
+
   // Specific Dominion catalyst assertion
   const vaCat = sr.signals.find((s) => s.docketId === "va-scc-pur-2025-00058-dominion-gs5");
   assert.ok(vaCat, "Expected Virginia Dominion catalyst signal");
   const vaLinks = buildSignalActionLinks(vaCat);
   assert.equal(vaLinks[0].href, "#dockets/va-scc-pur-2025-00058-dominion-gs5");
+  assert.ok(vaLinks[1].label.includes("linked financings"), `Expected 'linked financings' CTA, got ${vaLinks[1].label}`);
+});
+
+test("QA A1: Unified Credit Tape selector drops false IREN match and separates borrower vs. tenant/backstop roles", () => {
+  const deals = loadJson("credit_deals.json").deals || [];
+
+  const crwvMatches = deals
+    .map((d) => ({ deal: d, m: classifyCreditDealMatch(d, "CRWV") }))
+    .filter((x) => x.m);
+  const nameMatches = deals
+    .map((d) => ({ deal: d, m: classifyCreditDealMatch(d, "CoreWeave") }))
+    .filter((x) => x.m);
+
+  assert.deepEqual(
+    crwvMatches.map((x) => x.deal.id).sort(),
+    nameMatches.map((x) => x.deal.id).sort(),
+    "CRWV and CoreWeave must match identical Credit Tape deal IDs"
+  );
+  assert.equal(crwvMatches.length, 4, "CRWV/CoreWeave must match exactly 4 deals (3 borrower + 1 tenant)");
+  assert.ok(
+    !crwvMatches.some((x) => x.deal.ticker === "IREN"),
+    "IREN Microsoft hardware loan must NOT falsely match CoreWeave/CRWV via editorial commentary"
+  );
+  const borrowerDeals = crwvMatches.filter((x) => x.m.role === "borrower");
+  const tenantDeals = crwvMatches.filter((x) => x.m.role === "tenant");
+  assert.equal(borrowerDeals.length, 3, "Expected 3 CoreWeave borrower-group deals");
+  assert.equal(tenantDeals.length, 1, "Expected 1 CoreWeave tenant-related deal (GLXY Helios II)");
+  assert.equal(tenantDeals[0].deal.ticker, "GLXY");
+
+  // Non-CoreWeave issuer verification (Google backstop & Microsoft tenant)
+  const wulfMatches = deals
+    .map((d) => ({ deal: d, m: classifyCreditDealMatch(d, "WULF") }))
+    .filter((x) => x.m);
+  const teraMatches = deals
+    .map((d) => ({ deal: d, m: classifyCreditDealMatch(d, "TeraWulf") }))
+    .filter((x) => x.m);
+  assert.deepEqual(
+    wulfMatches.map((x) => x.deal.id).sort(),
+    teraMatches.map((x) => x.deal.id).sort(),
+    "WULF and TeraWulf must match identical Credit Tape deal IDs"
+  );
+  assert.ok(wulfMatches.length >= 2 && wulfMatches.every((x) => x.m.role === "borrower"));
+
+  const msftMatches = deals
+    .map((d) => ({ deal: d, m: classifyCreditDealMatch(d, "MSFT") }))
+    .filter((x) => x.m);
+  assert.ok(
+    msftMatches.some((x) => x.deal.ticker === "IREN" && x.m.role === "tenant"),
+    "MSFT query should identify IREN Hardware 3 as a Microsoft tenant-related deal"
+  );
+});
+
+test("QA A2: Watchlist canonical issuer matching finds CoreWeave deadlines and populates .ics export", () => {
+  const dockets = loadJson("dockets.json").dockets || [];
+  const docketsById = new Map(dockets.map((d) => [d.id, d]));
+  const deadlines = (loadJson("deadlines.json").deadlines || []).filter((d) => d.reviewStatus !== "rejected");
+  const events = (loadJson("events.json").events || []).filter((e) => e.reviewStatus !== "rejected");
+
+  const wlCrwv = { dockets: [], tariffs: [], issuers: ["CRWV"] };
+  const matchedDl = deadlines.filter((dl) => matchesWatchlistDeadline(dl, docketsById, wlCrwv));
+  const matchedDates = matchedDl.map((d) => d.date).sort();
+  assert.ok(matchedDates.includes("2027-09-30"), `Watching CRWV must match 2027-09-30 DDTL 4.5 deadline; got ${matchedDates}`);
+  assert.ok(matchedDates.includes("2032-12-11"), `Watching CRWV must match 2032-12-11 DDTL 4.5 maturity; got ${matchedDates}`);
+
+  const ics = buildMultiDeadlineIcsContent(matchedDl);
+  assert.ok(ics.includes("20270930"), "Exported .ics must include 2027-09-30 deadline");
+  assert.ok(ics.includes("20321211"), "Exported .ics must include 2032-12-11 deadline");
+
+  // Retest docket and tariff watches remain intact
+  const wlDocket = { dockets: ["va-scc-pur-2025-00058-dominion-gs5"], tariffs: [], issuers: [] };
+  assert.ok(dockets.some((dk) => matchesWatchlistDocket(dk, wlDocket)));
+  assert.ok(events.some((ev) => matchesWatchlistEvent(ev, docketsById, wlDocket)));
+  assert.ok(deadlines.some((dl) => matchesWatchlistDeadline(dl, docketsById, wlDocket)));
+
+  const wlTariff = { dockets: [], tariffs: ["va-scc-pur-2025-00058-dominion-gs5"], issuers: [] };
+  assert.ok(deadlines.some((dl) => matchesWatchlistDeadline(dl, docketsById, wlTariff)));
 });
 
 test("P1.4: Future effective dates distinguish Pending Effective from Effective / Live", () => {

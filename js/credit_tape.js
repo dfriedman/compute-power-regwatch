@@ -3,12 +3,12 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230b";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230b";
-import { createShareButton } from "./share.js?v=20261230b";
-import { createWatchButton } from "./watchlist.js?v=20261230b";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230b";
-import { renderStressRadarBanner } from "./stress_radar.js?v=20261230b";
+import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230c";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230c";
+import { createShareButton } from "./share.js?v=20261230c";
+import { createWatchButton } from "./watchlist.js?v=20261230c";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230c";
+import { renderStressRadarBanner } from "./stress_radar.js?v=20261230c";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -30,7 +30,10 @@ function safeExternalLink(url, label, className = "") {
 function fmtSizeM(amtM) {
   const n = Number(amtM) || 0;
   if (n <= 0) return "Lease / Backstop";
-  if (n >= 1000) return `$${(n / 1000).toFixed(2)}B`;
+  if (n >= 1000) {
+    const roundedB = Math.round(n / 10 + 1e-9) / 100;
+    return `$${roundedB.toFixed(2)}B`;
+  }
   return `$${n.toLocaleString("en-US")}M`;
 }
 
@@ -482,8 +485,19 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     }
     chartHost.classList.remove("hidden");
 
+    const parsedQ = parseSearchQuery(searchQuery);
     const activeKey = searchQuery.trim()
-      ? (items.find((it) => it.key.toLowerCase() === searchQuery.trim().toLowerCase()) || {}).key || null
+      ? (
+          items.find((it) => {
+            if (it.key.toLowerCase() === searchQuery.trim().toLowerCase()) return true;
+            if (parsedQ.matchedIssuers.length === 1) {
+              return (parsedQ.matchedIssuers[0].tickers || []).some(
+                (t) => t.toLowerCase() === it.key.toLowerCase()
+              );
+            }
+            return false;
+          }) || {}
+        ).key || null
       : null;
 
     const svg = renderHorizontalBarChart(items, {
@@ -612,46 +626,53 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     tbody.replaceChildren();
     const idSet = focusedDealIds.length ? new Set(focusedDealIds) : null;
     const validFocusedDeal = focusedDealId && deals.some((d) => d.id === focusedDealId);
+    const parsedQuery = parseSearchQuery(searchQuery);
+    const matchInfoById = new Map();
     const matched = deals.filter((d) => {
       if (validFocusedDeal && d.id !== focusedDealId) return false;
       if (idSet && !idSet.has(d.id)) return false;
       if (activeCategory !== "all" && d.issuerCategory !== activeCategory) return false;
       if (activeCollateral !== "all" && d.collateralType !== activeCollateral) return false;
-      return matchesSearch(
-        [
-          d.id,
-          d.ticker,
-          d.issuer,
-          d.issuerCategory,
-          d.instrumentType,
-          d.couponOrSpread,
-          d.collateralType,
-          d.collateralSummary,
-          d.creditBackstop,
-          d.tenant_name,
-          d.grid_region,
-          d.contractTail?.loanTermLabel,
-          d.contractTail?.tailExposure,
-          d.contractTail?.recontractingTest,
-          d.contractTail?.cashTrapAndFloor,
-          d.contractTail?.parentRecourse,
-          d.summary,
-          d.formType,
-          d.accessionNumber,
-        ],
-        searchQuery
-      );
+      const m = classifyCreditDealMatch(d, parsedQuery);
+      if (!m) return false;
+      matchInfoById.set(d.id, m);
+      return true;
     });
 
     const mult = sortState.dir === "asc" ? 1 : -1;
     matched.sort((a, b) => {
+      // Keep borrower-group deals grouped ahead of tenant/related deals when an issuer query is active
+      if (parsedQuery.matchedIssuers.length > 0) {
+        const ra = matchInfoById.get(a.id)?.role === "borrower" ? 0 : 1;
+        const rb = matchInfoById.get(b.id)?.role === "borrower" ? 0 : 1;
+        if (ra !== rb) return ra - rb;
+      }
       if (sortState.col === "amountUsdM") return ((Number(a.amountUsdM) || 0) - (Number(b.amountUsdM) || 0)) * mult;
       return String(a[sortState.col] || "").localeCompare(String(b[sortState.col] || "")) * mult;
     });
 
     lastFiltered = matched;
-    const filtVolM = matched.reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
-    countMeta.textContent = `Showing ${matched.length} of ${deals.length} ${matched.length === 1 ? "deal" : "deals"} ($${(filtVolM / 1000).toFixed(1)}B)`;
+    const fmtVol = (sumM) => (sumM >= 1000 ? `$${(sumM / 1000).toFixed(2)}B` : `$${Math.round(sumM)}M`);
+    if (parsedQuery.matchedIssuers.length > 0) {
+      const borrowerDeals = matched.filter((d) => matchInfoById.get(d.id)?.role === "borrower");
+      const relatedDeals = matched.filter((d) => matchInfoById.get(d.id)?.role !== "borrower");
+      const borrVol = borrowerDeals.reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
+      const relVol = relatedDeals.reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
+      const issLabel = parsedQuery.matchedIssuers[0].name;
+      const parts = [];
+      if (borrowerDeals.length) {
+        parts.push(`${borrowerDeals.length} ${issLabel} borrower (${fmtVol(borrVol)})`);
+      }
+      if (relatedDeals.length) {
+        parts.push(`${relatedDeals.length} tenant/related (${fmtVol(relVol)}, separate obligor)`);
+      }
+      countMeta.textContent = parts.length
+        ? `Showing ${matched.length} ${matched.length === 1 ? "deal" : "deals"}: ${parts.join(" · ")}`
+        : `Showing 0 of ${deals.length} deals`;
+    } else {
+      const filtVolM = matched.reduce((acc, d) => acc + (Number(d.amountUsdM) || 0), 0);
+      countMeta.textContent = `Showing ${matched.length} of ${deals.length} ${matched.length === 1 ? "deal" : "deals"} ($${(filtVolM / 1000).toFixed(1)}B)`;
+    }
 
     if (!matched.length) {
       const emptyTr = el("tr");
@@ -680,6 +701,11 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       const issTop = el("div", "credit-issuer-top");
       issTop.appendChild(el("span", "badge badge-agency", d.ticker));
       issTop.appendChild(el("span", "calc-row-status", d.issuerCategory));
+      const matchInfo = matchInfoById.get(d.id);
+      if (matchInfo && matchInfo.roleLabel && parsedQuery.matchedIssuers.length > 0) {
+        const roleCls = matchInfo.role === "borrower" ? "status-adopted" : "status-pending";
+        issTop.appendChild(el("span", `badge ${roleCls}`, matchInfo.roleLabel));
+      }
       if (d.ticker) {
         issTop.appendChild(createWatchButton({ kind: "issuers", id: d.ticker, label: `${d.issuer} (${d.ticker})` }));
       }
@@ -757,7 +783,8 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       }
       if (d.relatedDocketId && docketsById && docketsById.has(d.relatedDocketId)) {
         const dk = docketsById.get(d.relatedDocketId);
-        const dkA = el("a", "", `Related Grid Docket: ${dk.docketNumber} →`);
+        const relPrefix = dk.sector === "power" ? "Related Grid Docket" : "Related proceeding";
+        const dkA = el("a", "", `${relPrefix}: ${dk.docketNumber} →`);
         dkA.href = `#dockets/${encodeURIComponent(d.relatedDocketId)}`;
         linkRow.appendChild(dkA);
       }

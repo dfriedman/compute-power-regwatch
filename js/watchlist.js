@@ -4,6 +4,8 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
+import { matchesCanonicalSearch } from "./issuers.js?v=20261230c";
+
 export const WATCHLIST_STORAGE_KEY = "cprw-watchlist-v1";
 
 export function emptyWatchlist() {
@@ -119,10 +121,9 @@ export function decodeWatchlistParam(raw) {
 
 function matchesAnyIssuer(haystack, issuers) {
   if (!issuers || !issuers.length) return false;
-  const text = String(haystack || "").toLowerCase();
   return issuers.some((iss) => {
-    const q = String(iss || "").trim().toLowerCase();
-    return q.length >= 2 && text.includes(q);
+    const q = String(iss || "").trim();
+    return q.length >= 2 && matchesCanonicalSearch([haystack], q);
   });
 }
 
