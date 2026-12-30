@@ -1620,9 +1620,14 @@ async function runDesktopAudit(browser) {
     await page.goBack({ waitUntil: "networkidle" });
     await page.waitForSelector('#bdc-methodology-mismatch-alert[data-mismatch-code="filter_hides_evidence"]');
 
-    // 4. Rule JSON and Rule CSV export offline recomputation check
+    // 4. Rule JSON and Rule CSV export offline recomputation check (including whole-dollar range rebuild)
     await page.click('#bdc-methodology-mismatch-alert [data-action="open-verified-comparison"]');
     await page.waitForSelector('#bdc-focus-bar[data-evidence-state="verified"]');
+    const visCsvLabel = (await page.locator("#export-bdc-csv-btn").textContent()) || "";
+    assert.ok(visCsvLabel.includes("Export visible rows (11)"), `Expected Export visible rows (11), got "${visCsvLabel}"`);
+    const fullCsvLabel = (await page.locator('#bdc-focus-bar button[data-bdc-rule-export="csv"]').textContent()) || "";
+    assert.ok(fullCsvLabel.includes("Export full calculation (CSV, 11)"), `Expected Export full calculation (CSV, 11), got "${fullCsvLabel}"`);
+
     const ruleJson = JSON.parse(await readDownloadText(() => page.click('#bdc-focus-bar button[data-bdc-rule-export="json"]')));
     assert.equal(ruleJson.ruleId, "bdc_population_v1");
     assert.equal(ruleJson.tranche, "DDTL_VV_550");
@@ -1632,7 +1637,34 @@ async function runDesktopAudit(browser) {
     assert.equal(ruleCsvLines.length, 1 + mres.allObservedIds.length, "BDC Rule CSV must contain header + 1 row per observation");
     assert.ok(ruleCsv.includes("bdc-pos-25") && ruleCsv.includes("FBCC_SLF_JV"), "BDC Rule CSV must document excluded JV observation");
 
-    pass("BDC Population v1 Destination Evidence, Filter Guard & Rule Exports", "DDTL V-V 10 marks vs 11 positions, filter suppression + recovery + Show full BDC Tape + Back, and Rule JSON/CSV offline parity passed");
+    // 5. Ordinary Tranche Dispersion CSV + constituent-fund search (GECC) + empty tranche filter suppression (ZZZUNMATCHED)
+    await page.goto(`${BASE_URL}${mres.trancheEvidenceHref}`, { waitUntil: "networkidle" });
+    await page.waitForSelector("#bdc-tranches-table");
+    const trCsv = await readDownloadText(() => page.click("#export-bdc-csv-btn"));
+    assert.ok(
+      trCsv.includes("allObservedPositions") && trCsv.includes("eligibleMarkCount") && trCsv.includes("eligibleFundedParM"),
+      "Ordinary Tranche CSV must include both counts, gross/eligible FV, and eligible funded par"
+    );
+    assert.ok(trCsv.includes(",11,10,1,80.468,79.324,78.657,"), `Ordinary DDTL V-V Tranche CSV missing reconciled counts/FV/par: ${trCsv}`);
+
+    const ccacSig = (STRESS_RADAR_DATA.signals || []).find((s) => s.id === "sig-disp-ccac-iv");
+    if (ccacSig && ccacSig.methodologyResult) {
+      const ccacTrHref = ccacSig.methodologyResult.trancheEvidenceHref;
+      // Constituent-fund filter (&q=GECC) matches CCAC IV and keeps verified banner
+      await page.goto(`${BASE_URL}${ccacTrHref}&q=GECC`, { waitUntil: "networkidle" });
+      await page.waitForSelector('#bdc-focus-bar[data-evidence-state="verified"]');
+      assert.equal(await page.locator("#bdc-tranches-table tbody tr").count(), 1, "q=GECC must match CCAC IV via constituent fund");
+      // Unmatched tranche search (&q=ZZZUNMATCHED) shows 0 rows and MUST suppress banner & rule downloads with recovery link
+      await page.goto(`${BASE_URL}${ccacTrHref}&q=ZZZUNMATCHED`, { waitUntil: "networkidle" });
+      await page.waitForSelector('#bdc-methodology-mismatch-alert[data-mismatch-code="filter_hides_evidence"]');
+      assert.equal(await page.locator("#bdc-focus-bar").count(), 0, "Empty tranche filter must suppress full-sample banner");
+      assert.equal(await page.locator('#bdc-focus-bar button[data-bdc-rule-export]').count(), 0, "Empty tranche filter must suppress rule downloads");
+      await page.click('#bdc-methodology-mismatch-alert [data-action="open-verified-comparison"]');
+      await page.waitForSelector('#bdc-focus-bar[data-evidence-state="verified"]');
+      assert.equal(await page.locator("#bdc-tranches-table tbody tr").count(), 1, "Recovery link must restore CCAC IV tranche row");
+    }
+
+    pass("BDC Population v1 Destination Evidence, Tranche Filter Guard & Dual CSV Exports", "DDTL V-V 10 marks vs 11 positions, filter suppression + recovery + Show full BDC Tape + Back, tranche GECC/unmatched filter guard, and both visible-rows & full-calculation CSV/JSON exports passed");
   }
 
   pass("Filter, Skip-link, About anchors, ?since=, >50 pagination, Back history & Site-Wide Search", "All workflow consistency, Browser Back, Site-Wide Search & Credit Tape calculator link checks passed");

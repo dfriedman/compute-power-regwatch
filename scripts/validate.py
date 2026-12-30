@@ -1051,17 +1051,27 @@ def validate_stress_radar(
                         errors.append(
                             f"stress_radar.json {sid}: targetRef.positionIds must match methodologyResult.allObservedIds."
                         )
-                    # Guard against naive gross-FV / eligible-funded-par ratio when exclusions exist
-                    excl_fv = float(mres.get("excludedFvM") or 0)
-                    elig_par = float(mres.get("eligibleFundedParM") or 0)
-                    gross_fv = float(mres.get("grossObservedFvM") or 0)
+                    # Verify rebuilt eligible numerator & denominator from observations before checking rounded ratio
                     pub_w = mres.get("weightedFvPct")
-                    if excl_fv > 0 and elig_par > 0 and pub_w is not None:
-                        naive_ratio = round((gross_fv / elig_par) * 100.0, 2)
-                        if abs(float(pub_w) - naive_ratio) < 0.005:
+                    pub_obs = mres.get("observations") if isinstance(mres.get("observations"), list) else []
+                    elig_obs = [o for o in pub_obs if isinstance(o, dict) and o.get("eligibilityStatus") == "eligible"]
+                    if pub_w is not None and elig_obs:
+                        reb_fv = round(sum(float(o.get("fvM") or 0) for o in elig_obs), 3)
+                        reb_par = round(sum(float(o.get("fundedParM") or 0) for o in elig_obs), 3)
+                        if abs(reb_fv - float(mres.get("eligibleFvM") or 0)) > 0.001:
                             errors.append(
-                                f"stress_radar.json {sid}: weightedFvPct ({pub_w}) equals misleading grossFv/eligiblePar ratio ({naive_ratio})."
+                                f"stress_radar.json {sid}: eligibleFvM ({mres.get('eligibleFvM')}) != rebuilt eligible FV ({reb_fv})."
                             )
+                        if abs(reb_par - float(mres.get("eligibleFundedParM") or 0)) > 0.001:
+                            errors.append(
+                                f"stress_radar.json {sid}: eligibleFundedParM ({mres.get('eligibleFundedParM')}) != rebuilt eligible par ({reb_par})."
+                            )
+                        if reb_par > 0:
+                            exp_w = round((reb_fv / reb_par) * 100.0, 2)
+                            if abs(float(pub_w) - exp_w) > 0.01:
+                                errors.append(
+                                    f"stress_radar.json {sid}: weightedFvPct ({pub_w}) != rebuilt eligible FV/par ({exp_w})."
+                                )
                     rebuilt_bdc = mres
                     if isinstance(bdc_doc, dict) and tr_key:
                         recomputed_bdc = evaluate_bdc_population_v1_safe(
@@ -1272,11 +1282,74 @@ def validate_stress_radar(
                     )
                 held_rule_ids.add(hrid)
 
+    # Validate published methodologyResults[] independent of alert thresholds
+    pub_mresults = doc.get("methodologyResults")
+    pub_bdc_by_tranche: dict[str, dict[str, Any]] = {}
+    if pub_mresults is not None:
+        if not isinstance(pub_mresults, list):
+            errors.append("stress_radar.json methodologyResults must be a list.")
+        else:
+            for midx, mr in enumerate(pub_mresults):
+                if not isinstance(mr, dict) or not mr.get("ruleId"):
+                    errors.append(f"stress_radar.json methodologyResults[{midx}] must be a rule object.")
+                    continue
+                if mr.get("ruleId") == "bdc_population_v1" and mr.get("tranche"):
+                    pub_bdc_by_tranche[str(mr["tranche"])] = mr
+
     if isinstance(bdc_doc, dict):
+        # Cross-check pilot tranches in methodologyResults[], signals[] alert gating, AND bdc_private_credit.trancheSummary
+        ts_by_tranche = {
+            str(t.get("tranche")): t
+            for t in (bdc_doc.get("trancheSummary") or [])
+            if isinstance(t, dict) and t.get("tranche")
+        }
         for pilot_tr in BDC_PILOT_TRANCHES:
-            if pilot_tr in active_bdc_tranches:
-                continue
             recomputed_tr = evaluate_bdc_population_v1_safe(bdc_doc, tranche=pilot_tr)
+            pub_tr = pub_bdc_by_tranche.get(pilot_tr)
+            if not pub_tr:
+                errors.append(
+                    f"stress_radar.json methodologyResults missing required pilot tranche bdc_population_v1 ({pilot_tr})."
+                )
+            else:
+                if pub_tr.get("status") != recomputed_tr.get("status") or pub_tr.get("publicationStatus") != recomputed_tr.get("publicationStatus"):
+                    errors.append(
+                        f"stress_radar.json methodologyResults[{pilot_tr}] status ({pub_tr.get('status')}/{pub_tr.get('publicationStatus')}) "
+                        f"!= recomputed ({recomputed_tr.get('status')}/{recomputed_tr.get('publicationStatus')})."
+                    )
+                if recomputed_tr.get("status") == "ok":
+                    for chk in (
+                        "period",
+                        "snapshot",
+                        "allObservedCount",
+                        "eligibleFundCount",
+                        "excludedCount",
+                        "grossObservedFvM",
+                        "eligibleFvM",
+                        "eligibleFundedParM",
+                        "weightedFvPct",
+                        "medianFvPct",
+                        "dispersionBps",
+                        "alertActive",
+                    ):
+                        if pub_tr.get(chk) != recomputed_tr.get(chk):
+                            errors.append(
+                                f"stress_radar.json methodologyResults[{pilot_tr}].{chk} ({pub_tr.get(chk)!r}) != recomputed ({recomputed_tr.get(chk)!r})."
+                            )
+                elif pub_tr.get("holdCode") != recomputed_tr.get("holdCode"):
+                    errors.append(
+                        f"stress_radar.json methodologyResults[{pilot_tr}].holdCode ({pub_tr.get('holdCode')!r}) != recomputed ({recomputed_tr.get('holdCode')!r})."
+                    )
+
+            # Alert-gating parity: signal MUST exist iff status=='ok' and alertActive==True (>= 100 bp)
+            should_alert = recomputed_tr.get("status") == "ok" and bool(recomputed_tr.get("alertActive"))
+            if should_alert and pilot_tr not in active_bdc_tranches:
+                errors.append(
+                    f"stress_radar.json omitted active bdc_population_v1 ({pilot_tr}) alert signal while dispersion >= 100 bp."
+                )
+            if not should_alert and pilot_tr in active_bdc_tranches:
+                errors.append(
+                    f"stress_radar.json emitted alert signal for bdc_population_v1 ({pilot_tr}) below threshold or held."
+                )
             if recomputed_tr.get("status") == "held":
                 matched_h = next(
                     (
@@ -1296,10 +1369,24 @@ def validate_stress_radar(
                     errors.append(
                         f"stress_radar.json heldMetrics[bdc_population_v1:{pilot_tr}].holdCode ({matched_h.get('holdCode')!r}) != recomputed ({recomputed_tr.get('holdCode')!r})."
                     )
-            elif (recomputed_tr.get("dispersionBps") or 0) >= 100:
-                errors.append(
-                    f"stress_radar.json omitted active bdc_population_v1 ({pilot_tr}) signal while source inputs are valid."
-                )
+
+            # Catch poisoned bdc_private_credit.trancheSummary (e.g. stale 102.30% weightedFvPct)
+            ts_row = ts_by_tranche.get(pilot_tr)
+            if ts_row and recomputed_tr.get("status") == "ok" and recomputed_tr.get("weightedFvPct") is not None:
+                if ts_row.get("weightedFvPct") is not None and abs(
+                    float(ts_row["weightedFvPct"]) - float(recomputed_tr["weightedFvPct"])
+                ) > 0.01:
+                    errors.append(
+                        f"bdc_private_credit.json trancheSummary[{pilot_tr}].weightedFvPct ({ts_row.get('weightedFvPct')}) "
+                        f"!= bdc_population_v1 recomputed ({recomputed_tr.get('weightedFvPct')})."
+                    )
+                if ts_row.get("dispersionBps") is not None and recomputed_tr.get("dispersionBps") is not None and int(
+                    round(float(ts_row["dispersionBps"]))
+                ) != int(recomputed_tr["dispersionBps"]):
+                    errors.append(
+                        f"bdc_private_credit.json trancheSummary[{pilot_tr}].dispersionBps ({ts_row.get('dispersionBps')}) "
+                        f"!= bdc_population_v1 recomputed ({recomputed_tr.get('dispersionBps')})."
+                    )
 
     if isinstance(deals_doc, dict) and "coupon_gap_v1" not in active_rule_ids:
         recomputed = evaluate_coupon_gap_v1_safe(

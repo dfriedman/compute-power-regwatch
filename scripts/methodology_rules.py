@@ -13,6 +13,7 @@ Python 3.11 standard library only.
 from __future__ import annotations
 
 import math
+import re
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any
 
@@ -578,13 +579,42 @@ def evaluate_bdc_population_v1(
     if not isinstance(positions, list) or not isinstance(funds, list):
         raise MethodologyHoldError(rule_id, "BDC dataset missing 'positions' or 'funds' arrays.", code="invalid_dataset")
 
-    funds_by_doc: dict[str, dict[str, Any]] = {
-        str(f.get("docId") or ""): f for f in funds if isinstance(f, dict) and f.get("docId")
-    }
+    funds_by_doc: dict[str, dict[str, Any]] = {}
+    for f in funds:
+        if not isinstance(f, dict):
+            continue
+        did = str(f.get("docId") or "").strip()
+        if not did:
+            continue
+        if did in funds_by_doc:
+            raise MethodologyHoldError(
+                rule_id,
+                f"Duplicate fund filing docId '{did}' in BDC dataset.",
+                code="duplicate_fund_filing",
+            )
+        funds_by_doc[did] = f
+
     tranche_meta = next(
         (t for t in (bdc_doc.get("trancheSummary") or []) if isinstance(t, dict) and t.get("tranche") == tranche),
         {},
     )
+
+    def _period_matches_citation(period_iso: str, doc_id: str, url: str) -> bool:
+        parts = period_iso.split("-")
+        if len(parts) != 3 or not all(x.isdigit() for x in parts):
+            return True
+        yr, mo, dy = int(parts[0]), int(parts[1]), int(parts[2])
+        q_num = (mo - 1) // 3 + 1
+        # Check docId quarter suffix (e.g. _q3_2026 vs 2026-12-31)
+        mq = re.search(r"q([1-4])_(20\d{2})", doc_id.lower())
+        if mq and (int(mq.group(1)) != q_num or int(mq.group(2)) != yr):
+            return False
+        # Check YYYYMMDD period token inside filing filename (e.g. psbd-20260930.htm vs 2026-12-31)
+        fname = url.rsplit("/", 1)[-1] if "/" in url else url
+        md = re.search(r"(20\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])", fname)
+        if md and (int(md.group(1)) != yr or int(md.group(2)) != mo or int(md.group(3)) != dy):
+            return False
+        return True
 
     # Filter to selected tranche + reporting period while validating position ID uniqueness across the tape
     seen_pos_ids: set[str] = set()
@@ -600,8 +630,9 @@ def evaluate_bdc_population_v1(
         seen_pos_ids.add(pid)
         if p.get("tranche") != tranche:
             continue
-        fund_rec = funds_by_doc.get(str(p.get("docId") or ""), {})
-        row_period = str(p.get("period") or fund_rec.get("latestPeriodEnd") or bdc_doc.get("asOf") or "").strip()
+        doc_id = str(p.get("docId") or "").strip()
+        fund_rec = funds_by_doc.get(doc_id)
+        row_period = str(p.get("period") or (fund_rec.get("latestPeriodEnd") if fund_rec else "") or bdc_doc.get("asOf") or "").strip()
         if row_period != selected_period:
             continue
         tranche_rows.append(p)
@@ -618,23 +649,50 @@ def evaluate_bdc_population_v1(
     rate_label = str(tranche_meta.get("rateLabel") or "").strip()
     maturity_label = str(tranche_meta.get("maturityLabel") or "").strip()
 
-    # Validate individual raw rows, detect exact duplicate disclosures, and group by fund for multi-lot handling
+    # Validate individual raw rows, enforce 5-way filing identity, detect exact/lot duplicates, and group by fund
     raw_observations: list[dict[str, Any]] = []
     exact_dup_keys: set[tuple[Any, ...]] = set()
+    seen_lot_keys: set[tuple[str, str, str]] = set()
     lots_by_fund: dict[str, list[dict[str, Any]]] = {}
 
     for p in tranche_rows:
         pid = str(p["id"])
         fund = str(p.get("fund") or "").strip()
-        fund_rec = funds_by_doc.get(str(p.get("docId") or ""), {})
-        src_url = str(p.get("sourceUrl") or fund_rec.get("sourceUrl") or "").strip()
-        acc = str(p.get("accessionNumber") or fund_rec.get("latestAccession") or "").strip()
-        form_type = str(p.get("formType") or fund_rec.get("latestForm") or "10-Q").strip()
-        if not fund or not src_url.startswith("https://") or not acc:
+        doc_id = str(p.get("docId") or "").strip()
+        fund_rec = funds_by_doc.get(doc_id)
+        if not doc_id or not fund_rec:
             raise MethodologyHoldError(
                 rule_id,
-                f"Position '{pid}' missing fund name, primary HTTPS sourceUrl, or SEC accessionNumber.",
+                f"Position '{pid}' ({fund}) missing unique fund filing match for docId '{doc_id}'.",
+                code="source_identity_mismatch",
+            )
+        f_cik = str(fund_rec.get("cik") or "").strip()
+        f_url = str(fund_rec.get("sourceUrl") or "").strip()
+        f_acc = str(fund_rec.get("latestAccession") or "").strip()
+        f_period = str(fund_rec.get("latestPeriodEnd") or "").strip()
+        p_cik = str(p.get("cik") or f_cik).strip()
+        src_url = str(p.get("sourceUrl") or f_url).strip()
+        acc = str(p.get("accessionNumber") or f_acc).strip()
+        form_type = str(p.get("formType") or fund_rec.get("latestForm") or "10-Q").strip()
+
+        if not fund or not src_url.startswith("https://") or not acc or not f_cik:
+            raise MethodologyHoldError(
+                rule_id,
+                f"Position '{pid}' missing fund name, CIK, primary HTTPS sourceUrl, or SEC accessionNumber.",
                 code="missing_evidence",
+            )
+        if p_cik != f_cik or src_url != f_url or acc != f_acc or f_period != selected_period:
+            raise MethodologyHoldError(
+                rule_id,
+                f"Position '{pid}' ({fund}) failed 5-way filing identity match against fund record '{doc_id}' "
+                f"(cik/accession/sourceUrl/period mismatch).",
+                code="source_identity_mismatch",
+            )
+        if not _period_matches_citation(selected_period, doc_id, src_url):
+            raise MethodologyHoldError(
+                rule_id,
+                f"Position '{pid}' ({fund}) period {selected_period} conflicts with filing citation '{doc_id}' / '{src_url}'.",
+                code="period_citation_mismatch",
             )
         if not _is_finite_num(p.get("fvM")) or float(p["fvM"]) < 0:
             raise MethodologyHoldError(
@@ -657,6 +715,7 @@ def evaluate_bdc_population_v1(
         funded_par = p.get("fundedParM")
         unfunded = p.get("unfundedM")
         unavail_unf = p.get("unavailableUnfundedM") or 0
+        unfunded_fv_m = p.get("unfundedFvM")
         fv_dec = Decimal(str(p["fvM"]))
         pro_rata_fv_dec = fv_dec * jv_factor
 
@@ -676,16 +735,26 @@ def evaluate_bdc_population_v1(
                     code="par_reconciliation_mismatch",
                 )
 
-        # Detect exact duplicate disclosures (same fund + filing + identical dollar amounts without distinct lotId)
+        # Detect BOTH repeated nonempty (fund, docId, lotId) keys AND exact duplicate unkeyed disclosures
         lot_id = str(p.get("lotId") or "").strip()
-        dup_sig = (fund, src_url, rep_par, funded_par, p["fvM"], lot_id)
-        if not lot_id and dup_sig in exact_dup_keys:
-            raise MethodologyHoldError(
-                rule_id,
-                f"Exact duplicate disclosure detected for {fund} in {tranche} ({pid}); refusing to double-count.",
-                code="duplicate_disclosure",
-            )
-        exact_dup_keys.add(dup_sig)
+        if lot_id:
+            lkey = (fund, doc_id, lot_id)
+            if lkey in seen_lot_keys:
+                raise MethodologyHoldError(
+                    rule_id,
+                    f"Duplicate lotId '{lot_id}' detected for {fund} in {doc_id} ({pid}); refusing to double-count.",
+                    code="duplicate_disclosure",
+                )
+            seen_lot_keys.add(lkey)
+        else:
+            dup_sig = (fund, src_url, rep_par, funded_par, p["fvM"])
+            if dup_sig in exact_dup_keys:
+                raise MethodologyHoldError(
+                    rule_id,
+                    f"Exact duplicate disclosure detected for {fund} in {tranche} ({pid}); refusing to double-count.",
+                    code="duplicate_disclosure",
+                )
+            exact_dup_keys.add(dup_sig)
 
         # Mark eligibility (never infer funded par from fair value!)
         is_eligible = True
@@ -704,7 +773,7 @@ def evaluate_bdc_population_v1(
             excl_code = "missing_funded_par"
             excl_reason = f"{fund} lacks positive funded par; excluded from weighted FV/par and mark statistics."
 
-        # Precision-preserving mark computation
+        # Precision-preserving mark computation + exact-dollar vs $M-rounded consistency check
         src_unit = str(p.get("sourceUnit") or "usd_thousands").strip()
         src_par_usd = p.get("sourceFundedParUsd")
         src_fv_usd = p.get("sourceFvUsd")
@@ -713,6 +782,17 @@ def evaluate_bdc_population_v1(
         mark_origin = "excluded_no_funded_par"
         if is_eligible:
             if _is_finite_num(src_par_usd) and _is_finite_num(src_fv_usd) and float(src_par_usd) > 0:
+                par_m_from_usd = _round_half_up(Decimal(str(src_par_usd)) / Decimal("1000000"), "0.001")
+                fv_m_from_usd = _round_half_up(Decimal(str(src_fv_usd)) / Decimal("1000000"), "0.001")
+                if abs(par_m_from_usd - Decimal(str(funded_par))) > Decimal("0.001") or abs(
+                    fv_m_from_usd - fv_dec
+                ) > Decimal("0.001"):
+                    raise MethodologyHoldError(
+                        rule_id,
+                        f"Position '{pid}' ({fund}) exact USD amounts ({src_fv_usd}/{src_par_usd}) disagree with "
+                        f"rounded $M amounts ({fv_dec}/{funded_par}).",
+                        code="source_unit_precision_mismatch",
+                    )
                 mark_exact_dec = (Decimal(str(src_fv_usd)) / Decimal(str(src_par_usd))) * Decimal("100")
                 mark_origin = str(p.get("markOrigin") or "calculated_from_exact_usd_soi")
             else:
@@ -740,8 +820,8 @@ def evaluate_bdc_population_v1(
             "fund": fund,
             "fundLabel": str(p.get("fundLabel") or fund_rec.get("label") or fund),
             "manager": manager,
-            "docId": str(p.get("docId") or ""),
-            "cik": str(p.get("cik") or fund_rec.get("cik") or ""),
+            "docId": doc_id,
+            "cik": p_cik,
             "vehicle": str(p.get("vehicle") or "direct_bdc"),
             "jvOwnershipPct": float(jv_pct),
             "borrower": borrower,
@@ -754,6 +834,7 @@ def evaluate_bdc_population_v1(
             "reportedParM": float(rep_par) if _is_finite_num(rep_par) else None,
             "fundedParM": float(funded_par) if _is_finite_num(funded_par) else None,
             "unfundedM": float(unfunded) if _is_finite_num(unfunded) else None,
+            "unfundedFvM": float(unfunded_fv_m) if _is_finite_num(unfunded_fv_m) else None,
             "netAvailableUnfundedM": net_avail_unf_m,
             "fvM": float(fv_dec),
             "proRataFvM": float(_round_half_up(pro_rata_fv_dec, "0.001")),
@@ -793,27 +874,57 @@ def evaluate_bdc_population_v1(
                 excluded_obs.append(fo)
             continue
 
-        # Multi-lot aggregation for the same fund (preserves total dollars + 1 fund-level mark)
-        all_elig = all(l["eligibilityStatus"] == "eligible" for l in lots)
-        tot_fv = sum(Decimal(str(l["fvM"])) for l in lots)
-        tot_pr_fv = sum(Decimal(str(l["fvM"])) * (Decimal(str(l["jvOwnershipPct"])) / Decimal("100")) for l in lots)
+        # Partition eligible vs excluded lots: never drop an eligible lot from dispersion or silently merge distinct instruments
+        elig_lots = [l for l in lots if l["eligibilityStatus"] == "eligible"]
+        excl_lots = [l for l in lots if l["eligibilityStatus"] != "eligible"]
         lot_ids = [l["id"] for l in lots]
-        multi_lot_funds.append({"fund": fund, "lotIds": lot_ids, "lotCount": len(lots)})
+        multi_lot_funds.append(
+            {
+                "fund": fund,
+                "lotIds": lot_ids,
+                "eligibleLotIds": [l["id"] for l in elig_lots],
+                "excludedLotIds": [l["id"] for l in excl_lots],
+                "lotCount": len(lots),
+            }
+        )
 
-        if all_elig:
-            tot_par = sum(Decimal(str(l["fundedParM"])) for l in lots)
-            all_usd = all(l["sourceFundedParUsd"] is not None and l["sourceFvUsd"] is not None for l in lots)
+        # Keep excluded lots separately so their FV is never mixed into eligible fund marks
+        for ex in excl_lots:
+            fund_observations.append(ex)
+            excluded_obs.append(ex)
+
+        if len(elig_lots) == 1:
+            fund_observations.append(elig_lots[0])
+            eligible_fund_obs.append(elig_lots[0])
+        elif len(elig_lots) > 1:
+            # Verify contractual compatibility (same maturity, spreadBps, jvOwnershipPct) before merging
+            compat_sigs = {(l["maturity"], l["spreadBps"], l["jvOwnershipPct"]) for l in elig_lots}
+            if len(compat_sigs) > 1:
+                raise MethodologyHoldError(
+                    rule_id,
+                    f"Ambiguous multi-lot holdings for {fund} in {tranche}: eligible lots differ in maturity, spread, or ownership "
+                    f"({sorted(str(s) for s in compat_sigs)}); refusing to silently merge distinct instruments.",
+                    code="ambiguous_multi_lot",
+                )
+            tot_fv = sum((Decimal(str(l["fvM"])) for l in elig_lots), Decimal("0"))
+            tot_pr_fv = sum(
+                (Decimal(str(l["fvM"])) * (Decimal(str(l["jvOwnershipPct"])) / Decimal("100")) for l in elig_lots),
+                Decimal("0"),
+            )
+            tot_par = sum((Decimal(str(l["fundedParM"])) for l in elig_lots), Decimal("0"))
+            all_usd = all(l["sourceFundedParUsd"] is not None and l["sourceFvUsd"] is not None for l in elig_lots)
             if all_usd:
-                s_fv = sum(Decimal(l["sourceFvUsd"]) for l in lots)
-                s_par = sum(Decimal(l["sourceFundedParUsd"]) for l in lots)
+                s_fv = sum((Decimal(l["sourceFvUsd"]) for l in elig_lots), Decimal("0"))
+                s_par = sum((Decimal(l["sourceFundedParUsd"]) for l in elig_lots), Decimal("0"))
                 comb_mark_dec = (s_fv / s_par) * Decimal("100")
             else:
                 comb_mark_dec = (tot_fv / tot_par) * Decimal("100")
+            elig_lot_ids = [l["id"] for l in elig_lots]
             comb = {
-                **lots[0],
-                "id": lot_ids[0],
-                "lotIds": lot_ids,
-                "lotCount": len(lots),
+                **elig_lots[0],
+                "id": elig_lot_ids[0],
+                "lotIds": elig_lot_ids,
+                "lotCount": len(elig_lots),
                 "fundedParM": float(_round_half_up(tot_par, "0.001")),
                 "fvM": float(_round_half_up(tot_fv, "0.001")),
                 "proRataFvM": float(_round_half_up(tot_pr_fv, "0.001")),
@@ -823,24 +934,6 @@ def evaluate_bdc_population_v1(
             }
             fund_observations.append(comb)
             eligible_fund_obs.append(comb)
-        else:
-            excl_lot = next(l for l in lots if l["eligibilityStatus"] != "eligible")
-            comb = {
-                **lots[0],
-                "id": lot_ids[0],
-                "lotIds": lot_ids,
-                "lotCount": len(lots),
-                "fundedParM": None,
-                "fvM": float(_round_half_up(tot_fv, "0.001")),
-                "proRataFvM": float(_round_half_up(tot_pr_fv, "0.001")),
-                "markPct": None,
-                "markPctExact": None,
-                "eligibilityStatus": "excluded",
-                "exclusionCode": excl_lot["exclusionCode"],
-                "exclusionReason": excl_lot["exclusionReason"],
-            }
-            fund_observations.append(comb)
-            excluded_obs.append(comb)
 
     # Population totals (strictly separating gross observed vs. pro-rata vs. mark-eligible!)
     gross_fv_dec = sum((Decimal(str(o["fvM"])) for o in raw_observations), Decimal("0"))
@@ -967,10 +1060,11 @@ def evaluate_bdc_population_v1(
     for dt_str, grp in sorted(by_exact_day.items()):
         if len(grp) < 2:
             continue
-        grp_par = sum(Decimal(str(o["fundedParM"])) for o in grp)
+        grp_par = sum((Decimal(str(o["fundedParM"])) for o in grp), Decimal("0"))
         share_pct = float(_round_half_up((grp_par / elig_par_dec) * Decimal("100"), "0.01")) if elig_par_dec > 0 else 0.0
         mgrs = sorted({o["manager"] for o in grp})
         grp_marks = sorted(Decimal(str(o["markPct"])) for o in grp)
+        grp_exact = sorted(Decimal(str(o["markPctExact"])) for o in grp)
         exact_date_clusters.append(
             {
                 "maturityDate": dt_str,
@@ -981,8 +1075,74 @@ def evaluate_bdc_population_v1(
                 "fundedParM": float(_round_half_up(grp_par, "0.001")),
                 "shareOfEligibleParPct": share_pct,
                 "dispersionBps": int(_round_half_up((grp_marks[-1] - grp_marks[0]) * Decimal("100"), "1")),
+                "dispersionBpsExact": float(_round_half_up((grp_exact[-1] - grp_exact[0]) * Decimal("100"), "0.02" if False else "0.01")),
             }
         )
+
+    # Single-fund alert-threshold sensitivity (computed whenever omitting 1 eligible fund flips the 100 bp alert threshold)
+    alert_threshold_bps = 100
+    alert_active = bool(dispersion_status == "ok" and dispersion_bps is not None and dispersion_bps >= alert_threshold_bps)
+    single_fund_alert_sensitivity: dict[str, Any] | None = None
+    if alert_active and len(eligible_fund_obs) >= 3 and elig_par_dec > 0:
+        candidates: list[dict[str, Any]] = []
+        for idx_o, fo in enumerate(eligible_fund_obs):
+            rem = [x for j, x in enumerate(eligible_fund_obs) if j != idx_o]
+            rem_marks = sorted(Decimal(str(x["markPct"])) for x in rem)
+            rem_exact = sorted(Decimal(str(x["markPctExact"])) for x in rem)
+            rem_disp = int(_round_half_up((rem_marks[-1] - rem_marks[0]) * Decimal("100"), "1"))
+            if rem_disp >= alert_threshold_bps:
+                continue
+            rem_disp_exact = float(_round_half_up((rem_exact[-1] - rem_exact[0]) * Decimal("100"), "0.001"))
+            rem_fv = sum((Decimal(str(x["fvM"])) for x in rem), Decimal("0"))
+            rem_par = sum((Decimal(str(x["fundedParM"])) for x in rem), Decimal("0"))
+            rem_wt = float(_round_half_up((rem_fv / rem_par) * Decimal("100"), "0.01")) if rem_par > 0 else None
+            fo_par_dec = Decimal(str(fo["fundedParM"]))
+            share_dec = (fo_par_dec / elig_par_dec) * Decimal("100")
+            par_usd = int(_round_half_up(fo_par_dec * Decimal("1000000"), "1"))
+            role = "low" if fo["markPct"] == min_fv_pct else "high"
+            rem_n_words = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine"}
+            rem_word = rem_n_words.get(len(rem), str(len(rem)))
+            wt_clause = (
+                f"Weighted FV/par rounds to {weighted_fv_pct:.2f}% in both samples."
+                if rem_wt == weighted_fv_pct
+                else f"Weighted FV/par moves from {weighted_fv_pct:.2f}% to {rem_wt:.2f}%."
+            )
+            candidates.append(
+                {
+                    "fund": fo["fund"],
+                    "positionId": fo["id"],
+                    "role": role,
+                    "markPct": fo["markPct"],
+                    "fundedParM": fo["fundedParM"],
+                    "fundedParUsd": par_usd,
+                    "shareOfEligibleParPct": float(_round_half_up(share_dec, "0.0001")),
+                    "shareOfEligibleParDisplayPct": float(_round_half_up(share_dec, "0.01")),
+                    "remainingMarkCount": len(rem),
+                    "remainingEligibleFvM": float(_round_half_up(rem_fv, "0.001")),
+                    "remainingEligibleParM": float(_round_half_up(rem_par, "0.001")),
+                    "remainingDispersionBps": rem_disp,
+                    "remainingDispersionBpsExact": rem_disp_exact,
+                    "remainingWeightedFvPct": rem_wt,
+                    "flipsAlertThreshold": True,
+                    "summary": (
+                        f"{fo['fund']} sets the {role} at {fo['markPct']:.2f}% on ${par_usd:,} of funded par "
+                        f"({float(_round_half_up(share_dec, '0.01')):.2f}% of the sample). "
+                        f"The other {rem_word} marks span {rem_disp} bp. {wt_clause}"
+                    ),
+                }
+            )
+        if candidates:
+            candidates.sort(key=lambda c: (c["fundedParM"], c["remainingDispersionBps"]))
+            single_fund_alert_sensitivity = candidates[0]
+
+    # Reported all-in rate dispersion diagnostic (keeps contractual interpretation narrow)
+    reported_all_in_rates: list[dict[str, Any]] = [
+        {"fund": fo["fund"], "allInPct": fo["allInPct"]}
+        for fo in eligible_fund_obs
+        if _is_finite_num(fo.get("allInPct"))
+    ]
+    distinct_all_in_rates = sorted({float(r["allInPct"]) for r in reported_all_in_rates})
+    has_rate_discrepancy = len(distinct_all_in_rates) > 1
 
     # Naming variants diagnostic (e.g., DDTL V vs V-V)
     naming_variants: list[dict[str, Any]] = []
@@ -1001,7 +1161,7 @@ def evaluate_bdc_population_v1(
                 )
 
     distinct_managers = sorted({o["manager"] for o in eligible_fund_obs})
-    # Limitations & interpretive caveats
+    # Limitations & interpretive caveats (100% data-driven from current-period observations)
     limitations: list[str] = []
     if excluded_obs:
         excl_funds = ", ".join(o["fund"] for o in excluded_obs)
@@ -1010,6 +1170,8 @@ def evaluate_bdc_population_v1(
             f"of which {len(eligible_fund_obs)} funds (${elig_fv_m:.3f}M FV / ${elig_par_m:.3f}M funded par) supply marks; "
             f"{excl_funds} (${excluded_fv_m:.3f}M FV) is excluded from both numerator and denominator because loan-level funded par is undisclosed."
         )
+    if single_fund_alert_sensitivity:
+        limitations.append(single_fund_alert_sensitivity["summary"])
     if maturity_sensitivity:
         rem_txt = (
             f" Remaining {maturity_sensitivity['majorityYear']} dates still differ by {maturity_sensitivity['remainingDateSpreadDays']} days."
@@ -1025,8 +1187,21 @@ def evaluate_bdc_population_v1(
         if cl["singleManager"] and cl["shareOfEligibleParPct"] >= 50.0:
             limitations.append(
                 f"Only {' and '.join(cl['funds'])} share exact maturity {cl['maturityDate']}; both are {cl['managers'][0]} funds "
-                f"representing {cl['shareOfEligibleParPct']:.1f}% of grouped funded par."
+                f"representing {cl['shareOfEligibleParPct']:.1f}% of grouped funded par and differing by ~{cl['dispersionBpsExact']:.2f} bp at reported precision."
             )
+    if has_rate_discrepancy:
+        rate_desc = ", ".join(
+            f"{r['fund']} {r['allInPct']}%" for r in reported_all_in_rates
+        )
+        sens_clause = (
+            f" The {maturity_sensitivity['dispersionBps']} bp {maturity_sensitivity['majorityYear']} sensitivity still compares different dates, reported rates, and managers."
+            if maturity_sensitivity
+            else ""
+        )
+        limitations.append(
+            f"Reported all-in rates also differ across grouped filings ({rate_desc}).{sens_clause} "
+            "Reset dates, index conventions, and facility identifiers are not disclosed in Form 10-Qs, and no causal claim follows from the rate difference."
+        )
     if month_only_ids:
         limitations.append(
             f"{len(month_only_ids)} position(s) disclose month-only maturities, which cannot establish day-level contractual identity."
@@ -1036,10 +1211,20 @@ def evaluate_bdc_population_v1(
             f"{len(naming_variants)} filing(s) use SPV naming variants ({', '.join(v['fund'] for v in naming_variants)}); "
             "grouping relies on spread and maturity rather than disclosed loan identifiers."
         )
-    if tranche == "DDTL_VV_550" and any(o["fund"] == "HPS" for o in raw_observations):
-        limitations.append(
-            "HPS reports $2.243M combined fair value including $0.013M on its $1.487M unfunded commitment (101.40% gross FV/funded par; 100.81% funded-only sensitivity)."
-        )
+    for o in raw_observations:
+        if o.get("unfundedFvM") and o["unfundedFvM"] > 0 and o.get("fundedParM"):
+            gross_pct = float(_round_half_up((Decimal(str(o["fvM"])) / Decimal(str(o["fundedParM"]))) * Decimal("100"), "0.01"))
+            funded_only_pct = float(
+                _round_half_up(
+                    ((Decimal(str(o["fvM"])) - Decimal(str(o["unfundedFvM"]))) / Decimal(str(o["fundedParM"]))) * Decimal("100"),
+                    "0.01",
+                )
+            )
+            unf_m_txt = f"${o['unfundedM']:.3f}M" if o.get("unfundedM") is not None else "its"
+            limitations.append(
+                f"{o['fund']} reports ${o['fvM']:.3f}M combined fair value including ${o['unfundedFvM']:.3f}M on its {unf_m_txt} "
+                f"unfunded commitment ({gross_pct:.2f}% gross FV/funded par; {funded_only_pct:.2f}% funded-only sensitivity)."
+            )
     limitations.append(
         "Counts of independent third-party valuation sources across reporting funds are not disclosed in Form 10-Q filings; "
         "grouped marks reflect quarterly ASC 820 estimates and cannot confirm identical contracts or independent pricing decisions."
@@ -1089,6 +1274,9 @@ def evaluate_bdc_population_v1(
 
     return {
         "status": "ok",
+        "publicationStatus": "valid" if dispersion_status == "ok" else "insufficient_coverage",
+        "alertThresholdBps": alert_threshold_bps,
+        "alertActive": alert_active,
         "ruleId": rule_id,
         "ruleVersion": rule_version,
         "exportSchemaVersion": BDC_POPULATION_V1_RULE_META["exportSchemaVersion"],
@@ -1128,9 +1316,12 @@ def evaluate_bdc_population_v1(
         "maxFvPct": max_fv_pct,
         "dispersionBps": dispersion_bps,
         "dispersionBpsExact": dispersion_bps_exact,
+        "singleFundAlertSensitivity": single_fund_alert_sensitivity,
         "hasMaturityDiscrepancy": has_maturity_discrepancy,
         "maturitySensitivity": maturity_sensitivity,
         "exactDateClusters": exact_date_clusters,
+        "hasRateDiscrepancy": has_rate_discrepancy,
+        "reportedAllInRates": reported_all_in_rates,
         "monthOnlyMaturityIds": month_only_ids,
         "namingVariants": naming_variants,
         "multiLotFunds": multi_lot_funds,
@@ -1160,6 +1351,9 @@ def evaluate_bdc_population_v1_safe(
     except MethodologyHoldError as exc:
         return {
             "status": "held",
+            "publicationStatus": "held",
+            "alertThresholdBps": 100,
+            "alertActive": False,
             "ruleId": exc.rule_id,
             "ruleVersion": rule_version,
             "tranche": tranche,
@@ -1248,22 +1442,42 @@ def render_bdc_population_v1(result: dict[str, Any], surface: str) -> str:
     raise ValueError(f"Unknown bdc_population_v1 surface '{surface}'.")
 
 
+_FALSE_MARKDOWN_PATTERNS = (
+    re.compile(r"\b(?:continuing|existing|incumbent|same|repeat)\s+(?:lenders?|funds?|holders?)\s+(?:marked\s+down|wrote\s+down|cut|lowered|reduced|slashed)\b", re.I),
+    re.compile(r"\b(?:markdowns?|write-?downs?|repricing)\s+(?:by|from|among)\s+(?:continuing|existing|incumbent|same)\s+(?:lenders?|funds?|holders?)\b", re.I),
+    re.compile(r"\blenders?\s+(?:marked\s+down|wrote\s+down|cut\s+(?:their\s+)?marks?|lowered\s+(?:their\s+)?(?:marks?|valuations?))\b", re.I),
+    re.compile(r"\b(?:driven|caused)\s+by\s+(?:lower\s+marks?|falling\s+marks?|markdowns?|write-?downs?)\b", re.I),
+    re.compile(r"\bmarks?\s+(?:fell|declined|dropped)\s+(?:across|among|for)\s+(?:continuing|existing|incumbent)\b", re.I),
+)
+
+
 def validate_bdc_period_change_claim(
     period1_obs: list[dict[str, Any]],
     period2_obs: list[dict[str, Any]],
-    summary_text: str,
+    summary_text: str | None = None,
 ) -> dict[str, Any]:
-    """Decompose a two-period BDC aggregate mark change into continuing-lender vs. composition effects.
+    """Exact 3-part additive decomposition of a two-period BDC weighted-mark change:
 
-    Raises ``ValueError`` if ``summary_text`` attributes an aggregate decline to markdowns by
-    continuing/existing lenders when continuing-lender marks did not fall.
+    1. ``continuingMarkDeltaPts``: continuing-fund mark changes at fixed initial weights
+       (sum_i w1_i * (m2_i - m1_i)).
+    2. ``incumbentWeightShiftPts``: reweighting current continuing marks from initial to
+       period-2 continuing balances (sum_i (w2_i - w1_i) * m2_i).
+    3. ``entryExitDeltaPts``: exact residual from entering and exiting funds
+       (totalDelta - continuingMarkDelta - incumbentWeightShift).
+
+    Returns ``status='unavailable'`` when there is no continuing-fund overlap. Generates a
+    canonical factual summary from the decomposed components and raises ``ValueError`` if
+    ``summary_text`` attributes a decline to continuing-lender markdowns when
+    ``continuingMarkDeltaPts >= 0``.
     """
     p1 = {str(o["fund"]): (Decimal(str(o["fundedParM"])), Decimal(str(o["markPct"]))) for o in period1_obs}
     p2 = {str(o["fund"]): (Decimal(str(o["fundedParM"])), Decimal(str(o["markPct"]))) for o in period2_obs}
 
     def _agg(m: dict[str, tuple[Decimal, Decimal]]) -> Decimal:
-        tot_par = sum(v[0] for v in m.values())
-        tot_fv = sum(v[0] * v[1] / Decimal("100") for v in m.values())
+        tot_par = sum((v[0] for v in m.values()), Decimal("0"))
+        if tot_par <= 0:
+            return Decimal("0")
+        tot_fv = sum((v[0] * v[1] / Decimal("100") for v in m.values()), Decimal("0"))
         return (tot_fv / tot_par) * Decimal("100")
 
     agg1 = _agg(p1)
@@ -1271,35 +1485,85 @@ def validate_bdc_period_change_claim(
     total_delta = agg2 - agg1
 
     continuing_funds = sorted(set(p1) & set(p2))
-    cont_p1 = {f: p1[f] for f in continuing_funds}
-    cont_p2 = {f: p2[f] for f in continuing_funds}
-    cont_delta = (_agg(cont_p2) - _agg(cont_p1)) if continuing_funds else Decimal("0")
-    comp_delta = total_delta - cont_delta
+    entering_funds = sorted(set(p2) - set(p1))
+    exiting_funds = sorted(set(p1) - set(p2))
 
-    txt = str(summary_text or "").lower()
-    blames_continuing_markdown = any(
-        phrase in txt
-        for phrase in (
-            "markdowns by continuing lenders",
-            "continuing lenders marked down",
-            "existing lenders marked down",
-            "lenders cut their marks",
-            "existing holders wrote down",
-        )
+    if not continuing_funds:
+        if summary_text and any(pat.search(str(summary_text)) for pat in _FALSE_MARKDOWN_PATTERNS):
+            raise ValueError(
+                "Summary attributes aggregate change to continuing-lender markdowns, but there is zero continuing-fund overlap."
+            )
+        return {
+            "status": "unavailable",
+            "reason": "no_continuing_overlap",
+            "period1AggregatePct": float(_round_half_up(agg1, "0.01")),
+            "period2AggregatePct": float(_round_half_up(agg2, "0.01")),
+            "totalDeltaPts": float(_round_half_up(total_delta, "0.01")),
+            "continuingMarkDeltaPts": None,
+            "incumbentWeightShiftPts": None,
+            "entryExitDeltaPts": None,
+            "continuingLenderDeltaPts": None,
+            "compositionDeltaPts": None,
+            "continuingFunds": [],
+            "enteringFunds": entering_funds,
+            "exitingFunds": exiting_funds,
+            "generatedSummary": (
+                f"Period-over-period decomposition unavailable: zero continuing funds overlap between periods "
+                f"(aggregate moved {float(_round_half_up(total_delta, '0.01')):+.2f} pts from "
+                f"{float(_round_half_up(agg1, '0.01')):.2f}% to {float(_round_half_up(agg2, '0.01')):.2f}%)."
+            ),
+        }
+
+    c_par1 = sum((p1[f][0] for f in continuing_funds), Decimal("0"))
+    c_par2 = sum((p2[f][0] for f in continuing_funds), Decimal("0"))
+
+    # 1. Continuing mark movement at fixed initial weights: sum w1_i * (m2_i - m1_i)
+    cont_mark_delta = sum(
+        ((p1[f][0] / c_par1) * (p2[f][1] - p1[f][1]) for f in continuing_funds),
+        Decimal("0"),
     )
-    if blames_continuing_markdown and cont_delta >= Decimal("0"):
-        raise ValueError(
-            f"Summary falsely attributes aggregate change ({float(total_delta):.2f} pts) to continuing-lender "
-            f"markdowns; continuing-lender mark change is {float(cont_delta):.2f} pts while composition change is {float(comp_delta):.2f} pts."
-        )
+    # 2. Incumbent weight shift at current marks: sum (w2_i - w1_i) * m2_i
+    incumbent_weight_delta = sum(
+        (((p2[f][0] / c_par2) - (p1[f][0] / c_par1)) * p2[f][1] for f in continuing_funds),
+        Decimal("0"),
+    )
+    # 3. Exact residual from entrants and exits
+    entry_exit_delta = total_delta - cont_mark_delta - incumbent_weight_delta
+    comp_total = incumbent_weight_delta + entry_exit_delta
+
+    tot_r = float(_round_half_up(total_delta, "0.01"))
+    mark_r = float(_round_half_up(cont_mark_delta, "0.01"))
+    wt_r = float(_round_half_up(incumbent_weight_delta, "0.01"))
+    ee_r = float(_round_half_up(entry_exit_delta, "0.01"))
+
+    generated_summary = (
+        f"Weighted aggregate moved {tot_r:+.2f} pts ({float(_round_half_up(agg1, '0.01')):.2f}% to "
+        f"{float(_round_half_up(agg2, '0.01')):.2f}%): {mark_r:+.2f} pts from continuing-fund mark changes "
+        f"at fixed initial weights, {wt_r:+.2f} pts from changing incumbent weights, and {ee_r:+.2f} pts "
+        f"from fund entry/exit."
+    )
+
+    if summary_text is not None:
+        blames_markdown = any(pat.search(str(summary_text)) for pat in _FALSE_MARKDOWN_PATTERNS)
+        if blames_markdown and cont_mark_delta >= Decimal("0"):
+            raise ValueError(
+                f"Summary falsely attributes aggregate change ({tot_r:+.2f} pts) to continuing-lender "
+                f"markdowns; fixed-weight continuing mark change is {mark_r:+.2f} pts, "
+                f"incumbent weight shift is {wt_r:+.2f} pts, and entry/exit effect is {ee_r:+.2f} pts."
+            )
 
     return {
+        "status": "ok",
         "period1AggregatePct": float(_round_half_up(agg1, "0.01")),
         "period2AggregatePct": float(_round_half_up(agg2, "0.01")),
-        "totalDeltaPts": float(_round_half_up(total_delta, "0.01")),
-        "continuingLenderDeltaPts": float(_round_half_up(cont_delta, "0.01")),
-        "compositionDeltaPts": float(_round_half_up(comp_delta, "0.01")),
+        "totalDeltaPts": tot_r,
+        "continuingMarkDeltaPts": mark_r,
+        "incumbentWeightShiftPts": wt_r,
+        "entryExitDeltaPts": ee_r,
+        "continuingLenderDeltaPts": mark_r,
+        "compositionDeltaPts": float(_round_half_up(comp_total, "0.01")),
         "continuingFunds": continuing_funds,
-        "enteringFunds": sorted(set(p2) - set(p1)),
-        "exitingFunds": sorted(set(p1) - set(p2)),
+        "enteringFunds": entering_funds,
+        "exitingFunds": exiting_funds,
+        "generatedSummary": generated_summary,
     }

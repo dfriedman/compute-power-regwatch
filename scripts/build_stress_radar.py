@@ -305,10 +305,13 @@ def build_stress_radar_payload(
     # ------------------------------------------------------------------
     # 2. Private-Credit Manager Dispersion & Milestone-Locked Lines
     # ------------------------------------------------------------------
+    # Publish ALL evaluated pilot methodology results independent of alert thresholds
+    methodology_results: list[dict[str, Any]] = [coupon_gap_res]
     pilot_bdc_results: dict[str, dict[str, Any]] = {}
     for pilot_tr in BDC_PILOT_TRANCHES:
         res_tr = evaluate_bdc_population_v1_safe(bdc, tranche=pilot_tr)
         pilot_bdc_results[pilot_tr] = res_tr
+        methodology_results.append(res_tr)
         if res_tr.get("status") == "held":
             held_metrics.append(res_tr)
 
@@ -1126,6 +1129,7 @@ def build_stress_radar_payload(
             "contractTailDealsCount": len(contract_tail_rows),
         },
         "buckets": buckets,
+        "methodologyResults": methodology_results,
         "heldMetrics": held_metrics,
         "contractTailDeals": contract_tail_rows,
         "signals": signals,

@@ -13,10 +13,12 @@ import {
   buildMethodologyEvidenceHref,
   buildMethodologyExportCsv,
   buildMethodologyExportObject,
+  findPublishedBdcResult,
   renderMethodologySurface,
   validateMethodologyResult,
   verifyBdcEvidenceState,
   verifyVisibleBdcRows,
+  verifyVisibleBdcTranches,
 } from "../js/methodology_render.js";
 import { buildCsv } from "../js/csv.js";
 import { buildSignalActionLinks } from "../js/stress_radar.js";
@@ -216,15 +218,36 @@ test("bdc_population_v1: strict validator rejects null/blank numbers and mislead
       assert.throws(() => validateMethodologyResult(broken), /Non-numeric|blank/i);
     }
   }
-  // Test naive grossFv/eligiblePar rejection (always verified against an excluded-JV payload, e.g. 80.468 / 78.657 = 102.30%)
+  // Test misleading 102.30% ratio rejection via rebuilt numerator/denominator check
   const naive = structuredClone(mres);
-  if (!(naive.excludedFvM > 0)) {
-    naive.excludedFvM = 1.144;
-    naive.grossObservedFvM = Math.round((naive.eligibleFvM + 1.144) * 1000) / 1000;
+  naive.weightedFvPct = 102.3;
+  assert.throws(() => validateMethodologyResult(naive), /rebuilt eligible FV\/par/i);
+
+  // Tiny $0.001M excluded JV: both 79.324/78.657 and 79.325/78.657 round to 100.85% — MUST PASS!
+  const tinyExcl = structuredClone(mres);
+  const exclObs = tinyExcl.observations.find((o) => o.eligibilityStatus !== "eligible");
+  if (exclObs) {
+    const oldExclFv = exclObs.fvM;
+    exclObs.fvM = 0.001;
+    tinyExcl.excludedFvM = 0.001;
+    tinyExcl.grossObservedFvM = Math.round((tinyExcl.grossObservedFvM - oldExclFv + 0.001) * 1000) / 1000;
+    assert.equal(validateMethodologyResult(tinyExcl).weightedFvPct, mres.weightedFvPct);
   }
-  const naiveRatio = Math.round((naive.grossObservedFvM / naive.eligibleFundedParM) * 100 * 100) / 100;
-  naive.weightedFvPct = naiveRatio;
-  assert.throws(() => validateMethodologyResult(naive), /excluded-inclusive grossFv\/eligiblePar/i);
+
+  // Whole-dollar offline range rebuild from parsed Rule CSV
+  const { headers, rows } = buildMethodologyExportCsv(mres);
+  const csvRows = parseCsvRows(buildCsv(headers, rows));
+  const eligCsv = csvRows.filter((r) => r.eligibilityStatus === "eligible");
+  const rebuiltMarks = eligCsv.map((r) => {
+    const sFv = Number(r.sourceFvUsd);
+    const sPar = Number(r.sourceFundedParUsd);
+    if (r.sourceFvUsd !== "" && r.sourceFundedParUsd !== "" && sPar > 0) {
+      return Math.round(((sFv / sPar) * 100 + 1e-9) * 100) / 100;
+    }
+    return Math.round(((Number(r.fvM) / Number(r.fundedParM)) * 100 + 1e-9) * 100) / 100;
+  });
+  const rebuiltRange = Math.round((Math.max(...rebuiltMarks) - Math.min(...rebuiltMarks)) * 100);
+  assert.equal(rebuiltRange, mres.dispersionBps, "Offline whole-dollar CSV range rebuild must match published dispersionBps");
 });
 
 test("bdc_population_v1: destination verifier and visible-row filter guard catch hidden contributors", () => {
@@ -331,4 +354,80 @@ test("bdc_population_v1: deliberate one-consumer-at-a-time corruption (including
   const lastId = base.mres.eligibleMarkIds[base.mres.eligibleMarkIds.length - 1];
   cmp.href = cmp.href.replace(lastId, `${lastId}%2Cbdc-pos-extra-fake`);
   assert.throws(() => assertValidBdcConsumers(badLink));
+});
+
+test("bdc_population_v1: quiet tranche (<100 bp) stays verifiable from methodologyResults[] and tranche filter guard works", () => {
+  const bdcDoc = loadJson("bdc_private_credit.json");
+  const sr = loadJson("stress_radar.json");
+  const ddtl = findPublishedBdcResult(sr, "DDTL_VV_550");
+  assert.ok(ddtl && ddtl.status === "ok", "findPublishedBdcResult must locate DDTL_VV_550 in methodologyResults[]");
+
+  // Simulate Nuveen removed (9 marks, 81 bp, absent from signals[], present in methodologyResults[])
+  const quietObs = ddtl.observations.filter((o) => o.id !== "bdc-pos-24");
+  const quietElig = quietObs.filter((o) => o.eligibilityStatus === "eligible");
+  const quietRes = {
+    ...structuredClone(ddtl),
+    alertActive: false,
+    allObservedCount: quietObs.length,
+    eligibleFundCount: quietElig.length,
+    allObservedIds: quietObs.map((o) => o.id),
+    eligibleMarkIds: quietElig.map((o) => o.id),
+    observationIds: quietObs.map((o) => o.id),
+    grossObservedFvM: Math.round(quietObs.reduce((a, o) => a + o.fvM, 0) * 1000) / 1000,
+    eligibleFvM: Math.round(quietElig.reduce((a, o) => a + o.fvM, 0) * 1000) / 1000,
+    eligibleFundedParM: Math.round(quietElig.reduce((a, o) => a + o.fundedParM, 0) * 1000) / 1000,
+    minFvPct: 100.62,
+    dispersionBps: 81,
+    observations: quietObs,
+  };
+  const quietSr = {
+    ...structuredClone(sr),
+    signals: sr.signals.filter((s) => s.id !== "sig-disp-ddtl-vv-550"),
+    methodologyResults: sr.methodologyResults.map((r) => (r.tranche === "DDTL_VV_550" ? quietRes : r)),
+  };
+  const quietPositions = bdcDoc.positions.filter((p) => p.id !== "bdc-pos-24");
+
+  // Valid 9-mark URL verifies even though no alert exists in signals[]!
+  const vQuiet = verifyBdcEvidenceState({
+    ruleId: "bdc_population_v1",
+    tranche: "DDTL_VV_550",
+    scope: "eligible_marks",
+    requestedIds: quietRes.eligibleMarkIds,
+    requestedVersion: quietRes.ruleVersion,
+    requestedPeriod: quietRes.period,
+    requestedSnapshot: quietRes.snapshot,
+    positions: quietPositions,
+    stressRadar: quietSr,
+  });
+  assert.equal(vQuiet.state, "verified");
+  assert.equal(vQuiet.result.dispersionBps, 81);
+
+  // Stale 10-mark URL (still listing removed Nuveen bdc-pos-24) offers recovery to the new 9-mark comparison!
+  const staleTen = verifyBdcEvidenceState({
+    ruleId: "bdc_population_v1",
+    tranche: "DDTL_VV_550",
+    scope: "eligible_marks",
+    requestedIds: ddtl.eligibleMarkIds,
+    positions: quietPositions,
+    stressRadar: quietSr,
+  });
+  assert.equal(staleTen.state, "mismatch");
+  assert.ok(staleTen.verifiedHref && !staleTen.verifiedHref.includes("bdc-pos-24"));
+
+  // Tranche Dispersion visible-row guard: hiding focused tranche (0 rows) suppresses banner & offers recovery
+  const ccac = findPublishedBdcResult(sr, "CCAC_IV");
+  const ccacBase = verifyBdcEvidenceState({
+    ruleId: "bdc_population_v1",
+    tranche: "CCAC_IV",
+    scope: "all_observed",
+    positions: bdcDoc.positions,
+    stressRadar: sr,
+  });
+  assert.equal(ccacBase.state, "verified");
+  const hiddenTr = verifyVisibleBdcTranches(ccacBase, [], "ZZZUNMATCHED");
+  assert.equal(hiddenTr.state, "mismatch");
+  assert.equal(hiddenTr.mismatchCode, "filter_hides_evidence");
+  assert.ok(hiddenTr.verifiedHref.includes("view=tranches") && hiddenTr.verifiedHref.includes("tranche=CCAC_IV"));
+  const keptTr = verifyVisibleBdcTranches(ccacBase, [{ tranche: ccac.tranche }], "GECC");
+  assert.equal(keptTr.state, "verified");
 });

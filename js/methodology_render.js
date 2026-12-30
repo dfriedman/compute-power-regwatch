@@ -82,27 +82,45 @@ export function validateMethodologyResult(result) {
     ) {
       throw new Error("Non-numeric or blank mark statistic in bdc_population_v1.");
     }
-    // Reject misleading gross-FV / eligible-par ratio when exclusions exist (e.g. 80.468 / 78.657 = 102.30%)
-    if (isStrictFiniteNumber(result.excludedFvM) && result.excludedFvM > 0 && result.eligibleFundedParM > 0) {
-      const naiveRatio = Math.round((result.grossObservedFvM / result.eligibleFundedParM) * 100 * 100) / 100;
-      if (Math.abs(result.weightedFvPct - naiveRatio) < 0.005) {
-        throw new Error(
-          `Invalid bdc_population_v1 weightedFvPct (${result.weightedFvPct}) matches excluded-inclusive grossFv/eligiblePar (${naiveRatio}).`
-        );
-      }
-    }
   }
   if (result.dispersionStatus === "ok" && !isStrictFiniteNumber(result.dispersionBps)) {
     throw new Error("Non-numeric dispersionBps in active bdc_population_v1 result.");
   }
+  // Rebuild gross, eligible numerator, and eligible denominator directly from observations before checking rounded ratio
+  let rebuiltGrossFv = 0;
+  let rebuiltEligFv = 0;
+  let rebuiltEligPar = 0;
   for (const obs of result.observations) {
     if (!obs || !obs.id || !isStrictFiniteNumber(obs.fvM)) {
       throw new Error("Invalid observation in bdc_population_v1.");
     }
+    rebuiltGrossFv += obs.fvM;
     if (obs.eligibilityStatus === "eligible") {
       if (!isStrictFiniteNumber(obs.fundedParM) || obs.fundedParM <= 0 || !isStrictFiniteNumber(obs.markPct)) {
         throw new Error(`Eligible BDC observation ${obs.id} missing finite fundedParM or markPct.`);
       }
+      rebuiltEligFv += obs.fvM;
+      rebuiltEligPar += obs.fundedParM;
+    }
+  }
+  const rebGrossR = Math.round(rebuiltGrossFv * 1000) / 1000;
+  const rebEligFvR = Math.round(rebuiltEligFv * 1000) / 1000;
+  const rebEligParR = Math.round(rebuiltEligPar * 1000) / 1000;
+  if (Math.abs(rebGrossR - result.grossObservedFvM) > 0.001) {
+    throw new Error(`bdc_population_v1 grossObservedFvM (${result.grossObservedFvM}) != rebuilt gross FV (${rebGrossR}).`);
+  }
+  if (Math.abs(rebEligFvR - result.eligibleFvM) > 0.001) {
+    throw new Error(`bdc_population_v1 eligibleFvM (${result.eligibleFvM}) != rebuilt eligible FV (${rebEligFvR}).`);
+  }
+  if (Math.abs(rebEligParR - result.eligibleFundedParM) > 0.001) {
+    throw new Error(`bdc_population_v1 eligibleFundedParM (${result.eligibleFundedParM}) != rebuilt eligible par (${rebEligParR}).`);
+  }
+  if (result.eligibleFundCount > 0 && rebEligParR > 0) {
+    const expectedWeighted = Math.round(((rebEligFvR / rebEligParR) * 100 + 1e-9) * 100) / 100;
+    if (Math.abs(result.weightedFvPct - expectedWeighted) > 0.01) {
+      throw new Error(
+        `Invalid bdc_population_v1 weightedFvPct (${result.weightedFvPct}) != rebuilt eligible FV/par (${expectedWeighted}).`
+      );
     }
   }
   return result;
@@ -230,6 +248,10 @@ export function buildMethodologyExportObject(result) {
       weightedBasis: "100 * sum(eligible fair value) / sum(eligible funded par)",
       dispersionBasis: "100 * (max eligible fund mark - min eligible fund mark)",
       dispersionStatus: result.dispersionStatus,
+      publicationStatus: result.publicationStatus || (result.dispersionStatus === "ok" ? "valid" : "insufficient_coverage"),
+      alertThresholdBps: result.alertThresholdBps ?? 100,
+      alertActive: Boolean(result.alertActive),
+      singleFundAlertSensitivity: result.singleFundAlertSensitivity ? { ...result.singleFundAlertSensitivity } : null,
       allObservedCount: result.allObservedCount,
       eligibleFundCount: result.eligibleFundCount,
       eligiblePositionCount: result.eligiblePositionCount ?? (result.eligibleMarkIds || []).length,
@@ -256,6 +278,8 @@ export function buildMethodologyExportObject(result) {
       hasMaturityDiscrepancy: Boolean(result.hasMaturityDiscrepancy),
       maturitySensitivity: result.maturitySensitivity ? { ...result.maturitySensitivity } : null,
       exactDateClusters: Array.isArray(result.exactDateClusters) ? result.exactDateClusters.map((c) => ({ ...c })) : [],
+      hasRateDiscrepancy: Boolean(result.hasRateDiscrepancy),
+      reportedAllInRates: Array.isArray(result.reportedAllInRates) ? result.reportedAllInRates.map((r) => ({ ...r })) : [],
       namingVariants: Array.isArray(result.namingVariants) ? result.namingVariants.map((v) => ({ ...v })) : [],
       observations: (result.observations || []).map((o) => ({ ...o })),
       excludedObservations: (result.excludedObservations || []).map((o) => ({ ...o })),
@@ -854,9 +878,29 @@ export function verifyVisibleMethodologyRows(evidenceState, visibleDeals = []) {
 }
 
 /**
+ * Look up a published bdc_population_v1 result independent of Stress Radar alert thresholds.
+ * Reads canonical stressRadar.methodologyResults[] first, falling back to heldMetrics/signals.
+ */
+export function findPublishedBdcResult(stressRadar, tranche) {
+  const cleanTr = String(tranche || "").trim();
+  if (!cleanTr || !stressRadar) return null;
+  const pubResults = Array.isArray(stressRadar.methodologyResults) ? stressRadar.methodologyResults : [];
+  const direct = pubResults.find((r) => r && r.ruleId === "bdc_population_v1" && r.tranche === cleanTr);
+  if (direct) return direct;
+  const heldList = Array.isArray(stressRadar.heldMetrics) ? stressRadar.heldMetrics : [];
+  const held = heldList.find((h) => h && h.ruleId === "bdc_population_v1" && h.tranche === cleanTr);
+  if (held) return held;
+  const signals = Array.isArray(stressRadar.signals) ? stressRadar.signals : [];
+  const sig = signals.find(
+    (s) => s && s.methodologyResult && s.methodologyResult.ruleId === "bdc_population_v1" && s.methodologyResult.tranche === cleanTr
+  );
+  return sig ? sig.methodologyResult : null;
+}
+
+/**
  * Verify a BDC Tape evidence URL (`rule=bdc_population_v1`, `tranche`, `scope`, `ids`,
- * optional `ver`, `period`, `snap`) against the published `stress_radar.json` result
- * and live `bdc_private_credit.json` positions.
+ * optional `ver`, `period`, `snap`) against published `stress_radar.json` methodologyResults[]
+ * (independent of alert thresholds) and live `bdc_private_credit.json` positions.
  */
 export function verifyBdcEvidenceState({
   ruleId,
@@ -875,33 +919,8 @@ export function verifyBdcEvidenceState({
     return { state: "none", ruleId: cleanRuleId, tranche: cleanTranche, scope, mismatchCode: "", vintageStatus: "", reason: "", result: null, verifiedHref: null };
   }
 
-  const signals = Array.isArray(stressRadar && stressRadar.signals) ? stressRadar.signals : [];
-  const heldList = Array.isArray(stressRadar && stressRadar.heldMetrics) ? stressRadar.heldMetrics : [];
-
-  const heldEntry = heldList.find((h) => h && h.ruleId === "bdc_population_v1" && h.tranche === cleanTranche);
-  if (heldEntry) {
-    return {
-      state: "held",
-      ruleId: cleanRuleId,
-      tranche: cleanTranche,
-      scope,
-      mismatchCode: heldEntry.holdCode || "rule_held",
-      vintageStatus: "",
-      reason: `Rule ${cleanRuleId} (${cleanTranche}) is currently held (${heldEntry.holdReason || "input validation hold"}). Exact population tags are suppressed.`,
-      result: null,
-      verifiedHref: null,
-    };
-  }
-
-  const activeSig = signals.find(
-    (s) =>
-      s &&
-      s.methodologyResult &&
-      s.methodologyResult.ruleId === "bdc_population_v1" &&
-      s.methodologyResult.tranche === cleanTranche &&
-      s.methodologyResult.status === "ok"
-  );
-  if (!activeSig) {
+  const published = findPublishedBdcResult(stressRadar, cleanTranche);
+  if (!published) {
     return {
       state: "held",
       ruleId: cleanRuleId,
@@ -909,7 +928,20 @@ export function verifyBdcEvidenceState({
       scope,
       mismatchCode: "rule_unavailable",
       vintageStatus: "",
-      reason: `No active published bdc_population_v1 result found for tranche "${cleanTranche}".`,
+      reason: `No published bdc_population_v1 result found for tranche "${cleanTranche}".`,
+      result: null,
+      verifiedHref: null,
+    };
+  }
+  if (published.status === "held") {
+    return {
+      state: "held",
+      ruleId: cleanRuleId,
+      tranche: cleanTranche,
+      scope,
+      mismatchCode: published.holdCode || "rule_held",
+      vintageStatus: "",
+      reason: `Rule ${cleanRuleId} (${cleanTranche}) is currently held (${published.holdReason || "input validation hold"}). Exact population tags are suppressed.`,
       result: null,
       verifiedHref: null,
     };
@@ -917,7 +949,7 @@ export function verifyBdcEvidenceState({
 
   let mres;
   try {
-    mres = validateMethodologyResult(activeSig.methodologyResult);
+    mres = validateMethodologyResult(published);
   } catch (err) {
     return {
       state: "held",
@@ -1101,5 +1133,35 @@ export function verifyVisibleBdcRows(evidenceState, visiblePositions = []) {
     subsetFvM,
     reason,
     verifiedHref: buildMethodologyEvidenceHref(mres, evidenceState.scope),
+  };
+}
+
+/**
+ * Verify final visible rows on the Tranche Dispersion tab.
+ * If the active filter hides the focused pilot tranche (e.g., 0 matching tranches),
+ * suppress the full-sample banner and rule downloads and offer recovery.
+ */
+export function verifyVisibleBdcTranches(evidenceState, visibleTranches = [], searchQuery = "") {
+  if (!evidenceState || evidenceState.state !== "verified" || !evidenceState.result) {
+    return evidenceState;
+  }
+  const mres = evidenceState.result;
+  const rows = Array.isArray(visibleTranches) ? visibleTranches : [];
+  const hasTranche = rows.some((t) => t && t.tranche === mres.tranche);
+  if (hasTranche) {
+    return evidenceState;
+  }
+  const qTxt = String(searchQuery || "").trim();
+  const reason = qTxt
+    ? `Active tranche filter ("${qTxt}") hides ${mres.shortLabel || mres.tranche} (Showing ${rows.length} matching tranches). Full-sample banner and rule exports are suppressed.`
+    : `Active filters hide ${mres.shortLabel || mres.tranche} (Showing ${rows.length} matching tranches). Full-sample banner and rule exports are suppressed.`;
+  return {
+    ...evidenceState,
+    state: "mismatch",
+    mismatchCode: "filter_hides_evidence",
+    visibleCount: rows.length,
+    expectedCount: 1,
+    reason,
+    verifiedHref: buildMethodologyEvidenceHref(mres, "tranches"),
   };
 }

@@ -66,6 +66,35 @@ def _rebuild_radar_with_bdc(bdc_doc: dict) -> dict:
         return build_stress_radar.build_stress_radar_payload()
 
 
+def _make_synthetic_q4_doc(bdc_doc: dict) -> dict:
+    """Create a genuinely distinct synthetic Q4 2026 filing set (new docIds, accessions, URLs, period)."""
+    doc = copy.deepcopy(bdc_doc)
+    doc["asOf"] = "2026-12-31"
+    doc["updatedAt"] = "2027-02-15"
+    url_map: dict[str, str] = {}
+    doc_id_map: dict[str, str] = {}
+    for idx, f in enumerate(doc["funds"], start=1):
+        old_did = f["docId"]
+        new_did = old_did.replace("q3_2026", "q4_2026") if "q3_2026" in old_did else f"{old_did}_q4_2026"
+        old_url = f["sourceUrl"]
+        new_url = old_url.replace("20260930", "20261231")
+        if new_url == old_url:
+            new_url = old_url.replace(".htm", "-q4-20261231.htm")
+        f["docId"] = new_did
+        f["latestPeriodEnd"] = "2026-12-31"
+        f["latestAccession"] = f"000999{idx:04d}27{idx:06d}"
+        f["sourceUrl"] = new_url
+        doc_id_map[old_did] = new_did
+        url_map[old_did] = new_url
+    for p in doc["positions"]:
+        old_did = p["docId"]
+        if old_did in doc_id_map:
+            p["docId"] = doc_id_map[old_did]
+            p["sourceUrl"] = url_map[old_did]
+            p["period"] = "2026-12-31"
+    return doc
+
+
 class TestBdcPopulationV1(unittest.TestCase):
     def test_01_pinned_ddtl_vv_exact_reconciliation_and_precision(self) -> None:
         fx = _load_fixture()
@@ -262,11 +291,7 @@ class TestBdcPopulationV1(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "duplicate_disclosure")
 
     def test_07_mutation_4_remove_gecc_in_synthetic_period_and_insufficient_coverage(self) -> None:
-        doc = copy.deepcopy(_load_fixture()["bdcDoc"])
-        doc["asOf"] = "2026-12-31"
-        doc["updatedAt"] = "2027-02-15"
-        for f in doc["funds"]:
-            f["latestPeriodEnd"] = "2026-12-31"
+        doc = _make_synthetic_q4_doc(_load_fixture()["bdcDoc"])
         doc["positions"] = [p for p in doc["positions"] if p["id"] != "bdc-pos-04"]
 
         res = evaluate_bdc_population_v1(doc, tranche="CCAC_IV", period="2026-12-31")
@@ -287,6 +312,8 @@ class TestBdcPopulationV1(unittest.TestCase):
         doc_one["positions"] = [p for p in doc_one["positions"] if p["tranche"] != "CCAC_IV" or p["id"] == "bdc-pos-05"]
         res_one = evaluate_bdc_population_v1(doc_one, tranche="CCAC_IV", period="2026-12-31")
         self.assertEqual(res_one["dispersionStatus"], "insufficient_coverage")
+        self.assertEqual(res_one["publicationStatus"], "insufficient_coverage")
+        self.assertFalse(res_one["alertActive"])
         self.assertIsNone(res_one["dispersionBps"])
         self.assertIn("Insufficient coverage", render_bdc_population_v1(res_one, "card_metric"))
 
@@ -322,7 +349,7 @@ class TestBdcPopulationV1(unittest.TestCase):
 
     def test_09_mutation_7_add_new_fund_and_roll_quarter_without_mixing_periods(self) -> None:
         doc = copy.deepcopy(_load_fixture()["bdcDoc"])
-        # Add new valid fund in 2026-09-30 + a rolled-forward 2026-12-31 observation
+        # Add new valid fund in 2026-09-30 + a genuinely separate Q4 2026 filing
         doc["funds"].append(
             {
                 "docId": "newfund_10q_q3_2026",
@@ -332,6 +359,17 @@ class TestBdcPopulationV1(unittest.TestCase):
                 "latestPeriodEnd": "2026-09-30",
                 "latestAccession": "000999999926000001",
                 "sourceUrl": "https://www.sec.gov/Archives/edgar/data/9999999/000999999926000001/newfund-20260930.htm",
+            }
+        )
+        doc["funds"].append(
+            {
+                "docId": "newfund_10q_q4_2026",
+                "label": "Synthetic Institutional BDC",
+                "cik": "0009999999",
+                "latestForm": "10-Q",
+                "latestPeriodEnd": "2026-12-31",
+                "latestAccession": "000999999927000002",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/9999999/000999999927000002/newfund-20261231.htm",
             }
         )
         doc["positions"].append(
@@ -359,13 +397,15 @@ class TestBdcPopulationV1(unittest.TestCase):
                 "sourceUrl": "https://www.sec.gov/Archives/edgar/data/9999999/000999999926000001/newfund-20260930.htm",
             }
         )
-        # Also append a Q4 2026 row that MUST NOT leak into Q3 2026
+        # Genuinely separate Q4 2026 row with Q4 docId/URL MUST NOT leak into Q3 2026
         q4_row = {
             **copy.deepcopy(doc["positions"][-1]),
             "id": "bdc-pos-100-q4",
+            "docId": "newfund_10q_q4_2026",
             "period": "2026-12-31",
             "fvM": 4.5,
             "fvPctFundedPar": 90.0,
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/9999999/000999999927000002/newfund-20261231.htm",
         }
         doc["positions"].append(q4_row)
 
@@ -389,25 +429,279 @@ class TestBdcPopulationV1(unittest.TestCase):
             {"fund": "FundB", "fundedParM": 10.0, "markPct": 102.0},
             {"fund": "FundC", "fundedParM": 10.0, "markPct": 94.0},
         ]
-        # False attribution blaming continuing lenders MUST fail
         with self.assertRaises(ValueError):
             validate_bdc_period_change_claim(
                 p1,
                 p2,
                 "Weighted average fell 200 bps from 100% to 98% due to markdowns by continuing lenders.",
             )
-        # Accurate composition explanation passes and decomposes exact deltas
         decomp = validate_bdc_period_change_claim(
             p1,
             p2,
             "Weighted average moved from 100.00% to 98.00% due to FundC entering at 94.00%; continuing lenders FundA and FundB were unchanged.",
         )
+        self.assertEqual(decomp["status"], "ok")
         self.assertEqual(decomp["period1AggregatePct"], 100.0)
         self.assertEqual(decomp["period2AggregatePct"], 98.0)
         self.assertEqual(decomp["totalDeltaPts"], -2.0)
-        self.assertEqual(decomp["continuingLenderDeltaPts"], 0.0)
-        self.assertEqual(decomp["compositionDeltaPts"], -2.0)
+        self.assertEqual(decomp["continuingMarkDeltaPts"], 0.0)
+        self.assertEqual(decomp["incumbentWeightShiftPts"], 0.0)
+        self.assertEqual(decomp["entryExitDeltaPts"], -2.0)
         self.assertEqual(decomp["enteringFunds"], ["FundC"])
+
+    def test_11_publication_separated_from_alerting_nuveen_removal_and_sensitivity(self) -> None:
+        live_bdc = _load_live_bdc()
+        live_deals = _load_live_deals()
+
+        # 1. Live DDTL V-V exposes computed Nuveen single-fund alert sensitivity
+        ddtl_live = evaluate_bdc_population_v1(live_bdc, tranche="DDTL_VV_550")
+        sens = ddtl_live["singleFundAlertSensitivity"]
+        self.assertIsNotNone(sens)
+        self.assertEqual(sens["fund"], "Nuveen")
+        self.assertEqual(sens["fundedParUsd"], 90000)
+        self.assertAlmostEqual(sens["shareOfEligibleParPct"], 0.1144, places=3)
+        self.assertEqual(sens["remainingMarkCount"], 9)
+        self.assertEqual(sens["remainingEligibleFvM"], 79.234)
+        self.assertEqual(sens["remainingEligibleParM"], 78.567)
+        self.assertEqual(sens["remainingDispersionBps"], 81)
+        self.assertAlmostEqual(sens["remainingDispersionBpsExact"], 80.712, places=1)
+        self.assertEqual(sens["remainingWeightedFvPct"], 100.85)
+        self.assertIn("Nuveen sets the low at 100.00% on $90,000 of funded par (0.11% of the sample).", ddtl_live["limitationText"])
+
+        # 2. Remove Nuveen in a complete synthetic population -> quiet valid tranche (<100 bp)
+        no_nuv = copy.deepcopy(live_bdc)
+        no_nuv["positions"] = [p for p in no_nuv["positions"] if p["id"] != "bdc-pos-24"]
+        # Update trancheSummary for DDTL_VV_550 so bdc_private_credit summary stays consistent
+        for ts in no_nuv["trancheSummary"]:
+            if ts["tranche"] == "DDTL_VV_550":
+                ts["fundCount"] = 10
+                ts["normalizedMarkCount"] = 9
+                ts["observedFvM"] = 80.378
+                ts["minFvPct"] = 100.62
+                ts["weightedFvPct"] = 100.85
+                ts["dispersionBps"] = 81
+        sr_quiet = _rebuild_radar_with_bdc(no_nuv)
+        self.assertEqual(validate_stress_radar(sr_quiet, deals_doc=live_deals, bdc_doc=no_nuv), [])
+        # Alert disappears from signals[], yet valid result stays published in methodologyResults[]!
+        self.assertFalse(any(s["id"] == "sig-disp-ddtl-vv-550" for s in sr_quiet["signals"]))
+        pub_quiet = next(
+            (r for r in sr_quiet["methodologyResults"] if r.get("ruleId") == "bdc_population_v1" and r.get("tranche") == "DDTL_VV_550"),
+            None,
+        )
+        self.assertIsNotNone(pub_quiet)
+        self.assertEqual(pub_quiet["status"], "ok")
+        self.assertEqual(pub_quiet["publicationStatus"], "valid")
+        self.assertFalse(pub_quiet["alertActive"])
+        self.assertEqual(pub_quiet["eligibleFundCount"], 9)
+        self.assertEqual(pub_quiet["eligibleFvM"], 79.234)
+        self.assertEqual(pub_quiet["eligibleFundedParM"], 78.567)
+        self.assertEqual(pub_quiet["weightedFvPct"], 100.85)
+        self.assertEqual(pub_quiet["dispersionBps"], 81)
+
+        # 3. Failed filing refresh (missing/corrupted filing match for one fund) -> explicit hold in methodologyResults[] & heldMetrics[]
+        failed_refresh = copy.deepcopy(live_bdc)
+        failed_refresh["funds"] = [f for f in failed_refresh["funds"] if f["docId"] != "ncpif_10q_q3_2026"]
+        sr_failed = _rebuild_radar_with_bdc(failed_refresh)
+        self.assertEqual(validate_stress_radar(sr_failed, deals_doc=live_deals, bdc_doc=failed_refresh), [])
+        self.assertFalse(any(s["id"] == "sig-disp-ddtl-vv-550" for s in sr_failed["signals"]))
+        pub_held = next(
+            r for r in sr_failed["methodologyResults"] if r.get("ruleId") == "bdc_population_v1" and r.get("tranche") == "DDTL_VV_550"
+        )
+        self.assertEqual(pub_held["status"], "held")
+        self.assertEqual(pub_held["publicationStatus"], "held")
+        self.assertEqual(pub_held["holdCode"], "source_identity_mismatch")
+
+    def test_12_source_identity_input_swap_period_citation_and_exact_usd_checks(self) -> None:
+        live_bdc = _load_live_bdc()
+        live_deals = _load_live_deals()
+
+        # 1. Swap two filing URLs in the RAW INPUT before building -> must hold with source_identity_mismatch
+        raw_swapped = copy.deepcopy(live_bdc)
+        p15 = next(p for p in raw_swapped["positions"] if p["id"] == "bdc-pos-15")
+        p16 = next(p for p in raw_swapped["positions"] if p["id"] == "bdc-pos-16")
+        p15["sourceUrl"], p16["sourceUrl"] = p16["sourceUrl"], p15["sourceUrl"]
+        with self.assertRaises(MethodologyHoldError) as ctx_swap:
+            evaluate_bdc_population_v1(raw_swapped, tranche="DDTL_VV_550")
+        self.assertEqual(ctx_swap.exception.code, "source_identity_mismatch")
+        sr_swapped = _rebuild_radar_with_bdc(raw_swapped)
+        self.assertEqual(validate_stress_radar(sr_swapped, deals_doc=live_deals, bdc_doc=raw_swapped), [])
+        self.assertFalse(any(s["id"] == "sig-disp-ddtl-vv-550" for s in sr_swapped["signals"]))
+
+        # 2. Roll period to 2026-12-31 while inheriting Q3 filing docId/URL -> MUST FAIL/HOLD (period_citation_mismatch)
+        stale_q4 = copy.deepcopy(live_bdc)
+        stale_q4["asOf"] = "2026-12-31"
+        for f in stale_q4["funds"]:
+            f["latestPeriodEnd"] = "2026-12-31"
+        with self.assertRaises(MethodologyHoldError) as ctx_cit:
+            evaluate_bdc_population_v1(stale_q4, tranche="CCAC_IV", period="2026-12-31")
+        self.assertEqual(ctx_cit.exception.code, "period_citation_mismatch")
+
+        # 3. Exact-dollar pair disagrees with $M-rounded amount -> MUST HOLD (source_unit_precision_mismatch)
+        bad_usd = copy.deepcopy(live_bdc)
+        psbd = next(p for p in bad_usd["positions"] if p["id"] == "bdc-pos-21")
+        psbd["sourceFvUsd"] = 1999999  # conflicts with fvM=1.675
+        with self.assertRaises(MethodologyHoldError) as ctx_usd:
+            evaluate_bdc_population_v1(bad_usd, tranche="DDTL_VV_550")
+        self.assertEqual(ctx_usd.exception.code, "source_unit_precision_mismatch")
+
+    def test_13_repeated_lot_id_mixed_eligibility_and_ambiguous_multi_lot(self) -> None:
+        base_doc = _load_fixture()["bdcDoc"]
+        apollo = next(p for p in base_doc["positions"] if p["id"] == "bdc-pos-19")
+
+        # 1. Repeated nonempty lotId with a new position ID -> rejected as duplicate_disclosure
+        doc_dup_lot = copy.deepcopy(base_doc)
+        lot1 = {**copy.deepcopy(apollo), "id": "bdc-pos-19-a", "lotId": "tranche-lot-1"}
+        lot2 = {**copy.deepcopy(apollo), "id": "bdc-pos-19-b", "lotId": "tranche-lot-1"}
+        doc_dup_lot["positions"] = [p for p in doc_dup_lot["positions"] if p["id"] != "bdc-pos-19"] + [lot1, lot2]
+        with self.assertRaises(MethodologyHoldError) as ctx_dl:
+            evaluate_bdc_population_v1(doc_dup_lot, tranche="DDTL_VV_550")
+        self.assertEqual(ctx_dl.exception.code, "duplicate_disclosure")
+
+        # 2. Mixed eligibility for same fund (1 eligible lot + 1 excluded undisclosed-par lot):
+        #    eligible lot stays in dispersion AND weighted totals; excluded lot stays separate!
+        doc_mixed = copy.deepcopy(base_doc)
+        excl_lot = {
+            **copy.deepcopy(apollo),
+            "id": "bdc-pos-19-excl",
+            "lotId": "jv-undisclosed-lot",
+            "parBasis": "total_commitment_unfunded_undisclosed",
+            "reportedParM": 2.0,
+            "fundedParM": None,
+            "unfundedM": None,
+            "fvM": 1.0,
+            "fvPctFundedPar": None,
+        }
+        doc_mixed["positions"].append(excl_lot)
+        res_mixed = evaluate_bdc_population_v1(doc_mixed, tranche="DDTL_VV_550")
+        self.assertEqual(res_mixed["eligibleFundCount"], 10, "Eligible Apollo lot must remain in dispersion")
+        self.assertEqual(res_mixed["excludedCount"], 2, "Excluded lot must be reported separately alongside FBCC_SLF_JV")
+        self.assertEqual(res_mixed["eligibleFvM"], 79.324)
+        self.assertEqual(res_mixed["grossObservedFvM"], 81.468)
+        self.assertIn("bdc-pos-19", res_mixed["eligibleMarkIds"])
+        self.assertIn("bdc-pos-19-excl", res_mixed["excludedIds"])
+
+        # 3. Incompatible eligible lots for same fund (different maturity) -> ambiguous_multi_lot hold
+        doc_incompat = copy.deepcopy(base_doc)
+        lot_m1 = {**copy.deepcopy(apollo), "id": "bdc-pos-19-m1", "lotId": "lot-1", "maturity": "2031-09-01"}
+        lot_m2 = {**copy.deepcopy(apollo), "id": "bdc-pos-19-m2", "lotId": "lot-2", "maturity": "2030-05-16"}
+        doc_incompat["positions"] = [p for p in doc_incompat["positions"] if p["id"] != "bdc-pos-19"] + [lot_m1, lot_m2]
+        with self.assertRaises(MethodologyHoldError) as ctx_inc:
+            evaluate_bdc_population_v1(doc_incompat, tranche="DDTL_VV_550")
+        self.assertEqual(ctx_inc.exception.code, "ambiguous_multi_lot")
+
+    def test_14_dynamic_ccac_5th_fund_hps_unfunded_fv_and_poisoned_tranche_summary(self) -> None:
+        live_bdc = _load_live_bdc()
+        live_deals = _load_live_deals()
+
+        # 1. Change HPS unfundedFvM -> note updates dynamically (never hardcoded Q3 dollars)
+        mod_hps = copy.deepcopy(live_bdc)
+        hps = next(p for p in mod_hps["positions"] if p["id"] == "bdc-pos-20")
+        hps["unfundedFvM"] = 0.050
+        res_hps = evaluate_bdc_population_v1(mod_hps, tranche="DDTL_VV_550")
+        self.assertIn("$0.050M", res_hps["limitationText"])
+        self.assertIn("99.14% funded-only sensitivity", res_hps["limitationText"])
+        self.assertNotIn("$0.013M", res_hps["limitationText"])
+
+        # 2. Add 5th CCAC IV fund -> headline says "5 fund marks grouped as CCAC IV"
+        five_ccac = copy.deepcopy(live_bdc)
+        five_ccac["funds"].append(
+            {
+                "docId": "fifth_10q_q3_2026",
+                "label": "Fifth Synthetic BDC",
+                "cik": "0008888888",
+                "latestForm": "10-Q",
+                "latestPeriodEnd": "2026-09-30",
+                "latestAccession": "000888888826000001",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/8888888/000888888826000001/fifth-20260930.htm",
+            }
+        )
+        five_ccac["positions"].append(
+            {
+                "id": "bdc-pos-98-fifth",
+                "fund": "FifthBDC",
+                "fundLabel": "Fifth Synthetic BDC",
+                "docId": "fifth_10q_q3_2026",
+                "cik": "0008888888",
+                "vehicle": "direct_bdc",
+                "jvOwnershipPct": 100,
+                "borrower": "CoreWeave",
+                "tranche": "CCAC_IV",
+                "spv": "CoreWeave Compute Acquisition Co. IV, LLC",
+                "spreadBps": 600,
+                "allInPct": 10.07,
+                "maturity": "2029-05-22",
+                "asc820": "Level 3",
+                "parBasis": "funded_par",
+                "reportedParM": 5.0,
+                "fundedParM": 5.0,
+                "unfundedM": 0.0,
+                "fvM": 5.0,
+                "fvPctFundedPar": 100.0,
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/8888888/000888888826000001/fifth-20260930.htm",
+            }
+        )
+        res_5 = evaluate_bdc_population_v1(five_ccac, tranche="CCAC_IV")
+        self.assertIn("5 fund marks grouped as CCAC IV", render_bdc_population_v1(res_5, "card_headline"))
+        self.assertNotIn("four fund marks", render_bdc_population_v1(res_5, "card_headline").lower())
+
+        # 3. Poison bdc_private_credit.json trancheSummary with 102.30% -> validator MUST FAIL
+        poisoned_bdc = copy.deepcopy(live_bdc)
+        for ts in poisoned_bdc["trancheSummary"]:
+            if ts["tranche"] == "DDTL_VV_550":
+                ts["weightedFvPct"] = 102.30
+        sr = _rebuild_radar_with_bdc(poisoned_bdc)
+        errs_p = validate_stress_radar(sr, deals_doc=live_deals, bdc_doc=poisoned_bdc)
+        self.assertTrue(any("trancheSummary[DDTL_VV_550].weightedFvPct" in e for e in errs_p), f"Got {errs_p}")
+
+    def test_15_laspeyres_incumbent_weight_shift_and_ccac_rate_caveat(self) -> None:
+        # ChatGPT exact incumbent weight-shift test: A (50->75 @ 98%), B (50->25 @ 102%)
+        # Aggregate falls 100% -> 99% with ZERO mark movement!
+        p1 = [
+            {"fund": "A", "fundedParM": 50.0, "markPct": 98.0},
+            {"fund": "B", "fundedParM": 50.0, "markPct": 102.0},
+        ]
+        p2 = [
+            {"fund": "A", "fundedParM": 75.0, "markPct": 98.0},
+            {"fund": "B", "fundedParM": 25.0, "markPct": 102.0},
+        ]
+        for bad_claim in (
+            "Weighted aggregate fell from 100% to 99% as incumbent lenders lowered valuations.",
+            "Aggregate declined 100 bp because existing holders wrote down their marks.",
+            "The 1 pt drop was driven by falling marks across the portfolio.",
+            "Lenders marked down the tranche by 100 bps.",
+        ):
+            with self.assertRaises(ValueError, msg=f"Failed to reject: {bad_claim}"):
+                validate_bdc_period_change_claim(p1, p2, bad_claim)
+
+        decomp = validate_bdc_period_change_claim(p1, p2)
+        self.assertEqual(decomp["status"], "ok")
+        self.assertEqual(decomp["period1AggregatePct"], 100.0)
+        self.assertEqual(decomp["period2AggregatePct"], 99.0)
+        self.assertEqual(decomp["totalDeltaPts"], -1.0)
+        self.assertEqual(decomp["continuingMarkDeltaPts"], 0.0)
+        self.assertEqual(decomp["incumbentWeightShiftPts"], -1.0)
+        self.assertEqual(decomp["entryExitDeltaPts"], 0.0)
+        self.assertIn("+0.00 pts from continuing-fund mark changes", decomp["generatedSummary"])
+        self.assertIn("-1.00 pts from changing incumbent weights", decomp["generatedSummary"])
+
+        # Zero overlap returns status='unavailable'
+        no_overlap = validate_bdc_period_change_claim(
+            [{"fund": "A", "fundedParM": 50.0, "markPct": 98.0}],
+            [{"fund": "C", "fundedParM": 50.0, "markPct": 94.0}],
+        )
+        self.assertEqual(no_overlap["status"], "unavailable")
+        self.assertEqual(no_overlap["reason"], "no_continuing_overlap")
+
+        # Narrow CCAC IV rate & Carlyle precision disclosure (Section 5)
+        ccac = evaluate_bdc_population_v1(_load_live_bdc(), tranche="CCAC_IV")
+        self.assertTrue(ccac["hasRateDiscrepancy"])
+        self.assertEqual(len(ccac["reportedAllInRates"]), 4)
+        self.assertAlmostEqual(ccac["exactDateClusters"][0]["dispersionBpsExact"], 1.34, places=2)
+        self.assertIn("9.74%", ccac["limitationText"])
+        self.assertIn("9.741%", ccac["limitationText"])
+        self.assertIn("10.07%", ccac["limitationText"])
+        self.assertIn("1.34 bp", ccac["limitationText"])
+        self.assertIn("no causal claim follows from the rate difference", ccac["limitationText"])
 
 
 if __name__ == "__main__":

@@ -1057,6 +1057,7 @@
       "fundedParM": 2.212,
       "unfundedM": 1.487,
       "unavailableUnfundedM": 0.0,
+      "unfundedFvM": 0.013,
       "costM": 2.103,
       "fvM": 2.243,
       "fvPctFundedPar": 101.4,
@@ -2484,7 +2485,7 @@
       "fvM": 0.09,
       "naiveFvParPct": 60.0,
       "normalizedMarkLabel": "100.00% of funded par",
-      "explanation": "Footnote 10 places total commitment ($150k) in Par; subtracting $60k unfunded yields an exact 100.00% par mark on $90k funded principal.",
+      "explanation": "Footnote 10 places total commitment ($150k) in Par; subtracting $60k unfunded yields 100.00% at reported precision on $90k funded principal.",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1911066/000191106626000118/ncpif-20260930.htm"
     },
     {

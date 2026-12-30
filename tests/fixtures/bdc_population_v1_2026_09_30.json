@@ -601,6 +601,7 @@
         "fundedParM": 2.212,
         "unfundedM": 1.487,
         "unavailableUnfundedM": 0.0,
+        "unfundedFvM": 0.013,
         "costM": 2.103,
         "fvM": 2.243,
         "fvPctFundedPar": 101.4,

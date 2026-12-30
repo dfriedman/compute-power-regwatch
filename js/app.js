@@ -5,10 +5,10 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261230i";
-import { classifyCreditDealMatch, dedupeRecordsById } from "./issuers.js?v=20261230i";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230i";
-import { downloadMultiDeadlineIcs } from "./ics.js?v=20261230i";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261230j";
+import { classifyCreditDealMatch, dedupeRecordsById } from "./issuers.js?v=20261230j";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230j";
+import { downloadMultiDeadlineIcs } from "./ics.js?v=20261230j";
 import {
   clearWatchlist,
   countWatchlist,
@@ -21,7 +21,7 @@ import {
   mergeWatchlists,
   saveWatchlist,
   toggleWatchItem,
-} from "./watchlist.js?v=20261230i";
+} from "./watchlist.js?v=20261230j";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -32,18 +32,18 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261230i";
-import { FACILITY_PROFILES as GPU_SPV_PROFILES } from "./gpu_spv_model.js?v=20261230i";
+} from "./render.js?v=20261230j";
+import { FACILITY_PROFILES as GPU_SPV_PROFILES } from "./gpu_spv_model.js?v=20261230j";
 import {
   DEFAULT_INSURER_RBC_INPUTS,
   INSURER_SCOPES as RBC_INSURER_SCOPES,
-} from "./insurer_rbc_model.js?v=20261230i";
-import { getPublicResearchMemos, getPublicResearchNotes, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261230i";
-import { renderOverviewView } from "./overview_ui.js?v=20261230i";
-import { initGlobalSearch } from "./global_search.js?v=20261230i";
-import { renderBriefingBand } from "./briefing.js?v=20261230i";
-import { initOnboarding } from "./tour.js?v=20261230i";
-import { initGlossary } from "./glossary.js?v=20261230i";
+} from "./insurer_rbc_model.js?v=20261230j";
+import { getPublicResearchMemos, getPublicResearchNotes, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261230j";
+import { renderOverviewView } from "./overview_ui.js?v=20261230j";
+import { initGlobalSearch } from "./global_search.js?v=20261230j";
+import { renderBriefingBand } from "./briefing.js?v=20261230j";
+import { initOnboarding } from "./tour.js?v=20261230j";
+import { initGlossary } from "./glossary.js?v=20261230j";
 
 const REGION_NAMES = {
   US: "United States",

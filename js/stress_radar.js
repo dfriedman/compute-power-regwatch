@@ -3,15 +3,15 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230i";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230i";
-import { createShareButton } from "./share.js?v=20261230i";
+import { matchesSearch } from "./filters.js?v=20261230j";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230j";
+import { createShareButton } from "./share.js?v=20261230j";
 import {
   buildMethodologyEvidenceHref,
   buildMethodologyExportCsv,
   buildMethodologyExportObject,
   renderMethodologySurface,
-} from "./methodology_render.js?v=20261230i";
+} from "./methodology_render.js?v=20261230j";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -760,10 +760,16 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
         const fileSlug = mres.tranche
           ? `${mres.ruleId}-${String(mres.tranche).toLowerCase()}-${mres.period || mres.snapshot}`
           : `${mres.ruleId}-${mres.snapshot}`;
-        const jsonBtn = el("button", "btn btn-subtle btn-sm", "JSON");
+        const obsCount = Array.isArray(mres.observations)
+          ? mres.observations.length
+          : Array.isArray(mres.observationIds)
+            ? mres.observationIds.length
+            : 0;
+        const jsonBtn = el("button", "btn btn-subtle btn-sm", "Full calc JSON");
         jsonBtn.type = "button";
         jsonBtn.dataset.methodologyExport = "json";
-        jsonBtn.title = `Export structured ${mres.ruleId} result with full provenance as JSON`;
+        jsonBtn.setAttribute("aria-label", `Export full calculation (JSON) for ${mres.ruleId}`);
+        jsonBtn.title = `Export full calculation (${mres.ruleId}) with full provenance as JSON`;
         jsonBtn.addEventListener("click", () => {
           triggerDownload(
             JSON.stringify(buildMethodologyExportObject(mres), null, 2),
@@ -771,10 +777,12 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
             "application/json"
           );
         });
-        const csvBtn = el("button", "btn btn-subtle btn-sm", "CSV");
+        const csvLabel = obsCount > 0 ? `Full calc CSV (${obsCount})` : "Full calc CSV";
+        const csvBtn = el("button", "btn btn-subtle btn-sm", csvLabel);
         csvBtn.type = "button";
         csvBtn.dataset.methodologyExport = "csv";
-        csvBtn.title = `Export structured ${mres.ruleId} result with full provenance as CSV`;
+        csvBtn.setAttribute("aria-label", `Export full calculation (CSV, ${obsCount} rows) for ${mres.ruleId}`);
+        csvBtn.title = `Export full calculation (${mres.ruleId}, ${obsCount} observation rows) as CSV`;
         csvBtn.addEventListener("click", () => {
           const { headers, rows } = buildMethodologyExportCsv(mres);
           triggerCsvDownload(headers, rows, `regwatch-${fileSlug}.csv`);

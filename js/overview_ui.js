@@ -7,8 +7,8 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { isPrimaryDocumentUrl, matchesMarket } from "./filters.js?v=20261230i";
-import { getPublicResearchReports } from "./research_ui.js?v=20261230i";
+import { isPrimaryDocumentUrl, matchesMarket } from "./filters.js?v=20261230j";
+import { getPublicResearchReports } from "./research_ui.js?v=20261230j";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

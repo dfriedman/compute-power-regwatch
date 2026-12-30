@@ -4,18 +4,19 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230i";
-import { getIssuerByKey, normalizeTokenText } from "./issuers.js?v=20261230i";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230i";
-import { createShareButton } from "./share.js?v=20261230i";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230i";
+import { matchesSearch } from "./filters.js?v=20261230j";
+import { getIssuerByKey, normalizeTokenText } from "./issuers.js?v=20261230j";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230j";
+import { createShareButton } from "./share.js?v=20261230j";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230j";
 import {
   buildMethodologyEvidenceHref,
   buildMethodologyExportCsv,
   buildMethodologyExportObject,
   verifyBdcEvidenceState,
   verifyVisibleBdcRows,
-} from "./methodology_render.js?v=20261230i";
+  verifyVisibleBdcTranches,
+} from "./methodology_render.js?v=20261230j";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -126,11 +127,28 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
   const currentPeriod = bdcDoc?.asOf || "2026-09-30";
   const stressRadar = opts.stressRadar || null;
   const bdcRulesByTranche = new Map();
-  if (stressRadar && Array.isArray(stressRadar.signals)) {
-    for (const s of stressRadar.signals) {
-      const m = s && s.methodologyResult;
-      if (m && m.status === "ok" && m.ruleId === "bdc_population_v1" && m.tranche) {
-        bdcRulesByTranche.set(m.tranche, m);
+  const bdcHeldByTranche = new Map();
+  if (stressRadar) {
+    const pubResults = Array.isArray(stressRadar.methodologyResults) ? stressRadar.methodologyResults : [];
+    for (const m of pubResults) {
+      if (m && m.ruleId === "bdc_population_v1" && m.tranche) {
+        if (m.status === "ok") bdcRulesByTranche.set(m.tranche, m);
+        else if (m.status === "held") bdcHeldByTranche.set(m.tranche, m);
+      }
+    }
+    if (bdcRulesByTranche.size === 0 && Array.isArray(stressRadar.signals)) {
+      for (const s of stressRadar.signals) {
+        const m = s && s.methodologyResult;
+        if (m && m.status === "ok" && m.ruleId === "bdc_population_v1" && m.tranche) {
+          bdcRulesByTranche.set(m.tranche, m);
+        }
+      }
+    }
+    if (Array.isArray(stressRadar.heldMetrics)) {
+      for (const h of stressRadar.heldMetrics) {
+        if (h && h.status === "held" && h.ruleId === "bdc_population_v1" && h.tranche && !bdcHeldByTranche.has(h.tranche)) {
+          bdcHeldByTranche.set(h.tranche, h);
+        }
       }
     }
   }
@@ -356,7 +374,7 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
   const countMeta = el("span", "exposure-lens-meta");
   countMeta.id = "bdc-count-meta";
 
-  const exportCsvBtn = el("button", "btn btn-outline btn-sm", "Export CSV");
+  const exportCsvBtn = el("button", "btn btn-outline btn-sm", "Export visible rows");
   exportCsvBtn.type = "button";
   exportCsvBtn.id = "export-bdc-csv-btn";
   exportCsvBtn.addEventListener("click", () => {
@@ -369,31 +387,96 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
         "rateLabel",
         "maturityLabel",
         "asc820Summary",
-        "fundCount",
-        "observedFvM",
+        "allObservedPositions",
+        "eligibleMarkCount",
+        "excludedPositionCount",
+        "grossObservedFvM",
+        "eligibleFvM",
+        "eligibleFundedParM",
         "observedUnfundedM",
         "minFvPct",
         "maxFvPct",
         "medianFvPct",
         "weightedFvPct",
         "dispersionBps",
+        "ruleStatus",
       ];
-      const rows = getFilteredTranches().map((t) => [
-        t.tranche,
-        t.borrower,
-        t.label,
-        t.rateLabel,
-        t.maturityLabel,
-        t.asc820Summary,
-        t.fundCount,
-        t.observedFvM,
-        t.observedUnfundedM,
-        t.minFvPct ?? "",
-        t.maxFvPct ?? "",
-        t.medianFvPct ?? "",
-        t.weightedFvPct ?? "",
-        t.dispersionBps,
-      ]);
+      const rows = getFilteredTranches().map((t) => {
+        const heldRule = bdcHeldByTranche.get(t.tranche);
+        if (heldRule) {
+          return [
+            t.tranche,
+            t.borrower,
+            t.label,
+            t.rateLabel,
+            t.maturityLabel,
+            t.asc820Summary,
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            `held:${heldRule.holdCode || "validation_hold"}`,
+          ];
+        }
+        const mRule = bdcRulesByTranche.get(t.tranche);
+        if (mRule) {
+          return [
+            t.tranche,
+            mRule.borrower,
+            mRule.trancheLabel || t.label,
+            mRule.rateLabel || t.rateLabel,
+            mRule.maturityLabel || t.maturityLabel,
+            t.asc820Summary,
+            mRule.allObservedCount,
+            mRule.eligibleFundCount,
+            mRule.excludedCount,
+            mRule.grossObservedFvM,
+            mRule.eligibleFvM,
+            mRule.eligibleFundedParM,
+            mRule.grossUnfundedM,
+            mRule.minFvPct ?? "",
+            mRule.maxFvPct ?? "",
+            mRule.medianFvPct ?? "",
+            mRule.weightedFvPct ?? "",
+            mRule.dispersionBps ?? "",
+            mRule.publicationStatus || "valid",
+          ];
+        }
+        const trPos = positions.filter((p) => p.tranche === t.tranche);
+        const eligPos = trPos.filter((p) => p.fvPctFundedPar !== null && p.fvPctFundedPar !== undefined && p.fundedParM > 0);
+        const grossFv = Math.round(trPos.reduce((s, p) => s + (Number(p.fvM) || 0), 0) * 1000) / 1000;
+        const eligFv = Math.round(eligPos.reduce((s, p) => s + (Number(p.fvM) || 0), 0) * 1000) / 1000;
+        const eligPar = Math.round(eligPos.reduce((s, p) => s + (Number(p.fundedParM) || 0), 0) * 1000) / 1000;
+        return [
+          t.tranche,
+          t.borrower,
+          t.label,
+          t.rateLabel,
+          t.maturityLabel,
+          t.asc820Summary,
+          trPos.length || t.fundCount,
+          eligPos.length,
+          Math.max(0, trPos.length - eligPos.length),
+          grossFv || t.observedFvM,
+          eligFv,
+          eligPar,
+          t.observedUnfundedM,
+          t.minFvPct ?? "",
+          t.maxFvPct ?? "",
+          t.medianFvPct ?? "",
+          t.weightedFvPct ?? "",
+          t.dispersionBps,
+          "unruled_tape_summary",
+        ];
+      });
       triggerCsvDownload(headers, rows, `regwatch-bdc-tranche-dispersion-${today}.csv`);
       return;
     }
@@ -563,12 +646,32 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
   };
 
   const getFilteredTranches = () => {
+    const fundsByTranche = new Map();
+    for (const p of positions) {
+      if (!p || !p.tranche) continue;
+      if (!fundsByTranche.has(p.tranche)) fundsByTranche.set(p.tranche, []);
+      fundsByTranche.get(p.tranche).push(p.fund, p.fundLabel, p.spv, p.id);
+    }
     const filtered = tranches.filter((t) => {
       if (activeTranche && t.tranche !== activeTranche) return false;
       if (activeBorrower !== "all" && t.borrower !== activeBorrower) return false;
-      return matchesSearch([t.borrower, t.label, t.tranche, t.rateLabel, t.asc820Summary], searchQuery);
+      const constituentTokens = fundsByTranche.get(t.tranche) || [];
+      return matchesSearch(
+        [t.borrower, t.label, t.tranche, t.rateLabel, t.asc820Summary, ...constituentTokens],
+        searchQuery
+      );
     });
-    filtered.sort((a, b) => b.dispersionBps - a.dispersionBps || b.observedFvM - a.observedFvM);
+    const sortDisp = (t) => {
+      if (bdcHeldByTranche.has(t.tranche)) return -2;
+      const r = bdcRulesByTranche.get(t.tranche);
+      if (r) return r.dispersionBps != null ? Number(r.dispersionBps) : -1;
+      return Number(t.dispersionBps || 0);
+    };
+    const sortFv = (t) => {
+      const r = bdcRulesByTranche.get(t.tranche);
+      return r ? Number(r.grossObservedFvM || 0) : Number(t.observedFvM || 0);
+    };
+    filtered.sort((a, b) => sortDisp(b) - sortDisp(a) || sortFv(b) - sortFv(a));
     return filtered;
   };
 
@@ -633,8 +736,12 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
     renderTable();
   };
 
-  const evaluateBdcEvidence = (visibleRows) => {
-    const inferredRule = activeRuleId || (activeTranche && bdcRulesByTranche.has(activeTranche) ? "bdc_population_v1" : "");
+  const evaluateBdcEvidence = (visibleRows, visibleTranches = []) => {
+    const inferredRule =
+      activeRuleId ||
+      (activeTranche && (bdcRulesByTranche.has(activeTranche) || bdcHeldByTranche.has(activeTranche))
+        ? "bdc_population_v1"
+        : "");
     if (inferredRule !== "bdc_population_v1" || !activeTranche) {
       return { state: "none", ruleId: "", tranche: "", scope: "", mismatchCode: "", vintageStatus: "", reason: "", result: null, verifiedHref: null };
     }
@@ -651,6 +758,9 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
     });
     if (activeTab === "positions") {
       return verifyVisibleBdcRows(baseState, visibleRows);
+    }
+    if (activeTab === "tranches") {
+      return verifyVisibleBdcTranches(baseState, visibleTranches, searchQuery);
     }
     return baseState;
   };
@@ -746,7 +856,11 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
           bdcEvidenceState.scope === "eligible_marks"
             ? `${mres.eligibleFundCount} mark contributors ($${mres.eligibleFvM.toFixed(3)}M FV / $${mres.eligibleFundedParM.toFixed(3)}M par)`
             : `${mres.allObservedCount} reported positions ($${mres.grossObservedFvM.toFixed(3)}M gross FV · ${mres.eligibleFundCount} mark contributors)`;
-        const titlePrefix = mres.tranche === "CCAC_IV" ? `Rule ${mres.ruleId}: Four fund marks grouped as CCAC IV` : `Rule ${mres.ruleId}: ${mres.shortLabel}`;
+        const ccacCountWord = mres.eligibleFundCount === 4 ? "Four" : String(mres.eligibleFundCount);
+        const titlePrefix =
+          mres.tranche === "CCAC_IV"
+            ? `Rule ${mres.ruleId}: ${ccacCountWord} fund marks grouped as CCAC IV`
+            : `Rule ${mres.ruleId}: ${mres.shortLabel}`;
         info.appendChild(el("strong", "", `${titlePrefix} — ${scopeTag}`));
         const dispTxt = mres.dispersionStatus === "ok" && mres.dispersionBps != null ? `${mres.dispersionBps} bp range` : "insufficient mark coverage";
         const metaParts = [
@@ -837,13 +951,13 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
           }
         }
         const fileSlug = `${mres.ruleId}-${String(mres.tranche).toLowerCase()}-${mres.period}`;
-        const jBtn = el("button", "btn btn-subtle btn-sm", "Rule JSON");
+        const jBtn = el("button", "btn btn-subtle btn-sm", "Export full calculation (JSON)");
         jBtn.type = "button";
         jBtn.dataset.bdcRuleExport = "json";
         jBtn.addEventListener("click", () => {
           triggerDownload(JSON.stringify(buildMethodologyExportObject(mres), null, 2), `regwatch-${fileSlug}.json`, "application/json");
         });
-        const cBtn = el("button", "btn btn-subtle btn-sm", "Rule CSV");
+        const cBtn = el("button", "btn btn-subtle btn-sm", `Export full calculation (CSV, ${mres.allObservedCount})`);
         cBtn.type = "button";
         cBtn.dataset.bdcRuleExport = "csv";
         cBtn.addEventListener("click", () => {
@@ -1066,6 +1180,8 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
       tbody.appendChild(tr);
     } else {
       for (const t of filtered) {
+        const heldRule = bdcHeldByTranche.get(t.tranche);
+        const trRule = bdcRulesByTranche.get(t.tranche);
         const qual = describeTrancheQualification(t.tranche);
         const isFocusedTranche = Boolean(activeTranche && t.tranche === activeTranche);
         const tr = el("tr", `credit-summary-row${isFocusedTranche ? " highlight-row" : ""}`);
@@ -1074,11 +1190,17 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
         tdLbl.dataset.label = "Tranche";
         tdLbl.appendChild(el("strong", "", qual.hasMaturityDiscrepancy ? `Positions grouped as ${t.label}` : t.label));
         tdLbl.appendChild(el("div", "calc-row-status", `Maturity: ${t.maturityLabel} · Period: ${currentPeriod}`));
-        if (qual.maturityNote) {
-          tdLbl.appendChild(el("div", "calc-row-status", qual.maturityNote));
-        }
-        if (qual.basisNote) {
-          tdLbl.appendChild(el("div", "calc-row-status", qual.basisNote));
+        if (heldRule) {
+          tdLbl.appendChild(el("div", "calc-row-status", `Held (${heldRule.holdCode || "validation_hold"}): ${heldRule.holdReason || "Summary statistics suppressed."}`));
+        } else if (trRule) {
+          tdLbl.appendChild(el("div", "calc-row-status", trRule.limitationText));
+        } else {
+          if (qual.maturityNote) {
+            tdLbl.appendChild(el("div", "calc-row-status", qual.maturityNote));
+          }
+          if (qual.basisNote) {
+            tdLbl.appendChild(el("div", "calc-row-status", qual.basisNote));
+          }
         }
         tr.appendChild(tdLbl);
 
@@ -1094,44 +1216,70 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
         tdAsc.dataset.label = "ASC 820";
         tr.appendChild(tdAsc);
 
-        const posN = Number(t.fundCount || 0);
-        const markN = Number(t.normalizedMarkCount ?? posN);
-        const tdFunds = el(
-          "td",
-          "num",
-          `${posN} ${posN === 1 ? "position" : "positions"} · ${markN} ${markN === 1 ? "mark" : "marks"}`
-        );
-        tdFunds.dataset.label = "Positions / Marks";
-        tdFunds.title = `${posN} reported BDC positions; ${markN} normalized FV/par marks`;
-        tr.appendChild(tdFunds);
+        if (heldRule) {
+          for (const lbl of ["Positions / Marks", "Observed FV", "Min–Max FV/Par", "Unweighted Median FV/Par", "Weighted FV/Par"]) {
+            const tdSup = el("td", "num", "Held");
+            tdSup.dataset.label = lbl;
+            tr.appendChild(tdSup);
+          }
+          const tdDisp = el("td", "num");
+          tdDisp.dataset.label = "Dispersion";
+          tdDisp.appendChild(el("span", "status-pill status-pending", "Held"));
+          tr.appendChild(tdDisp);
+        } else {
+          const posN = trRule ? Number(trRule.allObservedCount) : Number(t.fundCount || 0);
+          const markN = trRule ? Number(trRule.eligibleFundCount) : Number(t.normalizedMarkCount ?? posN);
+          const obsFvVal = trRule ? trRule.grossObservedFvM : t.observedFvM;
+          const minV = trRule ? trRule.minFvPct : t.minFvPct;
+          const maxV = trRule ? trRule.maxFvPct : t.maxFvPct;
+          const medV = trRule ? trRule.medianFvPct : t.medianFvPct;
+          const wgtV = trRule ? trRule.weightedFvPct : t.weightedFvPct;
+          const dispV = trRule ? trRule.dispersionBps : t.dispersionBps;
 
-        const tdFv = el("td", "num", fmtUsdM(t.observedFvM));
-        tdFv.dataset.label = "Observed FV";
-        tr.appendChild(tdFv);
+          const tdFunds = el(
+            "td",
+            "num",
+            `${posN} ${posN === 1 ? "position" : "positions"} · ${markN} ${markN === 1 ? "mark" : "marks"}`
+          );
+          tdFunds.dataset.label = "Positions / Marks";
+          tdFunds.title = `${posN} reported BDC positions; ${markN} normalized FV/par marks`;
+          tr.appendChild(tdFunds);
 
-        const rangeStr = t.minFvPct === t.maxFvPct ? fmtPctVal(t.minFvPct) : `${fmtPctVal(t.minFvPct)}–${fmtPctVal(t.maxFvPct)}`;
-        const tdRange = el("td", "num", rangeStr);
-        tdRange.dataset.label = "Min–Max FV/Par";
-        tr.appendChild(tdRange);
+          const tdFv = el("td", "num", fmtUsdM(obsFvVal));
+          tdFv.dataset.label = "Observed FV";
+          tr.appendChild(tdFv);
 
-        const tdMed = el("td", "num", fmtPctVal(t.medianFvPct));
-        tdMed.dataset.label = "Unweighted Median FV/Par";
-        tr.appendChild(tdMed);
+          const rangeStr = minV === maxV ? fmtPctVal(minV) : `${fmtPctVal(minV)}–${fmtPctVal(maxV)}`;
+          const tdRange = el("td", "num", rangeStr);
+          tdRange.dataset.label = "Min–Max FV/Par";
+          tr.appendChild(tdRange);
 
-        const tdWgt = el("td", "num", fmtPctVal(t.weightedFvPct));
-        tdWgt.dataset.label = "Weighted FV/Par";
-        tr.appendChild(tdWgt);
+          const tdMed = el("td", "num", fmtPctVal(medV));
+          tdMed.dataset.label = "Unweighted Median FV/Par";
+          tr.appendChild(tdMed);
 
-        const tdDisp = el("td", "num");
-        tdDisp.dataset.label = "Dispersion";
-        const dispBadge = t.dispersionBps >= 100 ? "status-pending" : t.dispersionBps > 0 ? "status-adopted" : "status-compliance";
-        tdDisp.appendChild(el("span", `status-pill ${dispBadge}`, t.fundCount > 1 ? `${t.dispersionBps} bps` : "n = 1"));
-        tr.appendChild(tdDisp);
+          const tdWgt = el("td", "num", fmtPctVal(wgtV));
+          tdWgt.dataset.label = "Weighted FV/Par";
+          tr.appendChild(tdWgt);
+
+          const tdDisp = el("td", "num");
+          tdDisp.dataset.label = "Dispersion";
+          const dispText =
+            trRule && trRule.dispersionStatus === "insufficient_coverage"
+              ? "Insufficient"
+              : markN > 1 && dispV != null
+                ? `${dispV} bps`
+                : "n = 1";
+          const dispBadge = dispV != null && dispV >= 100 ? "status-pending" : dispV != null && dispV > 0 ? "status-adopted" : "status-compliance";
+          tdDisp.appendChild(el("span", `status-pill ${dispBadge}`, dispText));
+          tr.appendChild(tdDisp);
+        }
 
         const tdEv = el("td");
         tdEv.dataset.label = "Evidence";
-        const trRule = bdcRulesByTranche.get(t.tranche);
-        if (trRule) {
+        if (heldRule) {
+          tdEv.appendChild(el("span", "calc-row-status", "Suppressed"));
+        } else if (trRule) {
           const evWrap = el("div", "card-links");
           const cmpA = el(
             "a",
@@ -1350,11 +1498,13 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
 
   const renderTable = () => {
     lastFiltered = getFilteredPositions();
-    const bdcEvidenceState = evaluateBdcEvidence(lastFiltered);
+    const lastFilteredTranches = getFilteredTranches();
+    const bdcEvidenceState = evaluateBdcEvidence(lastFiltered, lastFilteredTranches);
     renderFocusAndAlerts(bdcEvidenceState);
     renderBdcVisual();
     tableHost.replaceChildren();
     if (activeTab === "positions") {
+      exportCsvBtn.textContent = `Export visible rows (${lastFiltered.length})`;
       const obsFv = lastFiltered.reduce((a, p) => a + (Number(p.fvM) || 0), 0);
       const proRataFv = lastFiltered.reduce(
         (a, p) => a + (Number(p.fvM) || 0) * ((Number(p.jvOwnershipPct) || 100) / 100),
@@ -1367,10 +1517,13 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
       countMeta.textContent = `Showing ${lastFiltered.length} of ${positions.length} USD slices (${fvLabel})`;
       tableHost.appendChild(renderPositionsTable(lastFiltered, bdcEvidenceState));
     } else if (activeTab === "tranches") {
+      exportCsvBtn.textContent = `Export visible rows (${lastFilteredTranches.length})`;
       tableHost.appendChild(renderTranchesTable());
     } else if (activeTab === "audits") {
+      exportCsvBtn.textContent = `Export visible rows (${lastFiltered.length})`;
       tableHost.appendChild(renderAuditsAndOverlap());
     } else {
+      exportCsvBtn.textContent = `Export visible rows (${funds.length})`;
       tableHost.appendChild(renderFundsTable());
     }
   };
