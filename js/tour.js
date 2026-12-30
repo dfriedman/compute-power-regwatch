@@ -388,11 +388,13 @@ export function initOnboarding({ onApplyPreset, onNavigateView, onEnsureFeedView
 
     backdrop.classList.remove("tour-backdrop-dim");
     const rect = target.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const vh = document.documentElement.clientHeight || window.innerHeight;
     const pad = 6;
     const top = Math.max(4, rect.top - pad);
     const left = Math.max(4, rect.left - pad);
-    const width = Math.min(window.innerWidth - left - 4, rect.width + pad * 2);
-    const height = Math.min(window.innerHeight - top - 4, rect.height + pad * 2);
+    const width = Math.min(vw - left - 4, rect.width + pad * 2);
+    const height = Math.min(vh - top - 4, rect.height + pad * 2);
 
     spotlight.style.top = `${top}px`;
     spotlight.style.left = `${left}px`;

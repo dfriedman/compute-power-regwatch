@@ -7288,6 +7288,9 @@ html.cprw-lb-open body {
   .sub-nav-tab {
     padding: 0.28rem 0.54rem;
     font-size: 0.76rem;
+    max-width: 100%;
+    flex-wrap: wrap;
+    white-space: normal;
   }
 
   /* 3. Stacked mobile tables: override desktop nth-child % widths (10%-28%) */
