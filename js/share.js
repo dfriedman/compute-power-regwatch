@@ -6,7 +6,7 @@
  * Strictly XSS-safe DOM construction (createElement / textContent / safe SVG).
  */
 
-import { initFigureLightbox } from "./lightbox.js?v=20261230g";
+import { initFigureLightbox } from "./lightbox.js?v=20261230h";
 
 export const CANONICAL_SITE_URL = "https://dfriedman.github.io/compute-power-regwatch/";
 export const DEFAULT_X_VIA = "friedmandave";

@@ -1485,12 +1485,57 @@ async function runDesktopAudit(browser) {
       assert.ok(recExportCsv.includes(obs.accessionNumber), `Recovered Credit Tape CSV missing accession ${obs.accessionNumber}`);
     }
 
-    // 4. Conflicting restrictive issuer search (&q=Beacon)
-    await page.goto(`${BASE_URL}${verifiedHref}&q=Beacon`, { waitUntil: "networkidle" });
-    await page.waitForSelector('#credit-methodology-mismatch-alert[data-mismatch-code="filter_hides_evidence"]');
-    assert.equal(await page.locator("#credit-focus-bar").count(), 0, "Restrictive search must suppress exact-evidence banner");
-    assert.equal(await page.locator("[data-comparison-role]").count(), 0, "Restrictive search must suppress role badges");
-    assert.deepEqual(await readVisibleDealIds(), ["deal-2026-06-10-hut-beacon-point-4250m"]);
+    // 4. Conflicting restrictive issuer search (&q=Beacon) + Show all deals / Back / Open verified comparison
+    const conflictingCases = [
+      {
+        label: "Collateral restriction",
+        url: `${BASE_URL}${verifiedHref}&col=Hyperscaler+Lease-Backed`,
+        expectedCount: 2,
+      },
+      {
+        label: "Beacon search",
+        url: `${BASE_URL}${verifiedHref}&q=Beacon`,
+        expectedCount: 1,
+      },
+      {
+        label: "Collateral restriction + Galaxy search (0 rows)",
+        url: `${BASE_URL}${verifiedHref}&col=Hyperscaler+Lease-Backed&q=Galaxy`,
+        expectedCount: 0,
+      },
+    ];
+    for (const c of conflictingCases) {
+      await page.goto(c.url, { waitUntil: "networkidle" });
+      await page.waitForSelector('#credit-methodology-mismatch-alert[data-mismatch-code="filter_hides_evidence"]');
+      assert.equal(await page.locator("#credit-focus-bar").count(), 0, `${c.label}: must suppress exact-evidence banner`);
+      assert.equal(await page.locator("[data-comparison-role]").count(), 0, `${c.label}: must suppress role badges`);
+      assert.equal((await readVisibleDealIds()).length, c.expectedCount, `${c.label}: unexpected filtered row count`);
+
+      // Test "Show all deals" -> full tape (including after reload) -> Browser Back restores warning + original filters
+      await page.click('#credit-methodology-mismatch-alert [data-action="show-all-deals"]');
+      await page.waitForFunction(
+        (n) => document.querySelectorAll("#credit-tape-section tr.credit-summary-row").length === n,
+        CREDIT_DATA.deals.length,
+        { timeout: 3000 }
+      );
+      assert.equal(await page.inputValue("#credit-search-input"), "", `${c.label}: Show all deals must clear search input`);
+      assert.equal(await page.inputValue("#credit-collateral-select"), "all", `${c.label}: Show all deals must reset collateral select`);
+      await page.reload({ waitUntil: "networkidle" });
+      await page.waitForSelector("#credit-tape-section tr.credit-summary-row");
+      assert.equal((await readVisibleDealIds()).length, CREDIT_DATA.deals.length, `${c.label}: Show all deals must persist full tape after reload`);
+
+      await page.goBack({ waitUntil: "networkidle" });
+      await page.waitForSelector('#credit-methodology-mismatch-alert[data-mismatch-code="filter_hides_evidence"]');
+      assert.equal((await readVisibleDealIds()).length, c.expectedCount, `${c.label}: Browser Back must restore warning and original filters`);
+
+      // Test "Open verified comparison" -> exact 1 subject + 2 peers -> Browser Back restores warning + original filters
+      await page.click('#credit-methodology-mismatch-alert [data-action="open-verified-comparison"]');
+      await page.waitForSelector('#credit-focus-bar[data-evidence-state="verified"]');
+      assert.deepEqual(await readVisibleDealIds(), expectedIds, `${c.label}: Open verified comparison must show exact 3 filings`);
+      assert.equal(await page.locator('[data-comparison-role="subject"]').count(), 1);
+      assert.equal(await page.locator('[data-comparison-role="peer"]').count(), 2);
+      await page.goBack({ waitUntil: "networkidle" });
+      await page.waitForSelector('#credit-methodology-mismatch-alert[data-mismatch-code="filter_hides_evidence"]');
+    }
 
     // 5. Conflicting single-deal filter (&deal=subjectId)
     await page.goto(`${BASE_URL}${verifiedHref}&deal=${encodeURIComponent(mres.subjectId)}`, { waitUntil: "networkidle" });
@@ -1501,7 +1546,7 @@ async function runDesktopAudit(browser) {
     assert.ok(singleAlertText.includes("Showing 1 of 3 filings."), `Unexpected single-deal alert text: ${singleAlertText}`);
     assert.deepEqual(await readVisibleDealIds(), [mres.subjectId]);
 
-    pass("Coupon Gap v1 Destination Evidence & Conflicting Filters", "Verified 3-row state, conflicting collateral/search/single-deal suppression, recovery + reload & JSON/CSV export ID parity passed");
+    pass("Coupon Gap v1 Destination Evidence, Show All Deals & Conflicting Filters", "Verified 3-row state, Show all deals full-tape reset + reload + Back, conflicting collateral/search/empty/single-deal suppression, recovery & JSON/CSV export ID parity passed");
   } else {
     // Held state check: old evidence link must explain hold and suppress role badges
     await page.goto(

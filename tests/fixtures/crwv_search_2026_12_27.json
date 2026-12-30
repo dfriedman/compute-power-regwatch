@@ -1,0 +1,76 @@
+{
+  "fixtureId": "crwv_search_2026_12_27",
+  "reviewedSnapshot": "2026-12-27",
+  "reviewedNote": "Dated historical fixture for CoreWeave/CRWV Credit Tape classification (3 borrower + 1 Galaxy Helios II tenant + 1 IREN negative false-positive control).",
+  "expectedCrwvPairs": [
+    ["deal-2026-07-28-glxy-helios-ii-3507m", "tenant"],
+    ["deal-2026-08-10-crwv-ddtl-55-2600m", "borrower"],
+    ["deal-2026-09-24-crwv-senior-notes-2000m", "borrower"],
+    ["deal-2026-12-14-crwv-ddtl-45-4347m", "borrower"]
+  ],
+  "deals": [
+    {
+      "id": "deal-2026-12-14-crwv-ddtl-45-4347m",
+      "date": "2026-12-14",
+      "ticker": "CRWV",
+      "issuer": "CoreWeave, Inc. (DDTL IV-V, LLC)",
+      "issuerCategory": "Neocloud",
+      "instrumentType": "GPU-Backed Term Loan",
+      "collateralType": "GPU Hardware",
+      "tenant_name": null,
+      "creditBackstop": "Limited-recourse CoreWeave parent guarantee for specified 'bad acts' only.",
+      "summary": "CoreWeave Financing DDTL IV-V, LLC entered a $4.347B GPU-backed delayed draw term loan."
+    },
+    {
+      "id": "deal-2026-09-24-crwv-senior-notes-2000m",
+      "date": "2026-09-24",
+      "ticker": "CRWV",
+      "issuer": "CoreWeave, Inc.",
+      "issuerCategory": "Neocloud",
+      "instrumentType": "Senior Unsecured Notes (144A)",
+      "collateralType": "Corporate / Unsecured",
+      "tenant_name": null,
+      "creditBackstop": "Guaranteed by CoreWeave domestic restricted subsidiaries.",
+      "summary": "CoreWeave, Inc. issued $2.0B Senior Unsecured Notes."
+    },
+    {
+      "id": "deal-2026-08-10-crwv-ddtl-55-2600m",
+      "date": "2026-08-10",
+      "ticker": "CRWV",
+      "issuer": "CoreWeave, Inc. (DDTL V-V, LLC)",
+      "issuerCategory": "Neocloud",
+      "instrumentType": "GPU-Backed Term Loan",
+      "collateralType": "GPU Hardware",
+      "tenant_name": null,
+      "creditBackstop": "Unconditional CoreWeave, Inc. parent guarantee.",
+      "summary": "CoreWeave DDTL V-V, LLC entered a $2.6B GPU-backed delayed draw term loan."
+    },
+    {
+      "id": "deal-2026-07-28-glxy-helios-ii-3507m",
+      "date": "2026-07-28",
+      "ticker": "GLXY",
+      "issuer": "Galaxy Digital Inc. (Helios Data Centers II LLC)",
+      "issuerCategory": "AI-HPC",
+      "instrumentType": "Senior Secured Notes (144A)",
+      "collateralType": "Lease-Backed (Other / Undisclosed)",
+      "tenant_name": "CoreWeave, Inc.",
+      "creditBackstop": "Leased to CoreWeave, Inc.; secured by Helios II project assets.",
+      "summary": "Galaxy Digital Helios Data Centers II LLC issued $3.507B of 9.875% notes leased to CoreWeave, Inc."
+    },
+    {
+      "id": "deal-2026-06-01-iren-hardware3-3600m",
+      "date": "2026-06-01",
+      "ticker": "IREN",
+      "issuer": "IREN Ltd (IE US Hardware 3 LLC)",
+      "issuerCategory": "AI-HPC",
+      "instrumentType": "GPU-Backed Term Loan + Notes",
+      "collateralType": "GPU Hardware",
+      "tenant_name": "Microsoft Corporation",
+      "creditBackstop": "Backed by Nov 2, 2025 Microsoft Corporation GPU services contract; Limited Parent Guarantees (manager performance & non-acceptance/termination shortfall); Goldman Sachs & JPMorgan joint leads.",
+      "summary": "IREN's IE US Hardware 3 LLC closed $3.6B of Microsoft-contract-backed GPU financing at Childress, TX ($1.5B DDTL at Term SOFR + 2.25% + $2.1B 5.96% notes, issue price not disclosed), with a 1.05x min DSCR covenant and required interest-rate and power hedges.",
+      "contractTail": {
+        "tailExposure": "Microsoft-contracted; DDTL tranche priced 325 bps tighter than CoreWeave DDTL 5.5"
+      }
+    }
+  ]
+}

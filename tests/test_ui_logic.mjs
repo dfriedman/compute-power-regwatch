@@ -36,8 +36,21 @@ const deadlines = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "deadlines.json
 const schema = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "schema.json"), "utf8"));
 
 test("parseFixedCouponRange includes 0.00% & 0.50% converts and excludes SOFR/effective rates", () => {
+  // 1. Pinned synthetic edge-case check (0.00% convert, 9.875% fixed, SOFR/eff. exclusions)
+  const synthRange = parseFixedCouponRange([
+    { benchmark: "fixed", coupon_rate_pct: 0.0, couponOrSpread: "0.00% Convertible" },
+    { benchmark: "fixed", coupon_rate_pct: 9.875, couponOrSpread: "9.875% Fixed (99.5% OID)" },
+    { benchmark: "term_sofr", coupon_rate_pct: null, couponOrSpread: "Term SOFR + 5.50%" },
+  ]);
+  assert.equal(synthRange, "0.00% – 9.88%", `Unexpected synthetic fixed coupon range: ${synthRange}`);
+
+  // 2. Live tape: independently compute min/max across fixed/mixed numeric coupons
+  const liveFixed = creditDeals
+    .filter((d) => (d.benchmark === "fixed" || d.benchmark === "mixed_fixed_floating") && typeof d.coupon_rate_pct === "number")
+    .map((d) => d.coupon_rate_pct);
+  const expectedLive = `${Math.min(...liveFixed).toFixed(2)}% – ${Math.max(...liveFixed).toFixed(2)}%`;
   const fullRange = parseFixedCouponRange(creditDeals);
-  assert.equal(fullRange, "0.00% – 9.88%", `Unexpected full tape fixed coupon range: ${fullRange}`);
+  assert.equal(fullRange, expectedLive, `Unexpected live tape fixed coupon range: ${fullRange}`);
 
   const irmDeals = creditDeals.filter((d) => d.ticker === "IRM");
   const irmRange = parseFixedCouponRange(irmDeals);

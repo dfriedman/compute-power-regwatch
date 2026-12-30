@@ -12,25 +12,25 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261230g";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230g";
-import { triggerCsvDownload } from "./csv.js?v=20261230g";
-import { downloadDeadlineIcs } from "./ics.js?v=20261230g";
-import { appendWithGlossary } from "./glossary.js?v=20261230g";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261230g";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261230g";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261230g";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261230g";
-import { renderStressRadarView } from "./stress_radar.js?v=20261230g";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261230g";
-import { renderPoweredShellModelView } from "./powered_shell_ui.js?v=20261230g";
-import { renderGpuSpvModelView } from "./gpu_spv_ui.js?v=20261230g";
-import { renderInsurerRbcModelView } from "./insurer_rbc_ui.js?v=20261230g";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261230g";
-import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261230g";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261230g";
-import { createShareButton } from "./share.js?v=20261230g";
-import { createWatchButton } from "./watchlist.js?v=20261230g";
+} from "./filters.js?v=20261230h";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230h";
+import { triggerCsvDownload } from "./csv.js?v=20261230h";
+import { downloadDeadlineIcs } from "./ics.js?v=20261230h";
+import { appendWithGlossary } from "./glossary.js?v=20261230h";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261230h";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261230h";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261230h";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261230h";
+import { renderStressRadarView } from "./stress_radar.js?v=20261230h";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261230h";
+import { renderPoweredShellModelView } from "./powered_shell_ui.js?v=20261230h";
+import { renderGpuSpvModelView } from "./gpu_spv_ui.js?v=20261230h";
+import { renderInsurerRbcModelView } from "./insurer_rbc_ui.js?v=20261230h";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261230h";
+import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261230h";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261230h";
+import { createShareButton } from "./share.js?v=20261230h";
+import { createWatchButton } from "./watchlist.js?v=20261230h";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

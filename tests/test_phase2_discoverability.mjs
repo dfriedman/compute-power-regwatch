@@ -81,15 +81,36 @@ test("P2.3: Global Search preserves narrow CCAC IV scope and distinguishes unava
   assert.ok(NAMED_MODEL_PRESETS.length >= 8, "Expected named model presets for global search");
 });
 
-test("QA A1 & A3: Global Search matches Credit Tape population (4 CRWV deals), focuses individual hits, and uses exact View-all destinations", () => {
+test("QA A1 & A3: Global Search matches independently derived live CRWV Credit Tape population, focuses individual hits, and uses exact View-all destinations", () => {
   const data = loadLiveData();
   const loaded = { booted: true, dockets: true, events: true, deadlines: true, stressRadar: true };
+
+  // Independently derive expected CRWV Credit Tape count and role breakdown from structured source fields
+  const liveDeals = data.creditDeals.deals || [];
+  let expectedBorrower = 0;
+  let expectedRelated = 0;
+  for (const d of liveDeals) {
+    const ticker = String(d.ticker || "").toUpperCase();
+    const issuer = String(d.issuer || "");
+    const tenant = String(d.tenant_name || "");
+    const backstop = String(d.creditBackstop || "");
+    if (ticker === "CRWV" || /\bcoreweave\b/i.test(issuer)) {
+      expectedBorrower += 1;
+    } else if (/\bcoreweave\b/i.test(tenant) || (/\bcoreweave\b/i.test(backstop) && !/tighter than coreweave/i.test(backstop))) {
+      expectedRelated += 1;
+    }
+  }
+  const expectedTotal = expectedBorrower + expectedRelated;
+  const expectedScope =
+    expectedBorrower > 0 && expectedRelated > 0
+      ? `${expectedBorrower} borrower · ${expectedRelated} tenant/related`
+      : "SEC EDGAR";
 
   const res = runGlobalSearch("CRWV", data, loaded);
   const creditGrp = res.groups.find((g) => g.id === "credit");
   assert.ok(creditGrp, "Expected credit group");
-  assert.equal(creditGrp.count, 4, "Global Search must report 4 CRWV deals (matching Credit Tape)");
-  assert.equal(creditGrp.scope, "3 borrower · 1 tenant/related");
+  assert.equal(creditGrp.count, expectedTotal, "Global Search CRWV deal count must match independently derived live Credit Tape population");
+  assert.equal(creditGrp.scope, expectedScope);
 
   // Models & Presets uses inline expansion instead of routing 'View all' to a single unrelated preset
   const modelsGrp = res.groups.find((g) => g.id === "models");

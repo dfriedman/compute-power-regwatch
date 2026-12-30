@@ -250,31 +250,66 @@ test("P1.1 / A01-A02: Every Stress Radar signal maps deterministically to verifi
   assert.ok(apldOid.detail.includes("hypothesis") && apldOid.detail.includes("undisclosed parent support is distinct from confirmed absence"));
 });
 
-test("QA A1: Unified Credit Tape selector drops false IREN match and separates borrower vs. tenant/backstop roles", () => {
-  const deals = loadJson("credit_deals.json").deals || [];
+function deriveIndependentCrwvPairs(deals) {
+  const pairs = [];
+  for (const d of deals) {
+    const ticker = String(d.ticker || "").toUpperCase();
+    const issuer = String(d.issuer || "");
+    const tenant = String(d.tenant_name || "");
+    const backstop = String(d.creditBackstop || "");
+    if (ticker === "CRWV" || /\bcoreweave\b/i.test(issuer)) {
+      pairs.push([d.id, "borrower"]);
+    } else if (/\bcoreweave\b/i.test(tenant)) {
+      pairs.push([d.id, "tenant"]);
+    } else if (/\bcoreweave\b/i.test(backstop) && !/tighter than coreweave/i.test(backstop)) {
+      pairs.push([d.id, "backstop"]);
+    }
+  }
+  return pairs.sort((a, b) => a[0].localeCompare(b[0]));
+}
 
-  const crwvMatches = deals
+test("QA A1: Unified Credit Tape selector matches dated historical fixture (3 borrower + 1 tenant, drops IREN false positive) and reconciles live tape independently", () => {
+  // 1. Dated historical fixture: 3 borrower + 1 Galaxy tenant + IREN false-positive exclusion
+  const fxPath = path.join(__dirname, "fixtures", "crwv_search_2026_12_27.json");
+  const fx = JSON.parse(fs.readFileSync(fxPath, "utf8"));
+  const fxCrwv = fx.deals
     .map((d) => ({ deal: d, m: classifyCreditDealMatch(d, "CRWV") }))
-    .filter((x) => x.m);
-  const nameMatches = deals
+    .filter((x) => x.m)
+    .map((x) => [x.deal.id, x.m.role])
+    .sort((a, b) => a[0].localeCompare(b[0]));
+  const fxName = fx.deals
     .map((d) => ({ deal: d, m: classifyCreditDealMatch(d, "CoreWeave") }))
-    .filter((x) => x.m);
+    .filter((x) => x.m)
+    .map((x) => [x.deal.id, x.m.role])
+    .sort((a, b) => a[0].localeCompare(b[0]));
 
-  assert.deepEqual(
-    crwvMatches.map((x) => x.deal.id).sort(),
-    nameMatches.map((x) => x.deal.id).sort(),
-    "CRWV and CoreWeave must match identical Credit Tape deal IDs"
-  );
-  assert.equal(crwvMatches.length, 4, "CRWV/CoreWeave must match exactly 4 deals (3 borrower + 1 tenant)");
+  assert.deepEqual(fxCrwv, fx.expectedCrwvPairs, "Fixture CRWV pairs must match historical 3 borrower + 1 tenant expectation");
+  assert.deepEqual(fxName, fx.expectedCrwvPairs, "Fixture CoreWeave pairs must match historical 3 borrower + 1 tenant expectation");
   assert.ok(
-    !crwvMatches.some((x) => x.deal.ticker === "IREN"),
+    !fxCrwv.some(([id]) => id.includes("iren")),
     "IREN Microsoft hardware loan must NOT falsely match CoreWeave/CRWV via editorial commentary"
   );
-  const borrowerDeals = crwvMatches.filter((x) => x.m.role === "borrower");
-  const tenantDeals = crwvMatches.filter((x) => x.m.role === "tenant");
-  assert.equal(borrowerDeals.length, 3, "Expected 3 CoreWeave borrower-group deals");
-  assert.equal(tenantDeals.length, 1, "Expected 1 CoreWeave tenant-related deal (GLXY Helios II)");
-  assert.equal(tenantDeals[0].deal.ticker, "GLXY");
+
+  // 2. Live tape: independently derive expected (dealId, role) pairs from structured source fields
+  const deals = loadJson("credit_deals.json").deals || [];
+  const expectedLivePairs = deriveIndependentCrwvPairs(deals);
+  const liveCrwvPairs = deals
+    .map((d) => ({ deal: d, m: classifyCreditDealMatch(d, "CRWV") }))
+    .filter((x) => x.m)
+    .map((x) => [x.deal.id, x.m.role])
+    .sort((a, b) => a[0].localeCompare(b[0]));
+  const liveNamePairs = deals
+    .map((d) => ({ deal: d, m: classifyCreditDealMatch(d, "CoreWeave") }))
+    .filter((x) => x.m)
+    .map((x) => [x.deal.id, x.m.role])
+    .sort((a, b) => a[0].localeCompare(b[0]));
+
+  assert.deepEqual(liveCrwvPairs, expectedLivePairs, "Live CRWV (dealId, role) pairs must match independent source classification");
+  assert.deepEqual(liveNamePairs, expectedLivePairs, "Live CoreWeave (dealId, role) pairs must match independent source classification");
+  assert.ok(
+    !liveCrwvPairs.some(([id]) => id.includes("iren")),
+    "Live IREN Microsoft hardware loan must NOT falsely match CoreWeave/CRWV"
+  );
 
   // Non-CoreWeave issuer verification (Google backstop & Microsoft tenant)
   const wulfMatches = deals
@@ -284,9 +319,9 @@ test("QA A1: Unified Credit Tape selector drops false IREN match and separates b
     .map((d) => ({ deal: d, m: classifyCreditDealMatch(d, "TeraWulf") }))
     .filter((x) => x.m);
   assert.deepEqual(
-    wulfMatches.map((x) => x.deal.id).sort(),
-    teraMatches.map((x) => x.deal.id).sort(),
-    "WULF and TeraWulf must match identical Credit Tape deal IDs"
+    wulfMatches.map((x) => [x.deal.id, x.m.role]).sort((a, b) => a[0].localeCompare(b[0])),
+    teraMatches.map((x) => [x.deal.id, x.m.role]).sort((a, b) => a[0].localeCompare(b[0])),
+    "WULF and TeraWulf must match identical Credit Tape (dealId, role) pairs"
   );
   assert.ok(wulfMatches.length >= 2 && wulfMatches.every((x) => x.m.role === "borrower"));
 

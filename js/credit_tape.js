@@ -3,14 +3,14 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230g";
-import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230g";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230g";
-import { createShareButton } from "./share.js?v=20261230g";
-import { createWatchButton } from "./watchlist.js?v=20261230g";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230g";
-import { renderStressRadarBanner } from "./stress_radar.js?v=20261230g";
-import { verifyMethodologyEvidenceState, verifyVisibleMethodologyRows } from "./methodology_render.js?v=20261230g";
+import { matchesSearch } from "./filters.js?v=20261230h";
+import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230h";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230h";
+import { createShareButton } from "./share.js?v=20261230h";
+import { createWatchButton } from "./watchlist.js?v=20261230h";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230h";
+import { renderStressRadarBanner } from "./stress_radar.js?v=20261230h";
+import { verifyMethodologyEvidenceState, verifyVisibleMethodologyRows } from "./methodology_render.js?v=20261230h";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -581,6 +581,22 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     });
   };
 
+  const resetAllDeals = () => {
+    clearFocusedComparison();
+    activeCategory = "all";
+    activeCollateral = "all";
+    searchQuery = "";
+    sInp.value = "";
+    colSel.value = "all";
+    for (const btn of catBtns) {
+      const on = btn.dataset.creditCat === "all";
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    emitParams(false);
+    renderRows();
+  };
+
   const renderFocusAndAlerts = (evidenceState) => {
     alertHost.replaceChildren();
     focusHost.replaceChildren();
@@ -595,11 +611,8 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       );
       const clr = el("button", "btn btn-outline btn-sm", "Show all deals");
       clr.type = "button";
-      clr.addEventListener("click", () => {
-        clearFocusedComparison();
-        emitParams(false);
-        renderRows();
-      });
+      clr.dataset.action = "show-all-deals";
+      clr.addEventListener("click", resetAllDeals);
       alert.appendChild(clr);
       alertHost.appendChild(alert);
       return;
@@ -621,11 +634,8 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       }
       const clr = el("button", "btn btn-outline btn-sm", "Show all deals");
       clr.type = "button";
-      clr.addEventListener("click", () => {
-        clearFocusedComparison();
-        emitParams(false);
-        renderRows();
-      });
+      clr.dataset.action = "show-all-deals";
+      clr.addEventListener("click", resetAllDeals);
       actions.appendChild(clr);
       alert.appendChild(actions);
       alertHost.appendChild(alert);
@@ -648,11 +658,8 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
         alert.appendChild(el("span", "", "Requested deal records are unavailable in the current Credit Tape."));
         const clr = el("button", "btn btn-outline btn-sm", "Show all deals");
         clr.type = "button";
-        clr.addEventListener("click", () => {
-          clearFocusedComparison();
-          emitParams(false);
-          renderRows();
-        });
+        clr.dataset.action = "show-all-deals";
+        clr.addEventListener("click", resetAllDeals);
         alert.appendChild(clr);
         alertHost.appendChild(alert);
         return;
@@ -685,11 +692,8 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       }
       const clr = el("button", "btn btn-subtle btn-sm", "Show all deals ×");
       clr.type = "button";
-      clr.addEventListener("click", () => {
-        clearFocusedComparison();
-        emitParams(false);
-        renderRows();
-      });
+      clr.dataset.action = "show-all-deals";
+      clr.addEventListener("click", resetAllDeals);
       bar.append(info, clr);
       focusHost.appendChild(bar);
       return;
@@ -717,11 +721,8 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       }
       const clr = el("button", "btn btn-subtle btn-sm", "Show all deals ×");
       clr.type = "button";
-      clr.addEventListener("click", () => {
-        clearFocusedComparison();
-        emitParams(false);
-        renderRows();
-      });
+      clr.dataset.action = "show-all-deals";
+      clr.addEventListener("click", resetAllDeals);
       actions.appendChild(clr);
       bar.append(info, actions);
       focusHost.appendChild(bar);
