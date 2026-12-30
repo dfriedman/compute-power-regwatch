@@ -198,7 +198,9 @@ export function renderOverviewView(data, loaded, opts = {}) {
   indSec.id = "overview-indicators";
   indSec.setAttribute("aria-labelledby", "overview-indicators-heading");
   const indHead = el("div", "overview-block-head");
-  indHead.appendChild(el("h2", "overview-section-title", "Live Indicators"));
+  const indTitle = el("h2", "overview-section-title", "Live Indicators");
+  indTitle.id = "overview-indicators-heading";
+  indHead.appendChild(indTitle);
   indHead.appendChild(
     el("span", "overview-block-meta", "Derived directly from primary SEC, NAIC, FERC & state PUC datasets")
   );
