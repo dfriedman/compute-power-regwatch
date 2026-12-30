@@ -698,15 +698,22 @@ let lastHandledHash = null;
 function captureDepartingPosition(departingHash, explicitFocusId = null) {
   const key = departingHash || "#overview";
   const scrollY = Math.max(0, Math.round(window.scrollY || 0));
-  const activeId =
-    explicitFocusId ||
-    (document.activeElement && document.activeElement.id ? document.activeElement.id : null);
+  const viewContainer = document.getElementById("view-container");
+  const activeInView =
+    document.activeElement &&
+    document.activeElement.id &&
+    viewContainer &&
+    viewContainer.contains(document.activeElement)
+      ? document.activeElement.id
+      : null;
+  const activeId = explicitFocusId || activeInView;
   const snapshot = { scrollY, focusId: activeId };
   routePositionCache.set(key, snapshot);
   try {
     const curState = history.state && typeof history.state === "object" ? { ...history.state } : {};
     curState.scrollY = scrollY;
     if (activeId) curState.focusId = activeId;
+    else delete curState.focusId;
     history.replaceState(curState, "", key);
   } catch {
     // Ignore history state quota errors
@@ -3215,7 +3222,15 @@ function wireControls() {
       state.page = 1;
       populateStatsAndAgencies();
       render();
-      restoreScrollAndFocus(savedState);
+      const hasExplicitDeepLinkFocus = Boolean(
+        state.focusAboutSection ||
+          state.focusDocketId ||
+          state.focusEventId ||
+          (state.view === "exposure" && state.exposureMode === "stress" && state.stressParams?.sig)
+      );
+      if (!hasExplicitDeepLinkFocus) {
+        restoreScrollAndFocus(savedState);
+      }
     } finally {
       isRestoringHistory = false;
     }
