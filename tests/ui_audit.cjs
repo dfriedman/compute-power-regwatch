@@ -1415,6 +1415,7 @@ async function runDesktopAudit(browser) {
   await page.goto(`${BASE_URL}#overview`, { waitUntil: "networkidle" });
   await page.locator("#overview-section").click({ position: { x: 10, y: 10 } });
   await page.keyboard.press("/");
+  await page.waitForFunction(() => document.activeElement?.id === "global-search-input", null, { timeout: 1500 });
   assert.equal(await page.evaluate(() => document.activeElement?.id), "global-search-input", "A13: Pressing / outside inputs must focus Search RegWatch");
   await page.fill("#global-search-input", "CRWV");
   await page.waitForSelector("#global-search-panel .gs-group");
