@@ -12,25 +12,25 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261230q";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230q";
-import { triggerCsvDownload } from "./csv.js?v=20261230q";
-import { downloadDeadlineIcs } from "./ics.js?v=20261230q";
-import { appendWithGlossary } from "./glossary.js?v=20261230q";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261230q";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261230q";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261230q";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261230q";
-import { renderStressRadarView } from "./stress_radar.js?v=20261230q";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261230q";
-import { renderPoweredShellModelView } from "./powered_shell_ui.js?v=20261230q";
-import { renderGpuSpvModelView } from "./gpu_spv_ui.js?v=20261230q";
-import { renderInsurerRbcModelView } from "./insurer_rbc_ui.js?v=20261230q";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261230q";
-import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261230q";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261230q";
-import { createShareButton } from "./share.js?v=20261230q";
-import { createWatchButton } from "./watchlist.js?v=20261230q";
+} from "./filters.js?v=20261230r";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230r";
+import { triggerCsvDownload } from "./csv.js?v=20261230r";
+import { downloadDeadlineIcs } from "./ics.js?v=20261230r";
+import { appendWithGlossary } from "./glossary.js?v=20261230r";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261230r";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261230r";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261230r";
+import { buildOrdinaryCreditTapeExport, renderCreditTapeView } from "./credit_tape.js?v=20261230r";
+import { renderStressRadarView } from "./stress_radar.js?v=20261230r";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261230r";
+import { renderPoweredShellModelView } from "./powered_shell_ui.js?v=20261230r";
+import { renderGpuSpvModelView } from "./gpu_spv_ui.js?v=20261230r";
+import { renderInsurerRbcModelView } from "./insurer_rbc_ui.js?v=20261230r";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261230r";
+import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261230r";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261230r";
+import { createShareButton } from "./share.js?v=20261230r";
+import { createWatchButton } from "./watchlist.js?v=20261230r";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -2832,24 +2832,7 @@ export function renderOpenDataView(data = {}) {
   csvCreditBtn.id = "opendata-csv-credit";
   csvCreditBtn.addEventListener("click", () => {
     const deals = Array.isArray(data.creditDeals?.deals) ? data.creditDeals.deals : [];
-    const headers = [
-      "date", "ticker", "issuer", "issuerCategory", "instrumentType", "currency",
-      "amountUsdM", "issue_price", "couponOrSpread", "maturityDate", "collateralType",
-      "tenant_name", "grid_region", "it_mw", "parent_guarantee", "min_dscr",
-      "contractTailLoanTerm", "contractTailDisclosedTerm", "contractTailExposure",
-      "contractTailRecontractingTest", "contractTailCashTrap", "contractTailParentRecourse",
-      "contractTailAgreementUrl", "formType", "sourceUrl",
-    ];
-    const rows = deals.map((d) => [
-      d.date, d.ticker, d.issuer, d.issuerCategory, d.instrumentType, d.currency || "USD",
-      d.amountUsdM, d.issue_price ?? "not_disclosed", d.couponOrSpread, d.maturityDate || "",
-      d.collateralType, d.tenant_name || "", d.grid_region || "", d.it_mw ?? "",
-      d.parent_guarantee || "", d.min_dscr ?? "",
-      d.contractTail?.loanTermLabel || "", d.contractTail?.disclosedContractTerm || "",
-      d.contractTail?.tailExposure || "", d.contractTail?.recontractingTest || "",
-      d.contractTail?.cashTrapAndFloor || "", d.contractTail?.parentRecourse || "",
-      d.contractTail?.agreementUrl || "", d.formType, d.sourceUrl,
-    ]);
+    const { headers, rows } = buildOrdinaryCreditTapeExport(deals, data.stressRadar);
     triggerCsvDownload(headers, rows, `regwatch-ai-credit-tape-${todayIso}.csv`);
   });
 

@@ -16,7 +16,7 @@ import {
   verifyCreditSupportEvidenceState,
 } from "../js/methodology_render.js";
 import { runGlobalSearch } from "../js/global_search.js";
-import { extractBackstopTag } from "../js/credit_tape.js";
+import { buildOrdinaryCreditTapeExport, extractBackstopTag } from "../js/credit_tape.js";
 import { buildCsv } from "../js/csv.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -249,4 +249,73 @@ test("credit_support_v1: URL vintage verifier blocks Dec 15 cutoff, stale versio
   });
   assert.equal(badScope.state, "mismatch");
   assert.equal(badScope.mismatchCode, "invalid_deal_scope");
+});
+
+test("credit_support_v1: ordinary Credit Tape CSV & JSON exports preserve lease principal inapplicability vs WULF numeric $0 cash draw", () => {
+  const { headers, rows, jsonDeals } = buildOrdinaryCreditTapeExport(creditDeals.deals, stressRadar);
+  const csvText = buildCsv(headers, rows).replace(/^\uFEFF/, "");
+  const parsedCsv = parseCsvRows(csvText);
+  const idx = (col) => parsedCsv[0].indexOf(col);
+  const dataRows = parsedCsv.slice(1);
+
+  // Hawesville lease credit support: NOT $0 debt principal -> null in JSON, blank in CSV, explicit not_applicable + separate aggregation column = 0
+  const hawJson = jsonDeals.find((d) => d.id === "deal-2026-11-04-wulf-anthropic-google-backstop");
+  assert.ok(hawJson, "Expected Hawesville in ordinary JSON export");
+  assert.equal(hawJson.debt_principal_applicability, "not_applicable");
+  assert.equal(hawJson.amountUsdM, null);
+  assert.equal(hawJson.principal_local_m, null);
+  assert.equal(hawJson.aggregation_principal_usd_m, 0);
+  assert.equal(hawJson.drawn_cash_usd_m, null);
+
+  const hawCsv = dataRows.find((r) => r[idx("accessionNumber")] === "0001628280-26-069810");
+  assert.ok(hawCsv, "Expected Hawesville row in ordinary CSV export");
+  assert.equal(hawCsv[idx("debt_principal_applicability")], "not_applicable");
+  assert.equal(hawCsv[idx("amountUsdM")], "");
+  assert.equal(hawCsv[idx("principal_local_m")], "");
+  assert.equal(hawCsv[idx("aggregation_principal_usd_m")], "0");
+  assert.equal(hawCsv[idx("drawn_cash_usd_m")], "");
+
+  // TeraWulf corporate revolver: applicable debt principal = 400 AND actual numeric 0 cash draw + 74.2 L/Cs preserved!
+  const revJson = jsonDeals.find((d) => d.id === "deal-2026-10-23-wulf-revolver-upsize-400m");
+  assert.ok(revJson, "Expected WULF revolver in ordinary JSON export");
+  assert.equal(revJson.debt_principal_applicability, "applicable");
+  assert.equal(revJson.amountUsdM, 400);
+  assert.equal(revJson.principal_local_m, 400);
+  assert.equal(revJson.aggregation_principal_usd_m, 400);
+  assert.equal(revJson.drawn_cash_usd_m, 0, "Actual $0 cash draw on WULF revolver must remain numeric zero");
+  assert.equal(revJson.issued_lcs_usd_m, 74.2);
+
+  const revCsv = dataRows.find((r) => r[idx("accessionNumber")] === "0001628280-26-067100");
+  assert.ok(revCsv, "Expected WULF revolver row in ordinary CSV export");
+  assert.equal(revCsv[idx("debt_principal_applicability")], "applicable");
+  assert.equal(revCsv[idx("amountUsdM")], "400");
+  assert.equal(revCsv[idx("drawn_cash_usd_m")], "0");
+  assert.equal(revCsv[idx("issued_lcs_usd_m")], "74.2");
+});
+
+test("credit_support_v1: amended mixed fixture has zero self-contradiction across opening summary, search, and exports", () => {
+  // Verify opening deal summaries/creditBackstop contain no hardcoded mutable "remain pending" / "not evidenced through" assertions
+  const hawDeal = creditDeals.deals.find((d) => d.id === "deal-2026-11-04-wulf-anthropic-google-backstop");
+  const revDeal = creditDeals.deals.find((d) => d.id === "deal-2026-10-23-wulf-revolver-upsize-400m");
+  assert.ok(!/remain pending|as of 2026-12-30/i.test(hawDeal.summary), "Hawesville opening summary must not hardcode mutable current status");
+  assert.ok(!/remain pending|as of 2026-12-30/i.test(hawDeal.creditBackstop), "Hawesville opening creditBackstop must not hardcode mutable current status");
+  assert.ok(!/not evidenced through|as of 2026-12-30/i.test(revDeal.creditBackstop), "WULF revolver opening creditBackstop must not hardcode mutable current status");
+  assert.ok(!/google|alphabet/i.test(`${revDeal.summary} ${revDeal.creditBackstop}`), "WULF revolver opening text must never mention Google/Alphabet");
+
+  // Simulate an amended stress_radar fixture where CB-1 is in_force (CB-2/CB-3 pending) & WULF revolver has 13 guarantors + §4(a) collateral released
+  const amendedRadar = structuredClone(stressRadar);
+  const cs = findPublishedCreditSupportResult(amendedRadar);
+  const recA = cs.records.find((r) => r.dealId === "deal-2026-11-04-wulf-anthropic-google-backstop");
+  recA.shortLabel = "Conditional Google lease support · CB-1 in force; CB-2, CB-3 pending final-hall commencement.";
+  recA.claims[0].operativeStatus = "in_force";
+  const recB = cs.records.find((r) => r.dealId === "deal-2026-10-23-wulf-revolver-upsize-400m");
+  recB.shortLabel = "Subsidiary-guaranteed corporate revolver · 13 active guarantors; §4(a) subsidiary collateral released (Borrower liens & guarantees remain in force).";
+
+  const { jsonDeals } = buildOrdinaryCreditTapeExport(creditDeals.deals, amendedRadar);
+  const expHaw = jsonDeals.find((d) => d.id === "deal-2026-11-04-wulf-anthropic-google-backstop");
+  const expRev = jsonDeals.find((d) => d.id === "deal-2026-10-23-wulf-revolver-upsize-400m");
+  assert.equal(expHaw.creditBackstop, recA.shortLabel);
+  assert.ok(!/all three remain pending/i.test(`${expHaw.summary} ${expHaw.creditBackstop}`));
+  assert.equal(expRev.creditBackstop, recB.shortLabel);
+  assert.ok(!/not evidenced/i.test(`${expRev.summary} ${expRev.creditBackstop}`));
 });

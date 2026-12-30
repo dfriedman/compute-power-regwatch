@@ -3,13 +3,13 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230q";
-import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230q";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230q";
-import { createShareButton } from "./share.js?v=20261230q";
-import { createWatchButton } from "./watchlist.js?v=20261230q";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230q";
-import { renderStressRadarBanner } from "./stress_radar.js?v=20261230q";
+import { matchesSearch } from "./filters.js?v=20261230r";
+import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230r";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230r";
+import { createShareButton } from "./share.js?v=20261230r";
+import { createWatchButton } from "./watchlist.js?v=20261230r";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230r";
+import { renderStressRadarBanner } from "./stress_radar.js?v=20261230r";
 import {
   buildMethodologyExportCsv,
   buildMethodologyExportObject,
@@ -20,7 +20,7 @@ import {
   verifyCreditSupportEvidenceState,
   verifyMethodologyEvidenceState,
   verifyVisibleMethodologyRows,
-} from "./methodology_render.js?v=20261230q";
+} from "./methodology_render.js?v=20261230r";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -145,6 +145,132 @@ function isPreliminaryDeal(d) {
     String(d.formType || "").toUpperCase() === "424B2" ||
     /preliminary/i.test(String(d.summary || ""))
   );
+}
+
+export function buildOrdinaryCreditTapeExport(deals, stressRadar = null) {
+  const list = Array.isArray(deals) ? deals : [];
+  const csRes = stressRadar ? findPublishedCreditSupportResult(stressRadar) : null;
+  const headers = [
+    "date",
+    "issue_date",
+    "ticker",
+    "issuer",
+    "issuerCategory",
+    "instrumentType",
+    "instrument_type",
+    "debt_principal_applicability",
+    "currency",
+    "principal_local_m",
+    "amountUsdM",
+    "aggregation_principal_usd_m",
+    "drawn_cash_usd_m",
+    "issued_lcs_usd_m",
+    "issue_price",
+    "couponOrSpread",
+    "benchmark",
+    "maturityDate",
+    "collateralType",
+    "tenant_name",
+    "tenant_disclosure",
+    "grid_region",
+    "it_mw",
+    "utility_mw",
+    "parent_guarantee",
+    "min_dscr",
+    "collateralSummary",
+    "creditBackstop",
+    "contractTailLoanTerm",
+    "contractTailDisclosedTerm",
+    "contractTailExposure",
+    "contractTailRecontractingTest",
+    "contractTailCashTrap",
+    "contractTailParentRecourse",
+    "contractTailAgreementUrl",
+    "formType",
+    "accessionNumber",
+    "sourceUrl",
+  ];
+  const jsonDeals = [];
+  const rows = [];
+  for (const d of list) {
+    const isNonPrincipal =
+      d.instrument_type === "lease_credit_support" || !(Number(d.amountUsdM) > 0);
+    const applicability = isNonPrincipal ? "not_applicable" : "applicable";
+    const principalLocal = isNonPrincipal ? null : (d.principal_local_m ?? d.amountUsdM);
+    const amountUsd = isNonPrincipal ? null : d.amountUsdM;
+    const aggPrincipalUsd = isNonPrincipal ? 0 : (Number(d.amountUsdM) || 0);
+    const csRec =
+      csRes && csRes.status === "ok" && Array.isArray(csRes.records)
+        ? csRes.records.find((r) => r && r.dealId === d.id) || null
+        : null;
+    const csAmt = (csRec && csRec.amount) || (d.creditSupport && d.creditSupport.amount) || null;
+    const drawnCashUsdM =
+      csAmt && typeof csAmt.drawnCashUsdM === "number" && Number.isFinite(csAmt.drawnCashUsdM)
+        ? csAmt.drawnCashUsdM
+        : null;
+    const issuedLcsUsdM =
+      csAmt && typeof csAmt.issuedLcsUsdM === "number" && Number.isFinite(csAmt.issuedLcsUsdM)
+        ? csAmt.issuedLcsUsdM
+        : null;
+    const effectiveBackstop = csRec ? csRec.shortLabel : (d.creditBackstop || "");
+
+    rows.push([
+      d.date,
+      d.issue_date || "",
+      d.ticker,
+      d.issuer,
+      d.issuerCategory,
+      d.instrumentType,
+      d.instrument_type || "",
+      applicability,
+      d.currency || "USD",
+      principalLocal === null ? "" : principalLocal,
+      amountUsd === null ? "" : amountUsd,
+      aggPrincipalUsd,
+      drawnCashUsdM === null ? "" : drawnCashUsdM,
+      issuedLcsUsdM === null ? "" : issuedLcsUsdM,
+      d.issue_price ?? "not_disclosed",
+      d.couponOrSpread,
+      d.benchmark || "",
+      d.maturityDate || "",
+      d.collateralType,
+      d.tenant_name || "",
+      d.tenant_disclosure || "",
+      d.grid_region || "",
+      d.it_mw ?? "",
+      d.utility_mw ?? "",
+      d.parent_guarantee || "",
+      d.min_dscr ?? "",
+      d.collateralSummary,
+      effectiveBackstop,
+      d.contractTail?.loanTermLabel || "",
+      d.contractTail?.disclosedContractTerm || "",
+      d.contractTail?.tailExposure || "",
+      d.contractTail?.recontractingTest || "",
+      d.contractTail?.cashTrapAndFloor || "",
+      d.contractTail?.parentRecourse || "",
+      d.contractTail?.agreementUrl || "",
+      d.formType,
+      d.accessionNumber,
+      d.sourceUrl,
+    ]);
+
+    const clone = {
+      ...d,
+      debt_principal_applicability: applicability,
+      principal_local_m: principalLocal,
+      amountUsdM: amountUsd,
+      aggregation_principal_usd_m: aggPrincipalUsd,
+      drawn_cash_usd_m: drawnCashUsdM,
+      issued_lcs_usd_m: issuedLcsUsdM,
+    };
+    if (csRec) {
+      clone.creditBackstop = csRec.shortLabel;
+      clone.creditSupport = csRec;
+    }
+    jsonDeals.push(clone);
+  }
+  return { headers, rows, jsonDeals };
 }
 
 export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
@@ -369,78 +495,7 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
   exportBtn.id = "export-credit-csv-btn";
   exportBtn.addEventListener("click", () => {
     if (isCurrentVintageMismatched) return;
-    const headers = [
-      "date",
-      "issue_date",
-      "ticker",
-      "issuer",
-      "issuerCategory",
-      "instrumentType",
-      "instrument_type",
-      "currency",
-      "principal_local_m",
-      "amountUsdM",
-      "issue_price",
-      "couponOrSpread",
-      "benchmark",
-      "maturityDate",
-      "collateralType",
-      "tenant_name",
-      "tenant_disclosure",
-      "grid_region",
-      "it_mw",
-      "utility_mw",
-      "parent_guarantee",
-      "min_dscr",
-      "collateralSummary",
-      "creditBackstop",
-      "contractTailLoanTerm",
-      "contractTailDisclosedTerm",
-      "contractTailExposure",
-      "contractTailRecontractingTest",
-      "contractTailCashTrap",
-      "contractTailParentRecourse",
-      "contractTailAgreementUrl",
-      "formType",
-      "accessionNumber",
-      "sourceUrl",
-    ];
-    const rows = lastFiltered.map((d) => [
-      d.date,
-      d.issue_date || "",
-      d.ticker,
-      d.issuer,
-      d.issuerCategory,
-      d.instrumentType,
-      d.instrument_type || "",
-      d.currency || "USD",
-      d.principal_local_m ?? d.amountUsdM,
-      d.amountUsdM,
-      d.issue_price ?? "not_disclosed",
-      d.couponOrSpread,
-      d.benchmark || "",
-      d.maturityDate || "",
-      d.collateralType,
-      d.tenant_name || "",
-      d.tenant_disclosure || "",
-      d.grid_region || "",
-      d.it_mw ?? "",
-      d.utility_mw ?? "",
-      d.parent_guarantee || "",
-      d.min_dscr ?? "",
-      d.collateralSummary,
-      d.creditBackstop || "",
-      d.contractTail?.loanTermLabel || "",
-      d.contractTail?.disclosedContractTerm || "",
-      d.contractTail?.tailExposure || "",
-      d.contractTail?.recontractingTest || "",
-      d.contractTail?.cashTrapAndFloor || "",
-      d.contractTail?.parentRecourse || "",
-      d.contractTail?.agreementUrl || "",
-      d.formType,
-      d.accessionNumber,
-      d.sourceUrl,
-    ]);
+    const { headers, rows } = buildOrdinaryCreditTapeExport(lastFiltered, opts.stressRadar);
     triggerCsvDownload(headers, rows, `regwatch-ai-credit-tape-${new Date().toISOString().slice(0, 10)}.csv`);
   });
   const exportJsonBtn = el("button", "btn btn-outline btn-sm", "Export JSON");
@@ -449,11 +504,12 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
   exportJsonBtn.addEventListener("click", () => {
     if (isCurrentVintageMismatched) return;
     const today = new Date().toISOString().slice(0, 10);
+    const { jsonDeals } = buildOrdinaryCreditTapeExport(lastFiltered, opts.stressRadar);
     const payload = {
       source: "Compute & Power RegWatch (https://dfriedman.github.io/compute-power-regwatch/#exposure?mode=credit)",
       exportedAt: new Date().toISOString(),
-      dealCount: lastFiltered.length,
-      deals: lastFiltered,
+      dealCount: jsonDeals.length,
+      deals: jsonDeals,
     };
     triggerDownload(JSON.stringify(payload, null, 2), `regwatch-ai-credit-tape-${today}.json`, "application/json");
   });
@@ -1074,7 +1130,14 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
           ? (refiResLive.facilities || []).find((f) => f.facilityId === d.facilityId) || null
           : null;
 
-      addItem("Transaction Summary", d.summary);
+      addItem(
+        csRecRow
+          ? (d.latestFilingDate && d.latestFilingDate !== d.date
+              ? `Filing Summary (opening ${d.date}; latest update ${d.latestFilingDate})`
+              : `Opening Filing Summary (as of ${d.date})`)
+          : "Transaction Summary",
+        d.summary
+      );
       if (refiFacLive) {
         const fmtB = (m) => {
           const n = Number(m);
@@ -1095,7 +1158,9 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
         addItem("Filing Date Discrepancy Note", d.dateDiscrepancyNote);
       }
       addItem("Collateral & Covenant Structure (Opening Terms)", d.collateralSummary);
-      addItem("Credit Backstop / Lead Arrangers", d.creditBackstop);
+      if (!csRecRow) {
+        addItem("Credit Backstop / Lead Arrangers", d.creditBackstop);
+      }
       addItem("SEC Filing Reference", `Form ${d.formType} · Accession ${d.accessionNumber} · CIK ${d.cik}`);
       if (d.contractTail && typeof d.contractTail === "object") {
         addItem(

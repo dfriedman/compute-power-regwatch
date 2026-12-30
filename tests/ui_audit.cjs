@@ -1865,6 +1865,9 @@ async function runDesktopAudit(browser) {
     assert.ok(hawImpTxt.includes("100% of the proceeds") && hawImpTxt.includes("do not establish a Google guarantee of the $5.25B notes"), `Hawesville missing plain-English credit implication: ${hawImpTxt}`);
     const hawLinkRowTxt = (await page.locator('#credit-tape-table tr.venue-detail-row:not(.hidden) .venue-detail-links').textContent()) || "";
     assert.ok(!hawLinkRowTxt.includes("Exhibit 10.1 Credit Agreement"), "Hawesville filing link row must not duplicate CSA under generic 'Exhibit 10.1 Credit Agreement' label");
+    const hawDetailLabels = await page.locator('#credit-tape-table tr.venue-detail-row:not(.hidden) .venue-detail-grid .venue-detail-label').allTextContents();
+    assert.ok(hawDetailLabels.includes("Opening Filing Summary (as of 2026-11-04)"), `Hawesville detail grid must label summary as Opening Filing Summary, got: ${hawDetailLabels.join(", ")}`);
+    assert.ok(!hawDetailLabels.includes("Credit Backstop / Lead Arrangers"), "Scoped credit_support_v1 row must omit duplicate Credit Backstop / Lead Arrangers box");
 
     // 2. TeraWulf corporate revolver (strictly zero Google/Alphabet leakage & deduplicated links!)
     await page.goto(`${BASE_URL}#exposure?mode=credit&deal=deal-2026-10-23-wulf-revolver-upsize-400m`, { waitUntil: "networkidle" });
@@ -1884,7 +1887,7 @@ async function runDesktopAudit(browser) {
     assert.ok(corzPanelTxt.includes("Core Scientific Finance II LLC") && corzPanelTxt.includes("Core Scientific Finance III LLC"), "CORZ drawer must name both co-borrowers");
     assert.ok(corzPanelTxt.includes("NO hard dollar cap"), "CORZ drawer must state no hard dollar cap");
 
-    // 4. Real JSON & CSV download click tests (parse downloaded files offline!)
+    // 4. Real JSON & CSV download click tests (parse BOTH scoped & ordinary downloads offline!)
     const csJsonRaw = await readDownloadText(() =>
       page.click('.cs-evidence-panel[data-deal-id="deal-2026-11-30-corz-bridge-ddtl"] button[data-methodology-export="json"][data-export-scope="all"]')
     );
@@ -1904,6 +1907,27 @@ async function runDesktopAudit(browser) {
     assert.ok(csCsvRaw.includes("hawesville-cb1-lease-support") && csCsvRaw.includes("hawesville-cb2-lease-support") && csCsvRaw.includes("hawesville-cb3-lease-support"), "CSV missing CB-1/CB-2/CB-3 rows");
     assert.ok(csCsvRaw.includes("wulf-revolver-sub-guarantees") && csCsvRaw.includes('"false"') && csCsvRaw.includes('"400.000"') && csCsvRaw.includes('"explicit_absence_within_scope"') && csCsvRaw.includes('"2026-09-30"'), "CSV missing WULF revolver scope isolation / §4(a) status / dated utilization");
     assert.ok(csCsvRaw.includes("corz-bridge-parent-sub-guarantee") && csCsvRaw.includes('"1125.000"') && csCsvRaw.includes('"2026-12-18"') && csCsvRaw.includes('"refinancing_exposure_v1"'), "CSV missing CORZ bridge $1.125B balance & dated basis");
+
+    // 4b. Ordinary Credit Tape JSON & CSV downloads on the full tape preserve Hawesville not_applicable + null/blank principal AND WULF numeric 0 cash draw
+    await page.goto(`${BASE_URL}#exposure?mode=credit`, { waitUntil: "networkidle" });
+    await page.waitForSelector("#export-credit-json-btn");
+    const ordJsonRaw = await readDownloadText(() => page.click("#export-credit-json-btn"));
+    const ordJson = JSON.parse(ordJsonRaw);
+    const ordHaw = ordJson.deals.find((d) => d.id === "deal-2026-11-04-wulf-anthropic-google-backstop");
+    const ordRev = ordJson.deals.find((d) => d.id === "deal-2026-10-23-wulf-revolver-upsize-400m");
+    assert.equal(ordHaw.debt_principal_applicability, "not_applicable", "Ordinary JSON must mark Hawesville debt_principal_applicability=not_applicable");
+    assert.equal(ordHaw.amountUsdM, null, "Ordinary JSON must emit null amountUsdM for Hawesville lease support");
+    assert.equal(ordHaw.principal_local_m, null, "Ordinary JSON must emit null principal_local_m for Hawesville lease support");
+    assert.equal(ordHaw.aggregation_principal_usd_m, 0, "Ordinary JSON must emit numeric 0 aggregation_principal_usd_m for Hawesville");
+    assert.equal(ordRev.debt_principal_applicability, "applicable", "Ordinary JSON must mark WULF revolver debt_principal_applicability=applicable");
+    assert.equal(ordRev.amountUsdM, 400, "Ordinary JSON must preserve WULF revolver $400M commitment");
+    assert.equal(ordRev.drawn_cash_usd_m, 0, "Ordinary JSON must preserve WULF revolver numeric 0 cash draw");
+    assert.equal(ordRev.issued_lcs_usd_m, 74.2, "Ordinary JSON must preserve WULF revolver $74.2M L/Cs");
+
+    const ordCsvRaw = await readDownloadText(() => page.click("#export-credit-csv-btn"));
+    assert.ok(ordCsvRaw.includes('"debt_principal_applicability"') && ordCsvRaw.includes('"aggregation_principal_usd_m"') && ordCsvRaw.includes('"drawn_cash_usd_m"'), "Ordinary CSV missing new principal-applicability & cash-draw columns");
+    assert.ok(ordCsvRaw.includes('"lease_credit_support","not_applicable","USD","","","0","",""'), "Ordinary CSV must emit blank amountUsdM/principal_local_m and 0 aggregation_principal_usd_m for Hawesville");
+    assert.ok(ordCsvRaw.includes('"revolver","applicable","USD","400","400","400","0","74.2"'), "Ordinary CSV must preserve WULF revolver $400M principal, numeric 0 cash draw, and 74.2 L/Cs");
 
     // 5. Stale Dec 15 cutoff URL MUST block silent substitution, show mismatch banner, label current context,
     //    withhold ALL credit_support_v1 & generic table downloads, and restore everything via "Open current calculation"!
