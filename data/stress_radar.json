@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0",
-  "generatedAt": "2026-12-30T02:30:19Z",
+  "generatedAt": "2026-12-30T12:47:43Z",
   "asOf": "2026-12-30",
   "sourceAsOf": {
     "bdcPrivateCredit": "2026-09-30",
@@ -137,8 +137,19 @@
       "metric": "13.9–17.9 pt structural gap",
       "detail": "Great Elm Capital Corp (GECC) marks CoreWeave's 9.63% Unsecured Parent Bond (due 2032-07-15) at 85.10% of par, while ring-fenced 1st-lien GPU SPVs hold near par (98.99%–103.00%). Equity-like structural subordination is pricing into the parent.",
       "asOf": "2026-09-30",
+      "observedDate": "2026-09-30",
+      "filedDate": null,
+      "calculatedAt": "2026-12-30",
       "targetMode": "bdc",
-      "sourceLabel": "BDC Tape (GECC)",
+      "targetRef": {
+        "kind": "bdc_borrower_gap",
+        "borrower": "CoreWeave",
+        "focusPositionId": "bdc-pos-26",
+        "tranche": "CRWV_UNSEC_2032",
+        "positionCount": 25,
+        "period": "2026-09-30"
+      },
+      "sourceLabel": "GECC 10-Q (HoldCo bond)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1675033/000119312526443697/gecc-20260930.htm"
     },
     {
@@ -152,7 +163,15 @@
       "metric": "4.39 pt OID discount",
       "detail": "Issued 2026-12-14: Facility leased to a subsidiary of Meta Platforms, Inc. (filing does not state whether a Meta parent guarantee exists); Applied Digital completion guarantee; Goldman Sachs lead. Deep primary OID signals lender pushback on fixed-rate AI-HPC project paper without an explicit parent guarantee.",
       "asOf": "2026-12-14",
+      "observedDate": "2026-12-11",
+      "filedDate": "2026-12-14",
+      "calculatedAt": "2026-12-30",
       "targetMode": "credit",
+      "targetRef": {
+        "kind": "credit_deal",
+        "dealId": "deal-2026-12-14-apld-computeco4-notes",
+        "ticker": "APLD"
+      },
       "sourceLabel": "SEC 8-K (APLD)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm"
     },
@@ -167,8 +186,21 @@
       "metric": "9.875% vs. 6.16% IG avg",
       "detail": "Galaxy Helios II ($3.51B, leased to non-IG CoreWeave) priced at 9.875% (99.5% OID) versus 6.16% average across AA-/Google-backstopped AI-HPC comps (HUT Beacon Point DC LLC, HUT Hut 8 DC LLC).",
       "asOf": "2026-07-28",
+      "observedDate": "2026-07-28",
+      "filedDate": "2026-07-28",
+      "calculatedAt": "2026-12-30",
       "targetMode": "credit",
-      "sourceLabel": "SEC 144A Credit Tape",
+      "targetRef": {
+        "kind": "credit_deals",
+        "dealIds": [
+          "deal-2026-07-28-glxy-helios-ii-3507m",
+          "deal-2026-06-10-hut-beacon-point-4250m",
+          "deal-2026-05-01-hut-river-bend-3250m"
+        ],
+        "primaryDealId": "deal-2026-07-28-glxy-helios-ii-3507m",
+        "label": "Compare 3 144A deals"
+      },
+      "sourceLabel": "SEC 8-K (GLXY Helios II)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/glxy-20260728.htm"
     },
     {
@@ -182,8 +214,23 @@
       "metric": "Low: 87.91% (QTS)",
       "detail": "Sub-96% ASC 820 marks across tracked BDCs: QTS (87.91%); Hut 8 (93.79%); Applied Digital (93.80%); Vantage (95.11%).",
       "asOf": "2026-09-30",
+      "observedDate": "2026-09-30",
+      "filedDate": null,
+      "calculatedAt": "2026-12-30",
       "targetMode": "bdc",
-      "sourceLabel": "BDC Tape (Macquarie_Inc)",
+      "targetRef": {
+        "kind": "bdc_positions",
+        "positionIds": [
+          "bdc-pos-34",
+          "bdc-pos-49",
+          "bdc-pos-48",
+          "bdc-pos-36"
+        ],
+        "positionCount": 4,
+        "period": "2026-09-30",
+        "label": "View 4 sub-96% positions"
+      },
+      "sourceLabel": "Macquarie_Inc 10-Q (lowest mark)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2050809/000119312526455830/ck0002050809-20260930.htm"
     },
     {
@@ -195,10 +242,31 @@
       "ticker": "CRWV",
       "headline": "CoreWeave CCAC IV (1st-Lien GPU SPV): 401 bps cross-BDC valuation dispersion",
       "metric": "98.99% – 103.00% (4 funds)",
-      "detail": "Managers holding the identical tranche (SOFR + 600 bps, mat May 2029–30) disagree by 401 bps (median 100.89%, observed FV $29.2M).",
+      "detail": "Managers holding the identical tranche (SOFR + 600 bps, mat May 2029–30) disagree by 401 bps (unweighted median 100.89%, weighted FV/par 99.49%, observed FV $29.2M).",
       "asOf": "2026-09-30",
+      "observedDate": "2026-09-30",
+      "filedDate": null,
+      "calculatedAt": "2026-12-30",
       "targetMode": "bdc",
-      "sourceLabel": "BDC Tape (Cross-Manager)",
+      "targetRef": {
+        "kind": "bdc_tranche",
+        "borrower": "CoreWeave",
+        "tranche": "CCAC_IV",
+        "trancheLabel": "CCAC IV (1st-Lien GPU SPV)",
+        "period": "2026-09-30",
+        "fundCount": 4,
+        "positionCount": 4,
+        "positionIds": [
+          "bdc-pos-04",
+          "bdc-pos-05",
+          "bdc-pos-06",
+          "bdc-pos-07"
+        ],
+        "medianFvPct": 100.89,
+        "weightedFvPct": 99.49,
+        "observedFvM": 29.181
+      },
+      "sourceLabel": "GECC 10-Q (1 of 4 funds)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1675033/000119312526443697/gecc-20260930.htm"
     },
     {
@@ -210,10 +278,30 @@
       "ticker": "CRWV",
       "headline": "CoreWeave CCAC II (1st-Lien GPU SPV): 199 bps cross-BDC valuation dispersion",
       "metric": "101.00% – 102.99% (3 funds)",
-      "detail": "Managers holding the identical tranche (SOFR + 962 bps (2023 vintage), mat Jul 2028) disagree by 199 bps (median 101.00%, observed FV $11.6M).",
+      "detail": "Managers holding the identical tranche (SOFR + 962 bps (2023 vintage), mat Jul 2028) disagree by 199 bps (unweighted median 101.00%, weighted FV/par 102.53%, observed FV $11.6M).",
       "asOf": "2026-09-30",
+      "observedDate": "2026-09-30",
+      "filedDate": null,
+      "calculatedAt": "2026-12-30",
       "targetMode": "bdc",
-      "sourceLabel": "BDC Tape (Cross-Manager)",
+      "targetRef": {
+        "kind": "bdc_tranche",
+        "borrower": "CoreWeave",
+        "tranche": "CCAC_II",
+        "trancheLabel": "CCAC II (1st-Lien GPU SPV)",
+        "period": "2026-09-30",
+        "fundCount": 3,
+        "positionCount": 3,
+        "positionIds": [
+          "bdc-pos-01",
+          "bdc-pos-02",
+          "bdc-pos-03"
+        ],
+        "medianFvPct": 101.0,
+        "weightedFvPct": 102.53,
+        "observedFvM": 11.556
+      },
+      "sourceLabel": "GECC 10-Q (1 of 3 funds)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1675033/000119312526443697/gecc-20260930.htm"
     },
     {
@@ -225,10 +313,38 @@
       "ticker": "CRWV",
       "headline": "CoreWeave DDTL V-V (1st-Lien GPU SPV): 143 bps cross-BDC valuation dispersion",
       "metric": "100.00% – 101.43% (11 funds)",
-      "detail": "Managers holding the identical tranche (SOFR + 550 bps, mat Sep 2031*) disagree by 143 bps (median 100.95%, observed FV $80.5M, unfunded $52.9M).",
+      "detail": "Managers holding the identical tranche (SOFR + 550 bps, mat Sep 2031*) disagree by 143 bps (unweighted median 100.95%, weighted FV/par 100.85%, observed FV $80.5M, unfunded $52.9M).",
       "asOf": "2026-09-30",
+      "observedDate": "2026-09-30",
+      "filedDate": null,
+      "calculatedAt": "2026-12-30",
       "targetMode": "bdc",
-      "sourceLabel": "BDC Tape (Cross-Manager)",
+      "targetRef": {
+        "kind": "bdc_tranche",
+        "borrower": "CoreWeave",
+        "tranche": "DDTL_VV_550",
+        "trancheLabel": "DDTL V-V (1st-Lien GPU SPV)",
+        "period": "2026-09-30",
+        "fundCount": 11,
+        "positionCount": 11,
+        "positionIds": [
+          "bdc-pos-15",
+          "bdc-pos-16",
+          "bdc-pos-17",
+          "bdc-pos-18",
+          "bdc-pos-19",
+          "bdc-pos-20",
+          "bdc-pos-21",
+          "bdc-pos-22",
+          "bdc-pos-23",
+          "bdc-pos-24",
+          "bdc-pos-25"
+        ],
+        "medianFvPct": 100.95,
+        "weightedFvPct": 100.85,
+        "observedFvM": 80.468
+      },
+      "sourceLabel": "ACI 10-Q (1 of 11 funds)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2031750/000162828026071617/aci-20260930.htm"
     },
     {
@@ -242,8 +358,24 @@
       "metric": "Peak 16.25% fixed · 1 lot < par",
       "detail": "4 BDC tranches held by LAGO, MCIP (due 2029-11-13); MCIP marks its 14.25% step-up tranche below par at 98.51% of funded par.",
       "asOf": "2026-09-30",
+      "observedDate": "2026-09-30",
+      "filedDate": null,
+      "calculatedAt": "2026-12-30",
       "targetMode": "bdc",
-      "sourceLabel": "BDC Tape (LAGO)",
+      "targetRef": {
+        "kind": "bdc_positions",
+        "borrower": "Crusoe",
+        "positionIds": [
+          "bdc-pos-44",
+          "bdc-pos-45",
+          "bdc-pos-46",
+          "bdc-pos-47"
+        ],
+        "positionCount": 4,
+        "period": "2026-09-30",
+        "label": "View 4 Crusoe positions"
+      },
+      "sourceLabel": "LAGO 10-Q (1 of 2 funds)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2043759/000119312526450024/ck0002043759-20260930.htm"
     },
     {
@@ -257,8 +389,21 @@
       "metric": "$11.9M unavailable",
       "detail": "Apollo Debt Solutions BDC discloses $11.9M of unavailable unfunded commitments on QTS (QTS_PROJECT_RAM), highlighting milestone-gated DDTL liquidity.",
       "asOf": "2026-09-30",
+      "observedDate": "2026-09-30",
+      "filedDate": null,
+      "calculatedAt": "2026-12-30",
       "targetMode": "bdc",
-      "sourceLabel": "BDC Tape (Apollo)",
+      "targetRef": {
+        "kind": "bdc_positions",
+        "borrower": "QTS",
+        "positionIds": [
+          "bdc-pos-27"
+        ],
+        "positionCount": 1,
+        "period": "2026-09-30",
+        "label": "View 1 gated position"
+      },
+      "sourceLabel": "Apollo 10-Q",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1837532/000119312526449955/ck0001837532-20260930.htm"
     },
     {
@@ -272,7 +417,15 @@
       "metric": "$428M Q1 2027 liquidity gate",
       "detail": "Closed Sep 24, 2026; 40% ($428M) min liquidity pre-stabilization starting Q1 2027 (Mar 31, 2027), 25% thereafter. $3.9M post-Q3 L/C issued.",
       "asOf": "2026-09-30",
+      "observedDate": "2026-09-30",
+      "filedDate": "2026-11-04",
+      "calculatedAt": "2026-12-30",
       "targetMode": "comps",
+      "targetRef": {
+        "kind": "comps_issuer",
+        "ticker": "HUT",
+        "tab": "revolvers"
+      },
       "sourceLabel": "SEC 10-Q (HUT)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1964789/000110465926111154/tm2625691d1_8k.htm"
     },
@@ -287,7 +440,15 @@
       "metric": "56.0% L/C sublimit used",
       "detail": "75.2% revolver utilized at Aug 31 ($241.0M L/Cs + $82.4M cash; 2.93x L/C-to-cash). Separate $58.5M Texas Capital loan (SOFR+275) carries $2.0B daily close market-cap test.",
       "asOf": "2026-08-31",
+      "observedDate": "2026-08-31",
+      "filedDate": "2026-10-07",
+      "calculatedAt": "2026-12-30",
       "targetMode": "comps",
+      "targetRef": {
+        "kind": "comps_issuer",
+        "ticker": "APLD",
+        "tab": "revolvers"
+      },
       "sourceLabel": "SEC 10-Q (APLD)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1144879/000149315226030333/form8-k.htm"
     },
@@ -302,7 +463,15 @@
       "metric": "81.2% L/C sublimit used",
       "detail": "81.2% of $50M L/C sublimit used ($0 cash drawn); $50M pre-completion cap; $100M–$200M min liquidity (with equity cure); $3.0B market-cap borrowing gate.",
       "asOf": "2026-09-30",
+      "observedDate": "2026-09-30",
+      "filedDate": "2026-11-02",
+      "calculatedAt": "2026-12-30",
       "targetMode": "comps",
+      "targetRef": {
+        "kind": "comps_issuer",
+        "ticker": "CIFR",
+        "tab": "revolvers"
+      },
       "sourceLabel": "SEC 10-Q (CIFR)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1819989/000095010326004609/dp244113_8k.htm"
     },
@@ -317,7 +486,15 @@
       "metric": "$286.7M cash-backed L/Cs",
       "detail": "98.9% of Q3 $75M pre-comm. cap used ($74.2M Note 10 / $74.0M commitments note); Oct 2026 amendment lifted cap to $150M and removed $150M L/C sublimit. Separate $286.7M cash-collateralized KY Power L/Cs ($295.3M deposit = 103%).",
       "asOf": "2026-09-30",
+      "observedDate": "2026-09-30",
+      "filedDate": "2026-11-06",
+      "calculatedAt": "2026-12-30",
       "targetMode": "comps",
+      "targetRef": {
+        "kind": "comps_issuer",
+        "ticker": "WULF",
+        "tab": "revolvers"
+      },
       "sourceLabel": "SEC 10-Q (WULF)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026071671/wulf-20260930.htm"
     },
@@ -332,7 +509,15 @@
       "metric": "$3.00B mkt-cap gate",
       "detail": "$150M min liquidity; $3.0B market-cap gate on revolver cash draws; $500M L/C facility targets releasing ~$300M of utility cash escrows.",
       "asOf": "2026-09-30",
+      "observedDate": "2026-09-30",
+      "filedDate": "2026-11-05",
+      "calculatedAt": "2026-12-30",
       "targetMode": "comps",
+      "targetRef": {
+        "kind": "comps_issuer",
+        "ticker": "CORZ",
+        "tab": "revolvers"
+      },
       "sourceLabel": "SEC 10-Q (CORZ)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000033/core-20261123.htm"
     },
@@ -347,7 +532,15 @@
       "metric": "SOFR + 350 → 475 bps (+25/50/50 step-ups)",
       "detail": "Nov 2026 364-Day Step-Up Bridge (Morgan Stanley): Active post-Q3 ($925M drawn Nov 23, 2026). Takeout: Pending permanent financing (100% asset-sale sweep; <=$15.19M fees).",
       "asOf": "2026-11-23",
+      "observedDate": "2026-11-23",
+      "filedDate": "2026-11-23",
+      "calculatedAt": "2026-12-30",
       "targetMode": "comps",
+      "targetRef": {
+        "kind": "comps_issuer",
+        "ticker": "CORZ",
+        "tab": "bridges"
+      },
       "sourceLabel": "SEC 8-K (CORZ)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000033/core-20261123.htm"
     },
@@ -362,7 +555,15 @@
       "metric": "Due 2027-10-16 · Term SOFR + 2.75% (steps to 3.50%)",
       "detail": "Secured by substantially all assets of Nebius Group N.V., Nebius Inc., and Nebius B.V. + share pledges + minimum liquidity covenant; Citibank, N.A. mandated lead arranger.",
       "asOf": "2026-10-22",
+      "observedDate": "2026-10-17",
+      "filedDate": "2026-10-22",
+      "calculatedAt": "2026-12-30",
       "targetMode": "credit",
+      "targetRef": {
+        "kind": "credit_deal",
+        "dealId": "deal-2026-10-22-nbis-gpu-term-loan",
+        "ticker": "NBIS"
+      },
       "sourceLabel": "SEC 6-K (NBIS)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1513845/000110465926117978/tm2628078d1_6k.htm"
     },
@@ -377,8 +578,19 @@
       "metric": "$12.5M fee/extinguishment drag",
       "detail": "Short-duration 364-day bridge financings incurred rapid takeout drag: WULF ($7.1M), CORZ ($5.4M).",
       "asOf": "2026-09-30",
+      "observedDate": "2026-09-30",
+      "filedDate": null,
+      "calculatedAt": "2026-12-30",
       "targetMode": "comps",
-      "sourceLabel": "Issuer Comps (2026 Bridges)",
+      "targetRef": {
+        "kind": "comps_bridges",
+        "tickers": [
+          "WULF",
+          "CORZ"
+        ],
+        "tab": "bridges"
+      },
+      "sourceLabel": "WULF 8-K (1 of 2 bridges)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000095014226000720/eh260751501_8k.htm"
     },
     {
@@ -392,8 +604,18 @@
       "metric": "2.A IF → 3.A (IG→HY cliff)",
       "detail": "$12.0M YE 2025 carrying lot plus $1.06M Q3 2026 Part 3 addition; provisional Initial Filing (IF) designation settled below investment grade (3.A / BB+).",
       "asOf": "2026-09-30",
+      "observedDate": "2026-09-30",
+      "filedDate": null,
+      "calculatedAt": "2026-12-30",
       "targetMode": "insurers",
-      "sourceLabel": "NAIC Sched D (Q3 2026 (Part 3))",
+      "targetRef": {
+        "kind": "insurer_migration",
+        "sub": "migrations",
+        "migrationId": "mig-mlic-qts-fayetteville",
+        "insurer": "MetLife (MLIC)",
+        "issuer": "QTS Fayetteville II DC9-10 LLC"
+      },
+      "sourceLabel": "NAIC Sched D (MetLife (MLIC) · Q3 2026 (Part 3))",
       "sourceUrl": "https://s201.q4cdn.com/280976757/files/doc_downloads/statutory-filings/metropolitan/2026/MLIC-Q3-2026-Final-Statement.pdf"
     },
     {
@@ -407,8 +629,18 @@
       "metric": "2.A IF → 2.C",
       "detail": "$11.5M YE 2025 carrying lot (with $0.66M Q3 redemption entry); settled two notches lower from 2.A IF to 2.C (BBB-).",
       "asOf": "2026-09-30",
+      "observedDate": "2026-09-30",
+      "filedDate": null,
+      "calculatedAt": "2026-12-30",
       "targetMode": "insurers",
-      "sourceLabel": "NAIC Sched D (Q3 2026 (Part 3))",
+      "targetRef": {
+        "kind": "insurer_migration",
+        "sub": "migrations",
+        "migrationId": "mig-mlic-qts-richmond-iii",
+        "insurer": "MetLife (MLIC)",
+        "issuer": "QTS Richmond III DC1 LLC"
+      },
+      "sourceLabel": "NAIC Sched D (MetLife (MLIC) · Q3 2026 (Part 3))",
       "sourceUrl": "https://s201.q4cdn.com/280976757/files/doc_downloads/statutory-filings/metropolitan/2026/MLIC-Q3-2026-Final-Statement.pdf"
     },
     {
@@ -422,8 +654,17 @@
       "metric": "$164.3M sub-IG BACV",
       "detail": "Includes Corebridge's $47.8M CoreWeave GPU term loans (3.A PL) and MetLife Q3 2026 sub-IG additions: CoreWeave Financing DDTL V LLC (3.B FE, $5.9M); PR RNO Property Owner 1 LLC (6.50% due 2031) (3.B FE, $3.5M).",
       "asOf": "2026-09-30",
+      "observedDate": "2026-09-30",
+      "filedDate": null,
+      "calculatedAt": "2026-12-30",
       "targetMode": "insurers",
-      "sourceLabel": "Insurer Schedule D",
+      "targetRef": {
+        "kind": "insurer_positions",
+        "sub": "positions",
+        "naic": "3plus",
+        "label": "View NAIC 3+ holdings"
+      },
+      "sourceLabel": "NAIC Sched D (MetLife (MLIC) Q3 2026)",
       "sourceUrl": "https://s201.q4cdn.com/280976757/files/doc_downloads/statutory-filings/metropolitan/2026/MLIC-Q3-2026-Final-Statement.pdf"
     },
     {
@@ -437,8 +678,24 @@
       "metric": "Low: 89.35% of par",
       "detail": "Lowest mark: MetLife (MLIC) COMPASS DATACENTERS ISSUER LLC (2.C FE, mat 05/21/2051) at 89.35% of par.",
       "asOf": "2025-12-31",
+      "observedDate": "2025-12-31",
+      "filedDate": null,
+      "calculatedAt": "2026-12-30",
       "targetMode": "insurers",
-      "sourceLabel": "Insurer Schedule D",
+      "targetRef": {
+        "kind": "insurer_positions",
+        "sub": "positions",
+        "wallOnly": true,
+        "cusips": [
+          "20469*-AC-6",
+          "20469*-AD-4",
+          "20469*-AB-8",
+          "33938M-AD-1"
+        ],
+        "positionCount": 4,
+        "label": "View 4 discounted 2045+ lots"
+      },
+      "sourceLabel": "MetLife (MLIC) Sched D (lowest mark)",
       "sourceUrl": "https://s201.q4cdn.com/280976757/files/doc_downloads/2026/MLIC-Q4-2025-Final-Statement.pdf"
     },
     {
@@ -452,7 +709,16 @@
       "metric": "2.40x CVR · 1.35x DSCR · $1.3B floor",
       "detail": "Section 2.09(b)(iii): mandatory prepayment within 5 Business Days after (redacted) Renewal Deadline if Projected DSCR falls below 1.35:1.00 or Projected Contract Value Ratio falls below 2.40:1.00 (uncontracted DSCR uses Borrower Base Case assumptions; min replacement tenor: 6 months). Cash Trap Event on any Monthly Payment Date if Projected Contract Value Ratio falls below 2.40:1.00 (Cash Sweep Event after 3 consecutive months); Minimum DDTL Amount $1.3B before SPV equity distributions. Unconditional CoreWeave, Inc. parent guarantee & pledge (re-contracting cash call propagates to HoldCo).",
       "asOf": "2026-08-10",
+      "observedDate": "2026-08-07",
+      "filedDate": "2026-08-10",
+      "calculatedAt": "2026-12-30",
       "targetMode": "calculator_hedge",
+      "targetRef": {
+        "kind": "contract_tail_deal",
+        "dealId": "deal-2026-08-10-crwv-ddtl-55-2600m",
+        "facilityId": "crwv_ddtl_55",
+        "ticker": "CRWV"
+      },
       "sourceLabel": "SEC Ex. 10.1 Credit Agreement",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000357/ex101creditagreement.htm"
     },
@@ -467,8 +733,20 @@
       "metric": "SOFR +225 to +550 bps",
       "detail": "Audited GPU-backed facilities in Credit Tape: CRWV (Term SOFR + 5.50% (0.50% undrawn), DSCR 1.35x, parent=unconditional); CRWV (Daily Compounded SOFR + 3.00%, DSCR 1.15x, parent=limited_bad_acts); IREN ($1.5B SOFR + 2.25% DDTL + $2.1B 5.96% Notes, DSCR 1.05x, parent=limited_other).",
       "asOf": "2026-08-10",
+      "observedDate": "2026-08-07",
+      "filedDate": "2026-08-10",
+      "calculatedAt": "2026-12-30",
       "targetMode": "credit",
-      "sourceLabel": "SEC GPU Loan Comps",
+      "targetRef": {
+        "kind": "credit_deals",
+        "dealIds": [
+          "deal-2026-08-10-crwv-ddtl-55-2600m",
+          "deal-2026-12-14-crwv-ddtl-45-4347m",
+          "deal-2026-06-01-iren-hardware3-3600m"
+        ],
+        "label": "Compare 3 GPU loans"
+      },
+      "sourceLabel": "SEC 8-K (CRWV highest spread)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000357/crwv-20260807.htm"
     },
     {
@@ -482,8 +760,20 @@
       "metric": "$2.10B exposed · 2 deal(s)",
       "detail": "Linked docket eu-de-enefg-data-centre-mandates directly affects DLR ($1.12B), IRM ($977.0M).",
       "asOf": "2027-01-01",
-      "targetMode": "credit",
+      "observedDate": "2027-01-01",
+      "filedDate": null,
+      "calculatedAt": "2026-12-30",
+      "targetMode": "dockets",
       "docketId": "eu-de-enefg-data-centre-mandates",
+      "targetRef": {
+        "kind": "docket",
+        "docketId": "eu-de-enefg-data-centre-mandates",
+        "dealIds": [
+          "deal-2026-12-02-irm-eur-term-b-900m",
+          "deal-2026-10-09-dlr-euro-notes-1b"
+        ],
+        "dealCount": 2
+      },
       "sourceLabel": "DE Federal Law Catalyst",
       "sourceUrl": "https://www.gesetze-im-internet.de/enefg/__11.html"
     },
@@ -498,8 +788,22 @@
       "metric": "$7.73B exposed · 4 deal(s)",
       "detail": "Linked docket va-scc-pur-2025-00058-dominion-gs5 directly affects EQIX ($5.50B), IRM ($1.50B), IRM ($433.0M), IRM ($298.0M).",
       "asOf": "2027-01-01",
-      "targetMode": "credit",
+      "observedDate": "2027-01-01",
+      "filedDate": null,
+      "calculatedAt": "2026-12-30",
+      "targetMode": "dockets",
       "docketId": "va-scc-pur-2025-00058-dominion-gs5",
+      "targetRef": {
+        "kind": "docket",
+        "docketId": "va-scc-pur-2025-00058-dominion-gs5",
+        "dealIds": [
+          "deal-2026-07-29-eqix-revolver-5500m",
+          "deal-2026-06-26-irm-senior-notes-1500m",
+          "deal-2026-06-09-irm-virginia9-dc-loan-298m",
+          "deal-2026-01-09-irm-virginia3-dc-loan-433m"
+        ],
+        "dealCount": 4
+      },
       "sourceLabel": "VA SCC Catalyst",
       "sourceUrl": "https://www.scc.virginia.gov/docketsearch/DOCS/8f5h01%21.PDF#page=4"
     },
@@ -514,8 +818,23 @@
       "metric": "$20.40B exposed · 5 deal(s)",
       "detail": "Linked docket cftc-nymex-silicon-data-gpu-futures directly affects NBIS ($5.75B), CRWV ($4.35B), CRWV ($4.20B), NBIS ($3.50B) (+1 more).",
       "asOf": "2027-01-08",
-      "targetMode": "credit",
+      "observedDate": "2027-01-08",
+      "filedDate": null,
+      "calculatedAt": "2026-12-30",
+      "targetMode": "dockets",
       "docketId": "cftc-nymex-silicon-data-gpu-futures",
+      "targetRef": {
+        "kind": "docket",
+        "docketId": "cftc-nymex-silicon-data-gpu-futures",
+        "dealIds": [
+          "deal-2026-12-14-crwv-ddtl-45-4347m",
+          "deal-2026-10-22-nbis-gpu-term-loan",
+          "deal-2026-09-22-crwv-converts-4200m",
+          "deal-2026-08-24-nbis-converts-5000m",
+          "deal-2026-08-10-crwv-ddtl-55-2600m"
+        ],
+        "dealCount": 5
+      },
       "sourceLabel": "CFTC Catalyst",
       "sourceUrl": "https://www.cftc.gov/filings/documents/2026/orgdcmnymexvolexten261105.pdf"
     },
@@ -530,8 +849,20 @@
       "metric": "$400.0M exposed · 2 deal(s)",
       "detail": "Linked docket ferc-er27-531-pjm-fast-energization directly affects WULF ($400.0M), WULF (Lease/Backstop).",
       "asOf": "2027-01-15",
-      "targetMode": "credit",
+      "observedDate": "2027-01-15",
+      "filedDate": null,
+      "calculatedAt": "2026-12-30",
+      "targetMode": "dockets",
       "docketId": "ferc-er27-531-pjm-fast-energization",
+      "targetRef": {
+        "kind": "docket",
+        "docketId": "ferc-er27-531-pjm-fast-energization",
+        "dealIds": [
+          "deal-2026-11-04-wulf-anthropic-google-backstop",
+          "deal-2026-10-23-wulf-revolver-upsize-400m"
+        ],
+        "dealCount": 2
+      },
       "sourceLabel": "FERC Catalyst",
       "sourceUrl": "https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1"
     }

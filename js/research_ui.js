@@ -5,7 +5,7 @@
  * Strictly XSS-safe DOM construction (createElement / textContent only, zero innerHTML).
  */
 
-import { createShareButton } from "./share.js?v=20261229f";
+import { createShareButton } from "./share.js?v=20261230a";
 
 function el(tag, className = "", text = null) {
   const node = document.createElement(tag);
@@ -148,6 +148,29 @@ function renderResearchReportsSection(reports, selectedRegions, selectedMarket, 
       bar.appendChild(btn);
     }
     sec.appendChild(bar);
+
+    if (mkt !== "all") {
+      const mktNames = {
+        power: "Power & Grid",
+        compute: "Compute & Bridge",
+        compute_direct: "Direct Compute",
+      };
+      const scopeStrip = el("div", "evidence-focus-bar research-market-scope-strip");
+      scopeStrip.id = "research-market-scope-strip";
+      scopeStrip.appendChild(
+        el(
+          "span",
+          "evidence-focus-info",
+          `Showing ${toShow.length} of ${regionBase.length} reports & notes filtered to ${mktNames[mkt] || mkt}.`
+        )
+      );
+      const clearMktBtn = el("button", "btn btn-subtle btn-sm", "Show all research ×");
+      clearMktBtn.type = "button";
+      clearMktBtn.id = "research-clear-market-btn";
+      clearMktBtn.addEventListener("click", () => onMarketChange("all"));
+      scopeStrip.appendChild(clearMktBtn);
+      sec.appendChild(scopeStrip);
+    }
   }
 
   const list = el("div", "research-reports-list");

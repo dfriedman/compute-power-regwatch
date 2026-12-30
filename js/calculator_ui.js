@@ -15,14 +15,14 @@ import {
   computeNeocloudHedgeSimulation,
   computeRevolverCarryComparison,
   normalizeInputs,
-} from "./calculator.js?v=20261229f";
+} from "./calculator.js?v=20261230a";
 import {
   renderHorizontalBarChart,
   renderLineChart,
   renderWaterfallChart,
-} from "./charts.js?v=20261229f";
-import { triggerCsvDownload } from "./csv.js?v=20261229f";
-import { createShareButton } from "./share.js?v=20261229f";
+} from "./charts.js?v=20261230a";
+import { triggerCsvDownload } from "./csv.js?v=20261230a";
+import { createShareButton } from "./share.js?v=20261230a";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -90,32 +90,35 @@ export function renderStressTesterView(docketsById, opts = {}) {
   const headText = el("div");
   const isHedgeRoute = activeSubTab === "hedge";
   headText.appendChild(
-    el("h2", "section-heading", isHedgeRoute ? "GPU Hedge & DSCR Simulator (Direct Route)" : "Collateral Calculator")
+    el("h2", "section-heading", isHedgeRoute ? "GPU Hedge & DSCR Simulator" : "Collateral Calculator")
   );
   headText.appendChild(
     el(
       "p",
       "matrix-intro",
       isHedgeRoute
-        ? "Direct-link sensitivity model comparing utility tariff collateral against hypothetical NYMEX 730 GPU-hr futures stress. Model output only; not investment, trading or hedging advice."
+        ? "Sensitivity model comparing utility tariff collateral against hypothetical NYMEX 730 GPU-hr futures stress, curtailment, and debt-service coverage. Model output only; not investment, trading or hedging advice."
         : "Pick a scenario below or adjust load, grid, and credit profile to quantify primary-PDF utility collateral, MAC triggers, and take-or-pay floors across 6 jurisdictions."
     )
   );
 
   const headActions = el("div", "calc-head-actions");
+  const toolTitle = isHedgeRoute ? "GPU Hedge & DSCR Simulator" : "Collateral Calculator";
   const copyBtn = createShareButton({
     id: "calc-copy-link-btn",
     label: "Share scenario",
     className: "btn btn-outline btn-sm share-trigger-btn",
-    ariaLabel: "Share scenario: Collateral Calculator",
+    ariaLabel: `Share scenario: ${toolTitle}`,
     getShareData: () => {
       const jur = JURISDICTION_MODELS.find((j) => j.id === inputs.jurisdiction);
       const jurName = jur ? jur.shortName : inputs.jurisdiction;
       const cred = inputs.creditProfile === "ig" ? "IG" : "Non-IG";
       return {
         url: window.location.href,
-        title: `Collateral Calculator: ${inputs.mw} MW ${jurName} (${cred})`,
-        text: `Modeled ${inputs.mw} MW ${cred} data-center collateral & tariff floor in ${jurName} on Compute & Power RegWatch`,
+        title: `${toolTitle}: ${inputs.mw} MW ${jurName} (${cred})`,
+        text: isHedgeRoute
+          ? `Modeled ${inputs.mw} MW ${cred} GPU hedge & DSCR stress in ${jurName} on Compute & Power RegWatch`
+          : `Modeled ${inputs.mw} MW ${cred} data-center collateral & tariff floor in ${jurName} on Compute & Power RegWatch`,
       };
     },
   });

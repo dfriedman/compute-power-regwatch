@@ -12,25 +12,25 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261229f";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261229f";
-import { triggerCsvDownload } from "./csv.js?v=20261229f";
-import { downloadDeadlineIcs } from "./ics.js?v=20261229f";
-import { appendWithGlossary } from "./glossary.js?v=20261229f";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261229f";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261229f";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261229f";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261229f";
-import { renderStressRadarView } from "./stress_radar.js?v=20261229f";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261229f";
-import { renderPoweredShellModelView } from "./powered_shell_ui.js?v=20261229f";
-import { renderGpuSpvModelView } from "./gpu_spv_ui.js?v=20261229f";
-import { renderInsurerRbcModelView } from "./insurer_rbc_ui.js?v=20261229f";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261229f";
-import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261229f";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261229f";
-import { createShareButton } from "./share.js?v=20261229f";
-import { createWatchButton } from "./watchlist.js?v=20261229f";
+} from "./filters.js?v=20261230a";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230a";
+import { triggerCsvDownload } from "./csv.js?v=20261230a";
+import { downloadDeadlineIcs } from "./ics.js?v=20261230a";
+import { appendWithGlossary } from "./glossary.js?v=20261230a";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261230a";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261230a";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261230a";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261230a";
+import { renderStressRadarView } from "./stress_radar.js?v=20261230a";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261230a";
+import { renderPoweredShellModelView } from "./powered_shell_ui.js?v=20261230a";
+import { renderGpuSpvModelView } from "./gpu_spv_ui.js?v=20261230a";
+import { renderInsurerRbcModelView } from "./insurer_rbc_ui.js?v=20261230a";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261230a";
+import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261230a";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261230a";
+import { createShareButton } from "./share.js?v=20261230a";
+import { createWatchButton } from "./watchlist.js?v=20261230a";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -578,10 +578,23 @@ const DOCKET_STAGES = [
   "Effective / Live",
 ];
 
-function docketStageIndex(statusText) {
+function hasFutureEffectiveDate(statusText, todayIso = new Date().toISOString().slice(0, 10)) {
+  const m = String(statusText || "").match(
+    /\b(?:pending\s+effective|effective|takes\s+effect|commences)\s+((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},?\s+\d{4})\b/i
+  );
+  if (!m) return false;
+  const iso = parseMonthDayYearIso(m[1]);
+  return Boolean(iso && iso > todayIso);
+}
+
+export function docketStageIndex(statusText, todayIso = new Date().toISOString().slice(0, 10)) {
   const low = (statusText || "").toLowerCase();
+  if (hasFutureEffectiveDate(statusText, todayIso)) {
+    return 2;
+  }
   if (
     low.includes("live") ||
+    low.includes("in effect") ||
     low.includes("effective") ||
     low.includes("adopted") ||
     low.includes("final order") ||
@@ -619,15 +632,19 @@ function docketStageIndex(statusText) {
   return 0;
 }
 
-function renderDocketStepper(statusText) {
-  const activeIdx = docketStageIndex(statusText);
+function renderDocketStepper(statusText, todayIso = new Date().toISOString().slice(0, 10)) {
+  const futureEff = hasFutureEffectiveDate(statusText, todayIso);
+  const stages = futureEff
+    ? ["Filed / Opened", "Review / Comment", "Order / Pending Effective", "Effective / Live"]
+    : DOCKET_STAGES;
+  const activeIdx = docketStageIndex(statusText, todayIso);
   const track = el("div", "docket-stepper");
   track.setAttribute("role", "group");
   track.setAttribute(
     "aria-label",
-    `Proceeding stage: ${DOCKET_STAGES[activeIdx]} (step ${activeIdx + 1} of ${DOCKET_STAGES.length})`
+    `Proceeding stage: ${stages[activeIdx]} (step ${activeIdx + 1} of ${stages.length})`
   );
-  DOCKET_STAGES.forEach((label, idx) => {
+  stages.forEach((label, idx) => {
     const cls = idx < activeIdx ? "docket-step is-done" : idx === activeIdx ? "docket-step is-current" : "docket-step";
     const step = el("div", cls);
     step.appendChild(el("span", "docket-step-dot"));
@@ -686,7 +703,8 @@ export function deriveDynamicDocketStatus(rawStatus, todayIso = new Date().toISO
     new RegExp(`\\bEffective\\s+${dateRe}`, "gi"),
     (full, dt) => {
       const iso = parseMonthDayYearIso(dt);
-      if (!iso || iso > todayIso) return full;
+      if (!iso) return full;
+      if (iso > todayIso) return `Pending Effective ${dt}`;
       return `In Effect (since ${dt})`;
     }
   );
@@ -1440,6 +1458,8 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
       renderCreditTapeView(opts.creditDeals || { deals: [] }, docketsById, {
         selectedRegions: opts.selectedRegions || [],
         stressRadar: opts.stressRadar || null,
+        initialParams: opts.creditParams || {},
+        onParamsChange: opts.onCreditParamsChange,
         onOpenStressTab: typeof opts.onModeChange === "function" ? () => opts.onModeChange("stress") : null,
       })
     );
@@ -1450,6 +1470,8 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
     frag.appendChild(
       renderStressRadarView(opts.stressRadar || null, {
         onNavigateMode: opts.onModeChange,
+        initialParams: opts.stressParams || {},
+        onParamsChange: opts.onStressParamsChange,
       })
     );
     return frag;
@@ -1459,6 +1481,8 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
     frag.appendChild(
       renderBdcPrivateCreditView(opts.bdcPrivateCredit || { positions: [], funds: [], trancheSummary: [] }, {
         selectedRegions: opts.selectedRegions || [],
+        initialParams: opts.bdcParams || {},
+        onParamsChange: opts.onBdcParamsChange,
       })
     );
     return frag;
@@ -1466,7 +1490,14 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
 
   if (activeMode === "insurers") {
     frag.appendChild(
-      renderInsurerScheduleDView(opts.insurerScheduleD || { positions: [], insurers: [], naicBreakdown: [], bucketBreakdown: [], migrationWatch: [] })
+      renderInsurerScheduleDView(
+        opts.insurerScheduleD || { positions: [], insurers: [], naicBreakdown: [], bucketBreakdown: [], migrationWatch: [] },
+        {
+          selectedRegions: opts.selectedRegions || [],
+          initialParams: opts.insurerParams || {},
+          onParamsChange: opts.onInsurerParamsChange,
+        }
+      )
     );
     return frag;
   }
@@ -1475,6 +1506,8 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
     frag.appendChild(
       renderDcLoansCompsView(opts.dcLoansComps || { issuers: [], bridges2026: [] }, {
         selectedRegions: opts.selectedRegions || [],
+        initialParams: opts.compsParams || {},
+        onParamsChange: opts.onCompsParamsChange,
       })
     );
     return frag;

@@ -9,7 +9,7 @@
 import {
   JURISDICTION_MODELS,
   computeJurisdictionStressTest,
-} from "./calculator.js?v=20261229f";
+} from "./calculator.js?v=20261230a";
 
 export const UNQUANTIFIED_COLLATERAL_JURISDICTIONS = {
   wi_we_energies:

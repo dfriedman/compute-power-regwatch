@@ -287,6 +287,19 @@ class TestExpandedCollectors(unittest.TestCase):
         self.assertIn("sig-bridge-corz-active", sig_ids)
         self.assertGreaterEqual(len(payload.get("contractTailDeals") or []), 3)
 
+        # Phase 1 (P1.1 & P2.6): Every signal carries deterministic targetRef + honest date provenance
+        for sig in payload["signals"]:
+            self.assertIsInstance(sig.get("targetRef"), dict, f"Missing targetRef on {sig['id']}")
+            self.assertTrue(sig["targetRef"].get("kind"), f"Missing targetRef.kind on {sig['id']}")
+            self.assertEqual(sig.get("calculatedAt"), "2026-12-27")
+            self.assertTrue(sig.get("observedDate"), f"Missing observedDate on {sig['id']}")
+        ccac = next(s for s in payload["signals"] if s["id"] == "sig-disp-ccac-iv")
+        self.assertEqual(ccac["targetRef"]["tranche"], "CCAC_IV")
+        self.assertEqual(ccac["targetRef"]["fundCount"], 4)
+        self.assertAlmostEqual(ccac["targetRef"]["medianFvPct"], 100.89, places=2)
+        self.assertAlmostEqual(ccac["targetRef"]["weightedFvPct"], 99.49, places=2)
+        self.assertNotIn("cross-manager", ccac["sourceLabel"].lower())
+
     def test_wave2_collectors_abs15g_miso_usdm_and_periodic_sec(self) -> None:
         # 1. SEC EDGAR periodic 10-Q support for hyperscalers / OEMs
         sub_payload = {

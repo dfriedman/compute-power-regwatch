@@ -79,13 +79,14 @@ def build_stress_radar_payload(
     # ------------------------------------------------------------------
     # 1. HoldCo vs. SPV Split, Sub-Par Marks & Steep Primary OIDs
     # ------------------------------------------------------------------
-    spv_marks = [
-        float(p["fvPctFundedPar"])
+    spv_positions = [
+        p
         for p in bdc_positions
         if p.get("borrower") == "CoreWeave"
         and p.get("tier") == "gpu_spv"
         and p.get("fvPctFundedPar") is not None
     ]
+    spv_marks = [float(p["fvPctFundedPar"]) for p in spv_positions]
     unsec_crwv = [
         p
         for p in bdc_positions
@@ -103,6 +104,7 @@ def build_stress_radar_payload(
         gap_hi = round(spv_hi - u_mark, 2)
         u_coupon = u.get("couponPct") if u.get("couponPct") is not None else u.get("allInPct")
         coupon_str = f"{float(u_coupon):.2f}%" if u_coupon is not None else "unsecured"
+        bdc_obs = bdc.get("asOf")
         signals.append(
             {
                 "id": "sig-crwv-holdco-spv-gap",
@@ -118,9 +120,20 @@ def build_stress_radar_payload(
                     f"(due {u.get('maturity')}) at {u_mark:.2f}% of par, while ring-fenced 1st-lien GPU SPVs hold near par "
                     f"({spv_lo:.2f}%–{spv_hi:.2f}%). Equity-like structural subordination is pricing into the parent."
                 ),
-                "asOf": bdc.get("asOf") or today_iso,
+                "asOf": bdc_obs or today_iso,
+                "observedDate": bdc_obs,
+                "filedDate": None,
+                "calculatedAt": today_iso,
                 "targetMode": "bdc",
-                "sourceLabel": f"BDC Tape ({u.get('fund')})",
+                "targetRef": {
+                    "kind": "bdc_borrower_gap",
+                    "borrower": "CoreWeave",
+                    "focusPositionId": u.get("id"),
+                    "tranche": u.get("tranche"),
+                    "positionCount": len(unsec_crwv) + len(spv_positions),
+                    "period": bdc_obs,
+                },
+                "sourceLabel": f"{u.get('fund')} 10-Q (HoldCo bond)",
                 "sourceUrl": u.get("sourceUrl") or "",
             }
         )
@@ -147,7 +160,15 @@ def build_stress_radar_payload(
                         f"Deep primary OID signals lender pushback on fixed-rate AI-HPC project paper without an explicit parent guarantee."
                     ).strip(),
                     "asOf": d.get("date") or today_iso,
+                    "observedDate": d.get("issue_date") or d.get("date"),
+                    "filedDate": d.get("date"),
+                    "calculatedAt": today_iso,
                     "targetMode": "credit",
+                    "targetRef": {
+                        "kind": "credit_deal",
+                        "dealId": d.get("id"),
+                        "ticker": d.get("ticker") or "",
+                    },
                     "sourceLabel": f"SEC {d.get('formType') or '8-K'} ({d.get('ticker')})",
                     "sourceUrl": d.get("sourceUrl") or "",
                 }
@@ -190,8 +211,17 @@ def build_stress_radar_payload(
                     f"AI-HPC comps ({', '.join(comp_labels)})."
                 ),
                 "asOf": helios.get("date") or today_iso,
+                "observedDate": helios.get("issue_date") or helios.get("date"),
+                "filedDate": helios.get("date"),
+                "calculatedAt": today_iso,
                 "targetMode": "credit",
-                "sourceLabel": "SEC 144A Credit Tape",
+                "targetRef": {
+                    "kind": "credit_deals",
+                    "dealIds": [helios.get("id"), *[c.get("id") for c in ig_comps if c.get("id")]],
+                    "primaryDealId": helios.get("id"),
+                    "label": f"Compare {1 + len(ig_comps)} 144A deals",
+                },
+                "sourceLabel": f"SEC {helios.get('formType') or '8-K'} (GLXY Helios II)",
                 "sourceUrl": helios.get("sourceUrl") or "",
             }
         )
@@ -220,8 +250,18 @@ def build_stress_radar_payload(
                 "metric": f"Low: {float(low_p['fvPctFundedPar']):.2f}% ({low_p['borrower']})",
                 "detail": f"Sub-96% ASC 820 marks across tracked BDCs: {'; '.join(parts)}.",
                 "asOf": bdc.get("asOf") or today_iso,
+                "observedDate": bdc.get("asOf"),
+                "filedDate": None,
+                "calculatedAt": today_iso,
                 "targetMode": "bdc",
-                "sourceLabel": f"BDC Tape ({low_p.get('fund')})",
+                "targetRef": {
+                    "kind": "bdc_positions",
+                    "positionIds": [p.get("id") for p in sub_par_sorted if p.get("id")],
+                    "positionCount": len(sub_par_sorted),
+                    "period": bdc.get("asOf"),
+                    "label": f"View {len(sub_par_sorted)} sub-96% {'position' if len(sub_par_sorted) == 1 else 'positions'}",
+                },
+                "sourceLabel": f"{low_p.get('fund')} 10-Q (lowest mark)",
                 "sourceUrl": low_p.get("sourceUrl") or "",
             }
         )
@@ -236,6 +276,13 @@ def build_stress_radar_payload(
             max_disp_bps = disp
         if disp >= 100:
             below_par = tr.get("minFvPct") is not None and float(tr["minFvPct"]) < 100.0
+            tr_positions = [p for p in bdc_positions if p.get("tranche") == tr.get("tranche")]
+            first_tr_pos = tr_positions[0] if tr_positions else None
+            w_fv = tr.get("weightedFvPct")
+            m_fv = tr.get("medianFvPct")
+            fv_stats = f"unweighted median {m_fv:.2f}%"
+            if w_fv is not None:
+                fv_stats += f", weighted FV/par {float(w_fv):.2f}%"
             signals.append(
                 {
                     "id": f"sig-disp-{tr['tranche'].lower().replace('_', '-')}",
@@ -248,17 +295,34 @@ def build_stress_radar_payload(
                     "metric": f"{tr['minFvPct']:.2f}% – {tr['maxFvPct']:.2f}% ({tr['fundCount']} funds)",
                     "detail": (
                         f"Managers holding the identical tranche ({tr.get('rateLabel')}, mat {tr.get('maturityLabel')}) "
-                        f"disagree by {disp} bps (median {tr['medianFvPct']:.2f}%, observed FV {_fmt_usd_m(tr.get('observedFvM'))}"
+                        f"disagree by {disp} bps ({fv_stats}, observed FV {_fmt_usd_m(tr.get('observedFvM'))}"
                         + (f", unfunded {_fmt_usd_m(tr.get('observedUnfundedM'))}" if (tr.get("observedUnfundedM") or 0) > 0 else "")
                         + ")."
                     ),
                     "asOf": bdc.get("asOf") or today_iso,
+                    "observedDate": bdc.get("asOf"),
+                    "filedDate": None,
+                    "calculatedAt": today_iso,
                     "targetMode": "bdc",
-                    "sourceLabel": "BDC Tape (Cross-Manager)",
-                    "sourceUrl": next(
-                        (p.get("sourceUrl") or "" for p in bdc_positions if p.get("tranche") == tr.get("tranche")),
-                        "",
+                    "targetRef": {
+                        "kind": "bdc_tranche",
+                        "borrower": tr.get("borrower") or "",
+                        "tranche": tr.get("tranche") or "",
+                        "trancheLabel": tr.get("label") or tr.get("tranche") or "",
+                        "period": bdc.get("asOf"),
+                        "fundCount": int(tr.get("fundCount") or len(tr_positions)),
+                        "positionCount": len(tr_positions),
+                        "positionIds": [p.get("id") for p in tr_positions if p.get("id")],
+                        "medianFvPct": m_fv,
+                        "weightedFvPct": w_fv,
+                        "observedFvM": tr.get("observedFvM"),
+                    },
+                    "sourceLabel": (
+                        f"{first_tr_pos.get('fund')} 10-Q (1 of {tr['fundCount']} funds)"
+                        if first_tr_pos
+                        else "BDC 10-Q filings"
                     ),
+                    "sourceUrl": (first_tr_pos.get("sourceUrl") or "") if first_tr_pos else "",
                 }
             )
 
@@ -293,8 +357,19 @@ def build_stress_radar_payload(
                     )
                 ),
                 "asOf": bdc.get("asOf") or today_iso,
+                "observedDate": bdc.get("asOf"),
+                "filedDate": None,
+                "calculatedAt": today_iso,
                 "targetMode": "bdc",
-                "sourceLabel": f"BDC Tape ({high_coupon_priv[0].get('fund')})",
+                "targetRef": {
+                    "kind": "bdc_positions",
+                    "borrower": borrower_nm,
+                    "positionIds": [p.get("id") for p in high_coupon_priv if p.get("id")],
+                    "positionCount": len(high_coupon_priv),
+                    "period": bdc.get("asOf"),
+                    "label": f"View {len(high_coupon_priv)} {borrower_nm} {'position' if len(high_coupon_priv) == 1 else 'positions'}",
+                },
+                "sourceLabel": f"{high_coupon_priv[0].get('fund')} 10-Q (1 of {len({p['fund'] for p in high_coupon_priv})} funds)",
                 "sourceUrl": high_coupon_priv[0].get("sourceUrl") or "",
             }
         )
@@ -320,8 +395,19 @@ def build_stress_radar_payload(
                     f"highlighting milestone-gated DDTL liquidity."
                 ),
                 "asOf": bdc.get("asOf") or today_iso,
+                "observedDate": bdc.get("asOf"),
+                "filedDate": None,
+                "calculatedAt": today_iso,
                 "targetMode": "bdc",
-                "sourceLabel": f"BDC Tape ({first_l.get('fund')})",
+                "targetRef": {
+                    "kind": "bdc_positions",
+                    "borrower": first_l.get("borrower") if len({p["borrower"] for p in locked_lines}) == 1 else None,
+                    "positionIds": [p.get("id") for p in locked_lines if p.get("id")],
+                    "positionCount": len(locked_lines),
+                    "period": bdc.get("asOf"),
+                    "label": f"View {len(locked_lines)} gated {'position' if len(locked_lines) == 1 else 'positions'}",
+                },
+                "sourceLabel": f"{first_l.get('fund')} 10-Q",
                 "sourceUrl": first_l.get("sourceUrl") or "",
             }
         )
@@ -385,7 +471,15 @@ def build_stress_radar_payload(
                     "metric": metric,
                     "detail": cov,
                     "asOf": iss.get("periodEnd") or comps.get("asOf") or today_iso,
+                    "observedDate": iss.get("periodEnd") or comps.get("asOf"),
+                    "filedDate": iss.get("filingDate"),
+                    "calculatedAt": today_iso,
                     "targetMode": "comps",
+                    "targetRef": {
+                        "kind": "comps_issuer",
+                        "ticker": tk,
+                        "tab": "revolvers",
+                    },
                     "sourceLabel": f"SEC {iss.get('formType') or '10-Q'} ({tk})",
                     "sourceUrl": iss.get("revolverSourceUrl") or iss.get("sourceUrl") or "",
                 }
@@ -412,7 +506,15 @@ def build_stress_radar_payload(
                     "metric": str(b.get("spreadLabel") or "Step-up bridge"),
                     "detail": f"{b.get('facility')}: {b.get('status')}. Takeout: {b.get('takeoutSource')}.",
                     "asOf": b.get("closeDate") or today_iso,
+                    "observedDate": b.get("closeDate"),
+                    "filedDate": b.get("closeDate"),
+                    "calculatedAt": today_iso,
                     "targetMode": "comps",
+                    "targetRef": {
+                        "kind": "comps_issuer",
+                        "ticker": b.get("ticker") or "",
+                        "tab": "bridges",
+                    },
                     "sourceLabel": f"SEC 8-K ({b.get('ticker')})",
                     "sourceUrl": b.get("sourceUrl") or "",
                 }
@@ -449,7 +551,15 @@ def build_stress_radar_payload(
                 "metric": f"Due {mat} · {d.get('couponOrSpread')}",
                 "detail": d.get("creditBackstop") or d.get("summary") or "",
                 "asOf": d.get("date") or today_iso,
+                "observedDate": d.get("issue_date") or d.get("date"),
+                "filedDate": d.get("date"),
+                "calculatedAt": today_iso,
                 "targetMode": "credit",
+                "targetRef": {
+                    "kind": "credit_deal",
+                    "dealId": d.get("id"),
+                    "ticker": d.get("ticker") or "",
+                },
                 "sourceLabel": f"SEC {d.get('formType') or '6-K'} ({d.get('ticker')})",
                 "sourceUrl": d.get("sourceUrl") or "",
             }
@@ -472,8 +582,16 @@ def build_stress_radar_payload(
                 "metric": f"{_fmt_usd_m(tot_ext)} fee/extinguishment drag",
                 "detail": f"Short-duration 364-day bridge financings incurred rapid takeout drag: {', '.join(parts)}.",
                 "asOf": comps.get("asOf") or today_iso,
+                "observedDate": comps.get("asOf"),
+                "filedDate": None,
+                "calculatedAt": today_iso,
                 "targetMode": "comps",
-                "sourceLabel": "Issuer Comps (2026 Bridges)",
+                "targetRef": {
+                    "kind": "comps_bridges",
+                    "tickers": [b.get("ticker") for b in ext_bridges if b.get("ticker")],
+                    "tab": "bridges",
+                },
+                "sourceLabel": f"{ext_bridges[0].get('ticker')} 8-K (1 of {len(ext_bridges)} bridges)",
                 "sourceUrl": ext_bridges[0].get("sourceUrl") or "",
             }
         )
@@ -496,8 +614,18 @@ def build_stress_radar_payload(
                 "metric": f"{m.get('priorNaic')} → {m.get('newNaic')}" + (" (IG→HY cliff)" if crossed_ig else ""),
                 "detail": m.get("deltaNote") or "",
                 "asOf": ins.get("q3UpdateDate") or ins.get("asOfDate") or today_iso,
+                "observedDate": ins.get("q3UpdateDate") or ins.get("asOfDate"),
+                "filedDate": None,
+                "calculatedAt": today_iso,
                 "targetMode": "insurers",
-                "sourceLabel": f"NAIC Sched D ({m.get('period') or 'Q3 2026'})",
+                "targetRef": {
+                    "kind": "insurer_migration",
+                    "sub": "migrations",
+                    "migrationId": m.get("id"),
+                    "insurer": m.get("insurer") or "",
+                    "issuer": m.get("issuer") or "",
+                },
+                "sourceLabel": f"NAIC Sched D ({m.get('insurer')} · {m.get('period') or 'Q3 2026'})",
                 "sourceUrl": m.get("sourceUrl") or "",
             }
         )
@@ -528,8 +656,21 @@ def build_stress_radar_payload(
                     else "Sub-IG NAIC 3+ positions carry elevated statutory RBC capital charges."
                 ),
                 "asOf": ins.get("q3UpdateDate") or ins.get("asOfDate") or today_iso,
+                "observedDate": ins.get("q3UpdateDate") or ins.get("asOfDate"),
+                "filedDate": None,
+                "calculatedAt": today_iso,
                 "targetMode": "insurers",
-                "sourceLabel": "Insurer Schedule D",
+                "targetRef": {
+                    "kind": "insurer_positions",
+                    "sub": "positions",
+                    "naic": "3plus",
+                    "label": "View NAIC 3+ holdings",
+                },
+                "sourceLabel": (
+                    f"NAIC Sched D ({sub_ig_new[0].get('insurer')} Q3 2026)"
+                    if sub_ig_new
+                    else "Insurer Schedule D"
+                ),
                 "sourceUrl": (sub_ig_new[0].get("sourceUrl") if sub_ig_new else "") or "",
             }
         )
@@ -558,8 +699,19 @@ def build_stress_radar_payload(
                     f"mat {low_i.get('maturityDate')}) at {float(low_i['fvToParPct']):.2f}% of par."
                 ),
                 "asOf": ins.get("asOfDate") or today_iso,
+                "observedDate": ins.get("asOfDate"),
+                "filedDate": None,
+                "calculatedAt": today_iso,
                 "targetMode": "insurers",
-                "sourceLabel": "Insurer Schedule D",
+                "targetRef": {
+                    "kind": "insurer_positions",
+                    "sub": "positions",
+                    "wallOnly": True,
+                    "cusips": [p.get("cusip") for p in sub95_ext if p.get("cusip")],
+                    "positionCount": len(sub95_ext),
+                    "label": f"View {len(sub95_ext)} discounted 2045+ lots",
+                },
+                "sourceLabel": f"{low_i.get('insurer')} Sched D (lowest mark)",
                 "sourceUrl": low_i.get("sourceUrl") or "",
             }
         )
@@ -612,7 +764,16 @@ def build_stress_radar_payload(
                     f"{str(ct55.get('parentRecourse') or '').rstrip('.')}."
                 ),
                 "asOf": ddtl55.get("date") or today_iso,
+                "observedDate": ddtl55.get("issue_date") or ddtl55.get("date"),
+                "filedDate": ddtl55.get("date"),
+                "calculatedAt": today_iso,
                 "targetMode": "calculator_hedge",
+                "targetRef": {
+                    "kind": "contract_tail_deal",
+                    "dealId": ddtl55.get("id"),
+                    "facilityId": "crwv_ddtl_55",
+                    "ticker": "CRWV",
+                },
                 "sourceLabel": "SEC Ex. 10.1 Credit Agreement",
                 "sourceUrl": ct55.get("agreementUrl") or ddtl55.get("sourceUrl") or "",
             }
@@ -644,8 +805,16 @@ def build_stress_radar_payload(
                 "metric": f"SOFR +{int(lo_g['spread_bps_initial'])} to +{int(hi_g['spread_bps_initial'])} bps",
                 "detail": f"Audited GPU-backed facilities in Credit Tape: {'; '.join(comp_parts)}.",
                 "asOf": hi_g.get("date") or today_iso,
+                "observedDate": hi_g.get("issue_date") or hi_g.get("date"),
+                "filedDate": hi_g.get("date"),
+                "calculatedAt": today_iso,
                 "targetMode": "credit",
-                "sourceLabel": "SEC GPU Loan Comps",
+                "targetRef": {
+                    "kind": "credit_deals",
+                    "dealIds": [d.get("id") for d in gpu_spread_deals if d.get("id")],
+                    "label": f"Compare {len(gpu_spread_deals)} GPU loans",
+                },
+                "sourceLabel": f"SEC {hi_g.get('formType') or '8-K'} ({hi_g.get('ticker')} highest spread)",
                 "sourceUrl": hi_g.get("sourceUrl") or "",
             }
         )
@@ -693,8 +862,17 @@ def build_stress_radar_payload(
                 "metric": f"{_fmt_usd_m(exp_m)} exposed · {len(matched)} deal(s)",
                 "detail": f"Linked docket {did} directly affects {deal_summary}.",
                 "asOf": d_date,
-                "targetMode": "credit",
+                "observedDate": d_date,
+                "filedDate": None,
+                "calculatedAt": today_iso,
+                "targetMode": "dockets",
                 "docketId": did,
+                "targetRef": {
+                    "kind": "docket",
+                    "docketId": did,
+                    "dealIds": [d.get("id") for d in matched if d.get("id")],
+                    "dealCount": len(matched),
+                },
                 "sourceLabel": f"{dl.get('agency')} Catalyst",
                 "sourceUrl": dl.get("sourceUrl") or "",
             }

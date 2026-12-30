@@ -3,7 +3,8 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { createShareButton } from "./share.js?v=20261229f";
+import { matchesSearch } from "./filters.js?v=20261230a";
+import { createShareButton } from "./share.js?v=20261230a";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -30,12 +31,230 @@ function fmtUsdM(val) {
 }
 
 const MODE_LABELS = {
-  bdc: "Open BDC Tape →",
-  comps: "Open Issuer Comps →",
-  insurers: "Open Insurer Schedule D →",
-  credit: "Open Credit Tape →",
+  bdc: "Broader search in BDC Tape →",
+  comps: "Broader search in Issuer Comps →",
+  insurers: "Broader search in Insurer Schedule D →",
+  credit: "Broader search in Credit Tape →",
+  dockets: "Open Proceedings →",
   calculator_hedge: "Model Re-Rent Shock →",
 };
+
+/**
+ * Build deterministic destination links (real <a href> targets) from a signal's targetRef.
+ * Never silently drops filters; falls back to an explicitly labeled broader search only if unmapped.
+ */
+export function buildSignalActionLinks(sig) {
+  const ref = sig && typeof sig.targetRef === "object" ? sig.targetRef : null;
+  const enc = encodeURIComponent;
+  const links = [];
+
+  if (ref && ref.kind === "bdc_tranche" && ref.tranche) {
+    const n = Number(ref.fundCount || ref.positionCount || 0);
+    const markNoun = n === 1 ? "mark" : "marks";
+    const posNoun = n === 1 ? "position" : "positions";
+    const base = new URLSearchParams();
+    base.set("mode", "bdc");
+    if (ref.borrower) base.set("borrower", ref.borrower);
+    base.set("tranche", ref.tranche);
+    if (ref.period) base.set("period", ref.period);
+
+    const cmpParams = new URLSearchParams(base);
+    cmpParams.set("view", "tranches");
+    links.push({
+      href: `#exposure?${cmpParams.toString()}`,
+      label: n > 0 ? `Compare ${n} ${markNoun}` : "Compare marks",
+      primary: true,
+      exact: true,
+      kind: "compare_marks",
+    });
+
+    const posParams = new URLSearchParams(base);
+    posParams.set("view", "positions");
+    links.push({
+      href: `#exposure?${posParams.toString()}`,
+      label: n > 0 ? `View ${n} ${posNoun}` : "View positions",
+      primary: false,
+      exact: true,
+      kind: "view_positions",
+    });
+    return links;
+  }
+
+  if (ref && ref.kind === "bdc_borrower_gap" && ref.borrower) {
+    const p1 = new URLSearchParams({ mode: "bdc", view: "positions", borrower: ref.borrower });
+    if (ref.focusPositionId) p1.set("focus", ref.focusPositionId);
+    if (ref.period) p1.set("period", ref.period);
+    links.push({
+      href: `#exposure?${p1.toString()}`,
+      label: "Inspect HoldCo & SPV marks",
+      primary: true,
+      exact: true,
+    });
+    const p2 = new URLSearchParams({ mode: "bdc", view: "tranches", borrower: ref.borrower });
+    if (ref.period) p2.set("period", ref.period);
+    links.push({
+      href: `#exposure?${p2.toString()}`,
+      label: `Compare ${ref.borrower} tranches`,
+      primary: false,
+      exact: true,
+    });
+    return links;
+  }
+
+  if (ref && ref.kind === "bdc_positions" && Array.isArray(ref.positionIds) && ref.positionIds.length) {
+    const p = new URLSearchParams({ mode: "bdc", view: "positions" });
+    if (ref.borrower) p.set("borrower", ref.borrower);
+    p.set("ids", ref.positionIds.join(","));
+    if (ref.period) p.set("period", ref.period);
+    const n = ref.positionIds.length;
+    links.push({
+      href: `#exposure?${p.toString()}`,
+      label: ref.label || `View ${n} ${n === 1 ? "position" : "positions"}`,
+      primary: true,
+      exact: true,
+    });
+    return links;
+  }
+
+  if (ref && ref.kind === "credit_deal" && ref.dealId) {
+    const p = new URLSearchParams({ mode: "credit", deal: ref.dealId });
+    links.push({
+      href: `#exposure?${p.toString()}`,
+      label: ref.ticker ? `Inspect ${ref.ticker} deal` : "Inspect deal",
+      primary: true,
+      exact: true,
+    });
+    return links;
+  }
+
+  if (ref && ref.kind === "credit_deals" && Array.isArray(ref.dealIds) && ref.dealIds.length) {
+    const p = new URLSearchParams({ mode: "credit", ids: ref.dealIds.join(",") });
+    links.push({
+      href: `#exposure?${p.toString()}`,
+      label: ref.label || `Compare ${ref.dealIds.length} deals`,
+      primary: true,
+      exact: true,
+    });
+    return links;
+  }
+
+  if (ref && ref.kind === "comps_issuer" && ref.ticker) {
+    const tab = ref.tab === "bridges" ? "bridges" : "revolvers";
+    const p = new URLSearchParams({ mode: "comps", tab, issuer: ref.ticker });
+    links.push({
+      href: `#exposure?${p.toString()}`,
+      label: `Inspect ${ref.ticker} ${tab === "bridges" ? "bridge" : "revolver"}`,
+      primary: true,
+      exact: true,
+    });
+    if (tab === "revolvers") {
+      links.push({
+        href: `#exposure?mode=shell_model&issuer=${enc(ref.ticker)}`,
+        label: `Model ${ref.ticker} L/C squeeze`,
+        primary: false,
+        exact: true,
+      });
+    }
+    return links;
+  }
+
+  if (ref && ref.kind === "comps_bridges") {
+    const p = new URLSearchParams({ mode: "comps", tab: "bridges" });
+    if (Array.isArray(ref.tickers) && ref.tickers.length) {
+      p.set("issuers", ref.tickers.join(","));
+    }
+    links.push({
+      href: `#exposure?${p.toString()}`,
+      label: "Inspect 2026 bridges",
+      primary: true,
+      exact: true,
+    });
+    return links;
+  }
+
+  if (ref && ref.kind === "insurer_migration" && ref.migrationId) {
+    const p = new URLSearchParams({ mode: "insurers", sub: "migrations", focus: ref.migrationId });
+    links.push({
+      href: `#exposure?${p.toString()}`,
+      label: "Inspect NAIC migration",
+      primary: true,
+      exact: true,
+    });
+    return links;
+  }
+
+  if (ref && ref.kind === "insurer_positions") {
+    const p = new URLSearchParams({ mode: "insurers", sub: "positions" });
+    if (ref.naic) p.set("naic", ref.naic);
+    if (ref.wallOnly) p.set("wall", "1");
+    if (Array.isArray(ref.cusips) && ref.cusips.length) p.set("cusips", ref.cusips.join(","));
+    links.push({
+      href: `#exposure?${p.toString()}`,
+      label: ref.label || "View insurer holdings",
+      primary: true,
+      exact: true,
+    });
+    return links;
+  }
+
+  if (ref && ref.kind === "contract_tail_deal" && ref.dealId) {
+    links.push({
+      href: `#exposure?mode=credit&deal=${enc(ref.dealId)}`,
+      label: `Inspect ${ref.ticker || "GPU"} deal`,
+      primary: true,
+      exact: true,
+    });
+    if (ref.facilityId) {
+      links.push({
+        href: `#exposure?mode=gpu_spv&fac=${enc(ref.facilityId)}`,
+        label: "Model in GPU SPV",
+        primary: false,
+        exact: true,
+      });
+    }
+    return links;
+  }
+
+  if ((ref && ref.kind === "docket" && ref.docketId) || sig?.docketId) {
+    const did = (ref && ref.docketId) || sig.docketId;
+    links.push({
+      href: `#dockets/${enc(did)}`,
+      label: "Open proceeding",
+      primary: true,
+      exact: true,
+    });
+    if (ref && Array.isArray(ref.dealIds) && ref.dealIds.length) {
+      const n = ref.dealIds.length;
+      links.push({
+        href: `#exposure?mode=credit&ids=${enc(ref.dealIds.join(","))}`,
+        label: `View ${n} exposed ${n === 1 ? "deal" : "deals"}`,
+        primary: false,
+        exact: true,
+      });
+    }
+    return links;
+  }
+
+  // Honest broader-search fallback when no exact deterministic mapping exists
+  if (sig && sig.targetMode) {
+    const fallbackParams = new URLSearchParams();
+    if (sig.targetMode === "calculator_hedge") {
+      fallbackParams.set("mode", "calculator");
+      fallbackParams.set("sub", "hedge");
+    } else {
+      fallbackParams.set("mode", sig.targetMode);
+      const broadQ = sig.ticker || sig.issuer || "";
+      if (broadQ) fallbackParams.set("q", broadQ);
+    }
+    links.push({
+      href: `#exposure?${fallbackParams.toString()}`,
+      label: MODE_LABELS[sig.targetMode] || "Broader search →",
+      primary: false,
+      exact: false,
+    });
+  }
+  return links;
+}
 
 /**
  * Compact Neocloud Stress Radar summary card embedded at the top of the Credit Tape view.
@@ -71,12 +290,20 @@ export function renderStressRadarBanner(stressData, { onOpenStressTab } = {}) {
   );
   topRow.appendChild(titleWrap);
 
+  const openLink = el(
+    "a",
+    "btn btn-primary btn-sm",
+    `Open Stress Radar (${s.totalSignals ?? stressData.signals.length}) →`
+  );
+  openLink.href = "#exposure?mode=stress";
   if (typeof onOpenStressTab === "function") {
-    const openBtn = el("button", "btn btn-primary btn-sm", `Open Stress Radar (${s.totalSignals ?? stressData.signals.length}) →`);
-    openBtn.type = "button";
-    openBtn.addEventListener("click", () => onOpenStressTab());
-    topRow.appendChild(openBtn);
+    openLink.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      onOpenStressTab();
+    });
   }
+  topRow.appendChild(openLink);
   card.appendChild(topRow);
 
   const kpiRow = el("div", "stress-banner-kpis");
@@ -118,7 +345,7 @@ export function renderStressRadarBanner(stressData, { onOpenStressTab } = {}) {
 /**
  * Full Neocloud Stress Radar panel under Credit (#exposure?mode=stress).
  */
-export function renderStressRadarView(stressData, { onNavigateMode } = {}) {
+export function renderStressRadarView(stressData, { onNavigateMode, initialParams = {}, onParamsChange } = {}) {
   const sec = el("section", "matrix-section stress-radar-section");
   sec.id = "stress-radar-section";
 
@@ -163,7 +390,7 @@ export function renderStressRadarView(stressData, { onNavigateMode } = {}) {
   const asOfLine = el(
     "p",
     "research-scope-note",
-    `Computed as of ${stressData.asOf || "—"} · Source cutoffs: BDC Tape ${srcAsOf.bdcPrivateCredit || "—"} · Issuer Comps ${srcAsOf.dcLoansComps || "—"} · Credit Tape ${srcAsOf.creditDeals || "—"} · Insurer Schedule D ${srcAsOf.insurerScheduleD || "—"}.`
+    `${s.totalSignals ?? stressData.signals.length} total signals (${s.elevatedSignals ?? 0} elevated · ${s.watchSignals ?? 0} watch) · Calculated ${stressData.asOf || "—"} · Source cutoffs: BDC Tape ${srcAsOf.bdcPrivateCredit || "—"} · Issuer Comps ${srcAsOf.dcLoansComps || "—"} · Credit Tape ${srcAsOf.creditDeals || "—"} · Insurer Schedule D ${srcAsOf.insurerScheduleD || "—"}.`
   );
   sec.appendChild(asOfLine);
 
@@ -174,7 +401,7 @@ export function renderStressRadarView(stressData, { onNavigateMode } = {}) {
       ? `${Number(s.holdcoSpvGapMinPts).toFixed(1)}–${Number(s.holdcoSpvGapMaxPts).toFixed(1)} pts`
       : "—";
   for (const [val, lbl] of [
-    [`${s.elevatedSignals ?? 0} Elevated · ${s.watchSignals ?? 0} Watch`, "Active Signals Firing"],
+    [`${s.elevatedSignals ?? 0} Elevated · ${s.watchSignals ?? 0} Watch`, `Active Signals (${s.totalSignals ?? stressData.signals.length} Total)`],
     [gapStr, "HoldCo vs. SPV Valuation Gap"],
     [`${s.maxBdcDispersionBps ?? 0} bps`, "Peak Cross-BDC Dispersion"],
     [`${s.lcSqueezeIssuers ?? 0} HPC Issuers`, "L/C or Collateral Choke Flags"],
@@ -188,10 +415,24 @@ export function renderStressRadarView(stressData, { onNavigateMode } = {}) {
   }
   sec.appendChild(kpiBar);
 
-  // Interactive bucket pills + severity filter + search
-  let activeBucket = "all";
-  let elevatedOnly = false;
-  let searchQuery = "";
+  // URL-reproducible state
+  const validBuckets = new Set(["all", ...(stressData.buckets || []).map((b) => b.id)]);
+  let activeBucket = validBuckets.has(initialParams.bucket) ? initialParams.bucket : "all";
+  let elevatedOnly = initialParams.sev === "elevated";
+  let searchQuery = String(initialParams.q || "");
+
+  const emitParams = (replaceOnly = false) => {
+    if (typeof onParamsChange === "function") {
+      onParamsChange(
+        {
+          bucket: activeBucket !== "all" ? activeBucket : "",
+          sev: elevatedOnly ? "elevated" : "",
+          q: searchQuery.trim(),
+        },
+        { replace: replaceOnly }
+      );
+    }
+  };
 
   const pillBar = el("div", "stress-pill-bar");
   pillBar.setAttribute("role", "group");
@@ -204,29 +445,32 @@ export function renderStressRadarView(stressData, { onNavigateMode } = {}) {
   const pillButtons = [];
 
   const controls = el("div", "source-dir-controls");
-  const sevBtn = el("button", "btn btn-outline btn-sm", "Elevated only");
+  const sevBtn = el("button", `btn ${elevatedOnly ? "btn-primary" : "btn-outline"} btn-sm`, "Elevated only");
   sevBtn.type = "button";
-  sevBtn.setAttribute("aria-pressed", "false");
+  sevBtn.id = "stress-elevated-only-btn";
+  sevBtn.setAttribute("aria-pressed", elevatedOnly ? "true" : "false");
 
   const searchInput = document.createElement("input");
   searchInput.type = "search";
   searchInput.id = "stress-search-input";
   searchInput.className = "search-input source-dir-search";
-  searchInput.placeholder = "Filter by ticker, issuer, facility, or docket…";
-  searchInput.setAttribute("aria-label", "Search stress signals");
+  searchInput.placeholder = "Filter these signals by ticker, issuer, facility, or docket…";
+  searchInput.setAttribute("aria-label", "Filter stress signals");
+  searchInput.value = searchQuery;
 
   const countLabel = el("span", "source-dir-count", "");
+  countLabel.id = "stress-count-label";
   controls.append(sevBtn, searchInput, countLabel);
 
   const cardsHost = el("div", "stress-radar-grid");
 
   const renderSignals = () => {
-    const q = searchQuery.trim().toLowerCase();
     const filtered = stressData.signals.filter((sig) => {
       if (activeBucket !== "all" && sig.bucket !== activeBucket) return false;
       if (elevatedOnly && sig.severity !== "elevated") return false;
-      if (q) {
-        const hay = [
+      return matchesSearch(
+        [
+          sig.id,
           sig.issuer,
           sig.ticker,
           sig.bucketLabel,
@@ -234,12 +478,12 @@ export function renderStressRadarView(stressData, { onNavigateMode } = {}) {
           sig.metric,
           sig.detail,
           sig.docketId || "",
-        ]
-          .join(" ")
-          .toLowerCase();
-        if (!q.split(/\s+/).every((tok) => hay.includes(tok))) return false;
-      }
-      return true;
+          sig.targetRef?.tranche || "",
+          sig.targetRef?.trancheLabel || "",
+          sig.targetRef?.borrower || "",
+        ],
+        searchQuery
+      );
     });
 
     // Sort elevated before watch, preserving deterministic order within severity
@@ -253,12 +497,35 @@ export function renderStressRadarView(stressData, { onNavigateMode } = {}) {
     cardsHost.replaceChildren();
 
     if (!filtered.length) {
-      cardsHost.appendChild(el("p", "empty-state", "No stress signals match your current filters."));
+      const emptyBox = el("div", "empty-state");
+      emptyBox.appendChild(el("p", "", "No stress signals match your current filters."));
+      const resetFiltersBtn = el("button", "btn btn-outline btn-sm", "Clear stress filters");
+      resetFiltersBtn.type = "button";
+      resetFiltersBtn.addEventListener("click", () => {
+        activeBucket = "all";
+        elevatedOnly = false;
+        searchQuery = "";
+        searchInput.value = "";
+        sevBtn.classList.remove("btn-primary");
+        sevBtn.classList.add("btn-outline");
+        sevBtn.setAttribute("aria-pressed", "false");
+        for (const pb of pillButtons) {
+          const isAct = pb.dataset.bucket === "all";
+          pb.classList.toggle("active", isAct);
+          pb.setAttribute("aria-pressed", isAct ? "true" : "false");
+        }
+        emitParams(false);
+        renderSignals();
+      });
+      emptyBox.appendChild(resetFiltersBtn);
+      cardsHost.appendChild(emptyBox);
       return;
     }
 
     for (const sig of filtered) {
       const card = el("article", `card stress-card stress-card-${sig.severity}`);
+      card.id = `signal-${sig.id}`;
+      card.dataset.signalId = sig.id;
       const top = el("div", "card-top-line");
       const badges = el("div", "badge-row");
       badges.appendChild(
@@ -273,8 +540,11 @@ export function renderStressRadarView(stressData, { onNavigateMode } = {}) {
         badges.appendChild(el("span", "doc-id-pill", sig.ticker));
       }
       top.appendChild(badges);
-      if (sig.asOf) {
-        top.appendChild(el("span", "date-stamp", sig.asOf));
+
+      const obsDate = sig.observedDate || sig.asOf || "";
+      if (obsDate) {
+        const dtLabel = sig.bucket === "reg_catalysts" ? `Event ${obsDate}` : `Observed ${obsDate}`;
+        top.appendChild(el("span", "date-stamp", dtLabel));
       }
       card.appendChild(top);
 
@@ -282,8 +552,35 @@ export function renderStressRadarView(stressData, { onNavigateMode } = {}) {
       if (sig.metric) {
         card.appendChild(el("div", "stress-metric-pill", sig.metric));
       }
+
+      // Show both unweighted median and weighted FV/par explicitly on BDC dispersion signals
+      if (
+        sig.targetRef &&
+        sig.targetRef.kind === "bdc_tranche" &&
+        sig.targetRef.medianFvPct != null &&
+        sig.targetRef.weightedFvPct != null
+      ) {
+        const fvRow = el("div", "stress-fv-breakdown");
+        fvRow.appendChild(
+          el("span", "stress-fv-chip", `Unweighted median: ${Number(sig.targetRef.medianFvPct).toFixed(2)}%`)
+        );
+        fvRow.appendChild(
+          el("span", "stress-fv-chip", `Weighted FV/par: ${Number(sig.targetRef.weightedFvPct).toFixed(2)}%`)
+        );
+        card.appendChild(fvRow);
+      }
+
       if (sig.detail) {
         card.appendChild(el("p", "card-summary", sig.detail));
+      }
+
+      // Evidence provenance line (Observed / Filed / Calculated)
+      const provParts = [];
+      if (sig.observedDate) provParts.push(`Observed ${sig.observedDate}`);
+      if (sig.filedDate) provParts.push(`Filed ${sig.filedDate}`);
+      if (sig.calculatedAt) provParts.push(`Calculated ${sig.calculatedAt}`);
+      if (provParts.length) {
+        card.appendChild(el("div", "stress-provenance-line", provParts.join(" · ")));
       }
 
       const footer = el("div", "stress-card-footer");
@@ -293,11 +590,19 @@ export function renderStressRadarView(stressData, { onNavigateMode } = {}) {
         footer.appendChild(el("span", "date-stamp", sig.sourceLabel));
       }
 
-      if (sig.targetMode && typeof onNavigateMode === "function") {
-        const jumpBtn = el("button", "btn btn-outline btn-sm", MODE_LABELS[sig.targetMode] || "Inspect dataset →");
-        jumpBtn.type = "button";
-        jumpBtn.addEventListener("click", () => onNavigateMode(sig.targetMode));
-        footer.appendChild(jumpBtn);
+      const actionsWrap = el("div", "stress-card-actions");
+      const actionLinks = buildSignalActionLinks(sig);
+      for (const act of actionLinks) {
+        const a = el("a", `btn ${act.primary ? "btn-primary" : "btn-outline"} btn-sm`, act.label);
+        a.href = act.href;
+        if (act.kind) a.dataset.signalAction = act.kind;
+        if (!act.exact) {
+          a.title = "Exact record mapping unavailable — opens a broader filtered view";
+        }
+        actionsWrap.appendChild(a);
+      }
+      if (actionsWrap.childElementCount) {
+        footer.appendChild(actionsWrap);
       }
       card.appendChild(footer);
       cardsHost.appendChild(card);
@@ -305,16 +610,18 @@ export function renderStressRadarView(stressData, { onNavigateMode } = {}) {
   };
 
   for (const b of bucketDefs) {
-    const btn = el("button", `stress-pill${b.id === "all" ? " active" : ""}`, `${b.label} (${b.count ?? 0})`);
+    const isAct = activeBucket === b.id;
+    const btn = el("button", `stress-pill${isAct ? " active" : ""}`, `${b.label} (${b.count ?? 0})`);
     btn.type = "button";
-    btn.setAttribute("aria-pressed", b.id === "all" ? "true" : "false");
+    btn.setAttribute("aria-pressed", isAct ? "true" : "false");
     btn.addEventListener("click", () => {
       activeBucket = b.id;
       for (const pb of pillButtons) {
-        const isAct = pb.dataset.bucket === b.id;
-        pb.classList.toggle("active", isAct);
-        pb.setAttribute("aria-pressed", isAct ? "true" : "false");
+        const on = pb.dataset.bucket === b.id;
+        pb.classList.toggle("active", on);
+        pb.setAttribute("aria-pressed", on ? "true" : "false");
       }
+      emitParams(false);
       renderSignals();
     });
     btn.dataset.bucket = b.id;
@@ -327,12 +634,16 @@ export function renderStressRadarView(stressData, { onNavigateMode } = {}) {
     sevBtn.classList.toggle("btn-primary", elevatedOnly);
     sevBtn.classList.toggle("btn-outline", !elevatedOnly);
     sevBtn.setAttribute("aria-pressed", elevatedOnly ? "true" : "false");
+    emitParams(false);
     renderSignals();
   });
 
+  let searchTimer = null;
   searchInput.addEventListener("input", () => {
     searchQuery = searchInput.value;
     renderSignals();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => emitParams(true), 180);
   });
 
   sec.append(pillBar, controls, cardsHost);
@@ -354,13 +665,17 @@ export function renderStressRadarView(stressData, { onNavigateMode } = {}) {
       )
     );
     tailHead.appendChild(tailTitleWrap);
+    const simLink = el("a", "btn btn-primary btn-sm", "Model Re-Rent Shock in GPU Hedge Sim →");
+    simLink.id = "stress-tail-sim-btn";
+    simLink.href = "#exposure?mode=calculator&sub=hedge&from=models";
     if (typeof onNavigateMode === "function") {
-      const simBtn = el("button", "btn btn-primary btn-sm", "Model Re-Rent Shock in GPU Hedge Sim →");
-      simBtn.id = "stress-tail-sim-btn";
-      simBtn.type = "button";
-      simBtn.addEventListener("click", () => onNavigateMode("calculator_hedge"));
-      tailHead.appendChild(simBtn);
+      simLink.addEventListener("click", (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        onNavigateMode("calculator_hedge");
+      });
     }
+    tailHead.appendChild(simLink);
     tailSec.appendChild(tailHead);
 
     const wrap = el("div", "table-wrap");
@@ -400,6 +715,11 @@ export function renderStressRadarView(stressData, { onNavigateMode } = {}) {
         spBadge.appendChild(el("span", "badge badge-secondary", row.couponOrSpread));
         if (row.minDscr != null) {
           spBadge.appendChild(el("span", "badge badge-primary-doc", `Min DSCR ${row.minDscr}x`));
+        }
+        if (row.dealId) {
+          const dealA = el("a", "related-docket-link", "Inspect deal");
+          dealA.href = `#exposure?mode=credit&deal=${encodeURIComponent(row.dealId)}`;
+          spBadge.appendChild(dealA);
         }
         tdFac.appendChild(spBadge);
       }

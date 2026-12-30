@@ -4,9 +4,9 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261229f";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261229f";
-import { createShareButton } from "./share.js?v=20261229f";
+import { matchesSearch } from "./filters.js?v=20261230a";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230a";
+import { createShareButton } from "./share.js?v=20261230a";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -56,13 +56,13 @@ export function renderDcLoansCompsView(compsDoc, opts = {}) {
   const headRow = el("div", "calc-head-row");
   const headText = el("div");
   headText.appendChild(
-    el("h2", "section-heading", "Public Data-Center Debt, Bank Revolvers & 2026 Bridges (Living Comps)")
+    el("h2", "section-heading", "Public Data-Center Debt, Bank Revolvers & 2026 Bridges")
   );
   headText.appendChild(
     el(
       "p",
       "matrix-intro",
-      `Consolidated gross debt, bank revolver L/C engines, and 364-day bridge flow across ${issuers.length} public data-center issuers (as of ${compsDoc?.asOf || "2026-09-30"}; APLD Aug 31). Rolls forward as new 10-K/10-Q filings land.`
+      `Quarterly SEC Form 10-Q/8-K comparison of consolidated gross debt, bank revolver L/C engines, and 364-day bridge financings across ${issuers.length} public data-center issuers (as of ${compsDoc?.asOf || "2026-09-30"}; APLD Aug 31).`
     )
   );
   headRow.appendChild(headText);
@@ -96,16 +96,60 @@ export function renderDcLoansCompsView(compsDoc, opts = {}) {
       el(
         "p",
         "research-scope-note",
-        `Note: SEC EDGAR issuer comps track US-listed data-center REITs and HPC developers (region filter ${selectedRegions.join(" + ")} does not exclude US SEC issuers).`
+        `Scope: SEC EDGAR issuer comps track US-listed data-center REITs and HPC developers. Your ${selectedRegions.join(" + ")} geography filter is preserved for geographically scoped views.`
       )
     );
   }
 
-  let activeTab = "stack"; // "stack" | "revolvers" | "bridges"
-  let activeCohort = "all"; // "all" | "REIT" | "HPC Developer"
-  let searchQuery = "";
-  let sortState = { col: "grossTotalDebtM", dir: "desc" };
+  const initP = opts.initialParams || {};
+  const validTabs = new Set(["stack", "revolvers", "bridges"]);
+  let activeTab = validTabs.has(initP.tab) ? initP.tab : "stack";
+  const validCohorts = new Set(["all", "REIT", "HPC Developer"]);
+  let activeCohort = validCohorts.has(initP.cohort) ? initP.cohort : "all";
+  let focusedIssuer = String(initP.issuer || "").trim().toUpperCase();
+  let focusedIssuers = Array.isArray(initP.issuers)
+    ? initP.issuers.map((x) => String(x).trim().toUpperCase()).filter(Boolean)
+    : typeof initP.issuers === "string" && initP.issuers.trim()
+      ? initP.issuers.split(",").map((x) => x.trim().toUpperCase()).filter(Boolean)
+      : [];
+  let searchQuery = String(initP.q || "");
+  const validSortCols = new Set([
+    "ticker",
+    "cohort",
+    "grossTotalDebtM",
+    "unsecuredNotesM",
+    "spvProjectBondsM",
+    "singleSiteDcLoansM",
+    "convertiblesM",
+    "revolverCommitM",
+    "q3LcsM",
+  ]);
+  let sortState = {
+    col: validSortCols.has(initP.sort) ? initP.sort : "grossTotalDebtM",
+    dir: initP.dir === "asc" ? "asc" : "desc",
+  };
   let lastFiltered = issuers;
+
+  const emitParams = (replaceOnly = false) => {
+    if (typeof opts.onParamsChange === "function") {
+      opts.onParamsChange(
+        {
+          tab: activeTab !== "stack" ? activeTab : "",
+          cohort: activeCohort !== "all" ? activeCohort : "",
+          issuer: focusedIssuer || "",
+          issuers: focusedIssuers.length ? focusedIssuers.join(",") : "",
+          q: searchQuery.trim(),
+          sort: sortState.col !== "grossTotalDebtM" ? sortState.col : "",
+          dir: sortState.col !== "grossTotalDebtM" || sortState.dir !== "desc" ? sortState.dir : "",
+        },
+        { replace: replaceOnly }
+      );
+    }
+  };
+
+  const alertHost = el("div", "comps-alert-host");
+  const focusHost = el("div", "comps-focus-host");
+  section.append(alertHost, focusHost);
 
   // View Switcher + Cohort + Search + Export Toolbar
   const wbBar = el("div", "workbench-toolbar comps-toolbar");
@@ -130,6 +174,7 @@ export function renderDcLoansCompsView(compsDoc, opts = {}) {
         btn.classList.toggle("active", on);
         btn.setAttribute("aria-pressed", on ? "true" : "false");
       }
+      emitParams(false);
       renderTable();
     });
     viewBtns.push(b);
@@ -153,28 +198,35 @@ export function renderDcLoansCompsView(compsDoc, opts = {}) {
     b.setAttribute("aria-pressed", activeCohort === cid ? "true" : "false");
     b.addEventListener("click", () => {
       activeCohort = cid;
+      focusedIssuer = "";
+      focusedIssuers = [];
       for (const btn of cohortBtns) {
         const on = btn.dataset.compsCohort === activeCohort;
         btn.classList.toggle("active", on);
         btn.setAttribute("aria-pressed", on ? "true" : "false");
       }
+      emitParams(false);
       renderTable();
     });
     cohortBtns.push(b);
     cohortGroup.appendChild(b);
   }
 
-  const sLbl = el("label", "sr-only", "Search data-center issuer comps");
+  const sLbl = el("label", "sr-only", "Filter these data-center issuer comps");
   sLbl.htmlFor = "comps-search-input";
   const sInp = document.createElement("input");
   sInp.id = "comps-search-input";
   sInp.type = "search";
   sInp.className = "workbench-search";
-  sInp.placeholder = "Search ticker, covenant, SOFR, ERCOT…";
+  sInp.placeholder = "Filter these issuers (ticker, covenant, SOFR, ERCOT…)";
   sInp.autocomplete = "off";
+  sInp.value = searchQuery;
+  let searchTimer = null;
   sInp.addEventListener("input", () => {
     searchQuery = sInp.value;
     renderTable();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => emitParams(true), 180);
   });
 
   const rightBox = el("div", "workbench-toolbar-right");
@@ -298,7 +350,12 @@ export function renderDcLoansCompsView(compsDoc, opts = {}) {
   section.appendChild(tableHost);
 
   const filterIssuers = () => {
+    const validFocused = focusedIssuer && issuers.some((i) => String(i.ticker || "").toUpperCase() === focusedIssuer);
+    const multiSet = focusedIssuers.length ? new Set(focusedIssuers) : null;
     const matched = issuers.filter((r) => {
+      const tk = String(r.ticker || "").toUpperCase();
+      if (validFocused && tk !== focusedIssuer) return false;
+      if (multiSet && !multiSet.has(tk)) return false;
       if (activeCohort === "REIT" && !String(r.cohort).includes("REIT")) return false;
       if (activeCohort === "HPC Developer" && r.cohort !== "HPC Developer") return false;
       return matchesSearch(
@@ -341,13 +398,71 @@ export function renderDcLoansCompsView(compsDoc, opts = {}) {
     btn.addEventListener("click", () => {
       if (sortState.col === colKey) sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
       else sortState = { col: colKey, dir: colKey === "ticker" || colKey === "cohort" ? "asc" : "desc" };
+      emitParams(false);
       renderTable();
     });
     th.appendChild(btn);
     return th;
   };
 
+  const renderFocusAndAlerts = () => {
+    alertHost.replaceChildren();
+    focusHost.replaceChildren();
+    if (focusedIssuer) {
+      const existsInIssuers = issuers.some((i) => String(i.ticker || "").toUpperCase() === focusedIssuer);
+      const existsInBridges = bridges.some((b) => String(b.ticker || "").toUpperCase() === focusedIssuer);
+      if ((activeTab === "bridges" && !existsInBridges) || (activeTab !== "bridges" && !existsInIssuers)) {
+        const alert = el("div", "banner banner-amber");
+        alert.id = "comps-missing-alert";
+        alert.setAttribute("role", "alert");
+        alert.appendChild(el("span", "", `Issuer "${focusedIssuer}" is not in this ${activeTab} table.`));
+        const clr = el("button", "btn btn-outline btn-sm", "Show all issuers");
+        clr.type = "button";
+        clr.addEventListener("click", () => {
+          focusedIssuer = "";
+          emitParams(false);
+          renderTable();
+        });
+        alert.appendChild(clr);
+        alertHost.appendChild(alert);
+        return;
+      }
+      const bar = el("div", "evidence-focus-bar");
+      bar.id = "comps-focus-bar";
+      const info = el("div", "evidence-focus-info");
+      info.appendChild(el("strong", "", `Focused issuer: ${focusedIssuer}`));
+      const actions = el("div", "evidence-focus-actions");
+      const modelA = el("a", "btn btn-outline btn-sm", `Model ${focusedIssuer} L/C squeeze`);
+      modelA.href = `#exposure?mode=shell_model&issuer=${encodeURIComponent(focusedIssuer)}`;
+      const clr = el("button", "btn btn-subtle btn-sm", "Show all 9 issuers ×");
+      clr.type = "button";
+      clr.addEventListener("click", () => {
+        focusedIssuer = "";
+        emitParams(false);
+        renderTable();
+      });
+      actions.append(modelA, clr);
+      bar.append(info, actions);
+      focusHost.appendChild(bar);
+    } else if (focusedIssuers.length) {
+      const bar = el("div", "evidence-focus-bar");
+      bar.id = "comps-focus-bar";
+      const info = el("div", "evidence-focus-info");
+      info.appendChild(el("strong", "", `Focused issuers: ${focusedIssuers.join(", ")}`));
+      const clr = el("button", "btn btn-subtle btn-sm", "Show all ×");
+      clr.type = "button";
+      clr.addEventListener("click", () => {
+        focusedIssuers = [];
+        emitParams(false);
+        renderTable();
+      });
+      bar.append(info, clr);
+      focusHost.appendChild(bar);
+    }
+  };
+
   const renderTable = () => {
+    renderFocusAndAlerts();
     tableHost.replaceChildren();
     lastFiltered = filterIssuers();
 
@@ -358,9 +473,14 @@ export function renderDcLoansCompsView(compsDoc, opts = {}) {
     const tbody = el("tbody");
 
     if (activeTab === "bridges") {
-      const matchedBridges = bridges.filter((b) =>
-        matchesSearch([b.ticker, b.issuer, b.facility, b.spreadLabel, b.parentSupport, b.status, b.takeoutSource], searchQuery)
-      );
+      const multiSet = focusedIssuers.length ? new Set(focusedIssuers) : null;
+      const validFocusBridge = focusedIssuer && bridges.some((b) => String(b.ticker || "").toUpperCase() === focusedIssuer);
+      const matchedBridges = bridges.filter((b) => {
+        const tk = String(b.ticker || "").toUpperCase();
+        if (validFocusBridge && tk !== focusedIssuer) return false;
+        if (multiSet && !multiSet.has(tk)) return false;
+        return matchesSearch([b.ticker, b.issuer, b.facility, b.spreadLabel, b.parentSupport, b.status, b.takeoutSource], searchQuery);
+      });
       countMeta.textContent = `${matchedBridges.length} of ${bridges.length} 2026 bridge facilities`;
       hr.append(
         el("th", "", "Issuer"),

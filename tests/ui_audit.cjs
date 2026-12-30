@@ -918,10 +918,21 @@ async function runDesktopAudit(browser) {
       assert.equal(await page.evaluate(() => window.location.hash), "#matrix");
     }
     if (view === "research") {
-      // Research Reports + Market Focus pill bar: clicking from Power Markets starts scoped to Power & Grid; verify Direct Compute & All
+      // A06 / P1.4: Generic Research click opens All (never inherits Power/Compute); explicit ?market=power shows removable scope strip
       assert.ok(await page.isVisible(".research-market-bar"), "Expected Market Focus pill bar on #research");
+      const allInitialReports = await page.locator("#view-container .research-report-card").count();
+      assert.equal(allInitialReports, EXPECTED_PUBLIC_REPORTS, `Generic Research click must open All (${EXPECTED_PUBLIC_REPORTS} reports), found ${allInitialReports}`);
+      const subMemosText = (await page.locator("#sub-memos").textContent()) || "";
+      assert.ok(
+        subMemosText.includes(`${EXPECTED_PUBLIC_REPORTS} reports`) && subMemosText.includes(`${EXPECTED_PUBLIC_MEMOS} scenario`),
+        `Reports & Scenarios badge must count like objects cleanly, got "${subMemosText}"`
+      );
+      await page.click('.research-market-bar button[data-research-market="power"]');
+      assert.ok(await page.isVisible("#research-market-scope-strip"), "Market-filtered Research must display visible scope strip");
       const powerScopedReports = await page.locator("#view-container .research-report-card").count();
       assert.ok(powerScopedReports >= 5 && powerScopedReports < EXPECTED_PUBLIC_REPORTS, `Expected Power-scoped Research to show subset (${powerScopedReports}/${EXPECTED_PUBLIC_REPORTS})`);
+      await page.click("#research-clear-market-btn");
+      assert.equal(await page.locator("#view-container .research-report-card").count(), EXPECTED_PUBLIC_REPORTS, "Clear market filter must restore All reports");
       await page.click('.research-market-bar button[data-research-market="compute_direct"]');
       const directComputeReports = await page.locator("#view-container .research-report-card").count();
       assert.equal(directComputeReports, 2, `Expected 2 Direct Compute reports (Report 03 + Note 01), found ${directComputeReports}`);
@@ -1231,8 +1242,6 @@ async function runDesktopAudit(browser) {
   await page.click("#sub-tariffs");
   await page.waitForSelector("#power-tariff-section");
   await page.click('.nav-tab[data-pillar="lab"]');
-  await page.waitForSelector("#stress-tester-section");
-  await page.click("#sub-credit");
   await page.waitForSelector("#credit-tape-section");
   const expectedCalcLinks = CREDIT_DATA.deals.filter((d) => Boolean(d.stressJurisdiction)).length;
   const renderedCalcLinks = await page.locator("#credit-tape-table .tariff-stress-link").count();
@@ -1246,13 +1255,119 @@ async function runDesktopAudit(browser) {
 
   await page.goBack();
   await page.waitForTimeout(150);
-  await page.goBack();
-  await page.waitForTimeout(150);
   const hashAfterBack = await page.evaluate(() => window.location.hash);
   assert.ok(
     hashAfterBack.startsWith("#matrix"),
     `Browser Back from Credit should return to Power Tariffs (#matrix), got '${hashAfterBack}'`
   );
+
+  // 6b-2) Phase 1 Continuity Acceptance Suite (A01-A07 & A12)
+  // A01 & A02: Stress Radar -> BDC Dispersion + CRWV -> Compare 4 marks -> View 4 positions
+  await page.goto(`${BASE_URL}#exposure?mode=stress`, { waitUntil: "networkidle" });
+  await page.waitForSelector("#stress-radar-section");
+  const stressSubTxt = (await page.locator("#sub-stress").textContent()) || "";
+  assert.ok(stressSubTxt.includes("elevated"), `Stress Radar nav badge must clearly label elevated count, got "${stressSubTxt}"`);
+  await page.click('#stress-radar-section button.stress-pill[data-bucket="bdc_dispersion"]');
+  await page.fill("#stress-search-input", "CRWV");
+  await page.waitForTimeout(260);
+  const ccacCard = page.locator('#signal-sig-disp-ccac-iv');
+  assert.ok(await ccacCard.isVisible(), "A01: Expected CCAC IV dispersion signal when filtering BDC Dispersion + CRWV");
+  const ccacCardTxt = (await ccacCard.textContent()) || "";
+  assert.ok(ccacCardTxt.includes("100.89%") && ccacCardTxt.includes("99.49%"), "A01: Dispersion card must display both unweighted median (100.89%) and weighted FV/par (99.49%)");
+  await ccacCard.locator('a[data-signal-action="compare_marks"]').click();
+  await page.waitForSelector("#bdc-tranches-table");
+  assert.equal(await page.locator("#bdc-tranches-table tbody tr").count(), 1, "A01: Compare 4 marks must open Tranche Dispersion focused on CCAC IV");
+  const trRowTxt = (await page.locator("#bdc-tranches-table tbody tr").first().textContent()) || "";
+  assert.ok(trRowTxt.includes("401 bps") && trRowTxt.includes("100.89%") && trRowTxt.includes("99.49%"), `A01: Tranche row missing expected stats: ${trRowTxt}`);
+  await page.click("#bdc-focus-view-positions");
+  await page.waitForSelector("#bdc-positions-table");
+  assert.equal(await page.locator("#bdc-positions-table tbody tr").count(), 4, "A02: View positions must show exactly the 4 contributing CCAC IV fund positions");
+  const bdcMetaTxt = (await page.locator("#bdc-count-meta").textContent()) || "";
+  assert.ok(bdcMetaTxt.includes("$29.2M"), `A02: Expected ~$29.2M observed FV in BDC positions meta, got "${bdcMetaTxt}"`);
+
+  // A03: Back twice -> Forward -> Reload -> Fresh tab without localStorage
+  const posUrl = page.url();
+  await page.goBack();
+  await page.waitForSelector("#bdc-tranches-table");
+  assert.equal(await page.locator("#bdc-tranches-table tbody tr").count(), 1, "A03: First Back must restore focused CCAC IV tranche comparison");
+  await page.goBack();
+  await page.waitForSelector("#stress-radar-section");
+  assert.ok(await page.locator('#signal-sig-disp-ccac-iv').isVisible(), "A03: Second Back must restore filtered Stress Radar signal");
+  await page.goForward();
+  await page.waitForSelector("#bdc-tranches-table");
+  await page.goForward();
+  await page.waitForSelector("#bdc-positions-table");
+  assert.equal(await page.locator("#bdc-positions-table tbody tr").count(), 4, "A03: Forward must restore the 4 CCAC IV positions");
+  const freshBdcCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await freshBdcCtx.route("https://static.cloudflareinsights.com/**", (route) =>
+    route.fulfill({ status: 200, contentType: "application/javascript", body: "" })
+  );
+  const freshBdcPage = await freshBdcCtx.newPage();
+  await freshBdcPage.goto(posUrl, { waitUntil: "networkidle" });
+  await freshBdcPage.waitForSelector("#bdc-positions-table");
+  assert.equal(await freshBdcPage.locator("#bdc-positions-table tbody tr").count(), 4, "A03: Copied URL in fresh tab must reconstruct exact 4 CCAC IV positions");
+  await freshBdcCtx.close();
+
+  // A04: CoreWeave vs CRWV identical cross-site counts
+  await page.goto(`${BASE_URL}#feed?market=compute`, { waitUntil: "networkidle" });
+  await page.fill("#search-input", "CoreWeave");
+  await page.waitForSelector("#sitewide-search-strip:not(.hidden)");
+  await page.waitForTimeout(260);
+  const countsName = await page.locator("#sitewide-search-strip .sitewide-search-pill").allTextContents();
+  await page.fill("#search-input", "CRWV");
+  await page.waitForTimeout(260);
+  const countsTicker = await page.locator("#sitewide-search-strip .sitewide-search-pill").allTextContents();
+  assert.deepEqual(countsTicker, countsName, `A04: CRWV and CoreWeave cross-site counts must match identically (${JSON.stringify(countsTicker)} vs ${JSON.stringify(countsName)})`);
+  await page.click("#reset-filters-btn");
+
+  // A05: UK only on Power -> Credit & Collateral explain US/model scope -> return to Power restores UK
+  await page.click('.nav-tab[data-pillar="power"]');
+  await page.click("#jurisdiction-btn");
+  await page.click('#jurisdiction-popover button[data-region-only="UK"]');
+  assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "UK");
+  await page.click('.nav-tab[data-pillar="lab"]');
+  await page.waitForSelector("#credit-tape-section");
+  assert.equal(await page.locator("#jurisdiction-btn").isDisabled(), true, "A05: Region button must be disabled on US-only Credit Tape");
+  assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "US filings");
+  await page.click('.nav-tab[data-pillar="models"]');
+  await page.waitForSelector("#powered-shell-model-section");
+  assert.equal(await page.locator("#jurisdiction-btn").isDisabled(), true, "A05: Region button must be disabled on Model views");
+  assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "Model jurisdiction");
+  await page.click('.nav-tab[data-pillar="power"]');
+  assert.equal(await page.locator("#jurisdiction-btn").isDisabled(), false, "A05: Returning to Power must re-enable region selector");
+  assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "UK", "A05: Returning to Power must preserve prior UK selection");
+  await page.click("#jurisdiction-btn");
+  await page.click('#jurisdiction-popover button[data-region-id="all"]');
+
+  // A07: Empty Watchlist popover text wraps within bounds (zero overflow)
+  await page.click("#watchlist-btn");
+  await page.waitForSelector("#watchlist-popover:not(.hidden)");
+  const wlOverflow = await page.evaluate(() => {
+    const pop = document.getElementById("watchlist-popover");
+    const msg = pop && pop.querySelector(".watchlist-empty-msg");
+    if (!pop || !msg) return 999;
+    const pr = pop.getBoundingClientRect();
+    const mr = msg.getBoundingClientRect();
+    return Math.max(0, mr.right - pr.right, pr.right - window.innerWidth);
+  });
+  assert.ok(wlOverflow <= 2, `A07: Empty Watchlist popover overflowed by ${wlOverflow}px`);
+  await page.keyboard.press("Escape");
+
+  // A12: GPU Hedge & DSCR Simulator reachable from both Compute and Models with clean heading & accessible share label
+  await page.click('.nav-tab[data-pillar="models"]');
+  await page.click("#sub-models-hedge");
+  await page.waitForSelector("#hedge-simulator-section");
+  assert.ok(await page.locator('.nav-tab[data-pillar="models"].active').isVisible(), "A12: Opening Hedge Sim from Models keeps Models active");
+  const hedgeH2 = (await page.locator("#stress-tester-section h2.section-heading").textContent()) || "";
+  assert.equal(hedgeH2.trim(), "GPU Hedge & DSCR Simulator", `A12: Clean heading required without 'Direct Route', got "${hedgeH2}"`);
+  const hedgeShareAria = (await page.locator("#calc-copy-link-btn").getAttribute("aria-label")) || "";
+  assert.ok(hedgeShareAria.includes("GPU Hedge"), `A12: Share button aria-label must identify Hedge Simulator, got "${hedgeShareAria}"`);
+  await page.click('.nav-tab[data-pillar="compute"]');
+  await page.click("#sub-hedge");
+  await page.waitForSelector("#hedge-simulator-section");
+  assert.ok(await page.locator('.nav-tab[data-pillar="compute"].active').isVisible(), "A12: Opening Hedge Sim from Compute keeps Compute active");
+
+  pass("Phase 1 Continuity (A01-A07 & A12)", "CCAC IV drill-down, Back/Forward/fresh-tab URL sync, CRWV≡CoreWeave parity, UK region scope lock, empty Watchlist wrap & Hedge Sim in Models passed");
 
   pass("Filter, Skip-link, About anchors, ?since=, >50 pagination, Back history & Site-Wide Search", "All workflow consistency, Browser Back, Site-Wide Search & Credit Tape calculator link checks passed");
 
@@ -1388,7 +1503,7 @@ async function runMobileAudit(browser) {
     ["power", ["#sub-feed", "#sub-dockets", "#sub-deadlines", "#sub-tariffs", "#sub-signals"]],
     ["compute", ["#sub-feed", "#sub-dockets", "#sub-deadlines", "#sub-venues", "#sub-hedge"]],
     ["lab", ["#sub-credit", "#sub-stress", "#sub-bdc", "#sub-insurers", "#sub-comps", "#sub-exposure"]],
-    ["models", ["#sub-shell-model", "#sub-gpu-spv", "#sub-insurer-rbc", "#sub-calc-tariff"]],
+    ["models", ["#sub-shell-model", "#sub-gpu-spv", "#sub-models-hedge", "#sub-calc-tariff", "#sub-insurer-rbc"]],
     ["research", ["#sub-memos", "#sub-data"]],
   ]) {
     await page.click(`.nav-tab[data-pillar="${pillar}"]`);

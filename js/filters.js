@@ -1,7 +1,9 @@
 /**
  * Pure filtering, search, landing-page, primary-document, and market-vs-agency helpers
- * backed by data/schema.json.
+ * backed by data/schema.json and the canonical issuer index (js/issuers.js).
  */
+
+import { matchesCanonicalSearch } from "./issuers.js?v=20261230a";
 
 export function isLandingPageUrl(url, schema) {
   if (typeof url !== "string" || !url) return false;
@@ -40,11 +42,8 @@ export function isPrimaryDocumentUrl(url, schema) {
   return isPrimaryDomain(url, schema) && !isLandingPageUrl(url, schema);
 }
 
-export function matchesSearch(haystackParts, query) {
-  const q = (query || "").trim().toLowerCase();
-  if (!q) return true;
-  const combined = haystackParts.filter(Boolean).join(" ").toLowerCase();
-  return q.split(/\s+/).every((token) => combined.includes(token));
+export function matchesSearch(haystackParts, query, opts = {}) {
+  return matchesCanonicalSearch(haystackParts, query, opts);
 }
 
 export function matchesRegion(record, filterRegions) {

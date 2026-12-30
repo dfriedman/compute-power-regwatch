@@ -5,10 +5,10 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261229f";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261229f";
-import { createShareButton } from "./share.js?v=20261229f";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261229f";
+import { matchesSearch } from "./filters.js?v=20261230a";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230a";
+import { createShareButton } from "./share.js?v=20261230a";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230a";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -56,7 +56,7 @@ function bucketBadgeClass(bucket) {
   return "badge-power";
 }
 
-export function renderInsurerScheduleDView(schedDoc) {
+export function renderInsurerScheduleDView(schedDoc, opts = {}) {
   const section = el("section", "matrix-section credit-tape-section insurer-sched-section");
   section.id = "insurer-schedule-d-section";
 
@@ -66,6 +66,7 @@ export function renderInsurerScheduleDView(schedDoc) {
   const bucketBreakdown = Array.isArray(schedDoc && schedDoc.bucketBreakdown) ? schedDoc.bucketBreakdown : [];
   const migrationWatch = Array.isArray(schedDoc && schedDoc.migrationWatch) ? schedDoc.migrationWatch : [];
   const summary = (schedDoc && schedDoc.summary) || {};
+  const selectedRegions = Array.isArray(opts.selectedRegions) ? opts.selectedRegions : [];
 
   const headRow = el("div", "calc-head-row");
   const headText = el("div");
@@ -95,7 +96,7 @@ export function renderInsurerScheduleDView(schedDoc) {
       const neoPct = Number(summary.neocloudPct ?? 1.1).toFixed(1);
       const wallPct = Number(summary.mat2045PlusPct ?? 85.0).toFixed(1);
       return {
-        url: "#exposure?mode=insurers",
+        url: window.location.href,
         title: "Life-Insurer Schedule D AI & Data-Center Tape — Compute & Power RegWatch",
         text: `${cnt} primary NAIC Schedule D CUSIPs (${bacvStr} BACV) across ${insurers.length} life insurers: ${rePct}% real estate, ${neoPct}% neocloud GPU, ${plrStr} PLR, ${wallPct}% 2045+ wall.`,
       };
@@ -111,16 +112,60 @@ export function renderInsurerScheduleDView(schedDoc) {
   headRow.append(headText, headActions);
   section.appendChild(headRow);
 
-  // State
-  let activeSubView = "positions"; // "positions" | "insurers" | "naic" | "migrations"
-  let activeChartMode = "bucket"; // "bucket" | "insurer"
-  let activeInsurer = "all";
-  let activeBucket = "all";
-  let activeNaic = "all"; // "all" | "1" | "2" | "3plus" | "plr"
-  let wallOnly = false;
-  let searchQuery = "";
-  let sortCol = "bacvM";
-  let sortDir = "desc";
+  if (selectedRegions.length && !selectedRegions.includes("US")) {
+    section.appendChild(
+      el(
+        "p",
+        "research-scope-note",
+        `Scope: Life-Insurer Schedule D tracks US statutory NAIC Annual Statements (Corebridge AGL, MetLife MLIC, Prudential PICA). Your ${selectedRegions.join(" + ")} geography filter is preserved for geographically scoped views.`
+      )
+    );
+  }
+
+  // URL-reproducible state
+  const initP = opts.initialParams || {};
+  const validSubs = new Set(["positions", "insurers", "naic", "migrations"]);
+  let activeSubView = validSubs.has(initP.sub) ? initP.sub : "positions";
+  let activeChartMode = "bucket";
+  let activeInsurer = insurers.some((i) => i.id === initP.insurer) ? initP.insurer : "all";
+  let activeBucket = bucketBreakdown.some((b) => b.bucket === initP.bucket) ? initP.bucket : "all";
+  const validNaic = new Set(["all", "1", "2", "3plus", "plr"]);
+  let activeNaic = validNaic.has(initP.naic) ? initP.naic : "all";
+  let wallOnly = initP.wall === "1" || initP.wall === true;
+  let activeCusips = Array.isArray(initP.cusips)
+    ? initP.cusips.filter(Boolean)
+    : typeof initP.cusips === "string" && initP.cusips.trim()
+      ? initP.cusips.split(",").map((x) => x.trim()).filter(Boolean)
+      : [];
+  let focusId = String(initP.focus || "").trim();
+  let searchQuery = String(initP.q || "");
+  const validSortCols = new Set(["insurer", "description", "bucketLabel", "naicDesignation", "couponPct", "maturityYear", "bacvM", "fairValueM"]);
+  let sortCol = validSortCols.has(initP.sort) ? initP.sort : "bacvM";
+  let sortDir = initP.dir === "asc" ? "asc" : "desc";
+
+  const emitParams = (replaceOnly = false) => {
+    if (typeof opts.onParamsChange === "function") {
+      opts.onParamsChange(
+        {
+          sub: activeSubView !== "positions" ? activeSubView : "",
+          insurer: activeInsurer !== "all" ? activeInsurer : "",
+          bucket: activeBucket !== "all" ? activeBucket : "",
+          naic: activeNaic !== "all" ? activeNaic : "",
+          wall: wallOnly ? "1" : "",
+          cusips: activeCusips.length ? activeCusips.join(",") : "",
+          focus: focusId || "",
+          q: searchQuery.trim(),
+          sort: sortCol !== "bacvM" ? sortCol : "",
+          dir: sortCol !== "bacvM" || sortDir !== "desc" ? sortDir : "",
+        },
+        { replace: replaceOnly }
+      );
+    }
+  };
+
+  const alertHost = el("div", "insurer-alert-host");
+  const focusHost = el("div", "insurer-focus-host");
+  section.append(alertHost, focusHost);
 
   // Collapsible Interactive Bar Chart (zero KPI boxes; click any bar to cross-filter)
   const chartCard = el("div", "visual-strip-card");
@@ -149,6 +194,7 @@ export function renderInsurerScheduleDView(schedDoc) {
         node.classList.toggle("active", id === activeSubView);
         node.setAttribute("aria-pressed", id === activeSubView ? "true" : "false");
       }
+      emitParams(false);
       renderBody();
     });
     viewBtns.set(sv.id, b);
@@ -163,11 +209,15 @@ export function renderInsurerScheduleDView(schedDoc) {
   const searchInput = el("input", "credit-search-input");
   searchInput.type = "search";
   searchInput.id = "insurer-search-input";
-  searchInput.placeholder = "Filter CUSIP, issuer, QTS, Vantage, CoreWeave, Beignet…";
+  searchInput.placeholder = "Filter these CUSIPs (issuer, ticker, QTS, Vantage, CoreWeave, Beignet…)";
   searchInput.setAttribute("aria-label", "Filter insurer Schedule D positions");
+  searchInput.value = searchQuery;
+  let searchTimer = null;
   searchInput.addEventListener("input", () => {
     searchQuery = searchInput.value;
     renderBody();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => emitParams(true), 180);
   });
 
   const insSelect = el("select", "credit-select");
@@ -177,8 +227,10 @@ export function renderInsurerScheduleDView(schedDoc) {
   for (const ins of insurers) {
     insSelect.appendChild(new Option(`${ins.shortName} (${ins.positionCount})`, ins.id));
   }
+  insSelect.value = activeInsurer;
   insSelect.addEventListener("change", () => {
     activeInsurer = insSelect.value;
+    emitParams(false);
     renderChart();
     renderBody();
   });
@@ -190,8 +242,10 @@ export function renderInsurerScheduleDView(schedDoc) {
   for (const bk of bucketBreakdown) {
     bucketSelect.appendChild(new Option(`${bk.short} (${bk.positionCount})`, bk.bucket));
   }
+  bucketSelect.value = activeBucket;
   bucketSelect.addEventListener("change", () => {
     activeBucket = bucketSelect.value;
+    emitParams(false);
     renderChart();
     renderBody();
   });
@@ -208,20 +262,23 @@ export function renderInsurerScheduleDView(schedDoc) {
   ]) {
     naicSelect.appendChild(new Option(lbl, val));
   }
+  naicSelect.value = activeNaic;
   naicSelect.addEventListener("change", () => {
     activeNaic = naicSelect.value;
+    emitParams(false);
     renderBody();
   });
 
-  const wallBtn = el("button", "chip", "2045+ Wall");
+  const wallBtn = el("button", `chip${wallOnly ? " active" : ""}`, "2045+ Wall");
   wallBtn.type = "button";
   wallBtn.id = "insurer-wall-btn";
-  wallBtn.setAttribute("aria-pressed", "false");
+  wallBtn.setAttribute("aria-pressed", wallOnly ? "true" : "false");
   wallBtn.title = "Filter to bonds with legal final maturity in 2045 or later (extension-risk wall)";
   wallBtn.addEventListener("click", () => {
     wallOnly = !wallOnly;
     wallBtn.classList.toggle("active", wallOnly);
     wallBtn.setAttribute("aria-pressed", wallOnly ? "true" : "false");
+    emitParams(false);
     renderBody();
   });
 
@@ -236,7 +293,9 @@ export function renderInsurerScheduleDView(schedDoc) {
   section.appendChild(bodyHost);
 
   const getFilteredPositions = () => {
+    const cusipSet = activeCusips.length ? new Set(activeCusips) : null;
     const matched = positions.filter((p) => {
+      if (cusipSet && !cusipSet.has(p.cusip)) return false;
       if (activeInsurer !== "all" && p.insurerId !== activeInsurer) return false;
       if (activeBucket !== "all" && p.bucket !== activeBucket) return false;
       if (activeNaic === "1" && p.naicTier !== 1) return false;
@@ -318,6 +377,7 @@ export function renderInsurerScheduleDView(schedDoc) {
           node.classList.toggle("active", id === activeSubView);
           node.setAttribute("aria-pressed", id === activeSubView ? "true" : "false");
         }
+        emitParams(false);
         renderChart();
         renderBody();
       },
@@ -381,6 +441,7 @@ export function renderInsurerScheduleDView(schedDoc) {
             sortCol = c.key;
             sortDir = ["bacvM", "fairValueM", "couponPct", "maturityYear"].includes(c.key) ? "desc" : "asc";
           }
+          emitParams(false);
           renderBody();
         });
         th.appendChild(sb);
@@ -542,7 +603,9 @@ export function renderInsurerScheduleDView(schedDoc) {
     table.appendChild(thead);
     const tbody = el("tbody");
     for (const m of migrationWatch) {
-      const tr = el("tr", "credit-summary-row");
+      const isFocusedMig = Boolean(focusId && m.id === focusId);
+      const tr = el("tr", `credit-summary-row${isFocusedMig ? " highlight-row" : ""}`);
+      tr.dataset.migrationId = m.id || "";
       const td0 = el("td");
       td0.dataset.label = "Event";
       const cls = m.eventType.includes("Downgrade") ? "status-pending" : "badge-compute";
@@ -568,7 +631,66 @@ export function renderInsurerScheduleDView(schedDoc) {
     bodyHost.appendChild(wrap);
   };
 
+  const renderFocusAndAlerts = () => {
+    alertHost.replaceChildren();
+    focusHost.replaceChildren();
+    if (activeCusips.length) {
+      const existing = activeCusips.filter((c) => positions.some((p) => p.cusip === c));
+      if (!existing.length) {
+        const alert = el("div", "banner banner-amber");
+        alert.id = "insurer-missing-alert";
+        alert.setAttribute("role", "alert");
+        alert.appendChild(el("span", "", `Requested CUSIP(s) unavailable in the current Schedule D dataset.`));
+        const clr = el("button", "btn btn-outline btn-sm", "Show all CUSIPs");
+        clr.type = "button";
+        clr.addEventListener("click", () => {
+          activeCusips = [];
+          emitParams(false);
+          renderBody();
+        });
+        alert.appendChild(clr);
+        alertHost.appendChild(alert);
+        return;
+      }
+      const bar = el("div", "evidence-focus-bar");
+      bar.id = "insurer-focus-bar";
+      const info = el("div", "evidence-focus-info");
+      info.appendChild(el("strong", "", `Focused Schedule D subset (${existing.length} ${existing.length === 1 ? "CUSIP" : "CUSIPs"})`));
+      const clr = el("button", "btn btn-subtle btn-sm", "Clear subset ×");
+      clr.type = "button";
+      clr.addEventListener("click", () => {
+        activeCusips = [];
+        emitParams(false);
+        renderBody();
+      });
+      bar.append(info, clr);
+      focusHost.appendChild(bar);
+    } else if (focusId && activeSubView === "migrations") {
+      const mig = migrationWatch.find((m) => m.id === focusId);
+      if (!mig) {
+        const alert = el("div", "banner banner-amber");
+        alert.setAttribute("role", "alert");
+        alert.appendChild(el("span", "", `Migration record "${focusId}" was not found. Showing all Q3 2026 migrations below.`));
+        alertHost.appendChild(alert);
+      } else {
+        const bar = el("div", "evidence-focus-bar");
+        const info = el("div", "evidence-focus-info");
+        info.appendChild(el("strong", "", `Focused migration: ${mig.insurer} — ${mig.issuer} (${mig.priorNaic} → ${mig.newNaic})`));
+        const clr = el("button", "btn btn-subtle btn-sm", "Clear highlight ×");
+        clr.type = "button";
+        clr.addEventListener("click", () => {
+          focusId = "";
+          emitParams(false);
+          renderBody();
+        });
+        bar.append(info, clr);
+        focusHost.appendChild(bar);
+      }
+    }
+  };
+
   const renderBody = () => {
+    renderFocusAndAlerts();
     filterRow.classList.toggle("hidden", activeSubView !== "positions");
     bodyHost.replaceChildren();
     if (activeSubView === "insurers") renderInsurersTable();

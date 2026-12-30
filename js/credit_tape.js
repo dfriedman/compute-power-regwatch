@@ -3,12 +3,12 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261229f";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261229f";
-import { createShareButton } from "./share.js?v=20261229f";
-import { createWatchButton } from "./watchlist.js?v=20261229f";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261229f";
-import { renderStressRadarBanner } from "./stress_radar.js?v=20261229f";
+import { matchesSearch } from "./filters.js?v=20261230a";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230a";
+import { createShareButton } from "./share.js?v=20261230a";
+import { createWatchButton } from "./watchlist.js?v=20261230a";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230a";
+import { renderStressRadarBanner } from "./stress_radar.js?v=20261230a";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -153,7 +153,7 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       el(
         "p",
         "research-scope-note",
-        `Note: SEC EDGAR filings track US-listed public issuers (region filter ${selectedRegions.join(" + ")} does not filter US SEC filings).`
+        `Scope: SEC EDGAR filings track US-listed public issuers. Your ${selectedRegions.join(" + ")} geography filter is preserved for geographically scoped views.`
       )
     );
   }
@@ -166,19 +166,53 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     section.appendChild(stressBanner);
   }
 
+  // Missing-record alert & active focus bar
+  const alertHost = el("div", "credit-alert-host");
+  const focusHost = el("div", "credit-focus-host");
+  section.append(alertHost, focusHost);
+
   // Interactive Issuer Volume Bar Chart (click any bar to filter Credit Tape)
   const chartHost = el("div", "visual-strip-card");
   chartHost.id = "credit-visual-chart";
   section.appendChild(chartHost);
 
-  // Filters Toolbar
-  let activeCategory = "all";
-  let activeCollateral = "all";
-  let searchQuery = "";
-  let sortState = { col: "date", dir: "desc" };
+  // Filters Toolbar (URL-reproducible)
+  const initP = opts.initialParams || {};
+  const validCats = new Set(["all", "Neocloud", "AI-HPC", "DC REIT", "Hyperscaler"]);
+  let activeCategory = validCats.has(initP.cat) ? initP.cat : "all";
+  let activeCollateral = String(initP.col || "all");
+  let focusedDealId = String(initP.deal || "").trim();
+  let focusedDealIds = Array.isArray(initP.ids)
+    ? initP.ids.filter(Boolean)
+    : typeof initP.ids === "string" && initP.ids.trim()
+      ? initP.ids.split(",").map((x) => x.trim()).filter(Boolean)
+      : [];
+  let searchQuery = String(initP.q || "");
+  const validSortCols = new Set(["date", "issuer", "amountUsdM"]);
+  let sortState = {
+    col: validSortCols.has(initP.sort) ? initP.sort : "date",
+    dir: initP.dir === "asc" ? "asc" : "desc",
+  };
   let lastFiltered = [];
   const catBtns = [];
   const sortThs = [];
+
+  const emitParams = (replaceOnly = false) => {
+    if (typeof opts.onParamsChange === "function") {
+      opts.onParamsChange(
+        {
+          cat: activeCategory !== "all" ? activeCategory : "",
+          col: activeCollateral !== "all" ? activeCollateral : "",
+          deal: focusedDealId || "",
+          ids: focusedDealIds.length ? focusedDealIds.join(",") : "",
+          q: searchQuery.trim(),
+          sort: sortState.col !== "date" ? sortState.col : "",
+          dir: sortState.col !== "date" || sortState.dir !== "desc" ? sortState.dir : "",
+        },
+        { replace: replaceOnly }
+      );
+    }
+  };
 
   const catCounts = new Map();
   for (const d of deals) {
@@ -186,17 +220,21 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
   }
 
   const wbBar = el("div", "workbench-toolbar");
-  const sLbl = el("label", "sr-only", "Search SEC EDGAR credit deals");
+  const sLbl = el("label", "sr-only", "Filter these SEC EDGAR credit deals");
   sLbl.htmlFor = "credit-search-input";
   const sInp = document.createElement("input");
   sInp.id = "credit-search-input";
   sInp.type = "search";
   sInp.className = "workbench-search";
-  sInp.placeholder = "Search issuer, ticker, spread, Microsoft, Meta…";
+  sInp.placeholder = "Filter these deals (issuer, ticker, spread, tenant…)";
   sInp.autocomplete = "off";
+  sInp.value = searchQuery;
+  let searchTimer = null;
   sInp.addEventListener("input", () => {
     searchQuery = sInp.value;
     renderRows();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => emitParams(true), 180);
   });
 
   const catGroup = el("div", "segmented-toggle");
@@ -215,11 +253,14 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     b.setAttribute("aria-pressed", activeCategory === cid ? "true" : "false");
     b.addEventListener("click", () => {
       activeCategory = cid;
+      focusedDealId = "";
+      focusedDealIds = [];
       for (const btn of catBtns) {
         const on = btn.dataset.creditCat === activeCategory;
         btn.classList.toggle("active", on);
         btn.setAttribute("aria-pressed", on ? "true" : "false");
       }
+      emitParams(false);
       renderRows();
     });
     catBtns.push(b);
@@ -245,8 +286,13 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     o.textContent = lbl;
     colSel.appendChild(o);
   }
+  colSel.value = Array.from(colSel.options).some((o) => o.value === activeCollateral) ? activeCollateral : "all";
+  activeCollateral = colSel.value;
   colSel.addEventListener("change", () => {
     activeCollateral = colSel.value;
+    focusedDealId = "";
+    focusedDealIds = [];
+    emitParams(false);
     renderRows();
   });
 
@@ -375,6 +421,7 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       if (sortState.col === colKey) sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
       else sortState = { col: colKey, dir: colKey === "date" || colKey === "amountUsdM" ? "desc" : "asc" };
       for (const t of sortThs) t._sync();
+      emitParams(false);
       renderRows();
     });
     th._sync = sync;
@@ -448,7 +495,10 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       activeKey,
       onSelect: (it) => {
         searchQuery = searchQuery.trim().toLowerCase() === it.key.toLowerCase() ? "" : it.key;
+        focusedDealId = "";
+        focusedDealIds = [];
         sInp.value = searchQuery;
+        emitParams(false);
         renderRows();
       },
     });
@@ -465,14 +515,111 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     });
   };
 
+  const renderFocusAndAlerts = () => {
+    alertHost.replaceChildren();
+    focusHost.replaceChildren();
+    const dealById = new Map(deals.map((d) => [d.id, d]));
+
+    if (focusedDealId && !dealById.has(focusedDealId)) {
+      const alert = el("div", "banner banner-amber");
+      alert.id = "credit-missing-alert";
+      alert.setAttribute("role", "alert");
+      alert.appendChild(
+        el("span", "", `Deal record "${focusedDealId}" is not in the current Credit Tape. Showing remaining matching deals below.`)
+      );
+      const clr = el("button", "btn btn-outline btn-sm", "Show all deals");
+      clr.type = "button";
+      clr.addEventListener("click", () => {
+        focusedDealId = "";
+        emitParams(false);
+        renderRows();
+      });
+      alert.appendChild(clr);
+      alertHost.appendChild(alert);
+      return;
+    }
+
+    if (focusedDealIds.length) {
+      const existing = focusedDealIds.filter((id) => dealById.has(id));
+      if (!existing.length) {
+        const alert = el("div", "banner banner-amber");
+        alert.id = "credit-missing-alert";
+        alert.setAttribute("role", "alert");
+        alert.appendChild(el("span", "", "Requested deal records are unavailable in the current Credit Tape."));
+        const clr = el("button", "btn btn-outline btn-sm", "Show all deals");
+        clr.type = "button";
+        clr.addEventListener("click", () => {
+          focusedDealIds = [];
+          emitParams(false);
+          renderRows();
+        });
+        alert.appendChild(clr);
+        alertHost.appendChild(alert);
+        return;
+      }
+      const bar = el("div", "evidence-focus-bar");
+      bar.id = "credit-focus-bar";
+      const info = el("div", "evidence-focus-info");
+      info.appendChild(el("strong", "", `Focused deal comparison (${existing.length} ${existing.length === 1 ? "deal" : "deals"})`));
+      const clr = el("button", "btn btn-subtle btn-sm", "Show all deals ×");
+      clr.type = "button";
+      clr.addEventListener("click", () => {
+        focusedDealIds = [];
+        emitParams(false);
+        renderRows();
+      });
+      bar.append(info, clr);
+      focusHost.appendChild(bar);
+      return;
+    }
+
+    if (focusedDealId) {
+      const d = dealById.get(focusedDealId);
+      const bar = el("div", "evidence-focus-bar");
+      bar.id = "credit-focus-bar";
+      const info = el("div", "evidence-focus-info");
+      info.appendChild(el("strong", "", `Focused deal: ${d.ticker} — ${d.issuer}`));
+      info.appendChild(el("span", "evidence-focus-meta", `${fmtSizeM(d.amountUsdM)} · ${d.couponOrSpread} · ${d.date}`));
+      const actions = el("div", "evidence-focus-actions");
+      if (d.ticker) {
+        const issBtn = el("button", "btn btn-outline btn-sm", `All ${d.ticker} deals`);
+        issBtn.type = "button";
+        issBtn.addEventListener("click", () => {
+          focusedDealId = "";
+          searchQuery = d.ticker;
+          sInp.value = searchQuery;
+          emitParams(false);
+          renderRows();
+        });
+        actions.appendChild(issBtn);
+      }
+      const clr = el("button", "btn btn-subtle btn-sm", "Show all deals ×");
+      clr.type = "button";
+      clr.addEventListener("click", () => {
+        focusedDealId = "";
+        emitParams(false);
+        renderRows();
+      });
+      actions.appendChild(clr);
+      bar.append(info, actions);
+      focusHost.appendChild(bar);
+    }
+  };
+
   const renderRows = () => {
+    renderFocusAndAlerts();
     renderCreditVisual();
     tbody.replaceChildren();
+    const idSet = focusedDealIds.length ? new Set(focusedDealIds) : null;
+    const validFocusedDeal = focusedDealId && deals.some((d) => d.id === focusedDealId);
     const matched = deals.filter((d) => {
+      if (validFocusedDeal && d.id !== focusedDealId) return false;
+      if (idSet && !idSet.has(d.id)) return false;
       if (activeCategory !== "all" && d.issuerCategory !== activeCategory) return false;
       if (activeCollateral !== "all" && d.collateralType !== activeCollateral) return false;
       return matchesSearch(
         [
+          d.id,
           d.ticker,
           d.issuer,
           d.issuerCategory,
@@ -520,7 +667,9 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       const detailId = `credit-detail-${idx}`;
       idx += 1;
 
-      const tr = el("tr", "credit-summary-row");
+      const isAutoOpen = Boolean(validFocusedDeal && d.id === focusedDealId);
+      const tr = el("tr", `credit-summary-row${isAutoOpen ? " highlight-row" : ""}`);
+      tr.dataset.dealId = d.id;
 
       const tdDate = el("td", "date-stamp", d.date);
       tdDate.dataset.label = "Date";
@@ -564,16 +713,16 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       tdAct.dataset.label = "Filing";
       const actStack = el("div", "credit-act-stack");
       actStack.appendChild(safeExternalLink(d.sourceUrl, "EDGAR ↗", "credit-edgar-link"));
-      const expBtn = el("button", "card-expand-btn credit-expand-btn", "Details ▾");
+      const expBtn = el("button", "card-expand-btn credit-expand-btn", isAutoOpen ? "Hide ▴" : "Details ▾");
       expBtn.type = "button";
-      expBtn.setAttribute("aria-expanded", "false");
+      expBtn.setAttribute("aria-expanded", isAutoOpen ? "true" : "false");
       expBtn.setAttribute("aria-controls", detailId);
       actStack.appendChild(expBtn);
       tdAct.appendChild(actStack);
       tr.appendChild(tdAct);
 
       // Expandable details row
-      const detailTr = el("tr", "venue-detail-row hidden");
+      const detailTr = el("tr", isAutoOpen ? "venue-detail-row" : "venue-detail-row hidden");
       detailTr.id = detailId;
       const detailTd = el("td", "venue-detail-cell");
       detailTd.colSpan = 7;
