@@ -26,6 +26,15 @@ from pathlib import Path
 from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from scripts.methodology_rules import (  # noqa: E402
+    COUPON_GAP_V1_RULE,
+    evaluate_coupon_gap_v1_safe,
+    render_coupon_gap_v1,
+)
+
 DATA_DIR = ROOT_DIR / "data"
 
 
@@ -205,61 +214,47 @@ def build_stress_radar_payload(
                 }
             )
 
-    # Raw coupon gap across 3 transactions (Galaxy Helios II vs. Hut 8 AA-/Google-backstopped comps)
-    helios = next((d for d in deals if d.get("id") == "deal-2026-07-28-glxy-helios-ii-3507m"), None)
-    ig_comps = [
-        d
-        for d in deals
-        if d.get("issuerCategory") == "AI-HPC"
-        and d.get("coupon_rate_pct") is not None
-        and ("google" in str(d.get("creditBackstop") or "").lower() or "aa-" in str(d.get("tenant_rating_disclosed") or "").lower())
-    ]
-    if helios and ig_comps and helios.get("coupon_rate_pct") is not None:
-        ig_avg = sum(float(c["coupon_rate_pct"]) for c in ig_comps) / len(ig_comps)
-        raw_gap_bps = (float(helios["coupon_rate_pct"]) - ig_avg) * 100.0
-        penalty_bps = round(raw_gap_bps)
-        total_tx = 1 + len(ig_comps)
-        comp_labels = []
-        for c in ig_comps:
-            iss_nm = str(c.get("issuer") or "")
-            tk = str(c.get("ticker") or "")
-            cpn_s = f"{float(c['coupon_rate_pct']):.3f}%"
-            if "(" in iss_nm and ")" in iss_nm:
-                site = iss_nm.split("(", 1)[1].rsplit(")", 1)[0].strip()
-                comp_labels.append(f"{tk} {site} ({cpn_s})" if site else f"{tk} ({cpn_s})")
-            else:
-                comp_labels.append(f"{tk} ({cpn_s})")
+    # Versioned fixed-sample coupon comparison (coupon_gap_v1: Galaxy Helios II vs. Hut 8 Beacon Point & River Bend)
+    held_metrics: list[dict[str, Any]] = []
+    coupon_gap_res = evaluate_coupon_gap_v1_safe(
+        deals,
+        snapshot=str(deals_doc.get("lastUpdated") or today_iso),
+        rule=COUPON_GAP_V1_RULE,
+    )
+    if coupon_gap_res.get("status") == "ok":
+        subj = coupon_gap_res["subject"]
         signals.append(
             {
-                "id": "sig-nonig-tenant-penalty",
+                "id": "sig-coupon-gap-glxy-hut-v1",
+                "legacyId": "sig-nonig-tenant-penalty",
                 "bucket": "pricing_oid",
                 "bucketLabel": "Pricing & OID",
                 "severity": "watch",
-                "issuer": "Galaxy Digital / Hut 8",
+                "issuer": "Galaxy Digital / Hut 8 / CoreWeave",
                 "ticker": "GLXY / HUT",
-                "headline": f"{penalty_bps} bp coupon gap across {total_tx} transactions: Galaxy Helios II vs. Hut 8 AA-/Google comps",
-                "metric": f"{penalty_bps} bp coupon gap ({helios['coupon_rate_pct']:.3f}% vs. {ig_avg:.2f}% unweighted avg · {total_tx} deals)",
-                "detail": (
-                    f"Raw coupon difference of {raw_gap_bps:.2f} bps across {total_tx} transactions: Galaxy Helios II "
-                    f"({_fmt_usd_m(helios.get('amountUsdM'))}, CoreWeave tenant) at {helios['coupon_rate_pct']:.3f}% (99.5% OID) "
-                    f"vs. the {ig_avg:.2f}% unweighted mean of {', '.join(comp_labels)}. Issuance dates, maturities, "
-                    f"amortization, and guarantees differ; Report 01 uses a separate two-deal yield comparison."
-                ),
-                "asOf": helios.get("date") or today_iso,
-                "observedDate": helios.get("issue_date") or helios.get("date"),
-                "filedDate": helios.get("date"),
+                "headline": render_coupon_gap_v1(coupon_gap_res, "card_headline"),
+                "metric": render_coupon_gap_v1(coupon_gap_res, "card_metric"),
+                "detail": render_coupon_gap_v1(coupon_gap_res, "card_detail"),
+                "asOf": subj["date"] or today_iso,
+                "observedDate": subj["date"],
+                "filedDate": subj["date"],
                 "calculatedAt": today_iso,
                 "targetMode": "credit",
+                "methodologyResult": coupon_gap_res,
                 "targetRef": {
                     "kind": "credit_deals",
-                    "dealIds": [helios.get("id"), *[c.get("id") for c in ig_comps if c.get("id")]],
-                    "primaryDealId": helios.get("id"),
-                    "label": f"Compare {total_tx} 144A deals",
+                    "dealIds": list(coupon_gap_res["observationIds"]),
+                    "primaryDealId": coupon_gap_res["subjectId"],
+                    "subjectId": coupon_gap_res["subjectId"],
+                    "ruleId": coupon_gap_res["ruleId"],
+                    "label": f"Inspect {len(coupon_gap_res['observationIds'])} source filings",
                 },
-                "sourceLabel": f"SEC {helios.get('formType') or '8-K'} (GLXY Helios II)",
-                "sourceUrl": helios.get("sourceUrl") or "",
+                "sourceLabel": f"SEC {subj['formType']} ({subj['ticker']} Helios II)",
+                "sourceUrl": subj["sourceUrl"],
             }
         )
+    else:
+        held_metrics.append(coupon_gap_res)
 
     # Sub-96% BDC fixed-rate & powered-shell secondary marks (excluding CoreWeave HoldCo already captured)
     sub_par_bdc = [
@@ -1043,6 +1038,7 @@ def build_stress_radar_payload(
             "contractTailDealsCount": len(contract_tail_rows),
         },
         "buckets": buckets,
+        "heldMetrics": held_metrics,
         "contractTailDeals": contract_tail_rows,
         "signals": signals,
     }

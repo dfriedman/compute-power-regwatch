@@ -231,9 +231,10 @@ test("P1.1 / A01-A02: Every Stress Radar signal maps deterministically to verifi
   assert.ok(gapLinks.some((l) => l.label === "Inspect cross-fund marks"), "Must include cross-fund marks CTA");
   assert.ok(gapLinks.some((l) => l.label === "Inspect GECC marks" && l.href.includes("q=GECC")), "Must include within-GECC CTA");
 
-  const cpnSig = sr.signals.find((s) => s.id === "sig-nonig-tenant-penalty");
-  assert.ok(cpnSig && cpnSig.headline.includes("371 bp coupon gap across 3 transactions"));
-  assert.ok(cpnSig.detail.includes("Report 01 uses a separate two-deal yield comparison"));
+  const cpnSig = sr.signals.find((s) => s.id === "sig-coupon-gap-glxy-hut-v1");
+  assert.ok(cpnSig && cpnSig.methodologyResult && cpnSig.methodologyResult.ruleId === "coupon_gap_v1");
+  assert.ok(cpnSig.headline.includes("371 bp coupon gap"));
+  assert.ok(cpnSig.detail.includes("Report 01 uses a separate two-deal bullet yield comparison"));
 
   const apldOid = sr.signals.find((s) => s.id === "sig-oid-deal-2026-12-14-apld-computeco4-notes");
   assert.ok(apldOid && apldOid.metric.includes("4.393 pt OID discount"));

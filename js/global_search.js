@@ -7,14 +7,15 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230d";
+import { matchesSearch } from "./filters.js?v=20261230e";
 import {
   classifyCreditDealMatch,
   dedupeRecordsById,
   getDisambiguationChoices,
   parseSearchQuery,
-} from "./issuers.js?v=20261230d";
-import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261230d";
+} from "./issuers.js?v=20261230e";
+import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261230e";
+import { renderMethodologySurface } from "./methodology_render.js?v=20261230e";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -130,11 +131,16 @@ export function runGlobalSearch(rawQuery, data, loaded = {}) {
       scope: "Credit + Global Catalysts",
       count: matched.length,
       allHref: `#exposure?mode=stress&q=${enc(q)}`,
-      samples: matched.slice(0, 3).map((s) => ({
-        title: s.headline,
-        sub: `${s.severity === "elevated" ? "Elevated" : "Watch"} · ${s.metric || s.bucketLabel}`,
-        href: `#exposure?mode=stress&q=${enc(q)}&sig=${enc(s.id)}`,
-      })),
+      samples: matched.slice(0, 3).map((s) => {
+        const hasMeth = s.methodologyResult && s.methodologyResult.status === "ok";
+        return {
+          title: hasMeth ? renderMethodologySurface(s.methodologyResult, "search") : s.headline,
+          sub: hasMeth
+            ? `${s.severity === "elevated" ? "Elevated" : "Watch"} · ${s.methodologyResult.ruleId} · ${Number(s.methodologyResult.value).toFixed(2)} ${s.methodologyResult.unit}`
+            : `${s.severity === "elevated" ? "Elevated" : "Watch"} · ${s.metric || s.bucketLabel}`,
+          href: `#exposure?mode=stress&q=${enc(q)}&sig=${enc(s.id)}`,
+        };
+      }),
     });
   } else if (loaded.booted && !loaded.stressRadar) {
     unavailableDatasets.push("Stress Radar");

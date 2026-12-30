@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0",
-  "generatedAt": "2026-12-30T14:45:18Z",
+  "generatedAt": "2026-12-30T15:07:59Z",
   "asOf": "2026-12-30",
   "sourceAsOf": {
     "bdcPrivateCredit": "2026-09-30",
@@ -70,6 +70,7 @@
       "elevatedCount": 3
     }
   ],
+  "heldMetrics": [],
   "contractTailDeals": [
     {
       "dealId": "deal-2026-08-10-crwv-ddtl-55-2600m",
@@ -183,20 +184,157 @@
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm"
     },
     {
-      "id": "sig-nonig-tenant-penalty",
+      "id": "sig-coupon-gap-glxy-hut-v1",
+      "legacyId": "sig-nonig-tenant-penalty",
       "bucket": "pricing_oid",
       "bucketLabel": "Pricing & OID",
       "severity": "watch",
-      "issuer": "Galaxy Digital / Hut 8",
+      "issuer": "Galaxy Digital / Hut 8 / CoreWeave",
       "ticker": "GLXY / HUT",
-      "headline": "371 bp coupon gap across 3 transactions: Galaxy Helios II vs. Hut 8 AA-/Google comps",
-      "metric": "371 bp coupon gap (9.875% vs. 6.16% unweighted avg · 3 deals)",
-      "detail": "Raw coupon difference of 371.45 bps across 3 transactions: Galaxy Helios II ($3.51B, CoreWeave tenant) at 9.875% (99.5% OID) vs. the 6.16% unweighted mean of HUT Beacon Point DC LLC (6.129%), HUT Hut 8 DC LLC (6.192%). Issuance dates, maturities, amortization, and guarantees differ; Report 01 uses a separate two-deal yield comparison.",
+      "headline": "Galaxy Helios II vs. Hut 8 Beacon Point and Hut 8 River Bend · 371 bp coupon gap",
+      "metric": "371.45 bp coupon gap (9.875% vs. 6.1605% peer mean)",
+      "detail": "Fixed 3-deal sample (subject minus unweighted peer mean): Galaxy Helios II (9.875%) vs. unweighted mean (6.1605%) of Hut 8 Beacon Point (6.129%), Hut 8 River Bend (6.192%). Reported maturities differ across the sample. Issuance dates, amortization profiles, and sponsor/credit guarantees differ. Contractual coupon difference only (neither yield to maturity nor benchmark spread); this comparison cannot isolate the effect of tenant credit. Report 01 uses a separate two-deal bullet yield comparison (ytm_gap_ercot_2deal_v1, ~388 bp).",
       "asOf": "2026-07-28",
       "observedDate": "2026-07-28",
       "filedDate": "2026-07-28",
       "calculatedAt": "2026-12-30",
       "targetMode": "credit",
+      "methodologyResult": {
+        "status": "ok",
+        "ruleId": "coupon_gap_v1",
+        "ruleVersion": "1.0.0",
+        "snapshot": "2026-12-27",
+        "measure": "coupon_gap",
+        "selectionMode": "fixed_historical_illustration",
+        "basis": "subject minus unweighted peer mean",
+        "unit": "bp",
+        "value": 371.45,
+        "displayRoundedBp": 371,
+        "subjectCouponPct": 9.875,
+        "peerMeanPct": 6.1605,
+        "subjectId": "deal-2026-07-28-glxy-helios-ii-3507m",
+        "peerIds": [
+          "deal-2026-06-10-hut-beacon-point-4250m",
+          "deal-2026-05-01-hut-river-bend-3250m"
+        ],
+        "observationIds": [
+          "deal-2026-07-28-glxy-helios-ii-3507m",
+          "deal-2026-06-10-hut-beacon-point-4250m",
+          "deal-2026-05-01-hut-river-bend-3250m"
+        ],
+        "subject": {
+          "id": "deal-2026-07-28-glxy-helios-ii-3507m",
+          "ticker": "GLXY",
+          "name": "Galaxy Helios II",
+          "issuer": "Galaxy Digital Inc. (Helios Data Centers II LLC)",
+          "amountUsdM": 3507.0,
+          "couponPct": 9.875,
+          "issuePrice": 99.5,
+          "date": "2026-07-28",
+          "maturityDate": "2031-08-01",
+          "maturityYm": "2031-08",
+          "formType": "8-K",
+          "accessionNumber": "0001859392-26-000079",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/glxy-20260728.htm"
+        },
+        "peers": [
+          {
+            "id": "deal-2026-06-10-hut-beacon-point-4250m",
+            "ticker": "HUT",
+            "name": "Hut 8 Beacon Point",
+            "issuer": "Hut 8 Corp. (Beacon Point DC LLC)",
+            "amountUsdM": 4250.0,
+            "couponPct": 6.129,
+            "issuePrice": 100.0,
+            "date": "2026-06-10",
+            "maturityDate": "2042-11-30",
+            "maturityYm": "2042-11",
+            "formType": "8-K",
+            "accessionNumber": "0001104659-26-071952",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1964789/000110465926071952/tm2617190d1_8k.htm"
+          },
+          {
+            "id": "deal-2026-05-01-hut-river-bend-3250m",
+            "ticker": "HUT",
+            "name": "Hut 8 River Bend",
+            "issuer": "Hut 8 Corp. (Hut 8 DC LLC)",
+            "amountUsdM": 3250.0,
+            "couponPct": 6.192,
+            "issuePrice": 100.0,
+            "date": "2026-05-01",
+            "maturityDate": "2042-11-15",
+            "maturityYm": "2042-11",
+            "formType": "8-K",
+            "accessionNumber": "0001104659-26-053247",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1964789/000110465926053247/tm2613163d1_8k.htm"
+          }
+        ],
+        "shortLabel": "Galaxy vs. two Hut 8 issues",
+        "fullLabel": "Galaxy Helios II vs. Hut 8 Beacon Point and Hut 8 River Bend",
+        "maturitiesDiffer": true,
+        "applicableDates": {
+          "deal-2026-07-28-glxy-helios-ii-3507m": "2026-07-28",
+          "deal-2026-06-10-hut-beacon-point-4250m": "2026-06-10",
+          "deal-2026-05-01-hut-river-bend-3250m": "2026-05-01"
+        },
+        "evidenceLinks": [
+          {
+            "id": "deal-2026-07-28-glxy-helios-ii-3507m",
+            "role": "subject",
+            "name": "Galaxy Helios II",
+            "ticker": "GLXY",
+            "date": "2026-07-28",
+            "maturityDate": "2031-08-01",
+            "formType": "8-K",
+            "accessionNumber": "0001859392-26-000079",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/glxy-20260728.htm"
+          },
+          {
+            "id": "deal-2026-06-10-hut-beacon-point-4250m",
+            "role": "peer",
+            "name": "Hut 8 Beacon Point",
+            "ticker": "HUT",
+            "date": "2026-06-10",
+            "maturityDate": "2042-11-30",
+            "formType": "8-K",
+            "accessionNumber": "0001104659-26-071952",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1964789/000110465926071952/tm2617190d1_8k.htm"
+          },
+          {
+            "id": "deal-2026-05-01-hut-river-bend-3250m",
+            "role": "peer",
+            "name": "Hut 8 River Bend",
+            "ticker": "HUT",
+            "date": "2026-05-01",
+            "maturityDate": "2042-11-15",
+            "formType": "8-K",
+            "accessionNumber": "0001104659-26-053247",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1964789/000110465926053247/tm2613163d1_8k.htm"
+          }
+        ],
+        "evidenceHref": "#exposure?mode=credit&ids=deal-2026-07-28-glxy-helios-ii-3507m,deal-2026-06-10-hut-beacon-point-4250m,deal-2026-05-01-hut-river-bend-3250m&subject=deal-2026-07-28-glxy-helios-ii-3507m&rule=coupon_gap_v1",
+        "limitations": [
+          "Reported maturities differ across the sample.",
+          "Issuance dates, amortization profiles, and sponsor/credit guarantees differ.",
+          "Contractual coupon difference only (neither yield to maturity nor benchmark spread); this comparison cannot isolate the effect of tenant credit.",
+          "Report 01 uses a separate two-deal bullet yield comparison (ytm_gap_ercot_2deal_v1, ~388 bp)."
+        ],
+        "limitationText": "Reported maturities differ across the sample. Issuance dates, amortization profiles, and sponsor/credit guarantees differ. Contractual coupon difference only (neither yield to maturity nor benchmark spread); this comparison cannot isolate the effect of tenant credit. Report 01 uses a separate two-deal bullet yield comparison (ytm_gap_ercot_2deal_v1, ~388 bp).",
+        "interpretationReviewStatus": "observation_only",
+        "separateRelatedMeasure": {
+          "ruleId": "ytm_gap_ercot_2deal_v1",
+          "measure": "bullet_ytm_gap",
+          "unit": "bp",
+          "basis": "subject bullet YTM minus single peer bullet YTM",
+          "subjectId": "deal-2026-07-28-glxy-helios-ii-3507m",
+          "peerIds": [
+            "deal-2026-06-10-hut-beacon-point-4250m"
+          ],
+          "reportPath": "reports/ai-credit-grid-risk.html#dossier",
+          "approximateHistoricalBp": 388,
+          "description": "Report 01 two-deal bullet yield-to-maturity comparison (Galaxy Helios II 10.00% vs. Hut 8 Beacon Point 6.13%, ~388 bp)."
+        }
+      },
       "targetRef": {
         "kind": "credit_deals",
         "dealIds": [
@@ -205,7 +343,9 @@
           "deal-2026-05-01-hut-river-bend-3250m"
         ],
         "primaryDealId": "deal-2026-07-28-glxy-helios-ii-3507m",
-        "label": "Compare 3 144A deals"
+        "subjectId": "deal-2026-07-28-glxy-helios-ii-3507m",
+        "ruleId": "coupon_gap_v1",
+        "label": "Inspect 3 source filings"
       },
       "sourceLabel": "SEC 8-K (GLXY Helios II)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/glxy-20260728.htm"

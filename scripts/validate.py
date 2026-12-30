@@ -1013,6 +1013,20 @@ def validate_stress_radar(doc: dict[str, Any]) -> list[str]:
                 errors.append(f"stress_radar.json {sid}.{fld} contains forbidden TODO placeholder.")
             if HTML_ANGLE_TAG_RE.search(val):
                 errors.append(f"stress_radar.json {sid}.{fld} contains raw HTML tag.")
+        mres = sig.get("methodologyResult")
+        if mres is not None:
+            if not isinstance(mres, dict) or mres.get("status") != "ok":
+                errors.append(f"stress_radar.json {sid}.methodologyResult must be an ok object.")
+            else:
+                if not mres.get("ruleId") or not mres.get("snapshot") or not mres.get("limitations"):
+                    errors.append(f"stress_radar.json {sid}.methodologyResult missing ruleId/snapshot/limitations.")
+                ref = sig.get("targetRef") or {}
+                if mres.get("observationIds") and ref.get("dealIds") != mres.get("observationIds"):
+                    errors.append(
+                        f"stress_radar.json {sid}: targetRef.dealIds must match methodologyResult.observationIds."
+                    )
+                if mres.get("ruleId") == "coupon_gap_v1" and "tenant penalty" in str(sig.get("headline") or "").lower():
+                    errors.append(f"stress_radar.json {sid}: coupon_gap_v1 headline must not claim 'tenant penalty'.")
     if summary.get("totalSignals") != len(signals):
         errors.append(f"stress_radar.json summary.totalSignals ({summary.get('totalSignals')}) != {len(signals)}.")
     if summary.get("elevatedSignals") != elevated:

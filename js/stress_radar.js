@@ -3,8 +3,15 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230d";
-import { createShareButton } from "./share.js?v=20261230d";
+import { matchesSearch } from "./filters.js?v=20261230e";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230e";
+import { createShareButton } from "./share.js?v=20261230e";
+import {
+  buildMethodologyEvidenceHref,
+  buildMethodologyExportCsv,
+  buildMethodologyExportObject,
+  renderMethodologySurface,
+} from "./methodology_render.js?v=20261230e";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -148,8 +155,23 @@ export function buildSignalActionLinks(sig) {
     return links;
   }
 
+  if (sig && sig.methodologyResult && sig.methodologyResult.status === "ok") {
+    const mres = sig.methodologyResult;
+    const nObs = Array.isArray(mres.observationIds) ? mres.observationIds.length : 1 + (mres.peerIds || []).length;
+    links.push({
+      href: buildMethodologyEvidenceHref(mres),
+      label: ref?.label || `Inspect ${nObs} source filings`,
+      primary: true,
+      exact: true,
+      kind: "methodology_evidence",
+    });
+    return links;
+  }
+
   if (ref && ref.kind === "credit_deals" && Array.isArray(ref.dealIds) && ref.dealIds.length) {
     const p = new URLSearchParams({ mode: "credit", ids: ref.dealIds.join(",") });
+    if (ref.subjectId) p.set("subject", ref.subjectId);
+    if (ref.ruleId) p.set("rule", ref.ruleId);
     links.push({
       href: `#exposure?${p.toString()}`,
       label: ref.label || `Compare ${ref.dealIds.length} deals`,
@@ -566,10 +588,12 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
     }
 
     for (const sig of filtered) {
-      const isFocusedSig = Boolean(focusedSignalId && sig.id === focusedSignalId);
+      const mres = sig.methodologyResult && sig.methodologyResult.status === "ok" ? sig.methodologyResult : null;
+      const isFocusedSig = Boolean(focusedSignalId && (sig.id === focusedSignalId || sig.legacyId === focusedSignalId));
       const card = el("article", `card stress-card stress-card-${sig.severity}${isFocusedSig ? " highlight-row" : ""}`);
       card.id = `signal-${sig.id}`;
       card.dataset.signalId = sig.id;
+      if (mres) card.dataset.methodologyRule = mres.ruleId;
       card.tabIndex = -1;
       const top = el("div", "card-top-line");
       const badges = el("div", "badge-row");
@@ -584,6 +608,9 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
       if (sig.ticker) {
         badges.appendChild(el("span", "doc-id-pill", sig.ticker));
       }
+      if (mres) {
+        badges.appendChild(el("span", "doc-id-pill", `Rule: ${mres.ruleId}`));
+      }
       top.appendChild(badges);
 
       if (sig.scheduledDate) {
@@ -595,9 +622,12 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
       }
       card.appendChild(top);
 
-      card.appendChild(el("h3", "stress-card-headline", sig.headline));
-      if (sig.metric) {
-        card.appendChild(el("div", "stress-metric-pill", sig.metric));
+      card.appendChild(
+        el("h3", "stress-card-headline", mres ? renderMethodologySurface(mres, "card_headline") : sig.headline)
+      );
+      const metricText = mres ? renderMethodologySurface(mres, "card_metric") : sig.metric;
+      if (metricText) {
+        card.appendChild(el("div", "stress-metric-pill", metricText));
       }
 
       // Show both unweighted median and weighted FV/par explicitly on BDC dispersion signals
@@ -622,8 +652,9 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
         card.appendChild(fvRow);
       }
 
-      if (sig.detail) {
-        card.appendChild(el("p", "card-summary", sig.detail));
+      const detailText = mres ? renderMethodologySurface(mres, "card_detail") : sig.detail;
+      if (detailText) {
+        card.appendChild(el("p", "card-summary", detailText));
       }
 
       const qualNote = sig.qualificationNote || sig.targetRef?.qualificationNote || "";
@@ -631,8 +662,9 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
         card.appendChild(el("p", "research-scope-note", qualNote));
       }
 
-      // Evidence provenance line (Scheduled / Observed / Filed / Calculated)
+      // Evidence provenance line (Scheduled / Observed / Filed / Calculated / Rule snapshot)
       const provParts = [];
+      if (mres) provParts.push(`Rule ${mres.ruleId} (v${mres.ruleVersion}) · Snapshot ${mres.snapshot}`);
       if (sig.scheduledDate) provParts.push(`Scheduled ${sig.scheduledDate}`);
       else if (sig.observedDate) provParts.push(`Observed ${sig.observedDate}`);
       if (sig.filedDate) provParts.push(`Filed ${sig.filedDate}`);
@@ -658,6 +690,28 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
           a.title = "Exact record mapping unavailable — opens a broader filtered view";
         }
         actionsWrap.appendChild(a);
+      }
+      if (mres) {
+        const jsonBtn = el("button", "btn btn-subtle btn-sm", "JSON");
+        jsonBtn.type = "button";
+        jsonBtn.dataset.methodologyExport = "json";
+        jsonBtn.title = `Export structured ${mres.ruleId} result with full provenance as JSON`;
+        jsonBtn.addEventListener("click", () => {
+          triggerDownload(
+            JSON.stringify(buildMethodologyExportObject(mres), null, 2),
+            `regwatch-${mres.ruleId}-${mres.snapshot}.json`,
+            "application/json"
+          );
+        });
+        const csvBtn = el("button", "btn btn-subtle btn-sm", "CSV");
+        csvBtn.type = "button";
+        csvBtn.dataset.methodologyExport = "csv";
+        csvBtn.title = `Export structured ${mres.ruleId} result with full provenance as CSV`;
+        csvBtn.addEventListener("click", () => {
+          const { headers, rows } = buildMethodologyExportCsv(mres);
+          triggerCsvDownload(headers, rows, `regwatch-${mres.ruleId}-${mres.snapshot}.csv`);
+        });
+        actionsWrap.append(jsonBtn, csvBtn);
       }
       if (actionsWrap.childElementCount) {
         footer.appendChild(actionsWrap);
@@ -712,7 +766,11 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
 
   if (focusedSignalId) {
     requestAnimationFrame(() => {
-      const targetCard = document.getElementById(`signal-${focusedSignalId}`);
+      const resolvedSig = stressData.signals.find(
+        (s) => s.id === focusedSignalId || s.legacyId === focusedSignalId
+      );
+      const targetId = resolvedSig ? `signal-${resolvedSig.id}` : `signal-${focusedSignalId}`;
+      const targetCard = document.getElementById(targetId);
       if (targetCard) {
         targetCard.scrollIntoView({ behavior: "auto", block: "center" });
         try {

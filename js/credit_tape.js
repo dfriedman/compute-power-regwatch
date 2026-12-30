@@ -3,13 +3,13 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230d";
-import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230d";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230d";
-import { createShareButton } from "./share.js?v=20261230d";
-import { createWatchButton } from "./watchlist.js?v=20261230d";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230d";
-import { renderStressRadarBanner } from "./stress_radar.js?v=20261230d";
+import { matchesSearch } from "./filters.js?v=20261230e";
+import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230e";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230e";
+import { createShareButton } from "./share.js?v=20261230e";
+import { createWatchButton } from "./watchlist.js?v=20261230e";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230e";
+import { renderStressRadarBanner } from "./stress_radar.js?v=20261230e";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -212,6 +212,8 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     : typeof initP.ids === "string" && initP.ids.trim()
       ? initP.ids.split(",").map((x) => x.trim()).filter(Boolean)
       : [];
+  let focusedSubjectId = String(initP.subject || "").trim();
+  let focusedRuleId = String(initP.rule || "").trim();
   let searchQuery = String(initP.q || "");
   const validSortCols = new Set(["date", "issuer", "amountUsdM"]);
   let sortState = {
@@ -230,6 +232,8 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
           col: activeCollateral !== "all" ? activeCollateral : "",
           deal: focusedDealId || "",
           ids: focusedDealIds.length ? focusedDealIds.join(",") : "",
+          subject: focusedSubjectId || "",
+          rule: focusedRuleId || "",
           q: searchQuery.trim(),
           sort: sortState.col !== "date" ? sortState.col : "",
           dir: sortState.col !== "date" || sortState.dir !== "desc" ? sortState.dir : "",
@@ -596,11 +600,32 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       const bar = el("div", "evidence-focus-bar");
       bar.id = "credit-focus-bar";
       const info = el("div", "evidence-focus-info");
-      info.appendChild(el("strong", "", `Focused deal comparison (${existing.length} ${existing.length === 1 ? "deal" : "deals"})`));
+      if (focusedRuleId && focusedSubjectId && dealById.has(focusedSubjectId)) {
+        const subjDeal = dealById.get(focusedSubjectId);
+        const peerCount = existing.filter((id) => id !== focusedSubjectId).length;
+        info.appendChild(
+          el(
+            "strong",
+            "",
+            `Rule ${focusedRuleId}: Subject (${subjDeal.ticker} · ${subjDeal.issuer}) vs. ${peerCount} ${peerCount === 1 ? "peer" : "peers"}`
+          )
+        );
+        info.appendChild(
+          el(
+            "span",
+            "evidence-focus-meta",
+            `Showing the exact ${existing.length} source filings that supplied this calculation${reviewedThrough ? ` · Snapshot ${reviewedThrough}` : ""}`
+          )
+        );
+      } else {
+        info.appendChild(el("strong", "", `Focused deal comparison (${existing.length} ${existing.length === 1 ? "deal" : "deals"})`));
+      }
       const clr = el("button", "btn btn-subtle btn-sm", "Show all deals ×");
       clr.type = "button";
       clr.addEventListener("click", () => {
         focusedDealIds = [];
+        focusedSubjectId = "";
+        focusedRuleId = "";
         emitParams(false);
         renderRows();
       });
@@ -663,6 +688,12 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
 
     const mult = sortState.dir === "asc" ? 1 : -1;
     matched.sort((a, b) => {
+      // When viewing a methodology comparison with an explicit Subject, pin the Subject row first
+      if (focusedSubjectId && idSet) {
+        const sa = a.id === focusedSubjectId ? 0 : 1;
+        const sb = b.id === focusedSubjectId ? 0 : 1;
+        if (sa !== sb) return sa - sb;
+      }
       // Keep borrower-group deals grouped ahead of tenant/related deals when an issuer query is active
       if (parsedQuery.matchedIssuers.length > 0) {
         const ra = matchInfoById.get(a.id)?.role === "borrower" ? 0 : 1;
@@ -806,6 +837,12 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       const issTop = el("div", "credit-issuer-top");
       issTop.appendChild(el("span", "badge badge-agency", d.ticker));
       issTop.appendChild(el("span", "calc-row-status", d.issuerCategory));
+      if (focusedSubjectId && idSet && idSet.has(d.id)) {
+        const isSubj = d.id === focusedSubjectId;
+        const roleBadge = el("span", `badge ${isSubj ? "status-adopted" : "status-compliance"}`, isSubj ? "Subject" : "Peer");
+        roleBadge.dataset.comparisonRole = isSubj ? "subject" : "peer";
+        issTop.appendChild(roleBadge);
+      }
       const matchInfo = matchInfoById.get(d.id);
       if (matchInfo && matchInfo.roleLabel && parsedQuery.matchedIssuers.length > 0) {
         const roleCls = matchInfo.role === "borrower" ? "status-adopted" : "status-pending";
