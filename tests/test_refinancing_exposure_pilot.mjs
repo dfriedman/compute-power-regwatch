@@ -16,6 +16,7 @@ import {
   findPublishedRefiResult,
   renderMethodologySurface,
   validateMethodologyResult,
+  verifyRefiEvidenceState,
 } from "../js/methodology_render.js";
 import { buildCsv } from "../js/csv.js";
 import { buildSignalActionLinks } from "../js/stress_radar.js";
@@ -229,6 +230,11 @@ function assertValidRefiConsumers(snap) {
   assert.equal(corzCard.headline, corzSig.headline);
   assert.equal(corzCard.metric, corzSig.metric);
   assert.equal(corzCard.detail, corzSig.detail);
+  assert.equal(
+    corzCard.links[0].href,
+    "#exposure?mode=comps&tab=bridges&issuer=CORZ&facility=fac-corz-2026-nov-bridge-1125m",
+    "CORZ Stress Radar card must link directly to exact November bridge by facilityId"
+  );
 
   assertConsumerNoUnsupportedSum("nbisCard.headline", nbisCard.headline);
   assertConsumerNoUnsupportedSum("nbisCard.metric", nbisCard.metric);
@@ -257,12 +263,13 @@ function assertValidRefiConsumers(snap) {
   const jsonVerifiedSum = exportObj.facilities
     .filter((f) => f.balanceStatus === "verified" && f.principalDueInYearM !== null)
     .reduce((a, f) => a + Number(f.principalDueInYearM), 0);
-  const jsonHistSum = exportObj.historicalExtinguishmentRecords.reduce((a, h) => a + Number(h.extinguishmentLossM), 0);
+  const jsonHistSum = exportObj.historicalExtinguishmentRecords.reduce((a, h) => a + Number(h.extinguishmentLossExactM ?? h.extinguishmentLossM), 0);
   assert.equal(Math.round(jsonCommitSum * 1000) / 1000, exportObj.totalCommittedAtSigningUsdM);
   assert.equal(Math.round(jsonVerifiedSum * 1000) / 1000, exportObj.verifiedPrincipalDueInYearSubtotalUsdM);
-  assert.equal(Math.round(jsonHistSum * 10) / 10, exportObj.historicalExtinguishmentFeesUsdM);
+  assert.equal(Math.round(jsonHistSum * 1000) / 1000, exportObj.historicalExtinguishmentFeesExactUsdM);
+  assert.equal(Math.round((jsonHistSum + 1e-9) * 10) / 10, exportObj.historicalExtinguishmentFeesUsdM);
 
-  // CSV export offline recomputation
+  // CSV export offline recomputation (including exact source dollars -> $12.551M -> $12.6M)
   assertConsumerNoUnsupportedSum("csvText", csvText);
   const parsed = parseCsvRows(csvText);
   assert.equal(parsed.length, 4, "CSV export must have 2 prospective facilities + 2 historical extinguishment records");
@@ -275,10 +282,13 @@ function assertValidRefiConsumers(snap) {
   const csvVerifiedSum = csvProsp
     .filter((r) => r.balanceStatus === "verified" && r.principalDueInYearM !== "")
     .reduce((a, r) => a + Number(r.principalDueInYearM), 0);
-  const csvHistSum = csvHist.reduce((a, r) => a + Number(r.historicalExtinguishmentLossM), 0);
+  const csvHistExactUsd = csvHist.reduce((a, r) => a + Number(r.historicalExtinguishmentLossExactUsd), 0);
+  const csvHistExactM = csvHist.reduce((a, r) => a + Number(r.historicalExtinguishmentLossExactM), 0);
   assert.equal(Math.round(csvCommitSum * 1000) / 1000, 4625.0);
   assert.equal(Math.round(csvVerifiedSum * 1000) / 1000, 1125.0);
-  assert.equal(Math.round(csvHistSum * 10) / 10, 12.5);
+  assert.equal(csvHistExactUsd, 12551000);
+  assert.equal(Math.round(csvHistExactM * 1000) / 1000, 12.551);
+  assert.equal(Math.round((csvHistExactM + 1e-9) * 10) / 10, 12.6);
 
   const nbisCsvRow = csvProsp.find((r) => r.facilityId === "fac-nbis-2026-oct-bridge-3500m");
   assert.ok(nbisCsvRow);
@@ -319,7 +329,9 @@ test("refinancing_exposure_v1: JS renderer matches frozen opening-disclosure fix
     verifiedPrincipalDueInYearSubtotalUsdM: 925.0,
     combinedPrincipalDueInYearUsdM: null,
     combinedPrincipalStatus: "unverified",
-    historicalExtinguishmentFeesUsdM: 12.5,
+    historicalExtinguishmentFeesExactUsd: 12551000,
+    historicalExtinguishmentFeesExactUsdM: 12.551,
+    historicalExtinguishmentFeesUsdM: 12.6,
     facilities: [
       {
         facilityId: "fac-corz-2026-nov-bridge-1125m",
@@ -375,6 +387,8 @@ test("refinancing_exposure_v1: JS renderer matches frozen opening-disclosure fix
         lifecycleStatus: "retired",
         extinguishedDate: "2026-04-16",
         extinguishmentLossM: 7.1,
+        extinguishmentLossExactM: 7.116,
+        extinguishmentLossExactUsd: 7116000,
         accessionNumber: "0001628280-26-071671",
         sourceUrl: "https://www.sec.gov/Archives/edgar/data/1083301/000162828026071671/wulf-20260930.htm",
       },
@@ -386,6 +400,8 @@ test("refinancing_exposure_v1: JS renderer matches frozen opening-disclosure fix
         lifecycleStatus: "retired",
         extinguishedDate: "2026-05-06",
         extinguishmentLossM: 5.4,
+        extinguishmentLossExactM: 5.435,
+        extinguishmentLossExactUsd: 5435000,
         accessionNumber: "0001839341-26-000030",
         sourceUrl: "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000030/core-20260930.htm",
       },
@@ -440,4 +456,87 @@ test("refinancing_exposure_v1: Mutation 8 — restoring $4.425B / $4.43B in JUST
       `Expected single-consumer corruption '${label}' to fail verification`
     );
   }
+});
+
+test("refinancing_exposure_v1: URL vintage verifier flags Dec 19 mismatch & passes current vintage", () => {
+  const sr = loadJson("stress_radar.json");
+  const mres = findPublishedRefiResult(sr);
+  const dec19 = verifyRefiEvidenceState(sr, {
+    rule: "refinancing_exposure_v1",
+    year: "2027",
+    ver: "1.0.0",
+    cutoff: "2026-12-19",
+    snap: "2026-12-27",
+  });
+  assert.equal(dec19.state, "mismatch");
+  assert.equal(dec19.mismatchCode, "stale_cutoff");
+  assert.ok(dec19.reason.includes("cutoff=2026-12-19"));
+  assert.ok(dec19.verifiedHref.includes(`cutoff=${mres.cutoffDate}`));
+
+  const current = verifyRefiEvidenceState(sr, {
+    rule: mres.ruleId,
+    year: String(mres.targetYear),
+    ver: mres.ruleVersion,
+    cutoff: mres.cutoffDate,
+    snap: mres.snapshot,
+  });
+  assert.equal(current.state, "verified");
+});
+
+test("refinancing_exposure_v1: JS validator agrees with Python on 2028 maturity + $100M 2027 installment + unknown total balance", () => {
+  const partial2028 = {
+    status: "ok",
+    publicationStatus: "valid",
+    alertActive: true,
+    ruleId: "refinancing_exposure_v1",
+    ruleVersion: "1.0.0",
+    targetYear: 2027,
+    cutoffDate: "2026-12-30",
+    reviewedThrough: "2026-12-30",
+    calculatedAt: "2026-12-30",
+    snapshot: "2026-12-30",
+    prospectiveFacilityCount: 1,
+    verifiedBalanceFacilityCount: 0,
+    unconfirmedBalanceFacilityCount: 1,
+    includedFacilityIds: ["fac-2028-partial-100m"],
+    excludedFacilities: [],
+    totalCommittedAtSigningUsdM: 800.0,
+    verifiedScheduledInstallmentsInYearUsdM: 100.0,
+    verifiedBalloonInYearUsdM: 0.0,
+    verifiedPrincipalDueInYearSubtotalUsdM: 100.0,
+    combinedPrincipalDueInYearUsdM: null,
+    combinedPrincipalStatus: "unverified",
+    historicalExtinguishmentFeesUsdM: 0.0,
+    historicalExtinguishmentFeesExactUsdM: 0.0,
+    historicalExtinguishmentRecords: [],
+    facilities: [
+      {
+        facilityId: "fac-2028-partial-100m",
+        ticker: "PART",
+        issuer: "Partial Installment Corp.",
+        facilityName: "PART Term Loan",
+        lifecycleStatus: "active",
+        signingDate: "2026-09-01",
+        maturityDate: "2028-09-01",
+        maturityInTargetYear: false,
+        commitmentAtSigningM: 800.0,
+        peakDrawnM: null,
+        currentPrincipalM: null,
+        balanceAsOfDate: null,
+        balanceStatus: "unconfirmed",
+        scheduledInstallmentsInYearM: 100.0,
+        balloonAtMaturityInYearM: 0.0,
+        principalDueInYearM: 100.0,
+        accessionNumber: "0008888888-26-000001",
+        sourceUrl: "https://www.sec.gov/Archives/edgar/data/8888888/000888888826000001/part.htm",
+      },
+    ],
+    limitations: ["Total balance is unknown while the $100M scheduled 2027 installment is separately evidenced."],
+  };
+  validateMethodologyResult(partial2028);
+  const exp = buildMethodologyExportObject(partial2028);
+  assert.equal(exp.verifiedPrincipalDueInYearSubtotalUsdM, 100.0);
+  assert.equal(exp.combinedPrincipalDueInYearUsdM, null);
+  assert.equal(exp.facilities[0].currentPrincipalM, null);
+  assert.equal(exp.facilities[0].principalDueInYearM, 100.0);
 });

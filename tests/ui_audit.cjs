@@ -1762,7 +1762,9 @@ async function runDesktopAudit(browser) {
     assert.equal(refiJson.verifiedPrincipalDueInYearSubtotalUsdM, 1125);
     assert.equal(refiJson.combinedPrincipalDueInYearUsdM, null);
     assert.equal(refiJson.combinedPrincipalStatus, "unverified");
-    assert.equal(refiJson.historicalExtinguishmentFeesUsdM, 12.5);
+    assert.equal(refiJson.historicalExtinguishmentFeesExactUsd, 12551000);
+    assert.equal(refiJson.historicalExtinguishmentFeesExactUsdM, 12.551);
+    assert.equal(refiJson.historicalExtinguishmentFeesUsdM, 12.6);
     assert.equal(refiJson.facilities.length, 2);
     assert.equal(refiJson.historicalExtinguishmentRecords.length, 2);
 
@@ -1771,9 +1773,36 @@ async function runDesktopAudit(browser) {
     assert.equal(refiCsvLines.length, 5, "Refi Rule CSV must have header + 2 prospective facilities + 2 historical cost records");
     assert.ok(refiCsv.includes("fac-corz-2026-nov-bridge-1125m") && refiCsv.includes("0001839341-26-000037"), "Refi CSV missing CORZ Dec 18 draw accession");
     assert.ok(refiCsv.includes("fac-nbis-2026-oct-bridge-3500m") && refiCsv.includes("unconfirmed"), "Refi CSV missing NBIS unconfirmed balance status");
+    assert.ok(refiCsv.includes("7116000") && refiCsv.includes("5435000") && refiCsv.includes("12.551"), "Refi CSV missing exact-dollar historical extinguishment columns");
     assert.ok(refiCsv.includes("0001628280-26-071671") && refiCsv.includes("0001839341-26-000030"), "Refi CSV missing Q3 10-Q extinguishment accessions");
 
-    pass("Refinancing Exposure v1 Banner, Overview KPI, 2 Facilities vs 3 Cards & Rule JSON/CSV Exports", "Verified Overview KPI, Refi Wall banner, 0 leaked $4.425B strings, and offline JSON/CSV parity");
+    // 3. Requested historical vintage mismatch (?cutoff=2026-12-19&snap=2026-12-27) MUST show mismatch banner, WITHHOLD exports, and offer "Open current calculation"
+    await page.goto(`${BASE_URL}#exposure?mode=stress&bucket=refi_wall&rule=refinancing_exposure_v1&year=2027&ver=1.0.0&cutoff=2026-12-19&snap=2026-12-27`, { waitUntil: "networkidle" });
+    await page.waitForSelector('#refi-methodology-mismatch-alert[data-evidence-state="mismatch"]');
+    assert.equal(await page.locator('[data-refi-rule-export]').count(), 0, "Mismatched vintage must withhold full-calculation export buttons");
+    await page.click('#refi-methodology-mismatch-alert [data-action="open-current-calculation"]');
+    await page.waitForSelector('#refi-wall-methodology-banner[data-evidence-state="verified"]');
+    assert.equal(await page.locator('#refi-wall-methodology-banner [data-refi-rule-export]').count(), 2, "Open current calculation must restore export buttons");
+
+    // 4. CORZ stress card -> routes by facilityId directly to November bridge with BOTH SEC links
+    const corzInspectHref = await page.locator('#stress-radar-section article.stress-card', { hasText: "CORZ" }).first().locator('a[href*="facility=fac-corz-2026-nov-bridge-1125m"]').getAttribute("href");
+    assert.ok(corzInspectHref && corzInspectHref.includes("mode=comps") && corzInspectHref.includes("tab=bridges"), `Expected CORZ bridge inspect link, got: ${corzInspectHref}`);
+    await page.goto(`${BASE_URL}${corzInspectHref}`, { waitUntil: "networkidle" });
+    await page.waitForSelector('#comps-focus-bar[data-verified-facility-id="fac-corz-2026-nov-bridge-1125m"]');
+    assert.equal(await page.locator('#dc-comps-table tbody tr[data-facility-id="fac-corz-2026-nov-bridge-1125m"]').count(), 1, "Exact CORZ November bridge row must be focused");
+
+    // 5. CORZ & NBIS Credit Tape evidence paths
+    await page.goto(`${BASE_URL}#exposure?mode=credit&deal=deal-2026-11-30-corz-bridge-ddtl`, { waitUntil: "networkidle" });
+    const corzTapeTxt = (await page.locator("#credit-tape-section").textContent()) || "";
+    assert.ok(corzTapeTxt.includes("Core Scientific drew $925M at closing on November 23 and the remaining $200M on December 18."), "CORZ Credit Tape missing updated draw summary");
+    assert.ok(await page.locator('#credit-tape-section a[href*="core-20261218.htm"]').count() >= 1, "CORZ Credit Tape missing Dec 21 8-K link");
+
+    await page.goto(`${BASE_URL}#exposure?mode=credit&deal=deal-2026-10-22-nbis-gpu-term-loan`, { waitUntil: "networkidle" });
+    const nbisTapeTxt = (await page.locator("#credit-tape-section").textContent()) || "";
+    assert.ok(nbisTapeTxt.includes("joint borrowers under a $3.5B facility, utilization unconfirmed"), "NBIS Credit Tape missing corrected joint-borrower wording");
+    assert.ok(await page.locator('#credit-tape-section a[href*="nbis-ex99d2.htm"]').count() >= 1, "NBIS Credit Tape missing Exhibit 99.2 Note 16 link");
+
+    pass("Refinancing Exposure v1 Banner, Vintage Guard, Evidence Paths & Exact-Dollar Exports", "Verified Overview KPI, Refi Wall banner, Dec 19 mismatch withholding exports, CORZ facilityId routing, CORZ/NBIS Credit Tape links, and offline exact-dollar JSON/CSV parity");
   }
 
   pass("Filter, Skip-link, About anchors, ?since=, >50 pagination, Back history & Site-Wide Search", "All workflow consistency, Browser Back, Site-Wide Search & Credit Tape calculator link checks passed");

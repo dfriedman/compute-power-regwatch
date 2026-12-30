@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0",
-  "generatedAt": "2026-12-30T19:43:13Z",
+  "generatedAt": "2026-12-30T20:55:45Z",
   "asOf": "2026-12-30",
   "sourceAsOf": {
     "bdcPrivateCredit": "2026-09-30",
@@ -24,7 +24,7 @@
     "refiWall2027VerifiedPrincipalSubtotalUsdM": 1125.0,
     "refiWall2027CombinedPrincipalDueUsdM": null,
     "refiWall2027CombinedPrincipalStatus": "unverified",
-    "historicalBridgeDragUsdM": 12.5,
+    "historicalBridgeDragUsdM": 12.6,
     "insurerNaic3PlusBacvM": 164.27,
     "insurerDowngradesCount": 2,
     "imminentCatalystsCount": 4,
@@ -1945,7 +1945,9 @@
       "windowStart": "2027-01-01",
       "windowEnd": "2027-12-31",
       "cutoffDate": "2026-12-30",
-      "snapshot": "2026-12-27",
+      "reviewedThrough": "2026-12-30",
+      "calculatedAt": "2026-12-30",
+      "snapshot": "2026-12-30",
       "minFacilityUsdM": 500.0,
       "prospectiveFacilityCount": 2,
       "bucketCardCount": 3,
@@ -1997,19 +1999,24 @@
       "verifiedPrincipalDueInYearSubtotalUsdM": 1125.0,
       "combinedPrincipalDueInYearUsdM": null,
       "combinedPrincipalStatus": "unverified",
-      "historicalExtinguishmentFeesUsdM": 12.5,
+      "historicalExtinguishmentFeesUsdM": 12.6,
+      "historicalExtinguishmentFeesExactUsdM": 12.551,
+      "historicalExtinguishmentFeesExactUsd": 12551000,
       "facilities": [
         {
           "facilityId": "fac-nbis-2026-oct-bridge-3500m",
           "dealId": "deal-2026-10-22-nbis-gpu-term-loan",
           "ticker": "NBIS",
+          "cik": "0001513845",
           "issuer": "Nebius Group N.V.",
           "facilityName": "NBIS Senior Secured Bridge Term Loan",
           "instrumentType": "Senior Secured Bridge Term Loan",
           "lifecycleStatus": "active",
           "signingDate": "2026-10-17",
+          "openingFiledDate": "2026-10-22",
           "maturityDate": "2027-10-16",
           "maturityInTargetYear": true,
+          "reviewedThrough": "2026-12-30",
           "spreadLabel": "Term SOFR + 2.75% (steps to 3.50%)",
           "commitmentAtSigningM": 3500.0,
           "initialDrawM": null,
@@ -2024,6 +2031,7 @@
           "remainingCapacityNote": "Undrawn capacity unconfirmed because drawn balance is undisclosed.",
           "scheduledInstallmentsInYearM": 0.0,
           "settledPriorInstallmentsM": 0.0,
+          "pastDueUnconfirmedInstallmentsM": 0.0,
           "balloonAtMaturityInYearM": null,
           "principalDueInYearM": null,
           "externalFundingShortfallM": null,
@@ -2036,7 +2044,19 @@
           "latestAccessionNumber": "0001104659-26-117978",
           "latestSourceUrl": "https://www.sec.gov/Archives/edgar/data/1513845/000110465926117978/tm2628078d1_6k.htm",
           "drawEvents": [],
-          "utilizationReviewNote": "Neither the Oct 22, 2026 Form 6-K (0001104659-26-117978) nor the Nov 12, 2026 Q3 Form 6-K Note 16 (0001104659-26-126238) quantifies utilization or drawn principal; no subsequent 6-K/20-F filed through Dec 30, 2026.",
+          "supplementalEvidence": [
+            {
+              "label": "Q3 2026 Form 6-K Exhibit 99.2, Note 16 (Subsequent Events)",
+              "filedDate": "2026-11-12",
+              "formType": "6-K",
+              "accessionNumber": "0001104659-26-126238",
+              "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1513845/000110465926126238/nbis-ex99d2.htm",
+              "section": "Exhibit 99.2, Note 16 (Subsequent Events, p. F-41)",
+              "note": "Describes entry into the $3.5B Citibank Bridge Facility on October 22, 2026 (vs. October 17 in the transaction 6-K); does not disclose any funded balance."
+            }
+          ],
+          "utilizationReviewNote": "Neither the Oct 22, 2026 Form 6-K (0001104659-26-117978) nor the Nov 12, 2026 Q3 Form 6-K Exhibit 99.2 Note 16 (0001104659-26-126238) quantifies utilization or drawn principal; no subsequent 6-K/20-F filed through Dec 30, 2026.",
+          "dateDiscrepancyNote": "Transaction Form 6-K (filed Oct 22, 2026) states entry on Oct 17, 2026 with explicit maturity on Oct 16, 2027; Q3 Form 6-K Exhibit 99.2 Note 16 (filed Nov 12, 2026) describes entry on Oct 22, 2026. Explicit Oct 16, 2027 maturity is retained without mechanically recomputing from Oct 22.",
           "takeoutSource": null,
           "parentSupport": "Secured by substantially all assets of Nebius Group N.V., Nebius Inc., and Nebius B.V. + share pledges + minimum liquidity covenant; Citibank, N.A. mandated lead arranger.",
           "sources": [
@@ -2047,13 +2067,16 @@
           "facilityId": "fac-corz-2026-nov-bridge-1125m",
           "dealId": "deal-2026-11-30-corz-bridge-ddtl",
           "ticker": "CORZ",
+          "cik": "0001839341",
           "issuer": "Core Scientific, Inc.",
           "facilityName": "Nov 2026 364-Day Step-Up Bridge (Morgan Stanley)",
           "instrumentType": "Senior Secured Bridge",
           "lifecycleStatus": "active",
           "signingDate": "2026-11-23",
+          "openingFiledDate": "2026-11-30",
           "maturityDate": "2027-11-22",
           "maturityInTargetYear": true,
+          "reviewedThrough": "2026-12-30",
           "spreadLabel": "SOFR + 350 → 475 bps (+25/50/50 step-ups)",
           "commitmentAtSigningM": 1125.0,
           "initialDrawM": 925.0,
@@ -2068,6 +2091,7 @@
           "remainingCapacityNote": "Fully drawn ($0 remaining commitment).",
           "scheduledInstallmentsInYearM": 0.0,
           "settledPriorInstallmentsM": 0.0,
+          "pastDueUnconfirmedInstallmentsM": 0.0,
           "balloonAtMaturityInYearM": 1125.0,
           "principalDueInYearM": 1125.0,
           "externalFundingShortfallM": null,
@@ -2101,7 +2125,9 @@
               "excerpt": "On December 18, 2026, the Borrowers borrowed $200.0 million under the Credit Agreement. After giving effect to this borrowing, the Borrowers have drawn the full $1.125 billion available under the Credit Agreement."
             }
           ],
+          "supplementalEvidence": [],
           "utilizationReviewNote": null,
+          "dateDiscrepancyNote": null,
           "takeoutSource": "Pending permanent financing (100% asset-sale sweep; <=$15.19M fees)",
           "parentSupport": "Full parent guarantee & 1st-priority lien on substantially all borrower + guarantor assets",
           "sources": [
@@ -2416,11 +2442,14 @@
         {
           "facilityId": "fac-wulf-2026-mar-bridge-500m",
           "ticker": "WULF",
+          "cik": "0001083301",
           "issuer": "TeraWulf Inc.",
           "facilityName": "Hawesville / Justified 364-Day Bridge (Morgan Stanley)",
           "lifecycleStatus": "retired",
           "extinguishedDate": "2026-04-16",
+          "extinguishmentFiledDate": "2026-11-06",
           "extinguishmentLossM": 7.1,
+          "extinguishmentLossExactM": 7.116,
           "extinguishmentLossExactUsd": 7116000,
           "accessionNumber": "0001628280-26-071671",
           "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026071671/wulf-20260930.htm",
@@ -2430,11 +2459,14 @@
         {
           "facilityId": "fac-corz-2026-mar-bridge-1000m",
           "ticker": "CORZ",
+          "cik": "0001839341",
           "issuer": "Core Scientific, Inc.",
           "facilityName": "March 2026 364-Day Senior Secured Term Loan",
           "lifecycleStatus": "retired",
           "extinguishedDate": "2026-05-06",
+          "extinguishmentFiledDate": "2026-11-05",
           "extinguishmentLossM": 5.4,
+          "extinguishmentLossExactM": 5.435,
           "extinguishmentLossExactUsd": 5435000,
           "accessionNumber": "0001839341-26-000030",
           "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000030/core-20260930.htm",
@@ -2444,17 +2476,18 @@
       ],
       "refinancingReplacements": [],
       "unresolvedRefinancingOverlaps": [],
+      "unconfirmedPastDueInstallments": [],
       "coverageNotes": [
         "NBIS (fac-nbis-2026-oct-bridge-3500m) is tracked in credit_deals.json but not in dc_loans_comps.json bridges2026."
       ],
-      "evidenceHref": "#exposure?mode=stress&bucket=refi_wall&rule=refinancing_exposure_v1&year=2027&ver=1.0.0&cutoff=2026-12-30&snap=2026-12-27",
+      "evidenceHref": "#exposure?mode=stress&bucket=refi_wall&rule=refinancing_exposure_v1&year=2027&ver=1.0.0&cutoff=2026-12-30&snap=2026-12-30",
       "limitations": [
-        "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through cutoff 2026-12-30; minimum facility inclusion threshold is $500M.",
+        "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through 2026-12-30 (knowledge cutoff 2026-12-30, calculated 2026-12-30); minimum facility inclusion threshold is $500M.",
         "Facility size at signing, dated draws/principal outstanding, scheduled repayments, and external funding needs are reported separately; a maturity date alone establishes no drawn balance or funding shortfall.",
         "Combined 2027 principal due remains unverified because utilization is unconfirmed for 1 of 2 tracked facilities: NBIS ($3.5B commitment). Never add a verified draw to an unconfirmed facility commitment.",
-        "Historical 2026 bridge extinguishment costs ($12.5M: WULF ($7.1M), CORZ ($5.4M)) are tracked strictly as historical fee context and excluded from prospective 2027 principal and facility counts."
+        "Historical 2026 bridge extinguishment costs ($12.6M rounded from $12.551M exact: WULF ($7.116M), CORZ ($5.435M)) are tracked strictly as historical fee context and excluded from prospective 2027 principal and facility counts."
       ],
-      "limitationText": "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through cutoff 2026-12-30; minimum facility inclusion threshold is $500M. Facility size at signing, dated draws/principal outstanding, scheduled repayments, and external funding needs are reported separately; a maturity date alone establishes no drawn balance or funding shortfall. Combined 2027 principal due remains unverified because utilization is unconfirmed for 1 of 2 tracked facilities: NBIS ($3.5B commitment). Never add a verified draw to an unconfirmed facility commitment. Historical 2026 bridge extinguishment costs ($12.5M: WULF ($7.1M), CORZ ($5.4M)) are tracked strictly as historical fee context and excluded from prospective 2027 principal and facility counts."
+      "limitationText": "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through 2026-12-30 (knowledge cutoff 2026-12-30, calculated 2026-12-30); minimum facility inclusion threshold is $500M. Facility size at signing, dated draws/principal outstanding, scheduled repayments, and external funding needs are reported separately; a maturity date alone establishes no drawn balance or funding shortfall. Combined 2027 principal due remains unverified because utilization is unconfirmed for 1 of 2 tracked facilities: NBIS ($3.5B commitment). Never add a verified draw to an unconfirmed facility commitment. Historical 2026 bridge extinguishment costs ($12.6M rounded from $12.551M exact: WULF ($7.116M), CORZ ($5.435M)) are tracked strictly as historical fee context and excluded from prospective 2027 principal and facility counts."
     }
   ],
   "heldMetrics": [],
@@ -4835,7 +4868,7 @@
       "facilityId": "fac-nbis-2026-oct-bridge-3500m",
       "headline": "NBIS $3.5B committed facility maturing 2027-10-16 (utilization unconfirmed)",
       "metric": "$3.5B committed at signing · Drawn balance unconfirmed · Due 2027-10-16 · Term SOFR + 2.75% (steps to 3.50%)",
-      "detail": "NBIS Senior Secured Bridge Term Loan (signed 2026-10-17, matures 2027-10-16): $3.5B facility commitment at signing. Utilization and principal outstanding remain unconfirmed (Neither the Oct 22, 2026 Form 6-K (0001104659-26-117978) nor the Nov 12, 2026 Q3 Form 6-K Note 16 (0001104659-26-126238) quantifies utilization or drawn principal; no subsequent 6-K/20-F filed through Dec 30, 2026.). Do not assume $0 or full draw; excluded from verified principal subtotal.",
+      "detail": "NBIS Senior Secured Bridge Term Loan (signed 2026-10-17, matures 2027-10-16): $3.5B facility commitment at signing. Utilization and principal outstanding remain unconfirmed (Neither the Oct 22, 2026 Form 6-K (0001104659-26-117978) nor the Nov 12, 2026 Q3 Form 6-K Exhibit 99.2 Note 16 (0001104659-26-126238) quantifies utilization or drawn principal; no subsequent 6-K/20-F filed through Dec 30, 2026.). Do not assume $0 or full draw; excluded from verified principal subtotal.",
       "asOf": "2026-10-17",
       "observedDate": "2026-10-17",
       "filedDate": "2026-10-22",
@@ -4854,7 +4887,9 @@
         "windowStart": "2027-01-01",
         "windowEnd": "2027-12-31",
         "cutoffDate": "2026-12-30",
-        "snapshot": "2026-12-27",
+        "reviewedThrough": "2026-12-30",
+        "calculatedAt": "2026-12-30",
+        "snapshot": "2026-12-30",
         "minFacilityUsdM": 500.0,
         "prospectiveFacilityCount": 2,
         "bucketCardCount": 3,
@@ -4906,19 +4941,24 @@
         "verifiedPrincipalDueInYearSubtotalUsdM": 1125.0,
         "combinedPrincipalDueInYearUsdM": null,
         "combinedPrincipalStatus": "unverified",
-        "historicalExtinguishmentFeesUsdM": 12.5,
+        "historicalExtinguishmentFeesUsdM": 12.6,
+        "historicalExtinguishmentFeesExactUsdM": 12.551,
+        "historicalExtinguishmentFeesExactUsd": 12551000,
         "facilities": [
           {
             "facilityId": "fac-nbis-2026-oct-bridge-3500m",
             "dealId": "deal-2026-10-22-nbis-gpu-term-loan",
             "ticker": "NBIS",
+            "cik": "0001513845",
             "issuer": "Nebius Group N.V.",
             "facilityName": "NBIS Senior Secured Bridge Term Loan",
             "instrumentType": "Senior Secured Bridge Term Loan",
             "lifecycleStatus": "active",
             "signingDate": "2026-10-17",
+            "openingFiledDate": "2026-10-22",
             "maturityDate": "2027-10-16",
             "maturityInTargetYear": true,
+            "reviewedThrough": "2026-12-30",
             "spreadLabel": "Term SOFR + 2.75% (steps to 3.50%)",
             "commitmentAtSigningM": 3500.0,
             "initialDrawM": null,
@@ -4933,6 +4973,7 @@
             "remainingCapacityNote": "Undrawn capacity unconfirmed because drawn balance is undisclosed.",
             "scheduledInstallmentsInYearM": 0.0,
             "settledPriorInstallmentsM": 0.0,
+            "pastDueUnconfirmedInstallmentsM": 0.0,
             "balloonAtMaturityInYearM": null,
             "principalDueInYearM": null,
             "externalFundingShortfallM": null,
@@ -4945,7 +4986,19 @@
             "latestAccessionNumber": "0001104659-26-117978",
             "latestSourceUrl": "https://www.sec.gov/Archives/edgar/data/1513845/000110465926117978/tm2628078d1_6k.htm",
             "drawEvents": [],
-            "utilizationReviewNote": "Neither the Oct 22, 2026 Form 6-K (0001104659-26-117978) nor the Nov 12, 2026 Q3 Form 6-K Note 16 (0001104659-26-126238) quantifies utilization or drawn principal; no subsequent 6-K/20-F filed through Dec 30, 2026.",
+            "supplementalEvidence": [
+              {
+                "label": "Q3 2026 Form 6-K Exhibit 99.2, Note 16 (Subsequent Events)",
+                "filedDate": "2026-11-12",
+                "formType": "6-K",
+                "accessionNumber": "0001104659-26-126238",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1513845/000110465926126238/nbis-ex99d2.htm",
+                "section": "Exhibit 99.2, Note 16 (Subsequent Events, p. F-41)",
+                "note": "Describes entry into the $3.5B Citibank Bridge Facility on October 22, 2026 (vs. October 17 in the transaction 6-K); does not disclose any funded balance."
+              }
+            ],
+            "utilizationReviewNote": "Neither the Oct 22, 2026 Form 6-K (0001104659-26-117978) nor the Nov 12, 2026 Q3 Form 6-K Exhibit 99.2 Note 16 (0001104659-26-126238) quantifies utilization or drawn principal; no subsequent 6-K/20-F filed through Dec 30, 2026.",
+            "dateDiscrepancyNote": "Transaction Form 6-K (filed Oct 22, 2026) states entry on Oct 17, 2026 with explicit maturity on Oct 16, 2027; Q3 Form 6-K Exhibit 99.2 Note 16 (filed Nov 12, 2026) describes entry on Oct 22, 2026. Explicit Oct 16, 2027 maturity is retained without mechanically recomputing from Oct 22.",
             "takeoutSource": null,
             "parentSupport": "Secured by substantially all assets of Nebius Group N.V., Nebius Inc., and Nebius B.V. + share pledges + minimum liquidity covenant; Citibank, N.A. mandated lead arranger.",
             "sources": [
@@ -4956,13 +5009,16 @@
             "facilityId": "fac-corz-2026-nov-bridge-1125m",
             "dealId": "deal-2026-11-30-corz-bridge-ddtl",
             "ticker": "CORZ",
+            "cik": "0001839341",
             "issuer": "Core Scientific, Inc.",
             "facilityName": "Nov 2026 364-Day Step-Up Bridge (Morgan Stanley)",
             "instrumentType": "Senior Secured Bridge",
             "lifecycleStatus": "active",
             "signingDate": "2026-11-23",
+            "openingFiledDate": "2026-11-30",
             "maturityDate": "2027-11-22",
             "maturityInTargetYear": true,
+            "reviewedThrough": "2026-12-30",
             "spreadLabel": "SOFR + 350 → 475 bps (+25/50/50 step-ups)",
             "commitmentAtSigningM": 1125.0,
             "initialDrawM": 925.0,
@@ -4977,6 +5033,7 @@
             "remainingCapacityNote": "Fully drawn ($0 remaining commitment).",
             "scheduledInstallmentsInYearM": 0.0,
             "settledPriorInstallmentsM": 0.0,
+            "pastDueUnconfirmedInstallmentsM": 0.0,
             "balloonAtMaturityInYearM": 1125.0,
             "principalDueInYearM": 1125.0,
             "externalFundingShortfallM": null,
@@ -5010,7 +5067,9 @@
                 "excerpt": "On December 18, 2026, the Borrowers borrowed $200.0 million under the Credit Agreement. After giving effect to this borrowing, the Borrowers have drawn the full $1.125 billion available under the Credit Agreement."
               }
             ],
+            "supplementalEvidence": [],
             "utilizationReviewNote": null,
+            "dateDiscrepancyNote": null,
             "takeoutSource": "Pending permanent financing (100% asset-sale sweep; <=$15.19M fees)",
             "parentSupport": "Full parent guarantee & 1st-priority lien on substantially all borrower + guarantor assets",
             "sources": [
@@ -5325,11 +5384,14 @@
           {
             "facilityId": "fac-wulf-2026-mar-bridge-500m",
             "ticker": "WULF",
+            "cik": "0001083301",
             "issuer": "TeraWulf Inc.",
             "facilityName": "Hawesville / Justified 364-Day Bridge (Morgan Stanley)",
             "lifecycleStatus": "retired",
             "extinguishedDate": "2026-04-16",
+            "extinguishmentFiledDate": "2026-11-06",
             "extinguishmentLossM": 7.1,
+            "extinguishmentLossExactM": 7.116,
             "extinguishmentLossExactUsd": 7116000,
             "accessionNumber": "0001628280-26-071671",
             "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026071671/wulf-20260930.htm",
@@ -5339,11 +5401,14 @@
           {
             "facilityId": "fac-corz-2026-mar-bridge-1000m",
             "ticker": "CORZ",
+            "cik": "0001839341",
             "issuer": "Core Scientific, Inc.",
             "facilityName": "March 2026 364-Day Senior Secured Term Loan",
             "lifecycleStatus": "retired",
             "extinguishedDate": "2026-05-06",
+            "extinguishmentFiledDate": "2026-11-05",
             "extinguishmentLossM": 5.4,
+            "extinguishmentLossExactM": 5.435,
             "extinguishmentLossExactUsd": 5435000,
             "accessionNumber": "0001839341-26-000030",
             "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000030/core-20260930.htm",
@@ -5353,17 +5418,18 @@
         ],
         "refinancingReplacements": [],
         "unresolvedRefinancingOverlaps": [],
+        "unconfirmedPastDueInstallments": [],
         "coverageNotes": [
           "NBIS (fac-nbis-2026-oct-bridge-3500m) is tracked in credit_deals.json but not in dc_loans_comps.json bridges2026."
         ],
-        "evidenceHref": "#exposure?mode=stress&bucket=refi_wall&rule=refinancing_exposure_v1&year=2027&ver=1.0.0&cutoff=2026-12-30&snap=2026-12-27",
+        "evidenceHref": "#exposure?mode=stress&bucket=refi_wall&rule=refinancing_exposure_v1&year=2027&ver=1.0.0&cutoff=2026-12-30&snap=2026-12-30",
         "limitations": [
-          "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through cutoff 2026-12-30; minimum facility inclusion threshold is $500M.",
+          "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through 2026-12-30 (knowledge cutoff 2026-12-30, calculated 2026-12-30); minimum facility inclusion threshold is $500M.",
           "Facility size at signing, dated draws/principal outstanding, scheduled repayments, and external funding needs are reported separately; a maturity date alone establishes no drawn balance or funding shortfall.",
           "Combined 2027 principal due remains unverified because utilization is unconfirmed for 1 of 2 tracked facilities: NBIS ($3.5B commitment). Never add a verified draw to an unconfirmed facility commitment.",
-          "Historical 2026 bridge extinguishment costs ($12.5M: WULF ($7.1M), CORZ ($5.4M)) are tracked strictly as historical fee context and excluded from prospective 2027 principal and facility counts."
+          "Historical 2026 bridge extinguishment costs ($12.6M rounded from $12.551M exact: WULF ($7.116M), CORZ ($5.435M)) are tracked strictly as historical fee context and excluded from prospective 2027 principal and facility counts."
         ],
-        "limitationText": "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through cutoff 2026-12-30; minimum facility inclusion threshold is $500M. Facility size at signing, dated draws/principal outstanding, scheduled repayments, and external funding needs are reported separately; a maturity date alone establishes no drawn balance or funding shortfall. Combined 2027 principal due remains unverified because utilization is unconfirmed for 1 of 2 tracked facilities: NBIS ($3.5B commitment). Never add a verified draw to an unconfirmed facility commitment. Historical 2026 bridge extinguishment costs ($12.5M: WULF ($7.1M), CORZ ($5.4M)) are tracked strictly as historical fee context and excluded from prospective 2027 principal and facility counts."
+        "limitationText": "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through 2026-12-30 (knowledge cutoff 2026-12-30, calculated 2026-12-30); minimum facility inclusion threshold is $500M. Facility size at signing, dated draws/principal outstanding, scheduled repayments, and external funding needs are reported separately; a maturity date alone establishes no drawn balance or funding shortfall. Combined 2027 principal due remains unverified because utilization is unconfirmed for 1 of 2 tracked facilities: NBIS ($3.5B commitment). Never add a verified draw to an unconfirmed facility commitment. Historical 2026 bridge extinguishment costs ($12.6M rounded from $12.551M exact: WULF ($7.116M), CORZ ($5.435M)) are tracked strictly as historical fee context and excluded from prospective 2027 principal and facility counts."
       },
       "targetRef": {
         "kind": "credit_deal",
@@ -5373,7 +5439,7 @@
         "ruleId": "refinancing_exposure_v1",
         "ruleVersion": "1.0.0",
         "cutoffDate": "2026-12-30",
-        "snapshot": "2026-12-27"
+        "snapshot": "2026-12-30"
       },
       "sourceLabel": "SEC 6-K (NBIS)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1513845/000110465926117978/tm2628078d1_6k.htm"
@@ -5407,7 +5473,9 @@
         "windowStart": "2027-01-01",
         "windowEnd": "2027-12-31",
         "cutoffDate": "2026-12-30",
-        "snapshot": "2026-12-27",
+        "reviewedThrough": "2026-12-30",
+        "calculatedAt": "2026-12-30",
+        "snapshot": "2026-12-30",
         "minFacilityUsdM": 500.0,
         "prospectiveFacilityCount": 2,
         "bucketCardCount": 3,
@@ -5459,19 +5527,24 @@
         "verifiedPrincipalDueInYearSubtotalUsdM": 1125.0,
         "combinedPrincipalDueInYearUsdM": null,
         "combinedPrincipalStatus": "unverified",
-        "historicalExtinguishmentFeesUsdM": 12.5,
+        "historicalExtinguishmentFeesUsdM": 12.6,
+        "historicalExtinguishmentFeesExactUsdM": 12.551,
+        "historicalExtinguishmentFeesExactUsd": 12551000,
         "facilities": [
           {
             "facilityId": "fac-nbis-2026-oct-bridge-3500m",
             "dealId": "deal-2026-10-22-nbis-gpu-term-loan",
             "ticker": "NBIS",
+            "cik": "0001513845",
             "issuer": "Nebius Group N.V.",
             "facilityName": "NBIS Senior Secured Bridge Term Loan",
             "instrumentType": "Senior Secured Bridge Term Loan",
             "lifecycleStatus": "active",
             "signingDate": "2026-10-17",
+            "openingFiledDate": "2026-10-22",
             "maturityDate": "2027-10-16",
             "maturityInTargetYear": true,
+            "reviewedThrough": "2026-12-30",
             "spreadLabel": "Term SOFR + 2.75% (steps to 3.50%)",
             "commitmentAtSigningM": 3500.0,
             "initialDrawM": null,
@@ -5486,6 +5559,7 @@
             "remainingCapacityNote": "Undrawn capacity unconfirmed because drawn balance is undisclosed.",
             "scheduledInstallmentsInYearM": 0.0,
             "settledPriorInstallmentsM": 0.0,
+            "pastDueUnconfirmedInstallmentsM": 0.0,
             "balloonAtMaturityInYearM": null,
             "principalDueInYearM": null,
             "externalFundingShortfallM": null,
@@ -5498,7 +5572,19 @@
             "latestAccessionNumber": "0001104659-26-117978",
             "latestSourceUrl": "https://www.sec.gov/Archives/edgar/data/1513845/000110465926117978/tm2628078d1_6k.htm",
             "drawEvents": [],
-            "utilizationReviewNote": "Neither the Oct 22, 2026 Form 6-K (0001104659-26-117978) nor the Nov 12, 2026 Q3 Form 6-K Note 16 (0001104659-26-126238) quantifies utilization or drawn principal; no subsequent 6-K/20-F filed through Dec 30, 2026.",
+            "supplementalEvidence": [
+              {
+                "label": "Q3 2026 Form 6-K Exhibit 99.2, Note 16 (Subsequent Events)",
+                "filedDate": "2026-11-12",
+                "formType": "6-K",
+                "accessionNumber": "0001104659-26-126238",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1513845/000110465926126238/nbis-ex99d2.htm",
+                "section": "Exhibit 99.2, Note 16 (Subsequent Events, p. F-41)",
+                "note": "Describes entry into the $3.5B Citibank Bridge Facility on October 22, 2026 (vs. October 17 in the transaction 6-K); does not disclose any funded balance."
+              }
+            ],
+            "utilizationReviewNote": "Neither the Oct 22, 2026 Form 6-K (0001104659-26-117978) nor the Nov 12, 2026 Q3 Form 6-K Exhibit 99.2 Note 16 (0001104659-26-126238) quantifies utilization or drawn principal; no subsequent 6-K/20-F filed through Dec 30, 2026.",
+            "dateDiscrepancyNote": "Transaction Form 6-K (filed Oct 22, 2026) states entry on Oct 17, 2026 with explicit maturity on Oct 16, 2027; Q3 Form 6-K Exhibit 99.2 Note 16 (filed Nov 12, 2026) describes entry on Oct 22, 2026. Explicit Oct 16, 2027 maturity is retained without mechanically recomputing from Oct 22.",
             "takeoutSource": null,
             "parentSupport": "Secured by substantially all assets of Nebius Group N.V., Nebius Inc., and Nebius B.V. + share pledges + minimum liquidity covenant; Citibank, N.A. mandated lead arranger.",
             "sources": [
@@ -5509,13 +5595,16 @@
             "facilityId": "fac-corz-2026-nov-bridge-1125m",
             "dealId": "deal-2026-11-30-corz-bridge-ddtl",
             "ticker": "CORZ",
+            "cik": "0001839341",
             "issuer": "Core Scientific, Inc.",
             "facilityName": "Nov 2026 364-Day Step-Up Bridge (Morgan Stanley)",
             "instrumentType": "Senior Secured Bridge",
             "lifecycleStatus": "active",
             "signingDate": "2026-11-23",
+            "openingFiledDate": "2026-11-30",
             "maturityDate": "2027-11-22",
             "maturityInTargetYear": true,
+            "reviewedThrough": "2026-12-30",
             "spreadLabel": "SOFR + 350 → 475 bps (+25/50/50 step-ups)",
             "commitmentAtSigningM": 1125.0,
             "initialDrawM": 925.0,
@@ -5530,6 +5619,7 @@
             "remainingCapacityNote": "Fully drawn ($0 remaining commitment).",
             "scheduledInstallmentsInYearM": 0.0,
             "settledPriorInstallmentsM": 0.0,
+            "pastDueUnconfirmedInstallmentsM": 0.0,
             "balloonAtMaturityInYearM": 1125.0,
             "principalDueInYearM": 1125.0,
             "externalFundingShortfallM": null,
@@ -5563,7 +5653,9 @@
                 "excerpt": "On December 18, 2026, the Borrowers borrowed $200.0 million under the Credit Agreement. After giving effect to this borrowing, the Borrowers have drawn the full $1.125 billion available under the Credit Agreement."
               }
             ],
+            "supplementalEvidence": [],
             "utilizationReviewNote": null,
+            "dateDiscrepancyNote": null,
             "takeoutSource": "Pending permanent financing (100% asset-sale sweep; <=$15.19M fees)",
             "parentSupport": "Full parent guarantee & 1st-priority lien on substantially all borrower + guarantor assets",
             "sources": [
@@ -5878,11 +5970,14 @@
           {
             "facilityId": "fac-wulf-2026-mar-bridge-500m",
             "ticker": "WULF",
+            "cik": "0001083301",
             "issuer": "TeraWulf Inc.",
             "facilityName": "Hawesville / Justified 364-Day Bridge (Morgan Stanley)",
             "lifecycleStatus": "retired",
             "extinguishedDate": "2026-04-16",
+            "extinguishmentFiledDate": "2026-11-06",
             "extinguishmentLossM": 7.1,
+            "extinguishmentLossExactM": 7.116,
             "extinguishmentLossExactUsd": 7116000,
             "accessionNumber": "0001628280-26-071671",
             "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026071671/wulf-20260930.htm",
@@ -5892,11 +5987,14 @@
           {
             "facilityId": "fac-corz-2026-mar-bridge-1000m",
             "ticker": "CORZ",
+            "cik": "0001839341",
             "issuer": "Core Scientific, Inc.",
             "facilityName": "March 2026 364-Day Senior Secured Term Loan",
             "lifecycleStatus": "retired",
             "extinguishedDate": "2026-05-06",
+            "extinguishmentFiledDate": "2026-11-05",
             "extinguishmentLossM": 5.4,
+            "extinguishmentLossExactM": 5.435,
             "extinguishmentLossExactUsd": 5435000,
             "accessionNumber": "0001839341-26-000030",
             "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000030/core-20260930.htm",
@@ -5906,17 +6004,18 @@
         ],
         "refinancingReplacements": [],
         "unresolvedRefinancingOverlaps": [],
+        "unconfirmedPastDueInstallments": [],
         "coverageNotes": [
           "NBIS (fac-nbis-2026-oct-bridge-3500m) is tracked in credit_deals.json but not in dc_loans_comps.json bridges2026."
         ],
-        "evidenceHref": "#exposure?mode=stress&bucket=refi_wall&rule=refinancing_exposure_v1&year=2027&ver=1.0.0&cutoff=2026-12-30&snap=2026-12-27",
+        "evidenceHref": "#exposure?mode=stress&bucket=refi_wall&rule=refinancing_exposure_v1&year=2027&ver=1.0.0&cutoff=2026-12-30&snap=2026-12-30",
         "limitations": [
-          "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through cutoff 2026-12-30; minimum facility inclusion threshold is $500M.",
+          "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through 2026-12-30 (knowledge cutoff 2026-12-30, calculated 2026-12-30); minimum facility inclusion threshold is $500M.",
           "Facility size at signing, dated draws/principal outstanding, scheduled repayments, and external funding needs are reported separately; a maturity date alone establishes no drawn balance or funding shortfall.",
           "Combined 2027 principal due remains unverified because utilization is unconfirmed for 1 of 2 tracked facilities: NBIS ($3.5B commitment). Never add a verified draw to an unconfirmed facility commitment.",
-          "Historical 2026 bridge extinguishment costs ($12.5M: WULF ($7.1M), CORZ ($5.4M)) are tracked strictly as historical fee context and excluded from prospective 2027 principal and facility counts."
+          "Historical 2026 bridge extinguishment costs ($12.6M rounded from $12.551M exact: WULF ($7.116M), CORZ ($5.435M)) are tracked strictly as historical fee context and excluded from prospective 2027 principal and facility counts."
         ],
-        "limitationText": "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through cutoff 2026-12-30; minimum facility inclusion threshold is $500M. Facility size at signing, dated draws/principal outstanding, scheduled repayments, and external funding needs are reported separately; a maturity date alone establishes no drawn balance or funding shortfall. Combined 2027 principal due remains unverified because utilization is unconfirmed for 1 of 2 tracked facilities: NBIS ($3.5B commitment). Never add a verified draw to an unconfirmed facility commitment. Historical 2026 bridge extinguishment costs ($12.5M: WULF ($7.1M), CORZ ($5.4M)) are tracked strictly as historical fee context and excluded from prospective 2027 principal and facility counts."
+        "limitationText": "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through 2026-12-30 (knowledge cutoff 2026-12-30, calculated 2026-12-30); minimum facility inclusion threshold is $500M. Facility size at signing, dated draws/principal outstanding, scheduled repayments, and external funding needs are reported separately; a maturity date alone establishes no drawn balance or funding shortfall. Combined 2027 principal due remains unverified because utilization is unconfirmed for 1 of 2 tracked facilities: NBIS ($3.5B commitment). Never add a verified draw to an unconfirmed facility commitment. Historical 2026 bridge extinguishment costs ($12.6M rounded from $12.551M exact: WULF ($7.116M), CORZ ($5.435M)) are tracked strictly as historical fee context and excluded from prospective 2027 principal and facility counts."
       },
       "targetRef": {
         "kind": "comps_issuer",
@@ -5926,7 +6025,7 @@
         "ruleId": "refinancing_exposure_v1",
         "ruleVersion": "1.0.0",
         "cutoffDate": "2026-12-30",
-        "snapshot": "2026-12-27"
+        "snapshot": "2026-12-30"
       },
       "sourceLabel": "SEC 8-K (CORZ, latest draw 2026-12-18)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000037/core-20261218.htm"
@@ -5938,9 +6037,9 @@
       "severity": "watch",
       "issuer": "WULF, CORZ",
       "ticker": "Historical 2026 Cost",
-      "headline": "$12.5M in historical 2026 bridge extinguishment costs (excluded from 2027 prospective principal)",
-      "metric": "$12.5M historical 2026 fee/extinguishment drag (0 2027 principal)",
-      "detail": "Historical 2026 cost context (strictly excluded from the 2 prospective 2027 facilities, $4.625B committed at signing, and $1.125B verified principal subtotal across 1 of 2 facilities): retired 364-day bridges recorded extinguishment losses across WULF ($7.1M), CORZ ($5.4M).",
+      "headline": "$12.6M in historical 2026 bridge extinguishment costs (excluded from 2027 prospective principal)",
+      "metric": "$12.6M historical 2026 fee/extinguishment drag (0 2027 principal)",
+      "detail": "Historical 2026 cost context (strictly excluded from the 2 prospective 2027 facilities, $4.625B committed at signing, and $1.125B verified principal subtotal across 1 of 2 facilities): retired 364-day bridges recorded extinguishment losses across WULF ($7.116M), CORZ ($5.435M) (exact sum $12.551M rounded to $12.6M).",
       "asOf": "2026-09-30",
       "observedDate": "2026-09-30",
       "filedDate": null,

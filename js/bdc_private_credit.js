@@ -4,11 +4,11 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230l";
-import { getIssuerByKey, normalizeTokenText } from "./issuers.js?v=20261230l";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230l";
-import { createShareButton } from "./share.js?v=20261230l";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230l";
+import { matchesSearch } from "./filters.js?v=20261230m";
+import { getIssuerByKey, normalizeTokenText } from "./issuers.js?v=20261230m";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230m";
+import { createShareButton } from "./share.js?v=20261230m";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230m";
 import {
   buildMethodologyEvidenceHref,
   buildMethodologyExportCsv,
@@ -16,7 +16,7 @@ import {
   verifyBdcEvidenceState,
   verifyVisibleBdcRows,
   verifyVisibleBdcTranches,
-} from "./methodology_render.js?v=20261230l";
+} from "./methodology_render.js?v=20261230m";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

@@ -670,12 +670,15 @@ def build_stress_radar_payload(
 
     # ------------------------------------------------------------------
     # 4. Calendar-Year 2027 Refinancing Exposure (refinancing_exposure_v1)
+    #    cutoff_date=None anchors review coverage to explicit reviewedThrough
+    #    dates in the datasets so reruns never silently advance review coverage!
     # ------------------------------------------------------------------
     refi_res = evaluate_refinancing_exposure_v1_safe(
         comps,
         deals_doc,
         target_year=2027,
-        cutoff_date=today_iso,
+        cutoff_date=None,
+        calculated_at=today_iso,
     )
     methodology_results.append(refi_res)
     if refi_res.get("status") == "held":
@@ -699,12 +702,20 @@ def build_stress_radar_payload(
     refi_bucket_card_count = int(refi_res.get("bucketCardCount") or 0) if refi_res.get("status") == "ok" else 0
 
     if refi_res.get("status") == "ok":
+        bridge_comp_counts: dict[str, int] = {}
+        for fac_c in refi_res.get("facilities") or []:
+            if "dc_loans_comps.bridges2026" in (fac_c.get("sources") or []):
+                tk_c = str(fac_c.get("ticker") or "").upper()
+                bridge_comp_counts[tk_c] = bridge_comp_counts.get(tk_c, 0) + 1
         for fac in refi_res.get("facilities") or []:
             fid = fac["facilityId"]
             tk = fac["ticker"]
             is_bridge_comp = "dc_loans_comps.bridges2026" in (fac.get("sources") or [])
             if is_bridge_comp:
-                sig_id = f"sig-bridge-{tk.lower()}-active"
+                if bridge_comp_counts.get(str(tk).upper(), 0) > 1:
+                    sig_id = f"sig-bridge-{fid}"
+                else:
+                    sig_id = f"sig-bridge-{tk.lower()}-active"
                 target_mode = "comps"
                 target_ref: dict[str, Any] = {
                     "kind": "comps_issuer",

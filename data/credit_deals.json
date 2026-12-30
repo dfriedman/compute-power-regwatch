@@ -166,12 +166,34 @@
       "id": "deal-2026-11-30-corz-bridge-ddtl",
       "facilityId": "fac-corz-2026-nov-bridge-1125m",
       "lifecycleStatus": "active",
+      "reviewedThrough": "2026-12-30",
       "currentPrincipalM": 1125.0,
       "balanceAsOfDate": "2026-12-18",
       "balanceStatus": "verified",
       "latestFilingDate": "2026-12-21",
       "latestAccessionNumber": "0001839341-26-000037",
       "latestSourceUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000037/core-20261218.htm",
+      "agreementUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000033/corescientificnovemberbr.htm",
+      "drawEvents": [
+        {
+          "date": "2026-11-23",
+          "filedDate": "2026-11-30",
+          "kind": "draw",
+          "amountM": 925.0,
+          "accessionNumber": "0001839341-26-000033",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000033/core-20261123.htm",
+          "section": "Form 8-K Item 1.01"
+        },
+        {
+          "date": "2026-12-18",
+          "filedDate": "2026-12-21",
+          "kind": "draw",
+          "amountM": 200.0,
+          "accessionNumber": "0001839341-26-000037",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000037/core-20261218.htm",
+          "section": "Form 8-K Item 2.03"
+        }
+      ],
       "date": "2026-11-30",
       "issue_date": "2026-11-23",
       "issuer": "Core Scientific, Inc. (Finance II & III LLC)",
@@ -192,7 +214,7 @@
       "couponOrSpread": "Term SOFR + 3.50% (steps to 4.75%)",
       "maturityDate": "2027-11-22",
       "collateralType": "Data-Center Real Estate",
-      "collateralSummary": "364-day senior secured delayed-draw bridge term loan ($925M drawn at close; $200M available; Term SOFR + 3.50% stepping up +0.25% at 90d, +0.50% at 180d, +0.50% at 270d); no more than 50% of proceeds may be used for Pecos County, TX; $150M min liquidity & $3.0B min market cap condition per draw.",
+      "collateralSummary": "364-day senior secured delayed-draw bridge term loan (at Nov 23 closing: $925M drawn and $200M delayed-draw tranche conditionally available; remaining $200M drawn Dec 18 per Dec 21 8-K, leaving $0 undrawn capacity; Term SOFR + 3.50% stepping up +0.25% at 90d, +0.50% at 180d, +0.50% at 270d); no more than 50% of proceeds may be used for Pecos County, TX; $150M min liquidity & $3.0B min market cap condition per draw.",
       "creditBackstop": "Parent guarantee by Core Scientific, Inc. and material domestic subsidiaries; Morgan Stanley Senior Funding administrative & collateral agent.",
       "tenant_name": null,
       "tenant_rating_disclosed": null,
@@ -219,7 +241,7 @@
         "parent_guarantee": "The Borrowers’ obligations under the Credit Agreement are guaranteed by the Parent Entities and certain other direct or indirect, wholly owned material domestic subsidiaries of the Company",
         "use_of_proceeds": "for general corporate purposes related to the development of data center assets, including, without limitation, equipment purchases and deposits, energy and commodity deposits, real property acquisition costs and deposits, and pre-development costs"
       },
-      "summary": "Closed Nov 23, 2026 ($925M initial draw of $1.125B total) via Morgan Stanley: 364-day step-up bridge loan (Term SOFR + 3.50% stepping up to 4.75%) for general corporate data-center development purposes (<=50% in Pecos County, TX), with $150M min liquidity and $3.0B min market-cap draw condition."
+      "summary": "Core Scientific drew $925M at closing on November 23 and the remaining $200M on December 18. The December 21 filing confirms the full $1.125B was drawn. 364-day step-up bridge loan via Morgan Stanley (Term SOFR + 3.50% stepping up to 4.75%) maturing Nov 22, 2027 for general corporate data-center development purposes (<=50% in Pecos County, TX), with $150M min liquidity and $3.0B min market-cap draw condition."
     },
     {
       "id": "deal-2026-11-04-wulf-anthropic-google-backstop",
@@ -372,11 +394,27 @@
       "id": "deal-2026-10-22-nbis-gpu-term-loan",
       "facilityId": "fac-nbis-2026-oct-bridge-3500m",
       "lifecycleStatus": "active",
+      "reviewedThrough": "2026-12-30",
       "currentPrincipalM": null,
       "balanceAsOfDate": null,
       "balanceStatus": "unconfirmed",
       "utilizationReviewedThrough": "2026-12-30",
-      "utilizationReviewNote": "Neither the Oct 22, 2026 Form 6-K (0001104659-26-117978) nor the Nov 12, 2026 Q3 Form 6-K Note 16 (0001104659-26-126238) quantifies utilization or drawn principal; no subsequent 6-K/20-F filed through Dec 30, 2026.",
+      "utilizationReviewNote": "Neither the Oct 22, 2026 Form 6-K (0001104659-26-117978) nor the Nov 12, 2026 Q3 Form 6-K Exhibit 99.2 Note 16 (0001104659-26-126238) quantifies utilization or drawn principal; no subsequent 6-K/20-F filed through Dec 30, 2026.",
+      "dateDiscrepancyNote": "Transaction Form 6-K (filed Oct 22, 2026) states entry on Oct 17, 2026 with explicit maturity on Oct 16, 2027; Q3 Form 6-K Exhibit 99.2 Note 16 (filed Nov 12, 2026) describes entry on Oct 22, 2026. Explicit Oct 16, 2027 maturity is retained without mechanically recomputing from Oct 22.",
+      "supplementalEvidence": [
+        {
+          "label": "Q3 2026 Form 6-K Exhibit 99.2, Note 16 (Subsequent Events)",
+          "filedDate": "2026-11-12",
+          "formType": "6-K",
+          "accessionNumber": "0001104659-26-126238",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1513845/000110465926126238/nbis-ex99d2.htm",
+          "section": "Exhibit 99.2, Note 16 (Subsequent Events, p. F-41)",
+          "note": "Describes entry into the $3.5B Citibank Bridge Facility on October 22, 2026 (vs. October 17 in the transaction 6-K); does not disclose any funded balance."
+        }
+      ],
+      "supplemental_source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1513845/000110465926126238/nbis-ex99d2.htm"
+      ],
       "date": "2026-10-22",
       "issue_date": "2026-10-17",
       "issuer": "Nebius Group N.V.",
@@ -397,7 +435,7 @@
       "couponOrSpread": "Term SOFR + 2.75% (steps to 3.50%)",
       "maturityDate": "2027-10-16",
       "collateralType": "Corporate / All-Assets Secured",
-      "collateralSummary": "Senior secured 1-year corporate bridge term loan borrowed jointly by parent Nebius Group N.V. and operating subsidiaries Nebius Inc. and Nebius B.V. (not an isolated GPU SPV); margin starts at Term SOFR + 2.75% and steps up +0.25% each 90 days after Oct 17, 2026 up to 3.50%.",
+      "collateralSummary": "Senior secured 1-year corporate bridge facility with Nebius Group N.V., Nebius Inc., and Nebius B.V. as joint borrowers under a $3.5B facility, utilization unconfirmed (not an isolated GPU SPV); margin starts at Term SOFR + 2.75% and steps up +0.25% each 90 days after Oct 17, 2026 up to 3.50%.",
       "creditBackstop": "Secured by substantially all assets of Nebius Group N.V., Nebius Inc., and Nebius B.V. + share pledges + minimum liquidity covenant; Citibank, N.A. mandated lead arranger.",
       "tenant_name": null,
       "tenant_rating_disclosed": null,
@@ -421,7 +459,7 @@
         "parent_guarantee": "Nebius Group N.V., a Dutch public company with limited liability (the “Company”), Nebius Inc., a Delaware limited liability company (the “US Borrower”), and Nebius B.V., a Dutch private limited liability company (the “Dutch Borrower” and together with the Company and US Borrower, the “Borrowers”), entered into a Bridge Facility Agreement",
         "use_of_proceeds": "for the purpose of financing the buildout of the Borrowers’ GPU infrastructure capacity and for other general corporate purposes."
       },
-      "summary": "Nebius entered a $3.5B senior secured 1-year bridge term loan maturing Oct 16, 2027 (Citibank lead) with step-up pricing (Term SOFR + 2.75% to 3.50%) and a minimum liquidity covenant to finance GPU infrastructure buildout and general corporate purposes."
+      "summary": "Nebius Group N.V., Nebius Inc., and Nebius B.V. are joint borrowers under a $3.5B senior secured 1-year bridge facility maturing Oct 16, 2027 (Citibank lead), utilization unconfirmed in the Oct 22 transaction 6-K and Nov 12 Q3 Exhibit 99.2 Note 16 (which describes entry on Oct 22 vs. Oct 17 in the transaction 6-K). Margin steps from Term SOFR + 2.75% to 3.50% with a minimum liquidity covenant."
     },
     {
       "id": "deal-2026-10-16-cifr-converts-850m",

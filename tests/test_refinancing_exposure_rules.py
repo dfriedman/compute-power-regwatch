@@ -100,7 +100,9 @@ class TestRefinancingExposureV1(unittest.TestCase):
         self.assertAlmostEqual(res["verifiedPrincipalDueInYearSubtotalUsdM"], 1125.0, places=3)
         self.assertIsNone(res["combinedPrincipalDueInYearUsdM"])
         self.assertEqual(res["combinedPrincipalStatus"], "unverified")
-        self.assertAlmostEqual(res["historicalExtinguishmentFeesUsdM"], 12.5, places=1)
+        self.assertAlmostEqual(res["historicalExtinguishmentFeesExactUsdM"], 12.551, places=3)
+        self.assertEqual(res["historicalExtinguishmentFeesExactUsd"], 12551000)
+        self.assertAlmostEqual(res["historicalExtinguishmentFeesUsdM"], 12.6, places=1)
 
         corz = next(f for f in res["facilities"] if f["facilityId"] == "fac-corz-2026-nov-bridge-1125m")
         self.assertEqual(corz["currentPrincipalM"], 1125.0)
@@ -395,10 +397,15 @@ class TestRefinancingExposureV1(unittest.TestCase):
         excl = next(e for e in res["excludedFacilities"] if e["facilityId"] == "fac-jan2028-600")
         self.assertEqual(excl["exclusionCode"], "outside_target_year")
 
-        # Separate already-settled 2027-03-31 installment ($40M) from remaining 2027-09-30 installment ($60M) at cutoff 2027-07-01
+        self.assertEqual(res["facilities"][0]["settledPriorInstallmentsM"], 0.0)
+        # Explicitly settle the 2027-03-31 $40M payment -> settledPriorInstallmentsM becomes $40M, remaining $60M
+        amort_settled = copy.deepcopy(amort_loan)
+        amort_settled["scheduledPayments"][0]["settled"] = True
+        amort_settled["scheduledPayments"][0]["settledDate"] = "2027-03-31"
+        amort_settled["scheduledPayments"][0]["settledFiledDate"] = "2027-05-05"
         res_mid2027 = evaluate_refinancing_exposure_v1(
             {"asOf": "2027-07-01", "bridges2026": []},
-            {"lastUpdated": "2027-07-01", "deals": [amort_loan]},
+            {"lastUpdated": "2027-07-01", "deals": [amort_settled]},
             target_year=2027,
             cutoff_date="2027-07-01",
         )
@@ -515,6 +522,7 @@ class TestRefinancingExposureV1(unittest.TestCase):
             }
         )
         wulf = next(b for b in comps_mut["bridges2026"] if b["facilityId"] == "fac-wulf-2026-mar-bridge-500m")
+        wulf["extinguishmentLossExactUsd"] = 99900000
         wulf["extinguishmentLossM"] = 99.9
 
         res = evaluate_refinancing_exposure_v1(
@@ -527,6 +535,7 @@ class TestRefinancingExposureV1(unittest.TestCase):
         self.assertEqual(res["totalCommittedAtSigningUsdM"], 4625.0)
         self.assertEqual(res["verifiedPrincipalDueInYearSubtotalUsdM"], 1125.0)
         self.assertIsNone(res["combinedPrincipalDueInYearUsdM"])
+        self.assertAlmostEqual(res["historicalExtinguishmentFeesExactUsdM"], 105.335, places=3)
         self.assertAlmostEqual(res["historicalExtinguishmentFeesUsdM"], 105.3, places=1)
         excl_ids = {e["facilityId"] for e in res["excludedFacilities"]}
         self.assertIn("fac-inactive-explicit", excl_ids)
@@ -619,7 +628,245 @@ class TestRefinancingExposureV1(unittest.TestCase):
             self.assertFalse(pub["alertActive"])
             self.assertEqual(pub["prospectiveFacilityCount"], 0)
             self.assertEqual(pub["combinedPrincipalDueInYearUsdM"], 0.0)
-            self.assertEqual(pub["historicalExtinguishmentFeesUsdM"], 12.5)
+            self.assertAlmostEqual(pub["historicalExtinguishmentFeesExactUsdM"], 12.551, places=3)
+            self.assertAlmostEqual(pub["historicalExtinguishmentFeesUsdM"], 12.6, places=1)
+
+    def test_12_bitemporal_knowledge_date_timeline_and_fixed_review_coverage(self) -> None:
+        # 1. Nov 25, 2026: CORZ closed Nov 23, but opening 8-K was filed Nov 30 -> NOT publicly established on Nov 25!
+        res_nov25 = evaluate_refinancing_exposure_v1(
+            self.comps_live,
+            self.deals_live,
+            target_year=2027,
+            cutoff_date="2026-11-25",
+        )
+        self.assertEqual(res_nov25["prospectiveFacilityCount"], 1)
+        self.assertEqual(res_nov25["includedFacilityIds"], ["fac-nbis-2026-oct-bridge-3500m"])
+        self.assertEqual(res_nov25["verifiedPrincipalDueInYearSubtotalUsdM"], 0.0)
+        corz_excl = next(e for e in res_nov25["excludedFacilities"] if e["facilityId"] == "fac-corz-2026-nov-bridge-1125m")
+        self.assertEqual(corz_excl["exclusionCode"], "evidence_after_cutoff")
+
+        # 2. Dec 19, 2026: CORZ $200M draw occurred Dec 18, but EDGAR accepted 8-K on Dec 21 -> ONLY $925M established!
+        res_dec19 = evaluate_refinancing_exposure_v1(
+            self.comps_live,
+            self.deals_live,
+            target_year=2027,
+            cutoff_date="2026-12-19",
+        )
+        self.assertEqual(res_dec19["prospectiveFacilityCount"], 2)
+        self.assertEqual(res_dec19["verifiedPrincipalDueInYearSubtotalUsdM"], 925.0)
+        self.assertIsNone(res_dec19["combinedPrincipalDueInYearUsdM"])
+        corz_19 = next(f for f in res_dec19["facilities"] if f["facilityId"] == "fac-corz-2026-nov-bridge-1125m")
+        self.assertEqual(corz_19["currentPrincipalM"], 925.0)
+        self.assertEqual(corz_19["balanceAsOfDate"], "2026-11-23")
+        self.assertEqual(corz_19["latestFilingDate"], "2026-11-30")
+        self.assertEqual(corz_19["latestAccessionNumber"], "0001839341-26-000033")
+        self.assertEqual(len(corz_19["drawEvents"]), 1)
+
+        # 3. Dec 21, 2026 (after acceptance): $1.125B drawn as of Dec 18, preserving BOTH dates!
+        res_dec21 = evaluate_refinancing_exposure_v1(
+            self.comps_live,
+            self.deals_live,
+            target_year=2027,
+            cutoff_date="2026-12-21",
+        )
+        corz_21 = next(f for f in res_dec21["facilities"] if f["facilityId"] == "fac-corz-2026-nov-bridge-1125m")
+        self.assertEqual(corz_21["currentPrincipalM"], 1125.0)
+        self.assertEqual(corz_21["balanceAsOfDate"], "2026-12-18")
+        self.assertEqual(corz_21["latestFilingDate"], "2026-12-21")
+        self.assertEqual(corz_21["latestAccessionNumber"], "0001839341-26-000037")
+
+        # 4. Next build run on 2027-01-05 WITHOUT new review: calculatedAt advances, reviewedThrough stays fixed at 2026-12-30!
+        sr_future_build = build_stress_radar.build_stress_radar_payload(
+            data_dir=DATA_DIR,
+            reference_date=datetime(2027, 1, 5, 12, 0, tzinfo=timezone.utc),
+        )
+        pub_future = next(m for m in sr_future_build["methodologyResults"] if m.get("ruleId") == "refinancing_exposure_v1")
+        self.assertEqual(pub_future["calculatedAt"], "2027-01-05")
+        self.assertEqual(pub_future["reviewedThrough"], "2026-12-30")
+        self.assertEqual(pub_future["cutoffDate"], "2026-12-30")
+
+    def test_13_citation_cross_matching_url_accession_and_issuer_cik(self) -> None:
+        # Case A: Swap real CORZ and NBIS URLs while keeping original accessions -> MUST fail accession match
+        comps_swap_url = copy.deepcopy(self.comps_live)
+        deals_swap_url = copy.deepcopy(self.deals_live)
+        corz_b = next(b for b in comps_swap_url["bridges2026"] if b["facilityId"] == "fac-corz-2026-nov-bridge-1125m")
+        corz_d = next(d for d in deals_swap_url["deals"] if d.get("facilityId") == "fac-corz-2026-nov-bridge-1125m")
+        nbis_d = next(d for d in deals_swap_url["deals"] if d.get("facilityId") == "fac-nbis-2026-oct-bridge-3500m")
+        corz_url_orig = corz_b["sourceUrl"]
+        nbis_url_orig = nbis_d["sourceUrl"]
+        corz_b["sourceUrl"] = nbis_url_orig
+        corz_d["sourceUrl"] = nbis_url_orig
+        nbis_d["sourceUrl"] = corz_url_orig
+        held_url = evaluate_refinancing_exposure_v1_safe(comps_swap_url, deals_swap_url, target_year=2027, cutoff_date="2026-12-30")
+        self.assertEqual(held_url["status"], "held")
+        self.assertEqual(held_url["holdCode"], "citation_integrity_error")
+        self.assertIn("accession mismatch", held_url["holdReason"].lower())
+
+        # Case B: Swap a complete valid URL+accession pair from NBIS onto CORZ -> MUST fail issuer CIK match
+        comps_swap_pair = copy.deepcopy(self.comps_live)
+        deals_swap_pair = copy.deepcopy(self.deals_live)
+        corz_b2 = next(b for b in comps_swap_pair["bridges2026"] if b["facilityId"] == "fac-corz-2026-nov-bridge-1125m")
+        corz_d2 = next(d for d in deals_swap_pair["deals"] if d.get("facilityId") == "fac-corz-2026-nov-bridge-1125m")
+        corz_b2["sourceUrl"] = nbis_url_orig
+        corz_b2["accessionNumber"] = "0001104659-26-117978"
+        corz_d2["sourceUrl"] = nbis_url_orig
+        corz_d2["accessionNumber"] = "0001104659-26-117978"
+        held_pair = evaluate_refinancing_exposure_v1_safe(comps_swap_pair, deals_swap_pair, target_year=2027, cutoff_date="2026-12-30")
+        self.assertEqual(held_pair["status"], "held")
+        self.assertEqual(held_pair["holdCode"], "citation_integrity_error")
+        self.assertIn("cik mismatch", held_pair["holdReason"].lower())
+
+    def test_14_ledger_overpayment_null_event_and_past_due_unconfirmed(self) -> None:
+        base_fac = {
+            "facilityId": "fac-ledger-test",
+            "ticker": "LDGR",
+            "cik": "0009999999",
+            "issuer": "Ledger Test Corp.",
+            "facility": "$500M Bridge",
+            "closeDate": "2026-10-01",
+            "filedDate": "2026-10-02",
+            "maturityDate": "2027-09-30",
+            "commitmentM": 500.0,
+            "lifecycleStatus": "active",
+            "accessionNumber": "0009999999-26-000001",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/9999999/000999999926000001/ldgr.htm",
+        }
+        # 1. $500M draw + $600M repayment -> MUST hold (never silently floor at $0!)
+        overpay = {
+            **base_fac,
+            "drawEvents": [{"date": "2026-10-01", "filedDate": "2026-10-02", "kind": "draw", "amountM": 500.0, "accessionNumber": "0009999999-26-000001", "sourceUrl": base_fac["sourceUrl"]}],
+            "repaymentEvents": [{"date": "2026-11-01", "filedDate": "2026-11-02", "kind": "repayment", "amountM": 600.0, "accessionNumber": "0009999999-26-000001", "sourceUrl": base_fac["sourceUrl"]}],
+        }
+        held_over = evaluate_refinancing_exposure_v1_safe({"asOf": "2026-12-30", "bridges2026": [overpay]}, {"lastUpdated": "2026-12-30", "deals": []}, cutoff_date="2026-12-30")
+        self.assertEqual(held_over["status"], "held")
+        self.assertEqual(held_over["holdCode"], "inconsistent_ledger_balance")
+
+        # 2. Missing/null draw event amount -> MUST hold (never coerce to 0!)
+        null_ev = {
+            **base_fac,
+            "drawEvents": [{"date": "2026-10-01", "filedDate": "2026-10-02", "kind": "draw", "amountM": None, "accessionNumber": "0009999999-26-000001", "sourceUrl": base_fac["sourceUrl"]}],
+        }
+        held_null = evaluate_refinancing_exposure_v1_safe({"asOf": "2026-12-30", "bridges2026": [null_ev]}, {"lastUpdated": "2026-12-30", "deals": []}, cutoff_date="2026-12-30")
+        self.assertEqual(held_null["status"], "held")
+        self.assertEqual(held_null["holdCode"], "invalid_ledger_event")
+
+        # 3. $100M payment past due without settlement evidence -> do NOT infer settled OR default!
+        past_due_loan = {
+            **base_fac,
+            "maturityDate": "2028-06-30",
+            "currentPrincipalM": 500.0,
+            "balanceAsOfDate": "2026-10-01",
+            "balanceStatus": "verified",
+            "scheduledPayments": [
+                {"date": "2027-03-31", "amountM": 100.0},
+                {"date": "2028-06-30", "amountM": 400.0},
+            ],
+        }
+        res_pd = evaluate_refinancing_exposure_v1(
+            {"asOf": "2027-07-01", "bridges2026": [past_due_loan]},
+            {"lastUpdated": "2027-07-01", "deals": []},
+            target_year=2027,
+            cutoff_date="2027-07-01",
+        )
+        self.assertEqual(res_pd["prospectiveFacilityCount"], 1)
+        self.assertEqual(res_pd["facilities"][0]["settledPriorInstallmentsM"], 0.0)
+        self.assertEqual(res_pd["facilities"][0]["pastDueUnconfirmedInstallmentsM"], 100.0)
+        self.assertEqual(len(res_pd["unconfirmedPastDueInstallments"]), 1)
+        self.assertEqual(res_pd["unconfirmedPastDueInstallments"][0]["status"], "settlement_unconfirmed")
+        self.assertIsNone(res_pd["combinedPrincipalDueInYearUsdM"])
+        self.assertEqual(res_pd["combinedPrincipalStatus"], "unverified")
+
+    def test_15_cross_feed_draw_merge_conflict_and_two_same_ticker_bridges(self) -> None:
+        # 1. Only opening draw in comps, both draws in credit_deals -> MUST yield $1,125M once!
+        comps_only_open = copy.deepcopy(self.comps_live)
+        corz_b = next(b for b in comps_only_open["bridges2026"] if b["facilityId"] == "fac-corz-2026-nov-bridge-1125m")
+        corz_b["drawEvents"] = [corz_b["drawEvents"][0]]
+        res_merged = evaluate_refinancing_exposure_v1(comps_only_open, self.deals_live, target_year=2027, cutoff_date="2026-12-30")
+        corz_m = next(f for f in res_merged["facilities"] if f["facilityId"] == "fac-corz-2026-nov-bridge-1125m")
+        self.assertEqual(corz_m["currentPrincipalM"], 1125.0)
+        self.assertEqual(len(corz_m["drawEvents"]), 2)
+
+        # 2. Conflicting draw amount on same (date, accession) across feeds -> MUST hold!
+        deals_conflict = copy.deepcopy(self.deals_live)
+        corz_d = next(d for d in deals_conflict["deals"] if d.get("facilityId") == "fac-corz-2026-nov-bridge-1125m")
+        corz_d["drawEvents"][0]["amountM"] = 900.0
+        held_conf = evaluate_refinancing_exposure_v1_safe(self.comps_live, deals_conflict, target_year=2027, cutoff_date="2026-12-30")
+        self.assertEqual(held_conf["status"], "held")
+        self.assertEqual(held_conf["holdCode"], "cross_feed_reconciliation_conflict")
+
+        # 3. Two active bridges for the SAME ticker (CORZ) -> unique signal IDs & unique facilityId destinations!
+        with tempfile.TemporaryDirectory() as td:
+            tdir = Path(td)
+            for src in DATA_DIR.glob("*.json"):
+                (tdir / src.name).write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+            comps_two = _load_json(tdir / "dc_loans_comps.json")
+            corz_second = copy.deepcopy(
+                next(b for b in comps_two["bridges2026"] if b["facilityId"] == "fac-corz-2026-nov-bridge-1125m")
+            )
+            corz_second["facilityId"] = "fac-corz-2026-dec-bridge-600m"
+            corz_second["facility"] = "Dec 2026 Second CORZ Bridge"
+            corz_second["commitmentM"] = 600.0
+            corz_second["drawEvents"] = [
+                {
+                    "date": "2026-12-10",
+                    "filedDate": "2026-12-12",
+                    "kind": "draw",
+                    "amountM": 600.0,
+                    "accessionNumber": "0001839341-26-000033",
+                    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000033/core-20261123.htm",
+                }
+            ]
+            comps_two["bridges2026"].append(corz_second)
+            (tdir / "dc_loans_comps.json").write_text(json.dumps(comps_two), encoding="utf-8")
+            sr_two = build_stress_radar.build_stress_radar_payload(
+                data_dir=tdir,
+                reference_date=datetime(2026, 12, 30, 12, 0, tzinfo=timezone.utc),
+            )
+            corz_sigs = [s for s in sr_two["signals"] if s["bucket"] == "refi_wall" and s.get("ticker") == "CORZ"]
+            self.assertEqual(len(corz_sigs), 2)
+            self.assertEqual(len({s["id"] for s in corz_sigs}), 2)
+            self.assertEqual(
+                {s["targetRef"]["facilityId"] for s in corz_sigs},
+                {"fac-corz-2026-nov-bridge-1125m", "fac-corz-2026-dec-bridge-600m"},
+            )
+
+    def test_16_2028_maturity_100m_2027_installment_with_unknown_total_balance(self) -> None:
+        loan_2028 = {
+            "id": "deal-2028-partial-100m",
+            "facilityId": "fac-2028-partial-100m",
+            "ticker": "PART",
+            "cik": "0008888888",
+            "issuer": "Partial Installment Corp.",
+            "instrumentType": "Term Loan",
+            "date": "2026-09-01",
+            "issue_date": "2026-09-01",
+            "maturityDate": "2028-09-01",
+            "amountUsdM": 800.0,
+            "currentPrincipalM": None,
+            "balanceAsOfDate": None,
+            "balanceStatus": "unconfirmed",
+            "lifecycleStatus": "active",
+            "scheduledPayments": [{"date": "2027-06-30", "amountM": 100.0}],
+            "accessionNumber": "0008888888-26-000001",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/8888888/000888888826000001/part.htm",
+        }
+        res = evaluate_refinancing_exposure_v1(
+            {"asOf": "2026-12-30", "bridges2026": []},
+            {"lastUpdated": "2026-12-30", "deals": [loan_2028]},
+            target_year=2027,
+            cutoff_date="2026-12-30",
+        )
+        self.assertEqual(res["prospectiveFacilityCount"], 1)
+        self.assertEqual(res["verifiedBalanceFacilityCount"], 0)
+        self.assertEqual(res["unconfirmedBalanceFacilityCount"], 1)
+        self.assertEqual(res["verifiedPrincipalDueInYearSubtotalUsdM"], 100.0)
+        self.assertIsNone(res["combinedPrincipalDueInYearUsdM"])
+        self.assertEqual(res["combinedPrincipalStatus"], "unverified")
+        fac = res["facilities"][0]
+        self.assertIsNone(fac["currentPrincipalM"])
+        self.assertEqual(fac["balanceStatus"], "unconfirmed")
+        self.assertEqual(fac["scheduledInstallmentsInYearM"], 100.0)
+        self.assertEqual(fac["principalDueInYearM"], 100.0)
 
 
 if __name__ == "__main__":

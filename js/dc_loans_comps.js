@@ -4,9 +4,9 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230l";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230l";
-import { createShareButton } from "./share.js?v=20261230l";
+import { matchesSearch } from "./filters.js?v=20261230m";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230m";
+import { createShareButton } from "./share.js?v=20261230m";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -107,6 +107,7 @@ export function renderDcLoansCompsView(compsDoc, opts = {}) {
   const validCohorts = new Set(["all", "REIT", "HPC Developer"]);
   let activeCohort = validCohorts.has(initP.cohort) ? initP.cohort : "all";
   let focusedIssuer = String(initP.issuer || "").trim().toUpperCase();
+  let focusedFacilityId = String(initP.facility || "").trim();
   let focusedIssuers = Array.isArray(initP.issuers)
     ? initP.issuers.map((x) => String(x).trim().toUpperCase()).filter(Boolean)
     : typeof initP.issuers === "string" && initP.issuers.trim()
@@ -138,6 +139,7 @@ export function renderDcLoansCompsView(compsDoc, opts = {}) {
           cohort: activeCohort !== "all" ? activeCohort : "",
           issuer: focusedIssuer || "",
           issuers: focusedIssuers.length ? focusedIssuers.join(",") : "",
+          facility: activeTab === "bridges" && focusedFacilityId ? focusedFacilityId : "",
           q: searchQuery.trim(),
           sort: sortState.col !== "grossTotalDebtM" ? sortState.col : "",
           dir: sortState.col !== "grossTotalDebtM" || sortState.dir !== "desc" ? sortState.dir : "",
@@ -408,6 +410,55 @@ export function renderDcLoansCompsView(compsDoc, opts = {}) {
   const renderFocusAndAlerts = () => {
     alertHost.replaceChildren();
     focusHost.replaceChildren();
+    if (activeTab === "bridges" && focusedFacilityId) {
+      const matchedFac = bridges.find((b) => String(b.facilityId || "") === focusedFacilityId);
+      if (!matchedFac) {
+        const alert = el("div", "banner banner-amber");
+        alert.id = "comps-missing-alert";
+        alert.setAttribute("role", "alert");
+        alert.appendChild(el("span", "", `Bridge facility "${focusedFacilityId}" is not in the 2026 Bridges table.`));
+        const clr = el("button", "btn btn-outline btn-sm", "Show all 2026 bridges");
+        clr.type = "button";
+        clr.addEventListener("click", () => {
+          focusedFacilityId = "";
+          focusedIssuer = "";
+          emitParams(false);
+          renderTable();
+        });
+        alert.appendChild(clr);
+        alertHost.appendChild(alert);
+        return;
+      }
+      const bar = el("div", "evidence-focus-bar");
+      bar.id = "comps-focus-bar";
+      bar.dataset.verifiedFacilityId = matchedFac.facilityId;
+      const info = el("div", "evidence-focus-info");
+      info.appendChild(el("strong", "", `Focused bridge: ${matchedFac.ticker} — ${matchedFac.facility} (${matchedFac.facilityId})`));
+      info.appendChild(
+        el(
+          "span",
+          "evidence-focus-meta",
+          `Closed ${matchedFac.closeDate} · Matures ${matchedFac.maturityDate || "—"} · ${matchedFac.status}`
+        )
+      );
+      const actions = el("div", "evidence-focus-actions");
+      actions.appendChild(safeExternalLink(matchedFac.sourceUrl, "Opening 8-K ↗", "btn btn-outline btn-sm"));
+      if (matchedFac.latestSourceUrl && matchedFac.latestSourceUrl !== matchedFac.sourceUrl) {
+        actions.appendChild(safeExternalLink(matchedFac.latestSourceUrl, "Latest 8-K ↗", "btn btn-outline btn-sm"));
+      }
+      const clr = el("button", "btn btn-subtle btn-sm", "Show all bridges ×");
+      clr.type = "button";
+      clr.addEventListener("click", () => {
+        focusedFacilityId = "";
+        focusedIssuer = "";
+        emitParams(false);
+        renderTable();
+      });
+      actions.appendChild(clr);
+      bar.append(info, actions);
+      focusHost.appendChild(bar);
+      return;
+    }
     if (focusedIssuer) {
       const existsInIssuers = issuers.some((i) => String(i.ticker || "").toUpperCase() === focusedIssuer);
       const existsInBridges = bridges.some((b) => String(b.ticker || "").toUpperCase() === focusedIssuer);
@@ -474,12 +525,14 @@ export function renderDcLoansCompsView(compsDoc, opts = {}) {
 
     if (activeTab === "bridges") {
       const multiSet = focusedIssuers.length ? new Set(focusedIssuers) : null;
+      const validFocusFac = focusedFacilityId && bridges.some((b) => String(b.facilityId || "") === focusedFacilityId);
       const validFocusBridge = focusedIssuer && bridges.some((b) => String(b.ticker || "").toUpperCase() === focusedIssuer);
       const matchedBridges = bridges.filter((b) => {
         const tk = String(b.ticker || "").toUpperCase();
-        if (validFocusBridge && tk !== focusedIssuer) return false;
+        if (validFocusFac && String(b.facilityId || "") !== focusedFacilityId) return false;
+        if (!validFocusFac && validFocusBridge && tk !== focusedIssuer) return false;
         if (multiSet && !multiSet.has(tk)) return false;
-        return matchesSearch([b.ticker, b.issuer, b.facility, b.spreadLabel, b.parentSupport, b.status, b.takeoutSource], searchQuery);
+        return matchesSearch([b.facilityId, b.ticker, b.issuer, b.facility, b.spreadLabel, b.parentSupport, b.status, b.takeoutSource], searchQuery);
       });
       countMeta.textContent = `${matchedBridges.length} of ${bridges.length} 2026 bridge facilities`;
       hr.append(
@@ -493,7 +546,9 @@ export function renderDcLoansCompsView(compsDoc, opts = {}) {
       );
       thead.appendChild(hr);
       for (const b of matchedBridges) {
-        const tr = el("tr", "credit-summary-row");
+        const isFocusedRow = Boolean(validFocusFac && String(b.facilityId || "") === focusedFacilityId);
+        const tr = el("tr", `credit-summary-row${isFocusedRow ? " highlight-row" : ""}`);
+        if (b.facilityId) tr.dataset.facilityId = b.facilityId;
         const tdIss = el("td");
         tdIss.append(el("strong", "", b.ticker), el("div", "calc-row-status", b.issuer));
         const tdFac = el("td");

@@ -1425,12 +1425,14 @@ def validate_stress_radar(
             (r for r in (pub_mresults or []) if isinstance(r, dict) and r.get("ruleId") == "refinancing_exposure_v1"),
             None,
         )
-        refi_cutoff = (pub_refi.get("cutoffDate") if isinstance(pub_refi, dict) else None) or str(doc.get("asOf") or "")
+        # Never take cutoff_date blindly from the published result being validated!
+        # Independently derive review coverage from the reviewed source datasets.
         recomputed_refi = evaluate_refinancing_exposure_v1_safe(
             comps_doc,
             deals_doc,
             target_year=2027,
-            cutoff_date=refi_cutoff or None,
+            cutoff_date=None,
+            calculated_at=str(doc.get("asOf") or "") or None,
         )
         if not pub_refi:
             errors.append("stress_radar.json methodologyResults missing required refinancing_exposure_v1 result.")
@@ -1443,6 +1445,7 @@ def validate_stress_radar(
                 for rchk in (
                     "targetYear",
                     "cutoffDate",
+                    "reviewedThrough",
                     "prospectiveFacilityCount",
                     "verifiedBalanceFacilityCount",
                     "unconfirmedBalanceFacilityCount",
@@ -1451,6 +1454,7 @@ def validate_stress_radar(
                     "verifiedPrincipalDueInYearSubtotalUsdM",
                     "combinedPrincipalDueInYearUsdM",
                     "combinedPrincipalStatus",
+                    "historicalExtinguishmentFeesExactUsdM",
                     "historicalExtinguishmentFeesUsdM",
                 ):
                     if pub_refi.get(rchk) != recomputed_refi.get(rchk):

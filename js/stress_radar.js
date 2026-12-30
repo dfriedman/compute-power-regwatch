@@ -3,16 +3,17 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230l";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230l";
-import { createShareButton } from "./share.js?v=20261230l";
+import { matchesSearch } from "./filters.js?v=20261230m";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230m";
+import { createShareButton } from "./share.js?v=20261230m";
 import {
   buildMethodologyEvidenceHref,
   buildMethodologyExportCsv,
   buildMethodologyExportObject,
   findPublishedRefiResult,
   renderMethodologySurface,
-} from "./methodology_render.js?v=20261230l";
+  verifyRefiEvidenceState,
+} from "./methodology_render.js?v=20261230m";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -187,7 +188,30 @@ export function buildSignalActionLinks(sig) {
     return links;
   }
 
-  if (sig && sig.methodologyResult && sig.methodologyResult.status === "ok") {
+  if (ref && ref.kind === "comps_issuer" && ref.ticker) {
+    const tab = ref.tab === "bridges" ? "bridges" : "revolvers";
+    const p = new URLSearchParams({ mode: "comps", tab, issuer: ref.ticker });
+    if (tab === "bridges" && ref.facilityId) {
+      p.set("facility", ref.facilityId);
+    }
+    links.push({
+      href: `#exposure?${p.toString()}`,
+      label: `Inspect ${ref.ticker} ${tab === "bridges" ? "bridge" : "revolver"}`,
+      primary: true,
+      exact: true,
+    });
+    if (tab === "revolvers") {
+      links.push({
+        href: `#exposure?mode=shell_model&issuer=${enc(ref.ticker)}`,
+        label: `Model ${ref.ticker} L/C squeeze`,
+        primary: false,
+        exact: true,
+      });
+    }
+    return links;
+  }
+
+  if (sig && sig.methodologyResult && sig.methodologyResult.status === "ok" && sig.methodologyResult.ruleId === "coupon_gap_v1") {
     const mres = sig.methodologyResult;
     const nObs = Array.isArray(mres.observationIds) ? mres.observationIds.length : 1 + (mres.peerIds || []).length;
     links.push({
@@ -210,26 +234,6 @@ export function buildSignalActionLinks(sig) {
       primary: true,
       exact: true,
     });
-    return links;
-  }
-
-  if (ref && ref.kind === "comps_issuer" && ref.ticker) {
-    const tab = ref.tab === "bridges" ? "bridges" : "revolvers";
-    const p = new URLSearchParams({ mode: "comps", tab, issuer: ref.ticker });
-    links.push({
-      href: `#exposure?${p.toString()}`,
-      label: `Inspect ${ref.ticker} ${tab === "bridges" ? "bridge" : "revolver"}`,
-      primary: true,
-      exact: true,
-    });
-    if (tab === "revolvers") {
-      links.push({
-        href: `#exposure?mode=shell_model&issuer=${enc(ref.ticker)}`,
-        label: `Model ${ref.ticker} L/C squeeze`,
-        primary: false,
-        exact: true,
-      });
-    }
     return links;
   }
 
@@ -534,15 +538,26 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
   let elevatedOnly = initialParams.sev === "elevated";
   let searchQuery = String(initialParams.q || "");
   let focusedSignalId = String(initialParams.sig || "").trim();
+  let requestedRule = String(initialParams.rule || "").trim();
+  let requestedYear = String(initialParams.year || "").trim();
+  let requestedVer = String(initialParams.ver || "").trim();
+  let requestedCutoff = String(initialParams.cutoff || "").trim();
+  let requestedSnap = String(initialParams.snap || "").trim();
 
   const emitParams = (replaceOnly = false) => {
     if (typeof onParamsChange === "function") {
+      const keepRefiVintage = activeBucket === "refi_wall" && requestedRule === "refinancing_exposure_v1";
       onParamsChange(
         {
           bucket: activeBucket !== "all" ? activeBucket : "",
           sev: elevatedOnly ? "elevated" : "",
           q: searchQuery.trim(),
           sig: focusedSignalId || "",
+          rule: keepRefiVintage ? requestedRule : "",
+          year: keepRefiVintage ? requestedYear : "",
+          ver: keepRefiVintage ? requestedVer : "",
+          cutoff: keepRefiVintage ? requestedCutoff : "",
+          snap: keepRefiVintage ? requestedSnap : "",
         },
         { replace: replaceOnly }
       );
@@ -611,52 +626,87 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
     countLabel.textContent = `Showing ${filtered.length} of ${stressData.signals.length} ${filtered.length === 1 ? "signal" : "signals"}`;
     cardsHost.replaceChildren();
 
-    // When viewing the 2027 Refi Wall bucket, render the canonical refinancing_exposure_v1 summary & full-calc exports
+    // When viewing the 2027 Refi Wall bucket, verify any URL-requested vintage before rendering banner & exports
     if (activeBucket === "refi_wall" && refiResTop) {
-      const refiBanner = el("div", "evidence-focus-bar");
-      refiBanner.id = "refi-wall-methodology-banner";
-      const rInfo = el("div", "evidence-focus-info");
-      if (refiResTop.status === "ok") {
-        refiBanner.dataset.evidenceState = "verified";
-        refiBanner.dataset.combinedPrincipalStatus = refiResTop.combinedPrincipalStatus;
-        rInfo.appendChild(el("strong", "", renderMethodologySurface(refiResTop, "summary_headline")));
-        const nHist = (refiResTop.historicalExtinguishmentRecords || []).length;
-        const cardNote = nHist
-          ? `${refiResTop.prospectiveFacilityCount} prospective ${refiResTop.targetYear} facilities · ${refiResTop.bucketCardCount} Stress Radar cards (${refiResTop.prospectiveFacilityCount} prospective + 1 historical 2026 cost card)`
-          : `${refiResTop.prospectiveFacilityCount} prospective ${refiResTop.targetYear} facilities`;
-        rInfo.appendChild(
-          el(
-            "span",
-            "evidence-focus-meta",
-            `Rule ${refiResTop.ruleId} (v${refiResTop.ruleVersion}) · Window ${refiResTop.windowStart}–${refiResTop.windowEnd} · Cutoff ${refiResTop.cutoffDate} · ${cardNote}`
-          )
-        );
-        rInfo.appendChild(el("div", "calc-row-status", refiResTop.limitationText));
-        const rActions = el("div", "evidence-focus-actions");
-        const slug = `${refiResTop.ruleId}-${refiResTop.targetYear}-${refiResTop.cutoffDate}`;
-        const jBtn = el("button", "btn btn-subtle btn-sm", "Export full calculation (JSON)");
-        jBtn.type = "button";
-        jBtn.dataset.refiRuleExport = "json";
-        jBtn.addEventListener("click", () => {
-          triggerDownload(JSON.stringify(buildMethodologyExportObject(refiResTop), null, 2), `regwatch-${slug}.json`, "application/json");
+      const refiEvState = verifyRefiEvidenceState(stressData, {
+        rule: requestedRule,
+        year: requestedYear,
+        ver: requestedVer,
+        cutoff: requestedCutoff,
+        snap: requestedSnap,
+      });
+      if (refiEvState.state === "mismatch") {
+        const mismatchAlert = el("div", "banner banner-amber");
+        mismatchAlert.id = "refi-methodology-mismatch-alert";
+        mismatchAlert.setAttribute("role", "alert");
+        mismatchAlert.dataset.evidenceState = "mismatch";
+        mismatchAlert.dataset.mismatchCode = refiEvState.mismatchCode || "vintage_mismatch";
+        const mInfo = el("div");
+        mInfo.appendChild(el("strong", "", "Requested refinancing_exposure_v1 vintage unavailable: "));
+        mInfo.appendChild(document.createTextNode(refiEvState.reason));
+        const openCurA = el("a", "btn btn-primary btn-sm", "Open current calculation");
+        openCurA.href = refiEvState.verifiedHref;
+        openCurA.dataset.action = "open-current-calculation";
+        openCurA.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          requestedRule = refiResTop.ruleId;
+          requestedYear = String(refiResTop.targetYear);
+          requestedVer = String(refiResTop.ruleVersion || "1.0.0");
+          requestedCutoff = String(refiResTop.cutoffDate || "");
+          requestedSnap = String(refiResTop.snapshot || "");
+          emitParams(false);
+          renderSignals();
         });
-        const totalCsvRows = (refiResTop.facilities || []).length + (refiResTop.historicalExtinguishmentRecords || []).length;
-        const cBtn = el("button", "btn btn-subtle btn-sm", `Export full calculation (CSV, ${totalCsvRows})`);
-        cBtn.type = "button";
-        cBtn.dataset.refiRuleExport = "csv";
-        cBtn.addEventListener("click", () => {
-          const { headers, rows } = buildMethodologyExportCsv(refiResTop);
-          triggerCsvDownload(headers, rows, `regwatch-${slug}.csv`);
-        });
-        rActions.append(jBtn, cBtn);
-        refiBanner.append(rInfo, rActions);
+        mismatchAlert.append(mInfo, openCurA);
+        cardsHost.appendChild(mismatchAlert);
       } else {
-        refiBanner.dataset.evidenceState = "held";
-        rInfo.appendChild(el("strong", "", `Rule ${refiResTop.ruleId} held (${refiResTop.holdCode || "validation_hold"})`));
-        rInfo.appendChild(el("span", "evidence-focus-meta", refiResTop.holdReason || "Refinancing exposure calculation held."));
-        refiBanner.appendChild(rInfo);
+        const refiBanner = el("div", "evidence-focus-bar");
+        refiBanner.id = "refi-wall-methodology-banner";
+        const rInfo = el("div", "evidence-focus-info");
+        if (refiResTop.status === "ok") {
+          refiBanner.dataset.evidenceState = "verified";
+          refiBanner.dataset.combinedPrincipalStatus = refiResTop.combinedPrincipalStatus;
+          rInfo.appendChild(el("strong", "", renderMethodologySurface(refiResTop, "summary_headline")));
+          const nHist = (refiResTop.historicalExtinguishmentRecords || []).length;
+          const cardNote = nHist
+            ? `${refiResTop.prospectiveFacilityCount} prospective ${refiResTop.targetYear} facilities · ${refiResTop.bucketCardCount} Stress Radar cards (${refiResTop.prospectiveFacilityCount} prospective + 1 historical 2026 cost card)`
+            : `${refiResTop.prospectiveFacilityCount} prospective ${refiResTop.targetYear} facilities`;
+          const revStr = refiResTop.reviewedThrough || refiResTop.cutoffDate;
+          const calcStr = refiResTop.calculatedAt || refiResTop.cutoffDate;
+          rInfo.appendChild(
+            el(
+              "span",
+              "evidence-focus-meta",
+              `Rule ${refiResTop.ruleId} (v${refiResTop.ruleVersion}) · Window ${refiResTop.windowStart}–${refiResTop.windowEnd} · Reviewed through ${revStr} · Cutoff ${refiResTop.cutoffDate} · Calculated ${calcStr} · ${cardNote}`
+            )
+          );
+          rInfo.appendChild(el("div", "calc-row-status", refiResTop.limitationText));
+          const rActions = el("div", "evidence-focus-actions");
+          const slug = `${refiResTop.ruleId}-${refiResTop.targetYear}-${refiResTop.cutoffDate}`;
+          const jBtn = el("button", "btn btn-subtle btn-sm", "Export full calculation (JSON)");
+          jBtn.type = "button";
+          jBtn.dataset.refiRuleExport = "json";
+          jBtn.addEventListener("click", () => {
+            triggerDownload(JSON.stringify(buildMethodologyExportObject(refiResTop), null, 2), `regwatch-${slug}.json`, "application/json");
+          });
+          const totalCsvRows = (refiResTop.facilities || []).length + (refiResTop.historicalExtinguishmentRecords || []).length;
+          const cBtn = el("button", "btn btn-subtle btn-sm", `Export full calculation (CSV, ${totalCsvRows})`);
+          cBtn.type = "button";
+          cBtn.dataset.refiRuleExport = "csv";
+          cBtn.addEventListener("click", () => {
+            const { headers, rows } = buildMethodologyExportCsv(refiResTop);
+            triggerCsvDownload(headers, rows, `regwatch-${slug}.csv`);
+          });
+          rActions.append(jBtn, cBtn);
+          refiBanner.append(rInfo, rActions);
+        } else {
+          refiBanner.dataset.evidenceState = "held";
+          rInfo.appendChild(el("strong", "", `Rule ${refiResTop.ruleId} held (${refiResTop.holdCode || "validation_hold"})`));
+          rInfo.appendChild(el("span", "evidence-focus-meta", refiResTop.holdReason || "Refinancing exposure calculation held."));
+          refiBanner.appendChild(rInfo);
+        }
+        cardsHost.appendChild(refiBanner);
       }
-      cardsHost.appendChild(refiBanner);
     }
 
     if (!filtered.length) {

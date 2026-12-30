@@ -5,10 +5,10 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261230l";
-import { classifyCreditDealMatch, dedupeRecordsById } from "./issuers.js?v=20261230l";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230l";
-import { downloadMultiDeadlineIcs } from "./ics.js?v=20261230l";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261230m";
+import { classifyCreditDealMatch, dedupeRecordsById } from "./issuers.js?v=20261230m";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230m";
+import { downloadMultiDeadlineIcs } from "./ics.js?v=20261230m";
 import {
   clearWatchlist,
   countWatchlist,
@@ -21,7 +21,7 @@ import {
   mergeWatchlists,
   saveWatchlist,
   toggleWatchItem,
-} from "./watchlist.js?v=20261230l";
+} from "./watchlist.js?v=20261230m";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -32,18 +32,18 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261230l";
-import { FACILITY_PROFILES as GPU_SPV_PROFILES } from "./gpu_spv_model.js?v=20261230l";
+} from "./render.js?v=20261230m";
+import { FACILITY_PROFILES as GPU_SPV_PROFILES } from "./gpu_spv_model.js?v=20261230m";
 import {
   DEFAULT_INSURER_RBC_INPUTS,
   INSURER_SCOPES as RBC_INSURER_SCOPES,
-} from "./insurer_rbc_model.js?v=20261230l";
-import { getPublicResearchMemos, getPublicResearchNotes, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261230l";
-import { renderOverviewView } from "./overview_ui.js?v=20261230l";
-import { initGlobalSearch } from "./global_search.js?v=20261230l";
-import { renderBriefingBand } from "./briefing.js?v=20261230l";
-import { initOnboarding } from "./tour.js?v=20261230l";
-import { initGlossary } from "./glossary.js?v=20261230l";
+} from "./insurer_rbc_model.js?v=20261230m";
+import { getPublicResearchMemos, getPublicResearchNotes, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261230m";
+import { renderOverviewView } from "./overview_ui.js?v=20261230m";
+import { initGlobalSearch } from "./global_search.js?v=20261230m";
+import { renderBriefingBand } from "./briefing.js?v=20261230m";
+import { initOnboarding } from "./tour.js?v=20261230m";
+import { initGlossary } from "./glossary.js?v=20261230m";
 
 const REGION_NAMES = {
   US: "United States",
@@ -539,6 +539,11 @@ function parseHash() {
         sev: params.get("sev") || "",
         q: params.get("q") || "",
         sig: params.get("sig") || "",
+        rule: params.get("rule") || "",
+        year: params.get("year") || "",
+        ver: params.get("ver") || "",
+        cutoff: params.get("cutoff") || "",
+        snap: params.get("snap") || "",
       };
     } else if (state.exposureMode === "bdc") {
       state.bdcParams = {
@@ -589,6 +594,7 @@ function parseHash() {
         cohort: params.get("cohort") || "",
         issuer: params.get("issuer") || "",
         issuers: params.get("issuers") || "",
+        facility: params.get("facility") || "",
         q: params.get("q") || "",
         sort: params.get("sort") || "",
         dir: params.get("dir") || "",
@@ -748,6 +754,10 @@ function hashRouteKey(rawHash) {
     params.get("ids") || "",
     params.get("tab") || "",
     params.get("issuer") || "",
+    params.get("facility") || "",
+    params.get("rule") || "",
+    params.get("cutoff") || "",
+    params.get("snap") || "",
     params.get("focus") || "",
     params.get("region") || "",
   ].join("|");
@@ -851,6 +861,11 @@ function writeFiltersToHash({ replace = false } = {}) {
       if (srp.sev) eParams.set("sev", srp.sev);
       if (srp.q) eParams.set("q", srp.q);
       if (srp.sig) eParams.set("sig", srp.sig);
+      if (srp.rule) eParams.set("rule", srp.rule);
+      if (srp.year) eParams.set("year", srp.year);
+      if (srp.ver) eParams.set("ver", srp.ver);
+      if (srp.cutoff) eParams.set("cutoff", srp.cutoff);
+      if (srp.snap) eParams.set("snap", srp.snap);
     } else if (state.exposureMode === "bdc") {
       eParams.set("mode", "bdc");
       const bp = state.bdcParams || {};
@@ -887,6 +902,7 @@ function writeFiltersToHash({ replace = false } = {}) {
       if (cmp.cohort) eParams.set("cohort", cmp.cohort);
       if (cmp.issuer) eParams.set("issuer", cmp.issuer);
       if (cmp.issuers) eParams.set("issuers", cmp.issuers);
+      if (cmp.facility) eParams.set("facility", cmp.facility);
       if (cmp.q) eParams.set("q", cmp.q);
       if (cmp.sort) eParams.set("sort", cmp.sort);
       if (cmp.dir && (cmp.sort || cmp.dir !== "desc")) eParams.set("dir", cmp.dir);

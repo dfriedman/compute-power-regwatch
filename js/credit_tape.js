@@ -3,14 +3,14 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230l";
-import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230l";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230l";
-import { createShareButton } from "./share.js?v=20261230l";
-import { createWatchButton } from "./watchlist.js?v=20261230l";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230l";
-import { renderStressRadarBanner } from "./stress_radar.js?v=20261230l";
-import { verifyMethodologyEvidenceState, verifyVisibleMethodologyRows } from "./methodology_render.js?v=20261230l";
+import { matchesSearch } from "./filters.js?v=20261230m";
+import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230m";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230m";
+import { createShareButton } from "./share.js?v=20261230m";
+import { createWatchButton } from "./watchlist.js?v=20261230m";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230m";
+import { renderStressRadarBanner } from "./stress_radar.js?v=20261230m";
+import { findPublishedRefiResult, verifyMethodologyEvidenceState, verifyVisibleMethodologyRows } from "./methodology_render.js?v=20261230m";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -977,8 +977,33 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
         box.appendChild(el("div", "venue-detail-val", txt));
         grid.appendChild(box);
       };
+      const refiResLive = findPublishedRefiResult(opts.stressRadar);
+      const refiFacLive =
+        refiResLive && refiResLive.status === "ok" && d.facilityId
+          ? (refiResLive.facilities || []).find((f) => f.facilityId === d.facilityId) || null
+          : null;
+
       addItem("Transaction Summary", d.summary);
-      addItem("Collateral & Covenant Structure", d.collateralSummary);
+      if (refiFacLive) {
+        const fmtB = (m) => {
+          const n = Number(m);
+          if (!Number.isFinite(n)) return "unconfirmed";
+          if (Math.abs(n) >= 1000) {
+            const b = (n / 1000).toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
+            return `$${b}B`;
+          }
+          return `$${n.toLocaleString("en-US", { maximumFractionDigits: 1 })}M`;
+        };
+        const latestBalText =
+          refiFacLive.balanceStatus === "verified"
+            ? `${fmtB(refiFacLive.currentPrincipalM)} verified principal outstanding as of ${refiFacLive.balanceAsOfDate} (latest filing ${refiFacLive.latestFilingDate || d.latestFilingDate || d.date}; reviewed through ${refiFacLive.reviewedThrough || refiResLive.reviewedThrough}). ${refiFacLive.remainingCapacityNote}`
+            : `Utilization unconfirmed through ${refiFacLive.reviewedThrough || refiResLive.reviewedThrough} (${fmtB(refiFacLive.commitmentAtSigningM)} committed at signing; maturity ${refiFacLive.maturityDate}). ${refiFacLive.utilizationReviewNote || "No cited SEC filing quantifies drawn principal."}`;
+        addItem("Current Verified Balance & Remaining Capacity (refinancing_exposure_v1)", latestBalText);
+      }
+      if (d.dateDiscrepancyNote) {
+        addItem("Filing Date Discrepancy Note", d.dateDiscrepancyNote);
+      }
+      addItem("Collateral & Covenant Structure (Opening Terms)", d.collateralSummary);
       addItem("Credit Backstop / Lead Arrangers", d.creditBackstop);
       addItem("SEC Filing Reference", `Form ${d.formType} · Accession ${d.accessionNumber} · CIK ${d.cik}`);
       if (d.contractTail && typeof d.contractTail === "object") {
@@ -993,9 +1018,24 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
 
       const linkRow = el("div", "venue-detail-links");
       linkRow.appendChild(el("span", "badge badge-primary-doc", `SEC EDGAR ${d.formType}`));
-      linkRow.appendChild(safeExternalLink(d.sourceUrl, "Open Primary SEC Filing ↗"));
-      if (d.contractTail && d.contractTail.agreementUrl && d.contractTail.agreementUrl !== d.sourceUrl) {
+      linkRow.appendChild(safeExternalLink(d.sourceUrl, d.latestSourceUrl && d.latestSourceUrl !== d.sourceUrl ? `Open Opening ${d.formType} (${d.date}) ↗` : "Open Primary SEC Filing ↗"));
+      if (d.latestSourceUrl && d.latestSourceUrl !== d.sourceUrl) {
+        linkRow.appendChild(safeExternalLink(d.latestSourceUrl, `Open Latest ${d.formType} (${d.latestFilingDate || "update"}) ↗`));
+      }
+      if (d.agreementUrl && d.agreementUrl !== d.sourceUrl) {
+        linkRow.appendChild(safeExternalLink(d.agreementUrl, "Exhibit 10.1 Credit Agreement ↗"));
+      } else if (d.contractTail && d.contractTail.agreementUrl && d.contractTail.agreementUrl !== d.sourceUrl) {
         linkRow.appendChild(safeExternalLink(d.contractTail.agreementUrl, "Exhibit 10.1 Credit Agreement ↗"));
+      }
+      if (Array.isArray(d.supplementalEvidence)) {
+        for (const se of d.supplementalEvidence) {
+          if (se && se.sourceUrl) {
+            const seLbl = se.label
+              ? `${se.label}${se.filedDate ? ` (${se.filedDate})` : ""} ↗`
+              : `Supplemental Filing (${se.filedDate || "SEC"}) ↗`;
+            linkRow.appendChild(safeExternalLink(se.sourceUrl, seLbl));
+          }
+        }
       }
       if (d.relatedDocketId && docketsById && docketsById.has(d.relatedDocketId)) {
         const dk = docketsById.get(d.relatedDocketId);

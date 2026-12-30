@@ -1630,7 +1630,7 @@ def build_refinancing_evidence_href(
 
 
 def _infer_lifecycle_state(rec: dict[str, Any], cutoff_date: str) -> str:
-    """Determine strict explicit lifecycle state (never uses substring 'active' match)."""
+    """Determine strict explicit lifecycle state gated bitemporally on economic + filing dates."""
     raw_state = str(rec.get("lifecycleStatus") or "").strip().lower()
     if raw_state:
         if raw_state not in _VALID_LIFECYCLE_STATES:
@@ -1649,18 +1649,120 @@ def _infer_lifecycle_state(rec: dict[str, Any], cutoff_date: str) -> str:
             state = "active"
 
     ext_dt = str(rec.get("extinguishedDate") or "").strip()
-    if ext_dt and cutoff_date and ext_dt <= cutoff_date:
-        return "retired"
+    ext_filed = str(rec.get("extinguishedFiledDate") or rec.get("extinguishmentFiledDate") or "").strip()
+    if ext_dt and cutoff_date:
+        ext_avail = ext_filed or ext_dt
+        if ext_dt <= cutoff_date and ext_avail <= cutoff_date:
+            return "retired"
+        if state == "retired" and (ext_dt > cutoff_date or ext_avail > cutoff_date):
+            return "active"
     return state
 
 
-def _validate_citation(url: str, accession: str, label: str, rule_id: str) -> None:
-    if not url or not url.startswith("https://") or not accession:
+_EDGAR_ARCHIVE_RE = re.compile(
+    r"^https://www\.sec\.gov/Archives/edgar/data/(\d+)/(\d{18})/([^/?#]+)$",
+    re.IGNORECASE,
+)
+_SEC_ACCESSION_RE = re.compile(r"^\d{10}-\d{2}-\d{6}$")
+
+
+def _normalize_cik(raw_cik: Any) -> str:
+    digits = re.sub(r"\D+", "", str(raw_cik or ""))
+    if not digits:
+        return ""
+    return str(int(digits))
+
+
+def _validate_citation(
+    url: str,
+    accession: str,
+    label: str,
+    rule_id: str,
+    *,
+    expected_cik: str | None = None,
+) -> None:
+    clean_url = str(url or "").strip()
+    clean_acc = str(accession or "").strip()
+    if not clean_url or not clean_url.startswith("https://") or not clean_acc:
         raise MethodologyHoldError(
             rule_id,
             f"Missing or invalid primary SEC citation for {label} (requires https:// sourceUrl and accessionNumber).",
             code="citation_integrity_error",
         )
+    is_edgar_url = "sec.gov/Archives/edgar/data/" in clean_url
+    is_sec_acc = bool(_SEC_ACCESSION_RE.match(clean_acc))
+    if is_edgar_url or is_sec_acc:
+        m = _EDGAR_ARCHIVE_RE.match(clean_url)
+        if not m:
+            raise MethodologyHoldError(
+                rule_id,
+                f"Malformed SEC EDGAR citation URL for {label}: {clean_url!r} (must include CIK, 18-digit accession folder, and document filename).",
+                code="citation_integrity_error",
+            )
+        url_cik, url_acc18, url_doc = m.group(1), m.group(2), m.group(3)
+        if not url_doc.strip():
+            raise MethodologyHoldError(
+                rule_id,
+                f"SEC EDGAR citation URL missing document filename for {label}.",
+                code="citation_integrity_error",
+            )
+        acc18 = clean_acc.replace("-", "")
+        if url_acc18 != acc18:
+            raise MethodologyHoldError(
+                rule_id,
+                f"SEC accession mismatch for {label}: URL path accession '{url_acc18}' != accessionNumber '{clean_acc}'.",
+                code="citation_integrity_error",
+            )
+        norm_exp_cik = _normalize_cik(expected_cik)
+        if norm_exp_cik and _normalize_cik(url_cik) != norm_exp_cik:
+            raise MethodologyHoldError(
+                rule_id,
+                f"SEC issuer CIK mismatch for {label}: URL CIK '{_normalize_cik(url_cik)}' != expected issuer CIK '{norm_exp_cik}'.",
+                code="citation_integrity_error",
+            )
+
+
+def _merge_ledger_events(
+    existing: list[dict[str, Any]],
+    incoming: list[dict[str, Any]],
+    *,
+    kind_default: str,
+    facility_id: str,
+    rule_id: str,
+) -> list[dict[str, Any]]:
+    """Merge draw/repayment events across feeds without losing later draws or hiding conflicts."""
+    by_key: dict[tuple[str, str, str], dict[str, Any]] = {}
+    order: list[tuple[str, str, str]] = []
+    for src_list in (existing, incoming):
+        for ev in src_list or []:
+            if not isinstance(ev, dict):
+                continue
+            ev_kind = str(ev.get("kind") or kind_default).strip().lower()
+            ev_date = str(ev.get("date") or "").strip()
+            ev_acc = str(ev.get("accessionNumber") or "").strip()
+            key = (ev_kind, ev_date, ev_acc)
+            if key not in by_key:
+                order.append(key)
+                by_key[key] = dict(ev)
+                by_key[key]["kind"] = ev_kind
+            else:
+                cur = by_key[key]
+                cur_amt = cur.get("amountM")
+                inc_amt = ev.get("amountM")
+                if _is_finite_num(cur_amt) and _is_finite_num(inc_amt):
+                    if abs(float(cur_amt) - float(inc_amt)) > 0.001:
+                        raise MethodologyHoldError(
+                            rule_id,
+                            f"Cross-feed conflict for facility '{facility_id}' on {ev_date} ({ev_acc}): "
+                            f"amountM {cur_amt} vs {inc_amt}.",
+                            code="cross_feed_reconciliation_conflict",
+                        )
+                elif cur_amt is None and inc_amt is not None:
+                    cur["amountM"] = inc_amt
+                for k_fill in ("filedDate", "evidenceAvailableDate", "sourceUrl", "section", "excerpt"):
+                    if not cur.get(k_fill) and ev.get(k_fill):
+                        cur[k_fill] = ev[k_fill]
+    return [by_key[k] for k in order]
 
 
 def evaluate_refinancing_exposure_v1(
@@ -1669,15 +1771,16 @@ def evaluate_refinancing_exposure_v1(
     *,
     target_year: int = 2027,
     cutoff_date: str | None = None,
+    calculated_at: str | None = None,
     min_facility_usd_m: float = 500.0,
     rule_version: str = "1.0.0",
 ) -> dict[str, Any]:
     """Deterministically evaluate ``refinancing_exposure_v1`` for calendar-year ``target_year``.
 
-    Separates facility commitments at signing, dated draw/repayment balances, confirmed
-    scheduled principal installments, remaining balloon at maturity, combined principal
-    due (strictly ``None`` / unverified when any included facility lacks a verified balance),
-    and historical extinguishment costs (strictly excluded from prospective totals & counts).
+    Enforces bitemporal public-knowledge gating (economic date <= cutoff AND evidence
+    availability/filing date <= cutoff), strict SEC EDGAR CIK+accession+document matching,
+    cross-feed event merging, zero-vs-null draw separation, exact-dollar historical cost
+    aggregation, and separate tracking of review coverage vs. calculation time.
     """
     rule_id = "refinancing_exposure_v1"
     if not isinstance(comps_doc, dict) or not isinstance(deals_doc, dict):
@@ -1685,10 +1788,7 @@ def evaluate_refinancing_exposure_v1(
 
     year_start = f"{int(target_year)}-01-01"
     year_end = f"{int(target_year)}-12-31"
-    snapshot = str(deals_doc.get("lastUpdated") or comps_doc.get("asOf") or "").strip()
-    cutoff = str(cutoff_date or snapshot or "").strip()
-    if not cutoff or not re.match(r"^\d{4}-\d{2}-\d{2}$", cutoff):
-        raise MethodologyHoldError(rule_id, f"Missing or invalid ISO cutoff_date ({cutoff!r}).", code="missing_cutoff")
+    dataset_snapshot = str(deals_doc.get("lastUpdated") or comps_doc.get("asOf") or "").strip()
 
     bridges = comps_doc.get("bridges2026") or []
     deals = deals_doc.get("deals") or []
@@ -1715,15 +1815,19 @@ def evaluate_refinancing_exposure_v1(
             merged_by_fid[fid] = {
                 "facilityId": fid,
                 "ticker": str(b.get("ticker") or "").strip(),
+                "cik": str(b.get("cik") or "").strip(),
                 "issuer": str(b.get("issuer") or b.get("ticker") or "").strip(),
                 "facilityName": str(b.get("facility") or "").strip(),
                 "instrumentType": "Senior Secured Bridge",
                 "signingDate": str(b.get("closeDate") or "").strip(),
                 "effectiveDate": str(b.get("effectiveDate") or b.get("closeDate") or "").strip(),
+                "openingFiledDate": str(b.get("filedDate") or b.get("evidenceAvailableDate") or "").strip(),
                 "maturityDate": str(b.get("maturityDate") or "").strip(),
                 "lifecycleStatus": b.get("lifecycleStatus"),
                 "statusText": str(b.get("status") or "").strip(),
                 "extinguishedDate": str(b.get("extinguishedDate") or "").strip(),
+                "extinguishedFiledDate": str(b.get("extinguishedFiledDate") or b.get("extinguishmentFiledDate") or "").strip(),
+                "reviewedThrough": str(b.get("reviewedThrough") or b.get("utilizationReviewedThrough") or "").strip(),
                 "commitmentM": b.get("commitmentM"),
                 "initialDrawM": b.get("initialDrawM"),
                 "initialDrawDate": str(b.get("initialDrawDate") or "").strip(),
@@ -1741,17 +1845,20 @@ def evaluate_refinancing_exposure_v1(
                 "latestFilingDate": str(b.get("latestFilingDate") or "").strip(),
                 "latestAccessionNumber": str(b.get("latestAccessionNumber") or "").strip(),
                 "latestSourceUrl": str(b.get("latestSourceUrl") or "").strip(),
-                "drawEvents": list(b.get("drawEvents") or []),
-                "repaymentEvents": list(b.get("repaymentEvents") or []),
+                "drawEvents": _merge_ledger_events([], list(b.get("drawEvents") or []), kind_default="draw", facility_id=fid, rule_id=rule_id),
+                "repaymentEvents": _merge_ledger_events([], list(b.get("repaymentEvents") or []), kind_default="repayment", facility_id=fid, rule_id=rule_id),
                 "scheduledPayments": list(b.get("scheduledPayments") or []),
                 "refinancesFacilityId": str(b.get("refinancesFacilityId") or "").strip(),
                 "extinguishmentConfirmed": b.get("extinguishmentConfirmed"),
                 "extinguishmentLossM": b.get("extinguishmentLossM"),
                 "extinguishmentLossExactUsd": b.get("extinguishmentLossExactUsd"),
+                "extinguishmentFiledDate": str(b.get("extinguishmentFiledDate") or b.get("extinguishedFiledDate") or "").strip(),
                 "extinguishmentSourceUrl": str(b.get("extinguishmentSourceUrl") or "").strip(),
                 "extinguishmentAccessionNumber": str(b.get("extinguishmentAccessionNumber") or "").strip(),
                 "extinguishmentSection": str(b.get("extinguishmentSection") or "").strip(),
                 "utilizationReviewNote": str(b.get("utilizationReviewNote") or "").strip(),
+                "dateDiscrepancyNote": str(b.get("dateDiscrepancyNote") or "").strip(),
+                "supplementalEvidence": list(b.get("supplementalEvidence") or []),
                 "dealId": None,
                 "fromBridges": True,
                 "fromCreditDeals": False,
@@ -1769,41 +1876,73 @@ def evaluate_refinancing_exposure_v1(
             rec = merged_by_fid[fid]
             rec["dealId"] = did
             rec["fromCreditDeals"] = True
+            if not rec["cik"] and d.get("cik"):
+                rec["cik"] = str(d["cik"]).strip()
             if not rec["maturityDate"] and d.get("maturityDate"):
                 rec["maturityDate"] = str(d["maturityDate"]).strip()
             if not rec["signingDate"] and (d.get("issue_date") or d.get("date")):
                 rec["signingDate"] = str(d.get("issue_date") or d.get("date") or "").strip()
+            if not rec["openingFiledDate"] and (d.get("filedDate") or d.get("date")):
+                rec["openingFiledDate"] = str(d.get("filedDate") or d.get("date") or "").strip()
             if not rec["accessionNumber"] and d.get("accessionNumber"):
                 rec["accessionNumber"] = str(d["accessionNumber"]).strip()
             if not rec["sourceUrl"] and d.get("sourceUrl"):
                 rec["sourceUrl"] = str(d["sourceUrl"]).strip()
+            if not rec["agreementUrl"] and d.get("agreementUrl"):
+                rec["agreementUrl"] = str(d["agreementUrl"]).strip()
             if d.get("formType"):
                 rec["formType"] = str(d["formType"]).strip()
             if d.get("scheduledPayments") and not rec["scheduledPayments"]:
                 rec["scheduledPayments"] = list(d["scheduledPayments"])
-            if d.get("drawEvents") and not rec["drawEvents"]:
-                rec["drawEvents"] = list(d["drawEvents"])
-            if d.get("repaymentEvents") and not rec["repaymentEvents"]:
-                rec["repaymentEvents"] = list(d["repaymentEvents"])
+            # Cross-feed event merge (never drop later draws just because preferred feed had an opening draw!)
+            if d.get("drawEvents"):
+                rec["drawEvents"] = _merge_ledger_events(
+                    rec["drawEvents"], list(d["drawEvents"]), kind_default="draw", facility_id=fid, rule_id=rule_id
+                )
+            if d.get("repaymentEvents"):
+                rec["repaymentEvents"] = _merge_ledger_events(
+                    rec["repaymentEvents"], list(d["repaymentEvents"]), kind_default="repayment", facility_id=fid, rule_id=rule_id
+                )
             if d.get("refinancesFacilityId") and not rec["refinancesFacilityId"]:
                 rec["refinancesFacilityId"] = str(d["refinancesFacilityId"]).strip()
                 rec["extinguishmentConfirmed"] = d.get("extinguishmentConfirmed")
             if d.get("utilizationReviewNote") and not rec["utilizationReviewNote"]:
                 rec["utilizationReviewNote"] = str(d["utilizationReviewNote"]).strip()
+            if d.get("dateDiscrepancyNote") and not rec["dateDiscrepancyNote"]:
+                rec["dateDiscrepancyNote"] = str(d["dateDiscrepancyNote"]).strip()
+            if d.get("supplementalEvidence"):
+                seen_sup = {s.get("sourceUrl") for s in rec["supplementalEvidence"] if isinstance(s, dict)}
+                for se in d["supplementalEvidence"]:
+                    if isinstance(se, dict) and se.get("sourceUrl") not in seen_sup:
+                        rec["supplementalEvidence"].append(se)
+                        seen_sup.add(se.get("sourceUrl"))
+            d_rev = str(d.get("reviewedThrough") or d.get("utilizationReviewedThrough") or "").strip()
+            if d_rev:
+                rec["reviewedThrough"] = min(rec["reviewedThrough"], d_rev) if rec["reviewedThrough"] else d_rev
+            if d.get("latestFilingDate") and (not rec["latestFilingDate"] or str(d["latestFilingDate"]) > rec["latestFilingDate"]):
+                rec["latestFilingDate"] = str(d["latestFilingDate"]).strip()
+                if d.get("latestAccessionNumber"):
+                    rec["latestAccessionNumber"] = str(d["latestAccessionNumber"]).strip()
+                if d.get("latestSourceUrl"):
+                    rec["latestSourceUrl"] = str(d["latestSourceUrl"]).strip()
         else:
             facility_order.append(fid)
             merged_by_fid[fid] = {
                 "facilityId": fid,
                 "ticker": str(d.get("ticker") or "").strip(),
+                "cik": str(d.get("cik") or "").strip(),
                 "issuer": str(d.get("issuer") or d.get("ticker") or "").strip(),
                 "facilityName": f"{d.get('ticker') or ''} {d.get('instrumentType') or 'Facility'}".strip(),
                 "instrumentType": str(d.get("instrumentType") or "").strip(),
                 "signingDate": str(d.get("issue_date") or d.get("date") or "").strip(),
                 "effectiveDate": str(d.get("issue_date") or d.get("date") or "").strip(),
+                "openingFiledDate": str(d.get("filedDate") or d.get("evidenceAvailableDate") or d.get("date") or "").strip(),
                 "maturityDate": str(d.get("maturityDate") or "").strip(),
                 "lifecycleStatus": d.get("lifecycleStatus"),
                 "statusText": str(d.get("status") or "").strip(),
                 "extinguishedDate": str(d.get("extinguishedDate") or "").strip(),
+                "extinguishedFiledDate": str(d.get("extinguishedFiledDate") or d.get("extinguishmentFiledDate") or "").strip(),
+                "reviewedThrough": str(d.get("reviewedThrough") or d.get("utilizationReviewedThrough") or "").strip(),
                 "commitmentM": d.get("amountUsdM"),
                 "initialDrawM": d.get("initialDrawM"),
                 "initialDrawDate": str(d.get("initialDrawDate") or "").strip(),
@@ -1817,25 +1956,46 @@ def evaluate_refinancing_exposure_v1(
                 "formType": str(d.get("formType") or "8-K").strip(),
                 "accessionNumber": str(d.get("accessionNumber") or "").strip(),
                 "sourceUrl": str(d.get("sourceUrl") or "").strip(),
-                "agreementUrl": "",
-                "latestFilingDate": str(d.get("latestFilingDate") or d.get("date") or "").strip(),
+                "agreementUrl": str(d.get("agreementUrl") or "").strip(),
+                "latestFilingDate": str(d.get("latestFilingDate") or "").strip(),
                 "latestAccessionNumber": str(d.get("latestAccessionNumber") or "").strip(),
                 "latestSourceUrl": str(d.get("latestSourceUrl") or "").strip(),
-                "drawEvents": list(d.get("drawEvents") or []),
-                "repaymentEvents": list(d.get("repaymentEvents") or []),
+                "drawEvents": _merge_ledger_events([], list(d.get("drawEvents") or []), kind_default="draw", facility_id=fid, rule_id=rule_id),
+                "repaymentEvents": _merge_ledger_events([], list(d.get("repaymentEvents") or []), kind_default="repayment", facility_id=fid, rule_id=rule_id),
                 "scheduledPayments": list(d.get("scheduledPayments") or []),
                 "refinancesFacilityId": str(d.get("refinancesFacilityId") or "").strip(),
                 "extinguishmentConfirmed": d.get("extinguishmentConfirmed"),
                 "extinguishmentLossM": d.get("extinguishmentLossM"),
                 "extinguishmentLossExactUsd": d.get("extinguishmentLossExactUsd"),
+                "extinguishmentFiledDate": str(d.get("extinguishmentFiledDate") or d.get("extinguishedFiledDate") or "").strip(),
                 "extinguishmentSourceUrl": str(d.get("extinguishmentSourceUrl") or "").strip(),
                 "extinguishmentAccessionNumber": str(d.get("extinguishmentAccessionNumber") or "").strip(),
                 "extinguishmentSection": str(d.get("extinguishmentSection") or "").strip(),
                 "utilizationReviewNote": str(d.get("utilizationReviewNote") or "").strip(),
+                "dateDiscrepancyNote": str(d.get("dateDiscrepancyNote") or "").strip(),
+                "supplementalEvidence": list(d.get("supplementalEvidence") or []),
                 "dealId": did,
                 "fromBridges": False,
                 "fromCreditDeals": True,
             }
+
+    # Determine explicit review coverage independently of build run time (rerun without new review NEVER advances reviewedThrough!)
+    explicit_review_dates = [
+        merged_by_fid[fid]["reviewedThrough"]
+        for fid in facility_order
+        if merged_by_fid[fid]["reviewedThrough"]
+    ]
+    shared_dataset_reviewed_through = min(explicit_review_dates) if explicit_review_dates else dataset_snapshot
+    cutoff = str(cutoff_date or shared_dataset_reviewed_through or "").strip()
+    if not cutoff or not re.match(r"^\d{4}-\d{2}-\d{2}$", cutoff):
+        raise MethodologyHoldError(rule_id, f"Missing or invalid ISO cutoff_date ({cutoff!r}).", code="missing_cutoff")
+
+    # Effective snapshot reflects dataset state capped at cutoff so snapshot is NEVER later than requested cutoff
+    if cutoff_date:
+        snapshot = min(dataset_snapshot, cutoff) if dataset_snapshot else cutoff
+    else:
+        snapshot = max(dataset_snapshot, cutoff) if dataset_snapshot else cutoff
+    calc_at = str(calculated_at or cutoff).strip()
 
     # 2. Refinancing replacement & unresolved overlap pass (never infer extinguishment from new issuance alone!)
     confirmed_extinguished_by: dict[str, dict[str, Any]] = {}
@@ -1847,12 +2007,14 @@ def evaluate_refinancing_exposure_v1(
         if not target_fid or target_fid not in merged_by_fid:
             continue
         eff_dt = rec.get("effectiveDate") or rec.get("signingDate") or ""
-        if eff_dt and eff_dt > cutoff:
+        avail_dt = rec.get("openingFiledDate") or eff_dt
+        if (eff_dt and eff_dt > cutoff) or (avail_dt and avail_dt > cutoff):
             continue
         old_rec = merged_by_fid[target_fid]
         if rec.get("extinguishmentConfirmed") is True:
             ext_dt = rec.get("extinguishedDate") or eff_dt
-            if not ext_dt or ext_dt <= cutoff:
+            ext_avail = rec.get("extinguishedFiledDate") or avail_dt or ext_dt
+            if (not ext_dt or ext_dt <= cutoff) and (not ext_avail or ext_avail <= cutoff):
                 confirmed_extinguished_by[target_fid] = {
                     "replacementFacilityId": fid,
                     "extinguishedDate": ext_dt or cutoff,
@@ -1888,35 +2050,55 @@ def evaluate_refinancing_exposure_v1(
     excluded_facilities: list[dict[str, Any]] = []
     historical_costs: list[dict[str, Any]] = []
     coverage_notes: list[str] = []
+    unconfirmed_past_due_all: list[dict[str, Any]] = []
 
     for fid in facility_order:
         rec = merged_by_fid[fid]
         state = _infer_lifecycle_state(rec, cutoff)
         if fid in confirmed_extinguished_by:
             state = "retired"
+        rec_cik = rec.get("cik") or ""
 
-        # Negative control: historical 2026 extinguishment costs (strictly outside prospective counts & principal!)
+        # Negative control: historical 2026 extinguishment costs (bitemporally gated; exact-dollar summation!)
+        ext_loss_exact_usd = rec.get("extinguishmentLossExactUsd")
         ext_loss = rec.get("extinguishmentLossM")
-        if _is_finite_num(ext_loss) and float(ext_loss) > 0:
-            ext_url = rec["extinguishmentSourceUrl"] or rec["sourceUrl"]
-            ext_acc = rec["extinguishmentAccessionNumber"] or rec["accessionNumber"]
-            _validate_citation(ext_url, ext_acc, f"historical extinguishment cost ({fid})", rule_id)
-            historical_costs.append(
-                {
-                    "facilityId": fid,
-                    "ticker": rec["ticker"],
-                    "issuer": rec["issuer"],
-                    "facilityName": rec["facilityName"],
-                    "lifecycleStatus": state,
-                    "extinguishedDate": rec["extinguishedDate"] or None,
-                    "extinguishmentLossM": float(_round_half_up(Decimal(str(ext_loss)), "0.1")),
-                    "extinguishmentLossExactUsd": rec.get("extinguishmentLossExactUsd"),
-                    "accessionNumber": ext_acc,
-                    "sourceUrl": ext_url,
-                    "section": rec["extinguishmentSection"] or "Form 10-Q Debt Footnote",
-                    "excludedFromProspectivePrincipal": True,
-                }
-            )
+        has_ext_cost = (_is_finite_num(ext_loss_exact_usd) and float(ext_loss_exact_usd) > 0) or (
+            _is_finite_num(ext_loss) and float(ext_loss) > 0
+        )
+        if has_ext_cost:
+            ext_dt_chk = rec.get("extinguishedDate") or ""
+            ext_filed_chk = rec.get("extinguishmentFiledDate") or rec.get("extinguishedFiledDate") or rec.get("openingFiledDate") or ext_dt_chk
+            if (not ext_dt_chk or ext_dt_chk <= cutoff) and (not ext_filed_chk or ext_filed_chk <= cutoff):
+                ext_url = rec["extinguishmentSourceUrl"] or rec["sourceUrl"]
+                ext_acc = rec["extinguishmentAccessionNumber"] or rec["accessionNumber"]
+                _validate_citation(ext_url, ext_acc, f"historical extinguishment cost ({fid})", rule_id, expected_cik=rec_cik)
+                if _is_finite_num(ext_loss_exact_usd) and float(ext_loss_exact_usd) > 0:
+                    exact_usd_int: int | None = int(round(float(ext_loss_exact_usd)))
+                    exact_m_dec = Decimal(str(exact_usd_int)) / Decimal("1000000")
+                else:
+                    exact_usd_int = None
+                    exact_m_dec = Decimal(str(ext_loss))
+                exact_m_val = float(_round_half_up(exact_m_dec, "0.001"))
+                disp_m_val = float(_round_half_up(exact_m_dec, "0.1"))
+                historical_costs.append(
+                    {
+                        "facilityId": fid,
+                        "ticker": rec["ticker"],
+                        "cik": rec_cik or None,
+                        "issuer": rec["issuer"],
+                        "facilityName": rec["facilityName"],
+                        "lifecycleStatus": state,
+                        "extinguishedDate": rec["extinguishedDate"] or None,
+                        "extinguishmentFiledDate": ext_filed_chk or None,
+                        "extinguishmentLossM": disp_m_val,
+                        "extinguishmentLossExactM": exact_m_val,
+                        "extinguishmentLossExactUsd": exact_usd_int,
+                        "accessionNumber": ext_acc,
+                        "sourceUrl": ext_url,
+                        "section": rec["extinguishmentSection"] or "Form 10-Q Debt Footnote",
+                        "excludedFromProspectivePrincipal": True,
+                    }
+                )
 
         # Inactive / retired / cancelled facilities MUST NOT contribute prospective principal
         if state in _INACTIVE_LIFECYCLE_STATES:
@@ -1934,8 +2116,9 @@ def evaluate_refinancing_exposure_v1(
             )
             continue
 
-        # Check signing/effective date vs cutoff (future unsigned facility not yet in force)
+        # Bitemporal check: facility must BOTH have closed/been signed AND have public evidence available by cutoff
         eff_dt = rec.get("effectiveDate") or rec.get("signingDate") or ""
+        open_filed_dt = rec.get("openingFiledDate") or eff_dt
         if eff_dt and eff_dt > cutoff:
             excluded_facilities.append(
                 {
@@ -1950,28 +2133,60 @@ def evaluate_refinancing_exposure_v1(
                 }
             )
             continue
+        if open_filed_dt and open_filed_dt > cutoff:
+            excluded_facilities.append(
+                {
+                    "facilityId": fid,
+                    "ticker": rec["ticker"],
+                    "facilityName": rec["facilityName"],
+                    "lifecycleStatus": state,
+                    "maturityDate": rec["maturityDate"] or None,
+                    "commitmentM": float(rec["commitmentM"]) if _is_finite_num(rec.get("commitmentM")) else None,
+                    "exclusionCode": "evidence_after_cutoff",
+                    "exclusionReason": (
+                        f"Public filing date {open_filed_dt} is after knowledge cutoff {cutoff} "
+                        f"(even though economic signing date was {eff_dt or 'earlier'})."
+                    ),
+                }
+            )
+            continue
 
         comm_raw = rec.get("commitmentM")
         comm_m = float(_round_half_up(Decimal(str(comm_raw)), "0.001")) if _is_finite_num(comm_raw) else None
         mat_dt = rec["maturityDate"]
 
         # Calendar-year target_year payment-date window (NEVER rolling 400-day window!)
+        # NEVER infer settlement OR default from calendar date alone!
         mat_in_year = bool(mat_dt and year_start <= mat_dt <= year_end)
         sched_all = [p for p in (rec.get("scheduledPayments") or []) if isinstance(p, dict)]
-        sched_in_year_unsettled = [
-            p
-            for p in sched_all
-            if year_start <= str(p.get("date") or "") <= year_end
-            and not bool(p.get("settled"))
-            and str(p.get("date") or "") > cutoff
-        ]
-        sched_settled_before_cutoff = [
-            p
-            for p in sched_all
-            if bool(p.get("settled")) or (str(p.get("date") or "") and str(p.get("date") or "") <= cutoff)
+        sched_settled_verified: list[dict[str, Any]] = []
+        sched_in_year_unsettled: list[dict[str, Any]] = []
+        sched_past_due_unconfirmed: list[dict[str, Any]] = []
+        for p in sched_all:
+            p_dt = str(p.get("date") or "").strip()
+            p_amt = p.get("amountM")
+            if p_amt is None or isinstance(p_amt, bool) or not _is_finite_num(p_amt) or float(p_amt) < 0:
+                raise MethodologyHoldError(
+                    rule_id,
+                    f"Scheduled payment on '{fid}' ({p_dt or 'undated'}) has missing or invalid amountM ({p_amt!r}).",
+                    code="invalid_ledger_event",
+                )
+            is_settled_flag = p.get("settled") is True
+            s_dt = str(p.get("settledDate") or p_dt).strip()
+            s_filed = str(p.get("settledFiledDate") or s_dt).strip()
+            if is_settled_flag and (not s_dt or s_dt <= cutoff) and (not s_filed or s_filed <= cutoff):
+                sched_settled_verified.append(p)
+            elif p_dt and p_dt <= cutoff:
+                # Due on or before cutoff WITHOUT settlement evidence -> neither settled nor defaulted!
+                sched_past_due_unconfirmed.append(p)
+            elif p_dt and year_start <= p_dt <= year_end:
+                sched_in_year_unsettled.append(p)
+
+        past_due_in_year = [
+            p for p in sched_past_due_unconfirmed if year_start <= str(p.get("date") or "") <= year_end
         ]
 
-        if not mat_in_year and not sched_in_year_unsettled:
+        if not mat_in_year and not sched_in_year_unsettled and not past_due_in_year:
             excluded_facilities.append(
                 {
                     "facilityId": fid,
@@ -2003,52 +2218,94 @@ def evaluate_refinancing_exposure_v1(
             )
             continue
 
-        # Validate primary citation for every included prospective facility
-        _validate_citation(rec["sourceUrl"], rec["accessionNumber"], f"facility '{fid}'", rule_id)
-        if rec["latestSourceUrl"]:
-            _validate_citation(
-                rec["latestSourceUrl"],
-                rec["latestAccessionNumber"] or rec["accessionNumber"],
-                f"latest update for '{fid}'",
-                rule_id,
-            )
+        # Validate primary opening citation (with CIK + accession + document matching)
+        _validate_citation(rec["sourceUrl"], rec["accessionNumber"], f"facility '{fid}'", rule_id, expected_cik=rec_cik)
 
-        # Compute dated draw / repayment balance strictly as of cutoff_date (NEVER fall back 0 or None -> commitment!)
+        # Gate supplemental evidence by filing date <= cutoff and validate each qualifying citation
+        qualifying_sup_ev: list[dict[str, Any]] = []
+        for se in rec.get("supplementalEvidence") or []:
+            if not isinstance(se, dict):
+                continue
+            se_filed = str(se.get("filedDate") or se.get("evidenceAvailableDate") or "").strip()
+            if se_filed and se_filed > cutoff:
+                continue
+            if se.get("sourceUrl") and se.get("accessionNumber"):
+                _validate_citation(
+                    str(se["sourceUrl"]),
+                    str(se["accessionNumber"]),
+                    f"supplemental evidence for '{fid}'",
+                    rule_id,
+                    expected_cik=rec_cik,
+                )
+            qualifying_sup_ev.append(se)
+
+        # Compute dated draw / repayment balance strictly gated on BOTH economic date <= cutoff AND filedDate <= cutoff
+        raw_draw_events = [ev for ev in (rec.get("drawEvents") or []) if isinstance(ev, dict)]
+        raw_repay_events = [ev for ev in (rec.get("repaymentEvents") or []) if isinstance(ev, dict)]
+        has_any_raw_ledger = bool(raw_draw_events or raw_repay_events)
+
         dated_events: list[dict[str, Any]] = []
-        for ev in rec.get("drawEvents") or []:
-            if isinstance(ev, dict) and str(ev.get("date") or "") <= cutoff:
+        for ev in raw_draw_events:
+            ev_dt = str(ev.get("date") or "").strip()
+            ev_filed = str(ev.get("filedDate") or ev.get("evidenceAvailableDate") or open_filed_dt or ev_dt).strip()
+            if ev_dt <= cutoff and ev_filed <= cutoff:
+                ev_amt = ev.get("amountM")
+                if ev_amt is None or isinstance(ev_amt, bool) or not _is_finite_num(ev_amt) or float(ev_amt) < 0:
+                    raise MethodologyHoldError(
+                        rule_id,
+                        f"Draw event on '{fid}' ({ev_dt}) has missing or invalid amountM ({ev_amt!r}).",
+                        code="invalid_ledger_event",
+                    )
                 ev_url = str(ev.get("sourceUrl") or rec["sourceUrl"]).strip()
                 ev_acc = str(ev.get("accessionNumber") or rec["accessionNumber"]).strip()
-                _validate_citation(ev_url, ev_acc, f"draw event for '{fid}'", rule_id)
-                dated_events.append({**ev, "kind": str(ev.get("kind") or "draw")})
-        for ev in rec.get("repaymentEvents") or []:
-            if isinstance(ev, dict) and str(ev.get("date") or "") <= cutoff:
+                _validate_citation(ev_url, ev_acc, f"draw event for '{fid}'", rule_id, expected_cik=rec_cik)
+                dated_events.append({**ev, "filedDate": ev_filed, "kind": str(ev.get("kind") or "draw")})
+        for ev in raw_repay_events:
+            ev_dt = str(ev.get("date") or "").strip()
+            ev_filed = str(ev.get("filedDate") or ev.get("evidenceAvailableDate") or open_filed_dt or ev_dt).strip()
+            if ev_dt <= cutoff and ev_filed <= cutoff:
+                ev_amt = ev.get("amountM")
+                if ev_amt is None or isinstance(ev_amt, bool) or not _is_finite_num(ev_amt) or float(ev_amt) < 0:
+                    raise MethodologyHoldError(
+                        rule_id,
+                        f"Repayment event on '{fid}' ({ev_dt}) has missing or invalid amountM ({ev_amt!r}).",
+                        code="invalid_ledger_event",
+                    )
                 ev_url = str(ev.get("sourceUrl") or rec["sourceUrl"]).strip()
                 ev_acc = str(ev.get("accessionNumber") or rec["accessionNumber"]).strip()
-                _validate_citation(ev_url, ev_acc, f"repayment event for '{fid}'", rule_id)
-                dated_events.append({**ev, "kind": "repayment"})
-        dated_events.sort(key=lambda e: (str(e.get("date") or ""), 0 if e["kind"] == "draw" else 1))
+                _validate_citation(ev_url, ev_acc, f"repayment event for '{fid}'", rule_id, expected_cik=rec_cik)
+                dated_events.append({**ev, "filedDate": ev_filed, "kind": "repayment"})
+        dated_events.sort(key=lambda e: (str(e.get("date") or ""), 0 if e["kind"] != "repayment" else 1))
 
         cum_drawn_dec = Decimal("0")
         cum_repaid_dec = Decimal("0")
         running_dec = Decimal("0")
         peak_dec = Decimal("0")
         last_ev_date = ""
+        last_ev_filed = open_filed_dt
         last_ev_acc = rec["accessionNumber"]
         last_ev_url = rec["sourceUrl"]
 
         if dated_events:
             for ev in dated_events:
-                amt_dec = Decimal(str(ev.get("amountM") or 0))
+                amt_dec = Decimal(str(ev["amountM"]))
                 if ev["kind"] == "repayment":
                     cum_repaid_dec += amt_dec
-                    running_dec = max(Decimal("0"), running_dec - amt_dec)
+                    if running_dec - amt_dec < Decimal("0"):
+                        raise MethodologyHoldError(
+                            rule_id,
+                            f"Inconsistent ledger balance for '{fid}' on {ev.get('date')}: "
+                            f"repayment (${float(amt_dec):,.3f}M) exceeds running principal (${float(running_dec):,.3f}M).",
+                            code="inconsistent_ledger_balance",
+                        )
+                    running_dec -= amt_dec
                 else:
                     cum_drawn_dec += amt_dec
                     running_dec += amt_dec
                     if running_dec > peak_dec:
                         peak_dec = running_dec
                 last_ev_date = str(ev.get("date") or last_ev_date)
+                last_ev_filed = str(ev.get("filedDate") or last_ev_filed)
                 last_ev_acc = str(ev.get("accessionNumber") or last_ev_acc)
                 last_ev_url = str(ev.get("sourceUrl") or last_ev_url)
             cur_principal_m: float | None = float(_round_half_up(running_dec, "0.001"))
@@ -2057,13 +2314,31 @@ def evaluate_refinancing_exposure_v1(
             cum_repaid_m: float | None = float(_round_half_up(cum_repaid_dec, "0.001"))
             bal_as_of = last_ev_date
             bal_status = "verified"
+        elif has_any_raw_ledger:
+            # Ledger events exist on record but none were both economically occurred and publicly available by cutoff!
+            # NEVER fall back to a later static currentPrincipalM!
+            cur_principal_m = None
+            peak_drawn_m = None
+            cum_drawn_m = None
+            cum_repaid_m = None
+            bal_as_of = ""
+            bal_status = "unconfirmed"
         else:
-            # Explicit preservation of 0.0 vs None (ZERO fallback to commitmentM!)
+            # Static balance fallback ONLY when both economic balanceAsOfDate AND filing date <= cutoff
             raw_cur = rec.get("currentPrincipalM")
-            if raw_cur is not None and _is_finite_num(raw_cur) and not isinstance(raw_cur, bool):
+            raw_bal_dt = rec.get("balanceAsOfDate") or rec.get("signingDate") or ""
+            raw_lat_filed = rec.get("latestFilingDate") or open_filed_dt
+            static_in_window = (not raw_bal_dt or raw_bal_dt <= cutoff) and (not raw_lat_filed or raw_lat_filed <= cutoff)
+            if static_in_window and raw_cur is not None and _is_finite_num(raw_cur) and not isinstance(raw_cur, bool):
+                if float(raw_cur) < 0:
+                    raise MethodologyHoldError(
+                        rule_id,
+                        f"Negative currentPrincipalM ({raw_cur}) on facility '{fid}'.",
+                        code="inconsistent_ledger_balance",
+                    )
                 cur_principal_m = float(_round_half_up(Decimal(str(raw_cur)), "0.001"))
                 bal_status = "verified"
-                bal_as_of = rec.get("balanceAsOfDate") or rec.get("signingDate") or cutoff
+                bal_as_of = raw_bal_dt or cutoff
                 raw_peak = rec.get("peakDrawnM")
                 peak_drawn_m = (
                     float(_round_half_up(Decimal(str(raw_peak)), "0.001"))
@@ -2072,6 +2347,17 @@ def evaluate_refinancing_exposure_v1(
                 )
                 cum_drawn_m = peak_drawn_m
                 cum_repaid_m = float(_round_half_up(max(Decimal("0"), Decimal(str(peak_drawn_m)) - Decimal(str(cur_principal_m))), "0.001"))
+                if rec["latestSourceUrl"] and (not rec["latestFilingDate"] or rec["latestFilingDate"] <= cutoff):
+                    _validate_citation(
+                        rec["latestSourceUrl"],
+                        rec["latestAccessionNumber"] or rec["accessionNumber"],
+                        f"latest update for '{fid}'",
+                        rule_id,
+                        expected_cik=rec_cik,
+                    )
+                    last_ev_url = rec["latestSourceUrl"]
+                    last_ev_acc = rec["latestAccessionNumber"] or rec["accessionNumber"]
+                    last_ev_filed = rec["latestFilingDate"] or last_ev_filed
             else:
                 cur_principal_m = None
                 peak_drawn_m = None
@@ -2080,18 +2366,35 @@ def evaluate_refinancing_exposure_v1(
                 bal_as_of = ""
                 bal_status = "unconfirmed"
 
-        # Separate scheduled principal installments vs remaining balloon at maturity (never double-count!)
-        sched_in_year_dec = sum((Decimal(str(p.get("amountM") or 0)) for p in sched_in_year_unsettled), Decimal("0"))
+        # Separate confirmed future scheduled installments, explicitly settled installments,
+        # and past-due payments lacking settlement evidence (never infer payment OR default from calendar!)
+        sched_in_year_dec = sum((Decimal(str(p["amountM"])) for p in sched_in_year_unsettled), Decimal("0"))
         sched_in_year_m = float(_round_half_up(sched_in_year_dec, "0.001"))
         settled_prior_m = float(
-            _round_half_up(sum((Decimal(str(p.get("amountM") or 0)) for p in sched_settled_before_cutoff), Decimal("0")), "0.001")
+            _round_half_up(sum((Decimal(str(p["amountM"])) for p in sched_settled_verified), Decimal("0")), "0.001")
         )
+        past_due_unconf_dec = sum((Decimal(str(p["amountM"])) for p in sched_past_due_unconfirmed), Decimal("0"))
+        past_due_unconf_m = float(_round_half_up(past_due_unconf_dec, "0.001"))
+        for p in sched_past_due_unconfirmed:
+            unconfirmed_past_due_all.append(
+                {
+                    "facilityId": fid,
+                    "ticker": rec["ticker"],
+                    "dueDate": str(p.get("date") or ""),
+                    "amountM": float(_round_half_up(Decimal(str(p["amountM"])), "0.001")),
+                    "status": "settlement_unconfirmed",
+                    "reason": (
+                        f"Scheduled payment of ${float(p['amountM']):,.1f}M due {p.get('date')} is on or before cutoff {cutoff} "
+                        "without documented settlement evidence; neither payment nor default is inferred."
+                    ),
+                }
+            )
+
         if bal_status == "verified" and cur_principal_m is not None:
             if mat_in_year:
-                # Installments inside target_year paid before maturity reduce the final maturity balloon
                 prior_to_mat_dec = sum(
                     (
-                        Decimal(str(p.get("amountM") or 0))
+                        Decimal(str(p["amountM"]))
                         for p in sched_in_year_unsettled
                         if str(p.get("date") or "") < mat_dt
                     ),
@@ -2132,18 +2435,22 @@ def evaluate_refinancing_exposure_v1(
                 f"{rec['ticker']} ({fid}) is tracked in dc_loans_comps.json bridges2026 but not in credit_deals.json."
             )
 
+        fac_reviewed_through = min(rec["reviewedThrough"], cutoff) if rec["reviewedThrough"] else cutoff
         prospective_facilities.append(
             {
                 "facilityId": fid,
                 "dealId": rec["dealId"],
                 "ticker": rec["ticker"],
+                "cik": rec_cik or None,
                 "issuer": rec["issuer"],
                 "facilityName": rec["facilityName"],
                 "instrumentType": rec["instrumentType"],
                 "lifecycleStatus": state,
                 "signingDate": rec["signingDate"],
+                "openingFiledDate": open_filed_dt or None,
                 "maturityDate": mat_dt,
                 "maturityInTargetYear": mat_in_year,
+                "reviewedThrough": fac_reviewed_through,
                 "spreadLabel": rec["spreadLabel"],
                 "commitmentAtSigningM": comm_m,
                 "initialDrawM": float(rec["initialDrawM"]) if _is_finite_num(rec.get("initialDrawM")) else None,
@@ -2158,6 +2465,7 @@ def evaluate_refinancing_exposure_v1(
                 "remainingCapacityNote": rem_cap_note,
                 "scheduledInstallmentsInYearM": sched_in_year_m,
                 "settledPriorInstallmentsM": settled_prior_m,
+                "pastDueUnconfirmedInstallmentsM": past_due_unconf_m,
                 "balloonAtMaturityInYearM": balloon_in_year_m,
                 "principalDueInYearM": principal_due_in_year_m,
                 "externalFundingShortfallM": None,
@@ -2166,11 +2474,13 @@ def evaluate_refinancing_exposure_v1(
                 "accessionNumber": rec["accessionNumber"],
                 "sourceUrl": rec["sourceUrl"],
                 "agreementUrl": rec["agreementUrl"] or None,
-                "latestFilingDate": rec["latestFilingDate"] or None,
+                "latestFilingDate": last_ev_filed or None,
                 "latestAccessionNumber": last_ev_acc,
                 "latestSourceUrl": last_ev_url,
                 "drawEvents": dated_events,
+                "supplementalEvidence": qualifying_sup_ev,
                 "utilizationReviewNote": rec["utilizationReviewNote"] or None,
+                "dateDiscrepancyNote": rec["dateDiscrepancyNote"] or None,
                 "takeoutSource": rec["takeoutSource"] or None,
                 "parentSupport": rec["parentSupport"] or None,
                 "sources": [s["source"] for s in source_records_by_fid.get(fid, [])],
@@ -2189,27 +2499,40 @@ def evaluate_refinancing_exposure_v1(
         (Decimal(str(f["balloonAtMaturityInYearM"])) for f in verified_facs if f["balloonAtMaturityInYearM"] is not None),
         Decimal("0"),
     )
+    # Include both verified full-balance facilities AND separately evidenced non-maturing installments
     ver_subtotal_dec = sum(
         (Decimal(str(f["principalDueInYearM"])) for f in prospective_facilities if f["principalDueInYearM"] is not None),
         Decimal("0"),
     )
-    hist_fees_dec = sum((Decimal(str(h["extinguishmentLossM"])) for h in historical_costs), Decimal("0"))
+    # Exact-dollar historical extinguishment summation (sum source dollars once, round at presentation!)
+    hist_fees_dec = sum((Decimal(str(h["extinguishmentLossExactM"])) for h in historical_costs), Decimal("0"))
+    all_hist_exact_usd = bool(historical_costs) and all(h.get("extinguishmentLossExactUsd") is not None for h in historical_costs)
+    hist_fees_exact_usd: int | None = (
+        sum(int(h["extinguishmentLossExactUsd"]) for h in historical_costs) if all_hist_exact_usd else None
+    )
+    hist_fees_exact_m = float(_round_half_up(hist_fees_dec, "0.001"))
+    hist_fees_m = float(_round_half_up(hist_fees_dec, "0.1"))
 
     total_comm_m = float(_round_half_up(tot_comm_dec, "0.001"))
     ver_sched_m = float(_round_half_up(ver_sched_dec, "0.001"))
     ver_balloon_m = float(_round_half_up(ver_balloon_dec, "0.001"))
     ver_subtotal_m = float(_round_half_up(ver_subtotal_dec, "0.001"))
-    hist_fees_m = float(_round_half_up(hist_fees_dec, "0.1"))
 
-    if len(unconfirmed_facs) == 0 and len(prospective_facilities) > 0:
+    if len(unconfirmed_facs) == 0 and len(unconfirmed_past_due_all) == 0 and len(prospective_facilities) > 0:
         combined_due_m: float | None = ver_subtotal_m
         combined_status = "verified"
-    elif len(prospective_facilities) == 0:
+    elif len(prospective_facilities) == 0 and len(unconfirmed_past_due_all) == 0:
         combined_due_m = 0.0
         combined_status = "verified"
     else:
         combined_due_m = None
         combined_status = "unverified"
+
+    shared_reviewed_through = (
+        min(f["reviewedThrough"] for f in prospective_facilities)
+        if prospective_facilities
+        else min(shared_dataset_reviewed_through, cutoff) if shared_dataset_reviewed_through else cutoff
+    )
 
     evidence_href = build_refinancing_evidence_href(
         target_year=target_year,
@@ -2220,7 +2543,7 @@ def evaluate_refinancing_exposure_v1(
     )
 
     limitations: list[str] = [
-        f"Calendar-year {target_year} payment window ({year_start} through {year_end}) reviewed through cutoff {cutoff}; minimum facility inclusion threshold is ${min_facility_usd_m:,.0f}M.",
+        f"Calendar-year {target_year} payment window ({year_start} through {year_end}) reviewed through {shared_reviewed_through} (knowledge cutoff {cutoff}, calculated {calc_at}); minimum facility inclusion threshold is ${min_facility_usd_m:,.0f}M.",
         "Facility size at signing, dated draws/principal outstanding, scheduled repayments, and external funding needs are reported separately; a maturity date alone establishes no drawn balance or funding shortfall.",
     ]
     if unconfirmed_facs:
@@ -2228,10 +2551,14 @@ def evaluate_refinancing_exposure_v1(
         limitations.append(
             f"Combined {target_year} principal due remains unverified because utilization is unconfirmed for {len(unconfirmed_facs)} of {len(prospective_facilities)} tracked facilities: {unconf_names}. Never add a verified draw to an unconfirmed facility commitment."
         )
-    if historical_costs:
-        hist_parts = ", ".join(f"{h['ticker']} (${h['extinguishmentLossM']:.1f}M)" for h in historical_costs)
+    if unconfirmed_past_due_all:
         limitations.append(
-            f"Historical 2026 bridge extinguishment costs (${hist_fees_m:.1f}M: {hist_parts}) are tracked strictly as historical fee context and excluded from prospective {target_year} principal and facility counts."
+            f"{len(unconfirmed_past_due_all)} scheduled payment(s) fell on or before {cutoff} without documented settlement evidence; neither payment nor default is inferred from calendar date alone."
+        )
+    if historical_costs:
+        hist_parts = ", ".join(f"{h['ticker']} (${h['extinguishmentLossExactM']:.3f}M)" for h in historical_costs)
+        limitations.append(
+            f"Historical 2026 bridge extinguishment costs (${hist_fees_m:.1f}M rounded from ${hist_fees_exact_m:.3f}M exact: {hist_parts}) are tracked strictly as historical fee context and excluded from prospective {target_year} principal and facility counts."
         )
     if unresolved_overlaps:
         limitations.append(
@@ -2251,6 +2578,8 @@ def evaluate_refinancing_exposure_v1(
         "windowStart": year_start,
         "windowEnd": year_end,
         "cutoffDate": cutoff,
+        "reviewedThrough": shared_reviewed_through,
+        "calculatedAt": calc_at,
         "snapshot": snapshot or cutoff,
         "minFacilityUsdM": float(min_facility_usd_m),
         "prospectiveFacilityCount": len(prospective_facilities),
@@ -2267,11 +2596,14 @@ def evaluate_refinancing_exposure_v1(
         "combinedPrincipalDueInYearUsdM": combined_due_m,
         "combinedPrincipalStatus": combined_status,
         "historicalExtinguishmentFeesUsdM": hist_fees_m,
+        "historicalExtinguishmentFeesExactUsdM": hist_fees_exact_m,
+        "historicalExtinguishmentFeesExactUsd": hist_fees_exact_usd,
         "facilities": prospective_facilities,
         "excludedFacilities": excluded_facilities,
         "historicalExtinguishmentRecords": historical_costs,
         "refinancingReplacements": refinancing_replacements,
         "unresolvedRefinancingOverlaps": unresolved_overlaps,
+        "unconfirmedPastDueInstallments": unconfirmed_past_due_all,
         "coverageNotes": coverage_notes,
         "evidenceHref": evidence_href,
         "limitations": limitations,
@@ -2285,6 +2617,7 @@ def evaluate_refinancing_exposure_v1_safe(
     *,
     target_year: int = 2027,
     cutoff_date: str | None = None,
+    calculated_at: str | None = None,
     min_facility_usd_m: float = 500.0,
     rule_version: str = "1.0.0",
 ) -> dict[str, Any]:
@@ -2295,6 +2628,7 @@ def evaluate_refinancing_exposure_v1_safe(
             deals_doc,
             target_year=target_year,
             cutoff_date=cutoff_date,
+            calculated_at=calculated_at,
             min_facility_usd_m=min_facility_usd_m,
             rule_version=rule_version,
         )
@@ -2307,6 +2641,7 @@ def evaluate_refinancing_exposure_v1_safe(
             "ruleVersion": rule_version,
             "targetYear": int(target_year),
             "cutoffDate": str(cutoff_date or ""),
+            "calculatedAt": str(calculated_at or ""),
             "snapshot": str((deals_doc.get("lastUpdated") if isinstance(deals_doc, dict) else "") or ""),
             "measure": REFINANCING_EXPOSURE_V1_RULE_META["measure"],
             "holdCode": exc.code,
@@ -2434,11 +2769,16 @@ def render_refinancing_exposure_v1(result: dict[str, Any], surface: str, facilit
     if surface == "historical_metric":
         return f"{hist_str} historical 2026 fee/extinguishment drag (0 {yr} principal)"
     if surface == "historical_detail":
-        parts = ", ".join(f"{h['ticker']} (${h['extinguishmentLossM']:.1f}M)" for h in (result.get("historicalExtinguishmentRecords") or []))
+        parts = ", ".join(
+            f"{h['ticker']} (${float(h.get('extinguishmentLossExactM', h['extinguishmentLossM'])):.3f}M)"
+            for h in (result.get("historicalExtinguishmentRecords") or [])
+        )
+        exact_tot = result.get("historicalExtinguishmentFeesExactUsdM")
+        exact_note = f" (exact sum ${float(exact_tot):.3f}M rounded to {hist_str})" if exact_tot is not None else ""
         return (
             f"Historical 2026 cost context (strictly excluded from the {n_fac} prospective {yr} {fac_noun}, "
             f"{comm_str} committed at signing, and {ver_sub_str} verified principal subtotal across {n_ver} of {n_fac} {fac_noun}): "
-            f"retired 364-day bridges recorded extinguishment losses across {parts}."
+            f"retired 364-day bridges recorded extinguishment losses across {parts}{exact_note}."
         )
 
     raise ValueError(f"Unknown refinancing_exposure_v1 surface '{surface}'.")

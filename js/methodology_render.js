@@ -87,10 +87,18 @@ export function validateMethodologyResult(result) {
     if (!Array.isArray(result.facilities)) {
       throw new Error("Missing facilities array in refinancing_exposure_v1.");
     }
-    if (result.unconfirmedBalanceFacilityCount > 0 && result.combinedPrincipalDueInYearUsdM !== null && result.combinedPrincipalDueInYearUsdM !== undefined) {
-      throw new Error("refinancing_exposure_v1 must keep combinedPrincipalDueInYearUsdM=null when any facility balance is unconfirmed.");
+    if (
+      (result.unconfirmedBalanceFacilityCount > 0 || (Array.isArray(result.unconfirmedPastDueInstallments) && result.unconfirmedPastDueInstallments.length > 0)) &&
+      result.combinedPrincipalDueInYearUsdM !== null &&
+      result.combinedPrincipalDueInYearUsdM !== undefined
+    ) {
+      throw new Error("refinancing_exposure_v1 must keep combinedPrincipalDueInYearUsdM=null when any facility balance or past-due settlement is unconfirmed.");
     }
-    if (result.unconfirmedBalanceFacilityCount === 0 && !isStrictFiniteNumber(result.combinedPrincipalDueInYearUsdM)) {
+    if (
+      result.unconfirmedBalanceFacilityCount === 0 &&
+      !(Array.isArray(result.unconfirmedPastDueInstallments) && result.unconfirmedPastDueInstallments.length > 0) &&
+      !isStrictFiniteNumber(result.combinedPrincipalDueInYearUsdM)
+    ) {
       throw new Error("refinancing_exposure_v1 must provide finite combinedPrincipalDueInYearUsdM when all facility balances are verified.");
     }
     let rebComm = 0;
@@ -108,8 +116,12 @@ export function validateMethodologyResult(result) {
           throw new Error(`Verified facility ${f.facilityId} missing finite principalDueInYearM.`);
         }
         rebVerSub += f.principalDueInYearM;
-      } else if (f.principalDueInYearM !== null && f.principalDueInYearM !== undefined && f.maturityInTargetYear) {
-        throw new Error(`Unconfirmed facility ${f.facilityId} must not populate balloon principalDueInYearM.`);
+      } else if (isStrictFiniteNumber(f.principalDueInYearM)) {
+        if (f.maturityInTargetYear) {
+          throw new Error(`Unconfirmed facility ${f.facilityId} must not populate balloon principalDueInYearM.`);
+        }
+        // Separately evidenced non-maturing scheduled installment (e.g. 2028 maturity with documented 2027 payment)
+        rebVerSub += f.principalDueInYearM;
       }
     }
     if (Math.abs(Math.round(rebComm * 1000) / 1000 - result.totalCommittedAtSigningUsdM) > 0.01) {
@@ -117,6 +129,16 @@ export function validateMethodologyResult(result) {
     }
     if (Math.abs(Math.round(rebVerSub * 1000) / 1000 - result.verifiedPrincipalDueInYearSubtotalUsdM) > 0.01) {
       throw new Error(`refinancing_exposure_v1 verifiedPrincipalDueInYearSubtotalUsdM (${result.verifiedPrincipalDueInYearSubtotalUsdM}) != rebuilt (${rebVerSub}).`);
+    }
+    if (Array.isArray(result.historicalExtinguishmentRecords) && result.historicalExtinguishmentRecords.length) {
+      const rebHistExact = result.historicalExtinguishmentRecords.reduce(
+        (acc, h) => acc + (isStrictFiniteNumber(h.extinguishmentLossExactM) ? h.extinguishmentLossExactM : Number(h.extinguishmentLossM || 0)),
+        0
+      );
+      const rebHist1d = Math.round((rebHistExact + 1e-9) * 10) / 10;
+      if (Math.abs(rebHist1d - result.historicalExtinguishmentFeesUsdM) > 0.05) {
+        throw new Error(`refinancing_exposure_v1 historicalExtinguishmentFeesUsdM (${result.historicalExtinguishmentFeesUsdM}) != rebuilt (${rebHist1d}).`);
+      }
     }
     return result;
   }
@@ -322,6 +344,8 @@ export function buildMethodologyExportObject(result) {
       windowStart: result.windowStart,
       windowEnd: result.windowEnd,
       cutoffDate: result.cutoffDate,
+      reviewedThrough: result.reviewedThrough || result.cutoffDate,
+      calculatedAt: result.calculatedAt || result.cutoffDate,
       snapshot: result.snapshot,
       minFacilityUsdM: result.minFacilityUsdM,
       prospectiveFacilityCount: result.prospectiveFacilityCount,
@@ -338,11 +362,14 @@ export function buildMethodologyExportObject(result) {
       combinedPrincipalDueInYearUsdM: result.combinedPrincipalDueInYearUsdM,
       combinedPrincipalStatus: result.combinedPrincipalStatus,
       historicalExtinguishmentFeesUsdM: result.historicalExtinguishmentFeesUsdM,
+      historicalExtinguishmentFeesExactUsdM: result.historicalExtinguishmentFeesExactUsdM ?? null,
+      historicalExtinguishmentFeesExactUsd: result.historicalExtinguishmentFeesExactUsd ?? null,
       facilities: (result.facilities || []).map((f) => ({ ...f })),
       excludedFacilities: (result.excludedFacilities || []).map((e) => ({ ...e })),
       historicalExtinguishmentRecords: (result.historicalExtinguishmentRecords || []).map((h) => ({ ...h })),
       refinancingReplacements: (result.refinancingReplacements || []).map((r) => ({ ...r })),
       unresolvedRefinancingOverlaps: (result.unresolvedRefinancingOverlaps || []).map((u) => ({ ...u })),
+      unconfirmedPastDueInstallments: (result.unconfirmedPastDueInstallments || []).map((p) => ({ ...p })),
       coverageNotes: [...(result.coverageNotes || [])],
       evidenceHref: buildMethodologyEvidenceHref(result),
       limitations: [...result.limitations],
@@ -453,6 +480,8 @@ export function buildMethodologyExportCsv(result) {
       "exportSchemaVersion",
       "targetYear",
       "cutoffDate",
+      "reviewedThrough",
+      "calculatedAt",
       "snapshot",
       "rowKind",
       "facilityId",
@@ -461,20 +490,25 @@ export function buildMethodologyExportCsv(result) {
       "facilityName",
       "lifecycleStatus",
       "signingDate",
+      "openingFiledDate",
       "maturityDate",
       "commitmentAtSigningM",
       "peakDrawnM",
       "currentPrincipalM",
       "balanceAsOfDate",
+      "latestFilingDate",
       "balanceStatus",
       "scheduledInstallmentsInYearM",
       "balloonAtMaturityInYearM",
       "principalDueInYearM",
+      "historicalExtinguishmentLossExactUsd",
+      "historicalExtinguishmentLossExactM",
       "historicalExtinguishmentLossM",
       "totalCommittedAtSigningUsdM",
       "verifiedPrincipalDueInYearSubtotalUsdM",
       "combinedPrincipalDueInYearUsdM",
       "combinedPrincipalStatus",
+      "historicalExtinguishmentFeesExactUsdM",
       "historicalExtinguishmentFeesUsdM",
       "accessionNumber",
       "sourceUrl",
@@ -483,6 +517,9 @@ export function buildMethodologyExportCsv(result) {
       "limitations",
     ];
     const limText = exp.limitations.join(" ");
+    const exactHistTotStr = isStrictFiniteNumber(exp.historicalExtinguishmentFeesExactUsdM)
+      ? exp.historicalExtinguishmentFeesExactUsdM.toFixed(3)
+      : exp.historicalExtinguishmentFeesUsdM.toFixed(3);
     const rows = [];
     for (const f of exp.facilities) {
       rows.push([
@@ -491,6 +528,8 @@ export function buildMethodologyExportCsv(result) {
         exp.exportSchemaVersion,
         String(exp.targetYear),
         exp.cutoffDate,
+        exp.reviewedThrough || exp.cutoffDate,
+        exp.calculatedAt || exp.cutoffDate,
         exp.snapshot,
         "prospective_facility",
         f.facilityId,
@@ -499,20 +538,25 @@ export function buildMethodologyExportCsv(result) {
         f.facilityName,
         f.lifecycleStatus,
         f.signingDate || "",
+        f.openingFiledDate || "",
         f.maturityDate || "",
         f.commitmentAtSigningM.toFixed(3),
         isStrictFiniteNumber(f.peakDrawnM) ? f.peakDrawnM.toFixed(3) : "",
         isStrictFiniteNumber(f.currentPrincipalM) ? f.currentPrincipalM.toFixed(3) : "",
         f.balanceAsOfDate || "",
+        f.latestFilingDate || "",
         f.balanceStatus,
         isStrictFiniteNumber(f.scheduledInstallmentsInYearM) ? f.scheduledInstallmentsInYearM.toFixed(3) : "0.000",
         isStrictFiniteNumber(f.balloonAtMaturityInYearM) ? f.balloonAtMaturityInYearM.toFixed(3) : "",
         isStrictFiniteNumber(f.principalDueInYearM) ? f.principalDueInYearM.toFixed(3) : "",
         "",
+        "",
+        "",
         exp.totalCommittedAtSigningUsdM.toFixed(3),
         exp.verifiedPrincipalDueInYearSubtotalUsdM.toFixed(3),
         isStrictFiniteNumber(exp.combinedPrincipalDueInYearUsdM) ? exp.combinedPrincipalDueInYearUsdM.toFixed(3) : "",
         exp.combinedPrincipalStatus,
+        exactHistTotStr,
         exp.historicalExtinguishmentFeesUsdM.toFixed(1),
         f.accessionNumber || "",
         f.sourceUrl || "",
@@ -522,12 +566,17 @@ export function buildMethodologyExportCsv(result) {
       ]);
     }
     for (const h of exp.historicalExtinguishmentRecords) {
+      const hExactM = isStrictFiniteNumber(h.extinguishmentLossExactM)
+        ? h.extinguishmentLossExactM.toFixed(3)
+        : Number(h.extinguishmentLossM || 0).toFixed(3);
       rows.push([
         exp.ruleId,
         exp.ruleVersion,
         exp.exportSchemaVersion,
         String(exp.targetYear),
         exp.cutoffDate,
+        exp.reviewedThrough || exp.cutoffDate,
+        exp.calculatedAt || exp.cutoffDate,
         exp.snapshot,
         "historical_extinguishment_cost",
         h.facilityId,
@@ -536,20 +585,25 @@ export function buildMethodologyExportCsv(result) {
         h.facilityName,
         h.lifecycleStatus,
         "",
+        h.extinguishmentFiledDate || "",
         h.extinguishedDate || "",
         "",
         "",
         "",
         "",
+        h.extinguishmentFiledDate || "",
         "excluded_historical_cost",
         "",
         "",
         "",
+        isStrictFiniteNumber(h.extinguishmentLossExactUsd) ? String(Math.round(h.extinguishmentLossExactUsd)) : "",
+        hExactM,
         h.extinguishmentLossM.toFixed(1),
         exp.totalCommittedAtSigningUsdM.toFixed(3),
         exp.verifiedPrincipalDueInYearSubtotalUsdM.toFixed(3),
         isStrictFiniteNumber(exp.combinedPrincipalDueInYearUsdM) ? exp.combinedPrincipalDueInYearUsdM.toFixed(3) : "",
         exp.combinedPrincipalStatus,
+        exactHistTotStr,
         exp.historicalExtinguishmentFeesUsdM.toFixed(1),
         h.accessionNumber || "",
         h.sourceUrl || "",
@@ -934,6 +988,93 @@ export function findPublishedRefiResult(stressRadar) {
   if (direct) return direct;
   const heldList = Array.isArray(stressRadar.heldMetrics) ? stressRadar.heldMetrics : [];
   return heldList.find((h) => h && h.ruleId === "refinancing_exposure_v1") || null;
+}
+
+/**
+ * Verify URL-requested refinancing_exposure_v1 parameters (rule, year, ver, cutoff, snap)
+ * against the published calculation. If an exact historical/requested vintage is unavailable,
+ * report a transparent mismatch so exports are withheld and "Open current calculation" is offered.
+ */
+export function verifyRefiEvidenceState(stressRadar, requested = {}) {
+  const mres = findPublishedRefiResult(stressRadar);
+  const cleanRule = String(requested.rule || "").trim();
+  const cleanYear = String(requested.year || "").trim();
+  const cleanVer = String(requested.ver || "").trim();
+  const cleanCutoff = String(requested.cutoff || "").trim();
+  const cleanSnap = String(requested.snap || "").trim();
+  const hasAnyRequest = Boolean(cleanRule || cleanYear || cleanVer || cleanCutoff || cleanSnap);
+
+  if (!mres) {
+    return {
+      state: hasAnyRequest ? "mismatch" : "none",
+      mismatchCode: hasAnyRequest ? "missing_published_result" : "",
+      reason: hasAnyRequest ? "No published refinancing_exposure_v1 calculation is available." : "",
+      result: null,
+      verifiedHref: "#exposure?mode=stress&bucket=refi_wall",
+    };
+  }
+  if (mres.status === "held") {
+    return {
+      state: "held",
+      mismatchCode: mres.holdCode || "held",
+      reason: mres.holdReason || "refinancing_exposure_v1 is currently held pending verification.",
+      result: mres,
+      verifiedHref: "#exposure?mode=stress&bucket=refi_wall",
+    };
+  }
+  validateMethodologyResult(mres);
+  const verifiedHref = buildMethodologyEvidenceHref(mres);
+  if (!hasAnyRequest) {
+    return {
+      state: "current",
+      mismatchCode: "",
+      reason: "",
+      result: mres,
+      verifiedHref,
+    };
+  }
+
+  const mismatches = [];
+  let mismatchCode = "";
+  if (cleanRule && cleanRule !== mres.ruleId) {
+    mismatchCode = mismatchCode || "unsupported_rule";
+    mismatches.push(`rule=${cleanRule} (published: ${mres.ruleId})`);
+  }
+  if (cleanYear && cleanYear !== String(mres.targetYear)) {
+    mismatchCode = mismatchCode || "stale_year";
+    mismatches.push(`year=${cleanYear} (published: ${mres.targetYear})`);
+  }
+  if (cleanVer && cleanVer !== String(mres.ruleVersion || "1.0.0")) {
+    mismatchCode = mismatchCode || "stale_version";
+    mismatches.push(`ver=${cleanVer} (published: ${mres.ruleVersion || "1.0.0"})`);
+  }
+  if (cleanCutoff && cleanCutoff !== String(mres.cutoffDate || "")) {
+    mismatchCode = mismatchCode || "stale_cutoff";
+    mismatches.push(`cutoff=${cleanCutoff} (published: ${mres.cutoffDate})`);
+  }
+  if (cleanSnap && cleanSnap !== String(mres.snapshot || "")) {
+    mismatchCode = mismatchCode || "stale_snapshot";
+    mismatches.push(`snap=${cleanSnap} (published: ${mres.snapshot})`);
+  }
+
+  if (mismatches.length) {
+    return {
+      state: "mismatch",
+      mismatchCode,
+      reason: `Requested vintage (${mismatches.join("; ")}) does not match the published calculation (v${mres.ruleVersion}, year ${mres.targetYear}, cutoff ${mres.cutoffDate}, snapshot ${mres.snapshot}). Exact historical archive for that vintage is not published here; exports for the requested vintage are withheld.`,
+      requested: { rule: cleanRule, year: cleanYear, ver: cleanVer, cutoff: cleanCutoff, snap: cleanSnap },
+      result: mres,
+      verifiedHref,
+    };
+  }
+
+  return {
+    state: "verified",
+    mismatchCode: "",
+    reason: "",
+    result: mres,
+    verifiedHref,
+  };
 }
 
 /**

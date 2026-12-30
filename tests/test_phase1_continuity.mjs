@@ -219,11 +219,17 @@ test("P1.1 / A01-A02: Every Stress Radar signal maps deterministically to verifi
   assert.equal(sr.summary.refiWall2027CombinedPrincipalStatus, "unverified");
   assert.equal(sr.summary.refiWall2027DrawnOrMaturingUsdM, undefined);
   assert.equal(sr.summary.refiWall2027UsdM, undefined);
-  assert.equal(sr.summary.historicalBridgeDragUsdM, 12.5);
+  assert.equal(sr.summary.historicalBridgeDragUsdM, 12.6);
   const corzSig = sr.signals.find((s) => s.id === "sig-bridge-corz-active");
   assert.ok(corzSig && corzSig.headline.includes("$1.125B"), `CORZ $1,125M must format exact $1.125B, got: ${corzSig?.headline}`);
+  const corzLinks = buildSignalActionLinks(corzSig);
+  assert.equal(
+    corzLinks[0].href,
+    "#exposure?mode=comps&tab=bridges&issuer=CORZ&facility=fac-corz-2026-nov-bridge-1125m",
+    `CORZ stress card must route to exact November bridge by facilityId, got: ${corzLinks[0].href}`
+  );
   const dragSig = sr.signals.find((s) => s.id === "sig-bridge-extinguishment-drag");
-  assert.ok(dragSig && dragSig.detail.includes("$4.625B"), `Refi wall $4,625M committed must format exact $4.625B, got: ${dragSig?.detail}`);
+  assert.ok(dragSig && dragSig.detail.includes("$4.625B") && dragSig.headline.includes("$12.6M"), `Refi drag card must reflect $4.625B committed and $12.6M exact-summed extinguishment, got: ${dragSig?.headline}`);
 
   // Specific Dominion & FERC catalyst assertions (B6 + Retest #5 non-principal separation)
   const vaCat = sr.signals.find((s) => s.docketId === "va-scc-pur-2025-00058-dominion-gs5");

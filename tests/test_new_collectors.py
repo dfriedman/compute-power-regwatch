@@ -316,7 +316,7 @@ class TestExpandedCollectors(unittest.TestCase):
         self.assertAlmostEqual(summary["refiWall2027VerifiedPrincipalSubtotalUsdM"], 1125.0, places=1)
         self.assertIsNone(summary["refiWall2027CombinedPrincipalDueUsdM"])
         self.assertEqual(summary["refiWall2027CombinedPrincipalStatus"], "unverified")
-        self.assertAlmostEqual(summary["historicalBridgeDragUsdM"], 12.5, places=1)
+        self.assertAlmostEqual(summary["historicalBridgeDragUsdM"], 12.6, places=1)
 
     def test_wave2_collectors_abs15g_miso_usdm_and_periodic_sec(self) -> None:
         # 1. SEC EDGAR periodic 10-Q support for hyperscalers / OEMs
