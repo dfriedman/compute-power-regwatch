@@ -424,6 +424,7 @@ async function runDesktopAudit(browser) {
     } else if (routeKey === "exposure") {
       await page.click('.nav-tab[data-pillar="lab"]');
       await page.click("#sub-exposure");
+      await page.click('.exposure-lens-btn[data-lens-id="all"]');
     } else if (routeKey === "matrix") {
       await page.click('.nav-tab[data-pillar="power"]');
       await page.click("#sub-tariffs");
@@ -437,18 +438,21 @@ async function runDesktopAudit(browser) {
     }
   };
 
-  // Acceptance criterion: Top-level nav shows exactly Power Markets, Compute Markets, Credit, Models, Research
+  // Acceptance criterion: Top-level nav shows exactly Overview, Power, Compute, Credit, Models, Research
   const topNavLabels = (await page.locator(".primary-nav .nav-tab").allTextContents()).map((s) => s.trim());
   assert.deepEqual(
     topNavLabels,
-    ["Power Markets", "Compute Markets", "Credit", "Models", "Research"],
-    `Expected exact 5 top-level nav tabs, got ${JSON.stringify(topNavLabels)}`
+    ["Overview", "Power", "Compute", "Credit", "Models", "Research"],
+    `Expected exact 6 top-level nav tabs, got ${JSON.stringify(topNavLabels)}`
   );
 
-  // 5-Pillar Entry: Credit opens Credit Tape; Models opens Powered-Shell Model (+ GPU SPV, Insurer RBC, Collateral Calculator)
+  // 6-Pillar Entry: Credit opens Stress Radar (w/ Financing Deals 1 click away); Models opens Powered-Shell Model
   await page.click('.nav-tab[data-pillar="lab"]');
-  assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=credit", "Credit pillar must open Credit Tape");
-  assert.ok(await page.isVisible("#credit-tape-section"), "Expected Credit Tape visible on Credit pillar");
+  assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=stress", "Credit pillar must open Stress Radar");
+  assert.ok(await page.isVisible("#stress-radar-section"), "Expected Stress Radar visible on Credit pillar");
+  await page.click("#sub-credit");
+  assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=credit", "Financing Deals sub-tab must open Credit Tape");
+  assert.ok(await page.isVisible("#credit-tape-section"), "Expected Credit Tape visible on #sub-credit");
   await page.click('.nav-tab[data-pillar="models"]');
   assert.equal(await page.evaluate(() => window.location.hash), "#exposure?mode=shell_model", "Models pillar must open Powered-Shell Model");
   assert.ok(await page.isVisible("#powered-shell-model-section"), "Expected Powered-Shell Model visible on Models pillar");
@@ -824,7 +828,7 @@ async function runDesktopAudit(browser) {
       await page.waitForTimeout(200);
 
       await page.click("#sub-exposure");
-      assert.equal(await page.evaluate(() => window.location.hash), "#exposure");
+      assert.equal(await page.evaluate(() => window.location.hash), "#exposure?lens=lender");
     }
     if (view === "matrix") {
       // Power Tariffs default sub-tab (#sub-tariffs)
@@ -1342,7 +1346,10 @@ async function runDesktopAudit(browser) {
   assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "UK");
   await page.click('.nav-tab[data-pillar="lab"]');
   await page.waitForSelector("#stress-radar-section");
-  assert.equal(await page.locator("#jurisdiction-btn").isDisabled(), true, "A05: Region button must be disabled on US-only Credit Stress Radar");
+  assert.equal(await page.locator("#jurisdiction-btn").isDisabled(), true, "A05: Region button must be disabled on Credit Stress Radar");
+  assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "Credit + catalysts");
+  await page.click("#sub-credit");
+  await page.waitForSelector("#credit-tape-section");
   assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "US filings");
   await page.click('.nav-tab[data-pillar="models"]');
   await page.waitForSelector("#powered-shell-model-section");
@@ -1622,7 +1629,7 @@ async function runMobileAudit(browser) {
     );
     const mPage = await mCtx.newPage();
     await mPage.goto(BASE_URL, { waitUntil: "networkidle" });
-    await mPage.waitForSelector("#view-container .card");
+    await mPage.waitForSelector("#overview-section");
     await mPage.click("#mobile-menu-btn");
     await mPage.click("#mobile-tour-btn");
     for (let i = 1; i <= 6; i += 1) {
@@ -1684,6 +1691,9 @@ async function runMobileAudit(browser) {
     );
     const dPage = await dCtx.newPage();
     await dPage.goto(BASE_URL, { waitUntil: "networkidle" });
+    await dPage.waitForSelector("#overview-section");
+    await assertNoMobileCropping(dPage, `${dev.name} #overview`);
+    await dPage.click('.nav-tab[data-pillar="power"]');
     await dPage.waitForSelector("#view-container .card");
     await assertNoMobileCropping(dPage, `${dev.name} #feed (Power)`);
     await dPage.click("#sub-tariffs");
@@ -1723,6 +1733,9 @@ async function runWebKitMobileAudit(webkitBrowser) {
     page.on("pageerror", (e) => errs.push(e.message));
 
     await page.goto(BASE_URL, { waitUntil: "networkidle" });
+    await page.waitForSelector("#overview-section");
+    await assertNoMobileCropping(page, `${prof.name} Overview`);
+    await page.click('.nav-tab[data-pillar="power"]');
     await page.waitForSelector("#view-container .card");
     await assertNoMobileCropping(page, `${prof.name} Power Markets`);
     await saveMobileShot(page, `${prof.name}-power-feed.png`);
