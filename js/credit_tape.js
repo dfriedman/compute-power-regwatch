@@ -3,13 +3,13 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230r";
-import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230r";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230r";
-import { createShareButton } from "./share.js?v=20261230r";
-import { createWatchButton } from "./watchlist.js?v=20261230r";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230r";
-import { renderStressRadarBanner } from "./stress_radar.js?v=20261230r";
+import { matchesSearch } from "./filters.js?v=20261230s";
+import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230s";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230s";
+import { createShareButton } from "./share.js?v=20261230s";
+import { createWatchButton } from "./watchlist.js?v=20261230s";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230s";
+import { renderStressRadarBanner } from "./stress_radar.js?v=20261230s";
 import {
   buildMethodologyExportCsv,
   buildMethodologyExportObject,
@@ -20,7 +20,7 @@ import {
   verifyCreditSupportEvidenceState,
   verifyMethodologyEvidenceState,
   verifyVisibleMethodologyRows,
-} from "./methodology_render.js?v=20261230r";
+} from "./methodology_render.js?v=20261230s";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -300,7 +300,7 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     el(
       "p",
       "matrix-intro",
-      `Reviewed SEC EDGAR 8-K, 6-K, and 424B2 records across ${totalIssuers} public AI-infra issuers (${principalTotalCount} amount-bearing filings${nonPrincipalTotalCount ? ` + ${nonPrincipalTotalCount} non-principal lease/backstop` : ""}${reviewedThrough ? ` · reviewed through ${reviewedThrough}` : ""}). Gross totals reflect filed facility/offering amounts (not net outstanding debt or contractual backstop caps).`
+      `Reviewed SEC EDGAR 8-K, 6-K, and 424B2 records across ${totalIssuers} public AI-infra issuers (${principalTotalCount} amount-bearing filings${nonPrincipalTotalCount ? ` + ${nonPrincipalTotalCount} non-principal lease/backstop` : ""}${reviewedThrough ? ` · Credit Tape snapshot ${reviewedThrough}` : ""}). Gross totals reflect filed facility/offering amounts (not net outstanding debt or contractual backstop caps).`
     )
   );
   const headActions = el("div", "calc-head-actions");
@@ -782,7 +782,7 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
             el("strong", "", `Rule credit_support_v1 (${uniqueExisting.length} scoped SEC ${uniqueExisting.length === 1 ? "record" : "records"})`)
           );
           info.appendChild(
-            el("span", "evidence-focus-meta", `Reviewed through ${mres.reviewedThrough} · v${mres.ruleVersion} · Snapshot ${mres.snapshot}`)
+            el("span", "evidence-focus-meta", `Credit-support evidence reviewed through ${mres.reviewedThrough} · v${mres.ruleVersion} · Credit Tape snapshot ${mres.snapshot}`)
           );
         }
       } else if (evidenceState.state === "verified" && evidenceState.result) {
@@ -1257,7 +1257,7 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
           el(
             "span",
             "calc-row-status",
-            `Economic effective: ${csRecRow.economicEffectiveDate} · Evidence available: ${csRecRow.evidenceAvailableDate} · Reviewed through: ${csRecRow.reviewedThrough} · Calculated: ${csRecRow.calculatedAt}`
+            `Economic effective: ${csRecRow.economicEffectiveDate} · Evidence available: ${csRecRow.evidenceAvailableDate} · Credit-support evidence reviewed through: ${csRecRow.reviewedThrough} · Calculated: ${csRecRow.calculatedAt}`
           )
         );
         actualBox.appendChild(actualHead);

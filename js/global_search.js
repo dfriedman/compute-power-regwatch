@@ -7,19 +7,19 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230r";
+import { matchesSearch } from "./filters.js?v=20261230s";
 import {
   classifyCreditDealMatch,
   dedupeRecordsById,
   getDisambiguationChoices,
   parseSearchQuery,
-} from "./issuers.js?v=20261230r";
-import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261230r";
+} from "./issuers.js?v=20261230s";
+import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261230s";
 import {
   findCreditSupportRecord,
   findPublishedCreditSupportResult,
   renderMethodologySurface,
-} from "./methodology_render.js?v=20261230r";
+} from "./methodology_render.js?v=20261230s";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

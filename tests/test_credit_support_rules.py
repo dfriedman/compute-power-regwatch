@@ -880,6 +880,49 @@ class CreditSupportV1AcceptanceTests(unittest.TestCase):
         self.assertIs(r_cal_toll["expiryWithinFirstSixYears"], False)
         self.assertEqual(r_cal_toll["deemedElection"], "deemed_rejection")
 
+    def test_12_later_exit_does_not_change_earlier_lease_record(self) -> None:
+        base = copy.deepcopy(self.deals_doc)
+        did = "deal-2026-11-04-wulf-anthropic-google-backstop"
+
+        def cb1(doc):
+            return next(d for d in doc["deals"] if d["id"] == did)["creditSupport"]["leases"][0]
+
+        def record(doc, cutoff):
+            result = evaluate_credit_support_v1(doc, cutoff_date=cutoff, calculated_at="2026-12-30")
+            return next(r for r in result["records"] if r["dealId"] == did)
+
+        cb1(base).update(
+            finalHallCommenced=True,
+            csaEffectiveDate="2026-12-01",
+            commencementEvidenceDate="2026-12-02",
+            operativeStatus="in_force",
+        )
+        for status in ("terminated", "expired"):
+            for effective, disclosed in (("2026-12-20", "2026-12-21"), ("2026-12-21", "2026-12-20")):
+                later = copy.deepcopy(base)
+                cb1(later).update(
+                    operativeStatus=status,
+                    terminationDate=effective,
+                    terminationEvidenceDate=disclosed,
+                )
+                for day in ("2026-12-15", "2026-12-20"):
+                    with self.subTest(status=status, effective=effective, cutoff=day):
+                        self.assertEqual(record(base, day), record(later, day))
+                for day in ("2026-12-21", "2026-12-30"):
+                    with self.subTest(status=status, effective=effective, cutoff=day):
+                        self.assertEqual(record(later, day)["claims"][0]["operativeStatus"], status)
+
+        # Impossible calendar dates must be rejected cleanly by _is_iso_day
+        bad_date = copy.deepcopy(base)
+        cb1(bad_date).update(
+            operativeStatus="terminated",
+            terminationDate="2026-02-31",
+            terminationEvidenceDate="2026-12-21",
+        )
+        rec_bad = record(bad_date, "2026-12-30")
+        self.assertEqual(rec_bad["claims"][0]["operativeStatus"], "unknown")
+        self.assertEqual(rec_bad["claims"][0]["evidenceStatus"], "conflicting")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -3676,7 +3676,11 @@ def evaluate_credit_support_v1(
                 )
 
             def _is_iso_day(val: Any) -> bool:
-                return isinstance(val, str) and bool(re.match(r"^\d{4}-\d{2}-\d{2}$", val.strip()))
+                return (
+                    isinstance(val, str)
+                    and re.fullmatch(r"\d{4}-\d{2}-\d{2}", val.strip()) is not None
+                    and _parse_iso_day_ordinal(val.strip()) is not None
+                )
 
             # Evaluate each lease's operative status dynamically & bitemporally:
             # - Missing dates NEVER qualify through empty-string comparison!
@@ -3701,19 +3705,13 @@ def evaluate_credit_support_v1(
                 has_valid_term_dates = _is_iso_day(t_dt_raw) and _is_iso_day(t_ev_raw)
                 term_eligible = has_valid_term_dates and t_dt_raw <= cutoff and t_ev_raw <= cutoff
 
-                if raw_op == "terminated":
-                    if term_eligible:
-                        op_st = "terminated"
-                    else:
-                        # Terminated status asserted without supported dated termination evidence -> flag conflict!
-                        op_st = "unknown"
-                        ev_st = "conflicting"
-                elif raw_op == "expired":
-                    if term_eligible:
-                        op_st = "expired"
-                    else:
-                        op_st = "unknown"
-                        ev_st = "conflicting"
+                # An undated exit is a conflict. A dated exit outside the cutoff
+                # leaves the prior commencement evidence in control.
+                if raw_op in ("terminated", "expired") and not has_valid_term_dates:
+                    op_st = "unknown"
+                    ev_st = "conflicting"
+                elif raw_op in ("terminated", "expired") and term_eligible:
+                    op_st = raw_op
                 elif raw_op == "unknown":
                     op_st = "unknown"
                 elif bool(ls.get("finalHallCommenced")):
@@ -3726,7 +3724,7 @@ def evaluate_credit_support_v1(
                     else:
                         op_st = "pending_conditions"
                 else:
-                    op_st = "pending_conditions" if raw_op == "in_force" else raw_op
+                    op_st = "pending_conditions"
 
                 evaluated_leases.append(
                     {
@@ -3922,7 +3920,11 @@ def evaluate_credit_support_v1(
             col_rel_ob = next((o for o in ob_list if o.get("obligationId") == "wulf-revolver-specified-collateral-release"), {})
 
             def _is_iso_day_rev(val: Any) -> bool:
-                return isinstance(val, str) and bool(re.match(r"^\d{4}-\d{2}-\d{2}$", val.strip()))
+                return (
+                    isinstance(val, str)
+                    and re.fullmatch(r"\d{4}-\d{2}-\d{2}", val.strip()) is not None
+                    and _parse_iso_day_ordinal(val.strip()) is not None
+                )
 
             # Strictly require BOTH valid ISO effectiveDate <= cutoff AND valid ISO filedDate <= cutoff
             # before changing the guarantor population! Undated / name-only releases NEVER alter counts.
