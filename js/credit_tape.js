@@ -3,13 +3,13 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230p";
-import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230p";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230p";
-import { createShareButton } from "./share.js?v=20261230p";
-import { createWatchButton } from "./watchlist.js?v=20261230p";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230p";
-import { renderStressRadarBanner } from "./stress_radar.js?v=20261230p";
+import { matchesSearch } from "./filters.js?v=20261230q";
+import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230q";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230q";
+import { createShareButton } from "./share.js?v=20261230q";
+import { createWatchButton } from "./watchlist.js?v=20261230q";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230q";
+import { renderStressRadarBanner } from "./stress_radar.js?v=20261230q";
 import {
   buildMethodologyExportCsv,
   buildMethodologyExportObject,
@@ -20,7 +20,7 @@ import {
   verifyCreditSupportEvidenceState,
   verifyMethodologyEvidenceState,
   verifyVisibleMethodologyRows,
-} from "./methodology_render.js?v=20261230p";
+} from "./methodology_render.js?v=20261230q";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -827,8 +827,10 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     // Prevent generic table exports from silently exporting a mismatched historical vintage view
     exportBtn.hidden = csVintageMismatched;
     exportBtn.disabled = csVintageMismatched;
+    exportBtn.classList.toggle("hidden", csVintageMismatched);
     exportJsonBtn.hidden = csVintageMismatched;
     exportJsonBtn.disabled = csVintageMismatched;
+    exportJsonBtn.classList.toggle("hidden", csVintageMismatched);
     renderFocusAndAlerts(evidenceState);
     renderCreditVisual();
 
