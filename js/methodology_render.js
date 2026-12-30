@@ -596,15 +596,22 @@ export function buildMethodologyExportCsv(result, contextId = "") {
       "googleLeaseSupportApplies",
       "evidenceStatus",
       "operativeStatus",
+      "collateralReleaseEvidenceStatus",
+      "collateralReleaseOperativeStatus",
       "triggerStatus",
       "electionStatus",
       "amountStatus",
       "commitmentUsdM",
       "drawnPrincipalUsdM",
+      "drawnCashUsdM",
+      "issuedLcsUsdM",
+      "balanceAsOfDate",
+      "balanceSourceRule",
       "uncommittedAccordionUsdM",
       "hardCapUsdM",
       "terminationFeeUsdM",
       "capBasis",
+      "creditImplication",
       "trigger",
       "conditions",
       "options",
@@ -647,15 +654,22 @@ export function buildMethodologyExportCsv(result, contextId = "") {
         c.googleLeaseSupportApplies === false ? "false" : c.googleLeaseSupportApplies === true ? "true" : "",
         c.evidenceStatus || "",
         c.operativeStatus || "",
+        c.collateralReleaseEvidenceStatus || "",
+        c.collateralReleaseOperativeStatus || "",
         c.triggerStatus || "",
         c.electionStatus || "",
         a.status || "",
         isStrictFiniteNumber(a.commitmentUsdM) ? a.commitmentUsdM.toFixed(3) : "",
         isStrictFiniteNumber(a.drawnPrincipalUsdM) ? a.drawnPrincipalUsdM.toFixed(3) : "",
+        isStrictFiniteNumber(a.drawnCashUsdM) ? a.drawnCashUsdM.toFixed(3) : "",
+        isStrictFiniteNumber(a.issuedLcsUsdM) ? a.issuedLcsUsdM.toFixed(3) : "",
+        a.balanceAsOfDate || a.utilizationAsOfDate || "",
+        a.balanceSourceRule || "",
         isStrictFiniteNumber(a.uncommittedAccordionUsdM) ? a.uncommittedAccordionUsdM.toFixed(3) : "",
         isStrictFiniteNumber(a.hardCapUsdM) ? a.hardCapUsdM.toFixed(3) : "",
         isStrictFiniteNumber(a.terminationFeeUsdM) ? a.terminationFeeUsdM.toFixed(3) : "",
         c.capBasis || "",
+        c.creditImplication || "",
         c.trigger || "",
         c.conditions || "",
         c.options || "",
@@ -1879,6 +1893,157 @@ export function findCreditSupportRecord(stressRadar, dealId) {
   const res = findPublishedCreditSupportResult(stressRadar);
   if (!res || res.status !== "ok" || !Array.isArray(res.records)) return null;
   return res.records.find((r) => r && r.dealId === cleanId) || null;
+}
+
+/**
+ * Verify URL-requested credit_support_v1 parameters (rule, ids/deal, ver, cutoff, snap)
+ * against the published calculation. Compares EVERY requested value against the returned
+ * result; if an exact historical vintage or scope is unavailable, returns state="mismatch"
+ * so exports are withheld, current context is clearly labeled, and "Open current calculation"
+ * is offered.
+ */
+export function verifyCreditSupportEvidenceState({
+  stressRadar = null,
+  deals = [],
+  requestedIds = [],
+  requestedDealId = "",
+  requestedVersion = "",
+  requestedCutoff = "",
+  requestedSnapshot = "",
+} = {}) {
+  const mres = findPublishedCreditSupportResult(stressRadar);
+  if (!mres) {
+    return {
+      state: "held",
+      ruleId: "credit_support_v1",
+      mismatchCode: "rule_unavailable",
+      vintageStatus: "",
+      reason: "No published credit_support_v1 calculation is available.",
+      result: null,
+      verifiedHref: "#exposure?mode=credit",
+    };
+  }
+  if (mres.status === "held") {
+    return {
+      state: "held",
+      ruleId: "credit_support_v1",
+      mismatchCode: mres.holdCode || "rule_held",
+      vintageStatus: "",
+      reason: mres.holdReason || "credit_support_v1 is currently held pending verification.",
+      result: null,
+      verifiedHref: "#exposure?mode=credit",
+    };
+  }
+
+  let validRes;
+  try {
+    validRes = validateMethodologyResult(mres);
+  } catch (err) {
+    return {
+      state: "held",
+      ruleId: "credit_support_v1",
+      mismatchCode: "invalid_published_result",
+      vintageStatus: "",
+      reason: `Published credit_support_v1 result failed validation (${err.message}).`,
+      result: null,
+      verifiedHref: "#exposure?mode=credit",
+    };
+  }
+
+  const scopedSet = new Set(validRes.scopedDealIds || []);
+  const cleanDeal = String(requestedDealId || "").trim();
+  const reqIds = Array.isArray(requestedIds)
+    ? requestedIds.map((x) => String(x || "").trim()).filter(Boolean)
+    : [];
+  const cleanVer = String(requestedVersion || "").trim();
+  const cleanCutoff = String(requestedCutoff || "").trim();
+  const cleanSnap = String(requestedSnapshot || "").trim();
+
+  // Build exact recovery href preserving valid single-deal or pair_ab scope if requested
+  const isPairAB =
+    reqIds.length === 2 &&
+    reqIds.includes("deal-2026-11-04-wulf-anthropic-google-backstop") &&
+    reqIds.includes("deal-2026-10-23-wulf-revolver-upsize-400m");
+  const recoveryScope = cleanDeal && scopedSet.has(cleanDeal) ? cleanDeal : isPairAB ? "pair_ab" : "";
+  const verifiedHref = buildMethodologyEvidenceHref(validRes, recoveryScope);
+
+  // Confirm all expected scoped deals exist in live Credit Tape
+  const tapeIds = new Set((Array.isArray(deals) ? deals : []).map((d) => d && d.id).filter(Boolean));
+  const missingInTape = (validRes.scopedDealIds || []).filter((id) => !tapeIds.has(id));
+  if (missingInTape.length) {
+    return {
+      state: "mismatch",
+      ruleId: "credit_support_v1",
+      mismatchCode: "missing_source_row",
+      vintageStatus: "",
+      reason: `Cannot verify credit_support_v1: missing source row(s) in Credit Tape (${missingInTape.join(", ")}).`,
+      result: validRes,
+      verifiedHref: "#exposure?mode=credit",
+    };
+  }
+
+  const mismatches = [];
+  let mismatchCode = "";
+
+  if (cleanDeal && !scopedSet.has(cleanDeal)) {
+    mismatchCode = mismatchCode || "invalid_deal_scope";
+    mismatches.push(`deal=${cleanDeal} is outside the 3 reviewed credit_support_v1 transactions`);
+  }
+  if (reqIds.length) {
+    const reqSet = new Set(reqIds);
+    if (reqSet.size !== reqIds.length) {
+      mismatchCode = mismatchCode || "duplicate_requested_id";
+      mismatches.push("duplicate deal IDs requested");
+    }
+    const unknownIds = [...reqSet].filter((id) => !scopedSet.has(id));
+    if (unknownIds.length) {
+      mismatchCode = mismatchCode || "invalid_deal_scope";
+      mismatches.push(`unscoped deal ID(s): ${unknownIds.join(", ")}`);
+    }
+  }
+  if (cleanVer && cleanVer !== String(validRes.ruleVersion || "1.0.0")) {
+    mismatchCode = mismatchCode || "stale_version";
+    mismatches.push(`ver=${cleanVer} (published: ${validRes.ruleVersion})`);
+  }
+  if (cleanCutoff && cleanCutoff !== String(validRes.cutoffDate || "")) {
+    mismatchCode = mismatchCode || "stale_cutoff";
+    mismatches.push(`cutoff=${cleanCutoff} (published: ${validRes.cutoffDate})`);
+  }
+  if (cleanSnap && cleanSnap !== String(validRes.snapshot || "")) {
+    mismatchCode = mismatchCode || "stale_snapshot";
+    mismatches.push(`snap=${cleanSnap} (published: ${validRes.snapshot})`);
+  }
+
+  if (mismatches.length) {
+    return {
+      state: "mismatch",
+      ruleId: "credit_support_v1",
+      mismatchCode,
+      vintageStatus: "",
+      reason: `Requested credit_support_v1 vintage (${mismatches.join("; ")}) does not match the published calculation (v${validRes.ruleVersion}, cutoff ${validRes.cutoffDate}, snapshot ${validRes.snapshot}). An exact historical archive for that vintage is not published here; exports for this view are withheld.`,
+      requested: {
+        deal: cleanDeal,
+        ids: reqIds,
+        ver: cleanVer,
+        cutoff: cleanCutoff,
+        snap: cleanSnap,
+      },
+      result: validRes,
+      verifiedHref,
+    };
+  }
+
+  const vintageStatus = cleanVer && cleanCutoff && cleanSnap ? "exact_vintage" : "current_evidence";
+  return {
+    state: "verified",
+    ruleId: "credit_support_v1",
+    mismatchCode: "",
+    vintageStatus,
+    reason: "",
+    result: validRes,
+    verifiedHref,
+    expectedIds: reqIds.length ? reqIds : cleanDeal ? [cleanDeal] : [...(validRes.scopedDealIds || [])],
+  };
 }
 
 function renderCreditSupportSurface(result, surface, dealId = "") {

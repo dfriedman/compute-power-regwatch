@@ -3,13 +3,13 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230o";
-import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230o";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230o";
-import { createShareButton } from "./share.js?v=20261230o";
-import { createWatchButton } from "./watchlist.js?v=20261230o";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230o";
-import { renderStressRadarBanner } from "./stress_radar.js?v=20261230o";
+import { matchesSearch } from "./filters.js?v=20261230p";
+import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230p";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230p";
+import { createShareButton } from "./share.js?v=20261230p";
+import { createWatchButton } from "./watchlist.js?v=20261230p";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230p";
+import { renderStressRadarBanner } from "./stress_radar.js?v=20261230p";
 import {
   buildMethodologyExportCsv,
   buildMethodologyExportObject,
@@ -17,9 +17,10 @@ import {
   findPublishedCreditSupportResult,
   findPublishedRefiResult,
   renderMethodologySurface,
+  verifyCreditSupportEvidenceState,
   verifyMethodologyEvidenceState,
   verifyVisibleMethodologyRows,
-} from "./methodology_render.js?v=20261230o";
+} from "./methodology_render.js?v=20261230p";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -234,6 +235,7 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
   let focusedSubjectId = String(initP.subject || "").trim();
   let focusedRuleId = String(initP.rule || "").trim();
   let focusedRuleVersion = String(initP.ver || "").trim();
+  let focusedCutoff = String(initP.cutoff || "").trim();
   let focusedSnapshot = String(initP.snap || "").trim();
   let searchQuery = String(initP.q || "");
   const validSortCols = new Set(["date", "issuer", "amountUsdM"]);
@@ -242,6 +244,7 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     dir: initP.dir === "asc" ? "asc" : "desc",
   };
   let lastFiltered = [];
+  let isCurrentVintageMismatched = false;
   const catBtns = [];
   const sortThs = [];
 
@@ -251,11 +254,13 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     focusedSubjectId = "";
     focusedRuleId = "";
     focusedRuleVersion = "";
+    focusedCutoff = "";
     focusedSnapshot = "";
   };
 
   const emitParams = (replaceOnly = false) => {
     if (typeof opts.onParamsChange === "function") {
+      const hasRuleScope = Boolean(focusedDealIds.length || focusedDealId) && Boolean(focusedRuleId);
       opts.onParamsChange(
         {
           cat: activeCategory !== "all" ? activeCategory : "",
@@ -263,9 +268,10 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
           deal: focusedDealId || "",
           ids: focusedDealIds.length ? focusedDealIds.join(",") : "",
           subject: focusedDealIds.length && focusedSubjectId ? focusedSubjectId : "",
-          rule: focusedDealIds.length && focusedRuleId ? focusedRuleId : "",
-          ver: focusedDealIds.length && focusedRuleId && focusedRuleVersion ? focusedRuleVersion : "",
-          snap: focusedDealIds.length && focusedRuleId && focusedSnapshot ? focusedSnapshot : "",
+          rule: hasRuleScope ? focusedRuleId : "",
+          ver: hasRuleScope && focusedRuleVersion ? focusedRuleVersion : "",
+          cutoff: hasRuleScope && focusedCutoff ? focusedCutoff : "",
+          snap: hasRuleScope && focusedSnapshot ? focusedSnapshot : "",
           q: searchQuery.trim(),
           sort: sortState.col !== "date" ? sortState.col : "",
           dir: sortState.col !== "date" || sortState.dir !== "desc" ? sortState.dir : "",
@@ -362,6 +368,7 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
   exportBtn.type = "button";
   exportBtn.id = "export-credit-csv-btn";
   exportBtn.addEventListener("click", () => {
+    if (isCurrentVintageMismatched) return;
     const headers = [
       "date",
       "issue_date",
@@ -440,6 +447,7 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
   exportJsonBtn.type = "button";
   exportJsonBtn.id = "export-credit-json-btn";
   exportJsonBtn.addEventListener("click", () => {
+    if (isCurrentVintageMismatched) return;
     const today = new Date().toISOString().slice(0, 10);
     const payload = {
       source: "Compute & Power RegWatch (https://dfriedman.github.io/compute-power-regwatch/#exposure?mode=credit)",
@@ -589,28 +597,15 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       return { state: "none", ruleId: "", mismatchCode: "", vintageStatus: "", reason: "", result: null, verifiedHref: null };
     }
     if (focusedRuleId === "credit_support_v1") {
-      const csPub = findPublishedCreditSupportResult(opts.stressRadar);
-      if (!csPub || csPub.status !== "ok") {
-        return {
-          state: "held",
-          ruleId: "credit_support_v1",
-          mismatchCode: (csPub && csPub.holdCode) || "rule_unavailable",
-          vintageStatus: "",
-          reason: (csPub && csPub.holdReason) || "credit_support_v1 is currently unavailable.",
-          result: null,
-          verifiedHref: null,
-        };
-      }
-      return {
-        state: "verified",
-        ruleId: "credit_support_v1",
-        mismatchCode: "",
-        vintageStatus: focusedRuleVersion && focusedSnapshot ? "exact_vintage" : "current_evidence",
-        reason: "",
-        result: csPub,
-        verifiedHref: null,
-        expectedIds: focusedDealIds.length ? [...focusedDealIds] : [...(csPub.scopedDealIds || [])],
-      };
+      return verifyCreditSupportEvidenceState({
+        stressRadar: opts.stressRadar,
+        deals,
+        requestedIds: focusedDealIds,
+        requestedDealId: focusedDealId,
+        requestedVersion: focusedRuleVersion,
+        requestedCutoff: focusedCutoff,
+        requestedSnapshot: focusedSnapshot,
+      });
     }
     return verifyMethodologyEvidenceState({
       ruleId: focusedRuleId,
@@ -665,13 +660,15 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       alert.id = "credit-methodology-mismatch-alert";
       alert.dataset.evidenceState = evidenceState.state;
       alert.dataset.mismatchCode = evidenceState.mismatchCode || "";
+      alert.dataset.ruleId = focusedRuleId;
       alert.setAttribute("role", "alert");
       alert.appendChild(el("span", "", evidenceState.reason));
       const actions = el("div", "evidence-focus-actions");
       if (evidenceState.verifiedHref) {
-        const openVerified = el("a", "btn btn-primary btn-sm", "Open verified comparison");
+        const isCs = focusedRuleId === "credit_support_v1";
+        const openVerified = el("a", "btn btn-primary btn-sm", isCs ? "Open current calculation" : "Open verified comparison");
         openVerified.href = evidenceState.verifiedHref;
-        openVerified.dataset.action = "open-verified-comparison";
+        openVerified.dataset.action = isCs ? "open-current-calculation" : "open-verified-comparison";
         actions.appendChild(openVerified);
       }
       const clr = el("button", "btn btn-outline btn-sm", "Show all deals");
@@ -824,6 +821,14 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     const isVerifiedEvidence = evidenceState.state === "verified" && Boolean(evidenceState.result);
     const verifiedSubjectId = isVerifiedEvidence && evidenceState.result.subjectId ? evidenceState.result.subjectId : "";
     const csResultLive = findPublishedCreditSupportResult(opts.stressRadar);
+    const csVintageMismatched =
+      focusedRuleId === "credit_support_v1" && (evidenceState.state === "mismatch" || evidenceState.state === "held");
+    isCurrentVintageMismatched = csVintageMismatched;
+    // Prevent generic table exports from silently exporting a mismatched historical vintage view
+    exportBtn.hidden = csVintageMismatched;
+    exportBtn.disabled = csVintageMismatched;
+    exportJsonBtn.hidden = csVintageMismatched;
+    exportJsonBtn.disabled = csVintageMismatched;
     renderFocusAndAlerts(evidenceState);
     renderCreditVisual();
 
@@ -1101,25 +1106,49 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       }
 
       const linkRow = el("div", "venue-detail-links");
+      const seenLinkUrls = new Set();
+      // If credit_support_v1 renders primary clause citations with proper exhibit titles, avoid duplicating them below
+      if (csRecRow && Array.isArray(csRecRow.linkedEvidence)) {
+        for (const ev of csRecRow.linkedEvidence) {
+          if (ev && ev.sourceUrl) seenLinkUrls.add(ev.sourceUrl);
+        }
+      }
       linkRow.appendChild(el("span", "badge badge-primary-doc", `SEC EDGAR ${d.formType}`));
-      linkRow.appendChild(safeExternalLink(d.sourceUrl, d.latestSourceUrl && d.latestSourceUrl !== d.sourceUrl ? `Open Opening ${d.formType} (${d.date}) ↗` : "Open Primary SEC Filing ↗"));
+      const addDedupSecLink = (url, label) => {
+        if (!url || !String(url).startsWith("https://") || seenLinkUrls.has(url)) return;
+        seenLinkUrls.add(url);
+        linkRow.appendChild(safeExternalLink(url, label));
+      };
+      // Always keep one primary filing anchor in linkRow (even if also cited with clause details in csPanel)
+      if (d.sourceUrl && String(d.sourceUrl).startsWith("https://")) {
+        seenLinkUrls.add(d.sourceUrl);
+        linkRow.appendChild(
+          safeExternalLink(
+            d.sourceUrl,
+            d.latestSourceUrl && d.latestSourceUrl !== d.sourceUrl
+              ? `Open Opening ${d.formType} (${d.date}) ↗`
+              : "Open Primary SEC Filing ↗"
+          )
+        );
+      }
       if (d.latestSourceUrl && d.latestSourceUrl !== d.sourceUrl) {
-        linkRow.appendChild(safeExternalLink(d.latestSourceUrl, `Open Latest ${d.formType} (${d.latestFilingDate || "update"}) ↗`));
+        addDedupSecLink(d.latestSourceUrl, `Open Latest ${d.formType} (${d.latestFilingDate || "update"}) ↗`);
       }
-      if (d.agreementUrl && d.agreementUrl !== d.sourceUrl) {
-        linkRow.appendChild(safeExternalLink(d.agreementUrl, "Exhibit 10.1 Credit Agreement ↗"));
-      } else if (d.contractTail && d.contractTail.agreementUrl && d.contractTail.agreementUrl !== d.sourceUrl) {
-        linkRow.appendChild(safeExternalLink(d.contractTail.agreementUrl, "Exhibit 10.1 Credit Agreement ↗"));
-      }
+      // Prefer explicit supplementalEvidence labels before falling back to generic "Exhibit 10.1 Credit Agreement"
       if (Array.isArray(d.supplementalEvidence)) {
         for (const se of d.supplementalEvidence) {
           if (se && se.sourceUrl) {
             const seLbl = se.label
               ? `${se.label}${se.filedDate ? ` (${se.filedDate})` : ""} ↗`
               : `Supplemental Filing (${se.filedDate || "SEC"}) ↗`;
-            linkRow.appendChild(safeExternalLink(se.sourceUrl, seLbl));
+            addDedupSecLink(se.sourceUrl, seLbl);
           }
         }
+      }
+      if (d.agreementUrl && d.agreementUrl !== d.sourceUrl) {
+        addDedupSecLink(d.agreementUrl, "Exhibit 10.1 Credit Agreement ↗");
+      } else if (d.contractTail && d.contractTail.agreementUrl && d.contractTail.agreementUrl !== d.sourceUrl) {
+        addDedupSecLink(d.contractTail.agreementUrl, "Exhibit 10.1 Credit Agreement ↗");
       }
       if (d.relatedDocketId && docketsById && docketsById.has(d.relatedDocketId)) {
         const dk = docketsById.get(d.relatedDocketId);
@@ -1148,6 +1177,15 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
         actualBox.dataset.csSection = "actual-evidence";
         const actualHead = el("div", "cs-section-head");
         actualHead.appendChild(el("strong", "", `Actual Evidence Status (credit_support_v1 · v${csResultLive.ruleVersion})`));
+        if (csVintageMismatched) {
+          const curBadge = el(
+            "span",
+            "badge status-pending",
+            `Current calculation (reviewed through ${csResultLive.reviewedThrough} — requested vintage unavailable)`
+          );
+          curBadge.dataset.currentVintageLabel = "true";
+          actualHead.appendChild(curBadge);
+        }
         actualHead.appendChild(
           el(
             "span",
@@ -1182,6 +1220,14 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
           el("span", "badge status-compliance", `Amount: ${(csRecRow.amount && csRecRow.amount.status) || "unknown"}`)
         );
         actualBox.appendChild(dimRow);
+
+        if (csRecRow.creditImplication) {
+          const impBox = el("div", "cs-implication-callout");
+          impBox.dataset.csImplication = "true";
+          impBox.appendChild(el("div", "cs-implication-label", "Credit Implication (Plain English)"));
+          impBox.appendChild(el("div", "", csRecRow.creditImplication));
+          actualBox.appendChild(impBox);
+        }
 
         actualBox.appendChild(el("p", "cs-actual-summary", csRecRow.actualEvidenceSummary));
 
@@ -1260,37 +1306,39 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
           actualBox.appendChild(missBox);
         }
 
-        // Scoped Credit Support Exports (this deal + all 3 scoped deals)
-        const csExportRow = el("div", "cs-export-actions");
-        const dealSlug = `${csResultLive.ruleId}-${d.id}-${csResultLive.cutoffDate}`;
-        const allSlug = `${csResultLive.ruleId}-scoped-${csResultLive.cutoffDate}`;
-        const mkCsExpBtn = (label, fmt, scopeDid, slug) => {
-          const btn = el("button", "btn btn-subtle btn-sm", label);
-          btn.type = "button";
-          btn.dataset.methodologyExport = fmt;
-          btn.dataset.ruleId = "credit_support_v1";
-          btn.dataset.exportScope = scopeDid ? "deal" : "all";
-          btn.addEventListener("click", () => {
-            if (fmt === "json") {
-              triggerDownload(
-                JSON.stringify(buildMethodologyExportObject(csResultLive, scopeDid), null, 2),
-                `regwatch-${slug}.json`,
-                "application/json"
-              );
-            } else {
-              const { headers, rows } = buildMethodologyExportCsv(csResultLive, scopeDid);
-              triggerCsvDownload(headers, rows, `regwatch-${slug}.csv`);
-            }
-          });
-          return btn;
-        };
-        csExportRow.append(
-          mkCsExpBtn("Export credit support (JSON)", "json", d.id, dealSlug),
-          mkCsExpBtn(`Export credit support (CSV, ${(csRecRow.claims || []).length})`, "csv", d.id, dealSlug),
-          mkCsExpBtn("Export all 3 scoped deals (JSON)", "json", "", allSlug),
-          mkCsExpBtn(`Export all 3 scoped deals (CSV, ${(csResultLive.claims || []).length})`, "csv", "", allSlug)
-        );
-        actualBox.appendChild(csExportRow);
+        // Scoped Credit Support Exports (withheld entirely on requested vintage mismatch!)
+        if (!csVintageMismatched) {
+          const csExportRow = el("div", "cs-export-actions");
+          const dealSlug = `${csResultLive.ruleId}-${d.id}-${csResultLive.cutoffDate}`;
+          const allSlug = `${csResultLive.ruleId}-scoped-${csResultLive.cutoffDate}`;
+          const mkCsExpBtn = (label, fmt, scopeDid, slug) => {
+            const btn = el("button", "btn btn-subtle btn-sm", label);
+            btn.type = "button";
+            btn.dataset.methodologyExport = fmt;
+            btn.dataset.ruleId = "credit_support_v1";
+            btn.dataset.exportScope = scopeDid ? "deal" : "all";
+            btn.addEventListener("click", () => {
+              if (fmt === "json") {
+                triggerDownload(
+                  JSON.stringify(buildMethodologyExportObject(csResultLive, scopeDid), null, 2),
+                  `regwatch-${slug}.json`,
+                  "application/json"
+                );
+              } else {
+                const { headers, rows } = buildMethodologyExportCsv(csResultLive, scopeDid);
+                triggerCsvDownload(headers, rows, `regwatch-${slug}.csv`);
+              }
+            });
+            return btn;
+          };
+          csExportRow.append(
+            mkCsExpBtn("Export credit support (JSON)", "json", d.id, dealSlug),
+            mkCsExpBtn(`Export credit support (CSV, ${(csRecRow.claims || []).length})`, "csv", d.id, dealSlug),
+            mkCsExpBtn("Export all 3 scoped deals (JSON)", "json", "", allSlug),
+            mkCsExpBtn(`Export all 3 scoped deals (CSV, ${(csResultLive.claims || []).length})`, "csv", "", allSlug)
+          );
+          actualBox.appendChild(csExportRow);
+        }
         csPanel.appendChild(actualBox);
 
         // 2. SEPARATELY LABELED HYPOTHETICAL / CONTRACTUAL BRANCH MECHANICS

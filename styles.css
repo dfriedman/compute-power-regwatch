@@ -9885,6 +9885,27 @@ html.cprw-lb-open body {
   color: var(--text);
 }
 
+.cs-implication-callout {
+  margin: 0;
+  padding: 0.6rem 0.78rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.cs-implication-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  margin-bottom: 0.22rem;
+}
+
 .cs-party-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

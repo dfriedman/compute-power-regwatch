@@ -2951,29 +2951,48 @@ def evaluate_hawesville_csa_branch(
     rating_info = scenario.get("creditRatingEvent")
     if isinstance(rating_info, dict) and rating_info.get("igMaintainedMonths") is not None:
         months = float(rating_info.get("igMaintainedMonths") or 0)
-        rated_role = str(rating_info.get("ratedEntityRole") or "tenant").strip().lower()
+        rated_role = str(rating_info.get("ratedEntityRole") or "").strip().lower()
+        eligible_roles = ("tenant", "tenant_successor_parent", "tenant_subsidiary")
+        role_recognized = rated_role in eligible_roles
+        needs_guaranty = rated_role in ("tenant_successor_parent", "tenant_subsidiary")
         has_binding_guaranty = bool(rating_info.get("bindingGuarantyDelivered"))
+        full_undertaking = rating_info.get("fullWrittenUndertakingDelivered")
+        full_undertaking_ok = (full_undertaking is True) if full_undertaking is not None else has_binding_guaranty
+        landlord_acceptable = rating_info.get("guarantyReasonablyAcceptableToLandlord")
+        landlord_acceptable_ok = (landlord_acceptable is True) if landlord_acceptable is not None else has_binding_guaranty
+        within_30d = rating_info.get("deliveredWithin30Days")
+        within_30d_ok = (within_30d is True) if within_30d is not None else True
+        guarantee_requirement_satisfied = (
+            has_binding_guaranty and full_undertaking_ok and landlord_acceptable_ok and within_30d_ok
+        )
         meets_duration = months >= 3.0
-        needs_guaranty = rated_role in ("tenant_successor_parent", "tenant_subsidiary", "affiliate")
-        auto_terminated = meets_duration and (not needs_guaranty or has_binding_guaranty)
+        auto_terminated = role_recognized and meets_duration and (not needs_guaranty or guarantee_requirement_satisfied)
         if auto_terminated:
             target["section4OperativeStatus"] = "terminated"
             section4_active = False
+        if not role_recognized:
+            r_reason = (
+                f"No automatic termination: ratedEntityRole '{rated_role or 'unknown'}' is not a qualifying "
+                "§12(b)(iv) entity (must be Tenant, Tenant Successor Parent, or Tenant Subsidiary)."
+            )
+        elif not meets_duration:
+            r_reason = "Credit Rating Requirement duration (<3 months) not satisfied."
+        elif needs_guaranty and not guarantee_requirement_satisfied:
+            r_reason = (
+                "No automatic termination: §12(b)(iv) requires a full binding written Guarantee Requirement "
+                "reasonably acceptable to Landlord delivered within 30 days; rating alone or incomplete undertaking does not terminate the CSA."
+            )
+        else:
+            r_reason = "Automatic termination under §12(b)(iv)."
         rating_outcome = {
             "meetsThreeMonthDuration": meets_duration,
             "ratedEntityRole": rated_role,
+            "roleEligibleUnder12biv": role_recognized,
             "guaranteeRequirementApplies": needs_guaranty,
             "bindingGuarantyDelivered": has_binding_guaranty,
+            "guaranteeRequirementSatisfied": guarantee_requirement_satisfied if needs_guaranty else None,
             "automaticTermination": auto_terminated,
-            "reason": (
-                "Automatic termination under §12(b)(iv)."
-                if auto_terminated
-                else (
-                    "No automatic termination: §12(b)(iv) requires a binding written Guarantee Requirement from Tenant/affiliate within 30 days; affiliate rating alone does not terminate the CSA."
-                    if meets_duration and needs_guaranty and not has_binding_guaranty
-                    else "Credit Rating Requirement duration (<3 months) not satisfied."
-                )
-            ),
+            "reason": r_reason,
         }
     else:
         rating_outcome = None
@@ -3015,24 +3034,57 @@ def evaluate_hawesville_csa_branch(
         capacity_trigger_status = Decimal(str(cap_pct)) < Decimal("50.0")
 
     # 5. Default Trigger, Deferral (§4(h)), Rejection (§4(d)-(e)), and Deemed Election (§4(c))
+    #    Evaluate anniversary at Verification Period expiry accounting for deferral tolling; never default unknown timing to <6 years!
     trigger_type = str(scenario.get("triggerType") or "none").strip().lower()
     notice_delivered = bool(scenario.get("defaultTriggerNoticeDelivered"))
-    years_since_eff = scenario.get("yearsSinceCsaEffectiveDate")
-    within_first_six_years = (
-        Decimal(str(years_since_eff)) < Decimal("6")
-        if years_since_eff is not None
-        else True
-    )
+    expiry_years = scenario.get("verificationExpiryYearsSinceCsaEffectiveDate")
+    base_years = scenario.get("yearsSinceCsaEffectiveDate")
+    tolling_days = scenario.get("deferralTollingDays")
+    if expiry_years is not None:
+        effective_expiry_years: Decimal | None = Decimal(str(expiry_years))
+    elif base_years is not None:
+        effective_expiry_years = Decimal(str(base_years)) + (
+            Decimal(str(tolling_days)) / Decimal("365.25") if tolling_days is not None else Decimal("0")
+        )
+    else:
+        effective_expiry_years = None
+
+    if effective_expiry_years is None:
+        within_first_six_years: bool | str = "unknown"
+    else:
+        within_first_six_years = effective_expiry_years < Decimal("6")
+
     google_election = str(scenario.get("googleElection") or "none").strip().lower()
     verification_expired = bool(scenario.get("verificationPeriodExpired"))
     deferral_requested = bool(scenario.get("deferralRequested"))
 
-    # Missing fee schedule / project financing isolation checks
+    # Missing fee schedule / project financing / FSA direct enforcement checks
     fee_schedule_present = bool(scenario.get("terminationFeeSchedulePresent"))
     project_financing_usd_m = scenario.get("projectFinancingAmountUsdM")
     fsa_filed = bool(scenario.get("googleFinancialSupportAgreementFiled"))
+    fsa_only_payment_dir = bool(scenario.get("fsaOnlyDirectsPaymentToAccount"))
+    fsa_clause = scenario.get("fsaEnforcementClause")
+    if not fsa_filed:
+        direct_lender_claim_status = "undisclosed_unfiled_fsa"
+    elif (
+        not fsa_only_payment_dir
+        and isinstance(fsa_clause, dict)
+        and fsa_clause.get("establishesDirectEnforcementRight") is True
+        and str(fsa_clause.get("enforcingParty") or "").strip()
+        and str(fsa_clause.get("scope") or "").strip()
+    ):
+        direct_lender_claim_status = "documented_present"
+    else:
+        direct_lender_claim_status = "payment_direction_only_no_direct_enforcement_evidenced"
+
+    # Distinguish Rejection election from Landlord Termination Notice/Invoice (45d) and Google payment window (30d)
+    invoice_received = bool(scenario.get("landlordTerminationNoticeAndInvoiceReceived"))
+    payment_window_elapsed = bool(scenario.get("thirtyDayPaymentWindowElapsed"))
 
     payment_due = False
+    payment_due_now = False
+    termination_triggered = False
+    payment_obligation_status = "no_payment_obligation"
     outcome_branch = "no_trigger_no_payment"
     deferral_permitted = False
     rejection_permitted: bool | str = False
@@ -3041,18 +3093,42 @@ def evaluate_hawesville_csa_branch(
     termination_fee_status = "not_applicable"
     debt_cap_usd_m: float | None = None
     full_debt_guarantee = False
-    direct_lender_claim_status = "undisclosed_unfiled_fsa" if not fsa_filed else "documented_present"
+
+    def _apply_rejection_payment_mechanics() -> None:
+        nonlocal termination_triggered, payment_due, payment_due_now, payment_obligation_status
+        nonlocal termination_fee_usd_m, termination_fee_status
+        termination_triggered = True
+        if fee_schedule_present and _is_finite_num(scenario.get("scheduledTerminationFeeUsdM")):
+            termination_fee_usd_m = float(scenario["scheduledTerminationFeeUsdM"])
+            termination_fee_status = "known"
+        else:
+            termination_fee_usd_m = None
+            termination_fee_status = "formula_missing_inputs"
+        if not invoice_received:
+            payment_obligation_status = "awaiting_landlord_notice_and_invoice_within_45d"
+            payment_due = False
+            payment_due_now = False
+        elif payment_window_elapsed:
+            payment_obligation_status = "payment_due_after_30d_from_invoice"
+            payment_due = True
+            payment_due_now = True
+        else:
+            payment_obligation_status = "due_within_30d_of_invoice_receipt"
+            payment_due = True
+            payment_due_now = False
 
     is_qualifying_trigger = trigger_type in ("lease_payment_default", "insolvency_event")
     if section4_active and is_qualifying_trigger and notice_delivered:
         is_insolvency = trigger_type == "insolvency_event" or bool(scenario.get("insolvencyEvent"))
         deferral_permitted = (trigger_type == "lease_payment_default") and (not is_insolvency)
 
-        if not within_first_six_years:
+        if within_first_six_years == "unknown":
+            rejection_permitted = "unknown"
+        elif within_first_six_years is False:
             rejection_permitted = True
         elif capacity_trigger_status is True:
             rejection_permitted = True
-        elif capacity_trigger_status == "unknown":
+        elif capacity_trigger_status in ("unknown", "wrong_measure"):
             rejection_permitted = "unknown"
         else:
             rejection_permitted = False
@@ -3060,22 +3136,21 @@ def evaluate_hawesville_csa_branch(
         if deferral_requested:
             if deferral_permitted:
                 outcome_branch = "deferral_active"
-                payment_due = True  # Unpaid Deferral Amounts under §4(h), reimbursable by Tenant as §3 Cure Expenses
+                payment_due = True
+                payment_due_now = True
+                payment_obligation_status = "deferral_unpaid_rent_payable_under_4h"
             else:
                 outcome_branch = "deferral_barred_insolvency"
         elif google_election == "assume":
             outcome_branch = "assumption_elected"
             payment_due = True
+            payment_obligation_status = "assumption_due_rent_within_30d_of_invoice"
         elif google_election == "reject":
             if rejection_permitted is True:
                 outcome_branch = "rejection_elected"
-                payment_due = True
-                if fee_schedule_present and _is_finite_num(scenario.get("scheduledTerminationFeeUsdM")):
-                    termination_fee_usd_m = float(scenario["scheduledTerminationFeeUsdM"])
-                    termination_fee_status = "known"
-                else:
-                    termination_fee_usd_m = None
-                    termination_fee_status = "formula_missing_inputs"
+                _apply_rejection_payment_mechanics()
+            elif within_first_six_years == "unknown":
+                outcome_branch = "unresolved_unknown_timing"
             elif rejection_permitted == "unknown":
                 outcome_branch = "rejection_blocked_unknown_capacity"
             else:
@@ -3083,23 +3158,30 @@ def evaluate_hawesville_csa_branch(
         elif verification_expired:
             # Ex. 10.1 §4(c): deemed Rejection at Verification Period expiry, EXCEPT prior to 6th anniversary
             # when Equipment Capacity Trigger has NOT occurred -> deemed Assumption!
-            if within_first_six_years and capacity_trigger_status is False:
+            # Unknown timing OR missing/wrong capacity measure in Years 1–6 MUST remain unresolved!
+            if within_first_six_years == "unknown":
+                deemed_election = "unresolved_unknown_timing"
+                outcome_branch = "unresolved_unknown_timing"
+            elif within_first_six_years is False:
+                deemed_election = "deemed_rejection"
+                outcome_branch = "deemed_rejection"
+                _apply_rejection_payment_mechanics()
+            elif capacity_trigger_status is False:
                 deemed_election = "deemed_assumption"
                 outcome_branch = "deemed_assumption"
                 payment_due = True
-            elif within_first_six_years and capacity_trigger_status == "unknown":
-                deemed_election = "unknown_missing_capacity_evidence"
-                outcome_branch = "deemed_election_unknown_capacity"
-            else:
+                payment_obligation_status = "assumption_due_rent_within_30d_of_invoice"
+            elif capacity_trigger_status is True:
                 deemed_election = "deemed_rejection"
                 outcome_branch = "deemed_rejection"
-                payment_due = True
-                if fee_schedule_present and _is_finite_num(scenario.get("scheduledTerminationFeeUsdM")):
-                    termination_fee_usd_m = float(scenario["scheduledTerminationFeeUsdM"])
-                    termination_fee_status = "known"
-                else:
-                    termination_fee_usd_m = None
-                    termination_fee_status = "formula_missing_inputs"
+                _apply_rejection_payment_mechanics()
+            else:
+                # Both "unknown" and "wrong_measure" stay strictly unresolved with NO inferred fee!
+                deemed_election = "unresolved_capacity_measure"
+                outcome_branch = "unresolved_capacity_measure"
+                payment_due = False
+                termination_fee_usd_m = None
+                termination_fee_status = "not_applicable"
         else:
             outcome_branch = "verification_period_open"
     elif not section4_active and is_qualifying_trigger:
@@ -3114,11 +3196,18 @@ def evaluate_hawesville_csa_branch(
         "earlyPreCommencementDefaultOutcome": early_outcome,
         "equipmentCapacityTriggerStatus": capacity_trigger_status,
         "withinFirstSixYears": within_first_six_years,
+        "effectiveExpiryYearsSinceCsaEffectiveDate": float(_round_half_up(effective_expiry_years, "0.001")) if effective_expiry_years is not None else None,
         "deferralPermitted": deferral_permitted,
         "rejectionPermitted": rejection_permitted,
         "deemedElection": deemed_election,
         "outcomeBranch": outcome_branch,
+        "terminationTriggered": termination_triggered,
+        "landlordNoticeAndInvoiceWindowDays": 45 if termination_triggered else None,
+        "googlePaymentWindowDaysFromInvoice": 30 if termination_triggered else None,
+        "invoiceReceived": invoice_received if termination_triggered else None,
+        "paymentObligationStatus": payment_obligation_status,
         "paymentDue": payment_due,
+        "paymentDueNow": payment_due_now,
         "terminationFeeUsdM": termination_fee_usd_m,
         "terminationFeeStatus": termination_fee_status,
         "debtCapUsdM": debt_cap_usd_m,
@@ -3135,20 +3224,48 @@ def evaluate_revolver_collateral_update(
     """Synthetic evaluator proving §4(a) specified collateral release updates ONLY affected
     Subsidiary asset Liens & equity pledges while retaining Borrower Liens (§4(c)(iii)(y))
     and all 14 Subsidiary payment guarantees (§4(c)(ii), §9.17(b)).
+
+    Separate §9.17(b) guarantor releases require an explicit named scope (``releasedGuarantorsUnder917b``)
+    and retain all remaining non-released guarantors.
     """
     cs = deal_rec.get("creditSupport") or {}
     guarantors = list((cs.get("parties") or {}).get("guarantors") or [])
     lc_eff_confirmed = bool(evidence_update.get("specifiedCollateralReleaseConfirmed"))
-    guarantor_release_confirmed = bool(evidence_update.get("separateGuarantorReleaseUnder917bConfirmed"))
+
+    named_releases = [
+        str(g).strip()
+        for g in (evidence_update.get("releasedGuarantorsUnder917b") or [])
+        if str(g).strip()
+    ]
+    if evidence_update.get("separateGuarantorReleaseUnder917bConfirmed") and not named_releases:
+        raise ValueError(
+            "Separate §9.17(b) guarantor release requires an explicit named list ('releasedGuarantorsUnder917b'); "
+            "refusing to drop all 14 guarantors from an unnamed flag."
+        )
+    released_set = set(named_releases)
+    unknown_releases = sorted(released_set - set(guarantors))
+    if unknown_releases:
+        raise ValueError(f"Unknown released guarantor(s) not in revolver roster: {', '.join(unknown_releases)}")
+    retained = [g for g in guarantors if g not in released_set]
+    released = [g for g in guarantors if g in released_set]
+
+    if not retained:
+        g_status = "released"
+    elif released:
+        g_status = "partially_released_remaining_in_force"
+    else:
+        g_status = "in_force"
 
     return {
         "dealId": deal_rec.get("id"),
         "subsidiaryAssetLiensStatus": "released" if lc_eff_confirmed else "in_force",
         "preExistingSubsidiaryEquityPledgeStatus": "released" if lc_eff_confirmed else "in_force",
         "borrowerAssetLiensStatus": "in_force",  # Retained under Amendment No. 1 §4(c)(iii)(y) & §9.17(a)(ii)
-        "subsidiaryPaymentGuaranteesStatus": "released" if guarantor_release_confirmed else "in_force",
-        "retainedGuarantorCount": 0 if guarantor_release_confirmed else len(guarantors),
-        "retainedGuarantors": [] if guarantor_release_confirmed else guarantors,
+        "subsidiaryPaymentGuaranteesStatus": g_status,
+        "retainedGuarantorCount": len(retained),
+        "retainedGuarantors": retained,
+        "releasedGuarantorCount": len(released),
+        "releasedGuarantors": released,
         "googleLeaseSupportApplies": False,
     }
 
@@ -3199,10 +3316,11 @@ def evaluate_credit_support_v1(
     """Deterministically evaluate ``credit_support_v1`` across the three scoped transactions.
 
     Validates SEC EDGAR citation integrity (including same-issuer cross-deal swap detection),
-    enforces strict separation of Evidence, Operative Status, and Amount, reuses the dated
-    $1.125B CORZ drawn balance from ``refinancing_exposure_v1``, prevents principal double
-    counting across co-borrowers/guarantors/amended commitments, and enforces zero transfer
-    of Hawesville Google lease support to TeraWulf's $400M corporate revolver.
+    enforces strict bitemporal gating across every field (shortLabel, summary, parties, clauses,
+    credit implication, amounts, and linked evidence), accepts a supplied ``refi_result`` ONLY
+    when its cutoff matches, dynamically responds to per-lease commencement and named guarantor
+    releases, prevents principal double counting, and isolates Hawesville Google lease support
+    from TeraWulf's $400M corporate revolver.
     """
     rule_id = "credit_support_v1"
     if not isinstance(deals_doc, dict) or not isinstance(deals_doc.get("deals"), list):
@@ -3232,22 +3350,28 @@ def evaluate_credit_support_v1(
         for did in CREDIT_SUPPORT_SCOPED_DEAL_IDS
     ]
     explicit_reviews = [r for r in review_dates if r]
-    shared_reviewed = min(explicit_reviews) if explicit_reviews else dataset_snapshot
-    cutoff = str(cutoff_date or shared_reviewed or "").strip()
+    shared_dataset_reviewed = min(explicit_reviews) if explicit_reviews else dataset_snapshot
+    cutoff = str(cutoff_date or shared_dataset_reviewed or "").strip()
     if not cutoff or not re.match(r"^\d{4}-\d{2}-\d{2}$", cutoff):
         raise MethodologyHoldError(rule_id, f"Missing or invalid ISO cutoff_date ({cutoff!r}).", code="missing_cutoff")
 
     snapshot = min(dataset_snapshot, cutoff) if (cutoff_date and dataset_snapshot) else (dataset_snapshot or cutoff)
-    calc_at = str(calculated_at or cutoff).strip()
+    # Keep historical research cutoff distinct from actual calculation date
+    calc_at = str(calculated_at or shared_dataset_reviewed or cutoff).strip()
 
     # Build map of each scoped deal's own declared accession numbers for cross-deal collision detection
     scoped_acc_map: dict[str, set[str]] = {
         did: set(_CS_DEAL_ACCESSION_SCOPE.get(did, frozenset())) for did in CREDIT_SUPPORT_SCOPED_DEAL_IDS
     }
 
-    # Resolve CORZ dated drawn balance from refinancing_exposure_v1 if supplied (single source of truth!)
+    # Resolve CORZ dated drawn balance from refinancing_exposure_v1 ONLY when its cutoff matches!
     corz_refi_fac: dict[str, Any] | None = None
-    if isinstance(refi_result, dict) and refi_result.get("status") == "ok":
+    if (
+        isinstance(refi_result, dict)
+        and refi_result.get("status") == "ok"
+        and str(refi_result.get("cutoffDate") or "") == cutoff
+        and str(refi_result.get("reviewedThrough") or "") <= cutoff
+    ):
         corz_refi_fac = next(
             (
                 f
@@ -3358,7 +3482,7 @@ def evaluate_credit_support_v1(
                     code="commitment_double_count",
                 )
 
-        # CORZ: reuse dated drawn principal from refinancing_exposure_v1 (or gated drawEvents) & forbid inferred hard cap!
+        # CORZ: reuse dated drawn principal ONLY from cutoff-matching refinancing_exposure_v1, else bitemporal drawEvents!
         if did == "deal-2026-11-30-corz-bridge-ddtl":
             if amt_raw.get("hardCapUsdM") is not None:
                 raise MethodologyHoldError(
@@ -3371,7 +3495,6 @@ def evaluate_credit_support_v1(
                 amt_raw["balanceAsOfDate"] = corz_refi_fac.get("balanceAsOfDate")
                 amt_raw["balanceSourceRule"] = "refinancing_exposure_v1"
             else:
-                # Bitemporally gate CORZ drawEvents directly by cutoff
                 ev_sum = Decimal("0")
                 last_dt = ""
                 for dev in deal.get("drawEvents") or []:
@@ -3383,7 +3506,13 @@ def evaluate_credit_support_v1(
                 if ev_sum > 0:
                     amt_raw["drawnPrincipalUsdM"] = float(_round_half_up(ev_sum, "0.001"))
                     amt_raw["balanceAsOfDate"] = last_dt
-            # Guard against multiplying principal across co-borrowers or guarantors
+                    amt_raw["balanceSourceRule"] = "bitemporal_draw_events"
+                else:
+                    raise MethodologyHoldError(
+                        rule_id,
+                        f"No eligible CORZ draw events on or before cutoff {cutoff}.",
+                        code="missing_balance_by_cutoff",
+                    )
             if _is_finite_num(amt_raw.get("drawnPrincipalUsdM")) and float(amt_raw["drawnPrincipalUsdM"]) > float(amt_raw.get("commitmentUsdM") or 1125.0) + 0.001:
                 raise MethodologyHoldError(
                     rule_id,
@@ -3411,12 +3540,55 @@ def evaluate_credit_support_v1(
             raise MethodologyHoldError(rule_id, f"Deal '{did}' invalid amount.status '{amt_status}'.", code="invalid_amount_status")
 
         deal_reviewed = min(str(cs.get("reviewedThrough") or cutoff), cutoff)
-        ev_avail = str(cs.get("evidenceAvailableDate") or deal.get("date") or "").strip()
+        ev_avail = min(str(e.get("filedDate") or "") for e in gated_ev if e.get("filedDate"))
+        latest_rel_filed = max(str(e.get("filedDate") or "") for e in gated_ev if e.get("filedDate"))
         econ_eff = str(cs.get("economicEffectiveDate") or deal.get("issue_date") or deal.get("date") or "").strip()
 
-        # Build canonical normalized claim rows keyed by (legalEntity, transactionId, obligationId, period)
+        # Build canonical normalized claim rows & strictly cutoff-gated summaries / implications / mechanics
         deal_claims: list[dict[str, Any]] = []
+        missing_instruments = list(cs.get("missingInstruments") or [])
+        unresolved_questions = list(cs.get("unresolvedQuestions") or [])
+
         if did == "deal-2026-11-04-wulf-anthropic-google-backstop":
+            gated_accs = {str(e.get("accessionNumber") or "") for e in gated_ev}
+            has_dec16 = "0001628280-26-079803" in gated_accs
+            has_dec28 = "0001628280-26-081321" in gated_accs
+
+            # Strictly gate parties, clauses, amount notes, and missingInstruments so pre-Dec-28 cutoffs
+            # NEVER leak Dec 28 Raylan Finance $5.25B Notes, Indenture, or U.S. Bank Collateral Agent!
+            if not has_dec28:
+                parties.pop("financingIssuer", None)
+                parties["enforcementAgent"] = (
+                    "Raylan Data LLC (under CSA); separate Google Financial Support Agreement contemplated by §4(e) (not filed through "
+                    f"{deal_reviewed})"
+                )
+                amt_raw.pop("relatedFinancingContextNote", None)
+                if has_dec16:
+                    amt_raw["relatedFinancingContextNote"] = (
+                        "Dec 16, 2026 Form 8-K discloses Raylan Finance LLC notes pricing and an 8.5625% / 1.6875% interest-cost sharing "
+                        "letter agreement; closing and Indenture are not evidenced as of this cutoff."
+                    )
+                clauses["lenderEnforcement"] = (
+                    "Ex. 10.1 §4(e) contemplates a separate Google Financial Support Agreement; execution, beneficiaries, payment instructions, "
+                    f"and direct lender enforcement provisions are not evidenced in SEC filings through {deal_reviewed}."
+                )
+                missing_instruments = [
+                    m for m in missing_instruments if "Dec 28, 2026" not in m and "Indenture" not in m
+                ]
+                missing_instruments.append(
+                    f"No executed Google Financial Support Agreement is filed in SEC filings through {deal_reviewed} (contemplated by Ex. 10.1 §4(e))."
+                )
+                unresolved_questions = [
+                    q for q in unresolved_questions if "Dec 28, 2026" not in q
+                ]
+            else:
+                # Dec 28 Indenture & 8-K are eligible on or after 2026-12-28
+                parties["financingIssuer"] = "Raylan Finance LLC (distinct Dec 28, 2026 $5.25B 10.250% Notes issuer; not the Lease Landlord)"
+                parties["enforcementAgent"] = (
+                    "Raylan Data LLC (under CSA); U.S. Bank Trust Company, N.A. as Collateral Agent under Dec 28, 2026 Indenture "
+                    "& unfiled Google Financial Support Agreements (direct enforcement text undisclosed)"
+                )
+
             raw_leases = cs.get("leases") or []
             if len(raw_leases) != 3:
                 raise MethodologyHoldError(
@@ -3424,12 +3596,123 @@ def evaluate_credit_support_v1(
                     f"Hawesville CSA must track 3 separate leases (CB-1, CB-2, CB-3); found {len(raw_leases)}.",
                     code="missing_per_lease_tracking",
                 )
+
+            # Evaluate each lease's operative status dynamically & bitemporally!
+            evaluated_leases: list[dict[str, Any]] = []
             for ls in raw_leases:
                 ev_st = str(ls.get("evidenceStatus") or "")
-                op_st = str(ls.get("operativeStatus") or "")
-                if ev_st not in _CS_VALID_EVIDENCE_STATUSES or op_st not in _CS_VALID_OPERATIVE_STATUSES:
-                    raise MethodologyHoldError(rule_id, f"Invalid status on Hawesville lease {ls.get('leaseCode')}.", code="invalid_status")
+                if ev_st not in _CS_VALID_EVIDENCE_STATUSES:
+                    raise MethodologyHoldError(rule_id, f"Invalid evidenceStatus on Hawesville lease {ls.get('leaseCode')}.", code="invalid_status")
+                l_eff_dt = str(ls.get("csaEffectiveDate") or "").strip()
+                l_ev_dt = str(ls.get("commencementEvidenceDate") or l_eff_dt).strip()
+                is_final_commenced = (
+                    bool(ls.get("finalHallCommenced"))
+                    and (not l_eff_dt or l_eff_dt <= cutoff)
+                    and (not l_ev_dt or l_ev_dt <= cutoff)
+                )
+                raw_op = str(ls.get("operativeStatus") or "pending_conditions")
+                if raw_op not in _CS_VALID_OPERATIVE_STATUSES:
+                    raise MethodologyHoldError(rule_id, f"Invalid operativeStatus on Hawesville lease {ls.get('leaseCode')}.", code="invalid_status")
+                op_st = "in_force" if is_final_commenced else ("pending_conditions" if raw_op == "in_force" else raw_op)
+                evaluated_leases.append(
+                    {
+                        **ls,
+                        "operativeStatus": op_st,
+                        "csaEffectiveDate": l_eff_dt if op_st == "in_force" else None,
+                    }
+                )
+
+            in_force_leases = [l for l in evaluated_leases if l["operativeStatus"] == "in_force"]
+            pending_leases = [l for l in evaluated_leases if l["operativeStatus"] == "pending_conditions"]
+
+            if in_force_leases and pending_leases:
+                if_codes = ", ".join(l["leaseCode"] for l in in_force_leases)
+                pend_codes = ", ".join(l["leaseCode"] for l in pending_leases)
+                short_label = f"Conditional Google lease support · {if_codes} in force; {pend_codes} pending final-hall commencement."
+                lease_status_sentence = (
+                    f"{if_codes} §4 support is in_force (final-hall commencement evidenced"
+                    + (
+                        f" on {', '.join(l['csaEffectiveDate'] for l in in_force_leases if l.get('csaEffectiveDate'))}"
+                        if any(l.get("csaEffectiveDate") for l in in_force_leases)
+                        else ""
+                    )
+                    + "; no default inferred), while "
+                    f"{pend_codes} remain pending_conditions until final data-hall commencement under each corresponding lease."
+                )
+            elif len(in_force_leases) == len(evaluated_leases):
+                short_label = "Conditional Google lease support · CB-1, CB-2 & CB-3 §4 support in force."
+                lease_status_sentence = "All three leases (CB-1, CB-2, CB-3) have evidenced final-hall commencement and are in_force (no default inferred)."
+            else:
+                short_label = "Conditional Google lease support · final-hall commencement required per lease."
+                lease_status_sentence = (
+                    "All three leases (CB-1, CB-2, CB-3) remain pending_conditions because §4 support activates only upon "
+                    "final data-hall commencement under each corresponding lease (planned late 2027–Q2 2028 delivery is not evidence of commencement)."
+                )
+
+            if has_dec28:
+                financing_sentence = (
+                    " Dec 28, 2026 Raylan Finance LLC $5.25B Indenture confirms executed Google Financial Support Agreements dated 2026-12-28 "
+                    "with U.S. Bank as Collateral Agent, but those agreements are not filed (direct lender enforcement undisclosed)."
+                )
+                credit_implication = (
+                    "Anthropic can owe rent on delivered halls before Google's Section 4 obligations start. Each lease has its own final-hall test. "
+                    "If Raylan Finance receives a qualifying termination fee, it must apply 100% of the proceeds to redeem notes at par plus accrued interest. "
+                    "The amount available for redemption remains unknown. The reviewed documents do not establish a Google guarantee of the $5.25B notes."
+                )
+                clause_ref_str = (
+                    "Nov 4 8-K Items 1.01/8.01; Ex. 10.1 Form of CSA Recitals A–F, §§1, 3(a), 4(a)–(h), 11(a), 12(a)–(c), 13(d)–(e); "
+                    "Dec 28 Indenture Art. 1 & §3.11(a)"
+                )
+                scope_fin_suffix = " and distinct from Raylan Finance LLC's Dec 28 $5.25B Notes"
+                excl_fin_suffix = " or Raylan Finance Notes directly (Dec 28 Google FSA unfiled)"
+            elif has_dec16:
+                financing_sentence = (
+                    " Dec 16, 2026 Form 8-K discloses Raylan Finance LLC notes pricing and an 8.5625%/1.6875% interest-cost sharing letter; "
+                    "notes closing, Indenture, and any executed Google Financial Support Agreement are not evidenced as of this cutoff."
+                )
+                credit_implication = (
+                    "Anthropic can owe rent on delivered halls before Google's Section 4 obligations start. Each lease has its own final-hall test. "
+                    "Termination fee figures remain unknown because Schedule C-1 is omitted from the filed form, and no executed lender financial support agreement is filed through this cutoff."
+                )
+                clause_ref_str = (
+                    "Nov 4 8-K Items 1.01/8.01; Ex. 10.1 Form of CSA Recitals A–F, §§1, 3(a), 4(a)–(h), 11(a), 12(a)–(c), 13(d)–(e); "
+                    "Dec 16 8-K Item 8.01"
+                )
+                scope_fin_suffix = ""
+                excl_fin_suffix = " (Google Financial Support Agreement not filed through cutoff)"
+            else:
+                financing_sentence = (
+                    f" No separate Google Financial Support Agreement under §4(e) is filed in SEC filings through {deal_reviewed}."
+                )
+                credit_implication = (
+                    "Anthropic can owe rent on delivered halls before Google's Section 4 obligations start. Each lease has its own final-hall test. "
+                    "Termination fee figures remain unknown because Schedule C-1 is omitted from the filed form."
+                )
+                clause_ref_str = (
+                    "Nov 4 8-K Items 1.01/8.01; Ex. 10.1 Form of CSA Recitals A–F, §§1, 3(a), 4(a)–(h), 11(a), 12(a)–(c), 13(d)–(e)"
+                )
+                scope_fin_suffix = ""
+                excl_fin_suffix = " (Google Financial Support Agreement not filed through cutoff)"
+
+            actual_summary = (
+                f"Actual evidence status (reviewed through {deal_reviewed}): Three separate Google LLC Credit Support Agreements "
+                "(CB-1, CB-2, CB-3) were reported executed on 2026-11-04 (issuer_summary), with operative mechanics from the filed Ex. 10.1 Form "
+                f"(filed_form; blanks & Schedules A–E omitted). {lease_status_sentence}{financing_sentence}"
+            )
+            hypothetical_branches = [
+                "Pre-commencement default (§4(a)): Preserves Landlord completion rights and Google verification rights. A default cured before the CSA Effective Date does not carry forward; a continuing qualifying default enters the written Default Trigger Notice process upon the CSA Effective Date (no immediate pre-commencement §4 rent payment).",
+                "Separate discretionary cure right (§3(a)): Right (not obligation) for Google to cure Tenant defaults (15-day intent notice / 30-day payment from itemized invoice); Cure Expenses plus a 5% administrative fee are reimbursable by Tenant.",
+                "Non-Default-Trigger termination notice & assumption option (§4(g)): Requires 30 days' prior written notice before planned Lease termination for non-Default-Trigger events; gives Google an option (not obligation) to assume.",
+                "Payment-only default & Deferral Option (§§4(b)-(c), 4(h)): On Lease §15.1.1 payment default without an Insolvency Event, Google may elect Deferral during the 30-day Verification Period, tolling expiry while paying overdue and newly unpaid Rent (Unpaid Deferral Amounts, owned by Landlord free & clear and reimbursable by Tenant as §3 Cure Expenses). Deferral ends on the earliest of (i) an Insolvency Event, (ii) Google nonpayment under §4(h), or (iii) Google written notice; Tenant full repayment before deferral ends cures the trigger.",
+                "Insolvency Event branch (§§4(b)-(c)): Deferral Option is barred on an Insolvency Event; Google must elect Assumption or (if permitted) Rejection within the 30-day Verification Period.",
+                "First-6-year Rejection gate & Deemed Elections (§§4(c)-(e)): During the first 6 years after that lease's CSA Effective Date (determined at Verification Period expiry accounting for tolling), rejection requires the Equipment Capacity Trigger: installed TPU Pods in the Building, when operating, capable of consuming strictly <50.0% of Tenant Critical Power (distinct from actual electricity use, workload utilization, or campus-wide MW). Silence at Verification Period expiry yields: (i) deemed Assumption if <6 years and valid capability >=50.0%, (ii) deemed Rejection if <6 years and valid capability <50.0% (trigger satisfied), (iii) deemed Rejection after Year 6, or (iv) unresolved (no inferred fee) if timing or valid capability is missing or uses an invalid measure.",
+                "Assumption vs. Rejection notice, invoice & caps (§§4(d)-(f), 11(a), 13(d)): Assumption (§4(f)) executes omitted Schedule D Novation within 30d and pays due Rent within 30d of itemized invoice. Rejection (§4(d)-(e)) terminates the Lease immediately; Landlord has 45 days after termination to send Landlord Termination Notice + invoice, and Google has 30 days from receipt to pay the declining Schedule C-1 Termination Fee (figures omitted from filed form -> no numeric fee invented) into the Designated Termination Fee Account, obtaining an option to acquire Raylan Data LLC equity = Termination Fee / total development & construction cost. Liability is capped at Termination Fee on rejection (§11(a)(ii)), excluding consequential/punitive damages (§11(a)(i)) and accelerated/deficiency rent (§13(d)).",
+                "Termination & Survival (§§12(a)-(c)): (a) Google may terminate on 10 business days' notice for uncured breach of Material Landlord Representation; (b) Automatic termination on Lease expiry, Default Trigger completion, non-Default-Trigger completion/expiry, or >=3 months of [investment grade] ratings by Tenant — or by a qualifying Tenant Successor Parent or Tenant Subsidiary ONLY upon delivery of a full binding written Guarantee Requirement reasonably acceptable to Landlord within 30 days (unrecognized/generic affiliate roles or ratings without the full undertaking never terminate the CSA); (c) §§1, 2(g), 3(a), 4(e), and 7–13 survive termination.",
+            ]
+
+            for ls in evaluated_leases:
                 lcode = str(ls["leaseCode"])
+                op_st = ls["operativeStatus"]
                 claim = {
                     "claimKey": f"Anthropic_PBC|{did}|{ls['obligationId']}|{cutoff}",
                     "legalEntity": ls.get("legalEntity") or "Anthropic, PBC",
@@ -3452,38 +3735,108 @@ def evaluate_credit_support_v1(
                     "financingIssuer": parties.get("financingIssuer"),
                     "enforcementAgent": parties.get("enforcementAgent"),
                     "paymentRecipient": parties.get("paymentRecipient"),
-                    "evidenceStatus": ev_st,
+                    "evidenceStatus": ls["evidenceStatus"],
                     "operativeStatus": op_st,
+                    "csaEffectiveDate": ls.get("csaEffectiveDate"),
                     "triggerStatus": ls.get("triggerStatus") or "no_documented_trigger",
                     "electionStatus": ls.get("electionStatus") or "not_applicable",
+                    "creditImplication": credit_implication,
                     "trigger": "Ex. 10.1 §4(b): (i) Insolvency Event or (ii) Lease §15.1.1 payment EoD + written Default Trigger Notice (separate §3(a) cure right & §4(g) non-default termination assumption option).",
-                    "conditions": f"Ex. 10.1 §4(a): §4 obligations for {lcode} activate ONLY upon Commencement Date of the final Data Hall under {lcode} (tracked independently of other buildings; planned delivery late 2027–Q2 2028 is not evidence of commencement).",
+                    "conditions": (
+                        f"Ex. 10.1 §4(a): §4 obligations for {lcode} became effective on {ls['csaEffectiveDate']} upon final Data Hall commencement (no default inferred)."
+                        if op_st == "in_force" and ls.get("csaEffectiveDate")
+                        else f"Ex. 10.1 §4(a): §4 obligations for {lcode} activate ONLY upon Commencement Date of the final Data Hall under {lcode} (tracked independently of other buildings; planned delivery late 2027–Q2 2028 is not evidence of commencement)."
+                    ),
                     "options": "Assume via Schedule D Novation (§4(f)); Defer on payment-only EoD without Insolvency (§4(h)); or Reject & pay declining Schedule C-1 Termination Fee + optional Raylan Data equity acquisition (§4(d)-(e), barred in Years 1–6 unless installed TPU operating capability <50.0% of Tenant Critical Power).",
-                    "timing": "30-day Verification Period (§4(c)); 30-day Novation execution & rent invoice (§4(f)); 45-day Landlord Termination Notice & 30-day Termination Fee payment (§4(d)-(e)).",
-                    "scope": f"Lease {lcode} rent obligations of Anthropic, PBC to Raylan Data LLC only (distinct from TeraWulf Inc.'s Recital C Landlord Guaranty to Tenant and distinct from Raylan Finance LLC's Dec 28 $5.25B Notes).",
+                    "timing": "30-day Verification Period (§4(c)); 30-day Novation execution & rent invoice (§4(f)); 45-day Landlord Termination Notice/invoice & 30-day Google payment window from receipt (§4(d)-(e)).",
+                    "scope": f"Lease {lcode} rent obligations of Anthropic, PBC to Raylan Data LLC only (distinct from TeraWulf Inc.'s Recital C Landlord Guaranty to Tenant{scope_fin_suffix}).",
                     "capBasis": amt_raw.get("guaranteedObligationsBasis"),
                     "hardCapUsdM": None,
                     "amount": dict(amt_raw),
-                    "exclusions": "Excludes consequential/lost profits/punitive damages (§11(a)(i)) and accelerated/deficiency rent (§13(d)); does not guarantee TeraWulf corporate debt or Raylan Finance Notes directly (Dec 28 Google FSA unfiled).",
-                    "release": "Ex. 10.1 §§12(a)-(c): 10 business days' notice on uncured Material Landlord Representation breach; automatic termination on Lease expiry, Default Trigger completion, or >=3-month [investment grade] rating by Tenant (or Successor Parent/Subsidiary ONLY upon delivery of binding written Guarantee Requirement within 30d); §§1, 2(g), 3(a), 4(e), 7–13 survive.",
-                    "clauseRefs": "Nov 4 8-K Items 1.01/8.01; Ex. 10.1 Form of CSA Recitals A–F, §§1, 3(a), 4(a)–(h), 11(a), 12(a)–(c), 13(d)–(e); Dec 28 Indenture Art. 1 & §3.11(a)",
+                    "exclusions": f"Excludes consequential/lost profits/punitive damages (§11(a)(i)) and accelerated/deficiency rent (§13(d)); does not guarantee TeraWulf corporate debt{excl_fin_suffix}.",
+                    "release": "Ex. 10.1 §§12(a)-(c): 10 business days' notice on uncured Material Landlord Representation breach; automatic termination on Lease expiry, Default Trigger completion, or >=3-month [investment grade] rating by Tenant (or qualifying Successor Parent/Subsidiary ONLY upon delivery of full binding written Guarantee Requirement acceptable to Landlord within 30d); §§1, 2(g), 3(a), 4(e), 7–13 survive.",
+                    "clauseRefs": clause_ref_str,
                     "linkedEvidence": gated_ev,
                     "primarySourceUrl": deal.get("sourceUrl"),
                     "primaryAgreementUrl": deal.get("agreementUrl"),
                 }
                 deal_claims.append(claim)
                 claims.append(claim)
+
         elif did == "deal-2026-10-23-wulf-revolver-upsize-400m":
             ob_list = cs.get("obligations") or []
             sub_g_ob = next((o for o in ob_list if o.get("obligationId") == "wulf-revolver-sub-guarantees"), {})
             col_rel_ob = next((o for o in ob_list if o.get("obligationId") == "wulf-revolver-specified-collateral-release"), {})
+
+            # Dynamically gate any named §9.17(b) guarantor releases by cutoff
+            all_guarantors = list(parties.get("guarantors") or [])
+            released_named: list[str] = []
+            for rel_item in cs.get("releasedGuarantors") or []:
+                if isinstance(rel_item, dict):
+                    r_nm = str(rel_item.get("name") or "").strip()
+                    r_eff = str(rel_item.get("effectiveDate") or "").strip()
+                    r_fl = str(rel_item.get("filedDate") or r_eff).strip()
+                    if r_nm and (not r_eff or r_eff <= cutoff) and (not r_fl or r_fl <= cutoff):
+                        released_named.append(r_nm)
+                elif isinstance(rel_item, str) and rel_item.strip():
+                    released_named.append(rel_item.strip())
+            released_set = set(released_named)
+            active_guarantors = [g for g in all_guarantors if g not in released_set]
+            released_guarantors = [g for g in all_guarantors if g in released_set]
+            parties["guarantors"] = active_guarantors
+            if released_guarantors:
+                parties["releasedGuarantors"] = released_guarantors
+                parties["supportProvider"] = (
+                    f"{len(active_guarantors)} Active Named Subsidiary Guarantors (joint & several; "
+                    f"{len(released_guarantors)} separately released under §9.17(b): {', '.join(released_guarantors)})"
+                )
+            else:
+                parties["supportProvider"] = (
+                    f"{len(active_guarantors)} Named Subsidiary Guarantors (joint & several payment guarantees affirmed under Amendment No. 1 §4(c)(ii))"
+                )
+
+            col_ev_st = str(col_rel_ob.get("evidenceStatus") or "explicit_absence_within_scope")
+            col_op_st = str(col_rel_ob.get("operativeStatus") or "pending_conditions")
+            sub_op_st = (
+                "in_force"
+                if active_guarantors and not released_guarantors
+                else ("in_force" if active_guarantors else "terminated")
+            )
+
+            rel_clause_txt = (
+                f" ({len(released_guarantors)} guarantor separately released under §9.17(b): {', '.join(released_guarantors)}; "
+                f"{len(active_guarantors)} remaining subsidiary guarantors stay in_force)"
+                if released_guarantors
+                else f" All {len(active_guarantors)} named Subsidiary Guarantors' payment guarantees are in_force (reaffirmed under §4(c)(ii))."
+            )
+            short_label = (
+                f"Subsidiary-guaranteed corporate revolver · {len(active_guarantors)} active guarantors ({len(released_guarantors)} released); contingent sub-collateral release not evidenced."
+                if released_guarantors
+                else "Subsidiary-guaranteed corporate revolver · contingent sub-collateral release not evidenced."
+            )
+            credit_implication = (
+                f"Lenders hold joint-and-several payment guarantees from {len(active_guarantors)} TeraWulf subsidiaries plus Borrower and subsidiary collateral on a $400M replacement commitment (+$150M uncommitted accordion). "
+                "Even if the contingent §4(a) subsidiary collateral release later occurs, Borrower asset liens (§4(c)(iii)(y)) and active subsidiary payment guarantees (§4(c)(ii)) remain in force. Third-party Hawesville lease support does not backstop this revolver."
+            )
+            actual_summary = (
+                f"Actual evidence status (reviewed through {deal_reviewed}): Executed Amendment No. 1 (signed 2026-10-23; filed 2026-11-06 as Ex. 10.1 "
+                "signed_instrument) increases TeraWulf Inc.'s revolver commitment from $250M to $400M (replaces prior $250M; +$150M uncommitted accordion; "
+                f"Q3 2026 utilization: $0 cash drawn, $74.2M L/Cs issued as of 2026-09-30).{rel_clause_txt} The contingent §4(a) specified subsidiary collateral release "
+                f"remains {col_op_st} ({col_ev_st}: neither the Amendment No. 1 Reorganization forming TeraWulf Stable nor TeraWulf Stable L/C Support Credit Agreements/waivers "
+                f"are evidenced through {deal_reviewed}). Third-party lease support at Hawesville does not apply to this corporate revolver."
+            )
+            hypothetical_branches = [
+                f"If Amendment No. 1 LC Effective Date occurs (§§1, 4(a)-(b), 4(c)(iii)(y), §9.17(a)): Releases ONLY affected Subsidiary asset Liens and pre-existing Subsidiary Equity Interest pledges — Borrower (TeraWulf Inc.) asset Liens remain in full force AND all {len(active_guarantors)} active Subsidiary payment guarantees remain in full force (§4(c)(ii)).",
+                "Separate Guarantor Release (§9.17(b)): A Subsidiary Guarantor is released ONLY if it ceases to be a Restricted Subsidiary, becomes an Excluded Subsidiary (subject to no-Material-Assets and bona fide non-Affiliate transfer tests), receives Required Lender consent, or qualifies as a Designated Project Entity Guarantor under project-debt restrictions; releasing one named guarantor retains all remaining guarantors.",
+            ]
+
             claim = {
                 "claimKey": f"TeraWulf_Inc|{did}|wulf-revolver-sub-guarantees|{cutoff}",
                 "legalEntity": "TeraWulf Inc.",
                 "transactionId": did,
                 "facilityId": deal.get("facilityId") or "fac-wulf-2026-revolver-400m",
                 "obligationId": "wulf-revolver-sub-guarantees",
-                "obligationLabel": "TeraWulf $400M Corporate Revolver — 14 Subsidiary Guarantees & Contingent §4(a) Collateral Release",
+                "obligationLabel": f"TeraWulf $400M Corporate Revolver — {len(active_guarantors)} Active Subsidiary Guarantees & Contingent §4(a) Collateral Release",
                 "leaseCode": None,
                 "ticker": deal.get("ticker"),
                 "period": cutoff,
@@ -3493,20 +3846,22 @@ def evaluate_credit_support_v1(
                 "calculatedAt": calc_at,
                 "obligor": parties.get("obligor"),
                 "supportProvider": parties.get("supportProvider"),
-                "guarantors": list(parties.get("guarantors") or []),
+                "guarantors": active_guarantors,
+                "releasedGuarantors": released_guarantors,
                 "beneficiary": parties.get("beneficiary"),
                 "enforcementAgent": parties.get("enforcementAgent"),
                 "paymentRecipient": parties.get("paymentRecipient"),
                 "googleLeaseSupportApplies": False,
                 "evidenceStatus": sub_g_ob.get("evidenceStatus") or "documented_present",
-                "operativeStatus": sub_g_ob.get("operativeStatus") or "in_force",
-                "collateralReleaseEvidenceStatus": col_rel_ob.get("evidenceStatus") or "explicit_absence_within_scope",
-                "collateralReleaseOperativeStatus": col_rel_ob.get("operativeStatus") or "pending_conditions",
+                "operativeStatus": sub_op_st,
+                "collateralReleaseEvidenceStatus": col_ev_st,
+                "collateralReleaseOperativeStatus": col_op_st,
                 "triggerStatus": "no_documented_trigger",
                 "electionStatus": "not_applicable",
+                "creditImplication": credit_implication,
                 "trigger": "Payment default / Event of Default under Revolving Credit Agreement; separate contingent §4(a) collateral release triggers ONLY upon Amendment No. 1 LC Effective Date.",
-                "conditions": "Subsidiary payment guarantees are in force and reaffirmed under Amendment No. 1 §4(c)(ii). Contingent §4(a) subsidiary collateral release requires (i) Amendment No. 1 Effective Date [satisfied 2026-10-23], (ii) Amendment No. 1 Reorganization (TeraWulf Stable formation + equity contribution — not evidenced through 2026-12-30), and (iii) TeraWulf Stable L/C Support Credit Agreements unless waived by Administrative Agent (not evidenced).",
-                "options": "Lenders/Agent enforce joint & several payment guarantees against 14 Subsidiary Guarantors and Borrower collateral; Administrative Agent may waive TeraWulf Stable L/C Support Credit Agreement condition for §4(a) collateral release.",
+                "conditions": f"Subsidiary payment guarantees are in force and reaffirmed under Amendment No. 1 §4(c)(ii). Contingent §4(a) subsidiary collateral release requires (i) Amendment No. 1 Effective Date [satisfied 2026-10-23], (ii) Amendment No. 1 Reorganization (TeraWulf Stable formation + equity contribution — not evidenced through {deal_reviewed}), and (iii) TeraWulf Stable L/C Support Credit Agreements unless waived by Administrative Agent (not evidenced).",
+                "options": f"Lenders/Agent enforce joint & several payment guarantees against {len(active_guarantors)} active Subsidiary Guarantors and Borrower collateral; Administrative Agent may waive TeraWulf Stable L/C Support Credit Agreement condition for §4(a) collateral release.",
                 "timing": "Maturity 2030-05-07 (subject to 91-day springing maturity ahead of 2030 Convertible Notes if conditions exist); Q3 utilization ($0 cash, $74.2M L/Cs) reported as of 2026-09-30.",
                 "scope": "TeraWulf Inc. $400.0M amended revolving commitment (replaces prior $250.0M—never additive) + $150.0M uncommitted accordion. Third-party Hawesville lease support does NOT apply to this corporate revolver.",
                 "capBasis": amt_raw.get("guaranteedObligationsBasis"),
@@ -3521,8 +3876,44 @@ def evaluate_credit_support_v1(
             }
             deal_claims.append(claim)
             claims.append(claim)
+
         elif did == "deal-2026-11-30-corz-bridge-ddtl":
-            drawn_disp = _fmt_usd_exact_or_b(amt_raw.get("drawnPrincipalUsdM"))
+            drawn_val = amt_raw.get("drawnPrincipalUsdM")
+            drawn_disp = _fmt_usd_exact_or_b(drawn_val)
+            bal_dt = str(amt_raw.get("balanceAsOfDate") or "2026-11-23")
+            bal_src = str(amt_raw.get("balanceSourceRule") or "bitemporal_draw_events")
+            has_dec21_draw = any(str(e.get("accessionNumber") or "") == "0001839341-26-000037" for e in gated_ev)
+
+            # Generate shortLabel, guaranteedObligationsBasis, summary, implication & clauseRefs strictly from cutoff-eligible balance!
+            short_label = f"Unconditional parent & subsidiary payment guarantee · {drawn_disp} drawn, no hard dollar cap."
+            amt_raw["guaranteedObligationsBasis"] = (
+                f"All Obligations / Loan Obligations (principal, interest, fees, expenses) under the $1.125B commitment "
+                f"({drawn_disp} verified drawn as of {bal_dt}). NO hard dollar cap — solely statutory fraudulent-conveyance "
+                f"savings limitation (Exhibit J §3(h)). Never infer a cap from the {drawn_disp} drawn principal; adding co-borrowers or guarantors creates $0 additional principal."
+            )
+            credit_implication = (
+                f"Morgan Stanley as Collateral Agent can demand immediate payment from Core Scientific, Inc. or any of the 8 subsidiary guarantors without exhausting remedies against Co-Borrowers or collateral (guaranty of payment, not collection). "
+                f"Verified drawn principal is {drawn_disp} as of {bal_dt} under the $1.125B facility commitment, but guaranteed legal exposure carries no hard dollar cap (principal, interest, fees, and expenses subject only to §3(h) fraudulent-conveyance limits)."
+            )
+            actual_summary = (
+                f"Actual evidence status (reviewed through {deal_reviewed}): Core Scientific Finance II LLC and Core Scientific Finance III LLC are "
+                f"Co-Borrowers on the $1.125B 364-day senior secured bridge ({drawn_disp} verified drawn as of {bal_dt}"
+                + ("; dated balance reused from refinancing_exposure_v1" if bal_src == "refinancing_exposure_v1" else "")
+                + "). Nov 30, 2026 8-K (issuer_summary) confirms Core Scientific, Inc. and material domestic "
+                "subsidiaries guaranteed the facility; Ex. 10.1 Exhibit J (filed_form with blank signature lines) establishes an irrevocable, unconditional, "
+                "joint-and-several guaranty of payment when due (not collection; §§3(a), 3(c)) across 9 named guarantors enforced by Morgan Stanley Senior Funding, Inc. "
+                "as Collateral Agent, with NO hard dollar cap (§3(h) fraudulent-conveyance savings limit only)."
+            )
+            hypothetical_branches = [
+                "Co-Borrower Payment Default (Exhibit J §§3(a), 3(c)): Collateral Agent may demand immediate payment directly from Core Scientific, Inc. or any Subsidiary Guarantor without first pursuing Co-Borrowers or collateral; adding borrowers or guarantors adds $0 principal.",
+                "Clawback & Subrogation (Exhibit J §§3(e), 7(c)): Insolvency clawbacks reinstate guarantee obligations; guarantor subrogation/contribution claims remain subordinated until full cash payment on the Termination Date.",
+                "Release Mechanics (Exhibit J §6(g), Credit Agreement §9.18(b)): Automatic release only upon Termination Date (commitments terminated + all Obligations paid in full in cash); individual subsidiary release never impairs remaining guarantors (§6(g)(iii)).",
+            ]
+            corz_clause_refs = (
+                "Nov 30 8-K Item 1.01; Ex. 10.1 Credit Agreement §9.18 & Exhibit J §§3(a), 3(c)-(f), 3(h), 6(g), 7(c), 12; Dec 21 8-K Item 2.03"
+                if has_dec21_draw
+                else "Nov 30 8-K Item 1.01; Ex. 10.1 Credit Agreement §9.18 & Exhibit J §§3(a), 3(c)-(f), 3(h), 6(g), 7(c), 12"
+            )
             claim = {
                 "claimKey": f"Core_Scientific_Finance_II_III|{did}|corz-bridge-parent-sub-guarantee|{cutoff}",
                 "legalEntity": "Core Scientific Finance II LLC & Core Scientific Finance III LLC",
@@ -3548,70 +3939,24 @@ def evaluate_credit_support_v1(
                 "operativeStatus": "in_force",
                 "triggerStatus": "no_documented_trigger",
                 "electionStatus": "not_applicable",
+                "creditImplication": credit_implication,
                 "trigger": "Failure of Co-Borrowers to pay any Loan Obligation when due (principal, interest, fees, expenses); immediate demand right without exhausting remedies against Co-Borrowers or collateral.",
                 "conditions": "Unconditional & irrevocable primary-obligor guaranty of payment (not collection) under Exhibit J §§3(a), 3(c). Execution confirmed by Nov 30, 2026 8-K (issuer_summary); clause terms from Ex. 10.1 Exhibit J (filed_form with blank signature lines).",
                 "options": "Collateral Agent (Morgan Stanley Senior Funding, Inc.) enforces directly against Core Scientific, Inc. and/or any of the 8 named Subsidiary Guarantors jointly & severally.",
-                "timing": "364-day bridge maturing 2027-11-22; dated balance reused from refinancing_exposure_v1 (" + f"{drawn_disp} drawn as of {amt_raw.get('balanceAsOfDate') or '2026-12-18'}).",
+                "timing": f"364-day bridge maturing 2027-11-22; {drawn_disp} verified drawn as of {bal_dt} under $1.125B facility commitment.",
                 "scope": "All Obligations / Loan Obligations of Co-Borrowers Core Scientific Finance II LLC & III LLC; adding co-borrowers or guarantors creates $0 additional principal.",
                 "capBasis": amt_raw.get("guaranteedObligationsBasis"),
                 "hardCapUsdM": None,
                 "amount": dict(amt_raw),
                 "exclusions": "Excluded Subsidiaries excluded from guaranty; statutory fraudulent-conveyance savings limitation (§3(h)); subrogation/contribution subordinated until Termination Date (§7(c)); clawback reinstatement (§3(e)).",
                 "release": "Exhibit J §6(g) & Credit Agreement §9.18(b): Automatic termination only on Termination Date (commitments terminated + all Obligations paid in full in cash); individual guarantor released only upon ceasing to be a Subsidiary or becoming Excluded Subsidiary (no EoD, non-Affiliate transfer, non-circumvention) or Required Lender consent (§6(g)(iii) preserves remaining guarantors).",
-                "clauseRefs": "Nov 30 8-K Item 1.01; Ex. 10.1 Credit Agreement §9.18 & Exhibit J §§3(a), 3(c)-(f), 3(h), 6(g), 7(c), 12; Dec 21 8-K Item 2.03",
+                "clauseRefs": corz_clause_refs,
                 "linkedEvidence": gated_ev,
                 "primarySourceUrl": deal.get("sourceUrl"),
                 "primaryAgreementUrl": deal.get("agreementUrl"),
             }
             deal_claims.append(claim)
             claims.append(claim)
-
-        # Build clear actual-status vs. hypothetical-mechanics sections for UI & exports
-        if did == "deal-2026-11-04-wulf-anthropic-google-backstop":
-            actual_summary = (
-                f"Actual evidence status (reviewed through {deal_reviewed}): Three separate Google LLC Credit Support Agreements "
-                "(CB-1, CB-2, CB-3) were reported executed on 2026-11-04 (issuer_summary), with operative mechanics from the filed Ex. 10.1 Form "
-                "(filed_form; blanks & Schedules A–E omitted). All three leases remain pending_conditions because §4 support activates only upon "
-                "final data-hall commencement under each corresponding lease (planned late 2027–Q2 2028 delivery is not evidence of commencement). "
-                "Dec 28, 2026 Raylan Finance LLC $5.25B Indenture confirms executed Google Financial Support Agreements dated 2026-12-28 with U.S. Bank "
-                "as Collateral Agent, but those agreements are not filed (direct lender enforcement undisclosed)."
-            )
-            hypothetical_branches = [
-                "Pre-commencement default (§4(a)): Cured before CSA Effective Date does not carry forward; continuing default enters written Default Trigger Notice process only upon CSA Effective Date (no immediate pre-commencement §4 rent payment).",
-                "Payment-only default without insolvency (§§4(b)-(c), 4(h)): 30-day Verification Period; Google may elect Assumption (§4(f)), Deferral (§4(h) tolling + paying Unpaid Deferral Amounts reimbursable as §3 Cure Expenses), or Rejection only if permitted.",
-                "Insolvency Event (§§4(b)-(c)): Deferral Option is barred; Google must elect Assumption or (if permitted) Rejection.",
-                "Years 1–6 Rejection Gate & Deemed Elections (§§4(c)-(e)): Rejection in first 6 years after that lease's CSA Effective Date requires Equipment Capacity Trigger (installed TPU Pods in the Building, when operating, capable of consuming strictly <50.0% of Tenant Critical Power — distinct from actual electricity use, workload utilization, or campus-wide MW). Expiry of Verification Period with no election/deferral = deemed Assumption if <6 years and trigger not met; deemed Rejection after Year 6.",
-                "Rejection Termination Fee & Equity Option (§§4(d)-(e), 11(a)): Declining scheduled fee (Schedule C-1 omitted -> no numeric fee invented) paid to Designated Termination Fee Account within 30d of invoice; Google receives option to acquire Raylan Data LLC equity = Termination Fee / total development & construction cost; liability capped at Termination Fee.",
-                "Rating Termination (§12(b)(iv)): Automatic termination requires >=3 months of [investment grade] ratings; if relying on a Tenant Successor Parent or Subsidiary rating, requires a binding written Guarantee Requirement within 30 days (affiliate rating alone never terminates the CSA).",
-            ]
-        elif did == "deal-2026-10-23-wulf-revolver-upsize-400m":
-            actual_summary = (
-                f"Actual evidence status (reviewed through {deal_reviewed}): Executed Amendment No. 1 (signed 2026-10-23; filed 2026-11-06 as Ex. 10.1 "
-                "signed_instrument) increases TeraWulf Inc.'s revolver commitment from $250M to $400M (replaces prior $250M; +$150M uncommitted accordion; "
-                "Q3 2026 utilization: $0 cash drawn, $74.2M L/Cs issued as of 2026-09-30). All 14 named Subsidiary Guarantors' payment guarantees are in_force "
-                "(reaffirmed under §4(c)(ii)). The contingent §4(a) specified subsidiary collateral release remains pending_conditions (explicit_absence_within_scope: "
-                "neither the Amendment No. 1 Reorganization forming TeraWulf Stable nor TeraWulf Stable L/C Support Credit Agreements/waivers are evidenced through 2026-12-30). "
-                "Third-party lease support at Hawesville does not apply to this corporate revolver."
-            )
-            hypothetical_branches = [
-                "If Amendment No. 1 LC Effective Date occurs (§§1, 4(a)-(b), 4(c)(iii)(y), §9.17(a)): Releases ONLY affected Subsidiary asset Liens and pre-existing Subsidiary Equity Interest pledges — Borrower (TeraWulf Inc.) asset Liens remain in full force AND all 14 Subsidiary payment guarantees remain in full force (§4(c)(ii)).",
-                "Separate Guarantor Release (§9.17(b)): A Subsidiary Guarantor is released ONLY if it ceases to be a Restricted Subsidiary, becomes an Excluded Subsidiary (subject to no-Material-Assets and bona fide non-Affiliate transfer tests), receives Required Lender consent, or qualifies as a Designated Project Entity Guarantor under project-debt restrictions.",
-            ]
-        else:
-            drawn_disp = _fmt_usd_exact_or_b(amt_raw.get("drawnPrincipalUsdM"))
-            actual_summary = (
-                f"Actual evidence status (reviewed through {deal_reviewed}): Core Scientific Finance II LLC and Core Scientific Finance III LLC are "
-                f"Co-Borrowers on the $1.125B 364-day senior secured bridge (dated balance reused from refinancing_exposure_v1: {drawn_disp} drawn as of "
-                f"{amt_raw.get('balanceAsOfDate') or '2026-12-18'}). Nov 30, 2026 8-K (issuer_summary) confirms Core Scientific, Inc. and material domestic "
-                "subsidiaries guaranteed the facility; Ex. 10.1 Exhibit J (filed_form with blank signature lines) establishes an irrevocable, unconditional, "
-                "joint-and-several guaranty of payment when due (not collection; §§3(a), 3(c)) across 9 named guarantors enforced by Morgan Stanley Senior Funding, Inc. "
-                "as Collateral Agent, with NO hard dollar cap (§3(h) fraudulent-conveyance savings limit only)."
-            )
-            hypothetical_branches = [
-                "Co-Borrower Payment Default (Exhibit J §§3(a), 3(c)): Collateral Agent may demand immediate payment directly from Core Scientific, Inc. or any Subsidiary Guarantor without first pursuing Co-Borrowers or collateral; adding borrowers or guarantors adds $0 principal.",
-                "Clawback & Subrogation (Exhibit J §§3(e), 7(c)): Insolvency clawbacks reinstate guarantee obligations; guarantor subrogation/contribution claims remain subordinated until full cash payment on the Termination Date.",
-                "Release Mechanics (Exhibit J §6(g), Credit Agreement §9.18(b)): Automatic release only upon Termination Date (commitments terminated + all Obligations paid in full in cash); individual subsidiary release never impairs remaining guarantors (§6(g)(iii)).",
-            ]
 
         records.append(
             {
@@ -3625,18 +3970,19 @@ def evaluate_credit_support_v1(
                 "instrumentBasis": cs.get("instrumentBasis"),
                 "economicEffectiveDate": econ_eff,
                 "evidenceAvailableDate": ev_avail,
-                "latestRelatedFilingDate": cs.get("latestRelatedFilingDate") or ev_avail,
+                "latestRelatedFilingDate": latest_rel_filed,
                 "reviewedThrough": deal_reviewed,
                 "calculatedAt": calc_at,
                 "parties": parties,
                 "amount": amt_raw,
                 "clauses": clauses,
+                "creditImplication": credit_implication,
                 "actualEvidenceSummary": actual_summary,
                 "hypotheticalBranches": hypothetical_branches,
                 "claims": deal_claims,
                 "linkedEvidence": gated_ev,
-                "missingInstruments": list(cs.get("missingInstruments") or []),
-                "unresolvedQuestions": list(cs.get("unresolvedQuestions") or []),
+                "missingInstruments": missing_instruments,
+                "unresolvedQuestions": unresolved_questions,
                 "googleLeaseSupportApplies": cs.get("googleLeaseSupportApplies") if "googleLeaseSupportApplies" in cs else None,
                 "evidenceHref": build_credit_support_evidence_href(
                     deal_id=did,
@@ -3647,6 +3993,10 @@ def evaluate_credit_support_v1(
                 ),
             }
         )
+
+    shared_reviewed = min(r["reviewedThrough"] for r in records)
+    wulf_rev_rec = next(r for r in records if r["dealId"] == "deal-2026-10-23-wulf-revolver-upsize-400m")
+    rev_active_g_count = len((wulf_rev_rec.get("parties") or {}).get("guarantors") or [])
 
     # Explicit A + B pair check (Hawesville lease support + TeraWulf $400M revolver)
     wulf_pair_ids = [
@@ -3662,7 +4012,7 @@ def evaluate_credit_support_v1(
         "leaseSupportDebtPrincipalUsdM": None,
         "googleAppliesToRevolver": False,
         "summary": (
-            "Two linked WULF records: one $400M corporate revolving credit facility (14 subsidiary guarantors; "
+            f"Two linked WULF records: one $400M corporate revolving credit facility ({rev_active_g_count} active subsidiary guarantors; "
             "no third-party lease support) and one Hawesville lease-support record (three conditional Google LLC "
             "lease CSAs for Anthropic, PBC with no applicable debt principal)."
         ),

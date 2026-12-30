@@ -13,6 +13,7 @@ import {
   renderMethodologySurface,
   validateCreditSupportConsumerText,
   validateMethodologyResult,
+  verifyCreditSupportEvidenceState,
 } from "../js/methodology_render.js";
 import { runGlobalSearch } from "../js/global_search.js";
 import { extractBackstopTag } from "../js/credit_tape.js";
@@ -185,7 +186,12 @@ test("credit_support_v1: parsed JSON and CSV exports preserve every scoped legal
   assert.ok(revRow, "Expected WULF revolver row in CSV");
   assert.equal(revRow[idx("googleLeaseSupportApplies")], "false");
   assert.equal(revRow[idx("operativeStatus")], "in_force");
+  assert.equal(revRow[idx("collateralReleaseEvidenceStatus")], "explicit_absence_within_scope");
+  assert.equal(revRow[idx("collateralReleaseOperativeStatus")], "pending_conditions");
   assert.equal(revRow[idx("commitmentUsdM")], "400.000");
+  assert.equal(revRow[idx("drawnCashUsdM")], "0.000");
+  assert.equal(revRow[idx("issuedLcsUsdM")], "74.200");
+  assert.equal(revRow[idx("balanceAsOfDate")], "2026-09-30");
   assert.equal(revRow[idx("uncommittedAccordionUsdM")], "150.000");
   assert.ok(!/google|alphabet/i.test(revRow[idx("supportProvider")]), "WULF revolver CSV supportProvider must not cite Google");
 
@@ -194,10 +200,53 @@ test("credit_support_v1: parsed JSON and CSV exports preserve every scoped legal
   assert.equal(corzRow[idx("operativeStatus")], "in_force");
   assert.equal(corzRow[idx("commitmentUsdM")], "1125.000");
   assert.equal(corzRow[idx("drawnPrincipalUsdM")], "1125.000");
+  assert.equal(corzRow[idx("balanceAsOfDate")], "2026-12-18");
+  assert.equal(corzRow[idx("balanceSourceRule")], "refinancing_exposure_v1");
   assert.equal(corzRow[idx("hardCapUsdM")], "", "CORZ CSV must not infer a hard dollar cap from drawn balance");
+
+  assert.ok(
+    cbRows[0][idx("creditImplication")].includes("100% of the proceeds"),
+    "Hawesville CSV must include plain-English creditImplication"
+  );
 
   // Also check evidenceHref builds valid hash route
   const href = buildMethodologyEvidenceHref(csRes, "pair_ab");
   assert.ok(href.includes("ids=deal-2026-11-04-wulf-anthropic-google-backstop%2Cdeal-2026-10-23-wulf-revolver-upsize-400m"));
   assert.ok(href.includes("rule=credit_support_v1"));
+});
+
+test("credit_support_v1: URL vintage verifier blocks Dec 15 cutoff, stale version, stale snapshot & unscoped deals", () => {
+  const csRes = findPublishedCreditSupportResult(stressRadar);
+  const baseArgs = {
+    stressRadar,
+    deals: creditDeals.deals,
+    requestedIds: csRes.scopedDealIds,
+    requestedVersion: csRes.ruleVersion,
+    requestedCutoff: csRes.cutoffDate,
+    requestedSnapshot: csRes.snapshot,
+  };
+
+  const okExact = verifyCreditSupportEvidenceState(baseArgs);
+  assert.equal(okExact.state, "verified");
+  assert.equal(okExact.vintageStatus, "exact_vintage");
+
+  const staleCut = verifyCreditSupportEvidenceState({ ...baseArgs, requestedCutoff: "2026-12-15" });
+  assert.equal(staleCut.state, "mismatch");
+  assert.equal(staleCut.mismatchCode, "stale_cutoff");
+  assert.ok(staleCut.verifiedHref.includes(`cutoff=${csRes.cutoffDate}`));
+
+  const staleVer = verifyCreditSupportEvidenceState({ ...baseArgs, requestedVersion: "0.9.0" });
+  assert.equal(staleVer.state, "mismatch");
+  assert.equal(staleVer.mismatchCode, "stale_version");
+
+  const staleSnap = verifyCreditSupportEvidenceState({ ...baseArgs, requestedSnapshot: "2026-12-20" });
+  assert.equal(staleSnap.state, "mismatch");
+  assert.equal(staleSnap.mismatchCode, "stale_snapshot");
+
+  const badScope = verifyCreditSupportEvidenceState({
+    ...baseArgs,
+    requestedIds: ["deal-2026-07-28-glxy-helios-ii-3507m"],
+  });
+  assert.equal(badScope.state, "mismatch");
+  assert.equal(badScope.mismatchCode, "invalid_deal_scope");
 });

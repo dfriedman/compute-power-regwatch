@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0",
-  "generatedAt": "2026-12-30T21:52:51Z",
+  "generatedAt": "2026-12-30T22:21:34Z",
   "asOf": "2026-12-30",
   "sourceAsOf": {
     "bdcPrivateCredit": "2026-09-30",
@@ -2556,14 +2556,17 @@
             "lenderEnforcement": "Ex. 10.1 §4(e) & Dec 28, 2026 Indenture Art. 1 / §3.11(a): Indenture confirms execution on 2026-12-28 of Google Financial Support Agreements among Raylan Data LLC, Alphabet Inc., Google LLC, and U.S. Bank Trust Company, N.A. (Collateral Agent), and §3.11(a) mandates 100% of any received Termination Fee redeem Raylan Finance Notes at par. However, the Google Financial Support Agreements are NOT filed as exhibits, so direct lender enforcement rights, beneficiaries, and account/payment instructions remain undisclosed.",
             "terminationAndSurvival": "Ex. 10.1 §§12(a)-(c): (a) Google may terminate on 10 business days' notice for uncured breach of Material Landlord Representation; (b) Automatic termination on Lease expiry, Default Trigger completion, non-Default-Trigger completion/expiry, OR Credit Rating Requirement ([investment grade] by S&P/Fitch or Moody's for >=3 months) by Tenant, Tenant Successor Parent, or Tenant Subsidiary — PROVIDED for a Tenant Successor Parent or Tenant Subsidiary, Tenant must deliver a binding written guaranty (Guarantee Requirement, reasonably acceptable to Landlord) within 30 days, and CSA does NOT terminate until Guarantee Requirement is satisfied; (c) Survival of §§1, 2(g), 3(a), 4(e), 7–13."
           },
-          "actualEvidenceSummary": "Actual evidence status (reviewed through 2026-12-30): Three separate Google LLC Credit Support Agreements (CB-1, CB-2, CB-3) were reported executed on 2026-11-04 (issuer_summary), with operative mechanics from the filed Ex. 10.1 Form (filed_form; blanks & Schedules A–E omitted). All three leases remain pending_conditions because §4 support activates only upon final data-hall commencement under each corresponding lease (planned late 2027–Q2 2028 delivery is not evidence of commencement). Dec 28, 2026 Raylan Finance LLC $5.25B Indenture confirms executed Google Financial Support Agreements dated 2026-12-28 with U.S. Bank as Collateral Agent, but those agreements are not filed (direct lender enforcement undisclosed).",
+          "creditImplication": "Anthropic can owe rent on delivered halls before Google's Section 4 obligations start. Each lease has its own final-hall test. If Raylan Finance receives a qualifying termination fee, it must apply 100% of the proceeds to redeem notes at par plus accrued interest. The amount available for redemption remains unknown. The reviewed documents do not establish a Google guarantee of the $5.25B notes.",
+          "actualEvidenceSummary": "Actual evidence status (reviewed through 2026-12-30): Three separate Google LLC Credit Support Agreements (CB-1, CB-2, CB-3) were reported executed on 2026-11-04 (issuer_summary), with operative mechanics from the filed Ex. 10.1 Form (filed_form; blanks & Schedules A–E omitted). All three leases (CB-1, CB-2, CB-3) remain pending_conditions because §4 support activates only upon final data-hall commencement under each corresponding lease (planned late 2027–Q2 2028 delivery is not evidence of commencement). Dec 28, 2026 Raylan Finance LLC $5.25B Indenture confirms executed Google Financial Support Agreements dated 2026-12-28 with U.S. Bank as Collateral Agent, but those agreements are not filed (direct lender enforcement undisclosed).",
           "hypotheticalBranches": [
-            "Pre-commencement default (§4(a)): Cured before CSA Effective Date does not carry forward; continuing default enters written Default Trigger Notice process only upon CSA Effective Date (no immediate pre-commencement §4 rent payment).",
-            "Payment-only default without insolvency (§§4(b)-(c), 4(h)): 30-day Verification Period; Google may elect Assumption (§4(f)), Deferral (§4(h) tolling + paying Unpaid Deferral Amounts reimbursable as §3 Cure Expenses), or Rejection only if permitted.",
-            "Insolvency Event (§§4(b)-(c)): Deferral Option is barred; Google must elect Assumption or (if permitted) Rejection.",
-            "Years 1–6 Rejection Gate & Deemed Elections (§§4(c)-(e)): Rejection in first 6 years after that lease's CSA Effective Date requires Equipment Capacity Trigger (installed TPU Pods in the Building, when operating, capable of consuming strictly <50.0% of Tenant Critical Power — distinct from actual electricity use, workload utilization, or campus-wide MW). Expiry of Verification Period with no election/deferral = deemed Assumption if <6 years and trigger not met; deemed Rejection after Year 6.",
-            "Rejection Termination Fee & Equity Option (§§4(d)-(e), 11(a)): Declining scheduled fee (Schedule C-1 omitted -> no numeric fee invented) paid to Designated Termination Fee Account within 30d of invoice; Google receives option to acquire Raylan Data LLC equity = Termination Fee / total development & construction cost; liability capped at Termination Fee.",
-            "Rating Termination (§12(b)(iv)): Automatic termination requires >=3 months of [investment grade] ratings; if relying on a Tenant Successor Parent or Subsidiary rating, requires a binding written Guarantee Requirement within 30 days (affiliate rating alone never terminates the CSA)."
+            "Pre-commencement default (§4(a)): Preserves Landlord completion rights and Google verification rights. A default cured before the CSA Effective Date does not carry forward; a continuing qualifying default enters the written Default Trigger Notice process upon the CSA Effective Date (no immediate pre-commencement §4 rent payment).",
+            "Separate discretionary cure right (§3(a)): Right (not obligation) for Google to cure Tenant defaults (15-day intent notice / 30-day payment from itemized invoice); Cure Expenses plus a 5% administrative fee are reimbursable by Tenant.",
+            "Non-Default-Trigger termination notice & assumption option (§4(g)): Requires 30 days' prior written notice before planned Lease termination for non-Default-Trigger events; gives Google an option (not obligation) to assume.",
+            "Payment-only default & Deferral Option (§§4(b)-(c), 4(h)): On Lease §15.1.1 payment default without an Insolvency Event, Google may elect Deferral during the 30-day Verification Period, tolling expiry while paying overdue and newly unpaid Rent (Unpaid Deferral Amounts, owned by Landlord free & clear and reimbursable by Tenant as §3 Cure Expenses). Deferral ends on the earliest of (i) an Insolvency Event, (ii) Google nonpayment under §4(h), or (iii) Google written notice; Tenant full repayment before deferral ends cures the trigger.",
+            "Insolvency Event branch (§§4(b)-(c)): Deferral Option is barred on an Insolvency Event; Google must elect Assumption or (if permitted) Rejection within the 30-day Verification Period.",
+            "First-6-year Rejection gate & Deemed Elections (§§4(c)-(e)): During the first 6 years after that lease's CSA Effective Date (determined at Verification Period expiry accounting for tolling), rejection requires the Equipment Capacity Trigger: installed TPU Pods in the Building, when operating, capable of consuming strictly <50.0% of Tenant Critical Power (distinct from actual electricity use, workload utilization, or campus-wide MW). Silence at Verification Period expiry yields: (i) deemed Assumption if <6 years and valid capability >=50.0%, (ii) deemed Rejection if <6 years and valid capability <50.0% (trigger satisfied), (iii) deemed Rejection after Year 6, or (iv) unresolved (no inferred fee) if timing or valid capability is missing or uses an invalid measure.",
+            "Assumption vs. Rejection notice, invoice & caps (§§4(d)-(f), 11(a), 13(d)): Assumption (§4(f)) executes omitted Schedule D Novation within 30d and pays due Rent within 30d of itemized invoice. Rejection (§4(d)-(e)) terminates the Lease immediately; Landlord has 45 days after termination to send Landlord Termination Notice + invoice, and Google has 30 days from receipt to pay the declining Schedule C-1 Termination Fee (figures omitted from filed form -> no numeric fee invented) into the Designated Termination Fee Account, obtaining an option to acquire Raylan Data LLC equity = Termination Fee / total development & construction cost. Liability is capped at Termination Fee on rejection (§11(a)(ii)), excluding consequential/punitive damages (§11(a)(i)) and accelerated/deficiency rent (§13(d)).",
+            "Termination & Survival (§§12(a)-(c)): (a) Google may terminate on 10 business days' notice for uncured breach of Material Landlord Representation; (b) Automatic termination on Lease expiry, Default Trigger completion, non-Default-Trigger completion/expiry, or >=3 months of [investment grade] ratings by Tenant — or by a qualifying Tenant Successor Parent or Tenant Subsidiary ONLY upon delivery of a full binding written Guarantee Requirement reasonably acceptable to Landlord within 30 days (unrecognized/generic affiliate roles or ratings without the full undertaking never terminate the CSA); (c) §§1, 2(g), 3(a), 4(e), and 7–13 survive termination."
           ],
           "claims": [
             {
@@ -2590,12 +2593,14 @@
               "paymentRecipient": "Raylan Data LLC (Assumption Rent under §4(f) & Deferral Rent under §4(h)); Designated Termination Fee Account under Google Financial Support Agreement (Rejection Termination Fee under §4(d)-(e))",
               "evidenceStatus": "documented_present",
               "operativeStatus": "pending_conditions",
+              "csaEffectiveDate": null,
               "triggerStatus": "no_documented_trigger",
               "electionStatus": "not_applicable",
+              "creditImplication": "Anthropic can owe rent on delivered halls before Google's Section 4 obligations start. Each lease has its own final-hall test. If Raylan Finance receives a qualifying termination fee, it must apply 100% of the proceeds to redeem notes at par plus accrued interest. The amount available for redemption remains unknown. The reviewed documents do not establish a Google guarantee of the $5.25B notes.",
               "trigger": "Ex. 10.1 §4(b): (i) Insolvency Event or (ii) Lease §15.1.1 payment EoD + written Default Trigger Notice (separate §3(a) cure right & §4(g) non-default termination assumption option).",
               "conditions": "Ex. 10.1 §4(a): §4 obligations for CB-1 activate ONLY upon Commencement Date of the final Data Hall under CB-1 (tracked independently of other buildings; planned delivery late 2027–Q2 2028 is not evidence of commencement).",
               "options": "Assume via Schedule D Novation (§4(f)); Defer on payment-only EoD without Insolvency (§4(h)); or Reject & pay declining Schedule C-1 Termination Fee + optional Raylan Data equity acquisition (§4(d)-(e), barred in Years 1–6 unless installed TPU operating capability <50.0% of Tenant Critical Power).",
-              "timing": "30-day Verification Period (§4(c)); 30-day Novation execution & rent invoice (§4(f)); 45-day Landlord Termination Notice & 30-day Termination Fee payment (§4(d)-(e)).",
+              "timing": "30-day Verification Period (§4(c)); 30-day Novation execution & rent invoice (§4(f)); 45-day Landlord Termination Notice/invoice & 30-day Google payment window from receipt (§4(d)-(e)).",
               "scope": "Lease CB-1 rent obligations of Anthropic, PBC to Raylan Data LLC only (distinct from TeraWulf Inc.'s Recital C Landlord Guaranty to Tenant and distinct from Raylan Finance LLC's Dec 28 $5.25B Notes).",
               "capBasis": "Scheduled rent under the applicable Justified Lease upon Assumption (§4(f)) or declining scheduled Termination Fee upon Rejection (§4(d)-(e); Schedule C-1 omitted from filed form; $[ ] max Project Debt cap and [ ]% Final S&U cap blank)",
               "hardCapUsdM": null,
@@ -2611,7 +2616,7 @@
                 "relatedFinancingContextNote": "Raylan Finance LLC closed $5.25B 10.250% Senior Secured Notes on 2026-12-28 (distinct issuer from Raylan Data LLC); CSA fee schedule informed by Project Debt does not establish a full debt guarantee."
               },
               "exclusions": "Excludes consequential/lost profits/punitive damages (§11(a)(i)) and accelerated/deficiency rent (§13(d)); does not guarantee TeraWulf corporate debt or Raylan Finance Notes directly (Dec 28 Google FSA unfiled).",
-              "release": "Ex. 10.1 §§12(a)-(c): 10 business days' notice on uncured Material Landlord Representation breach; automatic termination on Lease expiry, Default Trigger completion, or >=3-month [investment grade] rating by Tenant (or Successor Parent/Subsidiary ONLY upon delivery of binding written Guarantee Requirement within 30d); §§1, 2(g), 3(a), 4(e), 7–13 survive.",
+              "release": "Ex. 10.1 §§12(a)-(c): 10 business days' notice on uncured Material Landlord Representation breach; automatic termination on Lease expiry, Default Trigger completion, or >=3-month [investment grade] rating by Tenant (or qualifying Successor Parent/Subsidiary ONLY upon delivery of full binding written Guarantee Requirement acceptable to Landlord within 30d); §§1, 2(g), 3(a), 4(e), 7–13 survive.",
               "clauseRefs": "Nov 4 8-K Items 1.01/8.01; Ex. 10.1 Form of CSA Recitals A–F, §§1, 3(a), 4(a)–(h), 11(a), 12(a)–(c), 13(d)–(e); Dec 28 Indenture Art. 1 & §3.11(a)",
               "linkedEvidence": [
                 {
@@ -2687,12 +2692,14 @@
               "paymentRecipient": "Raylan Data LLC (Assumption Rent under §4(f) & Deferral Rent under §4(h)); Designated Termination Fee Account under Google Financial Support Agreement (Rejection Termination Fee under §4(d)-(e))",
               "evidenceStatus": "documented_present",
               "operativeStatus": "pending_conditions",
+              "csaEffectiveDate": null,
               "triggerStatus": "no_documented_trigger",
               "electionStatus": "not_applicable",
+              "creditImplication": "Anthropic can owe rent on delivered halls before Google's Section 4 obligations start. Each lease has its own final-hall test. If Raylan Finance receives a qualifying termination fee, it must apply 100% of the proceeds to redeem notes at par plus accrued interest. The amount available for redemption remains unknown. The reviewed documents do not establish a Google guarantee of the $5.25B notes.",
               "trigger": "Ex. 10.1 §4(b): (i) Insolvency Event or (ii) Lease §15.1.1 payment EoD + written Default Trigger Notice (separate §3(a) cure right & §4(g) non-default termination assumption option).",
               "conditions": "Ex. 10.1 §4(a): §4 obligations for CB-2 activate ONLY upon Commencement Date of the final Data Hall under CB-2 (tracked independently of other buildings; planned delivery late 2027–Q2 2028 is not evidence of commencement).",
               "options": "Assume via Schedule D Novation (§4(f)); Defer on payment-only EoD without Insolvency (§4(h)); or Reject & pay declining Schedule C-1 Termination Fee + optional Raylan Data equity acquisition (§4(d)-(e), barred in Years 1–6 unless installed TPU operating capability <50.0% of Tenant Critical Power).",
-              "timing": "30-day Verification Period (§4(c)); 30-day Novation execution & rent invoice (§4(f)); 45-day Landlord Termination Notice & 30-day Termination Fee payment (§4(d)-(e)).",
+              "timing": "30-day Verification Period (§4(c)); 30-day Novation execution & rent invoice (§4(f)); 45-day Landlord Termination Notice/invoice & 30-day Google payment window from receipt (§4(d)-(e)).",
               "scope": "Lease CB-2 rent obligations of Anthropic, PBC to Raylan Data LLC only (distinct from TeraWulf Inc.'s Recital C Landlord Guaranty to Tenant and distinct from Raylan Finance LLC's Dec 28 $5.25B Notes).",
               "capBasis": "Scheduled rent under the applicable Justified Lease upon Assumption (§4(f)) or declining scheduled Termination Fee upon Rejection (§4(d)-(e); Schedule C-1 omitted from filed form; $[ ] max Project Debt cap and [ ]% Final S&U cap blank)",
               "hardCapUsdM": null,
@@ -2708,7 +2715,7 @@
                 "relatedFinancingContextNote": "Raylan Finance LLC closed $5.25B 10.250% Senior Secured Notes on 2026-12-28 (distinct issuer from Raylan Data LLC); CSA fee schedule informed by Project Debt does not establish a full debt guarantee."
               },
               "exclusions": "Excludes consequential/lost profits/punitive damages (§11(a)(i)) and accelerated/deficiency rent (§13(d)); does not guarantee TeraWulf corporate debt or Raylan Finance Notes directly (Dec 28 Google FSA unfiled).",
-              "release": "Ex. 10.1 §§12(a)-(c): 10 business days' notice on uncured Material Landlord Representation breach; automatic termination on Lease expiry, Default Trigger completion, or >=3-month [investment grade] rating by Tenant (or Successor Parent/Subsidiary ONLY upon delivery of binding written Guarantee Requirement within 30d); §§1, 2(g), 3(a), 4(e), 7–13 survive.",
+              "release": "Ex. 10.1 §§12(a)-(c): 10 business days' notice on uncured Material Landlord Representation breach; automatic termination on Lease expiry, Default Trigger completion, or >=3-month [investment grade] rating by Tenant (or qualifying Successor Parent/Subsidiary ONLY upon delivery of full binding written Guarantee Requirement acceptable to Landlord within 30d); §§1, 2(g), 3(a), 4(e), 7–13 survive.",
               "clauseRefs": "Nov 4 8-K Items 1.01/8.01; Ex. 10.1 Form of CSA Recitals A–F, §§1, 3(a), 4(a)–(h), 11(a), 12(a)–(c), 13(d)–(e); Dec 28 Indenture Art. 1 & §3.11(a)",
               "linkedEvidence": [
                 {
@@ -2784,12 +2791,14 @@
               "paymentRecipient": "Raylan Data LLC (Assumption Rent under §4(f) & Deferral Rent under §4(h)); Designated Termination Fee Account under Google Financial Support Agreement (Rejection Termination Fee under §4(d)-(e))",
               "evidenceStatus": "documented_present",
               "operativeStatus": "pending_conditions",
+              "csaEffectiveDate": null,
               "triggerStatus": "no_documented_trigger",
               "electionStatus": "not_applicable",
+              "creditImplication": "Anthropic can owe rent on delivered halls before Google's Section 4 obligations start. Each lease has its own final-hall test. If Raylan Finance receives a qualifying termination fee, it must apply 100% of the proceeds to redeem notes at par plus accrued interest. The amount available for redemption remains unknown. The reviewed documents do not establish a Google guarantee of the $5.25B notes.",
               "trigger": "Ex. 10.1 §4(b): (i) Insolvency Event or (ii) Lease §15.1.1 payment EoD + written Default Trigger Notice (separate §3(a) cure right & §4(g) non-default termination assumption option).",
               "conditions": "Ex. 10.1 §4(a): §4 obligations for CB-3 activate ONLY upon Commencement Date of the final Data Hall under CB-3 (tracked independently of other buildings; planned delivery late 2027–Q2 2028 is not evidence of commencement).",
               "options": "Assume via Schedule D Novation (§4(f)); Defer on payment-only EoD without Insolvency (§4(h)); or Reject & pay declining Schedule C-1 Termination Fee + optional Raylan Data equity acquisition (§4(d)-(e), barred in Years 1–6 unless installed TPU operating capability <50.0% of Tenant Critical Power).",
-              "timing": "30-day Verification Period (§4(c)); 30-day Novation execution & rent invoice (§4(f)); 45-day Landlord Termination Notice & 30-day Termination Fee payment (§4(d)-(e)).",
+              "timing": "30-day Verification Period (§4(c)); 30-day Novation execution & rent invoice (§4(f)); 45-day Landlord Termination Notice/invoice & 30-day Google payment window from receipt (§4(d)-(e)).",
               "scope": "Lease CB-3 rent obligations of Anthropic, PBC to Raylan Data LLC only (distinct from TeraWulf Inc.'s Recital C Landlord Guaranty to Tenant and distinct from Raylan Finance LLC's Dec 28 $5.25B Notes).",
               "capBasis": "Scheduled rent under the applicable Justified Lease upon Assumption (§4(f)) or declining scheduled Termination Fee upon Rejection (§4(d)-(e); Schedule C-1 omitted from filed form; $[ ] max Project Debt cap and [ ]% Final S&U cap blank)",
               "hardCapUsdM": null,
@@ -2805,7 +2814,7 @@
                 "relatedFinancingContextNote": "Raylan Finance LLC closed $5.25B 10.250% Senior Secured Notes on 2026-12-28 (distinct issuer from Raylan Data LLC); CSA fee schedule informed by Project Debt does not establish a full debt guarantee."
               },
               "exclusions": "Excludes consequential/lost profits/punitive damages (§11(a)(i)) and accelerated/deficiency rent (§13(d)); does not guarantee TeraWulf corporate debt or Raylan Finance Notes directly (Dec 28 Google FSA unfiled).",
-              "release": "Ex. 10.1 §§12(a)-(c): 10 business days' notice on uncured Material Landlord Representation breach; automatic termination on Lease expiry, Default Trigger completion, or >=3-month [investment grade] rating by Tenant (or Successor Parent/Subsidiary ONLY upon delivery of binding written Guarantee Requirement within 30d); §§1, 2(g), 3(a), 4(e), 7–13 survive.",
+              "release": "Ex. 10.1 §§12(a)-(c): 10 business days' notice on uncured Material Landlord Representation breach; automatic termination on Lease expiry, Default Trigger completion, or >=3-month [investment grade] rating by Tenant (or qualifying Successor Parent/Subsidiary ONLY upon delivery of full binding written Guarantee Requirement acceptable to Landlord within 30d); §§1, 2(g), 3(a), 4(e), 7–13 survive.",
               "clauseRefs": "Nov 4 8-K Items 1.01/8.01; Ex. 10.1 Form of CSA Recitals A–F, §§1, 3(a), 4(a)–(h), 11(a), 12(a)–(c), 13(d)–(e); Dec 28 Indenture Art. 1 & §3.11(a)",
               "linkedEvidence": [
                 {
@@ -2974,10 +2983,11 @@
             "guaranteeContinuityAndRelease": "Amendment No. 1 §4(c)(ii) & Amended §9.17(b): Explicitly affirms every Subsidiary Guarantor's payment guarantee continues in full force and effect. A §4(a) lien/collateral release does NOT release subsidiary payment guarantees. Separate guarantor release occurs ONLY under §9.17(b) (ceasing to be a Restricted Subsidiary, becoming an Excluded Subsidiary subject to no-Material-Assets & bona fide non-Affiliate transfer tests, Required Lender consent, or Designated Project Entity Guarantor project-debt restriction).",
             "crossDealIsolation": "Strict legal scope boundary: third-party lease credit support at Hawesville (Raylan Data LLC / Anthropic, PBC) does NOT apply to TeraWulf Inc.'s $400M corporate revolver."
           },
+          "creditImplication": "Lenders hold joint-and-several payment guarantees from 14 TeraWulf subsidiaries plus Borrower and subsidiary collateral on a $400M replacement commitment (+$150M uncommitted accordion). Even if the contingent §4(a) subsidiary collateral release later occurs, Borrower asset liens (§4(c)(iii)(y)) and active subsidiary payment guarantees (§4(c)(ii)) remain in force. Third-party Hawesville lease support does not backstop this revolver.",
           "actualEvidenceSummary": "Actual evidence status (reviewed through 2026-12-30): Executed Amendment No. 1 (signed 2026-10-23; filed 2026-11-06 as Ex. 10.1 signed_instrument) increases TeraWulf Inc.'s revolver commitment from $250M to $400M (replaces prior $250M; +$150M uncommitted accordion; Q3 2026 utilization: $0 cash drawn, $74.2M L/Cs issued as of 2026-09-30). All 14 named Subsidiary Guarantors' payment guarantees are in_force (reaffirmed under §4(c)(ii)). The contingent §4(a) specified subsidiary collateral release remains pending_conditions (explicit_absence_within_scope: neither the Amendment No. 1 Reorganization forming TeraWulf Stable nor TeraWulf Stable L/C Support Credit Agreements/waivers are evidenced through 2026-12-30). Third-party lease support at Hawesville does not apply to this corporate revolver.",
           "hypotheticalBranches": [
-            "If Amendment No. 1 LC Effective Date occurs (§§1, 4(a)-(b), 4(c)(iii)(y), §9.17(a)): Releases ONLY affected Subsidiary asset Liens and pre-existing Subsidiary Equity Interest pledges — Borrower (TeraWulf Inc.) asset Liens remain in full force AND all 14 Subsidiary payment guarantees remain in full force (§4(c)(ii)).",
-            "Separate Guarantor Release (§9.17(b)): A Subsidiary Guarantor is released ONLY if it ceases to be a Restricted Subsidiary, becomes an Excluded Subsidiary (subject to no-Material-Assets and bona fide non-Affiliate transfer tests), receives Required Lender consent, or qualifies as a Designated Project Entity Guarantor under project-debt restrictions."
+            "If Amendment No. 1 LC Effective Date occurs (§§1, 4(a)-(b), 4(c)(iii)(y), §9.17(a)): Releases ONLY affected Subsidiary asset Liens and pre-existing Subsidiary Equity Interest pledges — Borrower (TeraWulf Inc.) asset Liens remain in full force AND all 14 active Subsidiary payment guarantees remain in full force (§4(c)(ii)).",
+            "Separate Guarantor Release (§9.17(b)): A Subsidiary Guarantor is released ONLY if it ceases to be a Restricted Subsidiary, becomes an Excluded Subsidiary (subject to no-Material-Assets and bona fide non-Affiliate transfer tests), receives Required Lender consent, or qualifies as a Designated Project Entity Guarantor under project-debt restrictions; releasing one named guarantor retains all remaining guarantors."
           ],
           "claims": [
             {
@@ -2986,7 +2996,7 @@
               "transactionId": "deal-2026-10-23-wulf-revolver-upsize-400m",
               "facilityId": "fac-wulf-2026-revolver-400m",
               "obligationId": "wulf-revolver-sub-guarantees",
-              "obligationLabel": "TeraWulf $400M Corporate Revolver — 14 Subsidiary Guarantees & Contingent §4(a) Collateral Release",
+              "obligationLabel": "TeraWulf $400M Corporate Revolver — 14 Active Subsidiary Guarantees & Contingent §4(a) Collateral Release",
               "leaseCode": null,
               "ticker": "WULF",
               "period": "2026-12-30",
@@ -3012,6 +3022,7 @@
                 "Beowulf E&D (MD) LLC",
                 "Beowulf Electricity & Data LLC"
               ],
+              "releasedGuarantors": [],
               "beneficiary": "Revolving Credit Lenders (9 Consenting Lenders signed Amendment No. 1) & Issuing Banks",
               "enforcementAgent": "Morgan Stanley Senior Funding, Inc. (Administrative Agent & Collateral Agent)",
               "paymentRecipient": "Morgan Stanley Senior Funding, Inc., as Administrative Agent for the Lenders and Issuing Banks",
@@ -3022,9 +3033,10 @@
               "collateralReleaseOperativeStatus": "pending_conditions",
               "triggerStatus": "no_documented_trigger",
               "electionStatus": "not_applicable",
+              "creditImplication": "Lenders hold joint-and-several payment guarantees from 14 TeraWulf subsidiaries plus Borrower and subsidiary collateral on a $400M replacement commitment (+$150M uncommitted accordion). Even if the contingent §4(a) subsidiary collateral release later occurs, Borrower asset liens (§4(c)(iii)(y)) and active subsidiary payment guarantees (§4(c)(ii)) remain in force. Third-party Hawesville lease support does not backstop this revolver.",
               "trigger": "Payment default / Event of Default under Revolving Credit Agreement; separate contingent §4(a) collateral release triggers ONLY upon Amendment No. 1 LC Effective Date.",
               "conditions": "Subsidiary payment guarantees are in force and reaffirmed under Amendment No. 1 §4(c)(ii). Contingent §4(a) subsidiary collateral release requires (i) Amendment No. 1 Effective Date [satisfied 2026-10-23], (ii) Amendment No. 1 Reorganization (TeraWulf Stable formation + equity contribution — not evidenced through 2026-12-30), and (iii) TeraWulf Stable L/C Support Credit Agreements unless waived by Administrative Agent (not evidenced).",
-              "options": "Lenders/Agent enforce joint & several payment guarantees against 14 Subsidiary Guarantors and Borrower collateral; Administrative Agent may waive TeraWulf Stable L/C Support Credit Agreement condition for §4(a) collateral release.",
+              "options": "Lenders/Agent enforce joint & several payment guarantees against 14 active Subsidiary Guarantors and Borrower collateral; Administrative Agent may waive TeraWulf Stable L/C Support Credit Agreement condition for §4(a) collateral release.",
               "timing": "Maturity 2030-05-07 (subject to 91-day springing maturity ahead of 2030 Convertible Notes if conditions exist); Q3 utilization ($0 cash, $74.2M L/Cs) reported as of 2026-09-30.",
               "scope": "TeraWulf Inc. $400.0M amended revolving commitment (replaces prior $250.0M—never additive) + $150.0M uncommitted accordion. Third-party Hawesville lease support does NOT apply to this corporate revolver.",
               "capBasis": "All Secured Obligations under the Revolving Credit Agreement ($400.0M amended commitment replaces prior $250.0M—never additive; $150.0M incremental accordion is uncommitted; Q3 2026 utilization was $0 cash drawn and $74.2M L/Cs issued as of 2026-09-30).",
@@ -3162,7 +3174,7 @@
             "uncommittedAccordionUsdM": null,
             "hardCapUsdM": null,
             "terminationFeeUsdM": null,
-            "guaranteedObligationsBasis": "All Obligations / Loan Obligations (principal, interest, fees, expenses). NO hard dollar cap — solely statutory fraudulent-conveyance savings limitation (Exhibit J §3(h)). Never infer a cap from the $1.125B drawn principal; adding co-borrowers or guarantors creates $0 additional principal."
+            "guaranteedObligationsBasis": "All Obligations / Loan Obligations (principal, interest, fees, expenses) under the $1.125B commitment ($1.125B verified drawn as of 2026-12-18). NO hard dollar cap — solely statutory fraudulent-conveyance savings limitation (Exhibit J §3(h)). Never infer a cap from the $1.125B drawn principal; adding co-borrowers or guarantors creates $0 additional principal."
           },
           "clauses": {
             "natureOfGuarantee": "Exhibit J §§3(a), 3(c): Irrevocable, unconditional, joint-and-several primary-obligor guaranty of payment and performance when due — explicitly NOT of collection. Collateral Agent need not exhaust remedies against Co-Borrowers or collateral first.",
@@ -3170,7 +3182,8 @@
             "scopeAndNoHardCap": "Exhibit J §§3(a), 3(e), 3(h), 7(c): Covers all Loan Obligations (principal, interest, fees, expenses) with NO hard dollar cap (solely §3(h) fraudulent-conveyance savings limit). Includes §3(e) insolvency clawback reinstatement and §7(c) subordination of subrogation/contribution until Termination Date. Reuses dated $1.125B drawn balance (as of 2026-12-18 per refinancing_exposure_v1) without double-counting across co-borrowers or guarantors.",
             "releasesAndJoinders": "Exhibit J §§6(g), 12 & Credit Agreement §9.18(b): Automatic termination only upon Termination Date (commitments terminated + all Obligations paid in full in cash). Individual Subsidiary Guarantor released only upon ceasing to be a Subsidiary or becoming an Excluded Subsidiary (no EoD, non-Affiliate transfer, non-circumvention) or Required Lender consent; releasing one guarantor never impairs remaining guarantors (§6(g)(iii)). Future Restricted Subsidiaries join via §12 Supplement."
           },
-          "actualEvidenceSummary": "Actual evidence status (reviewed through 2026-12-30): Core Scientific Finance II LLC and Core Scientific Finance III LLC are Co-Borrowers on the $1.125B 364-day senior secured bridge (dated balance reused from refinancing_exposure_v1: $1.125B drawn as of 2026-12-18). Nov 30, 2026 8-K (issuer_summary) confirms Core Scientific, Inc. and material domestic subsidiaries guaranteed the facility; Ex. 10.1 Exhibit J (filed_form with blank signature lines) establishes an irrevocable, unconditional, joint-and-several guaranty of payment when due (not collection; §§3(a), 3(c)) across 9 named guarantors enforced by Morgan Stanley Senior Funding, Inc. as Collateral Agent, with NO hard dollar cap (§3(h) fraudulent-conveyance savings limit only).",
+          "creditImplication": "Morgan Stanley as Collateral Agent can demand immediate payment from Core Scientific, Inc. or any of the 8 subsidiary guarantors without exhausting remedies against Co-Borrowers or collateral (guaranty of payment, not collection). Verified drawn principal is $1.125B as of 2026-12-18 under the $1.125B facility commitment, but guaranteed legal exposure carries no hard dollar cap (principal, interest, fees, and expenses subject only to §3(h) fraudulent-conveyance limits).",
+          "actualEvidenceSummary": "Actual evidence status (reviewed through 2026-12-30): Core Scientific Finance II LLC and Core Scientific Finance III LLC are Co-Borrowers on the $1.125B 364-day senior secured bridge ($1.125B verified drawn as of 2026-12-18; dated balance reused from refinancing_exposure_v1). Nov 30, 2026 8-K (issuer_summary) confirms Core Scientific, Inc. and material domestic subsidiaries guaranteed the facility; Ex. 10.1 Exhibit J (filed_form with blank signature lines) establishes an irrevocable, unconditional, joint-and-several guaranty of payment when due (not collection; §§3(a), 3(c)) across 9 named guarantors enforced by Morgan Stanley Senior Funding, Inc. as Collateral Agent, with NO hard dollar cap (§3(h) fraudulent-conveyance savings limit only).",
           "hypotheticalBranches": [
             "Co-Borrower Payment Default (Exhibit J §§3(a), 3(c)): Collateral Agent may demand immediate payment directly from Core Scientific, Inc. or any Subsidiary Guarantor without first pursuing Co-Borrowers or collateral; adding borrowers or guarantors adds $0 principal.",
             "Clawback & Subrogation (Exhibit J §§3(e), 7(c)): Insolvency clawbacks reinstate guarantee obligations; guarantor subrogation/contribution claims remain subordinated until full cash payment on the Termination Date.",
@@ -3215,12 +3228,13 @@
               "operativeStatus": "in_force",
               "triggerStatus": "no_documented_trigger",
               "electionStatus": "not_applicable",
+              "creditImplication": "Morgan Stanley as Collateral Agent can demand immediate payment from Core Scientific, Inc. or any of the 8 subsidiary guarantors without exhausting remedies against Co-Borrowers or collateral (guaranty of payment, not collection). Verified drawn principal is $1.125B as of 2026-12-18 under the $1.125B facility commitment, but guaranteed legal exposure carries no hard dollar cap (principal, interest, fees, and expenses subject only to §3(h) fraudulent-conveyance limits).",
               "trigger": "Failure of Co-Borrowers to pay any Loan Obligation when due (principal, interest, fees, expenses); immediate demand right without exhausting remedies against Co-Borrowers or collateral.",
               "conditions": "Unconditional & irrevocable primary-obligor guaranty of payment (not collection) under Exhibit J §§3(a), 3(c). Execution confirmed by Nov 30, 2026 8-K (issuer_summary); clause terms from Ex. 10.1 Exhibit J (filed_form with blank signature lines).",
               "options": "Collateral Agent (Morgan Stanley Senior Funding, Inc.) enforces directly against Core Scientific, Inc. and/or any of the 8 named Subsidiary Guarantors jointly & severally.",
-              "timing": "364-day bridge maturing 2027-11-22; dated balance reused from refinancing_exposure_v1 ($1.125B drawn as of 2026-12-18).",
+              "timing": "364-day bridge maturing 2027-11-22; $1.125B verified drawn as of 2026-12-18 under $1.125B facility commitment.",
               "scope": "All Obligations / Loan Obligations of Co-Borrowers Core Scientific Finance II LLC & III LLC; adding co-borrowers or guarantors creates $0 additional principal.",
-              "capBasis": "All Obligations / Loan Obligations (principal, interest, fees, expenses). NO hard dollar cap — solely statutory fraudulent-conveyance savings limitation (Exhibit J §3(h)). Never infer a cap from the $1.125B drawn principal; adding co-borrowers or guarantors creates $0 additional principal.",
+              "capBasis": "All Obligations / Loan Obligations (principal, interest, fees, expenses) under the $1.125B commitment ($1.125B verified drawn as of 2026-12-18). NO hard dollar cap — solely statutory fraudulent-conveyance savings limitation (Exhibit J §3(h)). Never infer a cap from the $1.125B drawn principal; adding co-borrowers or guarantors creates $0 additional principal.",
               "hardCapUsdM": null,
               "amount": {
                 "status": "known",
@@ -3231,7 +3245,7 @@
                 "uncommittedAccordionUsdM": null,
                 "hardCapUsdM": null,
                 "terminationFeeUsdM": null,
-                "guaranteedObligationsBasis": "All Obligations / Loan Obligations (principal, interest, fees, expenses). NO hard dollar cap — solely statutory fraudulent-conveyance savings limitation (Exhibit J §3(h)). Never infer a cap from the $1.125B drawn principal; adding co-borrowers or guarantors creates $0 additional principal."
+                "guaranteedObligationsBasis": "All Obligations / Loan Obligations (principal, interest, fees, expenses) under the $1.125B commitment ($1.125B verified drawn as of 2026-12-18). NO hard dollar cap — solely statutory fraudulent-conveyance savings limitation (Exhibit J §3(h)). Never infer a cap from the $1.125B drawn principal; adding co-borrowers or guarantors creates $0 additional principal."
               },
               "exclusions": "Excluded Subsidiaries excluded from guaranty; statutory fraudulent-conveyance savings limitation (§3(h)); subrogation/contribution subordinated until Termination Date (§7(c)); clawback reinstatement (§3(e)).",
               "release": "Exhibit J §6(g) & Credit Agreement §9.18(b): Automatic termination only on Termination Date (commitments terminated + all Obligations paid in full in cash); individual guarantor released only upon ceasing to be a Subsidiary or becoming Excluded Subsidiary (no EoD, non-Affiliate transfer, non-circumvention) or Required Lender consent (§6(g)(iii) preserves remaining guarantors).",
@@ -3333,12 +3347,14 @@
           "paymentRecipient": "Raylan Data LLC (Assumption Rent under §4(f) & Deferral Rent under §4(h)); Designated Termination Fee Account under Google Financial Support Agreement (Rejection Termination Fee under §4(d)-(e))",
           "evidenceStatus": "documented_present",
           "operativeStatus": "pending_conditions",
+          "csaEffectiveDate": null,
           "triggerStatus": "no_documented_trigger",
           "electionStatus": "not_applicable",
+          "creditImplication": "Anthropic can owe rent on delivered halls before Google's Section 4 obligations start. Each lease has its own final-hall test. If Raylan Finance receives a qualifying termination fee, it must apply 100% of the proceeds to redeem notes at par plus accrued interest. The amount available for redemption remains unknown. The reviewed documents do not establish a Google guarantee of the $5.25B notes.",
           "trigger": "Ex. 10.1 §4(b): (i) Insolvency Event or (ii) Lease §15.1.1 payment EoD + written Default Trigger Notice (separate §3(a) cure right & §4(g) non-default termination assumption option).",
           "conditions": "Ex. 10.1 §4(a): §4 obligations for CB-1 activate ONLY upon Commencement Date of the final Data Hall under CB-1 (tracked independently of other buildings; planned delivery late 2027–Q2 2028 is not evidence of commencement).",
           "options": "Assume via Schedule D Novation (§4(f)); Defer on payment-only EoD without Insolvency (§4(h)); or Reject & pay declining Schedule C-1 Termination Fee + optional Raylan Data equity acquisition (§4(d)-(e), barred in Years 1–6 unless installed TPU operating capability <50.0% of Tenant Critical Power).",
-          "timing": "30-day Verification Period (§4(c)); 30-day Novation execution & rent invoice (§4(f)); 45-day Landlord Termination Notice & 30-day Termination Fee payment (§4(d)-(e)).",
+          "timing": "30-day Verification Period (§4(c)); 30-day Novation execution & rent invoice (§4(f)); 45-day Landlord Termination Notice/invoice & 30-day Google payment window from receipt (§4(d)-(e)).",
           "scope": "Lease CB-1 rent obligations of Anthropic, PBC to Raylan Data LLC only (distinct from TeraWulf Inc.'s Recital C Landlord Guaranty to Tenant and distinct from Raylan Finance LLC's Dec 28 $5.25B Notes).",
           "capBasis": "Scheduled rent under the applicable Justified Lease upon Assumption (§4(f)) or declining scheduled Termination Fee upon Rejection (§4(d)-(e); Schedule C-1 omitted from filed form; $[ ] max Project Debt cap and [ ]% Final S&U cap blank)",
           "hardCapUsdM": null,
@@ -3354,7 +3370,7 @@
             "relatedFinancingContextNote": "Raylan Finance LLC closed $5.25B 10.250% Senior Secured Notes on 2026-12-28 (distinct issuer from Raylan Data LLC); CSA fee schedule informed by Project Debt does not establish a full debt guarantee."
           },
           "exclusions": "Excludes consequential/lost profits/punitive damages (§11(a)(i)) and accelerated/deficiency rent (§13(d)); does not guarantee TeraWulf corporate debt or Raylan Finance Notes directly (Dec 28 Google FSA unfiled).",
-          "release": "Ex. 10.1 §§12(a)-(c): 10 business days' notice on uncured Material Landlord Representation breach; automatic termination on Lease expiry, Default Trigger completion, or >=3-month [investment grade] rating by Tenant (or Successor Parent/Subsidiary ONLY upon delivery of binding written Guarantee Requirement within 30d); §§1, 2(g), 3(a), 4(e), 7–13 survive.",
+          "release": "Ex. 10.1 §§12(a)-(c): 10 business days' notice on uncured Material Landlord Representation breach; automatic termination on Lease expiry, Default Trigger completion, or >=3-month [investment grade] rating by Tenant (or qualifying Successor Parent/Subsidiary ONLY upon delivery of full binding written Guarantee Requirement acceptable to Landlord within 30d); §§1, 2(g), 3(a), 4(e), 7–13 survive.",
           "clauseRefs": "Nov 4 8-K Items 1.01/8.01; Ex. 10.1 Form of CSA Recitals A–F, §§1, 3(a), 4(a)–(h), 11(a), 12(a)–(c), 13(d)–(e); Dec 28 Indenture Art. 1 & §3.11(a)",
           "linkedEvidence": [
             {
@@ -3430,12 +3446,14 @@
           "paymentRecipient": "Raylan Data LLC (Assumption Rent under §4(f) & Deferral Rent under §4(h)); Designated Termination Fee Account under Google Financial Support Agreement (Rejection Termination Fee under §4(d)-(e))",
           "evidenceStatus": "documented_present",
           "operativeStatus": "pending_conditions",
+          "csaEffectiveDate": null,
           "triggerStatus": "no_documented_trigger",
           "electionStatus": "not_applicable",
+          "creditImplication": "Anthropic can owe rent on delivered halls before Google's Section 4 obligations start. Each lease has its own final-hall test. If Raylan Finance receives a qualifying termination fee, it must apply 100% of the proceeds to redeem notes at par plus accrued interest. The amount available for redemption remains unknown. The reviewed documents do not establish a Google guarantee of the $5.25B notes.",
           "trigger": "Ex. 10.1 §4(b): (i) Insolvency Event or (ii) Lease §15.1.1 payment EoD + written Default Trigger Notice (separate §3(a) cure right & §4(g) non-default termination assumption option).",
           "conditions": "Ex. 10.1 §4(a): §4 obligations for CB-2 activate ONLY upon Commencement Date of the final Data Hall under CB-2 (tracked independently of other buildings; planned delivery late 2027–Q2 2028 is not evidence of commencement).",
           "options": "Assume via Schedule D Novation (§4(f)); Defer on payment-only EoD without Insolvency (§4(h)); or Reject & pay declining Schedule C-1 Termination Fee + optional Raylan Data equity acquisition (§4(d)-(e), barred in Years 1–6 unless installed TPU operating capability <50.0% of Tenant Critical Power).",
-          "timing": "30-day Verification Period (§4(c)); 30-day Novation execution & rent invoice (§4(f)); 45-day Landlord Termination Notice & 30-day Termination Fee payment (§4(d)-(e)).",
+          "timing": "30-day Verification Period (§4(c)); 30-day Novation execution & rent invoice (§4(f)); 45-day Landlord Termination Notice/invoice & 30-day Google payment window from receipt (§4(d)-(e)).",
           "scope": "Lease CB-2 rent obligations of Anthropic, PBC to Raylan Data LLC only (distinct from TeraWulf Inc.'s Recital C Landlord Guaranty to Tenant and distinct from Raylan Finance LLC's Dec 28 $5.25B Notes).",
           "capBasis": "Scheduled rent under the applicable Justified Lease upon Assumption (§4(f)) or declining scheduled Termination Fee upon Rejection (§4(d)-(e); Schedule C-1 omitted from filed form; $[ ] max Project Debt cap and [ ]% Final S&U cap blank)",
           "hardCapUsdM": null,
@@ -3451,7 +3469,7 @@
             "relatedFinancingContextNote": "Raylan Finance LLC closed $5.25B 10.250% Senior Secured Notes on 2026-12-28 (distinct issuer from Raylan Data LLC); CSA fee schedule informed by Project Debt does not establish a full debt guarantee."
           },
           "exclusions": "Excludes consequential/lost profits/punitive damages (§11(a)(i)) and accelerated/deficiency rent (§13(d)); does not guarantee TeraWulf corporate debt or Raylan Finance Notes directly (Dec 28 Google FSA unfiled).",
-          "release": "Ex. 10.1 §§12(a)-(c): 10 business days' notice on uncured Material Landlord Representation breach; automatic termination on Lease expiry, Default Trigger completion, or >=3-month [investment grade] rating by Tenant (or Successor Parent/Subsidiary ONLY upon delivery of binding written Guarantee Requirement within 30d); §§1, 2(g), 3(a), 4(e), 7–13 survive.",
+          "release": "Ex. 10.1 §§12(a)-(c): 10 business days' notice on uncured Material Landlord Representation breach; automatic termination on Lease expiry, Default Trigger completion, or >=3-month [investment grade] rating by Tenant (or qualifying Successor Parent/Subsidiary ONLY upon delivery of full binding written Guarantee Requirement acceptable to Landlord within 30d); §§1, 2(g), 3(a), 4(e), 7–13 survive.",
           "clauseRefs": "Nov 4 8-K Items 1.01/8.01; Ex. 10.1 Form of CSA Recitals A–F, §§1, 3(a), 4(a)–(h), 11(a), 12(a)–(c), 13(d)–(e); Dec 28 Indenture Art. 1 & §3.11(a)",
           "linkedEvidence": [
             {
@@ -3527,12 +3545,14 @@
           "paymentRecipient": "Raylan Data LLC (Assumption Rent under §4(f) & Deferral Rent under §4(h)); Designated Termination Fee Account under Google Financial Support Agreement (Rejection Termination Fee under §4(d)-(e))",
           "evidenceStatus": "documented_present",
           "operativeStatus": "pending_conditions",
+          "csaEffectiveDate": null,
           "triggerStatus": "no_documented_trigger",
           "electionStatus": "not_applicable",
+          "creditImplication": "Anthropic can owe rent on delivered halls before Google's Section 4 obligations start. Each lease has its own final-hall test. If Raylan Finance receives a qualifying termination fee, it must apply 100% of the proceeds to redeem notes at par plus accrued interest. The amount available for redemption remains unknown. The reviewed documents do not establish a Google guarantee of the $5.25B notes.",
           "trigger": "Ex. 10.1 §4(b): (i) Insolvency Event or (ii) Lease §15.1.1 payment EoD + written Default Trigger Notice (separate §3(a) cure right & §4(g) non-default termination assumption option).",
           "conditions": "Ex. 10.1 §4(a): §4 obligations for CB-3 activate ONLY upon Commencement Date of the final Data Hall under CB-3 (tracked independently of other buildings; planned delivery late 2027–Q2 2028 is not evidence of commencement).",
           "options": "Assume via Schedule D Novation (§4(f)); Defer on payment-only EoD without Insolvency (§4(h)); or Reject & pay declining Schedule C-1 Termination Fee + optional Raylan Data equity acquisition (§4(d)-(e), barred in Years 1–6 unless installed TPU operating capability <50.0% of Tenant Critical Power).",
-          "timing": "30-day Verification Period (§4(c)); 30-day Novation execution & rent invoice (§4(f)); 45-day Landlord Termination Notice & 30-day Termination Fee payment (§4(d)-(e)).",
+          "timing": "30-day Verification Period (§4(c)); 30-day Novation execution & rent invoice (§4(f)); 45-day Landlord Termination Notice/invoice & 30-day Google payment window from receipt (§4(d)-(e)).",
           "scope": "Lease CB-3 rent obligations of Anthropic, PBC to Raylan Data LLC only (distinct from TeraWulf Inc.'s Recital C Landlord Guaranty to Tenant and distinct from Raylan Finance LLC's Dec 28 $5.25B Notes).",
           "capBasis": "Scheduled rent under the applicable Justified Lease upon Assumption (§4(f)) or declining scheduled Termination Fee upon Rejection (§4(d)-(e); Schedule C-1 omitted from filed form; $[ ] max Project Debt cap and [ ]% Final S&U cap blank)",
           "hardCapUsdM": null,
@@ -3548,7 +3568,7 @@
             "relatedFinancingContextNote": "Raylan Finance LLC closed $5.25B 10.250% Senior Secured Notes on 2026-12-28 (distinct issuer from Raylan Data LLC); CSA fee schedule informed by Project Debt does not establish a full debt guarantee."
           },
           "exclusions": "Excludes consequential/lost profits/punitive damages (§11(a)(i)) and accelerated/deficiency rent (§13(d)); does not guarantee TeraWulf corporate debt or Raylan Finance Notes directly (Dec 28 Google FSA unfiled).",
-          "release": "Ex. 10.1 §§12(a)-(c): 10 business days' notice on uncured Material Landlord Representation breach; automatic termination on Lease expiry, Default Trigger completion, or >=3-month [investment grade] rating by Tenant (or Successor Parent/Subsidiary ONLY upon delivery of binding written Guarantee Requirement within 30d); §§1, 2(g), 3(a), 4(e), 7–13 survive.",
+          "release": "Ex. 10.1 §§12(a)-(c): 10 business days' notice on uncured Material Landlord Representation breach; automatic termination on Lease expiry, Default Trigger completion, or >=3-month [investment grade] rating by Tenant (or qualifying Successor Parent/Subsidiary ONLY upon delivery of full binding written Guarantee Requirement acceptable to Landlord within 30d); §§1, 2(g), 3(a), 4(e), 7–13 survive.",
           "clauseRefs": "Nov 4 8-K Items 1.01/8.01; Ex. 10.1 Form of CSA Recitals A–F, §§1, 3(a), 4(a)–(h), 11(a), 12(a)–(c), 13(d)–(e); Dec 28 Indenture Art. 1 & §3.11(a)",
           "linkedEvidence": [
             {
@@ -3606,7 +3626,7 @@
           "transactionId": "deal-2026-10-23-wulf-revolver-upsize-400m",
           "facilityId": "fac-wulf-2026-revolver-400m",
           "obligationId": "wulf-revolver-sub-guarantees",
-          "obligationLabel": "TeraWulf $400M Corporate Revolver — 14 Subsidiary Guarantees & Contingent §4(a) Collateral Release",
+          "obligationLabel": "TeraWulf $400M Corporate Revolver — 14 Active Subsidiary Guarantees & Contingent §4(a) Collateral Release",
           "leaseCode": null,
           "ticker": "WULF",
           "period": "2026-12-30",
@@ -3632,6 +3652,7 @@
             "Beowulf E&D (MD) LLC",
             "Beowulf Electricity & Data LLC"
           ],
+          "releasedGuarantors": [],
           "beneficiary": "Revolving Credit Lenders (9 Consenting Lenders signed Amendment No. 1) & Issuing Banks",
           "enforcementAgent": "Morgan Stanley Senior Funding, Inc. (Administrative Agent & Collateral Agent)",
           "paymentRecipient": "Morgan Stanley Senior Funding, Inc., as Administrative Agent for the Lenders and Issuing Banks",
@@ -3642,9 +3663,10 @@
           "collateralReleaseOperativeStatus": "pending_conditions",
           "triggerStatus": "no_documented_trigger",
           "electionStatus": "not_applicable",
+          "creditImplication": "Lenders hold joint-and-several payment guarantees from 14 TeraWulf subsidiaries plus Borrower and subsidiary collateral on a $400M replacement commitment (+$150M uncommitted accordion). Even if the contingent §4(a) subsidiary collateral release later occurs, Borrower asset liens (§4(c)(iii)(y)) and active subsidiary payment guarantees (§4(c)(ii)) remain in force. Third-party Hawesville lease support does not backstop this revolver.",
           "trigger": "Payment default / Event of Default under Revolving Credit Agreement; separate contingent §4(a) collateral release triggers ONLY upon Amendment No. 1 LC Effective Date.",
           "conditions": "Subsidiary payment guarantees are in force and reaffirmed under Amendment No. 1 §4(c)(ii). Contingent §4(a) subsidiary collateral release requires (i) Amendment No. 1 Effective Date [satisfied 2026-10-23], (ii) Amendment No. 1 Reorganization (TeraWulf Stable formation + equity contribution — not evidenced through 2026-12-30), and (iii) TeraWulf Stable L/C Support Credit Agreements unless waived by Administrative Agent (not evidenced).",
-          "options": "Lenders/Agent enforce joint & several payment guarantees against 14 Subsidiary Guarantors and Borrower collateral; Administrative Agent may waive TeraWulf Stable L/C Support Credit Agreement condition for §4(a) collateral release.",
+          "options": "Lenders/Agent enforce joint & several payment guarantees against 14 active Subsidiary Guarantors and Borrower collateral; Administrative Agent may waive TeraWulf Stable L/C Support Credit Agreement condition for §4(a) collateral release.",
           "timing": "Maturity 2030-05-07 (subject to 91-day springing maturity ahead of 2030 Convertible Notes if conditions exist); Q3 utilization ($0 cash, $74.2M L/Cs) reported as of 2026-09-30.",
           "scope": "TeraWulf Inc. $400.0M amended revolving commitment (replaces prior $250.0M—never additive) + $150.0M uncommitted accordion. Third-party Hawesville lease support does NOT apply to this corporate revolver.",
           "capBasis": "All Secured Obligations under the Revolving Credit Agreement ($400.0M amended commitment replaces prior $250.0M—never additive; $150.0M incremental accordion is uncommitted; Q3 2026 utilization was $0 cash drawn and $74.2M L/Cs issued as of 2026-09-30).",
@@ -3734,12 +3756,13 @@
           "operativeStatus": "in_force",
           "triggerStatus": "no_documented_trigger",
           "electionStatus": "not_applicable",
+          "creditImplication": "Morgan Stanley as Collateral Agent can demand immediate payment from Core Scientific, Inc. or any of the 8 subsidiary guarantors without exhausting remedies against Co-Borrowers or collateral (guaranty of payment, not collection). Verified drawn principal is $1.125B as of 2026-12-18 under the $1.125B facility commitment, but guaranteed legal exposure carries no hard dollar cap (principal, interest, fees, and expenses subject only to §3(h) fraudulent-conveyance limits).",
           "trigger": "Failure of Co-Borrowers to pay any Loan Obligation when due (principal, interest, fees, expenses); immediate demand right without exhausting remedies against Co-Borrowers or collateral.",
           "conditions": "Unconditional & irrevocable primary-obligor guaranty of payment (not collection) under Exhibit J §§3(a), 3(c). Execution confirmed by Nov 30, 2026 8-K (issuer_summary); clause terms from Ex. 10.1 Exhibit J (filed_form with blank signature lines).",
           "options": "Collateral Agent (Morgan Stanley Senior Funding, Inc.) enforces directly against Core Scientific, Inc. and/or any of the 8 named Subsidiary Guarantors jointly & severally.",
-          "timing": "364-day bridge maturing 2027-11-22; dated balance reused from refinancing_exposure_v1 ($1.125B drawn as of 2026-12-18).",
+          "timing": "364-day bridge maturing 2027-11-22; $1.125B verified drawn as of 2026-12-18 under $1.125B facility commitment.",
           "scope": "All Obligations / Loan Obligations of Co-Borrowers Core Scientific Finance II LLC & III LLC; adding co-borrowers or guarantors creates $0 additional principal.",
-          "capBasis": "All Obligations / Loan Obligations (principal, interest, fees, expenses). NO hard dollar cap — solely statutory fraudulent-conveyance savings limitation (Exhibit J §3(h)). Never infer a cap from the $1.125B drawn principal; adding co-borrowers or guarantors creates $0 additional principal.",
+          "capBasis": "All Obligations / Loan Obligations (principal, interest, fees, expenses) under the $1.125B commitment ($1.125B verified drawn as of 2026-12-18). NO hard dollar cap — solely statutory fraudulent-conveyance savings limitation (Exhibit J §3(h)). Never infer a cap from the $1.125B drawn principal; adding co-borrowers or guarantors creates $0 additional principal.",
           "hardCapUsdM": null,
           "amount": {
             "status": "known",
@@ -3750,7 +3773,7 @@
             "uncommittedAccordionUsdM": null,
             "hardCapUsdM": null,
             "terminationFeeUsdM": null,
-            "guaranteedObligationsBasis": "All Obligations / Loan Obligations (principal, interest, fees, expenses). NO hard dollar cap — solely statutory fraudulent-conveyance savings limitation (Exhibit J §3(h)). Never infer a cap from the $1.125B drawn principal; adding co-borrowers or guarantors creates $0 additional principal."
+            "guaranteedObligationsBasis": "All Obligations / Loan Obligations (principal, interest, fees, expenses) under the $1.125B commitment ($1.125B verified drawn as of 2026-12-18). NO hard dollar cap — solely statutory fraudulent-conveyance savings limitation (Exhibit J §3(h)). Never infer a cap from the $1.125B drawn principal; adding co-borrowers or guarantors creates $0 additional principal."
           },
           "exclusions": "Excluded Subsidiaries excluded from guaranty; statutory fraudulent-conveyance savings limitation (§3(h)); subrogation/contribution subordinated until Termination Date (§7(c)); clawback reinstatement (§3(e)).",
           "release": "Exhibit J §6(g) & Credit Agreement §9.18(b): Automatic termination only on Termination Date (commitments terminated + all Obligations paid in full in cash); individual guarantor released only upon ceasing to be a Subsidiary or becoming Excluded Subsidiary (no EoD, non-Affiliate transfer, non-circumvention) or Required Lender consent (§6(g)(iii) preserves remaining guarantors).",
@@ -3799,7 +3822,7 @@
         "leaseSupportRecordCount": 1,
         "leaseSupportDebtPrincipalUsdM": null,
         "googleAppliesToRevolver": false,
-        "summary": "Two linked WULF records: one $400M corporate revolving credit facility (14 subsidiary guarantors; no third-party lease support) and one Hawesville lease-support record (three conditional Google LLC lease CSAs for Anthropic, PBC with no applicable debt principal).",
+        "summary": "Two linked WULF records: one $400M corporate revolving credit facility (14 active subsidiary guarantors; no third-party lease support) and one Hawesville lease-support record (three conditional Google LLC lease CSAs for Anthropic, PBC with no applicable debt principal).",
         "evidenceHref": "#exposure?mode=credit&ids=deal-2026-11-04-wulf-anthropic-google-backstop%2Cdeal-2026-10-23-wulf-revolver-upsize-400m&rule=credit_support_v1&ver=1.0.0&cutoff=2026-12-30&snap=2026-12-27"
       },
       "evidenceHref": "#exposure?mode=credit&ids=deal-2026-11-04-wulf-anthropic-google-backstop%2Cdeal-2026-10-23-wulf-revolver-upsize-400m%2Cdeal-2026-11-30-corz-bridge-ddtl&rule=credit_support_v1&ver=1.0.0&cutoff=2026-12-30&snap=2026-12-27",

@@ -4,7 +4,7 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesCanonicalSearch } from "./issuers.js?v=20261230o";
+import { matchesCanonicalSearch } from "./issuers.js?v=20261230p";
 
 export const WATCHLIST_STORAGE_KEY = "cprw-watchlist-v1";
 

@@ -1861,8 +1861,12 @@ async function runDesktopAudit(browser) {
     assert.ok(hawOrderOk, "Hawesville drawer must render Actual Evidence Status strictly BEFORE Hypothetical Trigger Branches");
     const hawLeaseTxt = (await page.locator('.cs-evidence-panel [data-cs-per-lease-status="true"]').textContent()) || "";
     assert.ok(hawLeaseTxt.includes("CB-1") && hawLeaseTxt.includes("CB-2") && hawLeaseTxt.includes("CB-3") && hawLeaseTxt.includes("pending_conditions"), "Hawesville drawer must track CB-1, CB-2, CB-3 separately as pending_conditions");
+    const hawImpTxt = (await page.locator('.cs-evidence-panel [data-cs-implication="true"]').textContent()) || "";
+    assert.ok(hawImpTxt.includes("100% of the proceeds") && hawImpTxt.includes("do not establish a Google guarantee of the $5.25B notes"), `Hawesville missing plain-English credit implication: ${hawImpTxt}`);
+    const hawLinkRowTxt = (await page.locator('#credit-tape-table tr.venue-detail-row:not(.hidden) .venue-detail-links').textContent()) || "";
+    assert.ok(!hawLinkRowTxt.includes("Exhibit 10.1 Credit Agreement"), "Hawesville filing link row must not duplicate CSA under generic 'Exhibit 10.1 Credit Agreement' label");
 
-    // 2. TeraWulf corporate revolver (strictly zero Google/Alphabet leakage!)
+    // 2. TeraWulf corporate revolver (strictly zero Google/Alphabet leakage & deduplicated links!)
     await page.goto(`${BASE_URL}#exposure?mode=credit&deal=deal-2026-10-23-wulf-revolver-upsize-400m`, { waitUntil: "networkidle" });
     await page.waitForSelector('.cs-evidence-panel[data-deal-id="deal-2026-10-23-wulf-revolver-upsize-400m"]');
     const revRowTxt = (await page.locator('tr.credit-summary-row[data-deal-id="deal-2026-10-23-wulf-revolver-upsize-400m"]').textContent()) || "";
@@ -1870,6 +1874,8 @@ async function runDesktopAudit(browser) {
     assert.ok(!/\b(?:google|alphabet)\b/i.test(`${revRowTxt} ${revPanelTxt}`), "WULF $400M corporate revolver row & drawer must NEVER mention Google or Alphabet");
     assert.ok(revPanelTxt.includes("Lake Mariner Data LLC") && revPanelTxt.includes("Beowulf Electricity & Data LLC"), "WULF revolver drawer must list named subsidiary guarantors");
     assert.ok(revPanelTxt.includes("pending_conditions") && revPanelTxt.includes("explicit_absence_within_scope"), "WULF revolver drawer must distinguish pending §4(a) collateral release");
+    const revLinkRowTxt = (await page.locator('#credit-tape-table tr.venue-detail-row:not(.hidden) .venue-detail-links').textContent()) || "";
+    assert.ok(!revLinkRowTxt.includes("Exhibit 10.1 Credit Agreement"), "WULF revolver link row must not duplicate Amendment No. 1 under generic 'Exhibit 10.1 Credit Agreement' label");
 
     // 3. Core Scientific Nov 2026 bridge control
     await page.goto(`${BASE_URL}#exposure?mode=credit&deal=deal-2026-11-30-corz-bridge-ddtl`, { waitUntil: "networkidle" });
@@ -1896,10 +1902,30 @@ async function runDesktopAudit(browser) {
     const csCsvLines = csCsvRaw.replace(/^\uFEFF/, "").trim().split(/\r?\n/);
     assert.equal(csCsvLines.length, 6, `Expected header + 5 normalized claim rows in credit_support_v1 CSV, got ${csCsvLines.length}`);
     assert.ok(csCsvRaw.includes("hawesville-cb1-lease-support") && csCsvRaw.includes("hawesville-cb2-lease-support") && csCsvRaw.includes("hawesville-cb3-lease-support"), "CSV missing CB-1/CB-2/CB-3 rows");
-    assert.ok(csCsvRaw.includes("wulf-revolver-sub-guarantees") && csCsvRaw.includes('"false"') && csCsvRaw.includes('"400.000"'), "CSV missing WULF revolver scope isolation / $400M commitment");
-    assert.ok(csCsvRaw.includes("corz-bridge-parent-sub-guarantee") && csCsvRaw.includes('"1125.000"'), "CSV missing CORZ bridge $1.125B balance");
+    assert.ok(csCsvRaw.includes("wulf-revolver-sub-guarantees") && csCsvRaw.includes('"false"') && csCsvRaw.includes('"400.000"') && csCsvRaw.includes('"explicit_absence_within_scope"') && csCsvRaw.includes('"2026-09-30"'), "CSV missing WULF revolver scope isolation / §4(a) status / dated utilization");
+    assert.ok(csCsvRaw.includes("corz-bridge-parent-sub-guarantee") && csCsvRaw.includes('"1125.000"') && csCsvRaw.includes('"2026-12-18"') && csCsvRaw.includes('"refinancing_exposure_v1"'), "CSV missing CORZ bridge $1.125B balance & dated basis");
 
-    // 5. Selecting ONLY A + B shows 2 linked records: 1 $400M facility + 1 lease-support record with no debt principal
+    // 5. Stale Dec 15 cutoff URL MUST block silent substitution, show mismatch banner, label current context,
+    //    withhold ALL credit_support_v1 & generic table downloads, and restore everything via "Open current calculation"!
+    const staleCsUrl = `${BASE_URL}#exposure?mode=credit&ids=deal-2026-11-04-wulf-anthropic-google-backstop,deal-2026-10-23-wulf-revolver-upsize-400m,deal-2026-11-30-corz-bridge-ddtl&rule=credit_support_v1&ver=1.0.0&cutoff=2026-12-15&snap=${csRes.snapshot}`;
+    await page.goto(staleCsUrl, { waitUntil: "networkidle" });
+    await page.waitForSelector('#credit-methodology-mismatch-alert[data-evidence-state="mismatch"][data-mismatch-code="stale_cutoff"]');
+    assert.equal(await page.locator('button[data-methodology-export][data-rule-id="credit_support_v1"]').count(), 0, "Stale Dec 15 credit_support_v1 view must leave 0 actionable credit_support_v1 download buttons");
+    assert.equal(await page.locator("#export-credit-csv-btn").isVisible(), false, "Generic CSV table export must be withheld on credit_support_v1 vintage mismatch");
+    assert.equal(await page.locator("#export-credit-json-btn").isVisible(), false, "Generic JSON table export must be withheld on credit_support_v1 vintage mismatch");
+    await page.locator('tr.credit-summary-row[data-deal-id="deal-2026-11-30-corz-bridge-ddtl"] .credit-expand-btn').click();
+    await page.waitForSelector('.cs-evidence-panel[data-deal-id="deal-2026-11-30-corz-bridge-ddtl"] [data-current-vintage-label="true"]');
+    assert.equal(await page.locator('button[data-methodology-export][data-rule-id="credit_support_v1"]').count(), 0, "Expanding CORZ row on stale Dec 15 view must still leave 0 credit_support_v1 download buttons");
+
+    await page.click('#credit-methodology-mismatch-alert [data-action="open-current-calculation"]');
+    await page.waitForSelector('#credit-focus-bar[data-evidence-state="verified"][data-rule-id="credit_support_v1"]');
+    const recCsHash = await page.evaluate(() => window.location.hash);
+    assert.ok(recCsHash.includes(`cutoff=${csRes.cutoffDate}`) && recCsHash.includes("rule=credit_support_v1"), `Open current calculation must update hash to published cutoff, got: ${recCsHash}`);
+    assert.equal(await page.locator("#export-credit-csv-btn").isVisible(), true, "Open current calculation must restore generic table CSV export");
+    await page.locator('tr.credit-summary-row[data-deal-id="deal-2026-11-30-corz-bridge-ddtl"] .credit-expand-btn').click();
+    assert.ok((await page.locator('.cs-evidence-panel[data-deal-id="deal-2026-11-30-corz-bridge-ddtl"] button[data-methodology-export][data-rule-id="credit_support_v1"]').count()) >= 4, "Open current calculation must restore credit_support_v1 export buttons");
+
+    // 6. Selecting ONLY A + B shows 2 linked records: 1 $400M facility + 1 lease-support record with no debt principal
     await page.goto(
       `${BASE_URL}#exposure?mode=credit&ids=deal-2026-11-04-wulf-anthropic-google-backstop,deal-2026-10-23-wulf-revolver-upsize-400m&rule=credit_support_v1`,
       { waitUntil: "networkidle" }
@@ -1909,7 +1935,7 @@ async function runDesktopAudit(browser) {
     const pairMetaTxt = (await page.locator("#credit-count-meta").textContent()) || "";
     assert.ok(pairMetaTxt.includes("1 amount-bearing: $400M") && pairMetaTxt.includes("1 lease/backstop (no principal)"), `A+B pair meta mismatch: ${pairMetaTxt}`);
 
-    pass("Credit Support v1 (3 Scoped Deals, Actual-First Layout, A+B Isolation & Real JSON/CSV Exports)", "Verified Hawesville CB-1/2/3 pending_conditions, WULF revolver zero-Google isolation, CORZ co-borrowers/no-cap, A+B pair view, and parsed real JSON/CSV downloads");
+    pass("Credit Support v1 (3 Scoped Deals, Vintage Guard, Credit Implication, Deduped Links & Real JSON/CSV Exports)", "Verified Hawesville CB-1/2/3 pending_conditions + plain-English implication, WULF revolver zero-Google isolation, CORZ co-borrowers/no-cap, Dec 15 stale vintage withholding + Open current calculation recovery, A+B pair view, and parsed real JSON/CSV downloads with dated basis");
   }
 
   pass("Filter, Skip-link, About anchors, ?since=, >50 pagination, Back history & Site-Wide Search", "All workflow consistency, Browser Back, Site-Wide Search & Credit Tape calculator link checks passed");

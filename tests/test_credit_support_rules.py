@@ -168,7 +168,8 @@ class CreditSupportV1AcceptanceTests(unittest.TestCase):
                 {**base_sc, "installedTpuCapabilityPctOfCriticalPower": 35.0, "capacityMeasureType": bad_m},
             )
             self.assertEqual(r_bad["equipmentCapacityTriggerStatus"], "wrong_measure")
-            self.assertIs(r_bad["rejectionPermitted"], False)
+            self.assertEqual(r_bad["rejectionPermitted"], "unknown")
+            self.assertEqual(r_bad["outcomeBranch"], "rejection_blocked_unknown_capacity")
 
         # Crossing 49.9% threshold ALONE without trigger & notice creates NO payment!
         r_alone = evaluate_hawesville_csa_branch(
@@ -186,43 +187,113 @@ class CreditSupportV1AcceptanceTests(unittest.TestCase):
         self.assertEqual(r_alone["outcomeBranch"], "no_trigger_no_payment")
 
     # ------------------------------------------------------------------
-    # Test 4: Deemed Assumption (Yr 3) vs Deemed Rejection (>Yr 6), Deferral & Insolvency
+    # Test 4: Deemed Elections (Yr 3: 49.9% vs 50.0% vs wrong/missing measure vs >Yr 6),
+    #         Unknown Timing, Tolling, Invoice/Payment Windows, Deferral & Insolvency
     # ------------------------------------------------------------------
     def test_4_deemed_elections_payment_deferral_and_insolvency_branch(self) -> None:
         leases = self._base_hawesville_leases()
         leases[0]["finalHallCommenced"] = True
         leases[0]["csaEffectiveDate"] = "2028-06-01"
 
-        # Year 3, Verification Period expires, no election, no deferral, no capacity trigger -> deemed_assumption (§4(c))
-        r_yr3 = evaluate_hawesville_csa_branch(
+        expiry_base = {
+            "leaseCode": "CB-1",
+            "yearsSinceCsaEffectiveDate": 3,
+            "triggerType": "lease_payment_default",
+            "defaultTriggerNoticeDelivered": True,
+            "verificationPeriodExpired": True,
+            "googleElection": "none",
+            "deferralRequested": False,
+        }
+
+        # Year 3 silence + valid 49.9% -> deemed_rejection; distinguishes election from 45d notice/invoice & 30d payment!
+        r_yr3_499 = evaluate_hawesville_csa_branch(
+            leases,
+            {**expiry_base, "installedTpuCapabilityPctOfCriticalPower": 49.9},
+        )
+        self.assertEqual(r_yr3_499["deemedElection"], "deemed_rejection")
+        self.assertEqual(r_yr3_499["outcomeBranch"], "deemed_rejection")
+        self.assertTrue(r_yr3_499["terminationTriggered"])
+        self.assertEqual(r_yr3_499["landlordNoticeAndInvoiceWindowDays"], 45)
+        self.assertEqual(r_yr3_499["googlePaymentWindowDaysFromInvoice"], 30)
+        self.assertFalse(r_yr3_499["paymentDue"])
+        self.assertEqual(r_yr3_499["paymentObligationStatus"], "awaiting_landlord_notice_and_invoice_within_45d")
+
+        r_yr3_499_inv = evaluate_hawesville_csa_branch(
             leases,
             {
-                "leaseCode": "CB-1",
-                "yearsSinceCsaEffectiveDate": 3,
-                "triggerType": "lease_payment_default",
-                "defaultTriggerNoticeDelivered": True,
-                "installedTpuCapabilityPctOfCriticalPower": 80.0,
-                "verificationPeriodExpired": True,
-                "googleElection": "none",
-                "deferralRequested": False,
+                **expiry_base,
+                "installedTpuCapabilityPctOfCriticalPower": 49.9,
+                "landlordTerminationNoticeAndInvoiceReceived": True,
             },
         )
-        self.assertEqual(r_yr3["deemedElection"], "deemed_assumption")
-        self.assertEqual(r_yr3["outcomeBranch"], "deemed_assumption")
+        self.assertTrue(r_yr3_499_inv["paymentDue"])
+        self.assertEqual(r_yr3_499_inv["paymentObligationStatus"], "due_within_30d_of_invoice_receipt")
+        self.assertEqual(r_yr3_499_inv["terminationFeeStatus"], "formula_missing_inputs")
+        self.assertIsNone(r_yr3_499_inv["terminationFeeUsdM"])
+
+        # Year 3 silence + valid 50.0% / 50.1% -> deemed_assumption (§4(c))
+        for pct in (50.0, 50.1):
+            r_yr3_assump = evaluate_hawesville_csa_branch(
+                leases,
+                {**expiry_base, "installedTpuCapabilityPctOfCriticalPower": pct},
+            )
+            self.assertEqual(r_yr3_assump["deemedElection"], "deemed_assumption")
+            self.assertEqual(r_yr3_assump["outcomeBranch"], "deemed_assumption")
+
+        # Year 3 silence + actual power use 35% (wrong measure) OR missing valid measure -> UNRESOLVED, NO inferred fee!
+        r_wrong_exp = evaluate_hawesville_csa_branch(
+            leases,
+            {
+                **expiry_base,
+                "installedTpuCapabilityPctOfCriticalPower": 35.0,
+                "capacityMeasureType": "actual_electricity_use",
+            },
+        )
+        self.assertEqual(r_wrong_exp["deemedElection"], "unresolved_capacity_measure")
+        self.assertEqual(r_wrong_exp["outcomeBranch"], "unresolved_capacity_measure")
+        self.assertFalse(r_wrong_exp["paymentDue"])
+        self.assertIsNone(r_wrong_exp["terminationFeeUsdM"])
+        self.assertEqual(r_wrong_exp["terminationFeeStatus"], "not_applicable")
+
+        r_missing_exp = evaluate_hawesville_csa_branch(
+            leases,
+            {**expiry_base, "installedTpuCapabilityPctOfCriticalPower": None},
+        )
+        self.assertEqual(r_missing_exp["deemedElection"], "unresolved_capacity_measure")
+        self.assertEqual(r_missing_exp["outcomeBranch"], "unresolved_capacity_measure")
+        self.assertFalse(r_missing_exp["paymentDue"])
+        self.assertEqual(r_missing_exp["terminationFeeStatus"], "not_applicable")
+
+        # Unknown timing -> NEVER defaults to first 6 years!
+        r_unknown_time = evaluate_hawesville_csa_branch(
+            leases,
+            {
+                **expiry_base,
+                "yearsSinceCsaEffectiveDate": None,
+                "installedTpuCapabilityPctOfCriticalPower": 80.0,
+            },
+        )
+        self.assertEqual(r_unknown_time["withinFirstSixYears"], "unknown")
+        self.assertEqual(r_unknown_time["outcomeBranch"], "unresolved_unknown_timing")
+        self.assertFalse(r_unknown_time["paymentDue"])
+
+        # Tolling pushes Verification Period expiry past the 6th anniversary -> deemed_rejection
+        r_tolled = evaluate_hawesville_csa_branch(
+            leases,
+            {
+                **expiry_base,
+                "yearsSinceCsaEffectiveDate": 5.9,
+                "deferralTollingDays": 90,
+                "installedTpuCapabilityPctOfCriticalPower": 80.0,
+            },
+        )
+        self.assertIs(r_tolled["withinFirstSixYears"], False)
+        self.assertEqual(r_tolled["deemedElection"], "deemed_rejection")
 
         # Contrast after Year 6 (Year 7) -> deemed_rejection (§4(c))
         r_yr7 = evaluate_hawesville_csa_branch(
             leases,
-            {
-                "leaseCode": "CB-1",
-                "yearsSinceCsaEffectiveDate": 7,
-                "triggerType": "lease_payment_default",
-                "defaultTriggerNoticeDelivered": True,
-                "installedTpuCapabilityPctOfCriticalPower": 80.0,
-                "verificationPeriodExpired": True,
-                "googleElection": "none",
-                "deferralRequested": False,
-            },
+            {**expiry_base, "yearsSinceCsaEffectiveDate": 7, "installedTpuCapabilityPctOfCriticalPower": 80.0},
         )
         self.assertEqual(r_yr7["deemedElection"], "deemed_rejection")
         self.assertEqual(r_yr7["outcomeBranch"], "deemed_rejection")
@@ -257,13 +328,14 @@ class CreditSupportV1AcceptanceTests(unittest.TestCase):
         self.assertEqual(r_ins["outcomeBranch"], "deferral_barred_insolvency")
 
     # ------------------------------------------------------------------
-    # Test 5: Affiliate rating duration without binding Guarantee Requirement
+    # Test 5: §12(b)(iv) Role Qualification & Complete Guarantee Requirement
     # ------------------------------------------------------------------
     def test_5_affiliate_rating_without_binding_guaranty_does_not_terminate(self) -> None:
         leases = self._base_hawesville_leases()
         leases[0]["finalHallCommenced"] = True
         leases[0]["csaEffectiveDate"] = "2028-06-01"
 
+        # Qualifying successor parent without binding guaranty -> NO automatic termination
         r_no_guar = evaluate_hawesville_csa_branch(
             leases,
             {
@@ -278,7 +350,41 @@ class CreditSupportV1AcceptanceTests(unittest.TestCase):
         self.assertFalse(r_no_guar["creditRatingOutcome"]["automaticTermination"])
         self.assertEqual(r_no_guar["section4OperativeStatus"], "in_force")
 
-        # Contrast: same affiliate WITH binding written guaranty delivered -> automatic termination
+        # Unrecognized role OR generic "affiliate" (even WITH undertaking!) -> NO automatic termination
+        for bad_role in ("unrelated_entity", "affiliate", ""):
+            r_bad_role = evaluate_hawesville_csa_branch(
+                leases,
+                {
+                    "leaseCode": "CB-1",
+                    "creditRatingEvent": {
+                        "igMaintainedMonths": 4,
+                        "ratedEntityRole": bad_role,
+                        "bindingGuarantyDelivered": True,
+                        "fullWrittenUndertakingDelivered": True,
+                        "guarantyReasonablyAcceptableToLandlord": True,
+                    },
+                },
+            )
+            self.assertFalse(r_bad_role["creditRatingOutcome"]["automaticTermination"], f"Role {bad_role!r} must not terminate CSA")
+            self.assertFalse(r_bad_role["creditRatingOutcome"]["roleEligibleUnder12biv"])
+
+        # Incomplete undertaking (e.g. not full lease obligations or not acceptable to Landlord) -> NO termination
+        r_incomplete = evaluate_hawesville_csa_branch(
+            leases,
+            {
+                "leaseCode": "CB-1",
+                "creditRatingEvent": {
+                    "igMaintainedMonths": 4,
+                    "ratedEntityRole": "tenant_subsidiary",
+                    "bindingGuarantyDelivered": True,
+                    "fullWrittenUndertakingDelivered": False,
+                    "guarantyReasonablyAcceptableToLandlord": True,
+                },
+            },
+        )
+        self.assertFalse(r_incomplete["creditRatingOutcome"]["automaticTermination"])
+
+        # Contrast: qualifying successor parent WITH full written undertaking acceptable to Landlord -> terminates
         r_with_guar = evaluate_hawesville_csa_branch(
             leases,
             {
@@ -287,6 +393,9 @@ class CreditSupportV1AcceptanceTests(unittest.TestCase):
                     "igMaintainedMonths": 4,
                     "ratedEntityRole": "tenant_successor_parent",
                     "bindingGuarantyDelivered": True,
+                    "fullWrittenUndertakingDelivered": True,
+                    "guarantyReasonablyAcceptableToLandlord": True,
+                    "deliveredWithin30Days": True,
                 },
             },
         )
@@ -294,7 +403,7 @@ class CreditSupportV1AcceptanceTests(unittest.TestCase):
         self.assertEqual(r_with_guar["section4OperativeStatus"], "terminated")
 
     # ------------------------------------------------------------------
-    # Test 6: Missing fee schedule or added $5.25B project financing amount
+    # Test 6: Missing fee schedule, $5.25B project financing & payment-direction-only FSA
     # ------------------------------------------------------------------
     def test_6_missing_fee_schedule_or_project_financing_never_invents_fee_or_guarantee(self) -> None:
         leases = self._base_hawesville_leases()
@@ -320,8 +429,35 @@ class CreditSupportV1AcceptanceTests(unittest.TestCase):
         self.assertFalse(r["fullDebtGuarantee"])
         self.assertEqual(r["directLenderClaimStatus"], "undisclosed_unfiled_fsa")
 
+        # Filed FSA that ONLY directs payment to an account does NOT establish direct lender enforcement!
+        r_pay_dir = evaluate_hawesville_csa_branch(
+            leases,
+            {
+                "leaseCode": "CB-1",
+                "googleFinancialSupportAgreementFiled": True,
+                "fsaOnlyDirectsPaymentToAccount": True,
+            },
+        )
+        self.assertEqual(r_pay_dir["directLenderClaimStatus"], "payment_direction_only_no_direct_enforcement_evidenced")
+
+        # Filed FSA with explicit clause establishing direct right, enforcing party & scope -> documented_present
+        r_direct = evaluate_hawesville_csa_branch(
+            leases,
+            {
+                "leaseCode": "CB-1",
+                "googleFinancialSupportAgreementFiled": True,
+                "fsaOnlyDirectsPaymentToAccount": False,
+                "fsaEnforcementClause": {
+                    "establishesDirectEnforcementRight": True,
+                    "enforcingParty": "U.S. Bank Trust Company, N.A. as Collateral Agent",
+                    "scope": "Scheduled Termination Fee payable upon CSA Rejection",
+                },
+            },
+        )
+        self.assertEqual(r_direct["directLenderClaimStatus"], "documented_present")
+
     # ------------------------------------------------------------------
-    # Test 7: Evidence confirms ONLY §4(a) specified collateral release on WULF revolver
+    # Test 7: Evidence confirms ONLY §4(a) specified collateral release vs 1 named guarantor release
     # ------------------------------------------------------------------
     def test_7_revolver_specified_collateral_release_retains_borrower_liens_and_14_guarantees(self) -> None:
         wulf_rev = self.deals_by_id["deal-2026-10-23-wulf-revolver-upsize-400m"]
@@ -338,6 +474,27 @@ class CreditSupportV1AcceptanceTests(unittest.TestCase):
         self.assertEqual(upd["subsidiaryPaymentGuaranteesStatus"], "in_force")
         self.assertEqual(upd["retainedGuarantorCount"], 14)
         self.assertFalse(upd["googleLeaseSupportApplies"])
+
+        # Releasing 1 named guarantor under §9.17(b) retains the other 13!
+        upd_1 = evaluate_revolver_collateral_update(
+            wulf_rev,
+            {
+                "specifiedCollateralReleaseConfirmed": True,
+                "separateGuarantorReleaseUnder917bConfirmed": True,
+                "releasedGuarantorsUnder917b": ["Lake Mariner Data LLC"],
+            },
+        )
+        self.assertEqual(upd_1["retainedGuarantorCount"], 13)
+        self.assertEqual(upd_1["releasedGuarantorCount"], 1)
+        self.assertEqual(upd_1["releasedGuarantors"], ["Lake Mariner Data LLC"])
+        self.assertNotIn("Lake Mariner Data LLC", upd_1["retainedGuarantors"])
+
+        # Unnamed blanket guarantor release flag is rejected
+        with self.assertRaises(ValueError):
+            evaluate_revolver_collateral_update(
+                wulf_rev,
+                {"separateGuarantorReleaseUnder917bConfirmed": True},
+            )
 
     # ------------------------------------------------------------------
     # Test 8: Add another CORZ guarantor (fixed principal, no cap) + WULF same-CIK citation swap REJECTED!
@@ -431,13 +588,77 @@ class CreditSupportV1AcceptanceTests(unittest.TestCase):
         self.assertEqual(rec_c["amount"]["balanceAsOfDate"], "2026-12-18")
         self.assertIsNone(rec_c["amount"]["hardCapUsdM"])
 
-        # Bitemporal cutoff 2026-12-15: Dec 21 CORZ draw ($200M) and Dec 16/28 WULF 8-Ks excluded!
-        cs_dec15 = evaluate_credit_support_v1(self.deals_doc, cutoff_date="2026-12-15")
-        rec_a_15 = next(r for r in cs_dec15["records"] if r["dealId"] == "deal-2026-11-04-wulf-anthropic-google-backstop")
-        rec_c_15 = next(r for r in cs_dec15["records"] if r["dealId"] == "deal-2026-11-30-corz-bridge-ddtl")
-        self.assertTrue(all(ev["filedDate"] <= "2026-12-15" for ev in rec_a_15["linkedEvidence"]))
-        self.assertEqual(rec_c_15["amount"]["drawnPrincipalUsdM"], 925.0)
-        self.assertEqual(rec_c_15["amount"]["balanceAsOfDate"], "2026-11-23")
+        # Bitemporal regression matrix (Dec 15, Dec 20, Dec 21, Dec 30) WITH and WITHOUT Dec 30 refi_result supplied!
+        for supplied_refi in (None, refi_res):
+            # 2026-12-15: CORZ $925M drawn as of Nov 23 (never $1.125B drawn); Hawesville November sources ONLY!
+            cs_15 = evaluate_credit_support_v1(
+                self.deals_doc,
+                refi_result=supplied_refi,
+                cutoff_date="2026-12-15",
+                calculated_at="2026-12-30",
+            )
+            self.assertEqual(cs_15["reviewedThrough"], "2026-12-15")
+            self.assertEqual(cs_15["calculatedAt"], "2026-12-30")
+            rec_a_15 = next(r for r in cs_15["records"] if r["dealId"] == "deal-2026-11-04-wulf-anthropic-google-backstop")
+            rec_c_15 = next(r for r in cs_15["records"] if r["dealId"] == "deal-2026-11-30-corz-bridge-ddtl")
+            self.assertTrue(all(ev["filedDate"] <= "2026-12-15" for ev in rec_a_15["linkedEvidence"]))
+            self.assertNotIn("Dec 16", rec_a_15["actualEvidenceSummary"])
+            self.assertNotIn("Dec 28", rec_a_15["actualEvidenceSummary"])
+            self.assertNotIn("$5.25B", rec_a_15["actualEvidenceSummary"])
+            self.assertNotIn("$5.25B", rec_a_15["creditImplication"])
+            self.assertNotIn("financingIssuer", rec_a_15["parties"])
+            self.assertNotIn("Dec 28", rec_a_15["claims"][0]["clauseRefs"])
+            self.assertEqual(rec_c_15["amount"]["drawnPrincipalUsdM"], 925.0)
+            self.assertEqual(rec_c_15["amount"]["balanceAsOfDate"], "2026-11-23")
+            self.assertIn("$925M drawn", rec_c_15["shortLabel"])
+            self.assertNotIn("$1.125B drawn", rec_c_15["shortLabel"])
+            self.assertIn("$1.125B", rec_c_15["actualEvidenceSummary"])  # Facility commitment valid throughout
+            self.assertNotIn("Dec 21", rec_c_15["claims"][0]["clauseRefs"])
+
+            # 2026-12-20: CORZ still $925M drawn; Hawesville Dec 16 pricing permitted, Dec 28 closing still excluded!
+            cs_20 = evaluate_credit_support_v1(self.deals_doc, refi_result=supplied_refi, cutoff_date="2026-12-20")
+            rec_a_20 = next(r for r in cs_20["records"] if r["dealId"] == "deal-2026-11-04-wulf-anthropic-google-backstop")
+            rec_c_20 = next(r for r in cs_20["records"] if r["dealId"] == "deal-2026-11-30-corz-bridge-ddtl")
+            self.assertEqual(rec_c_20["amount"]["drawnPrincipalUsdM"], 925.0)
+            self.assertIn("Dec 16", rec_a_20["actualEvidenceSummary"])
+            self.assertNotIn("Dec 28", rec_a_20["actualEvidenceSummary"])
+            self.assertNotIn("$5.25B", rec_a_20["creditImplication"])
+
+            # 2026-12-21: CORZ $1.125B drawn as of Dec 18; Hawesville Dec 28 closing still excluded!
+            cs_21 = evaluate_credit_support_v1(self.deals_doc, refi_result=supplied_refi, cutoff_date="2026-12-21")
+            rec_a_21 = next(r for r in cs_21["records"] if r["dealId"] == "deal-2026-11-04-wulf-anthropic-google-backstop")
+            rec_c_21 = next(r for r in cs_21["records"] if r["dealId"] == "deal-2026-11-30-corz-bridge-ddtl")
+            self.assertEqual(rec_c_21["amount"]["drawnPrincipalUsdM"], 1125.0)
+            self.assertEqual(rec_c_21["amount"]["balanceAsOfDate"], "2026-12-18")
+            self.assertIn("$1.125B drawn", rec_c_21["shortLabel"])
+            self.assertNotIn("Dec 28", rec_a_21["actualEvidenceSummary"])
+            self.assertNotIn("$5.25B", rec_a_21["creditImplication"])
+
+        # Dynamic production response: CB-1 commenced on a copy of production input (CB-2/CB-3 stay pending, no default inferred)
+        mod_doc = copy.deepcopy(self.deals_doc)
+        haw = next(d for d in mod_doc["deals"] if d["id"] == "deal-2026-11-04-wulf-anthropic-google-backstop")
+        haw["creditSupport"]["leases"][0]["finalHallCommenced"] = True
+        haw["creditSupport"]["leases"][0]["operativeStatus"] = "in_force"
+        haw["creditSupport"]["leases"][0]["csaEffectiveDate"] = "2026-12-29"
+        haw["creditSupport"]["leases"][0]["commencementEvidenceDate"] = "2026-12-29"
+        # Also release 1 named guarantor on WULF revolver (13 retained, 1 released)
+        wrev = next(d for d in mod_doc["deals"] if d["id"] == "deal-2026-10-23-wulf-revolver-upsize-400m")
+        wrev["creditSupport"]["releasedGuarantors"] = [
+            {"name": "Lake Mariner Data LLC", "effectiveDate": "2026-12-29", "filedDate": "2026-12-29"}
+        ]
+        cs_dyn = evaluate_credit_support_v1(mod_doc, cutoff_date="2026-12-30")
+        dyn_a = next(r for r in cs_dyn["records"] if r["dealId"] == "deal-2026-11-04-wulf-anthropic-google-backstop")
+        self.assertIn("CB-1 in force", dyn_a["shortLabel"])
+        self.assertIn("CB-2, CB-3 pending", dyn_a["shortLabel"])
+        self.assertNotIn("All three leases", dyn_a["actualEvidenceSummary"])
+        self.assertEqual([c["operativeStatus"] for c in dyn_a["claims"]], ["in_force", "pending_conditions", "pending_conditions"])
+        self.assertTrue(all(c["triggerStatus"] == "no_documented_trigger" for c in dyn_a["claims"]))
+
+        dyn_b = next(r for r in cs_dyn["records"] if r["dealId"] == "deal-2026-10-23-wulf-revolver-upsize-400m")
+        self.assertEqual(len(dyn_b["parties"]["guarantors"]), 13)
+        self.assertEqual(dyn_b["parties"]["releasedGuarantors"], ["Lake Mariner Data LLC"])
+        self.assertIn("13 active guarantors", dyn_b["shortLabel"])
+        self.assertIn("13 active subsidiary guarantors", cs_dyn["pairSummaryAB"]["summary"])
 
         # Confirm published stress_radar.json includes credit_support_v1 in methodologyResults[]
         pub_cs = next(
