@@ -1910,7 +1910,10 @@ async function runDesktopAudit(browser) {
 
     // 4b. Ordinary Credit Tape JSON & CSV downloads on the full tape preserve Hawesville not_applicable + null/blank principal AND WULF numeric 0 cash draw
     await page.goto(`${BASE_URL}#exposure?mode=credit`, { waitUntil: "networkidle" });
-    await page.waitForSelector("#export-credit-json-btn");
+    await page.waitForFunction(
+      () => document.querySelectorAll("#credit-tape-table tr.credit-summary-row").length >= 25 && !document.querySelector("#credit-focus-bar")
+    );
+    await page.waitForSelector("#export-credit-json-btn:visible");
     const ordJsonRaw = await readDownloadText(() => page.click("#export-credit-json-btn"));
     const ordJson = JSON.parse(ordJsonRaw);
     const ordHaw = ordJson.deals.find((d) => d.id === "deal-2026-11-04-wulf-anthropic-google-backstop");
