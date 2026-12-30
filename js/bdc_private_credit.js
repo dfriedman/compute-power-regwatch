@@ -4,11 +4,18 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230h";
-import { getIssuerByKey, normalizeTokenText } from "./issuers.js?v=20261230h";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230h";
-import { createShareButton } from "./share.js?v=20261230h";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230h";
+import { matchesSearch } from "./filters.js?v=20261230i";
+import { getIssuerByKey, normalizeTokenText } from "./issuers.js?v=20261230i";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230i";
+import { createShareButton } from "./share.js?v=20261230i";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230i";
+import {
+  buildMethodologyEvidenceHref,
+  buildMethodologyExportCsv,
+  buildMethodologyExportObject,
+  verifyBdcEvidenceState,
+  verifyVisibleBdcRows,
+} from "./methodology_render.js?v=20261230i";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -117,6 +124,16 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
   const summary = (bdcDoc && bdcDoc.summary) || {};
   const selectedRegions = Array.isArray(opts.selectedRegions) ? opts.selectedRegions : [];
   const currentPeriod = bdcDoc?.asOf || "2026-09-30";
+  const stressRadar = opts.stressRadar || null;
+  const bdcRulesByTranche = new Map();
+  if (stressRadar && Array.isArray(stressRadar.signals)) {
+    for (const s of stressRadar.signals) {
+      const m = s && s.methodologyResult;
+      if (m && m.status === "ok" && m.ruleId === "bdc_population_v1" && m.tranche) {
+        bdcRulesByTranche.set(m.tranche, m);
+      }
+    }
+  }
 
   const headRow = el("div", "calc-head-row");
   const headText = el("div");
@@ -179,6 +196,10 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
       ? initP.ids.split(",").map((x) => x.trim()).filter(Boolean)
       : [];
   let focusPositionId = String(initP.focus || "").trim();
+  let activeRuleId = String(initP.rule || "").trim();
+  let activeScope = String(initP.scope || "").trim();
+  let activeRuleVersion = String(initP.ver || "").trim();
+  let activeSnapshot = String(initP.snap || "").trim();
   const requestedPeriod = String(initP.period || "").trim();
   let searchQuery = String(initP.q || "");
   const validSortCols = new Set(["fund", "borrower", "tranche", "maturity", "asc820", "fvM", "unfundedM", "fvPctFundedPar"]);
@@ -194,6 +215,15 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
     activeBorrower = matchedTrancheObj.borrower;
   }
 
+  const clearBdcRuleFocus = () => {
+    activeIds = [];
+    focusPositionId = "";
+    activeRuleId = "";
+    activeScope = "";
+    activeRuleVersion = "";
+    activeSnapshot = "";
+  };
+
   const emitParams = (replaceOnly = false) => {
     if (typeof opts.onParamsChange === "function") {
       opts.onParamsChange(
@@ -201,9 +231,13 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
           view: activeTab !== "positions" ? activeTab : "",
           borrower: activeBorrower !== "all" ? activeBorrower : "",
           tranche: activeTranche || "",
-          period: activeTranche || activeIds.length || focusPositionId ? currentPeriod : "",
+          period: activeTranche || activeIds.length || focusPositionId || activeRuleId ? currentPeriod : "",
           ids: activeIds.length ? activeIds.join(",") : "",
           focus: focusPositionId || "",
+          rule: activeRuleId || "",
+          scope: activeRuleId && activeScope ? activeScope : "",
+          ver: activeRuleId && activeRuleVersion ? activeRuleVersion : "",
+          snap: activeRuleId && activeSnapshot ? activeSnapshot : "",
           q: searchQuery.trim(),
           sort: sortState.col !== "fvM" ? sortState.col : "",
           dir: sortState.col !== "fvM" || sortState.dir !== "desc" ? sortState.dir : "",
@@ -296,8 +330,7 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
         activeTranche = "";
       }
     }
-    activeIds = [];
-    focusPositionId = "";
+    clearBdcRuleFocus();
     emitParams(false);
     renderTable();
   });
@@ -589,7 +622,40 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
     };
   };
 
-  const renderFocusAndAlerts = () => {
+  const resetFullBdcTape = () => {
+    activeTranche = "";
+    activeBorrower = "all";
+    searchQuery = "";
+    borrowerSelect.value = "all";
+    sInp.value = "";
+    clearBdcRuleFocus();
+    emitParams(false);
+    renderTable();
+  };
+
+  const evaluateBdcEvidence = (visibleRows) => {
+    const inferredRule = activeRuleId || (activeTranche && bdcRulesByTranche.has(activeTranche) ? "bdc_population_v1" : "");
+    if (inferredRule !== "bdc_population_v1" || !activeTranche) {
+      return { state: "none", ruleId: "", tranche: "", scope: "", mismatchCode: "", vintageStatus: "", reason: "", result: null, verifiedHref: null };
+    }
+    const baseState = verifyBdcEvidenceState({
+      ruleId: "bdc_population_v1",
+      tranche: activeTranche,
+      scope: activeScope || "all_observed",
+      requestedIds: activeIds,
+      requestedVersion: activeRuleVersion,
+      requestedPeriod: requestedPeriod,
+      requestedSnapshot: activeSnapshot,
+      positions,
+      stressRadar,
+    });
+    if (activeTab === "positions") {
+      return verifyVisibleBdcRows(baseState, visibleRows);
+    }
+    return baseState;
+  };
+
+  const renderFocusAndAlerts = (bdcEvidenceState) => {
     alertHost.replaceChildren();
     focusBarHost.replaceChildren();
 
@@ -624,8 +690,7 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
         expBorr.type = "button";
         expBorr.addEventListener("click", () => {
           activeTranche = "";
-          activeIds = [];
-          focusPositionId = "";
+          clearBdcRuleFocus();
           emitParams(false);
           renderTable();
         });
@@ -633,17 +698,35 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
       }
       const clrAll = el("button", "btn btn-subtle btn-sm", "Show full BDC Tape");
       clrAll.type = "button";
-      clrAll.addEventListener("click", () => {
-        activeTranche = "";
-        activeIds = [];
-        focusPositionId = "";
-        activeBorrower = "all";
-        borrowerSelect.value = "all";
-        emitParams(false);
-        renderTable();
-      });
+      clrAll.dataset.action = "show-full-bdc-tape";
+      clrAll.addEventListener("click", resetFullBdcTape);
       actWrap.appendChild(clrAll);
       alert.append(msg, actWrap);
+      alertHost.appendChild(alert);
+      return;
+    }
+
+    // bdc_population_v1 mismatch / filtered-subset / held alert (suppresses full-sample banner & role badges!)
+    if (bdcEvidenceState && (bdcEvidenceState.state === "mismatch" || bdcEvidenceState.state === "held")) {
+      const alert = el("div", "banner banner-amber");
+      alert.id = "bdc-methodology-mismatch-alert";
+      alert.dataset.evidenceState = bdcEvidenceState.state;
+      alert.dataset.mismatchCode = bdcEvidenceState.mismatchCode || "";
+      alert.setAttribute("role", "alert");
+      alert.appendChild(el("span", "", bdcEvidenceState.reason));
+      const actions = el("div", "evidence-focus-actions");
+      if (bdcEvidenceState.verifiedHref) {
+        const openVerified = el("a", "btn btn-primary btn-sm", "Open verified comparison");
+        openVerified.href = bdcEvidenceState.verifiedHref;
+        openVerified.dataset.action = "open-verified-comparison";
+        actions.appendChild(openVerified);
+      }
+      const showAll = el("button", "btn btn-outline btn-sm", "Show full BDC Tape");
+      showAll.type = "button";
+      showAll.dataset.action = "show-full-bdc-tape";
+      showAll.addEventListener("click", resetFullBdcTape);
+      actions.appendChild(showAll);
+      alert.appendChild(actions);
       alertHost.appendChild(alert);
       return;
     }
@@ -654,7 +737,35 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
       bar.id = "bdc-focus-bar";
 
       const info = el("div", "evidence-focus-info");
-      if (activeTranche) {
+      if (bdcEvidenceState && bdcEvidenceState.state === "verified" && bdcEvidenceState.result) {
+        const mres = bdcEvidenceState.result;
+        bar.dataset.evidenceState = "verified";
+        bar.dataset.vintageStatus = bdcEvidenceState.vintageStatus;
+        bar.dataset.populationScope = bdcEvidenceState.scope;
+        const scopeTag =
+          bdcEvidenceState.scope === "eligible_marks"
+            ? `${mres.eligibleFundCount} mark contributors ($${mres.eligibleFvM.toFixed(3)}M FV / $${mres.eligibleFundedParM.toFixed(3)}M par)`
+            : `${mres.allObservedCount} reported positions ($${mres.grossObservedFvM.toFixed(3)}M gross FV · ${mres.eligibleFundCount} mark contributors)`;
+        const titlePrefix = mres.tranche === "CCAC_IV" ? `Rule ${mres.ruleId}: Four fund marks grouped as CCAC IV` : `Rule ${mres.ruleId}: ${mres.shortLabel}`;
+        info.appendChild(el("strong", "", `${titlePrefix} — ${scopeTag}`));
+        const dispTxt = mres.dispersionStatus === "ok" && mres.dispersionBps != null ? `${mres.dispersionBps} bp range` : "insufficient mark coverage";
+        const metaParts = [
+          `Period ${mres.period}`,
+          `Weighted ${fmtPctVal(mres.weightedFvPct)}`,
+          `Median ${fmtPctVal(mres.medianFvPct)}`,
+          dispTxt,
+        ];
+        if (mres.maturitySensitivity) {
+          metaParts.push(`${mres.maturitySensitivity.majorityYear} sensitivity: ${mres.maturitySensitivity.dispersionBps} bp (${mres.maturitySensitivity.markCount} marks)`);
+        }
+        metaParts.push(
+          bdcEvidenceState.vintageStatus === "exact_vintage"
+            ? `v${mres.ruleVersion} · Snapshot ${mres.snapshot}`
+            : `current published evidence (v${mres.ruleVersion} · Snapshot ${mres.snapshot})`
+        );
+        info.appendChild(el("span", "evidence-focus-meta", metaParts.join(" · ")));
+        info.appendChild(el("div", "calc-row-status", mres.limitationText));
+      } else if (activeTranche) {
         const trObj = tranches.find((t) => t.tranche === activeTranche);
         const trPositions = positions.filter((p) => p.tranche === activeTranche);
         const qual = describeTrancheQualification(activeTranche);
@@ -694,7 +805,53 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
       }
 
       const actions = el("div", "evidence-focus-actions");
-      if (activeTranche) {
+      if (bdcEvidenceState && bdcEvidenceState.state === "verified" && bdcEvidenceState.result) {
+        const mres = bdcEvidenceState.result;
+        if (activeTab === "tranches") {
+          const posLink = el(
+            "a",
+            "btn btn-primary btn-sm",
+            `View ${mres.allObservedCount} ${mres.allObservedCount === 1 ? "position" : "positions"}`
+          );
+          posLink.href = buildMethodologyEvidenceHref(mres, "all_observed");
+          posLink.id = "bdc-focus-view-positions";
+          posLink.dataset.action = "view-all-observed";
+          actions.appendChild(posLink);
+        } else {
+          if (mres.excludedCount > 0) {
+            const toggleScope = bdcEvidenceState.scope === "eligible_marks" ? "all_observed" : "eligible_marks";
+            const toggleLbl =
+              toggleScope === "all_observed"
+                ? `View ${mres.allObservedCount} positions`
+                : `Compare ${mres.eligibleFundCount} marks`;
+            const toggleLink = el("a", "btn btn-outline btn-sm", toggleLbl);
+            toggleLink.href = buildMethodologyEvidenceHref(mres, toggleScope);
+            toggleLink.dataset.action = toggleScope === "all_observed" ? "view-all-observed" : "compare-eligible-marks";
+            actions.appendChild(toggleLink);
+          } else {
+            const trLink = el("a", "btn btn-outline btn-sm", "Open tranche view");
+            trLink.href = buildMethodologyEvidenceHref(mres, "tranches");
+            trLink.id = "bdc-focus-compare-tranche";
+            trLink.dataset.action = "open-tranche-view";
+            actions.appendChild(trLink);
+          }
+        }
+        const fileSlug = `${mres.ruleId}-${String(mres.tranche).toLowerCase()}-${mres.period}`;
+        const jBtn = el("button", "btn btn-subtle btn-sm", "Rule JSON");
+        jBtn.type = "button";
+        jBtn.dataset.bdcRuleExport = "json";
+        jBtn.addEventListener("click", () => {
+          triggerDownload(JSON.stringify(buildMethodologyExportObject(mres), null, 2), `regwatch-${fileSlug}.json`, "application/json");
+        });
+        const cBtn = el("button", "btn btn-subtle btn-sm", "Rule CSV");
+        cBtn.type = "button";
+        cBtn.dataset.bdcRuleExport = "csv";
+        cBtn.addEventListener("click", () => {
+          const { headers, rows } = buildMethodologyExportCsv(mres);
+          triggerCsvDownload(headers, rows, `regwatch-${fileSlug}.csv`);
+        });
+        actions.append(jBtn, cBtn);
+      } else if (activeTranche) {
         const trObj = tranches.find((t) => t.tranche === activeTranche);
         const trPositions = positions.filter((p) => p.tranche === activeTranche);
         const borr = trObj ? trObj.borrower : activeBorrower !== "all" ? activeBorrower : "";
@@ -727,8 +884,7 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
           expandBtn.id = "bdc-focus-expand-borrower";
           expandBtn.addEventListener("click", () => {
             activeTranche = "";
-            activeIds = [];
-            focusPositionId = "";
+            clearBdcRuleFocus();
             activeBorrower = borr;
             borrowerSelect.value = borr;
             emitParams(false);
@@ -738,18 +894,11 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
         }
       }
 
-      const clearBtn = el("button", "btn btn-subtle btn-sm", "Clear selection ×");
+      const clearBtn = el("button", "btn btn-subtle btn-sm", "Show full BDC Tape");
       clearBtn.type = "button";
       clearBtn.id = "bdc-focus-clear";
-      clearBtn.addEventListener("click", () => {
-        activeTranche = "";
-        activeIds = [];
-        focusPositionId = "";
-        activeBorrower = "all";
-        borrowerSelect.value = "all";
-        emitParams(false);
-        renderTable();
-      });
+      clearBtn.dataset.action = "show-full-bdc-tape";
+      clearBtn.addEventListener("click", resetFullBdcTape);
       actions.appendChild(clearBtn);
 
       bar.append(info, actions);
@@ -757,7 +906,10 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
     }
   };
 
-  const renderPositionsTable = (rows) => {
+  const renderPositionsTable = (rows, bdcEvidenceState) => {
+    const isVerifiedPop = Boolean(bdcEvidenceState && bdcEvidenceState.state === "verified" && bdcEvidenceState.result);
+    const eligIdSet = isVerifiedPop ? new Set(bdcEvidenceState.result.eligibleMarkIds || []) : null;
+    const exclIdSet = isVerifiedPop ? new Set(bdcEvidenceState.result.excludedIds || []) : null;
     const tbl = el("table", "matrix-table credit-table comps-table");
     tbl.id = "bdc-positions-table";
     const thead = document.createElement("thead");
@@ -798,6 +950,17 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
         const tdFund = el("td");
         tdFund.dataset.label = "Fund / Vehicle";
         tdFund.appendChild(el("strong", "", p.fund));
+        if (isVerifiedPop && eligIdSet && eligIdSet.has(p.id)) {
+          const rb = el("span", "badge status-adopted", "Mark contributor");
+          rb.dataset.bdcRole = "mark_contributor";
+          rb.style.marginLeft = "0.4rem";
+          tdFund.appendChild(rb);
+        } else if (isVerifiedPop && exclIdSet && exclIdSet.has(p.id)) {
+          const rb = el("span", "badge status-pending", "Excl. from marks");
+          rb.dataset.bdcRole = "excluded_from_marks";
+          rb.style.marginLeft = "0.4rem";
+          tdFund.appendChild(rb);
+        }
         if (p.vehicle === "unconsolidated_jv") {
           tdFund.appendChild(el("div", "calc-row-status", `${p.jvOwnershipPct}% JV slice · ${currentPeriod}`));
         } else {
@@ -967,20 +1130,42 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
 
         const tdEv = el("td");
         tdEv.dataset.label = "Evidence";
-        const posParams = new URLSearchParams({
-          mode: "bdc",
-          view: "positions",
-          borrower: t.borrower,
-          tranche: t.tranche,
-          period: currentPeriod,
-        });
-        const posA = el(
-          "a",
-          "btn btn-outline btn-sm",
-          `View ${t.fundCount} ${t.fundCount === 1 ? "position" : "positions"}`
-        );
-        posA.href = `#exposure?${posParams.toString()}`;
-        tdEv.appendChild(posA);
+        const trRule = bdcRulesByTranche.get(t.tranche);
+        if (trRule) {
+          const evWrap = el("div", "card-links");
+          const cmpA = el(
+            "a",
+            "btn btn-primary btn-sm",
+            `Compare ${trRule.eligibleFundCount} ${trRule.eligibleFundCount === 1 ? "mark" : "marks"}`
+          );
+          cmpA.href = buildMethodologyEvidenceHref(trRule, "eligible_marks");
+          evWrap.appendChild(cmpA);
+          if (trRule.excludedCount > 0) {
+            const posA = el(
+              "a",
+              "btn btn-outline btn-sm",
+              `View ${trRule.allObservedCount} positions`
+            );
+            posA.href = buildMethodologyEvidenceHref(trRule, "all_observed");
+            evWrap.appendChild(posA);
+          }
+          tdEv.appendChild(evWrap);
+        } else {
+          const posParams = new URLSearchParams({
+            mode: "bdc",
+            view: "positions",
+            borrower: t.borrower,
+            tranche: t.tranche,
+            period: currentPeriod,
+          });
+          const posA = el(
+            "a",
+            "btn btn-outline btn-sm",
+            `View ${t.fundCount} ${t.fundCount === 1 ? "position" : "positions"}`
+          );
+          posA.href = `#exposure?${posParams.toString()}`;
+          tdEv.appendChild(posA);
+        }
         tr.appendChild(tdEv);
 
         tbody.appendChild(tr);
@@ -1145,8 +1330,7 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
       onSelect: (it) => {
         activeBorrower = activeBorrower === it.key ? "all" : it.key;
         activeTranche = "";
-        activeIds = [];
-        focusPositionId = "";
+        clearBdcRuleFocus();
         borrowerSelect.value = activeBorrower;
         emitParams(false);
         renderTable();
@@ -1165,9 +1349,10 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
   };
 
   const renderTable = () => {
-    renderFocusAndAlerts();
-    renderBdcVisual();
     lastFiltered = getFilteredPositions();
+    const bdcEvidenceState = evaluateBdcEvidence(lastFiltered);
+    renderFocusAndAlerts(bdcEvidenceState);
+    renderBdcVisual();
     tableHost.replaceChildren();
     if (activeTab === "positions") {
       const obsFv = lastFiltered.reduce((a, p) => a + (Number(p.fvM) || 0), 0);
@@ -1180,7 +1365,7 @@ export function renderBdcPrivateCreditView(bdcDoc, opts = {}) {
           ? `${fmtUsdM(obsFv)} observed FV · ${fmtUsdM(proRataFv)} pro-rata`
           : `${fmtUsdM(obsFv)} observed FV`;
       countMeta.textContent = `Showing ${lastFiltered.length} of ${positions.length} USD slices (${fvLabel})`;
-      tableHost.appendChild(renderPositionsTable(lastFiltered));
+      tableHost.appendChild(renderPositionsTable(lastFiltered, bdcEvidenceState));
     } else if (activeTab === "tranches") {
       tableHost.appendChild(renderTranchesTable());
     } else if (activeTab === "audits") {

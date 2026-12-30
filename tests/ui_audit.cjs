@@ -1295,15 +1295,20 @@ async function runDesktopAudit(browser) {
   const ccacCardTxt = (await ccacCard.textContent()) || "";
   assert.ok(ccacCardTxt.includes("100.89%") && ccacCardTxt.includes("99.49%"), "A01: Dispersion card must display both unweighted median (100.89%) and weighted FV/par (99.49%)");
   await ccacCard.locator('a[data-signal-action="compare_marks"]').click();
+  await page.waitForSelector('#bdc-focus-bar[data-evidence-state="verified"]');
+  await page.waitForSelector("#bdc-positions-table");
+  assert.equal(await page.locator("#bdc-positions-table tbody tr").count(), 4, "A01: Compare 4 marks must show exact 4 CCAC IV mark contributors");
+  assert.equal(await page.locator('#bdc-positions-table [data-bdc-role="mark_contributor"]').count(), 4, "A01: All 4 CCAC IV rows must be badged as mark contributors");
+  const bdcMetaTxt = (await page.locator("#bdc-count-meta").textContent()) || "";
+  assert.ok(bdcMetaTxt.includes("$29.2M"), `A02: Expected ~$29.2M observed FV in BDC positions meta, got "${bdcMetaTxt}"`);
+  await page.click("#bdc-focus-compare-tranche");
   await page.waitForSelector("#bdc-tranches-table");
-  assert.equal(await page.locator("#bdc-tranches-table tbody tr").count(), 1, "A01: Compare 4 marks must open Tranche Dispersion focused on CCAC IV");
+  assert.equal(await page.locator("#bdc-tranches-table tbody tr").count(), 1, "A01: Open tranche view must show focused CCAC IV tranche row");
   const trRowTxt = (await page.locator("#bdc-tranches-table tbody tr").first().textContent()) || "";
   assert.ok(trRowTxt.includes("401 bps") && trRowTxt.includes("100.89%") && trRowTxt.includes("99.49%"), `A01: Tranche row missing expected stats: ${trRowTxt}`);
   await page.click("#bdc-focus-view-positions");
   await page.waitForSelector("#bdc-positions-table");
-  assert.equal(await page.locator("#bdc-positions-table tbody tr").count(), 4, "A02: View positions must show exactly the 4 contributing CCAC IV fund positions");
-  const bdcMetaTxt = (await page.locator("#bdc-count-meta").textContent()) || "";
-  assert.ok(bdcMetaTxt.includes("$29.2M"), `A02: Expected ~$29.2M observed FV in BDC positions meta, got "${bdcMetaTxt}"`);
+  assert.equal(await page.locator("#bdc-positions-table tbody tr").count(), 4, "A02: View 4 positions must restore the 4 contributing CCAC IV fund positions");
 
   // A03: Back twice -> Forward -> Reload -> Fresh tab without localStorage
   const posUrl = page.url();
@@ -1311,8 +1316,13 @@ async function runDesktopAudit(browser) {
   await page.waitForSelector("#bdc-tranches-table");
   assert.equal(await page.locator("#bdc-tranches-table tbody tr").count(), 1, "A03: First Back must restore focused CCAC IV tranche comparison");
   await page.goBack();
+  await page.waitForSelector("#bdc-positions-table");
+  assert.equal(await page.locator("#bdc-positions-table tbody tr").count(), 4, "A03: Second Back must restore initial Compare 4 marks view");
+  await page.goBack();
   await page.waitForSelector("#stress-radar-section");
-  assert.ok(await page.locator('#signal-sig-disp-ccac-iv').isVisible(), "A03: Second Back must restore filtered Stress Radar signal");
+  assert.ok(await page.locator('#signal-sig-disp-ccac-iv').isVisible(), "A03: Third Back must restore filtered Stress Radar signal");
+  await page.goForward();
+  await page.waitForSelector("#bdc-positions-table");
   await page.goForward();
   await page.waitForSelector("#bdc-tranches-table");
   await page.goForward();
@@ -1557,6 +1567,72 @@ async function runDesktopAudit(browser) {
     assert.equal(await page.locator("#credit-focus-bar").count(), 0, "Held metric must suppress exact-evidence banner");
     assert.equal(await page.locator("[data-comparison-role]").count(), 0, "Held metric must suppress role badges");
     pass("Coupon Gap v1 Held-State Destination Check", "Old evidence link cleanly displays hold banner with 0 role badges");
+  }
+
+  // 6b-5) BDC Population v1 Destination Evidence Verification (DDTL V-V 10 marks vs 11 positions, conflicting filter suppression, Show full BDC Tape, Rule JSON/CSV)
+  const ddtlSig = (STRESS_RADAR_DATA.signals || []).find((s) => s.id === "sig-disp-ddtl-vv-550");
+  if (ddtlSig && ddtlSig.methodologyResult && ddtlSig.methodologyResult.status === "ok") {
+    const mres = ddtlSig.methodologyResult;
+    const readVisibleBdcIds = async () =>
+      page.locator("#bdc-positions-table tbody tr").evaluateAll((rows) =>
+        rows.map((r) => r.dataset.positionId).filter(Boolean)
+      );
+
+    // 1. Compare 10 marks (eligible_marks) -> exact 10 mark contributors, 0 excluded
+    await page.goto(`${BASE_URL}${mres.marksEvidenceHref}`, { waitUntil: "networkidle" });
+    await page.waitForSelector('#bdc-focus-bar[data-evidence-state="verified"][data-population-scope="eligible_marks"]');
+    const markRowIds = await readVisibleBdcIds();
+    assert.deepEqual([...markRowIds].sort(), [...mres.eligibleMarkIds].sort(), "DDTL V-V Compare 10 marks must show exact 10 eligible contributors");
+    assert.equal(await page.locator('#bdc-positions-table [data-bdc-role="mark_contributor"]').count(), mres.eligibleMarkIds.length);
+    assert.equal(await page.locator('#bdc-positions-table [data-bdc-role="excluded_from_marks"]').count(), 0);
+
+    // 2. Toggle to View 11 positions (all_observed) -> 10 contributors + 1 excluded JV (FBCC_SLF_JV)
+    await page.click('#bdc-focus-bar a[data-action="view-all-observed"]');
+    await page.waitForSelector('#bdc-focus-bar[data-evidence-state="verified"][data-population-scope="all_observed"]');
+    const allRowIds = await readVisibleBdcIds();
+    assert.deepEqual([...allRowIds].sort(), [...mres.allObservedIds].sort(), "DDTL V-V View 11 positions must show all 11 observed positions");
+    assert.equal(await page.locator('#bdc-positions-table [data-bdc-role="mark_contributor"]').count(), mres.eligibleMarkIds.length);
+    assert.equal(await page.locator('#bdc-positions-table [data-bdc-role="excluded_from_marks"]').count(), mres.excludedIds.length);
+
+    // 3. Conflicting search filter (&q=Apollo) suppresses full-sample claim & badges, offers recovery + full tape reset
+    await page.goto(`${BASE_URL}${mres.positionsEvidenceHref}&q=Apollo`, { waitUntil: "networkidle" });
+    await page.waitForSelector('#bdc-methodology-mismatch-alert[data-mismatch-code="filter_hides_evidence"]');
+    assert.equal(await page.locator("#bdc-focus-bar").count(), 0, "Conflicting BDC search filter must suppress full-sample banner");
+    assert.equal(await page.locator("[data-bdc-role]").count(), 0, "Conflicting BDC search filter must suppress contributor/excluded badges");
+
+    // Recovery -> exact 11 observed rows -> Back restores warning
+    await page.click('#bdc-methodology-mismatch-alert [data-action="open-verified-comparison"]');
+    await page.waitForSelector('#bdc-focus-bar[data-evidence-state="verified"]');
+    assert.equal((await readVisibleBdcIds()).length, mres.allObservedIds.length);
+    await page.goBack({ waitUntil: "networkidle" });
+    await page.waitForSelector('#bdc-methodology-mismatch-alert[data-mismatch-code="filter_hides_evidence"]');
+
+    // Show full BDC Tape -> all positions + reload persistence -> Back restores warning
+    await page.click('#bdc-methodology-mismatch-alert [data-action="show-full-bdc-tape"]');
+    await page.waitForFunction(
+      (n) => document.querySelectorAll("#bdc-positions-table tbody tr").length === n,
+      EXPECTED_BDC_POSITIONS,
+      { timeout: 3000 }
+    );
+    await page.reload({ waitUntil: "networkidle" });
+    await page.waitForSelector("#bdc-positions-table tbody tr");
+    assert.equal((await readVisibleBdcIds()).length, EXPECTED_BDC_POSITIONS, "Show full BDC Tape must persist across reload");
+    await page.goBack({ waitUntil: "networkidle" });
+    await page.waitForSelector('#bdc-methodology-mismatch-alert[data-mismatch-code="filter_hides_evidence"]');
+
+    // 4. Rule JSON and Rule CSV export offline recomputation check
+    await page.click('#bdc-methodology-mismatch-alert [data-action="open-verified-comparison"]');
+    await page.waitForSelector('#bdc-focus-bar[data-evidence-state="verified"]');
+    const ruleJson = JSON.parse(await readDownloadText(() => page.click('#bdc-focus-bar button[data-bdc-rule-export="json"]')));
+    assert.equal(ruleJson.ruleId, "bdc_population_v1");
+    assert.equal(ruleJson.tranche, "DDTL_VV_550");
+    assert.equal(ruleJson.observations.length, mres.allObservedIds.length);
+    const ruleCsv = await readDownloadText(() => page.click('#bdc-focus-bar button[data-bdc-rule-export="csv"]'));
+    const ruleCsvLines = ruleCsv.replace(/^\uFEFF/, "").trim().split(/\r?\n/);
+    assert.equal(ruleCsvLines.length, 1 + mres.allObservedIds.length, "BDC Rule CSV must contain header + 1 row per observation");
+    assert.ok(ruleCsv.includes("bdc-pos-25") && ruleCsv.includes("FBCC_SLF_JV"), "BDC Rule CSV must document excluded JV observation");
+
+    pass("BDC Population v1 Destination Evidence, Filter Guard & Rule Exports", "DDTL V-V 10 marks vs 11 positions, filter suppression + recovery + Show full BDC Tape + Back, and Rule JSON/CSV offline parity passed");
   }
 
   pass("Filter, Skip-link, About anchors, ?since=, >50 pagination, Back history & Site-Wide Search", "All workflow consistency, Browser Back, Site-Wide Search & Credit Tape calculator link checks passed");

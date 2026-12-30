@@ -3,15 +3,15 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230h";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230h";
-import { createShareButton } from "./share.js?v=20261230h";
+import { matchesSearch } from "./filters.js?v=20261230i";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230i";
+import { createShareButton } from "./share.js?v=20261230i";
 import {
   buildMethodologyEvidenceHref,
   buildMethodologyExportCsv,
   buildMethodologyExportObject,
   renderMethodologySurface,
-} from "./methodology_render.js?v=20261230h";
+} from "./methodology_render.js?v=20261230i";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -58,6 +58,37 @@ export function buildSignalActionLinks(sig) {
   const ref = sig && typeof sig.targetRef === "object" ? sig.targetRef : null;
   const enc = encodeURIComponent;
   const links = [];
+
+  if (sig && sig.methodologyResult && sig.methodologyResult.status === "ok" && sig.methodologyResult.ruleId === "bdc_population_v1") {
+    const mres = sig.methodologyResult;
+    const markN = Number(mres.eligibleFundCount || 0);
+    const posN = Number(mres.allObservedCount || 0);
+    links.push({
+      href: buildMethodologyEvidenceHref(mres, "eligible_marks"),
+      label: `Compare ${markN} ${markN === 1 ? "mark" : "marks"}`,
+      primary: true,
+      exact: true,
+      kind: "compare_marks",
+    });
+    if (posN !== markN) {
+      links.push({
+        href: buildMethodologyEvidenceHref(mres, "all_observed"),
+        label: `View ${posN} ${posN === 1 ? "position" : "positions"}`,
+        primary: false,
+        exact: true,
+        kind: "view_positions",
+      });
+    } else {
+      links.push({
+        href: buildMethodologyEvidenceHref(mres, "tranches"),
+        label: "Open tranche view",
+        primary: false,
+        exact: true,
+        kind: "view_tranche",
+      });
+    }
+    return links;
+  }
 
   if (ref && ref.kind === "bdc_tranche" && ref.tranche) {
     const posCount = Number(ref.positionCount || ref.fundCount || 0);
@@ -685,14 +716,20 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
         card.appendChild(recRow);
       }
 
-      const qualNote = sig.qualificationNote || sig.targetRef?.qualificationNote || "";
+      const qualNote =
+        mres && mres.ruleId === "bdc_population_v1"
+          ? ""
+          : sig.qualificationNote || sig.targetRef?.qualificationNote || "";
       if (qualNote) {
         card.appendChild(el("p", "research-scope-note", qualNote));
       }
 
       // Evidence provenance line (Scheduled / Observed / Filed / Calculated / Rule snapshot)
       const provParts = [];
-      if (mres) provParts.push(`Rule ${mres.ruleId} (v${mres.ruleVersion}) · Snapshot ${mres.snapshot}`);
+      if (mres) {
+        const perPart = mres.period ? ` · Period ${mres.period}` : "";
+        provParts.push(`Rule ${mres.ruleId} (v${mres.ruleVersion})${perPart} · Snapshot ${mres.snapshot}`);
+      }
       if (sig.scheduledDate) provParts.push(`Scheduled ${sig.scheduledDate}`);
       else if (sig.observedDate) provParts.push(`Observed ${sig.observedDate}`);
       if (sig.filedDate) provParts.push(`Filed ${sig.filedDate}`);
@@ -720,6 +757,9 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
         actionsWrap.appendChild(a);
       }
       if (mres) {
+        const fileSlug = mres.tranche
+          ? `${mres.ruleId}-${String(mres.tranche).toLowerCase()}-${mres.period || mres.snapshot}`
+          : `${mres.ruleId}-${mres.snapshot}`;
         const jsonBtn = el("button", "btn btn-subtle btn-sm", "JSON");
         jsonBtn.type = "button";
         jsonBtn.dataset.methodologyExport = "json";
@@ -727,7 +767,7 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
         jsonBtn.addEventListener("click", () => {
           triggerDownload(
             JSON.stringify(buildMethodologyExportObject(mres), null, 2),
-            `regwatch-${mres.ruleId}-${mres.snapshot}.json`,
+            `regwatch-${fileSlug}.json`,
             "application/json"
           );
         });
@@ -737,7 +777,7 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
         csvBtn.title = `Export structured ${mres.ruleId} result with full provenance as CSV`;
         csvBtn.addEventListener("click", () => {
           const { headers, rows } = buildMethodologyExportCsv(mres);
-          triggerCsvDownload(headers, rows, `regwatch-${mres.ruleId}-${mres.snapshot}.csv`);
+          triggerCsvDownload(headers, rows, `regwatch-${fileSlug}.csv`);
         });
         actionsWrap.append(jsonBtn, csvBtn);
       }

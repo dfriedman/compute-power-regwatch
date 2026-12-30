@@ -5,10 +5,10 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261230h";
-import { classifyCreditDealMatch, dedupeRecordsById } from "./issuers.js?v=20261230h";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230h";
-import { downloadMultiDeadlineIcs } from "./ics.js?v=20261230h";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261230i";
+import { classifyCreditDealMatch, dedupeRecordsById } from "./issuers.js?v=20261230i";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230i";
+import { downloadMultiDeadlineIcs } from "./ics.js?v=20261230i";
 import {
   clearWatchlist,
   countWatchlist,
@@ -21,7 +21,7 @@ import {
   mergeWatchlists,
   saveWatchlist,
   toggleWatchItem,
-} from "./watchlist.js?v=20261230h";
+} from "./watchlist.js?v=20261230i";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -32,18 +32,18 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261230h";
-import { FACILITY_PROFILES as GPU_SPV_PROFILES } from "./gpu_spv_model.js?v=20261230h";
+} from "./render.js?v=20261230i";
+import { FACILITY_PROFILES as GPU_SPV_PROFILES } from "./gpu_spv_model.js?v=20261230i";
 import {
   DEFAULT_INSURER_RBC_INPUTS,
   INSURER_SCOPES as RBC_INSURER_SCOPES,
-} from "./insurer_rbc_model.js?v=20261230h";
-import { getPublicResearchMemos, getPublicResearchNotes, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261230h";
-import { renderOverviewView } from "./overview_ui.js?v=20261230h";
-import { initGlobalSearch } from "./global_search.js?v=20261230h";
-import { renderBriefingBand } from "./briefing.js?v=20261230h";
-import { initOnboarding } from "./tour.js?v=20261230h";
-import { initGlossary } from "./glossary.js?v=20261230h";
+} from "./insurer_rbc_model.js?v=20261230i";
+import { getPublicResearchMemos, getPublicResearchNotes, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261230i";
+import { renderOverviewView } from "./overview_ui.js?v=20261230i";
+import { initGlobalSearch } from "./global_search.js?v=20261230i";
+import { renderBriefingBand } from "./briefing.js?v=20261230i";
+import { initOnboarding } from "./tour.js?v=20261230i";
+import { initGlossary } from "./glossary.js?v=20261230i";
 
 const REGION_NAMES = {
   US: "United States",
@@ -548,6 +548,10 @@ function parseHash() {
         period: params.get("period") || "",
         ids: params.get("ids") || "",
         focus: params.get("focus") || "",
+        rule: params.get("rule") || "",
+        scope: params.get("scope") || "",
+        ver: params.get("ver") || "",
+        snap: params.get("snap") || "",
         q: params.get("q") || "",
         sort: params.get("sort") || "",
         dir: params.get("dir") || "",
@@ -856,6 +860,10 @@ function writeFiltersToHash({ replace = false } = {}) {
       if (bp.period) eParams.set("period", bp.period);
       if (bp.ids) eParams.set("ids", bp.ids);
       if (bp.focus) eParams.set("focus", bp.focus);
+      if (bp.rule) eParams.set("rule", bp.rule);
+      if (bp.scope) eParams.set("scope", bp.scope);
+      if (bp.ver) eParams.set("ver", bp.ver);
+      if (bp.snap) eParams.set("snap", bp.snap);
       if (bp.q) eParams.set("q", bp.q);
       if (bp.sort) eParams.set("sort", bp.sort);
       if (bp.dir && (bp.sort || bp.dir !== "desc")) eParams.set("dir", bp.dir);

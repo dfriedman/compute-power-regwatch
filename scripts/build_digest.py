@@ -26,7 +26,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from scripts.build_stress_radar import build_stress_radar_payload
-from scripts.methodology_rules import render_coupon_gap_v1
+from scripts.methodology_rules import render_bdc_population_v1, render_coupon_gap_v1
 from scripts.schema_loader import is_primary_domain, load_schema
 
 DATA_DIR = ROOT_DIR / "data"
@@ -589,6 +589,9 @@ def build_substack_dispatch(
                 mres = sig.get("methodologyResult")
                 if isinstance(mres, dict) and mres.get("status") == "ok" and mres.get("ruleId") == "coupon_gap_v1":
                     factual = render_coupon_gap_v1(mres, "brief_factual")
+                    lines.append(f"- **[{sig.get('bucketLabel') or sig.get('bucket')}]** {factual}{src_md}")
+                elif isinstance(mres, dict) and mres.get("status") == "ok" and mres.get("ruleId") == "bdc_population_v1":
+                    factual = render_bdc_population_v1(mres, "brief_factual")
                     lines.append(f"- **[{sig.get('bucketLabel') or sig.get('bucket')}]** {factual}{src_md}")
                 else:
                     metric_s = f" — `{sig['metric']}`" if sig.get("metric") else ""

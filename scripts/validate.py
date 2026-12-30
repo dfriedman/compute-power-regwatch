@@ -980,10 +980,17 @@ def validate_insurer_schedule_d(doc: dict[str, Any]) -> list[str]:
     return errors
 
 
-def validate_stress_radar(doc: dict[str, Any], deals_doc: dict[str, Any] | None = None) -> list[str]:
+def validate_stress_radar(
+    doc: dict[str, Any],
+    deals_doc: dict[str, Any] | None = None,
+    bdc_doc: dict[str, Any] | None = None,
+) -> list[str]:
     from scripts.methodology_rules import (
+        BDC_PILOT_TRANCHES,
         COUPON_GAP_V1_RULE,
+        evaluate_bdc_population_v1_safe,
         evaluate_coupon_gap_v1_safe,
+        render_bdc_population_v1,
         render_coupon_gap_v1,
     )
 
@@ -997,6 +1004,7 @@ def validate_stress_radar(doc: dict[str, Any], deals_doc: dict[str, Any] | None 
         return ["stress_radar.json missing required 'signals', 'buckets', or 'summary'."]
     seen_ids: set[str] = set()
     active_rule_ids: set[str] = set()
+    active_bdc_tranches: set[str] = set()
     elevated = 0
     watch = 0
     for idx, sig in enumerate(signals):
@@ -1031,10 +1039,111 @@ def validate_stress_radar(doc: dict[str, Any], deals_doc: dict[str, Any] | None 
                 if not rule_id or not mres.get("snapshot") or not mres.get("limitations"):
                     errors.append(f"stress_radar.json {sid}.methodologyResult missing ruleId/snapshot/limitations.")
                 ref = sig.get("targetRef") or {}
-                if mres.get("observationIds") and ref.get("dealIds") != mres.get("observationIds"):
+                if rule_id == "coupon_gap_v1" and mres.get("observationIds") and ref.get("dealIds") != mres.get("observationIds"):
                     errors.append(
                         f"stress_radar.json {sid}: targetRef.dealIds must match methodologyResult.observationIds."
                     )
+                if rule_id == "bdc_population_v1":
+                    tr_key = str(mres.get("tranche") or "")
+                    if tr_key:
+                        active_bdc_tranches.add(tr_key)
+                    if mres.get("allObservedIds") and ref.get("positionIds") != mres.get("allObservedIds"):
+                        errors.append(
+                            f"stress_radar.json {sid}: targetRef.positionIds must match methodologyResult.allObservedIds."
+                        )
+                    # Guard against naive gross-FV / eligible-funded-par ratio when exclusions exist
+                    excl_fv = float(mres.get("excludedFvM") or 0)
+                    elig_par = float(mres.get("eligibleFundedParM") or 0)
+                    gross_fv = float(mres.get("grossObservedFvM") or 0)
+                    pub_w = mres.get("weightedFvPct")
+                    if excl_fv > 0 and elig_par > 0 and pub_w is not None:
+                        naive_ratio = round((gross_fv / elig_par) * 100.0, 2)
+                        if abs(float(pub_w) - naive_ratio) < 0.005:
+                            errors.append(
+                                f"stress_radar.json {sid}: weightedFvPct ({pub_w}) equals misleading grossFv/eligiblePar ratio ({naive_ratio})."
+                            )
+                    rebuilt_bdc = mres
+                    if isinstance(bdc_doc, dict) and tr_key:
+                        recomputed_bdc = evaluate_bdc_population_v1_safe(
+                            bdc_doc,
+                            tranche=tr_key,
+                            period=mres.get("period"),
+                        )
+                        if recomputed_bdc.get("status") != "ok":
+                            errors.append(
+                                f"stress_radar.json {sid}: bdc_population_v1 ({tr_key}) is active in feed but source data requires hold ({recomputed_bdc.get('holdCode')})."
+                            )
+                        else:
+                            rebuilt_bdc = recomputed_bdc
+                            for check_fld in (
+                                "ruleVersion",
+                                "period",
+                                "snapshot",
+                                "allObservedCount",
+                                "eligibleFundCount",
+                                "excludedCount",
+                                "allObservedIds",
+                                "eligibleMarkIds",
+                                "excludedIds",
+                                "grossObservedFvM",
+                                "proRataObservedFvM",
+                                "excludedFvM",
+                                "eligibleFvM",
+                                "eligibleFundedParM",
+                                "weightedFvPct",
+                                "medianFvPct",
+                                "minFvPct",
+                                "maxFvPct",
+                                "dispersionBps",
+                                "positionsEvidenceHref",
+                                "marksEvidenceHref",
+                            ):
+                                if mres.get(check_fld) != recomputed_bdc.get(check_fld):
+                                    errors.append(
+                                        f"stress_radar.json {sid}: methodologyResult.{check_fld} ({mres.get(check_fld)!r}) != recomputed ({recomputed_bdc.get(check_fld)!r})."
+                                    )
+                            # Per-observation evidentiary cross-check by ID (catches swapped filing URLs / accessions / dates)
+                            bdc_obs_fields = (
+                                "id",
+                                "fund",
+                                "fundedParM",
+                                "fvM",
+                                "markPct",
+                                "maturity",
+                                "accessionNumber",
+                                "sourceUrl",
+                                "eligibilityStatus",
+                            )
+                            pub_obs_list = mres.get("observations") if isinstance(mres.get("observations"), list) else []
+                            pub_obs_by_id = {o.get("id"): o for o in pub_obs_list if isinstance(o, dict) and o.get("id")}
+                            if len(pub_obs_list) != len(recomputed_bdc["observations"]):
+                                errors.append(
+                                    f"stress_radar.json {sid}: observations count ({len(pub_obs_list)}) != expected ({len(recomputed_bdc['observations'])})."
+                                )
+                            for exp_o in recomputed_bdc["observations"]:
+                                oid = exp_o["id"]
+                                pub_o = pub_obs_by_id.get(oid)
+                                if not pub_o:
+                                    errors.append(f"stress_radar.json {sid}: observations missing '{oid}'.")
+                                    continue
+                                for ofld in bdc_obs_fields:
+                                    if pub_o.get(ofld) != exp_o.get(ofld):
+                                        errors.append(
+                                            f"stress_radar.json {sid}: observations[{oid}].{ofld} ({pub_o.get(ofld)!r}) != source ({exp_o.get(ofld)!r})."
+                                        )
+                    try:
+                        exp_bdc_hl = render_bdc_population_v1(rebuilt_bdc, "card_headline")
+                        exp_bdc_metric = render_bdc_population_v1(rebuilt_bdc, "card_metric")
+                        exp_bdc_detail = render_bdc_population_v1(rebuilt_bdc, "card_detail")
+                    except Exception as exc:
+                        errors.append(f"stress_radar.json {sid}: unable to render approved bdc_population_v1 fields ({exc}).")
+                    else:
+                        if sig.get("headline") != exp_bdc_hl:
+                            errors.append(f"stress_radar.json {sid}: headline drifted from approved bdc_population_v1 text.")
+                        if sig.get("metric") != exp_bdc_metric:
+                            errors.append(f"stress_radar.json {sid}: metric drifted from approved bdc_population_v1 text.")
+                        if sig.get("detail") != exp_bdc_detail:
+                            errors.append(f"stress_radar.json {sid}: detail drifted from approved bdc_population_v1 text.")
                 if rule_id == "coupon_gap_v1":
                     rebuilt_source = mres
                     if isinstance(deals_doc, dict):
@@ -1155,9 +1264,42 @@ def validate_stress_radar(doc: dict[str, Any], deals_doc: dict[str, Any] | None 
                 hrid = str(item.get("ruleId") or "")
                 if not hrid or not item.get("holdCode") or not item.get("holdReason"):
                     errors.append(f"stress_radar.json heldMetrics[{hidx}] missing ruleId/holdCode/holdReason.")
-                if hrid in active_rule_ids:
+                if hrid in active_rule_ids and hrid != "bdc_population_v1":
                     errors.append(f"stress_radar.json rule '{hrid}' cannot be both active and held.")
+                if hrid == "bdc_population_v1" and str(item.get("tranche") or "") in active_bdc_tranches:
+                    errors.append(
+                        f"stress_radar.json bdc_population_v1 tranche '{item.get('tranche')}' cannot be both active and held."
+                    )
                 held_rule_ids.add(hrid)
+
+    if isinstance(bdc_doc, dict):
+        for pilot_tr in BDC_PILOT_TRANCHES:
+            if pilot_tr in active_bdc_tranches:
+                continue
+            recomputed_tr = evaluate_bdc_population_v1_safe(bdc_doc, tranche=pilot_tr)
+            if recomputed_tr.get("status") == "held":
+                matched_h = next(
+                    (
+                        h
+                        for h in (held or [])
+                        if isinstance(h, dict)
+                        and h.get("ruleId") == "bdc_population_v1"
+                        and h.get("tranche") == pilot_tr
+                    ),
+                    None,
+                )
+                if not matched_h:
+                    errors.append(
+                        f"stress_radar.json omitted bdc_population_v1 ({pilot_tr}) without recording a heldMetrics entry."
+                    )
+                elif matched_h.get("holdCode") != recomputed_tr.get("holdCode"):
+                    errors.append(
+                        f"stress_radar.json heldMetrics[bdc_population_v1:{pilot_tr}].holdCode ({matched_h.get('holdCode')!r}) != recomputed ({recomputed_tr.get('holdCode')!r})."
+                    )
+            elif (recomputed_tr.get("dispersionBps") or 0) >= 100:
+                errors.append(
+                    f"stress_radar.json omitted active bdc_population_v1 ({pilot_tr}) signal while source inputs are valid."
+                )
 
     if isinstance(deals_doc, dict) and "coupon_gap_v1" not in active_rule_ids:
         recomputed = evaluate_coupon_gap_v1_safe(
@@ -1387,7 +1529,7 @@ def validate_data_dir(
         docket_ids = {d.get("id") for d in loaded["dockets.json"].get("dockets", []) if d.get("id")}
         errors.extend(validate_research(research_doc, docket_ids, schema, repo_root=data_dir.parent))
     if stress_radar_doc is not None:
-        errors.extend(validate_stress_radar(stress_radar_doc, deals_doc=credit_deals_doc))
+        errors.extend(validate_stress_radar(stress_radar_doc, deals_doc=credit_deals_doc, bdc_doc=bdc_credit_doc))
     if source_catalog_doc is not None:
         errors.extend(validate_source_catalog(source_catalog_doc))
     if agencies_doc is not None:

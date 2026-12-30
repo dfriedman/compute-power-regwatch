@@ -30,8 +30,11 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from scripts.methodology_rules import (  # noqa: E402
+    BDC_PILOT_TRANCHES,
     COUPON_GAP_V1_RULE,
+    evaluate_bdc_population_v1_safe,
     evaluate_coupon_gap_v1_safe,
+    render_bdc_population_v1,
     render_coupon_gap_v1,
 )
 
@@ -302,8 +305,90 @@ def build_stress_radar_payload(
     # ------------------------------------------------------------------
     # 2. Private-Credit Manager Dispersion & Milestone-Locked Lines
     # ------------------------------------------------------------------
+    pilot_bdc_results: dict[str, dict[str, Any]] = {}
+    for pilot_tr in BDC_PILOT_TRANCHES:
+        res_tr = evaluate_bdc_population_v1_safe(bdc, tranche=pilot_tr)
+        pilot_bdc_results[pilot_tr] = res_tr
+        if res_tr.get("status") == "held":
+            held_metrics.append(res_tr)
+
+    # Sort tranches dynamically using bdc_population_v1 dispersion when governed by the pilot rule
+    def _tranche_sort_disp(tr_item: dict[str, Any]) -> float:
+        tkey = str(tr_item.get("tranche") or "")
+        if tkey in pilot_bdc_results:
+            pr = pilot_bdc_results[tkey]
+            if pr.get("status") == "ok" and pr.get("dispersionBps") is not None:
+                return float(pr["dispersionBps"])
+            return -1.0
+        return float(tr_item.get("dispersionBps") or 0)
+
     max_disp_bps = 0
-    for tr in sorted(bdc_tranches, key=lambda x: float(x.get("dispersionBps") or 0), reverse=True):
+    for tr in sorted(bdc_tranches, key=_tranche_sort_disp, reverse=True):
+        tkey = str(tr.get("tranche") or "")
+        if tkey in pilot_bdc_results:
+            mres = pilot_bdc_results[tkey]
+            if mres.get("status") != "ok":
+                continue
+            disp_val = mres.get("dispersionBps")
+            disp = int(disp_val) if disp_val is not None else 0
+            if disp > max_disp_bps:
+                max_disp_bps = disp
+            if disp >= 100:
+                below_par = mres.get("minFvPct") is not None and float(mres["minFvPct"]) < 100.0
+                first_obs = (mres.get("observations") or [None])[0]
+                mat_sens = mres.get("maturitySensitivity") or {}
+                ex_outlier_bps = mat_sens.get("dispersionBps")
+                signals.append(
+                    {
+                        "id": f"sig-disp-{tkey.lower().replace('_', '-')}",
+                        "bucket": "bdc_dispersion",
+                        "bucketLabel": "BDC Dispersion",
+                        "severity": "elevated" if disp >= 250 or below_par else "watch",
+                        "issuer": mres.get("borrower") or "",
+                        "ticker": "CRWV" if mres.get("borrower") == "CoreWeave" else mres.get("borrower") or "",
+                        "headline": render_bdc_population_v1(mres, "card_headline"),
+                        "metric": render_bdc_population_v1(mres, "card_metric"),
+                        "detail": render_bdc_population_v1(mres, "card_detail"),
+                        "qualificationNote": mres.get("limitationText") or None,
+                        "asOf": mres.get("period") or today_iso,
+                        "observedDate": mres.get("period"),
+                        "filedDate": None,
+                        "calculatedAt": today_iso,
+                        "targetMode": "bdc",
+                        "methodologyResult": mres,
+                        "targetRef": {
+                            "kind": "bdc_tranche",
+                            "borrower": mres.get("borrower") or "",
+                            "tranche": tkey,
+                            "trancheLabel": mres.get("trancheLabel") or tkey,
+                            "period": mres.get("period"),
+                            "ruleId": mres.get("ruleId"),
+                            "ruleVersion": mres.get("ruleVersion"),
+                            "snapshot": mres.get("snapshot"),
+                            "fundCount": mres.get("allObservedCount"),
+                            "positionCount": mres.get("allObservedCount"),
+                            "normalizedMarkCount": mres.get("eligibleFundCount"),
+                            "normalizedFvM": mres.get("eligibleFvM"),
+                            "excludedFunds": [o.get("fund") for o in (mres.get("excludedObservations") or []) if o.get("fund")],
+                            "hasMaturityDiscrepancy": bool(mres.get("hasMaturityDiscrepancy")),
+                            "exOutlierDispersionBps": ex_outlier_bps,
+                            "qualificationNote": mres.get("limitationText") or None,
+                            "positionIds": list(mres.get("allObservedIds") or []),
+                            "eligibleMarkIds": list(mres.get("eligibleMarkIds") or []),
+                            "medianFvPct": mres.get("medianFvPct"),
+                            "weightedFvPct": mres.get("weightedFvPct"),
+                            "observedFvM": mres.get("grossObservedFvM"),
+                        },
+                        "sourceLabel": (
+                            f"{first_obs.get('fund')} 10-Q (1 of {mres['allObservedCount']} positions)"
+                            if first_obs
+                            else "BDC 10-Q filings"
+                        ),
+                        "sourceUrl": (first_obs.get("sourceUrl") or "") if first_obs else "",
+                    }
+                )
+            continue
+
         disp = int(round(float(tr.get("dispersionBps") or 0)))
         if disp > max_disp_bps:
             max_disp_bps = disp

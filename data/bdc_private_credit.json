@@ -762,7 +762,11 @@
       "fvPctCost": 101.82,
       "ye25ParM": null,
       "nineMoParChangePct": null,
-      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1902649/000119312526451070/ck0001902649-20260930.htm"
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1902649/000119312526451070/ck0001902649-20260930.htm",
+      "sourceUnit": "usd",
+      "sourceFundedParUsd": 2013864,
+      "sourceFvUsd": 2031274,
+      "markOrigin": "calculated_from_exact_usd_soi"
     },
     {
       "id": "bdc-pos-12",
@@ -1092,7 +1096,11 @@
       "fvPctCost": 103.73,
       "ye25ParM": null,
       "nineMoParChangePct": null,
-      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1794776/000119312526446165/psbd-20260930.htm"
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1794776/000119312526446165/psbd-20260930.htm",
+      "sourceUnit": "usd",
+      "sourceFundedParUsd": 1651783,
+      "sourceFvUsd": 1675375,
+      "markOrigin": "calculated_from_exact_usd_soi"
     },
     {
       "id": "bdc-pos-22",
@@ -1158,7 +1166,11 @@
       "fvPctCost": 106.64,
       "ye25ParM": null,
       "nineMoParChangePct": null,
-      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1902649/000119312526451070/ck0001902649-20260930.htm"
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1902649/000119312526451070/ck0001902649-20260930.htm",
+      "sourceUnit": "usd",
+      "sourceFundedParUsd": 884937,
+      "sourceFvUsd": 897576,
+      "markOrigin": "calculated_from_exact_usd_soi"
     },
     {
       "id": "bdc-pos-24",
@@ -1488,7 +1500,11 @@
       "fvPctCost": 99.49,
       "ye25ParM": null,
       "nineMoParChangePct": null,
-      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1902649/000119312526451070/ck0001902649-20260930.htm"
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1902649/000119312526451070/ck0001902649-20260930.htm",
+      "sourceUnit": "usd",
+      "sourceFundedParUsd": 1290000,
+      "sourceFvUsd": 1277100,
+      "markOrigin": "calculated_from_exact_usd_soi"
     },
     {
       "id": "bdc-pos-34",

@@ -7,15 +7,15 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230h";
+import { matchesSearch } from "./filters.js?v=20261230i";
 import {
   classifyCreditDealMatch,
   dedupeRecordsById,
   getDisambiguationChoices,
   parseSearchQuery,
-} from "./issuers.js?v=20261230h";
-import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261230h";
-import { renderMethodologySurface } from "./methodology_render.js?v=20261230h";
+} from "./issuers.js?v=20261230i";
+import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261230i";
+import { renderMethodologySurface } from "./methodology_render.js?v=20261230i";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -132,12 +132,18 @@ export function runGlobalSearch(rawQuery, data, loaded = {}) {
       count: matched.length,
       allHref: `#exposure?mode=stress&q=${enc(q)}`,
       samples: matched.slice(0, 3).map((s) => {
-        const hasMeth = s.methodologyResult && s.methodologyResult.status === "ok";
+        const m = s.methodologyResult && s.methodologyResult.status === "ok" ? s.methodologyResult : null;
+        const sevLabel = s.severity === "elevated" ? "Elevated" : "Watch";
+        let subLine = `${sevLabel} · ${s.metric || s.bucketLabel}`;
+        if (m && m.ruleId === "coupon_gap_v1") {
+          subLine = `${sevLabel} · ${m.ruleId} · ${Number(m.value).toFixed(2)} ${m.unit}`;
+        } else if (m && m.ruleId === "bdc_population_v1") {
+          const dispTxt = m.dispersionStatus === "ok" && m.dispersionBps != null ? `${m.dispersionBps} bp` : "insufficient coverage";
+          subLine = `${sevLabel} · ${m.ruleId} · ${dispTxt} (${m.eligibleFundCount} marks / ${m.allObservedCount} positions)`;
+        }
         return {
-          title: hasMeth ? renderMethodologySurface(s.methodologyResult, "search") : s.headline,
-          sub: hasMeth
-            ? `${s.severity === "elevated" ? "Elevated" : "Watch"} · ${s.methodologyResult.ruleId} · ${Number(s.methodologyResult.value).toFixed(2)} ${s.methodologyResult.unit}`
-            : `${s.severity === "elevated" ? "Elevated" : "Watch"} · ${s.metric || s.bucketLabel}`,
+          title: m ? renderMethodologySurface(m, "search") : s.headline,
+          sub: subLine,
           href: `#exposure?mode=stress&q=${enc(q)}&sig=${enc(s.id)}`,
         };
       }),

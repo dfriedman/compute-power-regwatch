@@ -2,13 +2,16 @@
  * Compute & Power RegWatch — Enforceable Research Methodology Surface Renderer
  * & Destination Evidence Verifier.
  *
- * Pilot rule: `coupon_gap_v1` (Galaxy Helios II vs. Hut 8 Beacon Point & River Bend).
+ * Supported rules:
+ * - `coupon_gap_v1` (Galaxy Helios II vs. Hut 8 Beacon Point & River Bend)
+ * - `bdc_population_v1` (Cross-fund BDC tranche valuation population: DDTL V-V & CCAC IV)
+ *
  * Presentation surfaces select strictly from preapproved formats derived from the
- * versioned structured result emitted by `scripts/methodology_rules.py` — no caller
+ * versioned structured results emitted by `scripts/methodology_rules.py` — no caller
  * may pass a free-text override for the metric name, selection, or evidentiary status.
  */
 
-export const SUPPORTED_RULE_IDS = new Set(["coupon_gap_v1"]);
+export const SUPPORTED_RULE_IDS = new Set(["coupon_gap_v1", "bdc_population_v1"]);
 
 function isStrictFiniteNumber(val) {
   return typeof val === "number" && Number.isFinite(val);
@@ -24,36 +27,113 @@ export function validateMethodologyResult(result) {
   if (!SUPPORTED_RULE_IDS.has(result.ruleId)) {
     throw new Error(`Unsupported methodology ruleId: ${String(result.ruleId || "")}`);
   }
-  if (!result.snapshot || !result.subjectId || !Array.isArray(result.peerIds) || !result.peerIds.length) {
-    throw new Error(`Incomplete methodologyResult metadata for ${result.ruleId}.`);
+  if (!Array.isArray(result.limitations) || !result.limitations.length) {
+    throw new Error(`Missing required limitations in ${result.ruleId}.`);
+  }
+
+  if (result.ruleId === "coupon_gap_v1") {
+    if (!result.snapshot || !result.subjectId || !Array.isArray(result.peerIds) || !result.peerIds.length) {
+      throw new Error(`Incomplete methodologyResult metadata for ${result.ruleId}.`);
+    }
+    if (
+      !isStrictFiniteNumber(result.value) ||
+      !isStrictFiniteNumber(result.displayRoundedBp) ||
+      !isStrictFiniteNumber(result.subjectCouponPct) ||
+      !isStrictFiniteNumber(result.peerMeanPct)
+    ) {
+      throw new Error(`Non-numeric or blank numeric metric field in ${result.ruleId}.`);
+    }
+    if (Array.isArray(result.peers)) {
+      for (const peer of result.peers) {
+        if (!peer || !isStrictFiniteNumber(peer.couponPct)) {
+          throw new Error(`Non-numeric peer couponPct in ${result.ruleId}.`);
+        }
+      }
+    }
+    return result;
+  }
+
+  // bdc_population_v1 validation
+  if (!result.period || !result.snapshot || !result.tranche || !result.borrower) {
+    throw new Error("Incomplete bdc_population_v1 metadata (period/snapshot/tranche/borrower).");
   }
   if (
-    !isStrictFiniteNumber(result.value) ||
-    !isStrictFiniteNumber(result.displayRoundedBp) ||
-    !isStrictFiniteNumber(result.subjectCouponPct) ||
-    !isStrictFiniteNumber(result.peerMeanPct)
+    !isStrictFiniteNumber(result.allObservedCount) ||
+    !isStrictFiniteNumber(result.eligibleFundCount) ||
+    !isStrictFiniteNumber(result.grossObservedFvM) ||
+    !isStrictFiniteNumber(result.proRataObservedFvM) ||
+    !isStrictFiniteNumber(result.eligibleFvM) ||
+    !isStrictFiniteNumber(result.eligibleFundedParM)
   ) {
-    throw new Error(`Non-numeric or blank numeric metric field in ${result.ruleId}.`);
+    throw new Error("Non-numeric or blank numeric population total in bdc_population_v1.");
   }
-  if (Array.isArray(result.peers)) {
-    for (const peer of result.peers) {
-      if (!peer || !isStrictFiniteNumber(peer.couponPct)) {
-        throw new Error(`Non-numeric peer couponPct in ${result.ruleId}.`);
+  if (!Array.isArray(result.allObservedIds) || !result.allObservedIds.length) {
+    throw new Error("Missing allObservedIds in bdc_population_v1.");
+  }
+  if (!Array.isArray(result.observations) || !result.observations.length) {
+    throw new Error("Missing observations in bdc_population_v1.");
+  }
+  if (result.eligibleFundCount > 0) {
+    if (
+      !isStrictFiniteNumber(result.weightedFvPct) ||
+      !isStrictFiniteNumber(result.medianFvPct) ||
+      !isStrictFiniteNumber(result.minFvPct) ||
+      !isStrictFiniteNumber(result.maxFvPct)
+    ) {
+      throw new Error("Non-numeric or blank mark statistic in bdc_population_v1.");
+    }
+    // Reject misleading gross-FV / eligible-par ratio when exclusions exist (e.g. 80.468 / 78.657 = 102.30%)
+    if (isStrictFiniteNumber(result.excludedFvM) && result.excludedFvM > 0 && result.eligibleFundedParM > 0) {
+      const naiveRatio = Math.round((result.grossObservedFvM / result.eligibleFundedParM) * 100 * 100) / 100;
+      if (Math.abs(result.weightedFvPct - naiveRatio) < 0.005) {
+        throw new Error(
+          `Invalid bdc_population_v1 weightedFvPct (${result.weightedFvPct}) matches excluded-inclusive grossFv/eligiblePar (${naiveRatio}).`
+        );
       }
     }
   }
-  if (!Array.isArray(result.limitations) || !result.limitations.length) {
-    throw new Error(`Missing required limitations in ${result.ruleId}.`);
+  if (result.dispersionStatus === "ok" && !isStrictFiniteNumber(result.dispersionBps)) {
+    throw new Error("Non-numeric dispersionBps in active bdc_population_v1 result.");
+  }
+  for (const obs of result.observations) {
+    if (!obs || !obs.id || !isStrictFiniteNumber(obs.fvM)) {
+      throw new Error("Invalid observation in bdc_population_v1.");
+    }
+    if (obs.eligibilityStatus === "eligible") {
+      if (!isStrictFiniteNumber(obs.fundedParM) || obs.fundedParM <= 0 || !isStrictFiniteNumber(obs.markPct)) {
+        throw new Error(`Eligible BDC observation ${obs.id} missing finite fundedParM or markPct.`);
+      }
+    }
   }
   return result;
 }
 
 /**
- * Build deterministic Credit Tape evidence URL strictly from the exact observation IDs
- * that supplied the calculation, explicitly tagging Subject, Rule ID, Version, and Snapshot.
+ * Build deterministic evidence URL strictly from the exact observation IDs
+ * that supplied the calculation, tagging Rule ID, Version, and Snapshot.
  */
-export function buildMethodologyEvidenceHref(result) {
+export function buildMethodologyEvidenceHref(result, scopeOverride = "") {
   validateMethodologyResult(result);
+  if (result.ruleId === "bdc_population_v1") {
+    const scope = scopeOverride || (result.excludedCount > 0 ? "eligible_marks" : "all_observed");
+    const ids =
+      scope === "eligible_marks"
+        ? (result.eligibleMarkIds || [])
+        : (result.allObservedIds || []);
+    const p = new URLSearchParams();
+    p.set("mode", "bdc");
+    p.set("view", scope === "tranches" ? "tranches" : "positions");
+    if (result.borrower) p.set("borrower", result.borrower);
+    p.set("tranche", result.tranche);
+    p.set("period", result.period);
+    if (scope !== "tranches" && ids.length) p.set("ids", ids.join(","));
+    p.set("rule", result.ruleId);
+    p.set("scope", scope === "tranches" ? "all_observed" : scope);
+    if (result.ruleVersion) p.set("ver", String(result.ruleVersion));
+    if (result.snapshot) p.set("snap", String(result.snapshot));
+    return `#exposure?${p.toString()}`;
+  }
+
   const obsIds = Array.isArray(result.observationIds) && result.observationIds.length
     ? result.observationIds
     : [result.subjectId, ...result.peerIds];
@@ -67,7 +147,7 @@ export function buildMethodologyEvidenceHref(result) {
   return `#exposure?${p.toString()}`;
 }
 
-function buildObservationRecords(result) {
+function buildCouponObservationRecords(result) {
   const gapByPeerId = new Map();
   if (Array.isArray(result.individualGaps)) {
     for (const g of result.individualGaps) {
@@ -129,11 +209,65 @@ function buildObservationRecords(result) {
 /**
  * Build canonical structured JSON export object carrying full methodology provenance
  * and every individual observation so a reader can recompute the result offline.
- * Deliberately excludes bare ambiguous fields such as "premium" or "penalty".
  */
 export function buildMethodologyExportObject(result) {
   validateMethodologyResult(result);
-  const observations = buildObservationRecords(result);
+  if (result.ruleId === "bdc_population_v1") {
+    return {
+      ruleId: result.ruleId,
+      ruleVersion: result.ruleVersion || "1.0.0",
+      exportSchemaVersion: result.exportSchemaVersion || "2.0",
+      measure: result.measure,
+      selectionMode: result.selectionMode || "period_tranche_population",
+      period: result.period,
+      snapshot: result.snapshot,
+      borrower: result.borrower,
+      tranche: result.tranche,
+      trancheLabel: result.trancheLabel,
+      rateLabel: result.rateLabel || "",
+      maturityLabel: result.maturityLabel || "",
+      unit: result.unit || "bp",
+      weightedBasis: "100 * sum(eligible fair value) / sum(eligible funded par)",
+      dispersionBasis: "100 * (max eligible fund mark - min eligible fund mark)",
+      dispersionStatus: result.dispersionStatus,
+      allObservedCount: result.allObservedCount,
+      eligibleFundCount: result.eligibleFundCount,
+      eligiblePositionCount: result.eligiblePositionCount ?? (result.eligibleMarkIds || []).length,
+      excludedCount: result.excludedCount ?? (result.excludedIds || []).length,
+      distinctManagerCount: result.distinctManagerCount ?? null,
+      distinctManagers: Array.isArray(result.distinctManagers) ? [...result.distinctManagers] : [],
+      independentValuationSourceCount: result.independentValuationSourceCount || "unknown",
+      allObservedIds: [...(result.allObservedIds || [])],
+      eligibleMarkIds: [...(result.eligibleMarkIds || [])],
+      excludedIds: [...(result.excludedIds || [])],
+      grossObservedFvM: result.grossObservedFvM,
+      proRataObservedFvM: result.proRataObservedFvM,
+      excludedFvM: result.excludedFvM ?? 0,
+      eligibleFvM: result.eligibleFvM,
+      eligibleFundedParM: result.eligibleFundedParM,
+      grossUnfundedM: result.grossUnfundedM ?? 0,
+      netAvailableUnfundedM: result.netAvailableUnfundedM ?? 0,
+      weightedFvPct: result.weightedFvPct,
+      medianFvPct: result.medianFvPct,
+      minFvPct: result.minFvPct,
+      maxFvPct: result.maxFvPct,
+      dispersionBps: result.dispersionBps,
+      dispersionBpsExact: result.dispersionBpsExact ?? null,
+      hasMaturityDiscrepancy: Boolean(result.hasMaturityDiscrepancy),
+      maturitySensitivity: result.maturitySensitivity ? { ...result.maturitySensitivity } : null,
+      exactDateClusters: Array.isArray(result.exactDateClusters) ? result.exactDateClusters.map((c) => ({ ...c })) : [],
+      namingVariants: Array.isArray(result.namingVariants) ? result.namingVariants.map((v) => ({ ...v })) : [],
+      observations: (result.observations || []).map((o) => ({ ...o })),
+      excludedObservations: (result.excludedObservations || []).map((o) => ({ ...o })),
+      positionsEvidenceHref: buildMethodologyEvidenceHref(result, "all_observed"),
+      marksEvidenceHref: buildMethodologyEvidenceHref(result, "eligible_marks"),
+      trancheEvidenceHref: buildMethodologyEvidenceHref(result, "tranches"),
+      limitations: [...result.limitations],
+      interpretationReviewStatus: result.interpretationReviewStatus || "observation_only",
+    };
+  }
+
+  const observations = buildCouponObservationRecords(result);
   return {
     ruleId: result.ruleId,
     ruleVersion: result.ruleVersion || "1.0.0",
@@ -167,11 +301,111 @@ export function buildMethodologyExportObject(result) {
 
 /**
  * Build self-recomputable observation-level CSV headers and rows for a methodology result.
- * Emits one row per observation (subject + each peer) so every coupon, date, and source URL
- * is directly usable offline without consulting external files.
  */
 export function buildMethodologyExportCsv(result) {
   const exp = buildMethodologyExportObject(result);
+  if (exp.ruleId === "bdc_population_v1") {
+    const headers = [
+      "ruleId",
+      "ruleVersion",
+      "exportSchemaVersion",
+      "period",
+      "snapshot",
+      "borrower",
+      "tranche",
+      "allObservedCount",
+      "eligibleFundCount",
+      "excludedCount",
+      "grossObservedFvM",
+      "proRataObservedFvM",
+      "excludedFvM",
+      "eligibleFvM",
+      "eligibleFundedParM",
+      "weightedFvPct",
+      "medianFvPct",
+      "dispersionBps",
+      "dispersionStatus",
+      "observationId",
+      "fund",
+      "manager",
+      "spv",
+      "vehicle",
+      "jvOwnershipPct",
+      "parBasis",
+      "eligibilityStatus",
+      "exclusionCode",
+      "exclusionReason",
+      "reportedParM",
+      "fundedParM",
+      "unfundedM",
+      "fvM",
+      "proRataFvM",
+      "sourceUnit",
+      "sourceFundedParUsd",
+      "sourceFvUsd",
+      "markPct",
+      "markPctExact",
+      "markOrigin",
+      "maturity",
+      "maturityPrecision",
+      "asc820",
+      "accessionNumber",
+      "sourceUrl",
+      "limitations",
+      "interpretationReviewStatus",
+    ];
+    const rows = exp.observations.map((obs) => [
+      exp.ruleId,
+      exp.ruleVersion,
+      exp.exportSchemaVersion,
+      exp.period,
+      exp.snapshot,
+      exp.borrower,
+      exp.tranche,
+      String(exp.allObservedCount),
+      String(exp.eligibleFundCount),
+      String(exp.excludedCount),
+      exp.grossObservedFvM.toFixed(3),
+      exp.proRataObservedFvM.toFixed(3),
+      exp.excludedFvM.toFixed(3),
+      exp.eligibleFvM.toFixed(3),
+      exp.eligibleFundedParM.toFixed(3),
+      isStrictFiniteNumber(exp.weightedFvPct) ? exp.weightedFvPct.toFixed(2) : "",
+      isStrictFiniteNumber(exp.medianFvPct) ? exp.medianFvPct.toFixed(2) : "",
+      isStrictFiniteNumber(exp.dispersionBps) ? String(exp.dispersionBps) : "",
+      exp.dispersionStatus,
+      obs.id,
+      obs.fund,
+      obs.manager || "",
+      obs.spv || "",
+      obs.vehicle || "",
+      isStrictFiniteNumber(obs.jvOwnershipPct) ? String(obs.jvOwnershipPct) : "",
+      obs.parBasis || "",
+      obs.eligibilityStatus,
+      obs.exclusionCode || "",
+      obs.exclusionReason || "",
+      isStrictFiniteNumber(obs.reportedParM) ? obs.reportedParM.toFixed(3) : "",
+      isStrictFiniteNumber(obs.fundedParM) ? obs.fundedParM.toFixed(3) : "",
+      isStrictFiniteNumber(obs.unfundedM) ? obs.unfundedM.toFixed(3) : "",
+      obs.fvM.toFixed(3),
+      isStrictFiniteNumber(obs.proRataFvM) ? obs.proRataFvM.toFixed(3) : "",
+      obs.sourceUnit || "",
+      isStrictFiniteNumber(obs.sourceFundedParUsd) ? String(obs.sourceFundedParUsd) : "",
+      isStrictFiniteNumber(obs.sourceFvUsd) ? String(obs.sourceFvUsd) : "",
+      isStrictFiniteNumber(obs.markPct) ? obs.markPct.toFixed(2) : "",
+      isStrictFiniteNumber(obs.markPctExact) ? obs.markPctExact.toFixed(4) : "",
+      obs.markOrigin || "",
+      obs.maturity || "",
+      obs.maturityPrecision || "",
+      obs.asc820 || "",
+      obs.accessionNumber || "",
+      obs.sourceUrl || "",
+      exp.limitations.join(" "),
+      exp.interpretationReviewStatus,
+    ]);
+    return { headers, rows };
+  }
+
   const headers = [
     "ruleId",
     "ruleVersion",
@@ -267,11 +501,80 @@ function formatIndividualGapsSentence(result) {
   return `The individual gaps were ${parts.slice(0, -1).join(", ")}, and ${parts[parts.length - 1]}.`;
 }
 
+function renderBdcPopulationSurface(result, surface) {
+  const tr = result.tranche;
+  const borr = result.borrower;
+  const shortLbl = result.shortLabel || `${borr} ${result.trancheLabel || tr}`;
+  const nObs = result.allObservedCount;
+  const nElig = result.eligibleFundCount;
+  const dispOk = result.dispersionStatus === "ok" && isStrictFiniteNumber(result.dispersionBps);
+  const dispStr = dispOk ? `${result.dispersionBps} bp` : "insufficient mark coverage";
+  const limText = result.limitationText || result.limitations.join(" ");
+
+  const groupNoun =
+    tr === "CCAC_IV"
+      ? (nElig === 4 ? "four fund marks grouped as CCAC IV" : `${nElig} fund marks grouped as CCAC IV`)
+      : (nElig !== nObs ? `${nElig} eligible marks (${nObs} reported positions)` : `${nElig} fund marks`);
+
+  const cardHl =
+    tr === "CCAC_IV"
+      ? `${borr} CCAC IV: ${dispStr} mark range across ${groupNoun}`
+      : `${shortLbl}: ${dispStr} mark range across ${groupNoun}`;
+
+  const searchHl =
+    tr === "CCAC_IV"
+      ? `${shortLbl} · ${dispStr} range (${nElig} grouped marks)`
+      : (nElig !== nObs
+          ? `${shortLbl} · ${dispStr} range (${nElig} marks / ${nObs} positions)`
+          : `${shortLbl} · ${dispStr} range (${nElig} marks)`);
+
+  let metricLine;
+  if (dispOk) {
+    metricLine = `${result.minFvPct.toFixed(2)}%–${result.maxFvPct.toFixed(2)}% (${dispStr}) · Weighted ${result.weightedFvPct.toFixed(2)}% · Median ${result.medianFvPct.toFixed(2)}% (${nElig} marks / ${nObs} positions)`;
+  } else if (isStrictFiniteNumber(result.weightedFvPct)) {
+    metricLine = `Insufficient coverage for cross-fund dispersion (${nElig} eligible mark / ${nObs} positions; weighted ${result.weightedFvPct.toFixed(2)}%)`;
+  } else {
+    metricLine = `Insufficient coverage for cross-fund dispersion (0 eligible marks / ${nObs} positions)`;
+  }
+
+  switch (surface) {
+    case "search":
+      return searchHl;
+    case "card_headline":
+      return cardHl;
+    case "card_metric":
+      return metricLine;
+    case "card_detail": {
+      let lead;
+      if (tr === "CCAC_IV") {
+        lead = `Across ${groupNoun} ($${result.eligibleFvM.toFixed(3)}M FV on $${result.eligibleFundedParM.toFixed(3)}M funded par, as of ${result.period}), marks span ${result.minFvPct.toFixed(2)}% to ${result.maxFvPct.toFixed(2)}% (${dispStr}; weighted ${result.weightedFvPct.toFixed(2)}%, unweighted median ${result.medianFvPct.toFixed(2)}%).`;
+      } else {
+        lead =
+          `Across ${nObs} reported ${shortLbl} positions ($${result.grossObservedFvM.toFixed(3)}M gross FV as of ${result.period}), ${nElig} eligible fund marks ($${result.eligibleFvM.toFixed(3)}M FV on $${result.eligibleFundedParM.toFixed(3)}M funded par) ` +
+          (dispOk
+            ? `span ${result.minFvPct.toFixed(2)}% to ${result.maxFvPct.toFixed(2)}% (${dispStr}; weighted ${result.weightedFvPct.toFixed(2)}%, unweighted median ${result.medianFvPct.toFixed(2)}%).`
+            : "provide insufficient coverage for cross-fund dispersion.");
+      }
+      return `${lead} ${limText}`.trim();
+    }
+    case "evidence_href":
+      return buildMethodologyEvidenceHref(result);
+    case "export_json":
+      return JSON.stringify(buildMethodologyExportObject(result), null, 2);
+    default:
+      throw new Error(`Unknown bdc_population_v1 surface: ${String(surface)}`);
+  }
+}
+
 /**
  * Render a preapproved display string for a named surface without free-text overrides.
  */
 export function renderMethodologySurface(result, surface) {
   validateMethodologyResult(result);
+  if (result.ruleId === "bdc_population_v1") {
+    return renderBdcPopulationSurface(result, surface);
+  }
+
   const bpRounded = result.displayRoundedBp;
   const bpExact = result.value.toFixed(2);
   const subjPct = result.subjectCouponPct.toFixed(3);
@@ -307,12 +610,6 @@ export function renderMethodologySurface(result, surface) {
 /**
  * Verify a Credit Tape evidence URL (`rule`, `ids`, `subject`, optional `ver` and `snap`)
  * against the published `stress_radar.json` methodology result and live `credit_deals.json` rows.
- *
- * Returns a deterministic state object:
- * - `state: "verified"` — active rule, exact subject + unordered peer set (no duplicates),
- *   all expected rows present once in the tape, and matching `ver`/`snap` when supplied.
- * - `state: "held"` — rule is held or unavailable in `stress_radar.json`.
- * - `state: "mismatch"` — URL parameters do not match the published comparison.
  */
 export function verifyMethodologyEvidenceState({
   ruleId,
@@ -379,7 +676,6 @@ export function verifyMethodologyEvidenceState({
   const expectedPeerIds = [...mres.peerIds];
   const expectedObsIds = [expectedSubjectId, ...expectedPeerIds];
 
-  // 1. Check that every expected row exists exactly once in the live Credit Tape
   const tapeCounts = new Map();
   for (const d of Array.isArray(deals) ? deals : []) {
     if (d && d.id) tapeCounts.set(d.id, (tapeCounts.get(d.id) || 0) + 1);
@@ -401,7 +697,6 @@ export function verifyMethodologyEvidenceState({
     };
   }
 
-  // 2. Check subject match
   const cleanSubject = String(requestedSubjectId || "").trim();
   if (cleanSubject !== expectedSubjectId) {
     return {
@@ -415,7 +710,6 @@ export function verifyMethodologyEvidenceState({
     };
   }
 
-  // 3. Check requested IDs for duplicates and exact unordered set equality
   const reqList = Array.isArray(requestedIds)
     ? requestedIds.map((x) => String(x || "").trim()).filter(Boolean)
     : [];
@@ -456,7 +750,6 @@ export function verifyMethodologyEvidenceState({
     };
   }
 
-  // 4. Check rule version and snapshot vintage when supplied in the URL
   const cleanVer = String(requestedVersion || "").trim();
   const cleanSnap = String(requestedSnapshot || "").trim();
   if (cleanVer && cleanVer !== String(mres.ruleVersion || "")) {
@@ -503,12 +796,6 @@ function formatNameList(names) {
   return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
 }
 
-/**
- * Verify that the final rows actually visible to the reader (after collateral,
- * category, single-deal, and search filters) match the verified subject + peer set.
- * If any filter hides required filings (or adds non-sample rows), suppress the
- * exact-evidence claim and role badges while keeping the user's filter intact.
- */
 export function verifyVisibleMethodologyRows(evidenceState, visibleDeals = []) {
   if (!evidenceState || evidenceState.state !== "verified" || !evidenceState.result) {
     return evidenceState;
@@ -563,5 +850,256 @@ export function verifyVisibleMethodologyRows(evidenceState, visibleDeals = []) {
     expectedCount: expectedIds.length,
     reason,
     verifiedHref: buildMethodologyEvidenceHref(mres),
+  };
+}
+
+/**
+ * Verify a BDC Tape evidence URL (`rule=bdc_population_v1`, `tranche`, `scope`, `ids`,
+ * optional `ver`, `period`, `snap`) against the published `stress_radar.json` result
+ * and live `bdc_private_credit.json` positions.
+ */
+export function verifyBdcEvidenceState({
+  ruleId,
+  tranche = "",
+  scope = "all_observed",
+  requestedIds = [],
+  requestedVersion = "",
+  requestedPeriod = "",
+  requestedSnapshot = "",
+  positions = [],
+  stressRadar = null,
+}) {
+  const cleanRuleId = String(ruleId || "").trim();
+  const cleanTranche = String(tranche || "").trim();
+  if (cleanRuleId !== "bdc_population_v1" || !cleanTranche) {
+    return { state: "none", ruleId: cleanRuleId, tranche: cleanTranche, scope, mismatchCode: "", vintageStatus: "", reason: "", result: null, verifiedHref: null };
+  }
+
+  const signals = Array.isArray(stressRadar && stressRadar.signals) ? stressRadar.signals : [];
+  const heldList = Array.isArray(stressRadar && stressRadar.heldMetrics) ? stressRadar.heldMetrics : [];
+
+  const heldEntry = heldList.find((h) => h && h.ruleId === "bdc_population_v1" && h.tranche === cleanTranche);
+  if (heldEntry) {
+    return {
+      state: "held",
+      ruleId: cleanRuleId,
+      tranche: cleanTranche,
+      scope,
+      mismatchCode: heldEntry.holdCode || "rule_held",
+      vintageStatus: "",
+      reason: `Rule ${cleanRuleId} (${cleanTranche}) is currently held (${heldEntry.holdReason || "input validation hold"}). Exact population tags are suppressed.`,
+      result: null,
+      verifiedHref: null,
+    };
+  }
+
+  const activeSig = signals.find(
+    (s) =>
+      s &&
+      s.methodologyResult &&
+      s.methodologyResult.ruleId === "bdc_population_v1" &&
+      s.methodologyResult.tranche === cleanTranche &&
+      s.methodologyResult.status === "ok"
+  );
+  if (!activeSig) {
+    return {
+      state: "held",
+      ruleId: cleanRuleId,
+      tranche: cleanTranche,
+      scope,
+      mismatchCode: "rule_unavailable",
+      vintageStatus: "",
+      reason: `No active published bdc_population_v1 result found for tranche "${cleanTranche}".`,
+      result: null,
+      verifiedHref: null,
+    };
+  }
+
+  let mres;
+  try {
+    mres = validateMethodologyResult(activeSig.methodologyResult);
+  } catch (err) {
+    return {
+      state: "held",
+      ruleId: cleanRuleId,
+      tranche: cleanTranche,
+      scope,
+      mismatchCode: "invalid_published_result",
+      vintageStatus: "",
+      reason: `Published bdc_population_v1 result for "${cleanTranche}" failed validation (${err.message}).`,
+      result: null,
+      verifiedHref: null,
+    };
+  }
+
+  const cleanScope = scope === "eligible_marks" ? "eligible_marks" : "all_observed";
+  const expectedIds = cleanScope === "eligible_marks" ? [...mres.eligibleMarkIds] : [...mres.allObservedIds];
+  const verifiedHref = buildMethodologyEvidenceHref(mres, cleanScope);
+
+  // Confirm every expected ID exists once in the live BDC tape
+  const tapeCounts = new Map();
+  for (const p of Array.isArray(positions) ? positions : []) {
+    if (p && p.id) tapeCounts.set(p.id, (tapeCounts.get(p.id) || 0) + 1);
+  }
+  const missingInTape = expectedIds.filter((id) => (tapeCounts.get(id) || 0) === 0);
+  const dupInTape = expectedIds.filter((id) => (tapeCounts.get(id) || 0) > 1);
+  if (missingInTape.length || dupInTape.length) {
+    return {
+      state: "mismatch",
+      ruleId: cleanRuleId,
+      tranche: cleanTranche,
+      scope: cleanScope,
+      mismatchCode: missingInTape.length ? "missing_source_row" : "duplicate_source_row",
+      vintageStatus: "",
+      reason: `Cannot verify exact BDC population for ${cleanTranche} (${missingInTape.length ? `missing ${missingInTape.join(", ")}` : `duplicate ${dupInTape.join(", ")}`}).`,
+      result: mres,
+      verifiedHref: null,
+    };
+  }
+
+  // When explicit IDs are supplied, require exact unordered set equality with zero duplicates
+  const reqList = Array.isArray(requestedIds)
+    ? requestedIds.map((x) => String(x || "").trim()).filter(Boolean)
+    : [];
+  if (reqList.length) {
+    const reqSet = new Set(reqList);
+    if (reqSet.size !== reqList.length) {
+      return {
+        state: "mismatch",
+        ruleId: cleanRuleId,
+        tranche: cleanTranche,
+        scope: cleanScope,
+        mismatchCode: "duplicate_requested_id",
+        vintageStatus: "",
+        reason: `URL lists duplicate BDC position IDs for ${cleanTranche}.`,
+        result: mres,
+        verifiedHref,
+      };
+    }
+    const expSet = new Set(expectedIds);
+    const missingReq = expectedIds.filter((id) => !reqSet.has(id));
+    const extraReq = [...reqSet].filter((id) => !expSet.has(id));
+    if (missingReq.length || extraReq.length) {
+      return {
+        state: "mismatch",
+        ruleId: cleanRuleId,
+        tranche: cleanTranche,
+        scope: cleanScope,
+        mismatchCode: missingReq.length && extraReq.length ? "swapped_position" : missingReq.length ? "missing_position" : "extra_position",
+        vintageStatus: "",
+        reason: `URL position list does not match the ${cleanScope === "eligible_marks" ? "mark-eligible" : "full observed"} ${cleanTranche} population.`,
+        result: mres,
+        verifiedHref,
+      };
+    }
+  }
+
+  const cleanVer = String(requestedVersion || "").trim();
+  const cleanPer = String(requestedPeriod || "").trim();
+  const cleanSnap = String(requestedSnapshot || "").trim();
+  if (cleanVer && cleanVer !== String(mres.ruleVersion || "")) {
+    return {
+      state: "mismatch",
+      ruleId: cleanRuleId,
+      tranche: cleanTranche,
+      scope: cleanScope,
+      mismatchCode: "stale_version",
+      vintageStatus: "",
+      reason: `URL requests bdc_population_v1 v${cleanVer}, but published version is v${mres.ruleVersion}.`,
+      result: mres,
+      verifiedHref,
+    };
+  }
+  if (cleanPer && cleanPer !== String(mres.period || "")) {
+    return {
+      state: "mismatch",
+      ruleId: cleanRuleId,
+      tranche: cleanTranche,
+      scope: cleanScope,
+      mismatchCode: "stale_period",
+      vintageStatus: "",
+      reason: `URL requests reporting period ${cleanPer}, but published ${cleanTranche} result is ${mres.period}.`,
+      result: mres,
+      verifiedHref,
+    };
+  }
+  if (cleanSnap && cleanSnap !== String(mres.snapshot || "")) {
+    return {
+      state: "mismatch",
+      ruleId: cleanRuleId,
+      tranche: cleanTranche,
+      scope: cleanScope,
+      mismatchCode: "stale_snapshot",
+      vintageStatus: "",
+      reason: `URL requests snapshot ${cleanSnap}, but published ${cleanTranche} snapshot is ${mres.snapshot}.`,
+      result: mres,
+      verifiedHref,
+    };
+  }
+
+  const vintageStatus = cleanVer && cleanSnap ? "exact_vintage" : "current_evidence";
+  return {
+    state: "verified",
+    ruleId: cleanRuleId,
+    tranche: cleanTranche,
+    scope: cleanScope,
+    mismatchCode: "",
+    vintageStatus,
+    reason: "",
+    result: mres,
+    verifiedHref,
+    expectedIds,
+  };
+}
+
+/**
+ * Verify final visible BDC rows after borrower/tranche/ids/search filters.
+ * If any filter hides contributors from the claimed population, suppress the
+ * full-sample claim and emit a transparent filtered-subset explanation + recovery URL.
+ */
+export function verifyVisibleBdcRows(evidenceState, visiblePositions = []) {
+  if (!evidenceState || evidenceState.state !== "verified" || !evidenceState.result) {
+    return evidenceState;
+  }
+  const mres = evidenceState.result;
+  const expectedIds = evidenceState.expectedIds || mres.allObservedIds;
+  const expectedSet = new Set(expectedIds);
+  const visibleArr = Array.isArray(visiblePositions) ? visiblePositions : [];
+  const visibleIds = visibleArr.map((p) => (p && typeof p === "object" ? p.id : String(p || ""))).filter(Boolean);
+  const visibleSet = new Set(visibleIds);
+
+  const exactMatch =
+    visibleIds.length === expectedIds.length &&
+    visibleSet.size === expectedIds.length &&
+    expectedIds.every((id) => visibleSet.has(id));
+  if (exactMatch) {
+    return evidenceState;
+  }
+
+  const fundById = new Map((mres.observations || []).map((o) => [o.id, o.fund || o.id]));
+  const hiddenIds = expectedIds.filter((id) => !visibleSet.has(id));
+  const hiddenFunds = hiddenIds.map((id) => fundById.get(id) || id);
+  const extraIds = [...visibleSet].filter((id) => !expectedSet.has(id));
+  const subsetFvM = Math.round(visibleArr.reduce((acc, p) => acc + (Number(p?.fvM) || 0), 0) * 1000) / 1000;
+  const popNoun = evidenceState.scope === "eligible_marks" ? "mark contributors" : "reported positions";
+
+  let reason;
+  if (hiddenIds.length && !extraIds.length) {
+    reason = `Filtered subset (${visibleSet.size} of ${expectedIds.length} ${popNoun}, $${subsetFvM.toFixed(3)}M FV): this filter hides ${formatNameList(hiddenFunds)}. Full-sample marks and population badges are suppressed.`;
+  } else {
+    reason = `Displayed rows (${visibleSet.size}) do not match the ${expectedIds.length} ${popNoun} for ${mres.shortLabel || mres.tranche}. Full-sample marks and population badges are suppressed.`;
+  }
+
+  return {
+    ...evidenceState,
+    state: "mismatch",
+    mismatchCode: "filter_hides_evidence",
+    hiddenIds,
+    hiddenFunds,
+    visibleCount: visibleSet.size,
+    expectedCount: expectedIds.length,
+    subsetFvM,
+    reason,
+    verifiedHref: buildMethodologyEvidenceHref(mres, evidenceState.scope),
   };
 }

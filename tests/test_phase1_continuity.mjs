@@ -179,16 +179,25 @@ test("P1.1 / A01-A02: Every Stress Radar signal maps deterministically to verifi
     "CCAC IV must not claim 'identical tranche' given GECC May 2030 vs. May 2029 maturity discrepancy"
   );
   assert.ok(
-    String(ccacSig.qualificationNote || "").includes("379 bps") &&
+    /\b379 bps?\b/.test(String(ccacSig.qualificationNote || "")) &&
       String(ccacSig.qualificationNote || "").includes("2030-05-16"),
     "CCAC IV must carry Report 06 maturity-discrepancy caveat"
   );
   const ccacLinks = buildSignalActionLinks(ccacSig);
   assert.equal(ccacLinks.length, 2);
   assert.equal(ccacLinks[0].label, "Compare 4 marks");
-  assert.ok(ccacLinks[0].href.includes("view=tranches") && ccacLinks[0].href.includes("tranche=CCAC_IV"));
-  assert.equal(ccacLinks[1].label, "View 4 positions");
-  assert.ok(ccacLinks[1].href.includes("view=positions") && ccacLinks[1].href.includes("tranche=CCAC_IV"));
+  assert.ok(
+    ccacLinks[0].href.includes("view=positions") &&
+      ccacLinks[0].href.includes("tranche=CCAC_IV") &&
+      ccacLinks[0].href.includes("rule=bdc_population_v1") &&
+      ccacLinks[0].href.includes("scope=eligible_marks")
+  );
+  assert.equal(ccacLinks[1].label, "Open tranche view");
+  assert.ok(
+    ccacLinks[1].href.includes("view=tranches") &&
+      ccacLinks[1].href.includes("tranche=CCAC_IV") &&
+      ccacLinks[1].href.includes("rule=bdc_population_v1")
+  );
 
   const ddtlVvSig = sr.signals.find((s) => s.id === "sig-disp-ddtl-vv-550");
   assert.ok(ddtlVvSig, "Expected sig-disp-ddtl-vv-550");
@@ -196,7 +205,9 @@ test("P1.1 / A01-A02: Every Stress Radar signal maps deterministically to verifi
   assert.equal(ddtlVvSig.targetRef.normalizedMarkCount, 10);
   const ddtlVvLinks = buildSignalActionLinks(ddtlVvSig);
   assert.equal(ddtlVvLinks[0].label, "Compare 10 marks", "DDTL V-V must compare 10 normalized marks");
+  assert.ok(ddtlVvLinks[0].href.includes("scope=eligible_marks") && ddtlVvLinks[0].href.includes("rule=bdc_population_v1"));
   assert.equal(ddtlVvLinks[1].label, "View 11 positions", "DDTL V-V must view all 11 positions");
+  assert.ok(ddtlVvLinks[1].href.includes("scope=all_observed") && ddtlVvLinks[1].href.includes("rule=bdc_population_v1"));
 
   // Specific B8 Refi Wall reconciliation & half-up rounding assertions
   assert.equal(sr.summary.prospectiveRefiCount, 2);
