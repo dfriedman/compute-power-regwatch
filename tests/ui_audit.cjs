@@ -1438,11 +1438,15 @@ async function runDesktopAudit(browser) {
 
   // 6b-4) Coupon Gap v1 Destination Evidence Verification (visible rows, conflicting entry filters, recovery, reload & table exports)
   const cpnActiveSig = (STRESS_RADAR_DATA.signals || []).find((s) => s.id === "sig-coupon-gap-glxy-hut-v1");
-  const readDownloadText = async (triggerFn) => {
-    const [dl] = await Promise.all([page.waitForEvent("download"), triggerFn()]);
-    const dlPath = await dl.path();
-    assert.ok(dlPath, "Expected Playwright download path");
-    return fs.readFileSync(dlPath, "utf8");
+  const readDownloadText = async (triggerFn, label = "download") => {
+    try {
+      const [dl] = await Promise.all([page.waitForEvent("download"), triggerFn()]);
+      const dlPath = await dl.path();
+      assert.ok(dlPath, `Expected Playwright download path (${label})`);
+      return fs.readFileSync(dlPath, "utf8");
+    } catch (err) {
+      throw new Error(`Download failed (${label}): ${err.message} [consoleErrors=${JSON.stringify(consoleErrors.slice(-5))}]`);
+    }
   };
   const readVisibleDealIds = async () =>
     page.locator("#credit-tape-section tr.credit-summary-row").evaluateAll((rows) =>
@@ -1888,8 +1892,9 @@ async function runDesktopAudit(browser) {
     assert.ok(corzPanelTxt.includes("NO hard dollar cap"), "CORZ drawer must state no hard dollar cap");
 
     // 4. Real JSON & CSV download click tests (parse BOTH scoped & ordinary downloads offline!)
-    const csJsonRaw = await readDownloadText(() =>
-      page.click('.cs-evidence-panel[data-deal-id="deal-2026-11-30-corz-bridge-ddtl"] button[data-methodology-export="json"][data-export-scope="all"]')
+    const csJsonRaw = await readDownloadText(
+      () => page.click('.cs-evidence-panel[data-deal-id="deal-2026-11-30-corz-bridge-ddtl"] button[data-methodology-export="json"][data-export-scope="all"]'),
+      "credit_support_v1_scoped_json"
     );
     const csJson = JSON.parse(csJsonRaw);
     assert.equal(csJson.ruleId, "credit_support_v1");
@@ -1899,8 +1904,9 @@ async function runDesktopAudit(browser) {
     assert.equal(csJson.pairSummaryAB.debtFacilityCommitmentUsdM, 400);
     assert.equal(csJson.pairSummaryAB.leaseSupportDebtPrincipalUsdM, null);
 
-    const csCsvRaw = await readDownloadText(() =>
-      page.click('.cs-evidence-panel[data-deal-id="deal-2026-11-30-corz-bridge-ddtl"] button[data-methodology-export="csv"][data-export-scope="all"]')
+    const csCsvRaw = await readDownloadText(
+      () => page.click('.cs-evidence-panel[data-deal-id="deal-2026-11-30-corz-bridge-ddtl"] button[data-methodology-export="csv"][data-export-scope="all"]'),
+      "credit_support_v1_scoped_csv"
     );
     const csCsvLines = csCsvRaw.replace(/^\uFEFF/, "").trim().split(/\r?\n/);
     assert.equal(csCsvLines.length, 6, `Expected header + 5 normalized claim rows in credit_support_v1 CSV, got ${csCsvLines.length}`);
@@ -1908,13 +1914,27 @@ async function runDesktopAudit(browser) {
     assert.ok(csCsvRaw.includes("wulf-revolver-sub-guarantees") && csCsvRaw.includes('"false"') && csCsvRaw.includes('"400.000"') && csCsvRaw.includes('"explicit_absence_within_scope"') && csCsvRaw.includes('"2026-09-30"'), "CSV missing WULF revolver scope isolation / §4(a) status / dated utilization");
     assert.ok(csCsvRaw.includes("corz-bridge-parent-sub-guarantee") && csCsvRaw.includes('"1125.000"') && csCsvRaw.includes('"2026-12-18"') && csCsvRaw.includes('"refinancing_exposure_v1"'), "CSV missing CORZ bridge $1.125B balance & dated basis");
 
-    // 4b. Ordinary Credit Tape JSON & CSV downloads on the full tape preserve Hawesville not_applicable + null/blank principal AND WULF numeric 0 cash draw
-    await page.goto(`${BASE_URL}#exposure?mode=credit`, { waitUntil: "networkidle" });
-    await page.waitForFunction(
-      () => document.querySelectorAll("#credit-tape-table tr.credit-summary-row").length >= 25 && !document.querySelector("#credit-focus-bar")
+    // 4b. Ordinary Credit Tape JSON & CSV downloads on a fresh full-tape load preserve Hawesville not_applicable + null/blank principal AND WULF numeric 0 cash draw
+    const ordCtx = await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true });
+    await ordCtx.route("https://static.cloudflareinsights.com/**", (route) =>
+      route.fulfill({ status: 200, contentType: "application/javascript", body: "" })
     );
-    await page.waitForSelector("#export-credit-json-btn:visible");
-    const ordJsonRaw = await readDownloadText(() => page.click("#export-credit-json-btn"));
+    const ordPage = await ordCtx.newPage();
+    const ordErrors = [];
+    ordPage.on("pageerror", (e) => ordErrors.push(e.message));
+    const readOrdDownload = async (triggerFn, label) => {
+      try {
+        const [dl] = await Promise.all([ordPage.waitForEvent("download"), triggerFn()]);
+        const dlPath = await dl.path();
+        assert.ok(dlPath, `Expected download path (${label})`);
+        return fs.readFileSync(dlPath, "utf8");
+      } catch (err) {
+        throw new Error(`Ordinary download failed (${label}): ${err.message} [pageErrors=${JSON.stringify(ordErrors)}]`);
+      }
+    };
+    await ordPage.goto(`${BASE_URL}#exposure?mode=credit`, { waitUntil: "networkidle" });
+    await ordPage.waitForSelector("#export-credit-json-btn");
+    const ordJsonRaw = await readOrdDownload(() => ordPage.click("#export-credit-json-btn"), "ordinary_credit_tape_json");
     const ordJson = JSON.parse(ordJsonRaw);
     const ordHaw = ordJson.deals.find((d) => d.id === "deal-2026-11-04-wulf-anthropic-google-backstop");
     const ordRev = ordJson.deals.find((d) => d.id === "deal-2026-10-23-wulf-revolver-upsize-400m");
@@ -1927,10 +1947,12 @@ async function runDesktopAudit(browser) {
     assert.equal(ordRev.drawn_cash_usd_m, 0, "Ordinary JSON must preserve WULF revolver numeric 0 cash draw");
     assert.equal(ordRev.issued_lcs_usd_m, 74.2, "Ordinary JSON must preserve WULF revolver $74.2M L/Cs");
 
-    const ordCsvRaw = await readDownloadText(() => page.click("#export-credit-csv-btn"));
+    const ordCsvRaw = await readOrdDownload(() => ordPage.click("#export-credit-csv-btn"), "ordinary_credit_tape_csv");
     assert.ok(ordCsvRaw.includes('"debt_principal_applicability"') && ordCsvRaw.includes('"aggregation_principal_usd_m"') && ordCsvRaw.includes('"drawn_cash_usd_m"'), "Ordinary CSV missing new principal-applicability & cash-draw columns");
     assert.ok(ordCsvRaw.includes('"lease_credit_support","not_applicable","USD","","","0","",""'), "Ordinary CSV must emit blank amountUsdM/principal_local_m and 0 aggregation_principal_usd_m for Hawesville");
     assert.ok(ordCsvRaw.includes('"revolver","applicable","USD","400","400","400","0","74.2"'), "Ordinary CSV must preserve WULF revolver $400M principal, numeric 0 cash draw, and 74.2 L/Cs");
+    assert.equal(ordErrors.length, 0, `Ordinary Credit Tape export page errors: ${ordErrors.join("; ")}`);
+    await ordCtx.close();
 
     // 5. Stale Dec 15 cutoff URL MUST block silent substitution, show mismatch banner, label current context,
     //    withhold ALL credit_support_v1 & generic table downloads, and restore everything via "Open current calculation"!
