@@ -3,13 +3,14 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230e";
-import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230e";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230e";
-import { createShareButton } from "./share.js?v=20261230e";
-import { createWatchButton } from "./watchlist.js?v=20261230e";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230e";
-import { renderStressRadarBanner } from "./stress_radar.js?v=20261230e";
+import { matchesSearch } from "./filters.js?v=20261230f";
+import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261230f";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230f";
+import { createShareButton } from "./share.js?v=20261230f";
+import { createWatchButton } from "./watchlist.js?v=20261230f";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230f";
+import { renderStressRadarBanner } from "./stress_radar.js?v=20261230f";
+import { verifyMethodologyEvidenceState } from "./methodology_render.js?v=20261230f";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -214,6 +215,8 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       : [];
   let focusedSubjectId = String(initP.subject || "").trim();
   let focusedRuleId = String(initP.rule || "").trim();
+  let focusedRuleVersion = String(initP.ver || "").trim();
+  let focusedSnapshot = String(initP.snap || "").trim();
   let searchQuery = String(initP.q || "");
   const validSortCols = new Set(["date", "issuer", "amountUsdM"]);
   let sortState = {
@@ -224,6 +227,15 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
   const catBtns = [];
   const sortThs = [];
 
+  const clearFocusedComparison = () => {
+    focusedDealId = "";
+    focusedDealIds = [];
+    focusedSubjectId = "";
+    focusedRuleId = "";
+    focusedRuleVersion = "";
+    focusedSnapshot = "";
+  };
+
   const emitParams = (replaceOnly = false) => {
     if (typeof opts.onParamsChange === "function") {
       opts.onParamsChange(
@@ -232,8 +244,10 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
           col: activeCollateral !== "all" ? activeCollateral : "",
           deal: focusedDealId || "",
           ids: focusedDealIds.length ? focusedDealIds.join(",") : "",
-          subject: focusedSubjectId || "",
-          rule: focusedRuleId || "",
+          subject: focusedDealIds.length && focusedSubjectId ? focusedSubjectId : "",
+          rule: focusedDealIds.length && focusedRuleId ? focusedRuleId : "",
+          ver: focusedDealIds.length && focusedRuleId && focusedRuleVersion ? focusedRuleVersion : "",
+          snap: focusedDealIds.length && focusedRuleId && focusedSnapshot ? focusedSnapshot : "",
           q: searchQuery.trim(),
           sort: sortState.col !== "date" ? sortState.col : "",
           dir: sortState.col !== "date" || sortState.dir !== "desc" ? sortState.dir : "",
@@ -282,8 +296,7 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     b.setAttribute("aria-pressed", activeCategory === cid ? "true" : "false");
     b.addEventListener("click", () => {
       activeCategory = cid;
-      focusedDealId = "";
-      focusedDealIds = [];
+      clearFocusedComparison();
       for (const btn of catBtns) {
         const on = btn.dataset.creditCat === activeCategory;
         btn.classList.toggle("active", on);
@@ -319,8 +332,7 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
   activeCollateral = colSel.value;
   colSel.addEventListener("change", () => {
     activeCollateral = colSel.value;
-    focusedDealId = "";
-    focusedDealIds = [];
+    clearFocusedComparison();
     emitParams(false);
     renderRows();
   });
@@ -535,8 +547,7 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       activeKey,
       onSelect: (it) => {
         searchQuery = searchQuery.trim().toLowerCase() === it.key.toLowerCase() ? "" : it.key;
-        focusedDealId = "";
-        focusedDealIds = [];
+        clearFocusedComparison();
         sInp.value = searchQuery;
         emitParams(false);
         renderRows();
@@ -555,7 +566,22 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
     });
   };
 
-  const renderFocusAndAlerts = () => {
+  const evaluateEvidenceState = () => {
+    if (!focusedRuleId) {
+      return { state: "none", ruleId: "", mismatchCode: "", vintageStatus: "", reason: "", result: null, verifiedHref: null };
+    }
+    return verifyMethodologyEvidenceState({
+      ruleId: focusedRuleId,
+      requestedIds: focusedDealIds,
+      requestedSubjectId: focusedSubjectId,
+      requestedVersion: focusedRuleVersion,
+      requestedSnapshot: focusedSnapshot,
+      deals,
+      stressRadar: opts.stressRadar,
+    });
+  };
+
+  const renderFocusAndAlerts = (evidenceState) => {
     alertHost.replaceChildren();
     focusHost.replaceChildren();
     const dealById = new Map(deals.map((d) => [d.id, d]));
@@ -570,7 +596,7 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       const clr = el("button", "btn btn-outline btn-sm", "Show all deals");
       clr.type = "button";
       clr.addEventListener("click", () => {
-        focusedDealId = "";
+        clearFocusedComparison();
         emitParams(false);
         renderRows();
       });
@@ -579,9 +605,43 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       return;
     }
 
+    if (focusedRuleId && (evidenceState.state === "mismatch" || evidenceState.state === "held")) {
+      const alert = el("div", "banner banner-amber");
+      alert.id = "credit-methodology-mismatch-alert";
+      alert.dataset.evidenceState = evidenceState.state;
+      alert.dataset.mismatchCode = evidenceState.mismatchCode || "";
+      alert.setAttribute("role", "alert");
+      alert.appendChild(el("span", "", evidenceState.reason));
+      const actions = el("div", "evidence-focus-actions");
+      if (evidenceState.verifiedHref) {
+        const openVerified = el("a", "btn btn-primary btn-sm", "Open verified comparison");
+        openVerified.href = evidenceState.verifiedHref;
+        openVerified.dataset.action = "open-verified-comparison";
+        actions.appendChild(openVerified);
+      }
+      const clr = el("button", "btn btn-outline btn-sm", "Show all deals");
+      clr.type = "button";
+      clr.addEventListener("click", () => {
+        clearFocusedComparison();
+        emitParams(false);
+        renderRows();
+      });
+      actions.appendChild(clr);
+      alert.appendChild(actions);
+      alertHost.appendChild(alert);
+      return;
+    }
+
     if (focusedDealIds.length) {
-      const existing = focusedDealIds.filter((id) => dealById.has(id));
-      if (!existing.length) {
+      const uniqueExisting = [];
+      const seenExisting = new Set();
+      for (const id of focusedDealIds) {
+        if (dealById.has(id) && !seenExisting.has(id)) {
+          seenExisting.add(id);
+          uniqueExisting.push(id);
+        }
+      }
+      if (!uniqueExisting.length) {
         const alert = el("div", "banner banner-amber");
         alert.id = "credit-missing-alert";
         alert.setAttribute("role", "alert");
@@ -589,7 +649,7 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
         const clr = el("button", "btn btn-outline btn-sm", "Show all deals");
         clr.type = "button";
         clr.addEventListener("click", () => {
-          focusedDealIds = [];
+          clearFocusedComparison();
           emitParams(false);
           renderRows();
         });
@@ -600,32 +660,33 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       const bar = el("div", "evidence-focus-bar");
       bar.id = "credit-focus-bar";
       const info = el("div", "evidence-focus-info");
-      if (focusedRuleId && focusedSubjectId && dealById.has(focusedSubjectId)) {
-        const subjDeal = dealById.get(focusedSubjectId);
-        const peerCount = existing.filter((id) => id !== focusedSubjectId).length;
+      if (evidenceState.state === "verified" && evidenceState.result) {
+        const mres = evidenceState.result;
+        const subjDeal = dealById.get(mres.subjectId);
+        const peerCount = mres.peerIds.length;
+        bar.dataset.evidenceState = "verified";
+        bar.dataset.vintageStatus = evidenceState.vintageStatus;
         info.appendChild(
           el(
             "strong",
             "",
-            `Rule ${focusedRuleId}: Subject (${subjDeal.ticker} · ${subjDeal.issuer}) vs. ${peerCount} ${peerCount === 1 ? "peer" : "peers"}`
+            `Rule ${mres.ruleId}: Subject (${subjDeal.ticker} · ${subjDeal.issuer}) vs. ${peerCount} ${peerCount === 1 ? "peer" : "peers"}`
           )
         );
-        info.appendChild(
-          el(
-            "span",
-            "evidence-focus-meta",
-            `Showing the exact ${existing.length} source filings that supplied this calculation${reviewedThrough ? ` · Snapshot ${reviewedThrough}` : ""}`
-          )
-        );
+        const metaText =
+          evidenceState.vintageStatus === "exact_vintage"
+            ? `Showing the exact ${mres.observationIds.length} source filings that supplied this calculation · v${mres.ruleVersion} · Snapshot ${mres.snapshot}`
+            : `Showing current published evidence for ${mres.ruleId} (v${mres.ruleVersion} · Snapshot ${mres.snapshot}; original link vintage not specified)`;
+        info.appendChild(el("span", "evidence-focus-meta", metaText));
       } else {
-        info.appendChild(el("strong", "", `Focused deal comparison (${existing.length} ${existing.length === 1 ? "deal" : "deals"})`));
+        info.appendChild(
+          el("strong", "", `Focused deal comparison (${uniqueExisting.length} ${uniqueExisting.length === 1 ? "deal" : "deals"})`)
+        );
       }
       const clr = el("button", "btn btn-subtle btn-sm", "Show all deals ×");
       clr.type = "button";
       clr.addEventListener("click", () => {
-        focusedDealIds = [];
-        focusedSubjectId = "";
-        focusedRuleId = "";
+        clearFocusedComparison();
         emitParams(false);
         renderRows();
       });
@@ -646,7 +707,7 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
         const issBtn = el("button", "btn btn-outline btn-sm", `All ${d.ticker} deals`);
         issBtn.type = "button";
         issBtn.addEventListener("click", () => {
-          focusedDealId = "";
+          clearFocusedComparison();
           searchQuery = d.ticker;
           sInp.value = searchQuery;
           emitParams(false);
@@ -657,7 +718,7 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       const clr = el("button", "btn btn-subtle btn-sm", "Show all deals ×");
       clr.type = "button";
       clr.addEventListener("click", () => {
-        focusedDealId = "";
+        clearFocusedComparison();
         emitParams(false);
         renderRows();
       });
@@ -668,7 +729,10 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
   };
 
   const renderRows = () => {
-    renderFocusAndAlerts();
+    const evidenceState = evaluateEvidenceState();
+    const isVerifiedEvidence = evidenceState.state === "verified" && Boolean(evidenceState.result);
+    const verifiedSubjectId = isVerifiedEvidence ? evidenceState.result.subjectId : "";
+    renderFocusAndAlerts(evidenceState);
     renderCreditVisual();
     tbody.replaceChildren();
     const idSet = focusedDealIds.length ? new Set(focusedDealIds) : null;
@@ -688,10 +752,10 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
 
     const mult = sortState.dir === "asc" ? 1 : -1;
     matched.sort((a, b) => {
-      // When viewing a methodology comparison with an explicit Subject, pin the Subject row first
-      if (focusedSubjectId && idSet) {
-        const sa = a.id === focusedSubjectId ? 0 : 1;
-        const sb = b.id === focusedSubjectId ? 0 : 1;
+      // Only pin Subject row first when destination evidence verification passed
+      if (isVerifiedEvidence && verifiedSubjectId && idSet) {
+        const sa = a.id === verifiedSubjectId ? 0 : 1;
+        const sb = b.id === verifiedSubjectId ? 0 : 1;
         if (sa !== sb) return sa - sb;
       }
       // Keep borrower-group deals grouped ahead of tenant/related deals when an issuer query is active
@@ -837,8 +901,8 @@ export function renderCreditTapeView(creditDoc, docketsById, opts = {}) {
       const issTop = el("div", "credit-issuer-top");
       issTop.appendChild(el("span", "badge badge-agency", d.ticker));
       issTop.appendChild(el("span", "calc-row-status", d.issuerCategory));
-      if (focusedSubjectId && idSet && idSet.has(d.id)) {
-        const isSubj = d.id === focusedSubjectId;
+      if (isVerifiedEvidence && verifiedSubjectId && idSet && idSet.has(d.id)) {
+        const isSubj = d.id === verifiedSubjectId;
         const roleBadge = el("span", `badge ${isSubj ? "status-adopted" : "status-compliance"}`, isSubj ? "Subject" : "Peer");
         roleBadge.dataset.comparisonRole = isSubj ? "subject" : "peer";
         issTop.appendChild(roleBadge);

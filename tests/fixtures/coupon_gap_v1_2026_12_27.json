@@ -1,0 +1,68 @@
+{
+  "fixtureId": "coupon_gap_v1_2026_12_27",
+  "reviewedSnapshot": "2026-12-27",
+  "reviewedNote": "Pinned historical records and independently hand-reviewed expectations for coupon_gap_v1. Any edit to these three underlying deal terms requires explicit methodological review.",
+  "expected": {
+    "ruleId": "coupon_gap_v1",
+    "ruleVersion": "1.0.0",
+    "snapshot": "2026-12-27",
+    "value": 371.45,
+    "displayRoundedBp": 371,
+    "subjectCouponPct": 9.875,
+    "peerMeanPct": 6.1605,
+    "individualGapsBpExact": {
+      "deal-2026-06-10-hut-beacon-point-4250m": 374.6,
+      "deal-2026-05-01-hut-river-bend-3250m": 368.3
+    },
+    "individualGapsBpRounded": {
+      "deal-2026-06-10-hut-beacon-point-4250m": 375,
+      "deal-2026-05-01-hut-river-bend-3250m": 368
+    },
+    "report01SeparateYtmBpExact": 387.53,
+    "report01SeparateYtmBpRounded": 388
+  },
+  "deals": [
+    {
+      "id": "deal-2026-07-28-glxy-helios-ii-3507m",
+      "date": "2026-07-28",
+      "issue_date": "2026-07-28",
+      "issuer": "Galaxy Digital Inc. (Helios Data Centers II LLC)",
+      "ticker": "GLXY",
+      "amountUsdM": 3507,
+      "issue_price": 99.5,
+      "coupon_rate_pct": 9.875,
+      "maturityDate": "2031-08-01",
+      "formType": "8-K",
+      "accessionNumber": "0001859392-26-000079",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/glxy-20260728.htm"
+    },
+    {
+      "id": "deal-2026-06-10-hut-beacon-point-4250m",
+      "date": "2026-06-10",
+      "issue_date": "2026-06-09",
+      "issuer": "Hut 8 Corp. (Beacon Point DC LLC)",
+      "ticker": "HUT",
+      "amountUsdM": 4250,
+      "issue_price": 100.0,
+      "coupon_rate_pct": 6.129,
+      "maturityDate": "2042-11-30",
+      "formType": "8-K",
+      "accessionNumber": "0001104659-26-071952",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1964789/000110465926071952/tm2617190d1_8k.htm"
+    },
+    {
+      "id": "deal-2026-05-01-hut-river-bend-3250m",
+      "date": "2026-05-01",
+      "issue_date": "2026-04-30",
+      "issuer": "Hut 8 Corp. (Hut 8 DC LLC)",
+      "ticker": "HUT",
+      "amountUsdM": 3250,
+      "issue_price": 100.0,
+      "coupon_rate_pct": 6.192,
+      "maturityDate": "2042-11-15",
+      "formType": "8-K",
+      "accessionNumber": "0001104659-26-053247",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1964789/000110465926053247/tm2613163d1_8k.htm"
+    }
+  ]
+}

@@ -234,7 +234,11 @@ test("P1.1 / A01-A02: Every Stress Radar signal maps deterministically to verifi
   const cpnSig = sr.signals.find((s) => s.id === "sig-coupon-gap-glxy-hut-v1");
   assert.ok(cpnSig && cpnSig.methodologyResult && cpnSig.methodologyResult.ruleId === "coupon_gap_v1");
   assert.ok(cpnSig.headline.includes("371 bp coupon gap"));
-  assert.ok(cpnSig.detail.includes("Report 01 uses a separate two-deal bullet yield comparison"));
+  assert.ok(cpnSig.detail.includes("cannot establish how much of the gap reflects tenant credit"));
+  assert.ok(
+    cpnSig.methodologyResult.separateRelatedMeasure?.reconciliationNote?.includes("387.53 bp"),
+    "coupon_gap_v1 must carry Report 01 two-step YTM reconciliation"
+  );
 
   const apldOid = sr.signals.find((s) => s.id === "sig-oid-deal-2026-12-14-apld-computeco4-notes");
   assert.ok(apldOid && apldOid.metric.includes("4.393 pt OID discount"));

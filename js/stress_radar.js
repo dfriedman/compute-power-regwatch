@@ -3,15 +3,15 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230e";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230e";
-import { createShareButton } from "./share.js?v=20261230e";
+import { matchesSearch } from "./filters.js?v=20261230f";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230f";
+import { createShareButton } from "./share.js?v=20261230f";
 import {
   buildMethodologyEvidenceHref,
   buildMethodologyExportCsv,
   buildMethodologyExportObject,
   renderMethodologySurface,
-} from "./methodology_render.js?v=20261230e";
+} from "./methodology_render.js?v=20261230f";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -451,6 +451,18 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
   );
   sec.appendChild(asOfLine);
 
+  const heldMetrics = Array.isArray(stressData.heldMetrics) ? stressData.heldMetrics : [];
+  if (heldMetrics.length) {
+    const heldBanner = el("div", "banner banner-amber");
+    heldBanner.id = "stress-held-metrics-banner";
+    heldBanner.setAttribute("role", "status");
+    const heldTxt = heldMetrics
+      .map((h) => `${h.ruleId || "metric"} held (${h.holdReason || h.holdCode || "validation hold"})`)
+      .join("; ");
+    heldBanner.appendChild(el("span", "", `Held methodology metrics: ${heldTxt}`));
+    sec.appendChild(heldBanner);
+  }
+
   // Top KPI strip
   const kpiBar = el("div", "source-dir-kpis");
   const gapStr =
@@ -655,6 +667,22 @@ export function renderStressRadarView(stressData, { onNavigateMode, initialParam
       const detailText = mres ? renderMethodologySurface(mres, "card_detail") : sig.detail;
       if (detailText) {
         card.appendChild(el("p", "card-summary", detailText));
+      }
+
+      if (mres && mres.separateRelatedMeasure && mres.separateRelatedMeasure.reportPath) {
+        const sep = mres.separateRelatedMeasure;
+        const recRow = el("p", "research-scope-note stress-reconciliation-note");
+        const recLink = el(
+          "a",
+          "related-docket-link",
+          `Why Report 01 shows ${sep.approximateHistoricalBp || 388} bp →`
+        );
+        recLink.href = sep.reportPath;
+        recRow.appendChild(recLink);
+        if (sep.reconciliationNote) {
+          recRow.appendChild(document.createTextNode(` — ${sep.reconciliationNote}`));
+        }
+        card.appendChild(recRow);
       }
 
       const qualNote = sig.qualificationNote || sig.targetRef?.qualificationNote || "";

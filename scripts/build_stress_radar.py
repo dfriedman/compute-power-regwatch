@@ -216,9 +216,10 @@ def build_stress_radar_payload(
 
     # Versioned fixed-sample coupon comparison (coupon_gap_v1: Galaxy Helios II vs. Hut 8 Beacon Point & River Bend)
     held_metrics: list[dict[str, Any]] = []
+    deals_snapshot = str(deals_doc.get("lastUpdated") or "").strip()
     coupon_gap_res = evaluate_coupon_gap_v1_safe(
         deals,
-        snapshot=str(deals_doc.get("lastUpdated") or today_iso),
+        snapshot=deals_snapshot,
         rule=COUPON_GAP_V1_RULE,
     )
     if coupon_gap_res.get("status") == "ok":
@@ -235,9 +236,9 @@ def build_stress_radar_payload(
                 "headline": render_coupon_gap_v1(coupon_gap_res, "card_headline"),
                 "metric": render_coupon_gap_v1(coupon_gap_res, "card_metric"),
                 "detail": render_coupon_gap_v1(coupon_gap_res, "card_detail"),
-                "asOf": subj["date"] or today_iso,
-                "observedDate": subj["date"],
-                "filedDate": subj["date"],
+                "asOf": subj["issueDate"],
+                "observedDate": subj["issueDate"],
+                "filedDate": subj["filingDate"],
                 "calculatedAt": today_iso,
                 "targetMode": "credit",
                 "methodologyResult": coupon_gap_res,
@@ -247,6 +248,8 @@ def build_stress_radar_payload(
                     "primaryDealId": coupon_gap_res["subjectId"],
                     "subjectId": coupon_gap_res["subjectId"],
                     "ruleId": coupon_gap_res["ruleId"],
+                    "ruleVersion": coupon_gap_res["ruleVersion"],
+                    "snapshot": coupon_gap_res["snapshot"],
                     "label": f"Inspect {len(coupon_gap_res['observationIds'])} source filings",
                 },
                 "sourceLabel": f"SEC {subj['formType']} ({subj['ticker']} Helios II)",

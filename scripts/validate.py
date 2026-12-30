@@ -980,7 +980,13 @@ def validate_insurer_schedule_d(doc: dict[str, Any]) -> list[str]:
     return errors
 
 
-def validate_stress_radar(doc: dict[str, Any]) -> list[str]:
+def validate_stress_radar(doc: dict[str, Any], deals_doc: dict[str, Any] | None = None) -> list[str]:
+    from scripts.methodology_rules import (
+        COUPON_GAP_V1_RULE,
+        evaluate_coupon_gap_v1_safe,
+        render_coupon_gap_v1,
+    )
+
     errors: list[str] = []
     if not isinstance(doc, dict):
         return ["stress_radar.json must be an object."]
@@ -990,6 +996,7 @@ def validate_stress_radar(doc: dict[str, Any]) -> list[str]:
     if not isinstance(signals, list) or not isinstance(buckets, list) or not isinstance(summary, dict):
         return ["stress_radar.json missing required 'signals', 'buckets', or 'summary'."]
     seen_ids: set[str] = set()
+    active_rule_ids: set[str] = set()
     elevated = 0
     watch = 0
     for idx, sig in enumerate(signals):
@@ -1018,15 +1025,95 @@ def validate_stress_radar(doc: dict[str, Any]) -> list[str]:
             if not isinstance(mres, dict) or mres.get("status") != "ok":
                 errors.append(f"stress_radar.json {sid}.methodologyResult must be an ok object.")
             else:
-                if not mres.get("ruleId") or not mres.get("snapshot") or not mres.get("limitations"):
+                rule_id = str(mres.get("ruleId") or "")
+                if rule_id:
+                    active_rule_ids.add(rule_id)
+                if not rule_id or not mres.get("snapshot") or not mres.get("limitations"):
                     errors.append(f"stress_radar.json {sid}.methodologyResult missing ruleId/snapshot/limitations.")
                 ref = sig.get("targetRef") or {}
                 if mres.get("observationIds") and ref.get("dealIds") != mres.get("observationIds"):
                     errors.append(
                         f"stress_radar.json {sid}: targetRef.dealIds must match methodologyResult.observationIds."
                     )
-                if mres.get("ruleId") == "coupon_gap_v1" and "tenant penalty" in str(sig.get("headline") or "").lower():
-                    errors.append(f"stress_radar.json {sid}: coupon_gap_v1 headline must not claim 'tenant penalty'.")
+                if rule_id == "coupon_gap_v1":
+                    rebuilt_source = mres
+                    if isinstance(deals_doc, dict):
+                        recomputed = evaluate_coupon_gap_v1_safe(
+                            deals_doc.get("deals") or [],
+                            snapshot=str(deals_doc.get("lastUpdated") or "").strip(),
+                            rule=COUPON_GAP_V1_RULE,
+                        )
+                        if recomputed.get("status") != "ok":
+                            errors.append(
+                                f"stress_radar.json {sid}: coupon_gap_v1 is active in feed but source data requires hold ({recomputed.get('holdCode')})."
+                            )
+                        else:
+                            rebuilt_source = recomputed
+                            for check_fld in (
+                                "ruleVersion",
+                                "snapshot",
+                                "value",
+                                "displayRoundedBp",
+                                "subjectCouponPct",
+                                "peerMeanPct",
+                                "subjectId",
+                                "peerIds",
+                                "observationIds",
+                                "evidenceHref",
+                            ):
+                                if mres.get(check_fld) != recomputed.get(check_fld):
+                                    errors.append(
+                                        f"stress_radar.json {sid}: methodologyResult.{check_fld} ({mres.get(check_fld)!r}) != recomputed ({recomputed.get(check_fld)!r})."
+                                    )
+                    try:
+                        expected_hl = render_coupon_gap_v1(rebuilt_source, "card_headline")
+                        expected_metric = render_coupon_gap_v1(rebuilt_source, "card_metric")
+                        expected_detail = render_coupon_gap_v1(rebuilt_source, "card_detail")
+                    except Exception as exc:
+                        errors.append(f"stress_radar.json {sid}: unable to render approved coupon_gap_v1 fields ({exc}).")
+                    else:
+                        if sig.get("headline") != expected_hl:
+                            errors.append(
+                                f"stress_radar.json {sid}: headline drifted from approved coupon_gap_v1 text."
+                            )
+                        if sig.get("metric") != expected_metric:
+                            errors.append(
+                                f"stress_radar.json {sid}: metric drifted from approved coupon_gap_v1 text."
+                            )
+                        if sig.get("detail") != expected_detail:
+                            errors.append(
+                                f"stress_radar.json {sid}: detail drifted from approved coupon_gap_v1 text."
+                            )
+
+    held = doc.get("heldMetrics")
+    held_rule_ids: set[str] = set()
+    if held is not None:
+        if not isinstance(held, list):
+            errors.append("stress_radar.json heldMetrics must be a list.")
+        else:
+            for hidx, item in enumerate(held):
+                if not isinstance(item, dict) or item.get("status") != "held":
+                    errors.append(f"stress_radar.json heldMetrics[{hidx}] must have status='held'.")
+                    continue
+                hrid = str(item.get("ruleId") or "")
+                if not hrid or not item.get("holdCode") or not item.get("holdReason"):
+                    errors.append(f"stress_radar.json heldMetrics[{hidx}] missing ruleId/holdCode/holdReason.")
+                if hrid in active_rule_ids:
+                    errors.append(f"stress_radar.json rule '{hrid}' cannot be both active and held.")
+                held_rule_ids.add(hrid)
+
+    if isinstance(deals_doc, dict) and "coupon_gap_v1" not in active_rule_ids:
+        recomputed = evaluate_coupon_gap_v1_safe(
+            deals_doc.get("deals") or [],
+            snapshot=str(deals_doc.get("lastUpdated") or "").strip(),
+            rule=COUPON_GAP_V1_RULE,
+        )
+        if recomputed.get("status") == "held":
+            if "coupon_gap_v1" not in held_rule_ids:
+                errors.append("stress_radar.json omitted coupon_gap_v1 without recording a heldMetrics entry.")
+        else:
+            errors.append("stress_radar.json omitted active coupon_gap_v1 signal while source inputs are valid.")
+
     if summary.get("totalSignals") != len(signals):
         errors.append(f"stress_radar.json summary.totalSignals ({summary.get('totalSignals')}) != {len(signals)}.")
     if summary.get("elevatedSignals") != elevated:
@@ -1235,7 +1322,7 @@ def validate_data_dir(
         docket_ids = {d.get("id") for d in loaded["dockets.json"].get("dockets", []) if d.get("id")}
         errors.extend(validate_research(research_doc, docket_ids, schema, repo_root=data_dir.parent))
     if stress_radar_doc is not None:
-        errors.extend(validate_stress_radar(stress_radar_doc))
+        errors.extend(validate_stress_radar(stress_radar_doc, deals_doc=credit_deals_doc))
     if source_catalog_doc is not None:
         errors.extend(validate_source_catalog(source_catalog_doc))
     if agencies_doc is not None:
