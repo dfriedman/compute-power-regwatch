@@ -1769,8 +1769,8 @@ async function runDesktopAudit(browser) {
     const refiCsv = await readDownloadText(() => page.click('#refi-wall-methodology-banner button[data-refi-rule-export="csv"]'));
     const refiCsvLines = refiCsv.replace(/^\uFEFF/, "").trim().split(/\r?\n/);
     assert.equal(refiCsvLines.length, 5, "Refi Rule CSV must have header + 2 prospective facilities + 2 historical cost records");
-    assert.ok(refiCsv.includes("fac-corz-2026-11-bridge") && refiCsv.includes("0001839341-26-000037"), "Refi CSV missing CORZ Dec 18 draw accession");
-    assert.ok(refiCsv.includes("fac-nbis-2026-10-bridge") && refiCsv.includes("unconfirmed"), "Refi CSV missing NBIS unconfirmed balance status");
+    assert.ok(refiCsv.includes("fac-corz-2026-nov-bridge-1125m") && refiCsv.includes("0001839341-26-000037"), "Refi CSV missing CORZ Dec 18 draw accession");
+    assert.ok(refiCsv.includes("fac-nbis-2026-oct-bridge-3500m") && refiCsv.includes("unconfirmed"), "Refi CSV missing NBIS unconfirmed balance status");
     assert.ok(refiCsv.includes("0001628280-26-071671") && refiCsv.includes("0001839341-26-000030"), "Refi CSV missing Q3 10-Q extinguishment accessions");
 
     pass("Refinancing Exposure v1 Banner, Overview KPI, 2 Facilities vs 3 Cards & Rule JSON/CSV Exports", "Verified Overview KPI, Refi Wall banner, 0 leaked $4.425B strings, and offline JSON/CSV parity");
