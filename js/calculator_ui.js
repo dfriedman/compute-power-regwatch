@@ -15,14 +15,14 @@ import {
   computeNeocloudHedgeSimulation,
   computeRevolverCarryComparison,
   normalizeInputs,
-} from "./calculator.js?v=20261230a";
+} from "./calculator.js?v=20261230b";
 import {
   renderHorizontalBarChart,
   renderLineChart,
   renderWaterfallChart,
-} from "./charts.js?v=20261230a";
-import { triggerCsvDownload } from "./csv.js?v=20261230a";
-import { createShareButton } from "./share.js?v=20261230a";
+} from "./charts.js?v=20261230b";
+import { triggerCsvDownload } from "./csv.js?v=20261230b";
+import { createShareButton } from "./share.js?v=20261230b";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -134,6 +134,23 @@ export function renderStressTesterView(docketsById, opts = {}) {
   headActions.append(exportBtn, copyBtn, resetBtn);
   headRow.append(headText, headActions);
   section.appendChild(headRow);
+
+  // P2.4: Return link when launched from an expanded regulatory proceeding
+  if (opts.fromDocket && opts.fromDocket.id) {
+    const retBar = el("div", "model-return-bar");
+    retBar.id = "calc-return-docket-bar";
+    const retLink = el(
+      "a",
+      "btn btn-outline btn-sm",
+      `← Back to ${opts.fromDocket.docketNumber || opts.fromDocket.id} proceeding`
+    );
+    retLink.href = `#dockets/${encodeURIComponent(opts.fromDocket.id)}`;
+    retBar.appendChild(retLink);
+    if (opts.fromDocket.title) {
+      retBar.appendChild(el("span", "calc-row-status", opts.fromDocket.title));
+    }
+    section.appendChild(retBar);
+  }
 
   // One-Click Executive Question Presets (only collateral presets on default Collateral Calculator; hedge presets only when accessed directly on &sub=hedge)
   const TARIFF_EXEC_PRESETS = [

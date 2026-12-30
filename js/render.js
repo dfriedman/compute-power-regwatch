@@ -12,25 +12,25 @@ import {
   matchesRegion,
   matchesSearch,
   parseThresholdMw,
-} from "./filters.js?v=20261230a";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230a";
-import { triggerCsvDownload } from "./csv.js?v=20261230a";
-import { downloadDeadlineIcs } from "./ics.js?v=20261230a";
-import { appendWithGlossary } from "./glossary.js?v=20261230a";
-import { renderActivityPulsePanel } from "./briefing.js?v=20261230a";
-import { renderRolePlaybooksSection } from "./roles.js?v=20261230a";
-import { renderStressTesterView } from "./calculator_ui.js?v=20261230a";
-import { renderCreditTapeView } from "./credit_tape.js?v=20261230a";
-import { renderStressRadarView } from "./stress_radar.js?v=20261230a";
-import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261230a";
-import { renderPoweredShellModelView } from "./powered_shell_ui.js?v=20261230a";
-import { renderGpuSpvModelView } from "./gpu_spv_ui.js?v=20261230a";
-import { renderInsurerRbcModelView } from "./insurer_rbc_ui.js?v=20261230a";
-import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261230a";
-import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261230a";
-import { renderMarketSignalsView } from "./signals_ui.js?v=20261230a";
-import { createShareButton } from "./share.js?v=20261230a";
-import { createWatchButton } from "./watchlist.js?v=20261230a";
+} from "./filters.js?v=20261230b";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261230b";
+import { triggerCsvDownload } from "./csv.js?v=20261230b";
+import { downloadDeadlineIcs } from "./ics.js?v=20261230b";
+import { appendWithGlossary } from "./glossary.js?v=20261230b";
+import { renderActivityPulsePanel } from "./briefing.js?v=20261230b";
+import { renderRolePlaybooksSection } from "./roles.js?v=20261230b";
+import { renderStressTesterView } from "./calculator_ui.js?v=20261230b";
+import { renderCreditTapeView } from "./credit_tape.js?v=20261230b";
+import { renderStressRadarView } from "./stress_radar.js?v=20261230b";
+import { renderDcLoansCompsView } from "./dc_loans_comps.js?v=20261230b";
+import { renderPoweredShellModelView } from "./powered_shell_ui.js?v=20261230b";
+import { renderGpuSpvModelView } from "./gpu_spv_ui.js?v=20261230b";
+import { renderInsurerRbcModelView } from "./insurer_rbc_ui.js?v=20261230b";
+import { renderBdcPrivateCreditView } from "./bdc_private_credit.js?v=20261230b";
+import { renderInsurerScheduleDView } from "./insurer_schedule_d.js?v=20261230b";
+import { renderMarketSignalsView } from "./signals_ui.js?v=20261230b";
+import { createShareButton } from "./share.js?v=20261230b";
+import { createWatchButton } from "./watchlist.js?v=20261230b";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -711,6 +711,45 @@ export function deriveDynamicDocketStatus(rawStatus, todayIso = new Date().toISO
   return s;
 }
 
+const DOCKET_TO_MODEL_LINKS = {
+  "va-scc-pur-2025-00058-dominion-gs5": {
+    jur: "va_dominion",
+    calcLabel: "Calculate Virginia collateral",
+    shellLabel: "Model issuer liquidity",
+    note: "Editable defaults: 100 MW non-IG load under Dominion GS-5 / Sec. XXVII (Effective Jan 1, 2027).",
+  },
+  "oh-puco-24-0508-aep-datacenter-tariff": {
+    jur: "oh_aep",
+    calcLabel: "Calculate Ohio collateral",
+    shellLabel: "Model issuer liquidity",
+    note: "Editable defaults: 100 MW non-IG load under AEP Ohio Schedule DCT (Sheet 223-4).",
+  },
+  "puct-58481-ercot-large-load-sb6": {
+    jur: "tx_ercot",
+    calcLabel: "Calculate ERCOT collateral",
+    shellLabel: "Model issuer liquidity",
+    note: "Editable defaults: 100 MW load under Texas SB 6 / 16 TAC §25.194 ($50k/MW floor or upgrades).",
+  },
+  "wi-pscw-6630-te-113-we-energies-vlc": {
+    jur: "wi_we_energies",
+    calcLabel: "Inspect Wisconsin tariff terms",
+    shellLabel: "Model issuer liquidity",
+    note: "Editable defaults: We Energies VLC tariff (site-specific security formula unquantified in model).",
+  },
+  "or-opuc-um2377-hb3546-power-act": {
+    jur: "or_pge",
+    calcLabel: "Calculate Oregon surcharge",
+    shellLabel: "Model issuer liquidity",
+    note: "Editable defaults: 100 MW load under OPUC UM 2377 / PGE Schedule 96.",
+  },
+  "uk-ofgem-demand-connections-curate": {
+    jur: "uk_ofgem",
+    calcLabel: "Calculate UK DCCF collateral",
+    shellLabel: "Model issuer liquidity",
+    note: "Editable defaults: 100 MW load under proposed Ofgem Curate Option 1A DCCF (2.5%–7.5%).",
+  },
+};
+
 /**
  * View 2: Proceedings & Dockets
  */
@@ -804,6 +843,22 @@ export function renderDocketsView(dockets, events, schema, meta, agenciesById, f
       callout.appendChild(el("span", "callout-label", "Compute ↔ Power Link:"));
       appendWithGlossary(callout, d.crossMarketNote, docketSeen);
       detailsWrap.appendChild(callout);
+    }
+
+    const modelMap = DOCKET_TO_MODEL_LINKS[d.id];
+    if (modelMap) {
+      const modelBox = el("div", "docket-model-links");
+      modelBox.id = `docket-model-links-${d.id}`;
+      const btnRow = el("div", "docket-model-btn-row");
+      const calcA = el("a", "btn btn-primary btn-sm", `${modelMap.calcLabel} →`);
+      calcA.href = `#exposure?mode=calculator&jur=${encodeURIComponent(modelMap.jur)}&fromDocket=${encodeURIComponent(d.id)}`;
+      calcA.dataset.docketModelAction = "calculator";
+      const shellA = el("a", "btn btn-outline btn-sm", `${modelMap.shellLabel} →`);
+      shellA.href = `#exposure?mode=shell_model&jur=${encodeURIComponent(modelMap.jur)}&fromDocket=${encodeURIComponent(d.id)}`;
+      shellA.dataset.docketModelAction = "shell_model";
+      btnRow.append(calcA, shellA);
+      modelBox.append(btnRow, el("span", "calc-row-status", modelMap.note));
+      detailsWrap.appendChild(modelBox);
     }
 
     if (Array.isArray(d.relatedDockets) && d.relatedDockets.length && allDocketsById) {
@@ -1423,10 +1478,12 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
   }
 
   if (activeMode === "shell_model") {
+    const fromDk = opts.fromDocketId && docketsById ? docketsById.get(opts.fromDocketId) || { id: opts.fromDocketId } : null;
     frag.appendChild(
       renderPoweredShellModelView(opts.dcLoansComps || { issuers: [], bridges2026: [] }, opts.creditDeals || { deals: [] }, {
         initialInputs: opts.shellParams || {},
         onParamsChange: opts.onShellParamsChange,
+        fromDocket: fromDk,
       })
     );
     return frag;
@@ -1443,11 +1500,13 @@ export function renderExposureView(matrixData, docketsById, opts = {}) {
   }
 
   if (activeMode === "calculator") {
+    const fromDk = opts.fromDocketId && docketsById ? docketsById.get(opts.fromDocketId) || { id: opts.fromDocketId } : null;
     frag.appendChild(
       renderStressTesterView(docketsById, {
         initialInputs: opts.calcParams || {},
         onParamsChange: opts.onCalcParamsChange,
         onSubChange: opts.onCalcSubChange,
+        fromDocket: fromDk,
       })
     );
     return frag;

@@ -7,7 +7,7 @@
  * ONBOARDING_CONFIG.goalPresetsPosition between "start" and "end".
  */
 
-import { ROLE_PLAYBOOKS } from "./roles.js?v=20261230a";
+import { ROLE_PLAYBOOKS } from "./roles.js?v=20261230b";
 
 export const ONBOARDING_CONFIG = {
   goalPresetsPosition: "end", // "start" | "end"
@@ -24,46 +24,50 @@ export const GOAL_PRESETS = ROLE_PLAYBOOKS.map((role) => ({
 
 const SITE_MAP_ITEMS = [
   {
+    view: "overview",
+    title: "Overview",
+    desc: "Live credit stress indicators, 8 research questions, and recent primary research & regulatory developments.",
+  },
+  {
     view: "feed",
     market: "power",
-    title: "Power Markets",
-    desc: "Power Wire, Proceedings, Deadlines, 27 Power Tariffs & 12-Hub Siting & Queues.",
+    title: "Power",
+    desc: "Power Wire, Proceedings, Deadlines, 27 Power Tariffs, 12-Hub Siting & Queues & Exposure Matrix.",
   },
   {
     view: "feed",
     market: "compute",
-    title: "Compute Markets",
-    desc: "Compute Wire, Proceedings, Deadlines, 7 Compute Venues & GPU Hedge Simulator.",
+    title: "Compute",
+    desc: "Compute Wire, Proceedings, Deadlines, Trading Venues, Hedge Simulator & Exposure Matrix.",
   },
   {
     view: "exposure",
-    exposureMode: "credit",
+    exposureMode: "stress",
     title: "Credit",
-    desc: "EDGAR Credit Tape, Neocloud Stress Radar, Private-Credit BDC Tape, Insurer Schedule D, Issuer Comps & Exposure Matrix.",
+    desc: "Stress Radar, Financing Deals (EDGAR Credit Tape), BDC Holdings, Insurer Holdings (Schedule D), Issuer Comparisons & Exposure Matrix.",
   },
   {
     view: "exposure",
     exposureMode: "shell_model",
     title: "Models",
-    desc: "Interactive financial models & tools: Powered-Shell Model, GPU SPV Model, Insurer RBC Model & Collateral Calculator.",
+    desc: "Powered Shell, GPU SPV, GPU Hedge & DSCR, Utility Collateral & Insurer RBC interactive financial models.",
   },
   {
     view: "research",
     title: "Research",
-    desc: "Reports 01–07 (Brief / Full Dossier toggle), Research Note 01, Scenarios & Open Data.",
+    desc: "Reports & Scenarios, Research Notes, Monday Briefs, Open Data & Methodology.",
   },
 ];
 
 const SPOTLIGHT_STOPS = [
   {
     id: "views",
-    view: "feed",
-    market: "power",
+    view: "overview",
     selector: ".primary-nav",
     dialogBelowSelector: "#sub-nav",
     scrollTop: true,
-    title: "Five pillars: Power Markets, Compute Markets, Credit, Models & Research",
-    body: "Switch cleanly between Power Markets, Compute Markets, Credit, Models, and Research. Each hub opens its dedicated sub-views in the strip below, and All regions filters across the US, UK, Canada, EU/Nordics, Australia, and APAC.",
+    title: "Six pillars: Overview, Power, Compute, Credit, Models & Research",
+    body: "Start on Overview for live credit stress indicators and research questions, or jump directly to Power, Compute, Credit, Models, or Research. Press / anywhere to open Search RegWatch.",
   },
   {
     id: "wire",

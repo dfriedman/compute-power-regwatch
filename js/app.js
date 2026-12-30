@@ -5,10 +5,10 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261230a";
-import { dedupeRecordsById } from "./issuers.js?v=20261230a";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230a";
-import { downloadMultiDeadlineIcs } from "./ics.js?v=20261230a";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261230b";
+import { dedupeRecordsById } from "./issuers.js?v=20261230b";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230b";
+import { downloadMultiDeadlineIcs } from "./ics.js?v=20261230b";
 import {
   clearWatchlist,
   countWatchlist,
@@ -21,7 +21,7 @@ import {
   mergeWatchlists,
   saveWatchlist,
   toggleWatchItem,
-} from "./watchlist.js?v=20261230a";
+} from "./watchlist.js?v=20261230b";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -32,16 +32,18 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261230a";
-import { FACILITY_PROFILES as GPU_SPV_PROFILES } from "./gpu_spv_model.js?v=20261230a";
+} from "./render.js?v=20261230b";
+import { FACILITY_PROFILES as GPU_SPV_PROFILES } from "./gpu_spv_model.js?v=20261230b";
 import {
   DEFAULT_INSURER_RBC_INPUTS,
   INSURER_SCOPES as RBC_INSURER_SCOPES,
-} from "./insurer_rbc_model.js?v=20261230a";
-import { getPublicResearchMemos, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261230a";
-import { renderBriefingBand } from "./briefing.js?v=20261230a";
-import { initOnboarding } from "./tour.js?v=20261230a";
-import { initGlossary } from "./glossary.js?v=20261230a";
+} from "./insurer_rbc_model.js?v=20261230b";
+import { getPublicResearchMemos, getPublicResearchNotes, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261230b";
+import { renderOverviewView } from "./overview_ui.js?v=20261230b";
+import { initGlobalSearch } from "./global_search.js?v=20261230b";
+import { renderBriefingBand } from "./briefing.js?v=20261230b";
+import { initOnboarding } from "./tour.js?v=20261230b";
+import { initGlossary } from "./glossary.js?v=20261230b";
 
 const REGION_NAMES = {
   US: "United States",
@@ -53,14 +55,16 @@ const REGION_NAMES = {
 };
 
 const state = {
-  view: "feed",
+  view: "overview",
   marketContext: "power",
   density: "compact",
   deadlinesLayout: "list",
   exposureLens: "all",
-  exposureMode: "calculator",
+  exposureMode: "stress",
+  exposureOrigin: "lab",
   exposureStatus: "all",
   exposureRisk: "",
+  fromDocketId: null,
   calcSub: "tariff",
   calcOrigin: "models",
   calcParams: {},
@@ -98,10 +102,16 @@ const state = {
     primaryOnly: false,
   },
   loaded: {
+    booted: false,
     dockets: false,
     events: false,
     deadlines: false,
     matrix: false,
+    stressRadar: false,
+    bdcPrivateCredit: false,
+    creditDeals: false,
+    insurerScheduleD: false,
+    dcLoansComps: false,
   },
   errors: {},
   data: {
@@ -286,16 +296,59 @@ function getFilteredRecords() {
   return { events: evs, dockets: dks, deadlines: dls };
 }
 
+function loadPreferredStartView() {
+  const saved = safeStorageGet("cprw-start-view");
+  return saved === "power" || saved === "stress" ? saved : "overview";
+}
+
+function savePreferredStartView(pref) {
+  const clean = pref === "power" || pref === "stress" ? pref : "overview";
+  safeStorageSet("cprw-start-view", clean);
+}
+
+let globalSearchController = null;
+
 function parseHash() {
-  const raw = (window.location.hash || "#feed").replace(/^#/, "");
+  const rawHash = String(window.location.hash || "").trim();
+  const raw = rawHash.replace(/^#/, "");
   if (raw === "main-content") return;
+
+  // Bare URL (no hash): honor local preferred start view if set, defaulting to Overview
+  if (!raw) {
+    const startPref = loadPreferredStartView();
+    state.focusDocketId = null;
+    state.focusEventId = null;
+    state.focusAboutSection = null;
+    state.fromDocketId = null;
+    if (startPref === "power") {
+      state.view = "feed";
+      state.marketContext = "power";
+      state.filters = defaultFilters(true);
+      syncFilterInputsFromState();
+      return;
+    }
+    if (startPref === "stress") {
+      state.view = "exposure";
+      state.exposureMode = "stress";
+      state.stressParams = {};
+      return;
+    }
+    state.view = "overview";
+    return;
+  }
+
   const [pathPart, queryPart] = raw.split("?");
   const segments = pathPart.split("/").filter(Boolean);
-  const view = segments[0] || "feed";
-  const validViews = new Set(["feed", "dockets", "deadlines", "exposure", "matrix", "research", "about"]);
-  state.view = validViews.has(view) ? view : "feed";
+  const view = segments[0] || "overview";
+  const validViews = new Set(["overview", "feed", "dockets", "deadlines", "exposure", "matrix", "research", "about"]);
+  state.view = validViews.has(view) ? view : "overview";
   state.focusDocketId = state.view === "dockets" && segments[1] ? decodeURIComponent(segments[1]) : null;
   state.focusEventId = state.view === "feed" && segments[1] ? decodeURIComponent(segments[1]) : null;
+  state.fromDocketId = null;
+  if (state.view === "overview") {
+    state.focusAboutSection = null;
+    return;
+  }
   const aboutSec = state.view === "about" && segments[1] ? decodeURIComponent(segments[1]).toLowerCase() : null;
   if (state.view === "about" && aboutSec === "data") {
     // Legacy alias: #about/data now lives under Research & Data -> Open Data & Python API
@@ -421,6 +474,7 @@ function parseHash() {
       if (params.get("ltc")) sp.projectLtcPct = Number(params.get("ltc"));
       if (params.get("amort")) sp.spvAnnualAmortPct = Number(params.get("amort"));
       if (params.get("rent")) sp.leaseRentKwMo = Number(params.get("rent"));
+      state.fromDocketId = params.get("fromDocket") || null;
       state.shellParams = sp;
     } else if (state.exposureMode === "calculator") {
       const cp = {};
@@ -439,6 +493,7 @@ function parseHash() {
       if (params.get("hr")) cp.hedgeRatioPct = Number(params.get("hr"));
       if (params.get("spot")) cp.spotGpuHr = Number(params.get("spot"));
       if (params.get("drate")) cp.debtRatePct = Number(params.get("drate"));
+      state.fromDocketId = params.get("fromDocket") || null;
       const rawSub = (params.get("sub") || "").toLowerCase();
       state.calcSub =
         rawSub === "hedge" || cp.shockPreset || cp.hedgeRatioPct !== undefined || cp.debtLtvPct !== undefined
@@ -516,6 +571,8 @@ function parseHash() {
       const rawSt = (params.get("status") || "all").toLowerCase();
       state.exposureStatus = ["all", "in_force", "pending"].includes(rawSt) ? rawSt : "all";
       state.exposureRisk = (params.get("risk") || "").toLowerCase().trim();
+      const rawExpFrom = (params.get("from") || "").toLowerCase();
+      state.exposureOrigin = rawExpFrom === "power" || rawExpFrom === "compute" ? rawExpFrom : "lab";
     }
     if (hasExplicitRegion) state.filters.regions = parsedRegions;
     return;
@@ -544,6 +601,7 @@ function parseHash() {
     const rawRSub = (params.get("sub") || "").toLowerCase();
     if (rawRSub === "data") state.researchSub = "data";
     else if (rawRSub === "briefs") state.researchSub = "briefs";
+    else if (rawRSub === "notes") state.researchSub = "notes";
     else if (aboutSec !== "data") state.researchSub = "memos";
     if (["all", "power", "compute", "compute_direct"].includes(rawMarketParam)) {
       state.researchMarket = rawMarketParam;
@@ -662,21 +720,26 @@ function commitHash(nextHash, forceReplace = false) {
 function writeFiltersToHash({ replace = false } = {}) {
   if (state.focusDocketId || state.focusEventId) return;
   const regVal = regionsQueryValue();
+  if (state.view === "overview") {
+    commitHash("#overview", replace);
+    return;
+  }
   if (state.view === "about") {
     const secKey = state.focusAboutSection || (state.aboutTab && state.aboutTab !== "how-its-built" ? state.aboutTab : null);
     const aboutHash = secKey && ABOUT_SECTION_IDS[secKey] ? `#about/${secKey}` : "#about";
-    commitHash(aboutHash);
+    commitHash(aboutHash, replace);
     return;
   }
   if (state.view === "research") {
     const rParams = new URLSearchParams();
     if (state.researchSub === "data") rParams.set("sub", "data");
     else if (state.researchSub === "briefs") rParams.set("sub", "briefs");
+    else if (state.researchSub === "notes") rParams.set("sub", "notes");
     else if (state.researchMarket && state.researchMarket !== "all") rParams.set("market", state.researchMarket);
-    if (regVal && state.researchSub === "memos") rParams.set("region", regVal);
+    if (regVal && (state.researchSub === "memos" || state.researchSub === "notes")) rParams.set("region", regVal);
     const rqs = rParams.toString();
     const rHash = `#research${rqs ? "?" + rqs : ""}`;
-    commitHash(rHash);
+    commitHash(rHash, replace);
     return;
   }
   if (state.view === "matrix") {
@@ -711,6 +774,7 @@ function writeFiltersToHash({ replace = false } = {}) {
       if (cp.shockPreset && cp.shockPreset !== "spot_crash") eParams.set("shock", cp.shockPreset);
       if (cp.debtLtvPct !== undefined && cp.debtLtvPct !== 65) eParams.set("ltv", String(cp.debtLtvPct));
       if (cp.hedgeRatioPct !== undefined && cp.hedgeRatioPct !== 60) eParams.set("hr", String(cp.hedgeRatioPct));
+      if (state.fromDocketId) eParams.set("fromDocket", state.fromDocketId);
     } else if (state.exposureMode === "credit") {
       eParams.set("mode", "credit");
       const crp = state.creditParams || {};
@@ -849,10 +913,12 @@ function writeFiltersToHash({ replace = false } = {}) {
       if (sp.projectLtcPct && sp.projectLtcPct !== 75) eParams.set("ltc", String(sp.projectLtcPct));
       if (sp.spvAnnualAmortPct !== undefined && sp.spvAnnualAmortPct !== 7) eParams.set("amort", String(sp.spvAnnualAmortPct));
       if (sp.leaseRentKwMo && sp.leaseRentKwMo !== 195) eParams.set("rent", String(sp.leaseRentKwMo));
+      if (state.fromDocketId) eParams.set("fromDocket", state.fromDocketId);
     } else {
       if (state.exposureLens && state.exposureLens !== "all") eParams.set("lens", state.exposureLens);
       if (state.exposureStatus && state.exposureStatus !== "all") eParams.set("status", state.exposureStatus);
       if (state.exposureRisk) eParams.set("risk", state.exposureRisk);
+      if (state.exposureOrigin === "power" || state.exposureOrigin === "compute") eParams.set("from", state.exposureOrigin);
       if (regVal) eParams.set("region", regVal);
     }
     const eqs = eParams.toString();
@@ -1157,11 +1223,12 @@ function applyRegionScope(nextRegions, { closePopover = false } = {}) {
 }
 
 function isRegionApplicableView() {
+  if (state.view === "overview") return false;
   if (state.view === "exposure") {
     return state.exposureMode === "matrix";
   }
   if (state.view === "about") return false;
-  if (state.view === "research" && state.researchSub !== "memos") return false;
+  if (state.view === "research" && state.researchSub !== "memos" && state.researchSub !== "notes") return false;
   return true;
 }
 
@@ -1806,11 +1873,15 @@ function announceMeta(text) {
 }
 
 function getActivePillar() {
+  if (state.view === "overview") return "overview";
   if (state.view === "matrix") {
     return state.matrixMode === "venues" ? "compute" : "power";
   }
   if (state.view === "exposure" && state.exposureMode === "calculator" && state.calcSub === "hedge") {
     return state.calcOrigin === "compute" ? "compute" : "models";
+  }
+  if (state.view === "exposure" && state.exposureMode === "matrix") {
+    return state.exposureOrigin === "power" || state.exposureOrigin === "compute" ? state.exposureOrigin : "lab";
   }
   if (state.view === "feed" || state.view === "dockets" || state.view === "deadlines") {
     return state.marketContext === "compute" ? "compute" : "power";
@@ -1850,21 +1921,33 @@ function renderSubNav() {
     : null;
 
   let items = [];
-  if (pillar === "power") {
+  if (pillar === "overview") {
+    const scrollOverview = (secId) => {
+      const target = document.getElementById(secId);
+      if (target) target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+    };
     items = [
-      { id: "sub-feed", label: "The Wire", href: "#feed?market=power", count: evCount, countId: "stat-events", active: state.view === "feed", onClick: () => { state.marketContext = "power"; saveSelectedMarket("power"); state.view = "feed"; clearFocusRecord(); state.page = 1; populateStatsAndAgencies(); writeFiltersToHash(); render(); } },
+      { id: "sub-overview-indicators", label: "Indicators", href: "#overview", active: true, onClick: () => scrollOverview("overview-indicators") },
+      { id: "sub-overview-questions", label: "Research questions", href: "#overview", active: false, onClick: () => scrollOverview("overview-questions") },
+      { id: "sub-overview-recent", label: "Recent updates", href: "#overview", active: false, onClick: () => scrollOverview("overview-recent") },
+    ];
+  } else if (pillar === "power") {
+    items = [
+      { id: "sub-feed", label: "Wire", href: "#feed?market=power", count: evCount, countId: "stat-events", active: state.view === "feed", onClick: () => { state.marketContext = "power"; saveSelectedMarket("power"); state.view = "feed"; clearFocusRecord(); state.page = 1; populateStatsAndAgencies(); writeFiltersToHash(); render(); } },
       { id: "sub-dockets", label: "Proceedings", href: "#dockets?market=power", count: dkCount, countId: "stat-dockets", active: state.view === "dockets", onClick: () => { state.marketContext = "power"; saveSelectedMarket("power"); state.view = "dockets"; clearFocusRecord(); state.page = 1; populateStatsAndAgencies(); writeFiltersToHash(); render(); } },
       { id: "sub-deadlines", label: "Deadlines", href: "#deadlines?market=power", count: dlCount, countId: "stat-deadlines", active: state.view === "deadlines", onClick: () => { state.marketContext = "power"; saveSelectedMarket("power"); state.view = "deadlines"; clearFocusRecord(); state.page = 1; populateStatsAndAgencies(); writeFiltersToHash(); render(); } },
-      { id: "sub-tariffs", label: "Power Tariffs", href: "#matrix", active: state.view === "matrix" && state.matrixMode === "tariffs", onClick: () => { state.marketContext = "power"; saveSelectedMarket("power"); state.view = "matrix"; state.matrixMode = "tariffs"; writeFiltersToHash(); render(); } },
-      { id: "sub-signals", label: "12-Hub Siting & Queues", href: "#matrix?mode=signals", active: state.view === "matrix" && state.matrixMode === "signals", onClick: () => { state.marketContext = "power"; saveSelectedMarket("power"); state.view = "matrix"; state.matrixMode = "signals"; writeFiltersToHash(); render(); } },
+      { id: "sub-tariffs", label: "Tariffs", href: "#matrix", active: state.view === "matrix" && state.matrixMode === "tariffs", onClick: () => { state.marketContext = "power"; saveSelectedMarket("power"); state.view = "matrix"; state.matrixMode = "tariffs"; writeFiltersToHash(); render(); } },
+      { id: "sub-signals", label: "Siting & Queues", href: "#matrix?mode=signals", active: state.view === "matrix" && state.matrixMode === "signals", onClick: () => { state.marketContext = "power"; saveSelectedMarket("power"); state.view = "matrix"; state.matrixMode = "signals"; writeFiltersToHash(); render(); } },
+      { id: "sub-power-exposure", label: "Exposure Matrix", href: "#exposure?from=power", active: state.view === "exposure" && state.exposureMode === "matrix", onClick: () => { state.view = "exposure"; state.exposureMode = "matrix"; state.exposureOrigin = "power"; state.exposureLens = "all"; writeFiltersToHash(); render(); } },
     ];
   } else if (pillar === "compute") {
     items = [
-      { id: "sub-feed", label: "The Wire", href: "#feed?market=compute", count: evCount, countId: "stat-events", active: state.view === "feed", onClick: () => { state.marketContext = "compute"; saveSelectedMarket("compute"); state.view = "feed"; clearFocusRecord(); state.page = 1; populateStatsAndAgencies(); writeFiltersToHash(); render(); } },
+      { id: "sub-feed", label: "Wire", href: "#feed?market=compute", count: evCount, countId: "stat-events", active: state.view === "feed", onClick: () => { state.marketContext = "compute"; saveSelectedMarket("compute"); state.view = "feed"; clearFocusRecord(); state.page = 1; populateStatsAndAgencies(); writeFiltersToHash(); render(); } },
       { id: "sub-dockets", label: "Proceedings", href: "#dockets?market=compute", count: dkCount, countId: "stat-dockets", active: state.view === "dockets", onClick: () => { state.marketContext = "compute"; saveSelectedMarket("compute"); state.view = "dockets"; clearFocusRecord(); state.page = 1; populateStatsAndAgencies(); writeFiltersToHash(); render(); } },
       { id: "sub-deadlines", label: "Deadlines", href: "#deadlines?market=compute", count: dlCount, countId: "stat-deadlines", active: state.view === "deadlines", onClick: () => { state.marketContext = "compute"; saveSelectedMarket("compute"); state.view = "deadlines"; clearFocusRecord(); state.page = 1; populateStatsAndAgencies(); writeFiltersToHash(); render(); } },
-      { id: "sub-venues", label: "Compute Venues", href: "#matrix?sub=venues", active: state.view === "matrix" && state.matrixMode === "venues", onClick: () => { state.marketContext = "compute"; saveSelectedMarket("compute"); state.view = "matrix"; state.matrixMode = "venues"; writeFiltersToHash(); render(); } },
-      { id: "sub-hedge", label: "GPU Hedge Sim", href: "#exposure?mode=calculator&sub=hedge&market=compute", active: state.view === "exposure" && state.exposureMode === "calculator" && state.calcSub === "hedge", onClick: () => { state.marketContext = "compute"; saveSelectedMarket("compute"); state.view = "exposure"; state.exposureMode = "calculator"; state.calcSub = "hedge"; state.calcOrigin = "compute"; state.calcParams = { ...state.calcParams, sub: "hedge" }; writeFiltersToHash(); render(); } },
+      { id: "sub-venues", label: "Trading Venues", href: "#matrix?sub=venues", active: state.view === "matrix" && state.matrixMode === "venues", onClick: () => { state.marketContext = "compute"; saveSelectedMarket("compute"); state.view = "matrix"; state.matrixMode = "venues"; writeFiltersToHash(); render(); } },
+      { id: "sub-hedge", label: "Hedge Simulator", href: "#exposure?mode=calculator&sub=hedge&market=compute", active: state.view === "exposure" && state.exposureMode === "calculator" && state.calcSub === "hedge", onClick: () => { state.marketContext = "compute"; saveSelectedMarket("compute"); state.view = "exposure"; state.exposureMode = "calculator"; state.calcSub = "hedge"; state.calcOrigin = "compute"; state.fromDocketId = null; state.calcParams = { ...state.calcParams, sub: "hedge" }; writeFiltersToHash(); render(); } },
+      { id: "sub-compute-exposure", label: "Exposure Matrix", href: "#exposure?lens=derivatives&from=compute", active: state.view === "exposure" && state.exposureMode === "matrix", onClick: () => { state.view = "exposure"; state.exposureMode = "matrix"; state.exposureOrigin = "compute"; state.exposureLens = "derivatives"; writeFiltersToHash(); render(); } },
     ];
   } else if (pillar === "lab") {
     const stressElevated = state.data.stressRadar && state.data.stressRadar.summary
@@ -1874,24 +1957,25 @@ function renderSubNav() {
       ? state.data.stressRadar.summary.totalSignals
       : null;
     items = [
-      { id: "sub-credit", label: "Credit Tape", href: "#exposure?mode=credit", count: creditCount, active: state.exposureMode === "credit", onClick: () => { state.view = "exposure"; state.exposureMode = "credit"; state.creditParams = {}; writeFiltersToHash(); render(); } },
       { id: "sub-stress", label: "Stress Radar", href: "#exposure?mode=stress", count: stressElevated !== null ? `${stressElevated} elevated` : null, title: stressTotal !== null ? `${stressElevated} elevated of ${stressTotal} total stress signals` : "", active: state.exposureMode === "stress", onClick: () => { state.view = "exposure"; state.exposureMode = "stress"; state.stressParams = {}; writeFiltersToHash(); render(); } },
-      { id: "sub-bdc", label: "BDC Tape", href: "#exposure?mode=bdc", count: bdcCount, active: state.exposureMode === "bdc", onClick: () => { state.view = "exposure"; state.exposureMode = "bdc"; state.bdcParams = {}; writeFiltersToHash(); render(); } },
-      { id: "sub-insurers", label: "Insurer Schedule D", href: "#exposure?mode=insurers", count: insurerCount, active: state.exposureMode === "insurers", onClick: () => { state.view = "exposure"; state.exposureMode = "insurers"; state.insurerParams = {}; writeFiltersToHash(); render(); } },
-      { id: "sub-comps", label: "Issuer Comps", href: "#exposure?mode=comps", count: compsCount, active: state.exposureMode === "comps", onClick: () => { state.view = "exposure"; state.exposureMode = "comps"; state.compsParams = {}; writeFiltersToHash(); render(); } },
-      { id: "sub-exposure", label: "Exposure Matrix", href: "#exposure", active: state.exposureMode === "matrix", onClick: () => { state.view = "exposure"; state.exposureMode = "matrix"; writeFiltersToHash(); render(); } },
+      { id: "sub-credit", label: "Financing Deals", href: "#exposure?mode=credit", count: creditCount, title: "SEC EDGAR AI Infrastructure Credit Tape", active: state.exposureMode === "credit", onClick: () => { state.view = "exposure"; state.exposureMode = "credit"; state.creditParams = {}; writeFiltersToHash(); render(); } },
+      { id: "sub-bdc", label: "BDC Holdings", href: "#exposure?mode=bdc", count: bdcCount, title: "Private-Credit BDC Tape (ASC 820 Marks)", active: state.exposureMode === "bdc", onClick: () => { state.view = "exposure"; state.exposureMode = "bdc"; state.bdcParams = {}; writeFiltersToHash(); render(); } },
+      { id: "sub-insurers", label: "Insurer Holdings", href: "#exposure?mode=insurers", count: insurerCount, title: "Life-Insurer NAIC Schedule D Tape", active: state.exposureMode === "insurers", onClick: () => { state.view = "exposure"; state.exposureMode = "insurers"; state.insurerParams = {}; writeFiltersToHash(); render(); } },
+      { id: "sub-comps", label: "Issuer Comparisons", href: "#exposure?mode=comps", count: compsCount, title: "9-Issuer Consolidated Debt, Revolvers & 2026 Bridges", active: state.exposureMode === "comps", onClick: () => { state.view = "exposure"; state.exposureMode = "comps"; state.compsParams = {}; writeFiltersToHash(); render(); } },
+      { id: "sub-exposure", label: "Exposure Matrix", href: "#exposure?lens=lender", title: "Lender / Project Finance Exposure Matrix", active: state.exposureMode === "matrix", onClick: () => { state.view = "exposure"; state.exposureMode = "matrix"; state.exposureOrigin = "lab"; state.exposureLens = "lender"; writeFiltersToHash(); render(); } },
     ];
   } else if (pillar === "models") {
     items = [
-      { id: "sub-shell-model", label: "Powered-Shell Model", href: "#exposure?mode=shell_model", active: state.exposureMode === "shell_model", onClick: () => { state.view = "exposure"; state.exposureMode = "shell_model"; writeFiltersToHash(); render(); } },
-      { id: "sub-gpu-spv", label: "GPU SPV Model", href: "#exposure?mode=gpu_spv", active: state.exposureMode === "gpu_spv", onClick: () => { state.view = "exposure"; state.exposureMode = "gpu_spv"; writeFiltersToHash(); render(); } },
-      { id: "sub-models-hedge", label: "GPU Hedge & DSCR", href: "#exposure?mode=calculator&sub=hedge&from=models", active: state.exposureMode === "calculator" && state.calcSub === "hedge", onClick: () => { state.view = "exposure"; state.exposureMode = "calculator"; state.calcSub = "hedge"; state.calcOrigin = "models"; state.calcParams = { ...state.calcParams, sub: "hedge" }; writeFiltersToHash(); render(); } },
-      { id: "sub-calc-tariff", label: "Collateral Calculator", href: "#exposure?mode=calculator", active: state.exposureMode === "calculator" && state.calcSub !== "hedge", onClick: () => { state.view = "exposure"; state.exposureMode = "calculator"; state.calcSub = "tariff"; state.calcOrigin = "models"; state.calcParams = { ...state.calcParams, sub: "tariff" }; writeFiltersToHash(); render(); } },
-      { id: "sub-insurer-rbc", label: "Insurer RBC Model", href: "#exposure?mode=insurer_rbc", active: state.exposureMode === "insurer_rbc", onClick: () => { state.view = "exposure"; state.exposureMode = "insurer_rbc"; writeFiltersToHash(); render(); } },
+      { id: "sub-shell-model", label: "Powered Shell", href: "#exposure?mode=shell_model", active: state.exposureMode === "shell_model", onClick: () => { state.view = "exposure"; state.exposureMode = "shell_model"; state.fromDocketId = null; writeFiltersToHash(); render(); } },
+      { id: "sub-gpu-spv", label: "GPU SPV", href: "#exposure?mode=gpu_spv", active: state.exposureMode === "gpu_spv", onClick: () => { state.view = "exposure"; state.exposureMode = "gpu_spv"; writeFiltersToHash(); render(); } },
+      { id: "sub-models-hedge", label: "GPU Hedge & DSCR", href: "#exposure?mode=calculator&sub=hedge&from=models", active: state.exposureMode === "calculator" && state.calcSub === "hedge", onClick: () => { state.view = "exposure"; state.exposureMode = "calculator"; state.calcSub = "hedge"; state.calcOrigin = "models"; state.fromDocketId = null; state.calcParams = { ...state.calcParams, sub: "hedge" }; writeFiltersToHash(); render(); } },
+      { id: "sub-calc-tariff", label: "Utility Collateral", href: "#exposure?mode=calculator", active: state.exposureMode === "calculator" && state.calcSub !== "hedge", onClick: () => { state.view = "exposure"; state.exposureMode = "calculator"; state.calcSub = "tariff"; state.calcOrigin = "models"; state.fromDocketId = null; state.calcParams = { ...state.calcParams, sub: "tariff" }; writeFiltersToHash(); render(); } },
+      { id: "sub-insurer-rbc", label: "Insurer RBC", href: "#exposure?mode=insurer_rbc", active: state.exposureMode === "insurer_rbc", onClick: () => { state.view = "exposure"; state.exposureMode = "insurer_rbc"; writeFiltersToHash(); render(); } },
     ];
   } else if (pillar === "research") {
     const publicMemoCount = getPublicResearchMemos(state.data.research).length;
     const publicReportCount = getPublicResearchReports(state.data.research).length;
+    const publicNotesCount = getPublicResearchNotes(state.data.research).length;
     const researchBreakdown =
       publicReportCount > 0 || publicMemoCount > 0
         ? `${publicReportCount} ${publicReportCount === 1 ? "report" : "reports"}${publicMemoCount > 0 ? ` · ${publicMemoCount} ${publicMemoCount === 1 ? "scenario" : "scenarios"}` : ""}`
@@ -1900,9 +1984,11 @@ function renderSubNav() {
       ? state.data.briefs.briefs.length
       : null;
     items = [
-      { id: "sub-memos", label: "Reports & Scenarios", href: "#research", count: researchBreakdown, active: state.researchSub !== "data" && state.researchSub !== "briefs", onClick: () => { state.view = "research"; state.researchSub = "memos"; state.researchMarket = "all"; writeFiltersToHash(); render(); } },
+      { id: "sub-memos", label: "Reports & Scenarios", href: "#research", count: researchBreakdown, active: state.researchSub === "memos", onClick: () => { state.view = "research"; state.researchSub = "memos"; state.researchMarket = "all"; writeFiltersToHash(); render(); } },
+      { id: "sub-notes", label: "Research Notes", href: "#research?sub=notes", count: publicNotesCount || null, active: state.researchSub === "notes", onClick: () => { state.view = "research"; state.researchSub = "notes"; state.researchMarket = "all"; writeFiltersToHash(); render(); } },
       { id: "sub-briefs", label: "Monday Briefs", href: "#research?sub=briefs", count: briefsCount, active: state.researchSub === "briefs", onClick: () => { state.view = "research"; state.researchSub = "briefs"; writeFiltersToHash(); render(); } },
       { id: "sub-data", label: "Open Data", href: "#research?sub=data", active: state.researchSub === "data", onClick: () => { state.view = "research"; state.researchSub = "data"; writeFiltersToHash(); render(); } },
+      { id: "sub-methodology", label: "Methodology", href: "#about/sources", active: false, onClick: () => { state.view = "about"; state.aboutTab = "sources"; state.focusAboutSection = "sources"; writeFiltersToHash(); render(); } },
     ];
   } else {
     items = [
@@ -1967,7 +2053,7 @@ function syncNavAndDisabledControls() {
   renderSubNav();
 
   const filterBar = document.getElementById("filter-bar");
-  const hideFilters = state.view === "exposure" || state.view === "matrix" || state.view === "research" || state.view === "about";
+  const hideFilters = state.view === "overview" || state.view === "exposure" || state.view === "matrix" || state.view === "research" || state.view === "about";
   filterBar.classList.toggle("hidden", hideFilters);
 
   const briefingBand = document.getElementById("briefing-band");
@@ -2002,7 +2088,7 @@ function syncNavAndDisabledControls() {
 
   const creditTab = document.querySelector('.nav-tab[data-pillar="lab"]');
   if (creditTab) {
-    creditTab.setAttribute("href", "#exposure?mode=credit");
+    creditTab.setAttribute("href", "#exposure?mode=stress");
   }
 
   const isDeadlines = state.view === "deadlines";
@@ -2262,7 +2348,19 @@ function render() {
   const { events: hubEvents, dockets: hubDockets, deadlines: hubDeadlines } = getHubScopedBaseRecords();
   const activeBriefMarket = state.filters.sector === "all" ? "all" : state.marketContext;
 
-  if (state.view === "feed") {
+  if (state.view === "overview") {
+    container.appendChild(
+      renderOverviewView(state.data, state.loaded, {
+        preferredStartView: loadPreferredStartView(),
+        onPreferredStartViewChange: (nextPref) => {
+          savePreferredStartView(nextPref);
+          render();
+        },
+        onFocusGlobalSearch: () => globalSearchController?.focus(),
+        onRetry: () => boot(),
+      })
+    );
+  } else if (state.view === "feed") {
     if (!state.loaded.events) {
       document.getElementById("results-meta").textContent = "";
       container.appendChild(
@@ -2411,6 +2509,7 @@ function render() {
         creditParams: state.creditParams || {},
         insurerParams: state.insurerParams || {},
         compsParams: state.compsParams || {},
+        fromDocketId: state.fromDocketId,
         creditDeals: state.data.creditDeals,
         bdcPrivateCredit: state.data.bdcPrivateCredit,
         insurerScheduleD: state.data.insurerScheduleD,
@@ -2520,6 +2619,7 @@ function render() {
         renderResearchView(state.data.research, state.data.docketsById, {
           selectedRegions: activeRegions,
           selectedMarket: state.researchMarket,
+          notesOnly: state.researchSub === "notes",
           onMarketChange: (nextMkt) => {
             state.researchMarket = nextMkt;
             writeFiltersToHash();
@@ -2756,14 +2856,18 @@ function wireControls() {
     }
   });
 
-  // Pattern B 4-pillar nav: Power Markets | Compute Markets | Credit | Research
+  // 6-pillar primary nav: Overview | Power | Compute | Credit | Models | Research
   for (const tab of document.querySelectorAll(".nav-tab")) {
     tab.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
       const pillar = tab.dataset.pillar;
       clearFocusRecord();
+      state.fromDocketId = null;
       state.page = 1;
-      if (pillar === "power") {
+      if (pillar === "overview") {
+        state.view = "overview";
+      } else if (pillar === "power") {
         state.marketContext = "power";
         saveSelectedMarket("power");
         state.view = "feed";
@@ -2783,7 +2887,8 @@ function wireControls() {
         syncFilterInputsFromState();
       } else if (pillar === "lab") {
         state.view = "exposure";
-        state.exposureMode = "credit";
+        state.exposureMode = "stress";
+        state.stressParams = {};
       } else if (pillar === "models") {
         state.view = "exposure";
         state.exposureMode = "shell_model";
@@ -2792,7 +2897,7 @@ function wireControls() {
         state.researchSub = "memos";
         state.researchMarket = "all";
       } else {
-        state.view = tab.dataset.view || "feed";
+        state.view = tab.dataset.view || "overview";
       }
       writeFiltersToHash();
       render();
@@ -2933,11 +3038,17 @@ function wireControls() {
   document.getElementById("export-csv-btn")?.addEventListener("click", exportCsv);
   document.getElementById("mobile-export-csv")?.addEventListener("click", exportCsv);
 
-  // Press "/" outside inputs to jump straight to whichever search input is visible on the active view
+  // Press "/" outside inputs to focus permanent Search RegWatch (fallback to active local filter)
   document.addEventListener("keydown", (e) => {
     if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = (document.activeElement?.tagName || "").toUpperCase();
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || document.activeElement?.isContentEditable) return;
+    if (globalSearchController) {
+      e.preventDefault();
+      e.stopPropagation();
+      globalSearchController.focus();
+      return;
+    }
     const candidates = [
       document.getElementById("search-input"),
       document.getElementById("exposure-search-input"),
@@ -3086,15 +3197,27 @@ async function boot() {
 
   if (creditR.status === "fulfilled") {
     state.data.creditDeals = creditR.value || { deals: [] };
+    state.loaded.creditDeals = true;
+  } else {
+    state.loaded.creditDeals = false;
   }
   if (bdcR.status === "fulfilled") {
     state.data.bdcPrivateCredit = bdcR.value || { positions: [], funds: [], trancheSummary: [] };
+    state.loaded.bdcPrivateCredit = true;
+  } else {
+    state.loaded.bdcPrivateCredit = false;
   }
   if (insurerR.status === "fulfilled") {
     state.data.insurerScheduleD = insurerR.value || { positions: [], insurers: [], naicBreakdown: [], bucketBreakdown: [], migrationWatch: [] };
+    state.loaded.insurerScheduleD = true;
+  } else {
+    state.loaded.insurerScheduleD = false;
   }
   if (compsR.status === "fulfilled") {
     state.data.dcLoansComps = compsR.value || { issuers: [], bridges2026: [] };
+    state.loaded.dcLoansComps = true;
+  } else {
+    state.loaded.dcLoansComps = false;
   }
   if (signalsR.status === "fulfilled") {
     state.data.marketSignals = signalsR.value || {};
@@ -3108,8 +3231,15 @@ async function boot() {
   if (sourcesR.status === "fulfilled") state.data.sources = sourcesR.value || {};
   if (changelogR.status === "fulfilled") state.data.changelog = changelogR.value.entries || [];
   if (sourceCatalogR.status === "fulfilled") state.data.sourceCatalog = sourceCatalogR.value || null;
-  if (stressRadarR.status === "fulfilled") state.data.stressRadar = stressRadarR.value || null;
+  if (stressRadarR.status === "fulfilled") {
+    state.data.stressRadar = stressRadarR.value || null;
+    state.loaded.stressRadar = true;
+  } else {
+    state.data.stressRadar = null;
+    state.loaded.stressRadar = false;
+  }
   if (briefsR.status === "fulfilled") state.data.briefs = briefsR.value || { briefs: [] };
+  state.loaded.booted = true;
 
   state.filters.regions = loadSavedRegions();
   state.marketContext = loadSavedMarket();
@@ -3119,12 +3249,20 @@ async function boot() {
   initNewSinceLastVisit();
   render();
   hasBooted = true;
+  globalSearchController?.refreshIfOpen();
 }
 
 initTheme();
 initTextSize();
 wirePopovers();
 wireControls();
+globalSearchController = initGlobalSearch({
+  getData: () => state.data,
+  getLoaded: () => state.loaded,
+  onNavigateHash: (hash) => {
+    window.location.hash = hash;
+  },
+});
 onboardingController = initOnboarding({
   onApplyPreset: (target) => applyRoleTarget(target),
   onNavigateView: (view, opts = {}) => {

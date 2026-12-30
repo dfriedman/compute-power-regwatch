@@ -5,7 +5,7 @@
  * Strictly XSS-safe DOM construction (createElement / textContent only, zero innerHTML).
  */
 
-import { createShareButton } from "./share.js?v=20261230a";
+import { createShareButton } from "./share.js?v=20261230b";
 
 function el(tag, className = "", text = null) {
   const node = document.createElement(tag);
@@ -46,6 +46,10 @@ function authorshipBadge(authorship) {
 export function getPublicResearchReports(researchData) {
   const raw = Array.isArray(researchData?.reports) ? researchData.reports : [];
   return raw.filter((r) => r && r.visibility !== "hidden");
+}
+
+export function getPublicResearchNotes(researchData) {
+  return getPublicResearchReports(researchData).filter((r) => /^Research Note/i.test(String(r.number || "")));
 }
 
 export function getPublicResearchMemos(researchData) {
@@ -248,11 +252,17 @@ export function renderResearchView(researchData, docketsById, opts = {}) {
   const frag = document.createDocumentFragment();
   const selectedRegions = Array.isArray(opts.selectedRegions) ? opts.selectedRegions : [];
   const selectedMarket = opts.selectedMarket || "all";
-  const allReports = getPublicResearchReports(researchData);
-  const reportsSection = renderResearchReportsSection(allReports, selectedRegions, selectedMarket, opts.onMarketChange);
+  const notesOnly = Boolean(opts.notesOnly);
+  const allReports = notesOnly ? getPublicResearchNotes(researchData) : getPublicResearchReports(researchData);
+  const reportsSection = renderResearchReportsSection(allReports, selectedRegions, selectedMarket, notesOnly ? null : opts.onMarketChange);
   if (reportsSection) {
+    if (notesOnly) {
+      const h2 = reportsSection.querySelector("h2.section-heading");
+      if (h2) h2.textContent = "Research Notes";
+    }
     frag.appendChild(reportsSection);
   }
+  if (notesOnly) return frag;
 
   const allMemos = getPublicResearchMemos(researchData);
 

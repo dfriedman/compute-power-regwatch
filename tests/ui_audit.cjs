@@ -212,24 +212,35 @@ async function runDesktopAudit(browser) {
   });
 
   await page.goto(BASE_URL, { waitUntil: "networkidle" });
-  await page.waitForSelector("#view-container .card");
+  await page.waitForSelector("#overview-section");
 
   assert.equal(consoleErrors.length, 0, `Console errors: ${consoleErrors.join("; ")}`);
   assert.equal(pageErrors.length, 0, `Page errors: ${pageErrors.join("; ")}`);
   assert.equal(failedRequests.length, 0, `Failed requests: ${failedRequests.join("; ")}`);
-  pass("Desktop load & network health", "0 console/page/HTTP errors");
+  pass("Desktop load & network health", "0 console/page/HTTP errors; bare URL opens Overview");
 
-  await assertNoHorizontalOverflow(page, "Desktop #feed");
+  await assertNoHorizontalOverflow(page, "Desktop #overview");
 
-  // Phase 3 layout: 5 top-level pillars + persistent 1-click sub-nav strip
+  // Phase 2 layout: 6 top-level pillars + persistent 1-click sub-nav strip + permanent Search RegWatch
   assert.ok(await page.locator("#launch-banner").isHidden(), "Launch banner should stay hidden by default (footer + About handle disclosure)");
   assert.ok(await page.locator("#onboarding-guide").isHidden(), "Quick Guide should be collapsed by default on first visit");
   assert.equal(await page.locator("#kpi-grid").count(), 0, "Duplicate KPI strip should be removed");
-  assert.equal(await page.locator(".primary-nav .nav-tab").count(), 5, "Expected 5 single-row top-level pillar tabs");
-  assert.equal(await page.locator("#sub-nav .nav-count").count(), 3, "Expected 3 live count badges on Monitor sub-nav tabs");
+  assert.equal(await page.locator(".primary-nav .nav-tab").count(), 6, "Expected 6 single-row top-level pillar tabs (Overview, Power, Compute, Credit, Models, Research)");
+  assert.ok(await page.isVisible("#global-search-input"), "Expected permanent Search RegWatch input in desktop masthead");
   const navBox = await page.locator(".primary-nav").boundingBox();
   assert.ok(navBox && navBox.height <= 52, `Primary nav should stay strictly 1 row (height=${Math.round(navBox?.height || 0)}px)`);
   assert.ok(await page.isVisible("#sub-nav"), "Expected persistent 1-click sub-nav strip below primary pillars");
+
+  // A08 & A09: Overview indicators (4), research questions (8), recent updates, and WCAG AA
+  assert.equal(await page.locator("#overview-indicators .overview-kpi-card").count(), 4, "A09: Expected 4 clickable live indicator cards on Overview");
+  assert.equal(await page.locator("#overview-questions .overview-question-card").count(), 8, "A09: Expected 8 clickable research questions on Overview");
+  await runAxeCheck(page, "Desktop #overview Light Mode");
+
+  // Switch to Power Wire to run Wire/Briefing/Filter checks
+  await page.click('.nav-tab[data-pillar="power"]');
+  await page.waitForSelector("#view-container .card");
+  await assertNoHorizontalOverflow(page, "Desktop #feed");
+  assert.equal(await page.locator("#sub-nav .nav-count").count(), 3, "Expected 3 live count badges on Monitor sub-nav tabs");
   assert.ok(await page.isVisible("#sector-select"), "Expected inline Market dropdown (#sector-select)");
 
   // Streamlined single-row Next Catalysts Briefing Band (Option A — zero repetition with The Wire)
@@ -1242,6 +1253,8 @@ async function runDesktopAudit(browser) {
   await page.click("#sub-tariffs");
   await page.waitForSelector("#power-tariff-section");
   await page.click('.nav-tab[data-pillar="lab"]');
+  await page.waitForSelector("#stress-radar-section");
+  await page.click("#sub-credit");
   await page.waitForSelector("#credit-tape-section");
   const expectedCalcLinks = CREDIT_DATA.deals.filter((d) => Boolean(d.stressJurisdiction)).length;
   const renderedCalcLinks = await page.locator("#credit-tape-table .tariff-stress-link").count();
@@ -1253,6 +1266,8 @@ async function runDesktopAudit(browser) {
   const badIrmIgLinks = await page.locator('#credit-tape-table .tariff-stress-link[href*="va_dominion"][href*="credit=ig"]').count();
   assert.equal(badIrmIgLinks, 0, "Iron Mountain (HY REIT) Virginia loans must not open Collateral Calculator with credit=ig");
 
+  await page.goBack();
+  await page.waitForTimeout(150);
   await page.goBack();
   await page.waitForTimeout(150);
   const hashAfterBack = await page.evaluate(() => window.location.hash);
@@ -1326,8 +1341,8 @@ async function runDesktopAudit(browser) {
   await page.click('#jurisdiction-popover button[data-region-only="UK"]');
   assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "UK");
   await page.click('.nav-tab[data-pillar="lab"]');
-  await page.waitForSelector("#credit-tape-section");
-  assert.equal(await page.locator("#jurisdiction-btn").isDisabled(), true, "A05: Region button must be disabled on US-only Credit Tape");
+  await page.waitForSelector("#stress-radar-section");
+  assert.equal(await page.locator("#jurisdiction-btn").isDisabled(), true, "A05: Region button must be disabled on US-only Credit Stress Radar");
   assert.equal(await page.locator("#jurisdiction-btn-label").textContent(), "US filings");
   await page.click('.nav-tab[data-pillar="models"]');
   await page.waitForSelector("#powered-shell-model-section");
@@ -1368,6 +1383,39 @@ async function runDesktopAudit(browser) {
   assert.ok(await page.locator('.nav-tab[data-pillar="compute"].active').isVisible(), "A12: Opening Hedge Sim from Compute keeps Compute active");
 
   pass("Phase 1 Continuity (A01-A07 & A12)", "CCAC IV drill-down, Back/Forward/fresh-tab URL sync, CRWV≡CoreWeave parity, UK region scope lock, empty Watchlist wrap & Hedge Sim in Models passed");
+
+  // 6b-3) Phase 2 Discoverability Acceptance Suite (A08-A11 & A13)
+  // A10: Virginia Dominion docket -> Calculate Virginia collateral -> return to expanded docket
+  await page.goto(`${BASE_URL}#dockets/va-scc-pur-2025-00058-dominion-gs5`, { waitUntil: "networkidle" });
+  await page.waitForSelector("#docket-model-links-va-scc-pur-2025-00058-dominion-gs5");
+  await page.click('#docket-model-links-va-scc-pur-2025-00058-dominion-gs5 a[data-docket-model-action="calculator"]');
+  await page.waitForSelector("#stress-tester-section");
+  assert.equal(await page.inputValue("#calc-jur-select"), "va_dominion", "A10: Virginia docket CTA must preselect Dominion VA");
+  assert.ok(await page.isVisible("#calc-return-docket-bar"), "A10: Calculator must display return link back to originating Dominion docket");
+  await page.goBack();
+  await page.waitForSelector("#docket-va-scc-pur-2025-00058-dominion-gs5.is-expanded");
+
+  // A11: Powered-Shell section nav + sticky summary updates across APLD <-> WULF + load edit
+  await page.goto(`${BASE_URL}#exposure?mode=shell_model`, { waitUntil: "networkidle" });
+  await page.waitForSelector("#shell-section-nav");
+  assert.equal(await page.locator("#shell-sticky-issuer").textContent(), "APLD");
+  await page.click('#shell-exec-presets button[data-shell-preset="wulf_precomm_va"]');
+  assert.equal(await page.locator("#shell-sticky-issuer").textContent(), "WULF", "A11: Sticky summary must sync issuer on WULF preset");
+  assert.equal(await page.locator("#shell-sticky-itmw").textContent(), "150 IT MW");
+  assert.equal(await page.locator("#shell-sticky-utilmw").textContent(), "187.5 util. MW");
+
+  // A13: Global search "/" shortcut works outside inputs and never intercepts inside inputs
+  await page.goto(`${BASE_URL}#overview`, { waitUntil: "networkidle" });
+  await page.locator("#overview-section").click({ position: { x: 10, y: 10 } });
+  await page.keyboard.press("/");
+  assert.equal(await page.evaluate(() => document.activeElement?.id), "global-search-input", "A13: Pressing / outside inputs must focus Search RegWatch");
+  await page.fill("#global-search-input", "CRWV");
+  await page.waitForSelector("#global-search-panel .gs-group");
+  assert.ok((await page.locator("#global-search-panel .gs-group").count()) >= 5, "P2.3: Global search for CRWV must return grouped matches across >=5 datasets");
+  await page.keyboard.press("Escape");
+  assert.ok(await page.locator("#global-search-panel").isHidden(), "A13: Escape must close Search RegWatch panel");
+
+  pass("Phase 2 Discoverability (A08-A11 & A13)", "Overview landing, masthead Search RegWatch, Dominion docket->calculator link & Powered-Shell sticky summary passed");
 
   pass("Filter, Skip-link, About anchors, ?since=, >50 pagination, Back history & Site-Wide Search", "All workflow consistency, Browser Back, Site-Wide Search & Credit Tape calculator link checks passed");
 
@@ -1479,8 +1527,13 @@ async function runMobileAudit(browser) {
   });
 
   await page.goto(BASE_URL, { waitUntil: "networkidle" });
-  await page.waitForSelector("#view-container .card");
+  await page.waitForSelector("#overview-section");
   assert.equal(consoleErrors.length, 0, `Mobile console errors: ${consoleErrors.join("; ")}`);
+  await assertNoMobileCropping(page, "Mobile 390px Overview");
+
+  // Switch to Power Wire to verify Briefing hero & mobile Jurisdiction popover
+  await page.click('.nav-tab[data-pillar="power"]');
+  await page.waitForSelector("#view-container .card");
 
   // Briefing hero visible above 844px fold on mobile with compact guide
   const mobileBriefingBox = await page.locator("#briefing-band").boundingBox();
@@ -1498,13 +1551,14 @@ async function runMobileAudit(browser) {
   assert.ok(await page.isVisible("#jurisdiction-popover"), "Mobile sticky Jurisdiction popover should open cleanly");
   await assertNoHorizontalOverflow(page, "Mobile sticky Jurisdiction popover open");
   await page.keyboard.press("Escape");
-  // Zero horizontal overflow across all 5 pillars & every sub-nav tab on 390x844
+  // Zero horizontal overflow across all 6 pillars & every sub-nav tab on 390x844
   for (const [pillar, subs] of [
+    ["overview", ["#sub-overview-indicators", "#sub-overview-questions", "#sub-overview-recent"]],
     ["power", ["#sub-feed", "#sub-dockets", "#sub-deadlines", "#sub-tariffs", "#sub-signals"]],
     ["compute", ["#sub-feed", "#sub-dockets", "#sub-deadlines", "#sub-venues", "#sub-hedge"]],
-    ["lab", ["#sub-credit", "#sub-stress", "#sub-bdc", "#sub-insurers", "#sub-comps", "#sub-exposure"]],
+    ["lab", ["#sub-stress", "#sub-credit", "#sub-bdc", "#sub-insurers", "#sub-comps", "#sub-exposure"]],
     ["models", ["#sub-shell-model", "#sub-gpu-spv", "#sub-models-hedge", "#sub-calc-tariff", "#sub-insurer-rbc"]],
-    ["research", ["#sub-memos", "#sub-data"]],
+    ["research", ["#sub-memos", "#sub-notes", "#sub-briefs", "#sub-data"]],
   ]) {
     await page.click(`.nav-tab[data-pillar="${pillar}"]`);
     await page.waitForTimeout(80);

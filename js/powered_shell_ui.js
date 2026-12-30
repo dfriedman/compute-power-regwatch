@@ -6,20 +6,20 @@
  * Reads live filing datasets from data/dc_loans_comps.json & data/credit_deals.json.
  */
 
-import { JURISDICTION_MODELS } from "./calculator.js?v=20261230a";
+import { JURISDICTION_MODELS } from "./calculator.js?v=20261230b";
 import {
   DEFAULT_SHELL_INPUTS,
   SWEEP_CSV_FIELDS,
   computeAllIssuersSqueezeTable,
   computePoweredShellModel,
   normalizeShellInputs,
-} from "./powered_shell_model.js?v=20261230a";
+} from "./powered_shell_model.js?v=20261230b";
 import {
   renderHorizontalBarChart,
   renderWaterfallChart,
-} from "./charts.js?v=20261230a";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230a";
-import { createShareButton } from "./share.js?v=20261230a";
+} from "./charts.js?v=20261230b";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230b";
+import { createShareButton } from "./share.js?v=20261230b";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -224,6 +224,82 @@ export function renderPoweredShellModelView(compsDoc, dealsDoc, opts = {}) {
   headRow.append(headText, headActions);
   section.appendChild(headRow);
 
+  // P2.4: Return link when launched from an expanded regulatory proceeding
+  if (opts.fromDocket && opts.fromDocket.id) {
+    const retBar = el("div", "model-return-bar");
+    retBar.id = "shell-return-docket-bar";
+    const retLink = el(
+      "a",
+      "btn btn-outline btn-sm",
+      `← Back to ${opts.fromDocket.docketNumber || opts.fromDocket.id} proceeding`
+    );
+    retLink.href = `#dockets/${encodeURIComponent(opts.fromDocket.id)}`;
+    retBar.appendChild(retLink);
+    if (opts.fromDocket.title) {
+      retBar.appendChild(el("span", "calc-row-status", opts.fromDocket.title));
+    }
+    section.appendChild(retBar);
+  }
+
+  // P2.5: In-page section jump navigation (only for sections rendered in this model)
+  const secNav = el("nav", "model-section-nav");
+  secNav.id = "shell-section-nav";
+  secNav.setAttribute("aria-label", "Powered-Shell model sections");
+  for (const [secId, secLabel] of [
+    ["shell-sec-assumptions", "Assumptions"],
+    ["shell-sec-liquidity", "Liquidity"],
+    ["shell-sec-financing", "Financing"],
+    ["shell-sec-compare", "Compare issuers"],
+    ["shell-sec-sources", "Source filings"],
+    ["shell-sec-methodology", "Methodology"],
+  ]) {
+    const btn = el("button", "model-section-link", secLabel);
+    btn.type = "button";
+    btn.dataset.sectionTarget = secId;
+    btn.addEventListener("click", () => {
+      const target = document.getElementById(secId);
+      if (target && typeof target.scrollIntoView === "function") {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+    secNav.appendChild(btn);
+  }
+  section.appendChild(secNav);
+
+  // P2.5: Compact Sticky Scenario Summary Strip (visible once main inputs scroll out of view)
+  const stickyBar = el("div", "model-sticky-summary hidden");
+  stickyBar.id = "shell-sticky-summary";
+  stickyBar.setAttribute("role", "region");
+  stickyBar.setAttribute("aria-label", "Active scenario summary");
+  const stickyItems = el("div", "model-sticky-items");
+  const makeStickyMetric = (id, lbl) => {
+    const box = el("div", "model-sticky-item");
+    box.appendChild(el("span", "model-sticky-label", lbl));
+    const val = el("strong", "model-sticky-val", "—");
+    val.id = id;
+    box.appendChild(val);
+    return { box, val };
+  };
+  const smIssuer = makeStickyMetric("shell-sticky-issuer", "Issuer");
+  const smGrid = makeStickyMetric("shell-sticky-grid", "Grid");
+  const smIt = makeStickyMetric("shell-sticky-itmw", "IT Load");
+  const smUtil = makeStickyMetric("shell-sticky-utilmw", "Utility Load");
+  const smCash = makeStickyMetric("shell-sticky-cash", "Upfront Cash");
+  stickyItems.append(smIssuer.box, smGrid.box, smIt.box, smUtil.box, smCash.box);
+  const editAssumpBtn = el("button", "btn btn-outline btn-sm", "Edit assumptions");
+  editAssumpBtn.type = "button";
+  editAssumpBtn.id = "shell-sticky-edit-btn";
+  editAssumpBtn.addEventListener("click", () => {
+    const target = document.getElementById("shell-sec-assumptions");
+    if (target && typeof target.scrollIntoView === "function") {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    const sel = document.getElementById("shell-issuer-select");
+    if (sel && typeof sel.focus === "function") sel.focus();
+  });
+  stickyBar.append(stickyItems, editAssumpBtn);
+  section.appendChild(stickyBar);
+
   // Collapsible First-Time Visitor Quickstart Guide (closed by default so power users go straight to controls)
   const guideBox = el("details", "report-details-box shell-quickstart-guide");
   guideBox.id = "shell-quickstart-guide";
@@ -313,6 +389,7 @@ export function renderPoweredShellModelView(compsDoc, dealsDoc, opts = {}) {
 
   // Inputs Card
   const inputsCard = el("div", "calc-inputs-card");
+  inputsCard.id = "shell-sec-assumptions";
   const primaryGrid = el("div", "calc-inputs-grid");
 
   // 1. Issuer Select
@@ -628,8 +705,16 @@ export function renderPoweredShellModelView(compsDoc, dealsDoc, opts = {}) {
 
     const unquant = Boolean(t.collateralUnquantified);
 
+    // P2.5: Keep sticky scenario summary strip synchronized with exact engine output
+    smIssuer.val.textContent = b.ticker;
+    smGrid.val.textContent = t.shortName;
+    smIt.val.textContent = `${inputs.criticalItMw} IT MW`;
+    smUtil.val.textContent = `${inputs.utilityContractMw.toFixed(1)} util. MW`;
+    smCash.val.textContent = unquant ? "Unquantified" : fmtUsdM(w.totalUpfrontCashRequiredM);
+
     // 1. Status Banner
     const banner = el("div", `calc-status-banner shell-status-${w.squeezeStatus}`);
+    banner.id = "shell-sec-liquidity";
     const bLeft = el("div", "shell-banner-main");
     bLeft.appendChild(el("span", `badge ${statusBadgeClass(w.squeezeStatus)}`, w.squeezeLabel));
     bLeft.appendChild(
@@ -876,6 +961,7 @@ export function renderPoweredShellModelView(compsDoc, dealsDoc, opts = {}) {
 
     // 4. Filing-Grounded Revolver & Structural Scope Callout
     const callout = el("div", "calc-credit-callout");
+    callout.id = "shell-sec-sources";
     const cTitle = el("strong", "", `${b.ticker} Revolver & Earmark Baseline (Period End ${b.periodEnd}): `);
     const cBody = document.createTextNode(
       `${fmtUsdM(b.revolverCommitM)} commit (${b.revolverSecurity || "N/A"}) · ` +
@@ -933,6 +1019,7 @@ export function renderPoweredShellModelView(compsDoc, dealsDoc, opts = {}) {
 
     // 5. Bridge-to-144A Turnkey Project Pro Forma Comparison Table
     const pfCard = el("div", "calc-breakdown-card");
+    pfCard.id = "shell-sec-financing";
     const pfHead = el("div", "calc-breakdown-head");
     pfHead.appendChild(
       el(
@@ -1030,6 +1117,7 @@ export function renderPoweredShellModelView(compsDoc, dealsDoc, opts = {}) {
 
     // 6. All-9-Issuer L/C Squeeze League Table
     const leagueCard = el("div", "calc-breakdown-card");
+    leagueCard.id = "shell-sec-compare";
     const leagueHead = el("div", "calc-breakdown-head");
     leagueHead.appendChild(
       el(
@@ -1230,6 +1318,7 @@ export function renderPoweredShellModelView(compsDoc, dealsDoc, opts = {}) {
 
   // Persistent Methodology & Verification Harness Footer (mirrors Research Report footer)
   const harnessCard = el("div", "calc-breakdown-card shell-harness-footer");
+  harnessCard.id = "shell-sec-methodology";
   const harnessHead = el("div", "calc-breakdown-head");
   harnessHead.appendChild(el("h3", "calc-subhead", "Model Verification Methodology & Audit Trail"));
   harnessHead.appendChild(
@@ -1273,6 +1362,20 @@ export function renderPoweredShellModelView(compsDoc, dealsDoc, opts = {}) {
   );
   harnessCard.appendChild(harnessLinks);
   section.appendChild(harnessCard);
+
+  // Observe assumptions card to reveal compact sticky summary once inputs scroll out of view
+  if (typeof IntersectionObserver === "function") {
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const scrolledPast = !entry.isIntersecting && entry.boundingClientRect.bottom < 120;
+          stickyBar.classList.toggle("hidden", !scrolledPast);
+        }
+      },
+      { threshold: 0, rootMargin: "-90px 0px 0px 0px" }
+    );
+    obs.observe(inputsCard);
+  }
 
   return section;
 }

@@ -3,8 +3,8 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230a";
-import { createShareButton } from "./share.js?v=20261230a";
+import { matchesSearch } from "./filters.js?v=20261230b";
+import { createShareButton } from "./share.js?v=20261230b";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
