@@ -410,8 +410,6 @@ export function initOnboarding({ onApplyPreset, onNavigateView, onEnsureFeedView
     // Measure dialog and place below or above target cleanly within viewport
     const dRect = dialog.getBoundingClientRect();
     const margin = 14;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
 
     let anchorBottom = rect.bottom;
     if (step.dialogBelowSelector) {
