@@ -276,7 +276,7 @@ export function renderMethodologySurface(result, surface) {
 
   switch (surface) {
     case "search":
-      return `${result.shortLabel} · ${bpRounded} ${result.unit} tenant penalty`;
+      return `${result.shortLabel} · ${bpRounded} ${result.unit} coupon gap`;
     case "card_headline":
       return `${result.fullLabel} · ${bpRounded} ${result.unit} coupon gap`;
     case "card_metric":
