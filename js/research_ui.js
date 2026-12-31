@@ -5,8 +5,8 @@
  * Strictly XSS-safe DOM construction (createElement / textContent only, zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230s";
-import { createShareButton } from "./share.js?v=20261230s";
+import { matchesSearch } from "./filters.js?v=20261231a";
+import { createShareButton } from "./share.js?v=20261231a";
 
 function el(tag, className = "", text = null) {
   const node = document.createElement(tag);

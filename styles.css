@@ -9994,3 +9994,1132 @@ html.cprw-lb-open body {
   text-decoration: underline;
 }
 
+/* ============================================================================
+   Phase 3.1: Integrated Issuer Research Dossier (#issuer/<groupId>)
+   ============================================================================ */
+
+.overview-dossier-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+  font-size: 0.84rem;
+}
+
+.overview-dossier-label {
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.72rem;
+}
+
+.overview-dossier-link {
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.gs-dossier-link {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.35rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  width: fit-content;
+}
+
+.gs-dossier-link:hover {
+  text-decoration: underline;
+}
+
+.issuer-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 0.25rem 0 2rem;
+}
+
+.issuer-header-card,
+.issuer-card,
+.issuer-limitations-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+}
+
+.issuer-header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.issuer-title-block {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.issuer-eyebrow-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.35rem;
+}
+
+.issuer-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.issuer-ticker-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  background: var(--mark-bg);
+  color: var(--mark-fg);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.issuer-vintage-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.issuer-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.issuer-subtitle {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  max-width: 78ch;
+}
+
+.issuer-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.issuer-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.65rem;
+  margin-top: 1rem;
+  padding-top: 0.95rem;
+  border-top: 1px solid var(--border);
+}
+
+.issuer-kpi-cell {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 0.65rem 0.8rem;
+  min-width: 0;
+}
+
+.issuer-kpi-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-soft);
+}
+
+.issuer-kpi-val {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 0.18rem;
+}
+
+.issuer-kpi-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+  line-height: 1.35;
+}
+
+.issuer-review-banner,
+.issuer-guard-banner {
+  margin-top: 0.9rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--amber);
+  background: var(--amber-bg);
+  color: var(--text);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.issuer-guard-banner {
+  margin-top: 0;
+}
+
+.issuer-guard-banner p {
+  margin: 0.25rem 0;
+}
+
+.issuer-guard-banner p:first-child {
+  margin-top: 0;
+}
+
+.issuer-guard-banner p:last-child {
+  margin-bottom: 0;
+}
+
+.issuer-tab-bar {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.45rem;
+}
+
+.issuer-tab-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 7px;
+  padding: 0.45rem 0.85rem;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.issuer-tab-btn:hover {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.issuer-tab-btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.issuer-tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Interactive Conceptual SVG Structure Diagram */
+.issuer-svg-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem 0.85rem;
+  box-shadow: var(--shadow);
+  overflow-x: auto;
+}
+
+.issuer-structure-svg {
+  display: block;
+  width: 100%;
+  min-width: 680px;
+  height: auto;
+  font-family: var(--font-sans);
+}
+
+.issuer-svg-band {
+  fill: var(--surface-alt);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.issuer-svg-band-parent {
+  fill: var(--accent-soft);
+  stroke: var(--border-strong);
+}
+
+.issuer-svg-band-label {
+  fill: var(--text-soft);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.issuer-svg-tenant-bar {
+  fill: var(--amber-bg);
+  stroke: var(--amber);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.issuer-svg-tenant-title {
+  fill: var(--amber);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.issuer-svg-tenant-sub {
+  fill: var(--text);
+  font-size: 11px;
+}
+
+.issuer-svg-edge {
+  fill: none;
+  stroke-width: 2;
+}
+
+.issuer-svg-edge-guar {
+  stroke: var(--amber);
+  stroke-width: 2.4;
+}
+
+.issuer-svg-edge-badacts {
+  stroke: var(--text-soft);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 4;
+}
+
+.issuer-svg-edge-direct {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+
+.issuer-svg-edge-muted {
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.issuer-svg-arrow-accent {
+  fill: var(--accent);
+}
+
+.issuer-svg-arrow-muted {
+  fill: var(--text-soft);
+}
+
+.issuer-svg-arrow-amber {
+  fill: var(--amber);
+}
+
+.issuer-svg-edge-pill {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.issuer-svg-pill-amber {
+  fill: var(--amber-bg);
+  stroke: var(--amber);
+}
+
+.issuer-svg-pill-accent {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+
+.issuer-svg-edge-text-amber {
+  fill: var(--amber);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.issuer-svg-edge-text-muted {
+  fill: var(--text-muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.issuer-svg-edge-text-accent {
+  fill: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.issuer-svg-node {
+  cursor: pointer;
+}
+
+.issuer-svg-node-box {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  transition: stroke 0.15s ease, fill 0.15s ease;
+}
+
+.issuer-svg-node:hover .issuer-svg-node-box {
+  stroke: var(--accent);
+}
+
+.issuer-svg-node.is-selected .issuer-svg-node-box {
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  fill: var(--accent-soft);
+}
+
+.issuer-svg-node.is-amber-node .issuer-svg-node-box {
+  stroke: var(--amber);
+}
+
+.issuer-svg-node.is-amber-node.is-selected .issuer-svg-node-box {
+  stroke: var(--accent);
+  stroke-width: 2.6;
+}
+
+.issuer-svg-node-title {
+  fill: var(--text);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.issuer-svg-node-sub {
+  fill: var(--text-muted);
+  font-size: 11px;
+}
+
+.issuer-svg-node-meta {
+  fill: var(--text-soft);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.issuer-svg-caption {
+  margin: 0.65rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Scope Switcher */
+.issuer-switcher-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1rem;
+}
+
+.issuer-mini-heading {
+  margin: 0 0 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-soft);
+}
+
+.issuer-pill-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.issuer-scope-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.12rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.issuer-scope-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-alt);
+}
+
+.issuer-scope-btn.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.issuer-scope-btn-name {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.issuer-scope-btn-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* Inspector & Assertions */
+.issuer-inspector-head,
+.issuer-table-head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.issuer-inspector-title {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  color: var(--text);
+}
+
+.issuer-inspector-sub {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-soft);
+  margin-top: 0.2rem;
+}
+
+.issuer-inspector-actions,
+.issuer-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.issuer-nav-only-callout {
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  border: 1px dashed var(--border-strong);
+  background: var(--surface-alt);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 0.85rem;
+}
+
+.issuer-subsection {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+
+.issuer-section-title {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--text);
+}
+
+.issuer-sub-heading {
+  margin: 0 0 0.45rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.issuer-muted,
+.issuer-empty-note,
+.issuer-pending-note {
+  margin: 0.25rem 0 0.65rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.issuer-amount-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.65rem;
+}
+
+.issuer-amount-box {
+  padding: 0.7rem 0.85rem;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.issuer-amount-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+}
+
+.issuer-amount-val {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-top: 0.15rem;
+}
+
+.issuer-amount-meta,
+.issuer-amount-note {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 0.18rem;
+}
+
+.issuer-underlying-card {
+  padding: 0.7rem 0.85rem;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  margin-bottom: 0.5rem;
+}
+
+.issuer-assertion-list,
+.issuer-deal-list,
+.issuer-signal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.issuer-assertion-card,
+.issuer-deal-card,
+.issuer-signal-row {
+  padding: 0.85rem 0.95rem;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.issuer-assertion-card.is-pending {
+  border-left: 3px solid var(--amber);
+}
+
+.issuer-assertion-card.is-accepted {
+  border-left: 3px solid var(--verified);
+}
+
+.issuer-deal-card.is-tenant-role {
+  border-left: 3px solid var(--amber);
+}
+
+.issuer-assertion-top,
+.issuer-deal-top,
+.issuer-signal-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.issuer-assertion-head-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.issuer-assertion-title,
+.issuer-deal-title,
+.issuer-signal-title {
+  margin: 0.2rem 0 0;
+  font-size: 0.94rem;
+  color: var(--text);
+}
+
+.issuer-assertion-meta {
+  font-size: 0.78rem;
+  color: var(--text-soft);
+  margin-top: 0.3rem;
+}
+
+.issuer-assertion-body,
+.issuer-deal-summary {
+  margin: 0.45rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.issuer-assertion-sub {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.issuer-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.issuer-pill-accent {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.issuer-pill-amber,
+.issuer-pill-pending {
+  background: var(--amber-bg);
+  color: var(--amber);
+  border-color: var(--amber);
+}
+
+.issuer-pill-accepted {
+  background: var(--verified-bg);
+  color: var(--verified);
+  border-color: var(--verified);
+}
+
+.issuer-pill-conflict {
+  background: var(--amber-bg);
+  color: #b91c1c;
+  border-color: #b91c1c;
+}
+
+[data-theme="dark"] .issuer-pill-conflict {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  border-color: #f87171;
+}
+
+.issuer-pill-unresolved,
+.issuer-pill-muted,
+.issuer-pill-neutral {
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  border-color: var(--border-strong);
+}
+
+.issuer-inline-sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+  font-size: 0.78rem;
+}
+
+.issuer-inline-sources-lbl {
+  font-weight: 700;
+  color: var(--text-soft);
+}
+
+.issuer-inline-source-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.45rem;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 0.76rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Explain & Position Drawers */
+.issuer-explain-drawer,
+.issuer-pos-drawer {
+  padding: 0.9rem 1rem;
+  border-radius: 7px;
+  border: 1px solid var(--accent);
+  background: var(--surface-alt);
+  margin-top: 0.25rem;
+}
+
+.issuer-explain-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.6rem;
+}
+
+.issuer-explain-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.issuer-explain-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.issuer-code-id {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  padding: 0.12rem 0.38rem;
+  border-radius: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.issuer-code-sm {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  padding: 0.12rem 0.38rem;
+  border-radius: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.issuer-kv-grid {
+  display: grid;
+  grid-template-columns: minmax(140px, 190px) 1fr;
+  gap: 0.35rem 0.85rem;
+  margin: 0 0 0.7rem;
+  font-size: 0.82rem;
+}
+
+.issuer-kv-grid dt {
+  font-weight: 700;
+  color: var(--text-soft);
+}
+
+.issuer-kv-grid dd {
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.issuer-sub-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+  margin: 0.55rem 0 0.3rem;
+}
+
+.issuer-source-list,
+.issuer-lim-list,
+.issuer-dl-list {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--text);
+}
+
+.issuer-source-meta {
+  color: var(--text-soft);
+  font-size: 0.76rem;
+}
+
+/* Related companies */
+.issuer-related-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.issuer-related-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.42rem 0.68rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+
+.issuer-related-chip:hover {
+  border-color: var(--accent);
+}
+
+.issuer-related-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.issuer-related-rel {
+  font-size: 0.7rem;
+  color: var(--text-soft);
+}
+
+/* Financing Tape cards */
+.issuer-deal-amt {
+  text-align: right;
+}
+
+.issuer-deal-size {
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.issuer-deal-date {
+  font-size: 0.76rem;
+  color: var(--text-soft);
+}
+
+.issuer-deal-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.45rem 0.85rem;
+  margin-top: 0.65rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 6px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.issuer-fact-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.issuer-fact-k {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+}
+
+.issuer-fact-v {
+  font-size: 0.82rem;
+  color: var(--text);
+}
+
+.issuer-tail-box {
+  margin-top: 0.65rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--text);
+}
+
+.issuer-card-actions {
+  margin-top: 0.7rem;
+}
+
+/* BDC Cohort Cards & Table */
+.issuer-cohort-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.6rem;
+}
+
+.issuer-cohort-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 0.7rem 0.85rem;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.issuer-cohort-card:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-alt);
+}
+
+.issuer-cohort-card.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.issuer-cohort-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.issuer-cohort-stat {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-top: 0.2rem;
+}
+
+.issuer-cohort-detail {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+  line-height: 1.35;
+}
+
+.issuer-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.issuer-table th,
+.issuer-table td {
+  padding: 0.58rem 0.65rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.issuer-table th {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+  background: var(--surface-alt);
+  white-space: nowrap;
+}
+
+.issuer-table .num-col {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.issuer-table tr.is-row-selected {
+  background: var(--accent-soft);
+}
+
+.issuer-cell-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: 0.12rem;
+}
+
+.issuer-cell-warn {
+  font-size: 0.72rem;
+  color: var(--amber);
+  font-weight: 600;
+  margin-top: 0.12rem;
+}
+
+.issuer-mini-tag {
+  display: inline-block;
+  padding: 0.05rem 0.32rem;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.issuer-signal-metric {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.issuer-context-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.issuer-dl-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.issuer-dl-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.issuer-dl-item:last-child {
+  border-bottom: none;
+}
+
+.issuer-dl-date {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.issuer-dl-body {
+  font-size: 0.84rem;
+  color: var(--text);
+}
+
+@media (max-width: 720px) {
+  .issuer-header-card,
+  .issuer-card,
+  .issuer-limitations-card {
+    padding: 0.9rem 0.85rem;
+  }
+
+  .issuer-title {
+    font-size: 1.38rem;
+  }
+
+  .issuer-kv-grid {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+
+  .issuer-deal-amt {
+    text-align: left;
+  }
+
+  .issuer-tab-bar {
+    gap: 0.3rem;
+  }
+
+  .issuer-tab-btn {
+    padding: 0.38rem 0.65rem;
+    font-size: 0.8rem;
+  }
+}
+
+

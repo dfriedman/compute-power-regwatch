@@ -7,9 +7,9 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { isPrimaryDocumentUrl, matchesMarket } from "./filters.js?v=20261230s";
-import { getPublicResearchReports } from "./research_ui.js?v=20261230s";
-import { findPublishedRefiResult, renderMethodologySurface } from "./methodology_render.js?v=20261230s";
+import { isPrimaryDocumentUrl, matchesMarket } from "./filters.js?v=20261231a";
+import { getPublicResearchReports } from "./research_ui.js?v=20261231a";
+import { findPublishedRefiResult, renderMethodologySurface } from "./methodology_render.js?v=20261231a";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -192,6 +192,16 @@ export function renderOverviewView(data, loaded, opts = {}) {
     searchPrompt.appendChild(searchBtn);
     intro.appendChild(searchPrompt);
   }
+  const dossierStrip = el("div", "overview-dossier-strip");
+  dossierStrip.appendChild(el("span", "overview-dossier-label", "Issuer Dossier:"));
+  const cwLink = el(
+    "a",
+    "overview-dossier-link",
+    "CoreWeave (CRWV) — Legal Entities, Parent Recourse & BDC Attribution →"
+  );
+  cwLink.href = "#issuer/coreweave";
+  dossierStrip.appendChild(cwLink);
+  intro.appendChild(dossierStrip);
   wrap.appendChild(intro);
 
   // 2. Four Clickable Live Indicators

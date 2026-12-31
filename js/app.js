@@ -5,10 +5,10 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261230s";
-import { classifyCreditDealMatch, dedupeRecordsById } from "./issuers.js?v=20261230s";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230s";
-import { downloadMultiDeadlineIcs } from "./ics.js?v=20261230s";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261231a";
+import { classifyCreditDealMatch, dedupeRecordsById } from "./issuers.js?v=20261231a";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261231a";
+import { downloadMultiDeadlineIcs } from "./ics.js?v=20261231a";
 import {
   clearWatchlist,
   countWatchlist,
@@ -21,7 +21,7 @@ import {
   mergeWatchlists,
   saveWatchlist,
   toggleWatchItem,
-} from "./watchlist.js?v=20261230s";
+} from "./watchlist.js?v=20261231a";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -32,18 +32,19 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261230s";
-import { FACILITY_PROFILES as GPU_SPV_PROFILES } from "./gpu_spv_model.js?v=20261230s";
+} from "./render.js?v=20261231a";
+import { FACILITY_PROFILES as GPU_SPV_PROFILES } from "./gpu_spv_model.js?v=20261231a";
 import {
   DEFAULT_INSURER_RBC_INPUTS,
   INSURER_SCOPES as RBC_INSURER_SCOPES,
-} from "./insurer_rbc_model.js?v=20261230s";
-import { getPublicResearchMemos, getPublicResearchNotes, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261230s";
-import { renderOverviewView } from "./overview_ui.js?v=20261230s";
-import { initGlobalSearch } from "./global_search.js?v=20261230s";
-import { renderBriefingBand } from "./briefing.js?v=20261230s";
-import { initOnboarding } from "./tour.js?v=20261230s";
-import { initGlossary } from "./glossary.js?v=20261230s";
+} from "./insurer_rbc_model.js?v=20261231a";
+import { getPublicResearchMemos, getPublicResearchNotes, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261231a";
+import { renderOverviewView } from "./overview_ui.js?v=20261231a";
+import { renderIssuerDossierView } from "./issuer_page_ui.js?v=20261231a";
+import { initGlobalSearch } from "./global_search.js?v=20261231a";
+import { renderBriefingBand } from "./briefing.js?v=20261231a";
+import { initOnboarding } from "./tour.js?v=20261231a";
+import { initGlossary } from "./glossary.js?v=20261231a";
 
 const REGION_NAMES = {
   US: "United States",
@@ -76,6 +77,8 @@ const state = {
   creditParams: {},
   insurerParams: {},
   compsParams: {},
+  issuerGroupId: "coreweave",
+  issuerParams: {},
   matrixMode: "tariffs",
   matrixStatus: "all",
   researchSub: "memos",
@@ -114,6 +117,7 @@ const state = {
     creditDeals: false,
     insurerScheduleD: false,
     dcLoansComps: false,
+    entityRelationships: false,
   },
   errors: {},
   data: {
@@ -128,6 +132,7 @@ const state = {
     bdcPrivateCredit: { positions: [], funds: [], trancheSummary: [] },
     insurerScheduleD: { positions: [], insurers: [], naicBreakdown: [], bucketBreakdown: [], migrationWatch: [] },
     dcLoansComps: { issuers: [], bridges2026: [] },
+    entityRelationships: null,
     stressRadar: null,
     marketSignals: {},
     research: { memos: [] },
@@ -344,7 +349,7 @@ function parseHash() {
   const [pathPart, queryPart] = raw.split("?");
   const segments = pathPart.split("/").filter(Boolean);
   const view = segments[0] || "overview";
-  const validViews = new Set(["overview", "feed", "dockets", "deadlines", "exposure", "matrix", "research", "about"]);
+  const validViews = new Set(["overview", "feed", "dockets", "deadlines", "exposure", "issuer", "matrix", "research", "about"]);
   state.view = validViews.has(view) ? view : "overview";
   state.focusDocketId = state.view === "dockets" && segments[1] ? decodeURIComponent(segments[1]) : null;
   state.focusEventId = state.view === "feed" && segments[1] ? decodeURIComponent(segments[1]) : null;
@@ -353,6 +358,19 @@ function parseHash() {
     state.focusAboutSection = null;
     state.regionOverrideAll = false;
     state.filters.regions = loadSavedRegions();
+    return;
+  }
+  if (state.view === "issuer") {
+    const iParams = new URLSearchParams(queryPart || "");
+    state.issuerGroupId = segments[1] ? decodeURIComponent(segments[1]).trim().toLowerCase() : "coreweave";
+    state.issuerParams = {
+      tab: (iParams.get("tab") || "").trim().toLowerCase(),
+      entity: (iParams.get("entity") || "").trim(),
+      instrument: (iParams.get("instrument") || "").trim(),
+      cohort: (iParams.get("cohort") || "").trim(),
+      pos: (iParams.get("pos") || "").trim(),
+    };
+    state.focusAboutSection = null;
     return;
   }
   const aboutSec = state.view === "about" && segments[1] ? decodeURIComponent(segments[1]).toLowerCase() : null;
@@ -755,6 +773,10 @@ function hashRouteKey(rawHash) {
     params.get("ids") || "",
     params.get("tab") || "",
     params.get("issuer") || "",
+    params.get("entity") || "",
+    params.get("instrument") || "",
+    params.get("cohort") || "",
+    params.get("pos") || "",
     params.get("facility") || "",
     params.get("rule") || "",
     params.get("cutoff") || "",
@@ -785,6 +807,19 @@ function writeFiltersToHash({ replace = false } = {}) {
   const regVal = state.regionOverrideAll ? "all" : regionsQueryValue();
   if (state.view === "overview") {
     commitHash("#overview", replace);
+    return;
+  }
+  if (state.view === "issuer") {
+    const iParams = new URLSearchParams();
+    const ip = state.issuerParams || {};
+    if (ip.tab && ip.tab !== "structure") iParams.set("tab", ip.tab);
+    if (ip.entity) iParams.set("entity", ip.entity);
+    if (ip.instrument) iParams.set("instrument", ip.instrument);
+    if (ip.cohort && ip.cohort !== "ALL") iParams.set("cohort", ip.cohort);
+    if (ip.pos) iParams.set("pos", ip.pos);
+    const iqs = iParams.toString();
+    const gid = encodeURIComponent(state.issuerGroupId || "coreweave");
+    commitHash(`#issuer/${gid}${iqs ? "?" + iqs : ""}`, replace);
     return;
   }
   if (state.view === "about") {
@@ -1307,6 +1342,7 @@ function applyRegionScope(nextRegions, { closePopover = false } = {}) {
 
 function isRegionApplicableView() {
   if (state.view === "overview") return false;
+  if (state.view === "issuer") return false;
   if (state.view === "exposure") {
     return state.exposureMode === "matrix";
   }
@@ -1316,6 +1352,9 @@ function isRegionApplicableView() {
 }
 
 function getRegionScopeNoticeLabel() {
+  if (state.view === "issuer") {
+    return "Issuer dossier";
+  }
   if (state.view === "exposure") {
     if (["shell_model", "gpu_spv", "insurer_rbc", "calculator"].includes(state.exposureMode)) {
       return "Model jurisdiction";
@@ -1991,6 +2030,9 @@ function getActivePillar() {
   if (state.view === "feed" || state.view === "dockets" || state.view === "deadlines") {
     return state.marketContext === "compute" ? "compute" : "power";
   }
+  if (state.view === "issuer") {
+    return "lab";
+  }
   if (state.view === "exposure") {
     if (["shell_model", "gpu_spv", "insurer_rbc", "calculator"].includes(state.exposureMode)) {
       return "models";
@@ -2062,12 +2104,13 @@ function renderSubNav() {
       ? state.data.stressRadar.summary.totalSignals
       : null;
     items = [
-      { id: "sub-stress", label: "Stress Radar", href: "#exposure?mode=stress", count: stressElevated !== null ? `${stressElevated} elevated` : null, title: stressTotal !== null ? `${stressElevated} elevated of ${stressTotal} total stress signals` : "", active: state.exposureMode === "stress", onClick: () => { state.view = "exposure"; state.exposureMode = "stress"; state.stressParams = {}; writeFiltersToHash(); render(); } },
-      { id: "sub-credit", label: "Financing Deals", href: "#exposure?mode=credit", count: creditCount, title: "SEC EDGAR AI Infrastructure Credit Tape", active: state.exposureMode === "credit", onClick: () => { state.view = "exposure"; state.exposureMode = "credit"; state.creditParams = {}; writeFiltersToHash(); render(); } },
-      { id: "sub-bdc", label: "BDC Holdings", href: "#exposure?mode=bdc", count: bdcCount, title: "Private-Credit BDC Tape (ASC 820 Marks)", active: state.exposureMode === "bdc", onClick: () => { state.view = "exposure"; state.exposureMode = "bdc"; state.bdcParams = {}; writeFiltersToHash(); render(); } },
-      { id: "sub-insurers", label: "Insurer Holdings", href: "#exposure?mode=insurers", count: insurerCount, title: "Life-Insurer NAIC Schedule D Tape", active: state.exposureMode === "insurers", onClick: () => { state.view = "exposure"; state.exposureMode = "insurers"; state.insurerParams = {}; writeFiltersToHash(); render(); } },
-      { id: "sub-comps", label: "Issuer Comparisons", href: "#exposure?mode=comps", count: compsCount, title: "9-Issuer Consolidated Debt, Revolvers & 2026 Bridges", active: state.exposureMode === "comps", onClick: () => { state.view = "exposure"; state.exposureMode = "comps"; state.compsParams = {}; writeFiltersToHash(); render(); } },
-      { id: "sub-exposure", label: "Exposure Matrix", href: "#exposure?lens=lender", title: "Lender / Project Finance Exposure Matrix", active: state.exposureMode === "matrix", onClick: () => { state.view = "exposure"; state.exposureMode = "matrix"; state.exposureOrigin = "lab"; state.exposureLens = "lender"; writeFiltersToHash(); render(); } },
+      { id: "sub-stress", label: "Stress Radar", href: "#exposure?mode=stress", count: stressElevated !== null ? `${stressElevated} elevated` : null, title: stressTotal !== null ? `${stressElevated} elevated of ${stressTotal} total stress signals` : "", active: state.view === "exposure" && state.exposureMode === "stress", onClick: () => { state.view = "exposure"; state.exposureMode = "stress"; state.stressParams = {}; writeFiltersToHash(); render(); } },
+      { id: "sub-issuer-crwv", label: "CoreWeave Dossier", href: "#issuer/coreweave", title: "Integrated CoreWeave Legal Structure, Credit & BDC Dossier", active: state.view === "issuer" && state.issuerGroupId === "coreweave", onClick: () => { state.view = "issuer"; state.issuerGroupId = "coreweave"; state.issuerParams = {}; writeFiltersToHash(); render(); } },
+      { id: "sub-credit", label: "Financing Deals", href: "#exposure?mode=credit", count: creditCount, title: "SEC EDGAR AI Infrastructure Credit Tape", active: state.view === "exposure" && state.exposureMode === "credit", onClick: () => { state.view = "exposure"; state.exposureMode = "credit"; state.creditParams = {}; writeFiltersToHash(); render(); } },
+      { id: "sub-bdc", label: "BDC Holdings", href: "#exposure?mode=bdc", count: bdcCount, title: "Private-Credit BDC Tape (ASC 820 Marks)", active: state.view === "exposure" && state.exposureMode === "bdc", onClick: () => { state.view = "exposure"; state.exposureMode = "bdc"; state.bdcParams = {}; writeFiltersToHash(); render(); } },
+      { id: "sub-insurers", label: "Insurer Holdings", href: "#exposure?mode=insurers", count: insurerCount, title: "Life-Insurer NAIC Schedule D Tape", active: state.view === "exposure" && state.exposureMode === "insurers", onClick: () => { state.view = "exposure"; state.exposureMode = "insurers"; state.insurerParams = {}; writeFiltersToHash(); render(); } },
+      { id: "sub-comps", label: "Issuer Comparisons", href: "#exposure?mode=comps", count: compsCount, title: "9-Issuer Consolidated Debt, Revolvers & 2026 Bridges", active: state.view === "exposure" && state.exposureMode === "comps", onClick: () => { state.view = "exposure"; state.exposureMode = "comps"; state.compsParams = {}; writeFiltersToHash(); render(); } },
+      { id: "sub-exposure", label: "Exposure Matrix", href: "#exposure?lens=lender", title: "Lender / Project Finance Exposure Matrix", active: state.view === "exposure" && state.exposureMode === "matrix", onClick: () => { state.view = "exposure"; state.exposureMode = "matrix"; state.exposureOrigin = "lab"; state.exposureLens = "lender"; writeFiltersToHash(); render(); } },
     ];
   } else if (pillar === "models") {
     items = [
@@ -2158,7 +2201,7 @@ function syncNavAndDisabledControls() {
   renderSubNav();
 
   const filterBar = document.getElementById("filter-bar");
-  const hideFilters = state.view === "overview" || state.view === "exposure" || state.view === "matrix" || state.view === "research" || state.view === "about";
+  const hideFilters = state.view === "overview" || state.view === "exposure" || state.view === "issuer" || state.view === "matrix" || state.view === "research" || state.view === "about";
   filterBar.classList.toggle("hidden", hideFilters);
 
   const briefingBand = document.getElementById("briefing-band");
@@ -2462,6 +2505,17 @@ function render() {
           render();
         },
         onFocusGlobalSearch: () => globalSearchController?.focus(),
+        onRetry: () => boot(),
+      })
+    );
+  } else if (state.view === "issuer") {
+    container.appendChild(
+      renderIssuerDossierView(state.issuerGroupId || "coreweave", state.data, {
+        params: state.issuerParams || {},
+        onParamsChange: (nextP, { replace = false } = {}) => {
+          state.issuerParams = nextP || {};
+          writeFiltersToHash({ replace });
+        },
         onRetry: () => boot(),
       })
     );
@@ -3323,9 +3377,10 @@ async function boot() {
     fetchJson("data/source_catalog.json"),
     fetchJson("data/stress_radar.json"),
     fetchJson("data/briefs.json"),
+    fetchJson("data/entity_relationships.json"),
   ]);
 
-  const [schemaR, agenciesR, docketsR, eventsR, deadlinesR, matrixR, creditR, bdcR, insurerR, compsR, signalsR, researchR, metaR, statusR, sourcesR, changelogR, sourceCatalogR, stressRadarR, briefsR] = results;
+  const [schemaR, agenciesR, docketsR, eventsR, deadlinesR, matrixR, creditR, bdcR, insurerR, compsR, signalsR, researchR, metaR, statusR, sourcesR, changelogR, sourceCatalogR, stressRadarR, briefsR, entityRelR] = results;
 
   if (schemaR.status === "fulfilled") state.data.schema = schemaR.value;
   if (agenciesR.status === "fulfilled") {
@@ -3414,6 +3469,13 @@ async function boot() {
     state.loaded.stressRadar = false;
   }
   if (briefsR.status === "fulfilled") state.data.briefs = briefsR.value || { briefs: [] };
+  if (entityRelR.status === "fulfilled") {
+    state.data.entityRelationships = entityRelR.value || null;
+    state.loaded.entityRelationships = true;
+  } else {
+    state.data.entityRelationships = null;
+    state.loaded.entityRelationships = false;
+  }
   state.loaded.booted = true;
 
   state.filters.regions = loadSavedRegions();

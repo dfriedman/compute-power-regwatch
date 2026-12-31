@@ -7,19 +7,19 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261230s";
+import { matchesSearch } from "./filters.js?v=20261231a";
 import {
   classifyCreditDealMatch,
   dedupeRecordsById,
   getDisambiguationChoices,
   parseSearchQuery,
-} from "./issuers.js?v=20261230s";
-import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261230s";
+} from "./issuers.js?v=20261231a";
+import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261231a";
 import {
   findCreditSupportRecord,
   findPublishedCreditSupportResult,
   renderMethodologySurface,
-} from "./methodology_render.js?v=20261230s";
+} from "./methodology_render.js?v=20261231a";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -527,6 +527,20 @@ export function initGlobalSearch({ getData, getLoaded, onNavigateHash }) {
       ctx.appendChild(
         el("span", "gs-entity-note", "Legal obligors & SPVs stay distinct; shared group implies no parent guarantee.")
       );
+      if (iss.id === "coreweave") {
+        const dossierHref = `#issuer/${encodeURIComponent(iss.id)}`;
+        const dLink = el("a", "gs-result-link gs-dossier-link", `Open ${iss.name} Issuer Dossier →`);
+        dLink.href = dossierHref;
+        dLink.addEventListener("click", (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          closePanel(false);
+          if (typeof onNavigateHash === "function") {
+            e.preventDefault();
+            onNavigateHash(dossierHref);
+          }
+        });
+        ctx.appendChild(dLink);
+      }
       panel.appendChild(ctx);
     }
 

@@ -6,20 +6,20 @@
  * Reads live filing datasets from data/dc_loans_comps.json & data/credit_deals.json.
  */
 
-import { JURISDICTION_MODELS } from "./calculator.js?v=20261230s";
+import { JURISDICTION_MODELS } from "./calculator.js?v=20261231a";
 import {
   DEFAULT_SHELL_INPUTS,
   SWEEP_CSV_FIELDS,
   computeAllIssuersSqueezeTable,
   computePoweredShellModel,
   normalizeShellInputs,
-} from "./powered_shell_model.js?v=20261230s";
+} from "./powered_shell_model.js?v=20261231a";
 import {
   renderHorizontalBarChart,
   renderWaterfallChart,
-} from "./charts.js?v=20261230s";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261230s";
-import { createShareButton } from "./share.js?v=20261230s";
+} from "./charts.js?v=20261231a";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261231a";
+import { createShareButton } from "./share.js?v=20261231a";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
