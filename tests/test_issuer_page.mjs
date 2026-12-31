@@ -6,10 +6,14 @@ import { fileURLToPath } from "node:url";
 
 import {
   ISSUER_TABS,
+  buildFinancingCardMeta,
   buildIssuerDossierModel,
   classifyStressSignalTier,
   deriveStructureDiagramModel,
+  getEnabledIssuerDossiers,
   getIssuerDisplayConfig,
+  indexInstrumentsByDeal,
+  isIssuerDossierEnabled,
   renderIssuerDossierView,
 } from "../js/issuer_page_ui.js";
 
@@ -894,12 +898,328 @@ test("Phase 3.1: Unknown issuer groupId returns typed error without falling back
   assert.equal(classifyStressSignalTier({ id: "sig-crwv-test", ticker: "CRWV" }, "coreweave", { primaryTicker: "CRWV", displayName: "CoreWeave" }), "direct");
 });
 
-test("Phase 3.1: js/issuer_page_ui.js enforces strict XSS safety and Option A badge policy", () => {
-  const rawSrc = fs.readFileSync(path.join(ROOT_DIR, "js", "issuer_page_ui.js"), "utf8");
-  const codeOnly = rawSrc.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-  assert.equal(/\binnerHTML\b/.test(codeOnly), false, "js/issuer_page_ui.js must never use innerHTML");
-  assert.equal(/\bouterHTML\b/.test(codeOnly), false, "js/issuer_page_ui.js must never use outerHTML");
-  assert.equal(/\binsertAdjacentHTML\b/.test(codeOnly), false, "js/issuer_page_ui.js must never use insertAdjacentHTML");
-  assert.equal(/\beval\s*\(/.test(codeOnly), false, "js/issuer_page_ui.js must never use eval()");
-  assert.equal(/\bUnreviewed\b/.test(codeOnly), false, "Public UI must not emit 'Unreviewed' human-verification badges");
+test("Phase 3.1.1: Shared dossier modules enforce strict XSS safety and Option A badge policy", () => {
+  const files = [
+    "issuer_page_ui.js",
+    "issuer_dossier_registry.js",
+    "issuer_dossier_model.js",
+    "issuer_dossier_renderers.js",
+    "issuer_diagrams_coreweave.js",
+  ];
+  for (const fname of files) {
+    const rawSrc = fs.readFileSync(path.join(ROOT_DIR, "js", fname), "utf8");
+    const codeOnly = rawSrc.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    assert.equal(/\binnerHTML\b/.test(codeOnly), false, `js/${fname} must never use innerHTML`);
+    assert.equal(/\bouterHTML\b/.test(codeOnly), false, `js/${fname} must never use outerHTML`);
+    assert.equal(/\binsertAdjacentHTML\b/.test(codeOnly), false, `js/${fname} must never use insertAdjacentHTML`);
+    assert.equal(/\beval\s*\(/.test(codeOnly), false, `js/${fname} must never use eval()`);
+    assert.equal(/\bUnreviewed\b/.test(codeOnly), false, `js/${fname} must not emit 'Unreviewed' human-verification badges`);
+  }
+});
+
+test("Phase 3.1.1: Registry keeps only CoreWeave enabled in 3.1.1; temporary test-only multi-leg issuer renders generically with zero CoreWeave strings and array-reversal determinism", () => {
+  // 1. Registry gate for 3.1.1: CoreWeave enabled, IREN not yet enabled
+  assert.equal(isIssuerDossierEnabled("coreweave"), true);
+  assert.equal(isIssuerDossierEnabled("iren"), false);
+  assert.deepEqual(
+    getEnabledIssuerDossiers().map((c) => c.groupId),
+    ["coreweave"]
+  );
+
+  // 2. Build a synthetic, unfamiliar test-only issuer (`test_acme`) with 1 deal, 2 financing legs, 1 shared CTA, 1 support agreement, and a duplicate deal link
+  const buildSyntheticAcmeData = (reverseInstruments = false) => {
+    const baseInstruments = [
+      {
+        instrumentId: "ins-acme-leg-ddtl",
+        kind: "facility",
+        label: "Acme SPV Delayed Draw Term Loan ($1.2B)",
+        dealIds: ["deal-acme-pkg-2026", "deal-acme-pkg-2026"], // deliberate duplicate link to verify A01 dedupe + diagnostic
+        sharedAgreementIds: ["ins-acme-cta"],
+        pricingSummary: "1M Term SOFR + 250 bps (40 bps undrawn)",
+        maturitySummary: "2031-12-31",
+        governingSourceRefs: ["src-acme-8k"],
+      },
+      {
+        instrumentId: "ins-acme-leg-notes",
+        kind: "notes",
+        label: "Acme SPV 6.10% Senior Notes ($1.8B)",
+        dealIds: ["deal-acme-pkg-2026"],
+        sharedAgreementIds: ["ins-acme-cta"],
+        pricingSummary: "6.10% Fixed",
+        maturitySummary: "2031-12-31",
+        governingSourceRefs: ["src-acme-8k"],
+      },
+      {
+        instrumentId: "ins-acme-cta",
+        kind: "common_terms",
+        label: "Acme Common Terms Agreement",
+        dealIds: ["deal-acme-pkg-2026"],
+        governingSourceRefs: ["src-acme-8k"],
+      },
+      {
+        instrumentId: "ins-acme-support-remkt",
+        kind: "support_agreement",
+        label: "Acme Parent Remarketing Support Agreement",
+        parentInstrumentId: "ins-acme-leg-ddtl",
+        dealIds: ["deal-acme-pkg-2026"],
+        governingSourceRefs: ["src-acme-8k"],
+      },
+    ];
+    const instruments = reverseInstruments ? [...baseInstruments].reverse() : baseInstruments;
+
+    const snapshot = {
+      schemaVersion: "1.0.0",
+      registryVersion: "1.0.0",
+      asOf: "2026-09-30",
+      knownBy: "2026-11-15",
+      reviewedAsOf: "2026-11-15",
+      reviewBasis: "contemporaneous",
+      sourceVersions: {},
+      groups: [
+        {
+          groupId: "test_acme",
+          displayName: "Acme Compute Holdings",
+          authority: "test_fixture",
+          memberEntityIds: ["ent-acme-parent", "ent-acme-spv"],
+        },
+      ],
+      entities: [
+        { entityId: "ent-acme-parent", legalName: "Acme Holdings Ltd.", entityType: "corporation", jurisdiction: "US-DE" },
+        { entityId: "ent-acme-spv", legalName: "Acme Compute SPV LLC", entityType: "spv_llc", jurisdiction: "US-DE" },
+      ],
+      redirects: [],
+      instruments,
+      obligations: [
+        { obligationId: "obl-acme-ddtl-debt", instrumentId: "ins-acme-leg-ddtl", label: "Acme DDTL Debt Obligations", sourceRefs: ["src-acme-8k"] },
+        { obligationId: "obl-acme-notes-debt", instrumentId: "ins-acme-leg-notes", label: "Acme Notes Debt Obligations", sourceRefs: ["src-acme-8k"] },
+      ],
+      sources: [
+        {
+          sourceId: "src-acme-8k",
+          title: "Acme Holdings Form 8-K (2026-06-01)",
+          filingDate: "2026-06-01",
+          availableOn: "2026-06-01",
+          url: "https://www.sec.gov/Archives/edgar/data/9999999/000999999926000001/acme-8k.htm",
+        },
+      ],
+      assertions: [
+        {
+          assertionId: "asr-acme-mem-1",
+          revisionId: "r1",
+          predicate: "member_of",
+          subject: { type: "entity", id: "ent-acme-parent" },
+          object: { type: "group", id: "test_acme" },
+          evidenceStatus: "documented",
+          operativeStatus: "in_force",
+          reviewStatus: "accepted",
+          effectiveFrom: "2026-06-01",
+          availableOn: "2026-06-01",
+          sourceRefs: ["src-acme-8k"],
+        },
+        {
+          assertionId: "asr-acme-mem-2",
+          revisionId: "r1",
+          predicate: "member_of",
+          subject: { type: "entity", id: "ent-acme-spv" },
+          object: { type: "group", id: "test_acme" },
+          evidenceStatus: "documented",
+          operativeStatus: "in_force",
+          reviewStatus: "accepted",
+          effectiveFrom: "2026-06-01",
+          availableOn: "2026-06-01",
+          sourceRefs: ["src-acme-8k"],
+        },
+        {
+          assertionId: "asr-acme-ddtl-borr",
+          revisionId: "r1",
+          predicate: "borrower_under",
+          subject: { type: "entity", id: "ent-acme-spv" },
+          object: { type: "instrument", id: "ins-acme-leg-ddtl" },
+          evidenceStatus: "documented",
+          operativeStatus: "in_force",
+          reviewStatus: "proposed",
+          effectiveFrom: "2026-06-01",
+          availableOn: "2026-06-01",
+          sourceRefs: ["src-acme-8k"],
+        },
+        {
+          assertionId: "asr-acme-notes-iss",
+          revisionId: "r1",
+          predicate: "issuer_under",
+          subject: { type: "entity", id: "ent-acme-spv" },
+          object: { type: "instrument", id: "ins-acme-leg-notes" },
+          evidenceStatus: "documented",
+          operativeStatus: "in_force",
+          reviewStatus: "proposed",
+          effectiveFrom: "2026-06-01",
+          availableOn: "2026-06-01",
+          sourceRefs: ["src-acme-8k"],
+        },
+        {
+          assertionId: "asr-acme-remkt-supp",
+          revisionId: "r1",
+          predicate: "provides_conditional_support_for",
+          subject: { type: "entity", id: "ent-acme-parent" },
+          object: { type: "obligation", id: "obl-acme-ddtl-debt" },
+          governingInstrumentId: "ins-acme-support-remkt",
+          evidenceStatus: "documented",
+          operativeStatus: "pending_conditions",
+          reviewStatus: "proposed",
+          effectiveFrom: "2026-06-01",
+          availableOn: "2026-06-01",
+          scope: {
+            shortLabel: "Tranche-scoped remarketing shortfall support only",
+            covered: "Covers defined remarketing shortfall after qualifying disposal.",
+          },
+          sourceRefs: ["src-acme-8k"],
+        },
+      ],
+      observations: [
+        {
+          observationId: "obs-acme-ddtl-cap",
+          revisionId: "r1",
+          subject: { type: "instrument", id: "ins-acme-leg-ddtl" },
+          measure: "contractual_capacity",
+          unit: "million",
+          value: 1200,
+          amountStatus: "known",
+          observedOn: "2026-09-30",
+          availableOn: "2026-11-10",
+          balanceKey: "ins-acme-leg-ddtl|contractual_capacity",
+          sourceRefs: ["src-acme-8k"],
+        },
+        {
+          observationId: "obs-acme-notes-cap",
+          revisionId: "r1",
+          subject: { type: "instrument", id: "ins-acme-leg-notes" },
+          measure: "contractual_capacity",
+          unit: "million",
+          value: 1800,
+          amountStatus: "known",
+          observedOn: "2026-09-30",
+          availableOn: "2026-11-10",
+          balanceKey: "ins-acme-leg-notes|contractual_capacity",
+          sourceRefs: ["src-acme-8k"],
+        },
+      ],
+      mappings: [],
+      issues: [],
+      methodologyReferences: {},
+      modelProfileCrosswalk: [],
+    };
+
+    return {
+      entityRelationships: snapshot,
+      creditDeals: {
+        deals: [
+          {
+            id: "deal-acme-pkg-2026",
+            date: "2026-06-01",
+            formType: "8-K",
+            issuer: "Acme Holdings Ltd. (Acme Compute SPV LLC)",
+            ticker: "ACME",
+            instrumentType: "Hybrid GPU Financing",
+            instrument_type: "ddtl",
+            amountUsdM: 3000,
+            couponOrSpread: "$1.2B SOFR + 250 bps DDTL + $1.8B 6.10% Notes",
+            maturityDate: "2031-12-31",
+            collateralType: "GPU Hardware",
+            collateralSummary: "Initial 8-K summary for Acme package.",
+            sourceUrl: "https://www.sec.gov/Archives/edgar/data/9999999/000999999926000001/acme-8k.htm",
+          },
+        ],
+      },
+      bdcPrivateCredit: { positions: [], trancheSummary: [] },
+      stressRadar: { signals: [], methodologyResults: [] },
+      insurerScheduleD: { positions: [], migrationWatch: [] },
+      deadlines: [],
+      research: { reports: [], memos: [] },
+      briefs: { briefs: [] },
+    };
+  };
+
+  const fwdData = buildSyntheticAcmeData(false);
+  const revData = buildSyntheticAcmeData(true);
+
+  const fwdModel = buildIssuerDossierModel("test_acme", fwdData, { loaded: makeAllLoadedFlags() });
+  const revModel = buildIssuerDossierModel("test_acme", revData, { loaded: makeAllLoadedFlags() });
+
+  // Multi-leg deal index: 1 deal -> 2 unique financing legs + 1 shared CTA + 1 support agreement, duplicate link diagnosed
+  const fwdBucket = fwdModel.dealInstrumentIndex.byDeal.get("deal-acme-pkg-2026");
+  const revBucket = revModel.dealInstrumentIndex.byDeal.get("deal-acme-pkg-2026");
+  assert.equal(fwdBucket.financingLegs.length, 2);
+  assert.deepEqual(
+    fwdBucket.financingLegs.map((l) => l.instrumentId),
+    revBucket.financingLegs.map((l) => l.instrumentId),
+    "Reversing same-deal instruments must produce identical ordered financing legs"
+  );
+  assert.equal(fwdBucket.sharedAgreements.length, 1);
+  assert.equal(fwdBucket.supportAgreements.length, 1);
+  assert.ok(
+    fwdModel.dealInstrumentIndex.duplicateLinkDiagnostics.some((d) => d.code === "duplicate_deal_link"),
+    "Duplicate dealId link must produce diagnostic"
+  );
+
+  // Generic rendering: zero CoreWeave strings, zero CoreWeave SVG, both legs rendered, generic support text (not 'bad acts')
+  let fwdCreditText = "";
+  let revCreditText = "";
+  withFakeDom(({ body }) => {
+    const viewFwd = renderIssuerDossierView("test_acme", fwdData, { loaded: makeAllLoadedFlags() });
+    body.appendChild(viewFwd);
+    assert.equal(viewFwd.querySelector(".issuer-structure-svg"), null, "Generic issuer must not render bespoke CoreWeave SVG");
+    assert.equal(/CoreWeave|CRWV|DDTL 5\.5|bad acts/i.test(viewFwd.textContent), false, "Generic issuer must contain zero CoreWeave strings");
+
+    viewFwd.querySelector('[data-tab-id="credit"]').click();
+    const dealCard = viewFwd.querySelector('[data-deal-id="deal-acme-pkg-2026"]');
+    assert.ok(dealCard);
+    assert.ok(dealCard.querySelector('[data-instrument-id="ins-acme-leg-ddtl"]'), "First leg must render");
+    assert.ok(dealCard.querySelector('[data-instrument-id="ins-acme-leg-notes"]'), "Second leg must NOT disappear");
+    assert.ok(dealCard.textContent.includes("Tranche-scoped remarketing shortfall support only"), "Generic support label must derive from assertion scope");
+    assert.equal(/CoreWeave|CRWV|bad acts/i.test(dealCard.textContent), false, "Multi-leg card must not hardcode CoreWeave or bad-acts strings");
+    fwdCreditText = dealCard.textContent;
+  });
+
+  withFakeDom(({ body }) => {
+    const viewRev = renderIssuerDossierView("test_acme", revData, { loaded: makeAllLoadedFlags() });
+    body.appendChild(viewRev);
+    viewRev.querySelector('[data-tab-id="credit"]').click();
+    revCreditText = viewRev.querySelector('[data-deal-id="deal-acme-pkg-2026"]').textContent;
+  });
+  assert.equal(fwdCreditText, revCreditText, "Reversing same-deal instruments must produce identical rendered Financing Tape text");
+});
+
+test("Phase 3.1.1: Loaded Stress Radar feed missing a single methodology result suppresses raw dispersion; incompatible deep-link params show explicit recovery banner", () => {
+  const live = loadLiveData();
+
+  // 1. Stress Radar loads (loaded.stressRadar = true), but CCAC_IV methodology result is omitted -> raw 401 bp must NOT reappear!
+  const partialStress = JSON.parse(JSON.stringify(live.stressRadar));
+  partialStress.methodologyResults = (partialStress.methodologyResults || []).filter(
+    (m) => !(m.ruleId === "bdc_population_v1" && m.tranche === "CCAC_IV")
+  );
+  withFakeDom(({ body }) => {
+    const view = renderIssuerDossierView(
+      "coreweave",
+      { ...live, stressRadar: partialStress },
+      { loaded: makeAllLoadedFlags() }
+    );
+    body.appendChild(view);
+    view.querySelector('[data-tab-id="bdc"]').click();
+    const ccacCard = view.querySelector('[data-cohort="CCAC_IV"]');
+    assert.ok(ccacCard);
+    assert.ok(ccacCard.textContent.includes("Dispersion unavailable"));
+    assert.equal(ccacCard.textContent.includes("401 bp"), false, "Missing individual methodology result must suppress raw 401 bp fallback");
+    assert.ok(view.textContent.includes("Validated Dispersion Methodology Result unavailable"));
+  });
+
+  // 2. Incompatible deep-link params (e.g. unknown instrument ID) render explicit recovery warning instead of silently dropping
+  withFakeDom(({ body }) => {
+    const view = renderIssuerDossierView("coreweave", live, {
+      loaded: makeAllLoadedFlags(),
+      params: { instrument: "ins-does-not-exist" },
+    });
+    body.appendChild(view);
+    const warn = view.querySelector("#issuer-selection-warning");
+    assert.ok(warn, "Unknown instrument param must display explicit #issuer-selection-warning banner");
+    assert.ok(warn.textContent.includes("ins-does-not-exist"));
+  });
 });

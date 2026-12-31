@@ -40,7 +40,7 @@ import {
 } from "./insurer_rbc_model.js?v=20261231e";
 import { getPublicResearchMemos, getPublicResearchNotes, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261231e";
 import { renderOverviewView } from "./overview_ui.js?v=20261231e";
-import { renderIssuerDossierView } from "./issuer_page_ui.js?v=20261231e";
+import { getEnabledIssuerDossiers, renderIssuerDossierView } from "./issuer_page_ui.js?v=20261231e";
 import { initGlobalSearch } from "./global_search.js?v=20261231e";
 import { renderBriefingBand } from "./briefing.js?v=20261231e";
 import { initOnboarding } from "./tour.js?v=20261231e";
@@ -364,11 +364,14 @@ function parseHash() {
   }
   if (state.view === "issuer") {
     const iParams = new URLSearchParams(queryPart || "");
-    state.issuerGroupId = segments[1] ? decodeURIComponent(segments[1]).trim().toLowerCase() : "coreweave";
+    const nextGroupId = segments[1] ? decodeURIComponent(segments[1]).trim().toLowerCase() : "coreweave";
+    state.issuerGroupId = nextGroupId;
     state.issuerParams = {
       tab: (iParams.get("tab") || "").trim().toLowerCase(),
       entity: (iParams.get("entity") || "").trim(),
       instrument: (iParams.get("instrument") || "").trim(),
+      deal: (iParams.get("deal") || "").trim(),
+      tranche: (iParams.get("tranche") || "").trim(),
       cohort: (iParams.get("cohort") || "").trim(),
       pos: (iParams.get("pos") || "").trim(),
     };
@@ -814,9 +817,11 @@ function writeFiltersToHash({ replace = false } = {}) {
   if (state.view === "issuer") {
     const iParams = new URLSearchParams();
     const ip = state.issuerParams || {};
-    if (ip.tab && ip.tab !== "structure") iParams.set("tab", ip.tab);
+    if (ip.tab) iParams.set("tab", ip.tab);
     if (ip.entity) iParams.set("entity", ip.entity);
     if (ip.instrument) iParams.set("instrument", ip.instrument);
+    if (ip.deal) iParams.set("deal", ip.deal);
+    if (ip.tranche) iParams.set("tranche", ip.tranche);
     if (ip.cohort && ip.cohort !== "ALL") iParams.set("cohort", ip.cohort);
     if (ip.pos) iParams.set("pos", ip.pos);
     const iqs = iParams.toString();
@@ -2105,9 +2110,23 @@ function renderSubNav() {
     const stressTotal = state.data.stressRadar && state.data.stressRadar.summary
       ? state.data.stressRadar.summary.totalSignals
       : null;
+    const dossierNavItems = getEnabledIssuerDossiers().map((cfg) => ({
+      id: cfg.navId,
+      label: cfg.navLabel,
+      href: `#issuer/${encodeURIComponent(cfg.groupId)}`,
+      title: cfg.navTitle,
+      active: state.view === "issuer" && state.issuerGroupId === cfg.groupId,
+      onClick: () => {
+        state.view = "issuer";
+        state.issuerGroupId = cfg.groupId;
+        state.issuerParams = {};
+        writeFiltersToHash();
+        render();
+      },
+    }));
     items = [
       { id: "sub-stress", label: "Stress Radar", href: "#exposure?mode=stress", count: stressElevated !== null ? `${stressElevated} elevated` : null, title: stressTotal !== null ? `${stressElevated} elevated of ${stressTotal} total stress signals` : "", active: state.view === "exposure" && state.exposureMode === "stress", onClick: () => { state.view = "exposure"; state.exposureMode = "stress"; state.stressParams = {}; writeFiltersToHash(); render(); } },
-      { id: "sub-issuer-crwv", label: "CoreWeave Dossier", href: "#issuer/coreweave", title: "Integrated CoreWeave Legal Structure, Credit & BDC Dossier", active: state.view === "issuer" && state.issuerGroupId === "coreweave", onClick: () => { state.view = "issuer"; state.issuerGroupId = "coreweave"; state.issuerParams = {}; writeFiltersToHash(); render(); } },
+      ...dossierNavItems,
       { id: "sub-credit", label: "Financing Deals", href: "#exposure?mode=credit", count: creditCount, title: "SEC EDGAR AI Infrastructure Credit Tape", active: state.view === "exposure" && state.exposureMode === "credit", onClick: () => { state.view = "exposure"; state.exposureMode = "credit"; state.creditParams = {}; writeFiltersToHash(); render(); } },
       { id: "sub-bdc", label: "BDC Holdings", href: "#exposure?mode=bdc", count: bdcCount, title: "Private-Credit BDC Tape (ASC 820 Marks)", active: state.view === "exposure" && state.exposureMode === "bdc", onClick: () => { state.view = "exposure"; state.exposureMode = "bdc"; state.bdcParams = {}; writeFiltersToHash(); render(); } },
       { id: "sub-insurers", label: "Insurer Holdings", href: "#exposure?mode=insurers", count: insurerCount, title: "Life-Insurer NAIC Schedule D Tape", active: state.view === "exposure" && state.exposureMode === "insurers", onClick: () => { state.view = "exposure"; state.exposureMode = "insurers"; state.insurerParams = {}; writeFiltersToHash(); render(); } },
@@ -2519,6 +2538,13 @@ function render() {
         onParamsChange: (nextP, { replace = false } = {}) => {
           state.issuerParams = nextP || {};
           writeFiltersToHash({ replace });
+        },
+        onSwitchIssuer: (nextGroupId) => {
+          state.view = "issuer";
+          state.issuerGroupId = nextGroupId;
+          state.issuerParams = {};
+          writeFiltersToHash({ replace: false });
+          render();
         },
         onRetry: () => boot(),
       })

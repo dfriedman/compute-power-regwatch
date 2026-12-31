@@ -8,6 +8,7 @@
  */
 
 import { isPrimaryDocumentUrl, matchesMarket } from "./filters.js?v=20261231e";
+import { getEnabledIssuerDossiers } from "./issuer_dossier_registry.js?v=20261231e";
 import { getPublicResearchReports } from "./research_ui.js?v=20261231e";
 import { findPublishedRefiResult, renderMethodologySurface } from "./methodology_render.js?v=20261231e";
 
@@ -192,16 +193,19 @@ export function renderOverviewView(data, loaded, opts = {}) {
     searchPrompt.appendChild(searchBtn);
     intro.appendChild(searchPrompt);
   }
-  const dossierStrip = el("div", "overview-dossier-strip");
-  dossierStrip.appendChild(el("span", "overview-dossier-label", "Issuer Dossier:"));
-  const cwLink = el(
-    "a",
-    "overview-dossier-link",
-    "CoreWeave (CRWV) — Legal Entities, Parent Recourse & BDC Attribution →"
-  );
-  cwLink.href = "#issuer/coreweave";
-  dossierStrip.appendChild(cwLink);
-  intro.appendChild(dossierStrip);
+  const enabledDossiers = getEnabledIssuerDossiers();
+  if (enabledDossiers.length > 0) {
+    const dossierStrip = el("div", "overview-dossier-strip");
+    dossierStrip.appendChild(
+      el("span", "overview-dossier-label", enabledDossiers.length === 1 ? "Issuer Dossier:" : "Issuer Dossiers:")
+    );
+    for (const cfg of enabledDossiers) {
+      const dLink = el("a", "overview-dossier-link", cfg.overviewLinkLabel || `${cfg.navLabel} →`);
+      dLink.href = `#issuer/${encodeURIComponent(cfg.groupId)}`;
+      dossierStrip.appendChild(dLink);
+    }
+    intro.appendChild(dossierStrip);
+  }
   wrap.appendChild(intro);
 
   // 2. Four Clickable Live Indicators

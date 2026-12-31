@@ -14,6 +14,7 @@ import {
   getDisambiguationChoices,
   parseSearchQuery,
 } from "./issuers.js?v=20261231e";
+import { isIssuerDossierEnabled } from "./issuer_dossier_registry.js?v=20261231e";
 import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261231e";
 import {
   findCreditSupportRecord,
@@ -527,7 +528,7 @@ export function initGlobalSearch({ getData, getLoaded, onNavigateHash }) {
       ctx.appendChild(
         el("span", "gs-entity-note", "Legal obligors & SPVs stay distinct; shared group implies no parent guarantee.")
       );
-      if (iss.id === "coreweave") {
+      if (isIssuerDossierEnabled(iss.id)) {
         const dossierHref = `#issuer/${encodeURIComponent(iss.id)}`;
         const dLink = el("a", "gs-result-link gs-dossier-link", `Open ${iss.name} Issuer Dossier →`);
         dLink.href = dossierHref;
