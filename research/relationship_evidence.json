@@ -7,27 +7,43 @@
   "approvedDealAccessions": {
     "deal-2026-08-10-crwv-ddtl-55-2600m": {
       "cik": "0001769628",
-      "accessions": ["0001769628-26-000357"]
+      "accessions": [
+        "0001769628-26-000357"
+      ]
     },
     "deal-2026-12-14-crwv-ddtl-45-4347m": {
       "cik": "0001769628",
-      "accessions": ["0001769628-26-000496"]
+      "accessions": [
+        "0001769628-26-000496"
+      ]
     },
     "deal-2026-09-22-crwv-converts-4200m": {
       "cik": "0001769628",
-      "accessions": ["0001769628-26-000432"]
+      "accessions": [
+        "0001769628-26-000432"
+      ]
     },
     "deal-2026-11-04-wulf-anthropic-google-backstop": {
       "cik": "0001083301",
-      "accessions": ["0001628280-26-069810", "0001628280-26-079803", "0001628280-26-081321"]
+      "accessions": [
+        "0001628280-26-069810",
+        "0001628280-26-079803",
+        "0001628280-26-081321"
+      ]
     },
     "deal-2026-10-23-wulf-revolver-upsize-400m": {
       "cik": "0001083301",
-      "accessions": ["0001628280-26-067100", "0001628280-26-071671"]
+      "accessions": [
+        "0001628280-26-067100",
+        "0001628280-26-071671"
+      ]
     },
     "deal-2026-11-30-corz-bridge-ddtl": {
       "cik": "0001839341",
-      "accessions": ["0001839341-26-000033", "0001839341-26-000037"]
+      "accessions": [
+        "0001839341-26-000033",
+        "0001839341-26-000037"
+      ]
     }
   },
   "sources": [
@@ -187,51 +203,80 @@
       "instrumentId": "ins-crwv-ddtl-55",
       "kind": "facility",
       "label": "CoreWeave DDTL 5.5 Credit Agreement ($2.6B GPU-Backed DDTL)",
-      "dealIds": ["deal-2026-08-10-crwv-ddtl-55-2600m"],
+      "dealIds": [
+        "deal-2026-08-10-crwv-ddtl-55-2600m"
+      ],
       "legacyIds": [],
-      "modelProfileIds": ["crwv_ddtl_55"],
+      "modelProfileIds": [
+        "crwv_ddtl_55"
+      ],
       "parentInstrumentId": null,
-      "governingSourceRefs": ["src-crwv-ddtl55-ex101-preamble", "src-crwv-ddtl55-8k"]
+      "governingSourceRefs": [
+        "src-crwv-ddtl55-ex101-preamble",
+        "src-crwv-ddtl55-8k"
+      ]
     },
     {
       "instrumentId": "ins-crwv-ddtl-55-parent-guar",
       "kind": "support_agreement",
       "label": "CoreWeave DDTL 5.5 Parent Guarantee and Pledge Agreement",
-      "dealIds": ["deal-2026-08-10-crwv-ddtl-55-2600m"],
+      "dealIds": [
+        "deal-2026-08-10-crwv-ddtl-55-2600m"
+      ],
       "legacyIds": [],
       "modelProfileIds": [],
       "parentInstrumentId": "ins-crwv-ddtl-55",
-      "governingSourceRefs": ["src-crwv-ddtl55-ex102-preamble", "src-crwv-ddtl55-ex102-s2", "src-crwv-ddtl55-ex102-art3"]
+      "governingSourceRefs": [
+        "src-crwv-ddtl55-ex102-preamble",
+        "src-crwv-ddtl55-ex102-s2",
+        "src-crwv-ddtl55-ex102-art3"
+      ]
     },
     {
       "instrumentId": "ins-crwv-ddtl-45",
       "kind": "facility",
       "label": "CoreWeave DDTL 4.5 Credit Agreement ($4.347B GPU-Backed DDTL)",
-      "dealIds": ["deal-2026-12-14-crwv-ddtl-45-4347m"],
+      "dealIds": [
+        "deal-2026-12-14-crwv-ddtl-45-4347m"
+      ],
       "legacyIds": [],
-      "modelProfileIds": ["crwv_ddtl_45"],
+      "modelProfileIds": [
+        "crwv_ddtl_45"
+      ],
       "parentInstrumentId": null,
-      "governingSourceRefs": ["src-crwv-ddtl45-ex101-preamble", "src-crwv-ddtl45-8k"]
+      "governingSourceRefs": [
+        "src-crwv-ddtl45-ex101-preamble",
+        "src-crwv-ddtl45-8k"
+      ]
     },
     {
       "instrumentId": "ins-crwv-ddtl-45-ltd-guar",
       "kind": "support_agreement",
       "label": "CoreWeave DDTL 4.5 Limited Guarantee (Bad Acts Only)",
-      "dealIds": ["deal-2026-12-14-crwv-ddtl-45-4347m"],
+      "dealIds": [
+        "deal-2026-12-14-crwv-ddtl-45-4347m"
+      ],
       "legacyIds": [],
       "modelProfileIds": [],
       "parentInstrumentId": "ins-crwv-ddtl-45",
-      "governingSourceRefs": ["src-crwv-ddtl45-ex102-s1", "src-crwv-ddtl45-ex102-sch1"]
+      "governingSourceRefs": [
+        "src-crwv-ddtl45-ex102-s1",
+        "src-crwv-ddtl45-ex102-sch1"
+      ]
     },
     {
       "instrumentId": "ins-crwv-converts-2033",
       "kind": "notes",
       "label": "CoreWeave, Inc. 2.875% Convertible Senior Notes due 2033 ($4.2B)",
-      "dealIds": ["deal-2026-09-22-crwv-converts-4200m"],
+      "dealIds": [
+        "deal-2026-09-22-crwv-converts-4200m"
+      ],
       "legacyIds": [],
       "modelProfileIds": [],
       "parentInstrumentId": null,
-      "governingSourceRefs": ["src-crwv-converts-8k"]
+      "governingSourceRefs": [
+        "src-crwv-converts-8k"
+      ]
     }
   ],
   "obligations": [
@@ -243,7 +288,10 @@
       "scope": "All Obligations of CoreWeave Financing DDTL V-V, LLC under the August 7, 2026 Credit Agreement ($2.6B commitment, Term SOFR + 550 bps, 0.50% undrawn fee, due Sep 1, 2031).",
       "underlyingObligationIds": [],
       "legacyClaimKeys": [],
-      "sourceRefs": ["src-crwv-ddtl55-ex101-preamble", "src-crwv-ddtl55-8k"]
+      "sourceRefs": [
+        "src-crwv-ddtl55-ex101-preamble",
+        "src-crwv-ddtl55-8k"
+      ]
     },
     {
       "obligationId": "obl-crwv-ddtl-55-parent-guar-payment",
@@ -251,9 +299,13 @@
       "kind": "guarantee_payment",
       "label": "CoreWeave, Inc. Unconditional Parent Payment Guarantee of DDTL 5.5 Obligations",
       "scope": "Unconditional, irrevocable guarantee of payment and performance when due (not of collection) of all Obligations of CoreWeave Financing DDTL V-V, LLC under Ex. 10.2 §2.1(a), plus §2.1(c) enforcement fees.",
-      "underlyingObligationIds": ["obl-crwv-ddtl-55-debt-service"],
+      "underlyingObligationIds": [
+        "obl-crwv-ddtl-55-debt-service"
+      ],
       "legacyClaimKeys": [],
-      "sourceRefs": ["src-crwv-ddtl55-ex102-s2"]
+      "sourceRefs": [
+        "src-crwv-ddtl55-ex102-s2"
+      ]
     },
     {
       "obligationId": "obl-crwv-ddtl-45-debt-service",
@@ -263,7 +315,10 @@
       "scope": "All Obligations of CoreWeave Financing DDTL IV-V, LLC under the December 11, 2026 Credit Agreement ($4.347B commitment, Daily Compounded SOFR + 300 bps, due Dec 11, 2032).",
       "underlyingObligationIds": [],
       "legacyClaimKeys": [],
-      "sourceRefs": ["src-crwv-ddtl45-ex101-preamble", "src-crwv-ddtl45-8k"]
+      "sourceRefs": [
+        "src-crwv-ddtl45-ex101-preamble",
+        "src-crwv-ddtl45-8k"
+      ]
     },
     {
       "obligationId": "obl-crwv-ddtl-45-bad-acts-indemnity",
@@ -271,9 +326,14 @@
       "kind": "conditional_bad_acts_guarantee",
       "label": "CoreWeave, Inc. Limited Bad-Acts Guarantee for DDTL 4.5",
       "scope": "Strict Schedule 1 bad-acts losses/damages only (actual fraud, willful physical damage/waste excluding insufficient project funds, collateral misappropriation, voluntary bankruptcy, consenting to involuntary bankruptcy/receiver); excludes ordinary debt-service and diminution-of-value claims.",
-      "underlyingObligationIds": ["obl-crwv-ddtl-45-debt-service"],
+      "underlyingObligationIds": [
+        "obl-crwv-ddtl-45-debt-service"
+      ],
       "legacyClaimKeys": [],
-      "sourceRefs": ["src-crwv-ddtl45-ex102-s1", "src-crwv-ddtl45-ex102-sch1"]
+      "sourceRefs": [
+        "src-crwv-ddtl45-ex102-s1",
+        "src-crwv-ddtl45-ex102-sch1"
+      ]
     },
     {
       "obligationId": "obl-crwv-converts-2033-principal",
@@ -283,7 +343,9 @@
       "scope": "Senior unsecured principal ($4.2B) and 2.875% semi-annual interest obligations directly owed by CoreWeave, Inc.",
       "underlyingObligationIds": [],
       "legacyClaimKeys": [],
-      "sourceRefs": ["src-crwv-converts-8k"]
+      "sourceRefs": [
+        "src-crwv-converts-8k"
+      ]
     }
   ],
   "assertions": [
@@ -291,9 +353,15 @@
       "assertionId": "asr-crwv-ddtl55-borrower",
       "revisionId": "asr-crwv-ddtl55-borrower-r1",
       "supersedesRevisionId": null,
-      "subject": {"type": "entity", "id": "ent-crwv-ddtl-vv-llc"},
+      "subject": {
+        "type": "entity",
+        "id": "ent-crwv-ddtl-vv-llc"
+      },
       "predicate": "borrower_under",
-      "object": {"type": "instrument", "id": "ins-crwv-ddtl-55"},
+      "object": {
+        "type": "instrument",
+        "id": "ins-crwv-ddtl-55"
+      },
       "capacity": "sole_borrower",
       "governingInstrumentId": "ins-crwv-ddtl-55",
       "scope": {
@@ -302,7 +370,10 @@
         "limitStatus": "not_applicable",
         "release": "Payment in Full"
       },
-      "sourceRefs": ["src-crwv-ddtl55-ex101-preamble", "src-crwv-ddtl55-8k"],
+      "sourceRefs": [
+        "src-crwv-ddtl55-ex101-preamble",
+        "src-crwv-ddtl55-8k"
+      ],
       "effectiveFrom": "2026-08-07",
       "effectiveTo": null,
       "availableOn": "2026-08-10",
@@ -312,15 +383,23 @@
       "operativeStatus": "in_force",
       "reviewStatus": "proposed",
       "rationale": "Ex. 10.1 Preamble and Aug 10, 2026 Form 8-K Item 1.01 define CoreWeave Financing DDTL V-V, LLC as the Borrower; CoreWeave, Inc. is not the borrower.",
-      "limitations": ["Facility commitment is $2.6B; actual drawn balance at borrower level is not separately disclosed in the closing 8-K."]
+      "limitations": [
+        "Facility commitment is $2.6B; actual drawn balance at borrower level is not separately disclosed in the closing 8-K."
+      ]
     },
     {
       "assertionId": "asr-crwv-ddtl55-owes",
       "revisionId": "asr-crwv-ddtl55-owes-r1",
       "supersedesRevisionId": null,
-      "subject": {"type": "entity", "id": "ent-crwv-ddtl-vv-llc"},
+      "subject": {
+        "type": "entity",
+        "id": "ent-crwv-ddtl-vv-llc"
+      },
       "predicate": "owes",
-      "object": {"type": "obligation", "id": "obl-crwv-ddtl-55-debt-service"},
+      "object": {
+        "type": "obligation",
+        "id": "obl-crwv-ddtl-55-debt-service"
+      },
       "capacity": "primary_borrower",
       "governingInstrumentId": "ins-crwv-ddtl-55",
       "scope": {
@@ -329,7 +408,10 @@
         "limitStatus": "not_applicable",
         "release": "Payment in Full"
       },
-      "sourceRefs": ["src-crwv-ddtl55-ex101-preamble", "src-crwv-ddtl55-8k"],
+      "sourceRefs": [
+        "src-crwv-ddtl55-ex101-preamble",
+        "src-crwv-ddtl55-8k"
+      ],
       "effectiveFrom": "2026-08-07",
       "effectiveTo": null,
       "availableOn": "2026-08-10",
@@ -339,15 +421,23 @@
       "operativeStatus": "in_force",
       "reviewStatus": "proposed",
       "rationale": "Borrower owes all loan debt-service obligations directly under the Credit Agreement.",
-      "limitations": ["Schedule 2.08 amortization percentages are omitted from Ex. 10.1."]
+      "limitations": [
+        "Schedule 2.08 amortization percentages are omitted from Ex. 10.1."
+      ]
     },
     {
       "assertionId": "asr-crwv-ddtl55-parent-guar",
       "revisionId": "asr-crwv-ddtl55-parent-guar-r1",
       "supersedesRevisionId": null,
-      "subject": {"type": "entity", "id": "ent-coreweave-inc"},
+      "subject": {
+        "type": "entity",
+        "id": "ent-coreweave-inc"
+      },
       "predicate": "guarantees",
-      "object": {"type": "obligation", "id": "obl-crwv-ddtl-55-debt-service"},
+      "object": {
+        "type": "obligation",
+        "id": "obl-crwv-ddtl-55-debt-service"
+      },
       "capacity": "parent_guarantor",
       "governingInstrumentId": "ins-crwv-ddtl-55-parent-guar",
       "scope": {
@@ -358,7 +448,11 @@
         "savingsClause": "Ex. 10.2 §2.1(b) caps liability at lesser of outstanding Guaranteed Obligations and fraudulent-conveyance savings law.",
         "release": "Automatically released and discharged on Termination Date (Payment in Full) per Ex. 10.2 §10.11(b)."
       },
-      "sourceRefs": ["src-crwv-ddtl55-ex102-preamble", "src-crwv-ddtl55-ex102-s2", "src-crwv-ddtl55-8k"],
+      "sourceRefs": [
+        "src-crwv-ddtl55-ex102-preamble",
+        "src-crwv-ddtl55-ex102-s2",
+        "src-crwv-ddtl55-8k"
+      ],
       "effectiveFrom": "2026-08-07",
       "effectiveTo": null,
       "availableOn": "2026-08-10",
@@ -377,9 +471,15 @@
       "assertionId": "asr-crwv-ddtl55-holdco-owns",
       "revisionId": "asr-crwv-ddtl55-holdco-owns-r1",
       "supersedesRevisionId": null,
-      "subject": {"type": "entity", "id": "ent-crwv-ddtl-vv-holdco-llc"},
+      "subject": {
+        "type": "entity",
+        "id": "ent-crwv-ddtl-vv-holdco-llc"
+      },
       "predicate": "owns_interest_in",
-      "object": {"type": "entity", "id": "ent-crwv-ddtl-vv-llc"},
+      "object": {
+        "type": "entity",
+        "id": "ent-crwv-ddtl-vv-llc"
+      },
       "capacity": "sole_member_100pct",
       "governingInstrumentId": "ins-crwv-ddtl-55-parent-guar",
       "scope": {
@@ -389,7 +489,10 @@
         "limitStatus": "not_applicable",
         "release": null
       },
-      "sourceRefs": ["src-crwv-ddtl55-ex102-preamble", "src-crwv-ddtl55-ex102-art3"],
+      "sourceRefs": [
+        "src-crwv-ddtl55-ex102-preamble",
+        "src-crwv-ddtl55-ex102-art3"
+      ],
       "effectiveFrom": "2026-08-07",
       "effectiveTo": null,
       "availableOn": "2026-08-10",
@@ -399,15 +502,23 @@
       "operativeStatus": "in_force",
       "reviewStatus": "proposed",
       "rationale": "Ex. 10.2 §5.6(c) represents that Pledgor owns 100% of Borrower equity interests.",
-      "limitations": ["Equity ownership does not create payment recourse; Pledgor's obligation is limited to its Article III collateral pledge."]
+      "limitations": [
+        "Equity ownership does not create payment recourse; Pledgor's obligation is limited to its Article III collateral pledge."
+      ]
     },
     {
       "assertionId": "asr-crwv-ddtl55-holdco-pledge",
       "revisionId": "asr-crwv-ddtl55-holdco-pledge-r1",
       "supersedesRevisionId": null,
-      "subject": {"type": "entity", "id": "ent-crwv-ddtl-vv-holdco-llc"},
+      "subject": {
+        "type": "entity",
+        "id": "ent-crwv-ddtl-vv-holdco-llc"
+      },
       "predicate": "pledges_collateral_for",
-      "object": {"type": "obligation", "id": "obl-crwv-ddtl-55-debt-service"},
+      "object": {
+        "type": "obligation",
+        "id": "obl-crwv-ddtl-55-debt-service"
+      },
       "capacity": "equity_pledgor",
       "governingInstrumentId": "ins-crwv-ddtl-55-parent-guar",
       "scope": {
@@ -416,7 +527,9 @@
         "limitStatus": "limited_to_pledged_collateral",
         "release": "Automatically released on Termination Date per Ex. 10.2 §10.11(a)"
       },
-      "sourceRefs": ["src-crwv-ddtl55-ex102-art3"],
+      "sourceRefs": [
+        "src-crwv-ddtl55-ex102-art3"
+      ],
       "effectiveFrom": "2026-08-07",
       "effectiveTo": null,
       "availableOn": "2026-08-10",
@@ -426,15 +539,23 @@
       "operativeStatus": "in_force",
       "reviewStatus": "proposed",
       "rationale": "Ex. 10.2 Article III distinguishes Pledgor's equity lien from Parent's Article II payment guarantee.",
-      "limitations": ["Collateral lien is distinct from a payment promise."]
+      "limitations": [
+        "Collateral lien is distinct from a payment promise."
+      ]
     },
     {
       "assertionId": "asr-crwv-ddtl55-admin-agent",
       "revisionId": "asr-crwv-ddtl55-admin-agent-r1",
       "supersedesRevisionId": null,
-      "subject": {"type": "entity", "id": "ent-jpmorgan-chase-na"},
+      "subject": {
+        "type": "entity",
+        "id": "ent-jpmorgan-chase-na"
+      },
       "predicate": "agent_under",
-      "object": {"type": "instrument", "id": "ins-crwv-ddtl-55"},
+      "object": {
+        "type": "instrument",
+        "id": "ins-crwv-ddtl-55"
+      },
       "capacity": "administrative_agent_and_joint_lead_arranger",
       "governingInstrumentId": "ins-crwv-ddtl-55",
       "scope": {
@@ -443,7 +564,9 @@
         "limitStatus": "not_applicable",
         "release": "Resignation/removal per Credit Agreement §8.06"
       },
-      "sourceRefs": ["src-crwv-ddtl55-ex101-preamble"],
+      "sourceRefs": [
+        "src-crwv-ddtl55-ex101-preamble"
+      ],
       "effectiveFrom": "2026-08-07",
       "effectiveTo": null,
       "availableOn": "2026-08-10",
@@ -453,15 +576,23 @@
       "operativeStatus": "in_force",
       "reviewStatus": "proposed",
       "rationale": "Ex. 10.1 Preamble names JPMorgan Chase Bank, N.A. as Administrative Agent and Joint Lead Arranger.",
-      "limitations": ["Arranger/agent capacity does not establish funded lender exposure (Schedule 2.01 omitted)."]
+      "limitations": [
+        "Arranger/agent capacity does not establish funded lender exposure (Schedule 2.01 omitted)."
+      ]
     },
     {
       "assertionId": "asr-crwv-ddtl55-collat-agent",
       "revisionId": "asr-crwv-ddtl55-collat-agent-r1",
       "supersedesRevisionId": null,
-      "subject": {"type": "entity", "id": "ent-us-bank-trust-na"},
+      "subject": {
+        "type": "entity",
+        "id": "ent-us-bank-trust-na"
+      },
       "predicate": "agent_under",
-      "object": {"type": "instrument", "id": "ins-crwv-ddtl-55-parent-guar"},
+      "object": {
+        "type": "instrument",
+        "id": "ins-crwv-ddtl-55-parent-guar"
+      },
       "capacity": "collateral_agent_for_secured_parties",
       "governingInstrumentId": "ins-crwv-ddtl-55-parent-guar",
       "scope": {
@@ -470,7 +601,9 @@
         "limitStatus": "not_applicable",
         "release": "Resignation/removal per Ex. 10.2 §10.14"
       },
-      "sourceRefs": ["src-crwv-ddtl55-ex102-preamble"],
+      "sourceRefs": [
+        "src-crwv-ddtl55-ex102-preamble"
+      ],
       "effectiveFrom": "2026-08-07",
       "effectiveTo": null,
       "availableOn": "2026-08-10",
@@ -480,15 +613,23 @@
       "operativeStatus": "in_force",
       "reviewStatus": "proposed",
       "rationale": "Ex. 10.2 Preamble designates U.S. Bank Trust Company, National Association solely in its capacity as Collateral Agent for the Secured Parties.",
-      "limitations": ["Agent holds enforcement rights in representative capacity and bears no economic credit risk."]
+      "limitations": [
+        "Agent holds enforcement rights in representative capacity and bears no economic credit risk."
+      ]
     },
     {
       "assertionId": "asr-crwv-ddtl55-collat-enforce",
       "revisionId": "asr-crwv-ddtl55-collat-enforce-r1",
       "supersedesRevisionId": null,
-      "subject": {"type": "entity", "id": "ent-us-bank-trust-na"},
+      "subject": {
+        "type": "entity",
+        "id": "ent-us-bank-trust-na"
+      },
       "predicate": "may_enforce",
-      "object": {"type": "obligation", "id": "obl-crwv-ddtl-55-parent-guar-payment"},
+      "object": {
+        "type": "obligation",
+        "id": "obl-crwv-ddtl-55-parent-guar-payment"
+      },
       "capacity": "collateral_agent_for_secured_parties",
       "governingInstrumentId": "ins-crwv-ddtl-55-parent-guar",
       "scope": {
@@ -497,7 +638,9 @@
         "limitStatus": "not_applicable",
         "release": "Termination Date (§10.11)"
       },
-      "sourceRefs": ["src-crwv-ddtl55-ex102-s2"],
+      "sourceRefs": [
+        "src-crwv-ddtl55-ex102-s2"
+      ],
       "effectiveFrom": "2026-08-07",
       "effectiveTo": null,
       "availableOn": "2026-08-10",
@@ -507,15 +650,23 @@
       "operativeStatus": "in_force",
       "reviewStatus": "proposed",
       "rationale": "Ex. 10.2 §2.1(c) & §6.8 grant enforcement authority to the Collateral Agent on behalf of Secured Parties.",
-      "limitations": ["Representative enforcement capacity only."]
+      "limitations": [
+        "Representative enforcement capacity only."
+      ]
     },
     {
       "assertionId": "asr-crwv-ddtl45-borrower",
       "revisionId": "asr-crwv-ddtl45-borrower-r1",
       "supersedesRevisionId": null,
-      "subject": {"type": "entity", "id": "ent-crwv-ddtl-ivv-llc"},
+      "subject": {
+        "type": "entity",
+        "id": "ent-crwv-ddtl-ivv-llc"
+      },
       "predicate": "borrower_under",
-      "object": {"type": "instrument", "id": "ins-crwv-ddtl-45"},
+      "object": {
+        "type": "instrument",
+        "id": "ins-crwv-ddtl-45"
+      },
       "capacity": "sole_borrower",
       "governingInstrumentId": "ins-crwv-ddtl-45",
       "scope": {
@@ -524,7 +675,10 @@
         "limitStatus": "not_applicable",
         "release": "Payment in Full"
       },
-      "sourceRefs": ["src-crwv-ddtl45-ex101-preamble", "src-crwv-ddtl45-8k"],
+      "sourceRefs": [
+        "src-crwv-ddtl45-ex101-preamble",
+        "src-crwv-ddtl45-8k"
+      ],
       "effectiveFrom": "2026-12-11",
       "effectiveTo": null,
       "availableOn": "2026-12-14",
@@ -534,15 +688,23 @@
       "operativeStatus": "in_force",
       "reviewStatus": "proposed",
       "rationale": "Ex. 10.1 Preamble and Dec 14, 2026 Form 8-K define CoreWeave Financing DDTL IV-V, LLC as Borrower; completely separate from DDTL 5.5 and from Sep 2026 DDTL_V_450 BDC positions.",
-      "limitations": ["Drawn balance not disclosed at closing."]
+      "limitations": [
+        "Drawn balance not disclosed at closing."
+      ]
     },
     {
       "assertionId": "asr-crwv-ddtl45-owes",
       "revisionId": "asr-crwv-ddtl45-owes-r1",
       "supersedesRevisionId": null,
-      "subject": {"type": "entity", "id": "ent-crwv-ddtl-ivv-llc"},
+      "subject": {
+        "type": "entity",
+        "id": "ent-crwv-ddtl-ivv-llc"
+      },
       "predicate": "owes",
-      "object": {"type": "obligation", "id": "obl-crwv-ddtl-45-debt-service"},
+      "object": {
+        "type": "obligation",
+        "id": "obl-crwv-ddtl-45-debt-service"
+      },
       "capacity": "primary_borrower",
       "governingInstrumentId": "ins-crwv-ddtl-45",
       "scope": {
@@ -551,7 +713,10 @@
         "limitStatus": "not_applicable",
         "release": "Payment in Full"
       },
-      "sourceRefs": ["src-crwv-ddtl45-ex101-preamble", "src-crwv-ddtl45-8k"],
+      "sourceRefs": [
+        "src-crwv-ddtl45-ex101-preamble",
+        "src-crwv-ddtl45-8k"
+      ],
       "effectiveFrom": "2026-12-11",
       "effectiveTo": null,
       "availableOn": "2026-12-14",
@@ -561,15 +726,23 @@
       "operativeStatus": "in_force",
       "reviewStatus": "proposed",
       "rationale": "Borrower owes all debt-service obligations under the DDTL 4.5 Credit Agreement.",
-      "limitations": ["Amortization schedule and customer contract tenor omitted/redacted from Ex. 10.1 and 8-K."]
+      "limitations": [
+        "Amortization schedule and customer contract tenor omitted/redacted from Ex. 10.1 and 8-K."
+      ]
     },
     {
       "assertionId": "asr-crwv-ddtl45-parent-badacts",
       "revisionId": "asr-crwv-ddtl45-parent-badacts-r1",
       "supersedesRevisionId": null,
-      "subject": {"type": "entity", "id": "ent-coreweave-inc"},
+      "subject": {
+        "type": "entity",
+        "id": "ent-coreweave-inc"
+      },
       "predicate": "provides_conditional_support_for",
-      "object": {"type": "obligation", "id": "obl-crwv-ddtl-45-debt-service"},
+      "object": {
+        "type": "obligation",
+        "id": "obl-crwv-ddtl-45-debt-service"
+      },
       "capacity": "limited_bad_acts_guarantor",
       "governingInstrumentId": "ins-crwv-ddtl-45-ltd-guar",
       "scope": {
@@ -580,7 +753,11 @@
         "savingsClause": "Ex. 10.2 §9(d) caps liability at lesser of outstanding bad-acts Guaranteed Obligations and fraudulent-conveyance savings law; §14 non-recourse to officers/directors.",
         "release": "Terminates on Payment in Full per Ex. 10.2 §12."
       },
-      "sourceRefs": ["src-crwv-ddtl45-ex102-s1", "src-crwv-ddtl45-ex102-sch1", "src-crwv-ddtl45-8k"],
+      "sourceRefs": [
+        "src-crwv-ddtl45-ex102-s1",
+        "src-crwv-ddtl45-ex102-sch1",
+        "src-crwv-ddtl45-8k"
+      ],
       "effectiveFrom": "2026-12-11",
       "effectiveTo": null,
       "availableOn": "2026-12-14",
@@ -599,9 +776,15 @@
       "assertionId": "asr-crwv-ddtl45-holdco-pledge",
       "revisionId": "asr-crwv-ddtl45-holdco-pledge-r1",
       "supersedesRevisionId": null,
-      "subject": {"type": "entity", "id": "ent-crwv-ddtl-ivv-holdco-llc"},
+      "subject": {
+        "type": "entity",
+        "id": "ent-crwv-ddtl-ivv-holdco-llc"
+      },
       "predicate": "pledges_collateral_for",
-      "object": {"type": "obligation", "id": "obl-crwv-ddtl-45-debt-service"},
+      "object": {
+        "type": "obligation",
+        "id": "obl-crwv-ddtl-45-debt-service"
+      },
       "capacity": "equity_pledgor",
       "governingInstrumentId": "ins-crwv-ddtl-45",
       "scope": {
@@ -610,7 +793,9 @@
         "limitStatus": "limited_to_pledged_collateral",
         "release": "Undisclosed in Form 8-K summary"
       },
-      "sourceRefs": ["src-crwv-ddtl45-8k"],
+      "sourceRefs": [
+        "src-crwv-ddtl45-8k"
+      ],
       "effectiveFrom": "2026-12-11",
       "effectiveTo": null,
       "availableOn": "2026-12-14",
@@ -620,15 +805,23 @@
       "operativeStatus": "in_force",
       "reviewStatus": "proposed",
       "rationale": "Dec 14, 2026 Form 8-K Item 1.01 discloses 100% equity pledge by CW Financing DDTL IV-V Holdco, LLC.",
-      "limitations": ["Underlying pledge agreement not filed as an exhibit to the Dec 14, 2026 Form 8-K."]
+      "limitations": [
+        "Underlying pledge agreement not filed as an exhibit to the Dec 14, 2026 Form 8-K."
+      ]
     },
     {
       "assertionId": "asr-crwv-ddtl45-admin-agent",
       "revisionId": "asr-crwv-ddtl45-admin-agent-r1",
       "supersedesRevisionId": null,
-      "subject": {"type": "entity", "id": "ent-morgan-stanley-senior-funding"},
+      "subject": {
+        "type": "entity",
+        "id": "ent-morgan-stanley-senior-funding"
+      },
       "predicate": "agent_under",
-      "object": {"type": "instrument", "id": "ins-crwv-ddtl-45"},
+      "object": {
+        "type": "instrument",
+        "id": "ins-crwv-ddtl-45"
+      },
       "capacity": "administrative_agent_and_coordinating_lead_arranger",
       "governingInstrumentId": "ins-crwv-ddtl-45",
       "scope": {
@@ -637,7 +830,9 @@
         "limitStatus": "not_applicable",
         "release": "Per Credit Agreement"
       },
-      "sourceRefs": ["src-crwv-ddtl45-ex101-preamble"],
+      "sourceRefs": [
+        "src-crwv-ddtl45-ex101-preamble"
+      ],
       "effectiveFrom": "2026-12-11",
       "effectiveTo": null,
       "availableOn": "2026-12-14",
@@ -647,15 +842,23 @@
       "operativeStatus": "in_force",
       "reviewStatus": "proposed",
       "rationale": "Ex. 10.1 Preamble names Morgan Stanley Senior Funding, Inc. as Administrative Agent.",
-      "limitations": ["Agency role does not establish funded lender exposure."]
+      "limitations": [
+        "Agency role does not establish funded lender exposure."
+      ]
     },
     {
       "assertionId": "asr-crwv-ddtl45-collat-agent",
       "revisionId": "asr-crwv-ddtl45-collat-agent-r1",
       "supersedesRevisionId": null,
-      "subject": {"type": "entity", "id": "ent-us-bank-trust-na"},
+      "subject": {
+        "type": "entity",
+        "id": "ent-us-bank-trust-na"
+      },
       "predicate": "agent_under",
-      "object": {"type": "instrument", "id": "ins-crwv-ddtl-45-ltd-guar"},
+      "object": {
+        "type": "instrument",
+        "id": "ins-crwv-ddtl-45-ltd-guar"
+      },
       "capacity": "collateral_agent_for_secured_parties",
       "governingInstrumentId": "ins-crwv-ddtl-45-ltd-guar",
       "scope": {
@@ -664,7 +867,9 @@
         "limitStatus": "not_applicable",
         "release": "Per Credit Agreement & Ex. 10.2 §12"
       },
-      "sourceRefs": ["src-crwv-ddtl45-ex102-s1"],
+      "sourceRefs": [
+        "src-crwv-ddtl45-ex102-s1"
+      ],
       "effectiveFrom": "2026-12-11",
       "effectiveTo": null,
       "availableOn": "2026-12-14",
@@ -674,15 +879,23 @@
       "operativeStatus": "in_force",
       "reviewStatus": "proposed",
       "rationale": "Ex. 10.2 §1 designates U.S. Bank Trust Company, National Association as Guaranteed Party solely as Collateral Agent.",
-      "limitations": ["Representative capacity only."]
+      "limitations": [
+        "Representative capacity only."
+      ]
     },
     {
       "assertionId": "asr-crwv-converts-issuer",
       "revisionId": "asr-crwv-converts-issuer-r1",
       "supersedesRevisionId": null,
-      "subject": {"type": "entity", "id": "ent-coreweave-inc"},
+      "subject": {
+        "type": "entity",
+        "id": "ent-coreweave-inc"
+      },
       "predicate": "issuer_under",
-      "object": {"type": "instrument", "id": "ins-crwv-converts-2033"},
+      "object": {
+        "type": "instrument",
+        "id": "ins-crwv-converts-2033"
+      },
       "capacity": "direct_corporate_issuer",
       "governingInstrumentId": "ins-crwv-converts-2033",
       "scope": {
@@ -691,7 +904,9 @@
         "limitStatus": "not_applicable",
         "release": "Maturity, conversion, redemption, or repurchase"
       },
-      "sourceRefs": ["src-crwv-converts-8k"],
+      "sourceRefs": [
+        "src-crwv-converts-8k"
+      ],
       "effectiveFrom": "2026-09-22",
       "effectiveTo": null,
       "availableOn": "2026-09-22",
@@ -701,15 +916,23 @@
       "operativeStatus": "in_force",
       "reviewStatus": "proposed",
       "rationale": "Sep 22, 2026 Form 8-K confirms CoreWeave, Inc. is the direct issuer of the $4.2B 2.875% Convertible Senior Notes.",
-      "limitations": ["Parent unsecured obligation; must not appear in DDTL 5.5-only queries."]
+      "limitations": [
+        "Parent unsecured obligation; must not appear in DDTL 5.5-only queries."
+      ]
     },
     {
       "assertionId": "asr-crwv-converts-owes",
       "revisionId": "asr-crwv-converts-owes-r1",
       "supersedesRevisionId": null,
-      "subject": {"type": "entity", "id": "ent-coreweave-inc"},
+      "subject": {
+        "type": "entity",
+        "id": "ent-coreweave-inc"
+      },
       "predicate": "owes",
-      "object": {"type": "obligation", "id": "obl-crwv-converts-2033-principal"},
+      "object": {
+        "type": "obligation",
+        "id": "obl-crwv-converts-2033-principal"
+      },
       "capacity": "direct_corporate_issuer",
       "governingInstrumentId": "ins-crwv-converts-2033",
       "scope": {
@@ -718,7 +941,9 @@
         "limitStatus": "not_applicable",
         "release": "Payment, conversion, redemption, or repurchase"
       },
-      "sourceRefs": ["src-crwv-converts-8k"],
+      "sourceRefs": [
+        "src-crwv-converts-8k"
+      ],
       "effectiveFrom": "2026-09-22",
       "effectiveTo": null,
       "availableOn": "2026-09-22",
@@ -736,7 +961,10 @@
       "observationId": "obs-crwv-ddtl55-commitment",
       "revisionId": "obs-crwv-ddtl55-commitment-r1",
       "supersedesRevisionId": null,
-      "subject": {"type": "instrument", "id": "ins-crwv-ddtl-55"},
+      "subject": {
+        "type": "instrument",
+        "id": "ins-crwv-ddtl-55"
+      },
       "measure": "commitment",
       "value": 2600.0,
       "unit": "million",
@@ -749,14 +977,22 @@
       "availableOn": "2026-08-10",
       "recordedOn": "2026-12-30",
       "basis": "at_signing",
-      "sourceRefs": ["src-crwv-ddtl55-ex101-preamble", "src-crwv-ddtl55-8k"],
-      "limitations": ["Facility commitment at signing ($2.6B); drawn balance, guarantee calls, and losses require separate evidence."]
+      "sourceRefs": [
+        "src-crwv-ddtl55-ex101-preamble",
+        "src-crwv-ddtl55-8k"
+      ],
+      "limitations": [
+        "Facility commitment at signing ($2.6B); drawn balance, guarantee calls, and losses require separate evidence."
+      ]
     },
     {
       "observationId": "obs-crwv-ddtl45-commitment",
       "revisionId": "obs-crwv-ddtl45-commitment-r1",
       "supersedesRevisionId": null,
-      "subject": {"type": "instrument", "id": "ins-crwv-ddtl-45"},
+      "subject": {
+        "type": "instrument",
+        "id": "ins-crwv-ddtl-45"
+      },
       "measure": "commitment",
       "value": 4347.0,
       "unit": "million",
@@ -769,14 +1005,22 @@
       "availableOn": "2026-12-14",
       "recordedOn": "2026-12-30",
       "basis": "at_signing",
-      "sourceRefs": ["src-crwv-ddtl45-ex101-preamble", "src-crwv-ddtl45-8k"],
-      "limitations": ["Facility commitment at signing ($4.347B); drawn balance not disclosed at closing."]
+      "sourceRefs": [
+        "src-crwv-ddtl45-ex101-preamble",
+        "src-crwv-ddtl45-8k"
+      ],
+      "limitations": [
+        "Facility commitment at signing ($4.347B); drawn balance not disclosed at closing."
+      ]
     },
     {
       "observationId": "obs-crwv-converts-principal",
       "revisionId": "obs-crwv-converts-principal-r1",
       "supersedesRevisionId": null,
-      "subject": {"type": "instrument", "id": "ins-crwv-converts-2033"},
+      "subject": {
+        "type": "instrument",
+        "id": "ins-crwv-converts-2033"
+      },
       "measure": "issued_principal",
       "value": 4200.0,
       "unit": "million",
@@ -789,8 +1033,12 @@
       "availableOn": "2026-09-22",
       "recordedOn": "2026-12-30",
       "basis": "at_closing",
-      "sourceRefs": ["src-crwv-converts-8k"],
-      "limitations": ["Includes $500M overallotment option exercised at closing."]
+      "sourceRefs": [
+        "src-crwv-converts-8k"
+      ],
+      "limitations": [
+        "Includes $500M overallotment option exercised at closing."
+      ]
     }
   ],
   "bdcFilingDates": {
@@ -815,100 +1063,276 @@
       "resolution": "confirmed",
       "targetType": "instrument",
       "targetId": "ins-crwv-ddtl-55",
-      "candidateIds": ["ins-crwv-ddtl-55"],
+      "candidateIds": [
+        "ins-crwv-ddtl-55"
+      ],
       "reviewStatus": "proposed",
       "rawScheduleExcerpt": "Coreweave Financing DDTL V-V, LLC(6) | 9.26% | SOFR (M) | 5.50% | 09/2031 | Par 23,960 | FV 24,210; Unfunded schedule: Delayed Draw Term Loan | 40,071 total / 16,111 unfunded.",
-      "reason": "Raw Q3 2026 10-Q SOI reports exact legal borrower 'Coreweave Financing DDTL V-V, LLC' (case-only variant), Delayed Draw Term Loan, SOFR + 5.50% spread, and 09/2031 maturity consistent with DDTL 5.5 (2031-09-01); zero material discrepancies."
+      "reason": "Raw Q3 2026 10-Q SOI reports exact legal borrower 'Coreweave Financing DDTL V-V, LLC' (case-only variant), Delayed Draw Term Loan, SOFR + 5.50% spread, and month-only maturity 2031-09 (consistent with DDTL 5.5 2031-09-01 at month precision; does not verify exact maturity day).",
+      "decidedOn": "2026-12-30",
+      "reviewedSourceBasis": {
+        "docId": "aci_10q_q3_2026",
+        "accessionNumber": "0001628280-26-071617",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2031750/000162828026071617/aci-20260930.htm",
+        "period": "2026-09-30",
+        "normalizedObligor": "coreweave financing ddtl v-v llc",
+        "tranche": "DDTL_VV_550",
+        "seniority": "1st Lien DDTL",
+        "rateType": "floating_sofr",
+        "spreadBps": 550,
+        "maturity": "2031-09",
+        "maturityPrecision": "month_only"
+      }
     },
     "bdc:2026-09-30:ocic_10q_q3_2026:bdc-pos-16": {
       "resolution": "confirmed",
       "targetType": "instrument",
       "targetId": "ins-crwv-ddtl-55",
-      "candidateIds": ["ins-crwv-ddtl-55"],
+      "candidateIds": [
+        "ins-crwv-ddtl-55"
+      ],
       "reviewStatus": "proposed",
       "rawScheduleExcerpt": "CoreWeave Financing DDTL V-V, LLC | First lien senior secured delayed draw term loan | S+ 5.50% | 9/2031 | Par 17,938 | FV 18,051; Unfunded schedule: Expiration 12/2026 | Unfunded 12,062.",
-      "reason": "Raw Q3 2026 10-Q SOI reports exact borrower 'CoreWeave Financing DDTL V-V, LLC', 1st-lien DDTL, S+5.50%, 9/2031 maturity, and 12/2026 commitment termination date matching DDTL 5.5 Ex. 10.1."
+      "reason": "Raw Q3 2026 10-Q SOI reports exact borrower 'CoreWeave Financing DDTL V-V, LLC', 1st-lien DDTL, S+5.50%, month-only maturity 2031-09 (consistent with DDTL 5.5 2031-09-01 at month precision; does not verify exact maturity day), and 12/2026 commitment termination date matching DDTL 5.5 Ex. 10.1.",
+      "decidedOn": "2026-12-30",
+      "reviewedSourceBasis": {
+        "docId": "ocic_10q_q3_2026",
+        "accessionNumber": "0001812554-26-000060",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1812554/000181255426000060/orcic-20260930.htm",
+        "period": "2026-09-30",
+        "normalizedObligor": "coreweave financing ddtl v-v llc",
+        "tranche": "DDTL_VV_550",
+        "seniority": "1st Lien DDTL",
+        "rateType": "floating_sofr",
+        "spreadBps": 550,
+        "maturity": "2031-09",
+        "maturityPrecision": "month_only"
+      }
     },
     "bdc:2026-09-30:obdc_10q_q3_2026:bdc-pos-17": {
       "resolution": "confirmed",
       "targetType": "instrument",
       "targetId": "ins-crwv-ddtl-55",
-      "candidateIds": ["ins-crwv-ddtl-55"],
+      "candidateIds": [
+        "ins-crwv-ddtl-55"
+      ],
       "reviewStatus": "proposed",
       "rawScheduleExcerpt": "CoreWeave Financing DDTL V-V, LLC | First lien senior secured delayed draw term loan | S+ 5.50% | 9/2031 | Par 8,969 | FV 9,025; Unfunded schedule: Expiration 12/2026 | Unfunded 6,031.",
-      "reason": "Raw Q3 2026 10-Q SOI reports exact borrower 'CoreWeave Financing DDTL V-V, LLC', 1st-lien DDTL, S+5.50%, 9/2031 maturity, and 12/2026 commitment termination date matching DDTL 5.5 Ex. 10.1."
+      "reason": "Raw Q3 2026 10-Q SOI reports exact borrower 'CoreWeave Financing DDTL V-V, LLC', 1st-lien DDTL, S+5.50%, month-only maturity 2031-09 (consistent with DDTL 5.5 2031-09-01 at month precision; does not verify exact maturity day), and 12/2026 commitment termination date matching DDTL 5.5 Ex. 10.1.",
+      "decidedOn": "2026-12-30",
+      "reviewedSourceBasis": {
+        "docId": "obdc_10q_q3_2026",
+        "accessionNumber": "0001655888-26-000069",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000069/obdc-20260930.htm",
+        "period": "2026-09-30",
+        "normalizedObligor": "coreweave financing ddtl v-v llc",
+        "tranche": "DDTL_VV_550",
+        "seniority": "1st Lien DDTL",
+        "rateType": "floating_sofr",
+        "spreadBps": 550,
+        "maturity": "2031-09",
+        "maturityPrecision": "month_only"
+      }
     },
     "bdc:2026-09-30:otf_10q_q3_2026:bdc-pos-18": {
       "resolution": "confirmed",
       "targetType": "instrument",
       "targetId": "ins-crwv-ddtl-55",
-      "candidateIds": ["ins-crwv-ddtl-55"],
+      "candidateIds": [
+        "ins-crwv-ddtl-55"
+      ],
       "reviewStatus": "proposed",
       "rawScheduleExcerpt": "CoreWeave Financing DDTL V-V, LLC | First lien senior secured delayed draw term loan | S+ 5.50% | 9/2031 | Par 8,969 | FV 9,025; Unfunded schedule: Expiration 12/2026 | Unfunded 6,031.",
-      "reason": "Raw Q3 2026 10-Q SOI reports exact borrower 'CoreWeave Financing DDTL V-V, LLC', 1st-lien DDTL, S+5.50%, 9/2031 maturity, and 12/2026 commitment termination date matching DDTL 5.5 Ex. 10.1."
+      "reason": "Raw Q3 2026 10-Q SOI reports exact borrower 'CoreWeave Financing DDTL V-V, LLC', 1st-lien DDTL, S+5.50%, month-only maturity 2031-09 (consistent with DDTL 5.5 2031-09-01 at month precision; does not verify exact maturity day), and 12/2026 commitment termination date matching DDTL 5.5 Ex. 10.1.",
+      "decidedOn": "2026-12-30",
+      "reviewedSourceBasis": {
+        "docId": "otf_10q_q3_2026",
+        "accessionNumber": "0001747777-26-000036",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1747777/000174777726000036/ortf-20260930.htm",
+        "period": "2026-09-30",
+        "normalizedObligor": "coreweave financing ddtl v-v llc",
+        "tranche": "DDTL_VV_550",
+        "seniority": "1st Lien DDTL",
+        "rateType": "floating_sofr",
+        "spreadBps": 550,
+        "maturity": "2031-09",
+        "maturityPrecision": "month_only"
+      }
     },
     "bdc:2026-09-30:apollo_10q_q3_2026:bdc-pos-19": {
       "resolution": "confirmed",
       "targetType": "instrument",
       "targetId": "ins-crwv-ddtl-55",
-      "candidateIds": ["ins-crwv-ddtl-55"],
+      "candidateIds": [
+        "ins-crwv-ddtl-55"
+      ],
       "reviewStatus": "proposed",
       "rawScheduleExcerpt": "CoreWeave Financing DDTL V-V LLC | First Lien Secured Debt - Delayed Draw | S+550, 0.00% Floor | 9/1/2031 | Par 13,004 | Unfunded 8,744.",
-      "reason": "Raw Q3 2026 10-Q SOI reports exact borrower 'CoreWeave Financing DDTL V-V LLC' (punctuation-only comma omission), Delayed Draw, S+550 with 0.00% floor, and exact 2031-09-01 maturity matching DDTL 5.5 Ex. 10.1."
+      "reason": "Raw Q3 2026 10-Q SOI reports exact borrower 'CoreWeave Financing DDTL V-V LLC' (punctuation-only comma omission), Delayed Draw, S+550 with 0.00% floor, and exact 2031-09-01 maturity matching DDTL 5.5 Ex. 10.1.",
+      "decidedOn": "2026-12-30",
+      "reviewedSourceBasis": {
+        "docId": "apollo_10q_q3_2026",
+        "accessionNumber": "0001193125-26-449955",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1837532/000119312526449955/ck0001837532-20260930.htm",
+        "period": "2026-09-30",
+        "normalizedObligor": "coreweave financing ddtl v-v llc",
+        "tranche": "DDTL_VV_550",
+        "seniority": "1st Lien DDTL",
+        "rateType": "floating_sofr",
+        "spreadBps": 550,
+        "maturity": "2031-09-01",
+        "maturityPrecision": "day"
+      }
     },
     "bdc:2026-09-30:hps_10q_q3_2026:bdc-pos-20": {
       "resolution": "confirmed",
       "targetType": "instrument",
       "targetId": "ins-crwv-ddtl-55",
-      "candidateIds": ["ins-crwv-ddtl-55"],
+      "candidateIds": [
+        "ins-crwv-ddtl-55"
+      ],
       "reviewStatus": "proposed",
       "rawScheduleExcerpt": "CoreWeave Financing DDTL V-V LLC (6)(7)(24) | SF + 5.50% | 9.26% | 9/1/2031 | Commitment Par 3,699 | Cost 2,103 | FV 2,243; Unfunded fn 6: 1,487 (unfunded FV 13).",
-      "reason": "Raw Q3 2026 10-Q SOI reports exact borrower 'CoreWeave Financing DDTL V-V LLC' (comma omitted), 1st-lien DDTL, SOFR + 5.50%, exact 2031-09-01 maturity, and reconciled fn 6 funded/unfunded split matching DDTL 5.5."
+      "reason": "Raw Q3 2026 10-Q SOI reports exact borrower 'CoreWeave Financing DDTL V-V LLC' (comma omitted), 1st-lien DDTL, SOFR + 5.50%, exact 2031-09-01 maturity, and reconciled fn 6 funded/unfunded split matching DDTL 5.5.",
+      "decidedOn": "2026-12-30",
+      "reviewedSourceBasis": {
+        "docId": "hps_10q_q3_2026",
+        "accessionNumber": "0001628280-26-073736",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1838126/000162828026073736/hps-20260930.htm",
+        "period": "2026-09-30",
+        "normalizedObligor": "coreweave financing ddtl v-v llc",
+        "tranche": "DDTL_VV_550",
+        "seniority": "1st Lien DDTL",
+        "rateType": "floating_sofr",
+        "spreadBps": 550,
+        "maturity": "2031-09-01",
+        "maturityPrecision": "day"
+      }
     },
     "bdc:2026-09-30:psbd_10q_q3_2026:bdc-pos-21": {
       "resolution": "unresolved",
       "targetType": null,
       "targetId": null,
-      "candidateIds": ["ins-crwv-ddtl-55"],
+      "candidateIds": [
+        "ins-crwv-ddtl-55"
+      ],
       "reviewStatus": "proposed",
       "rawScheduleExcerpt": "Coreweave Financing LLC (4)(6)(8)(13) | S+5.50% | 9.15% | 9/1/2031 | Funded Par $1,651,783 | FV $1,675,375; fn 13: $2,762,500 commitment / $1,110,717 unfunded.",
-      "reason": "Raw 10-Q SOI uses generic borrower string 'Coreweave Financing LLC' omitting 'DDTL V-V' and provides no loan CUSIP/facility ID; matching spread (550 bps) and maturity (2031-09-01) alone cannot establish legal facility attribution. Position remains eligible in DDTL_VV_550 comparison cohort."
+      "reason": "Raw 10-Q SOI uses generic borrower string 'Coreweave Financing LLC' omitting 'DDTL V-V' and provides no loan CUSIP/facility ID; matching spread (550 bps) and maturity (2031-09-01) alone cannot establish legal facility attribution. Position remains eligible in DDTL_VV_550 comparison cohort.",
+      "decidedOn": "2026-12-30",
+      "reviewedSourceBasis": {
+        "docId": "psbd_10q_q3_2026",
+        "accessionNumber": "0001193125-26-446165",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1794776/000119312526446165/psbd-20260930.htm",
+        "period": "2026-09-30",
+        "normalizedObligor": "coreweave financing llc",
+        "tranche": "DDTL_VV_550",
+        "seniority": "1st Lien DDTL",
+        "rateType": "floating_sofr",
+        "spreadBps": 550,
+        "maturity": "2031-09-01",
+        "maturityPrecision": "day"
+      }
     },
     "bdc:2026-09-30:spcc_10q_q3_2026:bdc-pos-22": {
       "resolution": "unresolved",
       "targetType": null,
       "targetId": null,
-      "candidateIds": ["ins-crwv-ddtl-55"],
+      "candidateIds": [
+        "ins-crwv-ddtl-55"
+      ],
       "reviewStatus": "proposed",
       "rawScheduleExcerpt": "CoreWeave Financing DDTL V LLC | First Lien Delayed Draw Term Loan | SOFR+ 5.50% | 9.26% | 9/1/2031 | Par 978 | Cost 930 | FV 992; Unfunded 657.",
-      "reason": "Raw 10-Q SOI names 'CoreWeave Financing DDTL V LLC' (missing '-V' Roman suffix) without a loan CUSIP/ID; cannot auto-merge DDTL V into DDTL V-V based on spread and maturity alone. Remains eligible in DDTL_VV_550 comparison cohort."
+      "reason": "Raw 10-Q SOI names 'CoreWeave Financing DDTL V LLC' (missing '-V' Roman suffix) without a loan CUSIP/ID; cannot auto-merge DDTL V into DDTL V-V based on spread and maturity alone. Remains eligible in DDTL_VV_550 comparison cohort.",
+      "decidedOn": "2026-12-30",
+      "reviewedSourceBasis": {
+        "docId": "spcc_10q_q3_2026",
+        "accessionNumber": "0001825384-26-000003",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1825384/000182538426000003/none-20260930.htm",
+        "period": "2026-09-30",
+        "normalizedObligor": "coreweave financing ddtl v llc",
+        "tranche": "DDTL_VV_550",
+        "seniority": "1st Lien DDTL",
+        "rateType": "floating_sofr",
+        "spreadBps": 550,
+        "maturity": "2031-09-01",
+        "maturityPrecision": "day"
+      }
     },
     "bdc:2026-09-30:blk_10q_q3_2026:bdc-pos-23": {
       "resolution": "unresolved",
       "targetType": null,
       "targetId": null,
-      "candidateIds": ["ins-crwv-ddtl-55"],
+      "candidateIds": [
+        "ins-crwv-ddtl-55"
+      ],
       "reviewStatus": "proposed",
       "rawScheduleExcerpt": "Coreweave Financing DDTL V LLC | First Lien Delayed Draw Term Loan | SOFR(M)+5.50% | 9.26% | 9/30/2031 | Funded Par $884,937 | FV $897,576; Unfunded $595,063.",
-      "reason": "Raw 10-Q SOI names 'Coreweave Financing DDTL V LLC' (missing '-V' suffix) AND reports maturity 2031-09-30 rather than DDTL 5.5's 2031-09-01 maturity date; withheld from confirmed facility attribution pending confirmation whether schedule reflects a distinct facility or reporting convention."
+      "reason": "Raw 10-Q SOI names 'Coreweave Financing DDTL V LLC' (missing '-V' suffix) AND reports maturity 2031-09-30 rather than DDTL 5.5's 2031-09-01 maturity date; withheld from confirmed facility attribution pending confirmation whether schedule reflects a distinct facility or reporting convention.",
+      "decidedOn": "2026-12-30",
+      "reviewedSourceBasis": {
+        "docId": "blk_10q_q3_2026",
+        "accessionNumber": "0001193125-26-451070",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1902649/000119312526451070/ck0001902649-20260930.htm",
+        "period": "2026-09-30",
+        "normalizedObligor": "coreweave financing ddtl v llc",
+        "tranche": "DDTL_VV_550",
+        "seniority": "1st Lien DDTL",
+        "rateType": "floating_sofr",
+        "spreadBps": 550,
+        "maturity": "2031-09-30",
+        "maturityPrecision": "day"
+      }
     },
     "bdc:2026-09-30:ncpif_10q_q3_2026:bdc-pos-24": {
       "resolution": "confirmed",
       "targetType": "instrument",
       "targetId": "ins-crwv-ddtl-55",
-      "candidateIds": ["ins-crwv-ddtl-55"],
+      "candidateIds": [
+        "ins-crwv-ddtl-55"
+      ],
       "reviewStatus": "proposed",
       "rawScheduleExcerpt": "Coreweave Financing DDTL V-V, LLC (6)(10)(11)(12) | First Lien Debt | S + 5.50% | 9.15% | 9/1/2031 | Commitment 150 | Cost 85 | FV 90; Unfunded fn 10: 60 (funded par 90).",
-      "reason": "Raw Q3 2026 10-Q SOI reports exact legal borrower 'Coreweave Financing DDTL V-V, LLC', S + 5.50% spread, exact 2031-09-01 maturity, and reconciled fn 10 funded/unfunded split matching DDTL 5.5 (all-in 9.15% reflects SOFR reset convention also seen in PSBD)."
+      "reason": "Raw Q3 2026 10-Q SOI reports exact legal borrower 'Coreweave Financing DDTL V-V, LLC', S + 5.50% spread, exact 2031-09-01 maturity, and reconciled fn 10 funded/unfunded split matching DDTL 5.5 (all-in 9.15% reflects SOFR reset convention also seen in PSBD).",
+      "decidedOn": "2026-12-30",
+      "reviewedSourceBasis": {
+        "docId": "ncpif_10q_q3_2026",
+        "accessionNumber": "0001911066-26-000118",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1911066/000191106626000118/ncpif-20260930.htm",
+        "period": "2026-09-30",
+        "normalizedObligor": "coreweave financing ddtl v-v llc",
+        "tranche": "DDTL_VV_550",
+        "seniority": "1st Lien DDTL",
+        "rateType": "floating_sofr",
+        "spreadBps": 550,
+        "maturity": "2031-09-01",
+        "maturityPrecision": "day"
+      }
     },
     "bdc:2026-09-30:fbcc_10q_q3_2026:bdc-pos-25": {
       "resolution": "unresolved",
       "targetType": null,
       "targetId": null,
-      "candidateIds": ["ins-crwv-ddtl-55"],
+      "candidateIds": [
+        "ins-crwv-ddtl-55"
+      ],
       "reviewStatus": "proposed",
       "rawScheduleExcerpt": "Coreweave Financing DDTL V, LLC (b)(d) | IT Services | S+ 5.50% (9.26%) | 9/1/2031 | Par/Commit 1,894 | Cost 1,077 | FV 1,144 (80%-owned unconsolidated SLF JV; funded/unfunded split undisclosed).",
-      "reason": "Raw 10-Q SOI names 'Coreweave Financing DDTL V, LLC' (missing '-V' suffix) AND omits loan-level funded vs. unfunded par split (fundedParM remains null; excluded from bdc_population_v1 mark statistics). Withheld from confirmed facility attribution."
+      "reason": "Raw 10-Q SOI names 'Coreweave Financing DDTL V, LLC' (missing '-V' suffix) AND omits loan-level funded vs. unfunded par split (fundedParM remains null; excluded from bdc_population_v1 mark statistics). Withheld from confirmed facility attribution.",
+      "decidedOn": "2026-12-30",
+      "reviewedSourceBasis": {
+        "docId": "fbcc_10q_q3_2026",
+        "accessionNumber": "0001825248-26-000029",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1825248/000182524826000029/fbcc-20260930.htm",
+        "period": "2026-09-30",
+        "normalizedObligor": "coreweave financing ddtl v llc",
+        "tranche": "DDTL_VV_550",
+        "seniority": "1st Lien DDTL",
+        "rateType": "floating_sofr",
+        "spreadBps": 550,
+        "maturity": "2031-09-01",
+        "maturityPrecision": "day"
+      }
     },
     "bdc:2026-09-30:aci_10q_q3_2026:bdc-pos-08": {
       "resolution": "unresolved",
@@ -917,7 +1341,21 @@
       "candidateIds": [],
       "reviewStatus": "proposed",
       "rawScheduleExcerpt": "Coreweave Financing DDTL V, LLC | 8.37% | SOFR (M) | 4.50% | 11/2031 | Par 31,542 | FV 31,749.",
-      "reason": "Reports CoreWeave Financing DDTL V, LLC at SOFR + 4.50% due Nov 2031; governing DDTL V credit agreement is outside the six-deal Phase 3.0 pilot corpus and is strictly distinct from Dec 2026 DDTL 4.5 (DDTL IV-V, LLC at Daily Compounded SOFR + 3.00% due Dec 2032)."
+      "reason": "Reports CoreWeave Financing DDTL V, LLC at SOFR + 4.50% due Nov 2031; governing DDTL V credit agreement is outside the six-deal Phase 3.0 pilot corpus and is strictly distinct from Dec 2026 DDTL 4.5 (DDTL IV-V, LLC at Daily Compounded SOFR + 3.00% due Dec 2032).",
+      "decidedOn": "2026-12-30",
+      "reviewedSourceBasis": {
+        "docId": "aci_10q_q3_2026",
+        "accessionNumber": "0001628280-26-071617",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2031750/000162828026071617/aci-20260930.htm",
+        "period": "2026-09-30",
+        "normalizedObligor": "coreweave financing ddtl v llc",
+        "tranche": "DDTL_V_450",
+        "seniority": "1st Lien DDTL",
+        "rateType": "floating_sofr",
+        "spreadBps": 450,
+        "maturity": "2031-11",
+        "maturityPrecision": "month_only"
+      }
     },
     "bdc:2026-09-30:gecc_10q_q3_2026:bdc-pos-09": {
       "resolution": "unresolved",
@@ -926,7 +1364,21 @@
       "candidateIds": [],
       "reviewStatus": "proposed",
       "rawScheduleExcerpt": "CoreWeave Financing DDTL V, LLC | 1st Lien, Delayed Draw Term Loan | 1M SOFR + 4.50% (8.37%) | 11/14/2031 | Par 6,651 | FV 6,694.",
-      "reason": "Reports CoreWeave Financing DDTL V, LLC at SOFR + 4.50% due 2031-11-14; governing credit agreement is outside pilot deal corpus and distinct from Dec 2026 DDTL 4.5 (DDTL IV-V, LLC)."
+      "reason": "Reports CoreWeave Financing DDTL V, LLC at SOFR + 4.50% due 2031-11-14; governing credit agreement is outside pilot deal corpus and distinct from Dec 2026 DDTL 4.5 (DDTL IV-V, LLC).",
+      "decidedOn": "2026-12-30",
+      "reviewedSourceBasis": {
+        "docId": "gecc_10q_q3_2026",
+        "accessionNumber": "0001193125-26-443697",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1675033/000119312526443697/gecc-20260930.htm",
+        "period": "2026-09-30",
+        "normalizedObligor": "coreweave financing ddtl v llc",
+        "tranche": "DDTL_V_450",
+        "seniority": "1st Lien DDTL",
+        "rateType": "floating_sofr",
+        "spreadBps": 450,
+        "maturity": "2031-11-14",
+        "maturityPrecision": "day"
+      }
     },
     "bdc:2026-09-30:apollo_10q_q3_2026:bdc-pos-10": {
       "resolution": "unresolved",
@@ -935,7 +1387,21 @@
       "candidateIds": [],
       "reviewStatus": "proposed",
       "rawScheduleExcerpt": "CoreWeave Financing DDTL V LLC | First Lien Secured Debt - Delayed Draw | S+450, 0.00% Floor | 11/6/2031 | Par 4,668 | FV 4,708.",
-      "reason": "Reports CoreWeave Financing DDTL V LLC at SOFR + 4.50% due 2031-11-06; governing credit agreement is outside pilot deal corpus and distinct from Dec 2026 DDTL 4.5."
+      "reason": "Reports CoreWeave Financing DDTL V LLC at SOFR + 4.50% due 2031-11-06; governing credit agreement is outside pilot deal corpus and distinct from Dec 2026 DDTL 4.5.",
+      "decidedOn": "2026-12-30",
+      "reviewedSourceBasis": {
+        "docId": "apollo_10q_q3_2026",
+        "accessionNumber": "0001193125-26-449955",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1837532/000119312526449955/ck0001837532-20260930.htm",
+        "period": "2026-09-30",
+        "normalizedObligor": "coreweave financing ddtl v llc",
+        "tranche": "DDTL_V_450",
+        "seniority": "1st Lien DDTL",
+        "rateType": "floating_sofr",
+        "spreadBps": 450,
+        "maturity": "2031-11-06",
+        "maturityPrecision": "day"
+      }
     },
     "bdc:2026-09-30:blk_10q_q3_2026:bdc-pos-11": {
       "resolution": "unresolved",
@@ -944,7 +1410,21 @@
       "candidateIds": [],
       "reviewStatus": "proposed",
       "rawScheduleExcerpt": "Coreweave Financing DDTL V LLC | First Lien Delayed Draw Term Loan | SOFR(D)+4.50% | 6/30/2033 | Par 2,014 | FV 2,031.",
-      "reason": "Reports Coreweave Financing DDTL V LLC at SOFR + 4.50% with outlier maturity 2033-06-30 (vs. Nov 2031 in peer DDTL_V_450 rows); governing agreement outside pilot corpus and maturity variance unresolved."
+      "reason": "Reports Coreweave Financing DDTL V LLC at SOFR + 4.50% with outlier maturity 2033-06-30 (vs. Nov 2031 in peer DDTL_V_450 rows); governing agreement outside pilot corpus and maturity variance unresolved.",
+      "decidedOn": "2026-12-30",
+      "reviewedSourceBasis": {
+        "docId": "blk_10q_q3_2026",
+        "accessionNumber": "0001193125-26-451070",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1902649/000119312526451070/ck0001902649-20260930.htm",
+        "period": "2026-09-30",
+        "normalizedObligor": "coreweave financing ddtl v llc",
+        "tranche": "DDTL_V_450",
+        "seniority": "1st Lien DDTL",
+        "rateType": "floating_sofr",
+        "spreadBps": 450,
+        "maturity": "2033-06-30",
+        "maturityPrecision": "day"
+      }
     },
     "bdc:2026-09-30:hps_10q_q3_2026:bdc-pos-12": {
       "resolution": "unresolved",
@@ -953,7 +1433,21 @@
       "candidateIds": [],
       "reviewStatus": "proposed",
       "rawScheduleExcerpt": "CoreWeave Financing DDTL V LLC (7)(23) | SF + 4.50% | 8.37% | 11/17/2031 | Par 1,432 | FV 1,444.",
-      "reason": "Reports CoreWeave Financing DDTL V LLC at SOFR + 4.50% due 2031-11-17; governing credit agreement outside pilot deal corpus and distinct from Dec 2026 DDTL 4.5."
+      "reason": "Reports CoreWeave Financing DDTL V LLC at SOFR + 4.50% due 2031-11-17; governing credit agreement outside pilot deal corpus and distinct from Dec 2026 DDTL 4.5.",
+      "decidedOn": "2026-12-30",
+      "reviewedSourceBasis": {
+        "docId": "hps_10q_q3_2026",
+        "accessionNumber": "0001628280-26-073736",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1838126/000162828026073736/hps-20260930.htm",
+        "period": "2026-09-30",
+        "normalizedObligor": "coreweave financing ddtl v llc",
+        "tranche": "DDTL_V_450",
+        "seniority": "1st Lien DDTL",
+        "rateType": "floating_sofr",
+        "spreadBps": 450,
+        "maturity": "2031-11-17",
+        "maturityPrecision": "day"
+      }
     },
     "bdc:2026-09-30:fbcc_10q_q3_2026:bdc-pos-13": {
       "resolution": "unresolved",
@@ -962,16 +1456,46 @@
       "candidateIds": [],
       "reviewStatus": "proposed",
       "rawScheduleExcerpt": "Coreweave Financing DDTL V, LLC (f) | IT Services | S+ 4.50% (8.37%) | 11/15/2031 | Par 1,197 | FV 1,205 (80%-owned unconsolidated SLF JV).",
-      "reason": "Reports Coreweave Financing DDTL V, LLC (via 80%-owned unconsolidated JV) at SOFR + 4.50% due 2031-11-15; governing credit agreement outside pilot deal corpus and distinct from Dec 2026 DDTL 4.5."
+      "reason": "Reports Coreweave Financing DDTL V, LLC (via 80%-owned unconsolidated JV) at SOFR + 4.50% due 2031-11-15; governing credit agreement outside pilot deal corpus and distinct from Dec 2026 DDTL 4.5.",
+      "decidedOn": "2026-12-30",
+      "reviewedSourceBasis": {
+        "docId": "fbcc_10q_q3_2026",
+        "accessionNumber": "0001825248-26-000029",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1825248/000182524826000029/fbcc-20260930.htm",
+        "period": "2026-09-30",
+        "normalizedObligor": "coreweave financing ddtl v llc",
+        "tranche": "DDTL_V_450",
+        "seniority": "1st Lien DDTL",
+        "rateType": "floating_sofr",
+        "spreadBps": 450,
+        "maturity": "2031-11-15",
+        "maturityPrecision": "day"
+      }
     },
     "bdc:2026-09-30:ncpif_10q_q3_2026:bdc-pos-14": {
       "resolution": "conflict",
       "targetType": null,
       "targetId": null,
-      "candidateIds": ["ins-crwv-ddtl-55"],
+      "candidateIds": [
+        "ins-crwv-ddtl-55"
+      ],
       "reviewStatus": "proposed",
       "rawScheduleExcerpt": "Coreweave Financing DDTL V-V, LLC (6)(11)(12) | First Lien Debt | S + 4.50% | 8.14% | 11/15/2031 | Par 310 | Cost 308 | FV 313.",
-      "reason": "Direct conflict in raw Q3 2026 10-Q SOI: borrower label says 'Coreweave Financing DDTL V-V, LLC' (the DDTL 5.5 borrower), but economic terms (S + 4.50%, maturity 2031-11-15) match the DDTL_V_450 cohort rather than DDTL 5.5 (S + 5.50%, 2031-09-01) or Dec 2026 DDTL 4.5 (S + 3.00%, 2032-12-11). Held as conflict without assuming a filing error."
+      "reason": "Direct conflict in raw Q3 2026 10-Q SOI: borrower label says 'Coreweave Financing DDTL V-V, LLC' (the DDTL 5.5 borrower), but economic terms (S + 4.50%, maturity 2031-11-15) match the DDTL_V_450 cohort rather than DDTL 5.5 (S + 5.50%, 2031-09-01) or Dec 2026 DDTL 4.5 (S + 3.00%, 2032-12-11). Held as conflict without assuming a filing error.",
+      "decidedOn": "2026-12-30",
+      "reviewedSourceBasis": {
+        "docId": "ncpif_10q_q3_2026",
+        "accessionNumber": "0001911066-26-000118",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1911066/000191106626000118/ncpif-20260930.htm",
+        "period": "2026-09-30",
+        "normalizedObligor": "coreweave financing ddtl v-v llc",
+        "tranche": "DDTL_V_450",
+        "seniority": "1st Lien DDTL",
+        "rateType": "floating_sofr",
+        "spreadBps": 450,
+        "maturity": "2031-11-15",
+        "maturityPrecision": "day"
+      }
     },
     "bdc:2026-09-30:gecc_10q_q3_2026:bdc-pos-04": {
       "resolution": "unresolved",
@@ -980,7 +1504,21 @@
       "candidateIds": [],
       "reviewStatus": "proposed",
       "rawScheduleExcerpt": "Coreweave Compute Acquisition Co. IV, LLC | 1st Lien, Secured Loan | 3M SOFR + 6.00% (9.74%) | 05/16/2030 | Par 1,833 | FV 1,888.",
-      "reason": "CCAC IV credit agreement is outside the six-deal Phase 3.0 pilot corpus; GECC also reports 2030-05-16 maturity (1 year later than PIMCO/CGBD/CARS May 2029 marks — preserved in bdc_population_v1 maturitySensitivity)."
+      "reason": "CCAC IV credit agreement is outside the six-deal Phase 3.0 pilot corpus; GECC also reports 2030-05-16 maturity (1 year later than PIMCO/CGBD/CARS May 2029 marks — preserved in bdc_population_v1 maturitySensitivity).",
+      "decidedOn": "2026-12-30",
+      "reviewedSourceBasis": {
+        "docId": "gecc_10q_q3_2026",
+        "accessionNumber": "0001193125-26-443697",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1675033/000119312526443697/gecc-20260930.htm",
+        "period": "2026-09-30",
+        "normalizedObligor": "coreweave compute acquisition co iv llc",
+        "tranche": "CCAC_IV",
+        "seniority": "1st Lien",
+        "rateType": "floating_sofr",
+        "spreadBps": 600,
+        "maturity": "2030-05-16",
+        "maturityPrecision": "day"
+      }
     },
     "bdc:2026-09-30:pimco_10q_q3_2026:bdc-pos-05": {
       "resolution": "unresolved",
@@ -989,7 +1527,21 @@
       "candidateIds": [],
       "reviewStatus": "proposed",
       "rawScheduleExcerpt": "CoreWeave Compute Acquisition Co. IV, LLC Initial Term Loan (5)(6) | SOFR + 6.000% | 9.741% | 05/16/2029 | Par 1,833 | FV 1,884.",
-      "reason": "CCAC IV governing credit agreement is outside the six-deal Phase 3.0 pilot corpus; cohort mark eligibility and 2029 maturity sensitivity preserved."
+      "reason": "CCAC IV governing credit agreement is outside the six-deal Phase 3.0 pilot corpus; cohort mark eligibility and 2029 maturity sensitivity preserved.",
+      "decidedOn": "2026-12-30",
+      "reviewedSourceBasis": {
+        "docId": "pimco_10q_q3_2026",
+        "accessionNumber": "0001193125-26-458636",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1905824/000119312526458636/d194073d10q.htm",
+        "period": "2026-09-30",
+        "normalizedObligor": "coreweave compute acquisition co iv llc",
+        "tranche": "CCAC_IV",
+        "seniority": "1st Lien",
+        "rateType": "floating_sofr",
+        "spreadBps": 600,
+        "maturity": "2029-05-16",
+        "maturityPrecision": "day"
+      }
     },
     "bdc:2026-09-30:cgbd_10q_q3_2026:bdc-pos-06": {
       "resolution": "unresolved",
@@ -998,7 +1550,21 @@
       "candidateIds": [],
       "reviewStatus": "proposed",
       "rawScheduleExcerpt": "CoreWeave Compute Acquisition Co. IV, LLC | SOFR + 6.00% | 10.07% | 5/22/2029 | Par 14,665 | FV 14,519.",
-      "reason": "CCAC IV governing credit agreement is outside the six-deal Phase 3.0 pilot corpus; Carlyle CGBD/CARS represent 87.5% of eligible cohort par (do not equate fund count to independent pricing sources)."
+      "reason": "CCAC IV governing credit agreement is outside the six-deal Phase 3.0 pilot corpus; Carlyle CGBD/CARS represent 87.5% of eligible cohort par (do not equate fund count to independent pricing sources).",
+      "decidedOn": "2026-12-30",
+      "reviewedSourceBasis": {
+        "docId": "cgbd_10q_q3_2026",
+        "accessionNumber": "0001544206-26-000068",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1544206/000154420626000068/csl-20260930.htm",
+        "period": "2026-09-30",
+        "normalizedObligor": "coreweave compute acquisition co iv llc",
+        "tranche": "CCAC_IV",
+        "seniority": "1st Lien",
+        "rateType": "floating_sofr",
+        "spreadBps": 600,
+        "maturity": "2029-05-22",
+        "maturityPrecision": "day"
+      }
     },
     "bdc:2026-09-30:cars_10q_q3_2026:bdc-pos-07": {
       "resolution": "unresolved",
@@ -1007,7 +1573,21 @@
       "candidateIds": [],
       "reviewStatus": "proposed",
       "rawScheduleExcerpt": "CoreWeave Compute Acquisition Co. IV, LLC | SOFR + 6.00% | 10.07% | 5/22/2029 | Par 11,001 | FV 10,890.",
-      "reason": "CCAC IV governing credit agreement is outside the six-deal Phase 3.0 pilot corpus; Carlyle sister fund to CGBD (same manager)."
+      "reason": "CCAC IV governing credit agreement is outside the six-deal Phase 3.0 pilot corpus; Carlyle sister fund to CGBD (same manager).",
+      "decidedOn": "2026-12-30",
+      "reviewedSourceBasis": {
+        "docId": "cars_10q_q3_2026",
+        "accessionNumber": "0002144472-26-000013",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2144472/000214447226000013/cars-20260930.htm",
+        "period": "2026-09-30",
+        "normalizedObligor": "coreweave compute acquisition co iv llc",
+        "tranche": "CCAC_IV",
+        "seniority": "1st Lien",
+        "rateType": "floating_sofr",
+        "spreadBps": 600,
+        "maturity": "2029-05-22",
+        "maturityPrecision": "day"
+      }
     }
   },
   "issues": [
@@ -1022,7 +1602,10 @@
       "disposition": "open",
       "availableOn": "2026-08-10",
       "supersedingDecisionId": null,
-      "sourceRefs": ["src-crwv-ddtl55-8k", "src-crwv-ddtl55-ex101-preamble"]
+      "sourceRefs": [
+        "src-crwv-ddtl55-8k",
+        "src-crwv-ddtl55-ex101-preamble"
+      ]
     },
     {
       "issueId": "iss-crwv-ddtl45-omitted-terms",
@@ -1035,7 +1618,10 @@
       "disposition": "open",
       "availableOn": "2026-12-14",
       "supersedingDecisionId": null,
-      "sourceRefs": ["src-crwv-ddtl45-8k", "src-crwv-ddtl45-ex101-preamble"]
+      "sourceRefs": [
+        "src-crwv-ddtl45-8k",
+        "src-crwv-ddtl45-ex101-preamble"
+      ]
     },
     {
       "issueId": "iss-bdc-pos-14-spv-term-conflict",

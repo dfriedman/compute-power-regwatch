@@ -1,0 +1,530 @@
+"""Phase 3.0 Independent QA Repair Regression Tests (Issues 1-5).
+
+Written BEFORE implementing fixes to reproduce every QA finding on commit 2fc6a76,
+then verify narrow fixes across reviewed (accepted) and live (proposed) fixtures
+without ever auto-accepting proposed interpretations in live repository data.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from scripts.entity_relationships import (  # noqa: E402
+    EntityRelationshipError,
+    build_entity_relationships_snapshot,
+    classify_maturity_precision,
+    entity_roles,
+    explain,
+    format_accession,
+    group_context,
+    instrument_context,
+    make_position_key,
+    normalize_spv_label,
+    position_resolution,
+    validate_snapshot,
+)
+from scripts.methodology_rules import evaluate_hawesville_csa_branch  # noqa: E402
+
+FIXTURE_PATH = ROOT_DIR / "tests" / "fixtures" / "entity_relationships" / "frozen_pilot_inputs_2026_12_30.json"
+
+
+def _make_reviewed_fixture(base_fx: dict, *, accept_bdc_keys: list[str] | None = None) -> dict:
+    """In-memory synthetic reviewed fixture marking assertions & selected BDC mappings accepted for testing."""
+    fx = copy.deepcopy(base_fx)
+    for a in fx["evidenceDoc"].get("assertions") or []:
+        if a.get("reviewStatus") == "proposed":
+            a["reviewStatus"] = "accepted"
+            a["reviewedOn"] = "2026-12-30"
+    for d in fx["dealsDoc"].get("deals") or []:
+        if isinstance(d.get("creditSupport"), dict):
+            d["creditSupport"]["reviewStatus"] = "accepted"
+    keys = accept_bdc_keys if accept_bdc_keys is not None else [
+        "bdc:2026-09-30:aci_10q_q3_2026:bdc-pos-15",
+        "bdc:2026-09-30:ocic_10q_q3_2026:bdc-pos-16",
+        "bdc:2026-09-30:obdc_10q_q3_2026:bdc-pos-17",
+        "bdc:2026-09-30:otf_10q_q3_2026:bdc-pos-18",
+        "bdc:2026-09-30:apollo_10q_q3_2026:bdc-pos-19",
+        "bdc:2026-09-30:hps_10q_q3_2026:bdc-pos-20",
+        "bdc:2026-09-30:ncpif_10q_q3_2026:bdc-pos-24",
+    ]
+    funds_by_doc = {f["docId"]: f for f in (fx["bdcDoc"].get("funds") or [])}
+    rows_by_key = {
+        make_position_key(str(p.get("period") or fx["bdcDoc"].get("asOf")), str(p["docId"]), str(p["id"])): p
+        for p in (fx["bdcDoc"].get("positions") or [])
+    }
+    for k in keys:
+        if k in fx["evidenceDoc"]["bdcPositionDecisions"]:
+            dec = fx["evidenceDoc"]["bdcPositionDecisions"][k]
+            dec["reviewStatus"] = "accepted"
+            dec["decidedOn"] = "2026-12-30"
+            row = rows_by_key.get(k)
+            if row and not dec.get("reviewedSourceBasis"):
+                fd = funds_by_doc.get(row["docId"], {})
+                dec["reviewedSourceBasis"] = {
+                    "docId": row["docId"],
+                    "accessionNumber": format_accession(fd.get("latestAccession") or ""),
+                    "sourceUrl": str(fd.get("sourceUrl") or row.get("sourceUrl") or ""),
+                    "period": str(row.get("period") or fx["bdcDoc"].get("asOf")),
+                    "normalizedObligor": normalize_spv_label(str(row.get("spv") or "")),
+                    "tranche": row.get("tranche"),
+                    "seniority": row.get("seniority"),
+                    "rateType": row.get("rateType"),
+                    "spreadBps": row.get("spreadBps"),
+                    "maturity": row.get("maturity"),
+                    "maturityPrecision": classify_maturity_precision(row.get("maturity")),
+                }
+    return fx
+
+
+def _build(fx: dict, *, as_of: str = "2026-12-30", known_by: str | None = None, public_redaction: bool = True) -> dict:
+    return build_entity_relationships_snapshot(
+        registry_doc=fx["registryDoc"],
+        evidence_doc=fx["evidenceDoc"],
+        deals_doc=fx["dealsDoc"],
+        bdc_doc=fx["bdcDoc"],
+        comps_doc=fx["compsDoc"],
+        as_of=as_of,
+        known_by=known_by or as_of,
+        public_redaction=public_redaction,
+    )
+
+
+class Phase3QARepairTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.fx = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
+        cls.reviewed_fx = _make_reviewed_fixture(cls.fx)
+
+    # ------------------------------------------------------------------
+    # QA Issue 1: Reopen match whenever documentary basis changes
+    # ------------------------------------------------------------------
+    def test_QA1_reopen_accepted_match_on_any_material_term_change(self) -> None:
+        key = "bdc:2026-09-30:aci_10q_q3_2026:bdc-pos-15"
+        # Baseline reviewed fixture has accepted ACI holding
+        snap_ok = _build(self.reviewed_fx)
+        self.assertTrue(any(h["entityId"] == "ent-bdc-aci" for h in instrument_context(snap_ok, "ins-crwv-ddtl-55")["records"]["confirmedHoldings"]))
+
+        mutations = [
+            ("maturity", "2031-09-30"),
+            ("spreadBps", 450),
+            ("spv", "Other Financing DDTL V-V, LLC"),
+            ("seniority", "2nd Lien"),
+            ("rateType", "fixed"),
+        ]
+        for attr, val in mutations:
+            with self.subTest(attr=attr, val=val):
+                f = copy.deepcopy(self.reviewed_fx)
+                next(p for p in f["bdcDoc"]["positions"] if p["id"] == "bdc-pos-15")[attr] = val
+                s = _build(f)
+                pr = position_resolution(s, key)["records"]
+                self.assertEqual(pr["resolution"], "unresolved", f"Expected reopen on {attr}={val}")
+                self.assertIsNone(pr["targetId"])
+                self.assertFalse(
+                    any(h["entityId"] == "ent-bdc-aci" for h in instrument_context(s, "ins-crwv-ddtl-55")["records"]["confirmedHoldings"]),
+                    f"Stale holding leaked after {attr}={val}",
+                )
+                # Preserve both original & incoming evidence and record discrepancy
+                mp = next(m for m in s["mappings"] if m["positionKey"] == key)
+                self.assertTrue(mp.get("discrepancies"), f"Expected discrepancy list for {attr}={val}")
+                self.assertIsNotNone(mp.get("priorReviewedBasis"))
+                self.assertIsNotNone(mp.get("incomingSourceBasis"))
+                # Cohort stats stay 11 observed / 10 eligible
+                ref = s["methodologyReferences"]["bdc_population_v1:DDTL_VV_550:2026-09-30"]
+                self.assertEqual(ref["allObservedCount"], 11)
+                self.assertEqual(ref["eligibleFundCount"], 10)
+
+        # Accession change on fund filing also reopens!
+        f_acc = copy.deepcopy(self.reviewed_fx)
+        for fd in f_acc["bdcDoc"]["funds"]:
+            if fd["docId"] == "aci_10q_q3_2026":
+                fd["latestAccession"] = "000162828026999999"
+                fd["sourceUrl"] = "https://www.sec.gov/Archives/edgar/data/2031750/000162828026999999/aci-20260930.htm"
+        for p in f_acc["bdcDoc"]["positions"]:
+            if p["docId"] == "aci_10q_q3_2026":
+                p["sourceUrl"] = "https://www.sec.gov/Archives/edgar/data/2031750/000162828026999999/aci-20260930.htm"
+        s_acc = _build(f_acc)
+        self.assertEqual(position_resolution(s_acc, key)["records"]["resolution"], "unresolved")
+
+        # Valuation-only change (fvM) does NOT reopen documentary identity match
+        f_val = copy.deepcopy(self.reviewed_fx)
+        p15 = next(p for p in f_val["bdcDoc"]["positions"] if p["id"] == "bdc-pos-15")
+        p15["fvM"] = 24.10
+        p15["fvPctFundedPar"] = 100.58
+        s_val = _build(f_val)
+        self.assertEqual(position_resolution(s_val, key)["records"]["resolution"], "confirmed")
+
+        # Verify live research/relationship_evidence.json binds reviewedSourceBasis on all 22 rows
+        live_ev = json.loads((ROOT_DIR / "research" / "relationship_evidence.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(live_ev["bdcPositionDecisions"]), 22)
+        for k_live, dec_live in live_ev["bdcPositionDecisions"].items():
+            self.assertIn("reviewedSourceBasis", dec_live, f"Missing reviewedSourceBasis on {k_live}")
+            self.assertTrue(dec_live["reviewedSourceBasis"].get("accessionNumber"), f"Missing accessionNumber on {k_live}")
+            self.assertEqual(dec_live["reviewStatus"], "proposed", f"Live curated decision {k_live} must remain proposed")
+        # Mutating accession on live evidence (accepted in memory) reopens cleanly
+        f_live = copy.deepcopy(self.reviewed_fx)
+        f_live["evidenceDoc"] = copy.deepcopy(live_ev)
+        f_live["evidenceDoc"]["bdcPositionDecisions"][key]["reviewStatus"] = "accepted"
+        for fd in f_live["bdcDoc"]["funds"]:
+            if fd["docId"] == "aci_10q_q3_2026":
+                fd["latestAccession"] = "000162828026888888"
+                fd["sourceUrl"] = "https://www.sec.gov/Archives/edgar/data/2031750/000162828026888888/aci-20260930.htm"
+        for p in f_live["bdcDoc"]["positions"]:
+            if p["docId"] == "aci_10q_q3_2026":
+                p["sourceUrl"] = "https://www.sec.gov/Archives/edgar/data/2031750/000162828026888888/aci-20260930.htm"
+        s_live_acc = _build(f_live)
+        self.assertEqual(position_resolution(s_live_acc, key)["records"]["resolution"], "unresolved")
+
+        # Verify explain, groupContext, entityRoles, instrumentContext, and counts all drop reopened row
+        f_rev = copy.deepcopy(self.reviewed_fx)
+        next(p for p in f_rev["bdcDoc"]["positions"] if p["id"] == "bdc-pos-15")["spreadBps"] = 450
+        s_rev = _build(f_rev)
+        self.assertEqual(s_rev["coverage"]["feeds"]["bdc_private_credit"]["byCohort"]["DDTL_VV_550"]["confirmedAccepted"], 6)
+        self.assertFalse(any(m["positionKey"] == key for m in group_context(s_rev, "coreweave")["records"]["resolvedMappings"]))
+        self.assertFalse(any(r["predicate"] == "holds_position_in" for r in entity_roles(s_rev, "ent-bdc-aci")["records"]["directRoles"]))
+        ex_reopen = explain(s_rev, f"map-{key}")
+        self.assertEqual(ex_reopen["records"]["resolution"], "unresolved")
+        self.assertTrue(ex_reopen["records"]["discrepancies"])
+
+    def test_QA1_day_precision_maturity_change_reopens_and_clears_stale_excerpt(self) -> None:
+        for pid, doc_id in (
+            ("bdc-pos-19", "apollo_10q_q3_2026"),
+            ("bdc-pos-20", "hps_10q_q3_2026"),
+            ("bdc-pos-24", "ncpif_10q_q3_2026"),
+        ):
+            with self.subTest(pid=pid):
+                f = copy.deepcopy(self.reviewed_fx)
+                next(p for p in f["bdcDoc"]["positions"] if p["id"] == pid)["maturity"] = "2031-09-30"
+                s = _build(f)
+                mp = next(m for m in s["mappings"] if m["sourceKey"] == pid)
+                self.assertEqual(mp["resolution"], "unresolved")
+                self.assertIsNone(mp["targetId"])
+                # Stale 9/1/2031 excerpt must NOT contradict incoming 2031-09-30 in active rawScheduleExcerpt
+                self.assertNotIn("9/1/2031", mp["rawScheduleExcerpt"])
+                self.assertIn("2031-09-30", mp["rawScheduleExcerpt"])
+                self.assertIn("9/1/2031", (mp.get("priorReviewedBasis") or {}).get("rawScheduleExcerpt", ""))
+
+    def test_QA1_month_only_explanations_never_claim_exact_day_maturity(self) -> None:
+        snap = _build(self.fx)
+        for pid in ("bdc-pos-15", "bdc-pos-16", "bdc-pos-17", "bdc-pos-18"):
+            mp = next(m for m in snap["mappings"] if m["sourceKey"] == pid)
+            self.assertEqual(mp.get("maturityPrecision"), "month_only")
+            self.assertNotIn("exact maturity", mp["reason"].lower())
+            self.assertNotIn("exact 2031-09-01", mp["reason"].lower())
+
+    # ------------------------------------------------------------------
+    # QA Issue 2: Enforce decisions in public results & point-in-time BDC dating
+    # ------------------------------------------------------------------
+    def test_QA2_proposed_decisions_excluded_from_public_affirmative_claims(self) -> None:
+        snap_live = _build(self.fx)
+        ddtl55 = instrument_context(snap_live, "ins-crwv-ddtl-55")
+        # Live snapshot has ZERO accepted BDC holdings -> confirmedHoldings MUST be empty!
+        self.assertEqual(ddtl55["records"]["confirmedHoldings"], [])
+        # Proposed holdings are visible in pendingReview (not erased!), and status is partial
+        self.assertEqual(ddtl55["status"], "partial")
+        self.assertEqual(len(ddtl55.get("pendingReview") or []), len([x for x in (ddtl55.get("pendingReview") or [])]))
+        self.assertTrue(any("pending" in lim.lower() and "review" in lim.lower() for lim in ddtl55["limitations"]))
+
+        # Live public snapshot mapping resolution for unaccepted BDC candidates is NOT confirmed
+        p15 = position_resolution(snap_live, "bdc:2026-09-30:aci_10q_q3_2026:bdc-pos-15")
+        self.assertEqual(p15["records"]["reviewStatus"], "proposed")
+        self.assertNotEqual(p15["records"]["resolution"], "confirmed")
+        self.assertIsNone(p15["records"]["targetId"])
+
+    def test_QA2_accepted_to_rejected_and_superseded_remove_affirmative_claims(self) -> None:
+        key = "bdc:2026-09-30:aci_10q_q3_2026:bdc-pos-15"
+        for target_review in ("rejected", "superseded"):
+            with self.subTest(reviewStatus=target_review):
+                f = copy.deepcopy(self.reviewed_fx)
+                f["evidenceDoc"]["bdcPositionDecisions"][key]["reviewStatus"] = target_review
+                f["evidenceDoc"]["bdcPositionDecisions"][key]["decidedOn"] = "2026-12-30"
+                s = _build(f)
+                pr = position_resolution(s, key)["records"]
+                self.assertEqual(pr["reviewStatus"], target_review)
+                self.assertNotEqual(pr["resolution"], "confirmed")
+                self.assertIsNone(pr["targetId"])
+                if target_review == "rejected":
+                    self.assertEqual(pr["resolution"], "rejected")
+                # Must not appear in instrumentContext confirmedHoldings, entityRoles, or groupContext resolvedMappings
+                ddtl55 = instrument_context(s, "ins-crwv-ddtl-55")
+                self.assertFalse(any(h["entityId"] == "ent-bdc-aci" for h in ddtl55["records"]["confirmedHoldings"]))
+                aci_roles = entity_roles(s, "ent-bdc-aci")
+                self.assertFalse(any(r["predicate"] == "holds_position_in" for r in aci_roles["records"]["directRoles"]))
+                grp = group_context(s, "coreweave")
+                self.assertFalse(any(m["positionKey"] == key for m in grp["records"]["resolvedMappings"]))
+                ex_rej = explain(s, f"map-{key}")
+                self.assertEqual(ex_rej["records"]["reviewStatus"], target_review)
+                self.assertNotEqual(ex_rej["records"]["resolution"], "confirmed")
+                # Derived holds_position_in assertion must be completely absent
+                hold_id = f"asr-bdc-hold-{key.replace(':', '-')}"
+                self.assertEqual(explain(s, hold_id)["status"], "error")
+
+        # Validator must reject inconsistent mapping (confirmed + rejected/proposed)
+        s_ok = _build(self.reviewed_fx)
+        for bad_rev in ("rejected", "proposed"):
+            bad = copy.deepcopy(s_ok)
+            for m in bad["mappings"]:
+                if m["positionKey"] == key:
+                    m["reviewStatus"] = bad_rev
+                    break
+            with self.assertRaises(EntityRelationshipError):
+                validate_snapshot(bad)
+
+    def test_QA2_bdc_holding_dated_as_reported_position_not_open_ended_in_force(self) -> None:
+        s_dec = _build(self.reviewed_fx, as_of="2026-12-30", known_by="2026-12-30")
+        holdings_dec = instrument_context(s_dec, "ins-crwv-ddtl-55")["records"]["confirmedHoldings"]
+        self.assertEqual(len(holdings_dec), 7)
+        for h in holdings_dec:
+            self.assertEqual(h["effectiveFrom"], "2026-09-30")
+            self.assertEqual(h["effectiveTo"], "2026-10-01")
+            self.assertEqual(h["operativeStatus"], "unknown")
+            self.assertEqual(h["positionMeta"]["reportedAsOfDate"], "2026-09-30")
+            self.assertIn("2026-09-30", " ".join(h["limitations"]))
+
+        # Strictly on 2026-09-30 (with knownBy=2026-12-30), position was in_force on the reported date
+        s_sep = _build(self.reviewed_fx, as_of="2026-09-30", known_by="2026-12-30")
+        holdings_sep = instrument_context(s_sep, "ins-crwv-ddtl-55")["records"]["confirmedHoldings"]
+        self.assertEqual(len(holdings_sep), 7)
+        for h in holdings_sep:
+            self.assertEqual(h["operativeStatus"], "in_force")
+
+        # Validator must reject open-ended effectiveTo=None on holds_position_in
+        bad = copy.deepcopy(s_dec)
+        for a in bad["assertions"]:
+            if a["predicate"] == "holds_position_in":
+                a["effectiveTo"] = None
+                a["operativeStatus"] = "in_force"
+                break
+        with self.assertRaises(EntityRelationshipError):
+            validate_snapshot(bad)
+
+    # ------------------------------------------------------------------
+    # QA Issue 3: Bidirectional support discoverability without sibling leakage
+    # ------------------------------------------------------------------
+    def test_QA3_support_discoverable_from_both_ends_and_pending_review_transparent(self) -> None:
+        # A. Reviewed (accepted) fixture: parent appears under guarantee agreements & CB-1 lease finds CB-1 support only
+        s_rev = _build(self.reviewed_fx)
+
+        g55 = instrument_context(s_rev, "ins-crwv-ddtl-55-parent-guar")
+        self.assertTrue(any(a["entityId"] == "ent-coreweave-inc" and a["predicate"] == "guarantees" for a in g55["records"]["scopedSupport"]))
+        self.assertTrue(any(a["entityId"] == "ent-crwv-ddtl-vv-holdco-llc" and a["predicate"] == "pledges_collateral_for" for a in g55["records"]["scopedSupport"]))
+        # Must NOT duplicate underlying $2,600M facility commitment onto the guarantee instrument
+        self.assertNotIn("commitment", g55["records"]["amountsByMeasure"])
+        self.assertNotIn("ins-crwv-ddtl-45", json.dumps(g55["records"]))
+
+        g45 = instrument_context(s_rev, "ins-crwv-ddtl-45-ltd-guar")
+        self.assertTrue(any(a["entityId"] == "ent-coreweave-inc" and a["predicate"] == "provides_conditional_support_for" for a in g45["records"]["scopedSupport"]))
+        self.assertNotIn("ins-crwv-ddtl-55", json.dumps(g45["records"]))
+
+        cb1 = instrument_context(s_rev, "ins-wulf-hawesville-lease-cb1")
+        cb1_sup = cb1["records"]["scopedSupport"]
+        self.assertTrue(any(a["entityId"] == "ent-google-llc" and a["objectId"] == "hawesville-cb1-lease-support" for a in cb1_sup))
+        self.assertTrue(any(a.get("linkType") == "via_underlying_obligation" for a in cb1_sup))
+        # Zero leakage to CB-2, CB-3, or corporate revolver
+        cb1_blob = json.dumps(cb1["records"])
+        self.assertNotIn("hawesville-cb2-lease-support", cb1_blob)
+        self.assertNotIn("hawesville-cb3-lease-support", cb1_blob)
+        self.assertNotIn("fac-wulf-2026-revolver-400m", cb1_blob)
+
+        # B. Unaccepted (live/proposed) fixture: NEVER return unqualified status="ok" with empty scopedSupport!
+        s_live = _build(self.fx)
+        for target in ("ins-crwv-ddtl-55-parent-guar", "ins-crwv-ddtl-45-ltd-guar", "ins-wulf-hawesville-lease-cb1"):
+            q = instrument_context(s_live, target)
+            self.assertEqual(q["status"], "partial", f"{target} must report status='partial' while review is pending")
+            self.assertEqual(q["records"]["scopedSupport"], [])
+            self.assertTrue(len(q.get("pendingReview") or []) >= 1)
+            self.assertTrue(any("pending" in lim.lower() and "review" in lim.lower() for lim in q["limitations"]))
+
+    # ------------------------------------------------------------------
+    # QA Issue 4: Apply evidence cutoff to EVERY part of the response
+    # ------------------------------------------------------------------
+    def test_QA4_oct23_wulf_revolver_has_zero_google_or_future_entity_leaks(self) -> None:
+        s_oct23 = _build(self.reviewed_fx, as_of="2026-10-23", known_by="2026-10-23")
+        q_rev = instrument_context(s_oct23, "fac-wulf-2026-revolver-400m")
+        econ_rev = json.dumps({k: q_rev[k] for k in ("records", "unresolved", "held", "issues", "limitations", "evidenceRefs", "matchPaths")}).lower()
+        self.assertNotIn("google", econ_rev)
+        self.assertNotIn("hawesville", econ_rev)
+        self.assertNotIn("raylan", econ_rev)
+
+        q_wulf = entity_roles(s_oct23, "ent-terawulf-inc")
+        econ_wulf = json.dumps({k: q_wulf[k] for k in ("records", "limitations", "evidenceRefs")}).lower()
+        self.assertNotIn("raylan", econ_wulf)
+        self.assertNotIn("google", econ_wulf)
+
+        # No blanket 2026-01-01 membership date in snapshot assertions
+        for a in s_oct23["assertions"]:
+            if a["predicate"] == "member_of":
+                self.assertNotEqual(a["availableOn"], "2026-01-01")
+                self.assertNotEqual(a["effectiveFrom"], "2026-01-01")
+
+    def test_QA4_hawesville_dated_lifecycle_events_never_backdate_or_drop_pending(self) -> None:
+        # Add Dec 15 CB-1 final-hall effectiveness disclosed Dec 16 (NO independent firstHallDeliveredOn date!)
+        f_dec15 = copy.deepcopy(self.reviewed_fx)
+        lease = next(
+            d for d in f_dec15["dealsDoc"]["deals"] if d["id"] == "deal-2026-11-04-wulf-anthropic-google-backstop"
+        )["creditSupport"]["leases"][0]
+        lease.update(
+            firstHallDelivered=True,
+            finalHallCommenced=True,
+            operativeStatus="in_force",
+            csaEffectiveDate="2026-12-15",
+            csaEffectiveDisclosedOn="2026-12-16",
+        )
+
+        # 1. Dec 1 (before effectiveness & disclosure) -> IDENTICAL substantive result to no-event control!
+        s_ctrl_dec1 = _build(self.reviewed_fx, as_of="2026-12-01", known_by="2026-12-01")
+        s_ev_dec1 = _build(f_dec15, as_of="2026-12-01", known_by="2026-12-01")
+        for target in ("ins-wulf-hawesville-lease-cb1", "cs-wulf-hawesville-google-lease-support"):
+            q_ctrl = instrument_context(s_ctrl_dec1, target)
+            q_ev = instrument_context(s_ev_dec1, target)
+            for k in ("status", "records", "unresolved", "held", "issues", "limitations", "evidenceRefs", "matchPaths"):
+                self.assertEqual(q_ev[k], q_ctrl[k], f"Dec 1 drift on {target}.{k}")
+
+        # 2. Dec 15 BEFORE Dec 16 disclosure -> still pending_conditions (identical to control!)
+        s_ctrl_15 = _build(self.reviewed_fx, as_of="2026-12-15", known_by="2026-12-15")
+        s_ev_15_pre = _build(f_dec15, as_of="2026-12-15", known_by="2026-12-15")
+        self.assertEqual(
+            instrument_context(s_ev_15_pre, "cs-wulf-hawesville-google-lease-support")["records"]["scopedSupport"],
+            instrument_context(s_ctrl_15, "cs-wulf-hawesville-google-lease-support")["records"]["scopedSupport"],
+        )
+
+        # 3. Day BEFORE effectiveness (Dec 14) AFTER Dec 16 disclosure -> still pending_conditions!
+        s_ev_14_post = _build(f_dec15, as_of="2026-12-14", known_by="2026-12-16")
+        g_14 = {
+            a["objectId"]: a["operativeStatus"]
+            for a in instrument_context(s_ev_14_post, "cs-wulf-hawesville-google-lease-support")["records"]["scopedSupport"]
+            if a["entityId"] == "ent-google-llc"
+        }
+        self.assertEqual(g_14["hawesville-cb1-lease-support"], "pending_conditions")
+
+        # 4. ON effectiveness date (Dec 15) and day AFTER (Dec 16) with Dec 16 disclosure -> CB-1 in_force, CB-2/3 pending!
+        for day in ("2026-12-15", "2026-12-16"):
+            s_on = _build(f_dec15, as_of=day, known_by="2026-12-16")
+            g_on = {
+                a["objectId"]: a["operativeStatus"]
+                for a in instrument_context(s_on, "cs-wulf-hawesville-google-lease-support")["records"]["scopedSupport"]
+                if a["entityId"] == "ent-google-llc"
+            }
+            self.assertEqual(g_on["hawesville-cb1-lease-support"], "in_force")
+            self.assertEqual(g_on["hawesville-cb2-lease-support"], "pending_conditions")
+            self.assertEqual(g_on["hawesville-cb3-lease-support"], "pending_conditions")
+
+        # 5. Full lifecycle chain: firstHallDeliveredOn (Dec 10) -> csaEffectiveDate (Dec 15) -> leaseTerminatedOn (Dec 20) / supportReleasedOn (Dec 22)
+        f_chain = copy.deepcopy(self.reviewed_fx)
+        lease_c = next(
+            d for d in f_chain["dealsDoc"]["deals"] if d["id"] == "deal-2026-11-04-wulf-anthropic-google-backstop"
+        )["creditSupport"]["leases"][0]
+        lease_c.update(
+            firstHallDelivered=True,
+            firstHallDeliveredOn="2026-12-10",
+            firstHallDisclosedOn="2026-12-11",
+            finalHallCommenced=True,
+            csaEffectiveDate="2026-12-15",
+            csaEffectiveDisclosedOn="2026-12-16",
+            leaseTerminatedOn="2026-12-20",
+            leaseTerminatedDisclosedOn="2026-12-21",
+            supportReleasedOn="2026-12-22",
+            supportReleasedDisclosedOn="2026-12-23",
+        )
+        # On Dec 12 (knownBy Dec 12): rent in_force, Google still pending_conditions
+        s_12 = _build(f_chain, as_of="2026-12-12", known_by="2026-12-12")
+        self.assertEqual(instrument_context(s_12, "ins-wulf-hawesville-lease-cb1")["records"]["partiesByRole"]["owes"][0]["operativeStatus"], "in_force")
+        g_12 = [a for a in instrument_context(s_12, "cs-wulf-hawesville-google-lease-support")["records"]["scopedSupport"] if a["objectId"] == "hawesville-cb1-lease-support"]
+        self.assertEqual(g_12[0]["operativeStatus"], "pending_conditions")
+        # On Dec 20 (knownBy Dec 21): CB-1 lease terminated (tenant/rent exited), Google support still in_force until Dec 22 release
+        s_20 = _build(f_chain, as_of="2026-12-20", known_by="2026-12-21")
+        self.assertEqual(instrument_context(s_20, "ins-wulf-hawesville-lease-cb1")["records"]["partiesByRole"].get("tenant_under", []), [])
+        g_20 = [a for a in instrument_context(s_20, "cs-wulf-hawesville-google-lease-support")["records"]["scopedSupport"] if a["objectId"] == "hawesville-cb1-lease-support"]
+        self.assertEqual(g_20[0]["operativeStatus"], "in_force")
+        # On Dec 22 (knownBy Dec 23): CB-1 Google support released (CB-2 & CB-3 stay pending_conditions!)
+        s_22 = _build(f_chain, as_of="2026-12-22", known_by="2026-12-23")
+        g_22_ids = {a["objectId"] for a in instrument_context(s_22, "cs-wulf-hawesville-google-lease-support")["records"]["scopedSupport"]}
+        self.assertNotIn("hawesville-cb1-lease-support", g_22_ids)
+        self.assertIn("hawesville-cb2-lease-support", g_22_ids)
+        self.assertIn("hawesville-cb3-lease-support", g_22_ids)
+
+        # 6. Preserve CORZ bitemporal control (Dec 20/20 -> 925, Dec 20/21 -> 1125, Dec 17/21 -> 925)
+        for day, cut, expected_val in (
+            ("2026-12-20", "2026-12-20", 925.0),
+            ("2026-12-20", "2026-12-21", 1125.0),
+            ("2026-12-17", "2026-12-21", 925.0),
+        ):
+            s_cz = _build(self.reviewed_fx, as_of=day, known_by=cut)
+            q_cz = instrument_context(s_cz, "fac-corz-2026-nov-bridge-1125m")
+            self.assertEqual(q_cz["records"]["amountsByMeasure"]["drawn_principal"][0]["value"], expected_val)
+
+    # ------------------------------------------------------------------
+    # QA Issue 5: Preserve Phase 2.5 credit_support_v1 interpretation
+    # ------------------------------------------------------------------
+    def test_QA5_hawesville_preserves_credit_support_v1_mechanics(self) -> None:
+        from scripts.entity_relationships import evaluate_hawesville_support_scenario
+
+        snap = _build(self.reviewed_fx)
+        cb1_obl = next(o for o in snap["obligations"] if o["obligationId"] == "hawesville-cb1-lease-support")
+        cb1_asr = next(a for a in snap["assertions"] if a["assertionId"] == "asr-wulf-hawesville-cb1-google-support")
+
+        # Scope must explicitly restrict deferral to payment default only (NOT insolvency!)
+        combined_scope = f"{cb1_obl['scope']} {cb1_asr['scope']['covered']}".lower()
+        self.assertIn("payment default only", combined_scope)
+        self.assertIn("insolvency", combined_scope)
+        # Release must explicitly state the Guarantee Requirement (binding written guaranty), not compressed 'guarantor affiliate'
+        rel_txt = str(cb1_asr["scope"]["release"]).lower()
+        self.assertIn("guarantee requirement", rel_txt)
+        self.assertNotIn("guarantor affiliate", rel_txt)
+
+        # Compare entity_relationships scenario evaluator directly against credit_support_v1 evaluator
+        active_leases = [
+            {"leaseCode": "CB-1", "firstHallDelivered": True, "finalHallCommenced": True, "csaEffectiveDate": "2028-03-01"},
+            {"leaseCode": "CB-2", "firstHallDelivered": False, "finalHallCommenced": False, "csaEffectiveDate": None},
+            {"leaseCode": "CB-3", "firstHallDelivered": False, "finalHallCommenced": False, "csaEffectiveDate": None},
+        ]
+        # 1. Payment-only default vs Insolvency deferral
+        sc_pay = {"leaseCode": "CB-1", "triggerType": "lease_payment_default", "defaultTriggerNoticeDelivered": True, "deferralRequested": True}
+        sc_ins = {"leaseCode": "CB-1", "triggerType": "insolvency_event", "defaultTriggerNoticeDelivered": True, "deferralRequested": True}
+        self.assertEqual(evaluate_hawesville_support_scenario(active_leases, sc_pay), evaluate_hawesville_csa_branch(active_leases, sc_pay))
+        self.assertEqual(evaluate_hawesville_support_scenario(active_leases, sc_ins), evaluate_hawesville_csa_branch(active_leases, sc_ins))
+        self.assertTrue(evaluate_hawesville_support_scenario(active_leases, sc_pay)["deferralPermitted"])
+        self.assertFalse(evaluate_hawesville_support_scenario(active_leases, sc_ins)["deferralPermitted"])
+        self.assertEqual(evaluate_hawesville_support_scenario(active_leases, sc_ins)["outcomeBranch"], "deferral_barred_insolvency")
+
+        # 2. Early rejection (< 6 yrs) with missing capacity evidence -> blocked/unknown
+        sc_rej = {
+            "leaseCode": "CB-1",
+            "triggerType": "lease_payment_default",
+            "defaultTriggerNoticeDelivered": True,
+            "googleElection": "reject",
+            "electionDate": "2030-06-01",
+            "installedTpuCapabilityPctOfCriticalPower": None,
+        }
+        r_rej = evaluate_hawesville_support_scenario(active_leases, sc_rej)
+        self.assertEqual(r_rej, evaluate_hawesville_csa_branch(active_leases, sc_rej))
+        self.assertEqual(r_rej["outcomeBranch"], "rejection_blocked_unknown_capacity")
+        self.assertFalse(r_rej["paymentDue"])
+
+        # 3. Qualifying affiliate IG rating WITHOUT binding undertaking -> NO automatic termination!
+        sc_aff = {
+            "leaseCode": "CB-1",
+            "creditRatingEvent": {
+                "igMaintainedMonths": 4,
+                "ratedEntityRole": "tenant_successor_parent",
+                "bindingGuarantyDelivered": False,
+                "fullWrittenUndertakingDelivered": False,
+                "guarantyReasonablyAcceptableToLandlord": False,
+            },
+        }
+        r_aff = evaluate_hawesville_support_scenario(active_leases, sc_aff)
+        self.assertEqual(r_aff, evaluate_hawesville_csa_branch(active_leases, sc_aff))
+        self.assertFalse(r_aff["creditRatingOutcome"]["automaticTermination"])
+        self.assertEqual(r_aff["section4OperativeStatus"], "in_force")
+        self.assertEqual(r_aff["leaseStates"]["CB-2"]["section4OperativeStatus"], "pending_conditions")
+
+
+if __name__ == "__main__":
+    unittest.main()

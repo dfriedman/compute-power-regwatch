@@ -9,6 +9,8 @@
  * - Rejects requests for dates different from the supplied snapshot (`snapshot_date_mismatch`)
  *   and instructs callers to request an offline rebuild; never silently substitutes latest data.
  * - Unknown IDs yield a typed `unknown_id` error, never a fallback to the group.
+ * - Proposed, rejected, superseded, conflicted, and unreviewed items never appear in
+ *   affirmative public claims; proposed items are separated under `pendingReview`.
  * - Pure vanilla ES module; zero external dependencies.
  */
 
@@ -41,6 +43,10 @@ function cmpTuple(a, b) {
   return a.length - b.length;
 }
 
+function deepClone(obj) {
+  return obj === null || obj === undefined ? obj : JSON.parse(JSON.stringify(obj));
+}
+
 function makeEnvelope(query, scope, asOf, knownBy, versions, extra = {}) {
   return {
     query,
@@ -51,6 +57,7 @@ function makeEnvelope(query, scope, asOf, knownBy, versions, extra = {}) {
     status: extra.status ?? "ok",
     error: extra.error ?? null,
     records: extra.records !== undefined ? extra.records : null,
+    pendingReview: extra.pendingReview ?? [],
     unresolved: extra.unresolved ?? [],
     held: extra.held ?? [],
     issues: extra.issues ?? [],
@@ -69,6 +76,7 @@ function resolveRevisions(items, idField, asOf, knownBy, visibleSourceIds, allSo
   }
 
   const active = [];
+  const pendingReview = [];
   const held = [];
   const sortedKeys = Array.from(byFact.keys()).sort(cmpStr);
 
@@ -135,31 +143,60 @@ function resolveRevisions(items, idField, asOf, knownBy, visibleSourceIds, allSo
         }
       }
     } else {
-      const superseded = new Set(visibleRevs.filter((r) => r.supersedesRevisionId).map((r) => String(r.supersedesRevisionId)));
-      const leaves = visibleRevs.filter((r) => !superseded.has(String(r.revisionId)));
-      if (leaves.length > 1) {
+      const eligibleRevs = visibleRevs.filter((r) => r.reviewStatus !== "rejected" && r.reviewStatus !== "superseded");
+      if (eligibleRevs.length === 0) continue;
+      const superseded = new Set(eligibleRevs.filter((r) => r.supersedesRevisionId).map((r) => String(r.supersedesRevisionId)));
+      const leaves = eligibleRevs.filter((r) => !superseded.has(String(r.revisionId)));
+
+      const matching = [];
+      for (const r of leaves) {
+        if (r.predicate === "holds_position_in" && r.temporalBasis === "reported_position_as_of_date") {
+          const repDt = String(r.reportedAsOfDate || r.effectiveFrom || "");
+          if (repDt && repDt <= asOf) {
+            const proj = deepClone(r);
+            if (asOf === repDt) {
+              proj.operativeStatus = "in_force";
+            } else {
+              proj.operativeStatus = "unknown";
+              const lims = Array.isArray(proj.limitations) ? [...proj.limitations] : [];
+              const note = `Reported position as of ${repDt}; does not establish current ownership as of ${asOf}.`;
+              if (!lims.includes(note)) lims.push(note);
+              proj.limitations = lims;
+            }
+            matching.push(proj);
+          }
+        } else {
+          const effFrom = String(r.effectiveFrom || "");
+          const effTo = r.effectiveTo;
+          if (effFrom <= asOf && (effTo === null || effTo === undefined || asOf < String(effTo))) {
+            matching.push(r);
+          }
+        }
+      }
+
+      if (matching.length > 1) {
         held.push({
           factType: "assertion",
           factId,
-          subject: leaves[0].subject ?? null,
-          object: leaves[0].object ?? null,
-          governingInstrumentId: leaves[0].governingInstrumentId ?? null,
-          revisionIds: leaves.map((r) => String(r.revisionId)).sort(cmpStr),
+          subject: matching[0].subject ?? null,
+          object: matching[0].object ?? null,
+          governingInstrumentId: matching[0].governingInstrumentId ?? null,
+          revisionIds: matching.map((r) => String(r.revisionId)).sort(cmpStr),
           reasonCode: "conflicting_competing_revisions",
-          reason: `Multiple competing active revisions exist for assertion '${factId}'.`,
+          reason: `Multiple competing active revisions exist for assertion '${factId}' on ${asOf}.`,
         });
-      } else if (leaves.length === 1) {
-        const r = leaves[0];
-        const effFrom = String(r.effectiveFrom || "");
-        const effTo = r.effectiveTo;
-        if (effFrom <= asOf && (effTo === null || effTo === undefined || asOf < String(effTo))) {
+      } else if (matching.length === 1) {
+        const r = matching[0];
+        if (r.reviewStatus === "accepted") {
           active.push(r);
+        } else if (r.reviewStatus === "proposed") {
+          pendingReview.push(r);
         }
       }
     }
   }
 
-  return { active, held };
+  return { active, pendingReview, held };
 }
 
 function selectSnapshotState(snapshot, opts = {}) {
@@ -189,7 +226,6 @@ function selectSnapshotState(snapshot, opts = {}) {
       },
     };
   }
-  // Strict browser/JS snapshot-date lock (§4 item 4, T14): NEVER silently substitute latest snapshot!
   if (reqAsOf !== snapAsOf || reqKnownBy !== snapKnownBy) {
     return {
       state: null,
@@ -233,7 +269,6 @@ function selectSnapshotState(snapshot, opts = {}) {
     true
   );
 
-  // Detect conflicting observations sharing balanceKey at latest observedOn
   let activeObs = obsRes.active;
   const heldAll = [...asrRes.held, ...obsRes.held];
   const byBkey = new Map();
@@ -277,16 +312,26 @@ function selectSnapshotState(snapshot, opts = {}) {
     (i) => String(i.availableOn || "") <= reqKnownBy && (i.sourceRefs || []).every((s) => visSourceIds.has(s))
   );
 
+  const activeMembersByGroup = new Map();
+  for (const a of asrRes.active) {
+    if (a.predicate === "member_of" && a.subject?.type === "entity" && a.object?.type === "group") {
+      if (!activeMembersByGroup.has(a.object.id)) activeMembersByGroup.set(a.object.id, new Set());
+      activeMembersByGroup.get(a.object.id).add(a.subject.id);
+    }
+  }
+
   return {
     state: {
       asOf: reqAsOf,
       knownBy: reqKnownBy,
       groups: new Map((snapshot.groups || []).map((g) => [g.groupId, g])),
+      activeMembersByGroup,
       entities: new Map((snapshot.entities || []).map((e) => [e.entityId, e])),
       instruments: new Map((snapshot.instruments || []).map((i) => [i.instrumentId, i])),
       obligations: new Map((snapshot.obligations || []).map((o) => [o.obligationId, o])),
       sources: visSources,
       assertions: asrRes.active,
+      pendingReviewAssertions: asrRes.pendingReview,
       observations: activeObs,
       mappings: visMappings,
       issues: visIssues,
@@ -321,6 +366,38 @@ function resolveRedirect(snapshot, targetId) {
   return cur;
 }
 
+function formatPartyAssertion(asr, entities, linkType = "direct", underlyingObligationId = null) {
+  const { subject: subj, object: obj, predicate: pred } = asr;
+  const ent = subj.type === "entity" ? entities.get(subj.id) : null;
+  const entry = {
+    assertionId: asr.assertionId,
+    revisionId: asr.revisionId,
+    entityId: subj.id,
+    legalName: ent ? ent.legalName : subj.id,
+    predicate: pred,
+    capacity: asr.capacity ?? null,
+    objectType: obj.type,
+    objectId: obj.id,
+    governingInstrumentId: asr.governingInstrumentId ?? null,
+    linkType,
+    underlyingObligationId,
+    evidenceStatus: asr.evidenceStatus,
+    operativeStatus: asr.operativeStatus,
+    reviewStatus: asr.reviewStatus,
+    scope: asr.scope ?? null,
+    effectiveFrom: asr.effectiveFrom ?? null,
+    effectiveTo: asr.effectiveTo ?? null,
+    availableOn: asr.availableOn ?? null,
+    sourceRefs: asr.sourceRefs || [],
+    limitations: asr.limitations || [],
+  };
+  if (pred === "holds_position_in") {
+    entry.mappingId = asr.mappingId ?? null;
+    entry.positionMeta = asr.positionMeta ?? null;
+  }
+  return entry;
+}
+
 export function groupContext(snapshot, groupId, opts = {}) {
   const { state, error } = selectSnapshotState(snapshot, opts);
   if (error) {
@@ -334,16 +411,22 @@ export function groupContext(snapshot, groupId, opts = {}) {
     });
   }
 
-  const memberIds = Array.from(new Set(grp.memberEntityIds || [])).sort(cmpStr);
+  const memberIds = Array.from(state.activeMembersByGroup.get(groupId) || new Set()).sort(cmpStr);
   const memberSet = new Set(memberIds);
   const memberEntities = memberIds.filter((eid) => state.entities.has(eid)).map((eid) => state.entities.get(eid));
 
   const insReasons = new Map();
+  const pendingItems = [];
   const matchPaths = [];
   const usedSources = new Set();
 
   for (const asr of state.assertions) {
-    if (asr.predicate === "member_of") continue;
+    if (asr.predicate === "member_of") {
+      if (asr.object.id === groupId) {
+        for (const s of asr.sourceRefs || []) usedSources.add(s);
+      }
+      continue;
+    }
     const { subject: subj, object: obj } = asr;
     if (subj.type === "entity" && memberSet.has(subj.id)) {
       if (obj.type === "instrument") {
@@ -375,8 +458,20 @@ export function groupContext(snapshot, groupId, opts = {}) {
     }
   }
 
+  const pendingInsIds = new Set();
+  for (const asr of state.pendingReviewAssertions) {
+    const { subject: subj, object: obj } = asr;
+    if (subj.type === "entity" && memberSet.has(subj.id)) {
+      const insId = obj.type === "instrument" ? obj.id : state.obligations.get(obj.id)?.instrumentId ?? null;
+      if (insId) pendingInsIds.add(insId);
+      pendingItems.push(formatPartyAssertion(asr, state.entities));
+      for (const s of asr.sourceRefs || []) usedSources.add(s);
+    }
+  }
+
+  const allInsIds = Array.from(new Set([...insReasons.keys(), ...pendingInsIds])).sort(cmpStr);
   const connectedInstruments = [];
-  for (const iid of Array.from(insReasons.keys()).sort(cmpStr)) {
+  for (const iid of allInsIds) {
     const ins = state.instruments.get(iid);
     if (!ins) continue;
     const govRefs = ins.governingSourceRefs || [];
@@ -388,9 +483,10 @@ export function groupContext(snapshot, groupId, opts = {}) {
       label: ins.label,
       dealIds: ins.dealIds || [],
       modelProfileIds: ins.modelProfileIds || [],
-      matchedVia: [...insReasons.get(iid)].sort((a, b) =>
+      matchedVia: [...(insReasons.get(iid) || [])].sort((a, b) =>
         cmpTuple([a.entityId, a.predicate, a.assertionId], [b.entityId, b.predicate, b.assertionId])
       ),
+      hasPendingReviewAssertions: pendingInsIds.has(iid),
     });
   }
 
@@ -402,7 +498,7 @@ export function groupContext(snapshot, groupId, opts = {}) {
     const isGroupDeal = groupInsSet.has(m.targetId);
     if (!isGroupBdc && !isGroupDeal) continue;
     for (const s of m.sourceRefs || []) usedSources.add(s);
-    if (m.resolution === "confirmed") resolvedMappings.push(m);
+    if (m.resolution === "confirmed" && m.reviewStatus === "accepted") resolvedMappings.push(m);
     else unresolvedMappings.push(m);
   }
 
@@ -421,11 +517,22 @@ export function groupContext(snapshot, groupId, opts = {}) {
     "Group context is for discovery only; a research grouping has no capacity to owe money or guarantee debt.",
     "No consolidated debt figure or universal totalExposure is computed across distinct legal entities or mixed measures.",
   ];
-  const status = unresolvedMappings.length > 0 || relIssues.length > 0 ? "partial" : "ok";
+  if (pendingItems.length > 0) {
+    limitations.push(
+      `Review pending: ${pendingItems.length} proposed legal assertion(s) await analyst acceptance and are excluded from confirmed affirmative claims.`
+    );
+  }
+  const status =
+    state.held.length > 0
+      ? "held"
+      : unresolvedMappings.length > 0 || relIssues.length > 0 || pendingItems.length > 0
+        ? "partial"
+        : "ok";
+  const scopedGrp = { ...grp, memberEntityIds: memberIds };
   return makeEnvelope("groupContext", { groupId, authority: grp.authority }, state.asOf, state.knownBy, state.versions, {
     status,
     records: {
-      group: grp,
+      group: scopedGrp,
       memberEntities,
       instruments: connectedInstruments,
       counts: {
@@ -433,9 +540,11 @@ export function groupContext(snapshot, groupId, opts = {}) {
         instruments: connectedInstruments.length,
         resolvedMappings: resolvedMappings.length,
         unresolvedMappings: unresolvedMappings.length,
+        pendingReviewAssertions: pendingItems.length,
       },
       resolvedMappings,
     },
+    pendingReview: [...pendingItems].sort((a, b) => cmpTuple([a.assertionId, a.revisionId], [b.assertionId, b.revisionId])),
     unresolved: unresolvedMappings,
     held: state.held,
     issues: relIssues,
@@ -460,10 +569,34 @@ export function entityRoles(snapshot, entityId, opts = {}) {
   }
 
   const directRoles = [];
+  const pendingRoles = [];
   const groupMemberships = [];
   const relatedContext = [];
   const usedSources = new Set();
   const matchPaths = [];
+
+  const toRoleEntry = (asr) => {
+    const obj = asr.object;
+    return {
+      assertionId: asr.assertionId,
+      revisionId: asr.revisionId,
+      predicate: asr.predicate,
+      capacity: asr.capacity ?? null,
+      objectType: obj.type,
+      objectId: obj.id,
+      governingInstrumentId: asr.governingInstrumentId ?? null,
+      instrumentId: obj.type === "instrument" ? obj.id : state.obligations.get(obj.id)?.instrumentId ?? null,
+      evidenceStatus: asr.evidenceStatus,
+      operativeStatus: asr.operativeStatus,
+      reviewStatus: asr.reviewStatus,
+      scope: asr.scope ?? null,
+      effectiveFrom: asr.effectiveFrom ?? null,
+      effectiveTo: asr.effectiveTo ?? null,
+      availableOn: asr.availableOn ?? null,
+      sourceRefs: asr.sourceRefs || [],
+      limitations: asr.limitations || [],
+    };
+  };
 
   for (const asr of state.assertions) {
     const { subject: subj, object: obj, predicate: pred } = asr;
@@ -487,27 +620,7 @@ export function entityRoles(snapshot, entityId, opts = {}) {
         for (const s of asr.sourceRefs || []) usedSources.add(s);
         continue;
       }
-      const instrumentId =
-        obj.type === "instrument" ? obj.id : state.obligations.get(obj.id)?.instrumentId ?? null;
-      directRoles.push({
-        assertionId: asr.assertionId,
-        revisionId: asr.revisionId,
-        predicate: pred,
-        capacity: asr.capacity ?? null,
-        objectType: obj.type,
-        objectId: obj.id,
-        governingInstrumentId: asr.governingInstrumentId ?? null,
-        instrumentId,
-        evidenceStatus: asr.evidenceStatus,
-        operativeStatus: asr.operativeStatus,
-        reviewStatus: asr.reviewStatus,
-        scope: asr.scope ?? null,
-        effectiveFrom: asr.effectiveFrom ?? null,
-        effectiveTo: asr.effectiveTo ?? null,
-        availableOn: asr.availableOn ?? null,
-        sourceRefs: asr.sourceRefs || [],
-        limitations: asr.limitations || [],
-      });
+      directRoles.push(toRoleEntry(asr));
       for (const s of asr.sourceRefs || []) usedSources.add(s);
       matchPaths.push([canonicalId, pred, obj.id]);
     } else if (obj.type === "entity" && obj.id === canonicalId && pred === "owns_interest_in") {
@@ -526,11 +639,16 @@ export function entityRoles(snapshot, entityId, opts = {}) {
     }
   }
 
+  for (const asr of state.pendingReviewAssertions) {
+    if (asr.subject?.type === "entity" && asr.subject.id === canonicalId && asr.predicate !== "member_of") {
+      pendingRoles.push(toRoleEntry(asr));
+      for (const s of asr.sourceRefs || []) usedSources.add(s);
+    }
+  }
+
   const sortedGroups = Array.from(new Set(groupMemberships)).sort(cmpStr);
   for (const gid of sortedGroups) {
-    const grp = state.groups.get(gid);
-    if (!grp) continue;
-    for (const otherId of grp.memberEntityIds || []) {
+    for (const otherId of Array.from(state.activeMembersByGroup.get(gid) || new Set()).sort(cmpStr)) {
       if (otherId !== canonicalId && state.entities.has(otherId)) {
         relatedContext.push({
           relation: "same_research_group_context",
@@ -551,14 +669,16 @@ export function entityRoles(snapshot, entityId, opts = {}) {
   );
   const relIssues = state.issues.filter((i) => i.affectedType === "entity" && i.affectedId === canonicalId);
   const limitations = [
-    "Direct roles reflect only documented legal assertions naming this exact legal entity; related group companies are listed separately as non-legal context without automatic expansion.",
+    "Direct roles reflect only accepted documented legal assertions naming this exact legal entity; related group companies are listed separately as non-legal context without automatic expansion.",
     "Absence of returned support or borrowing records does not establish absence of unmodeled obligations outside pilot scope.",
   ];
-  if (directRoles.some((r) => r.reviewStatus === "proposed")) {
-    limitations.push("Includes assertions tagged reviewStatus='proposed' pending Dave's review.");
+  if (pendingRoles.length > 0) {
+    limitations.push(
+      `Review pending: ${pendingRoles.length} proposed role assertion(s) for this entity await analyst acceptance and are separated under pendingReview.`
+    );
   }
 
-  const status = relHeld.length > 0 ? "held" : relIssues.length > 0 ? "partial" : "ok";
+  const status = relHeld.length > 0 ? "held" : relIssues.length > 0 || pendingRoles.length > 0 ? "partial" : "ok";
   return makeEnvelope(
     "entityRoles",
     { entityId: canonicalId, requestedId: entityId },
@@ -577,6 +697,9 @@ export function entityRoles(snapshot, entityId, opts = {}) {
           cmpTuple([a.relation, a.relatedEntityId || ""], [b.relation, b.relatedEntityId || ""])
         ),
       },
+      pendingReview: [...pendingRoles].sort((a, b) =>
+        cmpTuple([a.instrumentId || "", a.predicate, a.assertionId], [b.instrumentId || "", b.predicate, b.assertionId])
+      ),
       unresolved: [],
       held: relHeld,
       issues: relIssues,
@@ -638,39 +761,84 @@ export function instrumentContext(snapshot, instrumentId, opts = {}) {
     }
   }
 
+  // Bidirectional discovery via explicit underlyingObligationIds
+  const linkedSupportObls = new Map();
+  for (const [oid, obl] of state.obligations.entries()) {
+    if (insOblIds.has(oid)) continue;
+    if ((obl.sourceRefs || []).length > 0 && !obl.sourceRefs.some((s) => state.sources.has(s))) continue;
+    const matchedUoids = (obl.underlyingObligationIds || []).filter((u) => insOblIds.has(u)).sort(cmpStr);
+    if (matchedUoids.length > 0) {
+      linkedSupportObls.set(oid, [obl, matchedUoids[0]]);
+      for (const s of obl.sourceRefs || []) {
+        if (state.sources.has(s)) usedSources.add(s);
+      }
+    }
+  }
+
+  const underlyingOblsMeta = [];
+  const seenUobl = new Set();
+  for (const o of insObligations) {
+    for (const uoid of o.underlyingObligationIds || []) {
+      if (state.obligations.has(uoid) && !seenUobl.has(uoid)) {
+        seenUobl.add(uoid);
+        const uObj = state.obligations.get(uoid);
+        underlyingOblsMeta.push({
+          obligationId: uoid,
+          instrumentId: uObj.instrumentId,
+          label: uObj.label,
+          note: "Underlying obligation context only; debt balances belong to the underlying instrument and are not duplicated here.",
+        });
+      }
+    }
+  }
+
+  const matchAssertion = (asr) => {
+    const { subject: subj, object: obj, predicate: pred } = asr;
+    if (pred === "member_of") return null;
+    if (obj.type === "instrument" && scopedInsIds.has(obj.id)) {
+      return ["direct", null, [instrumentId, pred, subj.id]];
+    }
+    if (obj.type === "obligation" && insOblIds.has(obj.id)) {
+      return ["direct", null, [instrumentId, obj.id, pred, subj.id]];
+    }
+    if (scopedInsIds.has(asr.governingInstrumentId)) {
+      const uoid = obj.type === "obligation" ? obj.id : null;
+      if (uoid && state.obligations.has(uoid) && !seenUobl.has(uoid)) {
+        seenUobl.add(uoid);
+        const uObj = state.obligations.get(uoid);
+        underlyingOblsMeta.push({
+          obligationId: uoid,
+          instrumentId: uObj.instrumentId,
+          label: uObj.label,
+          note: "Underlying obligation covered by this governing agreement; debt balances remain on the underlying instrument.",
+        });
+      }
+      return ["governing_instrument", uoid, [instrumentId, "governs", asr.assertionId, pred, subj.id]];
+    }
+    if (obj.type === "obligation" && linkedSupportObls.has(obj.id)) {
+      const [, uoid] = linkedSupportObls.get(obj.id);
+      return ["via_underlying_obligation", uoid, [instrumentId, uoid, "supported_by", obj.id, pred, subj.id]];
+    }
+    return null;
+  };
+
   const partiesMap = new Map();
   const scopedSupport = [];
   const confirmedHoldings = [];
+  const pendingReviewItems = [];
+  const seenActivePairs = new Set();
+  const seenPendingPairs = new Set();
 
   for (const asr of state.assertions) {
-    const { subject: subj, object: obj, predicate: pred } = asr;
-    const matchesIns = obj.type === "instrument" && scopedInsIds.has(obj.id);
-    const matchesObl = obj.type === "obligation" && insOblIds.has(obj.id);
-    if (!matchesIns && !matchesObl) continue;
-    const ent = subj.type === "entity" ? state.entities.get(subj.id) : null;
-    const entry = {
-      assertionId: asr.assertionId,
-      revisionId: asr.revisionId,
-      entityId: subj.id,
-      legalName: ent ? ent.legalName : subj.id,
-      predicate: pred,
-      capacity: asr.capacity ?? null,
-      objectType: obj.type,
-      objectId: obj.id,
-      governingInstrumentId: asr.governingInstrumentId ?? null,
-      evidenceStatus: asr.evidenceStatus,
-      operativeStatus: asr.operativeStatus,
-      reviewStatus: asr.reviewStatus,
-      scope: asr.scope ?? null,
-      effectiveFrom: asr.effectiveFrom ?? null,
-      effectiveTo: asr.effectiveTo ?? null,
-      availableOn: asr.availableOn ?? null,
-      sourceRefs: asr.sourceRefs || [],
-      limitations: asr.limitations || [],
-    };
+    const m = matchAssertion(asr);
+    if (!m) continue;
+    const pairKey = `${asr.assertionId}||${asr.revisionId}`;
+    if (seenActivePairs.has(pairKey)) continue;
+    seenActivePairs.add(pairKey);
+    const [linkType, uoid, mpath] = m;
+    const entry = formatPartyAssertion(asr, state.entities, linkType, uoid);
+    const pred = asr.predicate;
     if (pred === "holds_position_in") {
-      entry.mappingId = asr.mappingId ?? null;
-      entry.positionMeta = asr.positionMeta ?? null;
       confirmedHoldings.push(entry);
     } else if (SUPPORT_PREDICATES.has(pred)) {
       scopedSupport.push(entry);
@@ -681,7 +849,18 @@ export function instrumentContext(snapshot, instrumentId, opts = {}) {
       partiesMap.get(pred).push(entry);
     }
     for (const s of asr.sourceRefs || []) usedSources.add(s);
-    matchPaths.push([instrumentId, pred, subj.id]);
+    matchPaths.push(mpath);
+  }
+
+  for (const asr of state.pendingReviewAssertions) {
+    const m = matchAssertion(asr);
+    if (!m) continue;
+    const pairKey = `${asr.assertionId}||${asr.revisionId}`;
+    if (seenPendingPairs.has(pairKey)) continue;
+    seenPendingPairs.add(pairKey);
+    const [linkType, uoid] = m;
+    pendingReviewItems.push(formatPartyAssertion(asr, state.entities, linkType, uoid));
+    for (const s of asr.sourceRefs || []) usedSources.add(s);
   }
 
   const partiesByRole = {};
@@ -707,9 +886,23 @@ export function instrumentContext(snapshot, instrumentId, opts = {}) {
 
   const unresolvedItems = [];
   for (const m of state.mappings) {
-    if (m.resolution === "confirmed") continue;
+    if (m.resolution === "confirmed" && m.reviewStatus === "accepted") continue;
     if (instrumentId === "ins-crwv-ddtl-55" && m.cohort === "DDTL_VV_550") {
-      unresolvedItems.push(m);
+      if (m.resolution === "candidate" && m.reviewStatus === "proposed") {
+        pendingReviewItems.push({
+          itemType: "mapping_candidate",
+          mappingId: m.mappingId,
+          positionKey: m.positionKey,
+          holderEntityId: m.holderEntityId,
+          holderFund: m.holderFund,
+          rawLabel: m.rawLabel,
+          reviewStatus: m.reviewStatus,
+          resolution: m.resolution,
+          reason: m.reason,
+        });
+      } else {
+        unresolvedItems.push(m);
+      }
       for (const s of m.sourceRefs || []) usedSources.add(s);
     }
   }
@@ -741,17 +934,32 @@ export function instrumentContext(snapshot, instrumentId, opts = {}) {
       "Linked model profiles are navigation references only; modeled funding requirements and scenario assumptions never establish legal obligations or actual cash flows."
     );
   }
-  if (instrumentId === "fac-wulf-2026-revolver-400m") {
+  const hawIns = state.instruments.get("cs-wulf-hawesville-google-lease-support");
+  const hawVisible = Boolean(
+    hawIns && ((hawIns.governingSourceRefs || []).length === 0 || hawIns.governingSourceRefs.some((s) => state.sources.has(s)))
+  );
+  if (instrumentId === "fac-wulf-2026-revolver-400m" && hawVisible) {
     limitations.push("Google LLC Hawesville lease credit support does NOT apply to TeraWulf Inc.'s corporate revolving credit facility.");
   }
+  if (pendingReviewItems.length > 0) {
+    limitations.push(
+      `Review pending: ${pendingReviewItems.length} proposed assertion(s) / mapping candidate(s) await analyst review and are excluded from confirmed affirmative claims.`
+    );
+  }
 
-  const status = relHeld.length > 0 ? "held" : unresolvedItems.length > 0 || relIssues.length > 0 ? "partial" : "ok";
+  const status =
+    relHeld.length > 0
+      ? "held"
+      : unresolvedItems.length > 0 || relIssues.length > 0 || pendingReviewItems.length > 0
+        ? "partial"
+        : "ok";
   return makeEnvelope("instrumentContext", { instrumentId }, state.asOf, state.knownBy, state.versions, {
     status,
     records: {
       instrument: ins,
       childInstruments: childInsIds.map((cid) => state.instruments.get(cid)),
       obligations: insObligations,
+      underlyingObligations: [...underlyingOblsMeta].sort((a, b) => cmpStr(a.obligationId, b.obligationId)),
       partiesByRole,
       scopedSupport: [...scopedSupport].sort((a, b) =>
         cmpTuple([a.predicate, a.entityId, a.assertionId], [b.predicate, b.entityId, b.assertionId])
@@ -760,6 +968,9 @@ export function instrumentContext(snapshot, instrumentId, opts = {}) {
       confirmedHoldings: [...confirmedHoldings].sort((a, b) => cmpTuple([a.entityId, a.assertionId], [b.entityId, b.assertionId])),
       modelProfiles: modelLinks,
     },
+    pendingReview: [...pendingReviewItems].sort((a, b) =>
+      cmpTuple([a.assertionId || a.mappingId || "", a.revisionId || ""], [b.assertionId || b.mappingId || "", b.revisionId || ""])
+    ),
     unresolved: unresolvedItems,
     held: relHeld,
     issues: relIssues,
@@ -805,13 +1016,22 @@ export function positionResolution(snapshot, positionKey, opts = {}) {
     for (const s of iss.sourceRefs || []) usedSources.add(s);
   }
 
-  const cohort = mp.cohort ?? null;
+  const cohort = mp.cohort;
   const cohortRef = state.methodologyReferences[`bdc_population_v1:${cohort}:${mp.period}`] ?? null;
-  const unresolved = mp.resolution !== "confirmed" ? [mp] : [];
-  const status = mp.resolution === "confirmed" ? "ok" : mp.resolution === "conflict" ? "held" : "partial";
-  const limitations = ["Analytical cohort membership (bdc_population_v1) is strictly separate from legal facility attribution."];
+
+  const isConfirmedAccepted = mp.resolution === "confirmed" && mp.reviewStatus === "accepted";
+  const pending = mp.resolution === "candidate" && mp.reviewStatus === "proposed" ? [mp] : [];
+  const unresolved = !isConfirmedAccepted && pending.length === 0 ? [mp] : [];
+  const status = isConfirmedAccepted ? "ok" : mp.resolution === "conflict" ? "held" : "partial";
+  const limitations = [
+    "Analytical cohort membership (bdc_population_v1) is strictly separate from legal facility attribution.",
+    `Reported BDC position as of ${mp.period}; quarterly Schedule of Investments does not establish ownership on later dates.`,
+  ];
   if (mp.candidatesRedacted) {
-    limitations.push("Unconfirmed candidate instrument IDs are withheld from the public snapshot; inspect via offline analyst --ledger mode.");
+    limitations.push("Unaccepted/unconfirmed candidate instrument IDs are withheld from the public snapshot; inspect via offline analyst --ledger mode.");
+  }
+  if (pending.length > 0) {
+    limitations.push("Review pending: proposed facility attribution awaits analyst acceptance before becoming an affirmative holding.");
   }
 
   return makeEnvelope("positionResolution", { positionKey }, state.asOf, state.knownBy, state.versions, {
@@ -828,6 +1048,7 @@ export function positionResolution(snapshot, positionKey, opts = {}) {
       rawSpv: mp.rawLabel,
       reportedSpreadBps: mp.reportedSpreadBps,
       reportedMaturity: mp.reportedMaturity,
+      maturityPrecision: mp.maturityPrecision ?? null,
       cohort,
       comparisonEligible: mp.comparisonEligible,
       comparisonExclusionReason: mp.comparisonExclusionReason,
@@ -838,9 +1059,14 @@ export function positionResolution(snapshot, positionKey, opts = {}) {
       targetId: mp.targetId,
       candidateIds: mp.candidateIds || [],
       candidatesRedacted: Boolean(mp.candidatesRedacted),
+      discrepancies: mp.discrepancies || [],
+      priorReviewedBasis: mp.priorReviewedBasis ?? null,
+      incomingSourceBasis: mp.incomingSourceBasis ?? null,
+      decisionHistory: mp.decisionHistory || [],
       reason: mp.reason,
       observations: obsByMeasure,
     },
+    pendingReview: pending,
     unresolved,
     held: [],
     issues: relIssues,
@@ -853,8 +1079,16 @@ export function positionResolution(snapshot, positionKey, opts = {}) {
 export function explain(snapshot, assertionId, revisionId = null, opts = {}) {
   const { state, error } = selectSnapshotState(snapshot, opts);
   if (error) {
-    return makeEnvelope("explain", { assertionId, revisionId }, String(opts.asOf || ""), String(opts.knownBy || ""), {}, { status: "error", error });
+    return makeEnvelope(
+      "explain",
+      { assertionId, revisionId },
+      String(opts.asOf || ""),
+      String(opts.knownBy || ""),
+      {},
+      { status: "error", error }
+    );
   }
+
   const allRevs = (snapshot.assertions || []).filter(
     (a) =>
       a.assertionId === assertionId &&
@@ -862,11 +1096,56 @@ export function explain(snapshot, assertionId, revisionId = null, opts = {}) {
       (a.sourceRefs || []).every((s) => state.sources.has(s))
   );
   if (allRevs.length === 0) {
+    const mp = state.mappings.find((m) => m.mappingId === assertionId || m.positionKey === assertionId);
+    if (mp) {
+      const usedSources = new Set(mp.sourceRefs || []);
+      const lims = [];
+      if (mp.reviewStatus === "proposed") {
+        lims.push("Review pending: this mapping decision is tagged reviewStatus='proposed' and does not emit an affirmative public holding.");
+      }
+      if (mp.reviewStatus === "rejected") {
+        lims.push("Mapping rejected: attributed facility holding is withheld.");
+      }
+      if (mp.reviewStatus === "superseded") {
+        lims.push("Mapping superseded: requires a new reviewed decision before attribution.");
+      }
+      if ((mp.discrepancies || []).length > 0) {
+        lims.push("Reopened due to documentary basis discrepancy; prior reviewed evidence and incoming source terms are both preserved.");
+      }
+      const st =
+        mp.resolution === "conflict"
+          ? "held"
+          : mp.resolution === "confirmed" && mp.reviewStatus === "accepted"
+            ? "ok"
+            : "partial";
+      return makeEnvelope("explain", { assertionId, revisionId }, state.asOf, state.knownBy, state.versions, {
+        status: st,
+        records: {
+          recordType: "mapping",
+          mapping: mp,
+          resolution: mp.resolution,
+          reviewStatus: mp.reviewStatus,
+          targetId: mp.targetId,
+          reason: mp.reason,
+          discrepancies: mp.discrepancies || [],
+          priorReviewedBasis: mp.priorReviewedBasis ?? null,
+          incomingSourceBasis: mp.incomingSourceBasis ?? null,
+          decisionHistory: mp.decisionHistory || [],
+        },
+        pendingReview: mp.resolution === "candidate" && mp.reviewStatus === "proposed" ? [mp] : [],
+        unresolved: ["unresolved", "conflict", "rejected"].includes(mp.resolution) ? [mp] : [],
+        held: [],
+        issues: [],
+        limitations: lims,
+        evidenceRefs: collectSources(usedSources, state.sources),
+        matchPaths: [[mp.mappingId, mp.targetId || mp.resolution]],
+      });
+    }
     return makeEnvelope("explain", { assertionId, revisionId }, state.asOf, state.knownBy, state.versions, {
       status: "error",
       error: {
         code: "unknown_id",
-        message: `Assertion '${assertionId}' not found or not publicly available by ${state.knownBy}.`,
+        message: `Assertion or mapping '${assertionId}' not found or not publicly available by ${state.knownBy}.`,
       },
     });
   }
@@ -884,7 +1163,10 @@ export function explain(snapshot, assertionId, revisionId = null, opts = {}) {
       });
     }
   } else {
-    target = state.assertions.find((a) => a.assertionId === assertionId) || allRevs[allRevs.length - 1];
+    target =
+      state.assertions.find((a) => a.assertionId === assertionId) ||
+      state.pendingReviewAssertions.find((a) => a.assertionId === assertionId) ||
+      allRevs[allRevs.length - 1];
   }
 
   const supersededBy = allRevs
@@ -892,29 +1174,42 @@ export function explain(snapshot, assertionId, revisionId = null, opts = {}) {
     .map((a) => a.revisionId)
     .sort(cmpStr);
   const usedSources = new Set(target.sourceRefs || []);
-  return makeEnvelope("explain", { assertionId, revisionId: target.revisionId }, state.asOf, state.knownBy, state.versions, {
-    status: "ok",
-    records: {
-      assertion: target,
-      supersedesRevisionId: target.supersedesRevisionId ?? null,
-      visibleSupersededBy: supersededBy,
-      rationale: target.rationale ?? null,
-      evidenceStatus: target.evidenceStatus,
-      operativeStatus: target.operativeStatus,
-      reviewStatus: target.reviewStatus,
-      dates: {
-        effectiveFrom: target.effectiveFrom ?? null,
-        effectiveTo: target.effectiveTo ?? null,
-        availableOn: target.availableOn ?? null,
-        recordedOn: target.recordedOn ?? null,
-        reviewedThrough: target.reviewedThrough ?? null,
+  const lims = [...(target.limitations || [])];
+  if (target.reviewStatus === "proposed") {
+    lims.push("Review pending: this assertion is tagged reviewStatus='proposed' and is excluded from public affirmative legal claims.");
+  }
+
+  return makeEnvelope(
+    "explain",
+    { assertionId, revisionId: target.revisionId },
+    state.asOf,
+    state.knownBy,
+    state.versions,
+    {
+      status: target.reviewStatus === "proposed" ? "partial" : "ok",
+      records: {
+        assertion: target,
+        supersedesRevisionId: target.supersedesRevisionId ?? null,
+        visibleSupersededBy: supersededBy,
+        rationale: target.rationale ?? null,
+        evidenceStatus: target.evidenceStatus,
+        operativeStatus: target.operativeStatus,
+        reviewStatus: target.reviewStatus,
+        dates: {
+          effectiveFrom: target.effectiveFrom ?? null,
+          effectiveTo: target.effectiveTo ?? null,
+          availableOn: target.availableOn ?? null,
+          recordedOn: target.recordedOn ?? null,
+          reviewedThrough: target.reviewedThrough ?? null,
+        },
       },
-    },
-    unresolved: [],
-    held: [],
-    issues: [],
-    limitations: [...(target.limitations || [])],
-    evidenceRefs: collectSources(usedSources, state.sources),
-    matchPaths: [[assertionId, target.revisionId]],
-  });
+      pendingReview: target.reviewStatus === "proposed" ? [target] : [],
+      unresolved: [],
+      held: [],
+      issues: [],
+      limitations: lims,
+      evidenceRefs: collectSources(usedSources, state.sources),
+      matchPaths: [[assertionId, target.revisionId]],
+    }
+  );
 }

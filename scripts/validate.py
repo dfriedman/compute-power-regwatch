@@ -1715,11 +1715,22 @@ def validate_entity_relationships(
         errors.append(f"entity_relationships.json: {exc}")
         return errors
 
-    # Public JSON must not expose unconfirmed candidateIds
+    # Public JSON must not expose unconfirmed/unaccepted candidateIds or proposedTargetId
     for m in doc.get("mappings") or []:
-        if isinstance(m, dict) and m.get("resolution") != "confirmed" and (m.get("candidateIds") or []):
+        if not isinstance(m, dict):
+            continue
+        is_confirmed_accepted = m.get("resolution") == "confirmed" and m.get("reviewStatus") == "accepted"
+        if m.get("resolution") == "confirmed" and m.get("reviewStatus") != "accepted":
+            errors.append(
+                f"entity_relationships.json: mapping '{m.get('mappingId')}' has resolution='confirmed' with non-accepted reviewStatus '{m.get('reviewStatus')}'."
+            )
+        if not is_confirmed_accepted and (m.get("candidateIds") or []):
             errors.append(
                 f"entity_relationships.json: non-confirmed mapping '{m.get('mappingId')}' exposes unredacted candidateIds in public JSON."
+            )
+        if not is_confirmed_accepted and m.get("proposedTargetId") is not None:
+            errors.append(
+                f"entity_relationships.json: non-confirmed mapping '{m.get('mappingId')}' exposes unredacted proposedTargetId in public JSON."
             )
 
     if strict and reg_doc is not None and ev_doc is not None and deals_doc and bdc_doc and comps_doc:

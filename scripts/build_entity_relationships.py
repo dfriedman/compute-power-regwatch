@@ -82,6 +82,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="Read-only drift & reproducibility check without rewriting files.")
     parser.add_argument("--ledger", action="store_true", help="Emit full analyst BDC decision ledger (unredacted) to stdout.")
     parser.add_argument(
+        "--analyst-view",
+        action="store_true",
+        help="Emit separate analyst review packet (candidate vs accepted counts, pending decisions, discrepancies) to stdout.",
+    )
+    parser.add_argument(
         "--query",
         choices=("group", "entity", "instrument", "position", "explain"),
         default=None,
@@ -99,6 +104,42 @@ def main(argv: list[str] | None = None) -> int:
             unredacted = build_from_repo(repo_root, as_of=args.as_of, known_by=args.known_by, public_redaction=False)
             ledger = build_bdc_decision_ledger(unredacted)
             print(json.dumps(ledger, indent=2, ensure_ascii=False))
+            return 0
+
+        if args.analyst_view:
+            unredacted = build_from_repo(repo_root, as_of=args.as_of, known_by=args.known_by, public_redaction=False)
+            ledger = build_bdc_decision_ledger(unredacted)
+            pending_bdc = [r for r in ledger if r.get("reviewStatus") == "proposed" and r.get("proposedTargetInstrument")]
+            reopened_bdc = [r for r in ledger if r.get("discrepancies")]
+            pending_assertions = [
+                {
+                    "assertionId": a["assertionId"],
+                    "revisionId": a["revisionId"],
+                    "subject": a["subject"],
+                    "predicate": a["predicate"],
+                    "object": a["object"],
+                    "governingInstrumentId": a.get("governingInstrumentId"),
+                    "operativeStatus": a.get("operativeStatus"),
+                    "reviewStatus": a.get("reviewStatus"),
+                    "sourceRefs": a.get("sourceRefs"),
+                }
+                for a in (unredacted.get("assertions") or [])
+                if a.get("reviewStatus") == "proposed" and a.get("predicate") != "member_of"
+            ]
+            packet = {
+                "asOf": unredacted["asOf"],
+                "knownBy": unredacted["knownBy"],
+                "bdcCohortSummary": unredacted["coverage"]["feeds"]["bdc_private_credit"]["byCohort"],
+                "assertionReviewCounts": {
+                    st: sum(1 for a in (unredacted.get("assertions") or []) if a.get("reviewStatus") == st)
+                    for st in ("accepted", "proposed", "rejected", "superseded")
+                },
+                "pendingBdcCandidateLinks": pending_bdc,
+                "reopenedBdcDiscrepancies": reopened_bdc,
+                "pendingLegalAssertionsCount": len(pending_assertions),
+                "pendingLegalAssertions": pending_assertions,
+            }
+            print(json.dumps(packet, indent=2, ensure_ascii=False))
             return 0
 
         if args.query:

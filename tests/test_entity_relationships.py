@@ -28,11 +28,14 @@ from scripts.entity_relationships import (  # noqa: E402
     build_bdc_decision_ledger,
     build_entity_relationships_snapshot,
     canonical_json_bytes,
+    classify_maturity_precision,
     entity_roles,
     explain,
+    format_accession,
     group_context,
     instrument_context,
     make_position_key,
+    normalize_spv_label,
     position_resolution,
     sum_measure_by_balance_key,
     validate_snapshot,
@@ -48,10 +51,49 @@ FROZEN_INPUTS_PATH = FIXTURE_DIR / "frozen_pilot_inputs_2026_12_30.json"
 EXPECTED_PATH = FIXTURE_DIR / "pilot_expected_2026_12_30.json"
 
 
+def _make_reviewed_frozen(base_frozen: dict) -> dict:
+    """Create an in-memory reviewed (accepted) copy of frozen inputs without mutating live or fixture files."""
+    fx = copy.deepcopy(base_frozen)
+    for a in fx["evidenceDoc"].get("assertions") or []:
+        if a.get("reviewStatus") == "proposed":
+            a["reviewStatus"] = "accepted"
+            a["reviewedOn"] = "2026-12-30"
+    for d in fx["dealsDoc"].get("deals") or []:
+        if isinstance(d.get("creditSupport"), dict):
+            d["creditSupport"]["reviewStatus"] = "accepted"
+    funds_by_doc = {f["docId"]: f for f in (fx["bdcDoc"].get("funds") or [])}
+    rows_by_key = {
+        make_position_key(str(p.get("period") or fx["bdcDoc"].get("asOf")), str(p["docId"]), str(p["id"])): p
+        for p in (fx["bdcDoc"].get("positions") or [])
+    }
+    for k, dec in (fx["evidenceDoc"].get("bdcPositionDecisions") or {}).items():
+        if dec.get("resolution") == "confirmed" and dec.get("reviewStatus") == "proposed":
+            dec["reviewStatus"] = "accepted"
+            dec["decidedOn"] = "2026-12-30"
+            row = rows_by_key.get(k)
+            if row and not dec.get("reviewedSourceBasis"):
+                fd = funds_by_doc.get(row["docId"], {})
+                dec["reviewedSourceBasis"] = {
+                    "docId": row["docId"],
+                    "accessionNumber": format_accession(fd.get("latestAccession") or ""),
+                    "sourceUrl": str(fd.get("sourceUrl") or row.get("sourceUrl") or ""),
+                    "period": str(row.get("period") or fx["bdcDoc"].get("asOf")),
+                    "normalizedObligor": normalize_spv_label(str(row.get("spv") or "")),
+                    "tranche": row.get("tranche"),
+                    "seniority": row.get("seniority"),
+                    "rateType": row.get("rateType"),
+                    "spreadBps": row.get("spreadBps"),
+                    "maturity": row.get("maturity"),
+                    "maturityPrecision": classify_maturity_precision(row.get("maturity")),
+                }
+    return fx
+
+
 class EntityRelationshipsAcceptanceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.frozen = json.loads(FROZEN_INPUTS_PATH.read_text(encoding="utf-8"))
+        cls.reviewed_frozen = _make_reviewed_frozen(cls.frozen)
         cls.expected = json.loads(EXPECTED_PATH.read_text(encoding="utf-8"))
         cls.snap = build_entity_relationships_snapshot(
             registry_doc=cls.frozen["registryDoc"],
@@ -73,6 +115,26 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
             known_by="2026-12-30",
             public_redaction=False,
         )
+        cls.reviewed_snap = build_entity_relationships_snapshot(
+            registry_doc=cls.reviewed_frozen["registryDoc"],
+            evidence_doc=cls.reviewed_frozen["evidenceDoc"],
+            deals_doc=cls.reviewed_frozen["dealsDoc"],
+            bdc_doc=cls.reviewed_frozen["bdcDoc"],
+            comps_doc=cls.reviewed_frozen["compsDoc"],
+            as_of="2026-12-30",
+            known_by="2026-12-30",
+            public_redaction=True,
+        )
+        cls.reviewed_snap_unredacted = build_entity_relationships_snapshot(
+            registry_doc=cls.reviewed_frozen["registryDoc"],
+            evidence_doc=cls.reviewed_frozen["evidenceDoc"],
+            deals_doc=cls.reviewed_frozen["dealsDoc"],
+            bdc_doc=cls.reviewed_frozen["bdcDoc"],
+            comps_doc=cls.reviewed_frozen["compsDoc"],
+            as_of="2026-12-30",
+            known_by="2026-12-30",
+            public_redaction=False,
+        )
 
     def _build_mutated(
         self,
@@ -85,13 +147,15 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
         as_of="2026-12-30",
         known_by="2026-12-30",
         public_redaction=True,
+        reviewed=False,
     ) -> dict:
+        base = self.reviewed_frozen if reviewed else self.frozen
         return build_entity_relationships_snapshot(
-            registry_doc=registry_doc if registry_doc is not None else copy.deepcopy(self.frozen["registryDoc"]),
-            evidence_doc=evidence_doc if evidence_doc is not None else copy.deepcopy(self.frozen["evidenceDoc"]),
-            deals_doc=deals_doc if deals_doc is not None else copy.deepcopy(self.frozen["dealsDoc"]),
-            bdc_doc=bdc_doc if bdc_doc is not None else copy.deepcopy(self.frozen["bdcDoc"]),
-            comps_doc=comps_doc if comps_doc is not None else copy.deepcopy(self.frozen["compsDoc"]),
+            registry_doc=registry_doc if registry_doc is not None else copy.deepcopy(base["registryDoc"]),
+            evidence_doc=evidence_doc if evidence_doc is not None else copy.deepcopy(base["evidenceDoc"]),
+            deals_doc=deals_doc if deals_doc is not None else copy.deepcopy(base["dealsDoc"]),
+            bdc_doc=bdc_doc if bdc_doc is not None else copy.deepcopy(base["bdcDoc"]),
+            comps_doc=comps_doc if comps_doc is not None else copy.deepcopy(base["compsDoc"]),
             as_of=as_of,
             known_by=known_by,
             public_redaction=public_redaction,
@@ -102,9 +166,16 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
     # ------------------------------------------------------------------
     def test_T01_coreweave_group_parent_ddtl55_isolation(self) -> None:
         exp = self.expected["coreweave"]
-        grp = group_context(self.snap, exp["groupId"])
-        parent = entity_roles(self.snap, exp["parentEntityId"])
-        ddtl55 = instrument_context(self.snap, exp["ddtl55InstrumentId"])
+        # Unreviewed (proposed) live-state fixture keeps proposed assertions in pendingReview, never directRoles
+        live_ddtl55 = instrument_context(self.snap, exp["ddtl55InstrumentId"])
+        self.assertEqual(live_ddtl55["status"], "partial")
+        self.assertEqual(live_ddtl55["records"]["confirmedHoldings"], [])
+        self.assertTrue(len(live_ddtl55["pendingReview"]) >= 1)
+
+        # Reviewed (accepted) fixture verifies full legal isolation on accepted assertions
+        grp = group_context(self.reviewed_snap, exp["groupId"])
+        parent = entity_roles(self.reviewed_snap, exp["parentEntityId"])
+        ddtl55 = instrument_context(self.reviewed_snap, exp["ddtl55InstrumentId"])
 
         self.assertEqual(grp["query"], "groupContext")
         self.assertEqual(parent["query"], "entityRoles")
@@ -179,7 +250,18 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
     # ------------------------------------------------------------------
     def test_T03_bdc_position_14_and_21_to_25_decisions_and_null_par(self) -> None:
         exp_vv = self.expected["coreweave"]["bdcCohorts"]["DDTL_VV_550"]
-        ledger = build_bdc_decision_ledger(self.snap_unredacted)
+        # Unreviewed live-state ledger has 0 confirmed/accepted and 7 proposed candidates
+        live_ledger = build_bdc_decision_ledger(self.snap_unredacted)
+        live_vv = [r for r in live_ledger if r["cohort"] == "DDTL_VV_550"]
+        self.assertEqual(len(live_vv), exp_vv["observedCount"])
+        self.assertEqual([r["positionKey"] for r in live_vv if r["resolution"] == "confirmed"], [])
+        self.assertEqual(
+            sorted(r["positionKey"] for r in live_vv if r["resolution"] == "candidate"),
+            sorted(exp_vv["confirmedFacilityLinkIds"]),
+        )
+
+        # Reviewed (accepted) fixture confirms the 7 reviewed links and holds the 4 unresolved rows
+        ledger = build_bdc_decision_ledger(self.reviewed_snap_unredacted)
         by_key = {r["positionKey"]: r for r in ledger}
 
         # Reconcile DDTL_VV_550 confirmed vs unresolved counts from evidence (7 confirmed, 4 unresolved)
@@ -192,7 +274,7 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
 
         # Position 14 (Nuveen in DDTL_V_450 reporting V-V) -> explicit conflict
         p14_key = "bdc:2026-09-30:ncpif_10q_q3_2026:bdc-pos-14"
-        p14 = position_resolution(self.snap, p14_key)
+        p14 = position_resolution(self.reviewed_snap, p14_key)
         self.assertEqual(p14["status"], "held")
         self.assertEqual(p14["records"]["resolution"], "conflict")
         self.assertIsNone(p14["records"]["targetId"])
@@ -207,7 +289,7 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
             ("bdc-pos-25", "fbcc_10q_q3_2026", "unresolved"),
         ):
             pk = make_position_key("2026-09-30", doc_id, pid)
-            pr = position_resolution(self.snap, pk)
+            pr = position_resolution(self.reviewed_snap, pk)
             self.assertEqual(pr["records"]["resolution"], exp_res, f"Unexpected resolution for {pk}")
             self.assertTrue(pr["records"]["reason"].strip())
             if exp_res != "confirmed":
@@ -232,17 +314,27 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
     # T04: Remove one facility mapping -> confirmed coverage falls, 11/10/1 unchanged
     # ------------------------------------------------------------------
     def test_T04_remove_facility_mapping_preserves_bdc_cohort_counts(self) -> None:
-        ev_mut = copy.deepcopy(self.frozen["evidenceDoc"])
+        ev_mut = copy.deepcopy(self.reviewed_frozen["evidenceDoc"])
         del ev_mut["bdcPositionDecisions"]["bdc:2026-09-30:apollo_10q_q3_2026:bdc-pos-19"]
-        snap_mut = self._build_mutated(evidence_doc=ev_mut)
+        snap_mut = self._build_mutated(evidence_doc=ev_mut, reviewed=True)
 
-        base_cov = self.snap["coverage"]["feeds"]["bdc_private_credit"]["byCohort"]["DDTL_VV_550"]
+        base_cov = self.reviewed_snap["coverage"]["feeds"]["bdc_private_credit"]["byCohort"]["DDTL_VV_550"]
         mut_cov = snap_mut["coverage"]["feeds"]["bdc_private_credit"]["byCohort"]["DDTL_VV_550"]
-        self.assertEqual(mut_cov["confirmed"], base_cov["confirmed"] - 1)
+        self.assertEqual(mut_cov["confirmedAccepted"], base_cov["confirmedAccepted"] - 1)
         self.assertEqual(mut_cov["unresolved"], base_cov["unresolved"] + 1)
 
+        # Also verify on unreviewed fixture: proposedCandidate drops by 1 while confirmedAccepted remains 0
+        ev_live_mut = copy.deepcopy(self.frozen["evidenceDoc"])
+        del ev_live_mut["bdcPositionDecisions"]["bdc:2026-09-30:apollo_10q_q3_2026:bdc-pos-19"]
+        live_mut = self._build_mutated(evidence_doc=ev_live_mut, reviewed=False)
+        live_base_cov = self.snap["coverage"]["feeds"]["bdc_private_credit"]["byCohort"]["DDTL_VV_550"]
+        live_mut_cov = live_mut["coverage"]["feeds"]["bdc_private_credit"]["byCohort"]["DDTL_VV_550"]
+        self.assertEqual(live_base_cov["confirmedAccepted"], 0)
+        self.assertEqual(live_mut_cov["confirmedAccepted"], 0)
+        self.assertEqual(live_mut_cov["proposedCandidate"], live_base_cov["proposedCandidate"] - 1)
+
         # bdc_population_v1 11 / 10 / 1 / 8 managers strictly unchanged!
-        meth_base = self.snap["methodologyReferences"]["bdc_population_v1:DDTL_VV_550:2026-09-30"]
+        meth_base = self.reviewed_snap["methodologyReferences"]["bdc_population_v1:DDTL_VV_550:2026-09-30"]
         meth_mut = snap_mut["methodologyReferences"]["bdc_population_v1:DDTL_VV_550:2026-09-30"]
         self.assertEqual(meth_mut["allObservedCount"], 11)
         self.assertEqual(meth_mut["eligibleFundCount"], 10)
@@ -254,7 +346,7 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
     # T05: Duplicate evidence, extra guarantor & co-borrower -> 1 balance; conflicting balance held
     # ------------------------------------------------------------------
     def test_T05_corz_multi_obligor_single_balance_and_conflict_hold(self) -> None:
-        snap_mut = copy.deepcopy(self.snap)
+        snap_mut = copy.deepcopy(self.reviewed_snap)
         # Add another entity, co-borrower, guarantor, and duplicate supporting source on CORZ bridge
         snap_mut["entities"].append(
             {
@@ -303,7 +395,7 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
                 "reviewedThrough": "2026-12-30",
                 "evidenceStatus": "documented",
                 "operativeStatus": "in_force",
-                "reviewStatus": "proposed",
+                "reviewStatus": "accepted",
                 "rationale": "Synthetic extra co-borrower.",
                 "limitations": [],
             }
@@ -327,7 +419,7 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
                 "reviewedThrough": "2026-12-30",
                 "evidenceStatus": "documented",
                 "operativeStatus": "in_force",
-                "reviewStatus": "proposed",
+                "reviewStatus": "accepted",
                 "rationale": "Synthetic extra guarantor.",
                 "limitations": [],
             }
@@ -426,7 +518,7 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
     # T07: Lease termination Dec 20 disclosed Dec 21 vs no-exit control & invalid exit
     # ------------------------------------------------------------------
     def test_T07_bitemporal_lease_termination_and_invalid_exit_guard(self) -> None:
-        base = copy.deepcopy(self.snap)
+        base = copy.deepcopy(self.reviewed_snap)
         # Make CB-1 tenant assertion effective 2026-12-01 in control
         for a in base["assertions"]:
             if a["assertionId"] == "asr-wulf-hawesville-cb1-tenant":
@@ -489,13 +581,13 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
     # ------------------------------------------------------------------
     def test_T08_hawesville_hall_commencement_per_lease_independence(self) -> None:
         # Phase A: Hall 1 delivered on CB-1, final hall still pending -> rent in_force, Google support still pending_conditions
-        deals_hall1 = copy.deepcopy(self.frozen["dealsDoc"])
+        deals_hall1 = copy.deepcopy(self.reviewed_frozen["dealsDoc"])
         for d in deals_hall1["deals"]:
             if d["id"] == "deal-2026-11-04-wulf-anthropic-google-backstop":
                 d["creditSupport"]["leases"][0]["firstHallDelivered"] = True
                 d["creditSupport"]["leases"][0]["finalHallCommenced"] = False
                 d["creditSupport"]["leases"][0]["operativeStatus"] = "pending_conditions"
-        snap_h1 = self._build_mutated(deals_doc=deals_hall1)
+        snap_h1 = self._build_mutated(deals_doc=deals_hall1, reviewed=True)
         cb1_rent = next(a for a in snap_h1["assertions"] if a["assertionId"] == "asr-wulf-hawesville-cb1-owes-rent")
         cb1_sup = next(a for a in snap_h1["assertions"] if a["assertionId"] == "asr-wulf-hawesville-cb1-google-support")
         self.assertEqual(cb1_rent["operativeStatus"], "in_force")
@@ -508,7 +600,7 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
                 d["creditSupport"]["leases"][0]["finalHallCommenced"] = True
                 d["creditSupport"]["leases"][0]["operativeStatus"] = "in_force"
                 d["creditSupport"]["leases"][0]["csaEffectiveDate"] = "2026-12-15"
-        snap_fin = self._build_mutated(deals_doc=deals_final)
+        snap_fin = self._build_mutated(deals_doc=deals_final, reviewed=True)
         g_roles = entity_roles(snap_fin, "ent-google-llc")["records"]["directRoles"]
         by_obl = {r["objectId"]: r["operativeStatus"] for r in g_roles}
         self.assertEqual(by_obl["hawesville-cb1-lease-support"], "in_force")
@@ -522,7 +614,7 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
     # ------------------------------------------------------------------
     def test_T09_wulf_citation_swap_and_google_revolver_leak_blocked(self) -> None:
         # Baseline verifies opposite-direction TeraWulf landlord guaranty is distinct from Google support
-        wulf_parent = entity_roles(self.snap, "ent-terawulf-inc")["records"]["directRoles"]
+        wulf_parent = entity_roles(self.reviewed_snap, "ent-terawulf-inc")["records"]["directRoles"]
         self.assertTrue(
             any(
                 r["predicate"] == "guarantees"
@@ -613,7 +705,7 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
     # T11: Revolver prior $250M, $400M current, $150M accordion & guarantees -> $400M only
     # ------------------------------------------------------------------
     def test_T11_wulf_revolver_no_commitment_stacking(self) -> None:
-        rev = instrument_context(self.snap, "fac-wulf-2026-revolver-400m")
+        rev = instrument_context(self.reviewed_snap, "fac-wulf-2026-revolver-400m")
         commits = rev["records"]["amountsByMeasure"]["commitment"]
         self.assertEqual(len(commits), 1)
         self.assertEqual(commits[0]["value"], 400.0)
@@ -727,7 +819,7 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
     # ------------------------------------------------------------------
     def test_T14_missing_source_conflict_and_unsupported_date(self) -> None:
         # 1. Remove a source cited ONLY by DDTL 4.5 -> DDTL 4.5 assertion held, DDTL 5.5 survives cleanly
-        snap_miss = copy.deepcopy(self.snap)
+        snap_miss = copy.deepcopy(self.reviewed_snap)
         snap_miss["sources"] = [s for s in snap_miss["sources"] if s["sourceId"] != "src-crwv-ddtl45-ex102-sch1"]
         p_roles = entity_roles(snap_miss, "ent-coreweave-inc")
         # Unrelated verified DDTL 5.5 guarantee survives!
@@ -736,7 +828,7 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
         self.assertFalse(any(r["assertionId"] == "asr-crwv-ddtl45-parent-badacts" for r in p_roles["records"]["directRoles"]))
 
         # 2. Competing active revisions on one assertion -> held while other facts survive
-        snap_comp = copy.deepcopy(self.snap)
+        snap_comp = copy.deepcopy(self.reviewed_snap)
         r1 = next(a for a in snap_comp["assertions"] if a["assertionId"] == "asr-crwv-ddtl45-parent-badacts")
         r1_alt = copy.deepcopy(r1)
         r1_alt["revisionId"] = "asr-crwv-ddtl45-parent-badacts-r1b"
@@ -829,10 +921,10 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
         new_row["sourceUrl"] = "https://www.sec.gov/Archives/edgar/data/2031750/000162828027000111/aci-20261231.htm"
         bdc_q4["positions"].append(new_row)
 
-        ev_q4 = copy.deepcopy(self.frozen["evidenceDoc"])
+        ev_q4 = copy.deepcopy(self.reviewed_frozen["evidenceDoc"])
         ev_q4["bdcFilingDates"]["aci_10k_q4_2026"] = "2027-02-28"
 
-        snap_q4 = self._build_mutated(bdc_doc=bdc_q4, evidence_doc=ev_q4, as_of="2027-03-01", known_by="2027-03-01")
+        snap_q4 = self._build_mutated(bdc_doc=bdc_q4, evidence_doc=ev_q4, as_of="2027-03-01", known_by="2027-03-01", reviewed=True)
         q3_key = make_position_key("2026-09-30", "aci_10q_q3_2026", "bdc-pos-15")
         q4_key = make_position_key("2026-12-31", "aci_10k_q4_2026", "bdc-pos-15")
         self.assertEqual(position_resolution(snap_q4, q3_key)["records"]["resolution"], "confirmed")
@@ -1016,11 +1108,17 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
     # Explain query + live repo check
     # ------------------------------------------------------------------
     def test_explain_assertion_and_live_repo_check(self) -> None:
+        # On unreviewed (proposed) fixture, explain returns status='partial' with pending-review limitation
         ex = explain(self.snap, "asr-crwv-ddtl55-parent-guar")
-        self.assertEqual(ex["status"], "ok")
+        self.assertEqual(ex["status"], "partial")
         self.assertEqual(ex["records"]["reviewStatus"], "proposed")
         self.assertEqual(ex["records"]["operativeStatus"], "in_force")
         self.assertTrue(any(s["sourceId"] == "src-crwv-ddtl55-ex102-s2" for s in ex["evidenceRefs"]))
+
+        # On reviewed (accepted) fixture, explain returns status='ok'
+        ex_rev = explain(self.reviewed_snap, "asr-crwv-ddtl55-parent-guar")
+        self.assertEqual(ex_rev["status"], "ok")
+        self.assertEqual(ex_rev["records"]["reviewStatus"], "accepted")
 
         # Live CLI --check passes cleanly against data/entity_relationships.json
         rc = cli_main(["--check"])
