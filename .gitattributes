@@ -1,2 +1,3 @@
 *.ics -text
 *.sh text eol=lf
+data/entity_relationships.json text eol=lf

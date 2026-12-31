@@ -1,0 +1,142 @@
+{
+  "fixtureVersion": "1.0.0",
+  "frozenAsOf": "2026-12-30",
+  "frozenKnownBy": "2026-12-30",
+  "bdcObservationDate": "2026-09-30",
+  "authoredIndependentlyBeforeGenerator": true,
+  "coreweave": {
+    "groupId": "coreweave",
+    "parentEntityId": "ent-coreweave-inc",
+    "ddtl55InstrumentId": "ins-crwv-ddtl-55",
+    "ddtl55BorrowerEntityId": "ent-crwv-ddtl-vv-llc",
+    "ddtl55PledgorEntityId": "ent-crwv-ddtl-vv-holdco-llc",
+    "ddtl55CommitmentUsdM": 2600.0,
+    "ddtl55ParentGuaranteeLimitStatus": "documented_no_hard_cap",
+    "ddtl55ParentGuaranteeHardCapUsdM": null,
+    "ddtl55ModelProfileId": "crwv_ddtl_55",
+    "ddtl45InstrumentId": "ins-crwv-ddtl-45",
+    "ddtl45BorrowerEntityId": "ent-crwv-ddtl-ivv-llc",
+    "ddtl45CommitmentUsdM": 4347.0,
+    "ddtl45ModelProfileId": "crwv_ddtl_45",
+    "convertsInstrumentId": "ins-crwv-converts-2033",
+    "convertsPrincipalUsdM": 4200.0,
+    "parentMustNotBeBorrowerOn": [
+      "ins-crwv-ddtl-55",
+      "ins-crwv-ddtl-45"
+    ],
+    "ddtl55MustExcludeInstruments": [
+      "ins-crwv-ddtl-45",
+      "ins-crwv-converts-2033"
+    ],
+    "bdcCohorts": {
+      "DDTL_VV_550": {
+        "observedCount": 11,
+        "eligibleMarkCount": 10,
+        "excludedCount": 1,
+        "distinctManagerCount": 8,
+        "confirmedFacilityLinkIds": [
+          "bdc:2026-09-30:aci_10q_q3_2026:bdc-pos-15",
+          "bdc:2026-09-30:ocic_10q_q3_2026:bdc-pos-16",
+          "bdc:2026-09-30:obdc_10q_q3_2026:bdc-pos-17",
+          "bdc:2026-09-30:otf_10q_q3_2026:bdc-pos-18",
+          "bdc:2026-09-30:apollo_10q_q3_2026:bdc-pos-19",
+          "bdc:2026-09-30:hps_10q_q3_2026:bdc-pos-20",
+          "bdc:2026-09-30:ncpif_10q_q3_2026:bdc-pos-24"
+        ],
+        "unresolvedFacilityLinkIds": [
+          "bdc:2026-09-30:psbd_10q_q3_2026:bdc-pos-21",
+          "bdc:2026-09-30:spcc_10q_q3_2026:bdc-pos-22",
+          "bdc:2026-09-30:blk_10q_q3_2026:bdc-pos-23",
+          "bdc:2026-09-30:fbcc_10q_q3_2026:bdc-pos-25"
+        ],
+        "pos25FundedParM": null
+      },
+      "DDTL_V_450": {
+        "observedCount": 7,
+        "confirmedFacilityLinkCount": 0,
+        "conflictIds": [
+          "bdc:2026-09-30:ncpif_10q_q3_2026:bdc-pos-14"
+        ],
+        "mustNotLinkTo": [
+          "ins-crwv-ddtl-45",
+          "ins-crwv-ddtl-55"
+        ]
+      },
+      "CCAC_IV": {
+        "observedCount": 4,
+        "eligibleMarkCount": 4,
+        "confirmedFacilityLinkCount": 0,
+        "dispersionBps": 401,
+        "exOutlierDispersionBps": 379,
+        "independentValuationSourceCount": "unknown"
+      }
+    }
+  },
+  "terawulf": {
+    "groupId": "terawulf",
+    "googleEntityId": "ent-google-llc",
+    "anthropicEntityId": "ent-anthropic-pbc",
+    "raylanDataEntityId": "ent-raylan-data-llc",
+    "raylanFinanceEntityId": "ent-raylan-finance-llc",
+    "terawulfParentEntityId": "ent-terawulf-inc",
+    "hawesvilleInstrumentId": "cs-wulf-hawesville-google-lease-support",
+    "hawesvilleObligationIds": [
+      "hawesville-cb1-lease-support",
+      "hawesville-cb2-lease-support",
+      "hawesville-cb3-lease-support"
+    ],
+    "hawesvilleOperativeStatus": "pending_conditions",
+    "hawesvilleDebtPrincipalUsdM": null,
+    "hawesvilleDebtPrincipalAmountStatus": "not_applicable",
+    "hawesvilleTerminationFeeUsdM": null,
+    "hawesvilleTerminationFeeAmountStatus": "formula_missing_inputs",
+    "revolverInstrumentId": "fac-wulf-2026-revolver-400m",
+    "revolverCurrentCommitmentUsdM": 400.0,
+    "revolverSupersededCommitmentUsdM": 250.0,
+    "revolverAccordionUsdM": 150.0,
+    "revolverQ3CashDrawnUsdM": 0.0,
+    "revolverQ3LcsUsdM": 74.2,
+    "revolverUtilizationObservedOn": "2026-09-30",
+    "revolverGuarantorCount": 14,
+    "googleAppliesToRevolver": false,
+    "googleGuaranteesRaylanFinanceNotes": false
+  },
+  "coreScientific": {
+    "groupId": "core_scientific",
+    "facilityId": "fac-corz-2026-nov-bridge-1125m",
+    "coBorrowerIds": [
+      "ent-corz-finance-ii-llc",
+      "ent-corz-finance-iii-llc"
+    ],
+    "guarantorCount": 9,
+    "commitmentUsdM": 1125.0,
+    "guaranteeHardCapUsdM": null,
+    "guaranteeLimitStatus": "documented_no_hard_cap",
+    "vintages": {
+      "asOf_2026-12-20_knownBy_2026-12-20": {
+        "drawnPrincipalUsdM": 925.0,
+        "observedOn": "2026-11-23",
+        "availableOn": "2026-11-30",
+        "dec21AccessionMustBeAbsent": "0001839341-26-000037"
+      },
+      "asOf_2026-12-20_knownBy_2026-12-21": {
+        "drawnPrincipalUsdM": 1125.0,
+        "observedOn": "2026-12-18",
+        "availableOn": "2026-12-21",
+        "dec21AccessionMustBePresent": "0001839341-26-000037"
+      },
+      "asOf_2026-12-17_knownBy_2026-12-21": {
+        "drawnPrincipalUsdM": 925.0,
+        "observedOn": "2026-11-23",
+        "availableOn": "2026-11-30"
+      }
+    },
+    "refinancing2027Subtotal": {
+      "totalCommittedAtSigningUsdM": 4625.0,
+      "verifiedPrincipalDueInYearSubtotalUsdM": 1125.0,
+      "verifiedBalanceFacilityCount": 1,
+      "prospectiveFacilityCount": 2,
+      "combinedPrincipalDueInYearUsdM": null
+    }
+  }
+}

@@ -1679,6 +1679,69 @@ def validate_briefs(doc: dict[str, Any], repo_root: Path | None = None) -> list[
     return errors
 
 
+def validate_entity_relationships(
+    doc: dict[str, Any],
+    *,
+    repo_root: Path,
+    deals_doc: dict[str, Any] | None = None,
+    bdc_doc: dict[str, Any] | None = None,
+    comps_doc: dict[str, Any] | None = None,
+    strict: bool = False,
+) -> list[str]:
+    """Validate data/entity_relationships.json invariants and read-only reproducibility."""
+    errors: list[str] = []
+    _check_text_fields(doc, "entity_relationships", errors)
+    try:
+        from scripts.entity_relationships import (
+            EntityRelationshipError,
+            build_entity_relationships_snapshot,
+            canonical_json_bytes,
+            validate_snapshot,
+        )
+    except Exception as exc:
+        return [f"entity_relationships.json: failed to import validator ({exc})."]
+
+    reg_path = repo_root / "research" / "entity_registry.json"
+    ev_path = repo_root / "research" / "relationship_evidence.json"
+    ev_doc = json.loads(ev_path.read_text(encoding="utf-8")) if ev_path.exists() else None
+    reg_doc = json.loads(reg_path.read_text(encoding="utf-8")) if reg_path.exists() else None
+
+    try:
+        validate_snapshot(
+            doc,
+            approved_deal_accessions=(ev_doc.get("approvedDealAccessions") if isinstance(ev_doc, dict) else None),
+        )
+    except EntityRelationshipError as exc:
+        errors.append(f"entity_relationships.json: {exc}")
+        return errors
+
+    # Public JSON must not expose unconfirmed candidateIds
+    for m in doc.get("mappings") or []:
+        if isinstance(m, dict) and m.get("resolution") != "confirmed" and (m.get("candidateIds") or []):
+            errors.append(
+                f"entity_relationships.json: non-confirmed mapping '{m.get('mappingId')}' exposes unredacted candidateIds in public JSON."
+            )
+
+    if strict and reg_doc is not None and ev_doc is not None and deals_doc and bdc_doc and comps_doc:
+        try:
+            rebuilt = build_entity_relationships_snapshot(
+                registry_doc=reg_doc,
+                evidence_doc=ev_doc,
+                deals_doc=deals_doc,
+                bdc_doc=bdc_doc,
+                comps_doc=comps_doc,
+                public_redaction=True,
+            )
+            disk_path = repo_root / "data" / "entity_relationships.json"
+            if disk_path.exists() and disk_path.read_bytes() != canonical_json_bytes(rebuilt):
+                errors.append(
+                    "entity_relationships.json: drifted from deterministic rebuild (run `python scripts/build_entity_relationships.py`)."
+                )
+        except Exception as exc:
+            errors.append(f"entity_relationships.json: strict reproducibility check failed ({exc}).")
+    return errors
+
+
 def validate_data_dir(
     data_dir: Path = DATA_DIR,
     strict: bool = False,
@@ -1732,6 +1795,7 @@ def validate_data_dir(
     agencies_doc = _opt("agencies.json")
     refresh_queue_doc = _opt("refresh_queue.json")
     briefs_doc = _opt("briefs.json")
+    entity_rel_doc = _opt("entity_relationships.json")
 
     mem_errors, mem_warnings = validate_payloads_in_memory(
         loaded["dockets.json"],
@@ -1783,6 +1847,17 @@ def validate_data_dir(
         errors.extend(validate_refresh_queue(refresh_queue_doc))
     if briefs_doc is not None:
         errors.extend(validate_briefs(briefs_doc, repo_root=data_dir.parent))
+    if entity_rel_doc is not None:
+        errors.extend(
+            validate_entity_relationships(
+                entity_rel_doc,
+                repo_root=data_dir.parent,
+                deals_doc=credit_deals_doc,
+                bdc_doc=bdc_credit_doc,
+                comps_doc=dc_comps_doc,
+                strict=strict,
+            )
+        )
 
     # R0-8: Fail if TODO( appears in index.html
     target_index = index_path if index_path is not None else (data_dir.parent / "index.html")

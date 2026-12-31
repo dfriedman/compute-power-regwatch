@@ -1,0 +1,729 @@
+{
+  "schemaVersion": "1.0.0",
+  "registryVersion": "1.0.0",
+  "notes": "Curated stable legal entity IDs, group crosswalks (authoritative aliases live in js/issuers.js), instrument crosswalks, and entity redirects for Phase 3.0.",
+  "groups": [
+    {
+      "groupId": "coreweave",
+      "displayName": "CoreWeave",
+      "authority": "js/issuers.js#coreweave",
+      "memberEntityIds": [
+        "ent-coreweave-inc",
+        "ent-crwv-ddtl-vv-llc",
+        "ent-crwv-ddtl-vv-holdco-llc",
+        "ent-crwv-ddtl-ivv-llc",
+        "ent-crwv-ddtl-ivv-holdco-llc",
+        "ent-crwv-debt-holdco-i-llc"
+      ]
+    },
+    {
+      "groupId": "terawulf",
+      "displayName": "TeraWulf",
+      "authority": "js/issuers.js#terawulf",
+      "memberEntityIds": [
+        "ent-terawulf-inc",
+        "ent-raylan-data-llc",
+        "ent-raylan-finance-llc",
+        "ent-justified-datapower-llc",
+        "ent-wulf-lake-mariner-data-llc",
+        "ent-wulf-big-country-wulf-llc",
+        "ent-wulf-lake-hawkeye-llc",
+        "ent-wulf-teralease-llc",
+        "ent-wulf-chesapeake-data-llc",
+        "ent-wulf-upstate-advocate-llc",
+        "ent-wulf-teracub-inc",
+        "ent-wulf-brookings-llc",
+        "ent-wulf-ploughwind-llc",
+        "ent-wulf-kyalami-data-llc",
+        "ent-wulf-thales-llc",
+        "ent-wulf-beowulf-ed-ny-llc",
+        "ent-wulf-beowulf-ed-md-llc",
+        "ent-wulf-beowulf-electricity-data-llc"
+      ]
+    },
+    {
+      "groupId": "core_scientific",
+      "displayName": "Core Scientific",
+      "authority": "js/issuers.js#core_scientific",
+      "memberEntityIds": [
+        "ent-core-scientific-inc",
+        "ent-corz-finance-ii-llc",
+        "ent-corz-finance-iii-llc",
+        "ent-corz-finance-holding-llc",
+        "ent-corz-finance-holding-ii-llc",
+        "ent-corz-finance-holding-iii-llc",
+        "ent-corz-pecos-llc",
+        "ent-corz-muskogee-ii-llc",
+        "ent-corz-telios-quinlan-one-llc",
+        "ent-corz-auburn-llc",
+        "ent-corz-dalton-ii-llc"
+      ]
+    },
+    {
+      "groupId": "alphabet",
+      "displayName": "Google / Alphabet",
+      "authority": "js/issuers.js#alphabet",
+      "memberEntityIds": [
+        "ent-google-llc"
+      ]
+    },
+    {
+      "groupId": "anthropic",
+      "displayName": "Anthropic",
+      "authority": "js/issuers.js#anthropic",
+      "memberEntityIds": [
+        "ent-anthropic-pbc"
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "entityId": "ent-coreweave-inc",
+      "legalName": "CoreWeave, Inc.",
+      "entityType": "corporation",
+      "jurisdiction": "US-DE",
+      "identifiers": [
+        {
+          "namespace": "sec_cik",
+          "value": "0001769628",
+          "context": "sec_registrant_filer",
+          "effectiveFrom": "2025-03-01",
+          "sourceRefs": ["src-crwv-ddtl55-8k"]
+        },
+        {
+          "namespace": "ein",
+          "value": "82-3060021",
+          "context": "us_irs_ein",
+          "effectiveFrom": null,
+          "sourceRefs": ["src-crwv-ddtl55-8k"]
+        }
+      ],
+      "documentaryNames": ["CoreWeave, Inc."],
+      "sourceRefs": ["src-crwv-ddtl55-8k", "src-crwv-ddtl55-ex102-preamble"]
+    },
+    {
+      "entityId": "ent-crwv-ddtl-vv-llc",
+      "legalName": "CoreWeave Financing DDTL V-V, LLC",
+      "entityType": "spv_llc",
+      "jurisdiction": "US-DE",
+      "identifiers": [],
+      "documentaryNames": [
+        "CoreWeave Financing DDTL V-V, LLC",
+        "Coreweave Financing DDTL V-V, LLC",
+        "CoreWeave Financing DDTL V-V LLC"
+      ],
+      "sourceRefs": ["src-crwv-ddtl55-8k", "src-crwv-ddtl55-ex101-preamble"]
+    },
+    {
+      "entityId": "ent-crwv-ddtl-vv-holdco-llc",
+      "legalName": "CW Financing DDTL V-V Holdco, LLC",
+      "entityType": "spv_holdco_llc",
+      "jurisdiction": "US-DE",
+      "identifiers": [],
+      "documentaryNames": ["CW Financing DDTL V-V Holdco, LLC"],
+      "sourceRefs": ["src-crwv-ddtl55-8k", "src-crwv-ddtl55-ex102-preamble"]
+    },
+    {
+      "entityId": "ent-crwv-ddtl-ivv-llc",
+      "legalName": "CoreWeave Financing DDTL IV-V, LLC",
+      "entityType": "spv_llc",
+      "jurisdiction": "US-DE",
+      "identifiers": [],
+      "documentaryNames": ["CoreWeave Financing DDTL IV-V, LLC", "CW Financing IV-V"],
+      "sourceRefs": ["src-crwv-ddtl45-8k", "src-crwv-ddtl45-ex101-preamble"]
+    },
+    {
+      "entityId": "ent-crwv-ddtl-ivv-holdco-llc",
+      "legalName": "CW Financing DDTL IV-V Holdco, LLC",
+      "entityType": "spv_holdco_llc",
+      "jurisdiction": "US-DE",
+      "identifiers": [],
+      "documentaryNames": ["CW Financing DDTL IV-V Holdco, LLC"],
+      "sourceRefs": ["src-crwv-ddtl45-8k"]
+    },
+    {
+      "entityId": "ent-crwv-debt-holdco-i-llc",
+      "legalName": "CoreWeave Debt Holdco I, LLC",
+      "entityType": "spv_holdco_llc",
+      "jurisdiction": "US-DE",
+      "identifiers": [],
+      "documentaryNames": ["CoreWeave Debt Holdco I, LLC"],
+      "sourceRefs": ["src-crwv-ddtl45-ex102-sch1"]
+    },
+    {
+      "entityId": "ent-jpmorgan-chase-na",
+      "legalName": "JPMorgan Chase Bank, N.A.",
+      "entityType": "bank_agent",
+      "jurisdiction": "US-FED",
+      "identifiers": [],
+      "documentaryNames": ["JPMorgan Chase Bank, N.A."],
+      "sourceRefs": ["src-crwv-ddtl55-ex101-preamble"]
+    },
+    {
+      "entityId": "ent-mufg-bank-ltd",
+      "legalName": "MUFG Bank, Ltd.",
+      "entityType": "bank_agent",
+      "jurisdiction": "JP",
+      "identifiers": [],
+      "documentaryNames": ["MUFG Bank, Ltd."],
+      "sourceRefs": ["src-crwv-ddtl55-ex101-preamble", "src-crwv-ddtl45-ex101-preamble"]
+    },
+    {
+      "entityId": "ent-us-bank-trust-na",
+      "legalName": "U.S. Bank Trust Company, National Association",
+      "entityType": "trust_collateral_agent",
+      "jurisdiction": "US-FED",
+      "identifiers": [],
+      "documentaryNames": [
+        "U.S. Bank Trust Company, National Association",
+        "U.S. Bank Trust Company, N.A."
+      ],
+      "sourceRefs": ["src-crwv-ddtl55-ex101-preamble", "src-crwv-ddtl55-ex102-preamble", "src-crwv-ddtl45-ex102-s1"]
+    },
+    {
+      "entityId": "ent-us-bank-na",
+      "legalName": "U.S. Bank National Association",
+      "entityType": "bank_agent",
+      "jurisdiction": "US-FED",
+      "identifiers": [],
+      "documentaryNames": ["U.S. Bank National Association"],
+      "sourceRefs": ["src-crwv-ddtl55-ex101-preamble", "src-crwv-ddtl45-ex101-preamble"]
+    },
+    {
+      "entityId": "ent-morgan-stanley-senior-funding",
+      "legalName": "Morgan Stanley Senior Funding, Inc.",
+      "entityType": "bank_agent",
+      "jurisdiction": "US-DE",
+      "identifiers": [],
+      "documentaryNames": ["Morgan Stanley Senior Funding, Inc."],
+      "sourceRefs": ["src-crwv-ddtl45-ex101-preamble"]
+    },
+    {
+      "entityId": "ent-terawulf-inc",
+      "legalName": "TeraWulf Inc.",
+      "entityType": "corporation",
+      "jurisdiction": "US-DE",
+      "identifiers": [
+        {
+          "namespace": "sec_cik",
+          "value": "0001083301",
+          "context": "sec_registrant_filer",
+          "effectiveFrom": null,
+          "sourceRefs": []
+        },
+        {
+          "namespace": "ein",
+          "value": "87-1909475",
+          "context": "us_irs_ein",
+          "effectiveFrom": null,
+          "sourceRefs": []
+        }
+      ],
+      "documentaryNames": ["TeraWulf Inc."],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-raylan-data-llc",
+      "legalName": "Raylan Data LLC",
+      "entityType": "spv_llc",
+      "jurisdiction": "US-DE",
+      "identifiers": [],
+      "documentaryNames": ["Raylan Data LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-raylan-finance-llc",
+      "legalName": "Raylan Finance LLC",
+      "entityType": "spv_llc",
+      "jurisdiction": "US-DE",
+      "identifiers": [],
+      "documentaryNames": ["Raylan Finance LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-justified-datapower-llc",
+      "legalName": "Justified DataPower LLC",
+      "entityType": "spv_llc",
+      "jurisdiction": "US-DE",
+      "identifiers": [],
+      "documentaryNames": ["Justified DataPower LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-anthropic-pbc",
+      "legalName": "Anthropic, PBC",
+      "entityType": "public_benefit_corporation",
+      "jurisdiction": "US-DE",
+      "identifiers": [],
+      "documentaryNames": ["Anthropic, PBC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-google-llc",
+      "legalName": "Google LLC",
+      "entityType": "llc",
+      "jurisdiction": "US-DE",
+      "identifiers": [],
+      "documentaryNames": ["Google LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-wulf-lake-mariner-data-llc",
+      "legalName": "Lake Mariner Data LLC",
+      "entityType": "subsidiary_llc",
+      "jurisdiction": "US",
+      "identifiers": [],
+      "documentaryNames": ["Lake Mariner Data LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-wulf-big-country-wulf-llc",
+      "legalName": "Big Country Wulf LLC",
+      "entityType": "subsidiary_llc",
+      "jurisdiction": "US",
+      "identifiers": [],
+      "documentaryNames": ["Big Country Wulf LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-wulf-lake-hawkeye-llc",
+      "legalName": "Lake Hawkeye LLC",
+      "entityType": "subsidiary_llc",
+      "jurisdiction": "US",
+      "identifiers": [],
+      "documentaryNames": ["Lake Hawkeye LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-wulf-teralease-llc",
+      "legalName": "TeraLease LLC",
+      "entityType": "subsidiary_llc",
+      "jurisdiction": "US",
+      "identifiers": [],
+      "documentaryNames": ["TeraLease LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-wulf-chesapeake-data-llc",
+      "legalName": "Chesapeake Data LLC",
+      "entityType": "subsidiary_llc",
+      "jurisdiction": "US",
+      "identifiers": [],
+      "documentaryNames": ["Chesapeake Data LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-wulf-upstate-advocate-llc",
+      "legalName": "Upstate Advocate for Fair Business LLC",
+      "entityType": "subsidiary_llc",
+      "jurisdiction": "US",
+      "identifiers": [],
+      "documentaryNames": ["Upstate Advocate for Fair Business LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-wulf-teracub-inc",
+      "legalName": "TeraCub Inc.",
+      "entityType": "subsidiary_corporation",
+      "jurisdiction": "US",
+      "identifiers": [],
+      "documentaryNames": ["TeraCub Inc."],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-wulf-brookings-llc",
+      "legalName": "TeraWulf Brookings LLC",
+      "entityType": "subsidiary_llc",
+      "jurisdiction": "US",
+      "identifiers": [],
+      "documentaryNames": ["TeraWulf Brookings LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-wulf-ploughwind-llc",
+      "legalName": "TeraWulf Ploughwind LLC",
+      "entityType": "subsidiary_llc",
+      "jurisdiction": "US",
+      "identifiers": [],
+      "documentaryNames": ["TeraWulf Ploughwind LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-wulf-kyalami-data-llc",
+      "legalName": "Kyalami Data LLC",
+      "entityType": "subsidiary_llc",
+      "jurisdiction": "US",
+      "identifiers": [],
+      "documentaryNames": ["Kyalami Data LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-wulf-thales-llc",
+      "legalName": "TeraWulf (Thales) LLC",
+      "entityType": "subsidiary_llc",
+      "jurisdiction": "US",
+      "identifiers": [],
+      "documentaryNames": ["TeraWulf (Thales) LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-wulf-beowulf-ed-ny-llc",
+      "legalName": "Beowulf E&D (NY) LLC",
+      "entityType": "subsidiary_llc",
+      "jurisdiction": "US",
+      "identifiers": [],
+      "documentaryNames": ["Beowulf E&D (NY) LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-wulf-beowulf-ed-md-llc",
+      "legalName": "Beowulf E&D (MD) LLC",
+      "entityType": "subsidiary_llc",
+      "jurisdiction": "US",
+      "identifiers": [],
+      "documentaryNames": ["Beowulf E&D (MD) LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-wulf-beowulf-electricity-data-llc",
+      "legalName": "Beowulf Electricity & Data LLC",
+      "entityType": "subsidiary_llc",
+      "jurisdiction": "US",
+      "identifiers": [],
+      "documentaryNames": ["Beowulf Electricity & Data LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-core-scientific-inc",
+      "legalName": "Core Scientific, Inc.",
+      "entityType": "corporation",
+      "jurisdiction": "US-DE",
+      "identifiers": [
+        {
+          "namespace": "sec_cik",
+          "value": "0001839341",
+          "context": "sec_registrant_filer",
+          "effectiveFrom": null,
+          "sourceRefs": []
+        },
+        {
+          "namespace": "ein",
+          "value": "86-1243837",
+          "context": "us_irs_ein",
+          "effectiveFrom": null,
+          "sourceRefs": []
+        }
+      ],
+      "documentaryNames": ["Core Scientific, Inc."],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-corz-finance-ii-llc",
+      "legalName": "Core Scientific Finance II LLC",
+      "entityType": "spv_llc",
+      "jurisdiction": "US-DE",
+      "identifiers": [],
+      "documentaryNames": ["Core Scientific Finance II LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-corz-finance-iii-llc",
+      "legalName": "Core Scientific Finance III LLC",
+      "entityType": "spv_llc",
+      "jurisdiction": "US-DE",
+      "identifiers": [],
+      "documentaryNames": ["Core Scientific Finance III LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-corz-finance-holding-llc",
+      "legalName": "Core Scientific Finance Holding LLC",
+      "entityType": "spv_holdco_llc",
+      "jurisdiction": "US-DE",
+      "identifiers": [],
+      "documentaryNames": ["Core Scientific Finance Holding LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-corz-finance-holding-ii-llc",
+      "legalName": "Core Scientific Finance Holding II LLC",
+      "entityType": "spv_holdco_llc",
+      "jurisdiction": "US-DE",
+      "identifiers": [],
+      "documentaryNames": ["Core Scientific Finance Holding II LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-corz-finance-holding-iii-llc",
+      "legalName": "Core Scientific Finance Holding III LLC",
+      "entityType": "spv_holdco_llc",
+      "jurisdiction": "US-DE",
+      "identifiers": [],
+      "documentaryNames": ["Core Scientific Finance Holding III LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-corz-pecos-llc",
+      "legalName": "Core Scientific Pecos LLC",
+      "entityType": "subsidiary_llc",
+      "jurisdiction": "US",
+      "identifiers": [],
+      "documentaryNames": ["Core Scientific Pecos LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-corz-muskogee-ii-llc",
+      "legalName": "Core Scientific Muskogee II LLC",
+      "entityType": "subsidiary_llc",
+      "jurisdiction": "US",
+      "identifiers": [],
+      "documentaryNames": ["Core Scientific Muskogee II LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-corz-telios-quinlan-one-llc",
+      "legalName": "Telios Quinlan One, LLC",
+      "entityType": "subsidiary_llc",
+      "jurisdiction": "US",
+      "identifiers": [],
+      "documentaryNames": ["Telios Quinlan One, LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-corz-auburn-llc",
+      "legalName": "Core Scientific Auburn LLC",
+      "entityType": "subsidiary_llc",
+      "jurisdiction": "US",
+      "identifiers": [],
+      "documentaryNames": ["Core Scientific Auburn LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-corz-dalton-ii-llc",
+      "legalName": "Core Scientific Dalton II LLC",
+      "entityType": "subsidiary_llc",
+      "jurisdiction": "US",
+      "identifiers": [],
+      "documentaryNames": ["Core Scientific Dalton II LLC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-bdc-aci",
+      "legalName": "Ares Core Infrastructure Fund",
+      "entityType": "bdc_fund",
+      "jurisdiction": "US-DE",
+      "identifiers": [
+        {"namespace": "sec_cik", "value": "0002031750", "context": "sec_registrant_filer", "effectiveFrom": null, "sourceRefs": []}
+      ],
+      "documentaryNames": ["Ares Core Infrastructure Fund", "ACI"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-bdc-ocic",
+      "legalName": "Blue Owl Credit Income Corp.",
+      "entityType": "bdc_fund",
+      "jurisdiction": "US-MD",
+      "identifiers": [
+        {"namespace": "sec_cik", "value": "0001812554", "context": "sec_registrant_filer", "effectiveFrom": null, "sourceRefs": []}
+      ],
+      "documentaryNames": ["Blue Owl Credit Income Corp (OCIC)", "OCIC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-bdc-obdc",
+      "legalName": "Blue Owl Capital Corporation",
+      "entityType": "bdc_fund",
+      "jurisdiction": "US-MD",
+      "identifiers": [
+        {"namespace": "sec_cik", "value": "0001655888", "context": "sec_registrant_filer", "effectiveFrom": null, "sourceRefs": []}
+      ],
+      "documentaryNames": ["Blue Owl Capital Corp (OBDC)", "OBDC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-bdc-otf",
+      "legalName": "Blue Owl Technology Finance Corp.",
+      "entityType": "bdc_fund",
+      "jurisdiction": "US-MD",
+      "identifiers": [
+        {"namespace": "sec_cik", "value": "0001747777", "context": "sec_registrant_filer", "effectiveFrom": null, "sourceRefs": []}
+      ],
+      "documentaryNames": ["Blue Owl Technology Finance (OTF)", "OTF"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-bdc-apollo",
+      "legalName": "Apollo Debt Solutions BDC",
+      "entityType": "bdc_fund",
+      "jurisdiction": "US-DE",
+      "identifiers": [
+        {"namespace": "sec_cik", "value": "0001837532", "context": "sec_registrant_filer", "effectiveFrom": null, "sourceRefs": []}
+      ],
+      "documentaryNames": ["Apollo Debt Solutions BDC", "Apollo"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-bdc-hps",
+      "legalName": "HPS Corporate Lending Fund",
+      "entityType": "bdc_fund",
+      "jurisdiction": "US-DE",
+      "identifiers": [
+        {"namespace": "sec_cik", "value": "0001838126", "context": "sec_registrant_filer", "effectiveFrom": null, "sourceRefs": []}
+      ],
+      "documentaryNames": ["HPS Corporate Lending Fund (HLEND)", "HPS"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-bdc-psbd",
+      "legalName": "Palmer Square Capital BDC Inc.",
+      "entityType": "bdc_fund",
+      "jurisdiction": "US-MD",
+      "identifiers": [
+        {"namespace": "sec_cik", "value": "0001794776", "context": "sec_registrant_filer", "effectiveFrom": null, "sourceRefs": []}
+      ],
+      "documentaryNames": ["Palmer Square Capital BDC (PSBD)", "PSBD"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-bdc-spcc",
+      "legalName": "Stone Point Credit Corporation",
+      "entityType": "bdc_fund",
+      "jurisdiction": "US-DE",
+      "identifiers": [
+        {"namespace": "sec_cik", "value": "0001825384", "context": "sec_registrant_filer", "effectiveFrom": null, "sourceRefs": []}
+      ],
+      "documentaryNames": ["Stone Point Credit Corp", "SPCC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-bdc-blackrock",
+      "legalName": "BlackRock Private Credit Fund",
+      "entityType": "bdc_fund",
+      "jurisdiction": "US-DE",
+      "identifiers": [
+        {"namespace": "sec_cik", "value": "0001902649", "context": "sec_registrant_filer", "effectiveFrom": null, "sourceRefs": []}
+      ],
+      "documentaryNames": ["BlackRock Private Credit Fund", "BlackRock"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-bdc-nuveen",
+      "legalName": "Nuveen Churchill Private Capital Income Fund",
+      "entityType": "bdc_fund",
+      "jurisdiction": "US-DE",
+      "identifiers": [
+        {"namespace": "sec_cik", "value": "0001911066", "context": "sec_registrant_filer", "effectiveFrom": null, "sourceRefs": []}
+      ],
+      "documentaryNames": ["Nuveen Churchill Private Capital Income", "Nuveen"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-bdc-fbcc-slf-jv",
+      "legalName": "Franklin BSP Capital Corporation — Senior Loan Fund JV",
+      "entityType": "unconsolidated_jv",
+      "jurisdiction": "US-DE",
+      "identifiers": [
+        {"namespace": "sec_cik", "value": "0001825248", "context": "reporting_bdc_parent_filer", "effectiveFrom": null, "sourceRefs": []}
+      ],
+      "documentaryNames": ["Franklin BSP Capital Corp (FBCC)", "FBCC_SLF_JV"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-bdc-gecc",
+      "legalName": "Great Elm Capital Corp.",
+      "entityType": "bdc_fund",
+      "jurisdiction": "US-MD",
+      "identifiers": [
+        {"namespace": "sec_cik", "value": "0001675033", "context": "sec_registrant_filer", "effectiveFrom": null, "sourceRefs": []}
+      ],
+      "documentaryNames": ["Great Elm Capital Corp (GECC)", "GECC"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-bdc-pimco",
+      "legalName": "PIMCO Flexible Credit Income Fund",
+      "entityType": "interval_fund",
+      "jurisdiction": "US-MA",
+      "identifiers": [
+        {"namespace": "sec_cik", "value": "0001905824", "context": "sec_registrant_filer", "effectiveFrom": null, "sourceRefs": []}
+      ],
+      "documentaryNames": ["PIMCO Flexible Credit Income Fund", "PIMCO"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-bdc-cgbd",
+      "legalName": "Carlyle Secured Lending, Inc.",
+      "entityType": "bdc_fund",
+      "jurisdiction": "US-MD",
+      "identifiers": [
+        {"namespace": "sec_cik", "value": "0001544206", "context": "sec_registrant_filer", "effectiveFrom": null, "sourceRefs": []}
+      ],
+      "documentaryNames": ["Carlyle Secured Lending (CGBD)", "CGBD"],
+      "sourceRefs": []
+    },
+    {
+      "entityId": "ent-bdc-cars",
+      "legalName": "Carlyle Credit Solutions, Inc.",
+      "entityType": "bdc_fund",
+      "jurisdiction": "US-MD",
+      "identifiers": [
+        {"namespace": "sec_cik", "value": "0002144472", "context": "sec_registrant_filer", "effectiveFrom": null, "sourceRefs": []}
+      ],
+      "documentaryNames": ["Carlyle Credit Solutions (CARS)", "CARS"],
+      "sourceRefs": []
+    }
+  ],
+  "redirects": [],
+  "bdcFundEntityCrosswalk": {
+    "ACI": "ent-bdc-aci",
+    "OCIC": "ent-bdc-ocic",
+    "OBDC": "ent-bdc-obdc",
+    "OTF": "ent-bdc-otf",
+    "Apollo": "ent-bdc-apollo",
+    "HPS": "ent-bdc-hps",
+    "PSBD": "ent-bdc-psbd",
+    "SPCC": "ent-bdc-spcc",
+    "BlackRock": "ent-bdc-blackrock",
+    "Nuveen": "ent-bdc-nuveen",
+    "FBCC_SLF_JV": "ent-bdc-fbcc-slf-jv",
+    "GECC": "ent-bdc-gecc",
+    "PIMCO": "ent-bdc-pimco",
+    "CGBD": "ent-bdc-cgbd",
+    "CARS": "ent-bdc-cars"
+  },
+  "modelProfileCrosswalk": [
+    {
+      "modelId": "gpu_spv",
+      "profileId": "crwv_ddtl_55",
+      "instrumentId": "ins-crwv-ddtl-55",
+      "dealId": "deal-2026-08-10-crwv-ddtl-55-2600m",
+      "navigationOnly": true,
+      "note": "Model profile link for navigation only; modeled funding requirements, voluntary vs. mandatory prepayment scenarios, and benchmark assumptions never establish legal obligations or reported cash flows."
+    },
+    {
+      "modelId": "gpu_spv",
+      "profileId": "crwv_ddtl_45",
+      "instrumentId": "ins-crwv-ddtl-45",
+      "dealId": "deal-2026-12-14-crwv-ddtl-45-4347m",
+      "navigationOnly": true,
+      "note": "Model profile link for navigation only; refers to the Dec 2026 DDTL IV-V facility (Daily Compounded SOFR + 300 bps), distinct from the Sep 2026 DDTL_V_450 BDC cohort."
+    }
+  ],
+  "futureAdapters": [
+    {
+      "dataset": "data/dc_loans_comps.json (consolidated debt summary)",
+      "status": "deferred_post_pilot",
+      "boundary": "Consolidated gross debt and issuer-level leverage metrics remain distinct from facility-level legal obligations."
+    },
+    {
+      "dataset": "data/insurer_schedule_d.json",
+      "status": "deferred_post_pilot",
+      "boundary": "Statutory NAIC Schedule D CUSIP holdings require separate CUSIP-to-instrument resolution before creating legal holdings edges."
+    },
+    {
+      "dataset": "data/dockets.json, data/events.json, data/deadlines.json, reports/*.html",
+      "status": "deferred_post_pilot",
+      "boundary": "Jurisdictional/tariff mentions and research report citations cannot generate contractual legal edges; reserve typed site, asset_pool, service_agreement, and regulatory_instrument references for future coverage."
+    }
+  ]
+}

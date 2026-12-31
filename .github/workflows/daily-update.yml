@@ -91,10 +91,11 @@ jobs:
             python scripts/build_digest.py
           fi
 
-      - name: Rebuild derived Stress Radar, Source Catalog, and RSS/ICS feeds
+      - name: Rebuild derived Stress Radar, Entity Relationships, Source Catalog, and RSS/ICS feeds
         if: ${{ inputs.dry_run != true }}
         run: |
           python scripts/build_stress_radar.py
+          python scripts/build_entity_relationships.py
           python scripts/build_source_catalog.py
           python scripts/build_feeds.py
 
@@ -124,7 +125,7 @@ jobs:
 
           if [ "$PUBLISH_MODE" = "auto_commit" ]; then
             git add -A -- data docs/DATA_SOURCES_GUIDE.md feeds digests index.html sitemap.xml
-            if ! git diff --cached --quiet -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/weekly_digest.json data/stress_radar.json data/source_catalog.json data/refresh_queue.json docs/DATA_SOURCES_GUIDE.md digests/; then
+            if ! git diff --cached --quiet -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/weekly_digest.json data/stress_radar.json data/entity_relationships.json data/source_catalog.json data/refresh_queue.json docs/DATA_SOURCES_GUIDE.md digests/; then
               git commit -m "chore(data): daily regulatory update ($(date -u +%Y-%m-%d))"
             else
               git reset
@@ -137,8 +138,8 @@ jobs:
             git push origin HEAD:main
           else
             # 1. Stage ONLY content files on auto/regwatch-pending (state.json + status.json live exclusively on main -> zero merge conflicts)
-            git add -A -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/weekly_digest.json data/stress_radar.json data/source_catalog.json data/refresh_queue.json docs/DATA_SOURCES_GUIDE.md data/meta.json data/changelog.json data/rejected.json feeds digests index.html sitemap.xml
-            if ! git diff --cached --quiet -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/weekly_digest.json data/stress_radar.json data/source_catalog.json data/refresh_queue.json docs/DATA_SOURCES_GUIDE.md digests/; then
+            git add -A -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/weekly_digest.json data/stress_radar.json data/entity_relationships.json data/source_catalog.json data/refresh_queue.json docs/DATA_SOURCES_GUIDE.md data/meta.json data/changelog.json data/rejected.json feeds digests index.html sitemap.xml
+            if ! git diff --cached --quiet -- data/dockets.json data/events.json data/deadlines.json data/matrix.json data/weekly_digest.json data/stress_radar.json data/entity_relationships.json data/source_catalog.json data/refresh_queue.json docs/DATA_SOURCES_GUIDE.md digests/; then
               git commit -m "chore(data): pending regulatory update ($(date -u +%Y-%m-%d))"
               git push origin auto/regwatch-pending
 
