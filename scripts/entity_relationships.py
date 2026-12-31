@@ -32,7 +32,7 @@ from scripts.methodology_rules import (
     evaluate_refinancing_exposure_v1_safe,
 )
 
-SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = "1.1.0"
 
 SCOPED_PILOT_DEAL_IDS: tuple[str, ...] = (
     "deal-2026-08-10-crwv-ddtl-55-2600m",
@@ -41,6 +41,7 @@ SCOPED_PILOT_DEAL_IDS: tuple[str, ...] = (
     "deal-2026-11-04-wulf-anthropic-google-backstop",
     "deal-2026-10-23-wulf-revolver-upsize-400m",
     "deal-2026-11-30-corz-bridge-ddtl",
+    "deal-2026-06-01-iren-hardware3-3600m",
 )
 
 SCOPED_BDC_COHORTS: tuple[str, ...] = (
@@ -126,6 +127,11 @@ ALLOWED_RELATIONS: dict[str, tuple[frozenset[str], frozenset[str]]] = {
     "tenant_under": (frozenset({"entity"}), frozenset({"instrument"})),
     "landlord_under": (frozenset({"entity"}), frozenset({"instrument"})),
     "agent_under": (frozenset({"entity"}), frozenset({"instrument"})),
+    "arranger_under": (frozenset({"entity"}), frozenset({"instrument"})),
+    "customer_under": (frozenset({"entity"}), frozenset({"instrument"})),
+    "service_provider_under": (frozenset({"entity"}), frozenset({"instrument"})),
+    "manager_under": (frozenset({"entity"}), frozenset({"instrument"})),
+    "hedge_counterparty_under": (frozenset({"entity"}), frozenset({"instrument"})),
     "owes": (frozenset({"entity"}), frozenset({"obligation"})),
     "beneficiary_of": (frozenset({"entity"}), frozenset({"obligation"})),
     "may_enforce": (frozenset({"entity"}), frozenset({"obligation"})),
@@ -134,6 +140,7 @@ ALLOWED_RELATIONS: dict[str, tuple[frozenset[str], frozenset[str]]] = {
     "provides_conditional_support_for": (frozenset({"entity"}), frozenset({"obligation"})),
     "pledges_collateral_for": (frozenset({"entity"}), frozenset({"obligation"})),
     "holds_position_in": (frozenset({"entity"}), frozenset({"instrument"})),
+    "governs": (frozenset({"instrument"}), frozenset({"instrument"})),
     "amends": (frozenset({"instrument"}), frozenset({"instrument"})),
     "refinances": (frozenset({"instrument"}), frozenset({"instrument"})),
 }
@@ -158,7 +165,17 @@ RESOLUTION_STATUSES: frozenset[str] = frozenset(
     {"confirmed", "candidate", "conflict", "unresolved", "rejected"}
 )
 INSTRUMENT_KINDS: frozenset[str] = frozenset(
-    {"facility", "tranche", "notes", "lease", "support_agreement", "security_agreement"}
+    {
+        "facility",
+        "tranche",
+        "notes",
+        "lease",
+        "support_agreement",
+        "security_agreement",
+        "common_terms",
+        "service_agreement",
+        "hedge_agreement",
+    }
 )
 DOCUMENT_TYPES: frozenset[str] = frozenset(
     {"executed_agreement", "filed_form", "summary", "amendment", "schedule_of_investments", "indenture"}
@@ -368,6 +385,48 @@ def _adapt_coreweave(
     assertions.extend(copy.deepcopy(evidence_doc.get("assertions") or []))
     observations.extend(copy.deepcopy(evidence_doc.get("observations") or []))
     issues.extend(copy.deepcopy(evidence_doc.get("issues") or []))
+
+
+def _adapt_iren_hw3(
+    deals_by_id: dict[str, dict[str, Any]],
+    evidence_doc: dict[str, Any],
+    sources: list[dict[str, Any]],
+    instruments: list[dict[str, Any]],
+    obligations: list[dict[str, Any]],
+    assertions: list[dict[str, Any]],
+    observations: list[dict[str, Any]],
+    issues: list[dict[str, Any]],
+) -> None:
+    """Adapt sourced IREN Hardware 3 (GPU Financing 1.0) records when present in both deals and evidence."""
+    hw3 = evidence_doc.get("irenHardware3")
+    deal = deals_by_id.get("deal-2026-06-01-iren-hardware3-3600m")
+    if not hw3 or not deal:
+        return
+
+    # Reconcile historical Jun 1, 2026 Form 8-K rounded tranches ($1,500M DDTL + $2,100M USPP = $3,600M) against S1 r1 observations
+    obs_by_rev = {o["revisionId"]: o for o in (hw3.get("observations") or []) if o.get("revisionId")}
+    r1_ddtl = obs_by_rev.get("obs-iren-hw3-ddtl-cap-r1")
+    r1_uspp = obs_by_rev.get("obs-iren-hw3-uspp-cap-r1")
+    if not r1_ddtl or not r1_uspp:
+        raise EntityRelationshipError(
+            "IREN Hardware 3 evidence missing required S1 r1 capacity observations.",
+            code="missing_observation",
+            record_id="deal-2026-06-01-iren-hardware3-3600m",
+        )
+    s1_sum = Decimal(str(r1_ddtl["value"])) + Decimal(str(r1_uspp["value"]))
+    if s1_sum != Decimal(str(deal["amountUsdM"])):
+        raise EntityRelationshipError(
+            f"IREN Hardware 3 S1 observations ({s1_sum}) disagree with credit_deals.json amountUsdM ({deal['amountUsdM']}).",
+            code="reconciliation_mismatch",
+            record_id="deal-2026-06-01-iren-hardware3-3600m",
+        )
+
+    sources.extend(copy.deepcopy(hw3.get("sources") or []))
+    instruments.extend(copy.deepcopy(hw3.get("instruments") or []))
+    obligations.extend(copy.deepcopy(hw3.get("obligations") or []))
+    assertions.extend(copy.deepcopy(hw3.get("assertions") or []))
+    observations.extend(copy.deepcopy(hw3.get("observations") or []))
+    issues.extend(copy.deepcopy(hw3.get("issues") or []))
 
 
 def _emit_bitemporal_phase_transition(
@@ -3051,6 +3110,9 @@ def build_entity_relationships_snapshot(
     # 1. CoreWeave (curated primary-exhibit assertions reconciled against credit_deals.json)
     _adapt_coreweave(deals_by_id, evidence_doc, sources, instruments, obligations, assertions, observations, issues)
 
+    # 1b. IREN Hardware 3 (GPU Financing 1.0 — bounded Sep 30, 2026 case study, S1–S8 primary filings)
+    _adapt_iren_hw3(deals_by_id, evidence_doc, sources, instruments, obligations, assertions, observations, issues)
+
     # 2. TeraWulf Hawesville & Corporate Revolver (adapted from authoritative credit_deals + comps)
     wulf_haw = deals_by_id.get("deal-2026-11-04-wulf-anthropic-google-backstop")
     if wulf_haw:
@@ -3161,7 +3223,8 @@ def build_entity_relationships_snapshot(
                 }
             )
 
-    # 6. Deal-level crosswalk mappings (6 pilot Credit Tape deals -> instruments)
+    # 6. Deal-level crosswalk mappings (scoped Credit Tape deals -> instruments)
+    ins_kind_by_id = {i["instrumentId"]: i.get("kind") for i in instruments}
     deal_to_ins = defaultdict(list)
     for ins in instruments:
         for did in ins.get("dealIds") or []:
@@ -3171,7 +3234,20 @@ def build_entity_relationships_snapshot(
         if not deal:
             continue
         linked = sorted(set(deal_to_ins.get(did) or []))
-        primary_ins = next((i for i in linked if not i.endswith("-guar") and "lease-cb" not in i and "notes-5250m" not in i), linked[0] if linked else None)
+        primary_ins = next(
+            (
+                i
+                for i in linked
+                if ins_kind_by_id.get(i) in ("facility", "notes", "tranche")
+                and not i.endswith("-guar")
+                and "lease-cb" not in i
+                and "notes-5250m" not in i
+            ),
+            next(
+                (i for i in linked if not i.endswith("-guar") and "lease-cb" not in i and "notes-5250m" not in i),
+                linked[0] if linked else None,
+            ),
+        )
         mappings.append(
             {
                 "mappingId": f"map-deal-{did}",
@@ -3707,6 +3783,9 @@ def validate_snapshot(
         pid = ins.get("parentInstrumentId")
         if pid is not None and pid not in instruments_by_id:
             err(f"Instrument '{iid}' references unknown parentInstrumentId '{pid}'.", iid)
+        for sh_id in ins.get("sharedAgreementIds") or []:
+            if sh_id not in instruments_by_id:
+                err(f"Instrument '{iid}' references unknown sharedAgreementId '{sh_id}'.", iid)
         for sref in ins.get("governingSourceRefs") or []:
             if sref not in sources_by_id:
                 err(f"Instrument '{iid}' references unknown governingSourceRef '{sref}'.", iid)
@@ -4431,8 +4510,30 @@ def group_context(
             ins_id = obj["id"] if obj["type"] == "instrument" else (state["obligations"].get(obj["id"]) or {}).get("instrumentId")
             if ins_id:
                 pending_ins_ids.add(ins_id)
+            gov_id = asr.get("governingInstrumentId")
+            if gov_id and gov_id in state["instruments"] and state["instruments"][gov_id].get("parentInstrumentId") is None:
+                pending_ins_ids.add(gov_id)
             pending_items.append(_format_party_assertion(asr, state["entities"]))
             used_sources.update(asr.get("sourceRefs") or [])
+
+    # Also discover top-level governing agreements for accepted assertions (preserving child-instrument separation)
+    for asr in state["assertions"]:
+        subj = asr["subject"]
+        if subj["type"] == "entity" and subj["id"] in member_set and asr["predicate"] != "member_of":
+            gov_id = asr.get("governingInstrumentId")
+            if gov_id and gov_id in state["instruments"] and state["instruments"][gov_id].get("parentInstrumentId") is None:
+                if gov_id not in ins_reasons:
+                    ins_reasons[gov_id].append(
+                        {"entityId": subj["id"], "predicate": asr["predicate"], "capacity": asr.get("capacity"), "assertionId": asr["assertionId"]}
+                    )
+
+    # Also discover shared governing agreements (e.g. Common Terms Agreement) linked via sharedAgreementIds
+    seed_ins_ids = set(ins_reasons.keys()) | pending_ins_ids
+    for iid in list(seed_ins_ids):
+        ins_obj = state["instruments"].get(iid)
+        for sh_id in (ins_obj or {}).get("sharedAgreementIds") or []:
+            if sh_id in state["instruments"] and sh_id not in ins_reasons:
+                pending_ins_ids.add(sh_id)
 
     connected_instruments = []
     for iid in sorted(set(ins_reasons.keys()) | pending_ins_ids):
@@ -4771,6 +4872,8 @@ def instrument_context(
         # 1. Direct target match (instrument or its direct obligations)
         if obj["type"] == "instrument" and obj["id"] in scoped_ins_ids:
             return "direct", None, [instrument_id, pred, subj["id"]]
+        if subj["type"] == "instrument" and subj["id"] in scoped_ins_ids and pred == "governs":
+            return "governs_instrument", None, [instrument_id, pred, obj["id"]]
         if obj["type"] == "obligation" and obj["id"] in ins_obl_ids:
             return "direct", None, [instrument_id, obj["id"], pred, subj["id"]]
         # 2. Reverse governingInstrumentId match (e.g. querying ins-crwv-ddtl-55-parent-guar or ins-crwv-ddtl-45-ltd-guar!)
@@ -4853,7 +4956,7 @@ def instrument_context(
 
     model_links = [
         mp for mp in state["modelProfileCrosswalk"]
-        if mp.get("instrumentId") == instrument_id
+        if mp.get("instrumentId") == instrument_id or instrument_id in (mp.get("instrumentIds") or [])
     ]
 
     # Connected unresolved / pending-candidate BDC items on DDTL 5.5
@@ -5339,6 +5442,358 @@ def build_bdc_decision_ledger(unredacted_snapshot: dict[str, Any]) -> list[dict[
         )
     rows.sort(key=lambda r: (r["cohort"], r["sourcePositionId"]))
     return rows
+
+
+def reconcile_hw3_funding(
+    snapshot: dict[str, Any],
+    *,
+    as_of: str | None = None,
+    known_by: str | None = None,
+) -> dict[str, Any]:
+    """Deterministic Hardware 3 (DDTL + USPP Notes) funding reconciliation strictly from selected observations."""
+    state, err = _select_state(snapshot, as_of=as_of, known_by=known_by)
+    if err:
+        return {"status": "error", "error": err}
+    assert state is not None
+
+    ddtl_id = "ins-iren-hw3-ddtl"
+    uspp_id = "ins-iren-hw3-uspp"
+
+    def _get_obs(ins_id: str, measure: str) -> dict[str, Any] | None:
+        hits = [
+            o for o in state["observations"]
+            if o["subject"]["type"] == "instrument"
+            and o["subject"]["id"] == ins_id
+            and o["measure"] == measure
+        ]
+        if not hits:
+            return None
+        hits.sort(key=lambda o: (str(o.get("observedOn") or ""), str(o.get("observationId") or "")), reverse=True)
+        return hits[0]
+
+    def _val_dec(obs: dict[str, Any] | None) -> Decimal | None:
+        if not obs or obs.get("amountStatus") != "known" or not is_finite_number(obs.get("value")):
+            return None
+        return Decimal(str(obs["value"]))
+
+    def _num(d: Decimal | None) -> float | None:
+        return float(d) if d is not None else None
+
+    measures = [
+        "contractual_capacity",
+        "cumulative_funded_or_issued",
+        "remaining_commitment",
+        "outstanding_principal",
+        "escrow_restricted_proceeds",
+    ]
+    rows: dict[str, dict[str, Any]] = {}
+    missing_legs: list[str] = []
+
+    for m in measures:
+        o_d = _get_obs(ddtl_id, m)
+        o_u = _get_obs(uspp_id, m)
+        v_d = _val_dec(o_d)
+        v_u = _val_dec(o_u)
+
+        if m == "escrow_restricted_proceeds":
+            rows[m] = {
+                "ddtl": None,
+                "ddtlStatus": (o_d or {}).get("amountStatus") or "not_applicable",
+                "uspp": _num(v_u),
+                "usppStatus": (o_u or {}).get("amountStatus") or "unknown",
+                "package": _num(v_u),
+                "packageScope": "notes_only",
+                "complete": v_u is not None,
+                "observedOn": (o_u or {}).get("observedOn"),
+            }
+            continue
+
+        complete = v_d is not None and v_u is not None
+        if not complete and (v_d is not None or v_u is not None):
+            missing_legs.append(f"{m}:{'ddtl' if v_d is None else 'uspp'}")
+        pkg = (v_d + v_u) if complete else None
+        rows[m] = {
+            "ddtl": _num(v_d),
+            "ddtlStatus": (o_d or {}).get("amountStatus") or "unknown",
+            "ddtlObservedOn": (o_d or {}).get("observedOn"),
+            "uspp": _num(v_u),
+            "usppStatus": (o_u or {}).get("amountStatus") or "unknown",
+            "usppObservedOn": (o_u or {}).get("observedOn"),
+            "package": _num(pkg),
+            "complete": complete,
+            "precisionNote": (o_d or {}).get("precisionNote") or (o_u or {}).get("precisionNote"),
+        }
+
+    # Derived row: cumulative funded/issued minus outstanding principal (at reported precision)
+    cf_d = _val_dec(_get_obs(ddtl_id, "cumulative_funded_or_issued"))
+    op_d = _val_dec(_get_obs(ddtl_id, "outstanding_principal"))
+    cf_u = _val_dec(_get_obs(uspp_id, "cumulative_funded_or_issued"))
+    op_u = _val_dec(_get_obs(uspp_id, "outstanding_principal"))
+    diff_d = (cf_d - op_d) if (cf_d is not None and op_d is not None) else None
+    diff_u = (cf_u - op_u) if (cf_u is not None and op_u is not None) else None
+    diff_pkg = (diff_d + diff_u) if (diff_d is not None and diff_u is not None) else None
+    rows["funded_less_principal_derived"] = {
+        "ddtl": _num(diff_d),
+        "uspp": _num(diff_u),
+        "package": _num(diff_pkg),
+        "complete": diff_pkg is not None,
+        "derived": True,
+        "note": "Derived difference at issuer-reported precision; consistent with Tranche 1 monthly amortization starting Sep 2026 after Horizon 1 acceptance (exact payment schedule not inferred from rounded numbers).",
+    }
+
+    # Capacity conservation checks per leg
+    cap_d = _val_dec(_get_obs(ddtl_id, "contractual_capacity"))
+    rem_d = _val_dec(_get_obs(ddtl_id, "remaining_commitment"))
+    cap_u = _val_dec(_get_obs(uspp_id, "contractual_capacity"))
+    rem_u = _val_dec(_get_obs(uspp_id, "remaining_commitment"))
+    checks = {
+        "ddtlCapacityReconciles": (cf_d + rem_d == cap_d) if (cf_d is not None and rem_d is not None and cap_d is not None) else None,
+        "usppCapacityReconciles": (cf_u + rem_u == cap_u) if (cf_u is not None and rem_u is not None and cap_u is not None) else None,
+        "packageCapacityReconciles": (
+            (cf_d + cf_u + rem_d + rem_u == cap_d + cap_u)
+            if all(x is not None for x in (cf_d, cf_u, rem_d, rem_u, cap_d, cap_u))
+            else None
+        ),
+    }
+
+    subsequent_events = [
+        o for o in state["observations"]
+        if o["subject"]["type"] == "instrument"
+        and o["subject"]["id"] in (ddtl_id, uspp_id)
+        and o["measure"] in ("escrow_release", "borrowing_draw")
+    ]
+    subsequent_events.sort(key=lambda o: (str(o.get("observedOn") or ""), str(o.get("observationId") or "")))
+
+    return {
+        "status": "incomplete_reconciliation" if missing_legs else "ok",
+        "asOf": state["asOf"],
+        "knownBy": state["knownBy"],
+        "rows": rows,
+        "checks": checks,
+        "missingLegs": missing_legs,
+        "subsequentEvents": subsequent_events,
+    }
+
+
+def apply_hw3_october1_events(
+    sep30_reconciliation: dict[str, Any],
+    events: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Idempotent replay of October 1 subsequent events without rolling them into September 30 or fabricating October principal."""
+    rows = sep30_reconciliation.get("rows") or {}
+    sep30_escrow_raw = (rows.get("escrow_restricted_proceeds") or {}).get("uspp")
+    sep30_escrow = Decimal(str(sep30_escrow_raw)) if is_finite_number(sep30_escrow_raw) else None
+    sep30_uspp_issued_raw = (rows.get("cumulative_funded_or_issued") or {}).get("uspp")
+    sep30_ddtl_funded_raw = (rows.get("cumulative_funded_or_issued") or {}).get("ddtl")
+
+    seen_keys: set[str] = set()
+    applied_events: list[dict[str, Any]] = []
+    skipped_duplicates: list[str] = []
+    escrow_released = Decimal("0")
+    new_ddtl_borrowing = Decimal("0")
+    new_uspp_issued = Decimal("0")
+
+    for ev in events or []:
+        if not isinstance(ev, dict):
+            continue
+        ek = str(ev.get("eventKey") or ev.get("observationId") or "")
+        if not ek:
+            continue
+        if ek in seen_keys:
+            skipped_duplicates.append(ek)
+            continue
+        seen_keys.add(ek)
+        val = Decimal(str(ev["value"])) if is_finite_number(ev.get("value")) else Decimal("0")
+        measure = ev.get("measure")
+        if measure == "escrow_release":
+            escrow_released += val
+            applied_events.append({"eventKey": ek, "date": ev.get("observedOn"), "kind": "escrow_release", "amountUsdM": float(val), "addsNewPrincipal": False})
+        elif measure == "borrowing_draw":
+            new_ddtl_borrowing += val
+            applied_events.append({"eventKey": ek, "date": ev.get("observedOn"), "kind": "new_borrowing", "amountUsdM": float(val), "addsNewPrincipal": True})
+
+    post_escrow = (sep30_escrow - escrow_released) if sep30_escrow is not None else None
+    return {
+        "sep30Unchanged": {
+            "ddtlOutstandingPrincipal": (rows.get("outstanding_principal") or {}).get("ddtl"),
+            "usppOutstandingPrincipal": (rows.get("outstanding_principal") or {}).get("uspp"),
+            "usppRestrictedEscrow": sep30_escrow_raw,
+        },
+        "appliedEvents": applied_events,
+        "skippedDuplicateEventKeys": skipped_duplicates,
+        "escrowReleasedUsdM": float(escrow_released),
+        "postEventRestrictedEscrowUsdM": float(post_escrow) if post_escrow is not None else None,
+        "newUsppIssuedPrincipalUsdM": float(new_uspp_issued),
+        "newDdtlBorrowingUsdM": float(new_ddtl_borrowing),
+        "octoberTotalPrincipalUsdM": None,
+        "octoberPrincipalStatus": "unknown",
+        "octoberPrincipalReason": "October 1 events do not establish an October total principal balance without reconciling all intervening monthly amortization and activity.",
+        "sep30UsppIssuedUsdM": sep30_uspp_issued_raw,
+        "sep30DdtlFundedUsdM": sep30_ddtl_funded_raw,
+    }
+
+
+def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
+    """Pure contractual rule evaluator for IREN Limited's Remarketing Right Guarantee (Ex. 10.38), MSA Guarantee (Ex. 10.54), and Interim Hedge Guarantees (A08/A09)."""
+    sc = scenario or {}
+    tranche_id = str(sc.get("trancheId") or "T2")
+    tranche_accepted = bool(sc.get("trancheAccepted"))
+    notes_in_escrow_only = bool(sc.get("notesInEscrowOnly"))
+    borrowing_occurred = bool(sc.get("borrowingOccurred"))
+    escrow_released = bool(sc.get("escrowReleased"))
+    credit_event = (borrowing_occurred or escrow_released) and not notes_in_escrow_only
+    tranche_terminated = bool(sc.get("trancheTerminated"))
+    disposal_consummated = bool(sc.get("disposalConsummated"))
+    remarketing_period_expired_unmet = bool(sc.get("remarketingPeriodExpiredUnmet"))
+    rvg_trigger = disposal_consummated or remarketing_period_expired_unmet
+    agent_enforced_during_remarketing = bool(sc.get("collateralAgentEnforcedDuringRemarketing"))
+    manager_service_failure = bool(sc.get("managerServiceFailure"))
+    hedge_transferred_tranches = sorted(set(str(t) for t in (sc.get("hedgeTransferredTranches") or [])))
+    all_tranches = [str(t) for t in (sc.get("allTranches") or ["T1", "T2", "T3", "T4"])]
+
+    # Per-tranche acceptance release (§1.2 Tranche Release Date, §2.2(a))
+    if tranche_accepted:
+        other_tranches = {t: "unchanged_separate_state" for t in all_tranches if t != tranche_id}
+        return {
+            "hypothetical": True,
+            "trancheId": tranche_id,
+            "verdict": "released_for_tranche_only",
+            "creditEventOccurred": credit_event,
+            "debtLimbTriggered": False,
+            "refundLimbTriggered": False,
+            "estimatedDollarLossUsdM": None,
+            "amountStatus": "not_applicable",
+            "otherTranches": other_tranches,
+            "hedgeSupportStateByTranche": {t: ("transferred_to_secured_structure" if t in hedge_transferred_tranches else "interim_parent_support_unconfirmed_transfer") for t in all_tranches},
+            "msaDebtGuaranteeCreated": False,
+            "reason": f"Customer acceptance releases ONLY {tranche_id} under Ex. 10.38 §1.2 & §2.2(a); other tranches retain their own states.",
+        }
+
+    # Debt limb §2.1(a)(i) requires Credit Event + Tranche Termination + RVG Trigger
+    debt_limb_triggered = bool(credit_event and tranche_terminated and rvg_trigger)
+    # Refund limb §2.1(a)(ii) requires Credit Event + Tranche Termination (NO RVG Trigger / NO demand), carved out by §2.1(c)
+    refund_limb_carved_out = bool(agent_enforced_during_remarketing)
+    refund_limb_triggered = bool(credit_event and tranche_terminated and not refund_limb_carved_out)
+
+    # Never fabricate a dollar loss estimate when required contractual inputs are missing!
+    tranche_debt = sc.get("trancheDebtAllocatedUsdM")
+    net_proceeds = sc.get("dispositionNetProceedsUsdM")
+    equity_credit = sc.get("appliedEquityProceedsUsdM")
+    demand_sent = bool(sc.get("writtenDemandDelivered"))
+    missing_inputs: list[str] = []
+    if debt_limb_triggered:
+        if not is_finite_number(tranche_debt):
+            missing_inputs.append("trancheDebtAllocatedUsdM")
+        if not is_finite_number(net_proceeds):
+            missing_inputs.append("dispositionNetProceedsUsdM")
+        if not is_finite_number(equity_credit):
+            missing_inputs.append("appliedEquityProceedsUsdM")
+        if not demand_sent:
+            missing_inputs.append("writtenDemandDelivered")
+
+    if not credit_event:
+        verdict = "insufficient_evidence"
+        reason = "Note issuance into escrow alone does NOT constitute a Credit Event under Ex. 10.38 §1.2 (requires Borrowing and/or Escrow Release for the tranche)."
+    elif not tranche_terminated:
+        verdict = "insufficient_evidence"
+        reason = "A Credit Event alone without valid Customer non-acceptance and Tranche Termination Date establishes zero parent payment obligation."
+    elif not rvg_trigger:
+        verdict = "refund_limb_only_pending_rvg" if refund_limb_triggered else "insufficient_evidence"
+        reason = "Without an RVG Trigger (consummated disposal or unmet Remarketing Right at Remarketing Period expiry), §2.1(a)(i) debt limb is NOT triggered; §2.1(a)(ii) Microsoft Upfront Amount refund limb operates independently (subject to §2.1(c) enforcement carve-out)."
+    else:
+        verdict = "conditional_triggers_met_inputs_missing" if missing_inputs else "conditional_triggers_met"
+        reason = "Contractual triggers for §2.1(a)(i) debt limb satisfied; exact shortfall requires tranche debt allocation, applied disposition Net Proceeds, Equity Proceeds credits (§2.1(b)), and written demand (§2.1(d))."
+
+    est_loss: float | None = None
+    amt_status = "formula_missing_inputs" if (debt_limb_triggered and missing_inputs) else "not_applicable"
+    if debt_limb_triggered and not missing_inputs:
+        raw_shortfall = Decimal(str(tranche_debt)) - Decimal(str(net_proceeds)) - Decimal(str(equity_credit))
+        est_loss = float(max(Decimal("0"), raw_shortfall))
+        amt_status = "known"
+
+    return {
+        "hypothetical": True,
+        "trancheId": tranche_id,
+        "verdict": verdict,
+        "creditEventOccurred": credit_event,
+        "rvgTriggerOccurred": rvg_trigger,
+        "debtLimbTriggered": debt_limb_triggered,
+        "refundLimbTriggered": refund_limb_triggered,
+        "refundLimbCarvedOutByEnforcement": refund_limb_carved_out,
+        "missingInputs": missing_inputs,
+        "estimatedDollarLossUsdM": est_loss,
+        "amountStatus": amt_status,
+        "otherTranches": {t: "unchanged_separate_state" for t in all_tranches if t != tranche_id},
+        "hedgeSupportStateByTranche": {t: ("transferred_to_secured_structure" if t in hedge_transferred_tranches else "interim_parent_support_unconfirmed_transfer") for t in all_tranches},
+        "msaServicePerformanceNoticeOnly": manager_service_failure,
+        "msaDebtGuaranteeCreated": False,
+        "reason": reason,
+    }
+
+
+def evaluate_hw3_covenant_rule(scenario: dict[str, Any]) -> dict[str, Any]:
+    """Pure rule-boundary evaluator for CTA §6.12, Cash Trap, Resizing §5.25, and LTC Event (A10 — strictly hypothetical rule check, never an observed real-world breach)."""
+    sc = scenario or {}
+    rule = str(sc.get("rule") or "")
+    if rule == "dscr_min_105":
+        dscr = Decimal(str(sc["dscr"]))
+        breach = dscr < Decimal("1.05")
+        return {
+            "hypothetical": True,
+            "observedRealWorldBreach": False,
+            "rule": rule,
+            "clause": "CTA §6.12 / §7.2",
+            "threshold": 1.05,
+            "triggered": breach,
+            "equityCureAvailable": breach,
+            "note": "Strict inequality: DSCR < 1.05:1.00 breaches Financial Covenant (subject to §7.2 Equity Cure); exact 1.05:1.00 is compliant.",
+        }
+    if rule == "cash_trap":
+        dscr = Decimal(str(sc["dscr"]))
+        months = int(sc.get("consecutiveMonths") or 1)
+        cash_trap = dscr < Decimal("1.10")
+        prepay_event = cash_trap and months >= 6
+        return {
+            "hypothetical": True,
+            "observedRealWorldBreach": False,
+            "rule": rule,
+            "clause": "CTA Definitions; S3 §2.09(b)(v); S4 §8.6(a)(iv)",
+            "threshold": 1.10,
+            "cashTrapEventTriggered": cash_trap,
+            "cashTrapPrepaymentEventTriggered": prepay_event,
+            "consecutiveMonths": months,
+            "note": "Strict inequality: DSCR < 1.10:1.00 triggers initial Cash Trap Event; continuing for 6 consecutive months triggers Cash Trap Prepayment Event (exact 1.10:1.00 does not trigger).",
+        }
+    if rule == "resizing_120":
+        proj_dscr = Decimal(str(sc["projectedDscr"]))
+        triggered = proj_dscr < Decimal("1.20")
+        return {
+            "hypothetical": True,
+            "observedRealWorldBreach": False,
+            "rule": rule,
+            "clause": "CTA §5.25; S3 §2.09(b)(vii); S4 §8.6(a)(vi)",
+            "threshold": 1.20,
+            "triggered": triggered,
+            "note": "Strict inequality: Projected DSCR < 1.20:1.00 at T3 or T4 Resizing Trigger Date triggers Resizing Trigger Event (exact 1.20:1.00 is compliant).",
+        }
+    if rule == "ltc_65":
+        debt = Decimal(str(sc["aggregateDebtUsdM"]))
+        capex = Decimal(str(sc["infraCapexUsdM"]))
+        depr = Decimal(str(sc["gpuDepreciatedAmountUsdM"]))
+        net_base = max(Decimal("0"), capex - depr)
+        threshold_amt = Decimal("0.65") * net_base
+        triggered = debt > threshold_amt
+        return {
+            "hypothetical": True,
+            "observedRealWorldBreach": False,
+            "rule": rule,
+            "clause": "CTA Definition (LTC Event); S3 §2.09(b)(vi); S4 §8.6(a)(v)",
+            "thresholdPct": 65.0,
+            "ltcThresholdAmountUsdM": float(threshold_amt),
+            "triggered": triggered,
+            "note": "Strict inequality: aggregate Loans + Notes > 65% of max(0, Infrastructure CapEx - GPU Depreciated Amount) triggers LTC Event (exact 65.0% does not trigger).",
+        }
+    raise ValueError(f"Unknown HW3 covenant rule: {rule!r}")
 
 
 def atomic_write_json(path: Path, payload: dict[str, Any]) -> None:

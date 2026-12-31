@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "1.0.0",
-  "registryVersion": "1.0.0",
-  "notes": "Curated stable legal entity IDs, group crosswalks (authoritative aliases live in js/issuers.js), instrument crosswalks, and entity redirects for Phase 3.0.",
+  "schemaVersion": "1.1.0",
+  "registryVersion": "1.1.0",
+  "notes": "Curated stable legal entity IDs, group crosswalks (authoritative aliases live in js/issuers.js), instrument crosswalks, and entity redirects for Phase 3.0–3.1.2.",
   "groups": [
     {
       "groupId": "coreweave",
@@ -73,6 +73,17 @@
       "authority": "js/issuers.js#anthropic",
       "memberEntityIds": [
         "ent-anthropic-pbc"
+      ]
+    },
+    {
+      "groupId": "iren",
+      "displayName": "IREN",
+      "authority": "js/issuers.js#iren",
+      "memberEntityIds": [
+        "ent-iren-limited",
+        "ent-iren-hw3-llc",
+        "ent-iren-hw3-holdings-llc",
+        "ent-iren-dev-holdings-3-inc"
       ]
     }
   ],
@@ -671,6 +682,93 @@
       ],
       "documentaryNames": ["Carlyle Credit Solutions (CARS)", "CARS"],
       "sourceRefs": []
+    },
+    {
+      "entityId": "ent-iren-limited",
+      "legalName": "IREN Limited",
+      "entityType": "corporation",
+      "jurisdiction": "AU",
+      "identifiers": [
+        {
+          "namespace": "sec_cik",
+          "value": "0001878848",
+          "context": "sec_registrant_filer",
+          "effectiveFrom": null,
+          "sourceRefs": ["src-iren-hw3-s1-8k"]
+        },
+        {
+          "namespace": "au_acn",
+          "value": "629 842 799",
+          "context": "australian_company_number",
+          "effectiveFrom": null,
+          "sourceRefs": ["src-iren-hw3-s6-ex1038-remkt", "src-iren-hw3-s7-ex1054-msa"]
+        }
+      ],
+      "documentaryNames": ["IREN Limited", "IREN LIMITED", "IREN Ltd"],
+      "sourceRefs": ["src-iren-hw3-s1-8k", "src-iren-hw3-s2-10k-n23", "src-iren-hw3-s6-ex1038-remkt", "src-iren-hw3-s7-ex1054-msa"]
+    },
+    {
+      "entityId": "ent-iren-hw3-llc",
+      "legalName": "IE US Hardware 3 LLC",
+      "entityType": "spv_llc",
+      "jurisdiction": "US-DE",
+      "identifiers": [],
+      "documentaryNames": ["IE US Hardware 3 LLC", "IE US Hardware 3, LLC"],
+      "sourceRefs": ["src-iren-hw3-s1-8k", "src-iren-hw3-s2-10k-n23", "src-iren-hw3-s3-ex1035-ca", "src-iren-hw3-s4-ex1036-npa", "src-iren-hw3-s8-10q-q1fy27"]
+    },
+    {
+      "entityId": "ent-iren-hw3-holdings-llc",
+      "legalName": "IE US Hardware 3 Holdings LLC",
+      "entityType": "spv_holdco_llc",
+      "jurisdiction": "US-DE",
+      "identifiers": [],
+      "documentaryNames": ["IE US Hardware 3 Holdings LLC"],
+      "sourceRefs": ["src-iren-hw3-s6-ex1038-remkt", "src-iren-hw3-s7-ex1054-msa"]
+    },
+    {
+      "entityId": "ent-iren-dev-holdings-3-inc",
+      "legalName": "IE US Development Holdings 3 Inc.",
+      "entityType": "manager_corporation",
+      "jurisdiction": "US-DE",
+      "identifiers": [],
+      "documentaryNames": ["IE US Development Holdings 3 Inc.", "IEDH3"],
+      "sourceRefs": ["src-iren-hw3-s1-8k", "src-iren-hw3-s5-ex1037-cta", "src-iren-hw3-s7-ex1054-msa"]
+    },
+    {
+      "entityId": "ent-microsoft-corp",
+      "legalName": "Microsoft Corporation",
+      "entityType": "customer_corporation",
+      "jurisdiction": "US-WA",
+      "identifiers": [],
+      "documentaryNames": ["Microsoft Corporation", "Microsoft"],
+      "sourceRefs": ["src-iren-hw3-s1-8k", "src-iren-hw3-s6-ex1038-remkt"]
+    },
+    {
+      "entityId": "ent-csc-delaware-trust",
+      "legalName": "CSC Delaware Trust Company",
+      "entityType": "trust_collateral_agent",
+      "jurisdiction": "US-DE",
+      "identifiers": [],
+      "documentaryNames": ["CSC Delaware Trust Company"],
+      "sourceRefs": ["src-iren-hw3-s1-8k", "src-iren-hw3-s3-ex1035-ca", "src-iren-hw3-s4-ex1036-npa", "src-iren-hw3-s5-ex1037-cta"]
+    },
+    {
+      "entityId": "ent-goldman-sachs-bank-usa",
+      "legalName": "Goldman Sachs Bank USA",
+      "entityType": "bank_agent",
+      "jurisdiction": "US-NY",
+      "identifiers": [],
+      "documentaryNames": ["Goldman Sachs Bank USA"],
+      "sourceRefs": ["src-iren-hw3-s1-8k", "src-iren-hw3-s3-ex1035-ca"]
+    },
+    {
+      "entityId": "ent-j-aron-company-llc",
+      "legalName": "J. Aron & Company LLC",
+      "entityType": "hedge_counterparty",
+      "jurisdiction": "US-NY",
+      "identifiers": [],
+      "documentaryNames": ["J. Aron & Company LLC"],
+      "sourceRefs": ["src-iren-hw3-s1-8k"]
     }
   ],
   "redirects": [],
@@ -707,6 +805,16 @@
       "dealId": "deal-2026-12-14-crwv-ddtl-45-4347m",
       "navigationOnly": true,
       "note": "Model profile link for navigation only; refers to the Dec 2026 DDTL IV-V facility (Daily Compounded SOFR + 300 bps), distinct from the Sep 2026 DDTL_V_450 BDC cohort."
+    },
+    {
+      "modelId": "gpu_spv",
+      "profileId": "iren_hw3",
+      "instrumentId": "ins-iren-hw3-ddtl",
+      "instrumentIds": ["ins-iren-hw3-ddtl", "ins-iren-hw3-uspp"],
+      "dealId": "deal-2026-06-01-iren-hardware3-3600m",
+      "navigationOnly": true,
+      "vintageNote": "Jun 1, 2026 Form 8-K rounded $3,600M illustration with assumed 20-quarter matched amortization (does not represent Sep 30, 2026 reported $3,645M capacity, $1,980M outstanding principal, covenant compliance, or a realized guarantee call).",
+      "note": "Navigation-only illustrative scenario model built from the Jun 1, 2026 Form 8-K rounded $3,600M package ($1,500M DDTL + $2,100M USPP) with assumed 20-quarter amortization. Its 'limited_remarketing' scenario toggle is an illustration only and is NOT the complete legal characterization of IREN Limited's three distinct support obligations (MSA performance, tranche-specific remarketing/refund limbs, and interim hedge guarantees)."
     }
   ],
   "futureAdapters": [

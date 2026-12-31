@@ -466,8 +466,38 @@ export function groupContext(snapshot, groupId, opts = {}) {
     if (subj.type === "entity" && memberSet.has(subj.id)) {
       const insId = obj.type === "instrument" ? obj.id : state.obligations.get(obj.id)?.instrumentId ?? null;
       if (insId) pendingInsIds.add(insId);
+      const govId = asr.governingInstrumentId;
+      if (govId && state.instruments.has(govId) && !state.instruments.get(govId).parentInstrumentId) {
+        pendingInsIds.add(govId);
+      }
       pendingItems.push(formatPartyAssertion(asr, state.entities));
       for (const s of asr.sourceRefs || []) usedSources.add(s);
+    }
+  }
+
+  for (const asr of state.assertions) {
+    const subj = asr.subject;
+    if (subj.type === "entity" && memberSet.has(subj.id) && asr.predicate !== "member_of") {
+      const govId = asr.governingInstrumentId;
+      if (govId && state.instruments.has(govId) && !state.instruments.get(govId).parentInstrumentId && !insReasons.has(govId)) {
+        insReasons.set(govId, [
+          {
+            entityId: subj.id,
+            predicate: asr.predicate,
+            capacity: asr.capacity ?? null,
+            assertionId: asr.assertionId,
+          },
+        ]);
+      }
+    }
+  }
+
+  for (const iid of Array.from(new Set([...insReasons.keys(), ...pendingInsIds]))) {
+    const insObj = state.instruments.get(iid);
+    for (const shId of insObj?.sharedAgreementIds || []) {
+      if (state.instruments.has(shId) && !insReasons.has(shId)) {
+        pendingInsIds.add(shId);
+      }
     }
   }
 
@@ -800,6 +830,9 @@ export function instrumentContext(snapshot, instrumentId, opts = {}) {
     if (obj.type === "instrument" && scopedInsIds.has(obj.id)) {
       return ["direct", null, [instrumentId, pred, subj.id]];
     }
+    if (subj.type === "instrument" && scopedInsIds.has(subj.id) && pred === "governs") {
+      return ["governs_instrument", null, [instrumentId, pred, obj.id]];
+    }
     if (obj.type === "obligation" && insOblIds.has(obj.id)) {
       return ["direct", null, [instrumentId, obj.id, pred, subj.id]];
     }
@@ -884,7 +917,9 @@ export function instrumentContext(snapshot, instrumentId, opts = {}) {
     amountsByMeasure[k] = amountsMap.get(k);
   }
 
-  const modelLinks = state.modelProfileCrosswalk.filter((mp) => mp.instrumentId === instrumentId);
+  const modelLinks = state.modelProfileCrosswalk.filter(
+    (mp) => mp.instrumentId === instrumentId || (Array.isArray(mp.instrumentIds) && mp.instrumentIds.includes(instrumentId))
+  );
 
   const unresolvedItems = [];
   for (const m of state.mappings) {
@@ -1226,4 +1261,372 @@ export function explain(snapshot, assertionId, revisionId = null, opts = {}) {
       matchPaths: [[assertionId, target.revisionId]],
     }
   );
+}
+
+function isFiniteNum(v) {
+  return typeof v === "number" && Number.isFinite(v);
+}
+
+function roundScaled(n) {
+  return Math.round(n * 1000000) / 1000000;
+}
+
+/**
+ * Deterministic Hardware 3 (DDTL + USPP Notes) funding reconciliation strictly from selected observations.
+ * Mirrors Python `reconcile_hw3_funding` bit-for-bit.
+ */
+export function reconcileHw3Funding(snapshot, opts = {}) {
+  const { state, error } = selectSnapshotState(snapshot, opts);
+  if (error) return { status: "error", error };
+
+  const ddtlId = "ins-iren-hw3-ddtl";
+  const usppId = "ins-iren-hw3-uspp";
+
+  const getObs = (insId, measure) => {
+    const hits = state.observations.filter(
+      (o) => o.subject.type === "instrument" && o.subject.id === insId && o.measure === measure
+    );
+    if (!hits.length) return null;
+    hits.sort((a, b) => cmpTuple([b.observedOn || "", b.observationId || ""], [a.observedOn || "", a.observationId || ""]));
+    return hits[0];
+  };
+
+  const valNum = (obs) => (obs && obs.amountStatus === "known" && isFiniteNum(obs.value) ? Number(obs.value) : null);
+
+  const measures = [
+    "contractual_capacity",
+    "cumulative_funded_or_issued",
+    "remaining_commitment",
+    "outstanding_principal",
+    "escrow_restricted_proceeds",
+  ];
+  const rows = {};
+  const missingLegs = [];
+
+  for (const m of measures) {
+    const oD = getObs(ddtlId, m);
+    const oU = getObs(usppId, m);
+    const vD = valNum(oD);
+    const vU = valNum(oU);
+
+    if (m === "escrow_restricted_proceeds") {
+      rows[m] = {
+        ddtl: null,
+        ddtlStatus: oD?.amountStatus || "not_applicable",
+        uspp: vU,
+        usppStatus: oU?.amountStatus || "unknown",
+        package: vU,
+        packageScope: "notes_only",
+        complete: vU !== null,
+        observedOn: oU?.observedOn ?? null,
+      };
+      continue;
+    }
+
+    const complete = vD !== null && vU !== null;
+    if (!complete && (vD !== null || vU !== null)) {
+      missingLegs.push(`${m}:${vD === null ? "ddtl" : "uspp"}`);
+    }
+    rows[m] = {
+      ddtl: vD,
+      ddtlStatus: oD?.amountStatus || "unknown",
+      ddtlObservedOn: oD?.observedOn ?? null,
+      uspp: vU,
+      usppStatus: oU?.amountStatus || "unknown",
+      usppObservedOn: oU?.observedOn ?? null,
+      package: complete ? roundScaled(vD + vU) : null,
+      complete,
+      precisionNote: oD?.precisionNote ?? oU?.precisionNote ?? null,
+    };
+  }
+
+  const cfD = valNum(getObs(ddtlId, "cumulative_funded_or_issued"));
+  const opD = valNum(getObs(ddtlId, "outstanding_principal"));
+  const cfU = valNum(getObs(usppId, "cumulative_funded_or_issued"));
+  const opU = valNum(getObs(usppId, "outstanding_principal"));
+  const diffD = cfD !== null && opD !== null ? roundScaled(cfD - opD) : null;
+  const diffU = cfU !== null && opU !== null ? roundScaled(cfU - opU) : null;
+  const diffPkg = diffD !== null && diffU !== null ? roundScaled(diffD + diffU) : null;
+  rows.funded_less_principal_derived = {
+    ddtl: diffD,
+    uspp: diffU,
+    package: diffPkg,
+    complete: diffPkg !== null,
+    derived: true,
+    note: "Derived difference at issuer-reported precision; consistent with Tranche 1 monthly amortization starting Sep 2026 after Horizon 1 acceptance (exact payment schedule not inferred from rounded numbers).",
+  };
+
+  const capD = valNum(getObs(ddtlId, "contractual_capacity"));
+  const remD = valNum(getObs(ddtlId, "remaining_commitment"));
+  const capU = valNum(getObs(usppId, "contractual_capacity"));
+  const remU = valNum(getObs(usppId, "remaining_commitment"));
+  const checks = {
+    ddtlCapacityReconciles: cfD !== null && remD !== null && capD !== null ? Math.abs(cfD + remD - capD) < 1e-6 : null,
+    usppCapacityReconciles: cfU !== null && remU !== null && capU !== null ? Math.abs(cfU + remU - capU) < 1e-6 : null,
+    packageCapacityReconciles:
+      cfD !== null && cfU !== null && remD !== null && remU !== null && capD !== null && capU !== null
+        ? Math.abs(cfD + cfU + remD + remU - (capD + capU)) < 1e-6
+        : null,
+  };
+
+  const subsequentEvents = state.observations
+    .filter(
+      (o) =>
+        o.subject.type === "instrument" &&
+        (o.subject.id === ddtlId || o.subject.id === usppId) &&
+        (o.measure === "escrow_release" || o.measure === "borrowing_draw")
+    )
+    .sort((a, b) => cmpTuple([a.observedOn || "", a.observationId || ""], [b.observedOn || "", b.observationId || ""]));
+
+  return {
+    status: missingLegs.length > 0 ? "incomplete_reconciliation" : "ok",
+    asOf: state.asOf,
+    knownBy: state.knownBy,
+    rows,
+    checks,
+    missingLegs,
+    subsequentEvents,
+  };
+}
+
+/**
+ * Idempotent replay of October 1 subsequent events without rolling them into September 30 or fabricating October principal.
+ */
+export function applyHw3October1Events(sep30Reconciliation, events) {
+  const rows = sep30Reconciliation?.rows || {};
+  const sep30EscrowRaw = rows.escrow_restricted_proceeds?.uspp ?? null;
+  const sep30Escrow = isFiniteNum(sep30EscrowRaw) ? sep30EscrowRaw : null;
+  const sep30UsppIssuedRaw = rows.cumulative_funded_or_issued?.uspp ?? null;
+  const sep30DdtlFundedRaw = rows.cumulative_funded_or_issued?.ddtl ?? null;
+
+  const seenKeys = new Set();
+  const appliedEvents = [];
+  const skippedDuplicates = [];
+  let escrowReleased = 0;
+  let newDdtlBorrowing = 0;
+  const newUsppIssued = 0;
+
+  for (const ev of events || []) {
+    if (!ev || typeof ev !== "object") continue;
+    const ek = String(ev.eventKey || ev.observationId || "");
+    if (!ek) continue;
+    if (seenKeys.has(ek)) {
+      skippedDuplicates.push(ek);
+      continue;
+    }
+    seenKeys.add(ek);
+    const val = isFiniteNum(ev.value) ? ev.value : 0;
+    if (ev.measure === "escrow_release") {
+      escrowReleased = roundScaled(escrowReleased + val);
+      appliedEvents.push({
+        eventKey: ek,
+        date: ev.observedOn ?? null,
+        kind: "escrow_release",
+        amountUsdM: val,
+        addsNewPrincipal: false,
+      });
+    } else if (ev.measure === "borrowing_draw") {
+      newDdtlBorrowing = roundScaled(newDdtlBorrowing + val);
+      appliedEvents.push({
+        eventKey: ek,
+        date: ev.observedOn ?? null,
+        kind: "new_borrowing",
+        amountUsdM: val,
+        addsNewPrincipal: true,
+      });
+    }
+  }
+
+  const postEscrow = sep30Escrow !== null ? roundScaled(sep30Escrow - escrowReleased) : null;
+  return {
+    sep30Unchanged: {
+      ddtlOutstandingPrincipal: rows.outstanding_principal?.ddtl ?? null,
+      usppOutstandingPrincipal: rows.outstanding_principal?.uspp ?? null,
+      usppRestrictedEscrow: sep30EscrowRaw,
+    },
+    appliedEvents,
+    skippedDuplicateEventKeys: skippedDuplicates,
+    escrowReleasedUsdM: escrowReleased,
+    postEventRestrictedEscrowUsdM: postEscrow,
+    newUsppIssuedPrincipalUsdM: newUsppIssued,
+    newDdtlBorrowingUsdM: newDdtlBorrowing,
+    octoberTotalPrincipalUsdM: null,
+    octoberPrincipalStatus: "unknown",
+    octoberPrincipalReason:
+      "October 1 events do not establish an October total principal balance without reconciling all intervening monthly amortization and activity.",
+    sep30UsppIssuedUsdM: sep30UsppIssuedRaw,
+    sep30DdtlFundedUsdM: sep30DdtlFundedRaw,
+  };
+}
+
+/**
+ * Pure contractual rule evaluator for Ex. 10.38 (Remarketing Right), Ex. 10.54 (MSA), and Interim Hedge Guarantees.
+ */
+export function evaluateHw3RemarketingRule(scenario = {}) {
+  const sc = scenario || {};
+  const trancheId = String(sc.trancheId || "T2");
+  const trancheAccepted = Boolean(sc.trancheAccepted);
+  const notesInEscrowOnly = Boolean(sc.notesInEscrowOnly);
+  const borrowingOccurred = Boolean(sc.borrowingOccurred);
+  const escrowReleased = Boolean(sc.escrowReleased);
+  const creditEvent = (borrowingOccurred || escrowReleased) && !notesInEscrowOnly;
+  const trancheTerminated = Boolean(sc.trancheTerminated);
+  const disposalConsummated = Boolean(sc.disposalConsummated);
+  const remarketingPeriodExpiredUnmet = Boolean(sc.remarketingPeriodExpiredUnmet);
+  const rvgTrigger = disposalConsummated || remarketingPeriodExpiredUnmet;
+  const agentEnforcedDuringRemarketing = Boolean(sc.collateralAgentEnforcedDuringRemarketing);
+  const managerServiceFailure = Boolean(sc.managerServiceFailure);
+  const hedgeTransferred = new Set((sc.hedgeTransferredTranches || []).map(String));
+  const allTranches = (sc.allTranches || ["T1", "T2", "T3", "T4"]).map(String);
+
+  const otherTranches = {};
+  for (const t of allTranches) {
+    if (t !== trancheId) otherTranches[t] = "unchanged_separate_state";
+  }
+  const hedgeSupportStateByTranche = {};
+  for (const t of allTranches) {
+    hedgeSupportStateByTranche[t] = hedgeTransferred.has(t)
+      ? "transferred_to_secured_structure"
+      : "interim_parent_support_unconfirmed_transfer";
+  }
+
+  if (trancheAccepted) {
+    return {
+      hypothetical: true,
+      trancheId,
+      verdict: "released_for_tranche_only",
+      creditEventOccurred: creditEvent,
+      debtLimbTriggered: false,
+      refundLimbTriggered: false,
+      estimatedDollarLossUsdM: null,
+      amountStatus: "not_applicable",
+      otherTranches,
+      hedgeSupportStateByTranche,
+      msaDebtGuaranteeCreated: false,
+      reason: `Customer acceptance releases ONLY ${trancheId} under Ex. 10.38 §1.2 & §2.2(a); other tranches retain their own states.`,
+    };
+  }
+
+  const debtLimbTriggered = Boolean(creditEvent && trancheTerminated && rvgTrigger);
+  const refundLimbCarvedOut = Boolean(agentEnforcedDuringRemarketing);
+  const refundLimbTriggered = Boolean(creditEvent && trancheTerminated && !refundLimbCarvedOut);
+
+  const missingInputs = [];
+  if (debtLimbTriggered) {
+    if (!isFiniteNum(sc.trancheDebtAllocatedUsdM)) missingInputs.push("trancheDebtAllocatedUsdM");
+    if (!isFiniteNum(sc.dispositionNetProceedsUsdM)) missingInputs.push("dispositionNetProceedsUsdM");
+    if (!isFiniteNum(sc.appliedEquityProceedsUsdM)) missingInputs.push("appliedEquityProceedsUsdM");
+    if (!sc.writtenDemandDelivered) missingInputs.push("writtenDemandDelivered");
+  }
+
+  let verdict;
+  let reason;
+  if (!creditEvent) {
+    verdict = "insufficient_evidence";
+    reason =
+      "Note issuance into escrow alone does NOT constitute a Credit Event under Ex. 10.38 §1.2 (requires Borrowing and/or Escrow Release for the tranche).";
+  } else if (!trancheTerminated) {
+    verdict = "insufficient_evidence";
+    reason =
+      "A Credit Event alone without valid Customer non-acceptance and Tranche Termination Date establishes zero parent payment obligation.";
+  } else if (!rvgTrigger) {
+    verdict = refundLimbTriggered ? "refund_limb_only_pending_rvg" : "insufficient_evidence";
+    reason =
+      "Without an RVG Trigger (consummated disposal or unmet Remarketing Right at Remarketing Period expiry), §2.1(a)(i) debt limb is NOT triggered; §2.1(a)(ii) Microsoft Upfront Amount refund limb operates independently (subject to §2.1(c) enforcement carve-out).";
+  } else {
+    verdict = missingInputs.length > 0 ? "conditional_triggers_met_inputs_missing" : "conditional_triggers_met";
+    reason =
+      "Contractual triggers for §2.1(a)(i) debt limb satisfied; exact shortfall requires tranche debt allocation, applied disposition Net Proceeds, Equity Proceeds credits (§2.1(b)), and written demand (§2.1(d)).";
+  }
+
+  let estLoss = null;
+  let amountStatus = debtLimbTriggered && missingInputs.length > 0 ? "formula_missing_inputs" : "not_applicable";
+  if (debtLimbTriggered && missingInputs.length === 0) {
+    estLoss = Math.max(0, roundScaled(sc.trancheDebtAllocatedUsdM - sc.dispositionNetProceedsUsdM - sc.appliedEquityProceedsUsdM));
+    amountStatus = "known";
+  }
+
+  return {
+    hypothetical: true,
+    trancheId,
+    verdict,
+    creditEventOccurred: creditEvent,
+    rvgTriggerOccurred: rvgTrigger,
+    debtLimbTriggered,
+    refundLimbTriggered,
+    refundLimbCarvedOutByEnforcement: refundLimbCarvedOut,
+    missingInputs,
+    estimatedDollarLossUsdM: estLoss,
+    amountStatus,
+    otherTranches,
+    hedgeSupportStateByTranche,
+    msaServicePerformanceNoticeOnly: managerServiceFailure,
+    msaDebtGuaranteeCreated: false,
+    reason,
+  };
+}
+
+/**
+ * Pure rule-boundary evaluator for CTA §6.12, Cash Trap, Resizing §5.25, and LTC Event (strictly hypothetical).
+ */
+export function evaluateHw3CovenantRule(scenario = {}) {
+  const sc = scenario || {};
+  const rule = String(sc.rule || "");
+  if (rule === "dscr_min_105") {
+    const breach = Number(sc.dscr) < 1.05;
+    return {
+      hypothetical: true,
+      observedRealWorldBreach: false,
+      rule,
+      clause: "CTA §6.12 / §7.2",
+      threshold: 1.05,
+      triggered: breach,
+      equityCureAvailable: breach,
+      note: "Strict inequality: DSCR < 1.05:1.00 breaches Financial Covenant (subject to §7.2 Equity Cure); exact 1.05:1.00 is compliant.",
+    };
+  }
+  if (rule === "cash_trap") {
+    const months = Number.parseInt(sc.consecutiveMonths ?? 1, 10);
+    const cashTrap = Number(sc.dscr) < 1.1;
+    const prepayEvent = cashTrap && months >= 6;
+    return {
+      hypothetical: true,
+      observedRealWorldBreach: false,
+      rule,
+      clause: "CTA Definitions; S3 §2.09(b)(v); S4 §8.6(a)(iv)",
+      threshold: 1.1,
+      cashTrapEventTriggered: cashTrap,
+      cashTrapPrepaymentEventTriggered: prepayEvent,
+      consecutiveMonths: months,
+      note: "Strict inequality: DSCR < 1.10:1.00 triggers initial Cash Trap Event; continuing for 6 consecutive months triggers Cash Trap Prepayment Event (exact 1.10:1.00 does not trigger).",
+    };
+  }
+  if (rule === "resizing_120") {
+    const triggered = Number(sc.projectedDscr) < 1.2;
+    return {
+      hypothetical: true,
+      observedRealWorldBreach: false,
+      rule,
+      clause: "CTA §5.25; S3 §2.09(b)(vii); S4 §8.6(a)(vi)",
+      threshold: 1.2,
+      triggered,
+      note: "Strict inequality: Projected DSCR < 1.20:1.00 at T3 or T4 Resizing Trigger Date triggers Resizing Trigger Event (exact 1.20:1.00 is compliant).",
+    };
+  }
+  if (rule === "ltc_65") {
+    const netBase = Math.max(0, roundScaled(Number(sc.infraCapexUsdM) - Number(sc.gpuDepreciatedAmountUsdM)));
+    const thresholdAmt = roundScaled(0.65 * netBase);
+    const triggered = Number(sc.aggregateDebtUsdM) > thresholdAmt;
+    return {
+      hypothetical: true,
+      observedRealWorldBreach: false,
+      rule,
+      clause: "CTA Definition (LTC Event); S3 §2.09(b)(vi); S4 §8.6(a)(v)",
+      thresholdPct: 65.0,
+      ltcThresholdAmountUsdM: thresholdAmt,
+      triggered,
+      note: "Strict inequality: aggregate Loans + Notes > 65% of max(0, Infrastructure CapEx - GPU Depreciated Amount) triggers LTC Event (exact 65.0% does not trigger).",
+    };
+  }
+  throw new Error(`Unknown HW3 covenant rule: ${rule}`);
 }

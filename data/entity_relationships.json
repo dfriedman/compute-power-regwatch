@@ -1905,6 +1905,156 @@
       "supersedesRevisionId": null
     },
     {
+      "assertionId": "asr-group-member-iren-ent-iren-dev-holdings-3-inc",
+      "availableOn": "2026-06-01",
+      "capacity": "discovery_group_member",
+      "effectiveFrom": "2026-06-01",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": null,
+      "limitations": [
+        "A research grouping has no capacity to owe money or guarantee debt."
+      ],
+      "object": {
+        "id": "iren",
+        "type": "group"
+      },
+      "operativeStatus": "in_force",
+      "predicate": "member_of",
+      "rationale": "Curated group membership aligned with js/issuers.js#iren, dated to earliest scoped public filing (2026-06-01); discovery scope only.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "accepted",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-group-member-iren-ent-iren-dev-holdings-3-inc-r1",
+      "scope": {
+        "conditions": "Evidence-dated discovery membership (earliest scoped public filing 2026-06-01).",
+        "covered": "Discovery grouping only (js/issuers.js canonical group); establishes zero debt, guarantee, or recourse.",
+        "limitStatus": "not_applicable",
+        "release": null
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k"
+      ],
+      "subject": {
+        "id": "ent-iren-dev-holdings-3-inc",
+        "type": "entity"
+      },
+      "supersedesRevisionId": null
+    },
+    {
+      "assertionId": "asr-group-member-iren-ent-iren-hw3-holdings-llc",
+      "availableOn": "2026-08-27",
+      "capacity": "discovery_group_member",
+      "effectiveFrom": "2026-08-27",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": null,
+      "limitations": [
+        "A research grouping has no capacity to owe money or guarantee debt."
+      ],
+      "object": {
+        "id": "iren",
+        "type": "group"
+      },
+      "operativeStatus": "in_force",
+      "predicate": "member_of",
+      "rationale": "Curated group membership aligned with js/issuers.js#iren, dated to earliest scoped public filing (2026-08-27); discovery scope only.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "accepted",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-group-member-iren-ent-iren-hw3-holdings-llc-r1",
+      "scope": {
+        "conditions": "Evidence-dated discovery membership (earliest scoped public filing 2026-08-27).",
+        "covered": "Discovery grouping only (js/issuers.js canonical group); establishes zero debt, guarantee, or recourse.",
+        "limitStatus": "not_applicable",
+        "release": null
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k",
+        "src-iren-hw3-s6-ex1038-remkt",
+        "src-iren-hw3-s7-ex1054-msa"
+      ],
+      "subject": {
+        "id": "ent-iren-hw3-holdings-llc",
+        "type": "entity"
+      },
+      "supersedesRevisionId": null
+    },
+    {
+      "assertionId": "asr-group-member-iren-ent-iren-hw3-llc",
+      "availableOn": "2026-06-01",
+      "capacity": "discovery_group_member",
+      "effectiveFrom": "2026-06-01",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": null,
+      "limitations": [
+        "A research grouping has no capacity to owe money or guarantee debt."
+      ],
+      "object": {
+        "id": "iren",
+        "type": "group"
+      },
+      "operativeStatus": "in_force",
+      "predicate": "member_of",
+      "rationale": "Curated group membership aligned with js/issuers.js#iren, dated to earliest scoped public filing (2026-06-01); discovery scope only.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "accepted",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-group-member-iren-ent-iren-hw3-llc-r1",
+      "scope": {
+        "conditions": "Evidence-dated discovery membership (earliest scoped public filing 2026-06-01).",
+        "covered": "Discovery grouping only (js/issuers.js canonical group); establishes zero debt, guarantee, or recourse.",
+        "limitStatus": "not_applicable",
+        "release": null
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k"
+      ],
+      "subject": {
+        "id": "ent-iren-hw3-llc",
+        "type": "entity"
+      },
+      "supersedesRevisionId": null
+    },
+    {
+      "assertionId": "asr-group-member-iren-ent-iren-limited",
+      "availableOn": "2026-06-01",
+      "capacity": "discovery_group_member",
+      "effectiveFrom": "2026-06-01",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": null,
+      "limitations": [
+        "A research grouping has no capacity to owe money or guarantee debt."
+      ],
+      "object": {
+        "id": "iren",
+        "type": "group"
+      },
+      "operativeStatus": "in_force",
+      "predicate": "member_of",
+      "rationale": "Curated group membership aligned with js/issuers.js#iren, dated to earliest scoped public filing (2026-06-01); discovery scope only.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "accepted",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-group-member-iren-ent-iren-limited-r1",
+      "scope": {
+        "conditions": "Evidence-dated discovery membership (earliest scoped public filing 2026-06-01).",
+        "covered": "Discovery grouping only (js/issuers.js canonical group); establishes zero debt, guarantee, or recourse.",
+        "limitStatus": "not_applicable",
+        "release": null
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k"
+      ],
+      "subject": {
+        "id": "ent-iren-limited",
+        "type": "entity"
+      },
+      "supersedesRevisionId": null
+    },
+    {
       "assertionId": "asr-group-member-terawulf-ent-raylan-data-llc",
       "availableOn": "2026-11-04",
       "capacity": "discovery_group_member",
@@ -2531,6 +2681,776 @@
       ],
       "subject": {
         "id": "ent-wulf-upstate-advocate-llc",
+        "type": "entity"
+      },
+      "supersedesRevisionId": null
+    },
+    {
+      "assertionId": "asr-iren-hw3-csc-admin-ddtl",
+      "availableOn": "2026-06-01",
+      "capacity": "administrative_agent",
+      "effectiveFrom": "2026-05-29",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": null,
+      "limitations": [
+        "Pending editorial acceptance; excluded from confirmed affirmative claims until approved by Dave."
+      ],
+      "object": {
+        "id": "ins-iren-hw3-ddtl",
+        "type": "instrument"
+      },
+      "operativeStatus": "in_force",
+      "predicate": "agent_under",
+      "rationale": "S1 Item 1.01 and S3 Credit Agreement Preamble.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "proposed",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-iren-hw3-csc-admin-ddtl-r1",
+      "scope": {
+        "conditions": "Agency capacity only.",
+        "covered": "CSC Delaware Trust Company acts as Administrative Agent under S3 Credit Agreement (not a lender; zero balance attributed to agent).",
+        "limitStatus": "not_applicable",
+        "release": null,
+        "shortLabel": "Administrative Agent under DDTL Credit Agreement (distinct from Lenders)"
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k"
+      ],
+      "subject": {
+        "id": "ent-csc-delaware-trust",
+        "type": "entity"
+      },
+      "supersedesRevisionId": null
+    },
+    {
+      "assertionId": "asr-iren-hw3-csc-agent-cta",
+      "availableOn": "2026-06-01",
+      "capacity": "intercreditor_collateral_administrative_agent",
+      "effectiveFrom": "2026-05-29",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": null,
+      "limitations": [
+        "Pending editorial acceptance; excluded from confirmed affirmative claims until approved by Dave."
+      ],
+      "object": {
+        "id": "ins-iren-hw3-cta",
+        "type": "instrument"
+      },
+      "operativeStatus": "in_force",
+      "predicate": "agent_under",
+      "rationale": "S5 Common Terms Agreement Preamble.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "proposed",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-iren-hw3-csc-agent-cta-r1",
+      "scope": {
+        "conditions": "Agency capacities kept separate from actual lenders, noteholders, and hedge providers.",
+        "covered": "CSC Delaware Trust Company serves in separate Intercreditor, Administrative, and Collateral Agent capacities under S5 CTA.",
+        "limitStatus": "not_applicable",
+        "release": null,
+        "shortLabel": "Intercreditor, Administrative & Collateral Agent under Common Terms Agreement"
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k"
+      ],
+      "subject": {
+        "id": "ent-csc-delaware-trust",
+        "type": "entity"
+      },
+      "supersedesRevisionId": null
+    },
+    {
+      "assertionId": "asr-iren-hw3-csc-agent-uspp",
+      "availableOn": "2026-06-01",
+      "capacity": "note_intercreditor_collateral_agent",
+      "effectiveFrom": "2026-05-29",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": null,
+      "limitations": [
+        "Pending editorial acceptance; excluded from confirmed affirmative claims until approved by Dave."
+      ],
+      "object": {
+        "id": "ins-iren-hw3-uspp",
+        "type": "instrument"
+      },
+      "operativeStatus": "in_force",
+      "predicate": "agent_under",
+      "rationale": "S1 Item 1.01 and S4 NPA §1.3.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "proposed",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-iren-hw3-csc-agent-uspp-r1",
+      "scope": {
+        "conditions": "Agency capacity only; acts on Intercreditor Agent directions.",
+        "covered": "CSC Delaware Trust Company acts as Note Agent, Intercreditor Agent, Collateral Agent, and Purchasers representative under Escrow Agreement (S4 §1.3).",
+        "limitStatus": "not_applicable",
+        "release": null,
+        "shortLabel": "Note Agent, Intercreditor Agent, Collateral Agent & Escrow Purchasers Representative (distinct from Noteholders)"
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k"
+      ],
+      "subject": {
+        "id": "ent-csc-delaware-trust",
+        "type": "entity"
+      },
+      "supersedesRevisionId": null
+    },
+    {
+      "assertionId": "asr-iren-hw3-cta-governs-ddtl",
+      "availableOn": "2026-06-01",
+      "capacity": "shared_common_terms",
+      "effectiveFrom": "2026-05-29",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": null,
+      "limitations": [
+        "Pending editorial acceptance; excluded from confirmed affirmative claims until approved by Dave."
+      ],
+      "object": {
+        "id": "ins-iren-hw3-ddtl",
+        "type": "instrument"
+      },
+      "operativeStatus": "in_force",
+      "predicate": "governs",
+      "rationale": "S1 (and S5 CTA on Aug 27) establish shared covenants and collateral across both financing legs.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "proposed",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-iren-hw3-cta-governs-ddtl-r1",
+      "scope": {
+        "conditions": "Subject to Intercreditor Agreement and separate mandatory prepayment rules under S3 §2.09(b).",
+        "covered": "Common Terms Agreement governs covenants (§5.23–5.26, §6.12), Equity Cure (§7.2), Cash Waterfall (§9.2), and shared collateral for the DDTL without duplicating debt principal.",
+        "limitStatus": "not_applicable",
+        "release": null,
+        "shortLabel": "Shared covenants, security package, and waterfall governing DDTL"
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-cta",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": null
+    },
+    {
+      "assertionId": "asr-iren-hw3-cta-governs-uspp",
+      "availableOn": "2026-06-01",
+      "capacity": "shared_common_terms",
+      "effectiveFrom": "2026-05-29",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": null,
+      "limitations": [
+        "Pending editorial acceptance; excluded from confirmed affirmative claims until approved by Dave."
+      ],
+      "object": {
+        "id": "ins-iren-hw3-uspp",
+        "type": "instrument"
+      },
+      "operativeStatus": "in_force",
+      "predicate": "governs",
+      "rationale": "S1 (and S5 CTA on Aug 27) establish shared covenants and collateral across both financing legs.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "proposed",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-iren-hw3-cta-governs-uspp-r1",
+      "scope": {
+        "conditions": "Subject to Intercreditor Agreement and separate mandatory prepayment OFFER rules under S4 §8.6(a).",
+        "covered": "Common Terms Agreement governs covenants (§5.23–5.26, §6.12), Equity Cure (§7.2), Cash Waterfall (§9.2), and shared collateral for the USPP Notes without duplicating debt principal.",
+        "limitStatus": "not_applicable",
+        "release": null,
+        "shortLabel": "Shared covenants, security package, and waterfall governing USPP Notes"
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-cta",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": null
+    },
+    {
+      "assertionId": "asr-iren-hw3-ddtl-borrower",
+      "availableOn": "2026-06-01",
+      "capacity": "borrower",
+      "effectiveFrom": "2026-05-29",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": null,
+      "limitations": [
+        "Pending editorial acceptance; excluded from confirmed affirmative claims until approved by Dave."
+      ],
+      "object": {
+        "id": "ins-iren-hw3-ddtl",
+        "type": "instrument"
+      },
+      "operativeStatus": "in_force",
+      "predicate": "borrower_under",
+      "rationale": "S1 Item 1.01 (and S3 Credit Agreement Preamble/§1.01 on Aug 27) identify IE US Hardware 3 LLC as sole Borrower.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "proposed",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-iren-hw3-ddtl-borrower-r1",
+      "scope": {
+        "conditions": "Delayed draw borrowings subject to tranche conditions precedent (CTA §3.3).",
+        "covered": "IE US Hardware 3 LLC is the sole Borrower under the May 29, 2026 Credit Agreement. Consolidation of this VIE does not make IREN Limited the borrower.",
+        "limitStatus": "not_applicable",
+        "release": null,
+        "shortLabel": "Sole legal Borrower under the DDTL Credit Agreement"
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k"
+      ],
+      "subject": {
+        "id": "ent-iren-hw3-llc",
+        "type": "entity"
+      },
+      "supersedesRevisionId": null
+    },
+    {
+      "assertionId": "asr-iren-hw3-gs-arranger",
+      "availableOn": "2026-06-01",
+      "capacity": "joint_lead_arranger_and_bookrunner",
+      "effectiveFrom": "2026-05-29",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": null,
+      "limitations": [
+        "Pending editorial acceptance; excluded from confirmed affirmative claims until approved by Dave."
+      ],
+      "object": {
+        "id": "ins-iren-hw3-ddtl",
+        "type": "instrument"
+      },
+      "operativeStatus": "in_force",
+      "predicate": "arranger_under",
+      "rationale": "S1 Item 1.01 and S3 Credit Agreement Cover/Preamble.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "proposed",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-iren-hw3-gs-arranger-r1",
+      "scope": {
+        "conditions": "Arranger role only.",
+        "covered": "Goldman Sachs Bank USA acted as Joint Lead Arranger and Joint Bookrunner under S3. Arranger title does not disclose individual loan holdings.",
+        "limitStatus": "not_applicable",
+        "release": null,
+        "shortLabel": "Joint Lead Arranger & Joint Bookrunner under DDTL Credit Agreement (distinct from individual lender balances)"
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k"
+      ],
+      "subject": {
+        "id": "ent-goldman-sachs-bank-usa",
+        "type": "entity"
+      },
+      "supersedesRevisionId": null
+    },
+    {
+      "assertionId": "asr-iren-hw3-holdings-pledgor",
+      "availableOn": "2026-08-27",
+      "capacity": "equity_pledgor",
+      "effectiveFrom": "2026-05-29",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": "ins-iren-hw3-cta",
+      "limitations": [
+        "Pending editorial acceptance; excluded from confirmed affirmative claims until approved by Dave."
+      ],
+      "object": {
+        "id": "obl-iren-hw3-equity-pledge",
+        "type": "obligation"
+      },
+      "operativeStatus": "in_force",
+      "predicate": "pledges_collateral_for",
+      "rationale": "S6/S7 Preliminary Statement C identify IE US Hardware 3 Holdings LLC as Pledgor under the Intercreditor Agreement; S1 confirms 100% equity pledge.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "proposed",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-iren-hw3-holdings-pledgor-r1",
+      "scope": {
+        "conditions": "Secured recourse limited to pledged SPV equity collateral.",
+        "covered": "IE US Hardware 3 Holdings LLC pledges 100% of the equity interests in IE US Hardware 3 LLC as Pledgor under the Collateral Agency and Intercreditor Agreement. Pledging SPV equity does NOT equate to guaranteeing debt repayment.",
+        "limitStatus": "limited_to_pledged_collateral",
+        "release": "Upon Discharge of Secured Obligations.",
+        "shortLabel": "Pledgor of 100% equity interest in IE US Hardware 3 LLC (NOT a debt payment guarantor)"
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s6-ex1038-remkt",
+        "src-iren-hw3-s7-ex1054-msa",
+        "src-iren-hw3-s1-8k"
+      ],
+      "subject": {
+        "id": "ent-iren-hw3-holdings-llc",
+        "type": "entity"
+      },
+      "supersedesRevisionId": null
+    },
+    {
+      "assertionId": "asr-iren-hw3-jaron-hedge",
+      "availableOn": "2026-06-01",
+      "capacity": "initial_hedge_counterparty",
+      "effectiveFrom": "2026-05-29",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": null,
+      "limitations": [
+        "Pending editorial acceptance; excluded from confirmed affirmative claims until approved by Dave."
+      ],
+      "object": {
+        "id": "ins-iren-hw3-hedges",
+        "type": "instrument"
+      },
+      "operativeStatus": "in_force",
+      "predicate": "hedge_counterparty_under",
+      "rationale": "S1 Item 1.01 Hedge Agreements.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "proposed",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-iren-hw3-jaron-hedge-r1",
+      "scope": {
+        "conditions": "Counterparty balance allocation not individually disclosed.",
+        "covered": "J. Aron & Company LLC is an initial Hedge Counterparty for DDTL interest-rate and power hedges (S1).",
+        "limitStatus": "not_applicable",
+        "release": null,
+        "shortLabel": "Initial Interest-Rate & Power Hedge Counterparty (Goldman Sachs affiliate)"
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k"
+      ],
+      "subject": {
+        "id": "ent-j-aron-company-llc",
+        "type": "entity"
+      },
+      "supersedesRevisionId": null
+    },
+    {
+      "assertionId": "asr-iren-hw3-jpm-arranger",
+      "availableOn": "2026-06-01",
+      "capacity": "joint_lead_arranger_and_bookrunner",
+      "effectiveFrom": "2026-05-29",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": null,
+      "limitations": [
+        "Pending editorial acceptance; excluded from confirmed affirmative claims until approved by Dave."
+      ],
+      "object": {
+        "id": "ins-iren-hw3-ddtl",
+        "type": "instrument"
+      },
+      "operativeStatus": "in_force",
+      "predicate": "arranger_under",
+      "rationale": "S1 Item 1.01 and S3 Credit Agreement Cover/Preamble.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "proposed",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-iren-hw3-jpm-arranger-r1",
+      "scope": {
+        "conditions": "Arranger role only.",
+        "covered": "JPMorgan Chase Bank, N.A. acted as Joint Lead Arranger and Joint Bookrunner under S3. Arranger title does not disclose individual loan holdings.",
+        "limitStatus": "not_applicable",
+        "release": null,
+        "shortLabel": "Joint Lead Arranger & Joint Bookrunner under DDTL Credit Agreement (distinct from individual lender balances)"
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k"
+      ],
+      "subject": {
+        "id": "ent-jpmorgan-chase-na",
+        "type": "entity"
+      },
+      "supersedesRevisionId": null
+    },
+    {
+      "assertionId": "asr-iren-hw3-jpm-hedge",
+      "availableOn": "2026-06-01",
+      "capacity": "initial_hedge_counterparty",
+      "effectiveFrom": "2026-05-29",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": null,
+      "limitations": [
+        "Pending editorial acceptance; excluded from confirmed affirmative claims until approved by Dave."
+      ],
+      "object": {
+        "id": "ins-iren-hw3-hedges",
+        "type": "instrument"
+      },
+      "operativeStatus": "in_force",
+      "predicate": "hedge_counterparty_under",
+      "rationale": "S1 Item 1.01 Hedge Agreements.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "proposed",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-iren-hw3-jpm-hedge-r1",
+      "scope": {
+        "conditions": "Counterparty balance allocation not individually disclosed.",
+        "covered": "JPMorgan Chase Bank, N.A. is an initial Hedge Counterparty for DDTL interest-rate and power hedges (S1).",
+        "limitStatus": "not_applicable",
+        "release": null,
+        "shortLabel": "Initial Interest-Rate & Power Hedge Counterparty"
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k"
+      ],
+      "subject": {
+        "id": "ent-jpmorgan-chase-na",
+        "type": "entity"
+      },
+      "supersedesRevisionId": null
+    },
+    {
+      "assertionId": "asr-iren-hw3-manager-msa",
+      "availableOn": "2026-06-01",
+      "capacity": "manager",
+      "effectiveFrom": "2026-05-29",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": null,
+      "limitations": [
+        "Pending editorial acceptance; excluded from confirmed affirmative claims until approved by Dave."
+      ],
+      "object": {
+        "id": "ins-iren-hw3-msa",
+        "type": "instrument"
+      },
+      "operativeStatus": "in_force",
+      "predicate": "manager_under",
+      "rationale": "S1, S5 IEDH3 definition, and S7 §1.2 Manager definition.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "proposed",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-iren-hw3-manager-msa-r1",
+      "scope": {
+        "conditions": "Subject to Managed Services Direct Agreement and §4.9.2 transition assistance if replaced.",
+        "covered": "IE US Development Holdings 3 Inc. (IEDH3) performs managed services for IE US Hardware 3 LLC under the May 29, 2026 MSA.",
+        "limitStatus": "not_applicable",
+        "release": null,
+        "shortLabel": "Manager under May 29, 2026 Managed Services Agreement (distinct from SPV & Pledgor)"
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k"
+      ],
+      "subject": {
+        "id": "ent-iren-dev-holdings-3-inc",
+        "type": "entity"
+      },
+      "supersedesRevisionId": null
+    },
+    {
+      "assertionId": "asr-iren-hw3-msft-customer",
+      "availableOn": "2026-06-01",
+      "capacity": "gpu_services_customer",
+      "effectiveFrom": "2026-05-29",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": null,
+      "limitations": [
+        "Pending editorial acceptance; excluded from confirmed affirmative claims until approved by Dave."
+      ],
+      "object": {
+        "id": "ins-iren-hw3-msft-contract",
+        "type": "instrument"
+      },
+      "operativeStatus": "in_force",
+      "predicate": "customer_under",
+      "rationale": "S1 and S6 §1.2 define Microsoft strictly as Customer under the Partner Statement of Work.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "proposed",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-iren-hw3-msft-customer-r1",
+      "scope": {
+        "conditions": "Commercial service agreement dated Nov 2, 2025; no debt guarantee or lender status.",
+        "covered": "Microsoft Corporation is the commercial GPU services customer with tranche acceptance, service-fee payment, and non-acceptance Upfront Amount refund rights. Microsoft does NOT guarantee SPV debt.",
+        "limitStatus": "not_applicable",
+        "release": null,
+        "shortLabel": "Commercial GPU services customer (NOT borrower, lender, lease tenant, or debt guarantor)"
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k"
+      ],
+      "subject": {
+        "id": "ent-microsoft-corp",
+        "type": "entity"
+      },
+      "supersedesRevisionId": null
+    },
+    {
+      "assertionId": "asr-iren-hw3-parent-hedge-ir",
+      "availableOn": "2026-06-01",
+      "capacity": "interim_hedge_guarantor_ir",
+      "effectiveFrom": "2026-05-29",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": "ins-iren-hw3-hedges",
+      "limitations": [
+        "Pending editorial acceptance; excluded from confirmed affirmative claims until approved by Dave."
+      ],
+      "object": {
+        "id": "obl-iren-hw3-hedge-ir-interim",
+        "type": "obligation"
+      },
+      "operativeStatus": "pending_conditions",
+      "predicate": "provides_conditional_support_for",
+      "rationale": "S1 Item 1.01 and S2 Note 23 Hedge guarantees; S8 Note 13 reports $1,478M swap notional at Sep 30, 2026.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "proposed",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-iren-hw3-parent-hedge-ir-r1",
+      "scope": {
+        "conditions": "Hedge counterparty may call ONLY after demanding payment from IE US Hardware 3 LLC and expiry of applicable cure period (S2 Note 23). S2 documents Tranche 1 transferred to secured structure; remaining tranches expected to transfer by end of calendar 2026 (transfer of Tranches 2–4 NOT documented in S2/S8).",
+        "covered": "Temporary Parent guarantee of IE US Hardware 3 LLC payment obligations under pre-closing interest-rate swaps pending transfer into secured hedge structure on a tranche-by-tranche basis. Distinct from SPV debt principal and power hedges.",
+        "limitStatus": "tranche_scoped_conditional",
+        "release": "Steps down per tranche upon transfer into secured hedge structure or earlier tranche hedge termination and settlement (S2 Note 23).",
+        "shortLabel": "Interim parent guarantee on pre-closing interest-rate hedges (Tranche 1 transferred per S2; Tranches 2–4 NOT extrapolated)"
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k"
+      ],
+      "subject": {
+        "id": "ent-iren-limited",
+        "type": "entity"
+      },
+      "supersedesRevisionId": null
+    },
+    {
+      "assertionId": "asr-iren-hw3-parent-hedge-power",
+      "availableOn": "2026-06-01",
+      "capacity": "interim_hedge_guarantor_power",
+      "effectiveFrom": "2026-05-29",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": "ins-iren-hw3-hedges",
+      "limitations": [
+        "Pending editorial acceptance; excluded from confirmed affirmative claims until approved by Dave."
+      ],
+      "object": {
+        "id": "obl-iren-hw3-hedge-power-interim",
+        "type": "obligation"
+      },
+      "operativeStatus": "pending_conditions",
+      "predicate": "provides_conditional_support_for",
+      "rationale": "S1 Item 1.01, S2 Note 23 Hedge guarantees, and S5 CTA §5.24 Commodity Hedging Requirements.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "proposed",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-iren-hw3-parent-hedge-power-r1",
+      "scope": {
+        "conditions": "Counterparty may call ONLY after demanding payment from SPV and expiry of cure period; steps down per tranche on transfer into secured structure (S2 Note 23).",
+        "covered": "Temporary Parent guarantee of IE US Hardware 3 LLC payment obligations under pre-closing power hedge transactions pending transfer into secured hedge structure. Power hedge notional quantity is undisclosed in S1/S2/S8.",
+        "limitStatus": "tranche_scoped_conditional",
+        "release": "Steps down per tranche upon transfer into secured hedge structure or earlier settlement.",
+        "shortLabel": "Interim parent guarantee on pre-closing power hedges (separate from interest-rate swaps and debt)"
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k"
+      ],
+      "subject": {
+        "id": "ent-iren-limited",
+        "type": "entity"
+      },
+      "supersedesRevisionId": null
+    },
+    {
+      "assertionId": "asr-iren-hw3-parent-msa-perf",
+      "availableOn": "2026-08-27",
+      "capacity": "limited_parent_performance_guarantor",
+      "effectiveFrom": "2026-05-29",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": "ins-iren-hw3-guar-msa",
+      "limitations": [
+        "Pending editorial acceptance; excluded from confirmed affirmative claims until approved by Dave."
+      ],
+      "object": {
+        "id": "obl-iren-hw3-msa-services",
+        "type": "obligation"
+      },
+      "operativeStatus": "pending_conditions",
+      "predicate": "provides_conditional_support_for",
+      "rationale": "Verified from executed Exhibit 10.54 (a1054irenlimitedparentguar.htm) §1.2, §2.1(a)-(b), §2.2(a), §5.3. Preserves 10-K index caption mismatch.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "proposed",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-iren-hw3-parent-msa-perf-r1",
+      "scope": {
+        "conditions": "Triggered only upon written notice from Collateral Agent after Manager fails beyond all applicable grace or cure periods (§2.1(b)). Company (IE US Hardware 3 LLC) is express third-party beneficiary (§5.3).",
+        "covered": "Guarantees prompt and complete performance of Services by Manager (IE US Development Holdings 3 Inc.) under the May 29, 2026 Managed Services Agreement. Explicitly a performance guarantee and NOT a guarantee of IE US Hardware 3 LLC debt principal or interest.",
+        "limitStatus": "tranche_scoped_conditional",
+        "release": "Auto-released on earliest of Discharge of Secured Obligations, Manager ceasing to be Affiliate, Manager replacement under Managed Services Direct Agreement (extending through MSA §4.9.2 transition assistance), or MSA termination (§1.2, §2.2(a)).",
+        "savingsClause": "Limited to Manager Services obligations under MSA; §2.3(b) Debtor Relief cap.",
+        "shortLabel": "Manager MSA service performance guarantee ONLY (Ex. 10.54) — NOT a guarantee of SPV debt principal or interest"
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s7-ex1054-msa",
+        "src-iren-hw3-s1-8k",
+        "src-iren-hw3-s2-10k-n23"
+      ],
+      "subject": {
+        "id": "ent-iren-limited",
+        "type": "entity"
+      },
+      "supersedesRevisionId": null
+    },
+    {
+      "assertionId": "asr-iren-hw3-parent-remkt-debt",
+      "availableOn": "2026-08-27",
+      "capacity": "limited_parent_guarantor_debt_limb",
+      "effectiveFrom": "2026-05-29",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": "ins-iren-hw3-guar-remarketing",
+      "limitations": [
+        "Pending editorial acceptance; excluded from confirmed affirmative claims until approved by Dave."
+      ],
+      "object": {
+        "id": "obl-iren-hw3-remkt-debt-shortfall",
+        "type": "obligation"
+      },
+      "operativeStatus": "pending_conditions",
+      "predicate": "provides_conditional_support_for",
+      "rationale": "Verified from executed Exhibit 10.38 (a1038irenlimitedparentguar.htm) §1.2, §2.1(a)(i), §2.1(b), §2.1(d), §2.2(a). Preserves 10-K index caption mismatch.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "proposed",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-iren-hw3-parent-remkt-debt-r1",
+      "scope": {
+        "conditions": "Strictly requires (1) first Credit Event for the tranche (Borrowing or Escrow Release — note issuance into escrow alone is insufficient), (2) valid Microsoft Tranche Termination Date for non-acceptance, (3) RVG Trigger (consummated clause (a) disposal OR failure to satisfy (a) disposal / (b) reallocation / (c) redeployment at end of Remarketing Period), and (4) written demand (payable within 5 Business Days; 4:00 p.m. Sydney cutoff; automatic stay deeming under §2.1(d), internally mis-cited as §2.1(c)).",
+        "covered": "Unconditionally guarantees to Collateral Agent ONLY the tranche-allocated DDTL mandatory prepayment (S3 §2.09(b)(iv)) and USPP mandatory redemption offer (S4 §8.6(a)(iii)) shortfall net of Disposition Net Proceeds applied within the Remarketing Period and reduced dollar-for-dollar by actually received & applied Equity Proceeds (§2.1(b)).",
+        "limitStatus": "tranche_scoped_conditional",
+        "release": "Auto-released per tranche on Tranche Release Date (Customer acceptance OR full prepayment/redemption offer + Upfront Amount repayment); guarantee-wide termination on Guarantee Termination Date (Discharge, T4 Acceptance Date, or all Tranche Release Dates) per §1.2 & §2.2(a).",
+        "savingsClause": "Lesser of outstanding Guaranteed Obligations and Debtor Relief / fraudulent-conveyance maximum (§2.3(b)); reduced dollar-for-dollar by Equity Proceeds in excess of Parent Equity Amount actually received and irrevocably applied (§2.1(b)).",
+        "shortLabel": "Tranche-scoped remarketing debt shortfall support (§2.1(a)(i)) — requires Credit Event + Tranche Termination + RVG Trigger"
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s6-ex1038-remkt",
+        "src-iren-hw3-s3-ex1035-ca",
+        "src-iren-hw3-s4-ex1036-npa",
+        "src-iren-hw3-s5-ex1037-cta"
+      ],
+      "subject": {
+        "id": "ent-iren-limited",
+        "type": "entity"
+      },
+      "supersedesRevisionId": null
+    },
+    {
+      "assertionId": "asr-iren-hw3-parent-remkt-refund",
+      "availableOn": "2026-08-27",
+      "capacity": "limited_parent_guarantor_refund_limb",
+      "effectiveFrom": "2026-05-29",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": "ins-iren-hw3-guar-remarketing",
+      "limitations": [
+        "Pending editorial acceptance; excluded from confirmed affirmative claims until approved by Dave."
+      ],
+      "object": {
+        "id": "obl-iren-hw3-remkt-customer-refund",
+        "type": "obligation"
+      },
+      "operativeStatus": "pending_conditions",
+      "predicate": "provides_conditional_support_for",
+      "rationale": "Verified from executed Exhibit 10.38 (a1038irenlimitedparentguar.htm) §2.1(a)(ii), §2.1(b), §2.1(c), §2.1(d), §2.2(a). Distinct from §2.1(a)(i) debt limb.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "proposed",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-iren-hw3-parent-remkt-refund-r1",
+      "scope": {
+        "conditions": "Requires first Credit Event (Borrowing or Escrow Release) and valid Tranche Termination Date; arises AUTOMATICALLY when due WITHOUT RVG Trigger or Collateral Agent demand (§2.1(a)(ii) & §2.1(d)). CARVE-OUT (§2.1(c)): Guarantor has ZERO liability under §2.1(a)(ii) if Collateral Agent commences enforcement or takes control of Collateral during the Remarketing Period (carve-out inapplicable after Remarketing Period ends). Reduced dollar-for-dollar by Equity Proceeds actually received & irrevocably applied (§2.1(b)).",
+        "covered": "Guarantees any unpaid Customer Upfront Amount that IE US Hardware 3 LLC is obligated to repay to Microsoft upon non-acceptance and valid tranche termination, payable directly to Microsoft (or Company for application) when due under Customer Contract.",
+        "limitStatus": "tranche_scoped_conditional",
+        "release": "Auto-released per tranche on Tranche Release Date (Customer acceptance OR termination repayment); guarantee-wide on Guarantee Termination Date (§2.2(a)).",
+        "savingsClause": "Section 2.1(c) Remarketing Period Collateral Agent enforcement carve-out; §2.1(b) Equity Proceeds credit; §2.3(b) Debtor Relief cap.",
+        "shortLabel": "Tranche-scoped Microsoft Upfront Amount refund support (§2.1(a)(ii)) — automatic when due, subject to §2.1(c) enforcement carve-out"
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s6-ex1038-remkt"
+      ],
+      "subject": {
+        "id": "ent-iren-limited",
+        "type": "entity"
+      },
+      "supersedesRevisionId": null
+    },
+    {
+      "assertionId": "asr-iren-hw3-spv-msft-provider",
+      "availableOn": "2026-06-01",
+      "capacity": "gpu_services_provider",
+      "effectiveFrom": "2026-05-29",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": null,
+      "limitations": [
+        "Pending editorial acceptance; excluded from confirmed affirmative claims until approved by Dave."
+      ],
+      "object": {
+        "id": "ins-iren-hw3-msft-contract",
+        "type": "instrument"
+      },
+      "operativeStatus": "in_force",
+      "predicate": "service_provider_under",
+      "rationale": "S1 Item 1.01 and S6 §1.2 Customer Contract definition.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "proposed",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-iren-hw3-spv-msft-provider-r1",
+      "scope": {
+        "conditions": "Tranche acceptance and service-fee payments govern amortization start and remarketing release.",
+        "covered": "IE US Hardware 3 LLC provides dedicated GPU services in tranches (Horizons 1–4) under the November 2, 2025 Partner Statement of Work.",
+        "limitStatus": "not_applicable",
+        "release": null,
+        "shortLabel": "Dedicated GPU services provider to Microsoft at Childress, TX"
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k"
+      ],
+      "subject": {
+        "id": "ent-iren-hw3-llc",
+        "type": "entity"
+      },
+      "supersedesRevisionId": null
+    },
+    {
+      "assertionId": "asr-iren-hw3-uspp-issuer",
+      "availableOn": "2026-06-01",
+      "capacity": "issuer",
+      "effectiveFrom": "2026-05-29",
+      "effectiveTo": null,
+      "evidenceStatus": "documented",
+      "governingInstrumentId": null,
+      "limitations": [
+        "Pending editorial acceptance; excluded from confirmed affirmative claims until approved by Dave."
+      ],
+      "object": {
+        "id": "ins-iren-hw3-uspp",
+        "type": "instrument"
+      },
+      "operativeStatus": "in_force",
+      "predicate": "issuer_under",
+      "rationale": "S1 Item 1.01 (and S4 NPA §1.1 on Aug 27) identify IE US Hardware 3 LLC as sole Issuer.",
+      "recordedOn": "2026-12-30",
+      "reviewStatus": "proposed",
+      "reviewedThrough": "2026-12-30",
+      "revisionId": "asr-iren-hw3-uspp-issuer-r1",
+      "scope": {
+        "conditions": "Issued into restricted escrow on Escrow Funding Dates; released upon satisfaction of CTA §3.3/NPA §4.3 conditions.",
+        "covered": "IE US Hardware 3 LLC is the sole Issuer of up to $2,100M of 5.96% Senior Notes due Dec 31, 2031 under the May 29, 2026 Note Purchase Agreement.",
+        "limitStatus": "not_applicable",
+        "release": null,
+        "shortLabel": "Sole legal Issuer of the $2,100M 5.96% USPP Senior Notes"
+      },
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k"
+      ],
+      "subject": {
+        "id": "ent-iren-hw3-llc",
         "type": "entity"
       },
       "supersedesRevisionId": null
@@ -3904,10 +4824,10 @@
         "datasetLastUpdated": "2026-12-27",
         "excludedCount": 0,
         "grain": "distinct_deal_rows",
-        "inScopeCount": 6,
-        "instrumentCountDerived": 13,
+        "inScopeCount": 7,
+        "instrumentCountDerived": 21,
         "pendingCount": 0,
-        "resolvedCount": 6
+        "resolvedCount": 7
       },
       "dc_loans_comps": {
         "asOf": "2026-09-30",
@@ -3921,9 +4841,9 @@
       },
       "model_profiles": {
         "grain": "navigation_crosswalk_only",
-        "inScopeCount": 2,
+        "inScopeCount": 3,
         "note": "Navigation links only; model assumptions and outputs never establish legal facts.",
-        "resolvedCount": 2
+        "resolvedCount": 3
       }
     },
     "futureAdapters": [
@@ -4500,6 +5420,36 @@
     },
     {
       "documentaryNames": [
+        "CSC Delaware Trust Company"
+      ],
+      "entityId": "ent-csc-delaware-trust",
+      "entityType": "trust_collateral_agent",
+      "identifiers": [],
+      "jurisdiction": "US-DE",
+      "legalName": "CSC Delaware Trust Company",
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k",
+        "src-iren-hw3-s3-ex1035-ca",
+        "src-iren-hw3-s4-ex1036-npa",
+        "src-iren-hw3-s5-ex1037-cta"
+      ]
+    },
+    {
+      "documentaryNames": [
+        "Goldman Sachs Bank USA"
+      ],
+      "entityId": "ent-goldman-sachs-bank-usa",
+      "entityType": "bank_agent",
+      "identifiers": [],
+      "jurisdiction": "US-NY",
+      "legalName": "Goldman Sachs Bank USA",
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k",
+        "src-iren-hw3-s3-ex1035-ca"
+      ]
+    },
+    {
+      "documentaryNames": [
         "Google LLC"
       ],
       "entityId": "ent-google-llc",
@@ -4508,6 +5458,105 @@
       "jurisdiction": "US-DE",
       "legalName": "Google LLC",
       "sourceRefs": []
+    },
+    {
+      "documentaryNames": [
+        "IE US Development Holdings 3 Inc.",
+        "IEDH3"
+      ],
+      "entityId": "ent-iren-dev-holdings-3-inc",
+      "entityType": "manager_corporation",
+      "identifiers": [],
+      "jurisdiction": "US-DE",
+      "legalName": "IE US Development Holdings 3 Inc.",
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k",
+        "src-iren-hw3-s5-ex1037-cta",
+        "src-iren-hw3-s7-ex1054-msa"
+      ]
+    },
+    {
+      "documentaryNames": [
+        "IE US Hardware 3 Holdings LLC"
+      ],
+      "entityId": "ent-iren-hw3-holdings-llc",
+      "entityType": "spv_holdco_llc",
+      "identifiers": [],
+      "jurisdiction": "US-DE",
+      "legalName": "IE US Hardware 3 Holdings LLC",
+      "sourceRefs": [
+        "src-iren-hw3-s6-ex1038-remkt",
+        "src-iren-hw3-s7-ex1054-msa"
+      ]
+    },
+    {
+      "documentaryNames": [
+        "IE US Hardware 3 LLC",
+        "IE US Hardware 3, LLC"
+      ],
+      "entityId": "ent-iren-hw3-llc",
+      "entityType": "spv_llc",
+      "identifiers": [],
+      "jurisdiction": "US-DE",
+      "legalName": "IE US Hardware 3 LLC",
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k",
+        "src-iren-hw3-s2-10k-n23",
+        "src-iren-hw3-s3-ex1035-ca",
+        "src-iren-hw3-s4-ex1036-npa",
+        "src-iren-hw3-s8-10q-q1fy27"
+      ]
+    },
+    {
+      "documentaryNames": [
+        "IREN Limited",
+        "IREN LIMITED",
+        "IREN Ltd"
+      ],
+      "entityId": "ent-iren-limited",
+      "entityType": "corporation",
+      "identifiers": [
+        {
+          "context": "sec_registrant_filer",
+          "effectiveFrom": null,
+          "namespace": "sec_cik",
+          "sourceRefs": [
+            "src-iren-hw3-s1-8k"
+          ],
+          "value": "0001878848"
+        },
+        {
+          "context": "australian_company_number",
+          "effectiveFrom": null,
+          "namespace": "au_acn",
+          "sourceRefs": [
+            "src-iren-hw3-s6-ex1038-remkt",
+            "src-iren-hw3-s7-ex1054-msa"
+          ],
+          "value": "629 842 799"
+        }
+      ],
+      "jurisdiction": "AU",
+      "legalName": "IREN Limited",
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k",
+        "src-iren-hw3-s2-10k-n23",
+        "src-iren-hw3-s6-ex1038-remkt",
+        "src-iren-hw3-s7-ex1054-msa"
+      ]
+    },
+    {
+      "documentaryNames": [
+        "J. Aron & Company LLC"
+      ],
+      "entityId": "ent-j-aron-company-llc",
+      "entityType": "hedge_counterparty",
+      "identifiers": [],
+      "jurisdiction": "US-NY",
+      "legalName": "J. Aron & Company LLC",
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k"
+      ]
     },
     {
       "documentaryNames": [
@@ -4520,6 +5569,21 @@
       "legalName": "JPMorgan Chase Bank, N.A.",
       "sourceRefs": [
         "src-crwv-ddtl55-ex101-preamble"
+      ]
+    },
+    {
+      "documentaryNames": [
+        "Microsoft Corporation",
+        "Microsoft"
+      ],
+      "entityId": "ent-microsoft-corp",
+      "entityType": "customer_corporation",
+      "identifiers": [],
+      "jurisdiction": "US-WA",
+      "legalName": "Microsoft Corporation",
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k",
+        "src-iren-hw3-s6-ex1038-remkt"
       ]
     },
     {
@@ -4803,6 +5867,17 @@
       ]
     },
     {
+      "authority": "js/issuers.js#iren",
+      "displayName": "IREN",
+      "groupId": "iren",
+      "memberEntityIds": [
+        "ent-iren-dev-holdings-3-inc",
+        "ent-iren-hw3-holdings-llc",
+        "ent-iren-hw3-llc",
+        "ent-iren-limited"
+      ]
+    },
+    {
       "authority": "js/issuers.js#terawulf",
       "displayName": "TeraWulf",
       "groupId": "terawulf",
@@ -4956,6 +6031,134 @@
       "legacyIds": [],
       "modelProfileIds": [],
       "parentInstrumentId": "ins-crwv-ddtl-55"
+    },
+    {
+      "dealIds": [
+        "deal-2026-06-01-iren-hardware3-3600m"
+      ],
+      "governingSourceRefs": [
+        "src-iren-hw3-s1-8k",
+        "src-iren-hw3-s5-ex1037-cta"
+      ],
+      "instrumentId": "ins-iren-hw3-cta",
+      "kind": "common_terms",
+      "label": "Hardware 3 Common Terms Agreement & Shared Security Package",
+      "modelProfileIds": [],
+      "parentInstrumentId": null
+    },
+    {
+      "dealIds": [
+        "deal-2026-06-01-iren-hardware3-3600m"
+      ],
+      "governingSourceRefs": [
+        "src-iren-hw3-s1-8k",
+        "src-iren-hw3-s3-ex1035-ca"
+      ],
+      "instrumentId": "ins-iren-hw3-ddtl",
+      "kind": "facility",
+      "label": "IE US Hardware 3 LLC — Senior Secured Delayed Draw Term Loan (DDTL)",
+      "maturitySummary": "Earlier of final Microsoft service-fee payment across all tranches or Dec 31, 2031 (Availability through May 29, 2027, subject to extensions)",
+      "modelProfileIds": [
+        "iren_hw3"
+      ],
+      "parentInstrumentId": null,
+      "pricingSummary": "1M Term SOFR + 225 bps (0.40% p.a. undrawn fee during availability period; S3 rating grid 2.25%–2.50%; S8 effective accounting rate 7.22% separate)",
+      "sharedAgreementIds": [
+        "ins-iren-hw3-cta"
+      ]
+    },
+    {
+      "dealIds": [
+        "deal-2026-06-01-iren-hardware3-3600m"
+      ],
+      "governingSourceRefs": [
+        "src-iren-hw3-s1-8k",
+        "src-iren-hw3-s7-ex1054-msa"
+      ],
+      "instrumentId": "ins-iren-hw3-guar-msa",
+      "kind": "support_agreement",
+      "label": "Limited Parent Guarantee (Managed Services Agreement) — Executed Exhibit 10.54",
+      "modelProfileIds": [],
+      "parentInstrumentId": null
+    },
+    {
+      "dealIds": [
+        "deal-2026-06-01-iren-hardware3-3600m"
+      ],
+      "governingSourceRefs": [
+        "src-iren-hw3-s1-8k",
+        "src-iren-hw3-s6-ex1038-remkt"
+      ],
+      "instrumentId": "ins-iren-hw3-guar-remarketing",
+      "kind": "support_agreement",
+      "label": "Limited Parent Guarantee (Remarketing Right) — Executed Exhibit 10.38",
+      "modelProfileIds": [],
+      "parentInstrumentId": null
+    },
+    {
+      "dealIds": [
+        "deal-2026-06-01-iren-hardware3-3600m"
+      ],
+      "governingSourceRefs": [
+        "src-iren-hw3-s1-8k",
+        "src-iren-hw3-s2-10k-n23",
+        "src-iren-hw3-s5-ex1037-cta",
+        "src-iren-hw3-s8-10q-q1fy27"
+      ],
+      "instrumentId": "ins-iren-hw3-hedges",
+      "kind": "hedge_agreement",
+      "label": "Hardware 3 Interest-Rate & Power Hedge Agreements (Interim Parent Support)",
+      "modelProfileIds": [],
+      "parentInstrumentId": null
+    },
+    {
+      "dealIds": [
+        "deal-2026-06-01-iren-hardware3-3600m"
+      ],
+      "governingSourceRefs": [
+        "src-iren-hw3-s1-8k",
+        "src-iren-hw3-s7-ex1054-msa"
+      ],
+      "instrumentId": "ins-iren-hw3-msa",
+      "kind": "service_agreement",
+      "label": "Hardware 3 Managed Services Agreement (May 29, 2026)",
+      "modelProfileIds": [],
+      "parentInstrumentId": null
+    },
+    {
+      "dealIds": [
+        "deal-2026-06-01-iren-hardware3-3600m"
+      ],
+      "governingSourceRefs": [
+        "src-iren-hw3-s1-8k",
+        "src-iren-hw3-s6-ex1038-remkt"
+      ],
+      "instrumentId": "ins-iren-hw3-msft-contract",
+      "kind": "service_agreement",
+      "label": "Microsoft GPU Services Agreement (Partner SOW dated Nov 2, 2025 — Childress, TX)",
+      "modelProfileIds": [],
+      "parentInstrumentId": null
+    },
+    {
+      "dealIds": [
+        "deal-2026-06-01-iren-hardware3-3600m"
+      ],
+      "governingSourceRefs": [
+        "src-iren-hw3-s1-8k",
+        "src-iren-hw3-s4-ex1036-npa"
+      ],
+      "instrumentId": "ins-iren-hw3-uspp",
+      "kind": "notes",
+      "label": "IE US Hardware 3 LLC — 5.96% Senior Secured Notes (USPP)",
+      "maturitySummary": "Earlier of final Microsoft service-fee payment across all tranches or Dec 31, 2031 (Issuance availability through May 29, 2027, subject to extensions)",
+      "modelProfileIds": [
+        "iren_hw3"
+      ],
+      "parentInstrumentId": null,
+      "pricingSummary": "5.96% Fixed (accrues from Escrow Funding Date including while proceeds sit in restricted escrow; S8 effective accounting rate 7.09% separate)",
+      "sharedAgreementIds": [
+        "ins-iren-hw3-cta"
+      ]
     },
     {
       "dealIds": [
@@ -5186,6 +6389,23 @@
       "sourceRefs": [
         "src-crwv-ddtl55-8k",
         "src-crwv-ddtl55-ex101-preamble"
+      ],
+      "supersedingDecisionId": null
+    },
+    {
+      "affectedId": "ins-iren-hw3-guar-remarketing",
+      "affectedType": "instrument",
+      "availableOn": "2026-08-27",
+      "description": "IREN FY2026 Form 10-K Exhibit Index labels Exhibit 10.38 as Limited Parent Guarantee (MSA) and Exhibit 10.54 as Limited Parent Guarantee (Remarketing Right), whereas the actual linked executed agreements have the opposite titles and operative clauses (a1038irenlimitedparentguar.htm = Remarketing Right; a1054irenlimitedparentguar.htm = Managed Services Agreement). Additionally, Exhibit 10.38 §2.1(a)(i)-(ii) and §2.1(d) internally cross-reference §2.1(c) for written demand mechanics that reside in §2.1(d). Both URLs and original captions are preserved without silent swapping.",
+      "disposition": "open",
+      "evidenceRequired": "Retain discrepancy flag until issuer files an amended exhibit index or Dave records an editorial review note.",
+      "issueId": "iss-iren-hw3-exhibit-index-swap",
+      "reasonCode": "exhibit_index_caption_mismatch",
+      "scope": "source_exhibit_discrepancy",
+      "sourceRefs": [
+        "src-iren-hw3-s2-10k-n23",
+        "src-iren-hw3-s6-ex1038-remkt",
+        "src-iren-hw3-s7-ex1054-msa"
       ],
       "supersedingDecisionId": null
     },
@@ -6575,6 +7795,48 @@
       "vintage": "2026-11-12"
     },
     {
+      "availableOn": "2026-06-01",
+      "candidateIds": [
+        "ins-iren-hw3-cta",
+        "ins-iren-hw3-ddtl",
+        "ins-iren-hw3-guar-msa",
+        "ins-iren-hw3-guar-remarketing",
+        "ins-iren-hw3-hedges",
+        "ins-iren-hw3-msa",
+        "ins-iren-hw3-msft-contract",
+        "ins-iren-hw3-uspp"
+      ],
+      "candidatesRedacted": false,
+      "cohort": null,
+      "comparisonEligible": null,
+      "comparisonExclusionReason": null,
+      "dataset": "credit_deals",
+      "decidedOn": "2026-06-01",
+      "discrepancies": [],
+      "holderEntityId": null,
+      "holderFund": null,
+      "holderVehicle": null,
+      "holdingBasis": null,
+      "incomingSourceBasis": null,
+      "jvOwnershipPct": null,
+      "mappingId": "map-deal-deal-2026-06-01-iren-hardware3-3600m",
+      "maturityPrecision": "day",
+      "period": "2026-05-29",
+      "positionKey": null,
+      "rawLabel": "IREN Ltd (IE US Hardware 3 LLC)",
+      "rawScheduleExcerpt": "8-K filed 2026-06-01: IREN Ltd (IE US Hardware 3 LLC) (GPU-Backed Term Loan)",
+      "reason": "Immutable Credit Tape deal ID 'deal-2026-06-01-iren-hardware3-3600m' mapped explicitly to 8 instrument(s): ins-iren-hw3-cta, ins-iren-hw3-ddtl, ins-iren-hw3-guar-msa, ins-iren-hw3-guar-remarketing, ins-iren-hw3-hedges, ins-iren-hw3-msa, ins-iren-hw3-msft-contract, ins-iren-hw3-uspp.",
+      "reportedMaturity": "2031-12-31",
+      "reportedSpreadBps": 225,
+      "resolution": "confirmed",
+      "reviewStatus": "accepted",
+      "sourceKey": "deal-2026-06-01-iren-hardware3-3600m",
+      "sourceRefs": [],
+      "targetId": "ins-iren-hw3-ddtl",
+      "targetType": "instrument",
+      "vintage": "2026-06-01"
+    },
+    {
       "availableOn": "2026-08-10",
       "candidateIds": [
         "ins-crwv-ddtl-55",
@@ -6943,6 +8205,19 @@
       "navigationOnly": true,
       "note": "Model profile link for navigation only; modeled funding requirements, voluntary vs. mandatory prepayment scenarios, and benchmark assumptions never establish legal obligations or reported cash flows.",
       "profileId": "crwv_ddtl_55"
+    },
+    {
+      "dealId": "deal-2026-06-01-iren-hardware3-3600m",
+      "instrumentId": "ins-iren-hw3-ddtl",
+      "instrumentIds": [
+        "ins-iren-hw3-ddtl",
+        "ins-iren-hw3-uspp"
+      ],
+      "modelId": "gpu_spv",
+      "navigationOnly": true,
+      "note": "Navigation-only illustrative scenario model built from the Jun 1, 2026 Form 8-K rounded $3,600M package ($1,500M DDTL + $2,100M USPP) with assumed 20-quarter amortization. Its 'limited_remarketing' scenario toggle is an illustration only and is NOT the complete legal characterization of IREN Limited's three distinct support obligations (MSA performance, tranche-specific remarketing/refund limbs, and interim hedge guarantees).",
+      "profileId": "iren_hw3",
+      "vintageNote": "Jun 1, 2026 Form 8-K rounded $3,600M illustration with assumed 20-quarter matched amortization (does not represent Sep 30, 2026 reported $3,645M capacity, $1,980M outstanding principal, covenant compliance, or a realized guarantee call)."
     }
   ],
   "obligations": [
@@ -7111,6 +8386,97 @@
       "underlyingObligationIds": [
         "obl-crwv-ddtl-55-debt-service"
       ]
+    },
+    {
+      "instrumentId": "ins-iren-hw3-ddtl",
+      "label": "IE US Hardware 3 LLC DDTL Loan Obligations (Principal, Interest & 0.40% Undrawn Fee)",
+      "obligationId": "obl-iren-hw3-ddtl-debt",
+      "obligationType": "debt_payment",
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k",
+        "src-iren-hw3-s3-ex1035-ca"
+      ],
+      "underlyingObligationIds": []
+    },
+    {
+      "instrumentId": "ins-iren-hw3-cta",
+      "label": "100% Equity Pledge in IE US Hardware 3 LLC (Non-Recourse Equity Collateral)",
+      "obligationId": "obl-iren-hw3-equity-pledge",
+      "obligationType": "equity_pledge",
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k",
+        "src-iren-hw3-s6-ex1038-remkt"
+      ],
+      "underlyingObligationIds": [
+        "obl-iren-hw3-ddtl-debt",
+        "obl-iren-hw3-uspp-debt"
+      ]
+    },
+    {
+      "instrumentId": "ins-iren-hw3-hedges",
+      "label": "Interim Parent Support on Interest-Rate Swaps Pending Transfer to Secured Hedge Structure",
+      "obligationId": "obl-iren-hw3-hedge-ir-interim",
+      "obligationType": "interim_hedge_support",
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k",
+        "src-iren-hw3-s2-10k-n23"
+      ],
+      "underlyingObligationIds": []
+    },
+    {
+      "instrumentId": "ins-iren-hw3-hedges",
+      "label": "Interim Parent Support on Power Hedges Pending Transfer to Secured Hedge Structure",
+      "obligationId": "obl-iren-hw3-hedge-power-interim",
+      "obligationType": "interim_hedge_support",
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k",
+        "src-iren-hw3-s2-10k-n23"
+      ],
+      "underlyingObligationIds": []
+    },
+    {
+      "instrumentId": "ins-iren-hw3-msa",
+      "label": "Manager Services Performance Obligation under Managed Services Agreement (Ex. 10.54)",
+      "obligationId": "obl-iren-hw3-msa-services",
+      "obligationType": "service_performance",
+      "sourceRefs": [
+        "src-iren-hw3-s7-ex1054-msa"
+      ],
+      "underlyingObligationIds": []
+    },
+    {
+      "instrumentId": "ins-iren-hw3-guar-remarketing",
+      "label": "Remarketing Right Guarantee §2.1(a)(ii) — Unpaid Microsoft Tranche Upfront Amount Refund",
+      "obligationId": "obl-iren-hw3-remkt-customer-refund",
+      "obligationType": "conditional_customer_refund_support",
+      "sourceRefs": [
+        "src-iren-hw3-s6-ex1038-remkt"
+      ],
+      "underlyingObligationIds": []
+    },
+    {
+      "instrumentId": "ins-iren-hw3-guar-remarketing",
+      "label": "Remarketing Right Guarantee §2.1(a)(i) — Tranche Debt Prepayment / Note Redemption Offer Shortfall",
+      "obligationId": "obl-iren-hw3-remkt-debt-shortfall",
+      "obligationType": "conditional_debt_shortfall_support",
+      "sourceRefs": [
+        "src-iren-hw3-s6-ex1038-remkt"
+      ],
+      "underlyingObligationIds": [
+        "obl-iren-hw3-ddtl-debt",
+        "obl-iren-hw3-uspp-debt"
+      ]
+    },
+    {
+      "instrumentId": "ins-iren-hw3-uspp",
+      "label": "IE US Hardware 3 LLC 5.96% USPP Senior Notes Obligations (Principal & Interest)",
+      "obligationId": "obl-iren-hw3-uspp-debt",
+      "obligationType": "debt_payment",
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k",
+        "src-iren-hw3-s4-ex1036-npa"
+      ],
+      "underlyingObligationIds": []
     },
     {
       "instrumentId": "ins-wulf-hawesville-lease-cb1",
@@ -10382,6 +11748,522 @@
       "value": 2600.0
     },
     {
+      "amountReason": null,
+      "amountStatus": "known",
+      "availableOn": "2026-06-01",
+      "balanceKey": "ins-iren-hw3-ddtl|contractual_capacity|USD",
+      "currency": "USD",
+      "measure": "contractual_capacity",
+      "notes": "Initial Form 8-K rounded disclosure (\"approximately $1.5 billion\" DDTL). Superseded in precision by FY2026 10-K / Ex. 10.35 exact $1,545M commitment — NOT a $45M upsizing.",
+      "observationId": "obs-iren-hw3-ddtl-cap",
+      "observedOn": "2026-05-29",
+      "precisionNote": "rounded_initial_disclosure",
+      "recordedOn": "2026-12-30",
+      "revisionId": "obs-iren-hw3-ddtl-cap-r1",
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-ddtl",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": null,
+      "unit": "million",
+      "value": 1500.0
+    },
+    {
+      "amountReason": null,
+      "amountStatus": "known",
+      "availableOn": "2026-08-27",
+      "balanceKey": "ins-iren-hw3-ddtl|contractual_capacity|USD",
+      "currency": "USD",
+      "measure": "contractual_capacity",
+      "notes": "Exact Credit Agreement Delayed Draw Loan Commitments ($1,545,000,000 per S3 §1.01 & S2 Note 23; precision refinement of S1 rounded ~$1.5B, NOT a $45M upsizing).",
+      "observationId": "obs-iren-hw3-ddtl-cap",
+      "observedOn": "2026-05-29",
+      "recordedOn": "2026-12-30",
+      "revisionId": "obs-iren-hw3-ddtl-cap-r2",
+      "sourceRefs": [
+        "src-iren-hw3-s3-ex1035-ca",
+        "src-iren-hw3-s2-10k-n23"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-ddtl",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": "obs-iren-hw3-ddtl-cap-r1",
+      "unit": "million",
+      "value": 1545.0
+    },
+    {
+      "amountReason": "DDTL borrowings are drawn directly upon conditions precedent rather than escrowed note proceeds.",
+      "amountStatus": "not_applicable",
+      "availableOn": "2026-11-05",
+      "balanceKey": "ins-iren-hw3-ddtl|escrow_restricted_proceeds|USD",
+      "currency": "USD",
+      "measure": "escrow_restricted_proceeds",
+      "notes": "Not applicable: DDTL loans are drawn upon conditions precedent and do not use a restricted note escrow account.",
+      "observationId": "obs-iren-hw3-ddtl-escrow",
+      "observedOn": "2026-09-30",
+      "recordedOn": "2026-12-30",
+      "revisionId": "obs-iren-hw3-ddtl-escrow-r1",
+      "sourceRefs": [
+        "src-iren-hw3-s8-10q-q1fy27"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-ddtl",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": null,
+      "unit": "million",
+      "value": null
+    },
+    {
+      "amountReason": null,
+      "amountStatus": "known",
+      "availableOn": "2026-08-27",
+      "balanceKey": "ins-iren-hw3-ddtl|cumulative_funded_or_issued|USD",
+      "currency": "USD",
+      "measure": "cumulative_funded_or_issued",
+      "notes": "S2 Note 23: $413M of DDTL funded as of June 30, 2026.",
+      "observationId": "obs-iren-hw3-ddtl-funded",
+      "observedOn": "2026-06-30",
+      "recordedOn": "2026-12-30",
+      "revisionId": "obs-iren-hw3-ddtl-funded-r1",
+      "sourceRefs": [
+        "src-iren-hw3-s2-10k-n23"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-ddtl",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": null,
+      "unit": "million",
+      "value": 413.0
+    },
+    {
+      "amountReason": null,
+      "amountStatus": "known",
+      "availableOn": "2026-11-05",
+      "balanceKey": "ins-iren-hw3-ddtl|cumulative_funded_or_issued|USD",
+      "currency": "USD",
+      "measure": "cumulative_funded_or_issued",
+      "notes": "S8 Note 19 & MD&A: $413M cumulative DDTL funded as of Sep 30, 2026.",
+      "observationId": "obs-iren-hw3-ddtl-funded",
+      "observedOn": "2026-09-30",
+      "recordedOn": "2026-12-30",
+      "revisionId": "obs-iren-hw3-ddtl-funded-r2",
+      "sourceRefs": [
+        "src-iren-hw3-s8-10q-q1fy27"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-ddtl",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": null,
+      "unit": "million",
+      "value": 413.0
+    },
+    {
+      "amountReason": null,
+      "amountStatus": "known",
+      "availableOn": "2026-08-27",
+      "balanceKey": "ins-iren-hw3-ddtl|outstanding_principal|USD",
+      "currency": "USD",
+      "measure": "outstanding_principal",
+      "notes": "S2 Note 23 debt table: $413.0M ($413,000k) DDTL non-recourse principal outstanding as of June 30, 2026 (7.12% effective accounting rate).",
+      "observationId": "obs-iren-hw3-ddtl-prin",
+      "observedOn": "2026-06-30",
+      "recordedOn": "2026-12-30",
+      "revisionId": "obs-iren-hw3-ddtl-prin-r1",
+      "sourceRefs": [
+        "src-iren-hw3-s2-10k-n23"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-ddtl",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": null,
+      "unit": "million",
+      "value": 413.0
+    },
+    {
+      "amountReason": null,
+      "amountStatus": "known",
+      "availableOn": "2026-11-05",
+      "balanceKey": "ins-iren-hw3-ddtl|outstanding_principal|USD",
+      "currency": "USD",
+      "measure": "outstanding_principal",
+      "notes": "S8 Note 19 debt table: $409M DDTL outstanding principal as of Sep 30, 2026 (7.22% effective accounting rate; $4M derived difference vs $413M cumulative funded is consistent with Tranche 1 amortization starting Sep 2026 after Horizon 1 acceptance).",
+      "observationId": "obs-iren-hw3-ddtl-prin",
+      "observedOn": "2026-09-30",
+      "recordedOn": "2026-12-30",
+      "revisionId": "obs-iren-hw3-ddtl-prin-r2",
+      "sourceRefs": [
+        "src-iren-hw3-s8-10q-q1fy27"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-ddtl",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": null,
+      "unit": "million",
+      "value": 409.0
+    },
+    {
+      "amountReason": null,
+      "amountStatus": "known",
+      "availableOn": "2026-08-27",
+      "balanceKey": "ins-iren-hw3-ddtl|remaining_commitment|USD",
+      "currency": "USD",
+      "measure": "remaining_commitment",
+      "notes": "S2 Note 23: $1,132M unfunded DDTL commitment remaining as of June 30, 2026 (subject to conditions precedent).",
+      "observationId": "obs-iren-hw3-ddtl-rem",
+      "observedOn": "2026-06-30",
+      "recordedOn": "2026-12-30",
+      "revisionId": "obs-iren-hw3-ddtl-rem-r1",
+      "sourceRefs": [
+        "src-iren-hw3-s2-10k-n23"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-ddtl",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": null,
+      "unit": "million",
+      "value": 1132.0
+    },
+    {
+      "amountReason": null,
+      "amountStatus": "known",
+      "availableOn": "2026-11-05",
+      "balanceKey": "ins-iren-hw3-ddtl|remaining_commitment|USD",
+      "currency": "USD",
+      "measure": "remaining_commitment",
+      "notes": "S8 Note 19 & MD&A: $1,132M remaining unfunded DDTL commitments as of Sep 30, 2026 (subject to conditions precedent).",
+      "observationId": "obs-iren-hw3-ddtl-rem",
+      "observedOn": "2026-09-30",
+      "recordedOn": "2026-12-30",
+      "revisionId": "obs-iren-hw3-ddtl-rem-r2",
+      "sourceRefs": [
+        "src-iren-hw3-s8-10q-q1fy27"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-ddtl",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": null,
+      "unit": "million",
+      "value": 1132.0
+    },
+    {
+      "addsNewPrincipal": true,
+      "amountReason": null,
+      "amountStatus": "known",
+      "availableOn": "2026-11-05",
+      "balanceKey": "ins-iren-hw3-ddtl|borrowing_draw|USD",
+      "currency": "USD",
+      "eventKey": "evt-iren-hw3-2026-10-01-ddtl-borrowing",
+      "eventKind": "new_borrowing",
+      "measure": "borrowing_draw",
+      "notes": "Subsequent Event (Oct 1, 2026, S8 MD&A p. 51): $388M newly borrowed under the DDTL Facility. New financing draw distinct from the $525M escrow release; does NOT establish an October total principal balance without reconciling intervening amortization.",
+      "observationId": "obs-iren-hw3-oct1-ddtl-borrowing",
+      "observedOn": "2026-10-01",
+      "recordedOn": "2026-12-30",
+      "revisionId": "obs-iren-hw3-oct1-ddtl-borrowing-r1",
+      "sourceRefs": [
+        "src-iren-hw3-s8-10q-q1fy27"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-ddtl",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": null,
+      "unit": "million",
+      "value": 388.0
+    },
+    {
+      "addsNewPrincipal": false,
+      "amountReason": null,
+      "amountStatus": "known",
+      "availableOn": "2026-11-05",
+      "balanceKey": "ins-iren-hw3-uspp|escrow_release|USD",
+      "currency": "USD",
+      "eventKey": "evt-iren-hw3-2026-10-01-tranche2-escrow-release",
+      "eventKind": "escrow_release",
+      "measure": "escrow_release",
+      "notes": "Subsequent Event (Oct 1, 2026, S8 MD&A p. 51): $525M of Tranche 2 USPP note proceeds released from restricted escrow upon release conditions. Changes location of proceeds ONLY — creates ZERO new issued principal and does NOT establish an October total principal balance.",
+      "observationId": "obs-iren-hw3-oct1-escrow-release",
+      "observedOn": "2026-10-01",
+      "recordedOn": "2026-12-30",
+      "revisionId": "obs-iren-hw3-oct1-escrow-release-r1",
+      "sourceRefs": [
+        "src-iren-hw3-s8-10q-q1fy27"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-uspp",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": null,
+      "unit": "million",
+      "value": 525.0
+    },
+    {
+      "amountReason": "Power hedge quantity is undisclosed in filed SEC reports; CTA §5.24 requires hedging not less than Assumed Power Consumption.",
+      "amountStatus": "unknown",
+      "availableOn": "2026-11-05",
+      "balanceKey": "ins-iren-hw3-hedges|power_hedge_quantity|USD",
+      "currency": "USD",
+      "measure": "power_hedge_quantity",
+      "notes": "Power hedge notional/MWh quantity not disclosed in S1, S2, or S8.",
+      "observationId": "obs-iren-hw3-power-hedge-qty",
+      "observedOn": "2026-09-30",
+      "recordedOn": "2026-12-30",
+      "revisionId": "obs-iren-hw3-power-hedge-qty-r1",
+      "sourceRefs": [
+        "src-iren-hw3-s8-10q-q1fy27",
+        "src-iren-hw3-s5-ex1037-cta"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-hedges",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": null,
+      "unit": "million",
+      "value": null
+    },
+    {
+      "amountReason": null,
+      "amountStatus": "known",
+      "availableOn": "2026-08-27",
+      "balanceKey": "ins-iren-hw3-hedges|swap_notional|USD",
+      "currency": "USD",
+      "measure": "swap_notional",
+      "notes": "S2 Note 17: $1,500M aggregate pay-fixed, receive-Term-SOFR swap notional as of June 30, 2026 (strictly separate from debt totals).",
+      "observationId": "obs-iren-hw3-swap-notional",
+      "observedOn": "2026-06-30",
+      "recordedOn": "2026-12-30",
+      "revisionId": "obs-iren-hw3-swap-notional-r1",
+      "sourceRefs": [
+        "src-iren-hw3-s2-10k-n23"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-hedges",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": null,
+      "unit": "million",
+      "value": 1500.0
+    },
+    {
+      "amountReason": null,
+      "amountStatus": "known",
+      "availableOn": "2026-11-05",
+      "balanceKey": "ins-iren-hw3-hedges|swap_notional|USD",
+      "currency": "USD",
+      "measure": "swap_notional",
+      "notes": "S8 Note 13: $1,478M pay-fixed, receive-Term-SOFR swap notional at Sep 30, 2026 (maturing Oct 2031, amortizing in line with scheduled DDTL profile). Must NOT be divided by $409M drawn DDTL to declare an 85%–105% hedge breach or added to debt totals.",
+      "observationId": "obs-iren-hw3-swap-notional",
+      "observedOn": "2026-09-30",
+      "recordedOn": "2026-12-30",
+      "revisionId": "obs-iren-hw3-swap-notional-r2",
+      "sourceRefs": [
+        "src-iren-hw3-s8-10q-q1fy27"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-hedges",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": null,
+      "unit": "million",
+      "value": 1478.0
+    },
+    {
+      "amountReason": null,
+      "amountStatus": "known",
+      "availableOn": "2026-06-01",
+      "balanceKey": "ins-iren-hw3-uspp|contractual_capacity|USD",
+      "currency": "USD",
+      "measure": "contractual_capacity",
+      "notes": "Form 8-K & NPA §1.1 contractual USPP Senior Notes issuance capacity ($2,100M).",
+      "observationId": "obs-iren-hw3-uspp-cap",
+      "observedOn": "2026-05-29",
+      "recordedOn": "2026-12-30",
+      "revisionId": "obs-iren-hw3-uspp-cap-r1",
+      "sourceRefs": [
+        "src-iren-hw3-s1-8k"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-uspp",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": null,
+      "unit": "million",
+      "value": 2100.0
+    },
+    {
+      "amountReason": null,
+      "amountStatus": "known",
+      "availableOn": "2026-11-05",
+      "balanceKey": "ins-iren-hw3-uspp|escrow_restricted_proceeds|USD",
+      "currency": "USD",
+      "measure": "escrow_restricted_proceeds",
+      "notes": "S8 MD&A p. 50: $1,050M of issued USPP note proceeds (Tranches 2 & 3) sat in restricted escrow on Sep 30, 2026 while accruing 5.96% interest from issuance (S4 §8.9). Location/use of proceeds ONLY — neither increases gross principal nor offsets gross debt or represents unrestricted cash.",
+      "observationId": "obs-iren-hw3-uspp-escrow",
+      "observedOn": "2026-09-30",
+      "recordedOn": "2026-12-30",
+      "revisionId": "obs-iren-hw3-uspp-escrow-r1",
+      "sourceRefs": [
+        "src-iren-hw3-s8-10q-q1fy27",
+        "src-iren-hw3-s4-ex1036-npa"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-uspp",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": null,
+      "unit": "million",
+      "value": 1050.0
+    },
+    {
+      "amountReason": null,
+      "amountStatus": "known",
+      "availableOn": "2026-08-27",
+      "balanceKey": "ins-iren-hw3-uspp|cumulative_funded_or_issued|USD",
+      "currency": "USD",
+      "measure": "cumulative_funded_or_issued",
+      "notes": "S2 Note 23: $525M of USPP Senior Notes issued as of June 30, 2026.",
+      "observationId": "obs-iren-hw3-uspp-funded",
+      "observedOn": "2026-06-30",
+      "recordedOn": "2026-12-30",
+      "revisionId": "obs-iren-hw3-uspp-funded-r1",
+      "sourceRefs": [
+        "src-iren-hw3-s2-10k-n23"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-uspp",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": null,
+      "unit": "million",
+      "value": 525.0
+    },
+    {
+      "amountReason": null,
+      "amountStatus": "known",
+      "availableOn": "2026-11-05",
+      "balanceKey": "ins-iren-hw3-uspp|cumulative_funded_or_issued|USD",
+      "currency": "USD",
+      "measure": "cumulative_funded_or_issued",
+      "notes": "S8 Note 19 & MD&A: $1,575M cumulative USPP Senior Notes issued as of Sep 30, 2026.",
+      "observationId": "obs-iren-hw3-uspp-funded",
+      "observedOn": "2026-09-30",
+      "recordedOn": "2026-12-30",
+      "revisionId": "obs-iren-hw3-uspp-funded-r2",
+      "sourceRefs": [
+        "src-iren-hw3-s8-10q-q1fy27"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-uspp",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": null,
+      "unit": "million",
+      "value": 1575.0
+    },
+    {
+      "amountReason": null,
+      "amountStatus": "known",
+      "availableOn": "2026-08-27",
+      "balanceKey": "ins-iren-hw3-uspp|outstanding_principal|USD",
+      "currency": "USD",
+      "measure": "outstanding_principal",
+      "notes": "S2 Note 23 debt table: $525.0M ($525,000k) USPP Senior Notes non-recourse principal outstanding as of June 30, 2026 (7.05% effective accounting rate).",
+      "observationId": "obs-iren-hw3-uspp-prin",
+      "observedOn": "2026-06-30",
+      "recordedOn": "2026-12-30",
+      "revisionId": "obs-iren-hw3-uspp-prin-r1",
+      "sourceRefs": [
+        "src-iren-hw3-s2-10k-n23"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-uspp",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": null,
+      "unit": "million",
+      "value": 525.0
+    },
+    {
+      "amountReason": null,
+      "amountStatus": "known",
+      "availableOn": "2026-11-05",
+      "balanceKey": "ins-iren-hw3-uspp|outstanding_principal|USD",
+      "currency": "USD",
+      "measure": "outstanding_principal",
+      "notes": "S8 Note 19 debt table: $1,571M USPP Senior Notes outstanding principal as of Sep 30, 2026 (7.09% effective accounting rate; $4M derived difference vs $1,575M cumulative issued is consistent with Tranche 1 amortization starting Sep 2026).",
+      "observationId": "obs-iren-hw3-uspp-prin",
+      "observedOn": "2026-09-30",
+      "recordedOn": "2026-12-30",
+      "revisionId": "obs-iren-hw3-uspp-prin-r2",
+      "sourceRefs": [
+        "src-iren-hw3-s8-10q-q1fy27"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-uspp",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": null,
+      "unit": "million",
+      "value": 1571.0
+    },
+    {
+      "amountReason": null,
+      "amountStatus": "known",
+      "availableOn": "2026-08-27",
+      "balanceKey": "ins-iren-hw3-uspp|remaining_commitment|USD",
+      "currency": "USD",
+      "measure": "remaining_commitment",
+      "notes": "S2 Note 23: $1,575M unfunded USPP commitment remaining as of June 30, 2026 (subject to conditions precedent).",
+      "observationId": "obs-iren-hw3-uspp-rem",
+      "observedOn": "2026-06-30",
+      "recordedOn": "2026-12-30",
+      "revisionId": "obs-iren-hw3-uspp-rem-r1",
+      "sourceRefs": [
+        "src-iren-hw3-s2-10k-n23"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-uspp",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": null,
+      "unit": "million",
+      "value": 1575.0
+    },
+    {
+      "amountReason": null,
+      "amountStatus": "known",
+      "availableOn": "2026-11-05",
+      "balanceKey": "ins-iren-hw3-uspp|remaining_commitment|USD",
+      "currency": "USD",
+      "measure": "remaining_commitment",
+      "notes": "S8 Note 19 & MD&A: $525M remaining unfunded USPP note commitment as of Sep 30, 2026 (subject to conditions precedent).",
+      "observationId": "obs-iren-hw3-uspp-rem",
+      "observedOn": "2026-09-30",
+      "recordedOn": "2026-12-30",
+      "revisionId": "obs-iren-hw3-uspp-rem-r2",
+      "sourceRefs": [
+        "src-iren-hw3-s8-10q-q1fy27"
+      ],
+      "subject": {
+        "id": "ins-iren-hw3-uspp",
+        "type": "instrument"
+      },
+      "supersedesRevisionId": null,
+      "unit": "million",
+      "value": 525.0
+    },
+    {
       "amountReason": "Lease credit support agreement is not a debt facility; raw credit_deals amountUsdM=0 is a non-debt placeholder.",
       "amountStatus": "not_applicable",
       "availableOn": "2026-11-04",
@@ -10604,10 +12486,10 @@
   "publicRedacted": true,
   "reconstructionNote": "Reconstructed from public primary evidence available on or before knownBy (review cutoff reviewedAsOf=2026-12-30, reviewBasis=contemporaneous); reproducing exact historical website rendering requires an archived publication and software version.",
   "redirects": [],
-  "registryVersion": "1.0.0",
+  "registryVersion": "1.1.0",
   "reviewBasis": "contemporaneous",
   "reviewedAsOf": "2026-12-30",
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "sourceVersions": {
     "bdcPrivateCredit": {
       "asOf": "2026-09-30",
@@ -10616,7 +12498,7 @@
     },
     "creditDeals": {
       "lastUpdated": "2026-12-27",
-      "scopedSha256": "29479b1ad1559dab"
+      "scopedSha256": "c3555629ad8edc83"
     },
     "dcLoansComps": {
       "asOf": "2026-09-30",
@@ -10624,8 +12506,8 @@
       "updatedAt": "2026-12-20"
     },
     "entityRegistry": {
-      "sha256": "5cb0326dbd9e3094",
-      "version": "1.0.0"
+      "sha256": "048d7ff9894e1c1b",
+      "version": "1.1.0"
     },
     "methodologyRules": {
       "bdcPopulation": "1.0.0",
@@ -10634,8 +12516,8 @@
       "refinancingExposure": "1.0.0"
     },
     "relationshipEvidence": {
-      "sha256": "da769fa296060b41",
-      "version": "1.0.0"
+      "sha256": "1f62217ae87456ed",
+      "version": "1.1.0"
     }
   },
   "sources": [
@@ -11058,6 +12940,156 @@
       "sourceId": "src-crwv-ddtl55-ex102-s2",
       "sourceRecordId": "deal-2026-08-10-crwv-ddtl-55-2600m",
       "url": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000357/ex102parentguarantee.htm"
+    },
+    {
+      "accessionNumber": "0001140361-26-023427",
+      "anchorId": "S1",
+      "availableOn": "2026-06-01",
+      "cik": "0001878848",
+      "documentId": "ef20075181_8k.htm",
+      "documentType": "summary",
+      "excerpt": "IE US Hardware 3 LLC entered into May 29, 2026 Financing Agreements for an aggregate financing of approximately $3.6 billion, comprised of an approximately $1.5 billion DDTL (Term SOFR + 2.25%, 0.40% undrawn fee) and $2.1 billion of 5.96% Senior Notes due Dec 31, 2031 (or earlier final Microsoft service-fee payment), with a Common Terms Agreement, Limited Parent Guarantees (MSA performance & remarketing shortfall), and temporary Parent guarantees on initial interest-rate (85%-105%) and power hedges with JPMorgan and J. Aron.",
+      "executionStatus": "filed_summary",
+      "exhibit": "Form 8-K",
+      "filingDate": "2026-06-01",
+      "locator": "Items 1.01 & 2.03 (Event Date May 29, 2026)",
+      "sourceDataset": "credit_deals",
+      "sourceId": "src-iren-hw3-s1-8k",
+      "sourceRecordId": "deal-2026-06-01-iren-hardware3-3600m",
+      "title": "IREN Limited Form 8-K (Jun 1, 2026) — Item 1.01 & 2.03",
+      "url": "https://www.sec.gov/Archives/edgar/data/1878848/000114036126023427/ef20075181_8k.htm"
+    },
+    {
+      "accessionNumber": "0001878848-26-000052",
+      "anchorId": "S2",
+      "availableOn": "2026-08-27",
+      "cik": "0001878848",
+      "documentId": "iren-20260630.htm",
+      "documentType": "filed_form",
+      "excerpt": "Note 23 reports $3,645.0 million GPU Financing comprising $1,545M DDTL Facility and $2,100M USPP Senior Notes; June 30, 2026 balances $413M DDTL funded ($1,132M unfunded) and $525M USPP issued ($1,575M unfunded), $938M combined non-recourse debt; Hedge guarantees step down per tranche with Tranche 1 transferred to secured structure. Note 17 reports $1,500M swap notional at June 30. Note 26 identifies IE US Hardware 3, LLC as a consolidated VIE (creditors have no recourse to general credit of the Group except specified guarantees). Exhibit Index captions 10.38 as MSA and 10.54 as Remarketing Right (inverted relative to executed exhibits).",
+      "executionStatus": "filed_annual_report",
+      "exhibit": "Form 10-K (FY2026)",
+      "filingDate": "2026-08-27",
+      "locator": "Note 17 (Derivatives), Note 23 (Debt, pp. F-44–F-48), Note 26 (VIE, p. F-55), Exhibit Index (10.35–10.38, 10.54)",
+      "sourceDataset": "credit_deals",
+      "sourceId": "src-iren-hw3-s2-10k-n23",
+      "sourceRecordId": "deal-2026-06-01-iren-hardware3-3600m",
+      "title": "IREN Limited FY2026 Form 10-K (Aug 27, 2026) — Notes 17, 23, 26 & Exhibit Index",
+      "url": "https://www.sec.gov/Archives/edgar/data/1878848/000187884826000052/iren-20260630.htm"
+    },
+    {
+      "accessionNumber": "0001878848-26-000052",
+      "anchorId": "S3",
+      "availableOn": "2026-08-27",
+      "cik": "0001878848",
+      "documentId": "a1035creditagreement.htm",
+      "documentType": "executed_agreement",
+      "excerpt": "Execution Version Credit Agreement dated May 29, 2026 among IE US Hardware 3 LLC (Company/Borrower), Lenders, CSC Delaware Trust Company (Administrative Agent), and Goldman Sachs Bank USA and JPMorgan Chase Bank, N.A. (Joint Lead Arrangers and Joint Bookrunners). Aggregate Delayed Draw Loan Commitments: $1,545,000,000; 1M Term SOFR + Applicable Margin (rating grid 2.50% / 2.375% / 2.25%); 0.40% p.a. Undrawn Fee (§2.10(c)); Term Maturity Date earlier of final Customer Service Fee payment across all Tranches or Dec 31, 2031; §2.09(b)(iv) Tranche Termination, (v) Cash Trap Prepayment, (vi) LTC Event, (vii) Resizing Trigger mandatory prepayments.",
+      "executionStatus": "executed_redacted",
+      "exhibit": "Exhibit 10.35",
+      "filingDate": "2026-08-27",
+      "locator": "Preamble, §1.01 (Commitments, Applicable Margin, Availability Period, Term Maturity Date), §2.09(b)(iv)–(vii), §2.10(c), §2.11",
+      "sourceDataset": "credit_deals",
+      "sourceId": "src-iren-hw3-s3-ex1035-ca",
+      "sourceRecordId": "deal-2026-06-01-iren-hardware3-3600m",
+      "title": "Exhibit 10.35 — Credit Agreement (May 29, 2026, filed with FY2026 10-K)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1878848/000187884826000052/a1035creditagreement.htm"
+    },
+    {
+      "accessionNumber": "0001878848-26-000052",
+      "anchorId": "S4",
+      "availableOn": "2026-08-27",
+      "cik": "0001878848",
+      "documentId": "a1036notepurchaseagreeme.htm",
+      "documentType": "executed_agreement",
+      "excerpt": "Execution Version Note Purchase Agreement dated May 29, 2026 for $2,100,000,000 of 5.96% Senior Notes due Dec 31, 2031 issued by IE US Hardware 3 LLC (CSC Delaware Trust Company as Intercreditor Agent, Collateral Agent & Purchasers representative under Escrow Agreement). §3.1 deposits purchase proceeds into Escrow Account on each Escrow Funding Date; §8.9 accrues 5.96% p.a. interest from the applicable Escrow Funding Date; §8.6(a) requires mandatory offers to prepay at 100% par + accrued interest (no Make-Whole except Non-Permitted Indebtedness; explicitly not a mandatory call) for Tranche Termination (iii), Cash Trap Prepayment (iv), LTC Event (v), and Resizing Trigger (vi).",
+      "executionStatus": "executed_redacted",
+      "exhibit": "Exhibit 10.36",
+      "filingDate": "2026-08-27",
+      "locator": "§1.1–1.3, §3.1 (Escrow Fundings), §8.1 (Amortization/Maturity), §8.6(a)(i)–(vi) (Mandatory Prepayment Offers), §8.9 (Interest)",
+      "sourceDataset": "credit_deals",
+      "sourceId": "src-iren-hw3-s4-ex1036-npa",
+      "sourceRecordId": "deal-2026-06-01-iren-hardware3-3600m",
+      "title": "Exhibit 10.36 — Note Purchase Agreement (May 29, 2026, filed with FY2026 10-K)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1878848/000187884826000052/a1036notepurchaseagreeme.htm"
+    },
+    {
+      "accessionNumber": "0001878848-26-000052",
+      "anchorId": "S5",
+      "availableOn": "2026-08-27",
+      "cik": "0001878848",
+      "documentId": "a1037commontermsagreemen.htm",
+      "documentType": "executed_agreement",
+      "excerpt": "Execution Version Common Terms Agreement dated May 29, 2026 among IE US Hardware 3 LLC and CSC Delaware Trust Company (Intercreditor, Administrative & Collateral Agent). Establishes shared security/waterfall (§9.2), §5.23 85%–105% interest-rate hedging (with Notes deemed hedged), §5.24 power hedging, §5.25 Resizing Trigger Financial Model (T3/T4 Acceptance Dates), §5.26 Parent Minimum Liquidity ($200M stepping down to $0), §6.12 minimum 1.05:1.00 DSCR on Determination Dates, §7.2 Equity Cure (unlimited until 1 yr post-T4, then max 6 total / max 2 consecutive), Cash Trap Event (<1.10x) vs 6-month Cash Trap Prepayment Event, LTC Event (>65% of CapEx minus 6-yr straight-line GPU Depreciated Amount), and Remarketing Right (a) disposal, (b) reallocation, (c) redeployment.",
+      "executionStatus": "executed_redacted",
+      "exhibit": "Exhibit 10.37",
+      "filingDate": "2026-08-27",
+      "locator": "Article 1 Definitions (Cash Trap, Determination Date, GPU Depreciated Amount, IEDH3, LTC Event, Remarketing Right, Resizing Trigger Date), §5.23–5.26, §6.12, §7.2, §9.2",
+      "sourceDataset": "credit_deals",
+      "sourceId": "src-iren-hw3-s5-ex1037-cta",
+      "sourceRecordId": "deal-2026-06-01-iren-hardware3-3600m",
+      "title": "Exhibit 10.37 — Common Terms Agreement (May 29, 2026, filed with FY2026 10-K)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1878848/000187884826000052/a1037commontermsagreemen.htm"
+    },
+    {
+      "accessionNumber": "0001878848-26-000052",
+      "anchorId": "S6",
+      "availableOn": "2026-08-27",
+      "cik": "0001878848",
+      "discrepancyNote": "FY2026 10-K Exhibit Index captions Exhibit 10.38 as Limited Parent Guarantee (MSA), but the linked executed agreement (a1038irenlimitedparentguar.htm) is titled and operates as LIMITED PARENT GUARANTEE (Remarketing Right). In addition, §2.1(a)(i)–(ii) and §2.1(d) internally cross-reference §2.1(c) for written demand mechanics, whereas §2.1(d) actually sets out the 5-Business-Day / 4:00 p.m. Sydney demand rule and §2.1(c) contains the Remarketing Period Collateral Agent enforcement carve-out for §2.1(a)(ii).",
+      "documentId": "a1038irenlimitedparentguar.htm",
+      "documentType": "executed_agreement",
+      "excerpt": "Execution Version LIMITED PARENT GUARANTEE (Remarketing Right) dated May 29, 2026 by IREN Limited (ACN 629 842 799) and CSC Delaware Trust Company as Collateral Agent; Recital C names IE US Hardware 3 Holdings LLC as Pledgor. §1.2 defines Credit Event (Borrowing and/or Escrow Release — issuance into escrow alone is insufficient), RVG Trigger (consummated clause (a) disposition OR failure to satisfy (a)/(b)/(c) at end of Remarketing Period), Tranche Release Date, and Guarantee Termination Date. §2.1(a)(i) covers debt prepayment/redemption offer shortfall ONLY if RVG Trigger occurs (net of disposition Net Proceeds; 5 Business Days after written demand per §2.1(d)); §2.1(a)(ii) covers unpaid Microsoft Upfront Amount refund automatically when due without demand (carved out by §2.1(c) if Collateral Agent enforces during Remarketing Period); §2.1(b) grants dollar-for-dollar Equity Proceeds credit; §2.2(a) auto-releases per tranche.",
+      "executedDocumentTitle": "LIMITED PARENT GUARANTEE (Remarketing Right)",
+      "executionStatus": "executed",
+      "exhibit": "Exhibit 10.38",
+      "exhibitIndexCaption": "Limited Parent Guarantee (MSA), dated as of May 29, 2026, between IREN limited and CSC Delaware Trust Company as collateral agent.",
+      "filingDate": "2026-08-27",
+      "locator": "Title, Preliminary Statements A–E, §1.2 (Credit Event, RVG Trigger, Tranche Release Date, Guarantee Termination Date), §2.1(a)–(d), §2.2(a)",
+      "sourceDataset": "credit_deals",
+      "sourceId": "src-iren-hw3-s6-ex1038-remkt",
+      "sourceRecordId": "deal-2026-06-01-iren-hardware3-3600m",
+      "title": "Exhibit 10.38 — Executed Limited Parent Guarantee (Remarketing Right) [10-K Index mislabeled as MSA]",
+      "url": "https://www.sec.gov/Archives/edgar/data/1878848/000187884826000052/a1038irenlimitedparentguar.htm"
+    },
+    {
+      "accessionNumber": "0001878848-26-000052",
+      "anchorId": "S7",
+      "availableOn": "2026-08-27",
+      "cik": "0001878848",
+      "discrepancyNote": "FY2026 10-K Exhibit Index captions Exhibit 10.54 as Limited Parent Guarantee (Remarketing Right), but the linked executed agreement (a1054irenlimitedparentguar.htm) is titled and operates as LIMITED PARENT GUARANTEE (Managed Services Agreement).",
+      "documentId": "a1054irenlimitedparentguar.htm",
+      "documentType": "executed_agreement",
+      "excerpt": "Execution Version LIMITED PARENT GUARANTEE (Managed Services Agreement) dated May 29, 2026 by IREN Limited (ACN 629 842 799) and CSC Delaware Trust Company as Collateral Agent; Company (IE US Hardware 3 LLC) is express third-party beneficiary (§5.3). §2.1(a) guarantees prompt and complete performance of Services by Manager (IE US Development Holdings 3 Inc.) under the May 29, 2026 Managed Services Agreement — a performance guarantee ONLY, NOT a guarantee of SPV debt principal or interest. §2.1(b) triggers on written notice after Manager fails beyond grace/cure periods. §1.2 terminates on Discharge, Manager ceasing to be Affiliate, replacement under Managed Services Direct Agreement (extending through MSA §4.9.2 transition assistance), or MSA termination.",
+      "executedDocumentTitle": "LIMITED PARENT GUARANTEE (Managed Services Agreement)",
+      "executionStatus": "executed",
+      "exhibit": "Exhibit 10.54",
+      "exhibitIndexCaption": "Limited Parent Guarantee (Remarketing Right), dated as of May 29, 2026, between IREN limited and CSC Delaware Trust Company as collateral agent.",
+      "filingDate": "2026-08-27",
+      "locator": "Title, Preliminary Statements A–E, §1.2 (Manager, Guarantee Termination Date), §2.1(a)–(b), §2.2(a), §5.3",
+      "sourceDataset": "credit_deals",
+      "sourceId": "src-iren-hw3-s7-ex1054-msa",
+      "sourceRecordId": "deal-2026-06-01-iren-hardware3-3600m",
+      "title": "Exhibit 10.54 — Executed Limited Parent Guarantee (Managed Services Agreement) [10-K Index mislabeled as Remarketing Right]",
+      "url": "https://www.sec.gov/Archives/edgar/data/1878848/000187884826000052/a1054irenlimitedparentguar.htm"
+    },
+    {
+      "accessionNumber": "0001878848-26-000066",
+      "anchorId": "S8",
+      "availableOn": "2026-11-05",
+      "cik": "0001878848",
+      "documentId": "iren-20260930.htm",
+      "documentType": "filed_form",
+      "excerpt": "Sep 30, 2026 GPU Financing 1.0: $3,645M commitments ($1,545M DDTL + $2,100M USPP); $413M DDTL funded ($1,132M unfunded) & $1,575M USPP issued ($525M unfunded); Note 19 non-recourse outstanding principal $409M DDTL (7.22% eff. rate) + $1,571M USPP (7.09% eff. rate) = $1,980M (vs Jun 30 $413M + $525M = $938M). $1,050M of issued USPP proceeds (Tranches 2 & 3) held in restricted escrow while accruing 5.96% interest from issue date. Scheduled monthly amortization of Tranche 1 began in September 2026 following Microsoft acceptance of Horizon 1. Subsequent event Oct 1, 2026: $525M Tranche 2 proceeds released from escrow AND $388M newly borrowed under DDTL. Note 13: $1,478M pay-fixed, receive-Term-SOFR interest-rate swap notional at Sep 30 (maturing Oct 2031). Excludes recourse GPU Financings 2.0 ($2,447M) and 3.0 ($363M) and consolidated converts.",
+      "executionStatus": "filed_quarterly_report",
+      "exhibit": "Form 10-Q (Q1 FY2027)",
+      "filingDate": "2026-11-05",
+      "locator": "Note 13 (Derivatives, p. 27), Note 19 (Debt, pp. 31–33), MD&A Liquidity & Capital Resources — GPU Financing 1.0 (pp. 50–51)",
+      "sourceDataset": "credit_deals",
+      "sourceId": "src-iren-hw3-s8-10q-q1fy27",
+      "sourceRecordId": "deal-2026-06-01-iren-hardware3-3600m",
+      "title": "IREN Limited Q1 FY2027 Form 10-Q (Period Ended Sep 30, 2026, filed Nov 5, 2026)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1878848/000187884826000066/iren-20260930.htm"
     },
     {
       "accessionNumber": "0001628280-26-069810",
