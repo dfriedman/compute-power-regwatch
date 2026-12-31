@@ -7,9 +7,9 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { isPrimaryDocumentUrl, matchesMarket } from "./filters.js?v=20261231c";
-import { getPublicResearchReports } from "./research_ui.js?v=20261231c";
-import { findPublishedRefiResult, renderMethodologySurface } from "./methodology_render.js?v=20261231c";
+import { isPrimaryDocumentUrl, matchesMarket } from "./filters.js?v=20261231d";
+import { getPublicResearchReports } from "./research_ui.js?v=20261231d";
+import { findPublishedRefiResult, renderMethodologySurface } from "./methodology_render.js?v=20261231d";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

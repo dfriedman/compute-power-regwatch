@@ -198,7 +198,7 @@ def build_stress_radar_payload(
                     "severity": "elevated",
                     "issuer": d.get("issuer") or d.get("ticker") or "",
                     "ticker": d.get("ticker") or "",
-                    "headline": f"{d.get('ticker')} {_fmt_usd_m(d.get('amountUsdM'))} 144A priced at {ip:.3f}% OID ({clean_cpn})",
+                    "headline": f"{d.get('ticker')} {_fmt_usd_m(d.get('amountUsdM'))} 144A priced at {ip:.3f}% issue price ({disc_pts:.3f}% OID · {clean_cpn})",
                     "metric": f"{disc_pts:.3f} pt OID discount",
                     "detail": (
                         f"Issued {d.get('date')}: {d.get('creditBackstop') or d.get('summary') or ''} "

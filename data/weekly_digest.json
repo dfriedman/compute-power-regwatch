@@ -77,7 +77,7 @@
         "severity": "elevated",
         "issuer": "Applied Digital Corp. (APLD ComputeCo 4 LLC)",
         "ticker": "APLD",
-        "headline": "APLD $1.49B 144A priced at 95.607% OID (8.500% Fixed)",
+        "headline": "APLD $1.49B 144A priced at 95.607% issue price (4.393% OID · 8.500% Fixed)",
         "metric": "4.393 pt OID discount",
         "detail": "Issued 2026-12-14: Facility leased to a subsidiary of Meta Platforms, Inc. (filing does not state whether a Meta parent guarantee exists); Applied Digital completion guarantee; Goldman Sachs lead. Whether the 4.393-point discount reflects lender pushback or coupon/rate structuring is a hypothesis requiring pricing-history evidence (e.g., initial guidance vs. final pricing); undisclosed parent support is distinct from confirmed absence.",
         "asOf": "2026-12-14",
@@ -2254,7 +2254,7 @@
       "dealId": "deal-2026-12-14-apld-computeco4-notes",
       "instrumentType": "Project Finance / SPV",
       "amountUsdM": 1490.0,
-      "couponOrSpread": "8.500% Fixed (95.607% OID)",
+      "couponOrSpread": "8.500% Fixed (95.607% issue price · 4.393% OID)",
       "summary": "On Dec 11, 2026 (8-K filed Dec 14), APLD ComputeCo 4 LLC closed $1.49B of 8.500% Senior Secured Notes due Dec 15, 2031 at 95.607% issue price ($989.0M escrowed pending ESA Condition) to fund construction of a 150 MW critical IT facility in Boyce, Louisiana leased to a Meta subsidiary and repay its Nov 20, 2026 bridge loan.",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1144879/000149315226056589/form8-k.htm"
     },

@@ -340,6 +340,15 @@ test("QA #1: Synthetic removed-guarantee and rejected-guarantee fixtures remove 
     assert.equal(/Unconditional Parent Guarantee/i.test(svgTxt), false, "Removed guarantee must not claim Unconditional Parent Guarantee");
     assert.equal(/Full Parent Guarantee/i.test(svgTxt), false, "Removed guarantee must not claim Full Parent Guarantee");
     assert.ok(/No parent guarantee/i.test(svgTxt), "SVG must reflect absence of parent guarantee");
+
+    // Item 3: Also verify Tab 2 Financing Tape card does NOT reassert the removed guarantee via static prose!
+    view.querySelector('[data-tab-id="credit"]').click();
+    const ddtl55Card = view.querySelector('[data-deal-id="deal-2026-08-10-crwv-ddtl-55-2600m"]');
+    assert.ok(ddtl55Card, "Expected DDTL 5.5 card on Tab 2");
+    const c55Txt = ddtl55Card.textContent;
+    assert.equal(/Unconditional.*guarantee/i.test(c55Txt), false, "Removed guarantee must NOT reappear in Financing Tape card or Contract Tail prose");
+    assert.equal(/unconditionally guaranteed/i.test(c55Txt), false, "Removed guarantee must NOT reappear via collateralSummary fallback");
+    assert.ok(/No parent guarantee or credit support documented/i.test(c55Txt));
   });
 
   // Case B: Explicitly rejected DDTL 5.5 parent guarantee assertion
@@ -352,9 +361,42 @@ test("QA #1: Synthetic removed-guarantee and rejected-guarantee fixtures remove 
   assert.equal(diagRejected.instruments.ddtl55.edge.status, "rejected");
   assert.equal(diagRejected.instruments.ddtl55.edge.showAffirmativeEdge, false);
   assert.ok(/rejected/i.test(diagRejected.instruments.ddtl55.edge.edgeLabel));
+
+  withFakeDom(({ body }) => {
+    const view = renderIssuerDossierView("coreweave", { ...live, entityRelationships: snapRejected }, { loaded: makeAllLoadedFlags() });
+    body.appendChild(view);
+    view.querySelector('[data-tab-id="credit"]').click();
+    const ddtl55Card = view.querySelector('[data-deal-id="deal-2026-08-10-crwv-ddtl-55-2600m"]');
+    const c55Txt = ddtl55Card.textContent;
+    assert.equal(/Unconditional.*guarantee/i.test(c55Txt), false, "Rejected guarantee must NOT reappear on Financing Tape card");
+    assert.ok(/Parent credit support assertion rejected \(withheld\)/i.test(c55Txt));
+  });
+
+  // Case C: Missing borrower assertion must NOT fall back to ambiguous parent-company display string;
+  // Rejected Converts issuer assertion must NOT be overridden by instrument_type === "convertible"!
+  const snapBorrowerIssues = JSON.parse(JSON.stringify(live.entityRelationships));
+  snapBorrowerIssues.assertions = snapBorrowerIssues.assertions.filter((a) => a.assertionId !== "asr-crwv-ddtl55-borrower");
+  for (const a of snapBorrowerIssues.assertions) {
+    if (a.assertionId === "asr-crwv-converts-issuer") a.reviewStatus = "rejected";
+  }
+  withFakeDom(({ body }) => {
+    const view = renderIssuerDossierView("coreweave", { ...live, entityRelationships: snapBorrowerIssues }, { loaded: makeAllLoadedFlags() });
+    body.appendChild(view);
+    const svgTxt = view.querySelector(".issuer-structure-svg").textContent;
+    assert.ok(/Direct issuance assertion rejected/i.test(svgTxt), "Rejected Converts issuer must reflect in SVG");
+
+    view.querySelector('[data-tab-id="credit"]').click();
+    const ddtl55Card = view.querySelector('[data-deal-id="deal-2026-08-10-crwv-ddtl-55-2600m"]');
+    assert.ok(ddtl55Card.textContent.includes("Not evidenced in current relationship snapshot"));
+    assert.equal(ddtl55Card.textContent.includes("CoreWeave, Inc. (DDTL V-V, LLC)"), false, "Missing borrower must never fall back to ambiguous parenthetical display string");
+
+    const convCard = view.querySelector('[data-deal-id="deal-2026-09-22-crwv-converts-4200m"]');
+    assert.ok(convCard.textContent.includes("Borrower / issuer assertion rejected (withheld)"));
+    assert.equal(convCard.textContent.includes("CoreWeave, Inc. (Direct Issuer)"), false, "Rejected Converts issuer must NOT be overridden by instrument_type");
+  });
 });
 
-test("QA #1: Synthetic changed commitment, pricing, and maturity fixtures propagate dynamically to SVG and Financing Tape", () => {
+test("QA #1 & #3: Synthetic changed commitment, pricing, and maturity fixtures propagate cleanly across SVG, switcher, inspector, and Financing Tape without stale amounts", () => {
   const live = loadLiveData();
   const snapMod = JSON.parse(JSON.stringify(live.entityRelationships));
   const dealsMod = JSON.parse(JSON.stringify(live.creditDeals));
@@ -382,8 +424,153 @@ test("QA #1: Synthetic changed commitment, pricing, and maturity fixtures propag
     assert.ok(svgText.includes("$3.15B Commitment"), `SVG must reflect updated $3.15B commitment, got: ${svgText}`);
     assert.ok(svgText.includes("SOFR + 475 bps"), `SVG must reflect updated SOFR + 475 bps spread, got: ${svgText}`);
     assert.ok(svgText.includes("Due 2034-06-30"), `SVG must reflect updated 2034-06-30 maturity, got: ${svgText}`);
-    assert.equal(svgText.includes("$2.60B"), false, "Old hardcoded $2.60B must not persist");
+    assert.equal(svgText.includes("$2.60B"), false, "Old hardcoded $2.60B must not persist in SVG");
+
+    // Check Scope Switcher & Scope Inspector heading do not retain stale "$2.6B"
+    const insBtn = view.querySelector('[data-scope-id="ins-crwv-ddtl-55"]');
+    assert.ok(insBtn.textContent.includes("$3.15B"));
+    assert.equal(insBtn.textContent.includes("$2.6B"), false, "Switcher button must not retain stale $2.6B");
+    insBtn.click();
+    const inspTitle = view.querySelector(".issuer-inspector-title").textContent;
+    assert.ok(inspTitle.includes("$3.15B"));
+    assert.equal(inspTitle.includes("$2.6B"), false, "Inspector heading must not retain stale $2.6B");
+
+    // Check Tab 2 Financing Tape card heading & summary do not retain stale "$2.6B"
+    view.querySelector('[data-tab-id="credit"]').click();
+    const ddtl55Card = view.querySelector('[data-deal-id="deal-2026-08-10-crwv-ddtl-55-2600m"]');
+    assert.ok(ddtl55Card.textContent.includes("$3.15B"));
+    assert.equal(ddtl55Card.textContent.includes("$2.6B"), false, "Financing Tape card must not coexist with stale $2.6B prose");
   });
+});
+
+test("QA Final #1 & #2: Galaxy Helios II legal roles (all 6 entities, zero sole-debt-obligor, zero parenthetical parsing) and accurate issue-price / OID wording across APLD, GLXY, CIFR, CORZ", () => {
+  const live = loadLiveData();
+
+  // Check all 4 affected issue-price / OID records in credit_deals.json
+  const oidExpectations = [
+    ["deal-2026-12-14-apld-computeco4-notes", 95.607, "95.607% issue price · 4.393% OID"],
+    ["deal-2026-07-28-glxy-helios-ii-3507m", 99.5, "99.500% issue price · 0.500% OID"],
+    ["deal-2026-06-15-cifr-stingray-810m", 99.75, "99.750% issue price · 0.250% OID"],
+    ["deal-2026-05-06-corz-finance1-3300m", 99.25, "99.250% issue price · 0.750% OID"],
+  ];
+  for (const [id, expectedIp, expectedPhrase] of oidExpectations) {
+    const deal = live.creditDeals.deals.find((d) => d.id === id);
+    assert.ok(deal, `Missing expected deal ${id}`);
+    assert.equal(deal.issue_price, expectedIp, `Numeric issue_price must be preserved on ${id}`);
+    assert.ok(deal.couponOrSpread.includes(expectedPhrase), `Expected '${expectedPhrase}' in couponOrSpread for ${id}, got '${deal.couponOrSpread}'`);
+    assert.equal(/\b9[5-9]\.\d+% OID\b/i.test(deal.couponOrSpread), false, `Must never label issue price as OID on ${id}`);
+  }
+
+  // Verify rendered Galaxy Helios II legal structure on Tab 1 Tenant Callout AND Tab 2 Financing Tape card
+  withFakeDom(({ body }) => {
+    const view = renderIssuerDossierView("coreweave", live, { loaded: makeAllLoadedFlags() });
+    body.appendChild(view);
+
+    const callout = view.querySelector("#issuer-tenant-callout");
+    assert.ok(callout);
+    const ct = callout.textContent;
+    for (const requiredRole of [
+      "Galaxy Helios Data Centers II LLC",
+      "Galaxy Helios II LLC",
+      "Galaxy Helios II Qualified Opportunity Zone Business, LLC",
+      "Galaxy Digital Holdings LP",
+      "Galaxy Digital Inc.",
+      "CoreWeave, Inc.",
+      "99.500% issue price · 0.500% OID",
+      "Pending editorial review",
+    ]) {
+      assert.ok(ct.includes(requiredRole), `Tenant callout missing '${requiredRole}'`);
+    }
+    assert.equal(/sole debt obligor/i.test(ct), false, "Inaccurate 'sole debt obligor' assertion must be removed");
+    assert.ok(callout.querySelector('a[href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/closing8-kxex41indenture.htm"]'));
+
+    view.querySelector('[data-tab-id="credit"]').click();
+    const glxyCard = view.querySelector('[data-deal-id="deal-2026-07-28-glxy-helios-ii-3507m"]');
+    assert.ok(glxyCard);
+    const gt = glxyCard.textContent;
+    for (const requiredRole of [
+      "Galaxy Helios Data Centers II LLC",
+      "Galaxy Helios II LLC",
+      "Galaxy Helios II Qualified Opportunity Zone Business, LLC",
+      "Galaxy Digital Holdings LP",
+      "Galaxy Digital Inc.",
+      "CoreWeave, Inc.",
+      "99.500% issue price · 0.500% OID",
+    ]) {
+      assert.ok(gt.includes(requiredRole), `Galaxy Financing Tape card missing '${requiredRole}'`);
+    }
+    assert.equal(/sole debt obligor/i.test(gt), false);
+    assert.ok(glxyCard.querySelector('a[href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/closing8-kxex41indenture.htm"]'));
+  });
+
+  // Synthetic test: removing legalStructure must NOT fall back to parenthetical parsing of deal.issuer!
+  const dealsNoLs = JSON.parse(JSON.stringify(live.creditDeals));
+  for (const d of dealsNoLs.deals) {
+    if (d.id === "deal-2026-07-28-glxy-helios-ii-3507m") delete d.legalStructure;
+  }
+  withFakeDom(({ body }) => {
+    const view = renderIssuerDossierView("coreweave", { ...live, creditDeals: dealsNoLs }, { loaded: makeAllLoadedFlags() });
+    body.appendChild(view);
+    view.querySelector('[data-tab-id="credit"]').click();
+    const glxyCard = view.querySelector('[data-deal-id="deal-2026-07-28-glxy-helios-ii-3507m"]');
+    assert.ok(glxyCard.textContent.includes("Entity roles not disaggregated in filing summary"));
+    assert.equal(glxyCard.textContent.includes("Helios Data Centers II LLC —"), false, "Must not parse parentheticals from deal.issuer");
+  });
+});
+
+test("QA Final #4 & #5: Each supporting dataset failure is tested independently; Stress Radar failure suppresses raw 143 bp / 401 bp BDC dispersion while keeping holdings visible; SVG layout & scroll affordance present", () => {
+  const live = loadLiveData();
+
+  // 1. Stress Radar ONLY fails (bdcPrivateCredit still loaded!) -> MUST suppress raw 143 bp & 401 bp fallbacks!
+  withFakeDom(({ body }) => {
+    const view = renderIssuerDossierView(
+      "coreweave",
+      { ...live, stressRadar: null },
+      { loaded: { ...makeAllLoadedFlags(), stressRadar: false }, errors: { stressRadar: "Stress Radar 503" }, onRetry: () => {} }
+    );
+    body.appendChild(view);
+
+    // SVG layout check (#5): DDTL 5.5 box widened to 280 & mobile horizontal-scroll hint present
+    assert.ok(view.querySelector(".issuer-svg-scroll-hint"), "Mobile horizontal-scroll affordance must be rendered");
+    const ddtl55Node = view.querySelector('[data-node-id="ins-crwv-ddtl-55"]');
+    const ddtl55Box = ddtl55Node ? ddtl55Node.querySelector("rect") : null;
+    assert.ok(ddtl55Box && ddtl55Box.getAttribute("width") === "280");
+
+    // Tab 3 BDC Holdings: 143 bp and 401 bp MUST NOT reappear via trancheSummary fallback!
+    view.querySelector('[data-tab-id="bdc"]').click();
+    const bdcPanel = view.querySelector("#issuer-panel-bdc");
+    const bdcTxt = bdcPanel.textContent;
+    assert.equal(bdcTxt.includes("143 bp"), false, "143 bp DDTL V-V dispersion must be suppressed when Stress Radar fails");
+    assert.equal(bdcTxt.includes("401 bp"), false, "401 bp CCAC IV dispersion must be suppressed when Stress Radar fails");
+    assert.ok(bdcTxt.includes("Dispersion unavailable"), "Cohort cards must mark dispersion unavailable");
+    assert.ok(bdcTxt.includes("Stress Radar 503"), "Must display availability notice with error");
+    // Underlying holdings remain visible!
+    assert.ok(bdcPanel.querySelector('[data-position-key="bdc:2026-09-30:aci_10q_q3_2026:bdc-pos-15"]'), "Underlying BDC holdings must stay visible");
+    assert.ok(bdcPanel.querySelector('[data-position-key="bdc:2026-09-30:fbcc_10q_q3_2026:bdc-pos-25"]'), "Underlying JV BDC holdings must stay visible");
+  });
+
+  // 2. Test each remaining supporting dataset failing individually
+  const singleFeedCases = [
+    { key: "creditDeals", patch: { creditDeals: { deals: [] } }, tab: "credit", expect: "Financing Tape (SEC Credit Deals) unavailable" },
+    { key: "bdcPrivateCredit", patch: { bdcPrivateCredit: { positions: [], funds: [], trancheSummary: [] } }, tab: "bdc", expect: "Live BDC Private-Credit Holdings unavailable" },
+    { key: "insurerScheduleD", patch: { insurerScheduleD: { positions: [], migrationWatch: [] } }, tab: "context", expect: "Life-Insurer Schedule D unavailable" },
+    { key: "deadlines", patch: { deadlines: [] }, tab: "context", expect: "SEC Contractual Deadlines unavailable" },
+    { key: "research", patch: { research: { reports: [], memos: [] } }, tab: "context", expect: "Research Reports & Scenarios unavailable" },
+    { key: "briefs", patch: { briefs: { briefs: [] } }, tab: "context", expect: "Monday Institutional Briefs unavailable" },
+  ];
+  for (const tc of singleFeedCases) {
+    withFakeDom(({ body }) => {
+      const view = renderIssuerDossierView(
+        "coreweave",
+        { ...live, ...tc.patch },
+        { loaded: { ...makeAllLoadedFlags(), [tc.key]: false }, errors: { [tc.key]: `${tc.key} error` }, onRetry: () => {} }
+      );
+      body.appendChild(view);
+      view.querySelector(`[data-tab-id="${tc.tab}"]`).click();
+      assert.ok(view.textContent.includes(tc.expect), `Expected '${tc.expect}' when ${tc.key} fails`);
+      assert.ok(view.textContent.includes(`${tc.key} error`), `Expected error message for ${tc.key}`);
+    });
+  }
 });
 
 test("QA #2, #3, #4, #6, #7, #8, #9, #10, #11: Rendered DOM verifies Financing Tape roles, CCAC IV 379 bp sensitivity, coupon_gap_v1 limitations, JV-only labels, scroll/back-to-diagram, unclipped tenant callout, reader-friendly copy, and working research anchors", () => {
@@ -397,7 +584,8 @@ test("QA #2, #3, #4, #6, #7, #8, #9, #10, #11: Rendered DOM verifies Financing T
     // Tenant callout sits outside SVG so it never clips
     const tenantCallout = view.querySelector("#issuer-tenant-callout");
     assert.ok(tenantCallout, "Separate Tenant callout must render as responsive HTML below SVG");
-    assert.ok(tenantCallout.textContent.includes("Galaxy Digital Inc. (Helios Data Centers II LLC)"));
+    assert.ok(tenantCallout.textContent.includes("Galaxy Helios Data Centers II LLC"));
+    assert.ok(tenantCallout.textContent.includes("Galaxy Helios II LLC"));
     assert.ok(tenantCallout.textContent.includes("$3.51B"));
     assert.ok(tenantCallout.querySelector('a[href="#exposure?mode=credit&deal=deal-2026-07-28-glxy-helios-ii-3507m"]'));
 

@@ -10373,8 +10373,34 @@ html.cprw-lb-open body {
   scroll-margin-top: 112px;
 }
 
+.issuer-svg-scroll-hint {
+  display: none;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  margin-bottom: 0.35rem;
+  text-align: right;
+}
+
 .issuer-svg-scroll {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 720px) {
+  .issuer-svg-scroll-hint {
+    display: block;
+  }
+
+  .issuer-svg-scroll {
+    background:
+      linear-gradient(to right, var(--surface) 20%, rgba(255, 255, 255, 0)),
+      linear-gradient(to right, rgba(255, 255, 255, 0), var(--surface) 80%) 100% 0,
+      radial-gradient(farthest-side at 100% 50%, rgba(24, 24, 27, 0.14), rgba(0, 0, 0, 0)) 100% 0;
+    background-repeat: no-repeat;
+    background-size: 28px 100%, 28px 100%, 10px 100%;
+    background-attachment: local, local, scroll;
+  }
 }
 
 .issuer-inspector-card {

@@ -3,7 +3,7 @@
  * backed by data/schema.json and the canonical issuer index (js/issuers.js).
  */
 
-import { matchesCanonicalSearch } from "./issuers.js?v=20261231c";
+import { matchesCanonicalSearch } from "./issuers.js?v=20261231d";
 
 export function isLandingPageUrl(url, schema) {
   if (typeof url !== "string" || !url) return false;
