@@ -22,10 +22,10 @@ import {
   insurerComparisonToCsv,
   normalizeInsurerRbcInputs,
   positionsToCsv,
-} from "./insurer_rbc_model.js?v=20261231b";
-import { renderHorizontalBarChart } from "./charts.js?v=20261231b";
-import { triggerDownload } from "./csv.js?v=20261231b";
-import { createShareButton } from "./share.js?v=20261231b";
+} from "./insurer_rbc_model.js?v=20261231e";
+import { renderHorizontalBarChart } from "./charts.js?v=20261231e";
+import { triggerDownload } from "./csv.js?v=20261231e";
+import { createShareButton } from "./share.js?v=20261231e";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 

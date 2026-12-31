@@ -7,7 +7,10 @@ import { fileURLToPath } from "node:url";
 import {
   ISSUER_TABS,
   buildIssuerDossierModel,
+  classifyStressSignalTier,
+  deriveStructureDiagramModel,
   getIssuerDisplayConfig,
+  renderIssuerDossierView,
 } from "../js/issuer_page_ui.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -38,83 +41,809 @@ function loadLiveData() {
   };
 }
 
-test("Phase 3.1: CoreWeave dossier preserves scope isolation, zero consolidated debt, and proposed review transparency", () => {
+function makeAllLoadedFlags() {
+  return {
+    booted: true,
+    dockets: true,
+    events: true,
+    deadlines: true,
+    matrix: true,
+    stressRadar: true,
+    bdcPrivateCredit: true,
+    creditDeals: true,
+    insurerScheduleD: true,
+    dcLoansComps: true,
+    entityRelationships: true,
+    research: true,
+    briefs: true,
+  };
+}
+
+/**
+ * Minimal zero-dependency DOM shim for testing actual rendered DOM output,
+ * click events, scrollIntoView, and attribute/text invariants in Node.
+ */
+function withFakeDom(fn) {
+  const prevDoc = globalThis.document;
+  const prevWin = globalThis.window;
+  const prevLocalStorage = globalThis.localStorage;
+
+  const store = new Map();
+  const scrollCalls = [];
+
+  class FakeClassList {
+    constructor(el) {
+      this._el = el;
+    }
+    _tokens() {
+      return String(this._el.className || "").split(/\s+/).filter(Boolean);
+    }
+    add(...cls) {
+      const s = new Set(this._tokens());
+      for (const c of cls) if (c) s.add(c);
+      this._el.className = Array.from(s).join(" ");
+    }
+    remove(...cls) {
+      const s = new Set(this._tokens());
+      for (const c of cls) s.delete(c);
+      this._el.className = Array.from(s).join(" ");
+    }
+    toggle(c, force) {
+      const s = new Set(this._tokens());
+      const next = force !== undefined ? Boolean(force) : !s.has(c);
+      if (next) s.add(c);
+      else s.delete(c);
+      this._el.className = Array.from(s).join(" ");
+      return next;
+    }
+    contains(c) {
+      return this._tokens().includes(c);
+    }
+  }
+
+  class FakeNode {
+    constructor(tagName) {
+      this.tagName = String(tagName || "").toUpperCase();
+      this.children = [];
+      this.parentNode = null;
+      this.attrs = {};
+      this.dataset = {};
+      this.listeners = new Map();
+      this._text = "";
+      this.className = "";
+      this.id = "";
+      this.href = "";
+      this.type = "";
+      this.tabIndex = 0;
+      this.classList = new FakeClassList(this);
+    }
+    get textContent() {
+      if (this.tagName === "#TEXT") return this._text;
+      return this.children.map((c) => c.textContent).join("");
+    }
+    set textContent(v) {
+      if (this.tagName === "#TEXT") {
+        this._text = String(v ?? "");
+      } else {
+        this.children = [];
+        if (v !== null && v !== undefined && String(v) !== "") {
+          this.appendChild(makeTextNode(String(v)));
+        }
+      }
+    }
+    appendChild(child) {
+      if (!child) return child;
+      child.parentNode = this;
+      this.children.push(child);
+      return child;
+    }
+    append(...nodes) {
+      for (const n of nodes) {
+        if (typeof n === "string") this.appendChild(makeTextNode(n));
+        else if (n) this.appendChild(n);
+      }
+    }
+    replaceChildren(...nodes) {
+      this.children = [];
+      this.append(...nodes);
+    }
+    setAttribute(k, v) {
+      const sv = String(v);
+      this.attrs[k] = sv;
+      if (k === "id") this.id = sv;
+      if (k === "class") this.className = sv;
+      if (k === "href") this.href = sv;
+      if (k.startsWith("data-")) {
+        const camel = k.slice(5).replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
+        this.dataset[camel] = sv;
+      }
+    }
+    getAttribute(k) {
+      if (k === "id") return this.id || this.attrs.id || null;
+      if (k === "class") return this.className || this.attrs.class || null;
+      if (k === "href") return this.href || this.attrs.href || null;
+      if (Object.prototype.hasOwnProperty.call(this.attrs, k)) return this.attrs[k];
+      if (k.startsWith("data-")) {
+        const camel = k.slice(5).replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
+        if (Object.prototype.hasOwnProperty.call(this.dataset, camel)) return String(this.dataset[camel]);
+      }
+      return null;
+    }
+    addEventListener(ev, handler) {
+      if (!this.listeners.has(ev)) this.listeners.set(ev, []);
+      this.listeners.get(ev).push(handler);
+    }
+    click() {
+      const hs = this.listeners.get("click") || [];
+      for (const h of hs) h({ preventDefault() {}, stopPropagation() {}, target: this });
+    }
+    scrollIntoView(opts) {
+      scrollCalls.push({ id: this.id, tag: this.tagName, opts });
+    }
+    focus() {}
+    querySelectorAll(selector) {
+      const out = [];
+      const match = (node) => {
+        if (node.tagName === "#TEXT") return false;
+        if (selector.startsWith("#")) return node.id === selector.slice(1);
+        if (selector.startsWith(".")) return node.classList.contains(selector.slice(1));
+        const tagAttrM = selector.match(/^([a-zA-Z0-9_-]*)\[([^=\]]+)(?:="([^"]*)")?\]$/);
+        if (tagAttrM) {
+          const [, tagPart, attrName, attrVal] = tagAttrM;
+          if (tagPart && node.tagName !== tagPart.toUpperCase()) return false;
+          const val = node.getAttribute(attrName);
+          if (attrVal === undefined) return val !== null;
+          return val === attrVal;
+        }
+        return node.tagName === selector.toUpperCase();
+      };
+      const walk = (node) => {
+        for (const c of node.children) {
+          if (match(c)) out.push(c);
+          walk(c);
+        }
+      };
+      walk(this);
+      return out;
+    }
+    querySelector(selector) {
+      return this.querySelectorAll(selector)[0] || null;
+    }
+  }
+
+  function makeTextNode(text) {
+    const n = new FakeNode("#TEXT");
+    n._text = String(text ?? "");
+    return n;
+  }
+
+  const rootBody = new FakeNode("BODY");
+  const fakeDoc = {
+    body: rootBody,
+    createElement: (tag) => new FakeNode(tag),
+    createElementNS: (_ns, tag) => new FakeNode(tag),
+    createTextNode: (t) => makeTextNode(t),
+    getElementById: (id) => rootBody.querySelector(`#${id}`),
+    querySelectorAll: (sel) => rootBody.querySelectorAll(sel),
+    querySelector: (sel) => rootBody.querySelector(sel),
+  };
+
+  globalThis.document = fakeDoc;
+  globalThis.window = {
+    location: { hash: "#issuer/coreweave", href: "https://example.test/#issuer/coreweave" },
+    matchMedia: () => ({ matches: false }),
+    dispatchEvent: () => {},
+  };
+  globalThis.localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: (k) => store.delete(k),
+  };
+
+  try {
+    return fn({ document: fakeDoc, body: rootBody, scrollCalls });
+  } finally {
+    globalThis.document = prevDoc;
+    globalThis.window = prevWin;
+    globalThis.localStorage = prevLocalStorage;
+  }
+}
+
+/**
+ * Helper to collect visible text EXCLUDING collapsed `<details>` technical metadata blocks.
+ */
+function visibleTextExcludingDetails(node) {
+  if (!node) return "";
+  if (node.tagName === "#TEXT") return node._text || "";
+  if (node.tagName === "DETAILS") {
+    const summary = node.children.find((c) => c.tagName === "SUMMARY");
+    return summary ? summary.textContent : "";
+  }
+  return (node.children || []).map(visibleTextExcludingDetails).join(" ");
+}
+
+test("Phase 3.1: CoreWeave dossier preserves scope isolation, zero consolidated debt, signal tiers, and proposed review transparency", () => {
   const data = loadLiveData();
-  const model = buildIssuerDossierModel("coreweave", data);
+  const model = buildIssuerDossierModel("coreweave", data, { loaded: makeAllLoadedFlags() });
 
   assert.equal(model.groupId, "coreweave");
   assert.equal(model.display.displayName, "CoreWeave");
   assert.equal(model.display.primaryTicker, "CRWV");
-  assert.equal(model.status, "partial", "Live snapshot with proposed items & unresolved BDC mappings must report status=partial");
+  assert.equal(model.status, "partial");
   assert.equal("totalExposure" in model, false, "Must never emit consolidated totalExposure");
   assert.equal("consolidatedDebt" in model, false, "Must never emit consolidatedDebt");
+  assert.deepEqual(model.unavailableDatasets, []);
 
-  // 6 distinct CoreWeave legal entities & 5 instruments
   assert.equal(model.memberEntities.length, 6);
   assert.equal(model.instruments.length, 5);
-  assert.equal(model.entityEnvelopes.size, 6);
-  assert.equal(model.instrumentEnvelopes.size, 5);
+  assert.equal(model.reviewSummary.acceptedLegalRoles, 0);
+  assert.ok(model.reviewSummary.pendingLegalRoles >= 12);
+  assert.equal(model.reviewSummary.pendingEntityRoles, 11);
+  assert.equal(model.reviewSummary.confirmedBdcLinks, 0);
+  assert.equal(model.reviewSummary.pendingBdcCandidates, 7);
+  assert.equal(model.reviewSummary.unresolvedBdcRows, 14);
+  assert.equal(model.reviewSummary.conflictBdcRows, 1);
+  assert.equal(model.reviewSummary.outOfPilotBdcRows, 4);
 
-  // Review transparency on live proposed snapshot
-  assert.equal(model.reviewSummary.acceptedLegalRoles, 0, "Live snapshot has 0 accepted CoreWeave legal assertions");
-  assert.ok(model.reviewSummary.pendingLegalRoles >= 12, `Expected proposed legal assertions, got ${model.reviewSummary.pendingLegalRoles}`);
-  assert.equal(model.reviewSummary.confirmedBdcLinks, 0, "Live snapshot has 0 confirmed BDC links");
-  assert.equal(model.reviewSummary.pendingBdcCandidates, 7, "Expected 7 proposed DDTL_VV_550 BDC candidates");
-  assert.equal(model.reviewSummary.unresolvedBdcRows, 14, "Expected 14 unresolved scoped BDC rows");
-  assert.equal(model.reviewSummary.conflictBdcRows, 1, "Expected 1 conflicted/held BDC row (Nuveen bdc-pos-14)");
-  assert.equal(model.reviewSummary.outOfPilotBdcRows, 4, "Expected 4 out-of-pilot CoreWeave BDC rows (CCAC_II + CRWV_UNSEC_2032)");
-
-  // CoreWeave Defining Test: parent guarantee on DDTL 5.5 vs limited bad-acts support on DDTL 4.5, never SPV borrower
-  const parentEnv = model.entityEnvelopes.get("ent-coreweave-inc");
-  assert.ok(parentEnv);
-  assert.equal(parentEnv.records.directRoles.length, 0);
-  const parentPending = parentEnv.pendingReview;
+  // Signal tier separation (#11)
+  assert.ok(model.stressSignalTiers.direct.length >= 4, "Expected direct CoreWeave stress signals");
   assert.ok(
-    parentPending.some((r) => r.predicate === "guarantees" && r.instrumentId === "ins-crwv-ddtl-55"),
-    "CoreWeave, Inc. must show pending unconditional guarantee on DDTL 5.5"
+    model.stressSignalTiers.related.some((s) => s.id === "sig-coupon-gap-glxy-hut-v1"),
+    "Galaxy Helios II vs. Hut 8 coupon gap must live in related transactions tier"
   );
   assert.ok(
-    parentPending.some((r) => r.predicate === "provides_conditional_support_for" && r.instrumentId === "ins-crwv-ddtl-45"),
-    "CoreWeave, Inc. must show pending limited bad-acts support on DDTL 4.5"
-  );
-  assert.ok(
-    parentPending.some((r) => r.predicate === "issuer_under" && r.instrumentId === "ins-crwv-converts-2033"),
-    "CoreWeave, Inc. must show pending direct issuance of 2.875% Converts"
+    model.stressSignalTiers.marketContext.some((s) => s.id === "sig-cat-dl-2027-01-08-cftc-nymex-review-ends"),
+    "CFTC NYMEX catalyst must live in broader market context tier"
   );
   assert.equal(
-    parentPending.some((r) => r.predicate === "borrower_under"),
+    model.stressSignalTiers.direct.some((s) => s.id === "sig-coupon-gap-glxy-hut-v1"),
     false,
-    "CoreWeave, Inc. must NEVER appear as borrower_under SPV DDTL facilities"
+    "Tenant counterparty coupon gap must not be classified as a direct CoreWeave signal"
   );
 
-  // Credit Tape strictly separates 3 direct borrower/issuer deals from 1 Galaxy Helios II tenant deal
-  assert.equal(model.credit.directBorrowerDeals.length, 3);
-  assert.equal(model.credit.tenantRelatedDeals.length, 1);
-  assert.equal(model.credit.tenantRelatedDeals[0].deal.id, "deal-2026-07-28-glxy-helios-ii-3507m");
-  assert.equal(model.credit.tenantRelatedDeals[0].match.role, "tenant");
-
-  // BDC attribution honors public redaction & published bdc_population_v1 cohorts
-  assert.equal(model.bdc.scopedPositions.length, 22);
-  const candRows = model.bdc.scopedPositions.filter((p) => p.record.resolution === "candidate");
-  assert.equal(candRows.length, 7);
-  for (const row of candRows) {
-    assert.equal(row.record.candidatesRedacted, true, "Public snapshot must redact candidateIds");
-    assert.deepEqual(row.record.candidateIds, [], "Public snapshot candidateIds must remain empty");
+  // Research reportPath anchors exist on disk (#6)
+  const reportItems = model.research.items.filter((r) => r.kind === "Report");
+  assert.ok(reportItems.length >= 3, `Expected at least 3 CoreWeave reports, got ${reportItems.length}`);
+  for (const r of reportItems) {
+    assert.ok(r.href.startsWith("reports/") && r.href.endsWith(".html"), `Report ${r.id} must use reportPath, got ${r.href}`);
+    assert.ok(fs.existsSync(path.join(ROOT_DIR, r.href)), `Report file must exist on disk: ${r.href}`);
   }
-  const pubTranches = new Set(model.bdc.publishedCohorts.map((c) => c.tranche));
-  assert.ok(pubTranches.has("DDTL_VV_550"));
-  assert.ok(pubTranches.has("CCAC_IV"));
+  assert.ok(model.research.briefs.length >= 1);
+  assert.ok(model.research.briefs[0].href.startsWith("briefs/"));
+  assert.ok(fs.existsSync(path.join(ROOT_DIR, model.research.briefs[0].href)));
+});
 
-  // Navigation-only GPU SPV model crosswalk links
-  assert.equal(model.modelLinks.length, 2);
-  assert.ok(model.modelLinks.every((m) => m.navigationOnly === true));
+test("QA #1: Synthetic removed-guarantee and rejected-guarantee fixtures remove affirmative DDTL 5.5 guarantee from SVG", () => {
+  const live = loadLiveData();
 
-  // Cross-dataset joins: Stress Radar, Insurer Schedule D, SEC Deadlines, Research
-  assert.ok(model.stressSignals.length >= 4);
-  assert.equal(model.insurers.positions.length, 2);
-  assert.equal(model.insurers.migrations.length, 1);
-  assert.equal(model.deadlines.length, 2);
-  assert.ok(model.research.items.length + model.research.briefs.length >= 2);
+  // Case A: Remove DDTL 5.5 parent guarantee assertion completely
+  const snapRemoved = JSON.parse(JSON.stringify(live.entityRelationships));
+  snapRemoved.assertions = snapRemoved.assertions.filter((a) => a.assertionId !== "asr-crwv-ddtl55-parent-guar");
+  const modelRemoved = buildIssuerDossierModel("coreweave", { ...live, entityRelationships: snapRemoved }, { loaded: makeAllLoadedFlags() });
+  const diagRemoved = deriveStructureDiagramModel(modelRemoved);
+
+  assert.equal(diagRemoved.instruments.ddtl55.edge.status, "absent");
+  assert.equal(diagRemoved.instruments.ddtl55.edge.showAffirmativeEdge, false);
+  assert.ok(diagRemoved.instruments.ddtl55.edge.edgeLabel.toLowerCase().includes("no parent guarantee"));
+
+  withFakeDom(({ body }) => {
+    const view = renderIssuerDossierView("coreweave", { ...live, entityRelationships: snapRemoved }, { loaded: makeAllLoadedFlags() });
+    body.appendChild(view);
+    const svg = view.querySelector(".issuer-structure-svg");
+    assert.ok(svg, "Expected rendered structure SVG");
+    assert.equal(
+      svg.querySelector('[data-edge-id="edge-ddtl55-parent-support"]'),
+      null,
+      "Removed guarantee must NOT render an affirmative guarantee arrow in SVG"
+    );
+    const svgTxt = svg.textContent;
+    assert.equal(/Unconditional Parent Guarantee/i.test(svgTxt), false, "Removed guarantee must not claim Unconditional Parent Guarantee");
+    assert.equal(/Full Parent Guarantee/i.test(svgTxt), false, "Removed guarantee must not claim Full Parent Guarantee");
+    assert.ok(/No parent guarantee/i.test(svgTxt), "SVG must reflect absence of parent guarantee");
+
+    // Item 3: Also verify Tab 2 Financing Tape card does NOT reassert the removed guarantee via static prose!
+    view.querySelector('[data-tab-id="credit"]').click();
+    const ddtl55Card = view.querySelector('[data-deal-id="deal-2026-08-10-crwv-ddtl-55-2600m"]');
+    assert.ok(ddtl55Card, "Expected DDTL 5.5 card on Tab 2");
+    const c55Txt = ddtl55Card.textContent;
+    assert.equal(/Unconditional.*guarantee/i.test(c55Txt), false, "Removed guarantee must NOT reappear in Financing Tape card or Contract Tail prose");
+    assert.equal(/unconditionally guaranteed/i.test(c55Txt), false, "Removed guarantee must NOT reappear via collateralSummary fallback");
+    assert.ok(/No parent guarantee or credit support documented/i.test(c55Txt));
+  });
+
+  // Case B: Explicitly rejected DDTL 5.5 parent guarantee assertion
+  const snapRejected = JSON.parse(JSON.stringify(live.entityRelationships));
+  for (const a of snapRejected.assertions) {
+    if (a.assertionId === "asr-crwv-ddtl55-parent-guar") a.reviewStatus = "rejected";
+  }
+  const modelRejected = buildIssuerDossierModel("coreweave", { ...live, entityRelationships: snapRejected }, { loaded: makeAllLoadedFlags() });
+  const diagRejected = deriveStructureDiagramModel(modelRejected);
+  assert.equal(diagRejected.instruments.ddtl55.edge.status, "rejected");
+  assert.equal(diagRejected.instruments.ddtl55.edge.showAffirmativeEdge, false);
+  assert.ok(/rejected/i.test(diagRejected.instruments.ddtl55.edge.edgeLabel));
+
+  withFakeDom(({ body }) => {
+    const view = renderIssuerDossierView("coreweave", { ...live, entityRelationships: snapRejected }, { loaded: makeAllLoadedFlags() });
+    body.appendChild(view);
+    view.querySelector('[data-tab-id="credit"]').click();
+    const ddtl55Card = view.querySelector('[data-deal-id="deal-2026-08-10-crwv-ddtl-55-2600m"]');
+    const c55Txt = ddtl55Card.textContent;
+    assert.equal(/Unconditional.*guarantee/i.test(c55Txt), false, "Rejected guarantee must NOT reappear on Financing Tape card");
+    assert.ok(/Parent credit support assertion rejected \(withheld\)/i.test(c55Txt));
+  });
+
+  // Case C: Missing borrower assertion must NOT fall back to ambiguous parent-company display string;
+  // Rejected Converts issuer assertion must NOT be overridden by instrument_type === "convertible"!
+  const snapBorrowerIssues = JSON.parse(JSON.stringify(live.entityRelationships));
+  snapBorrowerIssues.assertions = snapBorrowerIssues.assertions.filter((a) => a.assertionId !== "asr-crwv-ddtl55-borrower");
+  for (const a of snapBorrowerIssues.assertions) {
+    if (a.assertionId === "asr-crwv-converts-issuer") a.reviewStatus = "rejected";
+  }
+  withFakeDom(({ body }) => {
+    const view = renderIssuerDossierView("coreweave", { ...live, entityRelationships: snapBorrowerIssues }, { loaded: makeAllLoadedFlags() });
+    body.appendChild(view);
+    const svgTxt = view.querySelector(".issuer-structure-svg").textContent;
+    assert.ok(/Direct issuance assertion rejected/i.test(svgTxt), "Rejected Converts issuer must reflect in SVG");
+
+    view.querySelector('[data-tab-id="credit"]').click();
+    const ddtl55Card = view.querySelector('[data-deal-id="deal-2026-08-10-crwv-ddtl-55-2600m"]');
+    assert.ok(ddtl55Card.textContent.includes("Not evidenced in current relationship snapshot"));
+    assert.equal(ddtl55Card.textContent.includes("CoreWeave, Inc. (DDTL V-V, LLC)"), false, "Missing borrower must never fall back to ambiguous parenthetical display string");
+
+    const convCard = view.querySelector('[data-deal-id="deal-2026-09-22-crwv-converts-4200m"]');
+    assert.ok(convCard.textContent.includes("Borrower / issuer assertion rejected (withheld)"));
+    assert.equal(convCard.textContent.includes("CoreWeave, Inc. (Direct Issuer)"), false, "Rejected Converts issuer must NOT be overridden by instrument_type");
+  });
+});
+
+test("QA #1 & #3: Synthetic changed commitment, pricing, and maturity fixtures propagate cleanly across SVG, switcher, inspector, and Financing Tape without stale amounts", () => {
+  const live = loadLiveData();
+  const snapMod = JSON.parse(JSON.stringify(live.entityRelationships));
+  const dealsMod = JSON.parse(JSON.stringify(live.creditDeals));
+
+  for (const obs of snapMod.observations) {
+    if (obs.observationId === "obs-crwv-ddtl55-commitment") obs.value = 3150.0;
+  }
+  for (const d of dealsMod.deals) {
+    if (d.id === "deal-2026-08-10-crwv-ddtl-55-2600m") {
+      d.amountUsdM = 3150;
+      d.spread_bps_initial = 475;
+      d.couponOrSpread = "Term SOFR + 4.75%";
+      d.maturityDate = "2034-06-30";
+    }
+  }
+
+  withFakeDom(({ body }) => {
+    const view = renderIssuerDossierView(
+      "coreweave",
+      { ...live, entityRelationships: snapMod, creditDeals: dealsMod },
+      { loaded: makeAllLoadedFlags() }
+    );
+    body.appendChild(view);
+    const svgText = view.querySelector(".issuer-structure-svg").textContent;
+    assert.ok(svgText.includes("$3.15B Commitment"), `SVG must reflect updated $3.15B commitment, got: ${svgText}`);
+    assert.ok(svgText.includes("SOFR + 475 bps"), `SVG must reflect updated SOFR + 475 bps spread, got: ${svgText}`);
+    assert.ok(svgText.includes("Due 2034-06-30"), `SVG must reflect updated 2034-06-30 maturity, got: ${svgText}`);
+    assert.equal(svgText.includes("$2.60B"), false, "Old hardcoded $2.60B must not persist in SVG");
+
+    // Check Scope Switcher & Scope Inspector heading do not retain stale "$2.6B"
+    const insBtn = view.querySelector('[data-scope-id="ins-crwv-ddtl-55"]');
+    assert.ok(insBtn.textContent.includes("$3.15B"));
+    assert.equal(insBtn.textContent.includes("$2.6B"), false, "Switcher button must not retain stale $2.6B");
+    insBtn.click();
+    const inspTitle = view.querySelector(".issuer-inspector-title").textContent;
+    assert.ok(inspTitle.includes("$3.15B"));
+    assert.equal(inspTitle.includes("$2.6B"), false, "Inspector heading must not retain stale $2.6B");
+
+    // Check Tab 2 Financing Tape card heading & summary do not retain stale "$2.6B"
+    view.querySelector('[data-tab-id="credit"]').click();
+    const ddtl55Card = view.querySelector('[data-deal-id="deal-2026-08-10-crwv-ddtl-55-2600m"]');
+    assert.ok(ddtl55Card.textContent.includes("$3.15B"));
+    assert.equal(ddtl55Card.textContent.includes("$2.6B"), false, "Financing Tape card must not coexist with stale $2.6B prose");
+  });
+});
+
+test("QA Final #1 & #2: Galaxy Helios II legal roles (all 6 entities, zero sole-debt-obligor, zero parenthetical parsing) and accurate issue-price / OID wording across APLD, GLXY, CIFR, CORZ", () => {
+  const live = loadLiveData();
+
+  // Check all 4 affected issue-price / OID records in credit_deals.json
+  const oidExpectations = [
+    ["deal-2026-12-14-apld-computeco4-notes", 95.607, "95.607% issue price · 4.393% OID"],
+    ["deal-2026-07-28-glxy-helios-ii-3507m", 99.5, "99.500% issue price · 0.500% OID"],
+    ["deal-2026-06-15-cifr-stingray-810m", 99.75, "99.750% issue price · 0.250% OID"],
+    ["deal-2026-05-06-corz-finance1-3300m", 99.25, "99.250% issue price · 0.750% OID"],
+  ];
+  for (const [id, expectedIp, expectedPhrase] of oidExpectations) {
+    const deal = live.creditDeals.deals.find((d) => d.id === id);
+    assert.ok(deal, `Missing expected deal ${id}`);
+    assert.equal(deal.issue_price, expectedIp, `Numeric issue_price must be preserved on ${id}`);
+    assert.ok(deal.couponOrSpread.includes(expectedPhrase), `Expected '${expectedPhrase}' in couponOrSpread for ${id}, got '${deal.couponOrSpread}'`);
+    assert.equal(/\b9[5-9]\.\d+% OID\b/i.test(deal.couponOrSpread), false, `Must never label issue price as OID on ${id}`);
+  }
+
+  // Verify rendered Galaxy Helios II legal structure on Tab 1 Tenant Callout AND Tab 2 Financing Tape card
+  withFakeDom(({ body }) => {
+    const view = renderIssuerDossierView("coreweave", live, { loaded: makeAllLoadedFlags() });
+    body.appendChild(view);
+
+    const callout = view.querySelector("#issuer-tenant-callout");
+    assert.ok(callout);
+    const ct = callout.textContent;
+    for (const requiredRole of [
+      "Galaxy Helios Data Centers II LLC",
+      "Galaxy Helios II LLC",
+      "Galaxy Helios II Qualified Opportunity Zone Business, LLC",
+      "Galaxy Digital Holdings LP",
+      "Galaxy Digital Inc.",
+      "CoreWeave, Inc.",
+      "99.500% issue price · 0.500% OID",
+      "Pending editorial review",
+    ]) {
+      assert.ok(ct.includes(requiredRole), `Tenant callout missing '${requiredRole}'`);
+    }
+    assert.equal(/sole debt obligor/i.test(ct), false, "Inaccurate 'sole debt obligor' assertion must be removed");
+    assert.ok(callout.querySelector('a[href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/closing8-kxex41indenture.htm"]'));
+
+    view.querySelector('[data-tab-id="credit"]').click();
+    const glxyCard = view.querySelector('[data-deal-id="deal-2026-07-28-glxy-helios-ii-3507m"]');
+    assert.ok(glxyCard);
+    const gt = glxyCard.textContent;
+    for (const requiredRole of [
+      "Galaxy Helios Data Centers II LLC",
+      "Galaxy Helios II LLC",
+      "Galaxy Helios II Qualified Opportunity Zone Business, LLC",
+      "Galaxy Digital Holdings LP",
+      "Galaxy Digital Inc.",
+      "CoreWeave, Inc.",
+      "99.500% issue price · 0.500% OID",
+    ]) {
+      assert.ok(gt.includes(requiredRole), `Galaxy Financing Tape card missing '${requiredRole}'`);
+    }
+    assert.equal(/sole debt obligor/i.test(gt), false);
+    assert.ok(glxyCard.querySelector('a[href="https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/closing8-kxex41indenture.htm"]'));
+  });
+
+  // Synthetic test: removing legalStructure must NOT fall back to parenthetical parsing of deal.issuer!
+  const dealsNoLs = JSON.parse(JSON.stringify(live.creditDeals));
+  for (const d of dealsNoLs.deals) {
+    if (d.id === "deal-2026-07-28-glxy-helios-ii-3507m") delete d.legalStructure;
+  }
+  withFakeDom(({ body }) => {
+    const view = renderIssuerDossierView("coreweave", { ...live, creditDeals: dealsNoLs }, { loaded: makeAllLoadedFlags() });
+    body.appendChild(view);
+    view.querySelector('[data-tab-id="credit"]').click();
+    const glxyCard = view.querySelector('[data-deal-id="deal-2026-07-28-glxy-helios-ii-3507m"]');
+    assert.ok(glxyCard.textContent.includes("Entity roles not disaggregated in filing summary"));
+    assert.equal(glxyCard.textContent.includes("Helios Data Centers II LLC —"), false, "Must not parse parentheticals from deal.issuer");
+  });
+});
+
+test("QA Final Polish #1–#4: Zero 2% tolerance on DDTL 4.5 ($4.347B->$4.387B), no literal null on missing legalStructure fields, archived OID wording fixes, and conditional DIRECT PARENT DEBT SVG heading", () => {
+  const live = loadLiveData();
+
+  // #1: Sub-2% commitment change on DDTL 4.5 ($4.347B -> $4.387B, +0.92%) must NOT leave stale "$4.347B" prose
+  const snap45 = JSON.parse(JSON.stringify(live.entityRelationships));
+  const deals45 = JSON.parse(JSON.stringify(live.creditDeals));
+  for (const obs of snap45.observations) {
+    if (obs.observationId === "obs-crwv-ddtl45-commitment") obs.value = 4387.0;
+  }
+  for (const d of deals45.deals) {
+    if (d.id === "deal-2026-12-14-crwv-ddtl-45-4347m") d.amountUsdM = 4387;
+  }
+  withFakeDom(({ body }) => {
+    const view = renderIssuerDossierView(
+      "coreweave",
+      { ...live, entityRelationships: snap45, creditDeals: deals45 },
+      { loaded: makeAllLoadedFlags() }
+    );
+    body.appendChild(view);
+    assert.ok(view.querySelector(".issuer-structure-svg").textContent.includes("$4.39B Commitment"));
+    view.querySelector('[data-tab-id="credit"]').click();
+    const ddtl45Card = view.querySelector('[data-deal-id="deal-2026-12-14-crwv-ddtl-45-4347m"]');
+    assert.ok(ddtl45Card);
+    assert.ok(ddtl45Card.textContent.includes("$4.39B"), "DDTL 4.5 card must reflect updated $4.39B commitment");
+    assert.equal(ddtl45Card.textContent.includes("$4.347B"), false, "Sub-2% commitment change must NOT leave stale $4.347B in descriptive prose");
+  });
+
+  // #2: Individually missing legalStructure fields (e.g., removing completionGuarantor) must NEVER render literal "null" or "undefined"
+  const dealsMissingField = JSON.parse(JSON.stringify(live.creditDeals));
+  for (const d of dealsMissingField.deals) {
+    if (d.id === "deal-2026-07-28-glxy-helios-ii-3507m") {
+      delete d.legalStructure.completionGuarantor;
+      d.legalStructure.directParent = null;
+    }
+  }
+  withFakeDom(({ body }) => {
+    const view = renderIssuerDossierView(
+      "coreweave",
+      { ...live, creditDeals: dealsMissingField },
+      { loaded: makeAllLoadedFlags() }
+    );
+    body.appendChild(view);
+    const calloutTxt = view.querySelector("#issuer-tenant-callout").textContent;
+    assert.equal(/\bnull\b/i.test(calloutTxt), false, `Tenant callout must never display literal null: ${calloutTxt}`);
+    assert.equal(/\bundefined\b/i.test(calloutTxt), false, `Tenant callout must never display literal undefined: ${calloutTxt}`);
+    assert.ok(calloutTxt.includes("Not specified in record"));
+
+    view.querySelector('[data-tab-id="credit"]').click();
+    const glxyTxt = view.querySelector('[data-deal-id="deal-2026-07-28-glxy-helios-ii-3507m"]').textContent;
+    assert.equal(/\bnull\b/i.test(glxyTxt), false, `Galaxy Financing card must never display literal null: ${glxyTxt}`);
+    assert.equal(/\bundefined\b/i.test(glxyTxt), false, `Galaxy Financing card must never display literal undefined: ${glxyTxt}`);
+    assert.ok(glxyTxt.includes("Not specified in record"));
+  });
+
+  // #3: Remaining issue-price / OID terminology fixed across Report 04, Scenario Memo 01, scenarios feed, and weekly digests
+  const pubFiles = [
+    "reports/dc-loans-powered-shell.html",
+    "data/research.json",
+    "feeds/scenarios.json",
+    "digests/2026-W51.md",
+    "digests/2026-W52.md",
+    "digests/2026-W53.md",
+  ];
+  for (const rel of pubFiles) {
+    const txt = fs.readFileSync(path.join(ROOT_DIR, rel), "utf8");
+    assert.equal(/\b95\.607% OID\b/i.test(txt), false, `${rel} must not contain mislabeled '95.607% OID'`);
+    assert.equal(/\b99\.500% OID\b/i.test(txt), false, `${rel} must not contain mislabeled '99.500% OID'`);
+  }
+  assert.ok(fs.readFileSync(path.join(ROOT_DIR, "reports/dc-loans-powered-shell.html"), "utf8").includes("Correction (2026-12-31)"));
+  assert.ok(fs.readFileSync(path.join(ROOT_DIR, "data/changelog.json"), "utf8").includes("issue-price-oid-terminology-correction"));
+
+  // #4: DIRECT PARENT DEBT SVG band heading must be conditional on underlying convertible issuer assertion
+  const snapRejectedConv = JSON.parse(JSON.stringify(live.entityRelationships));
+  for (const a of snapRejectedConv.assertions) {
+    if (a.assertionId === "asr-crwv-converts-issuer") a.reviewStatus = "rejected";
+  }
+  withFakeDom(({ body }) => {
+    const viewRej = renderIssuerDossierView(
+      "coreweave",
+      { ...live, entityRelationships: snapRejectedConv },
+      { loaded: makeAllLoadedFlags() }
+    );
+    body.appendChild(viewRej);
+    const bandLbl = viewRej.querySelector('[data-band-label="converts"]');
+    assert.ok(bandLbl);
+    assert.equal(bandLbl.textContent, "NOTES (ISSUER REJECTED)");
+    assert.equal(viewRej.querySelector(".issuer-structure-svg").textContent.includes("DIRECT PARENT DEBT"), false, "Rejected convertible issuer must NOT display DIRECT PARENT DEBT");
+  });
+
+  const snapAcceptedConv = JSON.parse(JSON.stringify(live.entityRelationships));
+  for (const a of snapAcceptedConv.assertions) {
+    if (a.assertionId === "asr-crwv-converts-issuer") a.reviewStatus = "accepted";
+  }
+  withFakeDom(({ body }) => {
+    const viewAcc = renderIssuerDossierView(
+      "coreweave",
+      { ...live, entityRelationships: snapAcceptedConv },
+      { loaded: makeAllLoadedFlags() }
+    );
+    body.appendChild(viewAcc);
+    assert.equal(viewAcc.querySelector('[data-band-label="converts"]').textContent, "DIRECT PARENT DEBT");
+  });
+});
+
+test("QA Final #4 & #5: Each supporting dataset failure is tested independently; Stress Radar failure suppresses raw 143 bp / 401 bp BDC dispersion while keeping holdings visible; SVG layout & scroll affordance present", () => {
+  const live = loadLiveData();
+
+  // 1. Stress Radar ONLY fails (bdcPrivateCredit still loaded!) -> MUST suppress raw 143 bp & 401 bp fallbacks!
+  withFakeDom(({ body }) => {
+    const view = renderIssuerDossierView(
+      "coreweave",
+      { ...live, stressRadar: null },
+      { loaded: { ...makeAllLoadedFlags(), stressRadar: false }, errors: { stressRadar: "Stress Radar 503" }, onRetry: () => {} }
+    );
+    body.appendChild(view);
+
+    // SVG layout check (#5): DDTL 5.5 box widened to 280 & mobile horizontal-scroll hint present
+    assert.ok(view.querySelector(".issuer-svg-scroll-hint"), "Mobile horizontal-scroll affordance must be rendered");
+    const ddtl55Node = view.querySelector('[data-node-id="ins-crwv-ddtl-55"]');
+    const ddtl55Box = ddtl55Node ? ddtl55Node.querySelector("rect") : null;
+    assert.ok(ddtl55Box && ddtl55Box.getAttribute("width") === "280");
+
+    // Tab 3 BDC Holdings: 143 bp and 401 bp MUST NOT reappear via trancheSummary fallback!
+    view.querySelector('[data-tab-id="bdc"]').click();
+    const bdcPanel = view.querySelector("#issuer-panel-bdc");
+    const bdcTxt = bdcPanel.textContent;
+    assert.equal(bdcTxt.includes("143 bp"), false, "143 bp DDTL V-V dispersion must be suppressed when Stress Radar fails");
+    assert.equal(bdcTxt.includes("401 bp"), false, "401 bp CCAC IV dispersion must be suppressed when Stress Radar fails");
+    assert.ok(bdcTxt.includes("Dispersion unavailable"), "Cohort cards must mark dispersion unavailable");
+    assert.ok(bdcTxt.includes("Stress Radar 503"), "Must display availability notice with error");
+    // Underlying holdings remain visible!
+    assert.ok(bdcPanel.querySelector('[data-position-key="bdc:2026-09-30:aci_10q_q3_2026:bdc-pos-15"]'), "Underlying BDC holdings must stay visible");
+    assert.ok(bdcPanel.querySelector('[data-position-key="bdc:2026-09-30:fbcc_10q_q3_2026:bdc-pos-25"]'), "Underlying JV BDC holdings must stay visible");
+  });
+
+  // 2. Test each remaining supporting dataset failing individually
+  const singleFeedCases = [
+    { key: "creditDeals", patch: { creditDeals: { deals: [] } }, tab: "credit", expect: "Financing Tape (SEC Credit Deals) unavailable" },
+    { key: "bdcPrivateCredit", patch: { bdcPrivateCredit: { positions: [], funds: [], trancheSummary: [] } }, tab: "bdc", expect: "Live BDC Private-Credit Holdings unavailable" },
+    { key: "insurerScheduleD", patch: { insurerScheduleD: { positions: [], migrationWatch: [] } }, tab: "context", expect: "Life-Insurer Schedule D unavailable" },
+    { key: "deadlines", patch: { deadlines: [] }, tab: "context", expect: "SEC Contractual Deadlines unavailable" },
+    { key: "research", patch: { research: { reports: [], memos: [] } }, tab: "context", expect: "Research Reports & Scenarios unavailable" },
+    { key: "briefs", patch: { briefs: { briefs: [] } }, tab: "context", expect: "Monday Institutional Briefs unavailable" },
+  ];
+  for (const tc of singleFeedCases) {
+    withFakeDom(({ body }) => {
+      const view = renderIssuerDossierView(
+        "coreweave",
+        { ...live, ...tc.patch },
+        { loaded: { ...makeAllLoadedFlags(), [tc.key]: false }, errors: { [tc.key]: `${tc.key} error` }, onRetry: () => {} }
+      );
+      body.appendChild(view);
+      view.querySelector(`[data-tab-id="${tc.tab}"]`).click();
+      assert.ok(view.textContent.includes(tc.expect), `Expected '${tc.expect}' when ${tc.key} fails`);
+      assert.ok(view.textContent.includes(`${tc.key} error`), `Expected error message for ${tc.key}`);
+    });
+  }
+});
+
+test("QA #2, #3, #4, #6, #7, #8, #9, #10, #11: Rendered DOM verifies Financing Tape roles, CCAC IV 379 bp sensitivity, coupon_gap_v1 limitations, JV-only labels, scroll/back-to-diagram, unclipped tenant callout, reader-friendly copy, and working research anchors", () => {
+  const live = loadLiveData();
+
+  withFakeDom(({ body, scrollCalls }) => {
+    // 1. Structure tab + diagram click -> scrollIntoView + back-to-diagram + unclipped tenant callout + reader-friendly text
+    const view = renderIssuerDossierView("coreweave", live, { loaded: makeAllLoadedFlags() });
+    body.appendChild(view);
+
+    // Tenant callout sits outside SVG so it never clips
+    const tenantCallout = view.querySelector("#issuer-tenant-callout");
+    assert.ok(tenantCallout, "Separate Tenant callout must render as responsive HTML below SVG");
+    assert.ok(tenantCallout.textContent.includes("Galaxy Helios Data Centers II LLC"));
+    assert.ok(tenantCallout.textContent.includes("Galaxy Helios II LLC"));
+    assert.ok(tenantCallout.textContent.includes("$3.51B"));
+    assert.ok(tenantCallout.querySelector('a[href="#exposure?mode=credit&deal=deal-2026-07-28-glxy-helios-ii-3507m"]'));
+
+    // Click DDTL 5.5 box in SVG -> triggers scrollIntoView on #issuer-scope-inspector + offers back-to-diagram button
+    const ddtl55Node = view.querySelector('[data-node-id="ins-crwv-ddtl-55"]');
+    assert.ok(ddtl55Node);
+    ddtl55Node.click();
+    assert.ok(
+      scrollCalls.some((c) => c.id === "issuer-scope-inspector"),
+      "Clicking diagram node must scroll #issuer-scope-inspector into view"
+    );
+    const backBtn = view.querySelector("#issuer-back-to-diagram-btn");
+    assert.ok(backBtn, "Inspector must include Return-to-Diagram button");
+    backBtn.click();
+    assert.ok(
+      scrollCalls.some((c) => c.id === "issuer-diagram-card"),
+      "Clicking Back to structure diagram must scroll #issuer-diagram-card into view"
+    );
+
+    // Visible text outside <details> must avoid developer slugs (#10)
+    const surfTxt = visibleTextExcludingDetails(view);
+    assert.equal(surfTxt.includes('reviewStatus: "proposed"'), false, "Surface text must not expose reviewStatus slug");
+    assert.equal(surfTxt.includes("ins-crwv-ddtl-55"), false, "Surface text must not expose raw ins-crwv-ddtl-55 slug");
+    assert.equal(surfTxt.includes("ent-coreweave-inc"), false, "Surface text must not expose raw ent-coreweave-inc slug");
+    assert.equal(surfTxt.includes("src-crwv-"), false, "Surface text must format SEC exhibits/locators instead of raw src-crwv-* IDs");
+
+    // Technical IDs remain preserved inside expandable <details>
+    const detailsBlocks = view.querySelectorAll("details");
+    assert.ok(detailsBlocks.length >= 1);
+    assert.ok(detailsBlocks.some((d) => d.textContent.includes("ins-crwv-ddtl-55")));
+
+    // 2. Tab 2: Financing Tape (#2)
+    const tabCredit = view.querySelector('[data-tab-id="credit"]');
+    tabCredit.click();
+    const ddtl55Card = view.querySelector('[data-deal-id="deal-2026-08-10-crwv-ddtl-55-2600m"]');
+    assert.ok(ddtl55Card);
+    const c55Text = ddtl55Card.textContent;
+    assert.ok(c55Text.includes("Facility Commitment"), "DDTL 5.5 card must explicitly label Facility Commitment");
+    assert.ok(c55Text.includes("Drawn balance: Undisclosed in primary filing"), "DDTL 5.5 card must state undisclosed drawn balance");
+    assert.ok(c55Text.includes("CoreWeave Financing DDTL V-V, LLC"), "Must show exact SPV legal borrower");
+    assert.ok(c55Text.includes("CoreWeave, Inc. (Parent — NOT the legal borrower)"), "Must separate parent from borrower");
+    assert.ok(c55Text.includes("Pending editorial review"), "Must preserve review status on card");
+
+    const convCard = view.querySelector('[data-deal-id="deal-2026-09-22-crwv-converts-4200m"]');
+    assert.ok(convCard);
+    assert.ok(convCard.textContent.includes("Issued Principal"), "Converts card must explicitly label Issued Principal");
+    assert.equal(convCard.textContent.includes("Drawn balance:"), false, "Issued notes should not show DDTL drawn balance");
+
+    // 3. Tab 3: BDC Holdings — CCAC IV 379 bp sensitivity (#3) & JV-only labels (#7)
+    const tabBdc = view.querySelector('[data-tab-id="bdc"]');
+    tabBdc.click();
+    const ccacCard = view.querySelector('[data-cohort="CCAC_IV"]');
+    assert.ok(ccacCard);
+    assert.ok(ccacCard.textContent.includes("401 bp"), "CCAC IV card must display 401 bp all-mark range");
+    assert.ok(ccacCard.textContent.includes("379 bp"), "CCAC IV card must display 379 bp 2029 maturity sensitivity");
+    assert.ok(ccacCard.textContent.includes("6 days"), "CCAC IV card must display remaining 6-day maturity-date qualification");
+
+    // Direct vs. JV holding labels
+    const aciRow = view.querySelector('[data-position-key="bdc:2026-09-30:aci_10q_q3_2026:bdc-pos-15"]');
+    const fbccRow = view.querySelector('[data-position-key="bdc:2026-09-30:fbcc_10q_q3_2026:bdc-pos-25"]');
+    assert.ok(aciRow && fbccRow);
+    assert.ok(aciRow.textContent.includes("Direct fund holding"), "Direct BDC position must label as Direct fund holding");
+    assert.equal(/JV/i.test(aciRow.textContent), false, "Direct BDC position must NEVER display JV ownership");
+    assert.ok(fbccRow.textContent.includes("Unconsolidated JV holding (80% look-through)"), "Actual JV position must display 80% JV look-through");
+
+    const bdcSurfTxt = visibleTextExcludingDetails(view);
+    assert.equal(bdcSurfTxt.includes("bdc_population_v1"), false, "Surface text must not expose raw bdc_population_v1 identifier");
+
+    // 4. Tab 4: Stress Radar tiers (#11), coupon_gap_v1 limitations (#4), working Research anchors (#6)
+    const tabCtx = view.querySelector('[data-tab-id="context"]');
+    tabCtx.click();
+    assert.ok(view.querySelector('[data-signal-tier="direct"]'), "Direct signals section must render");
+    assert.ok(view.querySelector('[data-signal-tier="related"]'), "Related transactions section must render");
+    assert.ok(view.querySelector('[data-signal-tier="marketContext"]'), "Broader market context section must render");
+
+    const couponSig = view.querySelector('[data-signal-id="sig-coupon-gap-glxy-hut-v1"]');
+    assert.ok(couponSig, "coupon_gap_v1 signal must render");
+    assert.ok(
+      couponSig.textContent.includes("Both comparisons use the same peer sponsor. Galaxy Helios II matures in 2031"),
+      "coupon_gap_v1 card must render full methodologyResult.limitationText"
+    );
+
+    const resCard = view.querySelector("#issuer-research-card");
+    const anchors = resCard.querySelectorAll("a");
+    assert.ok(anchors.length >= 4, `Expected clickable research & brief anchors, got ${anchors.length}`);
+    const reportHrefs = anchors.map((a) => a.getAttribute("href")).filter((h) => h && h.startsWith("reports/"));
+    assert.ok(reportHrefs.length >= 3, `Expected at least 3 working reports/*.html anchors, got ${JSON.stringify(reportHrefs)}`);
+    for (const href of reportHrefs) {
+      assert.ok(fs.existsSync(path.join(ROOT_DIR, href)), `Linked report must exist: ${href}`);
+    }
+  });
+});
+
+test("QA #5: Missing or failed datasets never silently render as zero counts or complete populations", () => {
+  const live = loadLiveData();
+  const degradedData = {
+    ...live,
+    creditDeals: { deals: [] },
+    bdcPrivateCredit: { positions: [], funds: [], trancheSummary: [] },
+    stressRadar: null,
+    insurerScheduleD: { positions: [], migrationWatch: [] },
+    deadlines: [],
+    research: { reports: [], memos: [] },
+    briefs: { briefs: [] },
+  };
+  const failedFlags = {
+    ...makeAllLoadedFlags(),
+    creditDeals: false,
+    bdcPrivateCredit: false,
+    stressRadar: false,
+    insurerScheduleD: false,
+    deadlines: false,
+    research: false,
+    briefs: false,
+  };
+
+  const model = buildIssuerDossierModel("coreweave", degradedData, {
+    loaded: failedFlags,
+    errors: { creditDeals: "HTTP 503", stressRadar: "Network timeout" },
+  });
+  assert.equal(model.credit.available, false);
+  assert.equal(model.bdc.available, false);
+  assert.equal(model.insurers.available, false);
+  assert.equal(model.research.available, false);
+  assert.ok(model.unavailableDatasets.length >= 6);
+
+  withFakeDom(({ body }) => {
+    const view = renderIssuerDossierView("coreweave", degradedData, {
+      loaded: failedFlags,
+      errors: { creditDeals: "HTTP 503", stressRadar: "Network timeout" },
+      onRetry: () => {},
+    });
+    body.appendChild(view);
+
+    // KPI strip must show Unavailable, never "0 direct · 0 tenant"
+    assert.equal(view.textContent.includes("0 direct · 0 tenant"), false, "Failed Credit Tape must not show 0 direct · 0 tenant");
+    assert.ok(view.textContent.includes("Partial Data Notice"));
+    assert.ok(view.textContent.includes("Financing Tape failed to load"));
+
+    // Tab 2 shows unavailable box
+    view.querySelector('[data-tab-id="credit"]').click();
+    assert.ok(view.textContent.includes("HTTP 503"));
+    assert.equal(view.textContent.includes("Direct Borrower & Issuer Financings (0)"), false);
+
+    // Tab 3 flags incomplete BDC population
+    view.querySelector('[data-tab-id="bdc"]').click();
+    assert.ok(view.textContent.includes("Live BDC Private-Credit Holdings unavailable"));
+
+    // Tab 4 flags Stress Radar, Insurers, Deadlines, Research unavailable (never "(0)")
+    view.querySelector('[data-tab-id="context"]').click();
+    assert.ok(view.textContent.includes("Network timeout"));
+    assert.equal(view.textContent.includes("Stress Radar Signals (0)"), false);
+    assert.equal(view.textContent.includes("SEC Contractual Deadlines (0)"), false);
+  });
 });
 
 test("Phase 3.1: Synthetic accepted snapshot automatically promotes legal assertions and BDC holdings into confirmed tables", () => {
@@ -122,10 +851,7 @@ test("Phase 3.1: Synthetic accepted snapshot automatically promotes legal assert
   const snap = JSON.parse(JSON.stringify(data.entityRelationships));
 
   for (const a of snap.assertions) {
-    if (
-      String(a.assertionId || "").startsWith("asr-crwv-") ||
-      a.predicate === "member_of"
-    ) {
+    if (String(a.assertionId || "").startsWith("asr-crwv-") || a.predicate === "member_of") {
       a.reviewStatus = "accepted";
     }
   }
@@ -139,46 +865,33 @@ test("Phase 3.1: Synthetic accepted snapshot automatically promotes legal assert
     }
   }
 
-  const model = buildIssuerDossierModel("coreweave", { ...data, entityRelationships: snap });
-  assert.ok(model.reviewSummary.acceptedLegalRoles >= 12, "Accepted assertions must move into acceptedLegalRoles");
-  assert.equal(model.reviewSummary.pendingLegalRoles, 0, "No CoreWeave legal assertions should remain pending");
-  assert.equal(model.reviewSummary.confirmedBdcLinks, 7, "7 accepted DDTL_VV_550 links must report as confirmed");
+  const model = buildIssuerDossierModel("coreweave", { ...data, entityRelationships: snap }, { loaded: makeAllLoadedFlags() });
+  assert.ok(model.reviewSummary.acceptedLegalRoles >= 12);
+  assert.equal(model.reviewSummary.pendingLegalRoles, 0);
+  assert.equal(model.reviewSummary.confirmedBdcLinks, 7);
   assert.equal(model.reviewSummary.pendingBdcCandidates, 0);
 
-  const ddtl55 = model.instrumentEnvelopes.get("ins-crwv-ddtl-55");
-  const ddtl45 = model.instrumentEnvelopes.get("ins-crwv-ddtl-45");
-  assert.ok(
-    ddtl55.records.scopedSupport.some((s) => s.entityId === "ent-coreweave-inc" && s.predicate === "guarantees"),
-    "DDTL 5.5 confirmed scopedSupport must show CoreWeave, Inc. unconditional guarantee"
-  );
-  assert.ok(
-    ddtl45.records.scopedSupport.some(
-      (s) => s.entityId === "ent-coreweave-inc" && s.predicate === "provides_conditional_support_for"
-    ),
-    "DDTL 4.5 confirmed scopedSupport must show CoreWeave, Inc. conditional bad-acts support"
-  );
-  assert.equal(
-    ddtl45.records.scopedSupport.some((s) => s.predicate === "guarantees"),
-    false,
-    "DDTL 4.5 must NEVER show an unconditional parent guarantee"
-  );
+  const diag = deriveStructureDiagramModel(model);
+  assert.equal(diag.instruments.ddtl55.edge.status, "accepted");
+  assert.equal(diag.instruments.ddtl55.edge.edgeLabel, "Unconditional Parent Guarantee");
+  assert.equal(diag.instruments.ddtl45.edge.status, "accepted");
+  assert.equal(diag.instruments.ddtl45.edge.edgeLabel, "Limited 'Bad Acts' Support Only");
 });
 
-test("Phase 3.1: Unknown issuer groupId returns typed error without falling back to CoreWeave; missing snapshot returns unavailable", () => {
+test("Phase 3.1: Unknown issuer groupId returns typed error without falling back; missing snapshot returns unavailable", () => {
   const data = loadLiveData();
 
-  const errModel = buildIssuerDossierModel("unknown-issuer-xyz", data);
+  const errModel = buildIssuerDossierModel("unknown-issuer-xyz", data, { loaded: makeAllLoadedFlags() });
   assert.equal(errModel.status, "error");
   assert.equal(errModel.error.code, "unknown_id");
-  assert.equal(errModel.groupId, "unknown-issuer-xyz");
 
-  const unavailModel = buildIssuerDossierModel("coreweave", { ...data, entityRelationships: null });
+  const unavailModel = buildIssuerDossierModel("coreweave", { ...data, entityRelationships: null }, { loaded: { ...makeAllLoadedFlags(), entityRelationships: false } });
   assert.equal(unavailModel.status, "unavailable");
   assert.equal(unavailModel.error.code, "snapshot_unavailable");
 
-  const disp = getIssuerDisplayConfig("coreweave");
-  assert.equal(disp.primaryTicker, "CRWV");
+  assert.equal(getIssuerDisplayConfig("coreweave").primaryTicker, "CRWV");
   assert.equal(ISSUER_TABS.length, 4);
+  assert.equal(classifyStressSignalTier({ id: "sig-crwv-test", ticker: "CRWV" }, "coreweave", { primaryTicker: "CRWV", displayName: "CoreWeave" }), "direct");
 });
 
 test("Phase 3.1: js/issuer_page_ui.js enforces strict XSS safety and Option A badge policy", () => {

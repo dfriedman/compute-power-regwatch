@@ -2,6 +2,13 @@
   "schemaVersion": "2.0",
   "entries": [
     {
+      "date": "2026-12-31",
+      "changeType": "corrected",
+      "recordId": "issue-price-oid-terminology-correction",
+      "summary": "Clarified issue-price vs. original issue discount (OID) terminology across credit deals, Stress Radar, Report 04, Scenario Memo 01, scenarios feed, and archived weekly digests.",
+      "description": "Corrected display phrasing where primary note issue prices below par were previously labeled as OID percentages (APLD 95.607% issue price / 4.393% OID; GLXY 99.500% issue price / 0.500% OID; CIFR 99.750% issue price / 0.250% OID; CORZ 99.250% issue price / 0.750% OID) across data/credit_deals.json, data/stress_radar.json, data/weekly_digest.json, reports/dc-loans-powered-shell.html (Report 04), data/research.json (Scenario Memo 01), feeds/scenarios.json, and archived weekly digests digests/2026-W51.md through 2026-W53.md. All original publication dates, numerical issue_price fields, and methodology calculations remain unchanged."
+    },
+    {
       "date": "2026-12-26",
       "changeType": "added",
       "recordId": "note-01-nymex-jan8-cftc-gpu-futures",

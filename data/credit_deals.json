@@ -80,7 +80,7 @@
       "spread_bps_initial": null,
       "spread_bps_max": null,
       "benchmark": "fixed",
-      "couponOrSpread": "8.500% Fixed (95.607% OID)",
+      "couponOrSpread": "8.500% Fixed (95.607% issue price · 4.393% OID)",
       "maturityDate": "2031-12-15",
       "collateralType": "Hyperscaler Lease-Backed",
       "collateralSummary": "Senior secured project SPV obligations (semi-annual amortization + Debt Service Reserve Account; $989.0M gross proceeds held in escrow pending ESA Condition) funding construction of a 150 MW critical IT data center at Delta Forge 1 in Boyce, Louisiana.",
@@ -1270,7 +1270,7 @@
       "spread_bps_initial": null,
       "spread_bps_max": null,
       "benchmark": "fixed",
-      "couponOrSpread": "9.875% Fixed (99.500% OID)",
+      "couponOrSpread": "9.875% Fixed (99.500% issue price · 0.500% OID)",
       "maturityDate": "2031-08-01",
       "collateralType": "Lease-Backed (Other / Undisclosed)",
       "collateralSummary": "$3.507B Senior Secured SPV Notes funding construction of 400 MW utility / 260 MW critical IT capacity (8 data halls, 260 acres, Dickens County, TX) leased to CoreWeave, Inc. (lease dated Aug 8, 2025) + debt service reserves; semi-annual amortization starting >=10 mos post-completion.",
@@ -1292,6 +1292,29 @@
       "formType": "8-K",
       "accessionNumber": "0001859392-26-000079",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/glxy-20260728.htm",
+      "supplemental_source_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/closing8-kxex41indenture.htm"
+      ],
+      "legalStructure": {
+        "reviewStatus": "proposed",
+        "noteIssuer": "Galaxy Helios Data Centers II LLC",
+        "landlordAndSubsidiaryGuarantor": "Galaxy Helios II LLC",
+        "directParent": "Galaxy Helios II Qualified Opportunity Zone Business, LLC",
+        "completionGuarantor": "Galaxy Digital Holdings LP",
+        "completionGuaranteeScope": "Uncapped project completion guarantee only (not a note repayment guarantee)",
+        "indirectCorporateParent": "Galaxy Digital Inc.",
+        "tenant": "CoreWeave, Inc.",
+        "sources": [
+          {
+            "label": "Form 8-K (2026-07-28)",
+            "url": "https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/glxy-20260728.htm"
+          },
+          {
+            "label": "Exhibit 4.1 Indenture · Section 11.01 (2026-07-28)",
+            "url": "https://www.sec.gov/Archives/edgar/data/1859392/000185939226000079/closing8-kxex41indenture.htm"
+          }
+        ]
+      },
       "source_quotes": {
         "amount": "The aggregate principal amount of Notes sold in the Offering was $3,507,000,000.",
         "issue_price": "The Notes were issued at a price equal to 99.500% of their principal amount.",
@@ -1520,7 +1543,7 @@
       "spread_bps_initial": null,
       "spread_bps_max": null,
       "benchmark": "fixed",
-      "couponOrSpread": "6.000% Fixed (99.750% OID)",
+      "couponOrSpread": "6.000% Fixed (99.750% issue price · 0.250% OID)",
       "maturityDate": "2031-06-15",
       "collateralType": "Lease-Backed (Other / Undisclosed)",
       "collateralSummary": "$810M Senior Secured SPV Notes funding remaining cost of the Stingray HPC data center in Andrews, Texas + $61.5M equity reimbursement + debt service reserves; principal amortizes semi-annually to Target Project DSCR; filing names no tenant and no MW capacity.",
@@ -1758,7 +1781,7 @@
       "spread_bps_initial": null,
       "spread_bps_max": null,
       "benchmark": "fixed",
-      "couponOrSpread": "7.750% Fixed (99.250% OID)",
+      "couponOrSpread": "7.750% Fixed (99.250% issue price · 0.750% OID)",
       "maturityDate": "2031-05-15",
       "collateralType": "Lease-Backed (Other / Undisclosed)",
       "collateralSummary": "$3.3B Rule 144A Senior Secured Notes issued at 99.250% (~7.93% YTM) by Core Scientific Finance I LLC; guaranteed by 5 multi-region subsidiary project entities (Austin & Denton TX, Dalton GA, Marble NC, Muskogee OK); 11.50%/yr semi-annual amortization; customer undisclosed in 8-K.",
