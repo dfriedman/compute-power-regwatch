@@ -62,6 +62,7 @@ def _make_reviewed_frozen(base_frozen: dict) -> dict:
     for d in fx["dealsDoc"].get("deals") or []:
         if isinstance(d.get("creditSupport"), dict):
             d["creditSupport"]["reviewStatus"] = "accepted"
+            d["creditSupport"]["reviewedOn"] = str(d.get("date") or "2026-12-30")
     funds_by_doc = {f["docId"]: f for f in (fx["bdcDoc"].get("funds") or [])}
     xwalk = fx["registryDoc"].get("bdcFundEntityCrosswalk") or {}
     rows_by_key = {
@@ -69,6 +70,8 @@ def _make_reviewed_frozen(base_frozen: dict) -> dict:
         for p in (fx["bdcDoc"].get("positions") or [])
     }
     for k, dec in (fx["evidenceDoc"].get("bdcPositionDecisions") or {}).items():
+        if not dec.get("decidedOn"):
+            dec["decidedOn"] = "2026-12-30"
         if dec.get("resolution") == "confirmed" and dec.get("reviewStatus") == "proposed":
             dec["reviewStatus"] = "accepted"
             dec["decidedOn"] = "2026-12-30"
@@ -424,6 +427,7 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
                 "availableOn": "2026-12-21",
                 "recordedOn": "2026-12-30",
                 "reviewedThrough": "2026-12-30",
+                "reviewedOn": "2026-12-30",
                 "evidenceStatus": "documented",
                 "operativeStatus": "in_force",
                 "reviewStatus": "accepted",
@@ -448,6 +452,7 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
                 "availableOn": "2026-12-21",
                 "recordedOn": "2026-12-30",
                 "reviewedThrough": "2026-12-30",
+                "reviewedOn": "2026-12-30",
                 "evidenceStatus": "documented",
                 "operativeStatus": "in_force",
                 "reviewStatus": "accepted",
@@ -495,7 +500,7 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
         self.assertEqual(ctx_conf["records"]["amountsByMeasure"].get("drawn_principal", []), [])
 
     # ------------------------------------------------------------------
-    # T06: CORZ bitemporal cutoffs (Dec 20/Dec 20, Dec 20/Dec 21, Dec 17/Dec 21)
+    # T06: CORZ bitemporal cutoffs (Dec 20/Dec 20, Dec 20/Dec 21, Dec 17/Dec 21) via fresh dated vintages
     # ------------------------------------------------------------------
     def test_T06_corz_bitemporal_cutoffs_and_no_future_leaks(self) -> None:
         exp = self.expected["coreScientific"]
@@ -503,36 +508,34 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
 
         # 1. asOf=2026-12-20, knownBy=2026-12-20 -> $925M, observed 2026-11-23, ZERO Dec 21 leaks
         snap_20 = self._build_mutated(as_of="2026-12-20", known_by="2026-12-20")
-        q_20_from_20 = instrument_context(snap_20, fid, as_of="2026-12-20", known_by="2026-12-20")
-        q_20_from_30 = instrument_context(self.snap, fid, as_of="2026-12-20", known_by="2026-12-20")
+        q_20 = instrument_context(snap_20, fid)
+        drawn = q_20["records"]["amountsByMeasure"]["drawn_principal"]
+        self.assertEqual(len(drawn), 1)
+        self.assertEqual(drawn[0]["value"], 925.0)
+        self.assertEqual(drawn[0]["observedOn"], "2026-11-23")
+        self.assertEqual(drawn[0]["availableOn"], "2026-11-30")
+        econ_blob = json.dumps(
+            {k: q_20[k] for k in ("records", "unresolved", "held", "issues", "limitations", "evidenceRefs", "matchPaths")}
+        )
+        self.assertNotIn("0001839341-26-000037", econ_blob)
+        self.assertNotIn("2026-12-18", econ_blob)
+        self.assertNotIn("2026-12-21", econ_blob)
+        self.assertNotIn("core-20261218", econ_blob)
 
-        for q in (q_20_from_20, q_20_from_30):
-            drawn = q["records"]["amountsByMeasure"]["drawn_principal"]
-            self.assertEqual(len(drawn), 1)
-            self.assertEqual(drawn[0]["value"], 925.0)
-            self.assertEqual(drawn[0]["observedOn"], "2026-11-23")
-            self.assertEqual(drawn[0]["availableOn"], "2026-11-30")
-            # Zero future citations or narrative leaks in records/evidence/issues/limitations
-            econ_blob = json.dumps(
-                {k: q[k] for k in ("records", "unresolved", "held", "issues", "limitations", "evidenceRefs", "matchPaths")}
-            )
-            self.assertNotIn("0001839341-26-000037", econ_blob)
-            self.assertNotIn("2026-12-18", econ_blob)
-            self.assertNotIn("2026-12-21", econ_blob)
-            self.assertNotIn("core-20261218", econ_blob)
+        # Querying Dec 30 snapshot for Dec 20 rejects with snapshot_date_mismatch (matches JS!)
+        q_mismatch = instrument_context(self.snap, fid, as_of="2026-12-20", known_by="2026-12-20")
+        self.assertEqual(q_mismatch["status"], "error")
+        self.assertEqual(q_mismatch["error"]["code"], "snapshot_date_mismatch")
 
-        # Economic invariance: query payload on 2026-12-20 snapshot == query payload on 2026-12-30 snapshot!
-        for k in ("status", "records", "unresolved", "held", "issues", "limitations", "evidenceRefs", "matchPaths"):
-            self.assertEqual(q_20_from_20[k], q_20_from_30[k])
-
-        # Group query on 2026-12-20 also leaks zero Dec 18 / Dec 21 narrative
-        grp_20 = group_context(self.snap, "core_scientific", as_of="2026-12-20", known_by="2026-12-20")
+        # Group query on 2026-12-20 vintage also leaks zero Dec 18 / Dec 21 narrative
+        grp_20 = group_context(snap_20, "core_scientific")
         grp_econ = json.dumps({k: grp_20[k] for k in ("records", "unresolved", "held", "issues", "limitations", "evidenceRefs")})
         self.assertNotIn("December 18", grp_econ)
         self.assertNotIn("0001839341-26-000037", grp_econ)
 
         # 2. asOf=2026-12-20, knownBy=2026-12-21 -> $1,125M, observed 2026-12-18
-        q_21 = instrument_context(self.snap, fid, as_of="2026-12-20", known_by="2026-12-21")
+        snap_20_21 = self._build_mutated(as_of="2026-12-20", known_by="2026-12-21")
+        q_21 = instrument_context(snap_20_21, fid)
         drawn_21 = q_21["records"]["amountsByMeasure"]["drawn_principal"]
         self.assertEqual(drawn_21[0]["value"], 1125.0)
         self.assertEqual(drawn_21[0]["observedOn"], "2026-12-18")
@@ -540,7 +543,8 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
         self.assertIn("0001839341-26-000037", json.dumps(q_21["evidenceRefs"]))
 
         # 3. asOf=2026-12-17, knownBy=2026-12-21 -> STILL $925M!
-        q_17 = instrument_context(self.snap, fid, as_of="2026-12-17", known_by="2026-12-21")
+        snap_17_21 = self._build_mutated(as_of="2026-12-17", known_by="2026-12-21")
+        q_17 = instrument_context(snap_17_21, fid)
         drawn_17 = q_17["records"]["amountsByMeasure"]["drawn_principal"]
         self.assertEqual(drawn_17[0]["value"], 925.0)
         self.assertEqual(drawn_17[0]["observedOn"], "2026-11-23")
@@ -580,23 +584,31 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
         exit_r2["supersedesRevisionId"] = orig_r1["revisionId"]
         exit_r2["effectiveTo"] = "2026-12-20"
         exit_r2["availableOn"] = "2026-12-21"
+        exit_r2["reviewedOn"] = "2026-12-21"
         exit_r2["operativeStatus"] = "terminated"
         exit_r2["sourceRefs"] = ["src-wulf-cb1-exit-dec21"]
         with_exit["assertions"].append(exit_r2)
         validate_snapshot(with_exit)
 
+        def _at(snap_in: dict, as_of_d: str, known_by_d: str) -> dict:
+            c = copy.deepcopy(snap_in)
+            c["asOf"] = as_of_d
+            c["knownBy"] = known_by_d
+            c["reviewedAsOf"] = known_by_d
+            return c
+
         # Before disclosure (knownBy=2026-12-20), scoped result equals no-exit control identically!
-        ctrl_20 = instrument_context(base, "ins-wulf-hawesville-lease-cb1", as_of="2026-12-20", known_by="2026-12-20")
-        exit_20 = instrument_context(with_exit, "ins-wulf-hawesville-lease-cb1", as_of="2026-12-20", known_by="2026-12-20")
+        ctrl_20 = instrument_context(_at(base, "2026-12-20", "2026-12-20"), "ins-wulf-hawesville-lease-cb1")
+        exit_20 = instrument_context(_at(with_exit, "2026-12-20", "2026-12-20"), "ins-wulf-hawesville-lease-cb1")
         self.assertEqual(exit_20["records"], ctrl_20["records"])
         self.assertEqual(len(exit_20["records"]["partiesByRole"]["tenant_under"]), 1)
 
         # On disclosure (knownBy=2026-12-21):
         # - On asOf=2026-12-19 (< effectiveTo), lease is still active (shows r2 metadata)
-        exit_19 = instrument_context(with_exit, "ins-wulf-hawesville-lease-cb1", as_of="2026-12-19", known_by="2026-12-21")
+        exit_19 = instrument_context(_at(with_exit, "2026-12-19", "2026-12-21"), "ins-wulf-hawesville-lease-cb1")
         self.assertEqual(len(exit_19["records"]["partiesByRole"]["tenant_under"]), 1)
         # - On asOf=2026-12-20 (>= effectiveTo, end exclusive), tenant role is exited!
-        exit_20_after = instrument_context(with_exit, "ins-wulf-hawesville-lease-cb1", as_of="2026-12-20", known_by="2026-12-21")
+        exit_20_after = instrument_context(_at(with_exit, "2026-12-20", "2026-12-21"), "ins-wulf-hawesville-lease-cb1")
         self.assertEqual(exit_20_after["records"]["partiesByRole"].get("tenant_under", []), [])
 
         # Invalid/undated exit must fail validation (never creates certainty)
@@ -628,6 +640,17 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
                             "locator": "Item 8.01",
                             "filedDate": "2026-12-11",
                             "excerpt": "First data hall under CB-1 delivered December 10, 2026.",
+                            "eventBinding": {
+                                "leaseCode": "CB-1",
+                                "leaseInstrumentId": "ins-wulf-hawesville-lease-cb1",
+                                "eventType": "first_hall_delivered",
+                                "eventDate": "2026-12-10",
+                                "disclosedOn": "2026-12-11",
+                                "clauseOrLocator": "Item 8.01 / Lease CB-1 §3.1",
+                                "excerpt": "First data hall under CB-1 delivered December 10, 2026.",
+                                "reviewStatus": "accepted",
+                                "reviewedOn": "2026-12-11",
+                            },
                         },
                         "finalHallCommenced": False,
                         "operativeStatus": "pending_conditions",
@@ -656,6 +679,17 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
                             "locator": "Item 8.01",
                             "filedDate": "2026-12-16",
                             "excerpt": "Final data hall under CB-1 commenced December 15, 2026.",
+                            "eventBinding": {
+                                "leaseCode": "CB-1",
+                                "leaseInstrumentId": "ins-wulf-hawesville-lease-cb1",
+                                "eventType": "final_hall_commenced",
+                                "eventDate": "2026-12-15",
+                                "disclosedOn": "2026-12-16",
+                                "clauseOrLocator": "Item 8.01 / Lease CB-1 §3.2",
+                                "excerpt": "Final data hall under CB-1 commenced December 15, 2026.",
+                                "reviewStatus": "accepted",
+                                "reviewedOn": "2026-12-16",
+                            },
                         },
                     }
                 )

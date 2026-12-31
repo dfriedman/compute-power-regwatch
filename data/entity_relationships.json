@@ -21,6 +21,7 @@
       "rationale": "Nov 30, 2026 8-K Item 1.01 names Morgan Stanley Senior Funding, Inc. as Administrative & Collateral Agent.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-corz-bridge-agent-r1",
       "scope": {
@@ -59,6 +60,7 @@
       "rationale": "Nov 30, 2026 8-K Item 1.01 and Ex. 10.1 name Core Scientific Finance II LLC as co borrower and borrower representative.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-corz-bridge-borrower-corz-finance-ii-llc-r1",
       "scope": {
@@ -97,6 +99,7 @@
       "rationale": "Nov 30, 2026 8-K Item 1.01 and Ex. 10.1 name Core Scientific Finance III LLC as co borrower.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-corz-bridge-borrower-corz-finance-iii-llc-r1",
       "scope": {
@@ -136,6 +139,7 @@
       "rationale": "Nov 30, 2026 8-K Item 1.01 confirms guarantee execution; Ex. 10.1 §9.18 & Exhibit J name Core Scientific, Inc..",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-corz-bridge-guar-core-scientific-inc-r1",
       "scope": {
@@ -177,6 +181,7 @@
       "rationale": "Nov 30, 2026 8-K Item 1.01 confirms guarantee execution; Ex. 10.1 §9.18 & Exhibit J name Core Scientific Auburn LLC.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-corz-bridge-guar-corz-auburn-llc-r1",
       "scope": {
@@ -218,6 +223,7 @@
       "rationale": "Nov 30, 2026 8-K Item 1.01 confirms guarantee execution; Ex. 10.1 §9.18 & Exhibit J name Core Scientific Dalton II LLC.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-corz-bridge-guar-corz-dalton-ii-llc-r1",
       "scope": {
@@ -259,6 +265,7 @@
       "rationale": "Nov 30, 2026 8-K Item 1.01 confirms guarantee execution; Ex. 10.1 §9.18 & Exhibit J name Core Scientific Finance Holding II LLC.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-corz-bridge-guar-corz-finance-holding-ii-llc-r1",
       "scope": {
@@ -300,6 +307,7 @@
       "rationale": "Nov 30, 2026 8-K Item 1.01 confirms guarantee execution; Ex. 10.1 §9.18 & Exhibit J name Core Scientific Finance Holding III LLC.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-corz-bridge-guar-corz-finance-holding-iii-llc-r1",
       "scope": {
@@ -341,6 +349,7 @@
       "rationale": "Nov 30, 2026 8-K Item 1.01 confirms guarantee execution; Ex. 10.1 §9.18 & Exhibit J name Core Scientific Finance Holding LLC.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-corz-bridge-guar-corz-finance-holding-llc-r1",
       "scope": {
@@ -382,6 +391,7 @@
       "rationale": "Nov 30, 2026 8-K Item 1.01 confirms guarantee execution; Ex. 10.1 §9.18 & Exhibit J name Core Scientific Muskogee II LLC.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-corz-bridge-guar-corz-muskogee-ii-llc-r1",
       "scope": {
@@ -423,6 +433,7 @@
       "rationale": "Nov 30, 2026 8-K Item 1.01 confirms guarantee execution; Ex. 10.1 §9.18 & Exhibit J name Core Scientific Pecos LLC.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-corz-bridge-guar-corz-pecos-llc-r1",
       "scope": {
@@ -464,6 +475,7 @@
       "rationale": "Nov 30, 2026 8-K Item 1.01 confirms guarantee execution; Ex. 10.1 §9.18 & Exhibit J name Telios Quinlan One, LLC.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-corz-bridge-guar-corz-telios-quinlan-one-llc-r1",
       "scope": {
@@ -504,6 +516,7 @@
       "rationale": "Core Scientific Finance II LLC owes the shared bridge facility obligations as co-borrower.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-corz-bridge-owes-corz-finance-ii-llc-r1",
       "scope": {
@@ -542,6 +555,7 @@
       "rationale": "Core Scientific Finance III LLC owes the shared bridge facility obligations as co-borrower.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-corz-bridge-owes-corz-finance-iii-llc-r1",
       "scope": {
@@ -2541,6 +2555,7 @@
       "rationale": "Nov 4, 2026 8-K & Ex. 10.1 name Raylan Data LLC as Landlord beneficiary under the CB-1 CSA.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-hawesville-cb1-beneficiary-r1",
       "scope": {
@@ -2580,6 +2595,7 @@
       "rationale": "Nov 4, 2026 8-K Items 1.01/8.01 and Ex. 10.1 Form of CSA establish conditional Google support strictly per building (CB-1); CB-1, CB-2, and CB-3 activate independently.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-hawesville-cb1-google-support-r1",
       "scope": {
@@ -2617,6 +2633,7 @@
       "rationale": "Nov 4, 2026 8-K Item 1.01 names Raylan Data LLC as Landlord under CB-1 Justified Lease.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-hawesville-cb1-landlord-r1",
       "scope": {
@@ -2655,6 +2672,7 @@
       "rationale": "Rent under CB-1 begins upon first hall delivery and is distinct from final-hall Google CSA effectiveness.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-hawesville-cb1-owes-rent-r1",
       "scope": {
@@ -2693,6 +2711,7 @@
       "rationale": "Nov 4, 2026 8-K Item 1.01 discloses Anthropic, PBC as Tenant under CB-1 Justified Lease.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-hawesville-cb1-tenant-r1",
       "scope": {
@@ -2731,6 +2750,7 @@
       "rationale": "Nov 4, 2026 8-K & Ex. 10.1 name Raylan Data LLC as Landlord beneficiary under the CB-2 CSA.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-hawesville-cb2-beneficiary-r1",
       "scope": {
@@ -2770,6 +2790,7 @@
       "rationale": "Nov 4, 2026 8-K Items 1.01/8.01 and Ex. 10.1 Form of CSA establish conditional Google support strictly per building (CB-2); CB-1, CB-2, and CB-3 activate independently.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-hawesville-cb2-google-support-r1",
       "scope": {
@@ -2807,6 +2828,7 @@
       "rationale": "Nov 4, 2026 8-K Item 1.01 names Raylan Data LLC as Landlord under CB-2 Justified Lease.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-hawesville-cb2-landlord-r1",
       "scope": {
@@ -2845,6 +2867,7 @@
       "rationale": "Rent under CB-2 begins upon first hall delivery and is distinct from final-hall Google CSA effectiveness.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-hawesville-cb2-owes-rent-r1",
       "scope": {
@@ -2883,6 +2906,7 @@
       "rationale": "Nov 4, 2026 8-K Item 1.01 discloses Anthropic, PBC as Tenant under CB-2 Justified Lease.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-hawesville-cb2-tenant-r1",
       "scope": {
@@ -2921,6 +2945,7 @@
       "rationale": "Nov 4, 2026 8-K & Ex. 10.1 name Raylan Data LLC as Landlord beneficiary under the CB-3 CSA.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-hawesville-cb3-beneficiary-r1",
       "scope": {
@@ -2960,6 +2985,7 @@
       "rationale": "Nov 4, 2026 8-K Items 1.01/8.01 and Ex. 10.1 Form of CSA establish conditional Google support strictly per building (CB-3); CB-1, CB-2, and CB-3 activate independently.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-hawesville-cb3-google-support-r1",
       "scope": {
@@ -2997,6 +3023,7 @@
       "rationale": "Nov 4, 2026 8-K Item 1.01 names Raylan Data LLC as Landlord under CB-3 Justified Lease.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-hawesville-cb3-landlord-r1",
       "scope": {
@@ -3035,6 +3062,7 @@
       "rationale": "Rent under CB-3 begins upon first hall delivery and is distinct from final-hall Google CSA effectiveness.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-hawesville-cb3-owes-rent-r1",
       "scope": {
@@ -3073,6 +3101,7 @@
       "rationale": "Nov 4, 2026 8-K Item 1.01 discloses Anthropic, PBC as Tenant under CB-3 Justified Lease.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-hawesville-cb3-tenant-r1",
       "scope": {
@@ -3111,6 +3140,7 @@
       "rationale": "CSA Recital C and §13(e) distinguish TeraWulf's opposite-direction landlord guaranty to Tenant from Google's conditional tenant-rent backstop.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-hawesville-terawulf-landlord-guar-r1",
       "scope": {
@@ -3150,6 +3180,7 @@
       "rationale": "Dec 28, 2026 8-K & Ex. 4.1 Indenture identify Raylan Finance LLC as notes issuer separate from Raylan Data LLC landlord.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-raylan-finance-notes-issuer-r1",
       "scope": {
@@ -3188,6 +3219,7 @@
       "rationale": "Oct 23, 2026 8-K names Morgan Stanley Senior Funding, Inc. as Administrative & Collateral Agent.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-revolver-agent-r1",
       "scope": {
@@ -3223,6 +3255,7 @@
       "rationale": "Oct 23, 2026 Form 8-K Item 1.01 identifies TeraWulf Inc. as corporate Borrower under the Amended Credit Agreement.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-revolver-borrower-r1",
       "scope": {
@@ -3260,6 +3293,7 @@
       "rationale": "Beowulf E&D (MD) LLC executed Amendment No. 1 subsidiary guarantor signature page affirming joint & several guarantee.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-revolver-guar-wulf-beowulf-ed-md-llc-r1",
       "scope": {
@@ -3298,6 +3332,7 @@
       "rationale": "Beowulf E&D (NY) LLC executed Amendment No. 1 subsidiary guarantor signature page affirming joint & several guarantee.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-revolver-guar-wulf-beowulf-ed-ny-llc-r1",
       "scope": {
@@ -3336,6 +3371,7 @@
       "rationale": "Beowulf Electricity & Data LLC executed Amendment No. 1 subsidiary guarantor signature page affirming joint & several guarantee.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-revolver-guar-wulf-beowulf-electricity-data-llc-r1",
       "scope": {
@@ -3374,6 +3410,7 @@
       "rationale": "Big Country Wulf LLC executed Amendment No. 1 subsidiary guarantor signature page affirming joint & several guarantee.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-revolver-guar-wulf-big-country-wulf-llc-r1",
       "scope": {
@@ -3412,6 +3449,7 @@
       "rationale": "TeraWulf Brookings LLC executed Amendment No. 1 subsidiary guarantor signature page affirming joint & several guarantee.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-revolver-guar-wulf-brookings-llc-r1",
       "scope": {
@@ -3450,6 +3488,7 @@
       "rationale": "Chesapeake Data LLC executed Amendment No. 1 subsidiary guarantor signature page affirming joint & several guarantee.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-revolver-guar-wulf-chesapeake-data-llc-r1",
       "scope": {
@@ -3488,6 +3527,7 @@
       "rationale": "Kyalami Data LLC executed Amendment No. 1 subsidiary guarantor signature page affirming joint & several guarantee.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-revolver-guar-wulf-kyalami-data-llc-r1",
       "scope": {
@@ -3526,6 +3566,7 @@
       "rationale": "Lake Hawkeye LLC executed Amendment No. 1 subsidiary guarantor signature page affirming joint & several guarantee.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-revolver-guar-wulf-lake-hawkeye-llc-r1",
       "scope": {
@@ -3564,6 +3605,7 @@
       "rationale": "Lake Mariner Data LLC executed Amendment No. 1 subsidiary guarantor signature page affirming joint & several guarantee.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-revolver-guar-wulf-lake-mariner-data-llc-r1",
       "scope": {
@@ -3602,6 +3644,7 @@
       "rationale": "TeraWulf Ploughwind LLC executed Amendment No. 1 subsidiary guarantor signature page affirming joint & several guarantee.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-revolver-guar-wulf-ploughwind-llc-r1",
       "scope": {
@@ -3640,6 +3683,7 @@
       "rationale": "TeraCub Inc. executed Amendment No. 1 subsidiary guarantor signature page affirming joint & several guarantee.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-revolver-guar-wulf-teracub-inc-r1",
       "scope": {
@@ -3678,6 +3722,7 @@
       "rationale": "TeraLease LLC executed Amendment No. 1 subsidiary guarantor signature page affirming joint & several guarantee.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-revolver-guar-wulf-teralease-llc-r1",
       "scope": {
@@ -3716,6 +3761,7 @@
       "rationale": "TeraWulf (Thales) LLC executed Amendment No. 1 subsidiary guarantor signature page affirming joint & several guarantee.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-revolver-guar-wulf-thales-llc-r1",
       "scope": {
@@ -3754,6 +3800,7 @@
       "rationale": "Upstate Advocate for Fair Business LLC executed Amendment No. 1 subsidiary guarantor signature page affirming joint & several guarantee.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-revolver-guar-wulf-upstate-advocate-llc-r1",
       "scope": {
@@ -3790,6 +3837,7 @@
       "rationale": "TeraWulf Inc. directly owes all revolver principal, L/C reimbursement, and fee obligations.",
       "recordedOn": "2026-12-30",
       "reviewStatus": "proposed",
+      "reviewedOn": null,
       "reviewedThrough": "2026-12-30",
       "revisionId": "asr-wulf-revolver-owes-r1",
       "scope": {

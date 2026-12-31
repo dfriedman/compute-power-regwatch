@@ -37,7 +37,18 @@ from scripts.methodology_rules import evaluate_hawesville_csa_branch  # noqa: E4
 FIXTURE_PATH = ROOT_DIR / "tests" / "fixtures" / "entity_relationships" / "frozen_pilot_inputs_2026_12_30.json"
 
 
-def _synth_lease_src(sid: str, filed_date: str, acc_digits: str, excerpt: str) -> dict:
+def _synth_lease_src(
+    sid: str,
+    filed_date: str,
+    acc_digits: str,
+    excerpt: str,
+    *,
+    lease_code: str = "CB-1",
+    lease_ins_id: str = "ins-wulf-hawesville-lease-cb1",
+    event_type: str = "final_hall_commenced",
+    event_date: str | None = None,
+    reviewed_on: str | None = None,
+) -> dict:
     acc_fmt = f"{acc_digits[:10]}-{acc_digits[10:12]}-{acc_digits[12:]}"
     return {
         "sourceId": sid,
@@ -47,6 +58,17 @@ def _synth_lease_src(sid: str, filed_date: str, acc_digits: str, excerpt: str) -
         "locator": "Item 8.01",
         "filedDate": filed_date,
         "excerpt": excerpt,
+        "eventBinding": {
+            "leaseCode": lease_code,
+            "leaseInstrumentId": lease_ins_id,
+            "eventType": event_type,
+            "eventDate": event_date or filed_date,
+            "disclosedOn": filed_date,
+            "clauseOrLocator": f"Item 8.01 / Lease {lease_code} ({event_type})",
+            "excerpt": excerpt,
+            "reviewStatus": "accepted",
+            "reviewedOn": reviewed_on or filed_date,
+        },
     }
 
 
@@ -60,6 +82,7 @@ def _make_reviewed_fixture(base_fx: dict, *, accept_bdc_keys: list[str] | None =
     for d in fx["dealsDoc"].get("deals") or []:
         if isinstance(d.get("creditSupport"), dict):
             d["creditSupport"]["reviewStatus"] = "accepted"
+            d["creditSupport"]["reviewedOn"] = str(d.get("date") or "2026-12-30")
     keys = accept_bdc_keys if accept_bdc_keys is not None else [
         "bdc:2026-09-30:aci_10q_q3_2026:bdc-pos-15",
         "bdc:2026-09-30:ocic_10q_q3_2026:bdc-pos-16",
@@ -419,6 +442,8 @@ class Phase3QARepairTests(unittest.TestCase):
                 "2026-12-16",
                 "000162828026091616",
                 "Final data hall under CB-1 commenced December 15, 2026.",
+                event_type="final_hall_commenced",
+                event_date="2026-12-15",
             ),
         )
 
@@ -474,6 +499,8 @@ class Phase3QARepairTests(unittest.TestCase):
                 "2026-12-11",
                 "000162828026091111",
                 "First data hall under CB-1 delivered December 10, 2026.",
+                event_type="first_hall_delivered",
+                event_date="2026-12-10",
             ),
             finalHallCommenced=True,
             csaEffectiveDate="2026-12-15",
@@ -483,6 +510,8 @@ class Phase3QARepairTests(unittest.TestCase):
                 "2026-12-16",
                 "000162828026091616",
                 "Final data hall under CB-1 commenced December 15, 2026.",
+                event_type="final_hall_commenced",
+                event_date="2026-12-15",
             ),
             leaseTerminatedOn="2026-12-20",
             leaseTerminatedDisclosedOn="2026-12-21",
@@ -491,6 +520,8 @@ class Phase3QARepairTests(unittest.TestCase):
                 "2026-12-21",
                 "000162828026092121",
                 "CB-1 lease terminated December 20, 2026.",
+                event_type="lease_terminated",
+                event_date="2026-12-20",
             ),
             supportReleasedOn="2026-12-22",
             supportReleasedDisclosedOn="2026-12-23",
@@ -499,6 +530,8 @@ class Phase3QARepairTests(unittest.TestCase):
                 "2026-12-23",
                 "000162828026092323",
                 "CB-1 Google CSA released December 22, 2026.",
+                event_type="support_released",
+                event_date="2026-12-22",
             ),
         )
         # On Dec 12 (knownBy Dec 12): rent in_force, Google still pending_conditions
@@ -776,28 +809,26 @@ class Phase3QARepairTests(unittest.TestCase):
             firstHallDelivered=True,
             firstHallDeliveredOn="2026-12-10",
             firstHallDisclosedOn="2026-12-11",
-            firstHallSource={
-                "sourceId": "src-wulf-cb1-firsthall-dec11",
-                "url": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026091111/wulf-20261211.htm",
-                "accessionNumber": "0001628280-26-091111",
-                "exhibit": "Form 8-K (Synthetic CB-1 First Hall Delivery)",
-                "locator": "Item 8.01",
-                "filedDate": "2026-12-11",
-                "excerpt": "First data hall under CB-1 delivered December 10, 2026.",
-            },
+            firstHallSource=_synth_lease_src(
+                "src-wulf-cb1-firsthall-dec11",
+                "2026-12-11",
+                "000162828026091111",
+                "First data hall under CB-1 delivered December 10, 2026.",
+                event_type="first_hall_delivered",
+                event_date="2026-12-10",
+            ),
             finalHallCommenced=True,
             operativeStatus="in_force",
             csaEffectiveDate="2026-12-15",
             csaEffectiveDisclosedOn="2026-12-16",
-            csaEffectiveSource={
-                "sourceId": "src-wulf-cb1-finalhall-dec16",
-                "url": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026091616/wulf-20261216.htm",
-                "accessionNumber": "0001628280-26-091616",
-                "exhibit": "Form 8-K (Synthetic CB-1 Final Hall Commencement)",
-                "locator": "Item 8.01",
-                "filedDate": "2026-12-16",
-                "excerpt": "Final data hall under CB-1 commenced December 15, 2026; CB-1 CSA effective.",
-            },
+            csaEffectiveSource=_synth_lease_src(
+                "src-wulf-cb1-finalhall-dec16",
+                "2026-12-16",
+                "000162828026091616",
+                "Final data hall under CB-1 commenced December 15, 2026; CB-1 CSA effective.",
+                event_type="final_hall_commenced",
+                event_date="2026-12-15",
+            ),
         )
         # Pre-disclosure Dec 15 (knownBy Dec 15): rent in_force (citing Dec 11 event source), Google still pending (citing Nov 4)
         s_pre = _build(f_sourced, as_of="2026-12-15", known_by="2026-12-15")
@@ -820,6 +851,274 @@ class Phase3QARepairTests(unittest.TestCase):
         self.assertEqual(by_obl["hawesville-cb1-lease-support"], "in_force")
         self.assertEqual(by_obl["hawesville-cb2-lease-support"], "pending_conditions")
         self.assertEqual(by_obl["hawesville-cb3-lease-support"], "pending_conditions")
+
+    # ------------------------------------------------------------------
+    # Third QA Pass (QA3-1): Bind lease-event evidence to the specific contractual event
+    # ------------------------------------------------------------------
+    def test_QA3_1_lease_event_evidence_bound_to_specific_contractual_event(self) -> None:
+        from scripts.build_entity_relationships import _load_inputs
+
+        live_fx = dict(zip(["registryDoc", "evidenceDoc", "dealsDoc", "bdcDoc", "compsDoc"], _load_inputs(ROOT_DIR)))
+        rev_live = _make_reviewed_fixture(live_fx)
+
+        def _cb1(fx_doc: dict) -> dict:
+            return next(
+                d for d in fx_doc["dealsDoc"]["deals"] if d["id"] == "deal-2026-11-04-wulf-anthropic-google-backstop"
+            )["creditSupport"]["leases"][0]
+
+        # 1. Exact ChatGPT repro: unrelated same-issuer filing src-wulf-hawesville-03 (interest-cost sharing)
+        f_unrel = copy.deepcopy(rev_live)
+        _cb1(f_unrel).update(
+            finalHallCommenced=True,
+            csaEffectiveDate="2026-12-10",
+            csaEffectiveDisclosedOn="2026-12-16",
+            csaEffectiveSourceRefs=["src-wulf-hawesville-03"],
+        )
+        s_unrel = _build(f_unrel, as_of="2026-12-30", known_by="2026-12-30")
+        q_unrel = instrument_context(s_unrel, "ins-wulf-hawesville-lease-cb1")
+        self.assertEqual(q_unrel["records"]["scopedSupport"][0]["operativeStatus"], "pending_conditions")
+        self.assertNotIn("src-wulf-hawesville-03", q_unrel["records"]["scopedSupport"][0]["sourceRefs"])
+        self.assertTrue(any(i["reasonCode"] == "missing_dated_event_evidence" for i in s_unrel["issues"]))
+
+        # 2. Wrong lease reference (eventBinding targets CB-2 while applied to CB-1) -> rejected!
+        f_wrong_lease = copy.deepcopy(rev_live)
+        _cb1(f_wrong_lease).update(
+            finalHallCommenced=True,
+            csaEffectiveDate="2026-12-15",
+            csaEffectiveDisclosedOn="2026-12-16",
+            csaEffectiveSource={
+                "sourceId": "src-wulf-cb2-wrong-lease",
+                "url": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026091616/wulf-20261216.htm",
+                "accessionNumber": "0001628280-26-091616",
+                "filedDate": "2026-12-16",
+                "exhibit": "Form 8-K",
+                "locator": "Item 8.01",
+                "excerpt": "Final hall under CB-2 commenced December 15, 2026.",
+                "eventBinding": {
+                    "leaseCode": "CB-2",
+                    "leaseInstrumentId": "ins-wulf-hawesville-lease-cb2",
+                    "eventType": "final_hall_commenced",
+                    "eventDate": "2026-12-15",
+                    "disclosedOn": "2026-12-16",
+                    "clauseOrLocator": "Item 8.01 / Lease CB-2 §3.2",
+                    "excerpt": "Final hall under CB-2 commenced December 15, 2026.",
+                    "reviewStatus": "accepted",
+                    "reviewedOn": "2026-12-16",
+                },
+            },
+        )
+        s_wl = _build(f_wrong_lease, as_of="2026-12-16", known_by="2026-12-16")
+        self.assertEqual(instrument_context(s_wl, "ins-wulf-hawesville-lease-cb1")["records"]["scopedSupport"][0]["operativeStatus"], "pending_conditions")
+
+        # 3. Wrong event type (first_hall_delivered bound to final_hall_commenced) -> rejected!
+        f_wrong_ev = copy.deepcopy(rev_live)
+        _cb1(f_wrong_ev).update(
+            finalHallCommenced=True,
+            csaEffectiveDate="2026-12-15",
+            csaEffectiveDisclosedOn="2026-12-16",
+            csaEffectiveSource={
+                "sourceId": "src-wulf-cb1-wrong-ev",
+                "url": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026091616/wulf-20261216.htm",
+                "accessionNumber": "0001628280-26-091616",
+                "filedDate": "2026-12-16",
+                "exhibit": "Form 8-K",
+                "locator": "Item 8.01",
+                "excerpt": "First hall delivered December 15, 2026.",
+                "eventBinding": {
+                    "leaseCode": "CB-1",
+                    "leaseInstrumentId": "ins-wulf-hawesville-lease-cb1",
+                    "eventType": "first_hall_delivered",
+                    "eventDate": "2026-12-15",
+                    "disclosedOn": "2026-12-16",
+                    "clauseOrLocator": "Item 8.01 / Lease CB-1 §3.1",
+                    "excerpt": "First hall delivered December 15, 2026.",
+                    "reviewStatus": "accepted",
+                    "reviewedOn": "2026-12-16",
+                },
+            },
+        )
+        s_we = _build(f_wrong_ev, as_of="2026-12-16", known_by="2026-12-16")
+        self.assertEqual(instrument_context(s_we, "ins-wulf-hawesville-lease-cb1")["records"]["scopedSupport"][0]["operativeStatus"], "pending_conditions")
+
+        # 4. Unreviewed / future-reviewed eventBinding -> rejected!
+        f_unrev_ev = copy.deepcopy(rev_live)
+        _cb1(f_unrev_ev).update(
+            finalHallCommenced=True,
+            csaEffectiveDate="2026-12-15",
+            csaEffectiveDisclosedOn="2026-12-16",
+            csaEffectiveSource={
+                "sourceId": "src-wulf-cb1-unrev-ev",
+                "url": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026091616/wulf-20261216.htm",
+                "accessionNumber": "0001628280-26-091616",
+                "filedDate": "2026-12-16",
+                "exhibit": "Form 8-K",
+                "locator": "Item 8.01",
+                "excerpt": "Final hall under CB-1 commenced December 15, 2026.",
+                "eventBinding": {
+                    "leaseCode": "CB-1",
+                    "leaseInstrumentId": "ins-wulf-hawesville-lease-cb1",
+                    "eventType": "final_hall_commenced",
+                    "eventDate": "2026-12-15",
+                    "disclosedOn": "2026-12-16",
+                    "clauseOrLocator": "Item 8.01 / Lease CB-1 §3.2",
+                    "excerpt": "Final hall under CB-1 commenced December 15, 2026.",
+                    "reviewStatus": "proposed",
+                    "reviewedOn": None,
+                },
+            },
+        )
+        s_ur = _build(f_unrev_ev, as_of="2026-12-16", known_by="2026-12-16")
+        self.assertEqual(instrument_context(s_ur, "ins-wulf-hawesville-lease-cb1")["records"]["scopedSupport"][0]["operativeStatus"], "pending_conditions")
+
+        # 5. Legitimate positive control with complete accepted eventBinding -> activates CB-1 ONLY!
+        f_ok = copy.deepcopy(rev_live)
+        _cb1(f_ok).update(
+            finalHallCommenced=True,
+            csaEffectiveDate="2026-12-15",
+            csaEffectiveDisclosedOn="2026-12-16",
+            csaEffectiveSource={
+                "sourceId": "src-wulf-cb1-legit-dec16",
+                "url": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026091616/wulf-20261216.htm",
+                "accessionNumber": "0001628280-26-091616",
+                "filedDate": "2026-12-16",
+                "exhibit": "Form 8-K",
+                "locator": "Item 8.01",
+                "excerpt": "Final hall under CB-1 commenced December 15, 2026.",
+                "eventBinding": {
+                    "leaseCode": "CB-1",
+                    "leaseInstrumentId": "ins-wulf-hawesville-lease-cb1",
+                    "eventType": "final_hall_commenced",
+                    "eventDate": "2026-12-15",
+                    "disclosedOn": "2026-12-16",
+                    "clauseOrLocator": "Item 8.01 / Lease CB-1 §3.2",
+                    "excerpt": "Final hall under CB-1 commenced December 15, 2026.",
+                    "reviewStatus": "accepted",
+                    "reviewedOn": "2026-12-16",
+                },
+            },
+        )
+        s_ok = _build(f_ok, as_of="2026-12-15", known_by="2026-12-16")
+        q_ok = instrument_context(s_ok, "ins-wulf-hawesville-lease-cb1")
+        self.assertEqual(q_ok["records"]["scopedSupport"][0]["operativeStatus"], "in_force")
+        self.assertIn("src-wulf-cb1-legit-dec16", q_ok["records"]["scopedSupport"][0]["sourceRefs"])
+        cs_ok = instrument_context(s_ok, "cs-wulf-hawesville-google-lease-support")
+        by_obl = {a["objectId"]: a["operativeStatus"] for a in cs_ok["records"]["scopedSupport"]}
+        self.assertEqual(by_obl["hawesville-cb2-lease-support"], "pending_conditions")
+        self.assertEqual(by_obl["hawesville-cb3-lease-support"], "pending_conditions")
+
+    # ------------------------------------------------------------------
+    # Third QA Pass (QA3-2): Enforce consistent historical reconstruction (Python matches JS snapshot_date_mismatch)
+    # ------------------------------------------------------------------
+    def test_QA3_2_historical_reconstruction_enforces_snapshot_date_match(self) -> None:
+        from scripts.build_entity_relationships import _load_inputs
+
+        live_fx = dict(zip(["registryDoc", "evidenceDoc", "dealsDoc", "bdcDoc", "compsDoc"], _load_inputs(ROOT_DIR)))
+        key = "bdc:2026-09-30:aci_10q_q3_2026:bdc-pos-15"
+
+        s_dec1 = _build(live_fx, as_of="2026-12-01", known_by="2026-12-01")
+        s_dec30 = _build(live_fx, as_of="2026-12-30", known_by="2026-12-30")
+
+        # Fresh Dec 1 reconstruction returns unresolved
+        self.assertEqual(position_resolution(s_dec1, key)["records"]["resolution"], "unresolved")
+
+        # Querying Dec 30 snapshot for Dec 1 MUST return snapshot_date_mismatch (matching JS!)
+        for res in (
+            position_resolution(s_dec30, key, as_of="2026-12-01", known_by="2026-12-01"),
+            instrument_context(s_dec30, "ins-crwv-ddtl-55", as_of="2026-12-01", known_by="2026-12-01"),
+            group_context(s_dec30, "coreweave", as_of="2026-12-01", known_by="2026-12-01"),
+            entity_roles(s_dec30, "ent-bdc-aci", as_of="2026-12-01", known_by="2026-12-01"),
+            explain(s_dec30, f"map-{key}", as_of="2026-12-01", known_by="2026-12-01"),
+        ):
+            self.assertEqual(res["status"], "error")
+            self.assertEqual(res["error"]["code"], "snapshot_date_mismatch")
+            self.assertIsNone(res["records"])
+
+    # ------------------------------------------------------------------
+    # Third QA Pass (QA3-3): Complete review-decision enforcement
+    # ------------------------------------------------------------------
+    def test_QA3_3_complete_review_decision_enforcement(self) -> None:
+        from scripts.build_entity_relationships import _load_inputs
+
+        live_fx = dict(zip(["registryDoc", "evidenceDoc", "dealsDoc", "bdcDoc", "compsDoc"], _load_inputs(ROOT_DIR)))
+        key = "bdc:2026-09-30:aci_10q_q3_2026:bdc-pos-15"
+
+        # 1. Removing decidedOn from an accepted BDC decision MUST NOT fall back to recorded_on!
+        f_nodate = _make_reviewed_fixture(live_fx)
+        f_nodate["evidenceDoc"]["bdcPositionDecisions"][key].pop("decidedOn", None)
+        s_nodate = _build(f_nodate, as_of="2026-12-30", known_by="2026-12-30")
+        pr_nodate = position_resolution(s_nodate, key)
+        self.assertNotEqual(pr_nodate["records"]["resolution"], "confirmed")
+        self.assertIsNone(pr_nodate["records"]["targetId"])
+        self.assertFalse(
+            any(h["mappingId"] == f"map-{key}" for h in instrument_context(s_nodate, "ins-crwv-ddtl-55")["records"]["confirmedHoldings"])
+        )
+
+        # 2. Two conflicting decision revisions with identical dates (accepted + rejected, neither superseding) -> HELD!
+        f_conf = _make_reviewed_fixture(live_fx)
+        f_conf["evidenceDoc"]["bdcPositionDecisions"][key]["decisionHistory"] = [
+            {
+                "decisionId": f"dec-{key}",
+                "revisionId": f"dec-{key}-r1a",
+                "supersedesRevisionId": None,
+                "decidedOn": "2026-12-15",
+                "resolution": "rejected",
+                "reviewStatus": "rejected",
+                "targetType": None,
+                "targetId": None,
+                "basis": "branch_a",
+            },
+            {
+                "decisionId": f"dec-{key}",
+                "revisionId": f"dec-{key}-r1b",
+                "supersedesRevisionId": None,
+                "decidedOn": "2026-12-15",
+                "resolution": "confirmed",
+                "reviewStatus": "accepted",
+                "targetType": "instrument",
+                "targetId": "ins-crwv-ddtl-55",
+                "basis": "branch_b",
+            },
+        ]
+        s_conf = _build(f_conf, as_of="2026-12-30", known_by="2026-12-30")
+        pr_conf = position_resolution(s_conf, key)
+        self.assertEqual(pr_conf["status"], "held")
+        self.assertEqual(pr_conf["records"]["resolution"], "conflict")
+        self.assertIsNone(pr_conf["records"]["targetId"])
+        self.assertTrue(len(pr_conf["held"]) >= 1)
+        self.assertFalse(
+            any(h["mappingId"] == f"map-{key}" for h in instrument_context(s_conf, "ins-crwv-ddtl-55")["records"]["confirmedHoldings"])
+        )
+
+        # 3. Hawesville creditSupport.reviewStatus='accepted' with reviewedOn='2027-01-15' -> NOT effective on 2026-12-30!
+        f_haw_fut = copy.deepcopy(live_fx)
+        haw_deal = next(d for d in f_haw_fut["dealsDoc"]["deals"] if d["id"] == "deal-2026-11-04-wulf-anthropic-google-backstop")
+        haw_deal["creditSupport"]["reviewStatus"] = "accepted"
+        haw_deal["creditSupport"]["reviewedOn"] = "2027-01-15"
+        s_haw_fut = _build(f_haw_fut, as_of="2026-12-30", known_by="2026-12-30")
+        q_haw_fut = instrument_context(s_haw_fut, "cs-wulf-hawesville-google-lease-support")
+        self.assertEqual(q_haw_fut["status"], "partial")
+        self.assertEqual(q_haw_fut["records"]["scopedSupport"], [])
+        self.assertTrue(len(q_haw_fut["pendingReview"]) >= 4)
+
+        # Also: creditSupport.reviewStatus='accepted' WITHOUT reviewedOn -> NOT effective!
+        f_haw_nodate = copy.deepcopy(live_fx)
+        haw_deal2 = next(d for d in f_haw_nodate["dealsDoc"]["deals"] if d["id"] == "deal-2026-11-04-wulf-anthropic-google-backstop")
+        haw_deal2["creditSupport"]["reviewStatus"] = "accepted"
+        haw_deal2["creditSupport"].pop("reviewedOn", None)
+        s_haw_nodate = _build(f_haw_nodate, as_of="2026-12-30", known_by="2026-12-30")
+        q_haw_nodate = instrument_context(s_haw_nodate, "cs-wulf-hawesville-google-lease-support")
+        self.assertEqual(q_haw_nodate["status"], "partial")
+        self.assertEqual(q_haw_nodate["records"]["scopedSupport"], [])
+
+        # Positive control: Hawesville creditSupport.reviewStatus='accepted' with reviewedOn='2026-12-30' IS effective!
+        f_haw_ok = copy.deepcopy(live_fx)
+        haw_deal3 = next(d for d in f_haw_ok["dealsDoc"]["deals"] if d["id"] == "deal-2026-11-04-wulf-anthropic-google-backstop")
+        haw_deal3["creditSupport"]["reviewStatus"] = "accepted"
+        haw_deal3["creditSupport"]["reviewedOn"] = "2026-12-30"
+        s_haw_ok = _build(f_haw_ok, as_of="2026-12-30", known_by="2026-12-30")
+        q_haw_ok = instrument_context(s_haw_ok, "cs-wulf-hawesville-google-lease-support")
+        self.assertEqual(len(q_haw_ok["records"]["scopedSupport"]), 4)
+        self.assertEqual(q_haw_ok["pendingReview"], [])
 
 
 if __name__ == "__main__":

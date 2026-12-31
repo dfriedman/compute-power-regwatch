@@ -1023,7 +1023,19 @@ export function positionResolution(snapshot, positionKey, opts = {}) {
 
   const isConfirmedAccepted = mp.resolution === "confirmed" && mp.reviewStatus === "accepted";
   const pending = mp.resolution === "candidate" && mp.reviewStatus === "proposed" ? [mp] : [];
-  const unresolved = !isConfirmedAccepted && pending.length === 0 ? [mp] : [];
+  const heldEntries =
+    mp.resolution === "conflict"
+      ? [
+          {
+            factType: "mapping",
+            mappingId: mp.mappingId,
+            positionKey,
+            reasonCode: "conflicting_decision_or_evidence",
+            reason: mp.reason,
+          },
+        ]
+      : [];
+  const unresolved = !isConfirmedAccepted && pending.length === 0 && heldEntries.length === 0 ? [mp] : [];
   const status = isConfirmedAccepted ? "ok" : mp.resolution === "conflict" ? "held" : "partial";
   const limitations = [
     "Analytical cohort membership (bdc_population_v1) is strictly separate from legal facility attribution.",
@@ -1070,7 +1082,7 @@ export function positionResolution(snapshot, positionKey, opts = {}) {
     },
     pendingReview: pending,
     unresolved,
-    held: [],
+    held: heldEntries,
     issues: relIssues,
     limitations,
     evidenceRefs: collectSources(usedSources, state.sources),

@@ -50,6 +50,7 @@ def make_reviewed(base_fx):
     for d in r["dealsDoc"].get("deals") or []:
         if isinstance(d.get("creditSupport"), dict):
             d["creditSupport"]["reviewStatus"] = "accepted"
+            d["creditSupport"]["reviewedOn"] = str(d.get("date") or "2026-12-30")
     funds_by_doc = {f["docId"]: f for f in (r["bdcDoc"].get("funds") or [])}
     xwalk = r["registryDoc"].get("bdcFundEntityCrosswalk") or {}
     rows_by_key = {
@@ -167,6 +168,17 @@ lease.update(
         "locator": "Item 8.01",
         "filedDate": "2026-12-16",
         "excerpt": "Final data hall under CB-1 commenced December 15, 2026.",
+        "eventBinding": {
+            "leaseCode": "CB-1",
+            "leaseInstrumentId": "ins-wulf-hawesville-lease-cb1",
+            "eventType": "final_hall_commenced",
+            "eventDate": "2026-12-15",
+            "disclosedOn": "2026-12-16",
+            "clauseOrLocator": "Item 8.01 / Lease CB-1 §3.2",
+            "excerpt": "Final data hall under CB-1 commenced December 15, 2026.",
+            "reviewStatus": "accepted",
+            "reviewedOn": "2026-12-16",
+        },
     },
 )
 snap_haw_dec1 = build_it(rev_dec15, as_of="2026-12-01", known_by="2026-12-01")
@@ -193,6 +205,20 @@ snap_wf = build_it(rev_wf)
 rev_fut = copy.deepcopy(rev)
 rev_fut["evidenceDoc"]["bdcPositionDecisions"][k15]["decidedOn"] = "2027-01-15"
 snap_fut = build_it(rev_fut)
+
+# QA3-3: competing non-superseding decision leaves + Hawesville future reviewedOn
+rev_conf = copy.deepcopy(rev)
+rev_conf["evidenceDoc"]["bdcPositionDecisions"][k15]["decisionHistory"] = [
+    {"decisionId": f"dec-{k15}", "revisionId": f"dec-{k15}-r1a", "supersedesRevisionId": None, "decidedOn": "2026-12-15", "resolution": "rejected", "reviewStatus": "rejected", "targetType": None, "targetId": None, "basis": "branch_a"},
+    {"decisionId": f"dec-{k15}", "revisionId": f"dec-{k15}-r1b", "supersedesRevisionId": None, "decidedOn": "2026-12-15", "resolution": "confirmed", "reviewStatus": "accepted", "targetType": "instrument", "targetId": "ins-crwv-ddtl-55", "basis": "branch_b"},
+]
+snap_conf = build_it(rev_conf)
+
+fx_haw_fut = copy.deepcopy(fx)
+hd = next(d for d in fx_haw_fut["dealsDoc"]["deals"] if d["id"] == "deal-2026-11-04-wulf-anthropic-google-backstop")
+hd["creditSupport"]["reviewStatus"] = "accepted"
+hd["creditSupport"]["reviewedOn"] = "2027-01-15"
+snap_haw_fut = build_it(fx_haw_fut)
 
 # QA-4: CORZ bitemporal cutoffs
 snap_corz_20_20 = build_it(rev, as_of="2026-12-20", known_by="2026-12-20")
@@ -284,6 +310,8 @@ out = {
     "qa2_wrong_holder": {"snapshot": snap_wh, "queries": {"pos_15": position_resolution(snap_wh, k15), "ins_ddtl55": instrument_context(snap_wh, "ins-crwv-ddtl-55")}},
     "qa2_wrong_facility": {"snapshot": snap_wf, "queries": {"pos_15": position_resolution(snap_wf, k15), "ins_ddtl55": instrument_context(snap_wf, "ins-crwv-ddtl-55")}},
     "qa2_future_review": {"snapshot": snap_fut, "queries": {"pos_15": position_resolution(snap_fut, k15), "ins_ddtl55": instrument_context(snap_fut, "ins-crwv-ddtl-55")}},
+    "qa3_competing_decision_leaves": {"snapshot": snap_conf, "queries": {"pos_15": position_resolution(snap_conf, k15), "ins_ddtl55": instrument_context(snap_conf, "ins-crwv-ddtl-55")}},
+    "qa3_hawesville_future_review": {"snapshot": snap_haw_fut, "queries": {"ins_wulf_hawesville": instrument_context(snap_haw_fut, "cs-wulf-hawesville-google-lease-support")}},
 }
 print(json.dumps(out))
 `;

@@ -434,8 +434,10 @@ def _adapt_wulf_hawesville(
     issues: list[dict[str, Any]],
     *,
     recorded_on: str,
+    known_by: str,
+    reviewed_as_of: str,
 ) -> None:
-    """Adapt WULF Hawesville lease support preserving Phase 2.5 credit_support_v1 fidelity & dated lifecycle events."""
+    """Adapt WULF Hawesville lease support preserving Phase 2.5 credit_support_v1 fidelity & event-bound lifecycle proofs."""
     cs = deal.get("creditSupport")
     if not isinstance(cs, dict):
         raise EntityRelationshipError("WULF Hawesville deal missing creditSupport object.", record_id=deal.get("id"))
@@ -444,6 +446,7 @@ def _adapt_wulf_hawesville(
     cs_ins_id = str(deal.get("facilityId") or "cs-wulf-hawesville-google-lease-support")
     reviewed_through = str(cs.get("reviewedThrough") or deal.get("reviewedThrough") or recorded_on)
     review_status = str(cs.get("reviewStatus") or "proposed")
+    reviewed_on = cs.get("reviewedOn")
 
     # Emit sources from creditSupport.linkedEvidence
     ev_src_ids: list[str] = []
@@ -553,6 +556,7 @@ def _adapt_wulf_hawesville(
                 "availableOn": "2026-12-28",
                 "recordedOn": recorded_on,
                 "reviewedThrough": reviewed_through,
+                "reviewedOn": reviewed_on,
                 "evidenceStatus": "documented",
                 "operativeStatus": "in_force",
                 "reviewStatus": review_status,
@@ -621,6 +625,7 @@ def _adapt_wulf_hawesville(
             "availableOn": "2026-11-04",
             "recordedOn": recorded_on,
             "reviewedThrough": reviewed_through,
+            "reviewedOn": reviewed_on,
             "evidenceStatus": "documented",
             "operativeStatus": "in_force",
             "reviewStatus": review_status,
@@ -841,12 +846,41 @@ def _adapt_wulf_hawesville(
                 "Effectiveness alone creates no payment due; trigger, election, and payment are strictly separate states.",
             ],
         }
+        for _a_base in (tenant_r1, landlord_r1, rent_r1, beneficiary_r1, google_r1):
+            _a_base["reviewedOn"] = reviewed_on
         assertions.extend([tenant_r1, landlord_r1, rent_r1, beneficiary_r1, google_r1])
 
-        # Apply individually dated & sourced lifecycle transitions cleanly without backdating (QA Issue 4 & QA2-3)
-        # Rule: NEVER apply undated flags, NEVER default disclosure to occurrence, and NEVER cite Nov 4 form filings
-        # as proof of a later lease event. Flag missing evidence cleanly while keeping earlier terms intact.
+        # Apply individually dated & event-bound lifecycle transitions cleanly without backdating (QA4, QA2-3, QA3-1)
+        # Rule: NEVER apply undated flags, NEVER default disclosure to occurrence, and NEVER accept an unrelated
+        # same-issuer filing solely by date/issuer. Every event source MUST carry an explicit, reviewed eventBinding
+        # bound to this exact leaseCode, eventType, eventDate, disclosedOn, clause/locator, and excerpt.
+        def _binding_matches(binding: Any, event_type: str, event_dt: str, disclosed_dt: str) -> bool:
+            if not isinstance(binding, dict):
+                return False
+            if str(binding.get("leaseCode") or "") != code:
+                return False
+            b_ins = binding.get("leaseInstrumentId")
+            if b_ins is not None and str(b_ins) != lease_ins_id:
+                return False
+            if str(binding.get("eventType") or "") != event_type:
+                return False
+            if str(binding.get("eventDate") or "") != event_dt:
+                return False
+            if str(binding.get("disclosedOn") or "") != disclosed_dt:
+                return False
+            if not str(binding.get("clauseOrLocator") or "").strip():
+                return False
+            if not str(binding.get("excerpt") or "").strip():
+                return False
+            if str(binding.get("reviewStatus") or "") != "accepted":
+                return False
+            b_rev_on = binding.get("reviewedOn")
+            if not is_valid_iso_date(b_rev_on) or str(b_rev_on) > reviewed_as_of:
+                return False
+            return True
+
         def _resolve_event_sources(
+            event_type: str,
             event_name: str,
             event_dt: str,
             disclosed_dt: str,
@@ -858,7 +892,14 @@ def _adapt_wulf_hawesville(
                 sid = str(inline_src.get("sourceId") or f"src-wulf-hawesville-{slug}-{event_name}")
                 s_avail = str(inline_src.get("filedDate") or inline_src.get("availableOn") or "")
                 s_url = str(inline_src.get("url") or inline_src.get("sourceUrl") or "")
-                if is_valid_iso_date(s_avail) and s_avail >= event_dt and s_avail <= disclosed_dt and s_url.startswith("https://"):
+                binding = inline_src.get("eventBinding")
+                if (
+                    is_valid_iso_date(s_avail)
+                    and s_avail >= event_dt
+                    and s_avail <= disclosed_dt
+                    and s_url.startswith("https://")
+                    and _binding_matches(binding, event_type, event_dt, disclosed_dt)
+                ):
                     if not any(s.get("sourceId") == sid for s in sources):
                         sources.append(
                             {
@@ -868,13 +909,14 @@ def _adapt_wulf_hawesville(
                                 "documentId": s_url.rsplit("/", 1)[-1] if "/" in s_url else sid,
                                 "cik": normalize_cik(inline_src.get("cik") or deal.get("cik")),
                                 "exhibit": str(inline_src.get("exhibit") or inline_src.get("label") or "Form 8-K"),
-                                "locator": str(inline_src.get("locator") or inline_src.get("clauseRef") or "Item 8.01"),
+                                "locator": str(binding.get("clauseOrLocator") or inline_src.get("locator") or "Item 8.01"),
                                 "availableOn": s_avail,
                                 "documentType": str(inline_src.get("documentType") or "summary"),
                                 "executionStatus": str(inline_src.get("executionStatus") or "filed_summary"),
                                 "sourceDataset": "synthetic_lease_event",
                                 "sourceRecordId": f"{deal_id}:{slug}:{event_name}",
-                                "excerpt": str(inline_src.get("excerpt") or f"Event '{event_name}' on {event_dt} disclosed {s_avail}."),
+                                "excerpt": str(binding.get("excerpt") or inline_src.get("excerpt") or ""),
+                                "eventBinding": copy.deepcopy(binding),
                             }
                         )
                     resolved.append(sid)
@@ -882,7 +924,13 @@ def _adapt_wulf_hawesville(
                 src_by_id_now = {s["sourceId"]: s for s in sources}
                 for sr in explicit_srefs:
                     so = src_by_id_now.get(str(sr))
-                    if so and is_valid_iso_date(so.get("availableOn")) and str(so["availableOn"]) >= event_dt and str(so["availableOn"]) <= disclosed_dt:
+                    if (
+                        so
+                        and is_valid_iso_date(so.get("availableOn"))
+                        and str(so["availableOn"]) >= event_dt
+                        and str(so["availableOn"]) <= disclosed_dt
+                        and _binding_matches(so.get("eventBinding"), event_type, event_dt, disclosed_dt)
+                    ):
                         resolved.append(str(sr))
             return sorted(set(resolved))
 
@@ -895,10 +943,10 @@ def _adapt_wulf_hawesville(
                     "scope": "lease_lifecycle_event",
                     "reasonCode": "missing_dated_event_evidence",
                     "description": (
-                        f"Lease {code} event '{event_name}' cannot alter operative status because required dated proof is missing: "
+                        f"Lease {code} event '{event_name}' cannot alter operative status because required event-bound proof is missing: "
                         f"{', '.join(missing_parts)}. Earlier pending_conditions agreement terms remain intact."
                     ),
-                    "evidenceRequired": "Independently dated SEC filing/notice establishing occurrence date, disclosure date (>= occurrence), and event source.",
+                    "evidenceRequired": "Explicit, reviewed SEC filing/notice bound to exact leaseCode, eventType, eventDate, disclosedOn (>= eventDate), clause/locator, and excerpt.",
                     "disposition": "open",
                     "availableOn": "2026-11-04",
                     "supersedingDecisionId": None,
@@ -917,9 +965,11 @@ def _adapt_wulf_hawesville(
         sup_rel_dt = lease.get("supportReleasedOn")
         sup_rel_disc = lease.get("supportReleasedDisclosedOn")
 
-        # 1. First-hall delivery (advances rent ONLY; requires occurrence date + disclosure date + post-event source!)
+        # 1. First-hall delivery (skip future-disclosed events cleanly; require occurrence + disclosure + event-bound source!)
         first_hall_applied = False
-        if first_hall_flag or first_hall_dt is not None:
+        fh_is_future = is_valid_iso_date(first_hall_disc) and str(first_hall_disc) > known_by
+        fin_is_future = is_valid_iso_date(csa_eff_disc) and str(csa_eff_disc) > known_by
+        if (first_hall_flag or first_hall_dt is not None) and not fh_is_future and not (fin_is_future and not is_valid_iso_date(first_hall_dt)):
             missing_fh: list[str] = []
             if not is_valid_iso_date(first_hall_dt):
                 missing_fh.append("firstHallDeliveredOn")
@@ -929,6 +979,7 @@ def _adapt_wulf_hawesville(
                 missing_fh.append("firstHallDisclosedOn>=firstHallDeliveredOn")
             fh_srcs = (
                 _resolve_event_sources(
+                    "first_hall_delivered",
                     "first-hall",
                     str(first_hall_dt),
                     str(first_hall_disc),
@@ -939,9 +990,8 @@ def _adapt_wulf_hawesville(
                 else []
             )
             if not missing_fh and not fh_srcs:
-                missing_fh.append("firstHallSource (dated >= firstHallDeliveredOn)")
+                missing_fh.append("reviewed event-bound firstHallSource (leaseCode + first_hall_delivered + eventDate)")
             if missing_fh:
-                # Only flag missing first-hall proof if final-hall didn't already carry the combined event
                 if not final_hall_flag:
                     _flag_missing_event_proof("first-hall", missing_fh)
             else:
@@ -957,8 +1007,8 @@ def _adapt_wulf_hawesville(
                 )
                 first_hall_applied = True
 
-        # 2. Final-hall commencement -> CSA effective on csaEffectiveDate (requires disclosure date + post-event source!)
-        if final_hall_flag or csa_eff_dt is not None:
+        # 2. Final-hall commencement -> CSA effective on csaEffectiveDate (skip future-disclosed events cleanly!)
+        if (final_hall_flag or csa_eff_dt is not None) and not fin_is_future:
             missing_fin: list[str] = []
             if not is_valid_iso_date(csa_eff_dt):
                 missing_fin.append("csaEffectiveDate")
@@ -968,6 +1018,7 @@ def _adapt_wulf_hawesville(
                 missing_fin.append("csaEffectiveDisclosedOn>=csaEffectiveDate")
             fin_srcs = (
                 _resolve_event_sources(
+                    "final_hall_commenced",
                     "final-hall",
                     str(csa_eff_dt),
                     str(csa_eff_disc),
@@ -978,7 +1029,7 @@ def _adapt_wulf_hawesville(
                 else []
             )
             if not missing_fin and not fin_srcs:
-                missing_fin.append("csaEffectiveSource (dated >= csaEffectiveDate)")
+                missing_fin.append("reviewed event-bound csaEffectiveSource (leaseCode + final_hall_commenced + eventDate)")
             if missing_fin:
                 _flag_missing_event_proof("final-hall", missing_fin)
             else:
@@ -1013,8 +1064,9 @@ def _adapt_wulf_hawesville(
                     new_conditions=f"Final data hall commenced {csa_eff_dt}; CSA §4 operative for {code} only. Effectiveness alone creates no payment due.",
                 )
 
-        # 3. Lease termination (requires occurrence date + disclosure date + post-event source!)
-        if lease_term_dt is not None:
+        # 3. Lease termination (skip future-disclosed events cleanly!)
+        term_is_future = is_valid_iso_date(lease_term_disc) and str(lease_term_disc) > known_by
+        if lease_term_dt is not None and not term_is_future:
             missing_term: list[str] = []
             if not is_valid_iso_date(lease_term_dt):
                 missing_term.append("leaseTerminatedOn")
@@ -1024,6 +1076,7 @@ def _adapt_wulf_hawesville(
                 missing_term.append("leaseTerminatedDisclosedOn>=leaseTerminatedOn")
             term_srcs = (
                 _resolve_event_sources(
+                    "lease_terminated",
                     "lease-terminated",
                     str(lease_term_dt),
                     str(lease_term_disc),
@@ -1034,7 +1087,7 @@ def _adapt_wulf_hawesville(
                 else []
             )
             if not missing_term and not term_srcs:
-                missing_term.append("leaseTerminatedSource (dated >= leaseTerminatedOn)")
+                missing_term.append("reviewed event-bound leaseTerminatedSource (leaseCode + lease_terminated + eventDate)")
             if missing_term:
                 _flag_missing_event_proof("lease-terminated", missing_term)
             else:
@@ -1050,8 +1103,9 @@ def _adapt_wulf_hawesville(
                         close_only=True,
                     )
 
-        # 4. Support release (requires occurrence date + disclosure date + post-event source!)
-        if sup_rel_dt is not None:
+        # 4. Support release (skip future-disclosed events cleanly!)
+        rel_is_future = is_valid_iso_date(sup_rel_disc) and str(sup_rel_disc) > known_by
+        if sup_rel_dt is not None and not rel_is_future:
             missing_rel: list[str] = []
             if not is_valid_iso_date(sup_rel_dt):
                 missing_rel.append("supportReleasedOn")
@@ -1061,6 +1115,7 @@ def _adapt_wulf_hawesville(
                 missing_rel.append("supportReleasedDisclosedOn>=supportReleasedOn")
             rel_srcs = (
                 _resolve_event_sources(
+                    "support_released",
                     "support-released",
                     str(sup_rel_dt),
                     str(sup_rel_disc),
@@ -1071,7 +1126,7 @@ def _adapt_wulf_hawesville(
                 else []
             )
             if not missing_rel and not rel_srcs:
-                missing_rel.append("supportReleasedSource (dated >= supportReleasedOn)")
+                missing_rel.append("reviewed event-bound supportReleasedSource (leaseCode + support_released + eventDate)")
             if missing_rel:
                 _flag_missing_event_proof("support-released", missing_rel)
             else:
@@ -1193,6 +1248,8 @@ def _adapt_wulf_revolver(
     fac_id = str(deal.get("facilityId") or "fac-wulf-2026-revolver-400m")
     reviewed_through = str(cs.get("reviewedThrough") or deal.get("reviewedThrough") or recorded_on)
     review_status = str(cs.get("reviewStatus") or "proposed")
+    reviewed_on = cs.get("reviewedOn")
+    asr_start_idx = len(assertions)
 
     oct23_src_ids: list[str] = []
     nov6_am1_src_ids: list[str] = []
@@ -1407,6 +1464,9 @@ def _adapt_wulf_revolver(
             }
         )
 
+    for _a in assertions[asr_start_idx:]:
+        _a["reviewedOn"] = reviewed_on
+
     amt = cs.get("amount") or {}
     prior_m = float(amt.get("priorSupersededCommitmentUsdM", 250.0))
     curr_m = float(amt.get("commitmentUsdM", 400.0))
@@ -1585,6 +1645,8 @@ def _adapt_corz_bridge(
     fac_id = str(deal.get("facilityId") or "fac-corz-2026-nov-bridge-1125m")
     reviewed_through = str(cs.get("reviewedThrough") or deal.get("reviewedThrough") or recorded_on)
     review_status = str(cs.get("reviewStatus") or "proposed")
+    reviewed_on = cs.get("reviewedOn")
+    asr_start_idx = len(assertions)
 
     bridge_comp = next((b for b in (comps_doc.get("bridges2026") or []) if b.get("facilityId") == fac_id), None)
     if bridge_comp is not None:
@@ -1800,6 +1862,9 @@ def _adapt_corz_bridge(
             "limitations": ["Representative agent capacity only."],
         }
     )
+
+    for _a in assertions[asr_start_idx:]:
+        _a["reviewedOn"] = reviewed_on
 
     observations.append(
         {
@@ -2182,24 +2247,24 @@ def _resolve_bdc_decision_revisions(
     dec: dict[str, Any],
     *,
     reviewed_as_of: str,
-    recorded_on: str,
-) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
-    """Resolve revisioned decisionHistory strictly up to `reviewed_as_of` (QA2-2).
+) -> tuple[dict[str, Any] | None, list[dict[str, Any]], list[dict[str, Any]]]:
+    """Resolve revisioned decisionHistory strictly up to `reviewed_as_of` (QA2-2 & QA3-3).
 
-    Returns `(active_revision_or_None, visible_history)`.
-    Decisions dated after `reviewed_as_of` are strictly excluded and can never authorize an earlier build.
+    Returns `(active_revision_or_None, visible_history, conflict_leaves)`.
+    - NEVER defaults missing `decidedOn` to dataset `recorded_on` (approval requires an explicit date).
+    - Decisions dated after `reviewed_as_of` are strictly excluded and can never authorize an earlier build.
+    - Multiple non-superseding leaf revisions are returned as `conflict_leaves` and HELD rather than picking last.
     """
     raw_hist = dec.get("decisionHistory")
     if isinstance(raw_hist, list) and raw_hist:
         revs = [copy.deepcopy(r) for r in raw_hist if isinstance(r, dict)]
     else:
-        decided_on = str(dec.get("decidedOn") or recorded_on)
         revs = [
             {
                 "decisionId": f"dec-{pos_key}",
                 "revisionId": f"dec-{pos_key}-r1",
                 "supersedesRevisionId": None,
-                "decidedOn": decided_on,
+                "decidedOn": dec.get("decidedOn"),
                 "resolution": str(dec.get("resolution") or "unresolved"),
                 "reviewStatus": str(dec.get("reviewStatus") or "proposed"),
                 "targetType": dec.get("targetType"),
@@ -2214,11 +2279,13 @@ def _resolve_bdc_decision_revisions(
     ]
     visible.sort(key=lambda x: (str(x.get("decidedOn") or ""), str(x.get("revisionId") or "")))
     if not visible:
-        return None, []
+        return None, [], []
     superseded_ids = {str(r["supersedesRevisionId"]) for r in visible if r.get("supersedesRevisionId")}
     leaves = [r for r in visible if str(r.get("revisionId") or "") not in superseded_ids]
-    active = leaves[-1] if leaves else visible[-1]
-    return active, visible
+    if len(leaves) > 1:
+        return None, visible, leaves
+    active = leaves[0] if len(leaves) == 1 else None
+    return active, visible, []
 
 
 def _adapt_bdc_positions(
@@ -2357,20 +2424,72 @@ def _adapt_bdc_positions(
         active_decided_on: str | None = None
 
         active_rev: dict[str, Any] | None = None
+        conflict_leaves: list[dict[str, Any]] = []
         if dec is not None:
-            active_rev, decision_history = _resolve_bdc_decision_revisions(
+            # Guard T21 immediately (even before review-date gating) so forbidden DDTL_V_450 -> ins-crwv-ddtl-45 always fails!
+            if str(dec.get("resolution") or "") == "confirmed" and cohort == "DDTL_V_450" and dec.get("targetId") == "ins-crwv-ddtl-45":
+                raise EntityRelationshipError(
+                    f"Forbidden join (T21): Sep 2026 DDTL_V_450 position '{pos_key}' cannot be confirmed onto Dec 2026 ins-crwv-ddtl-45 without separate refinancing evidence.",
+                    code="forbidden_naming_trap_join",
+                    record_id=pos_key,
+                )
+            active_rev, decision_history, conflict_leaves = _resolve_bdc_decision_revisions(
                 pos_key,
                 dec,
                 reviewed_as_of=reviewed_as_of,
-                recorded_on=recorded_on,
             )
 
-        if dec is None or active_rev is None:
+        if conflict_leaves:
+            res_final = "conflict"
+            review_status = "proposed"
+            tgt_type = None
+            tgt_id = None
+            cand_ids = []
+            raw_excerpt = incoming_excerpt
+            rev_ids = sorted(str(r.get("revisionId") or "") for r in conflict_leaves)
+            reason = (
+                f"Conflicting decision revisions for '{pos_key}' as of reviewedAsOf={reviewed_as_of} "
+                f"(competing non-superseding leaves: {', '.join(rev_ids)}); held pending superseding resolution."
+            )
+            discrepancies.append(
+                {
+                    "field": "decisionRevisionConflict",
+                    "expected": "single_superseding_decision_leaf",
+                    "incoming": rev_ids,
+                    "source": "decision_history",
+                }
+            )
+            issues.append(
+                {
+                    "issueId": f"iss-decision-conflict-{pos_key.replace(':', '-')}",
+                    "affectedType": "mapping",
+                    "affectedId": f"map-{pos_key}",
+                    "scope": "bdc_facility_attribution",
+                    "reasonCode": "conflicting_decision_revisions",
+                    "description": reason,
+                    "evidenceRequired": "Record a dated superseding decision resolving the competing decision revisions.",
+                    "disposition": "open",
+                    "availableOn": avail_on,
+                    "supersedingDecisionId": None,
+                    "sourceRefs": [src_id],
+                }
+            )
+        elif dec is not None and active_rev is None and str(dec.get("resolution") or "") == "conflict" and not dec.get("decidedOn"):
+            # Preserve explicit conflict holds (not approvals) on legacy fixtures lacking decidedOn
+            res_final = "conflict"
+            review_status = str(dec.get("reviewStatus") or "proposed")
+            tgt_type = None
+            tgt_id = None
+            cand_ids = list(dec.get("candidateIds") or [])
+            raw_excerpt = str(dec.get("rawScheduleExcerpt") or incoming_excerpt)
+            reason = str(dec.get("reason") or f"Conflicting source schedule terms for '{pos_key}'; held pending resolution.")
+            decision_history = []
+        elif dec is None or active_rev is None:
             res_final = "unresolved"
             review_status = "proposed"
             tgt_type = None
             tgt_id = None
-            cand_ids: list[str] = []
+            cand_ids = []
             raw_excerpt = incoming_excerpt
             if dec is None:
                 reason = f"No reviewed facility attribution decision exists for namespaced position '{pos_key}'; held under review without inheriting prior periods."
@@ -2378,11 +2497,11 @@ def _adapt_bdc_positions(
                 reason_code = "unreviewed_position_or_new_period"
             else:
                 reason = (
-                    f"No facility attribution decision was recorded on or before reviewedAsOf={reviewed_as_of} "
-                    f"for '{pos_key}'; later decisions cannot authorize an earlier review cutoff."
+                    f"No validly dated facility attribution decision exists on or before reviewedAsOf={reviewed_as_of} "
+                    f"for '{pos_key}'; missing or post-cutoff decision dates cannot authorize attribution."
                 )
                 decision_history = []
-                reason_code = "no_decision_as_of_review_cutoff"
+                reason_code = "missing_approval_date_or_post_cutoff"
             issues.append(
                 {
                     "issueId": f"iss-unreviewed-{pos_key.replace(':', '-')}",
@@ -2391,7 +2510,7 @@ def _adapt_bdc_positions(
                     "scope": "bdc_facility_attribution",
                     "reasonCode": reason_code,
                     "description": reason,
-                    "evidenceRequired": "Analyst review recorded on or before review cutoff against raw SEC Form 10-Q Schedule of Investments.",
+                    "evidenceRequired": "Analyst review with explicit ISO decidedOn <= review cutoff against raw SEC Form 10-Q Schedule of Investments.",
                     "disposition": "open",
                     "availableOn": avail_on,
                     "supersedingDecisionId": None,
@@ -2403,7 +2522,7 @@ def _adapt_bdc_positions(
             cur_rev = str(active_rev.get("reviewStatus") or "proposed")
             cur_tgt_type = active_rev.get("targetType")
             cur_tgt = active_rev.get("targetId")
-            decided_on = str(active_rev.get("decidedOn") or recorded_on)
+            decided_on = str(active_rev["decidedOn"])
             active_decided_on = decided_on
             cand_ids = list(dec.get("candidateIds") or [])
             raw_excerpt = str(dec.get("rawScheduleExcerpt") or incoming_excerpt)
@@ -2700,6 +2819,7 @@ def _adapt_bdc_positions(
                     "availableOn": avail_on,
                     "recordedOn": recorded_on,
                     "reviewedThrough": recorded_on,
+                    "reviewedOn": active_decided_on,
                     "evidenceStatus": "documented",
                     "operativeStatus": "in_force",
                     "reviewStatus": "accepted",
@@ -2925,7 +3045,18 @@ def build_entity_relationships_snapshot(
     # 2. TeraWulf Hawesville & Corporate Revolver (adapted from authoritative credit_deals + comps)
     wulf_haw = deals_by_id.get("deal-2026-11-04-wulf-anthropic-google-backstop")
     if wulf_haw:
-        _adapt_wulf_hawesville(wulf_haw, sources, instruments, obligations, assertions, observations, issues, recorded_on=recorded_on)
+        _adapt_wulf_hawesville(
+            wulf_haw,
+            sources,
+            instruments,
+            obligations,
+            assertions,
+            observations,
+            issues,
+            recorded_on=recorded_on,
+            known_by=sel_known_by,
+            reviewed_as_of=sel_reviewed_as_of,
+        )
     wulf_rev = deals_by_id.get("deal-2026-10-23-wulf-revolver-upsize-400m")
     if wulf_rev:
         _adapt_wulf_revolver(wulf_rev, comps_doc, ent_by_name, sources, instruments, obligations, assertions, observations, issues, recorded_on=recorded_on)
@@ -3118,10 +3249,10 @@ def build_entity_relationships_snapshot(
             continue
         if asr.get("governingInstrumentId") and asr["governingInstrumentId"] not in vis_ins_ids:
             continue
-        # Enforce review cutoff on accepted assertions: an approval dated AFTER reviewedAsOf cannot authorize an earlier build!
+        # Enforce review cutoff on ALL accepted legal assertions: requires an explicit ISO reviewedOn <= reviewedAsOf!
         if asr.get("reviewStatus") == "accepted" and asr.get("predicate") != "member_of":
             rev_on = asr.get("reviewedOn")
-            if is_valid_iso_date(rev_on) and str(rev_on) > sel_reviewed_as_of:
+            if not is_valid_iso_date(rev_on) or str(rev_on) > sel_reviewed_as_of:
                 asr = copy.deepcopy(asr)
                 asr["reviewStatus"] = "proposed"
                 asr["reviewedOn"] = None
@@ -3609,7 +3740,12 @@ def validate_snapshot(
             if ttype not in typed_index or tid not in typed_index[ttype]:
                 err(f"Confirmed mapping '{mid}' references unknown target ({ttype}, {tid}).", mid)
             dec_on = mp.get("decidedOn")
-            if is_valid_iso_date(dec_on) and is_valid_iso_date(reviewed_as_of) and str(dec_on) > str(reviewed_as_of):
+            if mp.get("dataset") == "bdc_private_credit":
+                if not is_valid_iso_date(dec_on):
+                    err(f"Confirmed BDC mapping '{mid}' requires an explicit ISO decidedOn approval date.", mid)
+                elif is_valid_iso_date(reviewed_as_of) and str(dec_on) > str(reviewed_as_of):
+                    err(f"Confirmed mapping '{mid}' decidedOn ({dec_on}) is after snapshot reviewedAsOf ({reviewed_as_of}).", mid)
+            elif is_valid_iso_date(dec_on) and is_valid_iso_date(reviewed_as_of) and str(dec_on) > str(reviewed_as_of):
                 err(f"Confirmed mapping '{mid}' decidedOn ({dec_on}) is after snapshot reviewedAsOf ({reviewed_as_of}).", mid)
             if mp.get("dataset") == "bdc_private_credit":
                 if str(tid or "") not in FACILITY_DOCUMENTARY_PROFILES:
@@ -3732,6 +3868,12 @@ def validate_snapshot(
             err(f"Assertion '{aid}' has invalid operativeStatus {asr.get('operativeStatus')!r}.", aid)
         if asr.get("reviewStatus") not in REVIEW_STATUSES:
             err(f"Assertion '{aid}' has invalid reviewStatus {asr.get('reviewStatus')!r}.", aid)
+        elif asr.get("reviewStatus") == "accepted" and pred != "member_of":
+            asr_rev_on = asr.get("reviewedOn")
+            if not is_valid_iso_date(asr_rev_on):
+                err(f"Accepted assertion '{aid}' requires an explicit ISO reviewedOn approval date.", aid)
+            elif is_valid_iso_date(reviewed_as_of) and str(asr_rev_on) > str(reviewed_as_of):
+                err(f"Accepted assertion '{aid}' reviewedOn ({asr_rev_on}) is after snapshot reviewedAsOf ({reviewed_as_of}).", aid)
         if not is_valid_iso_date(asr.get("effectiveFrom")):
             err(f"Assertion '{aid}' has invalid effectiveFrom {asr.get('effectiveFrom')!r}.", aid)
         eff_to = asr.get("effectiveTo")
@@ -4011,14 +4153,26 @@ def _select_state(
     as_of: str | None = None,
     known_by: str | None = None,
 ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
-    sel_as_of = str(as_of or snapshot.get("asOf") or "")
-    sel_known_by = str(known_by or snapshot.get("knownBy") or "")
+    snap_as_of = str(snapshot.get("asOf") or "")
+    snap_known_by = str(snapshot.get("knownBy") or "")
+    sel_as_of = str(as_of if as_of is not None else snap_as_of)
+    sel_known_by = str(known_by if known_by is not None else snap_known_by)
     if not is_valid_iso_date(sel_as_of) or not is_valid_iso_date(sel_known_by):
         return None, {"code": "invalid_date", "message": f"Invalid ISO date: asOf={sel_as_of!r}, knownBy={sel_known_by!r}."}
     if sel_as_of > sel_known_by:
         return None, {
             "code": "invalid_date_range",
             "message": f"asOf ({sel_as_of}) must be <= knownBy ({sel_known_by}); future scenarios belong outside historical queries.",
+        }
+    # Align Python with JS snapshot-date lock (QA3-2): require a fresh dated reconstruction instead of drifting!
+    if sel_as_of != snap_as_of or sel_known_by != snap_known_by:
+        return None, {
+            "code": "snapshot_date_mismatch",
+            "message": (
+                f"Requested dates (asOf={sel_as_of}, knownBy={sel_known_by}) do not match supplied snapshot "
+                f"(asOf={snap_as_of}, knownBy={snap_known_by}). Run an offline rebuild with "
+                f"scripts/build_entity_relationships.py --as-of {sel_as_of} --known-by {sel_known_by}."
+            ),
         }
 
     all_sources = {s["sourceId"]: s for s in (snapshot.get("sources") or [])}
@@ -4837,7 +4991,20 @@ def position_resolution(
 
     is_confirmed_accepted = (mp["resolution"] == "confirmed" and mp["reviewStatus"] == "accepted")
     pending = [mp] if (mp["resolution"] == "candidate" and mp["reviewStatus"] == "proposed") else []
-    unresolved = [mp] if (not is_confirmed_accepted and not pending) else []
+    held_entries = (
+        [
+            {
+                "factType": "mapping",
+                "mappingId": mp["mappingId"],
+                "positionKey": position_key,
+                "reasonCode": "conflicting_decision_or_evidence",
+                "reason": mp["reason"],
+            }
+        ]
+        if mp["resolution"] == "conflict"
+        else []
+    )
+    unresolved = [mp] if (not is_confirmed_accepted and not pending and not held_entries) else []
     status = "ok" if is_confirmed_accepted else ("held" if mp["resolution"] == "conflict" else "partial")
     limitations = [
         "Analytical cohort membership (bdc_population_v1) is strictly separate from legal facility attribution.",
@@ -4887,7 +5054,7 @@ def position_resolution(
         },
         pending_review=pending,
         unresolved=unresolved,
-        held=[],
+        held=held_entries,
         issues=rel_issues,
         limitations=limitations,
         evidence_refs=_collect_sources(used_sources, state["sources"]),
