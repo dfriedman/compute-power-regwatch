@@ -28,19 +28,19 @@ import {
   groupContext,
   instrumentContext,
   positionResolution,
-} from "./entity_relationships.js?v=20261231d";
-import { matchesSearch } from "./filters.js?v=20261231d";
+} from "./entity_relationships.js?v=20261231e";
+import { matchesSearch } from "./filters.js?v=20261231e";
 import {
   ISSUER_REGISTRY,
   classifyCreditDealMatch,
   dedupeRecordsById,
   parseSearchQuery,
-} from "./issuers.js?v=20261231d";
-import { renderMethodologySurface } from "./methodology_render.js?v=20261231d";
-import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261231d";
-import { createShareButton } from "./share.js?v=20261231d";
-import { isWatched, toggleWatchItem } from "./watchlist.js?v=20261231d";
-import { fmtUsdM } from "./overview_ui.js?v=20261231d";
+} from "./issuers.js?v=20261231e";
+import { renderMethodologySurface } from "./methodology_render.js?v=20261231e";
+import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261231e";
+import { createShareButton } from "./share.js?v=20261231e";
+import { isWatched, toggleWatchItem } from "./watchlist.js?v=20261231e";
+import { fmtUsdM } from "./overview_ui.js?v=20261231e";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -706,7 +706,21 @@ export function deriveStructureDiagramModel(model) {
     ? ddtl45Borrower.assertion.legalName.replace(/^CoreWeave Financing\s+/i, "")
     : "SPV Borrower";
 
+  const convertsBandHeading =
+    convEdge.status === "accepted"
+      ? "DIRECT PARENT DEBT"
+      : convEdge.status === "proposed"
+        ? "DIRECT PARENT DEBT (PENDING REVIEW)"
+        : convEdge.status === "rejected"
+          ? "NOTES (ISSUER REJECTED)"
+          : convEdge.status === "unavailable"
+            ? "NOTES (ISSUER UNAVAILABLE)"
+            : "NOTES (ISSUER NOT IN SCOPE)";
+
   return {
+    bands: {
+      convertsHeading: convertsBandHeading,
+    },
     parent: {
       entityId: "ent-coreweave-inc",
       title: `${parentEnt?.legalName || "CoreWeave, Inc."}${model.display.primaryTicker ? ` (${model.display.primaryTicker})` : ""}`,
@@ -1234,7 +1248,13 @@ function buildCoreWeaveStructureSvg(model, activeSelection, onSelect) {
   svg.appendChild(
     svgEl("rect", { x: 648, y: 138, width: 258, height: 176, rx: 10, class: "issuer-svg-band issuer-svg-band-direct" })
   );
-  svg.appendChild(svgEl("text", { x: 662, y: 157, class: "issuer-svg-band-label" }, "DIRECT PARENT DEBT"));
+  svg.appendChild(
+    svgEl(
+      "text",
+      { x: 662, y: 157, class: "issuer-svg-band-label", "data-band-label": "converts" },
+      diag.bands?.convertsHeading || "NOTES (ISSUER NOT IN SCOPE)"
+    )
+  );
 
   // Helper to style edge pills & arrows purely from derived status
   const pillStyle = (edge) => {
@@ -1522,16 +1542,28 @@ function buildCoreWeaveStructureSvg(model, activeSelection, onSelect) {
       const regionPart = td.gridRegion ? `, ${td.gridRegion}` : "";
       if (ls.status === "accepted" || ls.status === "proposed") {
         const revLabel = ls.status === "accepted" ? "Confirmed" : "Pending editorial review";
-        p.appendChild(
-          document.createTextNode(
-            `${ls.noteIssuer} (Note Issuer; ${td.amountFormatted} · ${td.pricing}, due ${td.maturityDate}${regionPart}). ` +
-              `Landlord & subsidiary note guarantor: ${ls.landlordAndSubsidiaryGuarantor}. ` +
-              `Issuer's direct parent: ${ls.directParent}. ` +
-              `Project completion guarantee: ${ls.completionGuarantor} (${ls.completionGuaranteeScope || "completion guarantee only"}). ` +
-              `Indirect corporate parent: ${ls.indirectCorporateParent}. ` +
-              `Tenant: ${ls.tenant} (tenant only — NOT note issuer or guarantor; role attribution: ${revLabel}). `
-          )
+        const parts = [];
+        parts.push(
+          ls.noteIssuer
+            ? `${ls.noteIssuer} (Note Issuer; ${td.amountFormatted} · ${td.pricing}, due ${td.maturityDate}${regionPart}).`
+            : `Counterparty note issuer not specified in record (${td.amountFormatted} · ${td.pricing}, due ${td.maturityDate}${regionPart}).`
         );
+        parts.push(
+          `Landlord & subsidiary note guarantor: ${ls.landlordAndSubsidiaryGuarantor || "Not specified in record"}.`
+        );
+        parts.push(`Issuer's direct parent: ${ls.directParent || "Not specified in record"}.`);
+        parts.push(
+          ls.completionGuarantor
+            ? `Project completion guarantee: ${ls.completionGuarantor}${ls.completionGuaranteeScope ? ` (${ls.completionGuaranteeScope})` : ""}.`
+            : "Project completion guarantee: Not specified in record."
+        );
+        parts.push(`Indirect corporate parent: ${ls.indirectCorporateParent || "Not specified in record"}.`);
+        parts.push(
+          ls.tenant
+            ? `Tenant: ${ls.tenant} (tenant only — NOT note issuer or guarantor; role attribution: ${revLabel}).`
+            : `Tenant: Not specified in record (role attribution: ${revLabel}).`
+        );
+        p.appendChild(document.createTextNode(`${parts.join(" ")} `));
       } else if (ls.status === "rejected") {
         p.appendChild(
           document.createTextNode(
@@ -2246,7 +2278,7 @@ function buildFinancingCardMeta(deal, model, isTenantRole) {
       const revLabel = formatReviewStatusLabel(ls.reviewStatus);
       return {
         isTenantRole: true,
-        title: `${ls.noteIssuer} — ${deal.instrumentType || "Senior Secured Notes"}`,
+        title: `${ls.noteIssuer || "Counterparty Note Issuer (Unspecified)"} — ${deal.instrumentType || "Senior Secured Notes"}`,
         measureLabel: measureInfo.fullMeasureLabel,
         amountFormatted: measureInfo.formattedValue,
         drawnBalanceLabel,
@@ -2254,15 +2286,25 @@ function buildFinancingCardMeta(deal, model, isTenantRole) {
         reviewStatusLabel: `Legal structure: ${revLabel}`,
         reviewStatusState: ls.status,
         structuredFacts: [
-          ["Note Issuer", `${ls.noteIssuer} (${revLabel})`],
-          ["Landlord & Subsidiary Note Guarantor", `${ls.landlordAndSubsidiaryGuarantor} (Indenture §11.01)`],
-          ["Issuer's Direct Parent", ls.directParent],
+          ["Note Issuer", ls.noteIssuer ? `${ls.noteIssuer} (${revLabel})` : `Not specified in record (${revLabel})`],
+          [
+            "Landlord & Subsidiary Note Guarantor",
+            ls.landlordAndSubsidiaryGuarantor
+              ? `${ls.landlordAndSubsidiaryGuarantor} (Indenture §11.01)`
+              : "Not specified in record",
+          ],
+          ["Issuer's Direct Parent", ls.directParent || "Not specified in record"],
           [
             "Project Completion Guarantee",
-            `${ls.completionGuarantor} — ${ls.completionGuaranteeScope || "Uncapped completion guarantee only"}`,
+            ls.completionGuarantor
+              ? `${ls.completionGuarantor}${ls.completionGuaranteeScope ? ` — ${ls.completionGuaranteeScope}` : ""}`
+              : "Not specified in record",
           ],
-          ["Indirect Corporate Parent", ls.indirectCorporateParent],
-          ["Tenant", `${ls.tenant} (Tenant only — NOT note issuer or guarantor)`],
+          ["Indirect Corporate Parent", ls.indirectCorporateParent || "Not specified in record"],
+          [
+            "Tenant",
+            ls.tenant ? `${ls.tenant} (Tenant only — NOT note issuer or guarantor)` : "Not specified in record",
+          ],
           ["Pricing", formattedPricing],
           ["Maturity", deal.maturityDate],
           ["Collateral", deal.collateralType],
@@ -2361,11 +2403,11 @@ function buildFinancingCardMeta(deal, model, isTenantRole) {
     guarantorStatus = "Absent from snapshot";
   }
 
-  // Detect any divergence between authoritative Phase 3.0 observations/assertions and static Form 8-K summary text
+  // Detect any divergence between authoritative Phase 3.0 observations/assertions and static Form 8-K summary text (zero percentage tolerance!)
   const amountChanged = Boolean(
     measureInfo.rawValueM != null &&
       deal.amountUsdM != null &&
-      Math.abs(measureInfo.rawValueM - Number(deal.amountUsdM)) > 0.01
+      Math.abs(measureInfo.rawValueM - Number(deal.amountUsdM)) > 0.001
   );
   let summaryHasStaleAmount = false;
   if (measureInfo.rawValueM != null && deal.collateralSummary) {
@@ -2373,7 +2415,7 @@ function buildFinancingCardMeta(deal, model, isTenantRole) {
     if (mAmt) {
       const parsedVal = Number(mAmt[1].replace(/,/g, ""));
       const parsedM = mAmt[2].toUpperCase() === "B" ? parsedVal * 1000 : parsedVal;
-      if (Number.isFinite(parsedM) && Math.abs(parsedM - measureInfo.rawValueM) / Math.max(1, measureInfo.rawValueM) > 0.02) {
+      if (Number.isFinite(parsedM) && Math.abs(parsedM - measureInfo.rawValueM) > 0.001) {
         summaryHasStaleAmount = true;
       }
     }

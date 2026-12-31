@@ -518,6 +518,110 @@ test("QA Final #1 & #2: Galaxy Helios II legal roles (all 6 entities, zero sole-
   });
 });
 
+test("QA Final Polish #1–#4: Zero 2% tolerance on DDTL 4.5 ($4.347B->$4.387B), no literal null on missing legalStructure fields, archived OID wording fixes, and conditional DIRECT PARENT DEBT SVG heading", () => {
+  const live = loadLiveData();
+
+  // #1: Sub-2% commitment change on DDTL 4.5 ($4.347B -> $4.387B, +0.92%) must NOT leave stale "$4.347B" prose
+  const snap45 = JSON.parse(JSON.stringify(live.entityRelationships));
+  const deals45 = JSON.parse(JSON.stringify(live.creditDeals));
+  for (const obs of snap45.observations) {
+    if (obs.observationId === "obs-crwv-ddtl45-commitment") obs.value = 4387.0;
+  }
+  for (const d of deals45.deals) {
+    if (d.id === "deal-2026-12-14-crwv-ddtl-45-4347m") d.amountUsdM = 4387;
+  }
+  withFakeDom(({ body }) => {
+    const view = renderIssuerDossierView(
+      "coreweave",
+      { ...live, entityRelationships: snap45, creditDeals: deals45 },
+      { loaded: makeAllLoadedFlags() }
+    );
+    body.appendChild(view);
+    assert.ok(view.querySelector(".issuer-structure-svg").textContent.includes("$4.39B Commitment"));
+    view.querySelector('[data-tab-id="credit"]').click();
+    const ddtl45Card = view.querySelector('[data-deal-id="deal-2026-12-14-crwv-ddtl-45-4347m"]');
+    assert.ok(ddtl45Card);
+    assert.ok(ddtl45Card.textContent.includes("$4.39B"), "DDTL 4.5 card must reflect updated $4.39B commitment");
+    assert.equal(ddtl45Card.textContent.includes("$4.347B"), false, "Sub-2% commitment change must NOT leave stale $4.347B in descriptive prose");
+  });
+
+  // #2: Individually missing legalStructure fields (e.g., removing completionGuarantor) must NEVER render literal "null" or "undefined"
+  const dealsMissingField = JSON.parse(JSON.stringify(live.creditDeals));
+  for (const d of dealsMissingField.deals) {
+    if (d.id === "deal-2026-07-28-glxy-helios-ii-3507m") {
+      delete d.legalStructure.completionGuarantor;
+      d.legalStructure.directParent = null;
+    }
+  }
+  withFakeDom(({ body }) => {
+    const view = renderIssuerDossierView(
+      "coreweave",
+      { ...live, creditDeals: dealsMissingField },
+      { loaded: makeAllLoadedFlags() }
+    );
+    body.appendChild(view);
+    const calloutTxt = view.querySelector("#issuer-tenant-callout").textContent;
+    assert.equal(/\bnull\b/i.test(calloutTxt), false, `Tenant callout must never display literal null: ${calloutTxt}`);
+    assert.equal(/\bundefined\b/i.test(calloutTxt), false, `Tenant callout must never display literal undefined: ${calloutTxt}`);
+    assert.ok(calloutTxt.includes("Not specified in record"));
+
+    view.querySelector('[data-tab-id="credit"]').click();
+    const glxyTxt = view.querySelector('[data-deal-id="deal-2026-07-28-glxy-helios-ii-3507m"]').textContent;
+    assert.equal(/\bnull\b/i.test(glxyTxt), false, `Galaxy Financing card must never display literal null: ${glxyTxt}`);
+    assert.equal(/\bundefined\b/i.test(glxyTxt), false, `Galaxy Financing card must never display literal undefined: ${glxyTxt}`);
+    assert.ok(glxyTxt.includes("Not specified in record"));
+  });
+
+  // #3: Remaining issue-price / OID terminology fixed across Report 04, Scenario Memo 01, scenarios feed, and weekly digests
+  const pubFiles = [
+    "reports/dc-loans-powered-shell.html",
+    "data/research.json",
+    "feeds/scenarios.json",
+    "digests/2026-W51.md",
+    "digests/2026-W52.md",
+    "digests/2026-W53.md",
+  ];
+  for (const rel of pubFiles) {
+    const txt = fs.readFileSync(path.join(ROOT_DIR, rel), "utf8");
+    assert.equal(/\b95\.607% OID\b/i.test(txt), false, `${rel} must not contain mislabeled '95.607% OID'`);
+    assert.equal(/\b99\.500% OID\b/i.test(txt), false, `${rel} must not contain mislabeled '99.500% OID'`);
+  }
+  assert.ok(fs.readFileSync(path.join(ROOT_DIR, "reports/dc-loans-powered-shell.html"), "utf8").includes("Correction (2026-12-31)"));
+  assert.ok(fs.readFileSync(path.join(ROOT_DIR, "data/changelog.json"), "utf8").includes("issue-price-oid-terminology-correction"));
+
+  // #4: DIRECT PARENT DEBT SVG band heading must be conditional on underlying convertible issuer assertion
+  const snapRejectedConv = JSON.parse(JSON.stringify(live.entityRelationships));
+  for (const a of snapRejectedConv.assertions) {
+    if (a.assertionId === "asr-crwv-converts-issuer") a.reviewStatus = "rejected";
+  }
+  withFakeDom(({ body }) => {
+    const viewRej = renderIssuerDossierView(
+      "coreweave",
+      { ...live, entityRelationships: snapRejectedConv },
+      { loaded: makeAllLoadedFlags() }
+    );
+    body.appendChild(viewRej);
+    const bandLbl = viewRej.querySelector('[data-band-label="converts"]');
+    assert.ok(bandLbl);
+    assert.equal(bandLbl.textContent, "NOTES (ISSUER REJECTED)");
+    assert.equal(viewRej.querySelector(".issuer-structure-svg").textContent.includes("DIRECT PARENT DEBT"), false, "Rejected convertible issuer must NOT display DIRECT PARENT DEBT");
+  });
+
+  const snapAcceptedConv = JSON.parse(JSON.stringify(live.entityRelationships));
+  for (const a of snapAcceptedConv.assertions) {
+    if (a.assertionId === "asr-crwv-converts-issuer") a.reviewStatus = "accepted";
+  }
+  withFakeDom(({ body }) => {
+    const viewAcc = renderIssuerDossierView(
+      "coreweave",
+      { ...live, entityRelationships: snapAcceptedConv },
+      { loaded: makeAllLoadedFlags() }
+    );
+    body.appendChild(viewAcc);
+    assert.equal(viewAcc.querySelector('[data-band-label="converts"]').textContent, "DIRECT PARENT DEBT");
+  });
+});
+
 test("QA Final #4 & #5: Each supporting dataset failure is tested independently; Stress Radar failure suppresses raw 143 bp / 401 bp BDC dispersion while keeping holdings visible; SVG layout & scroll affordance present", () => {
   const live = loadLiveData();
 
