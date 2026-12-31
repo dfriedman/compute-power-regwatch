@@ -59,11 +59,11 @@ const IREN_DOSSIER_CONFIG = {
   navLabel: "IREN Hardware 3 Dossier",
   navTitle: "IREN Hardware 3 (GPU Financing 1.0) — Funding Reconciliation, Legal Map & Parent Support",
   overviewLinkLabel: "IREN (IREN) — Hardware 3 GPU Financing, Escrow & Parent Support →",
-  headerKicker: "Bounded Case Study · Reporting Date Sep 30, 2026 (Filings Through Nov 5, 2026)",
+  headerKicker: "Bounded Case Study · GPU Financing 1.0 (IE US Hardware 3 LLC)",
   headingOverride: "IREN | Hardware 3 GPU financing",
   scopeNoteTitle: "Hardware 3 Case-Study Scope:",
   scopeNoteText:
-    "Bounded to GPU Financing 1.0 (IE US Hardware 3 LLC at Childress, Texas) as of September 30, 2026 with October 1 subsequent events separated. Excludes recourse GPU Financings 2.0 and 3.0, consolidated convertible notes, and unrelated facilities.",
+    "Bounded strictly to GPU Financing 1.0 (IE US Hardware 3 LLC at Childress, Texas) using only filings visible at the active snapshot cutoff. Excludes unrelated parent debt, affiliate GPU financings, and other facilities.",
   diagramId: "iren_hw3_structure_v1",
   defaultTab: "structure",
   tabs: IREN_ISSUER_TABS,
@@ -71,8 +71,8 @@ const IREN_DOSSIER_CONFIG = {
   showInsurerSection: false,
   showKpiStrip: false,
   questionPrompts: [
-    "How much financing was committed, funded/issued, and outstanding on Sep 30, 2026?",
-    "How could $1.05B of note proceeds sit in escrow while accruing interest, and what changed on Oct 1?",
+    "How much financing was committed, funded/issued, and outstanding at the active reporting date?",
+    "How do restricted note escrow proceeds, contractual rates, and post-period events stay separated?",
     "Which obligations can reach IREN Limited if Microsoft declines a tranche vs. stay with IE US Hardware 3 LLC?",
   ],
 };

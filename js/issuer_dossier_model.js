@@ -927,10 +927,27 @@ export function buildFinancingCardMeta(deal, model, isTenantRole) {
         : "Undisclosed in primary filing"
       : null;
 
-    const legPricing =
-      ins.pricingSummary ||
-      env?.records?.instrument?.pricingSummary ||
-      (financingLegs.length === 1 ? formattedPricing : "See instrument terms");
+    // Derive leg pricing strictly from dated pricing observations when present (never stale static prose!)
+    const spreadObs = amtMap.contractual_spread?.find((o) => o.amountStatus === "known") || null;
+    const undrawnObs = amtMap.undrawn_fee_rate?.find((o) => o.amountStatus === "known") || null;
+    const couponObs = amtMap.contractual_coupon?.find((o) => o.amountStatus === "known") || null;
+    let legPricing;
+    if (couponObs && couponObs.value != null) {
+      const pct = `${Number(couponObs.value).toFixed(2)}% Fixed`;
+      const baseNote = ins.pricingSummary || env?.records?.instrument?.pricingSummary || "";
+      const qual = baseNote && !/\d+\.\d+%/.test(baseNote) ? ` (${baseNote.replace(/^Fixed coupon\s*/i, "").trim()})` : "";
+      legPricing = `${pct}${qual}`;
+    } else if (spreadObs && spreadObs.value != null) {
+      const sp = `${spreadObs.benchmark || "Term SOFR"} + ${Math.round(Number(spreadObs.value))} bps`;
+      const uf = undrawnObs && undrawnObs.value != null ? ` (${Number(undrawnObs.value).toFixed(2)}% p.a. undrawn fee)` : "";
+      const grid = spreadObs.ratingGrid ? `; rating grid ${spreadObs.ratingGrid}` : "";
+      legPricing = `${sp}${uf}${grid}`;
+    } else {
+      legPricing =
+        ins.pricingSummary ||
+        env?.records?.instrument?.pricingSummary ||
+        (financingLegs.length === 1 ? formattedPricing : "See instrument terms");
+    }
     const legMaturity =
       ins.maturitySummary ||
       env?.records?.instrument?.maturitySummary ||
@@ -953,6 +970,7 @@ export function buildFinancingCardMeta(deal, model, isTenantRole) {
       parentCompany,
       supportDesc,
       pricing: legPricing,
+      hasObservationPricing: Boolean(couponObs || spreadObs),
       maturity: legMaturity,
       amountsByMeasure: amtMap,
       reviewStatusState: borrowerRel.status,
@@ -996,15 +1014,19 @@ export function buildFinancingCardMeta(deal, model, isTenantRole) {
     );
 
     const historicalAmountNote = amountChanged
-      ? `Dated historical filing observation (${deal.date || "initial filing"}): Initial Form ${deal.formType || "8-K"} reported ${fmtUsdM(deal.amountUsdM)} rounded package; current structured leg observations total ${fmtUsdM(combinedValM)}.`
+      ? `Historical Rounded vs. Executed Precision (${deal.date || "initial filing"}): Initial Form ${deal.formType || "8-K"} disclosed rounded ${fmtUsdM(deal.amountUsdM)} package; subsequently filed executed agreements establish ${fmtUsdM(combinedValM)} exact contractual capacity (precision refinement, not an upsizing).`
       : null;
+
+    const multiLegPricing = resolvedLegs.some((l) => l.hasObservationPricing)
+      ? resolvedLegs.map((l) => `${l.kindLabel}: ${l.pricing}`).join(" · ")
+      : formattedPricing;
 
     const structuredFacts = [
       ["Financing Structure", `${resolvedLegs.length} distinct debt instruments (${resolvedLegs.map((l) => l.kindLabel).join(" + ")})`],
       ["Legal Obligor(s)", uniqueObligors.join(" · ")],
       ["Parent Company", resolvedLegs[0].parentCompany],
       ["Shared Governing Agreements", sharedAgreements.length > 0 ? sharedAgreements.map((s) => model.names.instruments.get(s.instrumentId) || s.instrument.label).join("; ") : "None linked"],
-      ["Pricing", formattedPricing],
+      ["Pricing (Sourced per Leg)", multiLegPricing],
       ["Maturity", deal.maturityDate],
       ["Collateral", deal.collateralType],
     ];
@@ -1022,7 +1044,7 @@ export function buildFinancingCardMeta(deal, model, isTenantRole) {
       measureLabel: primaryMeasureLabel,
       amountFormatted,
       drawnBalanceLabel: null,
-      formattedPricing,
+      formattedPricing: multiLegPricing,
       reviewStatusLabel,
       reviewStatusState,
       structuredFacts,
@@ -1371,9 +1393,14 @@ export function buildIssuerDossierModel(groupId, data = {}, opts = {}) {
     sources: new Map((snapshot.sources || []).map((s) => [s.sourceId, formatSourceLabel(s)])),
   };
 
-  // Group-level review & confirmation summary
+  // Group-level review & confirmation summary (exact 3-way disjoint reconciliation: entity + instrument-link + third-party = total!)
+  const memberEntityIdSet = new Set(memberEntities.map((e) => e.entityId));
+  const rawAsrById = new Map();
+  for (const a of snapshot.assertions || []) {
+    if (a.assertionId) rawAsrById.set(a.assertionId, a);
+  }
   const seenAcceptedAsr = new Set();
-  const seenPendingAsr = new Set();
+  const seenPendingIds = new Set();
   for (const env of instrumentEnvelopes.values()) {
     const pbr = env.records?.partiesByRole || {};
     for (const list of Object.values(pbr)) {
@@ -1382,13 +1409,39 @@ export function buildIssuerDossierModel(groupId, data = {}, opts = {}) {
       }
     }
     for (const item of env.pendingReview || []) {
-      if (item.assertionId) seenPendingAsr.add(item.assertionId);
+      if (item.assertionId) seenPendingIds.add(item.assertionId);
+    }
+  }
+  const grpPendingIds = new Set();
+  for (const item of grpEnv.pendingReview || []) {
+    if (item.assertionId) {
+      grpPendingIds.add(item.assertionId);
+      seenPendingIds.add(item.assertionId);
+    }
+  }
+  let pendingEntityRoleCount = 0;
+  let pendingInstrumentLinkCount = 0;
+  let pendingThirdPartyRoleCount = 0;
+  for (const aid of seenPendingIds) {
+    const raw = rawAsrById.get(aid);
+    const st = raw?.subject?.type;
+    const sid = raw?.subject?.id;
+    const ot = raw?.object?.type;
+    const oid = raw?.object?.id;
+    if (
+      grpPendingIds.has(aid) ||
+      (st === "entity" && memberEntityIdSet.has(sid)) ||
+      (ot === "entity" && memberEntityIdSet.has(oid))
+    ) {
+      pendingEntityRoleCount += 1;
+    } else if (st === "instrument") {
+      pendingInstrumentLinkCount += 1;
+    } else {
+      pendingThirdPartyRoleCount += 1;
     }
   }
   const acceptedLegalRoleCount = seenAcceptedAsr.size;
-  const pendingLegalRoleCount = seenPendingAsr.size;
-  const pendingEntityRoleCount = (grpEnv.pendingReview || []).length;
-  const pendingThirdPartyRoleCount = Math.max(0, pendingLegalRoleCount - pendingEntityRoleCount);
+  const pendingLegalRoleCount = seenPendingIds.size;
 
   // BDC attribution ledger from Phase 3.0 mappings + Phase 2.5 live BDC dataset
   const allGroupMappings = [
@@ -1621,6 +1674,7 @@ export function buildIssuerDossierModel(groupId, data = {}, opts = {}) {
       acceptedLegalRoles: acceptedLegalRoleCount,
       pendingLegalRoles: pendingLegalRoleCount,
       pendingEntityRoles: pendingEntityRoleCount,
+      pendingInstrumentLinks: pendingInstrumentLinkCount,
       pendingThirdPartyRoles: pendingThirdPartyRoleCount,
       confirmedBdcLinks: confirmedBdcCount,
       pendingBdcCandidates: pendingBdcCandidateCount,

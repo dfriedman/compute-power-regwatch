@@ -243,8 +243,8 @@ export function renderIssuerDossierView(groupId, data, opts = {}) {
         val: rs.acceptedLegalRoles > 0 ? `${rs.acceptedLegalRoles} confirmed` : "0 confirmed",
         sub:
           rs.pendingLegalRoles > 0
-            ? rs.pendingThirdPartyRoles > 0
-              ? `${rs.pendingLegalRoles} pending (${rs.pendingEntityRoles} group-entity · ${rs.pendingThirdPartyRoles} agent/party)`
+            ? rs.pendingInstrumentLinks > 0 || rs.pendingThirdPartyRoles > 0
+              ? `${rs.pendingLegalRoles} total pending (${rs.pendingEntityRoles} group-entity${rs.pendingInstrumentLinks > 0 ? ` · ${rs.pendingInstrumentLinks} instrument-link` : ""}${rs.pendingThirdPartyRoles > 0 ? ` · ${rs.pendingThirdPartyRoles} counterparty/agent` : ""})`
               : `${rs.pendingLegalRoles} pending editorial review`
             : "All primary-sourced assertions reviewed",
       },
@@ -294,9 +294,12 @@ export function renderIssuerDossierView(groupId, data, opts = {}) {
     const banner = el("div", "issuer-review-banner");
     banner.setAttribute("role", "note");
     banner.appendChild(el("strong", "", "Editorial Review Status: "));
+    const breakoutParts = [`${rs.pendingEntityRoles} group-entity`];
+    if (rs.pendingInstrumentLinks > 0) breakoutParts.push(`${rs.pendingInstrumentLinks} instrument-to-instrument`);
+    if (rs.pendingThirdPartyRoles > 0) breakoutParts.push(`${rs.pendingThirdPartyRoles} third-party/agent/counterparty`);
     const scopeBreakout =
-      rs.pendingThirdPartyRoles > 0
-        ? ` (${rs.pendingEntityRoles} group-entity roles plus ${rs.pendingThirdPartyRoles} instrument agent/counterparty roles)`
+      rs.pendingInstrumentLinks > 0 || rs.pendingThirdPartyRoles > 0
+        ? ` (${breakoutParts.join(" + ")} = ${rs.pendingLegalRoles} total across all scoped entities & instruments)`
         : "";
     const bdcClause =
       rs.pendingBdcCandidates > 0 || rs.unresolvedBdcRows > 0 || rs.conflictBdcRows > 0
@@ -460,7 +463,16 @@ export function renderIssuerDossierView(groupId, data, opts = {}) {
     const foot = el("section", "issuer-limitations-card");
     foot.appendChild(el("h3", "issuer-mini-heading", "Dossier Scope & Methodology Guardrails"));
     const ul = el("ul", "issuer-lim-list");
-    for (const lim of model.limitations) ul.appendChild(el("li", "", lim));
+    for (const lim of model.limitations) {
+      let txt = lim;
+      if (
+        /^Review pending:/i.test(String(lim || "")) &&
+        rs.pendingLegalRoles > rs.pendingEntityRoles
+      ) {
+        txt = `${lim} (Group-entity scope: ${rs.pendingEntityRoles}; full dossier total across all scoped entities, instruments & counterparties: ${rs.pendingLegalRoles} = ${rs.pendingEntityRoles} group-entity + ${rs.pendingInstrumentLinks} instrument-link + ${rs.pendingThirdPartyRoles} counterparty/agent.)`;
+      }
+      ul.appendChild(el("li", "", txt));
+    }
     foot.appendChild(ul);
 
     const metaDet = el("details", "issuer-tech-details");

@@ -1011,8 +1011,17 @@ def build_stress_radar_payload(
         hi_g = gpu_spread_deals[0]
         lo_g = gpu_spread_deals[-1]
         spread_gap = int(round(float(hi_g["spread_bps_initial"]) - float(lo_g["spread_bps_initial"])))
+        constituent_filed_dates = sorted(str(d.get("date")) for d in gpu_spread_deals if d.get("date"))
+        constituent_obs_dates = sorted(
+            str(d.get("issue_date") or d.get("date"))
+            for d in gpu_spread_deals
+            if (d.get("issue_date") or d.get("date"))
+        )
+        earliest_disc = constituent_filed_dates[0] if constituent_filed_dates else today_iso
+        latest_disc = constituent_filed_dates[-1] if constituent_filed_dates else today_iso
+        latest_obs = constituent_obs_dates[-1] if constituent_obs_dates else latest_disc
         comp_parts = [
-            f"{d['ticker']} ({d['couponOrSpread']}, DSCR {d.get('min_dscr')}x, parent={d.get('parent_guarantee')})"
+            f"{d['ticker']} ({d['couponOrSpread']}, DSCR {d.get('min_dscr')}x, parent={d.get('parent_guarantee')}, disclosed {d.get('date')})"
             for d in gpu_spread_deals
         ]
         signals.append(
@@ -1023,12 +1032,25 @@ def build_stress_radar_payload(
                 "severity": "watch",
                 "issuer": ", ".join(sorted({str(d.get("ticker") or "") for d in gpu_spread_deals})),
                 "ticker": "GPU SPVs",
-                "headline": f"GPU-backed loan spread widens +{spread_gap} bps where lenders underwrite re-contracting risk & parent recourse",
-                "metric": f"SOFR +{int(lo_g['spread_bps_initial'])} to +{int(hi_g['spread_bps_initial'])} bps",
-                "detail": f"Audited GPU-backed facilities in Credit Tape: {'; '.join(comp_parts)}.",
-                "asOf": hi_g.get("date") or today_iso,
-                "observedDate": hi_g.get("issue_date") or hi_g.get("date"),
-                "filedDate": hi_g.get("date"),
+                "headline": (
+                    f"Observed GPU-backed loan spreads span {spread_gap} bps across {len(gpu_spread_deals)} "
+                    f"tracked facilities (SOFR +{int(lo_g['spread_bps_initial'])} to +{int(hi_g['spread_bps_initial'])} bps)"
+                ),
+                "metric": f"SOFR +{int(lo_g['spread_bps_initial'])} to +{int(hi_g['spread_bps_initial'])} bps ({spread_gap} bp range)",
+                "detail": (
+                    f"Cross-sectional spread range across {len(gpu_spread_deals)} audited GPU-backed facilities "
+                    f"(disclosed {earliest_disc} to {latest_disc}): {'; '.join(comp_parts)}. "
+                    f"Observed pricing differences may reflect multiple overlapping variables—including borrower credit profile, "
+                    f"customer creditworthiness, contract tenor, collateral and covenant structure, parent support scope, and "
+                    f"issuance timing—and do not isolate a single causal driver."
+                ),
+                "asOf": latest_disc,
+                "observedDate": latest_obs,
+                "filedDate": latest_disc,
+                "constituentDisclosureWindow": {
+                    "earliest": earliest_disc,
+                    "latest": latest_disc,
+                },
                 "calculatedAt": today_iso,
                 "targetMode": "credit",
                 "targetRef": {
@@ -1036,7 +1058,7 @@ def build_stress_radar_payload(
                     "dealIds": [d.get("id") for d in gpu_spread_deals if d.get("id")],
                     "label": f"Compare {len(gpu_spread_deals)} GPU loans",
                 },
-                "sourceLabel": f"SEC {hi_g.get('formType') or '8-K'} ({hi_g.get('ticker')} highest spread)",
+                "sourceLabel": f"SEC Filings ({earliest_disc} to {latest_disc})",
                 "sourceUrl": hi_g.get("sourceUrl") or "",
             }
         )

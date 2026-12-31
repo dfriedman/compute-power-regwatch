@@ -72,21 +72,55 @@ test("IREN HW3 (JS): A01–A11 reconciliation, October 1 idempotent replay, rema
   assert.equal(evaluateHw3CovenantRule({ rule: "resizing_120", projectedDscr: 1.2 }).triggered, false);
   assert.equal(evaluateHw3CovenantRule({ rule: "ltc_65", aggregateDebtUsdM: 520, infraCapexUsdM: 1000, gpuDepreciatedAmountUsdM: 200 }).triggered, false);
 
-  // 5. Bit-for-bit Python <-> JS parity on IREN Hardware 3 selectors & evaluators
+  // 5. Bit-for-bit Python <-> JS parity on IREN Hardware 3 selectors, mixed-period guard, & full Ex. 10.38 rule matrix
+  const scenarios = [
+    { trancheId: "T2", notesInEscrowOnly: true },
+    { trancheId: "T1", trancheAccepted: true, hedgeTransferredTranches: ["T1"], managerServiceFailure: true },
+    { trancheId: "T4", trancheAccepted: true, hedgeTransferredTranches: ["T1"] },
+    { trancheId: "T2", dischargeOfSecuredObligations: true },
+    { trancheId: "T3", allTranchesReleased: true },
+    { trancheId: "T1", paymentAvoidedOrReturned: true, avoidedPaymentAmountUsdM: 85.0 },
+    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true },
+    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, upfrontAmountAlreadyRepaid: true },
+    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, upfrontAmountDueUnderContract: true, unpaidUpfrontAmountDueUsdM: 150.0 },
+    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, upfrontAmountDueUnderContract: true, unpaidUpfrontAmountDueUsdM: 150.0, collateralAgentEnforcedDuringRemarketing: true },
+    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, upfrontAmountDueUnderContract: true, unpaidUpfrontAmountDueUsdM: 150.0, collateralAgentEnforcedAfterRemarketingPeriod: true },
+    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, disposalConsummated: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 300.0, appliedEquityProceedsUsdM: 50.0 },
+    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, remarketingPeriodExpiredUnmet: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 300.0, appliedEquityProceedsUsdM: 50.0, automaticStayInEffect: true },
+  ];
+
+  // Mixed-period synthetic snapshot (remove Sep 30 USPP principal, keep Jun 30 $525M)
+  const mixedSnap = JSON.parse(JSON.stringify(LIVE_SNAP));
+  mixedSnap.observations = mixedSnap.observations.filter(
+    (o) => !(o.observationId === "obs-iren-hw3-uspp-prin" && o.observedOn === "2026-09-30")
+  );
+  const recMixedJs = reconcileHw3Funding(mixedSnap);
+  assert.equal(recMixedJs.status, "incomplete_reconciliation");
+  assert.equal(recMixedJs.rows.outstanding_principal.ddtl, 409);
+  assert.equal(recMixedJs.rows.outstanding_principal.uspp, null);
+  assert.equal(recMixedJs.rows.outstanding_principal.usppStaleObservation.value, 525);
+  assert.equal(recMixedJs.rows.outstanding_principal.package, null);
+  assert.equal(recMixedJs.rows.funded_less_principal_derived.ddtl, 4);
+  assert.equal(recMixedJs.rows.funded_less_principal_derived.uspp, null);
+  assert.equal(recMixedJs.rows.funded_less_principal_derived.package, null);
+
   const pyOut = execFileSync(
     "python",
     [
       "-c",
       `
-import json
+import copy, json, sys
 from pathlib import Path
 from scripts.entity_relationships import (
     group_context, entity_roles, instrument_context,
     reconcile_hw3_funding, apply_hw3_october1_events,
     evaluate_hw3_remarketing_rule, evaluate_hw3_covenant_rule,
 )
+scenarios = json.loads(sys.argv[1])
 snap = json.loads(Path("data/entity_relationships.json").read_text(encoding="utf-8"))
 rec = reconcile_hw3_funding(snap)
+mixed = copy.deepcopy(snap)
+mixed["observations"] = [o for o in mixed["observations"] if not (o.get("observationId") == "obs-iren-hw3-uspp-prin" and o.get("observedOn") == "2026-09-30")]
 out = {
     "grp": group_context(snap, "iren"),
     "parent": entity_roles(snap, "ent-iren-limited"),
@@ -95,12 +129,14 @@ out = {
     "uspp": instrument_context(snap, "ins-iren-hw3-uspp"),
     "remkt": instrument_context(snap, "ins-iren-hw3-guar-remarketing"),
     "rec": rec,
+    "recMixed": reconcile_hw3_funding(mixed),
     "oct": apply_hw3_october1_events(rec, rec["subsequentEvents"] + rec["subsequentEvents"]),
-    "rmkRule": evaluate_hw3_remarketing_rule({"trancheId": "T2", "notesInEscrowOnly": True}),
+    "rmkScenarios": [evaluate_hw3_remarketing_rule(s) for s in scenarios],
     "covRule": evaluate_hw3_covenant_rule({"rule": "cash_trap", "dscr": 1.08, "consecutiveMonths": 1}),
 }
 print(json.dumps(out, sort_keys=True))
 `,
+      JSON.stringify(scenarios),
     ],
     { cwd: ROOT, encoding: "utf8" }
   );
@@ -113,12 +149,13 @@ print(json.dumps(out, sort_keys=True))
     uspp: instrumentContext(LIVE_SNAP, "ins-iren-hw3-uspp"),
     remkt: instrumentContext(LIVE_SNAP, "ins-iren-hw3-guar-remarketing"),
     rec,
+    recMixed: recMixedJs,
     oct: octTwice,
-    rmkRule: readerQ,
+    rmkScenarios: scenarios.map((s) => evaluateHw3RemarketingRule(s)),
     covRule: evaluateHw3CovenantRule({ rule: "cash_trap", dscr: 1.08, consecutiveMonths: 1 }),
   };
 
-  assert.deepEqual(jsOut, py, "Python and Node IREN Hardware 3 selectors and evaluators must match bit-for-bit");
+  assert.deepEqual(jsOut, py, "Python and Node IREN Hardware 3 selectors, mixed-period reconciliation, and Ex. 10.38 rule matrix must match bit-for-bit");
 });
 
 import { renderIssuerDossierView } from "../js/issuer_page_ui.js";
@@ -341,5 +378,138 @@ test("IREN HW3 (DOM): A11–A14 rendered opening screen, both leg deep-links, pa
     assert.ok(view.textContent.includes("Partial Data Notice"));
     view.querySelector('[data-tab-id="credit"]').click();
     assert.ok(view.textContent.includes("Financing Tape (SEC Credit Deals) unavailable"));
+  });
+});
+
+test("IREN HW3 QA Remediation (DOM): QA #1 Jun 1 cutoff purity, QA #2 mixed-period guard, QA #5 single-source coupon/role mutations, QA #7 20-vs-10 breakdown", () => {
+  const data = loadAllData();
+
+  // QA #1: Render full 4-tab IREN dossier from a real 2026-06-01 snapshot -> ZERO future leakage in rendered DOM!
+  const snapJun1 = JSON.parse(
+    execFileSync(
+      "python",
+      [
+        "-c",
+        `
+import json
+from pathlib import Path
+from scripts.entity_relationships import build_entity_relationships_snapshot
+r = Path(".")
+j = lambda p: json.loads((r / p).read_text(encoding="utf-8"))
+s = build_entity_relationships_snapshot(
+    registry_doc=j("research/entity_registry.json"),
+    evidence_doc=j("research/relationship_evidence.json"),
+    deals_doc=j("data/credit_deals.json"),
+    bdc_doc=j("data/bdc_private_credit.json"),
+    comps_doc=j("data/dc_loans_comps.json"),
+    as_of="2026-06-01",
+    known_by="2026-06-01",
+)
+print(json.dumps(s))
+`,
+      ],
+      { cwd: ROOT, encoding: "utf8" }
+    )
+  );
+  withDom(({ body }) => {
+    const view = renderIssuerDossierView("iren", { ...data, entityRelationships: snapJun1 }, { loaded: ALL_LOADED, asOf: "2026-06-01", knownBy: "2026-06-01" });
+    body.appendChild(view);
+    let allTabText = view.textContent;
+    for (const tabId of ["credit", "support", "context"]) {
+      view.querySelector(`[data-tab-id="${tabId}"]`).click();
+      allTabText += "\n" + view.textContent;
+    }
+    for (const bad of ["7.22%", "7.09%", "7.12%", "7.05%", "$1,545M", "$3,645M", "$1,478M", "Exhibit 10.38", "Exhibit 10.54", "September 30, 2026", "October 1", "Tranche 1 transferred"]) {
+      assert.equal(allTabText.includes(bad), false, `Jun 1 rendered IREN DOM must NOT leak future token: ${bad}`);
+    }
+    assert.ok(allTabText.includes("rounded Form 8-K") || allTabText.includes("$3.6bn"), "Jun 1 DOM must show initial Form 8-K rounded terms");
+  });
+
+  // QA #2: Mixed-period rendering (remove Sep 30 USPP principal while keeping Jun 30 $525M)
+  const snapMixed = JSON.parse(JSON.stringify(LIVE_SNAP));
+  snapMixed.observations = snapMixed.observations.filter(
+    (o) => !(o.observationId === "obs-iren-hw3-uspp-prin" && o.observedOn === "2026-09-30")
+  );
+  withDom(({ body }) => {
+    const view = renderIssuerDossierView("iren", { ...data, entityRelationships: snapMixed }, { loaded: ALL_LOADED });
+    body.appendChild(view);
+    const txt = view.textContent;
+    assert.equal(txt.includes("934"), false, "Rendered DOM must NEVER display mixed-period $934M principal");
+    assert.ok(txt.includes("Incomplete reconciliation"), "Must render incomplete reconciliation alert");
+    assert.ok(txt.includes("Prior only: $525M on 2026-06-30 (not mixed)"), "Must transparently preserve prior observation without mixing");
+    const svg = view.querySelector(".issuer-structure-svg");
+    assert.ok(svg.textContent.includes("Prin. unavailable"), "SVG must reflect unavailable Sep 30 USPP principal");
+  });
+
+  // QA #5a: Mutating USPP contractual_coupon observation to 6.25% propagates to ALL analytical surfaces (zero stale 5.96%!)
+  const snap625 = JSON.parse(JSON.stringify(LIVE_SNAP));
+  for (const o of snap625.observations) {
+    if (o.observationId === "obs-iren-hw3-uspp-coupon") {
+      o.value = 6.25;
+    }
+  }
+  withDom(({ body }) => {
+    const view = renderIssuerDossierView("iren", { ...data, entityRelationships: snap625 }, { loaded: ALL_LOADED });
+    body.appendChild(view);
+    // Structure tab: orientation, reconciliation table, SVG
+    const structText =
+      view.querySelector("#iren-orientation-card").textContent +
+      view.querySelector("#iren-reconciliation-card").textContent +
+      view.querySelector(".issuer-structure-svg").textContent;
+    assert.ok(structText.includes("6.25%"), "Mutated 6.25% coupon must render on Structure tab & SVG");
+    assert.equal(structText.includes("5.96%"), false, "Stale 5.96% must NOT remain on Structure tab or SVG");
+
+    // Credit tab: debt-leg switcher, debt-leg card, multi-leg Financing Tape card
+    view.querySelector('[data-tab-id="credit"]').click();
+    view.querySelector('[data-leg-select="ins-iren-hw3-uspp"]').click();
+    const creditText = view.querySelector("#issuer-panel-credit").textContent;
+    assert.ok(creditText.includes("6.25%"), "Mutated 6.25% coupon must render in Debt-Leg card & Financing Tape");
+    assert.equal(creditText.includes("5.96%"), false, "Stale 5.96% must NOT remain in Instruments & Covenants tab");
+
+    // Support tab: hypothetical walkthrough
+    view.querySelector('[data-tab-id="support"]').click();
+    const hypText = view.querySelector("#iren-reader-hypothetical-card").textContent;
+    assert.ok(hypText.includes("6.25%"), "Mutated 6.25% coupon must render in Hypothetical Walk-Through");
+    assert.equal(hypText.includes("5.96%"), false, "Stale 5.96% must NOT remain in Hypothetical Walk-Through");
+
+    // Context tab: coverage boundary card
+    view.querySelector('[data-tab-id="context"]').click();
+    const covText = view.querySelector("#iren-coverage-boundary-card").textContent;
+    assert.ok(covText.includes("6.25%"), "Mutated 6.25% coupon must render in Coverage Boundary card");
+    assert.equal(covText.includes("5.96%"), false, "Stale 5.96% must NOT remain in Coverage Boundary card");
+  });
+
+  // QA #5b: Rejecting pledgor & USPP issuer assertions removes affirmative roles from SVG AND Debt-Leg card
+  const snapRejRoles = JSON.parse(JSON.stringify(LIVE_SNAP));
+  for (const a of snapRejRoles.assertions) {
+    if (a.assertionId === "asr-iren-hw3-holdings-pledgor" || a.assertionId === "asr-iren-hw3-uspp-issuer") {
+      a.reviewStatus = "rejected";
+    }
+  }
+  withDom(({ body }) => {
+    const view = renderIssuerDossierView("iren", { ...data, entityRelationships: snapRejRoles }, { loaded: ALL_LOADED });
+    body.appendChild(view);
+    const svgText = view.querySelector(".issuer-structure-svg").textContent;
+    assert.equal(svgText.includes("100% SPV Equity Pledgor"), false, "Rejected pledgor assertion must NOT remain affirmatively in SVG");
+    assert.ok(svgText.includes("Equity pledge assertion rejected"), "SVG must state equity pledge assertion rejected");
+    assert.equal(svgText.includes("Dual role: DDTL Borrower + USPP Issuer"), false, "Rejected USPP issuer must NOT show dual role in SVG");
+    assert.ok(svgText.includes("USPP issuer rejected"), "SVG must explicitly state USPP issuer rejected");
+
+    view.querySelector('[data-tab-id="credit"]').click();
+    view.querySelector('[data-leg-select="ins-iren-hw3-uspp"]').click();
+    const usppLeg = view.querySelector('[data-active-leg-instrument="ins-iren-hw3-uspp"]');
+    assert.ok(usppLeg.textContent.includes("Issuer assertion rejected (withheld)"), "USPP debt-leg card must withhold rejected issuer role");
+  });
+
+  // QA #7: Exact 3-way 20-vs-10 pending assertion reconciliation & historical rounded vs contractual precision
+  withDom(({ body }) => {
+    const view = renderIssuerDossierView("iren", data, { loaded: ALL_LOADED });
+    body.appendChild(view);
+    const headerText = view.querySelector(".issuer-header-card").textContent;
+    assert.ok(headerText.includes("10 group-entity"), "Header must break out 10 group-entity assertions");
+    assert.ok(headerText.includes("2 instrument"), "Header must break out 2 instrument-to-instrument assertions");
+    assert.ok(headerText.includes("8 "), "Header must break out 8 third-party/agent assertions");
+    assert.ok(headerText.includes("20"), "Header must show exact 20 total pending assertions");
+    assert.ok(view.querySelector("#iren-historical-precision-strip").textContent.includes("Historical Rounded vs. Executed Precision"));
   });
 });

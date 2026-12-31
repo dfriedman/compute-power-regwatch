@@ -549,7 +549,14 @@ export function renderStructureTab(model, uiState, onStateChange, { renderDiagra
 
     if (env.pendingReview && env.pendingReview.length > 0) {
       const pendSec = el("div", "issuer-subsection issuer-pending-section");
-      pendSec.appendChild(el("h4", "issuer-sub-heading", `Pending Editorial Review (${env.pendingReview.length})`));
+      const totalDossierPending = model.reviewSummary?.pendingLegalRoles;
+      const scopeSuffix =
+        totalDossierPending && totalDossierPending > env.pendingReview.length
+          ? ` for this entity · ${totalDossierPending} total dossier assertions`
+          : "";
+      pendSec.appendChild(
+        el("h4", "issuer-sub-heading", `Pending Editorial Review (${env.pendingReview.length}${scopeSuffix})`)
+      );
       pendSec.appendChild(
         el(
           "p",
@@ -749,7 +756,14 @@ export function renderStructureTab(model, uiState, onStateChange, { renderDiagra
 
     if (env.pendingReview && env.pendingReview.length > 0) {
       const pendSec = el("div", "issuer-subsection issuer-pending-section");
-      pendSec.appendChild(el("h4", "issuer-sub-heading", `Pending Editorial Review (${env.pendingReview.length})`));
+      const totalDossierPending = model.reviewSummary?.pendingLegalRoles;
+      const scopeSuffix =
+        totalDossierPending && totalDossierPending > env.pendingReview.length
+          ? ` for this instrument · ${totalDossierPending} total dossier assertions`
+          : "";
+      pendSec.appendChild(
+        el("h4", "issuer-sub-heading", `Pending Editorial Review (${env.pendingReview.length}${scopeSuffix})`)
+      );
       pendSec.appendChild(
         el(
           "p",

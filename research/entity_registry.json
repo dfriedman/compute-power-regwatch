@@ -731,7 +731,7 @@
       "entityType": "manager_corporation",
       "jurisdiction": "US-DE",
       "identifiers": [],
-      "documentaryNames": ["IE US Development Holdings 3 Inc.", "IEDH3"],
+      "documentaryNames": ["IE US Development Holdings 3 Inc."],
       "sourceRefs": ["src-iren-hw3-s1-8k", "src-iren-hw3-s5-ex1037-cta", "src-iren-hw3-s7-ex1054-msa"]
     },
     {
@@ -813,8 +813,8 @@
       "instrumentIds": ["ins-iren-hw3-ddtl", "ins-iren-hw3-uspp"],
       "dealId": "deal-2026-06-01-iren-hardware3-3600m",
       "navigationOnly": true,
-      "vintageNote": "Jun 1, 2026 Form 8-K rounded $3,600M illustration with assumed 20-quarter matched amortization (does not represent Sep 30, 2026 reported $3,645M capacity, $1,980M outstanding principal, covenant compliance, or a realized guarantee call).",
-      "note": "Navigation-only illustrative scenario model built from the Jun 1, 2026 Form 8-K rounded $3,600M package ($1,500M DDTL + $2,100M USPP) with assumed 20-quarter amortization. Its 'limited_remarketing' scenario toggle is an illustration only and is NOT the complete legal characterization of IREN Limited's three distinct support obligations (MSA performance, tranche-specific remarketing/refund limbs, and interim hedge guarantees)."
+      "vintageNote": "Jun 1, 2026 Form 8-K rounded ~$3.6B illustration with assumed 20-quarter matched amortization (navigation only; authoritative balances and contractual terms come from the dossier's dated observations, and model toggles do not establish covenant compliance or a realized guarantee call).",
+      "note": "Navigation-only illustrative scenario model built from the Jun 1, 2026 Form 8-K rounded ~$3.6B package (~$1.5B DDTL + $2.1B USPP) with assumed 20-quarter amortization. Its 'limited_remarketing' scenario toggle is an illustration only and is NOT a complete legal characterization of IREN Limited's separate conditional parent obligations."
     }
   ],
   "futureAdapters": [

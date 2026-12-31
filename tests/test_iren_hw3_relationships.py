@@ -13,6 +13,7 @@ import json
 import unittest
 from pathlib import Path
 
+from scripts.build_stress_radar import build_stress_radar_payload
 from scripts.entity_relationships import (
     EntityRelationshipError,
     apply_hw3_october1_events,
@@ -25,6 +26,7 @@ from scripts.entity_relationships import (
     instrument_context,
     reconcile_hw3_funding,
     validate_snapshot,
+    verify_iren_executed_exhibit_texts,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -287,14 +289,29 @@ class TestIrenHardware3Relationships(unittest.TestCase):
         self.assertFalse(ce_only["debtLimbTriggered"])
         self.assertFalse(ce_only["refundLimbTriggered"])
 
-        # Termination WITHOUT RVG Trigger: debt limb NOT triggered, refund limb operates distinctly (and §2.1(c) carve-out blocks it on enforcement!)
+        # Termination WITHOUT RVG Trigger: debt limb NOT triggered; refund limb eligible but NOT established without unpaid amount evidence!
         term_no_rvg = evaluate_hw3_remarketing_rule({"trancheId": "T2", "escrowReleased": True, "trancheTerminated": True})
         self.assertFalse(term_no_rvg["debtLimbTriggered"])
-        self.assertTrue(term_no_rvg["refundLimbTriggered"])
-        term_carved_out = evaluate_hw3_remarketing_rule({
-            "trancheId": "T2", "escrowReleased": True, "trancheTerminated": True, "collateralAgentEnforcedDuringRemarketing": True
+        self.assertTrue(term_no_rvg["refundLimbEligible"])
+        self.assertFalse(term_no_rvg["refundPaymentObligationEstablished"])
+        self.assertFalse(term_no_rvg["refundLimbTriggered"])
+        self.assertEqual(term_no_rvg["refundEvidenceStatus"], "insufficient_evidence")
+
+        term_with_unpaid = evaluate_hw3_remarketing_rule({
+            "trancheId": "T2", "escrowReleased": True, "trancheTerminated": True,
+            "upfrontAmountDueUnderContract": True, "unpaidUpfrontAmountDueUsdM": 150.0,
         })
-        self.assertFalse(term_carved_out["refundLimbTriggered"])
+        self.assertTrue(term_with_unpaid["refundPaymentObligationEstablished"])
+        self.assertTrue(term_with_unpaid["refundLimbTriggered"])
+        self.assertEqual(term_with_unpaid["refundPayableUsdM"], 150.0)
+
+        term_carved_out = evaluate_hw3_remarketing_rule({
+            "trancheId": "T2", "escrowReleased": True, "trancheTerminated": True,
+            "upfrontAmountDueUnderContract": True, "unpaidUpfrontAmountDueUsdM": 150.0,
+            "collateralAgentEnforcedDuringRemarketing": True,
+        })
+        self.assertFalse(term_carved_out["refundLimbEligible"])
+        self.assertFalse(term_carved_out["refundPaymentObligationEstablished"])
         self.assertTrue(term_carved_out["refundLimbCarvedOutByEnforcement"])
 
         # Qualifying RVG Trigger with missing inputs -> NEVER fabricates a dollar loss estimate!
@@ -367,6 +384,242 @@ class TestIrenHardware3Relationships(unittest.TestCase):
         pend_preds = {r["predicate"] for r in p_roles["pendingReview"]}
         self.assertNotIn("borrower_under", pend_preds)
         self.assertNotIn("issuer_under", pend_preds)
+
+    def test_qa1_zero_future_leakage_on_2026_06_01(self) -> None:
+        """QA #1: 2026-06-01 snapshot contains ZERO post-cutoff pricing, effective rates, balances, exhibits, or descriptions."""
+        snap_jun1 = self._build_dated("2026-06-01", "2026-06-01")
+        iren_records = {
+            k: [x for x in v if "iren" in json.dumps(x).lower()]
+            for k, v in snap_jun1.items()
+            if isinstance(v, list)
+        }
+        blob = json.dumps(iren_records)
+        forbidden = [
+            "7.22%", "7.09%", "7.12%", "7.05%", "1,545", "1545", "3,645", "3645",
+            "409", "413", "525", "1,575", "1,571", "1,050", "1,980", "1,988", "1,657",
+            "938", "1,478", "388", "10.35", "10.36", "10.37", "10.38", "10.54",
+            "10-K", "10-Q", "Aug 27", "Sep 30", "Oct 1", "Nov 5", "Horizon",
+            "IEDH3", "Holdings LLC", "Escrow Funding Date", "Tranche 1 transferred",
+            "§1.01", "§2.09", "§8.6", "§8.9", "§5.23", "§6.12", "§7.2", "§9.2",
+            "§2.1", "§4.9.2", "§5.3", "2.50%", "Partner Statement", "2,447", "363", "6,745",
+        ]
+        leaked = [tok for tok in forbidden if tok.lower() in blob.lower()]
+        self.assertEqual(leaked, [], f"2026-06-01 IREN snapshot leaked future tokens: {leaked}")
+
+        rec_jun1 = reconcile_hw3_funding(snap_jun1)
+        self.assertEqual(rec_jun1["rows"]["contractual_capacity"]["ddtl"], 1500.0)
+        self.assertEqual(rec_jun1["rows"]["contractual_capacity"]["uspp"], 2100.0)
+        self.assertEqual(rec_jun1["rows"]["contractual_capacity"]["package"], 3600.0)
+        self.assertEqual(rec_jun1["rows"]["contractual_capacity"]["precisionNote"], "rounded_initial_disclosure")
+        self.assertIsNone(rec_jun1["pricing"]["ddtlEffectiveRatePct"])
+        self.assertIsNone(rec_jun1["pricing"]["usppEffectiveRatePct"])
+        self.assertEqual(rec_jun1["pricing"]["usppCouponPct"], 5.96)
+        self.assertEqual(rec_jun1["pricing"]["ddtlSpreadBps"], 225.0)
+
+    def test_qa2_prevent_mixed_period_reconciliation_across_legs_and_measures(self) -> None:
+        """QA #2: Removing Sep 30 USPP principal while keeping Jun 30 $525M NEVER mixes $409M + $525M = $934M."""
+        snap_m1 = copy.deepcopy(self.live_snap)
+        snap_m1["observations"] = [
+            o for o in snap_m1["observations"]
+            if not (o.get("observationId") == "obs-iren-hw3-uspp-prin" and o.get("observedOn") == "2026-09-30")
+        ]
+        rec1 = reconcile_hw3_funding(snap_m1)
+        self.assertEqual(rec1["status"], "incomplete_reconciliation")
+        self.assertEqual(rec1["reportingDate"], "2026-09-30")
+        op1 = rec1["rows"]["outstanding_principal"]
+        self.assertEqual(op1["ddtl"], 409.0)
+        self.assertIsNone(op1["uspp"])
+        self.assertEqual(op1["usppStatus"], "unavailable")
+        self.assertEqual(op1["usppStaleObservation"]["value"], 525.0)
+        self.assertEqual(op1["usppStaleObservation"]["observedOn"], "2026-06-30")
+        self.assertIsNone(op1["package"])
+        self.assertFalse(op1["complete"])
+        self.assertIn("outstanding_principal:uspp", rec1["missingLegs"])
+        der1 = rec1["rows"]["funded_less_principal_derived"]
+        self.assertEqual(der1["ddtl"], 4.0)
+        self.assertIsNone(der1["uspp"])
+        self.assertIsNone(der1["package"])
+        self.assertFalse(der1["complete"])
+
+        snap_agg = copy.deepcopy(snap_m1)
+        snap_agg["observations"].append({
+            "observationId": "obs-iren-hw3-reported-pkg-prin",
+            "revisionId": "obs-iren-hw3-reported-pkg-prin-r1",
+            "supersedesRevisionId": None,
+            "subject": {"type": "instrument", "id": "ins-iren-hw3-cta"},
+            "measure": "reported_package_outstanding_principal",
+            "currency": "USD",
+            "unit": "million",
+            "value": 1980.0,
+            "amountStatus": "known",
+            "amountReason": None,
+            "observedOn": "2026-09-30",
+            "availableOn": "2026-11-05",
+            "recordedOn": "2026-12-30",
+            "balanceKey": "ins-iren-hw3-cta|reported_package_outstanding_principal|USD",
+            "sourceRefs": ["src-iren-hw3-s8-10q-q1fy27"],
+            "notes": "Independently sourced aggregate.",
+        })
+        rec_agg = reconcile_hw3_funding(snap_agg)
+        self.assertIsNone(rec_agg["rows"]["outstanding_principal"]["package"])
+        self.assertEqual(rec_agg["rows"]["outstanding_principal"]["reportedAggregate"]["value"], 1980.0)
+        self.assertEqual(rec_agg["rows"]["outstanding_principal"]["reportedAggregate"]["reconciliationStatus"], "unreconciled_missing_leg")
+
+        snap_m2 = copy.deepcopy(self.live_snap)
+        snap_m2["observations"] = [
+            o for o in snap_m2["observations"]
+            if not (o.get("observationId") == "obs-iren-hw3-ddtl-prin" and o.get("observedOn") == "2026-09-30")
+        ]
+        rec2 = reconcile_hw3_funding(snap_m2)
+        self.assertEqual(rec2["status"], "incomplete_reconciliation")
+        self.assertIsNone(rec2["rows"]["outstanding_principal"]["ddtl"])
+        self.assertEqual(rec2["rows"]["outstanding_principal"]["ddtlStaleObservation"]["value"], 413.0)
+        self.assertEqual(rec2["rows"]["outstanding_principal"]["uspp"], 1571.0)
+        self.assertIsNone(rec2["rows"]["outstanding_principal"]["package"])
+        self.assertIsNone(rec2["rows"]["funded_less_principal_derived"]["ddtl"])
+        self.assertEqual(rec2["rows"]["funded_less_principal_derived"]["uspp"], 4.0)
+
+        snap_m3 = copy.deepcopy(self.live_snap)
+        snap_m3["observations"] = [
+            o for o in snap_m3["observations"]
+            if not (o.get("observationId") == "obs-iren-hw3-uspp-funded" and o.get("observedOn") == "2026-09-30")
+        ]
+        rec3 = reconcile_hw3_funding(snap_m3)
+        self.assertEqual(rec3["status"], "incomplete_reconciliation")
+        self.assertIsNone(rec3["rows"]["cumulative_funded_or_issued"]["uspp"])
+        self.assertEqual(rec3["rows"]["cumulative_funded_or_issued"]["usppStaleObservation"]["value"], 525.0)
+        self.assertIsNone(rec3["rows"]["cumulative_funded_or_issued"]["package"])
+        self.assertIsNone(rec3["rows"]["funded_less_principal_derived"]["uspp"])
+
+    def test_qa3_executed_document_identity_validation_and_actual_text_verification(self) -> None:
+        """QA #3: Rejects S6/S7 URL swap, executedDocumentTitle swap, missing locator, wrong clauses, and verifies actual filing text."""
+        def _expect_rejected(mut_fn):
+            ev_m = copy.deepcopy(self.inputs["evidence_doc"])
+            mut_fn(ev_m)
+            with self.assertRaises(EntityRelationshipError) as ctx:
+                build_entity_relationships_snapshot(
+                    registry_doc=self.inputs["registry_doc"],
+                    evidence_doc=ev_m,
+                    deals_doc=self.inputs["deals_doc"],
+                    bdc_doc=self.inputs["bdc_doc"],
+                    comps_doc=self.inputs["comps_doc"],
+                    as_of="2026-12-30",
+                    known_by="2026-12-30",
+                )
+            self.assertEqual(ctx.exception.code, "executed_document_identity_mismatch")
+
+        def _swap_urls(d):
+            s6 = next(s for s in d["irenHardware3"]["sources"] if s["sourceId"] == "src-iren-hw3-s6-ex1038-remkt")
+            s7 = next(s for s in d["irenHardware3"]["sources"] if s["sourceId"] == "src-iren-hw3-s7-ex1054-msa")
+            s6["url"], s7["url"] = s7["url"], s6["url"]
+        _expect_rejected(_swap_urls)
+
+        def _swap_titles(d):
+            s6 = next(s for s in d["irenHardware3"]["sources"] if s["sourceId"] == "src-iren-hw3-s6-ex1038-remkt")
+            s7 = next(s for s in d["irenHardware3"]["sources"] if s["sourceId"] == "src-iren-hw3-s7-ex1054-msa")
+            s6["executedDocumentTitle"], s7["executedDocumentTitle"] = s7["executedDocumentTitle"], s6["executedDocumentTitle"]
+        _expect_rejected(_swap_titles)
+
+        def _drop_locator(d):
+            s6 = next(s for s in d["irenHardware3"]["sources"] if s["sourceId"] == "src-iren-hw3-s6-ex1038-remkt")
+            s6["locator"] = ""
+        _expect_rejected(_drop_locator)
+
+        def _wrong_clauses(d):
+            s6 = next(s for s in d["irenHardware3"]["sources"] if s["sourceId"] == "src-iren-hw3-s6-ex1038-remkt")
+            s6["excerpt"] = "Guarantees prompt and complete performance of Services by Manager under the Managed Services Agreement."
+        _expect_rejected(_wrong_clauses)
+
+        def _misbind_obl(d):
+            o = next(x for x in d["irenHardware3"]["obligations"] if x["obligationId"] == "obl-iren-hw3-msa-services")
+            o["sourceRefs"] = ["src-iren-hw3-s6-ex1038-remkt"]
+        _expect_rejected(_misbind_obl)
+
+        cache_dir = ROOT / ".cache" / "filings" / "iren_hw3"
+        if cache_dir.exists():
+            check = verify_iren_executed_exhibit_texts(cache_dir)
+            self.assertTrue(check["ok"], f"Executed SEC exhibit text verification failed: {check['errors']}")
+            for sid in ("src-iren-hw3-s6-ex1038-remkt", "src-iren-hw3-s7-ex1054-msa"):
+                self.assertTrue(check["exhibits"][sid]["present"])
+                self.assertTrue(check["exhibits"][sid]["sha256Match"])
+                self.assertEqual(check["exhibits"][sid]["missingSnippets"], [])
+
+    def test_qa4_remarketing_guarantee_full_contractual_semantics(self) -> None:
+        """QA #4: Ex. 10.38 §§1.2, 2.1(a)-(d), 2.2(a)-(b) — T1-only vs T4 wide termination, discharge, all-release, reinstatement, refund proof."""
+        t4 = evaluate_hw3_remarketing_rule({"trancheId": "T4", "trancheAccepted": True, "hedgeTransferredTranches": ["T1"]})
+        self.assertEqual(t4["verdict"], "guarantee_terminated_wide")
+        self.assertEqual(t4["terminationScope"], "guarantee_wide")
+        self.assertTrue(t4["guaranteeTerminated"])
+        self.assertEqual(t4["guaranteeTerminationBasis"], "t4_acceptance_date")
+        self.assertEqual(t4["otherTranches"]["T1"], "released_by_guarantee_termination")
+        self.assertEqual(t4["otherTranches"]["T2"], "released_by_guarantee_termination")
+        self.assertEqual(t4["otherTranches"]["T3"], "released_by_guarantee_termination")
+        self.assertTrue(t4["msaScopeIndependent"])
+        self.assertEqual(t4["hedgeSupportStateByTranche"]["T2"], "interim_parent_support_unconfirmed_transfer")
+
+        disch = evaluate_hw3_remarketing_rule({"trancheId": "T2", "dischargeOfSecuredObligations": True})
+        self.assertTrue(disch["guaranteeTerminated"])
+        self.assertEqual(disch["guaranteeTerminationBasis"], "discharge_of_secured_obligations")
+
+        all_rel = evaluate_hw3_remarketing_rule({"trancheId": "T3", "allTranchesReleased": True})
+        self.assertTrue(all_rel["guaranteeTerminated"])
+        self.assertEqual(all_rel["guaranteeTerminationBasis"], "all_tranches_released")
+
+        reinst = evaluate_hw3_remarketing_rule({"trancheId": "T1", "paymentAvoidedOrReturned": True, "avoidedPaymentAmountUsdM": 85.0})
+        self.assertEqual(reinst["verdict"], "reinstated_avoided_payment")
+        self.assertTrue(reinst["reinstatementTriggered"])
+        self.assertEqual(reinst["reinstatedAmountUsdM"], 85.0)
+        self.assertFalse(reinst["guaranteeTerminated"])
+
+        repaid = evaluate_hw3_remarketing_rule({
+            "trancheId": "T2", "borrowingOccurred": True, "trancheTerminated": True, "upfrontAmountAlreadyRepaid": True
+        })
+        self.assertTrue(repaid["refundLimbEligible"])
+        self.assertFalse(repaid["refundPaymentObligationEstablished"])
+        self.assertEqual(repaid["refundEvidenceStatus"], "none_already_repaid")
+        self.assertEqual(repaid["refundPayableUsdM"], 0.0)
+
+        post_enf = evaluate_hw3_remarketing_rule({
+            "trancheId": "T2", "borrowingOccurred": True, "trancheTerminated": True,
+            "upfrontAmountDueUnderContract": True, "unpaidUpfrontAmountDueUsdM": 120.0,
+            "collateralAgentEnforcedAfterRemarketingPeriod": True,
+        })
+        self.assertFalse(post_enf["refundLimbCarvedOutByEnforcement"])
+        self.assertTrue(post_enf["postRemarketingEnforcementCarveOutInapplicable"])
+        self.assertTrue(post_enf["refundPaymentObligationEstablished"])
+        self.assertEqual(post_enf["refundPayableUsdM"], 120.0)
+
+        no_dem = evaluate_hw3_remarketing_rule({
+            "trancheId": "T2", "borrowingOccurred": True, "trancheTerminated": True,
+            "disposalConsummated": True, "trancheDebtAllocatedUsdM": 500.0,
+            "dispositionNetProceedsUsdM": 300.0, "appliedEquityProceedsUsdM": 50.0,
+        })
+        self.assertEqual(no_dem["verdict"], "debt_shortfall_computed_pending_written_demand")
+        self.assertEqual(no_dem["writtenDemandStatus"], "pending_written_demand")
+        self.assertEqual(no_dem["estimatedDollarLossUsdM"], 150.0)
+
+        stay = evaluate_hw3_remarketing_rule({
+            "trancheId": "T2", "borrowingOccurred": True, "trancheTerminated": True,
+            "remarketingPeriodExpiredUnmet": True, "trancheDebtAllocatedUsdM": 500.0,
+            "dispositionNetProceedsUsdM": 300.0, "appliedEquityProceedsUsdM": 50.0,
+            "automaticStayInEffect": True,
+        })
+        self.assertEqual(stay["verdict"], "conditional_triggers_met")
+        self.assertEqual(stay["writtenDemandStatus"], "deemed_delivered_automatic_stay")
+        self.assertEqual(stay["debtPaymentObligationStatus"], "payable_within_5_business_days")
+
+    def test_qa6_stress_radar_spread_range_and_constituent_disclosure_date(self) -> None:
+        """QA #6: sig-contract-tail-spread-recourse uses non-causal cross-sectional range framing and latest constituent date."""
+        sr = build_stress_radar_payload(ROOT / "data")
+        sig = next(s for s in sr["signals"] if s["id"] == "sig-contract-tail-spread-recourse")
+        self.assertNotIn("widens +", sig["headline"].lower())
+        self.assertNotIn("where lenders underwrite", sig["headline"].lower())
+        self.assertIn("span 325 bps", sig["headline"])
+        self.assertIn("do not isolate a single causal driver", sig["detail"])
+        self.assertGreaterEqual(sig["asOf"], "2026-12-14")
+        self.assertGreaterEqual(sig["filedDate"], "2026-12-14")
+        self.assertEqual(sig["constituentDisclosureWindow"]["earliest"], "2026-06-01")
+        self.assertGreaterEqual(sig["constituentDisclosureWindow"]["latest"], "2026-12-14")
 
 
 if __name__ == "__main__":
