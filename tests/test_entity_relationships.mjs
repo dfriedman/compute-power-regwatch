@@ -30,6 +30,7 @@ from scripts.entity_relationships import (
     classify_maturity_precision,
     format_accession,
     make_position_key,
+    normalize_cik,
     normalize_spv_label,
     group_context,
     entity_roles,
@@ -37,18 +38,20 @@ from scripts.entity_relationships import (
     position_resolution,
     explain,
 )
-fx = json.loads(Path("tests/fixtures/entity_relationships/frozen_pilot_inputs_2026_12_30.json").read_text(encoding="utf-8"))
+from scripts.build_entity_relationships import _load_inputs
+fx = dict(zip(["registryDoc", "evidenceDoc", "dealsDoc", "bdcDoc", "compsDoc"], _load_inputs(Path("."))))
 
 def make_reviewed(base_fx):
     r = copy.deepcopy(base_fx)
     for a in r["evidenceDoc"].get("assertions") or []:
         if a.get("reviewStatus") == "proposed":
             a["reviewStatus"] = "accepted"
-            a["reviewedOn"] = "2026-12-30"
+            a["reviewedOn"] = str(a.get("availableOn") or "2026-12-30")
     for d in r["dealsDoc"].get("deals") or []:
         if isinstance(d.get("creditSupport"), dict):
             d["creditSupport"]["reviewStatus"] = "accepted"
     funds_by_doc = {f["docId"]: f for f in (r["bdcDoc"].get("funds") or [])}
+    xwalk = r["registryDoc"].get("bdcFundEntityCrosswalk") or {}
     rows_by_key = {
         make_position_key(str(p.get("period") or r["bdcDoc"].get("asOf")), str(p["docId"]), str(p["id"])): p
         for p in (r["bdcDoc"].get("positions") or [])
@@ -58,13 +61,22 @@ def make_reviewed(base_fx):
             dec["reviewStatus"] = "accepted"
             dec["decidedOn"] = "2026-12-30"
             row = rows_by_key.get(k)
-            if row and not dec.get("reviewedSourceBasis"):
+            if row:
                 fd = funds_by_doc.get(row["docId"], {})
+                veh = str(row.get("vehicle") or "direct_bdc")
                 dec["reviewedSourceBasis"] = {
+                    "positionKey": k,
+                    "sourcePositionId": row["id"],
                     "docId": row["docId"],
                     "accessionNumber": format_accession(fd.get("latestAccession") or ""),
                     "sourceUrl": str(fd.get("sourceUrl") or row.get("sourceUrl") or ""),
+                    "filingCik": normalize_cik(fd.get("cik") or row.get("cik")),
                     "period": str(row.get("period") or r["bdcDoc"].get("asOf")),
+                    "holderEntityId": xwalk.get(row.get("fund")),
+                    "holderFund": row.get("fund"),
+                    "vehicle": veh,
+                    "holdingBasis": "look_through_unconsolidated_jv" if veh == "unconsolidated_jv" else "direct",
+                    "jvOwnershipPct": float(row.get("jvOwnershipPct", 100)),
                     "normalizedObligor": normalize_spv_label(str(row.get("spv") or "")),
                     "tranche": row.get("tranche"),
                     "seniority": row.get("seniority"),
@@ -73,6 +85,13 @@ def make_reviewed(base_fx):
                     "maturity": row.get("maturity"),
                     "maturityPrecision": classify_maturity_precision(row.get("maturity")),
                 }
+                if dec.get("targetId"):
+                    dec["reviewedTargetBasis"] = {
+                        "targetType": dec.get("targetType") or "instrument",
+                        "targetId": dec["targetId"],
+                        "targetKind": "facility",
+                        "targetProfileId": dec["targetId"],
+                    }
     return r
 
 def build_it(f, as_of="2026-12-30", known_by=None):
@@ -131,13 +150,49 @@ snap_reopen = build_it(rev_reopen)
 # QA-4: Oct 23 WULF revolver cutoff
 snap_oct23 = build_it(rev, as_of="2026-10-23", known_by="2026-10-23")
 
-# QA-4: Hawesville Dec 15 event disclosed Dec 16 queried at Dec 1 vs Dec 14 vs Dec 15
+# QA-4 + QA2-3: Hawesville Dec 15 event disclosed Dec 16 WITH dated synthetic source
 rev_dec15 = copy.deepcopy(rev)
 lease = next(d for d in rev_dec15["dealsDoc"]["deals"] if d["id"] == "deal-2026-11-04-wulf-anthropic-google-backstop")["creditSupport"]["leases"][0]
-lease.update(firstHallDelivered=True, finalHallCommenced=True, operativeStatus="in_force", csaEffectiveDate="2026-12-15", csaEffectiveDisclosedOn="2026-12-16")
+lease.update(
+    firstHallDelivered=True,
+    finalHallCommenced=True,
+    operativeStatus="in_force",
+    csaEffectiveDate="2026-12-15",
+    csaEffectiveDisclosedOn="2026-12-16",
+    csaEffectiveSource={
+        "sourceId": "src-wulf-cb1-final-dec16",
+        "url": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026091616/wulf-20261216.htm",
+        "accessionNumber": "0001628280-26-091616",
+        "exhibit": "Form 8-K (Synthetic CB-1 Final Hall)",
+        "locator": "Item 8.01",
+        "filedDate": "2026-12-16",
+        "excerpt": "Final data hall under CB-1 commenced December 15, 2026.",
+    },
+)
 snap_haw_dec1 = build_it(rev_dec15, as_of="2026-12-01", known_by="2026-12-01")
 snap_haw_dec14 = build_it(rev_dec15, as_of="2026-12-14", known_by="2026-12-16")
 snap_haw_dec15 = build_it(rev_dec15, as_of="2026-12-15", known_by="2026-12-16")
+
+# QA2-2: Revisioned decisionHistory accepted Dec 10 -> rejected Dec 20 (queried Dec 15 vs Dec 25)
+rev_seq = copy.deepcopy(rev)
+k15 = "bdc:2026-09-30:aci_10q_q3_2026:bdc-pos-15"
+rev_seq["evidenceDoc"]["bdcPositionDecisions"][k15]["decisionHistory"] = [
+    {"decisionId": f"dec-{k15}", "revisionId": f"dec-{k15}-r1", "supersedesRevisionId": None, "decidedOn": "2026-12-10", "resolution": "confirmed", "reviewStatus": "accepted", "targetType": "instrument", "targetId": "ins-crwv-ddtl-55", "basis": "initial_acceptance"},
+    {"decisionId": f"dec-{k15}", "revisionId": f"dec-{k15}-r2", "supersedesRevisionId": f"dec-{k15}-r1", "decidedOn": "2026-12-20", "resolution": "rejected", "reviewStatus": "rejected", "targetType": None, "targetId": None, "basis": "subsequent_rejection"},
+]
+snap_seq_dec15 = build_it(rev_seq, as_of="2026-12-15", known_by="2026-12-15")
+snap_seq_dec25 = build_it(rev_seq, as_of="2026-12-25", known_by="2026-12-25")
+
+# QA2-1: Wrong holder, wrong facility, missing basis, future review
+rev_wh = copy.deepcopy(rev)
+next(p for p in rev_wh["bdcDoc"]["positions"] if p["id"] == "bdc-pos-15")["fund"] = "OCIC"
+snap_wh = build_it(rev_wh)
+rev_wf = copy.deepcopy(rev)
+rev_wf["evidenceDoc"]["bdcPositionDecisions"][k15]["targetId"] = "ins-crwv-converts-2033"
+snap_wf = build_it(rev_wf)
+rev_fut = copy.deepcopy(rev)
+rev_fut["evidenceDoc"]["bdcPositionDecisions"][k15]["decidedOn"] = "2027-01-15"
+snap_fut = build_it(rev_fut)
 
 # QA-4: CORZ bitemporal cutoffs
 snap_corz_20_20 = build_it(rev, as_of="2026-12-20", known_by="2026-12-20")
@@ -206,6 +261,29 @@ out = {
     "corz_20_20": {"snapshot": snap_corz_20_20, "queries": {"ins_corz_bridge": instrument_context(snap_corz_20_20, "fac-corz-2026-nov-bridge-1125m")}},
     "corz_20_21": {"snapshot": snap_corz_20_21, "queries": {"ins_corz_bridge": instrument_context(snap_corz_20_21, "fac-corz-2026-nov-bridge-1125m")}},
     "corz_17_21": {"snapshot": snap_corz_17_21, "queries": {"ins_corz_bridge": instrument_context(snap_corz_17_21, "fac-corz-2026-nov-bridge-1125m")}},
+    "qa2_seq_dec15": {
+        "snapshot": snap_seq_dec15,
+        "queries": {
+            "pos_15": position_resolution(snap_seq_dec15, k15),
+            "ins_ddtl55": instrument_context(snap_seq_dec15, "ins-crwv-ddtl-55"),
+            "entity_bdc_aci": entity_roles(snap_seq_dec15, "ent-bdc-aci"),
+            "group_coreweave": group_context(snap_seq_dec15, "coreweave"),
+            "explain_map_pos15": explain(snap_seq_dec15, f"map-{k15}"),
+        },
+    },
+    "qa2_seq_dec25": {
+        "snapshot": snap_seq_dec25,
+        "queries": {
+            "pos_15": position_resolution(snap_seq_dec25, k15),
+            "ins_ddtl55": instrument_context(snap_seq_dec25, "ins-crwv-ddtl-55"),
+            "entity_bdc_aci": entity_roles(snap_seq_dec25, "ent-bdc-aci"),
+            "group_coreweave": group_context(snap_seq_dec25, "coreweave"),
+            "explain_map_pos15": explain(snap_seq_dec25, f"map-{k15}"),
+        },
+    },
+    "qa2_wrong_holder": {"snapshot": snap_wh, "queries": {"pos_15": position_resolution(snap_wh, k15), "ins_ddtl55": instrument_context(snap_wh, "ins-crwv-ddtl-55")}},
+    "qa2_wrong_facility": {"snapshot": snap_wf, "queries": {"pos_15": position_resolution(snap_wf, k15), "ins_ddtl55": instrument_context(snap_wf, "ins-crwv-ddtl-55")}},
+    "qa2_future_review": {"snapshot": snap_fut, "queries": {"pos_15": position_resolution(snap_fut, k15), "ins_ddtl55": instrument_context(snap_fut, "ins-crwv-ddtl-55")}},
 }
 print(json.dumps(out))
 `;
@@ -260,7 +338,32 @@ test("T16 + QA1-QA4: Python and Node selectors produce bit-for-bit identical out
   }
 });
 
-test("QA-2 & QA-3 (JS): Live proposed snapshot withholds affirmative claims, while reviewed snapshot discovers support bidirectionally", () => {
+test("QA-2 & QA-3 (JS): Live proposed snapshot withholds affirmative claims and internal decision trails, while reviewed snapshot discovers support bidirectionally", () => {
+  // Public allowlist: liveSnapshot must leak ZERO decisionHistory, priorReviewedBasis, proposedTargetId, or ins-crwv-ddtl-55 on non-confirmed rows
+  for (const m of liveSnapshot.mappings) {
+    if (!(m.resolution === "confirmed" && m.reviewStatus === "accepted")) {
+      assert.equal(Object.prototype.hasOwnProperty.call(m, "decisionHistory"), false);
+      assert.equal(Object.prototype.hasOwnProperty.call(m, "priorReviewedBasis"), false);
+      assert.equal(Object.prototype.hasOwnProperty.call(m, "proposedTargetId"), false);
+      assert.deepStrictEqual(m.candidateIds, []);
+      assert.equal(m.targetId, null);
+      assert.ok(!JSON.stringify(m).toLowerCase().includes("ins-crwv-ddtl-55"));
+    }
+  }
+  const livePos15 = positionResolution(liveSnapshot, "bdc:2026-09-30:aci_10q_q3_2026:bdc-pos-15");
+  assert.deepStrictEqual(livePos15.records.decisionHistory, []);
+  assert.ok(!JSON.stringify(livePos15.records).toLowerCase().includes("ins-crwv-ddtl-55"));
+  const liveExp15 = explain(liveSnapshot, "map-bdc:2026-09-30:aci_10q_q3_2026:bdc-pos-15");
+  assert.deepStrictEqual(liveExp15.records.decisionHistory, []);
+  assert.ok(!JSON.stringify(liveExp15.records).toLowerCase().includes("ins-crwv-ddtl-55"));
+
+  // Successive-date accepted (Dec 10) -> rejected (Dec 20) checked in JS at Dec 15 vs Dec 25
+  const seq15Pos = positionResolution(scenarios.qa2_seq_dec15.snapshot, "bdc:2026-09-30:aci_10q_q3_2026:bdc-pos-15");
+  assert.equal(seq15Pos.records.resolution, "confirmed");
+  const seq25Pos = positionResolution(scenarios.qa2_seq_dec25.snapshot, "bdc:2026-09-30:aci_10q_q3_2026:bdc-pos-15");
+  assert.equal(seq25Pos.records.resolution, "rejected");
+  assert.equal(seq25Pos.records.targetId, null);
+
   const live55 = instrumentContext(liveSnapshot, "ins-crwv-ddtl-55");
   assert.equal(live55.status, "partial");
   assert.deepStrictEqual(live55.records.confirmedHoldings, []);

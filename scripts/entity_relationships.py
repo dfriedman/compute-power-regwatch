@@ -49,9 +49,12 @@ SCOPED_BDC_COHORTS: tuple[str, ...] = (
     "CCAC_IV",
 )
 
-# Canonical documentary profiles for confirmed facility attribution checks (QA Issue 1)
+# Canonical documentary profiles for confirmed facility attribution checks (QA Issue 1 & QA2-1)
+# Fail-closed: any target instrument not listed here (e.g. ins-crwv-converts-2033) cannot auto-confirm a BDC loan!
 FACILITY_DOCUMENTARY_PROFILES: dict[str, dict[str, Any]] = {
     "ins-crwv-ddtl-55": {
+        "targetType": "instrument",
+        "targetKind": "facility",
         "normalizedObligor": "coreweave financing ddtl v-v llc",
         "tranche": "DDTL_VV_550",
         "seniorityPrefixes": ("1st lien", "first lien"),
@@ -61,6 +64,58 @@ FACILITY_DOCUMENTARY_PROFILES: dict[str, dict[str, Any]] = {
         "maturityMonth": "2031-09",
     }
 }
+
+REQUIRED_REVIEWED_SOURCE_BASIS_FIELDS: tuple[str, ...] = (
+    "docId",
+    "accessionNumber",
+    "period",
+    "holderEntityId",
+    "holderFund",
+    "vehicle",
+    "holdingBasis",
+    "jvOwnershipPct",
+    "normalizedObligor",
+    "tranche",
+    "seniority",
+    "rateType",
+    "spreadBps",
+    "maturity",
+    "maturityPrecision",
+)
+
+PUBLIC_MAPPING_ALLOWLIST: tuple[str, ...] = (
+    "mappingId",
+    "dataset",
+    "sourceKey",
+    "positionKey",
+    "period",
+    "vintage",
+    "cohort",
+    "comparisonEligible",
+    "comparisonExclusionReason",
+    "holderEntityId",
+    "holderFund",
+    "holderVehicle",
+    "holdingBasis",
+    "jvOwnershipPct",
+    "rawLabel",
+    "reportedSpreadBps",
+    "reportedMaturity",
+    "maturityPrecision",
+    "targetType",
+    "targetId",
+    "candidateIds",
+    "candidatesRedacted",
+    "resolution",
+    "reviewStatus",
+    "decidedOn",
+    "reason",
+    "rawScheduleExcerpt",
+    "incomingSourceBasis",
+    "discrepancies",
+    "sourceRefs",
+    "availableOn",
+)
 
 # Directed relationship type matrix enforced in code (§3)
 ALLOWED_RELATIONS: dict[str, tuple[frozenset[str], frozenset[str]]] = {
@@ -788,94 +843,249 @@ def _adapt_wulf_hawesville(
         }
         assertions.extend([tenant_r1, landlord_r1, rent_r1, beneficiary_r1, google_r1])
 
-        # Apply individually dated lifecycle transitions cleanly without backdating (QA Issue 4)
+        # Apply individually dated & sourced lifecycle transitions cleanly without backdating (QA Issue 4 & QA2-3)
+        # Rule: NEVER apply undated flags, NEVER default disclosure to occurrence, and NEVER cite Nov 4 form filings
+        # as proof of a later lease event. Flag missing evidence cleanly while keeping earlier terms intact.
+        def _resolve_event_sources(
+            event_name: str,
+            event_dt: str,
+            disclosed_dt: str,
+            inline_src: Any,
+            explicit_srefs: Any,
+        ) -> list[str]:
+            resolved: list[str] = []
+            if isinstance(inline_src, dict):
+                sid = str(inline_src.get("sourceId") or f"src-wulf-hawesville-{slug}-{event_name}")
+                s_avail = str(inline_src.get("filedDate") or inline_src.get("availableOn") or "")
+                s_url = str(inline_src.get("url") or inline_src.get("sourceUrl") or "")
+                if is_valid_iso_date(s_avail) and s_avail >= event_dt and s_avail <= disclosed_dt and s_url.startswith("https://"):
+                    if not any(s.get("sourceId") == sid for s in sources):
+                        sources.append(
+                            {
+                                "sourceId": sid,
+                                "url": s_url,
+                                "accessionNumber": str(inline_src.get("accessionNumber") or ""),
+                                "documentId": s_url.rsplit("/", 1)[-1] if "/" in s_url else sid,
+                                "cik": normalize_cik(inline_src.get("cik") or deal.get("cik")),
+                                "exhibit": str(inline_src.get("exhibit") or inline_src.get("label") or "Form 8-K"),
+                                "locator": str(inline_src.get("locator") or inline_src.get("clauseRef") or "Item 8.01"),
+                                "availableOn": s_avail,
+                                "documentType": str(inline_src.get("documentType") or "summary"),
+                                "executionStatus": str(inline_src.get("executionStatus") or "filed_summary"),
+                                "sourceDataset": "synthetic_lease_event",
+                                "sourceRecordId": f"{deal_id}:{slug}:{event_name}",
+                                "excerpt": str(inline_src.get("excerpt") or f"Event '{event_name}' on {event_dt} disclosed {s_avail}."),
+                            }
+                        )
+                    resolved.append(sid)
+            if isinstance(explicit_srefs, list):
+                src_by_id_now = {s["sourceId"]: s for s in sources}
+                for sr in explicit_srefs:
+                    so = src_by_id_now.get(str(sr))
+                    if so and is_valid_iso_date(so.get("availableOn")) and str(so["availableOn"]) >= event_dt and str(so["availableOn"]) <= disclosed_dt:
+                        resolved.append(str(sr))
+            return sorted(set(resolved))
+
+        def _flag_missing_event_proof(event_name: str, missing_parts: list[str]) -> None:
+            issues.append(
+                {
+                    "issueId": f"iss-wulf-hawesville-{slug}-{event_name}-missing-evidence",
+                    "affectedType": "instrument",
+                    "affectedId": lease_ins_id,
+                    "scope": "lease_lifecycle_event",
+                    "reasonCode": "missing_dated_event_evidence",
+                    "description": (
+                        f"Lease {code} event '{event_name}' cannot alter operative status because required dated proof is missing: "
+                        f"{', '.join(missing_parts)}. Earlier pending_conditions agreement terms remain intact."
+                    ),
+                    "evidenceRequired": "Independently dated SEC filing/notice establishing occurrence date, disclosure date (>= occurrence), and event source.",
+                    "disposition": "open",
+                    "availableOn": "2026-11-04",
+                    "supersedingDecisionId": None,
+                    "sourceRefs": list(nov4_src_ids),
+                }
+            )
+
+        first_hall_flag = bool(lease.get("firstHallDelivered"))
         first_hall_dt = lease.get("firstHallDeliveredOn")
-        first_hall_disc = str(lease.get("firstHallDisclosedOn") or first_hall_dt or "")
+        first_hall_disc = lease.get("firstHallDisclosedOn")
         final_hall_flag = bool(lease.get("finalHallCommenced"))
         csa_eff_dt = lease.get("csaEffectiveDate")
-        csa_eff_disc = str(lease.get("csaEffectiveDisclosedOn") or csa_eff_dt or "")
+        csa_eff_disc = lease.get("csaEffectiveDisclosedOn")
         lease_term_dt = lease.get("leaseTerminatedOn")
-        lease_term_disc = str(lease.get("leaseTerminatedDisclosedOn") or lease_term_dt or "")
+        lease_term_disc = lease.get("leaseTerminatedDisclosedOn")
         sup_rel_dt = lease.get("supportReleasedOn")
-        sup_rel_disc = str(lease.get("supportReleasedDisclosedOn") or sup_rel_dt or "")
+        sup_rel_disc = lease.get("supportReleasedDisclosedOn")
 
-        # 1. Explicit dated first-hall delivery (advances rent ONLY; Google support stays pending!)
-        if is_valid_iso_date(first_hall_dt) and is_valid_iso_date(first_hall_disc):
-            _emit_bitemporal_phase_transition(
-                assertions,
-                rent_r1,
-                event_date=str(first_hall_dt),
-                disclosed_on=first_hall_disc,
-                new_operative_status="in_force",
-                source_refs=list(nov4_src_ids),
-                rationale=f"First data hall under {code} delivered on {first_hall_dt} (disclosed {first_hall_disc}); rent commenced prior to final-hall CSA effectiveness.",
-                new_conditions=f"First data hall delivered {first_hall_dt}; rent in force independent of CSA effectiveness.",
-            )
-        elif bool(lease.get("firstHallDelivered")) and not (final_hall_flag and is_valid_iso_date(csa_eff_dt)):
-            # Undated firstHallDelivered flag in a synthetic snapshot without a dated transition (legacy T08 phase A)
-            rent_r1["operativeStatus"] = "in_force"
-
-        # 2. Explicit dated final-hall commencement -> CSA effective on csaEffectiveDate (disclosed csaEffectiveDisclosedOn)
-        if final_hall_flag and is_valid_iso_date(csa_eff_dt) and is_valid_iso_date(csa_eff_disc):
+        # 1. First-hall delivery (advances rent ONLY; requires occurrence date + disclosure date + post-event source!)
+        first_hall_applied = False
+        if first_hall_flag or first_hall_dt is not None:
+            missing_fh: list[str] = []
             if not is_valid_iso_date(first_hall_dt):
-                # Never backdate rent to Dec 1 / Nov 4 when no independent firstHallDeliveredOn date exists!
+                missing_fh.append("firstHallDeliveredOn")
+            if not is_valid_iso_date(first_hall_disc):
+                missing_fh.append("firstHallDisclosedOn")
+            elif is_valid_iso_date(first_hall_dt) and str(first_hall_disc) < str(first_hall_dt):
+                missing_fh.append("firstHallDisclosedOn>=firstHallDeliveredOn")
+            fh_srcs = (
+                _resolve_event_sources(
+                    "first-hall",
+                    str(first_hall_dt),
+                    str(first_hall_disc),
+                    lease.get("firstHallSource"),
+                    lease.get("firstHallSourceRefs"),
+                )
+                if not missing_fh
+                else []
+            )
+            if not missing_fh and not fh_srcs:
+                missing_fh.append("firstHallSource (dated >= firstHallDeliveredOn)")
+            if missing_fh:
+                # Only flag missing first-hall proof if final-hall didn't already carry the combined event
+                if not final_hall_flag:
+                    _flag_missing_event_proof("first-hall", missing_fh)
+            else:
                 _emit_bitemporal_phase_transition(
                     assertions,
                     rent_r1,
-                    event_date=str(csa_eff_dt),
-                    disclosed_on=csa_eff_disc,
+                    event_date=str(first_hall_dt),
+                    disclosed_on=str(first_hall_disc),
                     new_operative_status="in_force",
-                    source_refs=list(nov4_src_ids),
-                    rationale=f"Final data hall under {code} commenced on {csa_eff_dt} (disclosed {csa_eff_disc}); no independently dated first-hall delivery was supplied.",
-                    extra_limitation="First-hall delivery date not independently disclosed; rent commencement is not backdated prior to final-hall date.",
+                    source_refs=fh_srcs,
+                    rationale=f"First data hall under {code} delivered on {first_hall_dt} (disclosed {first_hall_disc}); rent commenced prior to final-hall CSA effectiveness.",
+                    new_conditions=f"First data hall delivered {first_hall_dt}; rent in force independent of CSA effectiveness.",
                 )
-            _emit_bitemporal_phase_transition(
-                assertions,
-                beneficiary_r1,
-                event_date=str(csa_eff_dt),
-                disclosed_on=csa_eff_disc,
-                new_operative_status="in_force",
-                source_refs=list(nov4_src_ids),
-                rationale=f"Final data hall under {code} commenced on {csa_eff_dt} (disclosed {csa_eff_disc}); CSA beneficiary rights in force for {code} only.",
-            )
-            _emit_bitemporal_phase_transition(
-                assertions,
-                google_r1,
-                event_date=str(csa_eff_dt),
-                disclosed_on=csa_eff_disc,
-                new_operative_status="in_force",
-                source_refs=list(nov4_src_ids),
-                rationale=f"Final data hall under {code} commenced on {csa_eff_dt} (disclosed {csa_eff_disc}); Google CSA §4 in force for {code} only (no payment triggered).",
-                new_conditions=f"Final data hall commenced {csa_eff_dt}; CSA §4 operative for {code} only. Effectiveness alone creates no payment due.",
-            )
+                first_hall_applied = True
 
-        # 3. Explicit dated lease termination
-        if is_valid_iso_date(lease_term_dt) and is_valid_iso_date(lease_term_disc):
-            for base_a in (tenant_r1, landlord_r1, rent_r1):
+        # 2. Final-hall commencement -> CSA effective on csaEffectiveDate (requires disclosure date + post-event source!)
+        if final_hall_flag or csa_eff_dt is not None:
+            missing_fin: list[str] = []
+            if not is_valid_iso_date(csa_eff_dt):
+                missing_fin.append("csaEffectiveDate")
+            if not is_valid_iso_date(csa_eff_disc):
+                missing_fin.append("csaEffectiveDisclosedOn")
+            elif is_valid_iso_date(csa_eff_dt) and str(csa_eff_disc) < str(csa_eff_dt):
+                missing_fin.append("csaEffectiveDisclosedOn>=csaEffectiveDate")
+            fin_srcs = (
+                _resolve_event_sources(
+                    "final-hall",
+                    str(csa_eff_dt),
+                    str(csa_eff_disc),
+                    lease.get("csaEffectiveSource"),
+                    lease.get("csaEffectiveSourceRefs"),
+                )
+                if not missing_fin
+                else []
+            )
+            if not missing_fin and not fin_srcs:
+                missing_fin.append("csaEffectiveSource (dated >= csaEffectiveDate)")
+            if missing_fin:
+                _flag_missing_event_proof("final-hall", missing_fin)
+            else:
+                if not first_hall_applied:
+                    _emit_bitemporal_phase_transition(
+                        assertions,
+                        rent_r1,
+                        event_date=str(csa_eff_dt),
+                        disclosed_on=str(csa_eff_disc),
+                        new_operative_status="in_force",
+                        source_refs=fin_srcs,
+                        rationale=f"Final data hall under {code} commenced on {csa_eff_dt} (disclosed {csa_eff_disc}); no independently dated first-hall delivery was supplied.",
+                        extra_limitation="First-hall delivery date not independently disclosed; rent commencement is not backdated prior to final-hall date.",
+                    )
                 _emit_bitemporal_phase_transition(
                     assertions,
-                    base_a,
-                    event_date=str(lease_term_dt),
-                    disclosed_on=lease_term_disc,
-                    new_operative_status="terminated",
-                    source_refs=list(nov4_src_ids),
-                    rationale=f"Justified Lease {code} terminated effective {lease_term_dt} (disclosed {lease_term_disc}).",
-                    close_only=True,
+                    beneficiary_r1,
+                    event_date=str(csa_eff_dt),
+                    disclosed_on=str(csa_eff_disc),
+                    new_operative_status="in_force",
+                    source_refs=fin_srcs,
+                    rationale=f"Final data hall under {code} commenced on {csa_eff_dt} (disclosed {csa_eff_disc}); CSA beneficiary rights in force for {code} only.",
                 )
-
-        # 4. Explicit dated support release (e.g. §12(b)(iv) verified rating + Guarantee Requirement)
-        if is_valid_iso_date(sup_rel_dt) and is_valid_iso_date(sup_rel_disc):
-            for base_a in (beneficiary_r1, google_r1):
                 _emit_bitemporal_phase_transition(
                     assertions,
-                    base_a,
-                    event_date=str(sup_rel_dt),
-                    disclosed_on=sup_rel_disc,
-                    new_operative_status="terminated",
-                    source_refs=list(nov4_src_ids),
-                    rationale=f"Google CSA for {code} terminated/released effective {sup_rel_dt} (disclosed {sup_rel_disc}).",
-                    close_only=True,
+                    google_r1,
+                    event_date=str(csa_eff_dt),
+                    disclosed_on=str(csa_eff_disc),
+                    new_operative_status="in_force",
+                    source_refs=fin_srcs,
+                    rationale=f"Final data hall under {code} commenced on {csa_eff_dt} (disclosed {csa_eff_disc}); Google CSA §4 in force for {code} only (no payment triggered).",
+                    new_conditions=f"Final data hall commenced {csa_eff_dt}; CSA §4 operative for {code} only. Effectiveness alone creates no payment due.",
                 )
+
+        # 3. Lease termination (requires occurrence date + disclosure date + post-event source!)
+        if lease_term_dt is not None:
+            missing_term: list[str] = []
+            if not is_valid_iso_date(lease_term_dt):
+                missing_term.append("leaseTerminatedOn")
+            if not is_valid_iso_date(lease_term_disc):
+                missing_term.append("leaseTerminatedDisclosedOn")
+            elif is_valid_iso_date(lease_term_dt) and str(lease_term_disc) < str(lease_term_dt):
+                missing_term.append("leaseTerminatedDisclosedOn>=leaseTerminatedOn")
+            term_srcs = (
+                _resolve_event_sources(
+                    "lease-terminated",
+                    str(lease_term_dt),
+                    str(lease_term_disc),
+                    lease.get("leaseTerminatedSource"),
+                    lease.get("leaseTerminatedSourceRefs"),
+                )
+                if not missing_term
+                else []
+            )
+            if not missing_term and not term_srcs:
+                missing_term.append("leaseTerminatedSource (dated >= leaseTerminatedOn)")
+            if missing_term:
+                _flag_missing_event_proof("lease-terminated", missing_term)
+            else:
+                for base_a in (tenant_r1, landlord_r1, rent_r1):
+                    _emit_bitemporal_phase_transition(
+                        assertions,
+                        base_a,
+                        event_date=str(lease_term_dt),
+                        disclosed_on=str(lease_term_disc),
+                        new_operative_status="terminated",
+                        source_refs=term_srcs,
+                        rationale=f"Justified Lease {code} terminated effective {lease_term_dt} (disclosed {lease_term_disc}).",
+                        close_only=True,
+                    )
+
+        # 4. Support release (requires occurrence date + disclosure date + post-event source!)
+        if sup_rel_dt is not None:
+            missing_rel: list[str] = []
+            if not is_valid_iso_date(sup_rel_dt):
+                missing_rel.append("supportReleasedOn")
+            if not is_valid_iso_date(sup_rel_disc):
+                missing_rel.append("supportReleasedDisclosedOn")
+            elif is_valid_iso_date(sup_rel_dt) and str(sup_rel_disc) < str(sup_rel_dt):
+                missing_rel.append("supportReleasedDisclosedOn>=supportReleasedOn")
+            rel_srcs = (
+                _resolve_event_sources(
+                    "support-released",
+                    str(sup_rel_dt),
+                    str(sup_rel_disc),
+                    lease.get("supportReleasedSource"),
+                    lease.get("supportReleasedSourceRefs"),
+                )
+                if not missing_rel
+                else []
+            )
+            if not missing_rel and not rel_srcs:
+                missing_rel.append("supportReleasedSource (dated >= supportReleasedOn)")
+            if missing_rel:
+                _flag_missing_event_proof("support-released", missing_rel)
+            else:
+                for base_a in (beneficiary_r1, google_r1):
+                    _emit_bitemporal_phase_transition(
+                        assertions,
+                        base_a,
+                        event_date=str(sup_rel_dt),
+                        disclosed_on=str(sup_rel_disc),
+                        new_operative_status="terminated",
+                        source_refs=rel_srcs,
+                        rationale=f"Google CSA for {code} terminated/released effective {sup_rel_dt} (disclosed {sup_rel_disc}).",
+                        close_only=True,
+                    )
 
     # Observations: inapplicable debt principal (preserving raw 0 placeholder!) + formula_missing_inputs termination fee
     observations.extend(
@@ -1718,26 +1928,97 @@ def _check_bdc_documentary_basis(
     *,
     incoming_basis: dict[str, Any],
     reviewed_basis: dict[str, Any] | None,
+    reviewed_target_basis: dict[str, Any] | None,
+    holder_entity: dict[str, Any] | None,
+    filing_cik: str,
+    target_type: str | None,
     target_id: str | None,
+    target_instrument: dict[str, Any] | None,
 ) -> list[dict[str, Any]]:
-    """Compare incoming BDC documentary identity/terms against reviewed basis & target facility profile (QA Issue 1)."""
+    """Bind BDC attribution to complete source + target endpoints, holder CIK, and vehicle (QA1 & QA2-1).
+
+    Fail-closed: missing reviewedSourceBasis, missing reviewedTargetBasis, missing target profile,
+    holder/filing CIK mismatch, or vehicle/entityType mismatch ALL reopen the link.
+    Valuation fields (fvM / fundedParM / fvPctFundedPar / parBasis) are strictly excluded.
+    """
     discrepancies: list[dict[str, Any]] = []
 
-    # 1. Compare against explicit reviewedSourceBasis (excluding valuation fields fvM/fundedParM/parBasis)
-    if isinstance(reviewed_basis, dict):
-        for fld in (
-            "docId",
-            "accessionNumber",
-            "period",
-            "normalizedObligor",
-            "tranche",
-            "seniority",
-            "rateType",
-            "spreadBps",
-            "maturity",
-            "maturityPrecision",
-        ):
-            if fld in reviewed_basis and reviewed_basis[fld] != incoming_basis.get(fld):
+    # 1. Reconcile holder entity -> SEC filing CIK & vehicle/entityType (including JV look-through exceptions)
+    if not isinstance(holder_entity, dict):
+        discrepancies.append(
+            {
+                "field": "holderEntityId",
+                "expected": "registered_entity",
+                "incoming": incoming_basis.get("holderEntityId"),
+                "source": "holder_filing_reconciliation",
+            }
+        )
+    else:
+        ent_ciks = {
+            normalize_cik(i.get("value"))
+            for i in (holder_entity.get("identifiers") or [])
+            if isinstance(i, dict) and i.get("namespace") == "sec_cik" and i.get("value")
+        }
+        norm_fcik = normalize_cik(filing_cik)
+        if not norm_fcik or not ent_ciks or norm_fcik not in ent_ciks:
+            discrepancies.append(
+                {
+                    "field": "holderFilingCik",
+                    "expected": sorted(ent_ciks),
+                    "incoming": norm_fcik,
+                    "source": "holder_filing_reconciliation",
+                }
+            )
+        ent_type = str(holder_entity.get("entityType") or "")
+        inc_vehicle = str(incoming_basis.get("vehicle") or "")
+        inc_jv = float(incoming_basis.get("jvOwnershipPct") or 0.0)
+        if ent_type == "unconsolidated_jv":
+            has_parent_filer = any(
+                isinstance(i, dict) and i.get("namespace") == "sec_cik" and i.get("context") == "reporting_bdc_parent_filer"
+                for i in (holder_entity.get("identifiers") or [])
+            )
+            if inc_vehicle != "unconsolidated_jv" or not has_parent_filer or not (0.0 < inc_jv < 100.0):
+                discrepancies.append(
+                    {
+                        "field": "vehicle",
+                        "expected": "unconsolidated_jv (documented look-through parent filer)",
+                        "incoming": f"{inc_vehicle} ({inc_jv}%)",
+                        "source": "holder_vehicle_reconciliation",
+                    }
+                )
+        else:
+            if inc_vehicle != "direct_bdc" or abs(inc_jv - 100.0) > 1e-6:
+                discrepancies.append(
+                    {
+                        "field": "vehicle",
+                        "expected": "direct_bdc (100.0%)",
+                        "incoming": f"{inc_vehicle} ({inc_jv}%)",
+                        "source": "holder_vehicle_reconciliation",
+                    }
+                )
+
+    # 2. Require complete reviewedSourceBasis (excluding valuation fields fvM/fundedParM/parBasis)
+    if not isinstance(reviewed_basis, dict):
+        discrepancies.append(
+            {
+                "field": "reviewedSourceBasis",
+                "expected": "complete_reviewed_source_basis",
+                "incoming": None,
+                "source": "reviewed_source_basis",
+            }
+        )
+    else:
+        for fld in REQUIRED_REVIEWED_SOURCE_BASIS_FIELDS:
+            if fld not in reviewed_basis or reviewed_basis[fld] is None:
+                discrepancies.append(
+                    {
+                        "field": f"reviewedSourceBasis.{fld}",
+                        "expected": "non_null_reviewed_field",
+                        "incoming": None,
+                        "source": "reviewed_source_basis",
+                    }
+                )
+            elif reviewed_basis[fld] != incoming_basis.get(fld):
                 discrepancies.append(
                     {
                         "field": fld,
@@ -1747,9 +2028,67 @@ def _check_bdc_documentary_basis(
                     }
                 )
 
-    # 2. Compare against target instrument canonical documentary profile
+    # 3. Require complete reviewedTargetBasis matching the decision's (targetType, targetId)
+    if not isinstance(reviewed_target_basis, dict):
+        discrepancies.append(
+            {
+                "field": "reviewedTargetBasis",
+                "expected": "complete_reviewed_target_basis",
+                "incoming": None,
+                "source": "reviewed_target_basis",
+            }
+        )
+    else:
+        if reviewed_target_basis.get("targetType") != (target_type or "instrument"):
+            discrepancies.append(
+                {
+                    "field": "targetType",
+                    "expected": reviewed_target_basis.get("targetType"),
+                    "incoming": target_type,
+                    "source": "reviewed_target_basis",
+                }
+            )
+        if reviewed_target_basis.get("targetId") != target_id:
+            discrepancies.append(
+                {
+                    "field": "targetId",
+                    "expected": reviewed_target_basis.get("targetId"),
+                    "incoming": target_id,
+                    "source": "reviewed_target_basis",
+                }
+            )
+        if target_instrument is not None and reviewed_target_basis.get("targetKind"):
+            if reviewed_target_basis.get("targetKind") != target_instrument.get("kind"):
+                discrepancies.append(
+                    {
+                        "field": "targetKind",
+                        "expected": reviewed_target_basis.get("targetKind"),
+                        "incoming": target_instrument.get("kind"),
+                        "source": "reviewed_target_basis",
+                    }
+                )
+
+    # 4. Fail-closed target documentary profile check: missing target profile NEVER auto-confirms!
     prof = FACILITY_DOCUMENTARY_PROFILES.get(str(target_id or ""))
-    if prof:
+    if prof is None:
+        discrepancies.append(
+            {
+                "field": "targetProfile",
+                "expected": "documented_affirmative_target_profile",
+                "incoming": target_id,
+                "source": "target_facility_profile",
+            }
+        )
+    else:
+        if target_instrument is not None and target_instrument.get("kind") != prof.get("targetKind"):
+            discrepancies.append(
+                {
+                    "field": "targetKind",
+                    "expected": prof.get("targetKind"),
+                    "incoming": target_instrument.get("kind"),
+                    "source": "target_facility_profile",
+                }
+            )
         if incoming_basis["normalizedObligor"] != prof["normalizedObligor"]:
             discrepancies.append(
                 {
@@ -1828,7 +2167,6 @@ def _check_bdc_documentary_basis(
                 }
             )
 
-    # Deduplicate by (field, expected, incoming)
     seen: set[tuple[str, str, str]] = set()
     uniq: list[dict[str, Any]] = []
     for d in discrepancies:
@@ -1839,10 +2177,55 @@ def _check_bdc_documentary_basis(
     return uniq
 
 
+def _resolve_bdc_decision_revisions(
+    pos_key: str,
+    dec: dict[str, Any],
+    *,
+    reviewed_as_of: str,
+    recorded_on: str,
+) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
+    """Resolve revisioned decisionHistory strictly up to `reviewed_as_of` (QA2-2).
+
+    Returns `(active_revision_or_None, visible_history)`.
+    Decisions dated after `reviewed_as_of` are strictly excluded and can never authorize an earlier build.
+    """
+    raw_hist = dec.get("decisionHistory")
+    if isinstance(raw_hist, list) and raw_hist:
+        revs = [copy.deepcopy(r) for r in raw_hist if isinstance(r, dict)]
+    else:
+        decided_on = str(dec.get("decidedOn") or recorded_on)
+        revs = [
+            {
+                "decisionId": f"dec-{pos_key}",
+                "revisionId": f"dec-{pos_key}-r1",
+                "supersedesRevisionId": None,
+                "decidedOn": decided_on,
+                "resolution": str(dec.get("resolution") or "unresolved"),
+                "reviewStatus": str(dec.get("reviewStatus") or "proposed"),
+                "targetType": dec.get("targetType"),
+                "targetId": dec.get("targetId"),
+                "basis": "curated_10q_soi_decision",
+            }
+        ]
+
+    visible = [
+        r for r in revs
+        if is_valid_iso_date(r.get("decidedOn")) and str(r["decidedOn"]) <= reviewed_as_of
+    ]
+    visible.sort(key=lambda x: (str(x.get("decidedOn") or ""), str(x.get("revisionId") or "")))
+    if not visible:
+        return None, []
+    superseded_ids = {str(r["supersedesRevisionId"]) for r in visible if r.get("supersedesRevisionId")}
+    leaves = [r for r in visible if str(r.get("revisionId") or "") not in superseded_ids]
+    active = leaves[-1] if leaves else visible[-1]
+    return active, visible
+
+
 def _adapt_bdc_positions(
     bdc_doc: dict[str, Any],
     registry: dict[str, Any],
     evidence_doc: dict[str, Any],
+    instruments: list[dict[str, Any]],
     sources: list[dict[str, Any]],
     assertions: list[dict[str, Any]],
     observations: list[dict[str, Any]],
@@ -1850,10 +2233,13 @@ def _adapt_bdc_positions(
     issues: list[dict[str, Any]],
     *,
     recorded_on: str,
+    reviewed_as_of: str,
 ) -> dict[str, Any]:
-    """Adapt the 22 scoped CoreWeave BDC observations & enforce documentary basis + review gates (QA Issues 1 & 2)."""
+    """Adapt the 22 scoped CoreWeave BDC observations & enforce complete endpoint + review-cutoff gates (QA1/2 & QA2-1/2)."""
     period_default = str(bdc_doc.get("asOf") or "")
     funds_by_doc = {str(f["docId"]): f for f in (bdc_doc.get("funds") or []) if isinstance(f, dict) and f.get("docId")}
+    entities_by_id = {str(e["entityId"]): e for e in (registry.get("entities") or []) if isinstance(e, dict) and e.get("entityId")}
+    instruments_by_id = {str(i["instrumentId"]): i for i in instruments if isinstance(i, dict) and i.get("instrumentId")}
     filing_dates: dict[str, str] = dict(evidence_doc.get("bdcFilingDates") or {})
     decisions: dict[str, dict[str, Any]] = dict(evidence_doc.get("bdcPositionDecisions") or {})
     fund_entity_xwalk: dict[str, str] = dict(registry.get("bdcFundEntityCrosswalk") or {})
@@ -1887,6 +2273,7 @@ def _adapt_bdc_positions(
         avail_on = str(filing_dates.get(doc_id) or bdc_doc.get("updatedAt") or recorded_on)
 
         acc_fmt = format_accession(fund_rec.get("latestAccession") or row.get("accessionNumber") or "")
+        filing_cik = normalize_cik(fund_rec.get("cik") or row.get("cik"))
         src_id = f"src-bdc-{doc_id}"
         if src_id not in seen_doc_sources:
             seen_doc_sources.add(src_id)
@@ -1897,7 +2284,7 @@ def _adapt_bdc_positions(
                     "url": url,
                     "accessionNumber": acc_fmt,
                     "documentId": url.rsplit("/", 1)[-1] if "/" in url else doc_id,
-                    "cik": normalize_cik(fund_rec.get("cik") or row.get("cik")),
+                    "cik": filing_cik,
                     "exhibit": f"Form {fund_rec.get('latestForm', '10-Q')} ({row_period})",
                     "locator": "Consolidated Schedule of Investments & Unfunded Commitments Note",
                     "availableOn": avail_on,
@@ -1916,6 +2303,7 @@ def _adapt_bdc_positions(
                 code="unregistered_entity",
                 record_id=pos_id,
             )
+        holder_entity = entities_by_id.get(holder_ent_id)
 
         raw_spv = str(row.get("spv") or "")
         norm_spv = normalize_spv_label(raw_spv)
@@ -1935,10 +2323,18 @@ def _adapt_bdc_positions(
         )
 
         incoming_basis = {
+            "positionKey": pos_key,
+            "sourcePositionId": pos_id,
             "docId": doc_id,
             "accessionNumber": acc_fmt,
             "sourceUrl": str(fund_rec.get("sourceUrl") or row.get("sourceUrl") or ""),
+            "filingCik": filing_cik,
             "period": row_period,
+            "holderEntityId": holder_ent_id,
+            "holderFund": fund,
+            "vehicle": vehicle,
+            "holdingBasis": holding_basis,
+            "jvOwnershipPct": jv_pct,
             "normalizedObligor": norm_spv,
             "tranche": cohort,
             "seniority": row.get("seniority"),
@@ -1958,25 +2354,44 @@ def _adapt_bdc_positions(
         decision_history: list[dict[str, Any]] = []
         proposed_target_id: str | None = None
         proposed_resolution: str | None = None
+        active_decided_on: str | None = None
 
-        if dec is None:
+        active_rev: dict[str, Any] | None = None
+        if dec is not None:
+            active_rev, decision_history = _resolve_bdc_decision_revisions(
+                pos_key,
+                dec,
+                reviewed_as_of=reviewed_as_of,
+                recorded_on=recorded_on,
+            )
+
+        if dec is None or active_rev is None:
             res_final = "unresolved"
             review_status = "proposed"
             tgt_type = None
             tgt_id = None
             cand_ids: list[str] = []
             raw_excerpt = incoming_excerpt
-            reason = f"No reviewed facility attribution decision exists for namespaced position '{pos_key}'; held under review without inheriting prior periods."
-            decision_history.append({"decidedOn": recorded_on, "resolution": "unresolved", "reviewStatus": "proposed", "basis": "unreviewed_new_row"})
+            if dec is None:
+                reason = f"No reviewed facility attribution decision exists for namespaced position '{pos_key}'; held under review without inheriting prior periods."
+                decision_history = []
+                reason_code = "unreviewed_position_or_new_period"
+            else:
+                reason = (
+                    f"No facility attribution decision was recorded on or before reviewedAsOf={reviewed_as_of} "
+                    f"for '{pos_key}'; later decisions cannot authorize an earlier review cutoff."
+                )
+                decision_history = []
+                reason_code = "no_decision_as_of_review_cutoff"
             issues.append(
                 {
                     "issueId": f"iss-unreviewed-{pos_key.replace(':', '-')}",
                     "affectedType": "mapping",
                     "affectedId": f"map-{pos_key}",
                     "scope": "bdc_facility_attribution",
-                    "reasonCode": "unreviewed_position_or_new_period",
-                    "description": f"Position '{pos_key}' ({fund}, '{raw_spv}') lacks a period-specific reviewed mapping decision.",
-                    "evidenceRequired": "Analyst review against raw SEC Form 10-Q Schedule of Investments.",
+                    "reasonCode": reason_code,
+                    "description": reason,
+                    "evidenceRequired": "Analyst review recorded on or before review cutoff against raw SEC Form 10-Q Schedule of Investments.",
                     "disposition": "open",
                     "availableOn": avail_on,
                     "supersedingDecisionId": None,
@@ -1984,26 +2399,17 @@ def _adapt_bdc_positions(
                 }
             )
         else:
-            cur_res = str(dec.get("resolution") or "unresolved")
-            cur_rev = str(dec.get("reviewStatus") or "proposed")
-            cur_tgt = dec.get("targetId")
-            decided_on = str(dec.get("decidedOn") or recorded_on)
+            cur_res = str(active_rev.get("resolution") or "unresolved")
+            cur_rev = str(active_rev.get("reviewStatus") or "proposed")
+            cur_tgt_type = active_rev.get("targetType")
+            cur_tgt = active_rev.get("targetId")
+            decided_on = str(active_rev.get("decidedOn") or recorded_on)
+            active_decided_on = decided_on
             cand_ids = list(dec.get("candidateIds") or [])
             raw_excerpt = str(dec.get("rawScheduleExcerpt") or incoming_excerpt)
             reason = str(dec.get("reason") or "")
-            # Ensure month-only explanations never claim exact-day maturity
             if mat_prec == "month_only" and "exact maturity" in reason.lower():
                 reason = re.sub(r"exact maturity", "month-only maturity", reason, flags=re.IGNORECASE)
-
-            decision_history.append(
-                {
-                    "decidedOn": decided_on,
-                    "resolution": cur_res,
-                    "reviewStatus": cur_rev,
-                    "targetId": cur_tgt,
-                    "basis": "curated_10q_soi_decision",
-                }
-            )
 
             # Guard T21: never allow DDTL_V_450 to confirm onto ins-crwv-ddtl-45
             if cur_res == "confirmed" and cohort == "DDTL_V_450" and cur_tgt == "ins-crwv-ddtl-45":
@@ -2020,28 +2426,28 @@ def _adapt_bdc_positions(
                 tgt_type = None
                 tgt_id = None
                 reason = f"Decision rejected on {decided_on}; attributed facility link withheld. Prior note: {reason}"
-                decision_history.append(
-                    {"decidedOn": decided_on, "resolution": "rejected", "reviewStatus": "rejected", "basis": "review_decision_enforced"}
-                )
             elif cur_rev == "superseded":
                 res_final = "unresolved"
                 review_status = "superseded"
                 tgt_type = None
                 tgt_id = None
                 reason = f"Prior decision superseded on {decided_on}; requires a new reviewed decision before attribution."
-                decision_history.append(
-                    {"decidedOn": decided_on, "resolution": "unresolved", "reviewStatus": "superseded", "basis": "review_decision_enforced"}
-                )
             elif cur_res == "confirmed":
-                # QA Issue 1: Reopen whenever documentary source basis or target terms change!
+                # QA Issue 1 & QA2-1: Bind complete source + target endpoints, holder CIK, and vehicle!
                 discrepancies = _check_bdc_documentary_basis(
                     incoming_basis=incoming_basis,
                     reviewed_basis=dec.get("reviewedSourceBasis"),
+                    reviewed_target_basis=dec.get("reviewedTargetBasis"),
+                    holder_entity=holder_entity,
+                    filing_cik=filing_cik,
+                    target_type=cur_tgt_type,
                     target_id=cur_tgt,
+                    target_instrument=instruments_by_id.get(str(cur_tgt or "")),
                 )
                 if discrepancies:
                     prior_reviewed_basis = {
                         "reviewedSourceBasis": dec.get("reviewedSourceBasis"),
+                        "reviewedTargetBasis": dec.get("reviewedTargetBasis"),
                         "priorResolution": cur_res,
                         "priorReviewStatus": cur_rev,
                         "priorTargetId": cur_tgt,
@@ -2055,15 +2461,20 @@ def _adapt_bdc_positions(
                     raw_excerpt = incoming_excerpt
                     disc_txt = "; ".join(f"{d['field']} ({d['expected']!r} -> {d['incoming']!r})" for d in discrepancies)
                     reason = (
-                        f"Reopened: incoming source terms differ from reviewed documentary basis ({disc_txt}). "
+                        f"Reopened: incoming source or target endpoint differs from reviewed documentary basis ({disc_txt}). "
                         "A discrepancy requires a new recorded decision and does not by itself prove two different loans."
                     )
                     decision_history.append(
                         {
-                            "decidedOn": recorded_on,
+                            "decisionId": f"dec-{pos_key}",
+                            "revisionId": f"dec-{pos_key}-reopened",
+                            "supersedesRevisionId": active_rev.get("revisionId"),
+                            "decidedOn": reviewed_as_of,
                             "resolution": "unresolved",
                             "reviewStatus": "proposed",
-                            "basis": "reopened_source_discrepancy",
+                            "targetType": None,
+                            "targetId": None,
+                            "basis": "reopened_source_or_target_discrepancy",
                             "discrepancies": discrepancies,
                         }
                     )
@@ -2075,7 +2486,7 @@ def _adapt_bdc_positions(
                             "scope": "bdc_facility_attribution",
                             "reasonCode": "documentary_basis_changed_reopened",
                             "description": reason,
-                            "evidenceRequired": "Re-verify incoming SEC Form 10-Q schedule and record a dated superseding decision.",
+                            "evidenceRequired": "Re-verify incoming SEC Form 10-Q schedule, holder/vehicle, and target facility terms and record a dated superseding decision.",
                             "disposition": "open",
                             "availableOn": avail_on,
                             "supersedingDecisionId": None,
@@ -2083,13 +2494,11 @@ def _adapt_bdc_positions(
                         }
                     )
                 elif cur_rev == "accepted":
-                    # Strictly confirmed + accepted + documentary basis intact!
                     res_final = "confirmed"
                     review_status = "accepted"
-                    tgt_type = dec.get("targetType") or "instrument"
+                    tgt_type = cur_tgt_type or "instrument"
                     tgt_id = cur_tgt
                 else:
-                    # QA Issue 2: Proposed matches NEVER become public confirmed affirmative claims!
                     res_final = "candidate"
                     review_status = "proposed"
                     proposed_resolution = "confirmed"
@@ -2099,7 +2508,6 @@ def _adapt_bdc_positions(
                     if cur_tgt and cur_tgt not in cand_ids:
                         cand_ids.append(cur_tgt)
             else:
-                # conflict / unresolved / candidate / rejected
                 res_final = cur_res
                 review_status = cur_rev
                 tgt_type = None
@@ -2153,6 +2561,7 @@ def _adapt_bdc_positions(
                 "candidatesRedacted": False,
                 "resolution": res_final,
                 "reviewStatus": review_status,
+                "decidedOn": active_decided_on,
                 "reason": reason,
                 "rawScheduleExcerpt": raw_excerpt,
                 "incomingSourceBasis": incoming_basis,
@@ -2462,16 +2871,18 @@ def build_entity_relationships_snapshot(
     comps_doc: dict[str, Any],
     as_of: str | None = None,
     known_by: str | None = None,
+    reviewed_as_of: str | None = None,
     public_redaction: bool = True,
 ) -> dict[str, Any]:
     """Deterministically assemble and validate the Phase 3.0 entity relationships snapshot."""
     def_as_of, def_known_by = derive_default_production_dates(deals_doc, bdc_doc, comps_doc, evidence_doc)
     sel_as_of = str(as_of or def_as_of)
     sel_known_by = str(known_by or def_known_by)
+    sel_reviewed_as_of = str(reviewed_as_of or sel_known_by)
 
-    if not is_valid_iso_date(sel_as_of) or not is_valid_iso_date(sel_known_by):
+    if not is_valid_iso_date(sel_as_of) or not is_valid_iso_date(sel_known_by) or not is_valid_iso_date(sel_reviewed_as_of):
         raise EntityRelationshipError(
-            f"Invalid ISO dates: asOf={sel_as_of!r}, knownBy={sel_known_by!r}.",
+            f"Invalid ISO dates: asOf={sel_as_of!r}, knownBy={sel_known_by!r}, reviewedAsOf={sel_reviewed_as_of!r}.",
             code="invalid_date",
         )
     if sel_as_of > sel_known_by:
@@ -2479,6 +2890,12 @@ def build_entity_relationships_snapshot(
             f"Unsupported future scenario: asOf ({sel_as_of}) must be <= knownBy ({sel_known_by}).",
             code="invalid_date_range",
         )
+    if sel_reviewed_as_of < sel_known_by:
+        raise EntityRelationshipError(
+            f"Invalid review cutoff: reviewedAsOf ({sel_reviewed_as_of}) cannot precede knownBy ({sel_known_by}).",
+            code="invalid_date_range",
+        )
+    review_basis = "contemporaneous" if sel_reviewed_as_of == sel_known_by else "retrospective_review"
 
     recorded_on = str(evidence_doc.get("recordedOnDefault") or "2026-12-30")
     deals_by_id: dict[str, dict[str, Any]] = {}
@@ -2520,7 +2937,17 @@ def build_entity_relationships_snapshot(
 
     # 4. Scoped BDC Positions (22 September 2026 rows across DDTL_VV_550, DDTL_V_450, CCAC_IV)
     bdc_cohort_counts = _adapt_bdc_positions(
-        bdc_doc, registry_doc, evidence_doc, sources, assertions, observations, mappings, issues, recorded_on=recorded_on
+        bdc_doc,
+        registry_doc,
+        evidence_doc,
+        instruments,
+        sources,
+        assertions,
+        observations,
+        mappings,
+        issues,
+        recorded_on=recorded_on,
+        reviewed_as_of=sel_reviewed_as_of,
     )
 
     # 5. Derive evidence-backed earliest public disclosure date per entity (NO blanket 2026-01-01 dates! QA Issue 4)
@@ -2633,6 +3060,7 @@ def build_entity_relationships_snapshot(
                 "candidatesRedacted": False,
                 "resolution": "confirmed" if primary_ins else "unresolved",
                 "reviewStatus": "accepted" if primary_ins else "proposed",
+                "decidedOn": str(deal.get("date") or ""),
                 "reason": f"Immutable Credit Tape deal ID '{did}' mapped explicitly to {len(linked)} instrument(s): {', '.join(linked)}.",
                 "rawScheduleExcerpt": f"{deal.get('formType', '8-K')} filed {deal.get('date')}: {deal.get('issuer')} ({deal.get('instrumentType')})",
                 "incomingSourceBasis": None,
@@ -2641,7 +3069,17 @@ def build_entity_relationships_snapshot(
                 "sourceRefs": [],
                 "availableOn": str(deal.get("date") or ""),
                 "decisionHistory": [
-                    {"decidedOn": recorded_on, "resolution": "confirmed" if primary_ins else "unresolved", "reviewStatus": "accepted" if primary_ins else "proposed", "basis": "credit_deal_crosswalk"}
+                    {
+                        "decisionId": f"dec-deal-{did}",
+                        "revisionId": f"dec-deal-{did}-r1",
+                        "supersedesRevisionId": None,
+                        "decidedOn": str(deal.get("date") or ""),
+                        "resolution": "confirmed" if primary_ins else "unresolved",
+                        "reviewStatus": "accepted" if primary_ins else "proposed",
+                        "targetType": "instrument" if primary_ins else None,
+                        "targetId": primary_ins,
+                        "basis": "credit_deal_crosswalk",
+                    }
                 ],
             }
         )
@@ -2680,6 +3118,13 @@ def build_entity_relationships_snapshot(
             continue
         if asr.get("governingInstrumentId") and asr["governingInstrumentId"] not in vis_ins_ids:
             continue
+        # Enforce review cutoff on accepted assertions: an approval dated AFTER reviewedAsOf cannot authorize an earlier build!
+        if asr.get("reviewStatus") == "accepted" and asr.get("predicate") != "member_of":
+            rev_on = asr.get("reviewedOn")
+            if is_valid_iso_date(rev_on) and str(rev_on) > sel_reviewed_as_of:
+                asr = copy.deepcopy(asr)
+                asr["reviewStatus"] = "proposed"
+                asr["reviewedOn"] = None
         vis_assertions.append(asr)
 
     vis_observations = []
@@ -2865,8 +3310,12 @@ def build_entity_relationships_snapshot(
         "registryVersion": str(registry_doc.get("registryVersion") or "1.0.0"),
         "asOf": sel_as_of,
         "knownBy": sel_known_by,
+        "reviewedAsOf": sel_reviewed_as_of,
+        "reviewBasis": review_basis,
+        "publicRedacted": False,
         "reconstructionNote": (
-            "Reconstructed from public primary evidence available on or before knownBy; "
+            "Reconstructed from public primary evidence available on or before knownBy "
+            f"(review cutoff reviewedAsOf={sel_reviewed_as_of}, reviewBasis={review_basis}); "
             "reproducing exact historical website rendering requires an archived publication and software version."
         ),
         "sourceVersions": source_versions,
@@ -2903,16 +3352,69 @@ def build_entity_relationships_snapshot(
     return snapshot
 
 
+def _sanitize_public_mapping_reason(m: dict[str, Any]) -> str:
+    """Emit public-safe mapping description retaining exact reported SPV/wording without leaking proposed targets."""
+    raw_lbl = str(m.get("rawLabel") or "undisclosed obligor")
+    inc = m.get("incomingSourceBasis") or {}
+    sen = inc.get("seniority") or "debt position"
+    rt = inc.get("rateType") or "rate"
+    sp = m.get("reportedSpreadBps")
+    mat = m.get("reportedMaturity") or "undisclosed"
+    mprec = m.get("maturityPrecision") or "undisclosed"
+    sp_txt = f" +{sp} bps" if sp is not None else ""
+    base_fact = f"Reported {m.get('period') or ''} schedule: '{raw_lbl}' ({sen}, {rt}{sp_txt}, maturity {mat}, precision={mprec})."
+
+    res = str(m.get("resolution") or "unresolved")
+    rev = str(m.get("reviewStatus") or "proposed")
+    if res == "candidate" and rev == "proposed":
+        return f"{base_fact} Facility attribution is pending analyst review; candidate targets are withheld from public output."
+    if res == "rejected":
+        return f"{base_fact} Prior attribution candidate rejected on {m.get('decidedOn') or 'review'}; no facility holding attributed."
+    if rev == "superseded":
+        return f"{base_fact} Prior decision superseded on {m.get('decidedOn') or 'review'}; requires a new reviewed decision before attribution."
+    if m.get("discrepancies"):
+        fields = ", ".join(sorted({str(d.get("field") or "") for d in m["discrepancies"] if d.get("field")}))
+        return f"{base_fact} Reopened due to documentary basis discrepancy ({fields}); requires a new reviewed decision."
+    orig = str(m.get("reason") or "")
+    # Never leak unaccepted pilot target IDs or 'confirmed' labels in non-confirmed public prose
+    if any(tok in orig.lower() for tok in ("ins-crwv-ddtl-55", "ddtl 5.5", "confirmed")):
+        return f"{base_fact} Facility attribution unresolved pending analyst review; candidate targets are withheld from public output."
+    return orig or f"{base_fact} Facility attribution unresolved."
+
+
 def redact_for_public(snapshot: dict[str, Any]) -> dict[str, Any]:
-    """Keep unaccepted/unsupported candidate counterparty lists out of the public JSON (§3 & QA Issue 2)."""
+    """Project public mapping rows strictly from an allowlist (QA2-2).
+
+    Keeps proposed targets, internal decisionHistory trails, priorReviewedBasis, and analyst
+    rationale out of public JSON while preserving reported SPV/wording and analyst outputs separately.
+    """
     pub = copy.deepcopy(snapshot)
+    pub["publicRedacted"] = True
+    projected_mappings: list[dict[str, Any]] = []
     for m in pub.get("mappings") or []:
-        if not (m.get("resolution") == "confirmed" and m.get("reviewStatus") == "accepted"):
-            had_cands = bool(m.get("candidateIds") or m.get("proposedTargetId"))
-            if had_cands:
-                m["candidateIds"] = []
-                m["proposedTargetId"] = None
-                m["candidatesRedacted"] = True
+        is_confirmed_accepted = (m.get("resolution") == "confirmed" and m.get("reviewStatus") == "accepted")
+        had_cands = bool(m.get("candidateIds") or m.get("proposedTargetId"))
+        row_out = {k: copy.deepcopy(m.get(k)) for k in PUBLIC_MAPPING_ALLOWLIST}
+        if not is_confirmed_accepted:
+            row_out["targetType"] = None
+            row_out["targetId"] = None
+            row_out["candidateIds"] = []
+            row_out["candidatesRedacted"] = had_cands
+            row_out["reason"] = _sanitize_public_mapping_reason(m)
+            if m.get("discrepancies"):
+                row_out["discrepancies"] = [
+                    {"field": d.get("field"), "incoming": d.get("incoming"), "source": d.get("source")}
+                    for d in m["discrepancies"]
+                    if isinstance(d, dict)
+                ]
+            if row_out.get("reviewStatus") == "proposed":
+                row_out["decidedOn"] = None
+        else:
+            row_out["candidatesRedacted"] = False
+            if m.get("dataset") == "bdc_private_credit":
+                row_out["candidateIds"] = []
+        projected_mappings.append(row_out)
+    pub["mappings"] = projected_mappings
     return pub
 
 
@@ -2945,12 +3447,17 @@ def validate_snapshot(
 
     as_of = snapshot.get("asOf")
     known_by = snapshot.get("knownBy")
+    reviewed_as_of = snapshot.get("reviewedAsOf") or known_by
     if not is_valid_iso_date(as_of):
         err(f"Invalid top-level asOf date: {as_of!r}.")
     if not is_valid_iso_date(known_by):
         err(f"Invalid top-level knownBy date: {known_by!r}.")
+    if not is_valid_iso_date(reviewed_as_of):
+        err(f"Invalid top-level reviewedAsOf date: {reviewed_as_of!r}.")
     if is_valid_iso_date(as_of) and is_valid_iso_date(known_by) and str(as_of) > str(known_by):
         err(f"asOf ({as_of}) cannot be after knownBy ({known_by}).")
+    if is_valid_iso_date(known_by) and is_valid_iso_date(reviewed_as_of) and str(reviewed_as_of) < str(known_by):
+        err(f"reviewedAsOf ({reviewed_as_of}) cannot precede knownBy ({known_by}).")
 
     def index_unique(coll_name: str, id_field: str) -> dict[str, dict[str, Any]]:
         out: dict[str, dict[str, Any]] = {}
@@ -3074,7 +3581,11 @@ def validate_snapshot(
             if sref not in sources_by_id:
                 err(f"Obligation '{oid}' references unknown sourceRef '{sref}'.", oid)
 
-    # Validate mappings (QA Issue 2: reject inconsistent confirmed + non-accepted!)
+    # Validate mappings (QA Issue 2 & QA2-1/QA2-2: endpoints, review cutoff, holder CIK, and public allowlist!)
+    is_pub_redacted = bool(snapshot.get("publicRedacted"))
+    forbidden_public_keys = frozenset(
+        {"decisionHistory", "priorReviewedBasis", "proposedTargetId", "proposedResolution", "reviewedSourceBasis", "reviewedTargetBasis"}
+    )
     for mid, mp in mappings_by_id.items():
         res = mp.get("resolution")
         rev = mp.get("reviewStatus")
@@ -3082,12 +3593,43 @@ def validate_snapshot(
             err(f"Mapping '{mid}' has invalid resolution {res!r}.", mid)
         if rev not in REVIEW_STATUSES:
             err(f"Mapping '{mid}' has invalid reviewStatus {rev!r}.", mid)
+        if is_pub_redacted:
+            leaked_keys = sorted(k for k in forbidden_public_keys if k in mp)
+            if leaked_keys:
+                err(f"Public redacted mapping '{mid}' exposes disallowed internal field(s): {leaked_keys}.", mid)
+            if not (res == "confirmed" and rev == "accepted"):
+                if mp.get("candidateIds"):
+                    err(f"Public redacted non-confirmed mapping '{mid}' exposes non-empty candidateIds.", mid)
+                if mp.get("targetId") is not None:
+                    err(f"Public redacted non-confirmed mapping '{mid}' exposes non-null targetId.", mid)
         if res == "confirmed":
             if rev != "accepted":
                 err(f"Inconsistent mapping '{mid}': resolution='confirmed' requires reviewStatus='accepted' (got {rev!r}).", mid)
             ttype, tid = mp.get("targetType"), mp.get("targetId")
             if ttype not in typed_index or tid not in typed_index[ttype]:
                 err(f"Confirmed mapping '{mid}' references unknown target ({ttype}, {tid}).", mid)
+            dec_on = mp.get("decidedOn")
+            if is_valid_iso_date(dec_on) and is_valid_iso_date(reviewed_as_of) and str(dec_on) > str(reviewed_as_of):
+                err(f"Confirmed mapping '{mid}' decidedOn ({dec_on}) is after snapshot reviewedAsOf ({reviewed_as_of}).", mid)
+            if mp.get("dataset") == "bdc_private_credit":
+                if str(tid or "") not in FACILITY_DOCUMENTARY_PROFILES:
+                    err(f"Confirmed BDC mapping '{mid}' targets '{tid}' which lacks an affirmative documentary profile.", mid)
+                if mp.get("discrepancies"):
+                    err(f"Confirmed BDC mapping '{mid}' cannot retain unresolved discrepancies.", mid)
+                hent = entities_by_id.get(str(mp.get("holderEntityId") or ""))
+                ent_ciks = {
+                    normalize_cik(i.get("value"))
+                    for i in ((hent or {}).get("identifiers") or [])
+                    if isinstance(i, dict) and i.get("namespace") == "sec_cik" and i.get("value")
+                }
+                for sref in mp.get("sourceRefs") or []:
+                    so = sources_by_id.get(sref)
+                    if so and so.get("cik") and ent_ciks and normalize_cik(so["cik"]) not in ent_ciks:
+                        err(
+                            f"Confirmed BDC mapping '{mid}' holder '{mp.get('holderEntityId')}' CIK(s) {sorted(ent_ciks)} "
+                            f"do not match cited source '{sref}' CIK {normalize_cik(so['cik'])}.",
+                            mid,
+                        )
         for sref in mp.get("sourceRefs") or []:
             if sref not in sources_by_id:
                 err(f"Mapping '{mid}' references unknown sourceRef '{sref}'.", mid)
@@ -3153,6 +3695,25 @@ def validate_snapshot(
                         f"holds_position_in assertion '{aid}' requires a confirmed AND accepted mappingId targeting '{oid_ref}'.",
                         aid,
                     )
+                if mp and mp.get("holderEntityId") != sid_ref:
+                    err(
+                        f"holds_position_in assertion '{aid}' subject '{sid_ref}' disagrees with mapping holder '{mp.get('holderEntityId')}'.",
+                        aid,
+                    )
+                hent = entities_by_id.get(str(sid_ref or ""))
+                ent_ciks = {
+                    normalize_cik(i.get("value"))
+                    for i in ((hent or {}).get("identifiers") or [])
+                    if isinstance(i, dict) and i.get("namespace") == "sec_cik" and i.get("value")
+                }
+                for sref in asr.get("sourceRefs") or []:
+                    so = sources_by_id.get(sref)
+                    if so and so.get("cik") and ent_ciks and normalize_cik(so["cik"]) not in ent_ciks:
+                        err(
+                            f"holds_position_in assertion '{aid}' holder '{sid_ref}' CIK(s) {sorted(ent_ciks)} "
+                            f"do not match cited source '{sref}' CIK {normalize_cik(so['cik'])}.",
+                            aid,
+                        )
                 if asr.get("effectiveTo") is None:
                     err(
                         f"holds_position_in assertion '{aid}' cannot use an open-ended effectiveTo=null interval (must be bounded to reported position date).",
@@ -3550,6 +4111,8 @@ def _select_state(
             "schemaVersion": snapshot.get("schemaVersion"),
             "registryVersion": snapshot.get("registryVersion"),
             "sourceVersions": snapshot.get("sourceVersions"),
+            "reviewedAsOf": snapshot.get("reviewedAsOf") or sel_known_by,
+            "reviewBasis": snapshot.get("reviewBasis") or "contemporaneous",
         },
         "methodologyReferences": snapshot.get("methodologyReferences") or {},
         "modelProfileCrosswalk": snapshot.get("modelProfileCrosswalk") or [],

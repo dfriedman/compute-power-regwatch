@@ -1715,11 +1715,24 @@ def validate_entity_relationships(
         errors.append(f"entity_relationships.json: {exc}")
         return errors
 
-    # Public JSON must not expose unconfirmed/unaccepted candidateIds or proposedTargetId
+    # Public JSON must be projected strictly from the public allowlist with zero internal decision trails or proposed targets
+    forbidden_public_fields = (
+        "decisionHistory",
+        "priorReviewedBasis",
+        "proposedTargetId",
+        "proposedResolution",
+        "reviewedSourceBasis",
+        "reviewedTargetBasis",
+    )
     for m in doc.get("mappings") or []:
         if not isinstance(m, dict):
             continue
         is_confirmed_accepted = m.get("resolution") == "confirmed" and m.get("reviewStatus") == "accepted"
+        for fk in forbidden_public_fields:
+            if fk in m:
+                errors.append(
+                    f"entity_relationships.json: public mapping '{m.get('mappingId')}' exposes disallowed analyst field '{fk}'."
+                )
         if m.get("resolution") == "confirmed" and m.get("reviewStatus") != "accepted":
             errors.append(
                 f"entity_relationships.json: mapping '{m.get('mappingId')}' has resolution='confirmed' with non-accepted reviewStatus '{m.get('reviewStatus')}'."
@@ -1728,9 +1741,9 @@ def validate_entity_relationships(
             errors.append(
                 f"entity_relationships.json: non-confirmed mapping '{m.get('mappingId')}' exposes unredacted candidateIds in public JSON."
             )
-        if not is_confirmed_accepted and m.get("proposedTargetId") is not None:
+        if not is_confirmed_accepted and m.get("targetId") is not None:
             errors.append(
-                f"entity_relationships.json: non-confirmed mapping '{m.get('mappingId')}' exposes unredacted proposedTargetId in public JSON."
+                f"entity_relationships.json: non-confirmed mapping '{m.get('mappingId')}' exposes non-null targetId in public JSON."
             )
 
     if strict and reg_doc is not None and ev_doc is not None and deals_doc and bdc_doc and comps_doc:

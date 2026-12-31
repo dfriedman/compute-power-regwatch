@@ -340,6 +340,8 @@ function selectSnapshotState(snapshot, opts = {}) {
         schemaVersion: snapshot.schemaVersion,
         registryVersion: snapshot.registryVersion,
         sourceVersions: snapshot.sourceVersions,
+        reviewedAsOf: snapshot.reviewedAsOf || reqKnownBy,
+        reviewBasis: snapshot.reviewBasis || "contemporaneous",
       },
       methodologyReferences: snapshot.methodologyReferences || {},
       modelProfileCrosswalk: snapshot.modelProfileCrosswalk || [],

@@ -35,6 +35,7 @@ from scripts.entity_relationships import (  # noqa: E402
     group_context,
     instrument_context,
     make_position_key,
+    normalize_cik,
     normalize_spv_label,
     position_resolution,
     sum_measure_by_balance_key,
@@ -52,16 +53,17 @@ EXPECTED_PATH = FIXTURE_DIR / "pilot_expected_2026_12_30.json"
 
 
 def _make_reviewed_frozen(base_frozen: dict) -> dict:
-    """Create an in-memory reviewed (accepted) copy of frozen inputs without mutating live or fixture files."""
+    """Create an in-memory reviewed (accepted) copy of frozen inputs with complete source+target endpoint basis."""
     fx = copy.deepcopy(base_frozen)
     for a in fx["evidenceDoc"].get("assertions") or []:
         if a.get("reviewStatus") == "proposed":
             a["reviewStatus"] = "accepted"
-            a["reviewedOn"] = "2026-12-30"
+            a["reviewedOn"] = str(a.get("availableOn") or "2026-12-30")
     for d in fx["dealsDoc"].get("deals") or []:
         if isinstance(d.get("creditSupport"), dict):
             d["creditSupport"]["reviewStatus"] = "accepted"
     funds_by_doc = {f["docId"]: f for f in (fx["bdcDoc"].get("funds") or [])}
+    xwalk = fx["registryDoc"].get("bdcFundEntityCrosswalk") or {}
     rows_by_key = {
         make_position_key(str(p.get("period") or fx["bdcDoc"].get("asOf")), str(p["docId"]), str(p["id"])): p
         for p in (fx["bdcDoc"].get("positions") or [])
@@ -71,13 +73,22 @@ def _make_reviewed_frozen(base_frozen: dict) -> dict:
             dec["reviewStatus"] = "accepted"
             dec["decidedOn"] = "2026-12-30"
             row = rows_by_key.get(k)
-            if row and not dec.get("reviewedSourceBasis"):
+            if row:
                 fd = funds_by_doc.get(row["docId"], {})
+                veh = str(row.get("vehicle") or "direct_bdc")
                 dec["reviewedSourceBasis"] = {
+                    "positionKey": k,
+                    "sourcePositionId": row["id"],
                     "docId": row["docId"],
                     "accessionNumber": format_accession(fd.get("latestAccession") or ""),
                     "sourceUrl": str(fd.get("sourceUrl") or row.get("sourceUrl") or ""),
+                    "filingCik": normalize_cik(fd.get("cik") or row.get("cik")),
                     "period": str(row.get("period") or fx["bdcDoc"].get("asOf")),
+                    "holderEntityId": xwalk.get(row.get("fund")),
+                    "holderFund": row.get("fund"),
+                    "vehicle": veh,
+                    "holdingBasis": "look_through_unconsolidated_jv" if veh == "unconsolidated_jv" else "direct",
+                    "jvOwnershipPct": float(row.get("jvOwnershipPct", 100)),
                     "normalizedObligor": normalize_spv_label(str(row.get("spv") or "")),
                     "tranche": row.get("tranche"),
                     "seniority": row.get("seniority"),
@@ -86,6 +97,13 @@ def _make_reviewed_frozen(base_frozen: dict) -> dict:
                     "maturity": row.get("maturity"),
                     "maturityPrecision": classify_maturity_precision(row.get("maturity")),
                 }
+                if dec.get("targetId"):
+                    dec["reviewedTargetBasis"] = {
+                        "targetType": dec.get("targetType") or "instrument",
+                        "targetId": dec["targetId"],
+                        "targetKind": "facility",
+                        "targetProfileId": dec["targetId"],
+                    }
     return fx
 
 
@@ -250,8 +268,11 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
     # ------------------------------------------------------------------
     def test_T03_bdc_position_14_and_21_to_25_decisions_and_null_par(self) -> None:
         exp_vv = self.expected["coreweave"]["bdcCohorts"]["DDTL_VV_550"]
-        # Unreviewed live-state ledger has 0 confirmed/accepted and 7 proposed candidates
-        live_ledger = build_bdc_decision_ledger(self.snap_unredacted)
+        # Live curated research/relationship_evidence.json (unreviewed) has 0 confirmed/accepted and 7 proposed candidates
+        from scripts.build_entity_relationships import build_from_repo
+
+        live_unredacted = build_from_repo(ROOT_DIR, as_of="2026-12-30", known_by="2026-12-30", public_redaction=False)
+        live_ledger = build_bdc_decision_ledger(live_unredacted)
         live_vv = [r for r in live_ledger if r["cohort"] == "DDTL_VV_550"]
         self.assertEqual(len(live_vv), exp_vv["observedCount"])
         self.assertEqual([r["positionKey"] for r in live_vv if r["resolution"] == "confirmed"], [])
@@ -323,11 +344,21 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
         self.assertEqual(mut_cov["confirmedAccepted"], base_cov["confirmedAccepted"] - 1)
         self.assertEqual(mut_cov["unresolved"], base_cov["unresolved"] + 1)
 
-        # Also verify on unreviewed fixture: proposedCandidate drops by 1 while confirmedAccepted remains 0
-        ev_live_mut = copy.deepcopy(self.frozen["evidenceDoc"])
+        # Also verify on live unreviewed evidence: proposedCandidate drops by 1 while confirmedAccepted remains 0
+        from scripts.build_entity_relationships import _load_inputs
+
+        live_reg, live_ev, live_deals, live_bdc, live_comps = _load_inputs(ROOT_DIR)
+        live_base = build_entity_relationships_snapshot(
+            registry_doc=live_reg, evidence_doc=live_ev, deals_doc=live_deals, bdc_doc=live_bdc, comps_doc=live_comps,
+            as_of="2026-12-30", known_by="2026-12-30", public_redaction=True,
+        )
+        ev_live_mut = copy.deepcopy(live_ev)
         del ev_live_mut["bdcPositionDecisions"]["bdc:2026-09-30:apollo_10q_q3_2026:bdc-pos-19"]
-        live_mut = self._build_mutated(evidence_doc=ev_live_mut, reviewed=False)
-        live_base_cov = self.snap["coverage"]["feeds"]["bdc_private_credit"]["byCohort"]["DDTL_VV_550"]
+        live_mut = build_entity_relationships_snapshot(
+            registry_doc=live_reg, evidence_doc=ev_live_mut, deals_doc=live_deals, bdc_doc=live_bdc, comps_doc=live_comps,
+            as_of="2026-12-30", known_by="2026-12-30", public_redaction=True,
+        )
+        live_base_cov = live_base["coverage"]["feeds"]["bdc_private_credit"]["byCohort"]["DDTL_VV_550"]
         live_mut_cov = live_mut["coverage"]["feeds"]["bdc_private_credit"]["byCohort"]["DDTL_VV_550"]
         self.assertEqual(live_base_cov["confirmedAccepted"], 0)
         self.assertEqual(live_mut_cov["confirmedAccepted"], 0)
@@ -577,29 +608,57 @@ class EntityRelationshipsAcceptanceTests(unittest.TestCase):
             validate_snapshot(bad_exit)
 
     # ------------------------------------------------------------------
-    # T08: Commence Hall 1 then Final Hall under CB-1; CB-2/CB-3 untouched; no payment
+    # T08: Commence Hall 1 then Final Hall under CB-1 with independently sourced dates; CB-2/CB-3 untouched; no payment
     # ------------------------------------------------------------------
     def test_T08_hawesville_hall_commencement_per_lease_independence(self) -> None:
-        # Phase A: Hall 1 delivered on CB-1, final hall still pending -> rent in_force, Google support still pending_conditions
+        # Phase A: Dated + sourced Hall 1 delivered on CB-1, final hall still pending -> rent in_force, Google support still pending_conditions
         deals_hall1 = copy.deepcopy(self.reviewed_frozen["dealsDoc"])
         for d in deals_hall1["deals"]:
             if d["id"] == "deal-2026-11-04-wulf-anthropic-google-backstop":
-                d["creditSupport"]["leases"][0]["firstHallDelivered"] = True
-                d["creditSupport"]["leases"][0]["finalHallCommenced"] = False
-                d["creditSupport"]["leases"][0]["operativeStatus"] = "pending_conditions"
+                d["creditSupport"]["leases"][0].update(
+                    {
+                        "firstHallDelivered": True,
+                        "firstHallDeliveredOn": "2026-12-10",
+                        "firstHallDisclosedOn": "2026-12-11",
+                        "firstHallSource": {
+                            "sourceId": "src-wulf-cb1-t08-fh",
+                            "url": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026091111/wulf-20261211.htm",
+                            "accessionNumber": "0001628280-26-091111",
+                            "exhibit": "Form 8-K (Synthetic CB-1 Hall 1 Delivery)",
+                            "locator": "Item 8.01",
+                            "filedDate": "2026-12-11",
+                            "excerpt": "First data hall under CB-1 delivered December 10, 2026.",
+                        },
+                        "finalHallCommenced": False,
+                        "operativeStatus": "pending_conditions",
+                    }
+                )
         snap_h1 = self._build_mutated(deals_doc=deals_hall1, reviewed=True)
-        cb1_rent = next(a for a in snap_h1["assertions"] if a["assertionId"] == "asr-wulf-hawesville-cb1-owes-rent")
-        cb1_sup = next(a for a in snap_h1["assertions"] if a["assertionId"] == "asr-wulf-hawesville-cb1-google-support")
-        self.assertEqual(cb1_rent["operativeStatus"], "in_force")
-        self.assertEqual(cb1_sup["operativeStatus"], "pending_conditions")
+        q_cb1_h1 = instrument_context(snap_h1, "ins-wulf-hawesville-lease-cb1")
+        self.assertEqual(q_cb1_h1["records"]["partiesByRole"]["owes"][0]["operativeStatus"], "in_force")
+        self.assertEqual(q_cb1_h1["records"]["scopedSupport"][0]["operativeStatus"], "pending_conditions")
 
-        # Phase B: Final hall commenced on CB-1 -> CB-1 support becomes in_force; CB-2 & CB-3 stay pending_conditions; NO payment created
+        # Phase B: Dated + sourced Final hall commenced on CB-1 -> CB-1 support becomes in_force; CB-2 & CB-3 stay pending_conditions; NO payment created
         deals_final = copy.deepcopy(deals_hall1)
         for d in deals_final["deals"]:
             if d["id"] == "deal-2026-11-04-wulf-anthropic-google-backstop":
-                d["creditSupport"]["leases"][0]["finalHallCommenced"] = True
-                d["creditSupport"]["leases"][0]["operativeStatus"] = "in_force"
-                d["creditSupport"]["leases"][0]["csaEffectiveDate"] = "2026-12-15"
+                d["creditSupport"]["leases"][0].update(
+                    {
+                        "finalHallCommenced": True,
+                        "operativeStatus": "in_force",
+                        "csaEffectiveDate": "2026-12-15",
+                        "csaEffectiveDisclosedOn": "2026-12-16",
+                        "csaEffectiveSource": {
+                            "sourceId": "src-wulf-cb1-t08-final",
+                            "url": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026091616/wulf-20261216.htm",
+                            "accessionNumber": "0001628280-26-091616",
+                            "exhibit": "Form 8-K (Synthetic CB-1 Final Hall Commencement)",
+                            "locator": "Item 8.01",
+                            "filedDate": "2026-12-16",
+                            "excerpt": "Final data hall under CB-1 commenced December 15, 2026.",
+                        },
+                    }
+                )
         snap_fin = self._build_mutated(deals_doc=deals_final, reviewed=True)
         g_roles = entity_roles(snap_fin, "ent-google-llc")["records"]["directRoles"]
         by_obl = {r["objectId"]: r["operativeStatus"] for r in g_roles}

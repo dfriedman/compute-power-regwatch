@@ -27,6 +27,7 @@ from scripts.entity_relationships import (  # noqa: E402
     group_context,
     instrument_context,
     make_position_key,
+    normalize_cik,
     normalize_spv_label,
     position_resolution,
     validate_snapshot,
@@ -36,13 +37,26 @@ from scripts.methodology_rules import evaluate_hawesville_csa_branch  # noqa: E4
 FIXTURE_PATH = ROOT_DIR / "tests" / "fixtures" / "entity_relationships" / "frozen_pilot_inputs_2026_12_30.json"
 
 
+def _synth_lease_src(sid: str, filed_date: str, acc_digits: str, excerpt: str) -> dict:
+    acc_fmt = f"{acc_digits[:10]}-{acc_digits[10:12]}-{acc_digits[12:]}"
+    return {
+        "sourceId": sid,
+        "url": f"https://www.sec.gov/Archives/edgar/data/1083301/{acc_digits}/wulf-{filed_date.replace('-', '')}.htm",
+        "accessionNumber": acc_fmt,
+        "exhibit": f"Form 8-K (Synthetic {filed_date})",
+        "locator": "Item 8.01",
+        "filedDate": filed_date,
+        "excerpt": excerpt,
+    }
+
+
 def _make_reviewed_fixture(base_fx: dict, *, accept_bdc_keys: list[str] | None = None) -> dict:
-    """In-memory synthetic reviewed fixture marking assertions & selected BDC mappings accepted for testing."""
+    """In-memory synthetic reviewed fixture marking assertions & selected BDC mappings accepted with complete basis."""
     fx = copy.deepcopy(base_fx)
     for a in fx["evidenceDoc"].get("assertions") or []:
         if a.get("reviewStatus") == "proposed":
             a["reviewStatus"] = "accepted"
-            a["reviewedOn"] = "2026-12-30"
+            a["reviewedOn"] = str(a.get("availableOn") or "2026-12-30")
     for d in fx["dealsDoc"].get("deals") or []:
         if isinstance(d.get("creditSupport"), dict):
             d["creditSupport"]["reviewStatus"] = "accepted"
@@ -56,6 +70,7 @@ def _make_reviewed_fixture(base_fx: dict, *, accept_bdc_keys: list[str] | None =
         "bdc:2026-09-30:ncpif_10q_q3_2026:bdc-pos-24",
     ]
     funds_by_doc = {f["docId"]: f for f in (fx["bdcDoc"].get("funds") or [])}
+    xwalk = fx["registryDoc"].get("bdcFundEntityCrosswalk") or {}
     rows_by_key = {
         make_position_key(str(p.get("period") or fx["bdcDoc"].get("asOf")), str(p["docId"]), str(p["id"])): p
         for p in (fx["bdcDoc"].get("positions") or [])
@@ -66,13 +81,22 @@ def _make_reviewed_fixture(base_fx: dict, *, accept_bdc_keys: list[str] | None =
             dec["reviewStatus"] = "accepted"
             dec["decidedOn"] = "2026-12-30"
             row = rows_by_key.get(k)
-            if row and not dec.get("reviewedSourceBasis"):
+            if row:
                 fd = funds_by_doc.get(row["docId"], {})
+                veh = str(row.get("vehicle") or "direct_bdc")
                 dec["reviewedSourceBasis"] = {
+                    "positionKey": k,
+                    "sourcePositionId": row["id"],
                     "docId": row["docId"],
                     "accessionNumber": format_accession(fd.get("latestAccession") or ""),
                     "sourceUrl": str(fd.get("sourceUrl") or row.get("sourceUrl") or ""),
+                    "filingCik": normalize_cik(fd.get("cik") or row.get("cik")),
                     "period": str(row.get("period") or fx["bdcDoc"].get("asOf")),
+                    "holderEntityId": xwalk.get(row.get("fund")),
+                    "holderFund": row.get("fund"),
+                    "vehicle": veh,
+                    "holdingBasis": "look_through_unconsolidated_jv" if veh == "unconsolidated_jv" else "direct",
+                    "jvOwnershipPct": float(row.get("jvOwnershipPct", 100)),
                     "normalizedObligor": normalize_spv_label(str(row.get("spv") or "")),
                     "tranche": row.get("tranche"),
                     "seniority": row.get("seniority"),
@@ -81,6 +105,13 @@ def _make_reviewed_fixture(base_fx: dict, *, accept_bdc_keys: list[str] | None =
                     "maturity": row.get("maturity"),
                     "maturityPrecision": classify_maturity_precision(row.get("maturity")),
                 }
+                if dec.get("targetId"):
+                    dec["reviewedTargetBasis"] = {
+                        "targetType": dec.get("targetType") or "instrument",
+                        "targetId": dec["targetId"],
+                        "targetKind": "facility",
+                        "targetProfileId": dec["targetId"],
+                    }
     return fx
 
 
@@ -131,11 +162,14 @@ class Phase3QARepairTests(unittest.TestCase):
                     any(h["entityId"] == "ent-bdc-aci" for h in instrument_context(s, "ins-crwv-ddtl-55")["records"]["confirmedHoldings"]),
                     f"Stale holding leaked after {attr}={val}",
                 )
-                # Preserve both original & incoming evidence and record discrepancy
-                mp = next(m for m in s["mappings"] if m["positionKey"] == key)
-                self.assertTrue(mp.get("discrepancies"), f"Expected discrepancy list for {attr}={val}")
-                self.assertIsNotNone(mp.get("priorReviewedBasis"))
-                self.assertIsNotNone(mp.get("incomingSourceBasis"))
+                # Preserve both original & incoming evidence in unredacted analyst view and record discrepancy publicly
+                mp_pub = next(m for m in s["mappings"] if m["positionKey"] == key)
+                self.assertTrue(mp_pub.get("discrepancies"), f"Expected discrepancy list for {attr}={val}")
+                self.assertNotIn("priorReviewedBasis", mp_pub)
+                s_analyst = _build(f, public_redaction=False)
+                mp_a = next(m for m in s_analyst["mappings"] if m["positionKey"] == key)
+                self.assertIsNotNone(mp_a.get("priorReviewedBasis"))
+                self.assertIsNotNone(mp_a.get("incomingSourceBasis"))
                 # Cohort stats stay 11 observed / 10 eligible
                 ref = s["methodologyReferences"]["bdc_population_v1:DDTL_VV_550:2026-09-30"]
                 self.assertEqual(ref["allObservedCount"], 11)
@@ -209,7 +243,11 @@ class Phase3QARepairTests(unittest.TestCase):
                 # Stale 9/1/2031 excerpt must NOT contradict incoming 2031-09-30 in active rawScheduleExcerpt
                 self.assertNotIn("9/1/2031", mp["rawScheduleExcerpt"])
                 self.assertIn("2031-09-30", mp["rawScheduleExcerpt"])
-                self.assertIn("9/1/2031", (mp.get("priorReviewedBasis") or {}).get("rawScheduleExcerpt", ""))
+                # Public snapshot omits priorReviewedBasis; analyst view preserves original 9/1/2031 excerpt
+                self.assertNotIn("priorReviewedBasis", mp)
+                s_a = _build(f, public_redaction=False)
+                mp_a = next(m for m in s_a["mappings"] if m["sourceKey"] == pid)
+                self.assertIn("9/1/2031", (mp_a.get("priorReviewedBasis") or {}).get("rawScheduleExcerpt", ""))
 
     def test_QA1_month_only_explanations_never_claim_exact_day_maturity(self) -> None:
         snap = _build(self.fx)
@@ -365,7 +403,7 @@ class Phase3QARepairTests(unittest.TestCase):
                 self.assertNotEqual(a["effectiveFrom"], "2026-01-01")
 
     def test_QA4_hawesville_dated_lifecycle_events_never_backdate_or_drop_pending(self) -> None:
-        # Add Dec 15 CB-1 final-hall effectiveness disclosed Dec 16 (NO independent firstHallDeliveredOn date!)
+        # Add Dec 15 CB-1 final-hall effectiveness disclosed Dec 16 WITH dated synthetic source (NO independent firstHallDeliveredOn date!)
         f_dec15 = copy.deepcopy(self.reviewed_fx)
         lease = next(
             d for d in f_dec15["dealsDoc"]["deals"] if d["id"] == "deal-2026-11-04-wulf-anthropic-google-backstop"
@@ -376,6 +414,12 @@ class Phase3QARepairTests(unittest.TestCase):
             operativeStatus="in_force",
             csaEffectiveDate="2026-12-15",
             csaEffectiveDisclosedOn="2026-12-16",
+            csaEffectiveSource=_synth_lease_src(
+                "src-wulf-cb1-final-dec16",
+                "2026-12-16",
+                "000162828026091616",
+                "Final data hall under CB-1 commenced December 15, 2026.",
+            ),
         )
 
         # 1. Dec 1 (before effectiveness & disclosure) -> IDENTICAL substantive result to no-event control!
@@ -425,13 +469,37 @@ class Phase3QARepairTests(unittest.TestCase):
             firstHallDelivered=True,
             firstHallDeliveredOn="2026-12-10",
             firstHallDisclosedOn="2026-12-11",
+            firstHallSource=_synth_lease_src(
+                "src-wulf-cb1-fh-dec11",
+                "2026-12-11",
+                "000162828026091111",
+                "First data hall under CB-1 delivered December 10, 2026.",
+            ),
             finalHallCommenced=True,
             csaEffectiveDate="2026-12-15",
             csaEffectiveDisclosedOn="2026-12-16",
+            csaEffectiveSource=_synth_lease_src(
+                "src-wulf-cb1-final-dec16",
+                "2026-12-16",
+                "000162828026091616",
+                "Final data hall under CB-1 commenced December 15, 2026.",
+            ),
             leaseTerminatedOn="2026-12-20",
             leaseTerminatedDisclosedOn="2026-12-21",
+            leaseTerminatedSource=_synth_lease_src(
+                "src-wulf-cb1-term-dec21",
+                "2026-12-21",
+                "000162828026092121",
+                "CB-1 lease terminated December 20, 2026.",
+            ),
             supportReleasedOn="2026-12-22",
             supportReleasedDisclosedOn="2026-12-23",
+            supportReleasedSource=_synth_lease_src(
+                "src-wulf-cb1-rel-dec23",
+                "2026-12-23",
+                "000162828026092323",
+                "CB-1 Google CSA released December 22, 2026.",
+            ),
         )
         # On Dec 12 (knownBy Dec 12): rent in_force, Google still pending_conditions
         s_12 = _build(f_chain, as_of="2026-12-12", known_by="2026-12-12")
@@ -524,6 +592,234 @@ class Phase3QARepairTests(unittest.TestCase):
         self.assertFalse(r_aff["creditRatingOutcome"]["automaticTermination"])
         self.assertEqual(r_aff["section4OperativeStatus"], "in_force")
         self.assertEqual(r_aff["leaseStates"]["CB-2"]["section4OperativeStatus"], "pending_conditions")
+
+    # ------------------------------------------------------------------
+    # Second QA Pass (QA2-1): Bind approval to complete relationship (both endpoints + holder/vehicle)
+    # ------------------------------------------------------------------
+    def test_QA2_1_bind_approval_to_complete_source_target_holder_and_vehicle(self) -> None:
+        from scripts.build_entity_relationships import _load_inputs
+
+        live_fx = dict(zip(["registryDoc", "evidenceDoc", "dealsDoc", "bdcDoc", "compsDoc"], _load_inputs(ROOT_DIR)))
+        rev_live = _make_reviewed_fixture(live_fx)
+        key = "bdc:2026-09-30:aci_10q_q3_2026:bdc-pos-15"
+
+        # Positive control: genuinely accepted DDTL 5.5 fixture confirms ACI holding
+        s_ctrl = _build(rev_live)
+        self.assertEqual(position_resolution(s_ctrl, key)["records"]["resolution"], "confirmed")
+        self.assertEqual(position_resolution(s_ctrl, key)["records"]["targetId"], "ins-crwv-ddtl-55")
+        self.assertTrue(
+            any(h["entityId"] == "ent-bdc-aci" and h["mappingId"] == f"map-{key}" for h in instrument_context(s_ctrl, "ins-crwv-ddtl-55")["records"]["confirmedHoldings"])
+        )
+
+        # 1. Wrong facility: change targetId to ins-crwv-converts-2033 -> MUST reopen, NEVER attribute GPU loan to converts!
+        f_tgt = copy.deepcopy(rev_live)
+        f_tgt["evidenceDoc"]["bdcPositionDecisions"][key]["targetId"] = "ins-crwv-converts-2033"
+        s_tgt = _build(f_tgt)
+        self.assertEqual(position_resolution(s_tgt, key)["records"]["resolution"], "unresolved")
+        self.assertIsNone(position_resolution(s_tgt, key)["records"]["targetId"])
+        self.assertEqual(instrument_context(s_tgt, "ins-crwv-converts-2033")["records"]["confirmedHoldings"], [])
+
+        # 2. Missing reviewedSourceBasis -> MUST reopen, NEVER stay confirmed!
+        f_nobasis = copy.deepcopy(rev_live)
+        f_nobasis["evidenceDoc"]["bdcPositionDecisions"][key].pop("reviewedSourceBasis", None)
+        s_nobasis = _build(f_nobasis)
+        self.assertEqual(position_resolution(s_nobasis, key)["records"]["resolution"], "unresolved")
+        self.assertIsNone(position_resolution(s_nobasis, key)["records"]["targetId"])
+        self.assertFalse(
+            any(h["mappingId"] == f"map-{key}" for h in instrument_context(s_nobasis, "ins-crwv-ddtl-55")["records"]["confirmedHoldings"])
+        )
+
+        # 3. Wrong holder: change fund to OCIC while retaining ACI filing -> entity layer itself MUST catch & reopen!
+        f_holder = copy.deepcopy(rev_live)
+        next(p for p in f_holder["bdcDoc"]["positions"] if p["id"] == "bdc-pos-15")["fund"] = "OCIC"
+        s_holder = _build(f_holder)
+        self.assertEqual(position_resolution(s_holder, key)["records"]["resolution"], "unresolved")
+        self.assertIsNone(position_resolution(s_holder, key)["records"]["targetId"])
+        self.assertFalse(
+            any(h["mappingId"] == f"map-{key}" for h in instrument_context(s_holder, "ins-crwv-ddtl-55")["records"]["confirmedHoldings"])
+        )
+
+        # 4. Changed vehicle (direct_bdc -> unconsolidated_jv, 20%) -> MUST reopen!
+        f_veh = copy.deepcopy(rev_live)
+        p15 = next(p for p in f_veh["bdcDoc"]["positions"] if p["id"] == "bdc-pos-15")
+        p15["vehicle"] = "unconsolidated_jv"
+        p15["jvOwnershipPct"] = 20
+        s_veh = _build(f_veh)
+        self.assertEqual(position_resolution(s_veh, key)["records"]["resolution"], "unresolved")
+        self.assertIsNone(position_resolution(s_veh, key)["records"]["targetId"])
+
+    # ------------------------------------------------------------------
+    # Second QA Pass (QA2-2): Public allowlist redaction & dated review cutoff
+    # ------------------------------------------------------------------
+    def test_QA2_2_public_allowlist_redaction_and_dated_review_cutoff(self) -> None:
+        from scripts.build_entity_relationships import _load_inputs
+
+        live_fx = dict(zip(["registryDoc", "evidenceDoc", "dealsDoc", "bdcDoc", "compsDoc"], _load_inputs(ROOT_DIR)))
+        key = "bdc:2026-09-30:aci_10q_q3_2026:bdc-pos-15"
+
+        # 1. Public live snapshot must leak ZERO proposed targets, decisionHistory, or 'confirmed' labels in nested fields
+        pub = _build(live_fx, as_of="2026-12-30", known_by="2026-12-30", public_redaction=True)
+        for m in pub["mappings"]:
+            if not (m["resolution"] == "confirmed" and m["reviewStatus"] == "accepted"):
+                self.assertNotIn("decisionHistory", m)
+                self.assertNotIn("priorReviewedBasis", m)
+                self.assertNotIn("proposedTargetId", m)
+                self.assertNotIn("proposedResolution", m)
+                self.assertEqual(m.get("candidateIds", []), [])
+                blob = json.dumps(m).lower()
+                self.assertNotIn("ins-crwv-ddtl-55", blob)
+                self.assertNotIn("ddtl 5.5", blob)
+        # positionResolution and explain must also leak zero decisionHistory or proposed targetId publicly
+        pr_pub = position_resolution(pub, key)
+        self.assertNotIn("ins-crwv-ddtl-55", json.dumps(pr_pub["records"]).lower())
+        self.assertEqual(pr_pub["records"].get("decisionHistory", []), [])
+        ex_pub = explain(pub, f"map-{key}")
+        self.assertNotIn("ins-crwv-ddtl-55", json.dumps(ex_pub["records"]).lower())
+
+        # Unredacted analyst view preserves full proposed target & decisionHistory
+        analyst = _build(live_fx, as_of="2026-12-30", known_by="2026-12-30", public_redaction=False)
+        mp_a = next(m for m in analyst["mappings"] if m["positionKey"] == key)
+        self.assertEqual(mp_a["proposedTargetId"], "ins-crwv-ddtl-55")
+        self.assertTrue(len(mp_a["decisionHistory"]) >= 1)
+
+        # 2. Historical Dec 1 build must NEVER include a Dec 30 decision!
+        pub_dec1 = _build(live_fx, as_of="2026-12-01", known_by="2026-12-01", public_redaction=False)
+        mp_dec1 = next(m for m in pub_dec1["mappings"] if m["positionKey"] == key)
+        self.assertEqual(mp_dec1["resolution"], "unresolved")
+        self.assertFalse(any(str(d.get("decidedOn") or "") > "2026-12-01" for d in (mp_dec1.get("decisionHistory") or [])))
+
+        # 3. Future-dated approval (2027-01-15) CANNOT authorize a 2026-12-30 build!
+        f_fut = _make_reviewed_fixture(live_fx)
+        f_fut["evidenceDoc"]["bdcPositionDecisions"][key]["decidedOn"] = "2027-01-15"
+        s_fut = _build(f_fut, as_of="2026-12-30", known_by="2026-12-30")
+        self.assertNotEqual(position_resolution(s_fut, key)["records"]["resolution"], "confirmed")
+        self.assertIsNone(position_resolution(s_fut, key)["records"]["targetId"])
+        self.assertFalse(
+            any(h["mappingId"] == f"map-{key}" for h in instrument_context(s_fut, "ins-crwv-ddtl-55")["records"]["confirmedHoldings"])
+        )
+
+        # 4. Real revisioned decisionHistory: accepted on Dec 10 -> rejected on Dec 20
+        f_hist = _make_reviewed_fixture(live_fx)
+        dec15 = f_hist["evidenceDoc"]["bdcPositionDecisions"][key]
+        dec15["decidedOn"] = "2026-12-20"
+        dec15["resolution"] = "rejected"
+        dec15["reviewStatus"] = "rejected"
+        dec15["decisionHistory"] = [
+            {
+                "decisionId": f"dec-{key}",
+                "revisionId": f"dec-{key}-r1",
+                "supersedesRevisionId": None,
+                "decidedOn": "2026-12-10",
+                "resolution": "confirmed",
+                "reviewStatus": "accepted",
+                "targetType": "instrument",
+                "targetId": "ins-crwv-ddtl-55",
+                "basis": "initial_acceptance",
+            },
+            {
+                "decisionId": f"dec-{key}",
+                "revisionId": f"dec-{key}-r2",
+                "supersedesRevisionId": f"dec-{key}-r1",
+                "decidedOn": "2026-12-20",
+                "resolution": "rejected",
+                "reviewStatus": "rejected",
+                "targetType": None,
+                "targetId": None,
+                "basis": "subsequent_rejection",
+            },
+        ]
+        # On Dec 15 (after r1 Dec 10, before r2 Dec 20): confirmed + accepted!
+        s_dec15 = _build(f_hist, as_of="2026-12-15", known_by="2026-12-15")
+        self.assertEqual(position_resolution(s_dec15, key)["records"]["resolution"], "confirmed")
+        self.assertTrue(any(h["mappingId"] == f"map-{key}" for h in instrument_context(s_dec15, "ins-crwv-ddtl-55")["records"]["confirmedHoldings"]))
+        # On Dec 25 (after r2 Dec 20 rejection): rejected, removed from confirmedHoldings / entityRoles / groupContext / coverage!
+        s_dec25 = _build(f_hist, as_of="2026-12-25", known_by="2026-12-25")
+        self.assertEqual(position_resolution(s_dec25, key)["records"]["resolution"], "rejected")
+        self.assertIsNone(position_resolution(s_dec25, key)["records"]["targetId"])
+        self.assertFalse(any(h["mappingId"] == f"map-{key}" for h in instrument_context(s_dec25, "ins-crwv-ddtl-55")["records"]["confirmedHoldings"]))
+        self.assertFalse(any(r["predicate"] == "holds_position_in" for r in entity_roles(s_dec25, "ent-bdc-aci")["records"]["directRoles"]))
+        self.assertFalse(any(m["positionKey"] == key for m in group_context(s_dec25, "coreweave")["records"]["resolvedMappings"]))
+
+    # ------------------------------------------------------------------
+    # Second QA Pass (QA2-3): Require dated + sourced proof for Hawesville lease events
+    # ------------------------------------------------------------------
+    def test_QA2_3_hawesville_lease_events_require_dated_sourced_proof(self) -> None:
+        from scripts.build_entity_relationships import _load_inputs
+
+        live_fx = dict(zip(["registryDoc", "evidenceDoc", "dealsDoc", "bdcDoc", "compsDoc"], _load_inputs(ROOT_DIR)))
+        rev_live = _make_reviewed_fixture(live_fx)
+
+        def _cb1(fx_doc: dict) -> dict:
+            return next(
+                d for d in fx_doc["dealsDoc"]["deals"] if d["id"] == "deal-2026-11-04-wulf-anthropic-google-backstop"
+            )["creditSupport"]["leases"][0]
+
+        # 1. Undated firstHallDelivered=True on Nov 5 MUST stay pending_conditions and flag missing evidence!
+        f_undated = copy.deepcopy(rev_live)
+        _cb1(f_undated).update(firstHallDelivered=True, finalHallCommenced=False)
+        s_nov5 = _build(f_undated, as_of="2026-11-05", known_by="2026-11-05")
+        q_nov5 = instrument_context(s_nov5, "ins-wulf-hawesville-lease-cb1")
+        self.assertEqual(q_nov5["records"]["partiesByRole"]["owes"][0]["operativeStatus"], "pending_conditions")
+        self.assertTrue(any(i["reasonCode"] == "missing_dated_event_evidence" for i in s_nov5["issues"]))
+
+        # 2. Final hall Dec 15 effective date WITHOUT disclosure date or post-event source -> MUST stay pending_conditions!
+        f_nodisc = copy.deepcopy(rev_live)
+        _cb1(f_nodisc).update(firstHallDelivered=True, finalHallCommenced=True, operativeStatus="in_force", csaEffectiveDate="2026-12-15")
+        s_nodisc = _build(f_nodisc, as_of="2026-12-15", known_by="2026-12-15")
+        q_nodisc = instrument_context(s_nodisc, "ins-wulf-hawesville-lease-cb1")
+        self.assertEqual(q_nodisc["records"]["scopedSupport"][0]["operativeStatus"], "pending_conditions")
+        self.assertTrue(any(i["reasonCode"] == "missing_dated_event_evidence" for i in s_nodisc["issues"]))
+
+        # 3. Properly dated + sourced Dec 15 final hall (disclosed Dec 16 via synthetic Form 8-K source):
+        f_sourced = copy.deepcopy(rev_live)
+        _cb1(f_sourced).update(
+            firstHallDelivered=True,
+            firstHallDeliveredOn="2026-12-10",
+            firstHallDisclosedOn="2026-12-11",
+            firstHallSource={
+                "sourceId": "src-wulf-cb1-firsthall-dec11",
+                "url": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026091111/wulf-20261211.htm",
+                "accessionNumber": "0001628280-26-091111",
+                "exhibit": "Form 8-K (Synthetic CB-1 First Hall Delivery)",
+                "locator": "Item 8.01",
+                "filedDate": "2026-12-11",
+                "excerpt": "First data hall under CB-1 delivered December 10, 2026.",
+            },
+            finalHallCommenced=True,
+            operativeStatus="in_force",
+            csaEffectiveDate="2026-12-15",
+            csaEffectiveDisclosedOn="2026-12-16",
+            csaEffectiveSource={
+                "sourceId": "src-wulf-cb1-finalhall-dec16",
+                "url": "https://www.sec.gov/Archives/edgar/data/1083301/000162828026091616/wulf-20261216.htm",
+                "accessionNumber": "0001628280-26-091616",
+                "exhibit": "Form 8-K (Synthetic CB-1 Final Hall Commencement)",
+                "locator": "Item 8.01",
+                "filedDate": "2026-12-16",
+                "excerpt": "Final data hall under CB-1 commenced December 15, 2026; CB-1 CSA effective.",
+            },
+        )
+        # Pre-disclosure Dec 15 (knownBy Dec 15): rent in_force (citing Dec 11 event source), Google still pending (citing Nov 4)
+        s_pre = _build(f_sourced, as_of="2026-12-15", known_by="2026-12-15")
+        q_pre = instrument_context(s_pre, "ins-wulf-hawesville-lease-cb1")
+        self.assertEqual(q_pre["records"]["partiesByRole"]["owes"][0]["operativeStatus"], "in_force")
+        self.assertIn("src-wulf-cb1-firsthall-dec11", q_pre["records"]["partiesByRole"]["owes"][0]["sourceRefs"])
+        self.assertEqual(q_pre["records"]["scopedSupport"][0]["operativeStatus"], "pending_conditions")
+
+        # Post-disclosure Dec 15 (knownBy Dec 16): CB-1 Google support in_force citing Dec 16 event source; CB-2/CB-3 still pending!
+        s_post = _build(f_sourced, as_of="2026-12-15", known_by="2026-12-16")
+        q_post = instrument_context(s_post, "ins-wulf-hawesville-lease-cb1")
+        self.assertEqual(q_post["records"]["scopedSupport"][0]["operativeStatus"], "in_force")
+        self.assertIn("src-wulf-cb1-finalhall-dec16", q_post["records"]["scopedSupport"][0]["sourceRefs"])
+        # Pre-event Dec 14 (knownBy Dec 16): CB-1 Google support STILL pending!
+        s_preev = _build(f_sourced, as_of="2026-12-14", known_by="2026-12-16")
+        self.assertEqual(instrument_context(s_preev, "ins-wulf-hawesville-lease-cb1")["records"]["scopedSupport"][0]["operativeStatus"], "pending_conditions")
+        # Neighboring CB-2 and CB-3 stay pending!
+        cs_post = instrument_context(s_post, "cs-wulf-hawesville-google-lease-support")
+        by_obl = {a["objectId"]: a["operativeStatus"] for a in cs_post["records"]["scopedSupport"]}
+        self.assertEqual(by_obl["hawesville-cb1-lease-support"], "in_force")
+        self.assertEqual(by_obl["hawesville-cb2-lease-support"], "pending_conditions")
+        self.assertEqual(by_obl["hawesville-cb3-lease-support"], "pending_conditions")
 
 
 if __name__ == "__main__":

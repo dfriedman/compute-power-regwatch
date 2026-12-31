@@ -58,6 +58,7 @@ def build_from_repo(
     *,
     as_of: str | None = None,
     known_by: str | None = None,
+    reviewed_as_of: str | None = None,
     public_redaction: bool = True,
 ) -> dict[str, Any]:
     registry_doc, evidence_doc, deals_doc, bdc_doc, comps_doc = _load_inputs(repo_root)
@@ -69,6 +70,7 @@ def build_from_repo(
         comps_doc=comps_doc,
         as_of=as_of,
         known_by=known_by,
+        reviewed_as_of=reviewed_as_of,
         public_redaction=public_redaction,
     )
 
@@ -78,6 +80,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repo-root", type=Path, default=ROOT_DIR, help="Repository root directory.")
     parser.add_argument("--as-of", default=None, help="Economic date (YYYY-MM-DD, inclusive).")
     parser.add_argument("--known-by", default=None, help="Public information cutoff (YYYY-MM-DD, inclusive).")
+    parser.add_argument(
+        "--reviewed-as-of",
+        default=None,
+        help="Optional review cutoff (YYYY-MM-DD, >= knownBy). Defaults to knownBy (contemporaneous); later dates are labeled retrospective_review.",
+    )
     parser.add_argument("--output", type=Path, default=None, help="Output JSON path (default: data/entity_relationships.json).")
     parser.add_argument("--check", action="store_true", help="Read-only drift & reproducibility check without rewriting files.")
     parser.add_argument("--ledger", action="store_true", help="Emit full analyst BDC decision ledger (unredacted) to stdout.")
@@ -101,13 +108,17 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         if args.ledger:
-            unredacted = build_from_repo(repo_root, as_of=args.as_of, known_by=args.known_by, public_redaction=False)
+            unredacted = build_from_repo(
+                repo_root, as_of=args.as_of, known_by=args.known_by, reviewed_as_of=args.reviewed_as_of, public_redaction=False
+            )
             ledger = build_bdc_decision_ledger(unredacted)
             print(json.dumps(ledger, indent=2, ensure_ascii=False))
             return 0
 
         if args.analyst_view:
-            unredacted = build_from_repo(repo_root, as_of=args.as_of, known_by=args.known_by, public_redaction=False)
+            unredacted = build_from_repo(
+                repo_root, as_of=args.as_of, known_by=args.known_by, reviewed_as_of=args.reviewed_as_of, public_redaction=False
+            )
             ledger = build_bdc_decision_ledger(unredacted)
             pending_bdc = [r for r in ledger if r.get("reviewStatus") == "proposed" and r.get("proposedTargetInstrument")]
             reopened_bdc = [r for r in ledger if r.get("discrepancies")]
@@ -146,7 +157,9 @@ def main(argv: list[str] | None = None) -> int:
             if not args.target_id:
                 print("ERROR: --query requires --id.", file=sys.stderr)
                 return 2
-            snap = build_from_repo(repo_root, as_of=args.as_of, known_by=args.known_by, public_redaction=True)
+            snap = build_from_repo(
+                repo_root, as_of=args.as_of, known_by=args.known_by, reviewed_as_of=args.reviewed_as_of, public_redaction=True
+            )
             if args.query == "group":
                 res = group_context(snap, args.target_id, as_of=args.as_of, known_by=args.known_by)
             elif args.query == "entity":
@@ -160,7 +173,9 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(res, indent=2, ensure_ascii=False))
             return 0 if res.get("status") != "error" else 1
 
-        snapshot = build_from_repo(repo_root, as_of=args.as_of, known_by=args.known_by, public_redaction=True)
+        snapshot = build_from_repo(
+            repo_root, as_of=args.as_of, known_by=args.known_by, reviewed_as_of=args.reviewed_as_of, public_redaction=True
+        )
         expected_bytes = canonical_json_bytes(snapshot)
 
         if args.check:
