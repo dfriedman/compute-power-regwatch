@@ -2,6 +2,18 @@
   "schemaVersion": "2.0",
   "rejected": [
     {
+      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNWXVGNFZOS1JtTjd0VU9SRjZTVm5sNTUtVzJOUlJyNEh6cWl4VkdlNEN4QkhoM1JHMHgyQ3ZDaFU2dGgtVmpWOUE3dDFYMzFZNDAyS1pNeFp3dm5UMXp4OW9aR0dzQVhMQ1lZVlJOQkFsU2pqT29rMkVZWGQyUXprOTln?oc=5",
+      "title": "Texas data center and crypto projects seek nearly twice the grid's record peak demand - The Cool Down",
+      "reason": "Malformed AI output: Invalid JSON from LLM: Expecting value: line 21 column 5 (char 1160)",
+      "timestamp": "2026-12-31T02:08:42Z"
+    },
+    {
+      "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPYzFjeG9TNlowQmtjRXM4bjVNM1lUMldSVlJWblI3U2ZPaUhLWGp4MDVaQTRWY3diRkh5LTFZWnBvckZ5TTV4M2pkdFo1ajBmODhGYnJLRkRwWktYdGVVMnphSzY0dWo5Yk9QNGY1Um1yd3VVcl9XNjhNY3F3MkcxWS1qRS03VVV2TlBiT1pnZ2ppTkVvNFBLeHRHVUhoLVBGYXFCQ3R0ZGJodzJhaDF0LTNVR044cmhEZHdxUGsyd3QyVUNVZGhacDdfMTVyWXNX?oc=5",
+      "title": "Illinois Commerce Commission rejects utilities\u2019 speculative data center investments - The Daily Line",
+      "reason": "Malformed AI output: Invalid JSON from LLM: Expecting ':' delimiter: line 10 column 8 (char 371)",
+      "timestamp": "2026-12-31T02:08:42Z"
+    },
+    {
       "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxORnNXVnpyaVQwYUZILTN1V2Z6TlRJSUx1TTFSUVUyTjMwbVBKTlBWdVFwdW9SM2tfWURhcE1FQ0UwWG9KMmxhMEtta0ZQYzFMaExJcHhYT0Q1OVg2WmFOM1k0bUtuSU5KMDBQNEs5NTF6QTREbVlYZVJoak5YQk5SQ1BlOTMwd3F0SnRCbGlwZw?oc=5",
       "title": "Grid Operators Answer FERC's Large Load Show Cause Orders - Baker Donelson",
       "reason": "Malformed AI output: Invalid JSON from LLM: Expecting ':' delimiter: line 10 column 8 (char 357)",

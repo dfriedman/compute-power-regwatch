@@ -1322,7 +1322,7 @@
       "docketId": "la-lpsc-u37882-entergy-meta-evest",
       "title": "LPSC approves Entergy\u2019s 16-billion dollar plan to supply power to Meta data center in Richland Parish - louisianaradionetwork.com",
       "publishedDate": "2026-12-17",
-      "updatedAt": "2026-12-18",
+      "updatedAt": "2026-12-31",
       "firstSeen": "2026-12-17T17:38:43Z",
       "ingestedAt": "2026-12-17T17:38:43Z",
       "status": "active",
@@ -1357,6 +1357,11 @@
         {
           "url": "https://www.rtoinsider.com/153629-louisiana-regulators-approve-new-gas-plants-tied-to-data-center-project/",
           "label": "RTO Insider (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9RTGhadThNTzc1QWx3TG1vSDBqVy1nNWJfeFVJUHR3VEpWRHN3dnVIUFJhakpxRVdoN2pQN0Z2OXExT3lIdS1lcjgtWGd6M1RJOXVpRXVsUDctM2V1b2JfUnRMR3BTbHM1WDFZcV9kbmFka3c?oc=5",
+          "label": "News (secondary)",
           "documentId": ""
         }
       ],

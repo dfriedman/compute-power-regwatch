@@ -5,7 +5,7 @@
     "data/sources.json",
     "data/schema.json"
   ],
-  "lastPipelineRun": "2026-12-30T19:02:00Z",
+  "lastPipelineRun": "2026-12-31T02:08:42Z",
   "summary": {
     "totalAgencies": 80,
     "regionsCount": 6,
@@ -98,7 +98,7 @@
       ],
       "cadence": "Rebuilt automatically on every daily run & credit-tape update",
       "provenance": "Deterministic Python rules across audited SEC, BDC, NAIC & catalyst datasets (no LLM)",
-      "recordSummary": "27 signals (12 elevated) · 7 buckets · 3 GPU contract-tail deals"
+      "recordSummary": "28 signals (13 elevated) · 7 buckets · 3 GPU contract-tail deals"
     },
     {
       "id": "weekly-digest",

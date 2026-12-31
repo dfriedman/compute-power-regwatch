@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0",
-  "generatedAt": "2026-12-30T22:49:04Z",
-  "asOf": "2026-12-30",
+  "generatedAt": "2026-12-31T02:13:03Z",
+  "asOf": "2026-12-31",
   "sourceAsOf": {
     "bdcPrivateCredit": "2026-09-30",
     "dcLoansComps": "2026-09-30",
@@ -9,8 +9,8 @@
     "insurerScheduleD": "2026-09-30"
   },
   "summary": {
-    "totalSignals": 27,
-    "elevatedSignals": 12,
+    "totalSignals": 28,
+    "elevatedSignals": 13,
     "watchSignals": 15,
     "maxBdcDispersionBps": 401,
     "holdcoSpvGapMinPts": 13.89,
@@ -27,7 +27,7 @@
     "historicalBridgeDragUsdM": 12.6,
     "insurerNaic3PlusBacvM": 164.27,
     "insurerDowngradesCount": 2,
-    "imminentCatalystsCount": 4,
+    "imminentCatalystsCount": 5,
     "contractTailDealsCount": 3
   },
   "buckets": [
@@ -70,8 +70,8 @@
     {
       "id": "reg_catalysts",
       "label": "Regulatory Catalysts",
-      "count": 4,
-      "elevatedCount": 3
+      "count": 5,
+      "elevatedCount": 4
     }
   ],
   "methodologyResults": [
@@ -1946,7 +1946,7 @@
       "windowEnd": "2027-12-31",
       "cutoffDate": "2026-12-30",
       "reviewedThrough": "2026-12-30",
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "snapshot": "2026-12-30",
       "minFacilityUsdM": 500.0,
       "prospectiveFacilityCount": 2,
@@ -2482,12 +2482,12 @@
       ],
       "evidenceHref": "#exposure?mode=stress&bucket=refi_wall&rule=refinancing_exposure_v1&year=2027&ver=1.0.0&cutoff=2026-12-30&snap=2026-12-30",
       "limitations": [
-        "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through 2026-12-30 (knowledge cutoff 2026-12-30, calculated 2026-12-30); minimum facility inclusion threshold is $500M.",
+        "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through 2026-12-30 (knowledge cutoff 2026-12-30, calculated 2026-12-31); minimum facility inclusion threshold is $500M.",
         "Facility size at signing, dated draws/principal outstanding, scheduled repayments, and external funding needs are reported separately; a maturity date alone establishes no drawn balance or funding shortfall.",
         "Combined 2027 principal due remains unverified because utilization is unconfirmed for 1 of 2 tracked facilities: NBIS ($3.5B commitment). Never add a verified draw to an unconfirmed facility commitment.",
         "Historical 2026 bridge extinguishment costs ($12.6M rounded from $12.551M exact: WULF ($7.116M), CORZ ($5.435M)) are tracked strictly as historical fee context and excluded from prospective 2027 principal and facility counts."
       ],
-      "limitationText": "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through 2026-12-30 (knowledge cutoff 2026-12-30, calculated 2026-12-30); minimum facility inclusion threshold is $500M. Facility size at signing, dated draws/principal outstanding, scheduled repayments, and external funding needs are reported separately; a maturity date alone establishes no drawn balance or funding shortfall. Combined 2027 principal due remains unverified because utilization is unconfirmed for 1 of 2 tracked facilities: NBIS ($3.5B commitment). Never add a verified draw to an unconfirmed facility commitment. Historical 2026 bridge extinguishment costs ($12.6M rounded from $12.551M exact: WULF ($7.116M), CORZ ($5.435M)) are tracked strictly as historical fee context and excluded from prospective 2027 principal and facility counts."
+      "limitationText": "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through 2026-12-30 (knowledge cutoff 2026-12-30, calculated 2026-12-31); minimum facility inclusion threshold is $500M. Facility size at signing, dated draws/principal outstanding, scheduled repayments, and external funding needs are reported separately; a maturity date alone establishes no drawn balance or funding shortfall. Combined 2027 principal due remains unverified because utilization is unconfirmed for 1 of 2 tracked facilities: NBIS ($3.5B commitment). Never add a verified draw to an unconfirmed facility commitment. Historical 2026 bridge extinguishment costs ($12.6M rounded from $12.551M exact: WULF ($7.116M), CORZ ($5.435M)) are tracked strictly as historical fee context and excluded from prospective 2027 principal and facility counts."
     },
     {
       "status": "ok",
@@ -2501,7 +2501,7 @@
       "question": "If the named party fails to perform a particular obligation on a particular date, who can require whom to do what, subject to which conditions and limits?",
       "cutoffDate": "2026-12-30",
       "reviewedThrough": "2026-12-30",
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "snapshot": "2026-12-27",
       "scopedDealIds": [
         "deal-2026-11-04-wulf-anthropic-google-backstop",
@@ -2524,7 +2524,7 @@
           "evidenceAvailableDate": "2026-11-04",
           "latestRelatedFilingDate": "2026-12-28",
           "reviewedThrough": "2026-12-30",
-          "calculatedAt": "2026-12-30",
+          "calculatedAt": "2026-12-31",
           "parties": {
             "obligor": "Anthropic, PBC (Tenant)",
             "supportProvider": "Google LLC (Credit Support Provider)",
@@ -2582,7 +2582,7 @@
               "economicEffectiveDate": "2026-11-04",
               "evidenceAvailableDate": "2026-11-04",
               "reviewedThrough": "2026-12-30",
-              "calculatedAt": "2026-12-30",
+              "calculatedAt": "2026-12-31",
               "obligor": "Anthropic, PBC (Tenant)",
               "supportProvider": "Google LLC (Credit Support Provider)",
               "beneficiary": "Raylan Data LLC (Landlord)",
@@ -2681,7 +2681,7 @@
               "economicEffectiveDate": "2026-11-04",
               "evidenceAvailableDate": "2026-11-04",
               "reviewedThrough": "2026-12-30",
-              "calculatedAt": "2026-12-30",
+              "calculatedAt": "2026-12-31",
               "obligor": "Anthropic, PBC (Tenant)",
               "supportProvider": "Google LLC (Credit Support Provider)",
               "beneficiary": "Raylan Data LLC (Landlord)",
@@ -2780,7 +2780,7 @@
               "economicEffectiveDate": "2026-11-04",
               "evidenceAvailableDate": "2026-11-04",
               "reviewedThrough": "2026-12-30",
-              "calculatedAt": "2026-12-30",
+              "calculatedAt": "2026-12-31",
               "obligor": "Anthropic, PBC (Tenant)",
               "supportProvider": "Google LLC (Credit Support Provider)",
               "beneficiary": "Raylan Data LLC (Landlord)",
@@ -2941,7 +2941,7 @@
           "evidenceAvailableDate": "2026-10-23",
           "latestRelatedFilingDate": "2026-11-06",
           "reviewedThrough": "2026-12-30",
-          "calculatedAt": "2026-12-30",
+          "calculatedAt": "2026-12-31",
           "parties": {
             "obligor": "TeraWulf Inc. (Borrower)",
             "supportProvider": "14 Named Subsidiary Guarantors (joint & several payment guarantees affirmed under Amendment No. 1 §4(c)(ii))",
@@ -3003,7 +3003,7 @@
               "economicEffectiveDate": "2026-10-23",
               "evidenceAvailableDate": "2026-10-23",
               "reviewedThrough": "2026-12-30",
-              "calculatedAt": "2026-12-30",
+              "calculatedAt": "2026-12-31",
               "obligor": "TeraWulf Inc. (Borrower)",
               "supportProvider": "14 Named Subsidiary Guarantors (joint & several payment guarantees affirmed under Amendment No. 1 §4(c)(ii))",
               "guarantors": [
@@ -3143,7 +3143,7 @@
           "evidenceAvailableDate": "2026-11-30",
           "latestRelatedFilingDate": "2026-12-21",
           "reviewedThrough": "2026-12-30",
-          "calculatedAt": "2026-12-30",
+          "calculatedAt": "2026-12-31",
           "parties": {
             "obligor": "Core Scientific Finance II LLC & Core Scientific Finance III LLC (Co-Borrowers)",
             "coBorrowers": [
@@ -3204,7 +3204,7 @@
               "economicEffectiveDate": "2026-11-23",
               "evidenceAvailableDate": "2026-11-30",
               "reviewedThrough": "2026-12-30",
-              "calculatedAt": "2026-12-30",
+              "calculatedAt": "2026-12-31",
               "obligor": "Core Scientific Finance II LLC & Core Scientific Finance III LLC (Co-Borrowers)",
               "coBorrowers": [
                 "Core Scientific Finance II LLC",
@@ -3337,7 +3337,7 @@
           "economicEffectiveDate": "2026-11-04",
           "evidenceAvailableDate": "2026-11-04",
           "reviewedThrough": "2026-12-30",
-          "calculatedAt": "2026-12-30",
+          "calculatedAt": "2026-12-31",
           "obligor": "Anthropic, PBC (Tenant)",
           "supportProvider": "Google LLC (Credit Support Provider)",
           "beneficiary": "Raylan Data LLC (Landlord)",
@@ -3436,7 +3436,7 @@
           "economicEffectiveDate": "2026-11-04",
           "evidenceAvailableDate": "2026-11-04",
           "reviewedThrough": "2026-12-30",
-          "calculatedAt": "2026-12-30",
+          "calculatedAt": "2026-12-31",
           "obligor": "Anthropic, PBC (Tenant)",
           "supportProvider": "Google LLC (Credit Support Provider)",
           "beneficiary": "Raylan Data LLC (Landlord)",
@@ -3535,7 +3535,7 @@
           "economicEffectiveDate": "2026-11-04",
           "evidenceAvailableDate": "2026-11-04",
           "reviewedThrough": "2026-12-30",
-          "calculatedAt": "2026-12-30",
+          "calculatedAt": "2026-12-31",
           "obligor": "Anthropic, PBC (Tenant)",
           "supportProvider": "Google LLC (Credit Support Provider)",
           "beneficiary": "Raylan Data LLC (Landlord)",
@@ -3634,7 +3634,7 @@
           "economicEffectiveDate": "2026-10-23",
           "evidenceAvailableDate": "2026-10-23",
           "reviewedThrough": "2026-12-30",
-          "calculatedAt": "2026-12-30",
+          "calculatedAt": "2026-12-31",
           "obligor": "TeraWulf Inc. (Borrower)",
           "supportProvider": "14 Named Subsidiary Guarantors (joint & several payment guarantees affirmed under Amendment No. 1 §4(c)(ii))",
           "guarantors": [
@@ -3733,7 +3733,7 @@
           "economicEffectiveDate": "2026-11-23",
           "evidenceAvailableDate": "2026-11-30",
           "reviewedThrough": "2026-12-30",
-          "calculatedAt": "2026-12-30",
+          "calculatedAt": "2026-12-31",
           "obligor": "Core Scientific Finance II LLC & Core Scientific Finance III LLC (Co-Borrowers)",
           "coBorrowers": [
             "Core Scientific Finance II LLC",
@@ -3829,12 +3829,12 @@
       },
       "evidenceHref": "#exposure?mode=credit&ids=deal-2026-11-04-wulf-anthropic-google-backstop%2Cdeal-2026-10-23-wulf-revolver-upsize-400m%2Cdeal-2026-11-30-corz-bridge-ddtl&rule=credit_support_v1&ver=1.0.0&cutoff=2026-12-30&snap=2026-12-27",
       "limitations": [
-        "Scoped Phase 2.5 credit-support evaluation covering 3 reviewed SEC transactions (5 normalized obligation rows) through 2026-12-30 (knowledge cutoff 2026-12-30, calculated 2026-12-30).",
+        "Scoped Phase 2.5 credit-support evaluation covering 3 reviewed SEC transactions (5 normalized obligation rows) through 2026-12-30 (knowledge cutoff 2026-12-30, calculated 2026-12-31).",
         "Evidence tiers (filed_form, signed_instrument, issuer_summary, inferred_effect), operative status (pending_conditions vs. in_force), and amount status (known vs. formula_missing_inputs) are strictly separated.",
         "Hypothetical trigger, deferral, rejection, deemed-election, collateral-release, and rating-termination branches are documented strictly as contractual mechanics and never represented as occurred operational facts.",
         "Scoped legal relationships never transfer across entities by ticker, sponsor, location, or search grouping: Google LLC lease support at Hawesville does NOT apply to TeraWulf Inc.'s $400M corporate revolver."
       ],
-      "limitationText": "Scoped Phase 2.5 credit-support evaluation covering 3 reviewed SEC transactions (5 normalized obligation rows) through 2026-12-30 (knowledge cutoff 2026-12-30, calculated 2026-12-30). Evidence tiers (filed_form, signed_instrument, issuer_summary, inferred_effect), operative status (pending_conditions vs. in_force), and amount status (known vs. formula_missing_inputs) are strictly separated. Hypothetical trigger, deferral, rejection, deemed-election, collateral-release, and rating-termination branches are documented strictly as contractual mechanics and never represented as occurred operational facts. Scoped legal relationships never transfer across entities by ticker, sponsor, location, or search grouping: Google LLC lease support at Hawesville does NOT apply to TeraWulf Inc.'s $400M corporate revolver.",
+      "limitationText": "Scoped Phase 2.5 credit-support evaluation covering 3 reviewed SEC transactions (5 normalized obligation rows) through 2026-12-30 (knowledge cutoff 2026-12-30, calculated 2026-12-31). Evidence tiers (filed_form, signed_instrument, issuer_summary, inferred_effect), operative status (pending_conditions vs. in_force), and amount status (known vs. formula_missing_inputs) are strictly separated. Hypothetical trigger, deferral, rejection, deemed-election, collateral-release, and rating-termination branches are documented strictly as contractual mechanics and never represented as occurred operational facts. Scoped legal relationships never transfer across entities by ticker, sponsor, location, or search grouping: Google LLC lease support at Hawesville does NOT apply to TeraWulf Inc.'s $400M corporate revolver.",
       "interpretationReviewStatus": "pending_dave_review"
     }
   ],
@@ -3912,7 +3912,7 @@
       "asOf": "2026-09-30",
       "observedDate": "2026-09-30",
       "filedDate": null,
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "bdc",
       "targetRef": {
         "kind": "bdc_borrower_gap",
@@ -3941,7 +3941,7 @@
       "asOf": "2026-12-14",
       "observedDate": "2026-12-11",
       "filedDate": "2026-12-14",
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "credit",
       "targetRef": {
         "kind": "credit_deal",
@@ -3965,7 +3965,7 @@
       "asOf": "2026-07-28",
       "observedDate": "2026-07-28",
       "filedDate": "2026-07-28",
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "credit",
       "methodologyResult": {
         "status": "ok",
@@ -4204,7 +4204,7 @@
       "asOf": "2026-09-30",
       "observedDate": "2026-09-30",
       "filedDate": null,
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "bdc",
       "targetRef": {
         "kind": "bdc_positions",
@@ -4235,7 +4235,7 @@
       "asOf": "2026-09-30",
       "observedDate": "2026-09-30",
       "filedDate": null,
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "bdc",
       "methodologyResult": {
         "status": "ok",
@@ -4763,7 +4763,7 @@
       "asOf": "2026-09-30",
       "observedDate": "2026-09-30",
       "filedDate": null,
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "bdc",
       "targetRef": {
         "kind": "bdc_tranche",
@@ -4805,7 +4805,7 @@
       "asOf": "2026-09-30",
       "observedDate": "2026-09-30",
       "filedDate": null,
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "bdc",
       "methodologyResult": {
         "status": "ok",
@@ -6045,7 +6045,7 @@
       "asOf": "2026-09-30",
       "observedDate": "2026-09-30",
       "filedDate": null,
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "bdc",
       "targetRef": {
         "kind": "bdc_positions",
@@ -6076,7 +6076,7 @@
       "asOf": "2026-09-30",
       "observedDate": "2026-09-30",
       "filedDate": null,
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "bdc",
       "targetRef": {
         "kind": "bdc_positions",
@@ -6104,7 +6104,7 @@
       "asOf": "2026-09-30",
       "observedDate": "2026-09-30",
       "filedDate": "2026-11-04",
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "comps",
       "targetRef": {
         "kind": "comps_issuer",
@@ -6127,7 +6127,7 @@
       "asOf": "2026-08-31",
       "observedDate": "2026-08-31",
       "filedDate": "2026-10-07",
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "comps",
       "targetRef": {
         "kind": "comps_issuer",
@@ -6150,7 +6150,7 @@
       "asOf": "2026-09-30",
       "observedDate": "2026-09-30",
       "filedDate": "2026-11-02",
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "comps",
       "targetRef": {
         "kind": "comps_issuer",
@@ -6173,7 +6173,7 @@
       "asOf": "2026-09-30",
       "observedDate": "2026-09-30",
       "filedDate": "2026-11-06",
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "comps",
       "targetRef": {
         "kind": "comps_issuer",
@@ -6196,7 +6196,7 @@
       "asOf": "2026-09-30",
       "observedDate": "2026-09-30",
       "filedDate": "2026-11-05",
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "comps",
       "targetRef": {
         "kind": "comps_issuer",
@@ -6220,7 +6220,7 @@
       "asOf": "2026-10-17",
       "observedDate": "2026-10-17",
       "filedDate": "2026-10-22",
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "credit",
       "methodologyResult": {
         "status": "ok",
@@ -6236,7 +6236,7 @@
         "windowEnd": "2027-12-31",
         "cutoffDate": "2026-12-30",
         "reviewedThrough": "2026-12-30",
-        "calculatedAt": "2026-12-30",
+        "calculatedAt": "2026-12-31",
         "snapshot": "2026-12-30",
         "minFacilityUsdM": 500.0,
         "prospectiveFacilityCount": 2,
@@ -6772,12 +6772,12 @@
         ],
         "evidenceHref": "#exposure?mode=stress&bucket=refi_wall&rule=refinancing_exposure_v1&year=2027&ver=1.0.0&cutoff=2026-12-30&snap=2026-12-30",
         "limitations": [
-          "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through 2026-12-30 (knowledge cutoff 2026-12-30, calculated 2026-12-30); minimum facility inclusion threshold is $500M.",
+          "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through 2026-12-30 (knowledge cutoff 2026-12-30, calculated 2026-12-31); minimum facility inclusion threshold is $500M.",
           "Facility size at signing, dated draws/principal outstanding, scheduled repayments, and external funding needs are reported separately; a maturity date alone establishes no drawn balance or funding shortfall.",
           "Combined 2027 principal due remains unverified because utilization is unconfirmed for 1 of 2 tracked facilities: NBIS ($3.5B commitment). Never add a verified draw to an unconfirmed facility commitment.",
           "Historical 2026 bridge extinguishment costs ($12.6M rounded from $12.551M exact: WULF ($7.116M), CORZ ($5.435M)) are tracked strictly as historical fee context and excluded from prospective 2027 principal and facility counts."
         ],
-        "limitationText": "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through 2026-12-30 (knowledge cutoff 2026-12-30, calculated 2026-12-30); minimum facility inclusion threshold is $500M. Facility size at signing, dated draws/principal outstanding, scheduled repayments, and external funding needs are reported separately; a maturity date alone establishes no drawn balance or funding shortfall. Combined 2027 principal due remains unverified because utilization is unconfirmed for 1 of 2 tracked facilities: NBIS ($3.5B commitment). Never add a verified draw to an unconfirmed facility commitment. Historical 2026 bridge extinguishment costs ($12.6M rounded from $12.551M exact: WULF ($7.116M), CORZ ($5.435M)) are tracked strictly as historical fee context and excluded from prospective 2027 principal and facility counts."
+        "limitationText": "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through 2026-12-30 (knowledge cutoff 2026-12-30, calculated 2026-12-31); minimum facility inclusion threshold is $500M. Facility size at signing, dated draws/principal outstanding, scheduled repayments, and external funding needs are reported separately; a maturity date alone establishes no drawn balance or funding shortfall. Combined 2027 principal due remains unverified because utilization is unconfirmed for 1 of 2 tracked facilities: NBIS ($3.5B commitment). Never add a verified draw to an unconfirmed facility commitment. Historical 2026 bridge extinguishment costs ($12.6M rounded from $12.551M exact: WULF ($7.116M), CORZ ($5.435M)) are tracked strictly as historical fee context and excluded from prospective 2027 principal and facility counts."
       },
       "targetRef": {
         "kind": "credit_deal",
@@ -6806,7 +6806,7 @@
       "asOf": "2026-12-18",
       "observedDate": "2026-12-18",
       "filedDate": "2026-12-21",
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "comps",
       "methodologyResult": {
         "status": "ok",
@@ -6822,7 +6822,7 @@
         "windowEnd": "2027-12-31",
         "cutoffDate": "2026-12-30",
         "reviewedThrough": "2026-12-30",
-        "calculatedAt": "2026-12-30",
+        "calculatedAt": "2026-12-31",
         "snapshot": "2026-12-30",
         "minFacilityUsdM": 500.0,
         "prospectiveFacilityCount": 2,
@@ -7358,12 +7358,12 @@
         ],
         "evidenceHref": "#exposure?mode=stress&bucket=refi_wall&rule=refinancing_exposure_v1&year=2027&ver=1.0.0&cutoff=2026-12-30&snap=2026-12-30",
         "limitations": [
-          "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through 2026-12-30 (knowledge cutoff 2026-12-30, calculated 2026-12-30); minimum facility inclusion threshold is $500M.",
+          "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through 2026-12-30 (knowledge cutoff 2026-12-30, calculated 2026-12-31); minimum facility inclusion threshold is $500M.",
           "Facility size at signing, dated draws/principal outstanding, scheduled repayments, and external funding needs are reported separately; a maturity date alone establishes no drawn balance or funding shortfall.",
           "Combined 2027 principal due remains unverified because utilization is unconfirmed for 1 of 2 tracked facilities: NBIS ($3.5B commitment). Never add a verified draw to an unconfirmed facility commitment.",
           "Historical 2026 bridge extinguishment costs ($12.6M rounded from $12.551M exact: WULF ($7.116M), CORZ ($5.435M)) are tracked strictly as historical fee context and excluded from prospective 2027 principal and facility counts."
         ],
-        "limitationText": "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through 2026-12-30 (knowledge cutoff 2026-12-30, calculated 2026-12-30); minimum facility inclusion threshold is $500M. Facility size at signing, dated draws/principal outstanding, scheduled repayments, and external funding needs are reported separately; a maturity date alone establishes no drawn balance or funding shortfall. Combined 2027 principal due remains unverified because utilization is unconfirmed for 1 of 2 tracked facilities: NBIS ($3.5B commitment). Never add a verified draw to an unconfirmed facility commitment. Historical 2026 bridge extinguishment costs ($12.6M rounded from $12.551M exact: WULF ($7.116M), CORZ ($5.435M)) are tracked strictly as historical fee context and excluded from prospective 2027 principal and facility counts."
+        "limitationText": "Calendar-year 2027 payment window (2027-01-01 through 2027-12-31) reviewed through 2026-12-30 (knowledge cutoff 2026-12-30, calculated 2026-12-31); minimum facility inclusion threshold is $500M. Facility size at signing, dated draws/principal outstanding, scheduled repayments, and external funding needs are reported separately; a maturity date alone establishes no drawn balance or funding shortfall. Combined 2027 principal due remains unverified because utilization is unconfirmed for 1 of 2 tracked facilities: NBIS ($3.5B commitment). Never add a verified draw to an unconfirmed facility commitment. Historical 2026 bridge extinguishment costs ($12.6M rounded from $12.551M exact: WULF ($7.116M), CORZ ($5.435M)) are tracked strictly as historical fee context and excluded from prospective 2027 principal and facility counts."
       },
       "targetRef": {
         "kind": "comps_issuer",
@@ -7391,7 +7391,7 @@
       "asOf": "2026-09-30",
       "observedDate": "2026-09-30",
       "filedDate": null,
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "comps",
       "targetRef": {
         "kind": "comps_bridges",
@@ -7419,7 +7419,7 @@
       "asOf": "2026-09-30",
       "observedDate": "2026-09-30",
       "filedDate": null,
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "insurers",
       "targetRef": {
         "kind": "insurer_migration",
@@ -7444,7 +7444,7 @@
       "asOf": "2026-09-30",
       "observedDate": "2026-09-30",
       "filedDate": null,
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "insurers",
       "targetRef": {
         "kind": "insurer_migration",
@@ -7469,7 +7469,7 @@
       "asOf": "2026-09-30",
       "observedDate": "2026-09-30",
       "filedDate": null,
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "insurers",
       "targetRef": {
         "kind": "insurer_positions",
@@ -7493,7 +7493,7 @@
       "asOf": "2025-12-31",
       "observedDate": "2025-12-31",
       "filedDate": null,
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "insurers",
       "targetRef": {
         "kind": "insurer_positions",
@@ -7524,7 +7524,7 @@
       "asOf": "2026-08-10",
       "observedDate": "2026-08-07",
       "filedDate": "2026-08-10",
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "calculator_hedge",
       "targetRef": {
         "kind": "contract_tail_deal",
@@ -7548,7 +7548,7 @@
       "asOf": "2026-08-10",
       "observedDate": "2026-08-07",
       "filedDate": "2026-08-10",
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "credit",
       "targetRef": {
         "kind": "credit_deals",
@@ -7576,7 +7576,7 @@
       "observedDate": null,
       "scheduledDate": "2027-01-01",
       "filedDate": null,
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "dockets",
       "docketId": "eu-de-enefg-data-centre-mandates",
       "targetRef": {
@@ -7607,7 +7607,7 @@
       "observedDate": null,
       "scheduledDate": "2027-01-01",
       "filedDate": null,
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "dockets",
       "docketId": "va-scc-pur-2025-00058-dominion-gs5",
       "targetRef": {
@@ -7640,7 +7640,7 @@
       "observedDate": null,
       "scheduledDate": "2027-01-08",
       "filedDate": null,
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "dockets",
       "docketId": "cftc-nymex-silicon-data-gpu-futures",
       "targetRef": {
@@ -7664,7 +7664,7 @@
       "id": "sig-cat-dl-2027-01-15-ferc-er27-531-pjm-fast-energization-comments",
       "bucket": "reg_catalysts",
       "bucketLabel": "Regulatory Catalysts",
-      "severity": "watch",
+      "severity": "elevated",
       "issuer": "WULF",
       "ticker": "WULF",
       "headline": "[2027-01-15 · FERC] Comments due on PJM Fast Energization & large-load tariff revisions (ER27-531)",
@@ -7674,7 +7674,7 @@
       "observedDate": null,
       "scheduledDate": "2027-01-15",
       "filedDate": null,
-      "calculatedAt": "2026-12-30",
+      "calculatedAt": "2026-12-31",
       "targetMode": "dockets",
       "docketId": "ferc-er27-531-pjm-fast-energization",
       "targetRef": {
@@ -7690,6 +7690,37 @@
       },
       "sourceLabel": "FERC Catalyst",
       "sourceUrl": "https://www.federalregister.gov/documents/2026/11/23/2026-23765/combined-notice-of-filings-1"
+    },
+    {
+      "id": "sig-cat-dl-2027-03-31-de-enefg-annual-reporting",
+      "bucket": "reg_catalysts",
+      "bucketLabel": "Regulatory Catalysts",
+      "severity": "watch",
+      "issuer": "DLR, IRM",
+      "ticker": "DLR, IRM",
+      "headline": "[2027-03-31 · DE Federal Law] Germany EnEfG § 13(1): Annual data centre reporting deadline to Federal Energy Efficiency Register",
+      "metric": "2 linked financings · $2.10B aggregate deal size",
+      "detail": "Thematic/proceeding link via eu-de-enefg-data-centre-mandates across DLR ($1.12B), IRM ($977.0M). Aggregate deal size sums principal of amount-bearing filings only and does not imply a documented contractual trigger or direct loss exposure.",
+      "asOf": "2027-03-31",
+      "observedDate": null,
+      "scheduledDate": "2027-03-31",
+      "filedDate": null,
+      "calculatedAt": "2026-12-31",
+      "targetMode": "dockets",
+      "docketId": "eu-de-enefg-data-centre-mandates",
+      "targetRef": {
+        "kind": "docket",
+        "docketId": "eu-de-enefg-data-centre-mandates",
+        "dealIds": [
+          "deal-2026-12-02-irm-eur-term-b-900m",
+          "deal-2026-10-09-dlr-euro-notes-1b"
+        ],
+        "dealCount": 2,
+        "principalDealCount": 2,
+        "nonPrincipalCount": 0
+      },
+      "sourceLabel": "DE Federal Law Catalyst",
+      "sourceUrl": "https://www.gesetze-im-internet.de/enefg/__13.html"
     }
   ]
 }
