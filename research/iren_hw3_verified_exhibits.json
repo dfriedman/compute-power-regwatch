@@ -1,0 +1,149 @@
+{
+  "manifestVersion": "1.1.0",
+  "issuerGroupId": "iren",
+  "dealId": "deal-2026-06-01-iren-hardware3-3600m",
+  "description": "Independently verified primary SEC EDGAR executed-document identity manifest for IREN Hardware 3 (GPU Financing 1.0). Validates filename, accession, executed title, genuine 10-K Exhibit Index discrepancy, required operative clause locators, verbatim document excerpts, and bound obligations/assertions.",
+  "verificationProcedure": {
+    "retrieval": "Fetch each exhibit directly from its `expectedUrl` on https://www.sec.gov/Archives/edgar/data/1878848/000187884826000052/ using a compliant SEC EDGAR User-Agent header and save raw HTML locally under `.cache/filings/iren_hw3/` (gitignored).",
+    "textNormalization": "Extract visible text using Python stdlib HTMLParser (skipping `<script>` and `<style>` tags), decode HTML entities (`html.unescape`), collapse runs of whitespace within each block to single spaces (`re.sub(r'\\s+', ' ', block).strip()`), drop empty lines, join non-empty blocks with `\\n`, and write UTF-8 bytes without trailing newline (`encoding='utf-8'`, LF line endings) to `<cachedTextFilename>`.",
+    "hashVerification": "Compute `hashlib.sha256(path.read_bytes()).hexdigest()` and confirm equality against `verifiedExtractedTextSha256` plus verbatim presence of every string in `verbatimSignatureSnippets` via `scripts.entity_relationships.verify_iren_executed_exhibit_texts()`.",
+    "offlineBuildPolicy": "Ordinary offline snapshot builds validate manifest metadata, URL filenames, accessions, executed titles, 10-K index discrepancies, required clause locators, operative excerpts, and obligation/assertion bindings without requiring `.cache/` downloads; full-text verification requires all 5 local exhibit text files (`status='verified'`, `ok=True`) and truthfully reports `verification_unavailable` or `partial_verification` (`ok=False`) whenever any exhibit text file is absent."
+  },
+  "exhibits": {
+    "src-iren-hw3-s3-ex1035-ca": {
+      "anchorId": "S3",
+      "cik": "0001878848",
+      "accessionNumber": "0001878848-26-000052",
+      "exhibit": "Exhibit 10.35",
+      "expectedFilename": "a1035creditagreement.htm",
+      "expectedUrl": "https://www.sec.gov/Archives/edgar/data/1878848/000187884826000052/a1035creditagreement.htm",
+      "executedDocumentTitle": "CREDIT AGREEMENT",
+      "expectIndexCaptionMismatch": false,
+      "requiredLocatorTokens": ["§1.01", "§2.09(b)", "§2.10(c)"],
+      "requiredOperativeTerms": ["IE US Hardware 3 LLC", "1,545,000,000", "Delayed Draw", "Undrawn Fee"],
+      "forbiddenOperativeTerms": ["LIMITED PARENT GUARANTEE (Managed Services Agreement)", "LIMITED PARENT GUARANTEE (Remarketing Right)"],
+      "boundObligationIds": ["obl-iren-hw3-ddtl-debt"],
+      "forbiddenObligationIds": ["obl-iren-hw3-msa-services", "obl-iren-hw3-remkt-debt-shortfall"],
+      "boundAssertionIds": ["asr-iren-hw3-ddtl-borrower"],
+      "forbiddenAssertionIds": ["asr-iren-hw3-parent-msa-perf"],
+      "verifiedExtractedTextSha256": "265103efaab0b53c1f525a27f9c0f28d8f7ffbe1a0d004cd8a843f5f6ddb715f",
+      "cachedTextFilename": "S3_ex1035_credit_agreement.txt",
+      "verbatimSignatureSnippets": [
+        "IE US HARDWARE 3 LLC",
+        "1,545,000,000",
+        "CSC Delaware Trust Company"
+      ]
+    },
+    "src-iren-hw3-s4-ex1036-npa": {
+      "anchorId": "S4",
+      "cik": "0001878848",
+      "accessionNumber": "0001878848-26-000052",
+      "exhibit": "Exhibit 10.36",
+      "expectedFilename": "a1036notepurchaseagreeme.htm",
+      "expectedUrl": "https://www.sec.gov/Archives/edgar/data/1878848/000187884826000052/a1036notepurchaseagreeme.htm",
+      "executedDocumentTitle": "NOTE PURCHASE AGREEMENT",
+      "expectIndexCaptionMismatch": false,
+      "requiredLocatorTokens": ["§3.1", "§8.6(a)", "§8.9"],
+      "requiredOperativeTerms": ["2,100,000,000", "Note Purchase Agreement", "Escrow", "offer"],
+      "forbiddenOperativeTerms": ["LIMITED PARENT GUARANTEE (Managed Services Agreement)", "LIMITED PARENT GUARANTEE (Remarketing Right)"],
+      "boundObligationIds": ["obl-iren-hw3-uspp-debt"],
+      "forbiddenObligationIds": ["obl-iren-hw3-msa-services", "obl-iren-hw3-remkt-debt-shortfall"],
+      "boundAssertionIds": ["asr-iren-hw3-uspp-issuer"],
+      "forbiddenAssertionIds": ["asr-iren-hw3-parent-msa-perf"],
+      "verifiedExtractedTextSha256": "8851c44a6fe739d80158b6a9d03ed7cdb3454268f9d64a1e73321419ed4cd36c",
+      "cachedTextFilename": "S4_ex1036_npa.txt",
+      "verbatimSignatureSnippets": [
+        "Note Purchase Agreement",
+        "2,100,000,000",
+        "Escrow Funding Date"
+      ]
+    },
+    "src-iren-hw3-s5-ex1037-cta": {
+      "anchorId": "S5",
+      "cik": "0001878848",
+      "accessionNumber": "0001878848-26-000052",
+      "exhibit": "Exhibit 10.37",
+      "expectedFilename": "a1037commontermsagreemen.htm",
+      "expectedUrl": "https://www.sec.gov/Archives/edgar/data/1878848/000187884826000052/a1037commontermsagreemen.htm",
+      "executedDocumentTitle": "COMMON TERMS AGREEMENT",
+      "expectIndexCaptionMismatch": false,
+      "requiredLocatorTokens": ["§5.23", "§6.12", "§7.2", "§9.2"],
+      "requiredOperativeTerms": ["Common Terms Agreement", "1.05:1.00", "Cash Trap", "LTC Event", "Remarketing Right"],
+      "forbiddenOperativeTerms": ["LIMITED PARENT GUARANTEE (Managed Services Agreement)", "LIMITED PARENT GUARANTEE (Remarketing Right)"],
+      "boundObligationIds": [],
+      "forbiddenObligationIds": ["obl-iren-hw3-msa-services"],
+      "boundAssertionIds": ["asr-iren-hw3-cta-governs-ddtl", "asr-iren-hw3-cta-governs-uspp"],
+      "forbiddenAssertionIds": [],
+      "verifiedExtractedTextSha256": "46fa21f71f323fd83da4bd831f4e90f374fb7e1f4b7bd1f9568db9f17846d335",
+      "cachedTextFilename": "S5_ex1037_cta.txt",
+      "verbatimSignatureSnippets": [
+        "Common Terms Agreement",
+        "Remarketing Right",
+        "Resizing Trigger"
+      ]
+    },
+    "src-iren-hw3-s6-ex1038-remkt": {
+      "anchorId": "S6",
+      "cik": "0001878848",
+      "accessionNumber": "0001878848-26-000052",
+      "exhibit": "Exhibit 10.38",
+      "expectedFilename": "a1038irenlimitedparentguar.htm",
+      "expectedUrl": "https://www.sec.gov/Archives/edgar/data/1878848/000187884826000052/a1038irenlimitedparentguar.htm",
+      "executedDocumentTitle": "LIMITED PARENT GUARANTEE (Remarketing Right)",
+      "exhibitIndexCaption": "Limited Parent Guarantee (MSA), dated as of May 29, 2026, between IREN limited and CSC Delaware Trust Company as collateral agent.",
+      "expectIndexCaptionMismatch": true,
+      "requiredLocatorTokens": ["§1.2", "§2.1(a)", "§2.1(c)", "§2.1(d)", "§2.2(a)"],
+      "requiredOperativeTerms": ["Remarketing Right", "Credit Event", "RVG Trigger", "Upfront Amount", "§2.1(a)(i)", "§2.1(a)(ii)"],
+      "forbiddenOperativeTerms": [
+        "LIMITED PARENT GUARANTEE (Managed Services Agreement)",
+        "prompt and complete performance of the Services by the Manager",
+        "guarantees prompt and complete performance of Services by Manager"
+      ],
+      "boundObligationIds": ["obl-iren-hw3-remkt-debt-shortfall", "obl-iren-hw3-remkt-customer-refund"],
+      "forbiddenObligationIds": ["obl-iren-hw3-msa-services"],
+      "boundAssertionIds": ["asr-iren-hw3-parent-remkt-debt", "asr-iren-hw3-parent-remkt-refund"],
+      "forbiddenAssertionIds": ["asr-iren-hw3-parent-msa-perf"],
+      "verifiedExtractedTextSha256": "89909cbdefa232ba68ea3c8014d2367f62e298eab6808e62c9b4812757b61251",
+      "cachedTextFilename": "S6_ex1038_remarketing_guar.txt",
+      "verbatimSignatureSnippets": [
+        "LIMITED PARENT GUARANTEE",
+        "(Remarketing Right)",
+        "“Guarantee Termination Date” shall mean the earliest to occur of (a) the date on which Discharge of Secured Obligations occurs, (b) the T4 Acceptance Date and (c) the date on which the Tranche Release Date with respect to all Tranches has occurred.",
+        "solely if the RVG Trigger has occurred with respect to such Tranche",
+        "the amount of any Upfront Amount, to the extent not already repaid by the Company",
+        "[Project Opal – Signature Page to Limited Parent Guarantee (Remarketing Right)]"
+      ]
+    },
+    "src-iren-hw3-s7-ex1054-msa": {
+      "anchorId": "S7",
+      "cik": "0001878848",
+      "accessionNumber": "0001878848-26-000052",
+      "exhibit": "Exhibit 10.54",
+      "expectedFilename": "a1054irenlimitedparentguar.htm",
+      "expectedUrl": "https://www.sec.gov/Archives/edgar/data/1878848/000187884826000052/a1054irenlimitedparentguar.htm",
+      "executedDocumentTitle": "LIMITED PARENT GUARANTEE (Managed Services Agreement)",
+      "exhibitIndexCaption": "Limited Parent Guarantee (Remarketing Right), dated as of May 29, 2026, between IREN limited and CSC Delaware Trust Company as collateral agent.",
+      "expectIndexCaptionMismatch": true,
+      "requiredLocatorTokens": ["§1.2", "§2.1(a)", "§2.2(a)", "§5.3"],
+      "requiredOperativeTerms": ["Managed Services Agreement", "Manager", "Services", "§5.3"],
+      "forbiddenOperativeTerms": [
+        "LIMITED PARENT GUARANTEE (Remarketing Right)",
+        "RVG Trigger",
+        "Upfront Amount"
+      ],
+      "boundObligationIds": ["obl-iren-hw3-msa-services"],
+      "forbiddenObligationIds": ["obl-iren-hw3-remkt-debt-shortfall", "obl-iren-hw3-remkt-customer-refund"],
+      "boundAssertionIds": ["asr-iren-hw3-parent-msa-perf"],
+      "forbiddenAssertionIds": ["asr-iren-hw3-parent-remkt-debt", "asr-iren-hw3-parent-remkt-refund"],
+      "verifiedExtractedTextSha256": "705ac6b9dbf26c94456ec4946f864db8625d74ac1705347bb7ca1c9773652a95",
+      "cachedTextFilename": "S7_ex1054_msa_guar.txt",
+      "verbatimSignatureSnippets": [
+        "LIMITED PARENT GUARANTEE",
+        "(Managed Services Agreement)",
+        "“Manager” shall mean IE US Development Holdings 3 Inc.",
+        "complete performance of the Services by the Manager in accordance with, and subject to the terms of, the Managed Services Agreement",
+        "Company shall be an express third party beneficiary of the rights as described in Article II."
+      ]
+    }
+  }
+}

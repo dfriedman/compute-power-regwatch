@@ -466,8 +466,38 @@ export function groupContext(snapshot, groupId, opts = {}) {
     if (subj.type === "entity" && memberSet.has(subj.id)) {
       const insId = obj.type === "instrument" ? obj.id : state.obligations.get(obj.id)?.instrumentId ?? null;
       if (insId) pendingInsIds.add(insId);
+      const govId = asr.governingInstrumentId;
+      if (govId && state.instruments.has(govId) && !state.instruments.get(govId).parentInstrumentId) {
+        pendingInsIds.add(govId);
+      }
       pendingItems.push(formatPartyAssertion(asr, state.entities));
       for (const s of asr.sourceRefs || []) usedSources.add(s);
+    }
+  }
+
+  for (const asr of state.assertions) {
+    const subj = asr.subject;
+    if (subj.type === "entity" && memberSet.has(subj.id) && asr.predicate !== "member_of") {
+      const govId = asr.governingInstrumentId;
+      if (govId && state.instruments.has(govId) && !state.instruments.get(govId).parentInstrumentId && !insReasons.has(govId)) {
+        insReasons.set(govId, [
+          {
+            entityId: subj.id,
+            predicate: asr.predicate,
+            capacity: asr.capacity ?? null,
+            assertionId: asr.assertionId,
+          },
+        ]);
+      }
+    }
+  }
+
+  for (const iid of Array.from(new Set([...insReasons.keys(), ...pendingInsIds]))) {
+    const insObj = state.instruments.get(iid);
+    for (const shId of insObj?.sharedAgreementIds || []) {
+      if (state.instruments.has(shId) && !insReasons.has(shId)) {
+        pendingInsIds.add(shId);
+      }
     }
   }
 
@@ -800,6 +830,9 @@ export function instrumentContext(snapshot, instrumentId, opts = {}) {
     if (obj.type === "instrument" && scopedInsIds.has(obj.id)) {
       return ["direct", null, [instrumentId, pred, subj.id]];
     }
+    if (subj.type === "instrument" && scopedInsIds.has(subj.id) && pred === "governs") {
+      return ["governs_instrument", null, [instrumentId, pred, obj.id]];
+    }
     if (obj.type === "obligation" && insOblIds.has(obj.id)) {
       return ["direct", null, [instrumentId, obj.id, pred, subj.id]];
     }
@@ -884,7 +917,9 @@ export function instrumentContext(snapshot, instrumentId, opts = {}) {
     amountsByMeasure[k] = amountsMap.get(k);
   }
 
-  const modelLinks = state.modelProfileCrosswalk.filter((mp) => mp.instrumentId === instrumentId);
+  const modelLinks = state.modelProfileCrosswalk.filter(
+    (mp) => mp.instrumentId === instrumentId || (Array.isArray(mp.instrumentIds) && mp.instrumentIds.includes(instrumentId))
+  );
 
   const unresolvedItems = [];
   for (const m of state.mappings) {
@@ -1226,4 +1261,1292 @@ export function explain(snapshot, assertionId, revisionId = null, opts = {}) {
       matchPaths: [[assertionId, target.revisionId]],
     }
   );
+}
+
+function isFiniteNum(v) {
+  return typeof v === "number" && Number.isFinite(v);
+}
+
+function roundScaled(n) {
+  return Math.round(n * 1000000) / 1000000;
+}
+
+/**
+ * Deterministic Hardware 3 (DDTL + USPP Notes) funding reconciliation strictly from selected observations.
+ * Mirrors Python `reconcile_hw3_funding` bit-for-bit, enforcing exact reporting-date alignment on
+ * point-in-time balance measures so older period balances are NEVER mixed into a later date.
+ */
+/**
+ * Explicit USD-millions dimension validator shared across reconciliation,
+ * instrument inspector, Financing Tape cards, and historical comparisons.
+ * Never defaults missing `currency` to USD or missing `unit` to millions.
+ */
+export function checkUsdMillionsObservation(obs, { measure = null, leg = null } = {}) {
+  if (!obs || (obs.amountStatus !== undefined && obs.amountStatus !== null && obs.amountStatus !== "known")) {
+    return null;
+  }
+  const curRaw = obs.currency ?? null;
+  const unitRaw = obs.unit ?? null;
+  const cur = String(curRaw || "").toUpperCase();
+  const unit = String(unitRaw || "").toLowerCase();
+  const fmtRepr = (v) => (v === null || v === undefined ? "None" : `'${String(v)}'`);
+  const mLabel = measure || obs.measure || "amount";
+  const legSuffix = leg ? ` (${leg})` : "";
+  if (cur !== "USD") {
+    return {
+      code: "incompatible_currency",
+      measure: mLabel,
+      leg,
+      expectedCurrency: "USD",
+      actualCurrency: curRaw,
+      expectedUnits: ["million", "usd_m"],
+      actualUnit: unitRaw,
+      observationId: obs.observationId ?? null,
+      observedOn: obs.observedOn ?? null,
+      message: `Incompatible currency ${fmtRepr(curRaw)} on ${mLabel}${legSuffix}; expected USD.`,
+    };
+  }
+  if (unit !== "million" && unit !== "usd_m") {
+    return {
+      code: "incompatible_unit",
+      measure: mLabel,
+      leg,
+      expectedCurrency: "USD",
+      actualCurrency: curRaw,
+      expectedUnits: ["million", "usd_m"],
+      actualUnit: unitRaw,
+      observationId: obs.observationId ?? null,
+      observedOn: obs.observedOn ?? null,
+      message: `Incompatible unit ${fmtRepr(unitRaw)} on ${mLabel}${legSuffix}; expected million or usd_m.`,
+    };
+  }
+  return null;
+}
+
+export function isExplicitUsdMillions(obs) {
+  if (!obs || typeof obs !== "object") return false;
+  if (obs.amountStatus !== undefined && obs.amountStatus !== null && obs.amountStatus !== "known") return false;
+  return checkUsdMillionsObservation(obs) === null;
+}
+
+export function reconcileHw3Funding(snapshot, opts = {}) {
+  const { state, error } = selectSnapshotState(snapshot, opts);
+  if (error) return { status: "error", error };
+
+  const ddtlId = "ins-iren-hw3-ddtl";
+  const usppId = "ins-iren-hw3-uspp";
+  const ctaId = "ins-iren-hw3-cta";
+  const hedgeId = "ins-iren-hw3-hedges";
+  const pointInTimeMeasures = new Set([
+    "cumulative_funded_or_issued",
+    "remaining_commitment",
+    "outstanding_principal",
+    "escrow_restricted_proceeds",
+  ]);
+
+  let targetReportingDate;
+  if (opts && opts.reportingDate !== undefined && opts.reportingDate !== null) {
+    if (!isValidIsoDate(opts.reportingDate)) {
+      return {
+        status: "error",
+        error: { code: "invalid_reporting_date", message: `Invalid reportingDate: ${opts.reportingDate}` },
+      };
+    }
+    targetReportingDate = String(opts.reportingDate);
+  } else {
+    const pitDates = Array.from(
+      new Set(
+        state.observations
+          .filter(
+            (o) =>
+              o.subject.type === "instrument" &&
+              (o.subject.id === ddtlId || o.subject.id === usppId) &&
+              pointInTimeMeasures.has(o.measure) &&
+              isValidIsoDate(o.observedOn)
+          )
+          .map((o) => String(o.observedOn))
+      )
+    ).sort(cmpStr);
+    if (pitDates.length > 0) {
+      targetReportingDate = pitDates[pitDates.length - 1];
+    } else {
+      const capDates = Array.from(
+        new Set(
+          state.observations
+            .filter(
+              (o) =>
+                o.subject.type === "instrument" &&
+                (o.subject.id === ddtlId || o.subject.id === usppId) &&
+                o.measure === "contractual_capacity" &&
+                isValidIsoDate(o.observedOn)
+            )
+            .map((o) => String(o.observedOn))
+        )
+      ).sort(cmpStr);
+      targetReportingDate = capDates.length > 0 ? capDates[capDates.length - 1] : state.asOf;
+    }
+  }
+
+  const obsCandidates = (insId, measure) => {
+    const hits = state.observations.filter(
+      (o) =>
+        o.subject.type === "instrument" &&
+        o.subject.id === insId &&
+        o.measure === measure &&
+        String(o.observedOn || "") <= targetReportingDate
+    );
+    hits.sort((a, b) => cmpTuple([b.observedOn || "", b.observationId || ""], [a.observedOn || "", a.observationId || ""]));
+    return hits;
+  };
+
+  const getContinuingObs = (insId, measure) => obsCandidates(insId, measure)[0] || null;
+
+  const getExactDateObs = (insId, measure) => {
+    const hits = obsCandidates(insId, measure);
+    const exact = hits.find((o) => String(o.observedOn || "") === targetReportingDate) || null;
+    const prior = hits.find((o) => String(o.observedOn || "") < targetReportingDate) || null;
+    return [exact, prior];
+  };
+
+  const valNum = (obs) => (obs && obs.amountStatus === "known" && isFiniteNum(obs.value) ? Number(obs.value) : null);
+  const staleMeta = (obs) => {
+    if (!obs || obs.amountStatus !== "known" || !isFiniteNum(obs.value)) return null;
+    // Prior-only labels drop the units, so validate monetary observations first.
+    const monetary = pointInTimeMeasures.has(obs.measure) || obs.measure === "swap_notional";
+    if (monetary && !isExplicitUsdMillions(obs)) return null;
+    return { value: Number(obs.value), observedOn: obs.observedOn ?? null, observationId: obs.observationId ?? null };
+  };
+
+  const fmtNum = (val) => {
+    const n = roundScaled(Number(val));
+    return Number.isInteger(n) ? String(n) : String(n);
+  };
+
+  const checkUsdMillionsDim = (obs, measure, leg) => {
+    if (!obs || obs.amountStatus !== "known") return null;
+    return checkUsdMillionsObservation(obs, { measure, leg });
+  };
+
+  const incompatMeta = (obs, err) =>
+    obs && err
+      ? {
+          value: isFiniteNum(obs.value) ? Number(obs.value) : null,
+          currency: obs.currency ?? null,
+          unit: obs.unit ?? null,
+          observedOn: obs.observedOn ?? null,
+          observationId: obs.observationId ?? null,
+          code: err.code,
+          message: err.message,
+        }
+      : null;
+
+  const measures = [
+    "contractual_capacity",
+    "cumulative_funded_or_issued",
+    "remaining_commitment",
+    "outstanding_principal",
+    "escrow_restricted_proceeds",
+  ];
+  const rows = {};
+  const missingLegs = [];
+  const dimensionErrors = [];
+  const validNumByLegMeasure = {};
+
+  for (const m of measures) {
+    const isPit = pointInTimeMeasures.has(m);
+    const [oD, staleD] = isPit ? getExactDateObs(ddtlId, m) : [getContinuingObs(ddtlId, m), null];
+    const [oU, staleU] = isPit ? getExactDateObs(usppId, m) : [getContinuingObs(usppId, m), null];
+
+    const dimErrD = checkUsdMillionsDim(oD, m, "ddtl");
+    const dimErrU = checkUsdMillionsDim(oU, m, "uspp");
+    const rowDimErrors = [dimErrD, dimErrU].filter(Boolean);
+    dimensionErrors.push(...rowDimErrors);
+
+    const vD = dimErrD ? null : valNum(oD);
+    const vU = dimErrU ? null : valNum(oU);
+    validNumByLegMeasure[`ddtl:${m}`] = vD;
+    validNumByLegMeasure[`uspp:${m}`] = vU;
+
+    if (m === "escrow_restricted_proceeds") {
+      rows[m] = {
+        ddtl: null,
+        ddtlStatus: dimErrD ? dimErrD.code : oD?.amountStatus || "not_applicable",
+        ddtlIncompatibleObservation: incompatMeta(oD, dimErrD),
+        uspp: vU,
+        usppStatus: dimErrU ? dimErrU.code : oU?.amountStatus || "unavailable",
+        usppStaleObservation: vU === null && !dimErrU ? staleMeta(staleU) : null,
+        usppIncompatibleObservation: incompatMeta(oU, dimErrU),
+        package: vU,
+        packageScope: "notes_only",
+        complete: vU !== null && rowDimErrors.length === 0,
+        observedOn: oU?.observedOn ?? null,
+        dateAlignment: "exact_reporting_date",
+        dimensionErrors: rowDimErrors,
+      };
+      continue;
+    }
+
+    const complete = vD !== null && vU !== null && rowDimErrors.length === 0;
+    if (!complete && rowDimErrors.length === 0 && (vD !== null || vU !== null || staleD !== null || staleU !== null)) {
+      if (vD === null && (vU !== null || staleD !== null)) missingLegs.push(`${m}:ddtl`);
+      if (vU === null && (vD !== null || staleU !== null)) missingLegs.push(`${m}:uspp`);
+    }
+    const pkg = complete ? roundScaled(vD + vU) : null;
+    const rowObj = {
+      ddtl: vD,
+      ddtlStatus: dimErrD ? dimErrD.code : oD?.amountStatus || (isPit ? "unavailable" : "unknown"),
+      ddtlObservedOn: oD?.observedOn ?? null,
+      ddtlStaleObservation: isPit && vD === null && !dimErrD ? staleMeta(staleD) : null,
+      ddtlIncompatibleObservation: incompatMeta(oD, dimErrD),
+      uspp: vU,
+      usppStatus: dimErrU ? dimErrU.code : oU?.amountStatus || (isPit ? "unavailable" : "unknown"),
+      usppObservedOn: oU?.observedOn ?? null,
+      usppStaleObservation: isPit && vU === null && !dimErrU ? staleMeta(staleU) : null,
+      usppIncompatibleObservation: incompatMeta(oU, dimErrU),
+      package: pkg,
+      complete,
+      dateAlignment: isPit ? "exact_reporting_date" : "continuing_contractual",
+      precisionNote: oD?.precisionNote ?? oU?.precisionNote ?? null,
+      dimensionErrors: rowDimErrors,
+    };
+    if (m === "outstanding_principal") {
+      const [repAggObs] = getExactDateObs(ctaId, "reported_package_outstanding_principal");
+      const repDimErr = checkUsdMillionsDim(repAggObs, "reported_package_outstanding_principal", "package");
+      if (repDimErr) {
+        dimensionErrors.push(repDimErr);
+        rowObj.dimensionErrors = [...rowDimErrors, repDimErr];
+        rowObj.reportedAggregate = {
+          value: null,
+          observedOn: repAggObs?.observedOn ?? null,
+          sourceRefs: [...(repAggObs?.sourceRefs || [])],
+          reconciliationStatus: "incompatible_dimension",
+        };
+      } else {
+        const repVal = valNum(repAggObs);
+        if (repVal !== null) {
+          let recSt = "mismatch_with_computed_sum";
+          if (rowDimErrors.length > 0) recSt = "unreconciled_incompatible_dimension";
+          else if (pkg !== null && Math.abs(pkg - repVal) < 1e-6) recSt = "reconciled";
+          else if (pkg === null) recSt = "unreconciled_missing_leg";
+          rowObj.reportedAggregate = {
+            value: repVal,
+            observedOn: repAggObs?.observedOn ?? null,
+            sourceRefs: [...(repAggObs?.sourceRefs || [])],
+            reconciliationStatus: recSt,
+          };
+        }
+      }
+    }
+    rows[m] = rowObj;
+  }
+
+  const cfD = validNumByLegMeasure["ddtl:cumulative_funded_or_issued"];
+  const opD = validNumByLegMeasure["ddtl:outstanding_principal"];
+  const cfU = validNumByLegMeasure["uspp:cumulative_funded_or_issued"];
+  const opU = validNumByLegMeasure["uspp:outstanding_principal"];
+  const diffD = cfD !== null && opD !== null ? roundScaled(cfD - opD) : null;
+  const diffU = cfU !== null && opU !== null ? roundScaled(cfU - opU) : null;
+  const diffPkg = diffD !== null && diffU !== null ? roundScaled(diffD + diffU) : null;
+  rows.funded_less_principal_derived = {
+    ddtl: diffD,
+    ddtlStatus: diffD !== null ? "known" : "unavailable",
+    uspp: diffU,
+    usppStatus: diffU !== null ? "known" : "unavailable",
+    package: diffPkg,
+    complete: diffPkg !== null,
+    derived: true,
+    reportingDate: targetReportingDate,
+    note: "Derived difference at issuer-reported precision for matching reporting-date USD-millions observations; never mixes prior-period balances, incompatible dimensions, or infers an exact amortization schedule from rounded numbers.",
+  };
+
+  const capD = validNumByLegMeasure["ddtl:contractual_capacity"];
+  const remD = validNumByLegMeasure["ddtl:remaining_commitment"];
+  const capU = validNumByLegMeasure["uspp:contractual_capacity"];
+  const remU = validNumByLegMeasure["uspp:remaining_commitment"];
+  const ddtlCapDelta = cfD !== null && remD !== null && capD !== null ? roundScaled(cfD + remD - capD) : null;
+  const usppCapDelta = cfU !== null && remU !== null && capU !== null ? roundScaled(cfU + remU - capU) : null;
+  const pkgCapDelta =
+    cfD !== null && cfU !== null && remD !== null && remU !== null && capD !== null && capU !== null
+      ? roundScaled(cfD + cfU + remD + remU - (capD + capU))
+      : null;
+  const checks = {
+    ddtlCapacityReconciles: ddtlCapDelta !== null ? Math.abs(ddtlCapDelta) < 1e-6 : null,
+    ddtlCapacityDeltaUsdM: ddtlCapDelta,
+    usppCapacityReconciles: usppCapDelta !== null ? Math.abs(usppCapDelta) < 1e-6 : null,
+    usppCapacityDeltaUsdM: usppCapDelta,
+    packageCapacityReconciles: pkgCapDelta !== null ? Math.abs(pkgCapDelta) < 1e-6 : null,
+    packageCapacityDeltaUsdM: pkgCapDelta,
+  };
+
+  const reconciliationDiscrepancies = [];
+  if (checks.ddtlCapacityReconciles === false) {
+    const sumD = roundScaled(cfD + remD);
+    reconciliationDiscrepancies.push({
+      code: "ddtl_capacity_mismatch",
+      leg: "ddtl",
+      expectedCapacityUsdM: capD,
+      fundedPlusRemainingUsdM: sumD,
+      deltaUsdM: ddtlCapDelta,
+      absDiscrepancyUsdM: Math.abs(ddtlCapDelta),
+      message: `DDTL cumulative funded ($${fmtNum(cfD)}M) + remaining commitment ($${fmtNum(remD)}M) = $${fmtNum(sumD)}M vs. contractual capacity $${fmtNum(capD)}M (discrepancy $${fmtNum(Math.abs(ddtlCapDelta))}M).`,
+    });
+  }
+  if (checks.usppCapacityReconciles === false) {
+    const sumU = roundScaled(cfU + remU);
+    reconciliationDiscrepancies.push({
+      code: "uspp_capacity_mismatch",
+      leg: "uspp",
+      expectedCapacityUsdM: capU,
+      fundedPlusRemainingUsdM: sumU,
+      deltaUsdM: usppCapDelta,
+      absDiscrepancyUsdM: Math.abs(usppCapDelta),
+      message: `USPP cumulative issued ($${fmtNum(cfU)}M) + remaining commitment ($${fmtNum(remU)}M) = $${fmtNum(sumU)}M vs. contractual capacity $${fmtNum(capU)}M (discrepancy $${fmtNum(Math.abs(usppCapDelta))}M).`,
+    });
+  }
+  if (checks.packageCapacityReconciles === false) {
+    const sumCf = roundScaled(cfD + cfU);
+    const sumRem = roundScaled(remD + remU);
+    const sumAll = roundScaled(sumCf + sumRem);
+    const sumCap = roundScaled(capD + capU);
+    reconciliationDiscrepancies.push({
+      code: "package_capacity_mismatch",
+      leg: "package",
+      expectedCapacityUsdM: sumCap,
+      fundedPlusRemainingUsdM: sumAll,
+      deltaUsdM: pkgCapDelta,
+      absDiscrepancyUsdM: Math.abs(pkgCapDelta),
+      message: `Package cumulative funded/issued ($${fmtNum(sumCf)}M) + remaining commitments ($${fmtNum(sumRem)}M) = $${fmtNum(sumAll)}M vs. contractual capacity $${fmtNum(sumCap)}M (discrepancy $${fmtNum(Math.abs(pkgCapDelta))}M).`,
+    });
+  }
+  const repAggInfo = rows.outstanding_principal?.reportedAggregate;
+  if (repAggInfo && repAggInfo.reconciliationStatus === "mismatch_with_computed_sum") {
+    const pkgPrin = rows.outstanding_principal.package;
+    const repValF = repAggInfo.value;
+    const deltaRep = roundScaled(pkgPrin - repValF);
+    reconciliationDiscrepancies.push({
+      code: "reported_principal_aggregate_mismatch",
+      leg: "package",
+      expectedCapacityUsdM: null,
+      fundedPlusRemainingUsdM: null,
+      deltaUsdM: deltaRep,
+      absDiscrepancyUsdM: Math.abs(deltaRep),
+      message: `Computed package outstanding principal ($${fmtNum(pkgPrin)}M) differs from reported aggregate ($${fmtNum(repValF)}M) by $${fmtNum(Math.abs(deltaRep))}M.`,
+    });
+  }
+
+  const ddtlSpreadObs = getContinuingObs(ddtlId, "contractual_spread");
+  const ddtlUndrawnObs = getContinuingObs(ddtlId, "undrawn_fee_rate");
+  const usppCouponObs = getContinuingObs(usppId, "contractual_coupon");
+  const [ddtlEffObs, ddtlEffStale] = getExactDateObs(ddtlId, "effective_accounting_rate");
+  const [usppEffObs, usppEffStale] = getExactDateObs(usppId, "effective_accounting_rate");
+  const [swapObs, swapStale] = getExactDateObs(hedgeId, "swap_notional");
+  const swapDimErr = checkUsdMillionsDim(swapObs, "swap_notional", "hedge");
+  if (swapDimErr) dimensionErrors.push(swapDimErr);
+
+  const pricing = {
+    ddtlSpreadBps: valNum(ddtlSpreadObs),
+    ddtlBenchmark: ddtlSpreadObs?.benchmark ?? null,
+    ddtlRatingGrid: ddtlSpreadObs?.ratingGrid ?? null,
+    ddtlUndrawnFeePct: valNum(ddtlUndrawnObs),
+    usppCouponPct: valNum(usppCouponObs),
+    ddtlEffectiveRatePct: valNum(ddtlEffObs),
+    ddtlEffectiveRateObservedOn: ddtlEffObs?.observedOn ?? null,
+    ddtlEffectiveRateStale: ddtlEffObs === null ? staleMeta(ddtlEffStale) : null,
+    usppEffectiveRatePct: valNum(usppEffObs),
+    usppEffectiveRateObservedOn: usppEffObs?.observedOn ?? null,
+    usppEffectiveRateStale: usppEffObs === null ? staleMeta(usppEffStale) : null,
+    swapNotionalUsdM: swapDimErr ? null : valNum(swapObs),
+    swapNotionalObservedOn: swapObs?.observedOn ?? null,
+    swapNotionalStale: swapObs === null && !swapDimErr ? staleMeta(swapStale) : null,
+  };
+
+  const subsequentEvents = state.observations
+    .filter(
+      (o) =>
+        o.subject.type === "instrument" &&
+        (o.subject.id === ddtlId || o.subject.id === usppId) &&
+        (o.measure === "escrow_release" || o.measure === "borrowing_draw") &&
+        String(o.observedOn || "") > targetReportingDate
+    )
+    .sort((a, b) => cmpTuple([a.observedOn || "", a.observationId || ""], [b.observedOn || "", b.observationId || ""]));
+
+  const uniqMissing = Array.from(new Set(missingLegs)).sort(cmpStr);
+  let topStatus = "ok";
+  if (dimensionErrors.length > 0) topStatus = "dimension_mismatch";
+  else if (reconciliationDiscrepancies.length > 0) topStatus = "reconciliation_discrepancy";
+  else if (uniqMissing.length > 0) topStatus = "incomplete_reconciliation";
+
+  return {
+    status: topStatus,
+    asOf: state.asOf,
+    knownBy: state.knownBy,
+    reportingDate: targetReportingDate,
+    rows,
+    pricing,
+    checks,
+    missingLegs: uniqMissing,
+    dimensionErrors,
+    reconciliationDiscrepancies,
+    subsequentEvents,
+  };
+}
+
+/**
+ * Idempotent replay of October 1 subsequent events without rolling them into September 30,
+ * coercing unknown/null amounts to zero, or fabricating October principal.
+ */
+export function applyHw3October1Events(sep30Reconciliation, events) {
+  const rows = sep30Reconciliation?.rows || {};
+  const sep30EscrowRaw = rows.escrow_restricted_proceeds?.uspp ?? null;
+  const sep30Escrow = isFiniteNum(sep30EscrowRaw) ? sep30EscrowRaw : null;
+  const sep30UsppIssuedRaw = rows.cumulative_funded_or_issued?.uspp ?? null;
+  const sep30DdtlFundedRaw = rows.cumulative_funded_or_issued?.ddtl ?? null;
+
+  const seenKeys = new Set();
+  const appliedEvents = [];
+  const skippedDuplicates = [];
+  let escrowReleased = 0;
+  let newDdtlBorrowing = 0;
+  const newUsppIssued = 0;
+  let escrowReleaseSeen = 0;
+  let ddtlBorrowingSeen = 0;
+  let escrowReleaseComplete = true;
+  let ddtlBorrowingComplete = true;
+  const escrowReleaseIssues = [];
+  const ddtlBorrowingIssues = [];
+
+  for (const ev of events || []) {
+    if (!ev || typeof ev !== "object") continue;
+    const ek = String(ev.eventKey || ev.observationId || "");
+    if (!ek) continue;
+    if (seenKeys.has(ek)) {
+      skippedDuplicates.push(ek);
+      continue;
+    }
+    seenKeys.add(ek);
+
+    const measure = ev.measure;
+    if (measure !== "escrow_release" && measure !== "borrowing_draw") continue;
+
+    const evStatus = ev.amountStatus ?? null;
+    const isKnown = (evStatus === null || evStatus === "known") && isFiniteNum(ev.value);
+    const dimErr = isKnown ? checkUsdMillionsObservation(ev, { measure }) : null;
+    const dimErrCode = dimErr ? dimErr.code : null;
+    const dimErrMsg = dimErr ? dimErr.message : null;
+
+    if (measure === "escrow_release") {
+      escrowReleaseSeen += 1;
+      if (isKnown && !dimErrCode) {
+        const val = Number(ev.value);
+        escrowReleased = roundScaled(escrowReleased + val);
+        appliedEvents.push({
+          eventKey: ek,
+          date: ev.observedOn ?? null,
+          kind: "escrow_release",
+          amountUsdM: val,
+          amountStatus: "known",
+          amountReason: ev.amountReason ?? null,
+          addsNewPrincipal: false,
+        });
+      } else {
+        escrowReleaseComplete = false;
+        const st = dimErrCode || String(evStatus || "unknown");
+        const rsn = dimErrMsg || ev.amountReason || "Escrow release amount unavailable";
+        escrowReleaseIssues.push({ eventKey: ek, status: st, reason: rsn });
+        appliedEvents.push({
+          eventKey: ek,
+          date: ev.observedOn ?? null,
+          kind: "escrow_release",
+          amountUsdM: null,
+          amountStatus: st,
+          amountReason: rsn,
+          addsNewPrincipal: false,
+        });
+      }
+    } else if (measure === "borrowing_draw") {
+      ddtlBorrowingSeen += 1;
+      if (isKnown && !dimErrCode) {
+        const val = Number(ev.value);
+        newDdtlBorrowing = roundScaled(newDdtlBorrowing + val);
+        appliedEvents.push({
+          eventKey: ek,
+          date: ev.observedOn ?? null,
+          kind: "new_borrowing",
+          amountUsdM: val,
+          amountStatus: "known",
+          amountReason: ev.amountReason ?? null,
+          addsNewPrincipal: true,
+        });
+      } else {
+        ddtlBorrowingComplete = false;
+        const st = dimErrCode || String(evStatus || "unknown");
+        const rsn = dimErrMsg || ev.amountReason || "Borrowing draw amount unavailable";
+        ddtlBorrowingIssues.push({ eventKey: ek, status: st, reason: rsn });
+        appliedEvents.push({
+          eventKey: ek,
+          date: ev.observedOn ?? null,
+          kind: "new_borrowing",
+          amountUsdM: null,
+          amountStatus: st,
+          amountReason: rsn,
+          addsNewPrincipal: true,
+        });
+      }
+    }
+  }
+
+  const hasValidRelease = escrowReleaseSeen > 0 && escrowReleaseComplete;
+  const hasValidBorrowing = ddtlBorrowingSeen > 0 && ddtlBorrowingComplete;
+  const postEscrow = sep30Escrow !== null && hasValidRelease ? roundScaled(sep30Escrow - escrowReleased) : null;
+  const releaseStatus =
+    escrowReleaseSeen === 0 ? "absent" : escrowReleaseComplete ? "known" : escrowReleaseIssues[0].status;
+  const borrowingStatus =
+    ddtlBorrowingSeen === 0 ? "absent" : ddtlBorrowingComplete ? "known" : ddtlBorrowingIssues[0].status;
+  return {
+    sep30Unchanged: {
+      ddtlOutstandingPrincipal: rows.outstanding_principal?.ddtl ?? null,
+      usppOutstandingPrincipal: rows.outstanding_principal?.uspp ?? null,
+      usppRestrictedEscrow: sep30EscrowRaw,
+    },
+    appliedEvents,
+    skippedDuplicateEventKeys: skippedDuplicates,
+    escrowReleasedUsdM: hasValidRelease ? escrowReleased : null,
+    escrowReleaseStatus: releaseStatus,
+    postEventRestrictedEscrowUsdM: postEscrow,
+    postEventRestrictedEscrowStatus: postEscrow !== null ? "known" : "unavailable",
+    newUsppIssuedPrincipalUsdM: newUsppIssued,
+    newDdtlBorrowingUsdM: hasValidBorrowing ? newDdtlBorrowing : null,
+    newDdtlBorrowingStatus: borrowingStatus,
+    eventIssues: [...escrowReleaseIssues, ...ddtlBorrowingIssues],
+    octoberTotalPrincipalUsdM: null,
+    octoberPrincipalStatus: "unknown",
+    octoberPrincipalReason:
+      "October 1 events do not establish an October total principal balance without reconciling all intervening monthly amortization and activity.",
+    sep30UsppIssuedUsdM: sep30UsppIssuedRaw,
+    sep30DdtlFundedUsdM: sep30DdtlFundedRaw,
+  };
+}
+
+/**
+ * Pure contractual rule evaluator for Ex. 10.38 (Remarketing Right), Ex. 10.54 (MSA), and Interim Hedge Guarantees.
+ * Mirrors Python `evaluate_hw3_remarketing_rule` bit-for-bit across §§1.2, 2.1(a)–(d), 2.2(a)–(b).
+ */
+export function evaluateHw3RemarketingRule(scenario = {}) {
+  const sc = scenario || {};
+  const trancheId = String(sc.trancheId || "T2");
+  const allTranches = (sc.allTranches || ["T1", "T2", "T3", "T4"]).map(String);
+  const hedgeTransferred = new Set((sc.hedgeTransferredTranches || []).map(String));
+  const hedgeState = {};
+  for (const t of allTranches) {
+    hedgeState[t] = hedgeTransferred.has(t)
+      ? "transferred_to_secured_structure"
+      : "interim_parent_support_unconfirmed_transfer";
+  }
+  const managerServiceFailure = Boolean(sc.managerServiceFailure);
+
+  const notesInEscrowOnly = Boolean(sc.notesInEscrowOnly);
+  const borrowingOccurred = Boolean(sc.borrowingOccurred);
+  const escrowReleased = Boolean(sc.escrowReleased);
+  const creditEvent = (borrowingOccurred || escrowReleased) && !notesInEscrowOnly;
+  const trancheTerminated = Boolean(sc.trancheTerminated);
+  const disposalConsummated = Boolean(sc.disposalConsummated);
+  const remarketingPeriodExpiredUnmet = Boolean(sc.remarketingPeriodExpiredUnmet);
+  const rvgTrigger = disposalConsummated || remarketingPeriodExpiredUnmet;
+  const agentEnforcedDuringRemarketing = Boolean(sc.collateralAgentEnforcedDuringRemarketing);
+  const agentEnforcedAfterRemarketing = Boolean(sc.collateralAgentEnforcedAfterRemarketingPeriod);
+
+  const trancheAccepted = Boolean(sc.trancheAccepted);
+  const t4Accepted = Boolean(sc.t4Accepted) || (trancheId === "T4" && trancheAccepted);
+  const dischargeSecured = Boolean(sc.dischargeOfSecuredObligations);
+  const allTranchesReleased = Boolean(sc.allTranchesReleased);
+  const terminatedTrancheFullySettled = Boolean(
+    trancheTerminated &&
+      sc.ddtlPrepaidForTranche &&
+      sc.usppRedemptionOfferMadeForTranche &&
+      sc.upfrontAmountRepaidForTranche
+  );
+  const paymentAvoided = Boolean(sc.paymentAvoidedOrReturned);
+  const avoidedAmt = sc.avoidedPaymentAmountUsdM;
+
+  const makeOther = (val) => {
+    const out = {};
+    for (const t of allTranches) {
+      if (t !== trancheId) out[t] = val;
+    }
+    return out;
+  };
+
+  const fmtUsdM = (val) => {
+    const n = roundScaled(Number(val));
+    return `$${Number.isInteger(n) ? String(n) : String(n)}M`;
+  };
+
+  const econLossNote =
+    "Contractual shortfall is an arithmetic payment-formula output, not an estimate of actual payment made, ultimate economic loss, or post-subrogation recovery (§2.2(c)).";
+  const liabilityVsEnforcementNote =
+    "Under Ex. 10.38 §2.1(d) (internally cross-referenced as §2.1(c)), written notice of demand is merely a procedural condition to the Collateral Agent's enforcement rights to compel payment (starting a 5-Business-Day payment window; 4:00 p.m. Sydney cutoff) and shall not be construed as a condition precedent to the existence or maturity of Guarantor's liability.";
+
+  const docDebtPmt = isFiniteNum(sc.documentedDebtPaymentUsdM) ? Number(sc.documentedDebtPaymentUsdM) : null;
+  const docDebtPmtStatus = docDebtPmt !== null ? "documented" : "unknown";
+  const docRefundPmt = isFiniteNum(sc.documentedRefundPaymentUsdM) ? Number(sc.documentedRefundPaymentUsdM) : null;
+  const docRefundPmtStatus = docRefundPmt !== null ? "documented" : "unknown";
+
+  // 1. Reinstatement (§2.2(b))
+  if (paymentAvoided) {
+    const reinstatedVal = isFiniteNum(avoidedAmt) ? Number(avoidedAmt) : null;
+    const reasonR =
+      "Under Ex. 10.38 §2.2(b), any payment of Guaranteed Obligations avoided, rescinded, or returned upon Company insolvency/bankruptcy reinstates Guarantor's obligations with respect to that payment notwithstanding prior release or termination.";
+    return {
+      hypothetical: true,
+      trancheId,
+      verdict: "reinstated_avoided_payment",
+      terminationScope: "reinstated_for_avoided_payment",
+      guaranteeTerminated: false,
+      guaranteeTerminationBasis: null,
+      trancheReleased: false,
+      reinstatementTriggered: true,
+      reinstatedAmountUsdM: reinstatedVal,
+      creditEventOccurred: creditEvent,
+      validTrancheTermination: trancheTerminated,
+      rvgTriggerOccurred: rvgTrigger,
+      debtLimbEligible: false,
+      debtLimbTriggered: false,
+      debtLiabilityCovered: false,
+      debtLiabilityStatus: "reinstated_per_section_2_2_b",
+      calculatedContractualShortfallUsdM: null,
+      shortfallAmountStatus: "not_applicable",
+      enforcementCompellable: false,
+      debtPaymentObligationEstablished: false,
+      debtPaymentObligationStatus: "reinstated_per_section_2_2_b",
+      writtenDemandStatus: "reinstated_collateral_agent_rights",
+      demandEffectiveDeliveryBasis: null,
+      debtPaymentTiming: "immediate_reinstated_rights_per_section_2_2_b",
+      documentedDebtPaymentUsdM: docDebtPmt,
+      documentedDebtPaymentStatus: docDebtPmtStatus,
+      refundLimbEligible: false,
+      refundLimbTriggered: false,
+      refundLimbCarvedOutByEnforcement: false,
+      postRemarketingEnforcementCarveOutInapplicable: false,
+      refundEvidenceStatus: "reinstated_if_upfront_payment_avoided",
+      refundPaymentObligationEstablished: false,
+      refundPayableUsdM: null,
+      documentedRefundPaymentUsdM: docRefundPmt,
+      documentedRefundPaymentStatus: docRefundPmtStatus,
+      debtOutcome: {
+        eligible: false,
+        liabilityCovered: false,
+        status: "reinstated_per_section_2_2_b",
+        calculatedContractualShortfallUsdM: null,
+        shortfallAmountStatus: "not_applicable",
+        writtenDemandStatus: "reinstated_collateral_agent_rights",
+        demandEffectiveDeliveryBasis: null,
+        enforcementCompellable: false,
+        paymentTiming: "immediate_reinstated_rights_per_section_2_2_b",
+        documentedPaymentUsdM: docDebtPmt,
+        documentedPaymentStatus: docDebtPmtStatus,
+        missingInputs: reinstatedVal !== null ? [] : ["avoidedPaymentAmountUsdM"],
+        summary: reasonR,
+      },
+      refundOutcome: {
+        eligible: false,
+        carvedOutByEnforcement: false,
+        postRemarketingEnforcementCarveOutInapplicable: false,
+        status: "reinstated_if_upfront_payment_avoided",
+        refundPayableUsdM: null,
+        paymentObligationEstablished: false,
+        documentedPaymentUsdM: docRefundPmt,
+        documentedPaymentStatus: docRefundPmtStatus,
+        missingInputs: [],
+        summary: "Upfront Amount refund obligations reinstate under §2.2(b) if a prior Upfront Amount payment is avoided.",
+      },
+      missingInputs: reinstatedVal !== null ? [] : ["avoidedPaymentAmountUsdM"],
+      missingRefundInputs: [],
+      estimatedDollarLossUsdM: null,
+      ultimateEconomicLossUsdM: null,
+      economicLossMethodologyStatus: "unavailable_not_modeled",
+      economicLossNote: econLossNote,
+      liabilityVsEnforcementNote,
+      amountStatus: reinstatedVal !== null ? "known" : "formula_missing_inputs",
+      otherTranches: makeOther("unchanged_separate_state"),
+      hedgeSupportStateByTranche: hedgeState,
+      msaServicePerformanceNoticeOnly: managerServiceFailure,
+      msaDebtGuaranteeCreated: false,
+      msaScopeIndependent: true,
+      reason: reasonR,
+    };
+  }
+
+  // 2. Guarantee-Wide Termination (§1.2 Guarantee Termination Date & §2.2(a))
+  let guaranteeTermBasis = null;
+  if (dischargeSecured) guaranteeTermBasis = "discharge_of_secured_obligations";
+  else if (t4Accepted) guaranteeTermBasis = "t4_acceptance_date";
+  else if (allTranchesReleased) guaranteeTermBasis = "all_tranches_released";
+
+  if (guaranteeTermBasis !== null) {
+    const basisDesc = {
+      discharge_of_secured_obligations: "Discharge of Secured Obligations (§1.2(a))",
+      t4_acceptance_date: "T4 Acceptance Date (§1.2(b))",
+      all_tranches_released: "Tranche Release Date for all Tranches (§1.2(c))",
+    }[guaranteeTermBasis];
+    const reasonT = `Ex. 10.38 Guarantee Termination Date occurred via ${basisDesc}: the ENTIRE Remarketing Right Guarantee is automatically released, discharged, and of no further force or effect across ALL tranches (§2.2(a), subject only to §2.2(b) insolvency reinstatement). Ex. 10.54 MSA Guarantee and Interim Hedge Guarantees remain independently governed.`;
+    return {
+      hypothetical: true,
+      trancheId,
+      verdict: "guarantee_terminated_wide",
+      terminationScope: "guarantee_wide",
+      guaranteeTerminated: true,
+      guaranteeTerminationBasis: guaranteeTermBasis,
+      trancheReleased: true,
+      reinstatementTriggered: false,
+      reinstatedAmountUsdM: null,
+      creditEventOccurred: creditEvent,
+      validTrancheTermination: trancheTerminated,
+      rvgTriggerOccurred: rvgTrigger,
+      debtLimbEligible: false,
+      debtLimbTriggered: false,
+      debtLiabilityCovered: false,
+      debtLiabilityStatus: "terminated_guarantee_wide",
+      calculatedContractualShortfallUsdM: null,
+      shortfallAmountStatus: "not_applicable",
+      enforcementCompellable: false,
+      debtPaymentObligationEstablished: false,
+      debtPaymentObligationStatus: "terminated_guarantee_wide",
+      writtenDemandStatus: "not_applicable",
+      demandEffectiveDeliveryBasis: null,
+      debtPaymentTiming: null,
+      documentedDebtPaymentUsdM: docDebtPmt,
+      documentedDebtPaymentStatus: docDebtPmtStatus,
+      refundLimbEligible: false,
+      refundLimbTriggered: false,
+      refundLimbCarvedOutByEnforcement: false,
+      postRemarketingEnforcementCarveOutInapplicable: false,
+      refundEvidenceStatus: "terminated_guarantee_wide",
+      refundPaymentObligationEstablished: false,
+      refundPayableUsdM: null,
+      documentedRefundPaymentUsdM: docRefundPmt,
+      documentedRefundPaymentStatus: docRefundPmtStatus,
+      debtOutcome: {
+        eligible: false,
+        liabilityCovered: false,
+        status: "terminated_guarantee_wide",
+        calculatedContractualShortfallUsdM: null,
+        shortfallAmountStatus: "not_applicable",
+        writtenDemandStatus: "not_applicable",
+        demandEffectiveDeliveryBasis: null,
+        enforcementCompellable: false,
+        paymentTiming: null,
+        documentedPaymentUsdM: docDebtPmt,
+        documentedPaymentStatus: docDebtPmtStatus,
+        missingInputs: [],
+        summary: `Debt limb terminated guarantee-wide via ${basisDesc}.`,
+      },
+      refundOutcome: {
+        eligible: false,
+        carvedOutByEnforcement: false,
+        postRemarketingEnforcementCarveOutInapplicable: false,
+        status: "terminated_guarantee_wide",
+        refundPayableUsdM: null,
+        paymentObligationEstablished: false,
+        documentedPaymentUsdM: docRefundPmt,
+        documentedPaymentStatus: docRefundPmtStatus,
+        missingInputs: [],
+        summary: `Customer refund limb terminated guarantee-wide via ${basisDesc}.`,
+      },
+      missingInputs: [],
+      missingRefundInputs: [],
+      estimatedDollarLossUsdM: null,
+      ultimateEconomicLossUsdM: null,
+      economicLossMethodologyStatus: "unavailable_not_modeled",
+      economicLossNote: econLossNote,
+      liabilityVsEnforcementNote,
+      amountStatus: "not_applicable",
+      otherTranches: makeOther("released_by_guarantee_termination"),
+      hedgeSupportStateByTranche: hedgeState,
+      msaServicePerformanceNoticeOnly: managerServiceFailure,
+      msaDebtGuaranteeCreated: false,
+      msaScopeIndependent: true,
+      reason: reasonT,
+    };
+  }
+
+  // 3. Individual Tranche Release (§1.2 Tranche Release Date & §2.2(a))
+  if (trancheAccepted || terminatedTrancheFullySettled) {
+    const relBasis = trancheAccepted ? "customer_acceptance" : "termination_full_settlement";
+    const reasonRel = `Ex. 10.38 §1.2 & §2.2(a) auto-releases ONLY ${trancheId} (${relBasis}); remaining tranches retain their own separate states (subject to §2.2(b) reinstatement).`;
+    return {
+      hypothetical: true,
+      trancheId,
+      verdict: "released_for_tranche_only",
+      terminationScope: "tranche_only",
+      guaranteeTerminated: false,
+      guaranteeTerminationBasis: null,
+      trancheReleased: true,
+      trancheReleaseBasis: relBasis,
+      reinstatementTriggered: false,
+      reinstatedAmountUsdM: null,
+      creditEventOccurred: creditEvent,
+      validTrancheTermination: trancheTerminated,
+      rvgTriggerOccurred: rvgTrigger,
+      debtLimbEligible: false,
+      debtLimbTriggered: false,
+      debtLiabilityCovered: false,
+      debtLiabilityStatus: "released_for_tranche",
+      calculatedContractualShortfallUsdM: null,
+      shortfallAmountStatus: "not_applicable",
+      enforcementCompellable: false,
+      debtPaymentObligationEstablished: false,
+      debtPaymentObligationStatus: "released_for_tranche",
+      writtenDemandStatus: "not_applicable",
+      demandEffectiveDeliveryBasis: null,
+      debtPaymentTiming: null,
+      documentedDebtPaymentUsdM: docDebtPmt,
+      documentedDebtPaymentStatus: docDebtPmtStatus,
+      refundLimbEligible: false,
+      refundLimbTriggered: false,
+      refundLimbCarvedOutByEnforcement: false,
+      postRemarketingEnforcementCarveOutInapplicable: false,
+      refundEvidenceStatus: "released_for_tranche",
+      refundPaymentObligationEstablished: false,
+      refundPayableUsdM: null,
+      documentedRefundPaymentUsdM: docRefundPmt,
+      documentedRefundPaymentStatus: docRefundPmtStatus,
+      debtOutcome: {
+        eligible: false,
+        liabilityCovered: false,
+        status: "released_for_tranche",
+        calculatedContractualShortfallUsdM: null,
+        shortfallAmountStatus: "not_applicable",
+        writtenDemandStatus: "not_applicable",
+        demandEffectiveDeliveryBasis: null,
+        enforcementCompellable: false,
+        paymentTiming: null,
+        documentedPaymentUsdM: docDebtPmt,
+        documentedPaymentStatus: docDebtPmtStatus,
+        missingInputs: [],
+        summary: `Debt limb released for ${trancheId} only (${relBasis}).`,
+      },
+      refundOutcome: {
+        eligible: false,
+        carvedOutByEnforcement: false,
+        postRemarketingEnforcementCarveOutInapplicable: false,
+        status: "released_for_tranche",
+        refundPayableUsdM: null,
+        paymentObligationEstablished: false,
+        documentedPaymentUsdM: docRefundPmt,
+        documentedPaymentStatus: docRefundPmtStatus,
+        missingInputs: [],
+        summary: `Customer refund limb released for ${trancheId} only (${relBasis}).`,
+      },
+      missingInputs: [],
+      missingRefundInputs: [],
+      estimatedDollarLossUsdM: null,
+      ultimateEconomicLossUsdM: null,
+      economicLossMethodologyStatus: "unavailable_not_modeled",
+      economicLossNote: econLossNote,
+      liabilityVsEnforcementNote,
+      amountStatus: "not_applicable",
+      otherTranches: makeOther("unchanged_separate_state"),
+      hedgeSupportStateByTranche: hedgeState,
+      msaServicePerformanceNoticeOnly: managerServiceFailure,
+      msaDebtGuaranteeCreated: false,
+      msaScopeIndependent: true,
+      reason: reasonRel,
+    };
+  }
+
+  // 4A. Evaluate §2.1(a)(i) Debt Shortfall Limb independently (substantive coverage vs procedural enforcement)
+  const debtLimbEligible = Boolean(creditEvent && trancheTerminated && rvgTrigger);
+  const demandSent = Boolean(sc.writtenDemandDelivered);
+  const demandAfter4pmSydney = Boolean(sc.demandDeliveredAfter4pmSydney);
+
+  // Under §2.1(d), deemed delivery requires BOTH explicit predicates:
+  // (1) evidence that the stay/injunction actually prevented written notice delivery, AND
+  // (2) evidence that the first Business Day after the end of the Remarketing Period has arrived.
+  const stayPreventsNotice = Boolean(
+    sc.automaticStayPreventsNotice === true ||
+      (sc.automaticStayInEffect === true && sc.stayAppliesToNoticeDelivery === true)
+  );
+  const stayInEffectUnproven = Boolean(
+    !stayPreventsNotice && sc.automaticStayInEffect === true && sc.stayAppliesToNoticeDelivery !== false
+  );
+  const firstBdPostRmkReached = Boolean(sc.firstBusinessDayAfterRemarketingPeriodReached === true);
+
+  const missingDebtNumeric = [];
+  if (debtLimbEligible) {
+    if (!isFiniteNum(sc.trancheDebtAllocatedUsdM)) missingDebtNumeric.push("trancheDebtAllocatedUsdM");
+    if (!isFiniteNum(sc.dispositionNetProceedsUsdM)) missingDebtNumeric.push("dispositionNetProceedsUsdM");
+    if (!isFiniteNum(sc.appliedEquityProceedsUsdM)) missingDebtNumeric.push("appliedEquityProceedsUsdM");
+  }
+
+  let shortfallVal = null;
+  let shortfallStatus = "not_applicable";
+  if (debtLimbEligible) {
+    if (missingDebtNumeric.length === 0) {
+      shortfallVal = Math.max(
+        0,
+        roundScaled(sc.trancheDebtAllocatedUsdM - sc.dispositionNetProceedsUsdM - sc.appliedEquityProceedsUsdM)
+      );
+      shortfallStatus = "known";
+    } else {
+      shortfallStatus = "formula_missing_inputs";
+    }
+  }
+
+  const zeroShortfall = Boolean(debtLimbEligible && shortfallVal !== null && shortfallVal === 0);
+  const debtLiabilityCovered = Boolean(debtLimbEligible && shortfallVal !== null && shortfallVal > 0);
+
+  let debtLiabilityStatus;
+  if (!creditEvent) debtLiabilityStatus = "not_eligible_no_credit_event";
+  else if (!trancheTerminated) debtLiabilityStatus = "not_eligible_no_tranche_termination";
+  else if (!rvgTrigger) debtLiabilityStatus = "not_eligible_no_rvg_trigger";
+  else if (missingDebtNumeric.length > 0) debtLiabilityStatus = "eligible_inputs_missing";
+  else if (zeroShortfall) debtLiabilityStatus = "covered_zero_shortfall";
+  else debtLiabilityStatus = "covered_shortfall_computed";
+
+  let demandEffectiveBasis = null;
+  let writtenDemandStatus;
+  let debtPaymentStatus;
+  let debtTiming;
+  let enforcementCompellable;
+  if (!debtLimbEligible || zeroShortfall) {
+    writtenDemandStatus = "not_required_yet";
+    debtTiming = null;
+    debtPaymentStatus = zeroShortfall ? "zero_net_shortfall_no_debt_payment_due" : "not_eligible";
+    enforcementCompellable = false;
+  } else if (demandSent) {
+    writtenDemandStatus = "delivered";
+    if (demandAfter4pmSydney) {
+      demandEffectiveBasis = "deemed_9am_next_business_day_sydney_after_4pm_cutoff";
+      debtTiming = "deemed_9am_next_business_day_sydney_plus_5_business_days";
+    } else {
+      demandEffectiveBasis = "delivered_before_or_at_4pm_sydney_cutoff";
+      debtTiming = "within_5_business_days_post_demand_sydney_4pm_cutoff";
+    }
+    debtPaymentStatus = missingDebtNumeric.length > 0 ? "eligible_inputs_missing" : "payable_within_5_business_days";
+    enforcementCompellable = missingDebtNumeric.length === 0;
+  } else if (stayPreventsNotice && firstBdPostRmkReached) {
+    writtenDemandStatus = "deemed_delivered_automatic_stay";
+    demandEffectiveBasis = "deemed_first_business_day_post_remarketing_period";
+    debtTiming = "deemed_first_business_day_post_remarketing_period_plus_5_business_days";
+    debtPaymentStatus = missingDebtNumeric.length > 0 ? "eligible_inputs_missing" : "payable_within_5_business_days";
+    enforcementCompellable = missingDebtNumeric.length === 0;
+  } else if (stayPreventsNotice && !firstBdPostRmkReached) {
+    writtenDemandStatus = "pending_deemed_delivery_post_remarketing_period";
+    debtTiming = "pending_first_business_day_post_remarketing_period_then_5_business_days";
+    debtPaymentStatus =
+      missingDebtNumeric.length > 0 ? "eligible_inputs_missing" : "covered_enforcement_pending_deemed_delivery";
+    enforcementCompellable = false;
+  } else if (stayInEffectUnproven) {
+    writtenDemandStatus = "pending_deemed_delivery_insufficient_stay_evidence";
+    debtTiming = "pending_written_demand_or_stay_deemed_delivery_evidence";
+    debtPaymentStatus =
+      missingDebtNumeric.length > 0 ? "eligible_inputs_missing" : "covered_enforcement_pending_stay_evidence";
+    enforcementCompellable = false;
+  } else {
+    writtenDemandStatus = "pending_written_demand";
+    debtTiming = "within_5_business_days_post_demand_sydney_4pm_cutoff";
+    debtPaymentStatus =
+      missingDebtNumeric.length > 0 ? "eligible_inputs_missing" : "covered_enforcement_pending_written_demand";
+    enforcementCompellable = false;
+  }
+
+  const missingInputs = [...missingDebtNumeric];
+  if (debtLimbEligible && !zeroShortfall) {
+    if (writtenDemandStatus === "pending_written_demand") {
+      missingInputs.push("writtenDemandDelivered");
+    } else if (writtenDemandStatus === "pending_deemed_delivery_post_remarketing_period") {
+      missingInputs.push("firstBusinessDayAfterRemarketingPeriodReached");
+    } else if (writtenDemandStatus === "pending_deemed_delivery_insufficient_stay_evidence") {
+      missingInputs.push("automaticStayPreventsNotice");
+      if (!firstBdPostRmkReached) missingInputs.push("firstBusinessDayAfterRemarketingPeriodReached");
+    }
+  }
+
+  let debtOutcomeStatus;
+  let debtSummary;
+  if (!creditEvent) {
+    debtOutcomeStatus = "not_eligible_no_credit_event";
+    debtSummary =
+      "Note issuance into escrow alone does NOT constitute a Credit Event under Ex. 10.38 §1.2 (requires Borrowing and/or Escrow Release for the tranche).";
+  } else if (!trancheTerminated) {
+    debtOutcomeStatus = "not_eligible_no_tranche_termination";
+    debtSummary =
+      "A Credit Event alone without valid Customer non-acceptance and Tranche Termination Date does not trigger §2.1(a)(i).";
+  } else if (!rvgTrigger) {
+    debtOutcomeStatus = "not_eligible_no_rvg_trigger";
+    debtSummary = "Debt limb (§2.1(a)(i)) is not triggered without an RVG Trigger.";
+  } else if (missingDebtNumeric.length > 0) {
+    debtOutcomeStatus = "eligible_inputs_missing";
+    debtSummary =
+      "Debt limb (§2.1(a)(i)) substantive triggers met, but contractual shortfall is unknown without tranche debt allocation, qualifying disposition Net Proceeds, and §2.1(b) Equity Proceeds.";
+  } else if (zeroShortfall) {
+    debtOutcomeStatus = "zero_shortfall";
+    debtSummary =
+      "Debt shortfall $0 (qualifying Disposition Net Proceeds and §2.1(b) Equity Proceeds fully cover the tranche debt allocation).";
+  } else if (enforcementCompellable) {
+    debtOutcomeStatus = "covered_shortfall_enforcement_compellable";
+    const sfStr = fmtUsdM(shortfallVal);
+    if (writtenDemandStatus === "deemed_delivered_automatic_stay") {
+      debtSummary = `Debt shortfall ${sfStr} covered under §2.1(a)(i) hypothetical assumptions; written notice deemed delivered on the first Business Day after the Remarketing Period under §2.1(d) (stay prevented notice; 5-Business-Day payment window).`;
+    } else if (demandAfter4pmSydney) {
+      debtSummary = `Debt shortfall ${sfStr} covered under §2.1(a)(i) hypothetical assumptions; written demand delivered after 4:00 p.m. Sydney time is deemed delivered at 9:00 a.m. Sydney time on the next Business Day (starting the 5-Business-Day payment window under §2.1(d)).`;
+    } else {
+      debtSummary = `Debt shortfall ${sfStr} covered under §2.1(a)(i) hypothetical assumptions; written demand delivered (5-Business-Day payment window under §2.1(d); 4:00 p.m. Sydney cutoff).`;
+    }
+  } else {
+    debtOutcomeStatus = "covered_shortfall_enforcement_pending";
+    const sfStr = fmtUsdM(shortfallVal);
+    if (writtenDemandStatus === "pending_deemed_delivery_post_remarketing_period") {
+      debtSummary = `Debt shortfall ${sfStr} covered under §2.1(a)(i) hypothetical assumptions; stay prevents notice delivery, but deemed delivery under §2.1(d) requires arrival of the first Business Day after the end of the Remarketing Period (absence of demand alone does not settle whether liability exists or has matured).`;
+    } else if (writtenDemandStatus === "pending_deemed_delivery_insufficient_stay_evidence") {
+      debtSummary = `Debt shortfall ${sfStr} covered under §2.1(a)(i) hypothetical assumptions; automatic-stay deemed delivery under §2.1(d) is NOT established without evidence both that the stay prevented notice delivery and that the first Business Day after the end of the Remarketing Period has arrived (absence of demand alone does not settle whether liability exists or has matured).`;
+    } else {
+      debtSummary = `Debt shortfall ${sfStr} covered under §2.1(a)(i) hypothetical assumptions; written demand governs Collateral Agent enforcement and starts a 5-Business-Day payment window under §2.1(d) (4:00 p.m. Sydney cutoff), and its absence alone does not settle whether liability exists or has matured.`;
+    }
+  }
+
+  const debtOutcome = {
+    eligible: debtLimbEligible,
+    liabilityCovered: debtLiabilityCovered,
+    status: debtOutcomeStatus,
+    calculatedContractualShortfallUsdM: shortfallVal,
+    shortfallAmountStatus: shortfallStatus,
+    writtenDemandStatus,
+    demandEffectiveDeliveryBasis: demandEffectiveBasis,
+    enforcementCompellable,
+    paymentTiming: debtTiming,
+    documentedPaymentUsdM: docDebtPmt,
+    documentedPaymentStatus: docDebtPmtStatus,
+    missingInputs,
+    summary: debtSummary,
+  };
+
+  // 4B. Evaluate §2.1(a)(ii) Refund Limb independently (own credits & §2.1(c) enforcement carve-out!)
+  const refundCarvedOut = Boolean(agentEnforcedDuringRemarketing);
+  const postRmkInapp = Boolean(agentEnforcedAfterRemarketing && !refundCarvedOut);
+  const refundLimbEligible = Boolean(creditEvent && trancheTerminated && !refundCarvedOut);
+  const upfrontAlreadyRepaid = Boolean(sc.upfrontAmountAlreadyRepaid);
+  const upfrontDueUnderContract = sc.upfrontAmountDueUnderContract;
+  const unpaidUpfrontRaw = sc.unpaidUpfrontAmountDueUsdM;
+  const refundEquity = isFiniteNum(sc.appliedRefundEquityProceedsUsdM) ? Number(sc.appliedRefundEquityProceedsUsdM) : 0;
+
+  const missingRefundInputs = [];
+  let refundPayable = null;
+  let refundPaymentEstablished = false;
+  let refundEvidenceStatus;
+  let refundSummary;
+
+  if (!creditEvent || !trancheTerminated) {
+    refundEvidenceStatus = "not_eligible";
+    refundSummary = "Customer refund limb (§2.1(a)(ii)) is not triggered without a Credit Event and valid Tranche Termination Date.";
+  } else if (refundCarvedOut) {
+    refundEvidenceStatus = "carved_out_by_enforcement";
+    refundPayable = 0;
+    refundSummary =
+      "Customer refund (§2.1(a)(ii)) is carved out ($0) under §2.1(c) because the Collateral Agent commenced enforcement or took control of Collateral during the Remarketing Period.";
+  } else if (upfrontAlreadyRepaid || (isFiniteNum(unpaidUpfrontRaw) && Number(unpaidUpfrontRaw) === 0)) {
+    refundEvidenceStatus = "none_already_repaid";
+    refundPayable = 0;
+    refundSummary = "Customer refund $0 (Upfront Amount already repaid by the Company / no unpaid amount due).";
+  } else {
+    if (upfrontDueUnderContract !== true) missingRefundInputs.push("upfrontAmountDueUnderContract");
+    if (!isFiniteNum(unpaidUpfrontRaw) || Number(unpaidUpfrontRaw) < 0) missingRefundInputs.push("unpaidUpfrontAmountDueUsdM");
+    if (missingRefundInputs.length === 0) {
+      refundPayable = Math.max(0, roundScaled(Number(unpaidUpfrontRaw) - refundEquity));
+      refundPaymentEstablished = refundPayable > 0;
+      if (refundPaymentEstablished) {
+        refundEvidenceStatus = "payable_when_due_without_demand";
+        const carveNote = postRmkInapp
+          ? " (§2.1(c) carve-out is inapplicable because Collateral Agent enforcement occurred after the Remarketing Period ended)"
+          : " (§2.1(a)(ii), automatic when due without Collateral Agent demand; no §2.1(c) Remarketing Period enforcement carve-out)";
+        refundSummary = `Customer refund payable ${fmtUsdM(refundPayable)} under the hypothetical assumptions${carveNote}.`;
+      } else {
+        refundEvidenceStatus = "offset_in_full_by_equity_proceeds";
+        refundSummary = "Customer refund $0 (offset in full by §2.1(b) refund Equity Proceeds credit).";
+      }
+    } else {
+      refundEvidenceStatus = "insufficient_evidence";
+      refundSummary =
+        "Customer refund (§2.1(a)(ii)) eligibility met, but unpaid Upfront Amount due under the Customer Contract is unknown (insufficient evidence).";
+    }
+  }
+
+  const refundOutcome = {
+    eligible: refundLimbEligible,
+    carvedOutByEnforcement: refundCarvedOut,
+    postRemarketingEnforcementCarveOutInapplicable: postRmkInapp,
+    status: refundEvidenceStatus,
+    refundPayableUsdM: refundPayable,
+    paymentObligationEstablished: refundPaymentEstablished,
+    documentedPaymentUsdM: docRefundPmt,
+    documentedPaymentStatus: docRefundPmtStatus,
+    missingInputs: missingRefundInputs,
+    summary: refundSummary,
+  };
+
+  // 4C. Synthesize top-level verdict & non-contradictory combined summary from BOTH limbs
+  let verdict;
+  let reason;
+  if (!creditEvent) {
+    verdict = "insufficient_evidence";
+    reason = debtSummary;
+  } else if (!trancheTerminated) {
+    verdict = "insufficient_evidence";
+    reason =
+      "A Credit Event alone without valid Customer non-acceptance and Tranche Termination Date establishes neither debt shortfall coverage nor a customer refund obligation.";
+  } else {
+    if (!rvgTrigger) {
+      if (refundPaymentEstablished) verdict = "refund_payable_without_demand_debt_limb_not_triggered";
+      else if (refundEvidenceStatus === "none_already_repaid" || refundEvidenceStatus === "offset_in_full_by_equity_proceeds") {
+        verdict = "no_refund_due_debt_limb_not_triggered";
+      } else if (refundCarvedOut) verdict = "refund_carved_out_debt_limb_not_triggered";
+      else verdict = "refund_limb_eligible_insufficient_evidence_debt_limb_not_triggered";
+    } else if (zeroShortfall) {
+      if (refundPaymentEstablished) verdict = "zero_debt_shortfall_refund_payable";
+      else if (
+        refundEvidenceStatus === "none_already_repaid" ||
+        refundEvidenceStatus === "offset_in_full_by_equity_proceeds" ||
+        refundEvidenceStatus === "carved_out_by_enforcement"
+      ) {
+        verdict = "zero_net_shortfall_no_payment_due";
+      } else {
+        verdict = "zero_debt_shortfall_refund_unestablished";
+      }
+    } else if (missingDebtNumeric.length > 0) {
+      verdict = refundPaymentEstablished ? "debt_inputs_missing_refund_payable" : "conditional_triggers_met_inputs_missing";
+    } else if (enforcementCompellable) {
+      verdict = "conditional_triggers_met";
+    } else if (writtenDemandStatus === "pending_deemed_delivery_post_remarketing_period") {
+      verdict = "debt_shortfall_computed_pending_deemed_delivery";
+    } else if (writtenDemandStatus === "pending_deemed_delivery_insufficient_stay_evidence") {
+      verdict = "debt_shortfall_computed_insufficient_stay_evidence";
+    } else {
+      verdict = "debt_shortfall_computed_pending_written_demand";
+    }
+
+    const pmtTail =
+      docDebtPmt === null && docRefundPmt === null
+        ? "Actual payment and ultimate economic loss unknown."
+        : "Ultimate economic loss unknown.";
+    reason = `${debtSummary} ${refundSummary} ${pmtTail}`;
+  }
+
+  return {
+    hypothetical: true,
+    trancheId,
+    verdict,
+    terminationScope: "none",
+    guaranteeTerminated: false,
+    guaranteeTerminationBasis: null,
+    trancheReleased: false,
+    reinstatementTriggered: false,
+    reinstatedAmountUsdM: null,
+    creditEventOccurred: creditEvent,
+    validTrancheTermination: trancheTerminated,
+    rvgTriggerOccurred: rvgTrigger,
+    debtLimbEligible,
+    debtLimbTriggered: debtLimbEligible,
+    debtLiabilityCovered,
+    debtLiabilityStatus,
+    calculatedContractualShortfallUsdM: shortfallVal,
+    shortfallAmountStatus: shortfallStatus,
+    enforcementCompellable,
+    debtPaymentObligationEstablished: enforcementCompellable,
+    debtPaymentObligationStatus: debtPaymentStatus,
+    writtenDemandStatus,
+    demandEffectiveDeliveryBasis: demandEffectiveBasis,
+    debtPaymentTiming: debtTiming,
+    documentedDebtPaymentUsdM: docDebtPmt,
+    documentedDebtPaymentStatus: docDebtPmtStatus,
+    refundLimbEligible,
+    refundLimbTriggered: refundPaymentEstablished,
+    refundLimbCarvedOutByEnforcement: refundCarvedOut,
+    postRemarketingEnforcementCarveOutInapplicable: postRmkInapp,
+    refundEvidenceStatus,
+    refundPaymentObligationEstablished: refundPaymentEstablished,
+    refundPayableUsdM: refundPayable,
+    documentedRefundPaymentUsdM: docRefundPmt,
+    documentedRefundPaymentStatus: docRefundPmtStatus,
+    debtOutcome,
+    refundOutcome,
+    missingInputs,
+    missingRefundInputs,
+    estimatedDollarLossUsdM: null,
+    ultimateEconomicLossUsdM: null,
+    economicLossMethodologyStatus: "unavailable_not_modeled",
+    economicLossNote: econLossNote,
+    liabilityVsEnforcementNote,
+    amountStatus: shortfallStatus,
+    otherTranches: makeOther("unchanged_separate_state"),
+    hedgeSupportStateByTranche: hedgeState,
+    msaServicePerformanceNoticeOnly: managerServiceFailure,
+    msaDebtGuaranteeCreated: false,
+    msaScopeIndependent: true,
+    reason,
+  };
+}
+
+/**
+ * Pure rule-boundary evaluator for CTA §6.12, Cash Trap, Resizing §5.25, and LTC Event (strictly hypothetical).
+ */
+export function evaluateHw3CovenantRule(scenario = {}) {
+  const sc = scenario || {};
+  const rule = String(sc.rule || "");
+  if (rule === "dscr_min_105") {
+    const breach = Number(sc.dscr) < 1.05;
+    return {
+      hypothetical: true,
+      observedRealWorldBreach: false,
+      rule,
+      clause: "CTA §6.12 / §7.2",
+      threshold: 1.05,
+      triggered: breach,
+      equityCureAvailable: breach,
+      note: "Strict inequality: DSCR < 1.05:1.00 breaches Financial Covenant (subject to §7.2 Equity Cure); exact 1.05:1.00 is compliant.",
+    };
+  }
+  if (rule === "cash_trap") {
+    const months = Number.parseInt(sc.consecutiveMonths ?? 1, 10);
+    const cashTrap = Number(sc.dscr) < 1.1;
+    const prepayEvent = cashTrap && months >= 6;
+    return {
+      hypothetical: true,
+      observedRealWorldBreach: false,
+      rule,
+      clause: "CTA Definitions; S3 §2.09(b)(v); S4 §8.6(a)(iv)",
+      threshold: 1.1,
+      cashTrapEventTriggered: cashTrap,
+      cashTrapPrepaymentEventTriggered: prepayEvent,
+      consecutiveMonths: months,
+      note: "Strict inequality: DSCR < 1.10:1.00 triggers initial Cash Trap Event; continuing for 6 consecutive months triggers Cash Trap Prepayment Event (exact 1.10:1.00 does not trigger).",
+    };
+  }
+  if (rule === "resizing_120") {
+    const triggered = Number(sc.projectedDscr) < 1.2;
+    return {
+      hypothetical: true,
+      observedRealWorldBreach: false,
+      rule,
+      clause: "CTA §5.25; S3 §2.09(b)(vii); S4 §8.6(a)(vi)",
+      threshold: 1.2,
+      triggered,
+      note: "Strict inequality: Projected DSCR < 1.20:1.00 at T3 or T4 Resizing Trigger Date triggers Resizing Trigger Event (exact 1.20:1.00 is compliant).",
+    };
+  }
+  if (rule === "ltc_65") {
+    const netBase = Math.max(0, roundScaled(Number(sc.infraCapexUsdM) - Number(sc.gpuDepreciatedAmountUsdM)));
+    const thresholdAmt = roundScaled(0.65 * netBase);
+    const triggered = Number(sc.aggregateDebtUsdM) > thresholdAmt;
+    return {
+      hypothetical: true,
+      observedRealWorldBreach: false,
+      rule,
+      clause: "CTA Definition (LTC Event); S3 §2.09(b)(vi); S4 §8.6(a)(v)",
+      thresholdPct: 65.0,
+      ltcThresholdAmountUsdM: thresholdAmt,
+      triggered,
+      note: "Strict inequality: aggregate Loans + Notes > 65% of max(0, Infrastructure CapEx - GPU Depreciated Amount) triggers LTC Event (exact 65.0% does not trigger).",
+    };
+  }
+  throw new Error(`Unknown HW3 covenant rule: ${rule}`);
 }

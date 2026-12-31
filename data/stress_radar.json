@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0",
-  "generatedAt": "2026-12-31T19:33:38Z",
+  "generatedAt": "2026-12-31T21:11:46Z",
   "asOf": "2026-12-31",
   "sourceAsOf": {
     "bdcPrivateCredit": "2026-09-30",
@@ -7542,12 +7542,16 @@
       "severity": "watch",
       "issuer": "CRWV, IREN",
       "ticker": "GPU SPVs",
-      "headline": "GPU-backed loan spread widens +325 bps where lenders underwrite re-contracting risk & parent recourse",
-      "metric": "SOFR +225 to +550 bps",
-      "detail": "Audited GPU-backed facilities in Credit Tape: CRWV (Term SOFR + 5.50% (0.50% undrawn), DSCR 1.35x, parent=unconditional); CRWV (Daily Compounded SOFR + 3.00%, DSCR 1.15x, parent=limited_bad_acts); IREN ($1.5B SOFR + 2.25% DDTL + $2.1B 5.96% Notes, DSCR 1.05x, parent=limited_other).",
-      "asOf": "2026-08-10",
-      "observedDate": "2026-08-07",
-      "filedDate": "2026-08-10",
+      "headline": "Observed GPU-backed loan spreads span 325 bps across 3 tracked facilities (SOFR +225 to +550 bps)",
+      "metric": "SOFR +225 to +550 bps (325 bp range)",
+      "detail": "Cross-sectional spread range across 3 audited GPU-backed facilities (disclosed 2026-06-01 to 2026-12-14): CRWV (Term SOFR + 5.50% (0.50% undrawn), DSCR 1.35x, parent=unconditional, disclosed 2026-08-10); CRWV (Daily Compounded SOFR + 3.00%, DSCR 1.15x, parent=limited_bad_acts, disclosed 2026-12-14); IREN ($1.5B SOFR + 2.25% DDTL + $2.1B 5.96% Notes, DSCR 1.05x, parent=limited_other, disclosed 2026-06-01). Observed pricing differences may reflect multiple overlapping variables—including borrower credit profile, customer creditworthiness, contract tenor, collateral and covenant structure, parent support scope, and issuance timing—and do not isolate a single causal driver.",
+      "asOf": "2026-12-14",
+      "observedDate": "2026-12-11",
+      "filedDate": "2026-12-14",
+      "constituentDisclosureWindow": {
+        "earliest": "2026-06-01",
+        "latest": "2026-12-14"
+      },
       "calculatedAt": "2026-12-31",
       "targetMode": "credit",
       "targetRef": {
@@ -7559,7 +7563,7 @@
         ],
         "label": "Compare 3 GPU loans"
       },
-      "sourceLabel": "SEC 8-K (CRWV highest spread)",
+      "sourceLabel": "SEC Filings (2026-06-01 to 2026-12-14)",
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000357/crwv-20260807.htm"
     },
     {
