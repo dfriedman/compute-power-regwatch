@@ -31,6 +31,7 @@ import {
   formatResolutionBadge,
   formatReviewStatusLabel,
   formatSourceLabel,
+  getMonetaryDimensionError,
   instrumentContext,
   resolveHumanTargetName,
 } from "./issuer_dossier_model.js?v=20261231f";
@@ -674,12 +675,15 @@ export function renderStructureTab(model, uiState, onStateChange, { renderDiagra
       for (const mk of measureKeys) {
         for (const obs of amtMap[mk]) {
           const box = el("div", "issuer-amount-box");
+          const dimErr = getMonetaryDimensionError(obs);
           box.appendChild(el("div", "issuer-amount-label", MEASURE_LABELS[mk] || mk));
           box.appendChild(el("div", "issuer-amount-val", formatMeasureAmount(obs)));
-          const metaLine = [
-            obs.observedOn ? `Observed ${obs.observedOn}` : null,
-            obs.amountStatus ? AMOUNT_STATUS_LABELS[obs.amountStatus] || obs.amountStatus : null,
-          ]
+          const statusLabel = dimErr
+            ? `Incompatible dimension (${dimErr.code.replace(/_/g, " ")})`
+            : obs.amountStatus
+              ? AMOUNT_STATUS_LABELS[obs.amountStatus] || obs.amountStatus
+              : null;
+          const metaLine = [obs.observedOn ? `Observed ${obs.observedOn}` : null, statusLabel]
             .filter(Boolean)
             .join(" · ");
           box.appendChild(el("div", "issuer-amount-meta", metaLine));

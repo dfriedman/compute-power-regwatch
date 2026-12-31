@@ -15,10 +15,12 @@
  */
 
 import {
+  checkUsdMillionsObservation,
   entityRoles,
   explain,
   groupContext,
   instrumentContext,
+  isExplicitUsdMillions,
   positionResolution,
 } from "./entity_relationships.js?v=20261231f";
 import { matchesSearch } from "./filters.js?v=20261231f";
@@ -205,6 +207,16 @@ function cmpStr(a, b) {
   return sa < sb ? -1 : sa > sb ? 1 : 0;
 }
 
+const NONMONETARY_RATE_UNITS = new Set(["percent", "pct", "percent_of_par", "bps"]);
+
+export function getMonetaryDimensionError(obs) {
+  if (!obs || typeof obs !== "object") return null;
+  if (obs.amountStatus && obs.amountStatus !== "known") return null;
+  const unit = String(obs.unit || "").toLowerCase();
+  if (NONMONETARY_RATE_UNITS.has(unit) && !obs.currency) return null;
+  return checkUsdMillionsObservation(obs);
+}
+
 export function formatMeasureAmount(obs) {
   if (!obs) return "—";
   if (obs.amountStatus && obs.amountStatus !== "known") {
@@ -215,10 +227,23 @@ export function formatMeasureAmount(obs) {
   }
   const unit = String(obs.unit || "").toLowerCase();
   const n = Number(obs.value);
-  if (unit === "million" || unit === "usd_m") return fmtUsdM(n);
-  if (unit === "percent" || unit === "pct") return `${n.toFixed(2)}%`;
-  if (unit === "bps") return `${Math.round(n)} bps`;
-  return `${n.toLocaleString("en-US")} ${obs.unit || ""}`.trim();
+  if (NONMONETARY_RATE_UNITS.has(unit) && !obs.currency) {
+    if (unit === "percent" || unit === "pct") return `${n.toFixed(2)}%`;
+    if (unit === "percent_of_par") return `${n.toFixed(2)}% of par`;
+    if (unit === "bps") return `${Math.round(n)} bps`;
+  }
+  const dimErr = checkUsdMillionsObservation(obs);
+  if (!dimErr) return fmtUsdM(n);
+  const curRaw = obs.currency ? String(obs.currency).toUpperCase() : null;
+  if (dimErr.code === "incompatible_currency") {
+    if (curRaw) {
+      const unitSuffix = unit === "million" || unit === "usd_m" ? "M" : obs.unit ? ` ${obs.unit}` : "";
+      return `${curRaw} ${n.toLocaleString("en-US")}${unitSuffix} (non-USD)`;
+    }
+    return "Withheld (missing currency)";
+  }
+  if (!obs.unit) return "Withheld (missing unit)";
+  return `Withheld (incompatible unit: ${obs.unit})`;
 }
 
 export function formatPredicate(pred) {
@@ -533,10 +558,7 @@ export function extractExplicitLegalStructure(deal) {
 }
 
 function isUsdMillionsObs(obs) {
-  if (!obs) return false;
-  const cur = String(obs.currency || "USD").toUpperCase();
-  const unit = String(obs.unit || "million").toLowerCase();
-  return cur === "USD" && (unit === "million" || unit === "usd_m");
+  return isExplicitUsdMillions(obs);
 }
 
 export function summarizeInstrumentMeasure(instrumentEnv) {
@@ -556,7 +578,6 @@ export function summarizeInstrumentMeasure(instrumentEnv) {
         dimOk &&
         key === "contractual_capacity" &&
         (!obs.amountStatus || obs.amountStatus === "known") &&
-        (String(obs.unit || "").toLowerCase() === "million" || String(obs.unit || "").toLowerCase() === "usd_m") &&
         obs.value !== null &&
         obs.value !== undefined &&
         Number.isFinite(Number(obs.value));
@@ -565,7 +586,7 @@ export function summarizeInstrumentMeasure(instrumentEnv) {
         measureLabel: shortLbl,
         fullMeasureLabel: fullLbl,
         formattedValue: !dimOk
-          ? `Withheld (incompatible ${obs.currency || "currency"}/${obs.unit || "unit"})`
+          ? `Withheld (incompatible ${obs.currency || "missing currency"}/${obs.unit || "missing unit"})`
           : useExactCap
             ? fmtUsdMExact(obs.value)
             : formatMeasureAmount(obs),
@@ -1012,8 +1033,8 @@ export function buildFinancingCardMeta(deal, model, isTenantRole) {
         const exactObs = allPrinObs.find((o) => String(o.observedOn || "") === multiLegTargetReportingDate) || null;
         if (exactObs) {
           if (!isUsdMillionsObs(exactObs)) {
-            const curLbl = exactObs.currency || "currency";
-            const unitLbl = exactObs.unit || "unit";
+            const curLbl = exactObs.currency || "missing currency";
+            const unitLbl = exactObs.unit || "missing unit";
             drawnBalanceLabel = `Withheld for ${multiLegTargetReportingDate} (incompatible ${curLbl} / ${unitLbl} — not mixed into USD $M)`;
           } else {
             drawnBalanceLabel = `${fmtUsdMExact(exactObs.value)} (${exactObs.observedOn})`;
@@ -1031,7 +1052,7 @@ export function buildFinancingCardMeta(deal, model, isTenantRole) {
         const knownPrincipalObs = allPrinObs[0] || null;
         drawnBalanceLabel = knownPrincipalObs
           ? !isUsdMillionsObs(knownPrincipalObs)
-            ? `Withheld (incompatible ${knownPrincipalObs.currency || "currency"} / ${knownPrincipalObs.unit || "unit"})`
+            ? `Withheld (incompatible ${knownPrincipalObs.currency || "missing currency"} / ${knownPrincipalObs.unit || "missing unit"})`
             : `${formatMeasureAmount(knownPrincipalObs)}${knownPrincipalObs.observedOn ? ` (${knownPrincipalObs.observedOn})` : ""}`
           : "Undisclosed in primary filing";
       }

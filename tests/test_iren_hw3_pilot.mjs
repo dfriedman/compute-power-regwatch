@@ -788,3 +788,162 @@ print(json.dumps(s))
     });
   }
 });
+
+// Consumer tests for the same USD rules as the IREN reconciliation.
+// Run on a cloned snapshot so each mutation affects just one input.
+function renderIrenAmountCase(edit, inspect) {
+  const data = loadAllData();
+  const snap = data.entityRelationships = structuredClone(LIVE_SNAP);
+  const get = (suffix) => {
+    const item = snap.observations.find(o => o.revisionId === "obs-iren-hw3-" + suffix);
+    assert.ok(item, "Missing pinned observation " + suffix);
+    return item;
+  };
+  edit(get);
+  withDom(({ body }) => {
+    const view = renderIssuerDossierView("iren", data, {
+      loaded: ALL_LOADED,
+      params: { tab: "structure", instrument: "ins-iren-hw3-ddtl" },
+    });
+    body.appendChild(view);
+    const inspector = view.querySelector("#issuer-scope-inspector");
+    const history = view.querySelector("#iren-historical-precision-strip");
+    const amounts = inspector.querySelectorAll(".issuer-amount-box");
+    const principal = amounts.find(box =>
+      box.querySelector(".issuer-amount-label")?.textContent === "Outstanding Principal" &&
+      box.querySelector(".issuer-amount-meta")?.textContent.includes("2026-09-30"));
+    const inspectValue = principal?.querySelector(".issuer-amount-val")?.textContent ?? "";
+    const historyText = history?.textContent ?? "";
+    view.querySelector('[data-tab-id="credit"]').click();
+    const leg = view.querySelector('[data-instrument-id="ins-iren-hw3-ddtl"]');
+    assert.ok(leg);
+    inspect({ inspectValue, historyText, legText: leg.textContent, rec: reconcileHw3Funding(snap) });
+  });
+}
+
+test("IREN control | current principal and prior comparison remain visible in USD millions", () => {
+  renderIrenAmountCase(() => {}, ({ inspectValue, historyText, legText, rec }) => {
+    assert.equal(rec.rows.outstanding_principal.package, 1980);
+    assert.match(inspectValue, /\$409M/);
+    assert.match(historyText, /\$938M/);
+    assert.match(legText, /\$409M/);
+  });
+});
+
+test("IREN | the inspector cannot label EUR principal as dollars", () => {
+  renderIrenAmountCase(get => {
+    const leg = get("ddtl-prin-r2");
+    leg.currency = "EUR";
+    leg.balanceKey = leg.balanceKey.replace("USD", "EUR");
+    leg.notes = "Synthetic EUR amount.";
+  }, ({ inspectValue, rec }) => {
+    assert.equal(rec.rows.outstanding_principal.package, null);
+    assert.doesNotMatch(inspectValue, /\$409M|USD\s*409/i);
+    assert.match(inspectValue, /EUR|withheld|unavailable|incompatible/i);
+  });
+});
+
+test("IREN | the prior comparison cannot sum thousands as millions", () => {
+  renderIrenAmountCase(get => {
+    const leg = get("ddtl-prin-r1");
+    leg.unit = "thousand";
+    leg.notes = "Synthetic amount in USD thousands.";
+  }, ({ historyText, rec }) => {
+    assert.equal(rec.rows.outstanding_principal.package, 1980);
+    assert.doesNotMatch(historyText, /\$413M|\$938M/);
+  });
+});
+
+test("IREN | the financing card cannot assume a missing principal unit is millions", () => {
+  renderIrenAmountCase(get => {
+    const leg = get("ddtl-prin-r2");
+    delete leg.unit;
+    leg.notes = "Synthetic amount without a unit.";
+  }, ({ legText, rec }) => {
+    assert.equal(rec.rows.outstanding_principal.package, null);
+    assert.doesNotMatch(legText, /\$409M/);
+    assert.match(legText, /withheld|unavailable|incompatible/i);
+  });
+});
+
+test("IREN | an absent October release cannot establish a zero release or an unchanged balance", () => {
+  const rec = reconcileHw3Funding(LIVE_SNAP);
+  const partial = rec.subsequentEvents.filter(o => o.measure !== "escrow_release");
+  const replay = applyHw3October1Events({ ...rec, subsequentEvents: partial }, partial);
+  assert.equal(replay.newDdtlBorrowingUsdM, 388);
+  assert.equal(replay.newDdtlBorrowingStatus, "known");
+  assert.equal(replay.escrowReleasedUsdM, null);
+  assert.equal(replay.escrowReleaseStatus, "absent");
+  assert.equal(replay.postEventRestrictedEscrowUsdM, null);
+  assert.equal(replay.newUsppIssuedPrincipalUsdM, 0);
+});
+
+test("IREN | an absent October borrowing draw preserves the release and Python↔JS parity holds for absent/zero events", () => {
+  const rec = reconcileHw3Funding(LIVE_SNAP);
+  const noDraw = rec.subsequentEvents.filter(o => o.measure !== "borrowing_draw");
+  const replayNoDraw = applyHw3October1Events({ ...rec, subsequentEvents: noDraw }, noDraw);
+  assert.equal(replayNoDraw.newDdtlBorrowingUsdM, null);
+  assert.equal(replayNoDraw.newDdtlBorrowingStatus, "absent");
+  assert.equal(replayNoDraw.escrowReleasedUsdM, 525);
+  assert.equal(replayNoDraw.escrowReleaseStatus, "known");
+  assert.equal(replayNoDraw.postEventRestrictedEscrowUsdM, 525);
+  assert.equal(replayNoDraw.newUsppIssuedPrincipalUsdM, 0);
+
+  // Empty event list (earlier cutoff) produces absent/null on both, never fabricated $0
+  const replayEmpty = applyHw3October1Events(rec, []);
+  assert.equal(replayEmpty.escrowReleasedUsdM, null);
+  assert.equal(replayEmpty.escrowReleaseStatus, "absent");
+  assert.equal(replayEmpty.postEventRestrictedEscrowUsdM, null);
+  assert.equal(replayEmpty.newDdtlBorrowingUsdM, null);
+  assert.equal(replayEmpty.newDdtlBorrowingStatus, "absent");
+
+  // Explicit documented zero is preserved (with duplicate protection intact)
+  const docZeroEvents = rec.subsequentEvents.map((e) =>
+    e.measure === "escrow_release" ? { ...e, value: 0, amountStatus: "known" } : e
+  );
+  const replayZero = applyHw3October1Events(rec, [...docZeroEvents, ...docZeroEvents]);
+  assert.equal(replayZero.escrowReleasedUsdM, 0);
+  assert.equal(replayZero.escrowReleaseStatus, "known");
+  assert.equal(replayZero.postEventRestrictedEscrowUsdM, 1050);
+  assert.equal(replayZero.newDdtlBorrowingUsdM, 388);
+  assert.equal(replayZero.skippedDuplicateEventKeys.length, 2);
+
+  // Bit-for-bit Python <-> JS parity across absent release, absent draw, empty cutoff, and documented zero
+  const pyOut = JSON.parse(
+    execFileSync(
+      "python",
+      [
+        "-c",
+        `
+import json
+from pathlib import Path
+from scripts.entity_relationships import reconcile_hw3_funding, apply_hw3_october1_events
+snap = json.loads(Path("data/entity_relationships.json").read_text(encoding="utf-8"))
+rec = reconcile_hw3_funding(snap)
+evs = rec["subsequentEvents"]
+no_rel = [e for e in evs if e["measure"] != "escrow_release"]
+no_draw = [e for e in evs if e["measure"] != "borrowing_draw"]
+zero_rel = [{**e, "value": 0, "amountStatus": "known"} if e["measure"] == "escrow_release" else e for e in evs]
+print(json.dumps({
+    "noRel": apply_hw3_october1_events(rec, no_rel),
+    "noDraw": apply_hw3_october1_events(rec, no_draw),
+    "empty": apply_hw3_october1_events(rec, []),
+    "zeroRel": apply_hw3_october1_events(rec, zero_rel + zero_rel),
+}, sort_keys=True))
+`,
+      ],
+      { cwd: ROOT, encoding: "utf8" }
+    )
+  );
+  const noRel = rec.subsequentEvents.filter(o => o.measure !== "escrow_release");
+  assert.deepEqual(
+    {
+      noRel: applyHw3October1Events(rec, noRel),
+      noDraw: replayNoDraw,
+      empty: replayEmpty,
+      zeroRel: replayZero,
+    },
+    pyOut,
+    "Python and JS must match bit-for-bit across absent release, absent draw, empty events, and documented zero"
+  );
+});

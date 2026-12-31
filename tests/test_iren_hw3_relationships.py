@@ -874,6 +874,67 @@ class TestIrenHardware3Relationships(unittest.TestCase):
                 self.assertEqual(oct_ev["postEventRestrictedEscrowUsdM"], 1050.0)
                 self.assertEqual(oct_ev["newDdtlBorrowingUsdM"], 388.0)
 
+    def test_qa4_missing_october_events_vs_documented_zero_and_missing_unit(self) -> None:
+        """QA4 #2: Absent October 1 release or borrowing draw must never fabricate $0 or unchanged post-release escrow."""
+        rec = reconcile_hw3_funding(self.live_snap)
+        events = list(rec["subsequentEvents"])
+
+        # 1. Absent release -> withhold release & post-release escrow, preserve $388M draw & $0 new notes
+        no_release = [e for e in events if e["measure"] != "escrow_release"]
+        rep_no_rel = apply_hw3_october1_events({**rec, "subsequentEvents": no_release}, no_release)
+        self.assertIsNone(rep_no_rel["escrowReleasedUsdM"])
+        self.assertEqual(rep_no_rel["escrowReleaseStatus"], "absent")
+        self.assertIsNone(rep_no_rel["postEventRestrictedEscrowUsdM"])
+        self.assertEqual(rep_no_rel["postEventRestrictedEscrowStatus"], "unavailable")
+        self.assertEqual(rep_no_rel["newDdtlBorrowingUsdM"], 388.0)
+        self.assertEqual(rep_no_rel["newDdtlBorrowingStatus"], "known")
+        self.assertEqual(rep_no_rel["newUsppIssuedPrincipalUsdM"], 0.0)
+
+        # 2. Absent borrowing draw -> withhold draw, preserve $525M release & $525M post-release escrow
+        no_draw = [e for e in events if e["measure"] != "borrowing_draw"]
+        rep_no_draw = apply_hw3_october1_events({**rec, "subsequentEvents": no_draw}, no_draw)
+        self.assertIsNone(rep_no_draw["newDdtlBorrowingUsdM"])
+        self.assertEqual(rep_no_draw["newDdtlBorrowingStatus"], "absent")
+        self.assertEqual(rep_no_draw["escrowReleasedUsdM"], 525.0)
+        self.assertEqual(rep_no_draw["escrowReleaseStatus"], "known")
+        self.assertEqual(rep_no_draw["postEventRestrictedEscrowUsdM"], 525.0)
+        self.assertEqual(rep_no_draw["newUsppIssuedPrincipalUsdM"], 0.0)
+
+        # 3. Earlier cutoff (empty subsequent events) -> neither event fabricated as $0
+        snap_aug = self._build_dated("2026-08-27", "2026-08-27")
+        rec_aug = reconcile_hw3_funding(snap_aug)
+        self.assertEqual(rec_aug["subsequentEvents"], [])
+        rep_aug = apply_hw3_october1_events(rec_aug, rec_aug["subsequentEvents"])
+        self.assertEqual(rep_aug["appliedEvents"], [])
+        self.assertIsNone(rep_aug["escrowReleasedUsdM"])
+        self.assertEqual(rep_aug["escrowReleaseStatus"], "absent")
+        self.assertIsNone(rep_aug["postEventRestrictedEscrowUsdM"])
+        self.assertIsNone(rep_aug["newDdtlBorrowingUsdM"])
+        self.assertEqual(rep_aug["newDdtlBorrowingStatus"], "absent")
+
+        # 4. Documented explicit zero draw is preserved as known 0.0 (distinct from absent)
+        zero_draw_events = [
+            {**e, "value": 0.0, "amountStatus": "known"} if e["measure"] == "borrowing_draw" else e
+            for e in events
+        ]
+        rep_zero_draw = apply_hw3_october1_events(rec, zero_draw_events + zero_draw_events)
+        self.assertEqual(rep_zero_draw["newDdtlBorrowingUsdM"], 0.0)
+        self.assertEqual(rep_zero_draw["newDdtlBorrowingStatus"], "known")
+        self.assertEqual(rep_zero_draw["escrowReleasedUsdM"], 525.0)
+        self.assertEqual(rep_zero_draw["postEventRestrictedEscrowUsdM"], 525.0)
+        self.assertEqual(len(rep_zero_draw["skippedDuplicateEventKeys"]), 2)
+
+        # 5. Missing unit on subsequent event is rejected rather than assumed millions
+        missing_unit_events = [
+            {k: v for k, v in e.items() if k != "unit"} if e["measure"] == "escrow_release" else e
+            for e in events
+        ]
+        rep_no_unit = apply_hw3_october1_events(rec, missing_unit_events)
+        self.assertIsNone(rep_no_unit["escrowReleasedUsdM"])
+        self.assertEqual(rep_no_unit["escrowReleaseStatus"], "incompatible_unit")
+        self.assertIsNone(rep_no_unit["postEventRestrictedEscrowUsdM"])
+        self.assertEqual(rep_no_unit["newDdtlBorrowingUsdM"], 388.0)
+
     def test_qa6_stress_radar_spread_range_and_constituent_disclosure_date(self) -> None:
         """QA #6: sig-contract-tail-spread-recourse uses non-causal cross-sectional range framing and latest constituent date."""
         sr = build_stress_radar_payload(ROOT / "data")

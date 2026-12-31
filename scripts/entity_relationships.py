@@ -6122,6 +6122,8 @@ def apply_hw3_october1_events(
     escrow_released = Decimal("0")
     new_ddtl_borrowing = Decimal("0")
     new_uspp_issued = Decimal("0")
+    escrow_release_seen = 0
+    ddtl_borrowing_seen = 0
     escrow_release_complete = True
     ddtl_borrowing_complete = True
     escrow_release_issues: list[dict[str, Any]] = []
@@ -6149,14 +6151,15 @@ def apply_hw3_october1_events(
         if is_known:
             cur_raw = ev.get("currency")
             unit_raw = ev.get("unit")
-            if cur_raw is not None and str(cur_raw).upper() != "USD":
+            if str(cur_raw or "").upper() != "USD":
                 dim_err_code = "incompatible_currency"
                 dim_err_msg = f"Incompatible currency {cur_raw!r} on {measure}; expected USD."
-            elif unit_raw is not None and str(unit_raw).lower() not in ("million", "usd_m"):
+            elif str(unit_raw or "").lower() not in ("million", "usd_m"):
                 dim_err_code = "incompatible_unit"
                 dim_err_msg = f"Incompatible unit {unit_raw!r} on {measure}; expected million or usd_m."
 
         if measure == "escrow_release":
+            escrow_release_seen += 1
             if is_known and dim_err_code is None:
                 val = Decimal(str(ev["value"]))
                 escrow_released += val
@@ -6184,6 +6187,7 @@ def apply_hw3_october1_events(
                     "addsNewPrincipal": False,
                 })
         elif measure == "borrowing_draw":
+            ddtl_borrowing_seen += 1
             if is_known and dim_err_code is None:
                 val = Decimal(str(ev["value"]))
                 new_ddtl_borrowing += val
@@ -6211,7 +6215,11 @@ def apply_hw3_october1_events(
                     "addsNewPrincipal": True,
                 })
 
-    post_escrow = (sep30_escrow - escrow_released) if (sep30_escrow is not None and escrow_release_complete) else None
+    has_valid_release = escrow_release_seen > 0 and escrow_release_complete
+    has_valid_borrowing = ddtl_borrowing_seen > 0 and ddtl_borrowing_complete
+    post_escrow = (sep30_escrow - escrow_released) if (sep30_escrow is not None and has_valid_release) else None
+    release_status = "absent" if escrow_release_seen == 0 else ("known" if escrow_release_complete else escrow_release_issues[0]["status"])
+    borrowing_status = "absent" if ddtl_borrowing_seen == 0 else ("known" if ddtl_borrowing_complete else ddtl_borrowing_issues[0]["status"])
     return {
         "sep30Unchanged": {
             "ddtlOutstandingPrincipal": (rows.get("outstanding_principal") or {}).get("ddtl"),
@@ -6220,13 +6228,13 @@ def apply_hw3_october1_events(
         },
         "appliedEvents": applied_events,
         "skippedDuplicateEventKeys": skipped_duplicates,
-        "escrowReleasedUsdM": float(escrow_released) if escrow_release_complete else None,
-        "escrowReleaseStatus": "known" if escrow_release_complete else escrow_release_issues[0]["status"],
+        "escrowReleasedUsdM": float(escrow_released) if has_valid_release else None,
+        "escrowReleaseStatus": release_status,
         "postEventRestrictedEscrowUsdM": float(post_escrow) if post_escrow is not None else None,
         "postEventRestrictedEscrowStatus": "known" if post_escrow is not None else "unavailable",
         "newUsppIssuedPrincipalUsdM": float(new_uspp_issued),
-        "newDdtlBorrowingUsdM": float(new_ddtl_borrowing) if ddtl_borrowing_complete else None,
-        "newDdtlBorrowingStatus": "known" if ddtl_borrowing_complete else ddtl_borrowing_issues[0]["status"],
+        "newDdtlBorrowingUsdM": float(new_ddtl_borrowing) if has_valid_borrowing else None,
+        "newDdtlBorrowingStatus": borrowing_status,
         "eventIssues": escrow_release_issues + ddtl_borrowing_issues,
         "octoberTotalPrincipalUsdM": None,
         "octoberPrincipalStatus": "unknown",

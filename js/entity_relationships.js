@@ -1276,6 +1276,59 @@ function roundScaled(n) {
  * Mirrors Python `reconcile_hw3_funding` bit-for-bit, enforcing exact reporting-date alignment on
  * point-in-time balance measures so older period balances are NEVER mixed into a later date.
  */
+/**
+ * Explicit USD-millions dimension validator shared across reconciliation,
+ * instrument inspector, Financing Tape cards, and historical comparisons.
+ * Never defaults missing `currency` to USD or missing `unit` to millions.
+ */
+export function checkUsdMillionsObservation(obs, { measure = null, leg = null } = {}) {
+  if (!obs || (obs.amountStatus !== undefined && obs.amountStatus !== null && obs.amountStatus !== "known")) {
+    return null;
+  }
+  const curRaw = obs.currency ?? null;
+  const unitRaw = obs.unit ?? null;
+  const cur = String(curRaw || "").toUpperCase();
+  const unit = String(unitRaw || "").toLowerCase();
+  const fmtRepr = (v) => (v === null || v === undefined ? "None" : `'${String(v)}'`);
+  const mLabel = measure || obs.measure || "amount";
+  const legSuffix = leg ? ` (${leg})` : "";
+  if (cur !== "USD") {
+    return {
+      code: "incompatible_currency",
+      measure: mLabel,
+      leg,
+      expectedCurrency: "USD",
+      actualCurrency: curRaw,
+      expectedUnits: ["million", "usd_m"],
+      actualUnit: unitRaw,
+      observationId: obs.observationId ?? null,
+      observedOn: obs.observedOn ?? null,
+      message: `Incompatible currency ${fmtRepr(curRaw)} on ${mLabel}${legSuffix}; expected USD.`,
+    };
+  }
+  if (unit !== "million" && unit !== "usd_m") {
+    return {
+      code: "incompatible_unit",
+      measure: mLabel,
+      leg,
+      expectedCurrency: "USD",
+      actualCurrency: curRaw,
+      expectedUnits: ["million", "usd_m"],
+      actualUnit: unitRaw,
+      observationId: obs.observationId ?? null,
+      observedOn: obs.observedOn ?? null,
+      message: `Incompatible unit ${fmtRepr(unitRaw)} on ${mLabel}${legSuffix}; expected million or usd_m.`,
+    };
+  }
+  return null;
+}
+
+export function isExplicitUsdMillions(obs) {
+  if (!obs || typeof obs !== "object") return false;
+  if (obs.amountStatus !== undefined && obs.amountStatus !== null && obs.amountStatus !== "known") return false;
+  return checkUsdMillionsObservation(obs) === null;
+}
+
 export function reconcileHw3Funding(snapshot, opts = {}) {
   const { state, error } = selectSnapshotState(snapshot, opts);
   if (error) return { status: "error", error };
@@ -1368,40 +1421,7 @@ export function reconcileHw3Funding(snapshot, opts = {}) {
 
   const checkUsdMillionsDim = (obs, measure, leg) => {
     if (!obs || obs.amountStatus !== "known") return null;
-    const curRaw = obs.currency ?? null;
-    const unitRaw = obs.unit ?? null;
-    const cur = String(curRaw || "").toUpperCase();
-    const unit = String(unitRaw || "").toLowerCase();
-    const fmtRepr = (v) => (v === null || v === undefined ? "None" : `'${String(v)}'`);
-    if (cur !== "USD") {
-      return {
-        code: "incompatible_currency",
-        measure,
-        leg,
-        expectedCurrency: "USD",
-        actualCurrency: curRaw,
-        expectedUnits: ["million", "usd_m"],
-        actualUnit: unitRaw,
-        observationId: obs.observationId ?? null,
-        observedOn: obs.observedOn ?? null,
-        message: `Incompatible currency ${fmtRepr(curRaw)} on ${measure} (${leg}); expected USD.`,
-      };
-    }
-    if (unit !== "million" && unit !== "usd_m") {
-      return {
-        code: "incompatible_unit",
-        measure,
-        leg,
-        expectedCurrency: "USD",
-        actualCurrency: curRaw,
-        expectedUnits: ["million", "usd_m"],
-        actualUnit: unitRaw,
-        observationId: obs.observationId ?? null,
-        observedOn: obs.observedOn ?? null,
-        message: `Incompatible unit ${fmtRepr(unitRaw)} on ${measure} (${leg}); expected million or usd_m.`,
-      };
-    }
-    return null;
+    return checkUsdMillionsObservation(obs, { measure, leg });
   };
 
   const incompatMeta = (obs, err) =>
@@ -1685,6 +1705,8 @@ export function applyHw3October1Events(sep30Reconciliation, events) {
   let escrowReleased = 0;
   let newDdtlBorrowing = 0;
   const newUsppIssued = 0;
+  let escrowReleaseSeen = 0;
+  let ddtlBorrowingSeen = 0;
   let escrowReleaseComplete = true;
   let ddtlBorrowingComplete = true;
   const escrowReleaseIssues = [];
@@ -1705,21 +1727,12 @@ export function applyHw3October1Events(sep30Reconciliation, events) {
 
     const evStatus = ev.amountStatus ?? null;
     const isKnown = (evStatus === null || evStatus === "known") && isFiniteNum(ev.value);
-    let dimErrCode = null;
-    let dimErrMsg = null;
-    if (isKnown) {
-      const curRaw = ev.currency;
-      const unitRaw = ev.unit;
-      if (curRaw !== undefined && curRaw !== null && String(curRaw).toUpperCase() !== "USD") {
-        dimErrCode = "incompatible_currency";
-        dimErrMsg = `Incompatible currency '${String(curRaw)}' on ${measure}; expected USD.`;
-      } else if (unitRaw !== undefined && unitRaw !== null && !["million", "usd_m"].includes(String(unitRaw).toLowerCase())) {
-        dimErrCode = "incompatible_unit";
-        dimErrMsg = `Incompatible unit '${String(unitRaw)}' on ${measure}; expected million or usd_m.`;
-      }
-    }
+    const dimErr = isKnown ? checkUsdMillionsObservation(ev, { measure }) : null;
+    const dimErrCode = dimErr ? dimErr.code : null;
+    const dimErrMsg = dimErr ? dimErr.message : null;
 
     if (measure === "escrow_release") {
+      escrowReleaseSeen += 1;
       if (isKnown && !dimErrCode) {
         const val = Number(ev.value);
         escrowReleased = roundScaled(escrowReleased + val);
@@ -1748,6 +1761,7 @@ export function applyHw3October1Events(sep30Reconciliation, events) {
         });
       }
     } else if (measure === "borrowing_draw") {
+      ddtlBorrowingSeen += 1;
       if (isKnown && !dimErrCode) {
         const val = Number(ev.value);
         newDdtlBorrowing = roundScaled(newDdtlBorrowing + val);
@@ -1778,7 +1792,13 @@ export function applyHw3October1Events(sep30Reconciliation, events) {
     }
   }
 
-  const postEscrow = sep30Escrow !== null && escrowReleaseComplete ? roundScaled(sep30Escrow - escrowReleased) : null;
+  const hasValidRelease = escrowReleaseSeen > 0 && escrowReleaseComplete;
+  const hasValidBorrowing = ddtlBorrowingSeen > 0 && ddtlBorrowingComplete;
+  const postEscrow = sep30Escrow !== null && hasValidRelease ? roundScaled(sep30Escrow - escrowReleased) : null;
+  const releaseStatus =
+    escrowReleaseSeen === 0 ? "absent" : escrowReleaseComplete ? "known" : escrowReleaseIssues[0].status;
+  const borrowingStatus =
+    ddtlBorrowingSeen === 0 ? "absent" : ddtlBorrowingComplete ? "known" : ddtlBorrowingIssues[0].status;
   return {
     sep30Unchanged: {
       ddtlOutstandingPrincipal: rows.outstanding_principal?.ddtl ?? null,
@@ -1787,13 +1807,13 @@ export function applyHw3October1Events(sep30Reconciliation, events) {
     },
     appliedEvents,
     skippedDuplicateEventKeys: skippedDuplicates,
-    escrowReleasedUsdM: escrowReleaseComplete ? escrowReleased : null,
-    escrowReleaseStatus: escrowReleaseComplete ? "known" : escrowReleaseIssues[0].status,
+    escrowReleasedUsdM: hasValidRelease ? escrowReleased : null,
+    escrowReleaseStatus: releaseStatus,
     postEventRestrictedEscrowUsdM: postEscrow,
     postEventRestrictedEscrowStatus: postEscrow !== null ? "known" : "unavailable",
     newUsppIssuedPrincipalUsdM: newUsppIssued,
-    newDdtlBorrowingUsdM: ddtlBorrowingComplete ? newDdtlBorrowing : null,
-    newDdtlBorrowingStatus: ddtlBorrowingComplete ? "known" : ddtlBorrowingIssues[0].status,
+    newDdtlBorrowingUsdM: hasValidBorrowing ? newDdtlBorrowing : null,
+    newDdtlBorrowingStatus: borrowingStatus,
     eventIssues: [...escrowReleaseIssues, ...ddtlBorrowingIssues],
     octoberTotalPrincipalUsdM: null,
     octoberPrincipalStatus: "unknown",

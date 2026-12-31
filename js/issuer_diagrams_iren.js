@@ -21,6 +21,7 @@ import {
   applyHw3October1Events,
   evaluateHw3RemarketingRule,
   instrumentContext,
+  isExplicitUsdMillions,
   reconcileHw3Funding,
 } from "./entity_relationships.js?v=20261231f";
 import {
@@ -125,7 +126,7 @@ export function deriveIrenViewFacts(model) {
   const ddtlEffStr = pricing.ddtlEffectiveRatePct != null ? fmtPct(pricing.ddtlEffectiveRatePct) : null;
   const usppEffStr = pricing.usppEffectiveRatePct != null ? fmtPct(pricing.usppEffectiveRatePct) : null;
 
-  // Historical rounded Form 8-K baseline vs subsequently established contractual precision
+  // Historical rounded Form 8-K baseline vs subsequently established contractual precision (requires explicit USD millions!)
   const allObs = snap?.observations || [];
   const roundedCapD = allObs.find(
     (o) =>
@@ -139,12 +140,13 @@ export function deriveIrenViewFacts(model) {
       o.measure === "contractual_capacity" &&
       (o.availableOn === "2026-06-01" || (o.sourceRefs || []).includes("src-iren-hw3-s1-8k"))
   );
+  const roundedCapDimsValid = isExplicitUsdMillions(roundedCapD) && isExplicitUsdMillions(roundedCapU);
   const isPrecisionRefined =
-    Boolean(roundedCapD) &&
+    roundedCapDimsValid &&
     rows.contractual_capacity?.ddtl != null &&
     Number(rows.contractual_capacity.ddtl) !== Number(roundedCapD.value);
 
-  // Prior-period comparison principal (e.g., June 30 when reportingDate is September 30)
+  // Prior-period comparison principal (e.g., June 30 when reportingDate is September 30) — check dimensions before summation!
   const priorPrinObsD = allObs
     .filter(
       (o) =>
@@ -164,7 +166,11 @@ export function deriveIrenViewFacts(model) {
     )
     .sort((a, b) => String(b.observedOn || "").localeCompare(String(a.observedOn || "")))[0] || null;
   const priorComparison =
-    priorPrinObsD && priorPrinObsU && priorPrinObsD.observedOn === priorPrinObsU.observedOn
+    priorPrinObsD &&
+    priorPrinObsU &&
+    priorPrinObsD.observedOn === priorPrinObsU.observedOn &&
+    isExplicitUsdMillions(priorPrinObsD) &&
+    isExplicitUsdMillions(priorPrinObsU)
       ? {
           observedOn: priorPrinObsD.observedOn,
           ddtl: Number(priorPrinObsD.value),
@@ -237,7 +243,7 @@ export function deriveIrenViewFacts(model) {
     usppCouponStr,
     ddtlEffStr,
     usppEffStr,
-    roundedBaseline: roundedCapD && roundedCapU
+    roundedBaseline: roundedCapDimsValid
       ? {
           ddtl: Number(roundedCapD.value),
           uspp: Number(roundedCapU.value),
