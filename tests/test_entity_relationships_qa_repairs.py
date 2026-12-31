@@ -1120,6 +1120,99 @@ class Phase3QARepairTests(unittest.TestCase):
         self.assertEqual(len(q_haw_ok["records"]["scopedSupport"]), 4)
         self.assertEqual(q_haw_ok["pendingReview"], [])
 
+    # ------------------------------------------------------------------
+    # Third QA Pass Follow-ups: duplicate event source IDs & approval date lower bounds
+    # ------------------------------------------------------------------
+    def test_QA3_4_duplicate_inline_event_source_id_cannot_reuse_unrelated_filing(self) -> None:
+        from scripts.build_entity_relationships import _load_inputs
+
+        live_fx = dict(zip(["registryDoc", "evidenceDoc", "dealsDoc", "bdcDoc", "compsDoc"], _load_inputs(ROOT_DIR)))
+        rev_live = _make_reviewed_fixture(live_fx)
+        cb1 = next(
+            d for d in rev_live["dealsDoc"]["deals"] if d["id"] == "deal-2026-11-04-wulf-anthropic-google-backstop"
+        )["creditSupport"]["leases"][0]
+        # Valid synthetic CB-1 commencement event whose sourceId collides with existing src-wulf-hawesville-03
+        cb1.update(
+            finalHallCommenced=True,
+            csaEffectiveDate="2026-12-15",
+            csaEffectiveDisclosedOn="2026-12-16",
+            csaEffectiveSource=_synth_lease_src(
+                "src-wulf-hawesville-03",
+                "2026-12-16",
+                "000162828026091616",
+                "Final data hall under CB-1 commenced December 15, 2026.",
+                event_type="final_hall_commenced",
+                event_date="2026-12-15",
+                reviewed_on="2026-12-16",
+            ),
+        )
+        s_dup = _build(rev_live, as_of="2026-12-30", known_by="2026-12-30")
+        q_dup = instrument_context(s_dup, "ins-wulf-hawesville-lease-cb1")
+        self.assertEqual(q_dup["records"]["scopedSupport"][0]["operativeStatus"], "pending_conditions")
+        self.assertNotIn("src-wulf-hawesville-03", q_dup["records"]["scopedSupport"][0]["sourceRefs"])
+        self.assertTrue(any(i["reasonCode"] == "missing_dated_event_evidence" for i in s_dup["issues"]))
+
+    def test_QA3_5_event_approval_preceding_disclosure_rejected(self) -> None:
+        from scripts.build_entity_relationships import _load_inputs
+
+        live_fx = dict(zip(["registryDoc", "evidenceDoc", "dealsDoc", "bdcDoc", "compsDoc"], _load_inputs(ROOT_DIR)))
+        rev_live = _make_reviewed_fixture(live_fx)
+        cb1 = next(
+            d for d in rev_live["dealsDoc"]["deals"] if d["id"] == "deal-2026-11-04-wulf-anthropic-google-backstop"
+        )["creditSupport"]["leases"][0]
+        # Event disclosed Dec 16, but eventBinding.reviewedOn is Dec 15 (< disclosedOn) -> MUST NOT activate!
+        cb1.update(
+            finalHallCommenced=True,
+            csaEffectiveDate="2026-12-15",
+            csaEffectiveDisclosedOn="2026-12-16",
+            csaEffectiveSource=_synth_lease_src(
+                "src-wulf-cb1-early-review",
+                "2026-12-16",
+                "000162828026091616",
+                "Final data hall under CB-1 commenced December 15, 2026.",
+                event_type="final_hall_commenced",
+                event_date="2026-12-15",
+                reviewed_on="2026-12-15",
+            ),
+        )
+        s_early = _build(rev_live, as_of="2026-12-30", known_by="2026-12-30")
+        q_early = instrument_context(s_early, "ins-wulf-hawesville-lease-cb1")
+        self.assertEqual(q_early["records"]["scopedSupport"][0]["operativeStatus"], "pending_conditions")
+        self.assertTrue(any(i["reasonCode"] == "missing_dated_event_evidence" for i in s_early["issues"]))
+
+        # Positive control: reviewedOn == disclosedOn (2026-12-16) activates cleanly
+        cb1["csaEffectiveSource"]["eventBinding"]["reviewedOn"] = "2026-12-16"
+        s_ok = _build(rev_live, as_of="2026-12-30", known_by="2026-12-30")
+        self.assertEqual(
+            instrument_context(s_ok, "ins-wulf-hawesville-lease-cb1")["records"]["scopedSupport"][0]["operativeStatus"],
+            "in_force",
+        )
+
+    def test_QA3_6_bdc_approval_preceding_filing_availability_reopens(self) -> None:
+        from scripts.build_entity_relationships import _load_inputs
+
+        live_fx = dict(zip(["registryDoc", "evidenceDoc", "dealsDoc", "bdcDoc", "compsDoc"], _load_inputs(ROOT_DIR)))
+        key = "bdc:2026-09-30:aci_10q_q3_2026:bdc-pos-15"  # ACI Q3 10-Q filed 2026-11-06
+
+        # Approval dated 2026-11-05 (< filing availableOn 2026-11-06) -> MUST reopen!
+        f_early = _make_reviewed_fixture(live_fx)
+        f_early["evidenceDoc"]["bdcPositionDecisions"][key]["decidedOn"] = "2026-11-05"
+        s_early = _build(f_early, as_of="2026-12-30", known_by="2026-12-30")
+        pr_early = position_resolution(s_early, key)["records"]
+        self.assertEqual(pr_early["resolution"], "unresolved")
+        self.assertIsNone(pr_early["targetId"])
+        self.assertTrue(any(d["field"] == "decidedOn" for d in pr_early["discrepancies"]))
+        self.assertFalse(
+            any(h["mappingId"] == f"map-{key}" for h in instrument_context(s_early, "ins-crwv-ddtl-55")["records"]["confirmedHoldings"])
+        )
+
+        # Positive control: approval dated 2026-11-06 (== filing availableOn) confirms cleanly
+        f_ok = _make_reviewed_fixture(live_fx)
+        f_ok["evidenceDoc"]["bdcPositionDecisions"][key]["decidedOn"] = "2026-11-06"
+        s_ok = _build(f_ok, as_of="2026-12-30", known_by="2026-12-30")
+        self.assertEqual(position_resolution(s_ok, key)["records"]["resolution"], "confirmed")
+        self.assertEqual(position_resolution(s_ok, key)["records"]["targetId"], "ins-crwv-ddtl-55")
+
 
 if __name__ == "__main__":
     unittest.main()

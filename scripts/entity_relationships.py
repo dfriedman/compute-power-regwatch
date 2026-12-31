@@ -875,7 +875,7 @@ def _adapt_wulf_hawesville(
             if str(binding.get("reviewStatus") or "") != "accepted":
                 return False
             b_rev_on = binding.get("reviewedOn")
-            if not is_valid_iso_date(b_rev_on) or str(b_rev_on) > reviewed_as_of:
+            if not is_valid_iso_date(b_rev_on) or not (disclosed_dt <= str(b_rev_on) <= reviewed_as_of):
                 return False
             return True
 
@@ -919,7 +919,7 @@ def _adapt_wulf_hawesville(
                                 "eventBinding": copy.deepcopy(binding),
                             }
                         )
-                    resolved.append(sid)
+                        resolved.append(sid)
             if isinstance(explicit_srefs, list):
                 src_by_id_now = {s["sourceId"]: s for s in sources}
                 for sr in explicit_srefs:
@@ -2563,6 +2563,15 @@ def _adapt_bdc_positions(
                     target_id=cur_tgt,
                     target_instrument=instruments_by_id.get(str(cur_tgt or "")),
                 )
+                if cur_rev == "accepted" and decided_on < avail_on:
+                    discrepancies.append(
+                        {
+                            "field": "decidedOn",
+                            "expected": f">= {avail_on} (filing availableOn)",
+                            "incoming": decided_on,
+                            "source": "review_date_bounds",
+                        }
+                    )
                 if discrepancies:
                     prior_reviewed_basis = {
                         "reviewedSourceBasis": dec.get("reviewedSourceBasis"),
