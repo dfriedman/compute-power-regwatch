@@ -85,8 +85,12 @@ test("IREN HW3 (JS): A01–A11 reconciliation, October 1 idempotent replay, rema
     { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, upfrontAmountDueUnderContract: true, unpaidUpfrontAmountDueUsdM: 150.0 },
     { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, upfrontAmountDueUnderContract: true, unpaidUpfrontAmountDueUsdM: 150.0, collateralAgentEnforcedDuringRemarketing: true },
     { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, upfrontAmountDueUnderContract: true, unpaidUpfrontAmountDueUsdM: 150.0, collateralAgentEnforcedAfterRemarketingPeriod: true },
-    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, disposalConsummated: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 300.0, appliedEquityProceedsUsdM: 50.0 },
-    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, remarketingPeriodExpiredUnmet: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 300.0, appliedEquityProceedsUsdM: 50.0, automaticStayInEffect: true },
+    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, disposalConsummated: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 300.0, appliedEquityProceedsUsdM: 50.0, writtenDemandDelivered: false },
+    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, disposalConsummated: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 300.0, appliedEquityProceedsUsdM: 50.0, writtenDemandDelivered: true },
+    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, disposalConsummated: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 300.0, appliedEquityProceedsUsdM: 50.0, automaticStayInEffect: true, firstBusinessDayAfterRemarketingPeriodReached: false },
+    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, remarketingPeriodExpiredUnmet: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 300.0, appliedEquityProceedsUsdM: 50.0, automaticStayInEffect: true, stayAppliesToNoticeDelivery: false, firstBusinessDayAfterRemarketingPeriodReached: true },
+    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, remarketingPeriodExpiredUnmet: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 300.0, appliedEquityProceedsUsdM: 50.0, automaticStayPreventsNotice: true, firstBusinessDayAfterRemarketingPeriodReached: true },
+    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, disposalConsummated: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 450.0, appliedEquityProceedsUsdM: 50.0, writtenDemandDelivered: true },
   ];
 
   // Mixed-period synthetic snapshot (remove Sep 30 USPP principal, keep Jun 30 $525M)
@@ -512,4 +516,199 @@ print(json.dumps(s))
     assert.ok(headerText.includes("20"), "Header must show exact 20 total pending assertions");
     assert.ok(view.querySelector("#iren-historical-precision-strip").textContent.includes("Historical Rounded vs. Executed Precision"));
   });
+});
+
+test("IREN HW3 Second QA Remediation (DOM): QA2 #1 4-cutoff point-in-time enforcement, QA2 #3 obligation-specific diagram edges, QA2 #4 financing card harmonization & exact precision", () => {
+  const data = loadAllData();
+
+  const buildSnapshotFor = (asOf, knownBy) =>
+    JSON.parse(
+      execFileSync(
+        "python",
+        [
+          "-c",
+          `
+import json, sys
+from pathlib import Path
+from scripts.entity_relationships import build_entity_relationships_snapshot
+r = Path(".")
+j = lambda p: json.loads((r / p).read_text(encoding="utf-8"))
+s = build_entity_relationships_snapshot(
+    registry_doc=j("research/entity_registry.json"),
+    evidence_doc=j("research/relationship_evidence.json"),
+    deals_doc=j("data/credit_deals.json"),
+    bdc_doc=j("data/bdc_private_credit.json"),
+    comps_doc=j("data/dc_loans_comps.json"),
+    as_of=sys.argv[1],
+    known_by=sys.argv[2],
+)
+print(json.dumps(s))
+`,
+          asOf,
+          knownBy,
+        ],
+        { cwd: ROOT, encoding: "utf8" }
+      )
+    );
+
+  // QA2 #1: Point-in-time enforcement across ALL 4 cutoffs (Jun 1, Aug 27, Nov 5, Dec 30) and ALL 4 rendered tabs
+  const cutoffs = [
+    {
+      date: "2026-06-01",
+      expectS6Walkthrough: false,
+      expectSpreadSignal: false,
+      expectSourceCount: 1,
+      forbiddenPatterns: [/Ex\.?\s*10\.38/i, /Ex\.?\s*10\.54/i, /§1\.2/, /§2\.1/, /§2\.2/, /RVG Trigger/i, /Partner SOW/i, /2026-12-14/, /sig-contract-tail-spread-recourse/, /span 325 bps/i, /7\.22%/, /7\.09%/],
+    },
+    {
+      date: "2026-08-27",
+      expectS6Walkthrough: true,
+      expectSpreadSignal: false, // Dec 14 constituent still unavailable!
+      expectSourceCount: 7,
+      forbiddenPatterns: [/2026-12-14/, /span 325 bps/i, /7\.22%/, /7\.09%/, /October 1/i, /\$1,478M/],
+    },
+    {
+      date: "2026-11-05",
+      expectS6Walkthrough: true,
+      expectSpreadSignal: false, // Dec 14 constituent still unavailable!
+      expectSourceCount: 8,
+      forbiddenPatterns: [/2026-12-14/, /span 325 bps/i],
+    },
+    {
+      date: "2026-12-30",
+      expectS6Walkthrough: true,
+      expectSpreadSignal: true, // All 3 constituents (Jun 1, Aug 10, Dec 14) <= Dec 30!
+      expectSourceCount: 8,
+      forbiddenPatterns: [],
+    },
+  ];
+
+  for (const cfg of cutoffs) {
+    const snap = cfg.date === "2026-12-30" ? LIVE_SNAP : buildSnapshotFor(cfg.date, cfg.date);
+    withDom(({ body }) => {
+      const view = renderIssuerDossierView("iren", { ...data, entityRelationships: snap }, { loaded: ALL_LOADED, asOf: cfg.date, knownBy: cfg.date });
+      body.appendChild(view);
+      let combinedText = view.textContent;
+
+      view.querySelector('[data-tab-id="credit"]').click();
+      combinedText += "\n" + view.textContent;
+
+      view.querySelector('[data-tab-id="support"]').click();
+      const hyp = view.querySelector("#iren-reader-hypothetical-card");
+      assert.ok(hyp, `Hypothetical card container must exist at ${cfg.date}`);
+      assert.equal(hyp.getAttribute("data-cutoff-withheld"), cfg.expectS6Walkthrough ? "false" : "true", `S6 walkthrough gating at ${cfg.date}`);
+      combinedText += "\n" + view.textContent;
+
+      view.querySelector('[data-tab-id="context"]').click();
+      const srcRows = view.querySelectorAll("[data-source-id]");
+      assert.equal(srcRows.length, cfg.expectSourceCount, `Visible S1-S8 sources at ${cfg.date}`);
+      const ctxText = view.textContent;
+      assert.equal(ctxText.includes("span 325 bps"), cfg.expectSpreadSignal, `3-facility spread comparison visibility at ${cfg.date}`);
+      combinedText += "\n" + ctxText;
+
+      for (const re of cfg.forbiddenPatterns) {
+        assert.equal(re.test(combinedText), false, `Cutoff ${cfg.date} rendered 4-tab DOM must NOT match ${re}`);
+      }
+    });
+  }
+
+  // QA2 #3: Obligation-specific diagram support edges across rejected, accepted, proposed, superseded, absent combinations
+  const cloneLive = () => JSON.parse(JSON.stringify(LIVE_SNAP));
+  const setStatus = (snap, aid, status) => {
+    for (const a of snap.assertions) {
+      if (a.assertionId === aid) a.reviewStatus = status;
+    }
+  };
+  const removeAsr = (snap, aid) => {
+    snap.assertions = snap.assertions.filter((a) => a.assertionId !== aid);
+  };
+
+  // 3a. Reject ONLY asr-iren-hw3-parent-remkt-refund -> diagram MUST NOT affirmatively claim MSFT Refund!
+  {
+    const s = cloneLive();
+    setStatus(s, "asr-iren-hw3-parent-remkt-refund", "rejected");
+    withDom(({ body }) => {
+      const view = renderIssuerDossierView("iren", { ...data, entityRelationships: s }, { loaded: ALL_LOADED });
+      body.appendChild(view);
+      const pill = view.querySelector('[data-edge-id="iren-edge-remkt"]');
+      assert.equal(pill.getAttribute("data-eligible-obligations"), "asr-iren-hw3-parent-remkt-debt");
+      assert.equal(pill.getAttribute("data-withheld-obligations"), "asr-iren-hw3-parent-remkt-refund:rejected");
+      assert.ok(pill.textContent.includes("SPV Debt Shortfall only"), "Pill must narrow to Debt Shortfall only");
+      assert.equal(pill.textContent.includes("SPV Debt Shortfall & MSFT Refund"), false, "Pill must NOT claim both obligations");
+      assert.equal(view.querySelector(".issuer-tech-details").textContent.includes("SPV Debt Shortfall & MSFT Refund"), false, "Accessible text must agree with SVG pill");
+      view.querySelector('[data-tab-id="support"]').click();
+      assert.equal(view.querySelector('[data-support-card-id="asr-iren-hw3-parent-remkt-refund"]').getAttribute("data-review-state"), "rejected");
+      assert.equal(view.querySelector('[data-support-card-id="asr-iren-hw3-parent-remkt-debt"]').getAttribute("data-review-state"), "proposed");
+    });
+  }
+
+  // 3b. Reject ONLY asr-iren-hw3-parent-remkt-debt -> diagram MUST NOT affirmatively claim SPV Debt Shortfall!
+  {
+    const s = cloneLive();
+    setStatus(s, "asr-iren-hw3-parent-remkt-debt", "rejected");
+    withDom(({ body }) => {
+      const view = renderIssuerDossierView("iren", { ...data, entityRelationships: s }, { loaded: ALL_LOADED });
+      body.appendChild(view);
+      const pill = view.querySelector('[data-edge-id="iren-edge-remkt"]');
+      assert.equal(pill.getAttribute("data-eligible-obligations"), "asr-iren-hw3-parent-remkt-refund");
+      assert.ok(pill.textContent.includes("MSFT Refund only"), "Pill must narrow to MSFT Refund only");
+      assert.equal(pill.textContent.includes("SPV Debt Shortfall & MSFT Refund"), false);
+    });
+  }
+
+  // 3c. Mixed accepted + proposed, superseded, and absent states on Remarketing & Hedge obligations
+  {
+    const s = cloneLive();
+    setStatus(s, "asr-iren-hw3-parent-remkt-debt", "accepted");
+    setStatus(s, "asr-iren-hw3-parent-hedge-power", "rejected");
+    withDom(({ body }) => {
+      const view = renderIssuerDossierView("iren", { ...data, entityRelationships: s }, { loaded: ALL_LOADED });
+      body.appendChild(view);
+      const remktPill = view.querySelector('[data-edge-id="iren-edge-remkt"]');
+      assert.equal(remktPill.getAttribute("data-edge-status"), "mixed_accepted_proposed");
+      assert.ok(remktPill.textContent.includes("SPV Debt Shortfall (Confirmed) & MSFT Refund (Pending)"));
+      const hedgePill = view.querySelector('[data-edge-id="iren-edge-hedges"]');
+      assert.equal(hedgePill.getAttribute("data-eligible-obligations"), "asr-iren-hw3-parent-hedge-ir");
+      assert.ok(hedgePill.textContent.includes("SPV IR Swaps only"));
+      assert.equal(hedgePill.textContent.includes("IR & Power"), false);
+    });
+  }
+  {
+    const s = cloneLive();
+    setStatus(s, "asr-iren-hw3-parent-remkt-debt", "superseded");
+    removeAsr(s, "asr-iren-hw3-parent-remkt-refund");
+    setStatus(s, "asr-iren-hw3-parent-hedge-ir", "rejected");
+    setStatus(s, "asr-iren-hw3-parent-hedge-power", "rejected");
+    withDom(({ body }) => {
+      const view = renderIssuerDossierView("iren", { ...data, entityRelationships: s }, { loaded: ALL_LOADED });
+      body.appendChild(view);
+      assert.equal(view.querySelector('[data-edge-id="iren-edge-remkt"]').getAttribute("data-edge-status"), "superseded");
+      assert.equal(view.querySelector('[data-edge-id="iren-edge-hedges"]').getAttribute("data-edge-status"), "rejected");
+    });
+  }
+
+  // QA2 #4: Shared Financing Card harmonizes reporting dates for BOTH legs & uses exact $3,645M ($3.645B) precision (never "$3.65B exact"!)
+  for (const [removedObsId, affectedInsId, priorAmtStr, intactInsId, intactAmtStr] of [
+    ["obs-iren-hw3-uspp-prin", "ins-iren-hw3-uspp", "$525M", "ins-iren-hw3-ddtl", "$409M (2026-09-30)"],
+    ["obs-iren-hw3-ddtl-prin", "ins-iren-hw3-ddtl", "$413M", "ins-iren-hw3-uspp", "$1,571M ($1.571B) (2026-09-30)"],
+  ]) {
+    const s = cloneLive();
+    s.observations = s.observations.filter((o) => !(o.observationId === removedObsId && o.observedOn === "2026-09-30"));
+    withDom(({ body }) => {
+      const view = renderIssuerDossierView("iren", { ...data, entityRelationships: s }, { loaded: ALL_LOADED });
+      body.appendChild(view);
+      view.querySelector('[data-tab-id="credit"]').click();
+      const dealCard = view.querySelector('[data-deal-id="deal-2026-06-01-iren-hardware3-3600m"]');
+      assert.ok(dealCard);
+      // Exact contractual capacity prose and leg cards must show $3,645M ($3.645B) = $1,545M ($1.545B) + $2,100M ($2.1B)
+      assert.ok(dealCard.textContent.includes("$3,645M ($3.645B)"), "Financing card must show exact $3,645M ($3.645B)");
+      assert.ok(dealCard.textContent.includes("$1,545M ($1.545B)"), "DDTL sub-card must show exact $1,545M ($1.545B) contractual capacity");
+      assert.ok(dealCard.textContent.includes("$2,100M ($2.1B)"), "USPP sub-card must show exact $2,100M ($2.1B) contractual capacity");
+      assert.equal(dealCard.textContent.includes("$3.65B exact"), false, "Financing card must NEVER label rounded $3.65B as exact");
+      const affectedLeg = dealCard.querySelector(`[data-instrument-id="${affectedInsId}"]`);
+      const intactLeg = dealCard.querySelector(`[data-instrument-id="${intactInsId}"]`);
+      assert.ok(affectedLeg.textContent.includes(`Unavailable for 2026-09-30 (prior only: ${priorAmtStr} on 2026-06-30 — not mixed)`), `Affected leg ${affectedInsId} must separate prior balance`);
+      assert.ok(intactLeg.textContent.includes(intactAmtStr), `Intact leg ${intactInsId} must preserve Sep 30 balance`);
+    });
+  }
 });

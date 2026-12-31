@@ -517,34 +517,93 @@ def verify_iren_executed_exhibit_texts(
     cache_dir: Path | None = None,
     manifest_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Verify actual extracted SEC exhibit text files against manifest SHA-256 hashes and verbatim clause snippets."""
+    """Strictly verify extracted SEC exhibit text files against manifest SHA-256 hashes and verbatim snippets.
+
+    Truthfully distinguishes four mutually exclusive states:
+    - 'verified': ALL required executed exhibits are present and pass SHA-256 + verbatim snippet checks (ok=True).
+    - 'verification_unavailable': ZERO required exhibits are present locally (ok=False).
+    - 'partial_verification': SOME (1..N-1) required exhibits pass while others are missing (ok=False).
+    - 'verification_failed': One or more present exhibits fail SHA-256 or verbatim snippet checks (ok=False).
+    """
     manifest = _load_iren_verified_exhibits(manifest_path)
     base_dir = cache_dir or (_REPO_ROOT / ".cache" / "filings" / "iren_hw3")
+    exhibits_spec = manifest.get("exhibits") or {}
+    required_ids = sorted(exhibits_spec.keys())
     results: dict[str, Any] = {}
     errors: list[str] = []
+    missing_exhibits: list[str] = []
+    failed_exhibits: list[str] = []
+    verified_count = 0
+    present_count = 0
 
-    for sid, spec in (manifest.get("exhibits") or {}).items():
+    for sid in required_ids:
+        spec = exhibits_spec[sid]
         fname = spec.get("cachedTextFilename")
         fpath = base_dir / str(fname) if fname else None
         if not fpath or not fpath.exists():
-            results[sid] = {"present": False, "path": str(fpath) if fpath else None}
+            missing_exhibits.append(sid)
+            results[sid] = {
+                "present": False,
+                "status": "missing",
+                "path": str(fpath) if fpath else None,
+            }
             continue
+        present_count += 1
         raw_bytes = fpath.read_bytes()
         sha = hashlib.sha256(raw_bytes).hexdigest()
         text = raw_bytes.decode("utf-8", errors="replace")
         missing_snips = [sn for sn in (spec.get("verbatimSignatureSnippets") or []) if sn not in text]
         sha_ok = sha == str(spec.get("verifiedExtractedTextSha256") or "")
+        item_ok = sha_ok and not missing_snips
         if not sha_ok:
             errors.append(f"{sid}: SHA-256 mismatch (got {sha}, expected {spec.get('verifiedExtractedTextSha256')}).")
         if missing_snips:
             errors.append(f"{sid}: missing verbatim clause snippets: {missing_snips}.")
+        if item_ok:
+            verified_count += 1
+        else:
+            failed_exhibits.append(sid)
         results[sid] = {
             "present": True,
+            "status": "verified" if item_ok else "failed",
             "sha256Match": sha_ok,
             "missingSnippets": missing_snips,
         }
 
-    return {"ok": len(errors) == 0, "errors": errors, "exhibits": results}
+    required_count = len(required_ids)
+    if failed_exhibits:
+        status = "verification_failed"
+        coverage = "failed"
+    elif required_count == 0 or present_count == 0:
+        status = "verification_unavailable"
+        coverage = "manifest_metadata_only"
+        errors.append(
+            f"Verification unavailable: 0 of {required_count} required executed exhibit text files found in {base_dir}."
+        )
+    elif missing_exhibits:
+        status = "partial_verification"
+        coverage = "partial_text_verified"
+        errors.append(
+            f"Partial verification only: {verified_count} of {required_count} required exhibits verified; missing {missing_exhibits}."
+        )
+    else:
+        status = "verified"
+        coverage = "full_text_verified"
+
+    strict_ok = status == "verified"
+    return {
+        "ok": strict_ok,
+        "strictOk": strict_ok,
+        "status": status,
+        "verificationCoverage": coverage,
+        "requiredCount": required_count,
+        "presentCount": present_count,
+        "verifiedCount": verified_count,
+        "missingExhibits": missing_exhibits,
+        "failedExhibits": failed_exhibits,
+        "errors": errors,
+        "exhibits": results,
+    }
 
 
 def _adapt_iren_hw3(
@@ -6009,6 +6068,10 @@ def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
     avoided_amt = sc.get("avoidedPaymentAmountUsdM")
 
     # 1. Reinstatement (§2.2(b)): avoided/returned payment upon Company insolvency reinstates obligations for that payment
+    econ_loss_note = (
+        "Contractual shortfall is an arithmetic payment-formula output, not an estimate of ultimate economic loss "
+        "or post-subrogation recovery (§2.2(c))."
+    )
     if payment_avoided:
         reinstated_val = float(Decimal(str(avoided_amt))) if is_finite_number(avoided_amt) else None
         return {
@@ -6026,6 +6089,9 @@ def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
             "rvgTriggerOccurred": rvg_trigger,
             "debtLimbEligible": False,
             "debtLimbTriggered": False,
+            "calculatedContractualShortfallUsdM": None,
+            "shortfallAmountStatus": "not_applicable",
+            "debtPaymentObligationEstablished": False,
             "debtPaymentObligationStatus": "reinstated_per_section_2_2_b",
             "writtenDemandStatus": "reinstated_collateral_agent_rights",
             "debtPaymentTiming": "immediate_reinstated_rights_per_section_2_2_b",
@@ -6037,7 +6103,10 @@ def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
             "refundPayableUsdM": None,
             "missingInputs": [] if reinstated_val is not None else ["avoidedPaymentAmountUsdM"],
             "missingRefundInputs": [],
-            "estimatedDollarLossUsdM": reinstated_val,
+            "estimatedDollarLossUsdM": None,
+            "ultimateEconomicLossUsdM": None,
+            "economicLossMethodologyStatus": "unavailable_not_modeled",
+            "economicLossNote": econ_loss_note,
             "amountStatus": "known" if reinstated_val is not None else "formula_missing_inputs",
             "otherTranches": {t: "unchanged_separate_state" for t in all_tranches if t != tranche_id},
             "hedgeSupportStateByTranche": hedge_state,
@@ -6078,6 +6147,9 @@ def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
             "rvgTriggerOccurred": rvg_trigger,
             "debtLimbEligible": False,
             "debtLimbTriggered": False,
+            "calculatedContractualShortfallUsdM": None,
+            "shortfallAmountStatus": "not_applicable",
+            "debtPaymentObligationEstablished": False,
             "debtPaymentObligationStatus": "terminated_guarantee_wide",
             "writtenDemandStatus": "not_applicable",
             "debtPaymentTiming": None,
@@ -6090,6 +6162,9 @@ def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
             "missingInputs": [],
             "missingRefundInputs": [],
             "estimatedDollarLossUsdM": None,
+            "ultimateEconomicLossUsdM": None,
+            "economicLossMethodologyStatus": "unavailable_not_modeled",
+            "economicLossNote": econ_loss_note,
             "amountStatus": "not_applicable",
             "otherTranches": {t: "released_by_guarantee_termination" for t in all_tranches if t != tranche_id},
             "hedgeSupportStateByTranche": hedge_state,
@@ -6119,6 +6194,9 @@ def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
             "rvgTriggerOccurred": rvg_trigger,
             "debtLimbEligible": False,
             "debtLimbTriggered": False,
+            "calculatedContractualShortfallUsdM": None,
+            "shortfallAmountStatus": "not_applicable",
+            "debtPaymentObligationEstablished": False,
             "debtPaymentObligationStatus": "released_for_tranche",
             "writtenDemandStatus": "not_applicable",
             "debtPaymentTiming": None,
@@ -6131,6 +6209,9 @@ def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
             "missingInputs": [],
             "missingRefundInputs": [],
             "estimatedDollarLossUsdM": None,
+            "ultimateEconomicLossUsdM": None,
+            "economicLossMethodologyStatus": "unavailable_not_modeled",
+            "economicLossNote": econ_loss_note,
             "amountStatus": "not_applicable",
             "otherTranches": {t: "unchanged_separate_state" for t in all_tranches if t != tranche_id},
             "hedgeSupportStateByTranche": hedge_state,
@@ -6146,7 +6227,19 @@ def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
     net_proceeds = sc.get("dispositionNetProceedsUsdM")
     equity_credit = sc.get("appliedEquityProceedsUsdM")
     demand_sent = bool(sc.get("writtenDemandDelivered"))
-    auto_stay = bool(sc.get("automaticStayInEffect"))
+
+    # Under §2.1(d), deemed delivery requires BOTH:
+    # (a) Collateral Agent is actually stayed/enjoined from delivering written notice, AND
+    # (b) the first Business Day after the end of the Remarketing Period has been reached.
+    stay_raw = sc.get("automaticStayPreventsNotice")
+    if stay_raw is None:
+        stay_raw = sc.get("automaticStayInEffect")
+    stay_applies_to_notice = sc.get("stayAppliesToNoticeDelivery", True)
+    stay_prevents_notice = bool(stay_raw) and (stay_applies_to_notice is not False)
+    first_bd_post_rmk = sc.get("firstBusinessDayAfterRemarketingPeriodReached")
+    if first_bd_post_rmk is None:
+        first_bd_post_rmk = sc.get("remarketingPeriodEnded")
+    deemed_date_reached = bool(first_bd_post_rmk)
 
     missing_debt_numeric: list[str] = []
     if debt_limb_eligible:
@@ -6157,36 +6250,52 @@ def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
         if not is_finite_number(equity_credit):
             missing_debt_numeric.append("appliedEquityProceedsUsdM")
 
-    if not debt_limb_eligible:
+    shortfall_val: float | None = None
+    shortfall_status = "not_applicable"
+    if debt_limb_eligible:
+        if not missing_debt_numeric:
+            raw_shortfall = Decimal(str(tranche_debt)) - Decimal(str(net_proceeds)) - Decimal(str(equity_credit))
+            shortfall_val = float(max(Decimal("0"), raw_shortfall))
+            shortfall_status = "known"
+        else:
+            shortfall_status = "formula_missing_inputs"
+
+    zero_shortfall = bool(debt_limb_eligible and shortfall_val is not None and shortfall_val == 0.0)
+
+    if not debt_limb_eligible or zero_shortfall:
         written_demand_status = "not_required_yet"
-        debt_payment_status = "not_eligible"
         debt_timing = None
+        debt_payment_status = "zero_net_shortfall_no_payment_due" if zero_shortfall else "not_eligible"
+        debt_payment_established = False
     elif demand_sent:
         written_demand_status = "delivered"
         debt_timing = "within_5_business_days_post_demand_sydney_4pm_cutoff"
         debt_payment_status = "eligible_inputs_missing" if missing_debt_numeric else "payable_within_5_business_days"
-    elif auto_stay:
+        debt_payment_established = not missing_debt_numeric
+    elif stay_prevents_notice and deemed_date_reached:
         written_demand_status = "deemed_delivered_automatic_stay"
         debt_timing = "deemed_first_business_day_post_remarketing_period_plus_5_business_days"
         debt_payment_status = "eligible_inputs_missing" if missing_debt_numeric else "payable_within_5_business_days"
+        debt_payment_established = not missing_debt_numeric
+    elif stay_prevents_notice and not deemed_date_reached:
+        written_demand_status = "pending_deemed_delivery_post_remarketing_period"
+        debt_timing = "pending_first_business_day_post_remarketing_period_then_5_business_days"
+        debt_payment_status = (
+            "eligible_inputs_missing" if missing_debt_numeric else "eligible_pending_deemed_delivery_post_remarketing_period"
+        )
+        debt_payment_established = False
     else:
         written_demand_status = "pending_written_demand"
         debt_timing = "within_5_business_days_post_demand_sydney_4pm_cutoff"
         debt_payment_status = "eligible_inputs_missing" if missing_debt_numeric else "eligible_pending_written_demand"
+        debt_payment_established = False
 
     missing_inputs = list(missing_debt_numeric)
-    if debt_limb_eligible and not demand_sent and not auto_stay:
-        missing_inputs.append("writtenDemandDelivered")
-
-    est_loss: float | None = None
-    amt_status = "not_applicable"
-    if debt_limb_eligible:
-        if not missing_debt_numeric:
-            raw_shortfall = Decimal(str(tranche_debt)) - Decimal(str(net_proceeds)) - Decimal(str(equity_credit))
-            est_loss = float(max(Decimal("0"), raw_shortfall))
-            amt_status = "known"
-        else:
-            amt_status = "formula_missing_inputs"
+    if debt_limb_eligible and not zero_shortfall:
+        if written_demand_status == "pending_written_demand":
+            missing_inputs.append("writtenDemandDelivered")
+        elif written_demand_status == "pending_deemed_delivery_post_remarketing_period":
+            missing_inputs.append("firstBusinessDayAfterRemarketingPeriodReached")
 
     # Refund Limb §2.1(a)(ii) & §2.1(c) Carve-out (strictly separate eligibility vs actual unpaid amount evidence!)
     refund_carved_out = bool(agent_enforced_during_remarketing)
@@ -6250,15 +6359,21 @@ def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
                 "Credit Event + termination alone do NOT establish a refund payment obligation without evidence of an actual unpaid Upfront Amount due under the Customer Contract."
             )
     else:
-        if missing_debt_numeric:
+        if zero_shortfall:
+            verdict = "zero_net_shortfall_no_payment_due"
+            reason = "§2.1(a)(i) triggers occurred, but Disposition Net Proceeds and §2.1(b) Equity Proceeds fully cover the tranche debt allocation (net contractual shortfall = $0; no parent payment required)."
+        elif missing_debt_numeric:
             verdict = "conditional_triggers_met_inputs_missing"
-            reason = "Contractual triggers for §2.1(a)(i) debt limb satisfied; exact shortfall requires tranche debt allocation, applied disposition Net Proceeds, and §2.1(b) Equity Proceeds credits."
+            reason = "Contractual triggers for §2.1(a)(i) debt limb satisfied; calculating contractual shortfall requires tranche debt allocation, applied disposition Net Proceeds, and §2.1(b) Equity Proceeds credits."
         elif written_demand_status == "pending_written_demand":
             verdict = "debt_shortfall_computed_pending_written_demand"
-            reason = "§2.1(a)(i) debt shortfall computed, but procedural written demand (§2.1(d), payable within 5 Business Days; 4:00 p.m. Sydney cutoff) has not been delivered or deemed presented under automatic stay."
+            reason = "Arithmetic §2.1(a)(i) contractual shortfall computed, but procedural written demand (§2.1(d), payable within 5 Business Days; 4:00 p.m. Sydney cutoff) has not been delivered; payment is not yet due and economic loss is not modeled."
+        elif written_demand_status == "pending_deemed_delivery_post_remarketing_period":
+            verdict = "debt_shortfall_computed_pending_deemed_delivery"
+            reason = "Arithmetic §2.1(a)(i) contractual shortfall computed and stay prevents notice delivery, but under §2.1(d) deemed presentation occurs only on the first Business Day after the end of the Remarketing Period."
         else:
             verdict = "conditional_triggers_met"
-            reason = "Contractual triggers and written demand (or automatic stay deeming) for §2.1(a)(i) debt limb satisfied; payable within 5 Business Days (§2.1(d))."
+            reason = "Contractual triggers and written demand (or §2.1(d) post-Remarketing-Period automatic-stay deemed delivery) satisfied; contractual shortfall payable within 5 Business Days (distinct from ultimate economic loss/recovery)."
 
     return {
         "hypothetical": True,
@@ -6275,6 +6390,9 @@ def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
         "rvgTriggerOccurred": rvg_trigger,
         "debtLimbEligible": debt_limb_eligible,
         "debtLimbTriggered": debt_limb_eligible,
+        "calculatedContractualShortfallUsdM": shortfall_val,
+        "shortfallAmountStatus": shortfall_status,
+        "debtPaymentObligationEstablished": debt_payment_established,
         "debtPaymentObligationStatus": debt_payment_status,
         "writtenDemandStatus": written_demand_status,
         "debtPaymentTiming": debt_timing,
@@ -6287,8 +6405,11 @@ def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
         "refundPayableUsdM": refund_payable,
         "missingInputs": missing_inputs,
         "missingRefundInputs": missing_refund_inputs,
-        "estimatedDollarLossUsdM": est_loss,
-        "amountStatus": amt_status,
+        "estimatedDollarLossUsdM": None,
+        "ultimateEconomicLossUsdM": None,
+        "economicLossMethodologyStatus": "unavailable_not_modeled",
+        "economicLossNote": econ_loss_note,
+        "amountStatus": shortfall_status,
         "otherTranches": {t: "unchanged_separate_state" for t in all_tranches if t != tranche_id},
         "hedgeSupportStateByTranche": hedge_state,
         "msaServicePerformanceNoticeOnly": manager_service_failure,

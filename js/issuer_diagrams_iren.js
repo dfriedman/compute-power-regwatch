@@ -251,30 +251,189 @@ export function deriveIrenViewFacts(model) {
   };
 }
 
+function inspectSingleAssertionState(snap, assertionId) {
+  if (!snap || !Array.isArray(snap.assertions)) return { status: "unavailable", assertion: null };
+  const revs = snap.assertions.filter((a) => a && a.assertionId === assertionId);
+  if (revs.length === 0) return { status: "absent", assertion: null };
+  const supersededIds = new Set(revs.map((a) => a.supersedesRevisionId).filter(Boolean));
+  const leaves = revs.filter((a) => !supersededIds.has(a.revisionId));
+  const target = (leaves.length > 0 ? leaves : revs).sort((a, b) =>
+    String(b.availableOn || "").localeCompare(String(a.availableOn || "")) ||
+    String(b.revisionId || "").localeCompare(String(a.revisionId || ""))
+  )[0];
+  const st = String(target.reviewStatus || "absent");
+  if (st === "accepted" || st === "proposed" || st === "rejected" || st === "superseded") {
+    return { status: st, assertion: target };
+  }
+  return { status: "absent", assertion: target };
+}
+
+function buildCompositeSupportEdge(obligationSpecs, { titleBoth, titleSinglePrefix, absentTitle, exhibitSuffix = "" }) {
+  const eligible = [];
+  const withheld = [];
+  for (const spec of obligationSpecs) {
+    if (spec.state.status === "accepted" || spec.state.status === "proposed") {
+      eligible.push(spec);
+    } else {
+      withheld.push(spec);
+    }
+  }
+
+  if (eligible.length === 0) {
+    const statuses = new Set(withheld.map((w) => w.state.status));
+    const status = statuses.has("rejected")
+      ? "rejected"
+      : statuses.has("superseded")
+        ? "superseded"
+        : statuses.has("unavailable")
+          ? "unavailable"
+          : "absent";
+    const label =
+      status === "rejected"
+        ? `${titleSinglePrefix} support rejected (withheld)`
+        : status === "superseded"
+          ? `${titleSinglePrefix} support superseded`
+          : status === "unavailable"
+            ? `${titleSinglePrefix} support unavailable`
+            : absentTitle;
+    const targetNote =
+      status === "rejected"
+        ? "All obligations rejected (withheld)"
+        : status === "superseded"
+          ? "All obligations superseded"
+          : "No eligible obligation at cutoff";
+    return {
+      status,
+      show: false,
+      label,
+      targetNote,
+      tone: "muted",
+      eligibleObligations: [],
+      withheldObligations: withheld.map((w) => ({ assertionId: w.assertionId, key: w.key, status: w.state.status })),
+    };
+  }
+
+  const allAccepted = eligible.every((e) => e.state.status === "accepted");
+  const anyAccepted = eligible.some((e) => e.state.status === "accepted");
+  const status = allAccepted ? "accepted" : anyAccepted ? "mixed_accepted_proposed" : "proposed";
+  const revTag = allAccepted ? "" : anyAccepted ? " (Mixed review)" : " (Pending)";
+
+  let label;
+  let targetNote;
+  if (eligible.length === obligationSpecs.length) {
+    label = `${titleBoth}${exhibitSuffix}${revTag}`;
+    const coveredText = eligible
+      .map((e) => (anyAccepted && !allAccepted ? `${e.shortCover} (${e.state.status === "accepted" ? "Confirmed" : "Pending"})` : e.shortCover))
+      .join(" & ");
+    targetNote = `Covers: ${coveredText}`;
+  } else {
+    const onlyNames = eligible.map((e) => e.shortTitle).join(" & ");
+    const onlyCovers = eligible.map((e) => e.shortCover).join(" & ");
+    const withheldSummary = withheld.map((w) => `${w.shortWithheld} ${w.state.status}`).join(", ");
+    label = `${onlyNames} Only${exhibitSuffix}${revTag}`;
+    targetNote = `Covers: ${onlyCovers} only (${withheldSummary})`;
+  }
+
+  return {
+    status,
+    show: true,
+    label,
+    targetNote,
+    tone: allAccepted ? "amber" : "conditional",
+    eligibleObligations: eligible.map((e) => ({ assertionId: e.assertionId, key: e.key, status: e.state.status })),
+    withheldObligations: withheld.map((w) => ({ assertionId: w.assertionId, key: w.key, status: w.state.status })),
+  };
+}
+
 /**
  * Pure, testable derivation of the IREN Hardware 3 legal-structure map.
  * Derives EVERY entity label, financing capacity, coupon/spread, principal figure, and
- * parent-support edge strictly from Phase 3.0 assertions and observations (zero hardcoded mutable facts).
+ * obligation-specific parent-support edge strictly from Phase 3.0 assertions & observations.
  */
 export function deriveIrenStructureDiagramModel(model) {
   const f = deriveIrenViewFacts(model);
   const { rec, rows, roles, sources, usppCouponStr, ddtlSpreadStr, ddtlUndrawnStr, reportingDateShort } = f;
+  const snap = model.snapshot;
 
-  const edgeMeta = (rel, activeLabel, targetNote, absentLabel) => {
-    if (rel.status === "accepted") {
-      return { status: "accepted", show: true, label: activeLabel, targetNote, tone: "amber" };
+  // Obligation-specific parent support edges (each underlying assertion evaluated independently!)
+  const remktDebtState = inspectSingleAssertionState(snap, "asr-iren-hw3-parent-remkt-debt");
+  const remktRefundState = inspectSingleAssertionState(snap, "asr-iren-hw3-parent-remkt-refund");
+  const msaPerfState = inspectSingleAssertionState(snap, "asr-iren-hw3-parent-msa-perf");
+  const hedgeIrState = inspectSingleAssertionState(snap, "asr-iren-hw3-parent-hedge-ir");
+  const hedgePowerState = inspectSingleAssertionState(snap, "asr-iren-hw3-parent-hedge-power");
+
+  const remktEdge = buildCompositeSupportEdge(
+    [
+      {
+        key: "debt_shortfall",
+        assertionId: "asr-iren-hw3-parent-remkt-debt",
+        state: remktDebtState,
+        shortTitle: "Remarketing Debt Shortfall",
+        shortCover: "SPV Debt Shortfall",
+        shortWithheld: "Debt shortfall",
+      },
+      {
+        key: "msft_refund",
+        assertionId: "asr-iren-hw3-parent-remkt-refund",
+        state: remktRefundState,
+        shortTitle: "MSFT Upfront Refund",
+        shortCover: "MSFT Refund",
+        shortWithheld: "Refund",
+      },
+    ],
+    {
+      titleBoth: "Remarketing & Refund",
+      titleSinglePrefix: "Remarketing",
+      absentTitle: "No remarketing support evidenced at cutoff",
+      exhibitSuffix: sources.s6 ? " (Ex. 10.38)" : "",
     }
-    if (rel.status === "proposed") {
-      return { status: "proposed", show: true, label: `${activeLabel} (Pending)`, targetNote, tone: "conditional" };
+  );
+
+  const msaEdge = buildCompositeSupportEdge(
+    [
+      {
+        key: "msa_services",
+        assertionId: "asr-iren-hw3-parent-msa-perf",
+        state: msaPerfState,
+        shortTitle: "MSA Performance",
+        shortCover: "Manager MSA Services ONLY",
+        shortWithheld: "MSA performance",
+      },
+    ],
+    {
+      titleBoth: "MSA Performance Only",
+      titleSinglePrefix: "MSA",
+      absentTitle: "No MSA guarantee evidenced at cutoff",
+      exhibitSuffix: sources.s7 ? " (Ex. 10.54)" : "",
     }
-    if (rel.status === "rejected") {
-      return { status: "rejected", show: false, label: "Support assertion rejected (withheld)", targetNote: "Withheld", tone: "muted" };
+  );
+
+  const hedgesEdge = buildCompositeSupportEdge(
+    [
+      {
+        key: "ir_swaps",
+        assertionId: "asr-iren-hw3-parent-hedge-ir",
+        state: hedgeIrState,
+        shortTitle: "Interim IR Swaps",
+        shortCover: "SPV IR Swaps",
+        shortWithheld: "IR swaps",
+      },
+      {
+        key: "power_hedges",
+        assertionId: "asr-iren-hw3-parent-hedge-power",
+        state: hedgePowerState,
+        shortTitle: "Interim Power Hedges",
+        shortCover: "SPV Power Hedges",
+        shortWithheld: "Power hedges",
+      },
+    ],
+    {
+      titleBoth: sources.s2 ? "Interim Hedges (T1 transferred)" : "Interim Hedge Support",
+      titleSinglePrefix: "Interim hedge",
+      absentTitle: "No interim hedge support in scope",
+      exhibitSuffix: "",
     }
-    if (rel.status === "unavailable") {
-      return { status: "unavailable", show: false, label: "Support status unavailable", targetNote: "Unavailable", tone: "muted" };
-    }
-    return { status: "absent", show: false, label: absentLabel, targetNote: "Not evidenced at cutoff", tone: "muted" };
-  };
+  );
 
   // Review-state-aware SPV dual-capacity description (checks BOTH DDTL borrower AND USPP issuer!)
   const bActive = roles.ddtlBorrower.status === "accepted" || roles.ddtlBorrower.status === "proposed";
@@ -411,24 +570,9 @@ export function deriveIrenStructureDiagramModel(model) {
       sub1: "Shared liens & covenants (zero duplicate debt)",
     },
     edges: {
-      remarketing: edgeMeta(
-        roles.remktSupport,
-        `Remarketing & Refund${sources.s6 ? " (Ex. 10.38)" : ""}`,
-        "Covers: SPV Debt Shortfall & MSFT Refund",
-        "No remarketing support evidenced at cutoff"
-      ),
-      msa: edgeMeta(
-        roles.msaSupport,
-        `MSA Performance Only${sources.s7 ? " (Ex. 10.54)" : ""}`,
-        "Covers: Manager MSA Services ONLY",
-        "No MSA guarantee evidenced at cutoff"
-      ),
-      hedges: edgeMeta(
-        roles.hedgeSupport,
-        sources.s2 ? "Interim Hedges (T1 transferred)" : "Interim Hedge Support",
-        "Covers: SPV Pre-Closing IR & Power Hedges",
-        "No interim hedge support in scope"
-      ),
+      remarketing: remktEdge,
+      msa: msaEdge,
+      hedges: hedgesEdge,
     },
   };
 }
@@ -517,6 +661,8 @@ export function buildIrenHw3StructureSvg(model, activeSelection, onSelect) {
       "aria-label": `${sp.edge.label} — ${sp.edge.targetNote} — click to inspect agreement`,
       "data-edge-id": `iren-edge-${sp.id}`,
       "data-edge-status": sp.edge.status,
+      "data-eligible-obligations": (sp.edge.eligibleObligations || []).map((o) => o.assertionId).join(","),
+      "data-withheld-obligations": (sp.edge.withheldObligations || []).map((o) => `${o.assertionId}:${o.status}`).join(","),
     });
     const pillCls = sp.edge.show
       ? sp.edge.status === "accepted"
@@ -638,7 +784,7 @@ export function buildIrenHw3StructureSvg(model, activeSelection, onSelect) {
   textDetails.appendChild(el("summary", "issuer-tech-summary", "Accessible Text Summary of Hardware 3 Legal Structure & Creditor Classes"));
   const ul = el("ul", "issuer-lim-list");
   for (const line of [
-    `IREN Limited (Indirect Parent): ${diag.parent.sub1}. Parent obligations arise strictly from scoped conditional support agreements (${diag.edges.remarketing.label}; ${diag.edges.msa.label}; ${diag.edges.hedges.label}).`,
+    `IREN Limited (Indirect Parent): ${diag.parent.sub1}. Parent obligations arise strictly from eligible scoped support agreements — Remarketing: ${diag.edges.remarketing.label} (${diag.edges.remarketing.targetNote}); MSA: ${diag.edges.msa.label} (${diag.edges.msa.targetNote}); Hedges: ${diag.edges.hedges.label} (${diag.edges.hedges.targetNote}).`,
     `IE US Hardware 3 LLC (Financing SPV): ${diag.spv.sub1}; ${diag.spv.sub2}.`,
     `IE US Hardware 3 Holdings LLC: ${diag.pledgor.sub1} — ${diag.pledgor.sub2}.`,
     `IE US Development Holdings 3 Inc.: ${diag.manager.sub1} (${diag.manager.sub2}).`,
@@ -1275,7 +1421,9 @@ export function renderIrenParentSupportPanel(model, uiState, onStateChange) {
   const supportDefs = [
     {
       code: "A",
-      title: `Manager Services Performance Guarantee${s7 ? " (Executed Exhibit 10.54 — S7)" : ""}`,
+      title: s7
+        ? "Manager Services Performance Guarantee (Executed Exhibit 10.54 — S7)"
+        : "Limited Parent Guarantee (Managed Services Agreement — Executed Agreement Not Yet Filed)",
       assertionId: "asr-iren-hw3-parent-msa-perf",
       coveredParty: "IE US Development Holdings 3 Inc. (Manager) — MSA Services ONLY",
       beneficiary: s7
@@ -1286,7 +1434,9 @@ export function renderIrenParentSupportPanel(model, uiState, onStateChange) {
     },
     {
       code: "B1",
-      title: `Remarketing Right — Debt Prepayment / Redemption Offer Shortfall Limb${s6 ? " (Executed Exhibit 10.38 §2.1(a)(i) — S6)" : ""}`,
+      title: s6
+        ? "Remarketing Right — Debt Prepayment / Redemption Offer Shortfall Limb (Executed Exhibit 10.38 §2.1(a)(i) — S6)"
+        : "Limited Parent Guarantee (Remarketing Shortfall — Executed Agreement Not Yet Filed)",
       assertionId: "asr-iren-hw3-parent-remkt-debt",
       coveredParty: "IE US Hardware 3 LLC — Tranche-allocated DDTL mandatory prepayment & USPP mandatory redemption offer net shortfall",
       beneficiary: "CSC Delaware Trust Company as Collateral Agent for Secured Parties",
@@ -1295,7 +1445,9 @@ export function renderIrenParentSupportPanel(model, uiState, onStateChange) {
     },
     {
       code: "B2",
-      title: `Remarketing Right — Microsoft Upfront Amount Refund Limb${s6 ? " (Executed Exhibit 10.38 §2.1(a)(ii) — S6)" : ""}`,
+      title: s6
+        ? "Remarketing Right — Microsoft Upfront Amount Refund Limb (Executed Exhibit 10.38 §2.1(a)(ii) — S6)"
+        : "Limited Parent Guarantee (Separate Customer Refund Limb — Executed Agreement Not Yet Filed)",
       assertionId: "asr-iren-hw3-parent-remkt-refund",
       coveredParty: "IE US Hardware 3 LLC — Unpaid Customer Upfront Amount due to Microsoft upon non-acceptance and valid tranche termination",
       beneficiary: "Payable directly to Microsoft Corporation (or Company for application) when due under Customer Contract",
@@ -1327,20 +1479,11 @@ export function renderIrenParentSupportPanel(model, uiState, onStateChange) {
   cardsWrap.appendChild(el("h3", "issuer-section-title", "Who Can Call on IREN Limited? — Scoped Obligations Matrix"));
   const list = el("div", "issuer-assertion-list");
 
-  const snapAssertions = model.snapshot?.assertions || [];
-  // Resolve latest visible revision per assertionId
-  const latestAsrById = new Map();
-  for (const a of snapAssertions) {
-    const prev = latestAsrById.get(a.assertionId);
-    if (!prev || String(a.availableOn || "") >= String(prev.availableOn || "")) {
-      latestAsrById.set(a.assertionId, a);
-    }
-  }
-
   for (const def of supportDefs) {
-    const rawAsr = latestAsrById.get(def.assertionId) || null;
-    const revStatus = rawAsr?.reviewStatus || "absent";
-    const isWithheld = revStatus === "rejected" || revStatus === "superseded" || !rawAsr;
+    const resolved = inspectSingleAssertionState(model.snapshot, def.assertionId);
+    const rawAsr = resolved.assertion;
+    const revStatus = resolved.status;
+    const isWithheld = revStatus !== "accepted" && revStatus !== "proposed";
 
     const card = el(
       "article",
@@ -1411,35 +1554,57 @@ export function renderIrenParentSupportPanel(model, uiState, onStateChange) {
   cardsWrap.appendChild(list);
   sec.appendChild(cardsWrap);
 
-  // 3. High-Value Reader Hypothetical Walk-Through (visibly separate from reported events!)
-  const readerCheck = evaluateHw3RemarketingRule({ trancheId: "T2", notesInEscrowOnly: true });
+  // 3. High-Value Reader Hypothetical Walk-Through — strictly gated on executed S6 availability at knownBy!
   const hypCard = el("section", "issuer-card issuer-hypothetical-card");
   hypCard.id = "iren-reader-hypothetical-card";
-  const hTop = el("div", "issuer-assertion-head-left");
-  hTop.appendChild(el("span", "issuer-pill issuer-pill-amber", "Hypothetical Contractual Walk-Through · Not a Reported Event"));
-  hypCard.appendChild(hTop);
-  hypCard.appendChild(
-    el(
-      "h3",
-      "issuer-section-title",
-      "Contractual Test: \"Microsoft has yet to accept a service tranche, and the notes have been issued into escrow. Does that establish a parent payment obligation today?\""
-    )
-  );
-  const verdictP = el("p", "issuer-iren-lead");
-  verdictP.appendChild(el("strong", "", "Answer: Insufficient evidence — NO parent payment obligation is established today. "));
-  verdictP.appendChild(document.createTextNode(readerCheck.reason));
-  hypCard.appendChild(verdictP);
+  if (!s6) {
+    hypCard.dataset.cutoffWithheld = "true";
+    const hTop = el("div", "issuer-assertion-head-left");
+    hTop.appendChild(el("span", "issuer-pill issuer-pill-muted", `Clause-Level Walkthrough Unavailable as of ${model.knownBy}`));
+    hypCard.appendChild(hTop);
+    hypCard.appendChild(
+      el(
+        "h3",
+        "issuer-section-title",
+        "Executed Remarketing Guarantee Clauses Not Yet Publicly Filed"
+      )
+    );
+    hypCard.appendChild(
+      el(
+        "p",
+        "issuer-muted",
+        `As of ${model.knownBy}, only the initial Form 8-K closing summary${sources.s1?.filingDate ? ` (filed ${sources.s1.filingDate})` : ""} is publicly available. Clause-level remarketing guarantee mechanics are withheld until the executed guarantee agreement is filed.`
+      )
+    );
+  } else {
+    const readerCheck = evaluateHw3RemarketingRule({ trancheId: "T2", notesInEscrowOnly: true });
+    hypCard.dataset.cutoffWithheld = "false";
+    const hTop = el("div", "issuer-assertion-head-left");
+    hTop.appendChild(el("span", "issuer-pill issuer-pill-amber", "Hypothetical Contractual Walk-Through · Not a Reported Event"));
+    hypCard.appendChild(hTop);
+    hypCard.appendChild(
+      el(
+        "h3",
+        "issuer-section-title",
+        "Contractual Test: \"Microsoft has yet to accept a service tranche, and the notes have been issued into escrow. Does that establish a parent payment obligation today?\""
+      )
+    );
+    const verdictP = el("p", "issuer-iren-lead");
+    verdictP.appendChild(el("strong", "", "Answer: Insufficient evidence — NO parent payment obligation is established today. "));
+    verdictP.appendChild(document.createTextNode(readerCheck.reason));
+    hypCard.appendChild(verdictP);
 
-  const reqList = el("ul", "issuer-lim-list");
-  for (const item of [
-    `Escrow interest accrual ≠ Credit Event: USPP notes accrue ${usppCouponStr || "contractual fixed"} interest from issuance while in escrow${sources.s4 ? " (Ex. 10.36 §8.9)" : ""}, but Ex. 10.38 §1.2 defines a Credit Event strictly as a Borrowing and/or an Escrow Release for that tranche.`,
-    "What evidence would change the conclusion for the §2.1(a)(i) debt limb: (1) a documented Borrowing or Escrow Release for the tranche, (2) valid Microsoft non-acceptance and Tranche Termination Date, (3) an RVG Trigger (consummated clause (a) GPU disposal OR failure to dispose/reallocate/redeploy by Remarketing Period end), (4) net shortfall after applied Disposition Net Proceeds and §2.1(b) Equity Proceeds, and (5) written Collateral Agent demand (§2.1(d), or automatic-stay deeming).",
-    "What evidence would change the conclusion for the §2.1(a)(ii) Microsoft refund limb: (1) a documented Credit Event and valid Tranche Termination Date, (2) proof of an actual unpaid Upfront Amount due under the Microsoft Partner SOW (not already repaid by the Company), and (3) confirmation that the Collateral Agent has NOT triggered the §2.1(c) Remarketing Period enforcement carve-out.",
-    "Guarantee-wide termination vs. single-tranche release (§1.2 & §2.2(a)): Customer acceptance of T1/T2/T3 releases ONLY that tranche, whereas T4 Acceptance Date, Discharge of Secured Obligations, or release of all tranches terminates the entire Remarketing Guarantee across all tranches (subject to §2.2(b) insolvency reinstatement).",
-  ]) {
-    reqList.appendChild(el("li", "", item));
+    const reqList = el("ul", "issuer-lim-list");
+    for (const item of [
+      `Escrow interest accrual ≠ Credit Event: USPP notes accrue ${usppCouponStr || "contractual fixed"} interest from issuance while in escrow${sources.s4 ? " (Ex. 10.36 §8.9)" : ""}, but Ex. 10.38 §1.2 defines a Credit Event strictly as a Borrowing and/or an Escrow Release for that tranche.`,
+      "What evidence would change the conclusion for the §2.1(a)(i) debt limb: (1) a documented Borrowing or Escrow Release for the tranche, (2) valid Microsoft non-acceptance and Tranche Termination Date, (3) an RVG Trigger (consummated clause (a) GPU disposal OR failure to dispose/reallocate/redeploy by Remarketing Period end), (4) net contractual shortfall after applied Disposition Net Proceeds and §2.1(b) Equity Proceeds (distinct from ultimate economic loss/recovery), and (5) written Collateral Agent demand (§2.1(d), or automatic-stay deemed delivery on the first Business Day after the end of the Remarketing Period).",
+      "What evidence would change the conclusion for the §2.1(a)(ii) Microsoft refund limb: (1) a documented Credit Event and valid Tranche Termination Date, (2) proof of an actual unpaid Upfront Amount due under the Microsoft Partner SOW (not already repaid by the Company), and (3) confirmation that the Collateral Agent has NOT triggered the §2.1(c) Remarketing Period enforcement carve-out.",
+      "Guarantee-wide termination vs. single-tranche release (§1.2 & §2.2(a)): Customer acceptance of T1/T2/T3 releases ONLY that tranche, whereas T4 Acceptance Date, Discharge of Secured Obligations, or release of all tranches terminates the entire Remarketing Guarantee across all tranches (subject to §2.2(b) insolvency reinstatement).",
+    ]) {
+      reqList.appendChild(el("li", "", item));
+    }
+    hypCard.appendChild(reqList);
   }
-  hypCard.appendChild(reqList);
   sec.appendChild(hypCard);
 
   return sec;

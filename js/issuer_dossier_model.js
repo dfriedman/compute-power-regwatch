@@ -155,6 +155,50 @@ const FINANCING_KIND_SORT_ORDER = {
   tranche: 30,
 };
 
+function fmtUsdMExact(valM) {
+  if (valM === null || valM === undefined || !Number.isFinite(Number(valM))) return "Unavailable";
+  const n = Math.round(Number(valM) * 100) / 100;
+  const mStr = `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}M`;
+  if (Math.abs(n) >= 1000) {
+    const bn = Number((n / 1000).toFixed(3));
+    return `${mStr} ($${bn}B)`;
+  }
+  return mStr;
+}
+
+function isIsoOnOrBefore(dt, cutoff) {
+  if (!cutoff || !dt) return true;
+  const s = String(dt).slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return true;
+  return s <= String(cutoff);
+}
+
+function isStressSignalEligibleAtKnownBy(sig, knownBy, rawDealDateById, docketEarliestDate) {
+  if (!knownBy || !sig) return true;
+  const winLatest = sig.constituentDisclosureWindow?.latest;
+  if (winLatest && !isIsoOnOrBefore(winLatest, knownBy)) return false;
+
+  const dealIds = Array.isArray(sig.targetRef?.dealIds) ? sig.targetRef.dealIds : [];
+  if (dealIds.length > 0) {
+    for (const did of dealIds) {
+      const dDate = rawDealDateById.get(did);
+      if (dDate && !isIsoOnOrBefore(dDate, knownBy)) return false;
+    }
+  }
+  if (sig.targetRef?.dealId) {
+    const dDate = rawDealDateById.get(sig.targetRef.dealId);
+    if (dDate && !isIsoOnOrBefore(dDate, knownBy)) return false;
+  }
+  if (sig.filedDate && !isIsoOnOrBefore(sig.filedDate, knownBy)) return false;
+  if (sig.bucket !== "reg_catalysts" && sig.asOf && !isIsoOnOrBefore(sig.asOf, knownBy)) return false;
+  if (sig.bucket === "reg_catalysts" && dealIds.length === 0) {
+    const dkId = sig.docketId || sig.targetRef?.docketId;
+    const dkDate = dkId ? docketEarliestDate.get(dkId) : null;
+    if (dkDate && !isIsoOnOrBefore(dkDate, knownBy)) return false;
+  }
+  return true;
+}
+
 function cmpStr(a, b) {
   const sa = String(a ?? "");
   const sb = String(b ?? "");
@@ -500,11 +544,18 @@ export function summarizeInstrumentMeasure(instrumentEnv) {
   for (const [key, shortLbl, fullLbl] of priorityOrder) {
     if (amtMap[key] && amtMap[key].length > 0) {
       const obs = amtMap[key][0];
+      const useExactCap =
+        key === "contractual_capacity" &&
+        (!obs.amountStatus || obs.amountStatus === "known") &&
+        (String(obs.unit || "").toLowerCase() === "million" || String(obs.unit || "").toLowerCase() === "usd_m") &&
+        obs.value !== null &&
+        obs.value !== undefined &&
+        Number.isFinite(Number(obs.value));
       return {
         measure: key,
         measureLabel: shortLbl,
         fullMeasureLabel: fullLbl,
-        formattedValue: formatMeasureAmount(obs),
+        formattedValue: useExactCap ? fmtUsdMExact(obs.value) : formatMeasureAmount(obs),
         rawValueM: typeof obs.value === "number" && Number.isFinite(obs.value) ? obs.value : null,
         observedOn: obs.observedOn || null,
         amountStatus: obs.amountStatus || "known",
@@ -866,6 +917,27 @@ export function buildFinancingCardMeta(deal, model, isTenantRole) {
     };
   }
 
+  // For multi-leg deals, compute the shared target reporting date across all legs' point-in-time balance observations
+  const pointInTimeMeasures = ["outstanding_principal", "cumulative_funded_or_issued", "remaining_commitment", "escrow_restricted_proceeds"];
+  let multiLegTargetReportingDate = null;
+  if (financingLegs.length > 1) {
+    const pitDates = [];
+    for (const legEntry of financingLegs) {
+      const amtMap = legEntry.envelope?.records?.amountsByMeasure || {};
+      for (const m of pointInTimeMeasures) {
+        for (const o of amtMap[m] || []) {
+          if (o?.observedOn && /^\d{4}-\d{2}-\d{2}$/.test(String(o.observedOn))) {
+            pitDates.push(String(o.observedOn));
+          }
+        }
+      }
+    }
+    if (pitDates.length > 0) {
+      pitDates.sort(cmpStr);
+      multiLegTargetReportingDate = pitDates[pitDates.length - 1];
+    }
+  }
+
   // Helper to resolve one financing leg strictly from Phase 3.0 assertions & observations
   const resolveLeg = (legEntry) => {
     const ins = legEntry.instrument;
@@ -915,17 +987,34 @@ export function buildFinancingCardMeta(deal, model, isTenantRole) {
 
     const amtMap = env?.records?.amountsByMeasure || {};
     const isCommitment = measureInfo.measure === "commitment" || measureInfo.measure === "contractual_capacity";
-    const knownPrincipalObs =
-      amtMap.outstanding_principal?.[0] ||
-      amtMap.drawn_balance?.[0] ||
-      amtMap.funded_par?.[0] ||
-      null;
-    const hasKnownDrawn = Boolean(knownPrincipalObs && knownPrincipalObs.amountStatus === "known");
-    const drawnBalanceLabel = isCommitment
-      ? hasKnownDrawn
-        ? `${formatMeasureAmount(knownPrincipalObs)}${knownPrincipalObs.observedOn ? ` (${knownPrincipalObs.observedOn})` : ""}`
-        : "Undisclosed in primary filing"
-      : null;
+    const allPrinObs = [
+      ...(amtMap.outstanding_principal || []),
+      ...(amtMap.drawn_balance || []),
+      ...(amtMap.funded_par || []),
+    ].filter((o) => o && o.amountStatus === "known");
+
+    let drawnBalanceLabel = null;
+    if (isCommitment) {
+      if (multiLegTargetReportingDate) {
+        const exactObs = allPrinObs.find((o) => String(o.observedOn || "") === multiLegTargetReportingDate) || null;
+        if (exactObs) {
+          drawnBalanceLabel = `${fmtUsdMExact(exactObs.value)} (${exactObs.observedOn})`;
+        } else {
+          const priorObs =
+            allPrinObs
+              .filter((o) => String(o.observedOn || "") < multiLegTargetReportingDate)
+              .sort((a, b) => cmpStr(b.observedOn, a.observedOn))[0] || null;
+          drawnBalanceLabel = priorObs
+            ? `Unavailable for ${multiLegTargetReportingDate} (prior only: ${fmtUsdMExact(priorObs.value)} on ${priorObs.observedOn} — not mixed)`
+            : `Unavailable for ${multiLegTargetReportingDate}`;
+        }
+      } else {
+        const knownPrincipalObs = allPrinObs[0] || null;
+        drawnBalanceLabel = knownPrincipalObs
+          ? `${formatMeasureAmount(knownPrincipalObs)}${knownPrincipalObs.observedOn ? ` (${knownPrincipalObs.observedOn})` : ""}`
+          : "Undisclosed in primary filing";
+      }
+    }
 
     // Derive leg pricing strictly from dated pricing observations when present (never stale static prose!)
     const spreadObs = amtMap.contractual_spread?.find((o) => o.amountStatus === "known") || null;
@@ -992,9 +1081,9 @@ export function buildFinancingCardMeta(deal, model, isTenantRole) {
       : "Multi-Leg Package";
     const amountFormatted =
       combinedValM != null
-        ? fmtUsdM(combinedValM)
+        ? fmtUsdMExact(combinedValM)
         : deal.amountUsdM != null
-          ? `${fmtUsdM(deal.amountUsdM)} (Initial Filing)`
+          ? `${fmtUsdMExact(deal.amountUsdM)} (Initial Filing)`
           : "See legs below";
 
     const reviewStates = new Set(resolvedLegs.map((l) => l.reviewStatusState));
@@ -1014,7 +1103,7 @@ export function buildFinancingCardMeta(deal, model, isTenantRole) {
     );
 
     const historicalAmountNote = amountChanged
-      ? `Historical Rounded vs. Executed Precision (${deal.date || "initial filing"}): Initial Form ${deal.formType || "8-K"} disclosed rounded ${fmtUsdM(deal.amountUsdM)} package; subsequently filed executed agreements establish ${fmtUsdM(combinedValM)} exact contractual capacity (precision refinement, not an upsizing).`
+      ? `Historical Rounded vs. Executed Precision (${deal.date || "initial filing"}): Initial Form ${deal.formType || "8-K"} disclosed rounded ${fmtUsdMExact(deal.amountUsdM)} package; subsequently filed executed agreements establish ${fmtUsdMExact(combinedValM)} exact contractual capacity (precision refinement, not an upsizing).`
       : null;
 
     const multiLegPricing = resolvedLegs.some((l) => l.hasObservationPricing)
@@ -1486,23 +1575,29 @@ export function buildIssuerDossierModel(groupId, data = {}, opts = {}) {
     return cmpStr(a.record.holderFund, b.record.holderFund) || cmpStr(a.record.sourcePositionId, b.record.sourcePositionId);
   });
 
+  const activeKnownBy = grpEnv.knownBy || null;
+
   const searchQuery = display.displayName || cleanId;
   const parsedIssuer = parseSearchQuery(searchQuery);
+  const bdcFeedCutoff = data.bdcPrivateCredit?.asOf || "2026-09-30";
   const outOfPilotBdcPositions =
     bdcAvailable && dossierConfig.showBdcTab !== false
       ? bdcRawPositions
           .filter((p) => {
             if (scopedBdcSourceIds.has(p.id)) return false;
+            if (!isIsoOnOrBefore(p.filedDate || p.period || bdcFeedCutoff, activeKnownBy)) return false;
             return matchesSearch([p.borrower, p.tranche, p.spv], parsedIssuer);
           })
           .sort((a, b) => cmpStr(a.tranche, b.tranche) || cmpStr(a.fund, b.fund))
       : [];
 
-  // Analytical cohort summaries from Phase 2.5 Stress Radar + BDC trancheSummary
+  // Analytical cohort summaries from Phase 2.5 Stress Radar + BDC trancheSummary (strictly gated by activeKnownBy)
   const stressAvailable = datasetHealth.stressRadar.available;
   const stressMethodology =
     stressAvailable && Array.isArray(data.stressRadar.methodologyResults)
-      ? data.stressRadar.methodologyResults
+      ? data.stressRadar.methodologyResults.filter((m) =>
+          isIsoOnOrBefore(m?.availableOn || m?.latestFiledDate || m?.asOf, activeKnownBy)
+        )
       : [];
   const publishedBdcCohorts = stressMethodology.filter(
     (m) =>
@@ -1511,15 +1606,20 @@ export function buildIssuerDossierModel(groupId, data = {}, opts = {}) {
       matchesSearch([m.borrower, m.tranche, m.trancheLabel], parsedIssuer)
   );
   const bdcTrancheSummaries =
-    bdcAvailable && Array.isArray(data.bdcPrivateCredit.trancheSummary)
+    bdcAvailable && Array.isArray(data.bdcPrivateCredit.trancheSummary) && isIsoOnOrBefore(bdcFeedCutoff, activeKnownBy)
       ? data.bdcPrivateCredit.trancheSummary.filter((t) =>
           matchesSearch([t.borrower, t.tranche, t.trancheLabel], parsedIssuer)
         )
       : [];
 
-  // Financing Deals (Credit Tape) — strictly separated into Direct Borrower/Issuer vs. Tenant/Related
+  // Financing Deals (Credit Tape) — strictly separated into Direct Borrower/Issuer vs. Tenant/Related & gated by knownBy
   const creditAvailable = datasetHealth.creditDeals.available;
-  const creditDeals = creditAvailable ? data.creditDeals.deals : [];
+  const allRawCreditDeals = creditAvailable ? data.creditDeals.deals : [];
+  const rawDealDateById = new Map();
+  for (const d of allRawCreditDeals) {
+    if (d && d.id && d.date) rawDealDateById.set(d.id, String(d.date));
+  }
+  const creditDeals = allRawCreditDeals.filter((d) => d && isIsoOnOrBefore(d.date, activeKnownBy));
   const directBorrowerDeals = [];
   const tenantRelatedDeals = [];
   const seenDealIds = new Set();
@@ -1551,14 +1651,24 @@ export function buildIssuerDossierModel(groupId, data = {}, opts = {}) {
   const knownCreditDealIds = creditAvailable ? new Set(creditDeals.map((d) => d.id).filter(Boolean)) : null;
   const dealInstrumentIndex = indexInstrumentsByDeal(instruments, instrumentEnvelopes, knownCreditDealIds);
 
-  // Stress Radar signals — separated into Direct, Related Transactions, and Broader Market Context
+  // Build docket earliest-event map for point-in-time gating of regulatory deadlines & catalysts
+  const docketEarliestDate = new Map();
+  for (const ev of Array.isArray(data.events) ? data.events : []) {
+    if (!ev?.docketId || !ev?.date) continue;
+    const prev = docketEarliestDate.get(ev.docketId);
+    if (!prev || String(ev.date) < prev) docketEarliestDate.set(ev.docketId, String(ev.date));
+  }
+
+  // Stress Radar signals — strictly gated by knownBy (including ALL constituent deal disclosure dates!)
   const allSignals = stressAvailable ? data.stressRadar.signals : [];
   const stressSignals = dedupeRecordsById(
-    allSignals.filter((s) =>
-      matchesSearch(
-        [s.id, s.issuer, s.ticker, s.headline, s.detail, s.targetRef?.tranche, s.targetRef?.borrower],
-        parsedIssuer
-      )
+    allSignals.filter(
+      (s) =>
+        isStressSignalEligibleAtKnownBy(s, activeKnownBy, rawDealDateById, docketEarliestDate) &&
+        matchesSearch(
+          [s.id, s.issuer, s.ticker, s.headline, s.detail, s.targetRef?.tranche, s.targetRef?.borrower],
+          parsedIssuer
+        )
     )
   ).sort((a, b) => (a.severity === "elevated" ? 0 : 1) - (b.severity === "elevated" ? 0 : 1));
 
@@ -1572,30 +1682,35 @@ export function buildIssuerDossierModel(groupId, data = {}, opts = {}) {
     stressSignalTiers[tier].push(sig);
   }
 
-  // Insurer Schedule D (NAIC statutory scope)
+  // Insurer Schedule D (NAIC statutory scope, gated by knownBy)
   const insAvailable = datasetHealth.insurerScheduleD.available;
+  const insEligible = insAvailable && isIsoOnOrBefore(data.insurerScheduleD.asOfDate || "2026-09-30", activeKnownBy);
   const insPositions =
-    insAvailable && dossierConfig.showInsurerSection !== false
+    insEligible && dossierConfig.showInsurerSection !== false
       ? data.insurerScheduleD.positions.filter((p) =>
           matchesSearch([p.description, p.insurer, p.bucketLabel, p.cusip], parsedIssuer)
         )
       : [];
   const insMigrations =
-    insAvailable && dossierConfig.showInsurerSection !== false && Array.isArray(data.insurerScheduleD.migrationWatch)
+    insEligible && dossierConfig.showInsurerSection !== false && Array.isArray(data.insurerScheduleD.migrationWatch)
       ? data.insurerScheduleD.migrationWatch.filter((m) =>
           matchesSearch([m.issuer, m.insurer, m.deltaNote], parsedIssuer)
         )
       : [];
 
-  // SEC Deadlines
+  // SEC Deadlines (gated by knownBy via availableOn / filedDate / earliest docket event date)
   const dlAvailable = datasetHealth.deadlines.available;
   const deadlines = dlAvailable
     ? dedupeRecordsById(
-        data.deadlines.filter((dl) => matchesSearch([dl.title, dl.notes, dl.agency, dl.docketId], parsedIssuer))
+        data.deadlines.filter((dl) => {
+          const discDt = dl.availableOn || dl.filedDate || (dl.docketId ? docketEarliestDate.get(dl.docketId) : null);
+          if (discDt && !isIsoOnOrBefore(discDt, activeKnownBy)) return false;
+          return matchesSearch([dl.title, dl.notes, dl.agency, dl.docketId], parsedIssuer);
+        })
       ).sort((a, b) => cmpStr(a.date, b.date))
     : [];
 
-  // Research reports, memos & briefs (using canonical reportPath & briefPath conventions)
+  // Research reports, memos & briefs (strictly gated by knownBy publication date!)
   const researchAvailable = datasetHealth.research.available;
   const researchItems = researchAvailable
     ? [
@@ -1612,26 +1727,32 @@ export function buildIssuerDossierModel(groupId, data = {}, opts = {}) {
           kind: "Scenario Memo",
           href: `#research?q=${encodeURIComponent(m.title || "")}&region=all`,
         })),
-      ].filter((r) => matchesSearch([r.title, r.subtitle, r.summary, r.category, r.number], parsedIssuer))
+      ].filter(
+        (r) =>
+          isIsoOnOrBefore(r.publishedDate || r.date, activeKnownBy) &&
+          matchesSearch([r.title, r.subtitle, r.summary, r.category, r.number], parsedIssuer)
+      )
     : [];
 
   const briefsAvailable = datasetHealth.briefs.available;
   const briefs = briefsAvailable
     ? data.briefs.briefs
-        .filter((b) =>
-          matchesSearch(
-            [
-              b.title,
-              b.subtitle,
-              b.leadSummary,
-              b.summary,
-              ...(b.highlights || []),
-              ...(b.keyMetrics || []).map((m) =>
-                typeof m === "string" ? m : [m?.label, m?.value, m?.note, m?.detail].filter(Boolean).join(" ")
-              ),
-            ],
-            parsedIssuer
-          )
+        .filter(
+          (b) =>
+            isIsoOnOrBefore(b.publishedDate || b.date, activeKnownBy) &&
+            matchesSearch(
+              [
+                b.title,
+                b.subtitle,
+                b.leadSummary,
+                b.summary,
+                ...(b.highlights || []),
+                ...(b.keyMetrics || []).map((m) =>
+                  typeof m === "string" ? m : [m?.label, m?.value, m?.note, m?.detail].filter(Boolean).join(" ")
+                ),
+              ],
+              parsedIssuer
+            )
         )
         .map((b) => ({
           ...b,

@@ -1637,6 +1637,9 @@ export function evaluateHw3RemarketingRule(scenario = {}) {
     return out;
   };
 
+  const econLossNote =
+    "Contractual shortfall is an arithmetic payment-formula output, not an estimate of ultimate economic loss or post-subrogation recovery (§2.2(c)).";
+
   // 1. Reinstatement (§2.2(b))
   if (paymentAvoided) {
     const reinstatedVal = isFiniteNum(avoidedAmt) ? Number(avoidedAmt) : null;
@@ -1655,6 +1658,9 @@ export function evaluateHw3RemarketingRule(scenario = {}) {
       rvgTriggerOccurred: rvgTrigger,
       debtLimbEligible: false,
       debtLimbTriggered: false,
+      calculatedContractualShortfallUsdM: null,
+      shortfallAmountStatus: "not_applicable",
+      debtPaymentObligationEstablished: false,
       debtPaymentObligationStatus: "reinstated_per_section_2_2_b",
       writtenDemandStatus: "reinstated_collateral_agent_rights",
       debtPaymentTiming: "immediate_reinstated_rights_per_section_2_2_b",
@@ -1666,7 +1672,10 @@ export function evaluateHw3RemarketingRule(scenario = {}) {
       refundPayableUsdM: null,
       missingInputs: reinstatedVal !== null ? [] : ["avoidedPaymentAmountUsdM"],
       missingRefundInputs: [],
-      estimatedDollarLossUsdM: reinstatedVal,
+      estimatedDollarLossUsdM: null,
+      ultimateEconomicLossUsdM: null,
+      economicLossMethodologyStatus: "unavailable_not_modeled",
+      economicLossNote: econLossNote,
       amountStatus: reinstatedVal !== null ? "known" : "formula_missing_inputs",
       otherTranches: makeOther("unchanged_separate_state"),
       hedgeSupportStateByTranche: hedgeState,
@@ -1705,6 +1714,9 @@ export function evaluateHw3RemarketingRule(scenario = {}) {
       rvgTriggerOccurred: rvgTrigger,
       debtLimbEligible: false,
       debtLimbTriggered: false,
+      calculatedContractualShortfallUsdM: null,
+      shortfallAmountStatus: "not_applicable",
+      debtPaymentObligationEstablished: false,
       debtPaymentObligationStatus: "terminated_guarantee_wide",
       writtenDemandStatus: "not_applicable",
       debtPaymentTiming: null,
@@ -1717,6 +1729,9 @@ export function evaluateHw3RemarketingRule(scenario = {}) {
       missingInputs: [],
       missingRefundInputs: [],
       estimatedDollarLossUsdM: null,
+      ultimateEconomicLossUsdM: null,
+      economicLossMethodologyStatus: "unavailable_not_modeled",
+      economicLossNote: econLossNote,
       amountStatus: "not_applicable",
       otherTranches: makeOther("released_by_guarantee_termination"),
       hedgeSupportStateByTranche: hedgeState,
@@ -1746,6 +1761,9 @@ export function evaluateHw3RemarketingRule(scenario = {}) {
       rvgTriggerOccurred: rvgTrigger,
       debtLimbEligible: false,
       debtLimbTriggered: false,
+      calculatedContractualShortfallUsdM: null,
+      shortfallAmountStatus: "not_applicable",
+      debtPaymentObligationEstablished: false,
       debtPaymentObligationStatus: "released_for_tranche",
       writtenDemandStatus: "not_applicable",
       debtPaymentTiming: null,
@@ -1758,6 +1776,9 @@ export function evaluateHw3RemarketingRule(scenario = {}) {
       missingInputs: [],
       missingRefundInputs: [],
       estimatedDollarLossUsdM: null,
+      ultimateEconomicLossUsdM: null,
+      economicLossMethodologyStatus: "unavailable_not_modeled",
+      economicLossNote: econLossNote,
       amountStatus: "not_applicable",
       otherTranches: makeOther("unchanged_separate_state"),
       hedgeSupportStateByTranche: hedgeState,
@@ -1771,7 +1792,19 @@ export function evaluateHw3RemarketingRule(scenario = {}) {
   // 4. Active Evaluation: §2.1(a)(i) Debt Shortfall Limb vs §2.1(a)(ii) Refund Limb
   const debtLimbEligible = Boolean(creditEvent && trancheTerminated && rvgTrigger);
   const demandSent = Boolean(sc.writtenDemandDelivered);
-  const autoStay = Boolean(sc.automaticStayInEffect);
+
+  // Under §2.1(d), deemed delivery requires BOTH stay preventing notice delivery AND first Business Day post-Remarketing Period reached
+  const stayRaw =
+    sc.automaticStayPreventsNotice !== undefined && sc.automaticStayPreventsNotice !== null
+      ? sc.automaticStayPreventsNotice
+      : sc.automaticStayInEffect;
+  const stayAppliesToNotice = sc.stayAppliesToNoticeDelivery !== false;
+  const stayPreventsNotice = Boolean(stayRaw) && stayAppliesToNotice;
+  const firstBdPostRmk =
+    sc.firstBusinessDayAfterRemarketingPeriodReached !== undefined && sc.firstBusinessDayAfterRemarketingPeriodReached !== null
+      ? sc.firstBusinessDayAfterRemarketingPeriodReached
+      : sc.remarketingPeriodEnded;
+  const deemedDateReached = Boolean(firstBdPostRmk);
 
   const missingDebtNumeric = [];
   if (debtLimbEligible) {
@@ -1780,38 +1813,56 @@ export function evaluateHw3RemarketingRule(scenario = {}) {
     if (!isFiniteNum(sc.appliedEquityProceedsUsdM)) missingDebtNumeric.push("appliedEquityProceedsUsdM");
   }
 
+  let shortfallVal = null;
+  let shortfallStatus = "not_applicable";
+  if (debtLimbEligible) {
+    if (missingDebtNumeric.length === 0) {
+      shortfallVal = Math.max(0, roundScaled(sc.trancheDebtAllocatedUsdM - sc.dispositionNetProceedsUsdM - sc.appliedEquityProceedsUsdM));
+      shortfallStatus = "known";
+    } else {
+      shortfallStatus = "formula_missing_inputs";
+    }
+  }
+
+  const zeroShortfall = Boolean(debtLimbEligible && shortfallVal !== null && shortfallVal === 0);
+
   let writtenDemandStatus;
   let debtPaymentStatus;
   let debtTiming;
-  if (!debtLimbEligible) {
+  let debtPaymentEstablished;
+  if (!debtLimbEligible || zeroShortfall) {
     writtenDemandStatus = "not_required_yet";
-    debtPaymentStatus = "not_eligible";
     debtTiming = null;
+    debtPaymentStatus = zeroShortfall ? "zero_net_shortfall_no_payment_due" : "not_eligible";
+    debtPaymentEstablished = false;
   } else if (demandSent) {
     writtenDemandStatus = "delivered";
     debtTiming = "within_5_business_days_post_demand_sydney_4pm_cutoff";
     debtPaymentStatus = missingDebtNumeric.length > 0 ? "eligible_inputs_missing" : "payable_within_5_business_days";
-  } else if (autoStay) {
+    debtPaymentEstablished = missingDebtNumeric.length === 0;
+  } else if (stayPreventsNotice && deemedDateReached) {
     writtenDemandStatus = "deemed_delivered_automatic_stay";
     debtTiming = "deemed_first_business_day_post_remarketing_period_plus_5_business_days";
     debtPaymentStatus = missingDebtNumeric.length > 0 ? "eligible_inputs_missing" : "payable_within_5_business_days";
+    debtPaymentEstablished = missingDebtNumeric.length === 0;
+  } else if (stayPreventsNotice && !deemedDateReached) {
+    writtenDemandStatus = "pending_deemed_delivery_post_remarketing_period";
+    debtTiming = "pending_first_business_day_post_remarketing_period_then_5_business_days";
+    debtPaymentStatus =
+      missingDebtNumeric.length > 0 ? "eligible_inputs_missing" : "eligible_pending_deemed_delivery_post_remarketing_period";
+    debtPaymentEstablished = false;
   } else {
     writtenDemandStatus = "pending_written_demand";
     debtTiming = "within_5_business_days_post_demand_sydney_4pm_cutoff";
     debtPaymentStatus = missingDebtNumeric.length > 0 ? "eligible_inputs_missing" : "eligible_pending_written_demand";
+    debtPaymentEstablished = false;
   }
 
   const missingInputs = [...missingDebtNumeric];
-  if (debtLimbEligible && !demandSent && !autoStay) missingInputs.push("writtenDemandDelivered");
-
-  let estLoss = null;
-  let amountStatus = "not_applicable";
-  if (debtLimbEligible) {
-    if (missingDebtNumeric.length === 0) {
-      estLoss = Math.max(0, roundScaled(sc.trancheDebtAllocatedUsdM - sc.dispositionNetProceedsUsdM - sc.appliedEquityProceedsUsdM));
-      amountStatus = "known";
-    } else {
-      amountStatus = "formula_missing_inputs";
+  if (debtLimbEligible && !zeroShortfall) {
+    if (writtenDemandStatus === "pending_written_demand") missingInputs.push("writtenDemandDelivered");
+    else if (writtenDemandStatus === "pending_deemed_delivery_post_remarketing_period") {
+      missingInputs.push("firstBusinessDayAfterRemarketingPeriodReached");
     }
   }
 
@@ -1877,18 +1928,26 @@ export function evaluateHw3RemarketingRule(scenario = {}) {
       reason =
         "§2.1(a)(i) debt limb is NOT triggered without an RVG Trigger. Although §2.1(a)(ii) refund limb eligibility is met, Credit Event + termination alone do NOT establish a refund payment obligation without evidence of an actual unpaid Upfront Amount due under the Customer Contract.";
     }
+  } else if (zeroShortfall) {
+    verdict = "zero_net_shortfall_no_payment_due";
+    reason =
+      "§2.1(a)(i) triggers occurred, but Disposition Net Proceeds and §2.1(b) Equity Proceeds fully cover the tranche debt allocation (net contractual shortfall = $0; no parent payment required).";
   } else if (missingDebtNumeric.length > 0) {
     verdict = "conditional_triggers_met_inputs_missing";
     reason =
-      "Contractual triggers for §2.1(a)(i) debt limb satisfied; exact shortfall requires tranche debt allocation, applied disposition Net Proceeds, and §2.1(b) Equity Proceeds credits.";
+      "Contractual triggers for §2.1(a)(i) debt limb satisfied; calculating contractual shortfall requires tranche debt allocation, applied disposition Net Proceeds, and §2.1(b) Equity Proceeds credits.";
   } else if (writtenDemandStatus === "pending_written_demand") {
     verdict = "debt_shortfall_computed_pending_written_demand";
     reason =
-      "§2.1(a)(i) debt shortfall computed, but procedural written demand (§2.1(d), payable within 5 Business Days; 4:00 p.m. Sydney cutoff) has not been delivered or deemed presented under automatic stay.";
+      "Arithmetic §2.1(a)(i) contractual shortfall computed, but procedural written demand (§2.1(d), payable within 5 Business Days; 4:00 p.m. Sydney cutoff) has not been delivered; payment is not yet due and economic loss is not modeled.";
+  } else if (writtenDemandStatus === "pending_deemed_delivery_post_remarketing_period") {
+    verdict = "debt_shortfall_computed_pending_deemed_delivery";
+    reason =
+      "Arithmetic §2.1(a)(i) contractual shortfall computed and stay prevents notice delivery, but under §2.1(d) deemed presentation occurs only on the first Business Day after the end of the Remarketing Period.";
   } else {
     verdict = "conditional_triggers_met";
     reason =
-      "Contractual triggers and written demand (or automatic stay deeming) for §2.1(a)(i) debt limb satisfied; payable within 5 Business Days (§2.1(d)).";
+      "Contractual triggers and written demand (or §2.1(d) post-Remarketing-Period automatic-stay deemed delivery) satisfied; contractual shortfall payable within 5 Business Days (distinct from ultimate economic loss/recovery).";
   }
 
   return {
@@ -1906,6 +1965,9 @@ export function evaluateHw3RemarketingRule(scenario = {}) {
     rvgTriggerOccurred: rvgTrigger,
     debtLimbEligible,
     debtLimbTriggered: debtLimbEligible,
+    calculatedContractualShortfallUsdM: shortfallVal,
+    shortfallAmountStatus: shortfallStatus,
+    debtPaymentObligationEstablished: debtPaymentEstablished,
     debtPaymentObligationStatus: debtPaymentStatus,
     writtenDemandStatus,
     debtPaymentTiming: debtTiming,
@@ -1918,8 +1980,11 @@ export function evaluateHw3RemarketingRule(scenario = {}) {
     refundPayableUsdM: refundPayable,
     missingInputs,
     missingRefundInputs,
-    estimatedDollarLossUsdM: estLoss,
-    amountStatus,
+    estimatedDollarLossUsdM: null,
+    ultimateEconomicLossUsdM: null,
+    economicLossMethodologyStatus: "unavailable_not_modeled",
+    economicLossNote: econLossNote,
+    amountStatus: shortfallStatus,
     otherTranches: makeOther("unchanged_separate_state"),
     hedgeSupportStateByTranche: hedgeState,
     msaServicePerformanceNoticeOnly: managerServiceFailure,

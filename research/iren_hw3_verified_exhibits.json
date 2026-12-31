@@ -1,8 +1,14 @@
 {
-  "manifestVersion": "1.0.0",
+  "manifestVersion": "1.1.0",
   "issuerGroupId": "iren",
   "dealId": "deal-2026-06-01-iren-hardware3-3600m",
   "description": "Independently verified primary SEC EDGAR executed-document identity manifest for IREN Hardware 3 (GPU Financing 1.0). Validates filename, accession, executed title, genuine 10-K Exhibit Index discrepancy, required operative clause locators, verbatim document excerpts, and bound obligations/assertions.",
+  "verificationProcedure": {
+    "retrieval": "Fetch each exhibit directly from its `expectedUrl` on https://www.sec.gov/Archives/edgar/data/1878848/000187884826000052/ using a compliant SEC EDGAR User-Agent header and save raw HTML locally under `.cache/filings/iren_hw3/` (gitignored).",
+    "textNormalization": "Extract visible text using Python stdlib HTMLParser (skipping `<script>` and `<style>` tags), decode HTML entities (`html.unescape`), collapse runs of whitespace within each block to single spaces (`re.sub(r'\\s+', ' ', block).strip()`), drop empty lines, join non-empty blocks with `\\n`, and write UTF-8 bytes without trailing newline (`encoding='utf-8'`, LF line endings) to `<cachedTextFilename>`.",
+    "hashVerification": "Compute `hashlib.sha256(path.read_bytes()).hexdigest()` and confirm equality against `verifiedExtractedTextSha256` plus verbatim presence of every string in `verbatimSignatureSnippets` via `scripts.entity_relationships.verify_iren_executed_exhibit_texts()`.",
+    "offlineBuildPolicy": "Ordinary offline snapshot builds validate manifest metadata, URL filenames, accessions, executed titles, 10-K index discrepancies, required clause locators, operative excerpts, and obligation/assertion bindings without requiring `.cache/` downloads; full-text verification requires all 5 local exhibit text files (`status='verified'`, `ok=True`) and truthfully reports `verification_unavailable` or `partial_verification` (`ok=False`) whenever any exhibit text file is absent."
+  },
   "exhibits": {
     "src-iren-hw3-s3-ex1035-ca": {
       "anchorId": "S3",

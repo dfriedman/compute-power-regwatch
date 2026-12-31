@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import copy
 import json
+import shutil
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -536,13 +538,53 @@ class TestIrenHardware3Relationships(unittest.TestCase):
         _expect_rejected(_misbind_obl)
 
         cache_dir = ROOT / ".cache" / "filings" / "iren_hw3"
+        # QA2 #5: Empty cache -> verification_unavailable (ok=False), NEVER ok=True!
+        with tempfile.TemporaryDirectory() as empty_dir:
+            res_empty = verify_iren_executed_exhibit_texts(Path(empty_dir))
+            self.assertFalse(res_empty["ok"])
+            self.assertFalse(res_empty["strictOk"])
+            self.assertEqual(res_empty["status"], "verification_unavailable")
+            self.assertEqual(res_empty["presentCount"], 0)
+            self.assertEqual(len(res_empty["missingExhibits"]), 5)
+
         if cache_dir.exists():
+            # Complete verified cache (5/5) -> verified (ok=True)
             check = verify_iren_executed_exhibit_texts(cache_dir)
             self.assertTrue(check["ok"], f"Executed SEC exhibit text verification failed: {check['errors']}")
+            self.assertEqual(check["status"], "verified")
+            self.assertEqual(check["verifiedCount"], 5)
+            self.assertEqual(check["missingExhibits"], [])
             for sid in ("src-iren-hw3-s6-ex1038-remkt", "src-iren-hw3-s7-ex1054-msa"):
                 self.assertTrue(check["exhibits"][sid]["present"])
                 self.assertTrue(check["exhibits"][sid]["sha256Match"])
                 self.assertEqual(check["exhibits"][sid]["missingSnippets"], [])
+
+            # Partial cache (2/5 present) -> partial_verification (ok=False)
+            with tempfile.TemporaryDirectory() as part_dir:
+                for fn in ("S6_ex1038_remarketing_guar.txt", "S7_ex1054_msa_guar.txt"):
+                    shutil.copy2(cache_dir / fn, Path(part_dir) / fn)
+                res_part = verify_iren_executed_exhibit_texts(Path(part_dir))
+                self.assertFalse(res_part["ok"])
+                self.assertEqual(res_part["status"], "partial_verification")
+                self.assertEqual(res_part["presentCount"], 2)
+                self.assertEqual(res_part["verifiedCount"], 2)
+                self.assertEqual(len(res_part["missingExhibits"]), 3)
+
+            # Corrupted exhibit text -> verification_failed (ok=False)
+            with tempfile.TemporaryDirectory() as bad_dir:
+                for fn in (
+                    "S3_ex1035_credit_agreement.txt",
+                    "S4_ex1036_npa.txt",
+                    "S5_ex1037_cta.txt",
+                    "S6_ex1038_remarketing_guar.txt",
+                    "S7_ex1054_msa_guar.txt",
+                ):
+                    shutil.copy2(cache_dir / fn, Path(bad_dir) / fn)
+                (Path(bad_dir) / "S6_ex1038_remarketing_guar.txt").write_text("CORRUPTED EXHIBIT TEXT", encoding="utf-8")
+                res_bad = verify_iren_executed_exhibit_texts(Path(bad_dir))
+                self.assertFalse(res_bad["ok"])
+                self.assertEqual(res_bad["status"], "verification_failed")
+                self.assertIn("src-iren-hw3-s6-ex1038-remkt", res_bad["failedExhibits"])
 
     def test_qa4_remarketing_guarantee_full_contractual_semantics(self) -> None:
         """QA #4: Ex. 10.38 §§1.2, 2.1(a)-(d), 2.2(a)-(b) — T1-only vs T4 wide termination, discharge, all-release, reinstatement, refund proof."""
@@ -569,6 +611,8 @@ class TestIrenHardware3Relationships(unittest.TestCase):
         self.assertEqual(reinst["verdict"], "reinstated_avoided_payment")
         self.assertTrue(reinst["reinstatementTriggered"])
         self.assertEqual(reinst["reinstatedAmountUsdM"], 85.0)
+        self.assertIsNone(reinst["estimatedDollarLossUsdM"])
+        self.assertIsNone(reinst["ultimateEconomicLossUsdM"])
         self.assertFalse(reinst["guaranteeTerminated"])
 
         repaid = evaluate_hw3_remarketing_rule({
@@ -589,24 +633,85 @@ class TestIrenHardware3Relationships(unittest.TestCase):
         self.assertTrue(post_enf["refundPaymentObligationEstablished"])
         self.assertEqual(post_enf["refundPayableUsdM"], 120.0)
 
+        # QA2 #2: Contractual shortfall vs demand vs established payment obligation vs economic loss (ALWAYS null!)
         no_dem = evaluate_hw3_remarketing_rule({
             "trancheId": "T2", "borrowingOccurred": True, "trancheTerminated": True,
             "disposalConsummated": True, "trancheDebtAllocatedUsdM": 500.0,
             "dispositionNetProceedsUsdM": 300.0, "appliedEquityProceedsUsdM": 50.0,
+            "writtenDemandDelivered": False,
         })
         self.assertEqual(no_dem["verdict"], "debt_shortfall_computed_pending_written_demand")
+        self.assertTrue(no_dem["debtLimbEligible"])
+        self.assertEqual(no_dem["calculatedContractualShortfallUsdM"], 150.0)
+        self.assertEqual(no_dem["shortfallAmountStatus"], "known")
         self.assertEqual(no_dem["writtenDemandStatus"], "pending_written_demand")
-        self.assertEqual(no_dem["estimatedDollarLossUsdM"], 150.0)
+        self.assertFalse(no_dem["debtPaymentObligationEstablished"])
+        self.assertIsNone(no_dem["estimatedDollarLossUsdM"])
+        self.assertIsNone(no_dem["ultimateEconomicLossUsdM"])
+        self.assertEqual(no_dem["economicLossMethodologyStatus"], "unavailable_not_modeled")
 
-        stay = evaluate_hw3_remarketing_rule({
+        # Actual written demand delivered -> payment obligation established, economic loss STILL null
+        with_dem = evaluate_hw3_remarketing_rule({
+            "trancheId": "T2", "borrowingOccurred": True, "trancheTerminated": True,
+            "disposalConsummated": True, "trancheDebtAllocatedUsdM": 500.0,
+            "dispositionNetProceedsUsdM": 300.0, "appliedEquityProceedsUsdM": 50.0,
+            "writtenDemandDelivered": True,
+        })
+        self.assertEqual(with_dem["verdict"], "conditional_triggers_met")
+        self.assertEqual(with_dem["calculatedContractualShortfallUsdM"], 150.0)
+        self.assertEqual(with_dem["writtenDemandStatus"], "delivered")
+        self.assertTrue(with_dem["debtPaymentObligationEstablished"])
+        self.assertEqual(with_dem["debtPaymentObligationStatus"], "payable_within_5_business_days")
+        self.assertIsNone(with_dem["estimatedDollarLossUsdM"])
+
+        # Automatic stay BEFORE first Business Day after Remarketing Period -> pending deemed delivery (NOT yet deemed!)
+        stay_early = evaluate_hw3_remarketing_rule({
+            "trancheId": "T2", "borrowingOccurred": True, "trancheTerminated": True,
+            "disposalConsummated": True, "trancheDebtAllocatedUsdM": 500.0,
+            "dispositionNetProceedsUsdM": 300.0, "appliedEquityProceedsUsdM": 50.0,
+            "automaticStayInEffect": True, "firstBusinessDayAfterRemarketingPeriodReached": False,
+        })
+        self.assertEqual(stay_early["verdict"], "debt_shortfall_computed_pending_deemed_delivery")
+        self.assertEqual(stay_early["writtenDemandStatus"], "pending_deemed_delivery_post_remarketing_period")
+        self.assertFalse(stay_early["debtPaymentObligationEstablished"])
+        self.assertIsNone(stay_early["estimatedDollarLossUsdM"])
+
+        # Automatic stay NOT applicable to notice delivery -> remains pending written demand
+        stay_inapp = evaluate_hw3_remarketing_rule({
             "trancheId": "T2", "borrowingOccurred": True, "trancheTerminated": True,
             "remarketingPeriodExpiredUnmet": True, "trancheDebtAllocatedUsdM": 500.0,
             "dispositionNetProceedsUsdM": 300.0, "appliedEquityProceedsUsdM": 50.0,
-            "automaticStayInEffect": True,
+            "automaticStayInEffect": True, "stayAppliesToNoticeDelivery": False,
+            "firstBusinessDayAfterRemarketingPeriodReached": True,
         })
-        self.assertEqual(stay["verdict"], "conditional_triggers_met")
-        self.assertEqual(stay["writtenDemandStatus"], "deemed_delivered_automatic_stay")
-        self.assertEqual(stay["debtPaymentObligationStatus"], "payable_within_5_business_days")
+        self.assertEqual(stay_inapp["writtenDemandStatus"], "pending_written_demand")
+        self.assertFalse(stay_inapp["debtPaymentObligationEstablished"])
+
+        # Automatic stay preventing notice AFTER first Business Day post-Remarketing Period -> established deemed delivery
+        stay_deemed = evaluate_hw3_remarketing_rule({
+            "trancheId": "T2", "borrowingOccurred": True, "trancheTerminated": True,
+            "remarketingPeriodExpiredUnmet": True, "trancheDebtAllocatedUsdM": 500.0,
+            "dispositionNetProceedsUsdM": 300.0, "appliedEquityProceedsUsdM": 50.0,
+            "automaticStayPreventsNotice": True, "firstBusinessDayAfterRemarketingPeriodReached": True,
+        })
+        self.assertEqual(stay_deemed["verdict"], "conditional_triggers_met")
+        self.assertEqual(stay_deemed["writtenDemandStatus"], "deemed_delivered_automatic_stay")
+        self.assertTrue(stay_deemed["debtPaymentObligationEstablished"])
+        self.assertEqual(stay_deemed["debtPaymentObligationStatus"], "payable_within_5_business_days")
+        self.assertIsNone(stay_deemed["estimatedDollarLossUsdM"])
+
+        # Zero net shortfall -> NEVER returns affirmative payment-required status even with demand!
+        zero_sf = evaluate_hw3_remarketing_rule({
+            "trancheId": "T2", "borrowingOccurred": True, "trancheTerminated": True,
+            "disposalConsummated": True, "trancheDebtAllocatedUsdM": 500.0,
+            "dispositionNetProceedsUsdM": 450.0, "appliedEquityProceedsUsdM": 50.0,
+            "writtenDemandDelivered": True,
+        })
+        self.assertEqual(zero_sf["calculatedContractualShortfallUsdM"], 0.0)
+        self.assertEqual(zero_sf["verdict"], "zero_net_shortfall_no_payment_due")
+        self.assertEqual(zero_sf["debtPaymentObligationStatus"], "zero_net_shortfall_no_payment_due")
+        self.assertFalse(zero_sf["debtPaymentObligationEstablished"])
+        self.assertIsNone(zero_sf["estimatedDollarLossUsdM"])
 
     def test_qa6_stress_radar_spread_range_and_constituent_disclosure_date(self) -> None:
         """QA #6: sig-contract-tail-spread-recourse uses non-causal cross-sectional range framing and latest constituent date."""
