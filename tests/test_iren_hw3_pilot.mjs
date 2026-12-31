@@ -87,10 +87,17 @@ test("IREN HW3 (JS): A01–A11 reconciliation, October 1 idempotent replay, rema
     { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, upfrontAmountDueUnderContract: true, unpaidUpfrontAmountDueUsdM: 150.0, collateralAgentEnforcedAfterRemarketingPeriod: true },
     { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, disposalConsummated: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 300.0, appliedEquityProceedsUsdM: 50.0, writtenDemandDelivered: false },
     { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, disposalConsummated: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 300.0, appliedEquityProceedsUsdM: 50.0, writtenDemandDelivered: true },
-    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, disposalConsummated: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 300.0, appliedEquityProceedsUsdM: 50.0, automaticStayInEffect: true, firstBusinessDayAfterRemarketingPeriodReached: false },
+    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, disposalConsummated: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 300.0, appliedEquityProceedsUsdM: 50.0, writtenDemandDelivered: true, demandDeliveredAfter4pmSydney: true },
+    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, disposalConsummated: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 300.0, appliedEquityProceedsUsdM: 50.0, automaticStayInEffect: true, remarketingPeriodEnded: true },
+    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, disposalConsummated: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 300.0, appliedEquityProceedsUsdM: 50.0, automaticStayInEffect: true, firstBusinessDayAfterRemarketingPeriodReached: true },
+    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, disposalConsummated: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 300.0, appliedEquityProceedsUsdM: 50.0, automaticStayPreventsNotice: true, remarketingPeriodEnded: true, firstBusinessDayAfterRemarketingPeriodReached: false },
     { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, remarketingPeriodExpiredUnmet: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 300.0, appliedEquityProceedsUsdM: 50.0, automaticStayInEffect: true, stayAppliesToNoticeDelivery: false, firstBusinessDayAfterRemarketingPeriodReached: true },
     { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, remarketingPeriodExpiredUnmet: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 300.0, appliedEquityProceedsUsdM: 50.0, automaticStayPreventsNotice: true, firstBusinessDayAfterRemarketingPeriodReached: true },
+    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, remarketingPeriodExpiredUnmet: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 300.0, appliedEquityProceedsUsdM: 50.0, automaticStayInEffect: true, stayAppliesToNoticeDelivery: true, firstBusinessDayAfterRemarketingPeriodReached: true },
     { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, disposalConsummated: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 450.0, appliedEquityProceedsUsdM: 50.0, writtenDemandDelivered: true },
+    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, disposalConsummated: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 450.0, appliedEquityProceedsUsdM: 50.0, writtenDemandDelivered: false, upfrontAmountDueUnderContract: true, unpaidUpfrontAmountDueUsdM: 120.0, appliedRefundEquityProceedsUsdM: 0.0, collateralAgentEnforcedDuringRemarketing: false },
+    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, disposalConsummated: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 450.0, appliedEquityProceedsUsdM: 50.0, upfrontAmountDueUnderContract: true, unpaidUpfrontAmountDueUsdM: 120.0, appliedRefundEquityProceedsUsdM: 0.0, collateralAgentEnforcedDuringRemarketing: true },
+    { trancheId: "T2", borrowingOccurred: true, trancheTerminated: true, disposalConsummated: true, trancheDebtAllocatedUsdM: 500.0, dispositionNetProceedsUsdM: 300.0, appliedEquityProceedsUsdM: 50.0, writtenDemandDelivered: true, upfrontAmountDueUnderContract: true, unpaidUpfrontAmountDueUsdM: 120.0, appliedRefundEquityProceedsUsdM: 20.0, collateralAgentEnforcedAfterRemarketingPeriod: true },
   ];
 
   // Mixed-period synthetic snapshot (remove Sep 30 USPP principal, keep Jun 30 $525M)
@@ -709,6 +716,75 @@ print(json.dumps(s))
       const intactLeg = dealCard.querySelector(`[data-instrument-id="${intactInsId}"]`);
       assert.ok(affectedLeg.textContent.includes(`Unavailable for 2026-09-30 (prior only: ${priorAmtStr} on 2026-06-30 — not mixed)`), `Affected leg ${affectedInsId} must separate prior balance`);
       assert.ok(intactLeg.textContent.includes(intactAmtStr), `Intact leg ${intactInsId} must preserve Sep 30 balance`);
+    });
+  }
+
+  // QA3 #1: Rendered Parent Support B1 card & walkthrough separate substantive liability from procedural enforcement
+  withDom(({ body }) => {
+    const view = renderIssuerDossierView("iren", { ...data, entityRelationships: cloneLive() }, { loaded: ALL_LOADED });
+    body.appendChild(view);
+    view.querySelector('[data-tab-id="support"]').click();
+    const b1Card = view.querySelector('[data-support-card-id="asr-iren-hw3-parent-remkt-debt"]');
+    assert.ok(b1Card, "Obligation B1 support card must render");
+    assert.equal(b1Card.textContent.includes("Requires ALL FOUR"), false, "Support card must NOT say 'Requires ALL FOUR'");
+    assert.ok(b1Card.textContent.includes("Written demand governs enforcement"), "Support card must separate written demand enforcement");
+    assert.ok(b1Card.textContent.includes("liability exists or has matured"), "Support card must preserve §2.1(d) liability/maturity rule");
+    assert.ok(b1Card.textContent.includes("§2.1(c)"), "Support card must preserve §2.1(c)/§2.1(d) internal cross-reference discrepancy");
+    const hyp = view.querySelector("#iren-reader-hypothetical-card");
+    assert.ok(hyp && hyp.textContent.includes("liability exists or has matured"), "Hypothetical walkthrough must separate liability from demand");
+  });
+
+  // QA3 #3: Rendered DOM propagates dimension mismatch (EUR / thousand), capacity discrepancy ($1,131M), and unknown Oct 1 release
+  for (const mode of ["currency", "unit", "capacity", "unknown_release"]) {
+    const s = cloneLive();
+    if (mode === "currency") {
+      const obs = s.observations.find((o) => o.observationId === "obs-iren-hw3-ddtl-prin" && o.observedOn === "2026-09-30");
+      obs.currency = "EUR";
+      obs.balanceKey = obs.balanceKey.replace("USD", "EUR");
+    } else if (mode === "unit") {
+      const obs = s.observations.find((o) => o.observationId === "obs-iren-hw3-ddtl-prin" && o.observedOn === "2026-09-30");
+      obs.unit = "thousand";
+    } else if (mode === "capacity") {
+      const obs = s.observations.find((o) => o.observationId === "obs-iren-hw3-ddtl-rem" && o.observedOn === "2026-09-30");
+      obs.value = 1131;
+    } else if (mode === "unknown_release") {
+      const obs = s.observations.find((o) => o.observationId === "obs-iren-hw3-oct1-escrow-release");
+      obs.value = null;
+      obs.amountStatus = "unknown";
+      obs.amountReason = "Amount unavailable in synthetic test";
+    }
+
+    withDom(({ body }) => {
+      const view = renderIssuerDossierView("iren", { ...data, entityRelationships: s }, { loaded: ALL_LOADED });
+      body.appendChild(view);
+      const orient = view.querySelector("#iren-orientation-card");
+      const recon = view.querySelector("#iren-reconciliation-card");
+      const prinRow = recon.querySelector('[data-measure-key="outstanding_principal"]');
+      const octCard = view.querySelector("#iren-october1-events-card");
+
+      if (mode === "currency" || mode === "unit") {
+        assert.ok(orient.querySelector("#iren-headline-reconciliation-alert"), `Headline must flag ${mode} mismatch`);
+        assert.ok(recon.querySelector("#iren-reconciliation-dimension-alert"), `Table must flag ${mode} mismatch`);
+        assert.equal(orient.textContent.includes("$1,980M"), false, `Headline must withhold $1,980M on ${mode} mismatch`);
+        assert.ok(prinRow.textContent.includes("Withheld (dimension mismatch)"), `Package cell must withhold on ${mode} mismatch`);
+        // Also verify Financing Tape card withholds incompatible dimension
+        view.querySelector('[data-tab-id="credit"]').click();
+        const ddtlLeg = view.querySelector('[data-instrument-id="ins-iren-hw3-ddtl"]');
+        assert.ok(ddtlLeg.textContent.includes("Withheld for 2026-09-30"), `Financing card must withhold ${mode} mismatch`);
+      } else if (mode === "capacity") {
+        assert.ok(orient.querySelector("#iren-headline-reconciliation-alert"), "Headline must flag capacity discrepancy");
+        const discAlert = recon.querySelector("#iren-reconciliation-discrepancy-alert");
+        assert.ok(discAlert && discAlert.textContent.includes("$1M"), "Table alert must flag the $1M capacity discrepancy");
+        // Reported figures remain visible separately from failed check
+        assert.ok(prinRow.textContent.includes("1,980"), "Reported principal remains visible separately from failed capacity check");
+      } else if (mode === "unknown_release") {
+        const relBox = octCard.querySelector('[data-event-key="evt-iren-hw3-2026-10-01-tranche2-escrow-release"]');
+        const drawBox = octCard.querySelector('[data-event-key="evt-iren-hw3-2026-10-01-ddtl-borrowing"]');
+        assert.ok(relBox.textContent.includes("Amount Unavailable (Withheld)"), "Unknown release must withhold release amount");
+        assert.equal(relBox.textContent.includes("$0M Tranche 2"), false, "Unknown release must NEVER render $0M released");
+        assert.ok(relBox.textContent.includes("Creates $0 of new issued principal"), "Zero new note issuance preserved separately");
+        assert.ok(drawBox.textContent.includes("$388M New DDTL Facility Borrowing"), "Distinct $388M borrowing must remain intact");
+      }
     });
   }
 });

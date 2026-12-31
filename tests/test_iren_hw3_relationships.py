@@ -633,7 +633,7 @@ class TestIrenHardware3Relationships(unittest.TestCase):
         self.assertTrue(post_enf["refundPaymentObligationEstablished"])
         self.assertEqual(post_enf["refundPayableUsdM"], 120.0)
 
-        # QA2 #2: Contractual shortfall vs demand vs established payment obligation vs economic loss (ALWAYS null!)
+        # QA3 #1: Separate substantive liability/coverage from procedural written demand & enforcement timing (§2.1(d))
         no_dem = evaluate_hw3_remarketing_rule({
             "trancheId": "T2", "borrowingOccurred": True, "trancheTerminated": True,
             "disposalConsummated": True, "trancheDebtAllocatedUsdM": 500.0,
@@ -642,38 +642,86 @@ class TestIrenHardware3Relationships(unittest.TestCase):
         })
         self.assertEqual(no_dem["verdict"], "debt_shortfall_computed_pending_written_demand")
         self.assertTrue(no_dem["debtLimbEligible"])
+        self.assertTrue(no_dem["debtLiabilityCovered"])
+        self.assertEqual(no_dem["debtLiabilityStatus"], "covered_shortfall_computed")
         self.assertEqual(no_dem["calculatedContractualShortfallUsdM"], 150.0)
         self.assertEqual(no_dem["shortfallAmountStatus"], "known")
         self.assertEqual(no_dem["writtenDemandStatus"], "pending_written_demand")
+        self.assertFalse(no_dem["enforcementCompellable"])
         self.assertFalse(no_dem["debtPaymentObligationEstablished"])
+        self.assertEqual(no_dem["documentedDebtPaymentStatus"], "unknown")
+        self.assertIsNone(no_dem["documentedDebtPaymentUsdM"])
         self.assertIsNone(no_dem["estimatedDollarLossUsdM"])
         self.assertIsNone(no_dem["ultimateEconomicLossUsdM"])
         self.assertEqual(no_dem["economicLossMethodologyStatus"], "unavailable_not_modeled")
+        self.assertNotIn("payment is not yet due", no_dem["reason"].lower())
 
-        # Actual written demand delivered -> payment obligation established, economic loss STILL null
+        # Toggling ONLY writtenDemandDelivered keeps underlying coverage fixed while updating enforcement state
         with_dem = evaluate_hw3_remarketing_rule({
             "trancheId": "T2", "borrowingOccurred": True, "trancheTerminated": True,
             "disposalConsummated": True, "trancheDebtAllocatedUsdM": 500.0,
             "dispositionNetProceedsUsdM": 300.0, "appliedEquityProceedsUsdM": 50.0,
             "writtenDemandDelivered": True,
         })
+        self.assertEqual(with_dem["debtLiabilityCovered"], no_dem["debtLiabilityCovered"])
+        self.assertEqual(with_dem["debtLiabilityStatus"], no_dem["debtLiabilityStatus"])
+        self.assertEqual(with_dem["calculatedContractualShortfallUsdM"], no_dem["calculatedContractualShortfallUsdM"])
         self.assertEqual(with_dem["verdict"], "conditional_triggers_met")
-        self.assertEqual(with_dem["calculatedContractualShortfallUsdM"], 150.0)
         self.assertEqual(with_dem["writtenDemandStatus"], "delivered")
+        self.assertEqual(with_dem["demandEffectiveDeliveryBasis"], "delivered_before_or_at_4pm_sydney_cutoff")
+        self.assertTrue(with_dem["enforcementCompellable"])
         self.assertTrue(with_dem["debtPaymentObligationEstablished"])
         self.assertEqual(with_dem["debtPaymentObligationStatus"], "payable_within_5_business_days")
         self.assertIsNone(with_dem["estimatedDollarLossUsdM"])
 
-        # Automatic stay BEFORE first Business Day after Remarketing Period -> pending deemed delivery (NOT yet deemed!)
+        # Sydney 4:00 p.m. cutoff: actual demand delivered after 4:00 p.m. Sydney deemed 9:00 a.m. next Business Day
+        after_4pm = evaluate_hw3_remarketing_rule({
+            "trancheId": "T2", "borrowingOccurred": True, "trancheTerminated": True,
+            "disposalConsummated": True, "trancheDebtAllocatedUsdM": 500.0,
+            "dispositionNetProceedsUsdM": 300.0, "appliedEquityProceedsUsdM": 50.0,
+            "writtenDemandDelivered": True, "demandDeliveredAfter4pmSydney": True,
+        })
+        self.assertEqual(after_4pm["writtenDemandStatus"], "delivered")
+        self.assertEqual(after_4pm["demandEffectiveDeliveryBasis"], "deemed_9am_next_business_day_sydney_after_4pm_cutoff")
+        self.assertEqual(after_4pm["debtPaymentTiming"], "deemed_9am_next_business_day_sydney_plus_5_business_days")
+        self.assertTrue(after_4pm["enforcementCompellable"])
+
+        # QA3 #1b: Deemed-delivery predicate isolation under §2.1(d) — one predicate at a time, then both together
+        # Neither predicate proven (automaticStayInEffect + remarketingPeriodEnded alone MUST NOT infer deemed delivery)
+        stay_insufficient = evaluate_hw3_remarketing_rule({
+            "trancheId": "T2", "borrowingOccurred": True, "trancheTerminated": True,
+            "disposalConsummated": True, "trancheDebtAllocatedUsdM": 500.0,
+            "dispositionNetProceedsUsdM": 300.0, "appliedEquityProceedsUsdM": 50.0,
+            "automaticStayInEffect": True, "remarketingPeriodEnded": True,
+        })
+        self.assertEqual(stay_insufficient["writtenDemandStatus"], "pending_deemed_delivery_insufficient_stay_evidence")
+        self.assertFalse(stay_insufficient["enforcementCompellable"])
+        self.assertIn("automaticStayPreventsNotice", stay_insufficient["missingInputs"])
+        self.assertIn("firstBusinessDayAfterRemarketingPeriodReached", stay_insufficient["missingInputs"])
+
+        # Predicate 2 only (firstBusinessDayAfterRemarketingPeriodReached=True, stay notice block unproven)
+        stay_only_bd = evaluate_hw3_remarketing_rule({
+            "trancheId": "T2", "borrowingOccurred": True, "trancheTerminated": True,
+            "disposalConsummated": True, "trancheDebtAllocatedUsdM": 500.0,
+            "dispositionNetProceedsUsdM": 300.0, "appliedEquityProceedsUsdM": 50.0,
+            "automaticStayInEffect": True, "firstBusinessDayAfterRemarketingPeriodReached": True,
+        })
+        self.assertEqual(stay_only_bd["writtenDemandStatus"], "pending_deemed_delivery_insufficient_stay_evidence")
+        self.assertFalse(stay_only_bd["enforcementCompellable"])
+        self.assertIn("automaticStayPreventsNotice", stay_only_bd["missingInputs"])
+        self.assertNotIn("firstBusinessDayAfterRemarketingPeriodReached", stay_only_bd["missingInputs"])
+
+        # Predicate 1 only (automaticStayPreventsNotice=True, remarketingPeriodEnded=True without 1st BD arrival)
         stay_early = evaluate_hw3_remarketing_rule({
             "trancheId": "T2", "borrowingOccurred": True, "trancheTerminated": True,
             "disposalConsummated": True, "trancheDebtAllocatedUsdM": 500.0,
             "dispositionNetProceedsUsdM": 300.0, "appliedEquityProceedsUsdM": 50.0,
-            "automaticStayInEffect": True, "firstBusinessDayAfterRemarketingPeriodReached": False,
+            "automaticStayPreventsNotice": True, "remarketingPeriodEnded": True,
+            "firstBusinessDayAfterRemarketingPeriodReached": False,
         })
         self.assertEqual(stay_early["verdict"], "debt_shortfall_computed_pending_deemed_delivery")
         self.assertEqual(stay_early["writtenDemandStatus"], "pending_deemed_delivery_post_remarketing_period")
-        self.assertFalse(stay_early["debtPaymentObligationEstablished"])
+        self.assertFalse(stay_early["enforcementCompellable"])
         self.assertIsNone(stay_early["estimatedDollarLossUsdM"])
 
         # Automatic stay NOT applicable to notice delivery -> remains pending written demand
@@ -685,9 +733,9 @@ class TestIrenHardware3Relationships(unittest.TestCase):
             "firstBusinessDayAfterRemarketingPeriodReached": True,
         })
         self.assertEqual(stay_inapp["writtenDemandStatus"], "pending_written_demand")
-        self.assertFalse(stay_inapp["debtPaymentObligationEstablished"])
+        self.assertFalse(stay_inapp["enforcementCompellable"])
 
-        # Automatic stay preventing notice AFTER first Business Day post-Remarketing Period -> established deemed delivery
+        # BOTH predicates proven -> established deemed delivery
         stay_deemed = evaluate_hw3_remarketing_rule({
             "trancheId": "T2", "borrowingOccurred": True, "trancheTerminated": True,
             "remarketingPeriodExpiredUnmet": True, "trancheDebtAllocatedUsdM": 500.0,
@@ -696,22 +744,135 @@ class TestIrenHardware3Relationships(unittest.TestCase):
         })
         self.assertEqual(stay_deemed["verdict"], "conditional_triggers_met")
         self.assertEqual(stay_deemed["writtenDemandStatus"], "deemed_delivered_automatic_stay")
-        self.assertTrue(stay_deemed["debtPaymentObligationEstablished"])
+        self.assertEqual(stay_deemed["demandEffectiveDeliveryBasis"], "deemed_first_business_day_post_remarketing_period")
+        self.assertTrue(stay_deemed["enforcementCompellable"])
         self.assertEqual(stay_deemed["debtPaymentObligationStatus"], "payable_within_5_business_days")
         self.assertIsNone(stay_deemed["estimatedDollarLossUsdM"])
 
-        # Zero net shortfall -> NEVER returns affirmative payment-required status even with demand!
-        zero_sf = evaluate_hw3_remarketing_rule({
+        # QA3 #2: Independent debt & refund outcomes — zero debt shortfall MUST preserve positive refund due!
+        zero_debt_pos_refund = evaluate_hw3_remarketing_rule({
+            "trancheId": "T2", "borrowingOccurred": True, "trancheTerminated": True,
+            "disposalConsummated": True, "trancheDebtAllocatedUsdM": 500.0,
+            "dispositionNetProceedsUsdM": 450.0, "appliedEquityProceedsUsdM": 50.0,
+            "writtenDemandDelivered": False,
+            "upfrontAmountDueUnderContract": True, "unpaidUpfrontAmountDueUsdM": 120.0,
+            "appliedRefundEquityProceedsUsdM": 0.0, "collateralAgentEnforcedDuringRemarketing": False,
+        })
+        self.assertEqual(zero_debt_pos_refund["calculatedContractualShortfallUsdM"], 0.0)
+        self.assertEqual(zero_debt_pos_refund["debtOutcome"]["status"], "zero_shortfall")
+        self.assertEqual(zero_debt_pos_refund["refundOutcome"]["status"], "payable_when_due_without_demand")
+        self.assertEqual(zero_debt_pos_refund["refundPayableUsdM"], 120.0)
+        self.assertTrue(zero_debt_pos_refund["refundPaymentObligationEstablished"])
+        self.assertEqual(zero_debt_pos_refund["verdict"], "zero_debt_shortfall_refund_payable")
+        self.assertNotIn("no parent payment required", zero_debt_pos_refund["reason"].lower())
+
+        # Same scenario with agent enforcing DURING vs AFTER Remarketing Period + credit isolation
+        during_enf = evaluate_hw3_remarketing_rule({
+            "trancheId": "T2", "borrowingOccurred": True, "trancheTerminated": True,
+            "disposalConsummated": True, "trancheDebtAllocatedUsdM": 500.0,
+            "dispositionNetProceedsUsdM": 450.0, "appliedEquityProceedsUsdM": 50.0,
+            "upfrontAmountDueUnderContract": True, "unpaidUpfrontAmountDueUsdM": 120.0,
+            "appliedRefundEquityProceedsUsdM": 0.0, "collateralAgentEnforcedDuringRemarketing": True,
+        })
+        self.assertEqual(during_enf["debtOutcome"]["status"], "zero_shortfall")
+        self.assertEqual(during_enf["refundOutcome"]["status"], "carved_out_by_enforcement")
+        self.assertEqual(during_enf["refundPayableUsdM"], 0.0)
+        self.assertEqual(during_enf["verdict"], "zero_net_shortfall_no_payment_due")
+
+        after_enf_credit_iso = evaluate_hw3_remarketing_rule({
+            "trancheId": "T2", "borrowingOccurred": True, "trancheTerminated": True,
+            "disposalConsummated": True, "trancheDebtAllocatedUsdM": 500.0,
+            "dispositionNetProceedsUsdM": 300.0, "appliedEquityProceedsUsdM": 50.0,
+            "writtenDemandDelivered": True,
+            "upfrontAmountDueUnderContract": True, "unpaidUpfrontAmountDueUsdM": 120.0,
+            "appliedRefundEquityProceedsUsdM": 20.0, "collateralAgentEnforcedAfterRemarketingPeriod": True,
+        })
+        # Debt credit ($50M) reduces ONLY debt shortfall ($150M); refund credit ($20M) reduces ONLY refund ($100M)
+        self.assertEqual(after_enf_credit_iso["calculatedContractualShortfallUsdM"], 150.0)
+        self.assertEqual(after_enf_credit_iso["refundPayableUsdM"], 100.0)
+        self.assertTrue(after_enf_credit_iso["postRemarketingEnforcementCarveOutInapplicable"])
+
+        # Zero debt shortfall with unknown refund -> debt is zero_shortfall, refund is insufficient_evidence
+        zero_sf_unk_ref = evaluate_hw3_remarketing_rule({
             "trancheId": "T2", "borrowingOccurred": True, "trancheTerminated": True,
             "disposalConsummated": True, "trancheDebtAllocatedUsdM": 500.0,
             "dispositionNetProceedsUsdM": 450.0, "appliedEquityProceedsUsdM": 50.0,
             "writtenDemandDelivered": True,
         })
-        self.assertEqual(zero_sf["calculatedContractualShortfallUsdM"], 0.0)
-        self.assertEqual(zero_sf["verdict"], "zero_net_shortfall_no_payment_due")
-        self.assertEqual(zero_sf["debtPaymentObligationStatus"], "zero_net_shortfall_no_payment_due")
-        self.assertFalse(zero_sf["debtPaymentObligationEstablished"])
-        self.assertIsNone(zero_sf["estimatedDollarLossUsdM"])
+        self.assertEqual(zero_sf_unk_ref["calculatedContractualShortfallUsdM"], 0.0)
+        self.assertEqual(zero_sf_unk_ref["debtOutcome"]["status"], "zero_shortfall")
+        self.assertEqual(zero_sf_unk_ref["refundOutcome"]["status"], "insufficient_evidence")
+        self.assertEqual(zero_sf_unk_ref["verdict"], "zero_debt_shortfall_refund_unestablished")
+        self.assertFalse(zero_sf_unk_ref["debtPaymentObligationEstablished"])
+        self.assertIsNone(zero_sf_unk_ref["estimatedDollarLossUsdM"])
+
+    def test_qa3_reconciliation_dimensions_capacity_and_unknown_release(self) -> None:
+        """QA3 #3: Reject incompatible currency/unit dimensions, propagate capacity discrepancy, and preserve unknown Oct 1 release vs documented zero."""
+        for mode in ("currency", "unit", "capacity", "unknown_release", "documented_zero_release"):
+            doc = copy.deepcopy(self.inputs["evidence_doc"])
+            obs_by_rev = {o["revisionId"]: o for o in doc["irenHardware3"]["observations"]}
+            leg = obs_by_rev["obs-iren-hw3-ddtl-prin-r2"]
+            if mode == "currency":
+                leg["currency"] = "EUR"
+                leg["balanceKey"] = leg["balanceKey"].replace("USD", "EUR")
+            elif mode == "unit":
+                leg["unit"] = "thousand"
+            elif mode == "capacity":
+                obs_by_rev["obs-iren-hw3-ddtl-rem-r2"]["value"] = 1131
+            elif mode == "unknown_release":
+                obs_by_rev["obs-iren-hw3-oct1-escrow-release-r1"].update(
+                    value=None, amountStatus="unknown", amountReason="Amount unavailable in synthetic test"
+                )
+            elif mode == "documented_zero_release":
+                obs_by_rev["obs-iren-hw3-oct1-escrow-release-r1"].update(value=0, amountStatus="known")
+
+            snap = build_entity_relationships_snapshot(
+                registry_doc=self.inputs["registry_doc"],
+                evidence_doc=doc,
+                deals_doc=self.inputs["deals_doc"],
+                bdc_doc=self.inputs["bdc_doc"],
+                comps_doc=self.inputs["comps_doc"],
+                as_of="2026-12-30",
+                known_by="2026-12-30",
+            )
+            validate_snapshot(snap)
+            rec = reconcile_hw3_funding(snap)
+            oct_ev = apply_hw3_october1_events(rec, rec["subsequentEvents"])
+
+            if mode == "currency":
+                self.assertEqual(rec["status"], "dimension_mismatch")
+                self.assertIsNone(rec["rows"]["outstanding_principal"]["ddtl"])
+                self.assertEqual(rec["rows"]["outstanding_principal"]["ddtlStatus"], "incompatible_currency")
+                self.assertIsNone(rec["rows"]["outstanding_principal"]["package"])
+                self.assertIsNone(rec["rows"]["funded_less_principal_derived"]["package"])
+                self.assertEqual(rec["dimensionErrors"][0]["code"], "incompatible_currency")
+            elif mode == "unit":
+                self.assertEqual(rec["status"], "dimension_mismatch")
+                self.assertIsNone(rec["rows"]["outstanding_principal"]["ddtl"])
+                self.assertEqual(rec["rows"]["outstanding_principal"]["ddtlStatus"], "incompatible_unit")
+                self.assertIsNone(rec["rows"]["outstanding_principal"]["package"])
+                self.assertEqual(rec["dimensionErrors"][0]["code"], "incompatible_unit")
+            elif mode == "capacity":
+                self.assertEqual(rec["status"], "reconciliation_discrepancy")
+                self.assertFalse(rec["checks"]["ddtlCapacityReconciles"])
+                self.assertFalse(rec["checks"]["packageCapacityReconciles"])
+                self.assertEqual(rec["checks"]["ddtlCapacityDeltaUsdM"], -1.0)
+                self.assertEqual(rec["checks"]["packageCapacityDeltaUsdM"], -1.0)
+                self.assertTrue(any(d["code"] == "ddtl_capacity_mismatch" and d["absDiscrepancyUsdM"] == 1.0 for d in rec["reconciliationDiscrepancies"]))
+            elif mode == "unknown_release":
+                self.assertEqual(rec["status"], "ok")
+                self.assertIsNone(oct_ev["escrowReleasedUsdM"])
+                self.assertEqual(oct_ev["escrowReleaseStatus"], "unknown")
+                self.assertIsNone(oct_ev["postEventRestrictedEscrowUsdM"])
+                self.assertEqual(oct_ev["postEventRestrictedEscrowStatus"], "unavailable")
+                # Distinct borrowing & zero new note issuance remain intact!
+                self.assertEqual(oct_ev["newDdtlBorrowingUsdM"], 388.0)
+                self.assertEqual(oct_ev["newUsppIssuedPrincipalUsdM"], 0.0)
+            elif mode == "documented_zero_release":
+                self.assertEqual(oct_ev["escrowReleasedUsdM"], 0.0)
+                self.assertEqual(oct_ev["escrowReleaseStatus"], "known")
+                self.assertEqual(oct_ev["postEventRestrictedEscrowUsdM"], 1050.0)
+                self.assertEqual(oct_ev["newDdtlBorrowingUsdM"], 388.0)
 
     def test_qa6_stress_radar_spread_range_and_constituent_disclosure_date(self) -> None:
         """QA #6: sig-contract-tail-spread-recourse uses non-causal cross-sectional range framing and latest constituent date."""

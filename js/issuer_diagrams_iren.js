@@ -859,8 +859,12 @@ export function renderIrenOpeningBriefAndReconciliation(model, uiState, onNaviga
     );
   } else if (capPkg != null && rows.contractual_capacity?.complete) {
     const capQual = rows.contractual_capacity?.precisionNote === "rounded_initial_disclosure" ? " (initial Form 8-K rounded disclosure)" : "";
+    const prinReason =
+      rec.status === "dimension_mismatch"
+        ? "withheld due to incompatible currency or unit dimensions"
+        : "unavailable at this cutoff";
     sentences.push(
-      `At ${f.reportingDateLong}, Hardware 3 contractual capacity was ${fmtUsdBillionsCompact(capPkg)} (${fmtUsdMillionsExact(capPkg)})${capQual}; complete point-in-time outstanding principal across both legs is unavailable at this cutoff.`
+      `At ${f.reportingDateLong}, Hardware 3 contractual capacity was ${fmtUsdBillionsCompact(capPkg)} (${fmtUsdMillionsExact(capPkg)})${capQual}; combined USD outstanding principal across both legs is ${prinReason}.`
     );
   }
   if (escUspp != null) {
@@ -872,6 +876,28 @@ export function renderIrenOpeningBriefAndReconciliation(model, uiState, onNaviga
     "The loan and notes share collateral under the Common Terms Agreement, while IREN Limited's parent obligations depend on the specific agreement and tranche (all legal assertions currently pending editorial review)."
   );
   orientCard.appendChild(el("p", "issuer-iren-lead", sentences.join(" ")));
+
+  if (rec.status === "dimension_mismatch" || rec.status === "reconciliation_discrepancy") {
+    const headAlert = el("div", "issuer-unavailable-box");
+    headAlert.id = "iren-headline-reconciliation-alert";
+    headAlert.setAttribute("role", "alert");
+    if (rec.status === "dimension_mismatch") {
+      headAlert.appendChild(el("strong", "", "Reconciliation halted (incompatible currency or unit): "));
+      headAlert.appendChild(
+        document.createTextNode(
+          `${(rec.dimensionErrors || []).map((e) => e.message).join(" ")} Affected USD totals are withheld below.`
+        )
+      );
+    } else {
+      headAlert.appendChild(el("strong", "", "Reconciliation discrepancy flagged: "));
+      headAlert.appendChild(
+        document.createTextNode(
+          `Reported figures are preserved separately from the failed check: ${(rec.reconciliationDiscrepancies || []).map((d) => d.message).join(" ")}`
+        )
+      );
+    }
+    orientCard.appendChild(headAlert);
+  }
 
   const scopeLine = el("p", "issuer-muted");
   scopeLine.appendChild(el("strong", "", "Bounded Case Study Scope: "));
@@ -897,7 +923,29 @@ export function renderIrenOpeningBriefAndReconciliation(model, uiState, onNaviga
     )
   );
 
-  if (rec.status === "incomplete_reconciliation") {
+  if ((rec.dimensionErrors || []).length > 0) {
+    const warn = el("div", "issuer-unavailable-box");
+    warn.id = "iren-reconciliation-dimension-alert";
+    warn.setAttribute("role", "alert");
+    warn.appendChild(el("strong", "", "Incompatible currency or unit rejected: "));
+    warn.appendChild(
+      document.createTextNode(
+        `${rec.dimensionErrors.map((e) => e.message).join(" ")} Affected USD millions cells, package totals, and derived differences are withheld rather than summing incompatible dimensions.`
+      )
+    );
+    reconCard.appendChild(warn);
+  }
+
+  if ((rec.reconciliationDiscrepancies || []).length > 0) {
+    const warn = el("div", "issuer-unavailable-box");
+    warn.id = "iren-reconciliation-discrepancy-alert";
+    warn.setAttribute("role", "alert");
+    warn.appendChild(el("strong", "", "Reconciliation discrepancy detected (reported figures shown separately from failed check): "));
+    warn.appendChild(document.createTextNode(rec.reconciliationDiscrepancies.map((d) => d.message).join(" ")));
+    reconCard.appendChild(warn);
+  }
+
+  if (rec.status === "incomplete_reconciliation" || (rec.missingLegs || []).length > 0) {
     const warn = el("div", "issuer-unavailable-box");
     warn.setAttribute("role", "alert");
     warn.appendChild(el("strong", "", "Incomplete reconciliation: "));
@@ -909,10 +957,25 @@ export function renderIrenOpeningBriefAndReconciliation(model, uiState, onNaviga
     reconCard.appendChild(warn);
   }
 
-  const fmtCellWithStale = (val, status, staleObs) => {
+  const fmtCellWithStale = (val, status, staleObs, incompatObs) => {
     const fragCell = document.createDocumentFragment();
     if (status === "not_applicable") {
       fragCell.appendChild(document.createTextNode("Not applicable"));
+      return fragCell;
+    }
+    if (status === "incompatible_currency" || status === "incompatible_unit") {
+      const label = status === "incompatible_currency" ? "Withheld (incompatible currency)" : "Withheld (incompatible unit)";
+      fragCell.appendChild(document.createTextNode(label));
+      if (incompatObs) {
+        const rawParts = [
+          incompatObs.value != null ? String(incompatObs.value) : null,
+          incompatObs.currency || null,
+          incompatObs.unit || null,
+        ].filter(Boolean);
+        fragCell.appendChild(
+          el("div", "issuer-cell-sub", `Rejected input: ${rawParts.join(" ")} (not mixed into USD $M)`)
+        );
+      }
       return fragCell;
     }
     if (val === null || val === undefined) {
@@ -1015,15 +1078,26 @@ export function renderIrenOpeningBriefAndReconciliation(model, uiState, onNaviga
     tr.appendChild(tdLbl);
 
     const tdD = el("td", "num-col");
-    tdD.appendChild(fmtCellWithStale(r.ddtl, r.ddtlStatus, r.ddtlStaleObservation));
+    tdD.appendChild(fmtCellWithStale(r.ddtl, r.ddtlStatus, r.ddtlStaleObservation, r.ddtlIncompatibleObservation));
     tr.appendChild(tdD);
 
     const tdU = el("td", "num-col");
-    tdU.appendChild(fmtCellWithStale(r.uspp, r.usppStatus, r.usppStaleObservation));
+    tdU.appendChild(fmtCellWithStale(r.uspp, r.usppStatus, r.usppStaleObservation, r.usppIncompatibleObservation));
     tr.appendChild(tdU);
 
     const tdP = el("td", "num-col");
-    if (spec.key === "escrow_restricted_proceeds") {
+    if ((r.dimensionErrors || []).length > 0) {
+      tdP.textContent = "Withheld (dimension mismatch)";
+      if (r.reportedAggregate && r.reportedAggregate.value != null) {
+        tdP.appendChild(
+          el(
+            "div",
+            "issuer-cell-sub",
+            `Reported aggregate: ${fmtUsdMillionsExact(r.reportedAggregate.value)} (${r.reportedAggregate.reconciliationStatus})`
+          )
+        );
+      }
+    } else if (spec.key === "escrow_restricted_proceeds") {
       tdP.textContent = r.package != null ? `${Number(r.package).toLocaleString("en-US", { maximumFractionDigits: 2 })} (notes only)` : "Unavailable";
     } else if (r.complete && r.package != null) {
       tdP.textContent = Number(r.package).toLocaleString("en-US", { maximumFractionDigits: 2 });
@@ -1097,24 +1171,36 @@ export function renderIrenOpeningBriefAndReconciliation(model, uiState, onNaviga
         )
       );
       box.appendChild(top);
+      const isKnownAmt = ev.amountUsdM !== null && ev.amountUsdM !== undefined;
+      box.dataset.amountStatus = ev.amountStatus || (isKnownAmt ? "known" : "unknown");
       box.appendChild(
         el(
           "h4",
           "issuer-leg-title",
           ev.kind === "escrow_release"
-            ? `${fmtUsdMillionsExact(ev.amountUsdM)} Tranche 2 USPP Escrow Release`
-            : `${fmtUsdMillionsExact(ev.amountUsdM)} New DDTL Facility Borrowing`
+            ? isKnownAmt
+              ? `${fmtUsdMillionsExact(ev.amountUsdM)} Tranche 2 USPP Escrow Release`
+              : "Tranche 2 USPP Escrow Release — Amount Unavailable (Withheld)"
+            : isKnownAmt
+              ? `${fmtUsdMillionsExact(ev.amountUsdM)} New DDTL Facility Borrowing`
+              : "New DDTL Facility Borrowing — Amount Unavailable (Withheld)"
         )
       );
-      box.appendChild(
-        el(
-          "p",
-          "issuer-assertion-body",
-          ev.kind === "escrow_release"
-            ? `Releases ${fmtUsdMillionsExact(ev.amountUsdM)} of previously issued Tranche 2 note proceeds from restricted escrow (reducing restricted escrow from ${fmtUsdMillionsExact(octReplay.sep30Unchanged.usppRestrictedEscrow)} to ${fmtUsdMillionsExact(octReplay.postEventRestrictedEscrowUsdM)}). Creates $0 of new issued principal.`
-            : `Draws ${fmtUsdMillionsExact(ev.amountUsdM)} of new principal under the DDTL Facility. Separate from the USPP escrow release; post-event total principal remains undisclosed pending full intervening amortization reconciliation.`
-        )
-      );
+      let evBody;
+      if (ev.kind === "escrow_release") {
+        if (isKnownAmt && octReplay.postEventRestrictedEscrowUsdM !== null) {
+          evBody = `Releases ${fmtUsdMillionsExact(ev.amountUsdM)} of previously issued Tranche 2 note proceeds from restricted escrow (reducing restricted escrow from ${fmtUsdMillionsExact(octReplay.sep30Unchanged.usppRestrictedEscrow)} to ${fmtUsdMillionsExact(octReplay.postEventRestrictedEscrowUsdM)}). Creates $0 of new issued principal.`;
+        } else if (isKnownAmt) {
+          evBody = `Releases ${fmtUsdMillionsExact(ev.amountUsdM)} of previously issued Tranche 2 note proceeds from restricted escrow (post-release restricted escrow balance unavailable). Creates $0 of new issued principal.`;
+        } else {
+          evBody = `Escrow release amount is unavailable (${ev.amountReason || ev.amountStatus || "unknown"}); both the release amount and post-release restricted escrow balance are withheld rather than assuming $0 released or carrying forward ${fmtUsdMillionsExact(octReplay.sep30Unchanged.usppRestrictedEscrow)} unchanged. Creates $0 of new issued principal.`;
+        }
+      } else {
+        evBody = isKnownAmt
+          ? `Draws ${fmtUsdMillionsExact(ev.amountUsdM)} of new principal under the DDTL Facility. Separate from the USPP escrow release; post-event total principal remains undisclosed pending full intervening amortization reconciliation.`
+          : `New DDTL borrowing draw amount is unavailable (${ev.amountReason || ev.amountStatus || "unknown"}); withheld rather than assuming $0 drawn. Separate from the USPP escrow release; post-event total principal remains undisclosed.`;
+      }
+      box.appendChild(el("p", "issuer-assertion-body", evBody));
       evGrid.appendChild(box);
     }
     octCard.appendChild(evGrid);
@@ -1441,7 +1527,7 @@ export function renderIrenParentSupportPanel(model, uiState, onStateChange) {
       coveredParty: "IE US Hardware 3 LLC — Tranche-allocated DDTL mandatory prepayment & USPP mandatory redemption offer net shortfall",
       beneficiary: "CSC Delaware Trust Company as Collateral Agent for Secured Parties",
       nonDebtWarning:
-        "Requires ALL FOUR: (1) Credit Event (Borrowing or Escrow Release — escrow issuance alone insufficient), (2) valid Microsoft Tranche Termination, (3) RVG Trigger (consummated clause (a) disposal OR unmet disposal/reallocation/redeployment at Remarketing Period end), and (4) written demand (5 Business Days; §2.1(d)). Terminates guarantee-wide on Discharge, T4 Acceptance Date, or release of all tranches (§1.2 & §2.2(a)), subject to §2.2(b) insolvency reinstatement.",
+        "A qualifying borrowing or escrow release, a valid tranche termination and an RVG Trigger can leave IREN responsible for the covered debt shortfall. Calculate that amount after qualifying credits (§2.1(b)). Written demand governs enforcement and starts a five-business-day payment window (§2.1(d), 4:00 p.m. Sydney cutoff; internally mis-cited as §2.1(c)). Its absence alone does not settle whether liability exists or has matured. The agreement also specifies when notice can be deemed delivered (requiring evidence both that an injunction or stay prevented notice delivery and that the first Business Day after the end of the Remarketing Period has arrived). A contractual shortfall tells us neither the amount paid nor the ultimate loss. Terminates guarantee-wide on Discharge, T4 Acceptance Date, or release of all tranches (§1.2 & §2.2(a)), subject to §2.2(b) insolvency reinstatement.",
     },
     {
       code: "B2",
@@ -1597,7 +1683,7 @@ export function renderIrenParentSupportPanel(model, uiState, onStateChange) {
     const reqList = el("ul", "issuer-lim-list");
     for (const item of [
       `Escrow interest accrual ≠ Credit Event: USPP notes accrue ${usppCouponStr || "contractual fixed"} interest from issuance while in escrow${sources.s4 ? " (Ex. 10.36 §8.9)" : ""}, but Ex. 10.38 §1.2 defines a Credit Event strictly as a Borrowing and/or an Escrow Release for that tranche.`,
-      "What evidence would change the conclusion for the §2.1(a)(i) debt limb: (1) a documented Borrowing or Escrow Release for the tranche, (2) valid Microsoft non-acceptance and Tranche Termination Date, (3) an RVG Trigger (consummated clause (a) GPU disposal OR failure to dispose/reallocate/redeploy by Remarketing Period end), (4) net contractual shortfall after applied Disposition Net Proceeds and §2.1(b) Equity Proceeds (distinct from ultimate economic loss/recovery), and (5) written Collateral Agent demand (§2.1(d), or automatic-stay deemed delivery on the first Business Day after the end of the Remarketing Period).",
+      "What evidence governs the §2.1(a)(i) debt limb: substantive coverage requires (1) a documented Borrowing or Escrow Release for the tranche, (2) valid Microsoft non-acceptance and Tranche Termination Date, and (3) an RVG Trigger (consummated clause (a) GPU disposal OR failure to dispose/reallocate/redeploy by Remarketing Period end), with the covered shortfall calculated net of qualifying Disposition Net Proceeds and §2.1(b) Equity Proceeds. Separately, written demand (§2.1(d), internally mis-cited as §2.1(c)) governs Collateral Agent enforcement and starts a five-business-day payment window (4:00 p.m. Sydney cutoff; automatic-stay deemed delivery requires evidence both that a stay prevented notice delivery and that the first Business Day after the Remarketing Period has arrived), and its absence alone does not settle whether liability exists or has matured. A contractual shortfall tells us neither actual payment nor ultimate economic loss.",
       "What evidence would change the conclusion for the §2.1(a)(ii) Microsoft refund limb: (1) a documented Credit Event and valid Tranche Termination Date, (2) proof of an actual unpaid Upfront Amount due under the Microsoft Partner SOW (not already repaid by the Company), and (3) confirmation that the Collateral Agent has NOT triggered the §2.1(c) Remarketing Period enforcement carve-out.",
       "Guarantee-wide termination vs. single-tranche release (§1.2 & §2.2(a)): Customer acceptance of T1/T2/T3 releases ONLY that tranche, whereas T4 Acceptance Date, Discharge of Secured Obligations, or release of all tranches terminates the entire Remarketing Guarantee across all tranches (subject to §2.2(b) insolvency reinstatement).",
     ]) {

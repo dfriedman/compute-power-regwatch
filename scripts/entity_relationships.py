@@ -5796,6 +5796,60 @@ def reconcile_hw3_funding(
             "observationId": obs.get("observationId"),
         }
 
+    def _fmt_num(d: Decimal | float) -> str:
+        val = Decimal(str(d))
+        if val == val.to_integral_value():
+            return str(int(val))
+        return format(val.normalize(), "f")
+
+    def _check_usd_millions_dim(obs: dict[str, Any] | None, measure: str, leg: str) -> dict[str, Any] | None:
+        if not obs or obs.get("amountStatus") != "known":
+            return None
+        cur_raw = obs.get("currency")
+        unit_raw = obs.get("unit")
+        cur = str(cur_raw or "").upper()
+        unit = str(unit_raw or "").lower()
+        if cur != "USD":
+            return {
+                "code": "incompatible_currency",
+                "measure": measure,
+                "leg": leg,
+                "expectedCurrency": "USD",
+                "actualCurrency": cur_raw,
+                "expectedUnits": ["million", "usd_m"],
+                "actualUnit": unit_raw,
+                "observationId": obs.get("observationId"),
+                "observedOn": obs.get("observedOn"),
+                "message": f"Incompatible currency {cur_raw!r} on {measure} ({leg}); expected USD.",
+            }
+        if unit not in ("million", "usd_m"):
+            return {
+                "code": "incompatible_unit",
+                "measure": measure,
+                "leg": leg,
+                "expectedCurrency": "USD",
+                "actualCurrency": cur_raw,
+                "expectedUnits": ["million", "usd_m"],
+                "actualUnit": unit_raw,
+                "observationId": obs.get("observationId"),
+                "observedOn": obs.get("observedOn"),
+                "message": f"Incompatible unit {unit_raw!r} on {measure} ({leg}); expected million or usd_m.",
+            }
+        return None
+
+    def _incompat_meta(obs: dict[str, Any] | None, err: dict[str, Any] | None) -> dict[str, Any] | None:
+        if not obs or not err:
+            return None
+        return {
+            "value": float(Decimal(str(obs["value"]))) if is_finite_number(obs.get("value")) else None,
+            "currency": obs.get("currency"),
+            "unit": obs.get("unit"),
+            "observedOn": obs.get("observedOn"),
+            "observationId": obs.get("observationId"),
+            "code": err["code"],
+            "message": err["message"],
+        }
+
     measures = [
         "contractual_capacity",
         "cumulative_funded_or_issued",
@@ -5805,6 +5859,8 @@ def reconcile_hw3_funding(
     ]
     rows: dict[str, dict[str, Any]] = {}
     missing_legs: list[str] = []
+    dimension_errors: list[dict[str, Any]] = []
+    valid_dec_by_leg_measure: dict[tuple[str, str], Decimal | None] = {}
 
     for m in measures:
         is_pit = m in point_in_time_measures
@@ -5815,26 +5871,36 @@ def reconcile_hw3_funding(
             o_d, stale_d = _get_continuing_obs(ddtl_id, m), None
             o_u, stale_u = _get_continuing_obs(uspp_id, m), None
 
-        v_d = _val_dec(o_d)
-        v_u = _val_dec(o_u)
+        dim_err_d = _check_usd_millions_dim(o_d, m, "ddtl")
+        dim_err_u = _check_usd_millions_dim(o_u, m, "uspp")
+        row_dim_errors = [e for e in (dim_err_d, dim_err_u) if e is not None]
+        dimension_errors.extend(row_dim_errors)
+
+        v_d = None if dim_err_d else _val_dec(o_d)
+        v_u = None if dim_err_u else _val_dec(o_u)
+        valid_dec_by_leg_measure[("ddtl", m)] = v_d
+        valid_dec_by_leg_measure[("uspp", m)] = v_u
 
         if m == "escrow_restricted_proceeds":
             rows[m] = {
                 "ddtl": None,
-                "ddtlStatus": (o_d or {}).get("amountStatus") or "not_applicable",
+                "ddtlStatus": dim_err_d["code"] if dim_err_d else ((o_d or {}).get("amountStatus") or "not_applicable"),
+                "ddtlIncompatibleObservation": _incompat_meta(o_d, dim_err_d),
                 "uspp": _num(v_u),
-                "usppStatus": (o_u or {}).get("amountStatus") or "unavailable",
-                "usppStaleObservation": _stale_meta(stale_u) if v_u is None else None,
+                "usppStatus": dim_err_u["code"] if dim_err_u else ((o_u or {}).get("amountStatus") or "unavailable"),
+                "usppStaleObservation": _stale_meta(stale_u) if (v_u is None and not dim_err_u) else None,
+                "usppIncompatibleObservation": _incompat_meta(o_u, dim_err_u),
                 "package": _num(v_u),
                 "packageScope": "notes_only",
-                "complete": v_u is not None,
+                "complete": v_u is not None and not row_dim_errors,
                 "observedOn": (o_u or {}).get("observedOn"),
                 "dateAlignment": "exact_reporting_date",
+                "dimensionErrors": row_dim_errors,
             }
             continue
 
-        complete = v_d is not None and v_u is not None
-        if not complete and (v_d is not None or v_u is not None or stale_d is not None or stale_u is not None):
+        complete = v_d is not None and v_u is not None and not row_dim_errors
+        if not complete and not row_dim_errors and (v_d is not None or v_u is not None or stale_d is not None or stale_u is not None):
             if v_d is None and (v_u is not None or stale_d is not None):
                 missing_legs.append(f"{m}:ddtl")
             if v_u is None and (v_d is not None or stale_u is not None):
@@ -5843,43 +5909,57 @@ def reconcile_hw3_funding(
         pkg = (v_d + v_u) if complete else None
         row_obj: dict[str, Any] = {
             "ddtl": _num(v_d),
-            "ddtlStatus": (o_d or {}).get("amountStatus") or ("unavailable" if is_pit else "unknown"),
+            "ddtlStatus": dim_err_d["code"] if dim_err_d else ((o_d or {}).get("amountStatus") or ("unavailable" if is_pit else "unknown")),
             "ddtlObservedOn": (o_d or {}).get("observedOn"),
-            "ddtlStaleObservation": _stale_meta(stale_d) if (is_pit and v_d is None) else None,
+            "ddtlStaleObservation": _stale_meta(stale_d) if (is_pit and v_d is None and not dim_err_d) else None,
+            "ddtlIncompatibleObservation": _incompat_meta(o_d, dim_err_d),
             "uspp": _num(v_u),
-            "usppStatus": (o_u or {}).get("amountStatus") or ("unavailable" if is_pit else "unknown"),
+            "usppStatus": dim_err_u["code"] if dim_err_u else ((o_u or {}).get("amountStatus") or ("unavailable" if is_pit else "unknown")),
             "usppObservedOn": (o_u or {}).get("observedOn"),
-            "usppStaleObservation": _stale_meta(stale_u) if (is_pit and v_u is None) else None,
+            "usppStaleObservation": _stale_meta(stale_u) if (is_pit and v_u is None and not dim_err_u) else None,
+            "usppIncompatibleObservation": _incompat_meta(o_u, dim_err_u),
             "package": _num(pkg),
             "complete": complete,
             "dateAlignment": "exact_reporting_date" if is_pit else "continuing_contractual",
             "precisionNote": (o_d or {}).get("precisionNote") or (o_u or {}).get("precisionNote"),
+            "dimensionErrors": row_dim_errors,
         }
         if m == "outstanding_principal":
             rep_agg_obs, _ = _get_exact_date_obs(cta_id, "reported_package_outstanding_principal")
-            rep_val = _val_dec(rep_agg_obs)
-            if rep_val is not None:
-                if pkg is not None and pkg == rep_val:
-                    rec_st = "reconciled"
-                elif pkg is None:
-                    rec_st = "unreconciled_missing_leg"
-                else:
-                    rec_st = "mismatch_with_computed_sum"
+            rep_dim_err = _check_usd_millions_dim(rep_agg_obs, "reported_package_outstanding_principal", "package")
+            if rep_dim_err is not None:
+                dimension_errors.append(rep_dim_err)
+                row_obj["dimensionErrors"] = row_dim_errors + [rep_dim_err]
                 row_obj["reportedAggregate"] = {
-                    "value": _num(rep_val),
+                    "value": None,
                     "observedOn": rep_agg_obs.get("observedOn") if rep_agg_obs else None,
                     "sourceRefs": list((rep_agg_obs or {}).get("sourceRefs") or []),
-                    "reconciliationStatus": rec_st,
+                    "reconciliationStatus": "incompatible_dimension",
                 }
+            else:
+                rep_val = _val_dec(rep_agg_obs)
+                if rep_val is not None:
+                    if row_dim_errors:
+                        rec_st = "unreconciled_incompatible_dimension"
+                    elif pkg is not None and pkg == rep_val:
+                        rec_st = "reconciled"
+                    elif pkg is None:
+                        rec_st = "unreconciled_missing_leg"
+                    else:
+                        rec_st = "mismatch_with_computed_sum"
+                    row_obj["reportedAggregate"] = {
+                        "value": _num(rep_val),
+                        "observedOn": rep_agg_obs.get("observedOn") if rep_agg_obs else None,
+                        "sourceRefs": list((rep_agg_obs or {}).get("sourceRefs") or []),
+                        "reconciliationStatus": rec_st,
+                    }
         rows[m] = row_obj
 
-    # Derived row: requires EXACT same reportingDate for both cumulative_funded_or_issued & outstanding_principal per leg!
-    cf_d_obs, _ = _get_exact_date_obs(ddtl_id, "cumulative_funded_or_issued")
-    op_d_obs, _ = _get_exact_date_obs(ddtl_id, "outstanding_principal")
-    cf_u_obs, _ = _get_exact_date_obs(uspp_id, "cumulative_funded_or_issued")
-    op_u_obs, _ = _get_exact_date_obs(uspp_id, "outstanding_principal")
-    cf_d, op_d = _val_dec(cf_d_obs), _val_dec(op_d_obs)
-    cf_u, op_u = _val_dec(cf_u_obs), _val_dec(op_u_obs)
+    # Derived row: requires EXACT same reportingDate AND valid USD-millions dimensions on both inputs per leg!
+    cf_d = valid_dec_by_leg_measure[("ddtl", "cumulative_funded_or_issued")]
+    op_d = valid_dec_by_leg_measure[("ddtl", "outstanding_principal")]
+    cf_u = valid_dec_by_leg_measure[("uspp", "cumulative_funded_or_issued")]
+    op_u = valid_dec_by_leg_measure[("uspp", "outstanding_principal")]
     diff_d = (cf_d - op_d) if (cf_d is not None and op_d is not None) else None
     diff_u = (cf_u - op_u) if (cf_u is not None and op_u is not None) else None
     diff_pkg = (diff_d + diff_u) if (diff_d is not None and diff_u is not None) else None
@@ -5892,25 +5972,75 @@ def reconcile_hw3_funding(
         "complete": diff_pkg is not None,
         "derived": True,
         "reportingDate": target_reporting_date,
-        "note": "Derived difference at issuer-reported precision for matching reporting-date observations; never mixes prior-period balances or infers an exact amortization schedule from rounded numbers.",
+        "note": "Derived difference at issuer-reported precision for matching reporting-date USD-millions observations; never mixes prior-period balances, incompatible dimensions, or infers an exact amortization schedule from rounded numbers.",
     }
 
-    # Capacity conservation checks per leg (using exact reporting-date funded + remaining vs continuing contractual capacity)
-    cap_d = _val_dec(_get_continuing_obs(ddtl_id, "contractual_capacity"))
-    rem_d_obs, _ = _get_exact_date_obs(ddtl_id, "remaining_commitment")
-    rem_d = _val_dec(rem_d_obs)
-    cap_u = _val_dec(_get_continuing_obs(uspp_id, "contractual_capacity"))
-    rem_u_obs, _ = _get_exact_date_obs(uspp_id, "remaining_commitment")
-    rem_u = _val_dec(rem_u_obs)
+    # Capacity conservation checks per leg (using dimension-validated exact reporting-date funded + remaining vs capacity)
+    cap_d = valid_dec_by_leg_measure[("ddtl", "contractual_capacity")]
+    rem_d = valid_dec_by_leg_measure[("ddtl", "remaining_commitment")]
+    cap_u = valid_dec_by_leg_measure[("uspp", "contractual_capacity")]
+    rem_u = valid_dec_by_leg_measure[("uspp", "remaining_commitment")]
+    ddtl_cap_delta = ((cf_d + rem_d) - cap_d) if (cf_d is not None and rem_d is not None and cap_d is not None) else None
+    uspp_cap_delta = ((cf_u + rem_u) - cap_u) if (cf_u is not None and rem_u is not None and cap_u is not None) else None
+    pkg_cap_delta = (
+        ((cf_d + cf_u + rem_d + rem_u) - (cap_d + cap_u))
+        if all(x is not None for x in (cf_d, cf_u, rem_d, rem_u, cap_d, cap_u))
+        else None
+    )
     checks = {
-        "ddtlCapacityReconciles": (cf_d + rem_d == cap_d) if (cf_d is not None and rem_d is not None and cap_d is not None) else None,
-        "usppCapacityReconciles": (cf_u + rem_u == cap_u) if (cf_u is not None and rem_u is not None and cap_u is not None) else None,
-        "packageCapacityReconciles": (
-            (cf_d + cf_u + rem_d + rem_u == cap_d + cap_u)
-            if all(x is not None for x in (cf_d, cf_u, rem_d, rem_u, cap_d, cap_u))
-            else None
-        ),
+        "ddtlCapacityReconciles": (ddtl_cap_delta == Decimal("0")) if ddtl_cap_delta is not None else None,
+        "ddtlCapacityDeltaUsdM": _num(ddtl_cap_delta),
+        "usppCapacityReconciles": (uspp_cap_delta == Decimal("0")) if uspp_cap_delta is not None else None,
+        "usppCapacityDeltaUsdM": _num(uspp_cap_delta),
+        "packageCapacityReconciles": (pkg_cap_delta == Decimal("0")) if pkg_cap_delta is not None else None,
+        "packageCapacityDeltaUsdM": _num(pkg_cap_delta),
     }
+
+    reconciliation_discrepancies: list[dict[str, Any]] = []
+    if checks["ddtlCapacityReconciles"] is False and ddtl_cap_delta is not None and cf_d is not None and rem_d is not None and cap_d is not None:
+        reconciliation_discrepancies.append({
+            "code": "ddtl_capacity_mismatch",
+            "leg": "ddtl",
+            "expectedCapacityUsdM": _num(cap_d),
+            "fundedPlusRemainingUsdM": _num(cf_d + rem_d),
+            "deltaUsdM": _num(ddtl_cap_delta),
+            "absDiscrepancyUsdM": _num(abs(ddtl_cap_delta)),
+            "message": f"DDTL cumulative funded (${_fmt_num(cf_d)}M) + remaining commitment (${_fmt_num(rem_d)}M) = ${_fmt_num(cf_d + rem_d)}M vs. contractual capacity ${_fmt_num(cap_d)}M (discrepancy ${_fmt_num(abs(ddtl_cap_delta))}M).",
+        })
+    if checks["usppCapacityReconciles"] is False and uspp_cap_delta is not None and cf_u is not None and rem_u is not None and cap_u is not None:
+        reconciliation_discrepancies.append({
+            "code": "uspp_capacity_mismatch",
+            "leg": "uspp",
+            "expectedCapacityUsdM": _num(cap_u),
+            "fundedPlusRemainingUsdM": _num(cf_u + rem_u),
+            "deltaUsdM": _num(uspp_cap_delta),
+            "absDiscrepancyUsdM": _num(abs(uspp_cap_delta)),
+            "message": f"USPP cumulative issued (${_fmt_num(cf_u)}M) + remaining commitment (${_fmt_num(rem_u)}M) = ${_fmt_num(cf_u + rem_u)}M vs. contractual capacity ${_fmt_num(cap_u)}M (discrepancy ${_fmt_num(abs(uspp_cap_delta))}M).",
+        })
+    if checks["packageCapacityReconciles"] is False and pkg_cap_delta is not None and cf_d is not None and cf_u is not None and rem_d is not None and rem_u is not None and cap_d is not None and cap_u is not None:
+        reconciliation_discrepancies.append({
+            "code": "package_capacity_mismatch",
+            "leg": "package",
+            "expectedCapacityUsdM": _num(cap_d + cap_u),
+            "fundedPlusRemainingUsdM": _num(cf_d + cf_u + rem_d + rem_u),
+            "deltaUsdM": _num(pkg_cap_delta),
+            "absDiscrepancyUsdM": _num(abs(pkg_cap_delta)),
+            "message": f"Package cumulative funded/issued (${_fmt_num(cf_d + cf_u)}M) + remaining commitments (${_fmt_num(rem_d + rem_u)}M) = ${_fmt_num(cf_d + cf_u + rem_d + rem_u)}M vs. contractual capacity ${_fmt_num(cap_d + cap_u)}M (discrepancy ${_fmt_num(abs(pkg_cap_delta))}M).",
+        })
+    rep_agg_info = rows.get("outstanding_principal", {}).get("reportedAggregate")
+    if rep_agg_info and rep_agg_info.get("reconciliationStatus") == "mismatch_with_computed_sum":
+        pkg_prin = rows["outstanding_principal"].get("package")
+        rep_val_f = rep_agg_info.get("value")
+        delta_rep = Decimal(str(pkg_prin)) - Decimal(str(rep_val_f))
+        reconciliation_discrepancies.append({
+            "code": "reported_principal_aggregate_mismatch",
+            "leg": "package",
+            "expectedCapacityUsdM": None,
+            "fundedPlusRemainingUsdM": None,
+            "deltaUsdM": _num(delta_rep),
+            "absDiscrepancyUsdM": _num(abs(delta_rep)),
+            "message": f"Computed package outstanding principal (${_fmt_num(pkg_prin)}M) differs from reported aggregate (${_fmt_num(rep_val_f)}M) by ${_fmt_num(abs(delta_rep))}M.",
+        })
 
     # Dated contractual pricing & period-matched accounting rates + swap notional (eliminates duplicated prose!)
     ddtl_spread_obs = _get_continuing_obs(ddtl_id, "contractual_spread")
@@ -5919,6 +6049,9 @@ def reconcile_hw3_funding(
     ddtl_eff_obs, ddtl_eff_stale = _get_exact_date_obs(ddtl_id, "effective_accounting_rate")
     uspp_eff_obs, uspp_eff_stale = _get_exact_date_obs(uspp_id, "effective_accounting_rate")
     swap_obs, swap_stale = _get_exact_date_obs(hedge_id, "swap_notional")
+    swap_dim_err = _check_usd_millions_dim(swap_obs, "swap_notional", "hedge")
+    if swap_dim_err is not None:
+        dimension_errors.append(swap_dim_err)
 
     pricing = {
         "ddtlSpreadBps": _num(_val_dec(ddtl_spread_obs)),
@@ -5932,9 +6065,9 @@ def reconcile_hw3_funding(
         "usppEffectiveRatePct": _num(_val_dec(uspp_eff_obs)),
         "usppEffectiveRateObservedOn": (uspp_eff_obs or {}).get("observedOn"),
         "usppEffectiveRateStale": _stale_meta(uspp_eff_stale) if uspp_eff_obs is None else None,
-        "swapNotionalUsdM": _num(_val_dec(swap_obs)),
+        "swapNotionalUsdM": None if swap_dim_err else _num(_val_dec(swap_obs)),
         "swapNotionalObservedOn": (swap_obs or {}).get("observedOn"),
-        "swapNotionalStale": _stale_meta(swap_stale) if swap_obs is None else None,
+        "swapNotionalStale": _stale_meta(swap_stale) if (swap_obs is None and not swap_dim_err) else None,
     }
 
     subsequent_events = [
@@ -5946,15 +6079,27 @@ def reconcile_hw3_funding(
     ]
     subsequent_events.sort(key=lambda o: (str(o.get("observedOn") or ""), str(o.get("observationId") or "")))
 
+    uniq_missing = sorted(set(missing_legs))
+    if dimension_errors:
+        top_status = "dimension_mismatch"
+    elif reconciliation_discrepancies:
+        top_status = "reconciliation_discrepancy"
+    elif uniq_missing:
+        top_status = "incomplete_reconciliation"
+    else:
+        top_status = "ok"
+
     return {
-        "status": "incomplete_reconciliation" if missing_legs else "ok",
+        "status": top_status,
         "asOf": state["asOf"],
         "knownBy": state["knownBy"],
         "reportingDate": target_reporting_date,
         "rows": rows,
         "pricing": pricing,
         "checks": checks,
-        "missingLegs": sorted(set(missing_legs)),
+        "missingLegs": uniq_missing,
+        "dimensionErrors": dimension_errors,
+        "reconciliationDiscrepancies": reconciliation_discrepancies,
         "subsequentEvents": subsequent_events,
     }
 
@@ -5963,7 +6108,8 @@ def apply_hw3_october1_events(
     sep30_reconciliation: dict[str, Any],
     events: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    """Idempotent replay of October 1 subsequent events without rolling them into September 30 or fabricating October principal."""
+    """Idempotent replay of October 1 subsequent events without rolling them into September 30,
+    coercing unknown/null amounts to zero, or fabricating October principal."""
     rows = sep30_reconciliation.get("rows") or {}
     sep30_escrow_raw = (rows.get("escrow_restricted_proceeds") or {}).get("uspp")
     sep30_escrow = Decimal(str(sep30_escrow_raw)) if is_finite_number(sep30_escrow_raw) else None
@@ -5976,6 +6122,10 @@ def apply_hw3_october1_events(
     escrow_released = Decimal("0")
     new_ddtl_borrowing = Decimal("0")
     new_uspp_issued = Decimal("0")
+    escrow_release_complete = True
+    ddtl_borrowing_complete = True
+    escrow_release_issues: list[dict[str, Any]] = []
+    ddtl_borrowing_issues: list[dict[str, Any]] = []
 
     for ev in events or []:
         if not isinstance(ev, dict):
@@ -5987,16 +6137,81 @@ def apply_hw3_october1_events(
             skipped_duplicates.append(ek)
             continue
         seen_keys.add(ek)
-        val = Decimal(str(ev["value"])) if is_finite_number(ev.get("value")) else Decimal("0")
-        measure = ev.get("measure")
-        if measure == "escrow_release":
-            escrow_released += val
-            applied_events.append({"eventKey": ek, "date": ev.get("observedOn"), "kind": "escrow_release", "amountUsdM": float(val), "addsNewPrincipal": False})
-        elif measure == "borrowing_draw":
-            new_ddtl_borrowing += val
-            applied_events.append({"eventKey": ek, "date": ev.get("observedOn"), "kind": "new_borrowing", "amountUsdM": float(val), "addsNewPrincipal": True})
 
-    post_escrow = (sep30_escrow - escrow_released) if sep30_escrow is not None else None
+        measure = ev.get("measure")
+        if measure not in ("escrow_release", "borrowing_draw"):
+            continue
+
+        ev_status = ev.get("amountStatus")
+        is_known = (ev_status is None or ev_status == "known") and is_finite_number(ev.get("value"))
+        dim_err_code: str | None = None
+        dim_err_msg: str | None = None
+        if is_known:
+            cur_raw = ev.get("currency")
+            unit_raw = ev.get("unit")
+            if cur_raw is not None and str(cur_raw).upper() != "USD":
+                dim_err_code = "incompatible_currency"
+                dim_err_msg = f"Incompatible currency {cur_raw!r} on {measure}; expected USD."
+            elif unit_raw is not None and str(unit_raw).lower() not in ("million", "usd_m"):
+                dim_err_code = "incompatible_unit"
+                dim_err_msg = f"Incompatible unit {unit_raw!r} on {measure}; expected million or usd_m."
+
+        if measure == "escrow_release":
+            if is_known and dim_err_code is None:
+                val = Decimal(str(ev["value"]))
+                escrow_released += val
+                applied_events.append({
+                    "eventKey": ek,
+                    "date": ev.get("observedOn"),
+                    "kind": "escrow_release",
+                    "amountUsdM": float(val),
+                    "amountStatus": "known",
+                    "amountReason": ev.get("amountReason"),
+                    "addsNewPrincipal": False,
+                })
+            else:
+                escrow_release_complete = False
+                st = dim_err_code or str(ev_status or "unknown")
+                rsn = dim_err_msg or ev.get("amountReason") or "Escrow release amount unavailable"
+                escrow_release_issues.append({"eventKey": ek, "status": st, "reason": rsn})
+                applied_events.append({
+                    "eventKey": ek,
+                    "date": ev.get("observedOn"),
+                    "kind": "escrow_release",
+                    "amountUsdM": None,
+                    "amountStatus": st,
+                    "amountReason": rsn,
+                    "addsNewPrincipal": False,
+                })
+        elif measure == "borrowing_draw":
+            if is_known and dim_err_code is None:
+                val = Decimal(str(ev["value"]))
+                new_ddtl_borrowing += val
+                applied_events.append({
+                    "eventKey": ek,
+                    "date": ev.get("observedOn"),
+                    "kind": "new_borrowing",
+                    "amountUsdM": float(val),
+                    "amountStatus": "known",
+                    "amountReason": ev.get("amountReason"),
+                    "addsNewPrincipal": True,
+                })
+            else:
+                ddtl_borrowing_complete = False
+                st = dim_err_code or str(ev_status or "unknown")
+                rsn = dim_err_msg or ev.get("amountReason") or "Borrowing draw amount unavailable"
+                ddtl_borrowing_issues.append({"eventKey": ek, "status": st, "reason": rsn})
+                applied_events.append({
+                    "eventKey": ek,
+                    "date": ev.get("observedOn"),
+                    "kind": "new_borrowing",
+                    "amountUsdM": None,
+                    "amountStatus": st,
+                    "amountReason": rsn,
+                    "addsNewPrincipal": True,
+                })
+
+    post_escrow = (sep30_escrow - escrow_released) if (sep30_escrow is not None and escrow_release_complete) else None
     return {
         "sep30Unchanged": {
             "ddtlOutstandingPrincipal": (rows.get("outstanding_principal") or {}).get("ddtl"),
@@ -6005,10 +6220,14 @@ def apply_hw3_october1_events(
         },
         "appliedEvents": applied_events,
         "skippedDuplicateEventKeys": skipped_duplicates,
-        "escrowReleasedUsdM": float(escrow_released),
+        "escrowReleasedUsdM": float(escrow_released) if escrow_release_complete else None,
+        "escrowReleaseStatus": "known" if escrow_release_complete else escrow_release_issues[0]["status"],
         "postEventRestrictedEscrowUsdM": float(post_escrow) if post_escrow is not None else None,
+        "postEventRestrictedEscrowStatus": "known" if post_escrow is not None else "unavailable",
         "newUsppIssuedPrincipalUsdM": float(new_uspp_issued),
-        "newDdtlBorrowingUsdM": float(new_ddtl_borrowing),
+        "newDdtlBorrowingUsdM": float(new_ddtl_borrowing) if ddtl_borrowing_complete else None,
+        "newDdtlBorrowingStatus": "known" if ddtl_borrowing_complete else ddtl_borrowing_issues[0]["status"],
+        "eventIssues": escrow_release_issues + ddtl_borrowing_issues,
         "octoberTotalPrincipalUsdM": None,
         "octoberPrincipalStatus": "unknown",
         "octoberPrincipalReason": "October 1 events do not establish an October total principal balance without reconciling all intervening monthly amortization and activity.",
@@ -6021,16 +6240,18 @@ def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
     """Pure contractual rule evaluator for Ex. 10.38 (Remarketing Right), Ex. 10.54 (MSA), and Interim Hedge Guarantees.
 
     Verbatim semantics under executed Exhibit 10.38 §§1.2, 2.1(a)–(d), 2.2(a)–(b):
+    - Substantive debt shortfall coverage (§2.1(a)(i)) requires Credit Event + valid Tranche Termination + RVG Trigger.
+    - Written demand (§2.1(d), internally cross-referenced as §2.1(c)) is a procedural condition to the Collateral
+      Agent's enforcement rights to compel payment (starting a 5-Business-Day payment window; 4:00 p.m. Sydney cutoff)
+      and expressly is NOT a condition precedent to the existence or maturity of Guarantor's liability.
+    - Deemed delivery under an automatic stay (§2.1(d)) requires BOTH explicit evidence that the stay/injunction
+      prevented notice delivery AND that the first Business Day after the end of the Remarketing Period has arrived.
+    - Refund limb (§2.1(a)(ii)) is evaluated independently of the debt limb (own §2.1(b) credits and §2.1(c)
+      Remarketing Period enforcement carve-out; inapplicable to post-Remarketing-Period enforcement).
     - Guarantee Termination Date (§1.2 & §2.2(a)) terminates the ENTIRE Remarketing Guarantee across all tranches
-      on the earliest of (a) Discharge of Secured Obligations, (b) T4 Acceptance Date, or (c) Tranche Release Date
-      for all Tranches.
-    - Individual Tranche Release Date (§1.2 & §2.2(a)) releases ONLY that tranche (non-T4 Customer acceptance OR
-      full termination DDTL prepayment + USPP redemption offer + Upfront Amount repayment).
-    - Reinstatement (§2.2(b)) reinstates Guarantor obligations if any prior payment of Guaranteed Obligations is
-      avoided, rescinded, or returned upon Company insolvency/bankruptcy.
-    - Refund limb §2.1(a)(ii) eligibility (Credit Event + valid non-acceptance termination, subject to §2.1(c)
-      Remarketing Period enforcement carve-out) is strictly distinct from establishing an actual unpaid Upfront
-      Amount payment obligation due under the Customer Contract.
+      on the earliest of (a) Discharge of Secured Obligations, (b) T4 Acceptance Date, or (c) all Tranche Release Dates.
+    - Individual Tranche Release Date (§1.2 & §2.2(a)) releases ONLY that tranche.
+    - Reinstatement (§2.2(b)) reinstates Guarantor obligations if any prior payment is avoided/returned on insolvency.
     - MSA performance guarantee (Ex. 10.54) and Interim Hedge Guarantees remain independently scoped.
     """
     sc = scenario or {}
@@ -6067,13 +6288,38 @@ def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
     payment_avoided = bool(sc.get("paymentAvoidedOrReturned"))
     avoided_amt = sc.get("avoidedPaymentAmountUsdM")
 
-    # 1. Reinstatement (§2.2(b)): avoided/returned payment upon Company insolvency reinstates obligations for that payment
+    def _fmt_usd_m(val: float) -> str:
+        d = Decimal(str(val))
+        if d == d.to_integral_value():
+            return f"${int(d)}M"
+        return f"${format(d.normalize(), 'f')}M"
+
     econ_loss_note = (
-        "Contractual shortfall is an arithmetic payment-formula output, not an estimate of ultimate economic loss "
-        "or post-subrogation recovery (§2.2(c))."
+        "Contractual shortfall is an arithmetic payment-formula output, not an estimate of actual payment made, "
+        "ultimate economic loss, or post-subrogation recovery (§2.2(c))."
     )
+    liability_vs_enforcement_note = (
+        "Under Ex. 10.38 §2.1(d) (internally cross-referenced as §2.1(c)), written notice of demand is merely a "
+        "procedural condition to the Collateral Agent's enforcement rights to compel payment (starting a 5-Business-Day "
+        "payment window; 4:00 p.m. Sydney cutoff) and shall not be construed as a condition precedent to the existence "
+        "or maturity of Guarantor's liability."
+    )
+
+    doc_debt_pmt_raw = sc.get("documentedDebtPaymentUsdM")
+    doc_debt_pmt = float(Decimal(str(doc_debt_pmt_raw))) if is_finite_number(doc_debt_pmt_raw) else None
+    doc_debt_pmt_status = "documented" if doc_debt_pmt is not None else "unknown"
+    doc_refund_pmt_raw = sc.get("documentedRefundPaymentUsdM")
+    doc_refund_pmt = float(Decimal(str(doc_refund_pmt_raw))) if is_finite_number(doc_refund_pmt_raw) else None
+    doc_refund_pmt_status = "documented" if doc_refund_pmt is not None else "unknown"
+
+    # 1. Reinstatement (§2.2(b)): avoided/returned payment upon Company insolvency reinstates obligations for that payment
     if payment_avoided:
         reinstated_val = float(Decimal(str(avoided_amt))) if is_finite_number(avoided_amt) else None
+        reason_r = (
+            "Under Ex. 10.38 §2.2(b), any payment of Guaranteed Obligations avoided, rescinded, or returned upon Company "
+            "insolvency/bankruptcy reinstates Guarantor's obligations with respect to that payment notwithstanding prior "
+            "release or termination."
+        )
         return {
             "hypothetical": True,
             "trancheId": tranche_id,
@@ -6089,35 +6335,71 @@ def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
             "rvgTriggerOccurred": rvg_trigger,
             "debtLimbEligible": False,
             "debtLimbTriggered": False,
+            "debtLiabilityCovered": False,
+            "debtLiabilityStatus": "reinstated_per_section_2_2_b",
             "calculatedContractualShortfallUsdM": None,
             "shortfallAmountStatus": "not_applicable",
+            "enforcementCompellable": False,
             "debtPaymentObligationEstablished": False,
             "debtPaymentObligationStatus": "reinstated_per_section_2_2_b",
             "writtenDemandStatus": "reinstated_collateral_agent_rights",
+            "demandEffectiveDeliveryBasis": None,
             "debtPaymentTiming": "immediate_reinstated_rights_per_section_2_2_b",
+            "documentedDebtPaymentUsdM": doc_debt_pmt,
+            "documentedDebtPaymentStatus": doc_debt_pmt_status,
             "refundLimbEligible": False,
             "refundLimbTriggered": False,
             "refundLimbCarvedOutByEnforcement": False,
+            "postRemarketingEnforcementCarveOutInapplicable": False,
             "refundEvidenceStatus": "reinstated_if_upfront_payment_avoided",
             "refundPaymentObligationEstablished": False,
             "refundPayableUsdM": None,
+            "documentedRefundPaymentUsdM": doc_refund_pmt,
+            "documentedRefundPaymentStatus": doc_refund_pmt_status,
+            "debtOutcome": {
+                "eligible": False,
+                "liabilityCovered": False,
+                "status": "reinstated_per_section_2_2_b",
+                "calculatedContractualShortfallUsdM": None,
+                "shortfallAmountStatus": "not_applicable",
+                "writtenDemandStatus": "reinstated_collateral_agent_rights",
+                "demandEffectiveDeliveryBasis": None,
+                "enforcementCompellable": False,
+                "paymentTiming": "immediate_reinstated_rights_per_section_2_2_b",
+                "documentedPaymentUsdM": doc_debt_pmt,
+                "documentedPaymentStatus": doc_debt_pmt_status,
+                "missingInputs": [] if reinstated_val is not None else ["avoidedPaymentAmountUsdM"],
+                "summary": reason_r,
+            },
+            "refundOutcome": {
+                "eligible": False,
+                "carvedOutByEnforcement": False,
+                "postRemarketingEnforcementCarveOutInapplicable": False,
+                "status": "reinstated_if_upfront_payment_avoided",
+                "refundPayableUsdM": None,
+                "paymentObligationEstablished": False,
+                "documentedPaymentUsdM": doc_refund_pmt,
+                "documentedPaymentStatus": doc_refund_pmt_status,
+                "missingInputs": [],
+                "summary": "Upfront Amount refund obligations reinstate under §2.2(b) if a prior Upfront Amount payment is avoided.",
+            },
             "missingInputs": [] if reinstated_val is not None else ["avoidedPaymentAmountUsdM"],
             "missingRefundInputs": [],
             "estimatedDollarLossUsdM": None,
             "ultimateEconomicLossUsdM": None,
             "economicLossMethodologyStatus": "unavailable_not_modeled",
             "economicLossNote": econ_loss_note,
+            "liabilityVsEnforcementNote": liability_vs_enforcement_note,
             "amountStatus": "known" if reinstated_val is not None else "formula_missing_inputs",
             "otherTranches": {t: "unchanged_separate_state" for t in all_tranches if t != tranche_id},
             "hedgeSupportStateByTranche": hedge_state,
             "msaServicePerformanceNoticeOnly": manager_service_failure,
             "msaDebtGuaranteeCreated": False,
             "msaScopeIndependent": True,
-            "reason": "Under Ex. 10.38 §2.2(b), any payment of Guaranteed Obligations avoided, rescinded, or returned upon Company insolvency/bankruptcy reinstates Guarantor's obligations with respect to that payment notwithstanding prior release or termination.",
+            "reason": reason_r,
         }
 
-    # 2. Guarantee-Wide Termination (§1.2 Guarantee Termination Date & §2.2(a)):
-    #    Earliest of (a) Discharge of Secured Obligations, (b) T4 Acceptance Date, or (c) all Tranche Release Dates
+    # 2. Guarantee-Wide Termination (§1.2 Guarantee Termination Date & §2.2(a))
     guarantee_term_basis: str | None = None
     if discharge_secured:
         guarantee_term_basis = "discharge_of_secured_obligations"
@@ -6132,6 +6414,12 @@ def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
             "t4_acceptance_date": "T4 Acceptance Date (§1.2(b))",
             "all_tranches_released": "Tranche Release Date for all Tranches (§1.2(c))",
         }[guarantee_term_basis]
+        reason_t = (
+            f"Ex. 10.38 Guarantee Termination Date occurred via {basis_desc}: the ENTIRE Remarketing Right Guarantee "
+            "is automatically released, discharged, and of no further force or effect across ALL tranches (§2.2(a), "
+            "subject only to §2.2(b) insolvency reinstatement). Ex. 10.54 MSA Guarantee and Interim Hedge Guarantees "
+            "remain independently governed."
+        )
         return {
             "hypothetical": True,
             "trancheId": tranche_id,
@@ -6147,37 +6435,77 @@ def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
             "rvgTriggerOccurred": rvg_trigger,
             "debtLimbEligible": False,
             "debtLimbTriggered": False,
+            "debtLiabilityCovered": False,
+            "debtLiabilityStatus": "terminated_guarantee_wide",
             "calculatedContractualShortfallUsdM": None,
             "shortfallAmountStatus": "not_applicable",
+            "enforcementCompellable": False,
             "debtPaymentObligationEstablished": False,
             "debtPaymentObligationStatus": "terminated_guarantee_wide",
             "writtenDemandStatus": "not_applicable",
+            "demandEffectiveDeliveryBasis": None,
             "debtPaymentTiming": None,
+            "documentedDebtPaymentUsdM": doc_debt_pmt,
+            "documentedDebtPaymentStatus": doc_debt_pmt_status,
             "refundLimbEligible": False,
             "refundLimbTriggered": False,
             "refundLimbCarvedOutByEnforcement": False,
+            "postRemarketingEnforcementCarveOutInapplicable": False,
             "refundEvidenceStatus": "terminated_guarantee_wide",
             "refundPaymentObligationEstablished": False,
             "refundPayableUsdM": None,
+            "documentedRefundPaymentUsdM": doc_refund_pmt,
+            "documentedRefundPaymentStatus": doc_refund_pmt_status,
+            "debtOutcome": {
+                "eligible": False,
+                "liabilityCovered": False,
+                "status": "terminated_guarantee_wide",
+                "calculatedContractualShortfallUsdM": None,
+                "shortfallAmountStatus": "not_applicable",
+                "writtenDemandStatus": "not_applicable",
+                "demandEffectiveDeliveryBasis": None,
+                "enforcementCompellable": False,
+                "paymentTiming": None,
+                "documentedPaymentUsdM": doc_debt_pmt,
+                "documentedPaymentStatus": doc_debt_pmt_status,
+                "missingInputs": [],
+                "summary": f"Debt limb terminated guarantee-wide via {basis_desc}.",
+            },
+            "refundOutcome": {
+                "eligible": False,
+                "carvedOutByEnforcement": False,
+                "postRemarketingEnforcementCarveOutInapplicable": False,
+                "status": "terminated_guarantee_wide",
+                "refundPayableUsdM": None,
+                "paymentObligationEstablished": False,
+                "documentedPaymentUsdM": doc_refund_pmt,
+                "documentedPaymentStatus": doc_refund_pmt_status,
+                "missingInputs": [],
+                "summary": f"Customer refund limb terminated guarantee-wide via {basis_desc}.",
+            },
             "missingInputs": [],
             "missingRefundInputs": [],
             "estimatedDollarLossUsdM": None,
             "ultimateEconomicLossUsdM": None,
             "economicLossMethodologyStatus": "unavailable_not_modeled",
             "economicLossNote": econ_loss_note,
+            "liabilityVsEnforcementNote": liability_vs_enforcement_note,
             "amountStatus": "not_applicable",
             "otherTranches": {t: "released_by_guarantee_termination" for t in all_tranches if t != tranche_id},
             "hedgeSupportStateByTranche": hedge_state,
             "msaServicePerformanceNoticeOnly": manager_service_failure,
             "msaDebtGuaranteeCreated": False,
             "msaScopeIndependent": True,
-            "reason": f"Ex. 10.38 Guarantee Termination Date occurred via {basis_desc}: the ENTIRE Remarketing Right Guarantee is automatically released, discharged, and of no further force or effect across ALL tranches (§2.2(a), subject only to §2.2(b) insolvency reinstatement). Ex. 10.54 MSA Guarantee and Interim Hedge Guarantees remain independently governed.",
+            "reason": reason_t,
         }
 
-    # 3. Individual Tranche Release (§1.2 Tranche Release Date & §2.2(a)):
-    #    Non-T4 Customer acceptance OR full termination settlement (DDTL prepay + USPP offer + Upfront refund)
+    # 3. Individual Tranche Release (§1.2 Tranche Release Date & §2.2(a))
     if tranche_accepted or terminated_tranche_fully_settled:
         rel_basis = "customer_acceptance" if tranche_accepted else "termination_full_settlement"
+        reason_rel = (
+            f"Ex. 10.38 §1.2 & §2.2(a) auto-releases ONLY {tranche_id} ({rel_basis}); remaining tranches retain "
+            "their own separate states (subject to §2.2(b) reinstatement)."
+        )
         return {
             "hypothetical": True,
             "trancheId": tranche_id,
@@ -6194,52 +6522,93 @@ def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
             "rvgTriggerOccurred": rvg_trigger,
             "debtLimbEligible": False,
             "debtLimbTriggered": False,
+            "debtLiabilityCovered": False,
+            "debtLiabilityStatus": "released_for_tranche",
             "calculatedContractualShortfallUsdM": None,
             "shortfallAmountStatus": "not_applicable",
+            "enforcementCompellable": False,
             "debtPaymentObligationEstablished": False,
             "debtPaymentObligationStatus": "released_for_tranche",
             "writtenDemandStatus": "not_applicable",
+            "demandEffectiveDeliveryBasis": None,
             "debtPaymentTiming": None,
+            "documentedDebtPaymentUsdM": doc_debt_pmt,
+            "documentedDebtPaymentStatus": doc_debt_pmt_status,
             "refundLimbEligible": False,
             "refundLimbTriggered": False,
             "refundLimbCarvedOutByEnforcement": False,
+            "postRemarketingEnforcementCarveOutInapplicable": False,
             "refundEvidenceStatus": "released_for_tranche",
             "refundPaymentObligationEstablished": False,
             "refundPayableUsdM": None,
+            "documentedRefundPaymentUsdM": doc_refund_pmt,
+            "documentedRefundPaymentStatus": doc_refund_pmt_status,
+            "debtOutcome": {
+                "eligible": False,
+                "liabilityCovered": False,
+                "status": "released_for_tranche",
+                "calculatedContractualShortfallUsdM": None,
+                "shortfallAmountStatus": "not_applicable",
+                "writtenDemandStatus": "not_applicable",
+                "demandEffectiveDeliveryBasis": None,
+                "enforcementCompellable": False,
+                "paymentTiming": None,
+                "documentedPaymentUsdM": doc_debt_pmt,
+                "documentedPaymentStatus": doc_debt_pmt_status,
+                "missingInputs": [],
+                "summary": f"Debt limb released for {tranche_id} only ({rel_basis}).",
+            },
+            "refundOutcome": {
+                "eligible": False,
+                "carvedOutByEnforcement": False,
+                "postRemarketingEnforcementCarveOutInapplicable": False,
+                "status": "released_for_tranche",
+                "refundPayableUsdM": None,
+                "paymentObligationEstablished": False,
+                "documentedPaymentUsdM": doc_refund_pmt,
+                "documentedPaymentStatus": doc_refund_pmt_status,
+                "missingInputs": [],
+                "summary": f"Customer refund limb released for {tranche_id} only ({rel_basis}).",
+            },
             "missingInputs": [],
             "missingRefundInputs": [],
             "estimatedDollarLossUsdM": None,
             "ultimateEconomicLossUsdM": None,
             "economicLossMethodologyStatus": "unavailable_not_modeled",
             "economicLossNote": econ_loss_note,
+            "liabilityVsEnforcementNote": liability_vs_enforcement_note,
             "amountStatus": "not_applicable",
             "otherTranches": {t: "unchanged_separate_state" for t in all_tranches if t != tranche_id},
             "hedgeSupportStateByTranche": hedge_state,
             "msaServicePerformanceNoticeOnly": manager_service_failure,
             "msaDebtGuaranteeCreated": False,
             "msaScopeIndependent": True,
-            "reason": f"Ex. 10.38 §1.2 & §2.2(a) auto-releases ONLY {tranche_id} ({rel_basis}); remaining tranches retain their own separate states (subject to §2.2(b) reinstatement).",
+            "reason": reason_rel,
         }
 
-    # 4. Active Evaluation: §2.1(a)(i) Debt Shortfall Limb vs §2.1(a)(ii) Refund Limb
+    # 4A. Evaluate §2.1(a)(i) Debt Shortfall Limb independently (substantive coverage vs procedural enforcement)
     debt_limb_eligible = bool(credit_event and tranche_terminated and rvg_trigger)
     tranche_debt = sc.get("trancheDebtAllocatedUsdM")
     net_proceeds = sc.get("dispositionNetProceedsUsdM")
     equity_credit = sc.get("appliedEquityProceedsUsdM")
     demand_sent = bool(sc.get("writtenDemandDelivered"))
+    demand_after_4pm_sydney = bool(sc.get("demandDeliveredAfter4pmSydney"))
 
-    # Under §2.1(d), deemed delivery requires BOTH:
-    # (a) Collateral Agent is actually stayed/enjoined from delivering written notice, AND
-    # (b) the first Business Day after the end of the Remarketing Period has been reached.
-    stay_raw = sc.get("automaticStayPreventsNotice")
-    if stay_raw is None:
-        stay_raw = sc.get("automaticStayInEffect")
-    stay_applies_to_notice = sc.get("stayAppliesToNoticeDelivery", True)
-    stay_prevents_notice = bool(stay_raw) and (stay_applies_to_notice is not False)
-    first_bd_post_rmk = sc.get("firstBusinessDayAfterRemarketingPeriodReached")
-    if first_bd_post_rmk is None:
-        first_bd_post_rmk = sc.get("remarketingPeriodEnded")
-    deemed_date_reached = bool(first_bd_post_rmk)
+    # Under §2.1(d), deemed delivery requires BOTH explicit predicates:
+    # (1) evidence that the injunction/stay actually prevented written notice delivery
+    #     (automaticStayPreventsNotice=True, OR automaticStayInEffect=True AND stayAppliesToNoticeDelivery=True), AND
+    # (2) evidence that the first Business Day after the end of the Remarketing Period has arrived
+    #     (firstBusinessDayAfterRemarketingPeriodReached=True; remarketingPeriodEnded alone is insufficient).
+    stay_prevents_notice = bool(
+        sc.get("automaticStayPreventsNotice") is True
+        or (sc.get("automaticStayInEffect") is True and sc.get("stayAppliesToNoticeDelivery") is True)
+    )
+    stay_in_effect_unproven = bool(
+        not stay_prevents_notice
+        and sc.get("automaticStayInEffect") is True
+        and sc.get("stayAppliesToNoticeDelivery") is not False
+    )
+    first_bd_post_rmk_reached = bool(sc.get("firstBusinessDayAfterRemarketingPeriodReached") is True)
 
     missing_debt_numeric: list[str] = []
     if debt_limb_eligible:
@@ -6261,34 +6630,64 @@ def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
             shortfall_status = "formula_missing_inputs"
 
     zero_shortfall = bool(debt_limb_eligible and shortfall_val is not None and shortfall_val == 0.0)
+    debt_liability_covered = bool(debt_limb_eligible and shortfall_val is not None and shortfall_val > 0.0)
 
+    if not credit_event:
+        debt_liability_status = "not_eligible_no_credit_event"
+    elif not tranche_terminated:
+        debt_liability_status = "not_eligible_no_tranche_termination"
+    elif not rvg_trigger:
+        debt_liability_status = "not_eligible_no_rvg_trigger"
+    elif missing_debt_numeric:
+        debt_liability_status = "eligible_inputs_missing"
+    elif zero_shortfall:
+        debt_liability_status = "covered_zero_shortfall"
+    else:
+        debt_liability_status = "covered_shortfall_computed"
+
+    demand_effective_basis: str | None = None
     if not debt_limb_eligible or zero_shortfall:
         written_demand_status = "not_required_yet"
         debt_timing = None
-        debt_payment_status = "zero_net_shortfall_no_payment_due" if zero_shortfall else "not_eligible"
-        debt_payment_established = False
+        debt_payment_status = "zero_net_shortfall_no_debt_payment_due" if zero_shortfall else "not_eligible"
+        enforcement_compellable = False
     elif demand_sent:
         written_demand_status = "delivered"
-        debt_timing = "within_5_business_days_post_demand_sydney_4pm_cutoff"
+        if demand_after_4pm_sydney:
+            demand_effective_basis = "deemed_9am_next_business_day_sydney_after_4pm_cutoff"
+            debt_timing = "deemed_9am_next_business_day_sydney_plus_5_business_days"
+        else:
+            demand_effective_basis = "delivered_before_or_at_4pm_sydney_cutoff"
+            debt_timing = "within_5_business_days_post_demand_sydney_4pm_cutoff"
         debt_payment_status = "eligible_inputs_missing" if missing_debt_numeric else "payable_within_5_business_days"
-        debt_payment_established = not missing_debt_numeric
-    elif stay_prevents_notice and deemed_date_reached:
+        enforcement_compellable = not missing_debt_numeric
+    elif stay_prevents_notice and first_bd_post_rmk_reached:
         written_demand_status = "deemed_delivered_automatic_stay"
+        demand_effective_basis = "deemed_first_business_day_post_remarketing_period"
         debt_timing = "deemed_first_business_day_post_remarketing_period_plus_5_business_days"
         debt_payment_status = "eligible_inputs_missing" if missing_debt_numeric else "payable_within_5_business_days"
-        debt_payment_established = not missing_debt_numeric
-    elif stay_prevents_notice and not deemed_date_reached:
+        enforcement_compellable = not missing_debt_numeric
+    elif stay_prevents_notice and not first_bd_post_rmk_reached:
         written_demand_status = "pending_deemed_delivery_post_remarketing_period"
         debt_timing = "pending_first_business_day_post_remarketing_period_then_5_business_days"
         debt_payment_status = (
-            "eligible_inputs_missing" if missing_debt_numeric else "eligible_pending_deemed_delivery_post_remarketing_period"
+            "eligible_inputs_missing" if missing_debt_numeric else "covered_enforcement_pending_deemed_delivery"
         )
-        debt_payment_established = False
+        enforcement_compellable = False
+    elif stay_in_effect_unproven:
+        written_demand_status = "pending_deemed_delivery_insufficient_stay_evidence"
+        debt_timing = "pending_written_demand_or_stay_deemed_delivery_evidence"
+        debt_payment_status = (
+            "eligible_inputs_missing" if missing_debt_numeric else "covered_enforcement_pending_stay_evidence"
+        )
+        enforcement_compellable = False
     else:
         written_demand_status = "pending_written_demand"
         debt_timing = "within_5_business_days_post_demand_sydney_4pm_cutoff"
-        debt_payment_status = "eligible_inputs_missing" if missing_debt_numeric else "eligible_pending_written_demand"
-        debt_payment_established = False
+        debt_payment_status = (
+            "eligible_inputs_missing" if missing_debt_numeric else "covered_enforcement_pending_written_demand"
+        )
+        enforcement_compellable = False
 
     missing_inputs = list(missing_debt_numeric)
     if debt_limb_eligible and not zero_shortfall:
@@ -6296,9 +6695,94 @@ def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
             missing_inputs.append("writtenDemandDelivered")
         elif written_demand_status == "pending_deemed_delivery_post_remarketing_period":
             missing_inputs.append("firstBusinessDayAfterRemarketingPeriodReached")
+        elif written_demand_status == "pending_deemed_delivery_insufficient_stay_evidence":
+            missing_inputs.append("automaticStayPreventsNotice")
+            if not first_bd_post_rmk_reached:
+                missing_inputs.append("firstBusinessDayAfterRemarketingPeriodReached")
 
-    # Refund Limb §2.1(a)(ii) & §2.1(c) Carve-out (strictly separate eligibility vs actual unpaid amount evidence!)
+    if not credit_event:
+        debt_outcome_status = "not_eligible_no_credit_event"
+        debt_summary = (
+            "Note issuance into escrow alone does NOT constitute a Credit Event under Ex. 10.38 §1.2 "
+            "(requires Borrowing and/or Escrow Release for the tranche)."
+        )
+    elif not tranche_terminated:
+        debt_outcome_status = "not_eligible_no_tranche_termination"
+        debt_summary = "A Credit Event alone without valid Customer non-acceptance and Tranche Termination Date does not trigger §2.1(a)(i)."
+    elif not rvg_trigger:
+        debt_outcome_status = "not_eligible_no_rvg_trigger"
+        debt_summary = "Debt limb (§2.1(a)(i)) is not triggered without an RVG Trigger."
+    elif missing_debt_numeric:
+        debt_outcome_status = "eligible_inputs_missing"
+        debt_summary = (
+            "Debt limb (§2.1(a)(i)) substantive triggers met, but contractual shortfall is unknown without "
+            "tranche debt allocation, qualifying disposition Net Proceeds, and §2.1(b) Equity Proceeds."
+        )
+    elif zero_shortfall:
+        debt_outcome_status = "zero_shortfall"
+        debt_summary = "Debt shortfall $0 (qualifying Disposition Net Proceeds and §2.1(b) Equity Proceeds fully cover the tranche debt allocation)."
+    elif enforcement_compellable:
+        debt_outcome_status = "covered_shortfall_enforcement_compellable"
+        sf_str = _fmt_usd_m(shortfall_val)
+        if written_demand_status == "deemed_delivered_automatic_stay":
+            debt_summary = (
+                f"Debt shortfall {sf_str} covered under §2.1(a)(i) hypothetical assumptions; written notice deemed "
+                "delivered on the first Business Day after the Remarketing Period under §2.1(d) (stay prevented notice; "
+                "5-Business-Day payment window)."
+            )
+        elif demand_after_4pm_sydney:
+            debt_summary = (
+                f"Debt shortfall {sf_str} covered under §2.1(a)(i) hypothetical assumptions; written demand delivered "
+                "after 4:00 p.m. Sydney time is deemed delivered at 9:00 a.m. Sydney time on the next Business Day "
+                "(starting the 5-Business-Day payment window under §2.1(d))."
+            )
+        else:
+            debt_summary = (
+                f"Debt shortfall {sf_str} covered under §2.1(a)(i) hypothetical assumptions; written demand delivered "
+                "(5-Business-Day payment window under §2.1(d); 4:00 p.m. Sydney cutoff)."
+            )
+    else:
+        debt_outcome_status = "covered_shortfall_enforcement_pending"
+        sf_str = _fmt_usd_m(shortfall_val)
+        if written_demand_status == "pending_deemed_delivery_post_remarketing_period":
+            debt_summary = (
+                f"Debt shortfall {sf_str} covered under §2.1(a)(i) hypothetical assumptions; stay prevents notice delivery, "
+                "but deemed delivery under §2.1(d) requires arrival of the first Business Day after the end of the "
+                "Remarketing Period (absence of demand alone does not settle whether liability exists or has matured)."
+            )
+        elif written_demand_status == "pending_deemed_delivery_insufficient_stay_evidence":
+            debt_summary = (
+                f"Debt shortfall {sf_str} covered under §2.1(a)(i) hypothetical assumptions; automatic-stay deemed delivery "
+                "under §2.1(d) is NOT established without evidence both that the stay prevented notice delivery and that "
+                "the first Business Day after the end of the Remarketing Period has arrived (absence of demand alone "
+                "does not settle whether liability exists or has matured)."
+            )
+        else:
+            debt_summary = (
+                f"Debt shortfall {sf_str} covered under §2.1(a)(i) hypothetical assumptions; written demand governs "
+                "Collateral Agent enforcement and starts a 5-Business-Day payment window under §2.1(d) (4:00 p.m. Sydney "
+                "cutoff), and its absence alone does not settle whether liability exists or has matured."
+            )
+
+    debt_outcome = {
+        "eligible": debt_limb_eligible,
+        "liabilityCovered": debt_liability_covered,
+        "status": debt_outcome_status,
+        "calculatedContractualShortfallUsdM": shortfall_val,
+        "shortfallAmountStatus": shortfall_status,
+        "writtenDemandStatus": written_demand_status,
+        "demandEffectiveDeliveryBasis": demand_effective_basis,
+        "enforcementCompellable": enforcement_compellable,
+        "paymentTiming": debt_timing,
+        "documentedPaymentUsdM": doc_debt_pmt,
+        "documentedPaymentStatus": doc_debt_pmt_status,
+        "missingInputs": missing_inputs,
+        "summary": debt_summary,
+    }
+
+    # 4B. Evaluate §2.1(a)(ii) Refund Limb independently (own credits & §2.1(c) enforcement carve-out!)
     refund_carved_out = bool(agent_enforced_during_remarketing)
+    post_rmk_inapp = bool(agent_enforced_after_remarketing and not refund_carved_out)
     refund_limb_eligible = bool(credit_event and tranche_terminated and not refund_carved_out)
     upfront_already_repaid = bool(sc.get("upfrontAmountAlreadyRepaid"))
     upfront_due_under_contract = sc.get("upfrontAmountDueUnderContract")
@@ -6312,12 +6796,18 @@ def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
 
     if not credit_event or not tranche_terminated:
         refund_evidence_status = "not_eligible"
+        refund_summary = "Customer refund limb (§2.1(a)(ii)) is not triggered without a Credit Event and valid Tranche Termination Date."
     elif refund_carved_out:
         refund_evidence_status = "carved_out_by_enforcement"
         refund_payable = 0.0
+        refund_summary = (
+            "Customer refund (§2.1(a)(ii)) is carved out ($0) under §2.1(c) because the Collateral Agent commenced "
+            "enforcement or took control of Collateral during the Remarketing Period."
+        )
     elif upfront_already_repaid or (is_finite_number(unpaid_upfront_raw) and Decimal(str(unpaid_upfront_raw)) == Decimal("0")):
         refund_evidence_status = "none_already_repaid"
         refund_payable = 0.0
+        refund_summary = "Customer refund $0 (Upfront Amount already repaid by the Company / no unpaid amount due)."
     else:
         if upfront_due_under_contract is not True:
             missing_refund_inputs.append("upfrontAmountDueUnderContract")
@@ -6326,54 +6816,78 @@ def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
         if not missing_refund_inputs:
             refund_payable = float(max(Decimal("0"), Decimal(str(unpaid_upfront_raw)) - refund_equity))
             refund_payment_established = refund_payable > 0.0
-            refund_evidence_status = (
-                "payable_when_due_without_demand" if refund_payment_established else "offset_in_full_by_equity_proceeds"
-            )
+            if refund_payment_established:
+                refund_evidence_status = "payable_when_due_without_demand"
+                carve_note = (
+                    " (§2.1(c) carve-out is inapplicable because Collateral Agent enforcement occurred after the Remarketing Period ended)"
+                    if post_rmk_inapp
+                    else " (§2.1(a)(ii), automatic when due without Collateral Agent demand; no §2.1(c) Remarketing Period enforcement carve-out)"
+                )
+                refund_summary = f"Customer refund payable {_fmt_usd_m(refund_payable)} under the hypothetical assumptions{carve_note}."
+            else:
+                refund_evidence_status = "offset_in_full_by_equity_proceeds"
+                refund_summary = "Customer refund $0 (offset in full by §2.1(b) refund Equity Proceeds credit)."
         else:
             refund_evidence_status = "insufficient_evidence"
+            refund_summary = (
+                "Customer refund (§2.1(a)(ii)) eligibility met, but unpaid Upfront Amount due under the Customer "
+                "Contract is unknown (insufficient evidence)."
+            )
 
-    # Verdict synthesis
+    refund_outcome = {
+        "eligible": refund_limb_eligible,
+        "carvedOutByEnforcement": refund_carved_out,
+        "postRemarketingEnforcementCarveOutInapplicable": post_rmk_inapp,
+        "status": refund_evidence_status,
+        "refundPayableUsdM": refund_payable,
+        "paymentObligationEstablished": refund_payment_established,
+        "documentedPaymentUsdM": doc_refund_pmt,
+        "documentedPaymentStatus": doc_refund_pmt_status,
+        "missingInputs": missing_refund_inputs,
+        "summary": refund_summary,
+    }
+
+    # 4C. Synthesize top-level verdict & non-contradictory combined summary from BOTH limbs
     if not credit_event:
         verdict = "insufficient_evidence"
-        reason = "Note issuance into escrow alone does NOT constitute a Credit Event under Ex. 10.38 §1.2 (requires Borrowing and/or Escrow Release for the tranche)."
+        reason = debt_summary
     elif not tranche_terminated:
         verdict = "insufficient_evidence"
-        reason = "A Credit Event alone without valid Customer non-acceptance and Tranche Termination Date establishes zero parent payment obligation."
-    elif not rvg_trigger:
-        if refund_payment_established:
-            verdict = "refund_payable_without_demand_debt_limb_not_triggered"
-            reason = (
-                "§2.1(a)(i) debt limb is NOT triggered without an RVG Trigger. §2.1(a)(ii) Microsoft Upfront Amount refund obligation "
-                "is established and payable automatically when due without Collateral Agent demand (no §2.1(c) Remarketing Period enforcement carve-out)."
-            )
-        elif refund_evidence_status == "none_already_repaid":
-            verdict = "no_refund_due_debt_limb_not_triggered"
-            reason = "§2.1(a)(i) debt limb is NOT triggered without an RVG Trigger, and §2.1(a)(ii) creates no refund obligation because the Upfront Amount was already repaid by the Company."
-        elif refund_carved_out:
-            verdict = "refund_carved_out_debt_limb_not_triggered"
-            reason = "§2.1(a)(i) debt limb is NOT triggered without an RVG Trigger, and §2.1(a)(ii) refund liability is completely carved out under §2.1(c) because the Collateral Agent enforced/took control during the Remarketing Period."
-        else:
-            verdict = "refund_limb_eligible_insufficient_evidence_debt_limb_not_triggered"
-            reason = (
-                "§2.1(a)(i) debt limb is NOT triggered without an RVG Trigger. Although §2.1(a)(ii) refund limb eligibility is met, "
-                "Credit Event + termination alone do NOT establish a refund payment obligation without evidence of an actual unpaid Upfront Amount due under the Customer Contract."
-            )
+        reason = "A Credit Event alone without valid Customer non-acceptance and Tranche Termination Date establishes neither debt shortfall coverage nor a customer refund obligation."
     else:
-        if zero_shortfall:
-            verdict = "zero_net_shortfall_no_payment_due"
-            reason = "§2.1(a)(i) triggers occurred, but Disposition Net Proceeds and §2.1(b) Equity Proceeds fully cover the tranche debt allocation (net contractual shortfall = $0; no parent payment required)."
+        if not rvg_trigger:
+            if refund_payment_established:
+                verdict = "refund_payable_without_demand_debt_limb_not_triggered"
+            elif refund_evidence_status in ("none_already_repaid", "offset_in_full_by_equity_proceeds"):
+                verdict = "no_refund_due_debt_limb_not_triggered"
+            elif refund_carved_out:
+                verdict = "refund_carved_out_debt_limb_not_triggered"
+            else:
+                verdict = "refund_limb_eligible_insufficient_evidence_debt_limb_not_triggered"
+        elif zero_shortfall:
+            if refund_payment_established:
+                verdict = "zero_debt_shortfall_refund_payable"
+            elif refund_evidence_status in ("none_already_repaid", "offset_in_full_by_equity_proceeds", "carved_out_by_enforcement"):
+                verdict = "zero_net_shortfall_no_payment_due"
+            else:
+                verdict = "zero_debt_shortfall_refund_unestablished"
         elif missing_debt_numeric:
-            verdict = "conditional_triggers_met_inputs_missing"
-            reason = "Contractual triggers for §2.1(a)(i) debt limb satisfied; calculating contractual shortfall requires tranche debt allocation, applied disposition Net Proceeds, and §2.1(b) Equity Proceeds credits."
-        elif written_demand_status == "pending_written_demand":
-            verdict = "debt_shortfall_computed_pending_written_demand"
-            reason = "Arithmetic §2.1(a)(i) contractual shortfall computed, but procedural written demand (§2.1(d), payable within 5 Business Days; 4:00 p.m. Sydney cutoff) has not been delivered; payment is not yet due and economic loss is not modeled."
+            verdict = "debt_inputs_missing_refund_payable" if refund_payment_established else "conditional_triggers_met_inputs_missing"
+        elif enforcement_compellable:
+            verdict = "conditional_triggers_met"
         elif written_demand_status == "pending_deemed_delivery_post_remarketing_period":
             verdict = "debt_shortfall_computed_pending_deemed_delivery"
-            reason = "Arithmetic §2.1(a)(i) contractual shortfall computed and stay prevents notice delivery, but under §2.1(d) deemed presentation occurs only on the first Business Day after the end of the Remarketing Period."
+        elif written_demand_status == "pending_deemed_delivery_insufficient_stay_evidence":
+            verdict = "debt_shortfall_computed_insufficient_stay_evidence"
         else:
-            verdict = "conditional_triggers_met"
-            reason = "Contractual triggers and written demand (or §2.1(d) post-Remarketing-Period automatic-stay deemed delivery) satisfied; contractual shortfall payable within 5 Business Days (distinct from ultimate economic loss/recovery)."
+            verdict = "debt_shortfall_computed_pending_written_demand"
+
+        pmt_tail = (
+            "Actual payment and ultimate economic loss unknown."
+            if (doc_debt_pmt is None and doc_refund_pmt is None)
+            else "Ultimate economic loss unknown."
+        )
+        reason = f"{debt_summary} {refund_summary} {pmt_tail}"
 
     return {
         "hypothetical": True,
@@ -6390,25 +6904,36 @@ def evaluate_hw3_remarketing_rule(scenario: dict[str, Any]) -> dict[str, Any]:
         "rvgTriggerOccurred": rvg_trigger,
         "debtLimbEligible": debt_limb_eligible,
         "debtLimbTriggered": debt_limb_eligible,
+        "debtLiabilityCovered": debt_liability_covered,
+        "debtLiabilityStatus": debt_liability_status,
         "calculatedContractualShortfallUsdM": shortfall_val,
         "shortfallAmountStatus": shortfall_status,
-        "debtPaymentObligationEstablished": debt_payment_established,
+        "enforcementCompellable": enforcement_compellable,
+        "debtPaymentObligationEstablished": enforcement_compellable,
         "debtPaymentObligationStatus": debt_payment_status,
         "writtenDemandStatus": written_demand_status,
+        "demandEffectiveDeliveryBasis": demand_effective_basis,
         "debtPaymentTiming": debt_timing,
+        "documentedDebtPaymentUsdM": doc_debt_pmt,
+        "documentedDebtPaymentStatus": doc_debt_pmt_status,
         "refundLimbEligible": refund_limb_eligible,
         "refundLimbTriggered": refund_payment_established,
         "refundLimbCarvedOutByEnforcement": refund_carved_out,
-        "postRemarketingEnforcementCarveOutInapplicable": bool(agent_enforced_after_remarketing and not refund_carved_out),
+        "postRemarketingEnforcementCarveOutInapplicable": post_rmk_inapp,
         "refundEvidenceStatus": refund_evidence_status,
         "refundPaymentObligationEstablished": refund_payment_established,
         "refundPayableUsdM": refund_payable,
+        "documentedRefundPaymentUsdM": doc_refund_pmt,
+        "documentedRefundPaymentStatus": doc_refund_pmt_status,
+        "debtOutcome": debt_outcome,
+        "refundOutcome": refund_outcome,
         "missingInputs": missing_inputs,
         "missingRefundInputs": missing_refund_inputs,
         "estimatedDollarLossUsdM": None,
         "ultimateEconomicLossUsdM": None,
         "economicLossMethodologyStatus": "unavailable_not_modeled",
         "economicLossNote": econ_loss_note,
+        "liabilityVsEnforcementNote": liability_vs_enforcement_note,
         "amountStatus": shortfall_status,
         "otherTranches": {t: "unchanged_separate_state" for t in all_tranches if t != tranche_id},
         "hedgeSupportStateByTranche": hedge_state,

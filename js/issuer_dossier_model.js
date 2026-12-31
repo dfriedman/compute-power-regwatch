@@ -532,6 +532,13 @@ export function extractExplicitLegalStructure(deal) {
   };
 }
 
+function isUsdMillionsObs(obs) {
+  if (!obs) return false;
+  const cur = String(obs.currency || "USD").toUpperCase();
+  const unit = String(obs.unit || "million").toLowerCase();
+  return cur === "USD" && (unit === "million" || unit === "usd_m");
+}
+
 export function summarizeInstrumentMeasure(instrumentEnv) {
   const amtMap = instrumentEnv?.records?.amountsByMeasure || {};
   const priorityOrder = [
@@ -544,7 +551,9 @@ export function summarizeInstrumentMeasure(instrumentEnv) {
   for (const [key, shortLbl, fullLbl] of priorityOrder) {
     if (amtMap[key] && amtMap[key].length > 0) {
       const obs = amtMap[key][0];
+      const dimOk = !obs.amountStatus || obs.amountStatus !== "known" ? true : isUsdMillionsObs(obs);
       const useExactCap =
+        dimOk &&
         key === "contractual_capacity" &&
         (!obs.amountStatus || obs.amountStatus === "known") &&
         (String(obs.unit || "").toLowerCase() === "million" || String(obs.unit || "").toLowerCase() === "usd_m") &&
@@ -555,10 +564,14 @@ export function summarizeInstrumentMeasure(instrumentEnv) {
         measure: key,
         measureLabel: shortLbl,
         fullMeasureLabel: fullLbl,
-        formattedValue: useExactCap ? fmtUsdMExact(obs.value) : formatMeasureAmount(obs),
-        rawValueM: typeof obs.value === "number" && Number.isFinite(obs.value) ? obs.value : null,
+        formattedValue: !dimOk
+          ? `Withheld (incompatible ${obs.currency || "currency"}/${obs.unit || "unit"})`
+          : useExactCap
+            ? fmtUsdMExact(obs.value)
+            : formatMeasureAmount(obs),
+        rawValueM: dimOk && typeof obs.value === "number" && Number.isFinite(obs.value) ? obs.value : null,
         observedOn: obs.observedOn || null,
-        amountStatus: obs.amountStatus || "known",
+        amountStatus: !dimOk ? "incompatible_dimension" : obs.amountStatus || "known",
       };
     }
   }
@@ -998,11 +1011,17 @@ export function buildFinancingCardMeta(deal, model, isTenantRole) {
       if (multiLegTargetReportingDate) {
         const exactObs = allPrinObs.find((o) => String(o.observedOn || "") === multiLegTargetReportingDate) || null;
         if (exactObs) {
-          drawnBalanceLabel = `${fmtUsdMExact(exactObs.value)} (${exactObs.observedOn})`;
+          if (!isUsdMillionsObs(exactObs)) {
+            const curLbl = exactObs.currency || "currency";
+            const unitLbl = exactObs.unit || "unit";
+            drawnBalanceLabel = `Withheld for ${multiLegTargetReportingDate} (incompatible ${curLbl} / ${unitLbl} — not mixed into USD $M)`;
+          } else {
+            drawnBalanceLabel = `${fmtUsdMExact(exactObs.value)} (${exactObs.observedOn})`;
+          }
         } else {
           const priorObs =
             allPrinObs
-              .filter((o) => String(o.observedOn || "") < multiLegTargetReportingDate)
+              .filter((o) => String(o.observedOn || "") < multiLegTargetReportingDate && isUsdMillionsObs(o))
               .sort((a, b) => cmpStr(b.observedOn, a.observedOn))[0] || null;
           drawnBalanceLabel = priorObs
             ? `Unavailable for ${multiLegTargetReportingDate} (prior only: ${fmtUsdMExact(priorObs.value)} on ${priorObs.observedOn} — not mixed)`
@@ -1011,7 +1030,9 @@ export function buildFinancingCardMeta(deal, model, isTenantRole) {
       } else {
         const knownPrincipalObs = allPrinObs[0] || null;
         drawnBalanceLabel = knownPrincipalObs
-          ? `${formatMeasureAmount(knownPrincipalObs)}${knownPrincipalObs.observedOn ? ` (${knownPrincipalObs.observedOn})` : ""}`
+          ? !isUsdMillionsObs(knownPrincipalObs)
+            ? `Withheld (incompatible ${knownPrincipalObs.currency || "currency"} / ${knownPrincipalObs.unit || "unit"})`
+            : `${formatMeasureAmount(knownPrincipalObs)}${knownPrincipalObs.observedOn ? ` (${knownPrincipalObs.observedOn})` : ""}`
           : "Undisclosed in primary filing";
       }
     }
