@@ -33,10 +33,10 @@ import {
   formatSourceLabel,
   instrumentContext,
   resolveHumanTargetName,
-} from "./issuer_dossier_model.js?v=20261231e";
-import { getEnabledIssuerDossiers } from "./issuer_dossier_registry.js?v=20261231e";
-import { renderMethodologySurface } from "./methodology_render.js?v=20261231e";
-import { fmtUsdM } from "./overview_ui.js?v=20261231e";
+} from "./issuer_dossier_model.js?v=20261231f";
+import { getEnabledIssuerDossiers } from "./issuer_dossier_registry.js?v=20261231f";
+import { renderMethodologySurface } from "./methodology_render.js?v=20261231f";
+import { fmtUsdM } from "./overview_ui.js?v=20261231f";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 

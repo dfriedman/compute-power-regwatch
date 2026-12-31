@@ -905,6 +905,7 @@ test("Phase 3.1.1: Shared dossier modules enforce strict XSS safety and Option A
     "issuer_dossier_model.js",
     "issuer_dossier_renderers.js",
     "issuer_diagrams_coreweave.js",
+    "issuer_diagrams_iren.js",
   ];
   for (const fname of files) {
     const rawSrc = fs.readFileSync(path.join(ROOT_DIR, "js", fname), "utf8");
@@ -917,13 +918,13 @@ test("Phase 3.1.1: Shared dossier modules enforce strict XSS safety and Option A
   }
 });
 
-test("Phase 3.1.1: Registry keeps only CoreWeave enabled in 3.1.1; temporary test-only multi-leg issuer renders generically with zero CoreWeave strings and array-reversal determinism", () => {
-  // 1. Registry gate for 3.1.1: CoreWeave enabled, IREN not yet enabled
+test("Phase 3.1.1/3.1.2: Registry enables CoreWeave & IREN; temporary test-only multi-leg issuer renders generically with zero CoreWeave strings and array-reversal determinism", () => {
+  // 1. Registry gate for 3.1.2b: CoreWeave & IREN enabled via single registration
   assert.equal(isIssuerDossierEnabled("coreweave"), true);
-  assert.equal(isIssuerDossierEnabled("iren"), false);
+  assert.equal(isIssuerDossierEnabled("iren"), true);
   assert.deepEqual(
     getEnabledIssuerDossiers().map((c) => c.groupId),
-    ["coreweave"]
+    ["coreweave", "iren"]
   );
 
   // 2. Build a synthetic, unfamiliar test-only issuer (`test_acme`) with 1 deal, 2 financing legs, 1 shared CTA, 1 support agreement, and a duplicate deal link

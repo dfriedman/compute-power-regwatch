@@ -18,7 +18,7 @@ import {
   getIssuerTabs,
   getRegisteredIssuerDossier,
   isIssuerDossierEnabled,
-} from "./issuer_dossier_registry.js?v=20261231e";
+} from "./issuer_dossier_registry.js?v=20261231f";
 import {
   buildFinancingCardMeta,
   buildIssuerDossierModel as buildSharedIssuerDossierModel,
@@ -26,7 +26,7 @@ import {
   formatReviewBasis,
   indexInstrumentsByDeal,
   validateDossierSelection,
-} from "./issuer_dossier_model.js?v=20261231e";
+} from "./issuer_dossier_model.js?v=20261231f";
 import {
   el,
   makeNavLink,
@@ -38,13 +38,21 @@ import {
   renderSelectionRecoveryBanner,
   renderStructureTab,
   renderUnavailableNotice,
-} from "./issuer_dossier_renderers.js?v=20261231e";
+} from "./issuer_dossier_renderers.js?v=20261231f";
 import {
   buildCoreWeaveStructureSvg,
   deriveStructureDiagramModel,
-} from "./issuer_diagrams_coreweave.js?v=20261231e";
-import { createShareButton } from "./share.js?v=20261231e";
-import { isWatched, toggleWatchItem } from "./watchlist.js?v=20261231e";
+} from "./issuer_diagrams_coreweave.js?v=20261231f";
+import {
+  buildIrenHw3StructureSvg,
+  deriveIrenStructureDiagramModel,
+  renderIrenEvidenceRegister,
+  renderIrenInstrumentsAndCovenantsPanel,
+  renderIrenOpeningBriefAndReconciliation,
+  renderIrenParentSupportPanel,
+} from "./issuer_diagrams_iren.js?v=20261231f";
+import { createShareButton } from "./share.js?v=20261231f";
+import { isWatched, toggleWatchItem } from "./watchlist.js?v=20261231f";
 
 export const ISSUER_TABS = DEFAULT_ISSUER_TABS;
 
@@ -52,6 +60,7 @@ export {
   SUPPORTED_ISSUER_DOSSIERS,
   buildFinancingCardMeta,
   classifyStressSignalTier,
+  deriveIrenStructureDiagramModel,
   deriveStructureDiagramModel,
   getEnabledIssuerDossiers,
   getIssuerDisplayConfig,
@@ -64,6 +73,7 @@ export {
 
 const DIAGRAM_RENDERERS = new Map([
   ["coreweave_structure_v1", buildCoreWeaveStructureSvg],
+  ["iren_hw3_structure_v1", buildIrenHw3StructureSvg],
 ]);
 
 /**
@@ -75,6 +85,8 @@ export function buildIssuerDossierModel(groupId, data = {}, opts = {}) {
   if (model.status !== "error" && model.status !== "unavailable") {
     if (model.dossierConfig?.diagramId === "coreweave_structure_v1") {
       model.structureDiagram = deriveStructureDiagramModel(model);
+    } else if (model.dossierConfig?.diagramId === "iren_hw3_structure_v1") {
+      model.structureDiagram = deriveIrenStructureDiagramModel(model);
     }
   }
   return model;
@@ -145,9 +157,12 @@ export function renderIssuerDossierView(groupId, data, opts = {}) {
     selectionWarnings: initSelection.warnings,
   };
 
-  // Optional multi-issuer selector bar (auto-renders once 2+ dossiers are enabled)
-  const switcherBar = renderIssuerSelector(model.groupId, opts.onSwitchIssuer);
-  if (switcherBar) wrap.appendChild(switcherBar);
+  // Optional multi-issuer selector bar (auto-renders once 2+ dossiers are enabled,
+  // excluding unregistered/generic fallback dossiers so test-only fixtures remain isolated)
+  if (!model.dossierConfig?.isGenericFallback) {
+    const switcherBar = renderIssuerSelector(model.groupId, opts.onSwitchIssuer);
+    if (switcherBar) wrap.appendChild(switcherBar);
+  }
 
   // 1. Dossier Header & Scope Guardrail
   const header = el("section", "issuer-header-card");
@@ -368,10 +383,13 @@ export function renderIssuerDossierView(groupId, data, opts = {}) {
       renderActivePanel(changeOpts);
     };
     if (uiState.tab === "credit") {
+      if (model.dossierConfig?.diagramId === "iren_hw3_structure_v1") {
+        panelHost.appendChild(renderIrenInstrumentsAndCovenantsPanel(model, uiState, onStateChange));
+      }
       panelHost.appendChild(
         renderCreditTab(model, opts.onRetry, {
           onSelectInstrument: (insId) => {
-            uiState.tab = "structure";
+            uiState.tab = model.dossierConfig?.diagramId === "iren_hw3_structure_v1" ? "credit" : "structure";
             uiState.scopeKind = "instrument";
             uiState.scopeId = insId;
             uiState.explainId = null;
@@ -381,11 +399,26 @@ export function renderIssuerDossierView(groupId, data, opts = {}) {
           },
         })
       );
+    } else if (uiState.tab === "support") {
+      panelHost.appendChild(renderIrenParentSupportPanel(model, uiState, onStateChange));
     } else if (uiState.tab === "bdc") {
       panelHost.appendChild(renderBdcTab(model, uiState, onStateChange, opts.onRetry));
     } else if (uiState.tab === "context") {
+      if (model.dossierConfig?.diagramId === "iren_hw3_structure_v1") {
+        panelHost.appendChild(renderIrenEvidenceRegister(model));
+      }
       panelHost.appendChild(renderContextTab(model, opts.onRetry));
     } else {
+      if (model.dossierConfig?.diagramId === "iren_hw3_structure_v1") {
+        panelHost.appendChild(
+          renderIrenOpeningBriefAndReconciliation(model, uiState, (navPatch) => {
+            Object.assign(uiState, navPatch);
+            uiState.selectionWarnings = [];
+            emitParams(false);
+            renderActivePanel();
+          })
+        );
+      }
       panelHost.appendChild(renderStructureTab(model, uiState, onStateChange, { renderDiagram: diagramRenderer }));
       if (renderOpts.scrollToInspector) {
         const insp = panelHost.querySelector("#issuer-scope-inspector");

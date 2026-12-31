@@ -120,3 +120,226 @@ print(json.dumps(out, sort_keys=True))
 
   assert.deepEqual(jsOut, py, "Python and Node IREN Hardware 3 selectors and evaluators must match bit-for-bit");
 });
+
+import { renderIssuerDossierView } from "../js/issuer_page_ui.js";
+
+function withDom(fn) {
+  const prevDoc = globalThis.document;
+  const prevWin = globalThis.window;
+  const prevLs = globalThis.localStorage;
+  const store = new Map();
+  class CL {
+    constructor(n) { this._n = n; }
+    _t() { return String(this._n.className || "").split(/\s+/).filter(Boolean); }
+    add(...c) { const s = new Set(this._t()); c.forEach((x) => x && s.add(x)); this._n.className = [...s].join(" "); }
+    remove(...c) { const s = new Set(this._t()); c.forEach((x) => s.delete(x)); this._n.className = [...s].join(" "); }
+    toggle(c, f) { const s = new Set(this._t()); const on = f !== undefined ? Boolean(f) : !s.has(c); if (on) s.add(c); else s.delete(c); this._n.className = [...s].join(" "); return on; }
+    contains(c) { return this._t().includes(c); }
+  }
+  class N {
+    constructor(tag) {
+      this.tagName = String(tag || "").toUpperCase();
+      this.children = [];
+      this.attrs = {};
+      this.dataset = {};
+      this.listeners = new Map();
+      this._text = "";
+      this.className = "";
+      this.id = "";
+      this.href = "";
+      this.type = "";
+      this.tabIndex = 0;
+      this.classList = new CL(this);
+    }
+    get textContent() { return this.children.length ? this.children.map((c) => c.textContent).join("") : this._text; }
+    set textContent(v) { this.children = []; this._text = v == null ? "" : String(v); }
+    appendChild(c) {
+      if (c && c.tagName === "#FRAGMENT") {
+        for (const ch of c.children) this.appendChild(ch);
+        return c;
+      }
+      this.children.push(c);
+      return c;
+    }
+    append(...xs) { xs.forEach((x) => this.appendChild(typeof x === "string" ? { textContent: x, children: [] } : x)); }
+    replaceChildren(...xs) { this.children = []; this._text = ""; this.append(...xs); }
+    setAttribute(k, v) { this.attrs[k] = String(v); if (k === "class") this.className = String(v); if (k === "id") this.id = String(v); }
+    getAttribute(k) {
+      if (k === "class") return this.className;
+      if (k === "id") return this.id;
+      if (Object.prototype.hasOwnProperty.call(this.attrs, k)) return this.attrs[k];
+      if (k.startsWith("data-")) {
+        const camel = k.slice(5).replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
+        if (Object.prototype.hasOwnProperty.call(this.dataset, camel)) return String(this.dataset[camel]);
+      }
+      return null;
+    }
+    addEventListener(ev, cb) { if (!this.listeners.has(ev)) this.listeners.set(ev, []); this.listeners.get(ev).push(cb); }
+    click() { for (const cb of this.listeners.get("click") || []) cb({ preventDefault() {}, stopPropagation() {} }); }
+    scrollIntoView() {}
+    focus() {}
+    _match(sel) {
+      if (sel.startsWith("#")) return this.id === sel.slice(1);
+      if (sel.startsWith(".")) return this.classList.contains(sel.slice(1));
+      const m = sel.match(/^\[([^=\]]+)(?:="([^"]*)")?\]$/);
+      if (m) {
+        const [, k, v] = m;
+        const val = k.startsWith("data-")
+          ? this.dataset[k.slice(5).replace(/-([a-z])/g, (_, ch) => ch.toUpperCase())] ?? this.attrs[k]
+          : this.attrs[k];
+        return v === undefined ? val !== undefined : String(val) === v;
+      }
+      return this.tagName === sel.toUpperCase();
+    }
+    querySelectorAll(sel) {
+      const out = [];
+      const walk = (n) => { for (const c of n.children || []) { if (c instanceof N) { if (c._match(sel)) out.push(c); walk(c); } } };
+      walk(this);
+      return out;
+    }
+    querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+  }
+  const body = new N("body");
+  globalThis.document = {
+    body,
+    createElement: (t) => new N(t),
+    createElementNS: (_ns, t) => new N(t),
+    createTextNode: (t) => ({ textContent: String(t ?? ""), children: [] }),
+    createDocumentFragment: () => new N("#FRAGMENT"),
+    getElementById: (id) => body.querySelector(`#${id}`),
+  };
+  globalThis.window = { location: { hash: "#issuer/iren", href: "https://example.test/#issuer/iren" }, matchMedia: () => ({ matches: false }) };
+  globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) };
+  try { return fn({ body }); } finally { globalThis.document = prevDoc; globalThis.window = prevWin; globalThis.localStorage = prevLs; }
+}
+
+function loadAllData() {
+  const j = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, "data", f), "utf8"));
+  const dockets = j("dockets.json").dockets || [];
+  return {
+    schema: j("schema.json"),
+    dockets,
+    docketsById: new Map(dockets.map((d) => [d.id, d])),
+    events: (j("events.json").events || []).filter((e) => e.reviewStatus !== "rejected"),
+    deadlines: (j("deadlines.json").deadlines || []).filter((d) => d.reviewStatus !== "rejected"),
+    matrix: j("matrix.json"),
+    creditDeals: j("credit_deals.json"),
+    bdcPrivateCredit: j("bdc_private_credit.json"),
+    insurerScheduleD: j("insurer_schedule_d.json"),
+    dcLoansComps: j("dc_loans_comps.json"),
+    stressRadar: j("stress_radar.json"),
+    research: j("research.json"),
+    briefs: j("briefs.json"),
+    entityRelationships: LIVE_SNAP,
+  };
+}
+
+const ALL_LOADED = {
+  booted: true, dockets: true, events: true, deadlines: true, matrix: true, stressRadar: true,
+  bdcPrivateCredit: true, creditDeals: true, insurerScheduleD: true, dcLoansComps: true,
+  entityRelationships: true, research: true, briefs: true,
+};
+
+test("IREN HW3 (DOM): A11–A14 rendered opening screen, both leg deep-links, parent support & exhibit discrepancy, reader test, dataset failures, and incompatible-selection recovery", () => {
+  const data = loadAllData();
+
+  // 1. Opening screen (#issuer/iren): heading, Sep 30 reconciliation, Oct 1 events, bespoke SVG, multi-issuer selector
+  withDom(({ body }) => {
+    const view = renderIssuerDossierView("iren", data, { loaded: ALL_LOADED });
+    body.appendChild(view);
+    const txt = view.textContent;
+    assert.ok(txt.includes("IREN | Hardware 3 GPU financing"), "Must render exact IREN Hardware 3 heading");
+    assert.ok(txt.includes("$1.98bn") && txt.includes("$3.645bn") && txt.includes("$1.05bn"), "Orientation must derive Sep 30 figures");
+    assert.ok(view.querySelector("#iren-reconciliation-card"), "Sep 30 reconciliation table must lead on opening screen");
+    assert.ok(view.querySelector("#iren-october1-events-card"), "Oct 1 subsequent events must render separately");
+    assert.ok(view.querySelector("#iren-october1-events-card").textContent.includes("$525M Tranche 2 USPP Escrow Release"));
+    assert.ok(view.querySelector("#iren-october1-events-card").textContent.includes("$388M New DDTL Facility Borrowing"));
+    assert.ok(view.querySelector(".issuer-structure-svg"), "Bespoke IREN Hardware 3 SVG must render");
+    assert.ok(view.querySelector('[data-issuer-group="coreweave"]'), "Multi-issuer switcher must link CoreWeave");
+    assert.ok(view.querySelector('[data-issuer-group="iren"]'), "Multi-issuer switcher must link IREN");
+
+    // Parent Support tab: exhibit discrepancy, 5 support cards, High-Value Reader Hypothetical Walk-Through
+    view.querySelector('[data-tab-id="support"]').click();
+    assert.ok(view.querySelector("#iren-exhibit-discrepancy-notice"), "Exhibit 10.38 vs 10.54 discrepancy notice must render");
+    assert.ok(view.querySelector("#iren-exhibit-discrepancy-notice").textContent.includes("a1038irenlimitedparentguar.htm"));
+    assert.ok(view.querySelector("#iren-exhibit-discrepancy-notice").textContent.includes("a1054irenlimitedparentguar.htm"));
+    assert.ok(view.querySelector("#iren-reader-hypothetical-card").textContent.includes("Insufficient evidence"));
+    assert.ok(view.querySelector('[data-support-card-id="asr-iren-hw3-parent-remkt-debt"]'));
+    assert.ok(view.querySelector('[data-support-card-id="asr-iren-hw3-parent-remkt-refund"]'));
+    assert.ok(view.querySelector('[data-support-card-id="asr-iren-hw3-parent-msa-perf"]'));
+
+    // Context tab: S1-S8 register & bounded scope, NO empty CoreWeave-only BDC/Insurer sections
+    view.querySelector('[data-tab-id="context"]').click();
+    assert.ok(view.querySelector("#iren-s1-s8-register"), "S1-S8 evidence register must render");
+    assert.equal(view.querySelector('[data-tab-id="bdc"]'), null, "IREN must not fabricate an empty BDC tab for symmetry");
+    assert.equal(view.textContent.includes("Life-Insurer NAIC Schedule D"), false, "IREN must not fabricate empty Insurer Schedule D section");
+  });
+
+  // 2. A12: Deep-links for BOTH legs (#issuer/iren?tab=credit&instrument=ins-iren-hw3-ddtl and ins-iren-hw3-uspp)
+  for (const [legId, expectedPhrase] of [
+    ["ins-iren-hw3-ddtl", "1M Term SOFR + 225 bps"],
+    ["ins-iren-hw3-uspp", "5.96% Fixed"],
+  ]) {
+    withDom(({ body }) => {
+      const view = renderIssuerDossierView("iren", data, {
+        loaded: ALL_LOADED,
+        params: { tab: "credit", instrument: legId },
+      });
+      body.appendChild(view);
+      const legPanel = view.querySelector(`[data-active-leg-instrument="${legId}"]`);
+      assert.ok(legPanel, `Deep link must select ${legId}`);
+      assert.ok(legPanel.textContent.includes(expectedPhrase));
+      const modelCallout = view.querySelector("#iren-model-vintage-callout");
+      assert.ok(modelCallout && modelCallout.textContent.includes("iren_hw3"));
+      const covTable = view.querySelector("#iren-covenant-table-card");
+      assert.ok(covTable && covTable.textContent.includes("1.05:1.00") && covTable.textContent.includes("1.10:1.00") && covTable.textContent.includes("1.20:1.00") && covTable.textContent.includes("65%"));
+      // Both legs render on the shared multi-leg Financing Tape card
+      assert.ok(view.querySelector('[data-instrument-id="ins-iren-hw3-ddtl"]'));
+      assert.ok(view.querySelector('[data-instrument-id="ins-iren-hw3-uspp"]'));
+    });
+  }
+
+  // 3. A11: Rejected support assertion never leaks affirmatively in SVG or Parent Support tab
+  const snapRej = JSON.parse(JSON.stringify(LIVE_SNAP));
+  for (const a of snapRej.assertions) {
+    if (a.assertionId === "asr-iren-hw3-parent-remkt-debt" || a.assertionId === "asr-iren-hw3-parent-remkt-refund") {
+      a.reviewStatus = "rejected";
+    }
+  }
+  withDom(({ body }) => {
+    const view = renderIssuerDossierView("iren", { ...data, entityRelationships: snapRej }, { loaded: ALL_LOADED });
+    body.appendChild(view);
+    const remktEdge = view.querySelector('[data-edge-id="iren-edge-remkt"]');
+    assert.equal(remktEdge.getAttribute("data-edge-status"), "rejected");
+    assert.ok(remktEdge.textContent.includes("rejected"));
+    view.querySelector('[data-tab-id="support"]').click();
+    const debtCard = view.querySelector('[data-support-card-id="asr-iren-hw3-parent-remkt-debt"]');
+    assert.equal(debtCard.getAttribute("data-review-state"), "rejected");
+    assert.ok(debtCard.textContent.includes("withheld"));
+  });
+
+  // 4. A12: Incompatible cross-issuer instrument param shows explicit recovery warning (never silent CoreWeave fallback)
+  withDom(({ body }) => {
+    const view = renderIssuerDossierView("iren", data, {
+      loaded: ALL_LOADED,
+      params: { instrument: "ins-crwv-ddtl-55" },
+    });
+    body.appendChild(view);
+    const warn = view.querySelector("#issuer-selection-warning");
+    assert.ok(warn && warn.textContent.includes("ins-crwv-ddtl-55"));
+  });
+
+  // 5. A13: Independent supporting dataset failure keeps reconciliation & legal structure intact while flagging unavailable feed
+  withDom(({ body }) => {
+    const view = renderIssuerDossierView(
+      "iren",
+      { ...data, creditDeals: null, stressRadar: null },
+      { loaded: { ...ALL_LOADED, creditDeals: false, stressRadar: false }, errors: { creditDeals: "HTTP 503", stressRadar: "HTTP 503" } }
+    );
+    body.appendChild(view);
+    assert.ok(view.querySelector("#iren-reconciliation-card").textContent.includes("3,645"), "Reconciliation must survive Credit Tape / Stress Radar outage");
+    assert.ok(view.textContent.includes("Partial Data Notice"));
+    view.querySelector('[data-tab-id="credit"]').click();
+    assert.ok(view.textContent.includes("Financing Tape (SEC Credit Deals) unavailable"));
+  });
+});

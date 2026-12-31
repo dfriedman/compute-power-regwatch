@@ -7,20 +7,20 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261231e";
+import { matchesSearch } from "./filters.js?v=20261231f";
 import {
   classifyCreditDealMatch,
   dedupeRecordsById,
   getDisambiguationChoices,
   parseSearchQuery,
-} from "./issuers.js?v=20261231e";
-import { isIssuerDossierEnabled } from "./issuer_dossier_registry.js?v=20261231e";
-import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261231e";
+} from "./issuers.js?v=20261231f";
+import { isIssuerDossierEnabled } from "./issuer_dossier_registry.js?v=20261231f";
+import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261231f";
 import {
   findCreditSupportRecord,
   findPublishedCreditSupportResult,
   renderMethodologySurface,
-} from "./methodology_render.js?v=20261231e";
+} from "./methodology_render.js?v=20261231f";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -74,10 +74,10 @@ export const NAMED_MODEL_PRESETS = [
   },
   {
     id: "preset-spv-iren",
-    label: "GPU SPV Model: IREN / Microsoft GPU Hardware Facility ($3.6B)",
+    label: "GPU SPV Model: IREN / Microsoft GPU Hardware Facility ($3.6B illustration)",
     model: "GPU SPV Model",
-    keywords: ["IREN", "Microsoft", "MSFT", "GPU SPV", "hardware"],
-    href: "#exposure?mode=gpu_spv&fac=iren_msft",
+    keywords: ["IREN", "Microsoft", "MSFT", "GPU SPV", "hardware", "Hardware 3", "Childress"],
+    href: "#exposure?mode=gpu_spv&fac=iren_hw3",
   },
   {
     id: "preset-rbc-severe",

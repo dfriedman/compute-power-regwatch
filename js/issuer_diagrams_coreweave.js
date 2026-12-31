@@ -13,9 +13,9 @@ import {
   formatDealPricing,
   inspectAssertionState,
   summarizeInstrumentMeasure,
-} from "./issuer_dossier_model.js?v=20261231e";
-import { el, makeExtLink, makeNavLink, svgEl } from "./issuer_dossier_renderers.js?v=20261231e";
-import { fmtUsdM } from "./overview_ui.js?v=20261231e";
+} from "./issuer_dossier_model.js?v=20261231f";
+import { el, makeExtLink, makeNavLink, svgEl } from "./issuer_dossier_renderers.js?v=20261231f";
+import { fmtUsdM } from "./overview_ui.js?v=20261231f";
 
 function findLinkedDealForInstrument(model, instrumentId) {
   if (!model.datasetHealth.creditDeals.available) return null;

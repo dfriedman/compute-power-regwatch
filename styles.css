@@ -11520,6 +11520,44 @@ html.cprw-lb-open body {
   margin-bottom: 0.85rem;
 }
 
+/* IREN Hardware 3 case-study panels (Phase 3.1.2) */
+.issuer-iren-lead {
+  font-size: 0.96rem;
+  line-height: 1.55;
+  color: var(--text);
+  margin: 0.5rem 0 0.65rem;
+}
+
+.issuer-discrepancy-card {
+  border-left: 3px solid var(--amber, #d97706);
+}
+
+.issuer-hypothetical-card {
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+}
+
+.issuer-row-derived td {
+  background: var(--surface-alt);
+  font-style: italic;
+}
+
+.issuer-inline-explain {
+  margin-top: 0.25rem;
+  font-size: 0.78rem;
+}
+
+.issuer-inline-explain summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.issuer-inline-explain p {
+  margin: 0.35rem 0 0;
+  line-height: 1.45;
+}
+
 @media (max-width: 720px) {
   .issuer-header-card,
   .issuer-card,

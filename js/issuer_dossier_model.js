@@ -20,19 +20,19 @@ import {
   groupContext,
   instrumentContext,
   positionResolution,
-} from "./entity_relationships.js?v=20261231e";
-import { matchesSearch } from "./filters.js?v=20261231e";
+} from "./entity_relationships.js?v=20261231f";
+import { matchesSearch } from "./filters.js?v=20261231f";
 import {
   classifyCreditDealMatch,
   dedupeRecordsById,
   parseSearchQuery,
-} from "./issuers.js?v=20261231e";
+} from "./issuers.js?v=20261231f";
 import {
   getIssuerDisplayConfig,
   resolveIssuerDossierConfig,
-} from "./issuer_dossier_registry.js?v=20261231e";
-import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261231e";
-import { fmtUsdM } from "./overview_ui.js?v=20261231e";
+} from "./issuer_dossier_registry.js?v=20261231f";
+import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261231f";
+import { fmtUsdM } from "./overview_ui.js?v=20261231f";
 
 export const PREDICATE_LABELS = {
   borrower_under: "Borrower",

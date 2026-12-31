@@ -7,10 +7,10 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { isPrimaryDocumentUrl, matchesMarket } from "./filters.js?v=20261231e";
-import { getEnabledIssuerDossiers } from "./issuer_dossier_registry.js?v=20261231e";
-import { getPublicResearchReports } from "./research_ui.js?v=20261231e";
-import { findPublishedRefiResult, renderMethodologySurface } from "./methodology_render.js?v=20261231e";
+import { isPrimaryDocumentUrl, matchesMarket } from "./filters.js?v=20261231f";
+import { getEnabledIssuerDossiers } from "./issuer_dossier_registry.js?v=20261231f";
+import { getPublicResearchReports } from "./research_ui.js?v=20261231f";
+import { findPublishedRefiResult, renderMethodologySurface } from "./methodology_render.js?v=20261231f";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

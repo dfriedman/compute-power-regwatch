@@ -9,7 +9,7 @@
  *   from `data/entity_relationships.json` via `js/entity_relationships.js`).
  */
 
-import { ISSUER_REGISTRY } from "./issuers.js?v=20261231e";
+import { ISSUER_REGISTRY } from "./issuers.js?v=20261231f";
 
 export const DEFAULT_ISSUER_TABS = [
   { id: "structure", label: "Legal Structure & Entities" },
@@ -22,6 +22,13 @@ export const GENERIC_ISSUER_TABS = [
   { id: "structure", label: "Legal Structure & Entities" },
   { id: "credit", label: "Financing Tape" },
   { id: "context", label: "Evidence, Signals & Research" },
+];
+
+export const IREN_ISSUER_TABS = [
+  { id: "structure", label: "Funding & Structure" },
+  { id: "credit", label: "Instruments & Covenants" },
+  { id: "support", label: "Parent Support & Hedges" },
+  { id: "context", label: "Evidence & Related Research" },
 ];
 
 const COREWEAVE_DOSSIER_CONFIG = {
@@ -45,7 +52,35 @@ const COREWEAVE_DOSSIER_CONFIG = {
   questionPrompts: [],
 };
 
-const REGISTERED_DOSSIERS = new Map([[COREWEAVE_DOSSIER_CONFIG.groupId, COREWEAVE_DOSSIER_CONFIG]]);
+const IREN_DOSSIER_CONFIG = {
+  groupId: "iren",
+  enabled: true,
+  navId: "sub-issuer-iren",
+  navLabel: "IREN Hardware 3 Dossier",
+  navTitle: "IREN Hardware 3 (GPU Financing 1.0) — Funding Reconciliation, Legal Map & Parent Support",
+  overviewLinkLabel: "IREN (IREN) — Hardware 3 GPU Financing, Escrow & Parent Support →",
+  headerKicker: "Bounded Case Study · Reporting Date Sep 30, 2026 (Filings Through Nov 5, 2026)",
+  headingOverride: "IREN | Hardware 3 GPU financing",
+  scopeNoteTitle: "Hardware 3 Case-Study Scope:",
+  scopeNoteText:
+    "Bounded to GPU Financing 1.0 (IE US Hardware 3 LLC at Childress, Texas) as of September 30, 2026 with October 1 subsequent events separated. Excludes recourse GPU Financings 2.0 and 3.0, consolidated convertible notes, and unrelated facilities.",
+  diagramId: "iren_hw3_structure_v1",
+  defaultTab: "structure",
+  tabs: IREN_ISSUER_TABS,
+  showBdcTab: false,
+  showInsurerSection: false,
+  showKpiStrip: false,
+  questionPrompts: [
+    "How much financing was committed, funded/issued, and outstanding on Sep 30, 2026?",
+    "How could $1.05B of note proceeds sit in escrow while accruing interest, and what changed on Oct 1?",
+    "Which obligations can reach IREN Limited if Microsoft declines a tranche vs. stay with IE US Hardware 3 LLC?",
+  ],
+};
+
+const REGISTERED_DOSSIERS = new Map([
+  [COREWEAVE_DOSSIER_CONFIG.groupId, COREWEAVE_DOSSIER_CONFIG],
+  [IREN_DOSSIER_CONFIG.groupId, IREN_DOSSIER_CONFIG],
+]);
 
 /**
  * Canonical issuer display metadata sourced strictly from `js/issuers.js`.
