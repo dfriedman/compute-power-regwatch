@@ -3302,6 +3302,130 @@ table.matrix-table.tariff-table {
   font-size: 0.8rem;
 }
 
+.issuer-kpi-cell.is-unavailable {
+  border-color: var(--amber);
+  background: var(--amber-bg);
+}
+
+.issuer-unavailable-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 7px;
+  border: 1px solid var(--amber);
+  background: var(--amber-bg);
+  color: var(--text);
+  font-size: 0.83rem;
+}
+
+.issuer-inspector-sub-plain {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 0.18rem;
+}
+
+.issuer-deal-measure-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.issuer-deal-drawn {
+  font-size: 0.74rem;
+  color: var(--amber);
+  font-weight: 600;
+  margin-top: 0.1rem;
+}
+
+.issuer-cell-jv {
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--amber);
+  margin-top: 0.12rem;
+}
+
+.issuer-methodology-box {
+  margin-top: 0.85rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.issuer-methodology-head {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.issuer-methodology-metric {
+  font-size: 0.8rem;
+  color: var(--accent);
+  font-weight: 600;
+  margin-top: 0.18rem;
+}
+
+.issuer-methodology-sens,
+.issuer-methodology-lim {
+  margin: 0.45rem 0 0;
+  font-size: 0.81rem;
+  line-height: 1.48;
+  color: var(--text-muted);
+}
+
+.issuer-signal-tier {
+  margin-top: 0.95rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+.issuer-signal-tier:first-of-type {
+  margin-top: 0.5rem;
+  padding-top: 0.65rem;
+}
+
+.issuer-signal-limitation {
+  margin: 0.45rem 0 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: 6px;
+  background: var(--surface-alt);
+  border-left: 3px solid var(--border-strong);
+  font-size: 0.81rem;
+  line-height: 1.48;
+  color: var(--text);
+}
+
+.issuer-tech-details {
+  margin-top: 0.7rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--border);
+}
+
+.issuer-tech-summary {
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.issuer-tech-summary:hover {
+  color: var(--accent);
+}
+
+.issuer-tech-kv {
+  margin-top: 0.45rem;
+  margin-bottom: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
 @media (max-width: 720px) {
   .venue-detail-grid {
     grid-template-columns: 1fr;
@@ -10246,7 +10370,65 @@ html.cprw-lb-open body {
   border-radius: var(--radius);
   padding: 0.9rem 1rem 0.85rem;
   box-shadow: var(--shadow);
+  scroll-margin-top: 112px;
+}
+
+.issuer-svg-scroll {
   overflow-x: auto;
+}
+
+.issuer-inspector-card {
+  scroll-margin-top: 112px;
+}
+
+.issuer-tenant-callout {
+  margin-top: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 7px;
+  border: 1px dashed var(--amber);
+  background: var(--amber-bg);
+}
+
+.issuer-tenant-callout-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.issuer-tenant-callout-body {
+  margin: 0.28rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.issuer-tenant-link,
+.issuer-research-link {
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.issuer-svg-edge-guar-pending {
+  stroke: var(--amber);
+  stroke-width: 2.2;
+  stroke-dasharray: 6 3;
+}
+
+.issuer-svg-edge-direct-pending {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 6 3;
+}
+
+.issuer-svg-pill-absent {
+  fill: var(--surface-alt);
+  stroke: var(--border-strong);
+  stroke-dasharray: 3 3;
 }
 
 .issuer-structure-svg {
@@ -11106,6 +11288,130 @@ html.cprw-lb-open body {
 .issuer-dl-body {
   font-size: 0.84rem;
   color: var(--text);
+}
+
+.issuer-kpi-cell.is-unavailable {
+  border-color: var(--amber);
+  background: var(--amber-bg);
+}
+
+.issuer-unavailable-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 7px;
+  border: 1px solid var(--amber);
+  background: var(--amber-bg);
+  color: var(--text);
+  font-size: 0.83rem;
+}
+
+.issuer-inspector-sub-plain {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 0.18rem;
+}
+
+.issuer-deal-measure-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.issuer-deal-drawn {
+  font-size: 0.74rem;
+  color: var(--amber);
+  font-weight: 600;
+  margin-top: 0.1rem;
+}
+
+.issuer-cell-jv {
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--amber);
+  margin-top: 0.12rem;
+}
+
+.issuer-methodology-box {
+  margin-top: 0.85rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.issuer-methodology-head {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.issuer-methodology-metric {
+  font-size: 0.8rem;
+  color: var(--accent);
+  font-weight: 600;
+  margin-top: 0.18rem;
+}
+
+.issuer-methodology-sens,
+.issuer-methodology-lim {
+  margin: 0.45rem 0 0;
+  font-size: 0.81rem;
+  line-height: 1.48;
+  color: var(--text-muted);
+}
+
+.issuer-signal-tier {
+  margin-top: 0.95rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+.issuer-signal-tier:first-of-type {
+  margin-top: 0.5rem;
+  padding-top: 0.65rem;
+}
+
+.issuer-signal-limitation {
+  margin: 0.45rem 0 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: 6px;
+  background: var(--surface-alt);
+  border-left: 3px solid var(--border-strong);
+  font-size: 0.81rem;
+  line-height: 1.48;
+  color: var(--text);
+}
+
+.issuer-tech-details {
+  margin-top: 0.7rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--border);
+}
+
+.issuer-tech-summary {
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.issuer-tech-summary:hover {
+  color: var(--accent);
+}
+
+.issuer-tech-kv {
+  margin-top: 0.45rem;
+  margin-bottom: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
 }
 
 @media (max-width: 720px) {

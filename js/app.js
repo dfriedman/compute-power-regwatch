@@ -5,10 +5,10 @@
  * NEW-flood suppression, CSV export (events + deadlines), and accessible focus return.
  */
 
-import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261231b";
-import { classifyCreditDealMatch, dedupeRecordsById } from "./issuers.js?v=20261231b";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261231b";
-import { downloadMultiDeadlineIcs } from "./ics.js?v=20261231b";
+import { filterDeadlines, filterDockets, filterEvents, matchesMarket, matchesRegion, matchesSearch } from "./filters.js?v=20261231c";
+import { classifyCreditDealMatch, dedupeRecordsById } from "./issuers.js?v=20261231c";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261231c";
+import { downloadMultiDeadlineIcs } from "./ics.js?v=20261231c";
 import {
   clearWatchlist,
   countWatchlist,
@@ -21,7 +21,7 @@ import {
   mergeWatchlists,
   saveWatchlist,
   toggleWatchItem,
-} from "./watchlist.js?v=20261231b";
+} from "./watchlist.js?v=20261231c";
 import {
   renderAboutView,
   renderDeadlinesView,
@@ -32,19 +32,19 @@ import {
   renderMatrixView,
   renderOpenDataView,
   renderSkeletons,
-} from "./render.js?v=20261231b";
-import { FACILITY_PROFILES as GPU_SPV_PROFILES } from "./gpu_spv_model.js?v=20261231b";
+} from "./render.js?v=20261231c";
+import { FACILITY_PROFILES as GPU_SPV_PROFILES } from "./gpu_spv_model.js?v=20261231c";
 import {
   DEFAULT_INSURER_RBC_INPUTS,
   INSURER_SCOPES as RBC_INSURER_SCOPES,
-} from "./insurer_rbc_model.js?v=20261231b";
-import { getPublicResearchMemos, getPublicResearchNotes, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261231b";
-import { renderOverviewView } from "./overview_ui.js?v=20261231b";
-import { renderIssuerDossierView } from "./issuer_page_ui.js?v=20261231b";
-import { initGlobalSearch } from "./global_search.js?v=20261231b";
-import { renderBriefingBand } from "./briefing.js?v=20261231b";
-import { initOnboarding } from "./tour.js?v=20261231b";
-import { initGlossary } from "./glossary.js?v=20261231b";
+} from "./insurer_rbc_model.js?v=20261231c";
+import { getPublicResearchMemos, getPublicResearchNotes, getPublicResearchReports, renderMondayBriefsView, renderResearchView } from "./research_ui.js?v=20261231c";
+import { renderOverviewView } from "./overview_ui.js?v=20261231c";
+import { renderIssuerDossierView } from "./issuer_page_ui.js?v=20261231c";
+import { initGlobalSearch } from "./global_search.js?v=20261231c";
+import { renderBriefingBand } from "./briefing.js?v=20261231c";
+import { initOnboarding } from "./tour.js?v=20261231c";
+import { initGlossary } from "./glossary.js?v=20261231c";
 
 const REGION_NAMES = {
   US: "United States",
@@ -118,6 +118,8 @@ const state = {
     insurerScheduleD: false,
     dcLoansComps: false,
     entityRelationships: false,
+    research: false,
+    briefs: false,
   },
   errors: {},
   data: {
@@ -2512,6 +2514,8 @@ function render() {
     container.appendChild(
       renderIssuerDossierView(state.issuerGroupId || "coreweave", state.data, {
         params: state.issuerParams || {},
+        loaded: state.loaded,
+        errors: state.errors,
         onParamsChange: (nextP, { replace = false } = {}) => {
           state.issuerParams = nextP || {};
           writeFiltersToHash({ replace });
@@ -3428,32 +3432,45 @@ async function boot() {
   if (creditR.status === "fulfilled") {
     state.data.creditDeals = creditR.value || { deals: [] };
     state.loaded.creditDeals = true;
+    delete state.errors.creditDeals;
   } else {
     state.loaded.creditDeals = false;
+    state.errors.creditDeals = creditR.reason?.message || "Failed to load Financing Tape";
   }
   if (bdcR.status === "fulfilled") {
     state.data.bdcPrivateCredit = bdcR.value || { positions: [], funds: [], trancheSummary: [] };
     state.loaded.bdcPrivateCredit = true;
+    delete state.errors.bdcPrivateCredit;
   } else {
     state.loaded.bdcPrivateCredit = false;
+    state.errors.bdcPrivateCredit = bdcR.reason?.message || "Failed to load BDC Holdings";
   }
   if (insurerR.status === "fulfilled") {
     state.data.insurerScheduleD = insurerR.value || { positions: [], insurers: [], naicBreakdown: [], bucketBreakdown: [], migrationWatch: [] };
     state.loaded.insurerScheduleD = true;
+    delete state.errors.insurerScheduleD;
   } else {
     state.loaded.insurerScheduleD = false;
+    state.errors.insurerScheduleD = insurerR.reason?.message || "Failed to load Insurer Schedule D";
   }
   if (compsR.status === "fulfilled") {
     state.data.dcLoansComps = compsR.value || { issuers: [], bridges2026: [] };
     state.loaded.dcLoansComps = true;
+    delete state.errors.dcLoansComps;
   } else {
     state.loaded.dcLoansComps = false;
+    state.errors.dcLoansComps = compsR.reason?.message || "Failed to load Issuer Comps";
   }
   if (signalsR.status === "fulfilled") {
     state.data.marketSignals = signalsR.value || {};
   }
   if (researchR.status === "fulfilled") {
     state.data.research = researchR.value || { memos: [] };
+    state.loaded.research = true;
+    delete state.errors.research;
+  } else {
+    state.loaded.research = false;
+    state.errors.research = researchR.reason?.message || "Failed to load Research Registry";
   }
 
   if (metaR.status === "fulfilled") state.data.meta = metaR.value || {};
@@ -3464,17 +3481,28 @@ async function boot() {
   if (stressRadarR.status === "fulfilled") {
     state.data.stressRadar = stressRadarR.value || null;
     state.loaded.stressRadar = true;
+    delete state.errors.stressRadar;
   } else {
     state.data.stressRadar = null;
     state.loaded.stressRadar = false;
+    state.errors.stressRadar = stressRadarR.reason?.message || "Failed to load Stress Radar";
   }
-  if (briefsR.status === "fulfilled") state.data.briefs = briefsR.value || { briefs: [] };
+  if (briefsR.status === "fulfilled") {
+    state.data.briefs = briefsR.value || { briefs: [] };
+    state.loaded.briefs = true;
+    delete state.errors.briefs;
+  } else {
+    state.loaded.briefs = false;
+    state.errors.briefs = briefsR.reason?.message || "Failed to load Monday Briefs";
+  }
   if (entityRelR.status === "fulfilled") {
     state.data.entityRelationships = entityRelR.value || null;
     state.loaded.entityRelationships = true;
+    delete state.errors.entityRelationships;
   } else {
     state.data.entityRelationships = null;
     state.loaded.entityRelationships = false;
+    state.errors.entityRelationships = entityRelR.reason?.message || "Failed to load Legal Relationship Graph";
   }
   state.loaded.booted = true;
 

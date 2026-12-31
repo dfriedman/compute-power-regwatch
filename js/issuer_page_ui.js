@@ -10,14 +10,16 @@
  *   entities or mixed balance measures.
  * - Research group is strictly for discovery; roles of related companies are never
  *   attributed to another legal entity.
- * - Proposed assertions and candidate BDC mappings (`reviewStatus: "proposed"`) are
- *   strictly separated under Pending Editorial Review and never presented as confirmed
- *   affirmative legal claims; accepted items automatically render in confirmed tables.
- * - Analytical BDC cohort metrics (`bdc_population_v1`) are strictly separated from
- *   legal facility attribution.
- * - Model profile links (`crwv_ddtl_55`, `crwv_ddtl_45`) are navigation-only and never
- *   create legal edges or represent actual cash flows.
- * - Strictly XSS-safe DOM (createElement / createElementNS / textContent only; zero innerHTML).
+ * - All diagram labels, amounts, pricing, maturities, and recourse edges are derived
+ *   strictly from authoritative records (zero hardcoded legal claims).
+ * - Proposed assertions and candidate BDC mappings are strictly separated under
+ *   Pending Editorial Review and never presented as confirmed affirmative legal claims;
+ *   accepted items automatically render in confirmed tables.
+ * - Analytical BDC cohort metrics are strictly separated from legal facility attribution.
+ * - Dataset loading/error states propagate honestly; failed loads never silently render
+ *   as zero counts or complete populations.
+ * - Model profile links are navigation-only and never create legal edges or cash flows.
+ * - Strictly XSS-safe DOM (createElement / createElementNS / textContent only; zero raw HTML).
  */
 
 import {
@@ -26,18 +28,19 @@ import {
   groupContext,
   instrumentContext,
   positionResolution,
-} from "./entity_relationships.js?v=20261231b";
-import { matchesSearch } from "./filters.js?v=20261231b";
+} from "./entity_relationships.js?v=20261231c";
+import { matchesSearch } from "./filters.js?v=20261231c";
 import {
   ISSUER_REGISTRY,
   classifyCreditDealMatch,
   dedupeRecordsById,
   parseSearchQuery,
-} from "./issuers.js?v=20261231b";
-import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261231b";
-import { createShareButton } from "./share.js?v=20261231b";
-import { isWatched, toggleWatchItem } from "./watchlist.js?v=20261231b";
-import { fmtUsdM } from "./overview_ui.js?v=20261231b";
+} from "./issuers.js?v=20261231c";
+import { renderMethodologySurface } from "./methodology_render.js?v=20261231c";
+import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261231c";
+import { createShareButton } from "./share.js?v=20261231c";
+import { isWatched, toggleWatchItem } from "./watchlist.js?v=20261231c";
+import { fmtUsdM } from "./overview_ui.js?v=20261231c";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -54,9 +57,9 @@ const PREDICATE_LABELS = {
   borrower_under: "Borrower",
   issuer_under: "Direct Issuer",
   owes: "Owes Obligation",
-  guarantees: "Guarantees (Unconditional)",
+  guarantees: "Unconditional Guarantee",
   provides_conditional_support_for: "Conditional / Limited Support",
-  pledges_collateral_for: "Pledges Collateral",
+  pledges_collateral_for: "Equity / Collateral Pledge",
   agent_under: "Administrative / Collateral Agent",
   holds_position_in: "Confirmed Position Holder",
   owns_interest_in: "Equity Ownership (Non-Recourse Context)",
@@ -80,6 +83,46 @@ const ENTITY_TYPE_LABELS = {
   bank_agent: "Bank / Agent",
 };
 
+const INSTRUMENT_KIND_LABELS = {
+  facility: "Credit Facility",
+  notes: "Senior Notes",
+  support_agreement: "Credit Support Agreement",
+  lease: "Data-Center Lease",
+};
+
+const AMOUNT_STATUS_LABELS = {
+  known: "Documented",
+  undisclosed: "Undisclosed in filing",
+  not_applicable: "Not applicable",
+  estimated: "Estimated",
+};
+
+const LIMIT_STATUS_LABELS = {
+  documented_no_hard_cap: "Documented (no hard dollar cap)",
+  limited_to_pledged_collateral: "Limited to pledged SPV equity collateral",
+  capped: "Subject to hard dollar cap",
+  undisclosed: "Limit undisclosed in filing",
+};
+
+const REVIEW_BASIS_LABELS = {
+  contemporaneous: "Point-in-time review",
+  retrospective: "Retrospective review",
+};
+
+const COHORT_DISPLAY_LABELS = {
+  DDTL_VV_550: "DDTL V-V (SOFR + 550 bps)",
+  DDTL_V_450: "DDTL V (SOFR + 450 bps)",
+  CCAC_IV: "CCAC IV (SOFR + 600 bps)",
+  CCAC_II: "CCAC II",
+  CRWV_UNSEC_2032: "CoreWeave Unsecured Notes due 2032",
+};
+
+const RELATION_DISPLAY_LABELS = {
+  same_research_group_context: "Same discovery group (no automatic recourse)",
+  owns_interest_in: "Equity ownership (non-recourse context)",
+  owned_by: "Parent / equity holder (no automatic guarantee)",
+};
+
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -92,10 +135,12 @@ function safeExternalUrl(raw) {
   return /^https?:\/\//i.test(s) ? s : null;
 }
 
-function safeHref(raw) {
+function safeRelativeOrHashHref(raw) {
   const s = String(raw || "").trim();
   if (!s) return null;
-  if (s.startsWith("#") || /^https?:\/\//i.test(s)) return s;
+  if (s.startsWith("#")) return s;
+  if (/^https?:\/\//i.test(s)) return s;
+  if (!s.includes("://") && !/^javascript:/i.test(s) && !/^data:/i.test(s)) return s;
   return null;
 }
 
@@ -109,20 +154,28 @@ function makeExtLink(href, label, className = "issuer-ext-link") {
   return a;
 }
 
-function makeHashLink(href, label, className = "btn btn-outline btn-sm") {
-  const safe = safeHref(href);
+function makeNavLink(href, label, className = "btn btn-outline btn-sm") {
+  const safe = safeRelativeOrHashHref(href);
   const a = el("a", className, label);
   a.href = safe || "#overview";
   return a;
 }
 
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
 function formatMeasureAmount(obs) {
   if (!obs) return "—";
   if (obs.amountStatus && obs.amountStatus !== "known") {
-    return obs.amountStatus.replace(/_/g, " ");
+    return AMOUNT_STATUS_LABELS[obs.amountStatus] || String(obs.amountStatus).replace(/_/g, " ");
   }
   if (obs.value === null || obs.value === undefined || !Number.isFinite(Number(obs.value))) {
-    return "Undisclosed (null)";
+    return "Undisclosed";
   }
   const unit = String(obs.unit || "").toLowerCase();
   const n = Number(obs.value);
@@ -138,17 +191,29 @@ function formatPredicate(pred) {
 
 function formatCapacity(cap) {
   if (!cap) return "";
-  return String(cap).replace(/_/g, " ");
+  return String(cap)
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (m) => m.toUpperCase());
 }
 
 function formatOperativeStatus(op) {
   const map = {
     in_force: "In force",
-    pending_conditions: "Pending trigger conditions",
+    pending_conditions: "Triggered only upon specified conditions",
     terminated: "Terminated",
     unknown: "Historical snapshot only",
   };
   return map[op] || String(op || "—").replace(/_/g, " ");
+}
+
+function formatReviewStatusLabel(revStatus) {
+  const map = {
+    accepted: "Confirmed",
+    proposed: "Pending editorial review",
+    rejected: "Rejected (withheld)",
+    superseded: "Superseded",
+  };
+  return map[revStatus] || String(revStatus || "Unknown");
 }
 
 function formatResolutionBadge(res, revStatus) {
@@ -167,6 +232,30 @@ function formatResolutionBadge(res, revStatus) {
   return { label: "Unresolved", tone: "unresolved" };
 }
 
+function formatCohortName(code) {
+  return COHORT_DISPLAY_LABELS[code] || String(code || "—");
+}
+
+function formatInstrumentKind(kind) {
+  return INSTRUMENT_KIND_LABELS[kind] || String(kind || "").replace(/_/g, " ");
+}
+
+function formatSourceLabel(s) {
+  if (!s || typeof s !== "object") return "Primary Filing";
+  if (s.title) return s.title;
+  const parts = [];
+  if (s.exhibit) parts.push(s.exhibit);
+  if (s.locator) parts.push(s.locator);
+  if (parts.length > 0) {
+    return s.availableOn ? `${parts.join(" · ")} (${s.availableOn})` : parts.join(" · ");
+  }
+  return s.documentId || s.sourceId || "Primary Filing";
+}
+
+function formatReviewBasis(basis) {
+  return REVIEW_BASIS_LABELS[basis] || String(basis || "point-in-time review");
+}
+
 export function getIssuerDisplayConfig(groupId) {
   const id = String(groupId || "").trim().toLowerCase();
   const canonical = ISSUER_REGISTRY.find((x) => x.id === id) || null;
@@ -179,35 +268,474 @@ export function getIssuerDisplayConfig(groupId) {
   };
 }
 
+function buildDatasetHealth(data, opts = {}) {
+  const loaded = opts.loaded && typeof opts.loaded === "object" ? opts.loaded : null;
+  const errors = opts.errors && typeof opts.errors === "object" ? opts.errors : {};
+
+  const check = (key, label, presentFn) => {
+    const explicitlyFailed = loaded !== null && Object.prototype.hasOwnProperty.call(loaded, key) && loaded[key] === false;
+    const missingData = !presentFn(data[key]);
+    const available = !explicitlyFailed && !missingData;
+    const defaultReason = `${label} dataset failed to load or is unavailable.`;
+    return {
+      key,
+      label,
+      available,
+      error: available ? null : errors[key] || defaultReason,
+    };
+  };
+
+  return {
+    entityRelationships: check("entityRelationships", "Legal Relationship Graph", (v) => Boolean(v && typeof v === "object")),
+    creditDeals: check("creditDeals", "Financing Tape (SEC Credit Deals)", (v) => Boolean(v && Array.isArray(v.deals))),
+    bdcPrivateCredit: check("bdcPrivateCredit", "BDC Private-Credit Holdings", (v) => Boolean(v && Array.isArray(v.positions))),
+    stressRadar: check("stressRadar", "Stress Radar", (v) => Boolean(v && Array.isArray(v.signals))),
+    insurerScheduleD: check("insurerScheduleD", "Life-Insurer Schedule D", (v) => Boolean(v && Array.isArray(v.positions))),
+    deadlines: check("deadlines", "SEC Contractual Deadlines", (v) => Array.isArray(v)),
+    research: check("research", "Research Reports & Scenarios", (v) => Boolean(v && typeof v === "object" && (Array.isArray(v.reports) || Array.isArray(v.memos)))),
+    briefs: check("briefs", "Monday Institutional Briefs", (v) => Boolean(v && Array.isArray(v.briefs))),
+  };
+}
+
+/**
+ * Classify a matched Stress Radar signal into:
+ * - `direct`: directly about this issuer's own debt, tranches, or facilities
+ * - `related`: counterparty transaction or cross-issuer comparison naming this issuer
+ * - `marketContext`: broader sector, multi-insurer, or regulatory catalyst context
+ */
+export function classifyStressSignalTier(signal, groupId, display) {
+  const s = signal || {};
+  const id = String(s.id || "").toLowerCase();
+  const tk = String(s.ticker || "").toUpperCase();
+  const iss = String(s.issuer || "").toLowerCase();
+  const targetKind = String(s.targetRef?.kind || "").toLowerCase();
+  const targetBorrower = String(s.targetRef?.borrower || "").toLowerCase();
+  const primaryTk = String(display?.primaryTicker || "").toUpperCase();
+  const nameLower = String(display?.displayName || groupId || "").toLowerCase();
+
+  // Market-wide catalysts & multi-issuer structural buckets
+  if (s.bucket === "reg_catalysts" || targetKind === "docket") {
+    return "marketContext";
+  }
+  if (s.bucket === "insurer_naic" || targetKind === "insurer_positions") {
+    return "marketContext";
+  }
+  if (id === "sig-bdc-unavailable-unfunded" || (targetKind === "bdc_positions" && targetBorrower && !targetBorrower.includes(nameLower))) {
+    return "marketContext";
+  }
+
+  // Direct issuer signals: single-issuer ticker match or explicit borrower match
+  if (
+    (primaryTk && tk === primaryTk) ||
+    (nameLower && targetBorrower === nameLower) ||
+    (groupId === "coreweave" &&
+      (id.startsWith("sig-crwv-") ||
+        id.startsWith("sig-disp-ccac-") ||
+        id.startsWith("sig-disp-ddtl-vv-") ||
+        id.startsWith("sig-contract-tail-crwv-")))
+  ) {
+    return "direct";
+  }
+
+  // Related transactions & peer comparisons (e.g., Galaxy Helios II vs. Hut 8 coupon gap, GPU SPV spread comparison)
+  if (
+    s.methodologyResult?.ruleId === "coupon_gap_v1" ||
+    id.includes("spread-recourse") ||
+    (primaryTk && tk.includes(primaryTk)) ||
+    (nameLower && iss.includes(nameLower))
+  ) {
+    return "related";
+  }
+
+  return "marketContext";
+}
+
+function resolveHumanTargetName(objType, objId, names) {
+  if (objType === "instrument") return names.instruments.get(objId) || objId;
+  if (objType === "obligation") return names.obligations.get(objId) || objId;
+  if (objType === "entity") return names.entities.get(objId) || objId;
+  return objId || "—";
+}
+
+function inspectAssertionState(snapshot, instrumentEnv, { entityId, predicates }) {
+  if (!snapshot) return { status: "unavailable", assertion: null };
+  if (!instrumentEnv || instrumentEnv.status === "error") return { status: "unavailable", assertion: null };
+
+  const predSet = new Set(predicates);
+
+  // 1. Confirmed / accepted in instrumentContext
+  const acceptedPool = [
+    ...(instrumentEnv.records?.scopedSupport || []),
+    ...Object.values(instrumentEnv.records?.partiesByRole || {}).flat(),
+  ];
+  const acceptedHit = acceptedPool.find(
+    (a) => predSet.has(a.predicate) && (!entityId || a.entityId === entityId)
+  );
+  if (acceptedHit) {
+    return { status: "accepted", assertion: acceptedHit };
+  }
+
+  // 2. Pending editorial review in instrumentContext
+  const pendingHit = (instrumentEnv.pendingReview || []).find(
+    (a) => !a.itemType && predSet.has(a.predicate) && (!entityId || a.entityId === entityId)
+  );
+  if (pendingHit) {
+    return { status: "proposed", assertion: pendingHit };
+  }
+
+  // 3. Check raw snapshot for an explicitly rejected assertion on this instrument/obligations
+  const scopedInsIds = new Set([
+    instrumentEnv.records?.instrument?.instrumentId,
+    ...(instrumentEnv.records?.childInstruments || []).map((c) => c.instrumentId),
+  ].filter(Boolean));
+  const scopedOblIds = new Set((instrumentEnv.records?.obligations || []).map((o) => o.obligationId));
+  const knownBy = String(snapshot.knownBy || "");
+
+  const rejectedHit = (snapshot.assertions || []).find((a) => {
+    if (!a || a.reviewStatus !== "rejected") return false;
+    if (String(a.availableOn || "") > knownBy) return false;
+    if (!predSet.has(a.predicate)) return false;
+    if (entityId && a.subject?.id !== entityId) return false;
+    const objId = a.object?.id;
+    return (
+      (a.object?.type === "instrument" && scopedInsIds.has(objId)) ||
+      (a.object?.type === "obligation" && scopedOblIds.has(objId)) ||
+      scopedInsIds.has(a.governingInstrumentId)
+    );
+  });
+  if (rejectedHit) {
+    return { status: "rejected", assertion: rejectedHit };
+  }
+
+  return { status: "absent", assertion: null };
+}
+
+function summarizeInstrumentMeasure(instrumentEnv) {
+  const amtMap = instrumentEnv?.records?.amountsByMeasure || {};
+  if (amtMap.commitment && amtMap.commitment.length > 0) {
+    const obs = amtMap.commitment[0];
+    return {
+      measure: "commitment",
+      measureLabel: "Commitment",
+      fullMeasureLabel: "Facility Commitment",
+      formattedValue: formatMeasureAmount(obs),
+      observedOn: obs.observedOn || null,
+      amountStatus: obs.amountStatus || "known",
+    };
+  }
+  if (amtMap.issued_principal && amtMap.issued_principal.length > 0) {
+    const obs = amtMap.issued_principal[0];
+    return {
+      measure: "issued_principal",
+      measureLabel: "Issued Principal",
+      fullMeasureLabel: "Issued Principal",
+      formattedValue: formatMeasureAmount(obs),
+      observedOn: obs.observedOn || null,
+      amountStatus: obs.amountStatus || "known",
+    };
+  }
+  const firstKey = Object.keys(amtMap)[0];
+  if (firstKey && amtMap[firstKey]?.length) {
+    const obs = amtMap[firstKey][0];
+    return {
+      measure: firstKey,
+      measureLabel: MEASURE_LABELS[firstKey] || firstKey,
+      fullMeasureLabel: MEASURE_LABELS[firstKey] || firstKey,
+      formattedValue: formatMeasureAmount(obs),
+      observedOn: obs.observedOn || null,
+      amountStatus: obs.amountStatus || "known",
+    };
+  }
+  return {
+    measure: null,
+    measureLabel: "Amount",
+    fullMeasureLabel: "Amount",
+    formattedValue: "Undisclosed",
+    observedOn: null,
+    amountStatus: "undisclosed",
+  };
+}
+
+function findLinkedDealForInstrument(model, instrumentId) {
+  if (!model.datasetHealth.creditDeals.available) return null;
+  const env = model.instrumentEnvelopes.get(instrumentId);
+  const dealIds = new Set(env?.records?.instrument?.dealIds || []);
+  for (const entry of model.credit.directBorrowerDeals || []) {
+    if (dealIds.has(entry.deal.id)) return entry.deal;
+  }
+  return null;
+}
+
+/**
+ * Pure, testable derivation of the CoreWeave conceptual legal-structure diagram.
+ * Every entity name, pledge role, commitment/principal figure, pricing, maturity,
+ * recourse relationship status (`accepted` | `proposed` | `rejected` | `absent` | `unavailable`),
+ * and tenant strip is derived strictly from authoritative records.
+ */
+export function deriveStructureDiagramModel(model) {
+  const snap = model.snapshot;
+  const creditAvail = model.datasetHealth.creditDeals.available;
+
+  const parentEnt = model.entityEnvelopes.get("ent-coreweave-inc")?.records?.entity || null;
+  const vvHoldcoEnt = model.entityEnvelopes.get("ent-crwv-ddtl-vv-holdco-llc")?.records?.entity || null;
+  const ivvHoldcoEnt = model.entityEnvelopes.get("ent-crwv-ddtl-ivv-holdco-llc")?.records?.entity || null;
+
+  const ddtl55Env = model.instrumentEnvelopes.get("ins-crwv-ddtl-55") || null;
+  const ddtl45Env = model.instrumentEnvelopes.get("ins-crwv-ddtl-45") || null;
+  const convEnv = model.instrumentEnvelopes.get("ins-crwv-converts-2033") || null;
+
+  const ddtl55Deal = findLinkedDealForInstrument(model, "ins-crwv-ddtl-55");
+  const ddtl45Deal = findLinkedDealForInstrument(model, "ins-crwv-ddtl-45");
+  const convDeal = findLinkedDealForInstrument(model, "ins-crwv-converts-2033");
+
+  const ddtl55Amt = summarizeInstrumentMeasure(ddtl55Env);
+  const ddtl45Amt = summarizeInstrumentMeasure(ddtl45Env);
+  const convAmt = summarizeInstrumentMeasure(convEnv);
+
+  const ddtl55Borrower = inspectAssertionState(snap, ddtl55Env, { predicates: ["borrower_under"] });
+  const ddtl45Borrower = inspectAssertionState(snap, ddtl45Env, { predicates: ["borrower_under"] });
+  const ddtl55Pledge = inspectAssertionState(snap, ddtl55Env, {
+    entityId: "ent-crwv-ddtl-vv-holdco-llc",
+    predicates: ["pledges_collateral_for"],
+  });
+  const ddtl45Pledge = inspectAssertionState(snap, ddtl45Env, {
+    entityId: "ent-crwv-ddtl-ivv-holdco-llc",
+    predicates: ["pledges_collateral_for"],
+  });
+
+  // Parent recourse / issuance relationships (5-state: accepted, proposed, rejected, absent, unavailable)
+  const ddtl55Recourse = inspectAssertionState(snap, ddtl55Env, {
+    entityId: "ent-coreweave-inc",
+    predicates: ["guarantees", "provides_conditional_support_for"],
+  });
+  const ddtl45Recourse = inspectAssertionState(snap, ddtl45Env, {
+    entityId: "ent-coreweave-inc",
+    predicates: ["provides_conditional_support_for", "guarantees"],
+  });
+  const convDirect = inspectAssertionState(snap, convEnv, {
+    entityId: "ent-coreweave-inc",
+    predicates: ["issuer_under"],
+  });
+
+  const formatEdgeDescriptor = (rel, kind) => {
+    const isUnconditional = rel.assertion?.predicate === "guarantees";
+    const isConditional = rel.assertion?.predicate === "provides_conditional_support_for";
+    const isIssuer = rel.assertion?.predicate === "issuer_under";
+
+    if (rel.status === "unavailable") {
+      return {
+        status: "unavailable",
+        showAffirmativeEdge: false,
+        tone: "muted",
+        edgeLabel: "Relationship status unavailable",
+        boxMeta: "Relationship unavailable",
+      };
+    }
+    if (rel.status === "rejected") {
+      return {
+        status: "rejected",
+        showAffirmativeEdge: false,
+        tone: "muted",
+        edgeLabel:
+          kind === "converts"
+            ? "Direct issuance assertion rejected"
+            : "Parent support assertion rejected (withheld)",
+        boxMeta: kind === "converts" ? "Issuance assertion rejected" : "Parent support rejected",
+      };
+    }
+    if (rel.status === "absent") {
+      return {
+        status: "absent",
+        showAffirmativeEdge: false,
+        tone: "muted",
+        edgeLabel:
+          kind === "converts"
+            ? "No direct parent issuance assertion"
+            : "No parent guarantee in current snapshot",
+        boxMeta: kind === "converts" ? "No parent issuer assertion" : "No parent guarantee in scope",
+      };
+    }
+
+    const suffix = rel.status === "proposed" ? " (Pending review)" : "";
+    if (isUnconditional) {
+      return {
+        status: rel.status,
+        showAffirmativeEdge: true,
+        tone: "amber",
+        edgeLabel: `Unconditional Parent Guarantee${suffix}`,
+        boxMeta: rel.status === "accepted" ? "Parent guarantee (confirmed)" : "Parent guarantee (pending review)",
+      };
+    }
+    if (isConditional) {
+      return {
+        status: rel.status,
+        showAffirmativeEdge: true,
+        tone: "conditional",
+        edgeLabel: `Limited 'Bad Acts' Support Only${suffix}`,
+        boxMeta: rel.status === "accepted" ? "Limited 'bad acts' support" : "Limited 'bad acts' (pending)",
+      };
+    }
+    if (isIssuer) {
+      return {
+        status: rel.status,
+        showAffirmativeEdge: true,
+        tone: "accent",
+        edgeLabel: `Direct Unsecured Parent Issuer${suffix}`,
+        boxMeta: rel.status === "accepted" ? "Direct parent notes" : "Parent notes (pending)",
+      };
+    }
+    return {
+      status: rel.status,
+      showAffirmativeEdge: false,
+      tone: "muted",
+      edgeLabel: "No documented parent support",
+      boxMeta: "No parent support",
+    };
+  };
+
+  const ddtl55Edge = formatEdgeDescriptor(ddtl55Recourse, "ddtl55");
+  const ddtl45Edge = formatEdgeDescriptor(ddtl45Recourse, "ddtl45");
+  const convEdge = formatEdgeDescriptor(convDirect, "converts");
+
+  const compactSpread = (deal) => {
+    if (!creditAvail) return "Pricing unavailable";
+    if (!deal) return "Pricing undisclosed";
+    if (deal.spread_bps_initial != null) return `SOFR + ${deal.spread_bps_initial} bps`;
+    if (deal.coupon_rate_pct != null) return `${deal.coupon_rate_pct}% Fixed`;
+    return deal.couponOrSpread || "Pricing undisclosed";
+  };
+
+  const compactMaturity = (deal) => {
+    if (!creditAvail) return "Maturity unavailable";
+    if (!deal || !deal.maturityDate) return "Maturity undisclosed";
+    return `Due ${deal.maturityDate}`;
+  };
+
+  const pledgeSub = (pledgeRel) => {
+    if (pledgeRel.status === "accepted") return "Equity Pledgor (100% SPV equity)";
+    if (pledgeRel.status === "proposed") return "Equity Pledgor (pending review)";
+    if (pledgeRel.status === "rejected") return "Pledge assertion rejected";
+    if (pledgeRel.status === "unavailable") return "Pledge status unavailable";
+    return "SPV Holdco (no pledge assertion in scope)";
+  };
+
+  const parentAnyBorrower = [ddtl55Env, ddtl45Env].some((env) => {
+    const all = [
+      ...(env?.records?.partiesByRole?.borrower_under || []),
+      ...(env?.pendingReview || []).filter((r) => r.predicate === "borrower_under"),
+    ];
+    return all.some((r) => r.entityId === "ent-coreweave-inc");
+  });
+
+  const ddtl55ShortBorrower = ddtl55Borrower.assertion?.legalName
+    ? ddtl55Borrower.assertion.legalName.replace(/^CoreWeave Financing\s+/i, "")
+    : "SPV Borrower";
+  const ddtl45ShortBorrower = ddtl45Borrower.assertion?.legalName
+    ? ddtl45Borrower.assertion.legalName.replace(/^CoreWeave Financing\s+/i, "")
+    : "SPV Borrower";
+
+  return {
+    parent: {
+      entityId: "ent-coreweave-inc",
+      title: `${parentEnt?.legalName || "CoreWeave, Inc."}${model.display.primaryTicker ? ` (${model.display.primaryTicker})` : ""}`,
+      sub1: `${parentEnt?.jurisdiction || "US-DE"} Parent Corporation · ${parentAnyBorrower ? "Check SPV borrower roles" : "Not an SPV borrower"}`,
+    },
+    holdcos: {
+      ddtl55: {
+        entityId: "ent-crwv-ddtl-vv-holdco-llc",
+        title: vvHoldcoEnt?.legalName || "CW Financing DDTL V-V Holdco, LLC",
+        sub1: pledgeSub(ddtl55Pledge),
+        status: ddtl55Pledge.status,
+      },
+      ddtl45: {
+        entityId: "ent-crwv-ddtl-ivv-holdco-llc",
+        title: ivvHoldcoEnt?.legalName || "CW Financing DDTL IV-V Holdco, LLC",
+        sub1: pledgeSub(ddtl45Pledge),
+        status: ddtl45Pledge.status,
+      },
+    },
+    instruments: {
+      ddtl55: {
+        instrumentId: "ins-crwv-ddtl-55",
+        title: `DDTL 5.5 · ${ddtl55ShortBorrower}`,
+        sub1: `${ddtl55Amt.formattedValue} ${ddtl55Amt.measureLabel} · ${compactSpread(ddtl55Deal)}`,
+        sub2: `${compactMaturity(ddtl55Deal)} · ${ddtl55Edge.boxMeta}`,
+        amount: ddtl55Amt,
+        edge: ddtl55Edge,
+      },
+      ddtl45: {
+        instrumentId: "ins-crwv-ddtl-45",
+        title: `DDTL 4.5 · ${ddtl45ShortBorrower}`,
+        sub1: `${ddtl45Amt.formattedValue} ${ddtl45Amt.measureLabel} · ${compactSpread(ddtl45Deal)}`,
+        sub2: `${compactMaturity(ddtl45Deal)} · ${ddtl45Edge.boxMeta}`,
+        amount: ddtl45Amt,
+        edge: ddtl45Edge,
+      },
+      converts: {
+        instrumentId: "ins-crwv-converts-2033",
+        title: convDeal?.coupon_rate_pct != null && convDeal?.maturityDate
+          ? `${convDeal.coupon_rate_pct}% Converts due ${convDeal.maturityDate.slice(0, 4)}`
+          : (convEnv?.records?.instrument?.label || "Convertible Senior Notes").replace(/^CoreWeave, Inc\.\s+/i, "").replace(/\s*\([^)]*\)$/, ""),
+        sub1: `${convAmt.formattedValue} ${convAmt.measureLabel} · ${compactSpread(convDeal)}`,
+        sub2: `${compactMaturity(convDeal)} · ${convEdge.boxMeta}`,
+        amount: convAmt,
+        edge: convEdge,
+      },
+    },
+    tenantSection: {
+      available: creditAvail,
+      error: model.datasetHealth.creditDeals.error,
+      deals: (model.credit.tenantRelatedDeals || []).map(({ deal }) => ({
+        id: deal.id,
+        obligor: deal.issuer,
+        amountFormatted: deal.amountUsdM != null ? fmtUsdM(deal.amountUsdM) : "Undisclosed",
+        pricing: deal.couponOrSpread || "—",
+        maturityDate: deal.maturityDate || "—",
+        gridRegion: deal.grid_region || null,
+        tenantName: deal.tenant_name || model.display.displayName,
+        href: `#exposure?mode=credit&deal=${encodeURIComponent(deal.id)}`,
+      })),
+    },
+  };
+}
+
 /**
  * Pure, DOM-free dossier view-model builder.
  * Exercises the exact Phase 3.0 selectors (`groupContext`, `entityRoles`,
  * `instrumentContext`, `positionResolution`, `explain`) and joins live Phase 2.5
- * datasets with strict scope isolation and zero consolidated debt figures.
+ * datasets with strict scope isolation, dataset health tracking, and zero
+ * consolidated debt figures.
  */
 export function buildIssuerDossierModel(groupId, data = {}, opts = {}) {
   const cleanId = String(groupId || "").trim().toLowerCase();
-  const snapshot = data.entityRelationships || null;
   const display = getIssuerDisplayConfig(cleanId);
+  const datasetHealth = buildDatasetHealth(data, opts);
+  const snapshot = datasetHealth.entityRelationships.available ? data.entityRelationships : null;
 
   if (!snapshot) {
     return {
       status: "unavailable",
       groupId: cleanId,
       display,
+      datasetHealth,
       error: {
         code: "snapshot_unavailable",
-        message: "Entity relationships snapshot (data/entity_relationships.json) is not loaded.",
+        message: datasetHealth.entityRelationships.error || "Legal relationship snapshot is not loaded.",
       },
     };
   }
 
-  const grpEnv = groupContext(snapshot, cleanId, opts);
+  const selectorOpts = {};
+  if (opts.asOf !== undefined) selectorOpts.asOf = opts.asOf;
+  if (opts.knownBy !== undefined) selectorOpts.knownBy = opts.knownBy;
+
+  const grpEnv = groupContext(snapshot, cleanId, selectorOpts);
   if (grpEnv.status === "error") {
     return {
       status: "error",
       groupId: cleanId,
       display,
+      datasetHealth,
       error: grpEnv.error,
       envelope: grpEnv,
     };
@@ -216,17 +744,16 @@ export function buildIssuerDossierModel(groupId, data = {}, opts = {}) {
   const memberEntities = grpEnv.records?.memberEntities || [];
   const primaryInstruments = grpEnv.records?.instruments || [];
 
-  // Query each member entity and instrument strictly through Phase 3.0 selectors
   const entityEnvelopes = new Map();
   for (const ent of memberEntities) {
-    entityEnvelopes.set(ent.entityId, entityRoles(snapshot, ent.entityId, opts));
+    entityEnvelopes.set(ent.entityId, entityRoles(snapshot, ent.entityId, selectorOpts));
   }
 
   const instrumentEnvelopes = new Map();
   const instruments = [];
   const seenInsIds = new Set();
   for (const ins of primaryInstruments) {
-    const env = instrumentContext(snapshot, ins.instrumentId, opts);
+    const env = instrumentContext(snapshot, ins.instrumentId, selectorOpts);
     instrumentEnvelopes.set(ins.instrumentId, env);
     if (!seenInsIds.has(ins.instrumentId)) {
       seenInsIds.add(ins.instrumentId);
@@ -235,7 +762,7 @@ export function buildIssuerDossierModel(groupId, data = {}, opts = {}) {
     for (const child of env.records?.childInstruments || []) {
       if (!child || !child.instrumentId || seenInsIds.has(child.instrumentId)) continue;
       seenInsIds.add(child.instrumentId);
-      const childEnv = instrumentContext(snapshot, child.instrumentId, opts);
+      const childEnv = instrumentContext(snapshot, child.instrumentId, selectorOpts);
       instrumentEnvelopes.set(child.instrumentId, childEnv);
       instruments.push({
         instrumentId: child.instrumentId,
@@ -250,7 +777,15 @@ export function buildIssuerDossierModel(groupId, data = {}, opts = {}) {
     }
   }
 
-  // Group-level review & confirmation summary (never conflates proposed with accepted)
+  // Human-readable name registries (so visible UI never leaks raw slug IDs)
+  const names = {
+    entities: new Map((snapshot.entities || []).map((e) => [e.entityId, e.legalName])),
+    instruments: new Map((snapshot.instruments || []).map((i) => [i.instrumentId, i.label])),
+    obligations: new Map((snapshot.obligations || []).map((o) => [o.obligationId, o.label])),
+    sources: new Map((snapshot.sources || []).map((s) => [s.sourceId, s.title || s.sourceId])),
+  };
+
+  // Group-level review & confirmation summary
   const seenAcceptedAsr = new Set();
   const seenPendingAsr = new Set();
   for (const env of instrumentEnvelopes.values()) {
@@ -275,7 +810,8 @@ export function buildIssuerDossierModel(groupId, data = {}, opts = {}) {
     ...(grpEnv.unresolved || []),
   ].filter((m) => m.dataset === "bdc_private_credit");
 
-  const bdcRawPositions = Array.isArray(data.bdcPrivateCredit?.positions) ? data.bdcPrivateCredit.positions : [];
+  const bdcAvailable = datasetHealth.bdcPrivateCredit.available;
+  const bdcRawPositions = bdcAvailable ? data.bdcPrivateCredit.positions : [];
   const bdcById = new Map(bdcRawPositions.map((p) => [p.id, p]));
 
   const positionResolutions = [];
@@ -286,7 +822,7 @@ export function buildIssuerDossierModel(groupId, data = {}, opts = {}) {
   let conflictBdcCount = 0;
 
   for (const mp of allGroupMappings) {
-    const pEnv = positionResolution(snapshot, mp.positionKey, opts);
+    const pEnv = positionResolution(snapshot, mp.positionKey, selectorOpts);
     if (pEnv.status === "error" || !pEnv.records) continue;
     const rec = pEnv.records;
     const liveRow = bdcById.get(rec.sourcePositionId) || null;
@@ -308,36 +844,49 @@ export function buildIssuerDossierModel(groupId, data = {}, opts = {}) {
   positionResolutions.sort((a, b) => {
     const cCmp = String(a.record.cohort || "").localeCompare(String(b.record.cohort || ""));
     if (cCmp !== 0) return cCmp;
-    return String(a.record.holderFund || "").localeCompare(String(b.record.holderFund || "")) ||
-      String(a.record.sourcePositionId || "").localeCompare(String(b.record.sourcePositionId || ""));
+    return (
+      String(a.record.holderFund || "").localeCompare(String(b.record.holderFund || "")) ||
+      String(a.record.sourcePositionId || "").localeCompare(String(b.record.sourcePositionId || ""))
+    );
   });
 
-  // Out-of-pilot CoreWeave BDC rows (e.g., CCAC_II, CRWV_UNSEC_2032) stay explicitly labeled outside Phase 3.0 pilot
   const searchQuery = display.displayName || cleanId;
   const parsedIssuer = parseSearchQuery(searchQuery);
-  const outOfPilotBdcPositions = bdcRawPositions
-    .filter((p) => {
-      if (scopedBdcSourceIds.has(p.id)) return false;
-      return matchesSearch([p.borrower, p.tranche, p.spv], parsedIssuer);
-    })
-    .sort((a, b) => String(a.tranche || "").localeCompare(String(b.tranche || "")) || String(a.fund || "").localeCompare(String(b.fund || "")));
-
-  // Analytical cohort summaries from Phase 2.5 Stress Radar (`bdc_population_v1`) + BDC trancheSummary
-  const stressMethodology = Array.isArray(data.stressRadar?.methodologyResults)
-    ? data.stressRadar.methodologyResults
+  const outOfPilotBdcPositions = bdcAvailable
+    ? bdcRawPositions
+        .filter((p) => {
+          if (scopedBdcSourceIds.has(p.id)) return false;
+          return matchesSearch([p.borrower, p.tranche, p.spv], parsedIssuer);
+        })
+        .sort(
+          (a, b) =>
+            String(a.tranche || "").localeCompare(String(b.tranche || "")) ||
+            String(a.fund || "").localeCompare(String(b.fund || ""))
+        )
     : [];
+
+  // Analytical cohort summaries from Phase 2.5 Stress Radar + BDC trancheSummary
+  const stressAvailable = datasetHealth.stressRadar.available;
+  const stressMethodology =
+    stressAvailable && Array.isArray(data.stressRadar.methodologyResults)
+      ? data.stressRadar.methodologyResults
+      : [];
   const publishedBdcCohorts = stressMethodology.filter(
     (m) =>
       m &&
       m.ruleId === "bdc_population_v1" &&
       matchesSearch([m.borrower, m.tranche, m.trancheLabel], parsedIssuer)
   );
-  const bdcTrancheSummaries = Array.isArray(data.bdcPrivateCredit?.trancheSummary)
-    ? data.bdcPrivateCredit.trancheSummary.filter((t) => matchesSearch([t.borrower, t.tranche, t.trancheLabel], parsedIssuer))
-    : [];
+  const bdcTrancheSummaries =
+    bdcAvailable && Array.isArray(data.bdcPrivateCredit.trancheSummary)
+      ? data.bdcPrivateCredit.trancheSummary.filter((t) =>
+          matchesSearch([t.borrower, t.tranche, t.trancheLabel], parsedIssuer)
+        )
+      : [];
 
   // Financing Deals (Credit Tape) — strictly separated into Direct Borrower/Issuer vs. Tenant/Related
-  const creditDeals = Array.isArray(data.creditDeals?.deals) ? data.creditDeals.deals : [];
+  const creditAvailable = datasetHealth.creditDeals.available;
+  const creditDeals = creditAvailable ? data.creditDeals.deals : [];
   const directBorrowerDeals = [];
   const tenantRelatedDeals = [];
   const seenDealIds = new Set();
@@ -355,8 +904,8 @@ export function buildIssuerDossierModel(groupId, data = {}, opts = {}) {
   directBorrowerDeals.sort((a, b) => String(b.deal.date || "").localeCompare(String(a.deal.date || "")));
   tenantRelatedDeals.sort((a, b) => String(b.deal.date || "").localeCompare(String(a.deal.date || "")));
 
-  // Stress Radar signals
-  const allSignals = Array.isArray(data.stressRadar?.signals) ? data.stressRadar.signals : [];
+  // Stress Radar signals — separated into Direct, Related Transactions, and Broader Market Context
+  const allSignals = stressAvailable ? data.stressRadar.signals : [];
   const stressSignals = dedupeRecordsById(
     allSignals.filter((s) =>
       matchesSearch(
@@ -366,47 +915,104 @@ export function buildIssuerDossierModel(groupId, data = {}, opts = {}) {
     )
   ).sort((a, b) => (a.severity === "elevated" ? 0 : 1) - (b.severity === "elevated" ? 0 : 1));
 
-  // Insurer Schedule D (NAIC statutory scope — separate from Phase 3.0 SEC credit-agreement graph)
-  const insPositions = Array.isArray(data.insurerScheduleD?.positions)
+  const stressSignalTiers = {
+    direct: [],
+    related: [],
+    marketContext: [],
+  };
+  for (const sig of stressSignals) {
+    const tier = classifyStressSignalTier(sig, cleanId, display);
+    stressSignalTiers[tier].push(sig);
+  }
+
+  // Insurer Schedule D (NAIC statutory scope)
+  const insAvailable = datasetHealth.insurerScheduleD.available;
+  const insPositions = insAvailable
     ? data.insurerScheduleD.positions.filter((p) =>
         matchesSearch([p.description, p.insurer, p.bucketLabel, p.cusip], parsedIssuer)
       )
     : [];
-  const insMigrations = Array.isArray(data.insurerScheduleD?.migrationWatch)
-    ? data.insurerScheduleD.migrationWatch.filter((m) =>
-        matchesSearch([m.issuer, m.insurer, m.deltaNote], parsedIssuer)
-      )
-    : [];
+  const insMigrations =
+    insAvailable && Array.isArray(data.insurerScheduleD.migrationWatch)
+      ? data.insurerScheduleD.migrationWatch.filter((m) =>
+          matchesSearch([m.issuer, m.insurer, m.deltaNote], parsedIssuer)
+        )
+      : [];
 
   // SEC Deadlines
-  const allDeadlines = Array.isArray(data.deadlines) ? data.deadlines : [];
-  const deadlines = dedupeRecordsById(
-    allDeadlines.filter((dl) => matchesSearch([dl.title, dl.notes, dl.agency, dl.docketId], parsedIssuer))
-  ).sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+  const dlAvailable = datasetHealth.deadlines.available;
+  const deadlines = dlAvailable
+    ? dedupeRecordsById(
+        data.deadlines.filter((dl) => matchesSearch([dl.title, dl.notes, dl.agency, dl.docketId], parsedIssuer))
+      ).sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")))
+    : [];
 
-  // Research reports, memos & briefs
-  const researchItems = [
-    ...getPublicResearchReports(data.research).map((r) => ({ ...r, kind: "Report" })),
-    ...getPublicResearchMemos(data.research).map((m) => ({ ...m, kind: "Scenario Memo" })),
-  ].filter((r) => matchesSearch([r.title, r.subtitle, r.summary, r.category, r.number], parsedIssuer));
+  // Research reports, memos & briefs (using canonical reportPath & briefPath conventions)
+  const researchAvailable = datasetHealth.research.available;
+  const researchItems = researchAvailable
+    ? [
+        ...getPublicResearchReports(data.research).map((r) => ({
+          ...r,
+          kind: /^Research Note/i.test(String(r.number || "")) ? "Research Note" : "Report",
+          href:
+            typeof r.reportPath === "string" && !r.reportPath.includes("://")
+              ? r.reportPath
+              : `#research?q=${encodeURIComponent(r.title || "")}&region=all`,
+        })),
+        ...getPublicResearchMemos(data.research).map((m) => ({
+          ...m,
+          kind: "Scenario Memo",
+          href: `#research?q=${encodeURIComponent(m.title || "")}&region=all`,
+        })),
+      ].filter((r) => matchesSearch([r.title, r.subtitle, r.summary, r.category, r.number], parsedIssuer))
+    : [];
 
-  const briefs = (Array.isArray(data.briefs?.briefs) ? data.briefs.briefs : []).filter((b) =>
-    matchesSearch([b.title, b.summary, ...(b.highlights || [])], parsedIssuer)
-  );
+  const briefsAvailable = datasetHealth.briefs.available;
+  const briefs = briefsAvailable
+    ? data.briefs.briefs
+        .filter((b) =>
+          matchesSearch(
+            [
+              b.title,
+              b.subtitle,
+              b.leadSummary,
+              b.summary,
+              ...(b.highlights || []),
+              ...(b.keyMetrics || []).map((m) =>
+                typeof m === "string" ? m : [m?.label, m?.value, m?.note, m?.detail].filter(Boolean).join(" ")
+              ),
+            ],
+            parsedIssuer
+          )
+        )
+        .map((b) => ({
+          ...b,
+          href:
+            typeof b.briefPath === "string" && !b.briefPath.includes("://")
+              ? b.briefPath
+              : "#research?sub=briefs",
+        }))
+    : [];
 
   // Navigation-only GPU SPV model crosswalk links
   const modelLinks = (snapshot.modelProfileCrosswalk || []).filter((mp) =>
     instrumentEnvelopes.has(mp.instrumentId)
   );
 
-  // Explicitly ensure no consolidated totalExposure is ever constructed
-  return {
+  const unavailableDatasets = Object.values(datasetHealth)
+    .filter((d) => !d.available)
+    .map((d) => d.label);
+
+  const model = {
     status: grpEnv.status,
     groupId: cleanId,
     display,
     asOf: grpEnv.asOf,
     knownBy: grpEnv.knownBy,
     versions: grpEnv.versions,
+    datasetHealth,
+    unavailableDatasets,
+    names,
     groupEnvelope: grpEnv,
     memberEntities,
     instruments,
@@ -421,28 +1027,35 @@ export function buildIssuerDossierModel(groupId, data = {}, opts = {}) {
       pendingBdcCandidates: pendingBdcCandidateCount,
       unresolvedBdcRows: unresolvedBdcCount,
       conflictBdcRows: conflictBdcCount,
-      outOfPilotBdcRows: outOfPilotBdcPositions.length,
+      outOfPilotBdcRows: bdcAvailable ? outOfPilotBdcPositions.length : null,
     },
     credit: {
+      available: creditAvailable,
       directBorrowerDeals,
       tenantRelatedDeals,
     },
     bdc: {
-      asOf: data.bdcPrivateCredit?.asOf || "2026-09-30",
+      available: bdcAvailable,
+      stressCohortsAvailable: stressAvailable,
+      asOf: bdcAvailable ? data.bdcPrivateCredit.asOf || "2026-09-30" : "2026-09-30",
       scopedPositions: positionResolutions,
       outOfPilotPositions: outOfPilotBdcPositions,
       publishedCohorts: publishedBdcCohorts,
       trancheSummaries: bdcTrancheSummaries,
     },
     stressSignals,
+    stressSignalTiers,
     insurers: {
-      asOfDate: data.insurerScheduleD?.asOfDate || null,
-      q3UpdateDate: data.insurerScheduleD?.q3UpdateDate || null,
+      available: insAvailable,
+      asOfDate: insAvailable ? data.insurerScheduleD.asOfDate || null : null,
+      q3UpdateDate: insAvailable ? data.insurerScheduleD.q3UpdateDate || null : null,
       positions: insPositions,
       migrations: insMigrations,
     },
     deadlines,
     research: {
+      available: researchAvailable,
+      briefsAvailable,
       items: researchItems,
       briefs,
     },
@@ -452,11 +1065,13 @@ export function buildIssuerDossierModel(groupId, data = {}, opts = {}) {
     held: grpEnv.held || [],
     snapshot,
   };
+
+  if (cleanId === "coreweave") {
+    model.structureDiagram = deriveStructureDiagramModel(model);
+  }
+  return model;
 }
 
-/**
- * Helper to create an SVG element in SVG_NS.
- */
 function svgEl(tag, attrs = {}, text = null) {
   const node = document.createElementNS(SVG_NS, tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -466,40 +1081,44 @@ function svgEl(tag, attrs = {}, text = null) {
   return node;
 }
 
+function renderUnavailableNotice(title, message, onRetry) {
+  const box = el("div", "issuer-unavailable-box");
+  box.setAttribute("role", "alert");
+  const copy = el("div", "issuer-unavailable-copy");
+  copy.appendChild(el("strong", "", `${title} unavailable: `));
+  copy.appendChild(document.createTextNode(message || "This dataset failed to load."));
+  box.appendChild(copy);
+  if (typeof onRetry === "function") {
+    const btn = el("button", "btn btn-outline btn-sm", "Retry load");
+    btn.type = "button";
+    btn.addEventListener("click", onRetry);
+    box.appendChild(btn);
+  }
+  return box;
+}
+
 /**
- * Conceptual Legal-Structure SVG Diagram for CoreWeave.
- * Visually separates CoreWeave, Inc. (Parent) from SPV Holdcos / Borrower SPVs,
- * contrasts DDTL 5.5 unconditional parent guarantee vs. DDTL 4.5 limited 'bad acts'
- * support vs. direct parent Converts, and isolates Galaxy Helios II tenant role.
+ * Fully data-driven CoreWeave Conceptual Legal-Structure Diagram.
+ * Preserves the 3-band layout while deriving every box, amount, pricing, maturity,
+ * and parent recourse relationship strictly from authoritative records, with an
+ * unclipped responsive Separate Tenant callout directly below the SVG.
  */
 function buildCoreWeaveStructureSvg(model, activeSelection, onSelect) {
   const wrap = el("div", "issuer-svg-wrap");
+  wrap.id = "issuer-diagram-card";
+  wrap.tabIndex = -1;
 
-  const ddtl55Env = model.instrumentEnvelopes.get("ins-crwv-ddtl-55");
-  const ddtl45Env = model.instrumentEnvelopes.get("ins-crwv-ddtl-45");
-  const convEnv = model.instrumentEnvelopes.get("ins-crwv-converts-2033");
-
-  const ddtl55Accepted = Boolean(
-    ddtl55Env?.records?.scopedSupport?.some((s) => s.predicate === "guarantees" && s.entityId === "ent-coreweave-inc")
-  );
-  const ddtl45Accepted = Boolean(
-    ddtl45Env?.records?.scopedSupport?.some(
-      (s) => s.predicate === "provides_conditional_support_for" && s.entityId === "ent-coreweave-inc"
-    )
-  );
-  const convAccepted = Boolean(
-    convEnv?.records?.partiesByRole?.issuer_under?.some((s) => s.entityId === "ent-coreweave-inc")
-  );
+  const diag = model.structureDiagram || deriveStructureDiagramModel(model);
+  const { parent, holdcos, instruments, tenantSection } = diag;
 
   const svg = svgEl("svg", {
-    viewBox: "0 0 920 390",
+    viewBox: "0 0 920 326",
     class: "issuer-structure-svg",
     role: "img",
     "aria-label":
-      "Conceptual CoreWeave legal entity and financing structure separating CoreWeave, Inc. parent from DDTL V-V SPV, DDTL IV-V SPV, and Galaxy Helios II tenant relationship",
+      "Conceptual CoreWeave legal entity and financing structure derived from primary filings, separating parent corporation, ring-fenced SPVs, and direct parent notes",
   });
 
-  // Marker definitions for directional arrows
   const defs = svgEl("defs");
   const addMarker = (id, cls) => {
     const m = svgEl("marker", {
@@ -519,117 +1138,179 @@ function buildCoreWeaveStructureSvg(model, activeSelection, onSelect) {
   addMarker("cw-arrow-amber", "issuer-svg-arrow-amber");
   svg.appendChild(defs);
 
-  // Subtle tier background bands with a dedicated connector lane (y=94..136) so edge labels never overlap headers
+  // Tier background bands with dedicated connector channel (y=94..136)
   svg.appendChild(
     svgEl("rect", { x: 14, y: 12, width: 892, height: 80, rx: 10, class: "issuer-svg-band issuer-svg-band-parent" })
   );
   svg.appendChild(svgEl("text", { x: 28, y: 30, class: "issuer-svg-band-label" }, "PARENT CORPORATION (HOLDCO)"));
 
   svg.appendChild(
-    svgEl("rect", { x: 14, y: 138, width: 620, height: 178, rx: 10, class: "issuer-svg-band issuer-svg-band-spv" })
+    svgEl("rect", { x: 14, y: 138, width: 620, height: 176, rx: 10, class: "issuer-svg-band issuer-svg-band-spv" })
   );
   svg.appendChild(
     svgEl("text", { x: 28, y: 157, class: "issuer-svg-band-label" }, "RING-FENCED BORROWER SPV VEHICLES (NON-PARENT OBLIGORS)")
   );
 
   svg.appendChild(
-    svgEl("rect", { x: 648, y: 138, width: 258, height: 178, rx: 10, class: "issuer-svg-band issuer-svg-band-direct" })
+    svgEl("rect", { x: 648, y: 138, width: 258, height: 176, rx: 10, class: "issuer-svg-band issuer-svg-band-direct" })
   );
   svg.appendChild(svgEl("text", { x: 662, y: 157, class: "issuer-svg-band-label" }, "DIRECT PARENT DEBT"));
 
-  // Bottom isolated tenant callout strip
+  // Helper to style edge pills & arrows purely from derived status
+  const pillStyle = (edge) => {
+    if (edge.tone === "amber" && edge.showAffirmativeEdge) {
+      return {
+        pillCls: "issuer-svg-edge-pill issuer-svg-pill-amber",
+        textCls: "issuer-svg-edge-text-amber",
+        edgeCls: edge.status === "proposed" ? "issuer-svg-edge issuer-svg-edge-guar-pending" : "issuer-svg-edge issuer-svg-edge-guar",
+        marker: "url(#cw-arrow-amber)",
+      };
+    }
+    if (edge.tone === "accent" && edge.showAffirmativeEdge) {
+      return {
+        pillCls: "issuer-svg-edge-pill issuer-svg-pill-accent",
+        textCls: "issuer-svg-edge-text-accent",
+        edgeCls: edge.status === "proposed" ? "issuer-svg-edge issuer-svg-edge-direct-pending" : "issuer-svg-edge issuer-svg-edge-direct",
+        marker: "url(#cw-arrow-accent)",
+      };
+    }
+    if (edge.tone === "conditional" && edge.showAffirmativeEdge) {
+      return {
+        pillCls: "issuer-svg-edge-pill",
+        textCls: "issuer-svg-edge-text-muted",
+        edgeCls: "issuer-svg-edge issuer-svg-edge-badacts",
+        marker: "url(#cw-arrow-muted)",
+      };
+    }
+    return {
+      pillCls: "issuer-svg-edge-pill issuer-svg-pill-absent",
+      textCls: "issuer-svg-edge-text-muted",
+      edgeCls: null,
+      marker: null,
+    };
+  };
+
+  // 1) Parent -> DDTL 5.5 relationship (only draws affirmative guarantee arrow if accepted or proposed!)
+  const e55 = pillStyle(instruments.ddtl55.edge);
+  if (instruments.ddtl55.edge.showAffirmativeEdge && e55.edgeCls) {
+    svg.appendChild(svgEl("path", { d: "M 320 60 C 163 60, 163 78, 163 103", class: e55.edgeCls }));
+    svg.appendChild(
+      svgEl("path", {
+        d: "M 30 115 L 22 115 L 22 266 L 30 266",
+        class: e55.edgeCls,
+        "marker-end": e55.marker,
+        "data-edge-id": "edge-ddtl55-parent-support",
+      })
+    );
+  }
   svg.appendChild(
-    svgEl("rect", { x: 14, y: 330, width: 892, height: 48, rx: 8, class: "issuer-svg-tenant-bar" })
+    svgEl("rect", {
+      x: 30,
+      y: 103,
+      width: 266,
+      height: 24,
+      rx: 5,
+      class: e55.pillCls,
+      "data-edge-status": instruments.ddtl55.edge.status,
+    })
   );
   svg.appendChild(
     svgEl(
       "text",
-      { x: 28, y: 350, class: "issuer-svg-tenant-title" },
-      "SEPARATE TENANT ROLE (NOT A COREWEAVE DEBT OBLIGATION):"
-    )
-  );
-  svg.appendChild(
-    svgEl(
-      "text",
-      { x: 28, y: 367, class: "issuer-svg-tenant-sub" },
-      "Galaxy Digital Helios Data Centers II LLC ($3.51B 9.875% SPV Notes due 2031-08-01, ERCOT) — CoreWeave, Inc. is data-center tenant only; Galaxy Digital SPV is sole debt obligor."
+      { x: 163, y: 119, "text-anchor": "middle", class: e55.textCls, "data-edge-label": "ddtl55" },
+      instruments.ddtl55.edge.edgeLabel
     )
   );
 
-  // Connector arrows BEFORE boxes so boxes sit cleanly on top
-  // 1) Parent -> DDTL 5.5 unconditional guarantee (routed cleanly via connector lane + left gutter, zero text crossing)
+  // 2) Parent -> DDTL 4.5 relationship
+  const e45 = pillStyle(instruments.ddtl45.edge);
+  if (instruments.ddtl45.edge.showAffirmativeEdge && e45.edgeCls) {
+    svg.appendChild(svgEl("path", { d: "M 460 84 L 460 103", class: e45.edgeCls }));
+    svg.appendChild(
+      svgEl("path", {
+        d: "M 614 115 L 622 115 L 622 266 L 606 266",
+        class: e45.edgeCls,
+        "marker-end": e45.marker,
+        "data-edge-id": "edge-ddtl45-parent-support",
+      })
+    );
+  }
   svg.appendChild(
-    svgEl("path", {
-      d: "M 320 60 C 163 60, 163 78, 163 103",
-      class: "issuer-svg-edge issuer-svg-edge-guar",
+    svgEl("rect", {
+      x: 332,
+      y: 103,
+      width: 282,
+      height: 24,
+      rx: 5,
+      class: e45.pillCls,
+      "data-edge-status": instruments.ddtl45.edge.status,
     })
   );
-  svg.appendChild(
-    svgEl("path", {
-      d: "M 30 115 L 22 115 L 22 266 L 30 266",
-      class: "issuer-svg-edge issuer-svg-edge-guar",
-      "marker-end": "url(#cw-arrow-amber)",
-    })
-  );
-  // Label pill on DDTL 5.5 guarantee edge (inside dedicated y=103..127 connector lane)
-  svg.appendChild(svgEl("rect", { x: 30, y: 103, width: 266, height: 24, rx: 5, class: "issuer-svg-edge-pill issuer-svg-pill-amber" }));
   svg.appendChild(
     svgEl(
       "text",
-      { x: 163, y: 119, "text-anchor": "middle", class: "issuer-svg-edge-text-amber" },
-      `Unconditional Parent Guarantee · Ex. 10.2${ddtl55Accepted ? "" : " (Pending)"}`
+      { x: 473, y: 119, "text-anchor": "middle", class: e45.textCls, "data-edge-label": "ddtl45" },
+      instruments.ddtl45.edge.edgeLabel
     )
   );
 
-  // 2) Parent -> DDTL 4.5 limited 'bad acts' support (routed cleanly via connector lane + right SPV gutter)
+  // 3) Parent -> 2.875% Converts relationship
+  const eConv = pillStyle(instruments.converts.edge);
+  if (instruments.converts.edge.showAffirmativeEdge && eConv.edgeCls) {
+    svg.appendChild(svgEl("path", { d: "M 600 60 C 777 60, 777 78, 777 103", class: eConv.edgeCls }));
+    svg.appendChild(
+      svgEl("path", {
+        d: "M 836 127 L 836 208",
+        class: eConv.edgeCls,
+        "marker-end": eConv.marker,
+        "data-edge-id": "edge-converts-parent-issuer",
+      })
+    );
+  }
   svg.appendChild(
-    svgEl("path", {
-      d: "M 460 84 L 460 103",
-      class: "issuer-svg-edge issuer-svg-edge-badacts",
+    svgEl("rect", {
+      x: 650,
+      y: 103,
+      width: 254,
+      height: 24,
+      rx: 5,
+      class: eConv.pillCls,
+      "data-edge-status": instruments.converts.edge.status,
     })
   );
-  svg.appendChild(
-    svgEl("path", {
-      d: "M 614 115 L 622 115 L 622 266 L 606 266",
-      class: "issuer-svg-edge issuer-svg-edge-badacts",
-      "marker-end": "url(#cw-arrow-muted)",
-    })
-  );
-  svg.appendChild(svgEl("rect", { x: 332, y: 103, width: 282, height: 24, rx: 5, class: "issuer-svg-edge-pill" }));
   svg.appendChild(
     svgEl(
       "text",
-      { x: 473, y: 119, "text-anchor": "middle", class: "issuer-svg-edge-text-muted" },
-      `Limited 'Bad Acts' Support Only · Ex. 10.2${ddtl45Accepted ? "" : " (Pending)"}`
+      { x: 777, y: 119, "text-anchor": "middle", class: eConv.textCls, "data-edge-label": "converts" },
+      instruments.converts.edge.edgeLabel
     )
   );
 
-  // 3) Parent -> 2.875% Converts direct issuance (routed cleanly past DIRECT PARENT DEBT title)
-  svg.appendChild(
-    svgEl("path", {
-      d: "M 600 60 C 777 60, 777 78, 777 103",
-      class: "issuer-svg-edge issuer-svg-edge-direct",
-    })
-  );
-  svg.appendChild(
-    svgEl("path", {
-      d: "M 836 127 L 836 208",
-      class: "issuer-svg-edge issuer-svg-edge-direct",
-      "marker-end": "url(#cw-arrow-accent)",
-    })
-  );
-  svg.appendChild(svgEl("rect", { x: 668, y: 103, width: 218, height: 24, rx: 5, class: "issuer-svg-edge-pill issuer-svg-pill-accent" }));
-  svg.appendChild(
-    svgEl(
-      "text",
-      { x: 777, y: 119, "text-anchor": "middle", class: "issuer-svg-edge-text-accent" },
-      `Direct Unsecured Issuer${convAccepted ? "" : " (Pending)"}`
-    )
-  );
-
-  // Holdco -> SPV short vertical connectors
-  svg.appendChild(svgEl("line", { x1: 165, y1: 212, x2: 165, y2: 232, class: "issuer-svg-edge issuer-svg-edge-muted", "marker-end": "url(#cw-arrow-muted)" }));
-  svg.appendChild(svgEl("line", { x1: 466, y1: 212, x2: 466, y2: 232, class: "issuer-svg-edge issuer-svg-edge-muted", "marker-end": "url(#cw-arrow-muted)" }));
+  // Holdco -> SPV short vertical connectors (only drawn when pledge/holdco link exists)
+  if (holdcos.ddtl55.status === "accepted" || holdcos.ddtl55.status === "proposed") {
+    svg.appendChild(
+      svgEl("line", {
+        x1: 165,
+        y1: 212,
+        x2: 165,
+        y2: 232,
+        class: "issuer-svg-edge issuer-svg-edge-muted",
+        "marker-end": "url(#cw-arrow-muted)",
+      })
+    );
+  }
+  if (holdcos.ddtl45.status === "accepted" || holdcos.ddtl45.status === "proposed") {
+    svg.appendChild(
+      svgEl("line", {
+        x1: 466,
+        y1: 212,
+        x2: 466,
+        y2: 232,
+        class: "issuer-svg-edge issuer-svg-edge-muted",
+        "marker-end": "url(#cw-arrow-muted)",
+      })
+    );
+  }
 
   const addInteractiveBox = ({ x, y, w, h, title, sub1, sub2, kind, id, accentClass = "" }) => {
     const isSel = activeSelection.kind === kind && activeSelection.id === id;
@@ -661,104 +1342,134 @@ function buildCoreWeaveStructureSvg(model, activeSelection, onSelect) {
     svg.appendChild(g);
   };
 
-  // Parent node
   addInteractiveBox({
     x: 320,
     y: 36,
     w: 280,
     h: 48,
-    title: "CoreWeave, Inc. (CRWV)",
-    sub1: "US-DE Parent Corporation · Never SPV borrower",
+    title: parent.title,
+    sub1: parent.sub1,
     kind: "entity",
-    id: "ent-coreweave-inc",
+    id: parent.entityId,
     accentClass: "is-parent-node",
   });
 
-  // DDTL 5.5 Holdco + Borrower + Instrument
   addInteractiveBox({
     x: 30,
     y: 168,
     w: 270,
     h: 44,
-    title: "CW Financing DDTL V-V Holdco, LLC",
-    sub1: "Equity Pledgor (100% SPV equity)",
+    title: holdcos.ddtl55.title,
+    sub1: holdcos.ddtl55.sub1,
     kind: "entity",
-    id: "ent-crwv-ddtl-vv-holdco-llc",
+    id: holdcos.ddtl55.entityId,
   });
   addInteractiveBox({
     x: 30,
     y: 232,
     w: 270,
     h: 70,
-    title: "DDTL 5.5 · DDTL V-V, LLC",
-    sub1: "$2.60B Commitment · SOFR + 550 bps",
-    sub2: "Due 2031-09-01 · Full Parent Guarantee",
+    title: instruments.ddtl55.title,
+    sub1: instruments.ddtl55.sub1,
+    sub2: instruments.ddtl55.sub2,
     kind: "instrument",
-    id: "ins-crwv-ddtl-55",
-    accentClass: "is-amber-node",
+    id: instruments.ddtl55.instrumentId,
+    accentClass: instruments.ddtl55.edge.tone === "amber" && instruments.ddtl55.edge.showAffirmativeEdge ? "is-amber-node" : "",
   });
 
-  // DDTL 4.5 Holdco + Borrower + Instrument
   addInteractiveBox({
     x: 326,
     y: 168,
     w: 280,
     h: 44,
-    title: "CW Financing DDTL IV-V Holdco, LLC",
-    sub1: "Equity Pledgor (100% SPV equity)",
+    title: holdcos.ddtl45.title,
+    sub1: holdcos.ddtl45.sub1,
     kind: "entity",
-    id: "ent-crwv-ddtl-ivv-holdco-llc",
+    id: holdcos.ddtl45.entityId,
   });
   addInteractiveBox({
     x: 326,
     y: 232,
     w: 280,
     h: 70,
-    title: "DDTL 4.5 · DDTL IV-V, LLC",
-    sub1: "$4.35B Commitment · SOFR + 300 bps",
-    sub2: "Due 2032-12-11 · Bad-Acts Support Only",
+    title: instruments.ddtl45.title,
+    sub1: instruments.ddtl45.sub1,
+    sub2: instruments.ddtl45.sub2,
     kind: "instrument",
-    id: "ins-crwv-ddtl-45",
+    id: instruments.ddtl45.instrumentId,
   });
 
-  // Direct Converts Instrument
   addInteractiveBox({
-    x: 662,
+    x: 658,
     y: 208,
-    w: 230,
+    w: 238,
     h: 74,
-    title: "2.875% Converts due 2033",
-    sub1: "$4.20B Issued Principal · Fixed",
-    sub2: "Direct Unsecured Parent Notes",
+    title: instruments.converts.title,
+    sub1: instruments.converts.sub1,
+    sub2: instruments.converts.sub2,
     kind: "instrument",
-    id: "ins-crwv-converts-2033",
-    accentClass: "is-accent-node",
+    id: instruments.converts.instrumentId,
+    accentClass: instruments.converts.edge.showAffirmativeEdge ? "is-accent-node" : "",
   });
 
-  wrap.appendChild(svg);
+  const svgScroll = el("div", "issuer-svg-scroll");
+  svgScroll.appendChild(svg);
+  wrap.appendChild(svgScroll);
+
+  // Responsive, unclipped Separate Tenant callout directly below the SVG (data-driven!)
+  const tenantBox = el("div", "issuer-tenant-callout");
+  tenantBox.id = "issuer-tenant-callout";
+  if (!tenantSection.available) {
+    tenantBox.appendChild(el("div", "issuer-tenant-callout-title", "SEPARATE TENANT RELATIONSHIPS (FINANCING TAPE UNAVAILABLE)"));
+    tenantBox.appendChild(
+      el(
+        "p",
+        "issuer-tenant-callout-body",
+        tenantSection.error || "Financing Tape failed to load; tenant-role counterparty transactions cannot be displayed."
+      )
+    );
+  } else if (tenantSection.deals.length > 0) {
+    tenantBox.appendChild(
+      el("div", "issuer-tenant-callout-title", "SEPARATE TENANT ROLE (NOT A COREWEAVE DEBT OBLIGATION)")
+    );
+    for (const td of tenantSection.deals) {
+      const p = el("p", "issuer-tenant-callout-body");
+      const regionPart = td.gridRegion ? `, ${td.gridRegion}` : "";
+      p.appendChild(
+        document.createTextNode(
+          `${td.obligor} (${td.amountFormatted} · ${td.pricing}, due ${td.maturityDate}${regionPart}) — ${td.tenantName} is data-center tenant only; the landlord SPV is sole debt obligor. `
+        )
+      );
+      p.appendChild(makeNavLink(td.href, "Inspect in Financing Tape →", "issuer-tenant-link"));
+      tenantBox.appendChild(p);
+    }
+  }
+  if (!tenantSection.available || tenantSection.deals.length > 0) {
+    wrap.appendChild(tenantBox);
+  }
+
   wrap.appendChild(
     el(
       "p",
       "issuer-svg-caption",
-      "Click any entity or instrument box above to inspect its exact Phase 3.0 legal assertions, primary SEC exhibit clauses, and balance observations below. Distinct obligors and mixed measures (commitments vs. issued principal) are never summed."
+      "Click any entity or instrument box above to inspect its documented legal assertions, primary SEC exhibit clauses, and balance observations below. Distinct obligors and mixed measures (commitments vs. issued principal) are never summed."
     )
   );
   return wrap;
 }
 
 /**
- * Renders an inline Explain Drawer calling `explain(snapshot, id)` for an assertion or mapping.
+ * Inline Explain & Evidence Provenance Drawer (preserves full technical IDs inside expandable details).
  */
-function renderExplainPanel(snapshot, targetId, opts, onClose) {
-  const res = explain(snapshot, targetId, null, opts);
+function renderExplainPanel(model, targetId, opts, onClose) {
+  const res = explain(model.snapshot, targetId, null, opts);
   const box = el("div", "issuer-explain-drawer");
   box.setAttribute("role", "region");
-  box.setAttribute("aria-label", `Evidence provenance for ${targetId}`);
+  box.setAttribute("aria-label", "Primary evidence and provenance");
 
   const head = el("div", "issuer-explain-head");
   const titleWrap = el("div", "issuer-explain-title-wrap");
   titleWrap.appendChild(el("span", "issuer-explain-kicker", "Primary Evidence & Provenance"));
-  titleWrap.appendChild(el("code", "issuer-code-id", targetId));
   head.appendChild(titleWrap);
 
   const closeBtn = el("button", "btn btn-subtle btn-sm", "Close ✕");
@@ -781,23 +1492,25 @@ function renderExplainPanel(snapshot, targetId, opts, onClose) {
   };
 
   if (rec.recordType === "mapping") {
-    addKv("Resolution", rec.resolution);
-    addKv("Review Status", rec.reviewStatus);
-    addKv("Target ID", rec.targetId || "None (unattributed publicly)");
-    if (rec.reason) addKv("Basis / Reason", rec.reason);
+    addKv("Attribution Status", formatResolutionBadge(rec.resolution, rec.reviewStatus).label);
+    addKv("Review Status", formatReviewStatusLabel(rec.reviewStatus));
+    addKv(
+      "Attributed Facility",
+      rec.targetId ? model.names.instruments.get(rec.targetId) || rec.targetId : "None (unattributed publicly)"
+    );
+    if (rec.reason) addKv("Documentary Basis", rec.reason);
   } else {
     const asr = rec.assertion || {};
-    addKv("Predicate", formatPredicate(asr.predicate));
-    addKv("Review Status", rec.reviewStatus);
+    addKv("Legal Role", formatPredicate(asr.predicate));
+    addKv("Review Status", formatReviewStatusLabel(rec.reviewStatus));
     addKv("Operative Status", formatOperativeStatus(rec.operativeStatus));
-    addKv("Evidence Status", rec.evidenceStatus);
     if (rec.dates?.effectiveFrom) {
       addKv("Effective Window", `${rec.dates.effectiveFrom} → ${rec.dates.effectiveTo || "open"}`);
     }
-    if (rec.dates?.availableOn) addKv("Publicly Available On", rec.dates.availableOn);
+    if (rec.dates?.availableOn) addKv("Publicly Disclosed On", rec.dates.availableOn);
     if (rec.rationale) addKv("Documented Rationale", rec.rationale);
     if (asr.scope?.covered) addKv("Covered Scope", asr.scope.covered);
-    if (asr.scope?.conditions) addKv("Conditions / Triggers", asr.scope.conditions);
+    if (asr.scope?.conditions) addKv("Conditions & Triggers", asr.scope.conditions);
     if (asr.scope?.release) addKv("Release Terms", asr.scope.release);
     if (asr.scope?.savingsClause) addKv("Savings / Cap Clause", asr.scope.savingsClause);
   }
@@ -809,12 +1522,11 @@ function renderExplainPanel(snapshot, targetId, opts, onClose) {
     const ul = el("ul", "issuer-source-list");
     for (const s of res.evidenceRefs) {
       const li = el("li", "");
-      const title = s.title || s.sourceId;
+      const title = formatSourceLabel(s);
       li.appendChild(makeExtLink(s.url, `${title} ↗`, "issuer-source-link"));
       const subParts = [];
       if (s.filingDate) subParts.push(`Filed ${s.filingDate}`);
-      if (s.availableOn) subParts.push(`Available ${s.availableOn}`);
-      if (s.formType) subParts.push(s.formType);
+      if (s.accessionNumber) subParts.push(`Accession ${s.accessionNumber}`);
       if (subParts.length) li.appendChild(el("span", "issuer-source-meta", ` (${subParts.join(" · ")})`));
       ul.appendChild(li);
     }
@@ -833,13 +1545,34 @@ function renderExplainPanel(snapshot, targetId, opts, onClose) {
     box.appendChild(limWrap);
   }
 
+  // Expandable technical identifier reference (keeps slugs out of main copy while preserving auditability)
+  const techDetails = el("details", "issuer-tech-details");
+  techDetails.appendChild(el("summary", "issuer-tech-summary", "Technical Identifiers & Snapshot Metadata"));
+  const techGrid = el("dl", "issuer-kv-grid issuer-tech-kv");
+  const addTech = (k, v) => {
+    if (v === undefined || v === null || v === "") return;
+    techGrid.appendChild(el("dt", "", k));
+    techGrid.appendChild(el("dd", "", String(v)));
+  };
+  addTech("Record ID", targetId);
+  if (res.scope?.revisionId) addTech("Revision ID", res.scope.revisionId);
+  if (rec.assertion?.predicate) addTech("Predicate", rec.assertion.predicate);
+  if (rec.reviewStatus) addTech("reviewStatus", rec.reviewStatus);
+  if (rec.evidenceStatus) addTech("evidenceStatus", rec.evidenceStatus);
+  if (rec.assertion?.object?.id) addTech("Object ID", `${rec.assertion.object.type}:${rec.assertion.object.id}`);
+  if (rec.assertion?.governingInstrumentId) addTech("Governing Instrument ID", rec.assertion.governingInstrumentId);
+  if (rec.targetId) addTech("Target ID", rec.targetId);
+  addTech("Snapshot", `asOf=${res.asOf} · knownBy=${res.knownBy}`);
+  techDetails.appendChild(techGrid);
+  box.appendChild(techDetails);
+
   return box;
 }
 
 /**
- * Renders a list of role / assertion cards (used for both Accepted and Pending Review sections).
+ * Renders a list of role / assertion cards (reader-friendly labels on surface; technical IDs inside Explain drawer).
  */
-function renderAssertionList(items, snapshot, sourcesById, opts, { isPending, onExplainToggle, activeExplainId, explainHost }) {
+function renderAssertionList(items, model, sourcesById, opts, { isPending, onExplainToggle, activeExplainId }) {
   const list = el("div", "issuer-assertion-list");
   for (const item of items) {
     const isMappingCand = item.itemType === "mapping_candidate";
@@ -848,8 +1581,10 @@ function renderAssertionList(items, snapshot, sourcesById, opts, { isPending, on
     const top = el("div", "issuer-assertion-top");
     const left = el("div", "issuer-assertion-head-left");
     if (isMappingCand) {
-      left.appendChild(el("span", "issuer-pill issuer-pill-pending", "Candidate BDC Link (Pending Review)"));
-      left.appendChild(el("strong", "issuer-assertion-title", `${item.holderFund || item.holderEntityId}: ${item.rawLabel || item.positionKey}`));
+      left.appendChild(el("span", "issuer-pill issuer-pill-pending", "Candidate BDC Link · Pending Review"));
+      left.appendChild(
+        el("strong", "issuer-assertion-title", `${item.holderFund || item.holderEntityId}: ${item.rawLabel || "Reported BDC holding"}`)
+      );
     } else {
       const predBadgeClass =
         item.predicate === "guarantees"
@@ -864,7 +1599,10 @@ function renderAssertionList(items, snapshot, sourcesById, opts, { isPending, on
       if (item.operativeStatus) {
         left.appendChild(el("span", "issuer-pill issuer-pill-neutral", formatOperativeStatus(item.operativeStatus)));
       }
-      const actorTitle = item.legalName || item.entityId || item.objectId || item.assertionId;
+      const actorTitle =
+        item.legalName ||
+        (item.entityId ? model.names.entities.get(item.entityId) : null) ||
+        resolveHumanTargetName(item.objectType, item.objectId, model.names);
       left.appendChild(el("strong", "issuer-assertion-title", actorTitle));
     }
     top.appendChild(left);
@@ -882,17 +1620,20 @@ function renderAssertionList(items, snapshot, sourcesById, opts, { isPending, on
     }
     card.appendChild(top);
 
-    // Scope details
     if (isMappingCand) {
       if (item.reason) card.appendChild(el("p", "issuer-assertion-body", item.reason));
     } else {
       const metaBits = [];
-      if (item.capacity) metaBits.push(`Capacity: ${formatCapacity(item.capacity)}`);
-      if (item.objectId) metaBits.push(`Target: ${item.objectId}`);
-      if (item.governingInstrumentId && item.governingInstrumentId !== item.objectId) {
-        metaBits.push(`Governed by: ${item.governingInstrumentId}`);
+      if (item.capacity) metaBits.push(`Role: ${formatCapacity(item.capacity)}`);
+      if (item.objectId) {
+        metaBits.push(`Applies to: ${resolveHumanTargetName(item.objectType, item.objectId, model.names)}`);
       }
-      if (item.effectiveFrom) metaBits.push(`Effective: ${item.effectiveFrom}`);
+      if (item.governingInstrumentId && item.governingInstrumentId !== item.objectId) {
+        metaBits.push(
+          `Agreement: ${model.names.instruments.get(item.governingInstrumentId) || item.governingInstrumentId}`
+        );
+      }
+      if (item.effectiveFrom) metaBits.push(`Effective ${item.effectiveFrom}`);
       if (metaBits.length) {
         card.appendChild(el("div", "issuer-assertion-meta", metaBits.join(" · ")));
       }
@@ -911,21 +1652,20 @@ function renderAssertionList(items, snapshot, sourcesById, opts, { isPending, on
         const capTxt =
           item.scope.hardCapUsdM != null
             ? `${fmtUsdM(item.scope.hardCapUsdM)} hard cap`
-            : String(item.scope.limitStatus).replace(/_/g, " ");
+            : LIMIT_STATUS_LABELS[item.scope.limitStatus] || String(item.scope.limitStatus).replace(/_/g, " ");
         limP.appendChild(document.createTextNode(capTxt));
         if (item.scope.savingsClause) {
           limP.appendChild(document.createTextNode(` — ${item.scope.savingsClause}`));
         }
         card.appendChild(limP);
       }
-      // Inline primary source links
       if (Array.isArray(item.sourceRefs) && item.sourceRefs.length > 0) {
         const srcRow = el("div", "issuer-inline-sources");
         srcRow.appendChild(el("span", "issuer-inline-sources-lbl", "Sources:"));
         for (const sid of item.sourceRefs) {
           const s = sourcesById.get(sid);
           if (s) {
-            srcRow.appendChild(makeExtLink(s.url, `${s.title || sid} ↗`, "issuer-inline-source-chip"));
+            srcRow.appendChild(makeExtLink(s.url, `${formatSourceLabel(s)} ↗`, "issuer-inline-source-chip"));
           }
         }
         card.appendChild(srcRow);
@@ -933,37 +1673,33 @@ function renderAssertionList(items, snapshot, sourcesById, opts, { isPending, on
     }
 
     list.appendChild(card);
-    if (activeExplainId && activeExplainId === explainTarget && explainHost === card) {
-      // handled cleanly via inline drawer immediately below the matching card
-    }
     if (activeExplainId && activeExplainId === explainTarget) {
-      list.appendChild(renderExplainPanel(snapshot, explainTarget, opts, () => onExplainToggle(null)));
+      list.appendChild(renderExplainPanel(model, explainTarget, opts, () => onExplainToggle(null)));
     }
   }
   return list;
 }
 
 /**
- * Renders Tab 1: Legal Structure & Entities (SVG + 3-Scope Entity/Instrument Inspector).
+ * Renders Tab 1: Legal Structure & Entities (Data-driven SVG + Scope Switcher + Inspector).
  */
 function renderStructureTab(model, uiState, onStateChange) {
   const sec = el("div", "issuer-tab-panel");
   sec.id = "issuer-panel-structure";
 
-  // 1. Conceptual SVG Diagram (for CoreWeave)
   if (model.groupId === "coreweave") {
     sec.appendChild(
       buildCoreWeaveStructureSvg(
         model,
         { kind: uiState.scopeKind, id: uiState.scopeId },
         (kind, id) => {
-          onStateChange({ scopeKind: kind, scopeId: id, explainId: null });
+          onStateChange({ scopeKind: kind, scopeId: id, explainId: null }, { scrollToInspector: true });
         }
       )
     );
   }
 
-  // 2. Scope Switcher Bar (Entities & Instruments)
+  // Scope Switcher Bar (Entities & Instruments)
   const switcherCard = el("section", "issuer-card issuer-switcher-card");
   if (model.groupId === "coreweave") {
     const scopeNote = el("div", "issuer-scope-note");
@@ -977,7 +1713,6 @@ function renderStructureTab(model, uiState, onStateChange) {
   }
   const swGrid = el("div", "issuer-switcher-grid");
 
-  // Column A: Legal Entities
   const entCol = el("div", "issuer-switcher-col");
   entCol.appendChild(el("h3", "issuer-mini-heading", `Legal Entities (${model.memberEntities.length})`));
   const entPills = el("div", "issuer-pill-group");
@@ -997,7 +1732,6 @@ function renderStructureTab(model, uiState, onStateChange) {
   }
   entCol.appendChild(entPills);
 
-  // Column B: Financing & Support Instruments
   const insCol = el("div", "issuer-switcher-col");
   insCol.appendChild(el("h3", "issuer-mini-heading", `Instruments & Support Agreements (${model.instruments.length})`));
   const insPills = el("div", "issuer-pill-group");
@@ -1009,8 +1743,10 @@ function renderStructureTab(model, uiState, onStateChange) {
     btn.dataset.scopeId = ins.instrumentId;
     btn.setAttribute("aria-pressed", active ? "true" : "false");
     btn.appendChild(el("span", "issuer-scope-btn-name", ins.label));
-    btn.appendChild(el("span", "issuer-scope-btn-sub", String(ins.kind || "").replace(/_/g, " ")));
-    btn.addEventListener("click", () => onStateChange({ scopeKind: "instrument", scopeId: ins.instrumentId, explainId: null }));
+    btn.appendChild(el("span", "issuer-scope-btn-sub", formatInstrumentKind(ins.kind)));
+    btn.addEventListener("click", () =>
+      onStateChange({ scopeKind: "instrument", scopeId: ins.instrumentId, explainId: null })
+    );
     insPills.appendChild(btn);
   }
   insCol.appendChild(insPills);
@@ -1019,13 +1755,35 @@ function renderStructureTab(model, uiState, onStateChange) {
   switcherCard.appendChild(swGrid);
   sec.appendChild(switcherCard);
 
-  // 3. Selected Scope Inspector (strictly backed by entityRoles or instrumentContext)
+  // Selected Scope Inspector
   const inspector = el("section", "issuer-card issuer-inspector-card");
   inspector.id = "issuer-scope-inspector";
+  inspector.tabIndex = -1;
 
   const onExplainToggle = (targetId) => {
     const next = uiState.explainId === targetId ? null : targetId;
     onStateChange({ explainId: next });
+  };
+
+  const makeBackToDiagramBtn = () => {
+    if (model.groupId !== "coreweave") return null;
+    const btn = el("button", "btn btn-subtle btn-sm issuer-back-diagram-btn", "↑ Back to structure diagram");
+    btn.type = "button";
+    btn.id = "issuer-back-to-diagram-btn";
+    btn.addEventListener("click", () => {
+      const diagEl = document.getElementById("issuer-diagram-card");
+      if (diagEl) {
+        diagEl.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+        if (typeof diagEl.focus === "function") {
+          try {
+            diagEl.focus({ preventScroll: true });
+          } catch {
+            // ignore
+          }
+        }
+      }
+    });
+    return btn;
   };
 
   if (uiState.scopeKind === "entity") {
@@ -1043,19 +1801,21 @@ function renderStructureTab(model, uiState, onStateChange) {
     const headLeft = el("div", "");
     headLeft.appendChild(el("span", "issuer-kicker", `Legal Entity Scope · ${ENTITY_TYPE_LABELS[ent.entityType] || ent.entityType}`));
     headLeft.appendChild(el("h3", "issuer-inspector-title", ent.legalName));
-    const subBits = [ent.entityId];
+    const subBits = [];
     if (ent.jurisdiction) subBits.push(`Jurisdiction: ${ent.jurisdiction}`);
     if (ent.cik) subBits.push(`SEC CIK: ${ent.cik}`);
-    headLeft.appendChild(el("div", "issuer-inspector-sub", subBits.join(" · ")));
+    if (subBits.length) headLeft.appendChild(el("div", "issuer-inspector-sub-plain", subBits.join(" · ")));
     head.appendChild(headLeft);
+
+    const headRight = el("div", "issuer-inspector-actions");
+    const backBtn = makeBackToDiagramBtn();
+    if (backBtn) headRight.appendChild(backBtn);
+    head.appendChild(headRight);
     inspector.appendChild(head);
 
-    // Direct accepted roles
     const directRoles = env.records.directRoles || [];
     const directSec = el("div", "issuer-subsection");
-    directSec.appendChild(
-      el("h4", "issuer-sub-heading", `Confirmed Direct Legal Roles (${directRoles.length})`)
-    );
+    directSec.appendChild(el("h4", "issuer-sub-heading", `Confirmed Direct Legal Roles (${directRoles.length})`));
     if (directRoles.length === 0) {
       directSec.appendChild(
         el(
@@ -1063,12 +1823,12 @@ function renderStructureTab(model, uiState, onStateChange) {
           "issuer-empty-note",
           env.pendingReview.length > 0
             ? "0 confirmed affirmative legal roles in the current public snapshot. Proposed primary-sourced assertions for this exact entity are listed under Pending Editorial Review below."
-            : "No direct financing or credit-support roles are recorded for this exact legal entity in pilot scope."
+            : "No direct financing or credit-support roles are recorded for this exact legal entity in current scope."
         )
       );
     } else {
       directSec.appendChild(
-        renderAssertionList(directRoles, model.snapshot, sourcesById, {}, {
+        renderAssertionList(directRoles, model, sourcesById, {}, {
           isPending: false,
           onExplainToggle,
           activeExplainId: uiState.explainId,
@@ -1077,21 +1837,18 @@ function renderStructureTab(model, uiState, onStateChange) {
     }
     inspector.appendChild(directSec);
 
-    // Pending Editorial Review roles
     if (env.pendingReview && env.pendingReview.length > 0) {
       const pendSec = el("div", "issuer-subsection issuer-pending-section");
-      pendSec.appendChild(
-        el("h4", "issuer-sub-heading", `Pending Editorial Review (${env.pendingReview.length})`)
-      );
+      pendSec.appendChild(el("h4", "issuer-sub-heading", `Pending Editorial Review (${env.pendingReview.length})`));
       pendSec.appendChild(
         el(
           "p",
           "issuer-pending-note",
-          "These primary-sourced legal assertions are currently tagged proposed and are excluded from confirmed affirmative claims until editorial sign-off."
+          "These primary-sourced legal assertions are awaiting editorial sign-off and are excluded from confirmed affirmative claims until accepted."
         )
       );
       pendSec.appendChild(
-        renderAssertionList(env.pendingReview, model.snapshot, sourcesById, {}, {
+        renderAssertionList(env.pendingReview, model, sourcesById, {}, {
           isPending: true,
           onExplainToggle,
           activeExplainId: uiState.explainId,
@@ -1100,7 +1857,6 @@ function renderStructureTab(model, uiState, onStateChange) {
       inspector.appendChild(pendSec);
     }
 
-    // Related company context (strictly non-legal discovery context)
     const relCtx = env.records.relatedCompanyContext || [];
     if (relCtx.length > 0) {
       const relSec = el("div", "issuer-subsection");
@@ -1111,7 +1867,7 @@ function renderStructureTab(model, uiState, onStateChange) {
         el(
           "p",
           "issuer-muted",
-          "Related entities share the CoreWeave discovery group only. Debt obligations and guarantees of related entities are never attributed to this legal entity."
+          "Related entities share the discovery group only. Debt obligations and guarantees of related entities are never attributed to this legal entity."
         )
       );
       const relList = el("div", "issuer-related-grid");
@@ -1119,7 +1875,9 @@ function renderStructureTab(model, uiState, onStateChange) {
         const chip = el("button", "issuer-related-chip");
         chip.type = "button";
         chip.appendChild(el("span", "issuer-related-name", r.relatedLegalName || r.relatedEntityId));
-        chip.appendChild(el("span", "issuer-related-rel", String(r.relation || "").replace(/_/g, " ")));
+        chip.appendChild(
+          el("span", "issuer-related-rel", RELATION_DISPLAY_LABELS[r.relation] || String(r.relation || "").replace(/_/g, " "))
+        );
         chip.addEventListener("click", () => {
           if (model.entityEnvelopes.has(r.relatedEntityId)) {
             onStateChange({ scopeKind: "entity", scopeId: r.relatedEntityId, explainId: null });
@@ -1130,8 +1888,15 @@ function renderStructureTab(model, uiState, onStateChange) {
       relSec.appendChild(relList);
       inspector.appendChild(relSec);
     }
+
+    const techDetails = el("details", "issuer-tech-details");
+    techDetails.appendChild(el("summary", "issuer-tech-summary", "Technical Identifier Reference"));
+    const dl = el("dl", "issuer-kv-grid issuer-tech-kv");
+    dl.append(el("dt", "", "Entity ID"), el("dd", "", ent.entityId));
+    if (ent.cik) dl.append(el("dt", "", "SEC CIK"), el("dd", "", ent.cik));
+    techDetails.appendChild(dl);
+    inspector.appendChild(techDetails);
   } else {
-    // Instrument Scope
     const env = model.instrumentEnvelopes.get(uiState.scopeId) || instrumentContext(model.snapshot, uiState.scopeId);
     const sourcesById = new Map((env.evidenceRefs || []).map((s) => [s.sourceId, s]));
 
@@ -1144,19 +1909,18 @@ function renderStructureTab(model, uiState, onStateChange) {
     const ins = env.records.instrument;
     const head = el("div", "issuer-inspector-head");
     const headLeft = el("div", "");
-    headLeft.appendChild(el("span", "issuer-kicker", `Instrument Scope · ${String(ins.kind || "").replace(/_/g, " ")}`));
+    headLeft.appendChild(el("span", "issuer-kicker", `Instrument Scope · ${formatInstrumentKind(ins.kind)}`));
     headLeft.appendChild(el("h3", "issuer-inspector-title", ins.label));
-    headLeft.appendChild(el("div", "issuer-inspector-sub", ins.instrumentId));
     head.appendChild(headLeft);
 
     const headRight = el("div", "issuer-inspector-actions");
-    // Credit Tape deal link(s)
+    const backBtn = makeBackToDiagramBtn();
+    if (backBtn) headRight.appendChild(backBtn);
     for (const did of ins.dealIds || []) {
-      headRight.appendChild(makeHashLink(`#exposure?mode=credit&deal=${encodeURIComponent(did)}`, "View in Credit Tape →"));
+      headRight.appendChild(makeNavLink(`#exposure?mode=credit&deal=${encodeURIComponent(did)}`, "View in Financing Tape →"));
     }
-    // Navigation-only GPU SPV model link(s)
     for (const mp of env.records.modelProfiles || []) {
-      const mLink = makeHashLink(
+      const mLink = makeNavLink(
         `#exposure?mode=gpu_spv&fac=${encodeURIComponent(mp.profileId)}`,
         "Open GPU SPV Scenario Model →",
         "btn btn-primary btn-sm"
@@ -1167,7 +1931,6 @@ function renderStructureTab(model, uiState, onStateChange) {
     head.appendChild(headRight);
     inspector.appendChild(head);
 
-    // Navigation-only model disclaimer if present
     if ((env.records.modelProfiles || []).length > 0) {
       for (const mp of env.records.modelProfiles) {
         const noteBox = el("div", "issuer-nav-only-callout");
@@ -1177,7 +1940,6 @@ function renderStructureTab(model, uiState, onStateChange) {
       }
     }
 
-    // Amounts strictly by measure & observation date
     const amtMap = env.records.amountsByMeasure || {};
     const measureKeys = Object.keys(amtMap);
     if (measureKeys.length > 0) {
@@ -1191,7 +1953,7 @@ function renderStructureTab(model, uiState, onStateChange) {
           box.appendChild(el("div", "issuer-amount-val", formatMeasureAmount(obs)));
           const metaLine = [
             obs.observedOn ? `Observed ${obs.observedOn}` : null,
-            obs.amountStatus ? `Status: ${obs.amountStatus}` : null,
+            obs.amountStatus ? AMOUNT_STATUS_LABELS[obs.amountStatus] || obs.amountStatus : null,
           ]
             .filter(Boolean)
             .join(" · ");
@@ -1204,7 +1966,6 @@ function renderStructureTab(model, uiState, onStateChange) {
       inspector.appendChild(amtSec);
     }
 
-    // Underlying obligations context (on support agreements like parent guarantee / bad acts guarantee)
     const underObls = env.records.underlyingObligations || [];
     if (underObls.length > 0) {
       const uSec = el("div", "issuer-subsection");
@@ -1214,7 +1975,8 @@ function renderStructureTab(model, uiState, onStateChange) {
         uCard.appendChild(el("strong", "", u.label || u.obligationId));
         uCard.appendChild(el("p", "issuer-muted", u.note));
         if (u.instrumentId && model.instrumentEnvelopes.has(u.instrumentId)) {
-          const jump = el("button", "btn btn-outline btn-sm", `Inspect ${u.instrumentId} →`);
+          const targetLabel = model.names.instruments.get(u.instrumentId) || u.instrumentId;
+          const jump = el("button", "btn btn-outline btn-sm", `Inspect ${targetLabel} →`);
           jump.type = "button";
           jump.addEventListener("click", () =>
             onStateChange({ scopeKind: "instrument", scopeId: u.instrumentId, explainId: null })
@@ -1226,15 +1988,12 @@ function renderStructureTab(model, uiState, onStateChange) {
       inspector.appendChild(uSec);
     }
 
-    // Confirmed parties & scoped support
     const acceptedParties = [];
     for (const list of Object.values(env.records.partiesByRole || {})) {
       for (const item of list) acceptedParties.push(item);
     }
     const confSec = el("div", "issuer-subsection");
-    confSec.appendChild(
-      el("h4", "issuer-sub-heading", `Confirmed Parties & Credit Support (${acceptedParties.length})`)
-    );
+    confSec.appendChild(el("h4", "issuer-sub-heading", `Confirmed Parties & Credit Support (${acceptedParties.length})`));
     if (acceptedParties.length === 0) {
       confSec.appendChild(
         el(
@@ -1247,7 +2006,7 @@ function renderStructureTab(model, uiState, onStateChange) {
       );
     } else {
       confSec.appendChild(
-        renderAssertionList(acceptedParties, model.snapshot, sourcesById, {}, {
+        renderAssertionList(acceptedParties, model, sourcesById, {}, {
           isPending: false,
           onExplainToggle,
           activeExplainId: uiState.explainId,
@@ -1256,15 +2015,12 @@ function renderStructureTab(model, uiState, onStateChange) {
     }
     inspector.appendChild(confSec);
 
-    // Confirmed BDC Holdings (appears automatically once Dave marks BDC candidates accepted!)
     const confHoldings = env.records.confirmedHoldings || [];
     if (confHoldings.length > 0) {
       const chSec = el("div", "issuer-subsection");
+      chSec.appendChild(el("h4", "issuer-sub-heading", `Confirmed Reported BDC Holdings (${confHoldings.length})`));
       chSec.appendChild(
-        el("h4", "issuer-sub-heading", `Confirmed Reported BDC Holdings (${confHoldings.length})`)
-      );
-      chSec.appendChild(
-        renderAssertionList(confHoldings, model.snapshot, sourcesById, {}, {
+        renderAssertionList(confHoldings, model, sourcesById, {}, {
           isPending: false,
           onExplainToggle,
           activeExplainId: uiState.explainId,
@@ -1273,12 +2029,9 @@ function renderStructureTab(model, uiState, onStateChange) {
       inspector.appendChild(chSec);
     }
 
-    // Pending Editorial Review assertions & candidate links
     if (env.pendingReview && env.pendingReview.length > 0) {
       const pendSec = el("div", "issuer-subsection issuer-pending-section");
-      pendSec.appendChild(
-        el("h4", "issuer-sub-heading", `Pending Editorial Review (${env.pendingReview.length})`)
-      );
+      pendSec.appendChild(el("h4", "issuer-sub-heading", `Pending Editorial Review (${env.pendingReview.length})`));
       pendSec.appendChild(
         el(
           "p",
@@ -1287,7 +2040,7 @@ function renderStructureTab(model, uiState, onStateChange) {
         )
       );
       pendSec.appendChild(
-        renderAssertionList(env.pendingReview, model.snapshot, sourcesById, {}, {
+        renderAssertionList(env.pendingReview, model, sourcesById, {}, {
           isPending: true,
           onExplainToggle,
           activeExplainId: uiState.explainId,
@@ -1296,12 +2049,9 @@ function renderStructureTab(model, uiState, onStateChange) {
       inspector.appendChild(pendSec);
     }
 
-    // Unresolved mappings attached to this instrument (e.g., DDTL 5.5 unresolved BDC positions)
     if (env.unresolved && env.unresolved.length > 0) {
       const unSec = el("div", "issuer-subsection");
-      unSec.appendChild(
-        el("h4", "issuer-sub-heading", `Unresolved BDC Mapping Rows (${env.unresolved.length})`)
-      );
+      unSec.appendChild(el("h4", "issuer-sub-heading", `Unresolved BDC Mapping Rows (${env.unresolved.length})`));
       const ul = el("ul", "issuer-lim-list");
       for (const m of env.unresolved) {
         const li = el("li", "");
@@ -1312,6 +2062,18 @@ function renderStructureTab(model, uiState, onStateChange) {
       unSec.appendChild(ul);
       inspector.appendChild(unSec);
     }
+
+    const techDetails = el("details", "issuer-tech-details");
+    techDetails.appendChild(el("summary", "issuer-tech-summary", "Technical Identifier Reference"));
+    const dl = el("dl", "issuer-kv-grid issuer-tech-kv");
+    dl.append(el("dt", "", "Instrument ID"), el("dd", "", ins.instrumentId));
+    if (ins.parentInstrumentId) dl.append(el("dt", "", "Parent Instrument ID"), el("dd", "", ins.parentInstrumentId));
+    if ((ins.dealIds || []).length) dl.append(el("dt", "", "Linked Deal IDs"), el("dd", "", ins.dealIds.join(", ")));
+    if ((ins.modelProfileIds || []).length) {
+      dl.append(el("dt", "", "Model Profile IDs"), el("dd", "", ins.modelProfileIds.join(", ")));
+    }
+    techDetails.appendChild(dl);
+    inspector.appendChild(techDetails);
   }
 
   sec.appendChild(inspector);
@@ -1319,42 +2081,198 @@ function renderStructureTab(model, uiState, onStateChange) {
 }
 
 /**
- * Renders Tab 2: Financing Tape (Direct Borrower/Issuer vs. Tenant/Related Separation).
+ * Resolve structured borrower/parent/guarantor/tenant & measure metadata for a Financing Tape card.
  */
-function renderCreditTab(model) {
+function buildFinancingCardMeta(deal, model, isTenantRole) {
+  // Find matching primary instrument in Phase 3.0 graph (if any)
+  let linkedEnv = null;
+  for (const ins of model.instruments || []) {
+    if (ins.parentInstrumentId) continue;
+    if ((ins.dealIds || []).includes(deal.id)) {
+      linkedEnv = model.instrumentEnvelopes.get(ins.instrumentId) || null;
+      break;
+    }
+  }
+
+  const measureInfo = linkedEnv
+    ? summarizeInstrumentMeasure(linkedEnv)
+    : {
+        measure: deal.instrument_type === "ddtl" || deal.instrument_type === "revolver" ? "commitment" : "issued_principal",
+        fullMeasureLabel:
+          deal.instrument_type === "ddtl" || deal.instrument_type === "revolver"
+            ? "Facility Commitment"
+            : "Issued Principal",
+        formattedValue: deal.amountUsdM != null ? fmtUsdM(deal.amountUsdM) : "Undisclosed",
+      };
+
+  const isCommitment = measureInfo.measure === "commitment";
+  const hasKnownDrawn = Boolean(
+    linkedEnv?.records?.amountsByMeasure?.funded_par?.some((o) => o.amountStatus === "known") ||
+      linkedEnv?.records?.amountsByMeasure?.drawn_balance?.some((o) => o.amountStatus === "known")
+  );
+  const drawnBalanceLabel = isCommitment
+    ? hasKnownDrawn
+      ? "Documented drawn balance"
+      : "Undisclosed in primary filing"
+    : null;
+
+  if (isTenantRole) {
+    const spvMatch = String(deal.issuer || "").match(/\(([^)]+)\)/);
+    const parentMatch = String(deal.issuer || "").replace(/\s*\([^)]*\)\s*/, "").trim();
+    return {
+      title: `${spvMatch ? spvMatch[1] : deal.issuer} — ${deal.instrumentType || "Project Notes"}`,
+      measureLabel: measureInfo.fullMeasureLabel,
+      amountFormatted: measureInfo.formattedValue,
+      drawnBalanceLabel,
+      legalObligor: spvMatch ? spvMatch[1] : deal.issuer,
+      legalObligorStatus: "Filing summary (non-CoreWeave SPV)",
+      parentCompany: parentMatch || deal.issuer,
+      guarantorSupport: deal.creditBackstop || "See primary Form 8-K",
+      guarantorStatus: null,
+      tenantRole: deal.tenant_name
+        ? `${deal.tenant_name} (Tenant only — NOT debt borrower or guarantor)`
+        : "Not disclosed",
+      linkedInstrumentId: null,
+    };
+  }
+
+  const borrowerRel = linkedEnv
+    ? inspectAssertionState(model.snapshot, linkedEnv, { predicates: ["borrower_under", "issuer_under"] })
+    : { status: "absent", assertion: null };
+  const supportRel = linkedEnv
+    ? inspectAssertionState(model.snapshot, linkedEnv, {
+        entityId: "ent-coreweave-inc",
+        predicates: ["guarantees", "provides_conditional_support_for"],
+      })
+    : { status: "absent", assertion: null };
+
+  const legalObligor =
+    borrowerRel.assertion?.legalName ||
+    (deal.issuer ? String(deal.issuer) : "Undisclosed");
+  const isDirectParentDebt =
+    borrowerRel.assertion?.entityId === "ent-coreweave-inc" ||
+    deal.instrument_type === "convertible";
+
+  let guarantorSupport = "No parent guarantee documented in current snapshot";
+  let guarantorStatus = null;
+  if (isDirectParentDebt) {
+    guarantorSupport = "Direct parent obligation (subsidiary guarantors per indenture; no separate parent guarantee)";
+  } else if (supportRel.status === "accepted" || supportRel.status === "proposed") {
+    const label =
+      supportRel.assertion?.predicate === "guarantees"
+        ? "CoreWeave, Inc. — Unconditional payment guarantee"
+        : "CoreWeave, Inc. — Limited 'bad acts' support only (does not guarantee ordinary debt service)";
+    guarantorSupport = label;
+    guarantorStatus = formatReviewStatusLabel(supportRel.status);
+  } else if (supportRel.status === "rejected") {
+    guarantorSupport = "Parent guarantee assertion rejected (withheld)";
+    guarantorStatus = "Rejected";
+  }
+
+  return {
+    title: linkedEnv?.records?.instrument?.label || `${deal.ticker} · ${deal.issuer}`,
+    measureLabel: measureInfo.fullMeasureLabel,
+    amountFormatted: measureInfo.formattedValue,
+    drawnBalanceLabel,
+    legalObligor,
+    legalObligorStatus:
+      borrowerRel.status === "accepted" || borrowerRel.status === "proposed"
+        ? formatReviewStatusLabel(borrowerRel.status)
+        : null,
+    parentCompany: isDirectParentDebt
+      ? "CoreWeave, Inc. (Direct Issuer)"
+      : "CoreWeave, Inc. (Parent — NOT the legal borrower)",
+    guarantorSupport,
+    guarantorStatus,
+    tenantRole:
+      deal.tenant_name
+        ? deal.tenant_name
+        : deal.tenant_disclosure === "undisclosed"
+          ? "Customer / tenant undisclosed in Form 8-K"
+          : null,
+    linkedInstrumentId: linkedEnv?.records?.instrument?.instrumentId || null,
+  };
+}
+
+/**
+ * Renders Tab 2: Financing Tape (Exact Legal Borrower vs. Parent/Guarantor/Tenant + Commitment vs. Principal).
+ */
+function renderCreditTab(model, onRetry) {
   const sec = el("div", "issuer-tab-panel");
   sec.id = "issuer-panel-credit";
 
+  if (!model.credit.available) {
+    sec.appendChild(
+      renderUnavailableNotice(
+        "Financing Tape (SEC Credit Deals)",
+        model.datasetHealth.creditDeals.error,
+        onRetry
+      )
+    );
+    return sec;
+  }
+
   const renderDealCard = (deal, match, isTenantRole) => {
+    const metaInfo = buildFinancingCardMeta(deal, model, isTenantRole);
     const card = el("article", `issuer-deal-card${isTenantRole ? " is-tenant-role" : ""}`);
+    card.dataset.dealId = deal.id;
+
     const top = el("div", "issuer-deal-top");
     const left = el("div", "");
-    left.appendChild(
+    const badgeRow = el("div", "issuer-assertion-head-left");
+    badgeRow.appendChild(
       el(
         "span",
         `issuer-pill ${isTenantRole ? "issuer-pill-amber" : "issuer-pill-accent"}`,
         isTenantRole ? "Tenant / Counterparty Only — NOT CoreWeave Debt" : match.roleLabel || "Direct Borrower / Issuer"
       )
     );
-    left.appendChild(el("h4", "issuer-deal-title", `${deal.ticker} · ${deal.issuer}`));
+    if (metaInfo.legalObligorStatus && !isTenantRole) {
+      const isAcc = metaInfo.legalObligorStatus === "Confirmed";
+      badgeRow.appendChild(
+        el(
+          "span",
+          `issuer-pill ${isAcc ? "issuer-pill-accepted" : "issuer-pill-pending"}`,
+          `Legal role: ${metaInfo.legalObligorStatus}`
+        )
+      );
+    }
+    left.appendChild(badgeRow);
+    left.appendChild(el("h4", "issuer-deal-title", metaInfo.title));
     top.appendChild(left);
 
     const right = el("div", "issuer-deal-amt");
-    right.appendChild(el("div", "issuer-deal-size", fmtUsdM(deal.amountUsdM)));
+    right.appendChild(el("div", "issuer-deal-measure-tag", metaInfo.measureLabel));
+    right.appendChild(el("div", "issuer-deal-size", metaInfo.amountFormatted));
+    if (metaInfo.drawnBalanceLabel) {
+      right.appendChild(el("div", "issuer-deal-drawn", `Drawn balance: ${metaInfo.drawnBalanceLabel}`));
+    }
     right.appendChild(el("div", "issuer-deal-date", `Filed ${deal.date || "—"} (${deal.formType || "8-K"})`));
     top.appendChild(right);
     card.appendChild(top);
 
     const meta = el("div", "issuer-deal-facts");
     const facts = [
-      ["Instrument", deal.instrumentType],
+      ["Legal Borrower / Direct Issuer", metaInfo.legalObligor],
+      ["Parent Company", metaInfo.parentCompany],
+      [
+        "Guarantor / Credit Support",
+        metaInfo.guarantorStatus
+          ? `${metaInfo.guarantorSupport} (${metaInfo.guarantorStatus})`
+          : metaInfo.guarantorSupport,
+      ],
       ["Pricing", deal.couponOrSpread],
       ["Maturity", deal.maturityDate],
       ["Collateral", deal.collateralType],
-      ["Parent Recourse / Backstop", deal.creditBackstop],
     ];
+    if (metaInfo.tenantRole) {
+      facts.push(["Named Tenant", metaInfo.tenantRole]);
+    }
     if (deal.it_mw != null || deal.utility_mw != null) {
-      facts.push(["Capacity", `${deal.it_mw ?? "—"} IT MW / ${deal.utility_mw ?? "—"} Utility MW (${deal.grid_region || "—"})`]);
+      facts.push([
+        "Data-Center Capacity",
+        `${deal.it_mw ?? "—"} IT MW / ${deal.utility_mw ?? "—"} Utility MW (${deal.grid_region || "—"})`,
+      ]);
     }
     for (const [k, v] of facts) {
       if (!v) continue;
@@ -1374,21 +2292,21 @@ function renderCreditTab(model) {
       tailBox.appendChild(el("strong", "", "Contract Tail & Recourse Terms: "));
       tailBox.appendChild(
         document.createTextNode(
-          `${deal.contractTail.tailExposure} · ${deal.contractTail.parentRecourse || ""}`
+          `${deal.contractTail.tailExposure}${deal.contractTail.parentRecourse ? ` · ${deal.contractTail.parentRecourse}` : ""}`
         )
       );
       card.appendChild(tailBox);
     }
 
     const actions = el("div", "issuer-card-actions");
-    actions.appendChild(makeHashLink(`#exposure?mode=credit&deal=${encodeURIComponent(deal.id)}`, "Inspect in Credit Tape →"));
+    actions.appendChild(makeNavLink(`#exposure?mode=credit&deal=${encodeURIComponent(deal.id)}`, "Inspect in Financing Tape →"));
     if (deal.sourceUrl) {
       actions.appendChild(makeExtLink(deal.sourceUrl, "SEC 8-K Filing ↗", "btn btn-subtle btn-sm"));
     }
     const matchingModel = model.modelLinks.find((m) => m.dealId === deal.id);
     if (matchingModel) {
       actions.appendChild(
-        makeHashLink(
+        makeNavLink(
           `#exposure?mode=gpu_spv&fac=${encodeURIComponent(matchingModel.profileId)}`,
           "GPU SPV Model (Navigation Only) →",
           "btn btn-outline btn-sm"
@@ -1399,7 +2317,6 @@ function renderCreditTab(model) {
     return card;
   };
 
-  // Section A: Direct Borrower / Issuer deals
   const directSec = el("section", "issuer-card");
   directSec.appendChild(
     el("h3", "issuer-section-title", `Direct Borrower & Issuer Financings (${model.credit.directBorrowerDeals.length})`)
@@ -1408,7 +2325,7 @@ function renderCreditTab(model) {
     el(
       "p",
       "issuer-muted",
-      "Primary SEC Form 8-K financings where CoreWeave, Inc. or a CoreWeave Financing SPV LLC is the direct issuer or borrower. Amounts reflect distinct legal obligors and mixed commitment vs. principal measures — never summed into a consolidated debt total."
+      "Primary SEC Form 8-K financings where CoreWeave, Inc. or a CoreWeave Financing SPV LLC is the direct issuer or borrower. Commitments, issued principal, and undisclosed drawn balances are labeled separately and never summed across obligors."
     )
   );
   const directList = el("div", "issuer-deal-list");
@@ -1418,7 +2335,6 @@ function renderCreditTab(model) {
   directSec.appendChild(directList);
   sec.appendChild(directSec);
 
-  // Section B: Tenant / Related counterparty deals (strictly isolated)
   const relSec = el("section", "issuer-card issuer-tenant-section");
   relSec.appendChild(
     el(
@@ -1449,26 +2365,45 @@ function renderCreditTab(model) {
 }
 
 /**
- * Renders Tab 3: Private-Credit BDC Holdings, Analytical Cohorts & Legal Facility Attribution.
+ * Renders Tab 3: Private-Credit BDC Holdings, Analytical Cohorts (fixed CCAC IV 379 bp sensitivity!),
+ * JV-only ownership display, and Legal Facility Attribution.
  */
-function renderBdcTab(model, uiState, onStateChange) {
+function renderBdcTab(model, uiState, onStateChange, onRetry) {
   const sec = el("div", "issuer-tab-panel");
   sec.id = "issuer-panel-bdc";
 
-  // Mandatory separation + naming-trap warning banner
+  if (!model.bdc.available) {
+    sec.appendChild(
+      renderUnavailableNotice(
+        "Live BDC Private-Credit Holdings",
+        `${model.datasetHealth.bdcPrivateCredit.error} Showing legal-attribution rows from the relationship snapshot only; market marks and out-of-scope BDC rows are incomplete.`,
+        onRetry
+      )
+    );
+  }
+  if (!model.bdc.stressCohortsAvailable) {
+    sec.appendChild(
+      renderUnavailableNotice(
+        "Published BDC Valuation Dispersion Cohorts",
+        model.datasetHealth.stressRadar.error,
+        onRetry
+      )
+    );
+  }
+
   const guard = el("div", "issuer-guard-banner");
   const g1 = el("p", "");
   g1.appendChild(el("strong", "", "Analytical Cohort vs. Legal Facility Attribution: "));
   g1.appendChild(
     document.createTextNode(
-      `Published BDC mark-dispersion cohorts (bdc_population_v1, as of ${model.bdc.asOf}) measure cross-manager valuation spreads on reported Schedules of Investments and do NOT establish legal facility identity or current ownership after ${model.bdc.asOf}.`
+      `Published BDC mark-dispersion cohorts (as of ${model.bdc.asOf}) measure cross-manager valuation spreads on reported Schedules of Investments and do NOT establish legal facility identity or current ownership after ${model.bdc.asOf}.`
     )
   );
   const g2 = el("p", "");
-  g2.appendChild(el("strong", "", "DDTL_V_450 Naming Guardrail: "));
+  g2.appendChild(el("strong", "", "DDTL V vs. DDTL 4.5 Naming Guardrail: "));
   g2.appendChild(
     document.createTextNode(
-      "The Q3 2026 BDC DDTL_V_450 cohort (SOFR + 450 bps, Nov 2031 / Jun 2033 maturities) is distinct from the Dec 11, 2026 DDTL 4.5 Credit Agreement (CoreWeave Financing DDTL IV-V, LLC, Daily Compounded SOFR + 300 bps, due Dec 11, 2032) and is never joined to it."
+      "The Q3 2026 BDC DDTL V (SOFR + 450 bps, Nov 2031 / Jun 2033 maturities) cohort is distinct from the Dec 11, 2026 DDTL 4.5 Credit Agreement (CoreWeave Financing DDTL IV-V, LLC, Daily Compounded SOFR + 300 bps, due Dec 11, 2032) and is never joined to it."
     )
   );
   guard.append(g1, g2);
@@ -1499,29 +2434,47 @@ function renderBdcTab(model, uiState, onStateChange) {
     const pub = pubByTranche.get(cid);
     const sum = sumByTranche.get(cid);
 
-    let title = cid;
+    let title = formatCohortName(cid);
     let stat = `${countByCohort(cid)} positions`;
     let detail = "";
     if (cid === "ALL") {
       title = "All CoreWeave BDC Rows";
-      detail = `${model.bdc.scopedPositions.length} in Phase 3.0 attribution pilot · ${model.bdc.outOfPilotPositions.length} analytical only`;
+      stat = model.bdc.available
+        ? `${countByCohort(cid)} positions`
+        : `${model.bdc.scopedPositions.length} attributed rows (live tape unavailable)`;
+      detail = model.bdc.available
+        ? `${model.bdc.scopedPositions.length} in legal-attribution scope · ${model.bdc.outOfPilotPositions.length} analytical tape only`
+        : "Out-of-scope BDC rows unavailable while BDC dataset is offline";
     } else if (cid === "OUT_OF_PILOT") {
-      title = "Outside Phase 3.0 Pilot";
-      detail = "CCAC_II (3) & CRWV_UNSEC_2032 (1) — analytical BDC tape only";
+      title = "Outside Legal-Attribution Scope";
+      stat = model.bdc.available ? `${countByCohort(cid)} positions` : "Unavailable";
+      detail = model.bdc.available
+        ? "CCAC II (3) & Unsecured 2032 Notes (1) — analytical BDC tape only"
+        : "Live BDC tape failed to load";
     } else if (pub) {
-      title = `${cid} (bdc_population_v1)`;
-      stat = `${pub.dispersionBps} bps range · ${pub.eligibleFundCount}/${pub.allObservedCount} eligible`;
-      detail =
-        cid === "CCAC_IV" && pub.maturitySensitivity?.exOutlierDispersionBps != null
-          ? `${pub.distinctManagerCount} managers · ${pub.maturitySensitivity.exOutlierDispersionBps} bps ex-GECC May 2030 maturity`
-          : `${pub.distinctManagerCount} distinct managers · ${pub.excludedCount} excluded from mark range`;
+      title = formatCohortName(cid);
+      stat = `${pub.dispersionBps} bp range · ${pub.eligibleFundCount}/${pub.allObservedCount} eligible marks`;
+      if (cid === "CCAC_IV" && pub.maturitySensitivity && typeof pub.maturitySensitivity.dispersionBps === "number") {
+        const ms = pub.maturitySensitivity;
+        const spreadDaysNote =
+          ms.remainingDateSpreadDays != null
+            ? `; remaining ${ms.majorityYear || "2029"} dates still differ by ${ms.remainingDateSpreadDays} days`
+            : "";
+        detail = `${ms.dispersionBps} bp ${ms.majorityYear || "2029"} sensitivity (ex-GECC 2030-05-16${spreadDaysNote})`;
+      } else {
+        detail = `${pub.distinctManagerCount} distinct managers · ${pub.excludedCount} excluded from mark range`;
+      }
     } else if (sum) {
-      title = cid;
-      stat = `${countByCohort(cid)} positions · ${sum.dispersionBps != null ? `${sum.dispersionBps} bps range` : "unmatched cohort"}`;
+      title = formatCohortName(cid);
+      stat = `${countByCohort(cid)} positions${sum.dispersionBps != null ? ` · ${sum.dispersionBps} bp range` : ""}`;
       detail =
         cid === "DDTL_V_450"
-          ? "SOFR+450 · Distinct from Dec 2026 DDTL 4.5 (SOFR+300)"
+          ? "SOFR + 450 bps · Distinct from Dec 2026 DDTL 4.5 (SOFR + 300 bps)"
           : `${sum.fundCount || countByCohort(cid)} reporting funds`;
+    } else {
+      detail = model.bdc.stressCohortsAvailable
+        ? `${countByCohort(cid)} positions in legal-attribution scope`
+        : "Published cohort metrics unavailable";
     }
 
     btn.appendChild(el("div", "issuer-cohort-title", title));
@@ -1531,22 +2484,71 @@ function renderBdcTab(model, uiState, onStateChange) {
     cohortGrid.appendChild(btn);
   }
   cohortSec.appendChild(cohortGrid);
+
+  // Published methodology notes & CCAC IV qualification callout using shared methodology surface!
+  const activeCohort = uiState.cohort || "ALL";
+  const relevantPublished =
+    activeCohort === "ALL"
+      ? model.bdc.publishedCohorts
+      : model.bdc.publishedCohorts.filter((p) => p.tranche === activeCohort);
+
+  for (const pub of relevantPublished) {
+    if (pub.status !== "ok") continue;
+    const mBox = el("div", "issuer-methodology-box");
+    mBox.dataset.methodologyTranche = pub.tranche;
+    mBox.appendChild(el("div", "issuer-methodology-head", renderMethodologySurface(pub, "card_headline")));
+    mBox.appendChild(el("div", "issuer-methodology-metric", renderMethodologySurface(pub, "card_metric")));
+    if (pub.tranche === "CCAC_IV" && pub.maturitySensitivity && typeof pub.maturitySensitivity.dispersionBps === "number") {
+      const ms = pub.maturitySensitivity;
+      const sensP = el("p", "issuer-methodology-sens");
+      sensP.appendChild(el("strong", "", `${ms.dispersionBps} bp ${ms.label || "2029 maturity sensitivity"}: `));
+      sensP.appendChild(
+        document.createTextNode(
+          `${ms.excludedReason || ""} Across the ${ms.markCount} remaining ${ms.majorityYear || "2029"} marks, maturity dates still differ by ${ms.remainingDateSpreadDays ?? 6} days (reported all-in rates also differ across managers).`
+        )
+      );
+      mBox.appendChild(sensP);
+    }
+    const det = el("details", "issuer-tech-details");
+    det.appendChild(el("summary", "issuer-tech-summary", "Cohort Methodology Limitations & Evidence Link"));
+    det.appendChild(el("p", "issuer-methodology-lim", pub.limitationText || (pub.limitations || []).join(" ")));
+    const evRow = el("div", "issuer-card-actions");
+    evRow.appendChild(makeNavLink(renderMethodologySurface(pub, "evidence_href"), "Open exact BDC cohort evidence →"));
+    evRow.appendChild(
+      el("span", "issuer-source-meta", `Rule ${pub.ruleId} v${pub.ruleVersion || "1.0.0"} · Snapshot ${pub.snapshot || model.asOf}`)
+    );
+    det.appendChild(evRow);
+    mBox.appendChild(det);
+    cohortSec.appendChild(mBox);
+  }
+
   sec.appendChild(cohortSec);
 
   // Position-level Attribution Table
   const tableCard = el("section", "issuer-card");
-  const activeCohort = uiState.cohort || "ALL";
-  const showScoped = activeCohort === "ALL" ? model.bdc.scopedPositions : activeCohort === "OUT_OF_PILOT" ? [] : model.bdc.scopedPositions.filter((p) => p.record.cohort === activeCohort);
-  const showOut = activeCohort === "ALL" || activeCohort === "OUT_OF_PILOT" ? model.bdc.outOfPilotPositions : [];
+  const showScoped =
+    activeCohort === "ALL"
+      ? model.bdc.scopedPositions
+      : activeCohort === "OUT_OF_PILOT"
+        ? []
+        : model.bdc.scopedPositions.filter((p) => p.record.cohort === activeCohort);
+  const showOut =
+    activeCohort === "ALL" || activeCohort === "OUT_OF_PILOT" ? model.bdc.outOfPilotPositions : [];
 
   const tHead = el("div", "issuer-table-head-row");
   tHead.appendChild(
     el("h3", "issuer-section-title", `Position-Level Attribution & Marks (${showScoped.length + showOut.length})`)
   );
-  tHead.appendChild(
-    makeHashLink("#exposure?mode=bdc&q=CRWV", "Open Full BDC Tape →")
-  );
+  tHead.appendChild(makeNavLink("#exposure?mode=bdc&q=CRWV", "Open Full BDC Tape →"));
   tableCard.appendChild(tHead);
+
+  if (activeCohort === "OUT_OF_PILOT" && !model.bdc.available) {
+    tableCard.appendChild(
+      renderUnavailableNotice("Out-of-Scope BDC Positions", model.datasetHealth.bdcPrivateCredit.error, onRetry)
+    );
+    sec.appendChild(tableCard);
+    return sec;
+  }
 
   const tableWrap = el("div", "table-wrap");
   tableWrap.tabIndex = 0;
@@ -1554,7 +2556,7 @@ function renderBdcTab(model, uiState, onStateChange) {
   const thead = el("thead", "");
   const htr = el("tr", "");
   for (const col of [
-    "Fund / Vehicle",
+    "Fund & Holding Basis",
     "Cohort",
     "Reported SPV String",
     "Spread & Maturity",
@@ -1575,24 +2577,30 @@ function renderBdcTab(model, uiState, onStateChange) {
     const live = entry.liveRow || {};
     const badge = formatResolutionBadge(rec.resolution, rec.reviewStatus);
     const isSelected = uiState.posKey === rec.positionKey;
+    const isJvHolding = Boolean(rec.holdingBasis && rec.holdingBasis !== "direct");
 
     const tr = el("tr", isSelected ? "is-row-selected" : "");
-    // Fund
+    tr.dataset.positionKey = rec.positionKey;
+
+    // Fund & Holding Basis (ONLY displays JV ownership for actual JV holdings!)
     const tdFund = el("td", "");
     tdFund.appendChild(el("strong", "", rec.holderFund || live.fund || "—"));
     if (rec.holderVehicle && rec.holderVehicle !== rec.holderFund) {
       tdFund.appendChild(el("div", "issuer-cell-sub", rec.holderVehicle));
     }
-    if (rec.jvOwnershipPct != null) {
-      tdFund.appendChild(el("div", "issuer-cell-sub", `JV ownership: ${rec.jvOwnershipPct}%`));
+    if (isJvHolding) {
+      const pctText = rec.jvOwnershipPct != null ? ` (${rec.jvOwnershipPct}% look-through)` : "";
+      tdFund.appendChild(el("div", "issuer-cell-jv", `Unconsolidated JV holding${pctText}`));
+    } else {
+      tdFund.appendChild(el("div", "issuer-cell-sub", "Direct fund holding"));
     }
     tr.appendChild(tdFund);
 
     // Cohort
     const tdCoh = el("td", "");
-    tdCoh.appendChild(el("code", "issuer-code-sm", rec.cohort));
+    tdCoh.appendChild(el("span", "issuer-code-sm", rec.cohort));
     if (rec.comparisonEligible === false) {
-      tdCoh.appendChild(el("div", "issuer-cell-warn", "Excl. from mark range*"));
+      tdCoh.appendChild(el("div", "issuer-cell-warn", "Excluded from mark range*"));
     }
     tr.appendChild(tdCoh);
 
@@ -1601,7 +2609,12 @@ function renderBdcTab(model, uiState, onStateChange) {
 
     // Spread & Maturity
     const tdTerms = el("td", "");
-    const spTxt = rec.reportedSpreadBps != null ? `SOFR+${rec.reportedSpreadBps}` : live.couponPct != null ? `${live.couponPct}%` : "—";
+    const spTxt =
+      rec.reportedSpreadBps != null
+        ? `SOFR + ${rec.reportedSpreadBps} bps`
+        : live.couponPct != null
+          ? `${live.couponPct}%`
+          : "—";
     tdTerms.appendChild(el("div", "", spTxt));
     const matTxt = rec.reportedMaturity || live.maturity || "—";
     const matLine = el("div", "issuer-cell-sub", matTxt);
@@ -1612,14 +2625,14 @@ function renderBdcTab(model, uiState, onStateChange) {
     tdTerms.appendChild(matLine);
     tr.appendChild(tdTerms);
 
-    // Funded Par (strictly null-safe — never coerces null to $0!)
+    // Funded Par (null-safe; reader-friendly "Undisclosed")
     const parObs = rec.observations?.funded_par;
     const parTxt =
       parObs && parObs.amountStatus === "known" && parObs.value != null
         ? fmtUsdM(parObs.value)
         : live.fundedParM != null
           ? fmtUsdM(live.fundedParM)
-          : "Null (undisclosed)";
+          : "Undisclosed";
     tr.appendChild(el("td", "num-col", parTxt));
 
     // Fair Value / Mark
@@ -1630,6 +2643,8 @@ function renderBdcTab(model, uiState, onStateChange) {
       tdFv.appendChild(el("div", "issuer-cell-sub", `${Number(live.fvPctFundedPar).toFixed(2)}% FV/par`));
     } else if (rec.comparisonEligible === false) {
       tdFv.appendChild(el("div", "issuer-cell-sub", "FV/par N/A"));
+    } else if (!model.bdc.available) {
+      tdFv.appendChild(el("div", "issuer-cell-sub", "Mark unavailable"));
     }
     tr.appendChild(tdFv);
 
@@ -1637,9 +2652,10 @@ function renderBdcTab(model, uiState, onStateChange) {
     const tdSt = el("td", "");
     tdSt.appendChild(el("span", `issuer-pill issuer-pill-${badge.tone}`, badge.label));
     if (rec.targetId && rec.resolution === "confirmed" && rec.reviewStatus === "accepted") {
-      tdSt.appendChild(el("div", "issuer-cell-sub", `→ ${rec.targetId}`));
+      const targetName = model.names.instruments.get(rec.targetId) || rec.targetId;
+      tdSt.appendChild(el("div", "issuer-cell-sub", `→ ${targetName}`));
     } else if (rec.candidatesRedacted) {
-      tdSt.appendChild(el("div", "issuer-cell-sub", "Candidate ID withheld publicly"));
+      tdSt.appendChild(el("div", "issuer-cell-sub", "Candidate link withheld pending review"));
     }
     tr.appendChild(tdSt);
 
@@ -1647,15 +2663,13 @@ function renderBdcTab(model, uiState, onStateChange) {
     const tdAct = el("td", "");
     const btn = el("button", `btn btn-outline btn-sm${isSelected ? " is-active" : ""}`, isSelected ? "Hide" : "Inspect");
     btn.type = "button";
-    btn.addEventListener("click", () =>
-      onStateChange({ posKey: isSelected ? null : rec.positionKey })
-    );
+    btn.addEventListener("click", () => onStateChange({ posKey: isSelected ? null : rec.positionKey }));
     tdAct.appendChild(btn);
     tr.appendChild(tdAct);
 
     tbody.appendChild(tr);
 
-    // Inline positionResolution drawer
+    // Inline attribution detail drawer
     if (isSelected) {
       const detTr = el("tr", "issuer-detail-row");
       const detTd = el("td", "");
@@ -1663,11 +2677,11 @@ function renderBdcTab(model, uiState, onStateChange) {
       const box = el("div", "issuer-pos-drawer");
       const dHead = el("div", "issuer-explain-head");
       const dLeft = el("div", "");
-      dLeft.appendChild(el("span", "issuer-explain-kicker", "Position Resolution Detail (positionResolution)"));
-      dLeft.appendChild(el("code", "issuer-code-id", rec.positionKey));
+      dLeft.appendChild(el("span", "issuer-explain-kicker", "BDC Facility Attribution Detail"));
+      dLeft.appendChild(el("div", "issuer-inspector-sub-plain", `${rec.holderFund} · ${rec.rawSpv} (${rec.period})`));
       dHead.appendChild(dLeft);
       const bdcHref = `#exposure?mode=bdc&view=positions&borrower=${encodeURIComponent(live.borrower || "CoreWeave")}&tranche=${encodeURIComponent(rec.cohort)}&focus=${encodeURIComponent(rec.sourcePositionId)}`;
-      dHead.appendChild(makeHashLink(bdcHref, "Focus row in BDC Tape →"));
+      dHead.appendChild(makeNavLink(bdcHref, "Focus row in BDC Tape →"));
       box.appendChild(dHead);
 
       if (rec.reason) box.appendChild(el("p", "issuer-assertion-body", rec.reason));
@@ -1682,7 +2696,7 @@ function renderBdcTab(model, uiState, onStateChange) {
         const sRow = el("div", "issuer-inline-sources");
         sRow.appendChild(el("span", "issuer-inline-sources-lbl", "Filing:"));
         for (const s of entry.envelope.evidenceRefs) {
-          sRow.appendChild(makeExtLink(s.url, `${s.title || s.sourceId} ↗`, "issuer-inline-source-chip"));
+          sRow.appendChild(makeExtLink(s.url, `${formatSourceLabel(s)} ↗`, "issuer-inline-source-chip"));
         }
         box.appendChild(sRow);
       }
@@ -1693,6 +2707,16 @@ function renderBdcTab(model, uiState, onStateChange) {
         box.appendChild(ul);
       }
 
+      const techDet = el("details", "issuer-tech-details");
+      techDet.appendChild(el("summary", "issuer-tech-summary", "Technical Attribution Metadata"));
+      const dl = el("dl", "issuer-kv-grid issuer-tech-kv");
+      dl.append(el("dt", "", "Position Key"), el("dd", "", rec.positionKey));
+      dl.append(el("dt", "", "Source Row ID"), el("dd", "", rec.sourcePositionId || "—"));
+      dl.append(el("dt", "", "Holding Basis"), el("dd", "", rec.holdingBasis || "direct"));
+      dl.append(el("dt", "", "Resolution / Review"), el("dd", "", `${rec.resolution} / ${rec.reviewStatus}`));
+      techDet.appendChild(dl);
+      box.appendChild(techDet);
+
       detTd.appendChild(box);
       detTr.appendChild(detTd);
       tbody.appendChild(detTr);
@@ -1701,24 +2725,30 @@ function renderBdcTab(model, uiState, onStateChange) {
 
   for (const p of showOut) {
     const tr = el("tr", "issuer-row-out-of-pilot");
+    const isOutJv = Boolean(p.jvOwnershipPct != null && Number(p.jvOwnershipPct) < 100);
     const tdFund = el("td", "");
     tdFund.appendChild(el("strong", "", p.fund || "—"));
-    if (p.vehicle) tdFund.appendChild(el("div", "issuer-cell-sub", p.vehicle));
+    if (p.vehicle && p.vehicle !== p.fund) tdFund.appendChild(el("div", "issuer-cell-sub", p.vehicle));
+    if (isOutJv) {
+      tdFund.appendChild(el("div", "issuer-cell-jv", `Unconsolidated JV holding (${p.jvOwnershipPct}% look-through)`));
+    } else {
+      tdFund.appendChild(el("div", "issuer-cell-sub", "Direct fund holding"));
+    }
     tr.appendChild(tdFund);
 
     const tdCoh = el("td", "");
-    tdCoh.appendChild(el("code", "issuer-code-sm", p.tranche || "—"));
+    tdCoh.appendChild(el("span", "issuer-code-sm", p.tranche || "—"));
     tr.appendChild(tdCoh);
 
     tr.appendChild(el("td", "", p.spv || p.borrower || "—"));
 
     const tdTerms = el("td", "");
-    const rateTxt = p.spreadBps != null ? `SOFR+${p.spreadBps}` : p.couponPct != null ? `${p.couponPct}% fixed` : "—";
+    const rateTxt = p.spreadBps != null ? `SOFR + ${p.spreadBps} bps` : p.couponPct != null ? `${p.couponPct}% fixed` : "—";
     tdTerms.appendChild(el("div", "", rateTxt));
     tdTerms.appendChild(el("div", "issuer-cell-sub", p.maturity || "—"));
     tr.appendChild(tdTerms);
 
-    tr.appendChild(el("td", "num-col", p.fundedParM != null ? fmtUsdM(p.fundedParM) : "—"));
+    tr.appendChild(el("td", "num-col", p.fundedParM != null ? fmtUsdM(p.fundedParM) : "Undisclosed"));
 
     const tdFv = el("td", "num-col");
     tdFv.appendChild(el("div", "", p.fvM != null ? fmtUsdM(p.fvM) : "—"));
@@ -1728,13 +2758,13 @@ function renderBdcTab(model, uiState, onStateChange) {
     tr.appendChild(tdFv);
 
     const tdSt = el("td", "");
-    tdSt.appendChild(el("span", "issuer-pill issuer-pill-muted", "Outside Phase 3.0 pilot"));
+    tdSt.appendChild(el("span", "issuer-pill issuer-pill-muted", "Outside legal-attribution scope"));
     tdSt.appendChild(el("div", "issuer-cell-sub", "Analytical BDC tape only"));
     tr.appendChild(tdSt);
 
     const tdAct = el("td", "");
     const href = `#exposure?mode=bdc&view=positions&borrower=${encodeURIComponent(p.borrower || "CoreWeave")}&tranche=${encodeURIComponent(p.tranche || "")}&focus=${encodeURIComponent(p.id || "")}`;
-    tdAct.appendChild(makeHashLink(href, "BDC Tape →", "btn btn-subtle btn-sm"));
+    tdAct.appendChild(makeNavLink(href, "BDC Tape →", "btn btn-subtle btn-sm"));
     tr.appendChild(tdAct);
 
     tbody.appendChild(tr);
@@ -1749,49 +2779,142 @@ function renderBdcTab(model, uiState, onStateChange) {
 }
 
 /**
- * Renders Tab 4: Stress Radar, Insurer Schedule D, SEC Deadlines & Research.
+ * Renders a single Stress Radar signal card using shared methodology presentation
+ * (`renderMethodologySurface` + mandatory `methodologyResult.limitationText`).
  */
-function renderContextTab(model) {
+function renderSignalCard(s) {
+  const row = el("article", "issuer-signal-row");
+  row.dataset.signalId = s.id;
+
+  const hasMeth = Boolean(s.methodologyResult && s.methodologyResult.status === "ok");
+  const m = hasMeth ? s.methodologyResult : null;
+
+  let headlineText = s.headline;
+  let metricText = s.metric || "";
+  let detailText = s.detail || "";
+  let evidenceHref = null;
+  if (m) {
+    try {
+      headlineText = renderMethodologySurface(m, "card_headline");
+      metricText = renderMethodologySurface(m, "card_metric");
+      detailText = renderMethodologySurface(m, "card_detail");
+      evidenceHref = renderMethodologySurface(m, "evidence_href");
+    } catch {
+      // Fallback to published signal fields if a custom fixture omits optional surface fields
+      headlineText = s.headline;
+      metricText = s.metric || "";
+      detailText = s.detail || "";
+    }
+  }
+
+  const top = el("div", "issuer-signal-top");
+  top.appendChild(
+    el(
+      "span",
+      `issuer-pill ${s.severity === "elevated" ? "issuer-pill-conflict" : "issuer-pill-amber"}`,
+      s.severity === "elevated" ? "Elevated" : "Watch"
+    )
+  );
+  if (s.bucketLabel) top.appendChild(el("span", "issuer-pill issuer-pill-neutral", s.bucketLabel));
+  if (metricText) top.appendChild(el("span", "issuer-signal-metric", metricText));
+  row.appendChild(top);
+
+  row.appendChild(el("h4", "issuer-signal-title", headlineText));
+
+  // Mandatory methodology limitation text (restores coupon_gap_v1 and audits all methodology-backed signals!)
+  const methLim = m ? m.limitationText || (Array.isArray(m.limitations) ? m.limitations.join(" ") : "") : "";
+  if (methLim) {
+    const limP = el("p", "issuer-signal-limitation");
+    limP.appendChild(el("strong", "", "Methodology limitation: "));
+    limP.appendChild(document.createTextNode(methLim));
+    row.appendChild(limP);
+  }
+  if (s.qualificationNote && (!methLim || !methLim.includes(s.qualificationNote))) {
+    row.appendChild(el("p", "issuer-assertion-sub", s.qualificationNote));
+  } else if (!methLim && detailText) {
+    row.appendChild(el("p", "issuer-assertion-sub", detailText));
+  }
+
+  const act = el("div", "issuer-card-actions");
+  act.appendChild(makeNavLink(`#exposure?mode=stress&q=CRWV&sig=${encodeURIComponent(s.id)}`, "Inspect signal →"));
+  if (evidenceHref) {
+    act.appendChild(makeNavLink(evidenceHref, "Open methodology evidence →", "btn btn-outline btn-sm"));
+  }
+  if (s.sourceUrl) {
+    act.appendChild(makeExtLink(s.sourceUrl, `${s.sourceLabel || "Source filing"} ↗`, "btn btn-subtle btn-sm"));
+  }
+  row.appendChild(act);
+
+  if (m) {
+    const tech = el("details", "issuer-tech-details");
+    tech.appendChild(el("summary", "issuer-tech-summary", "Methodology Provenance"));
+    const dl = el("dl", "issuer-kv-grid issuer-tech-kv");
+    dl.append(el("dt", "", "Rule"), el("dd", "", `${m.ruleId} v${m.ruleVersion || "1.0.0"}`));
+    if (m.snapshot) dl.append(el("dt", "", "Snapshot"), el("dd", "", m.snapshot));
+    if (m.selectionMode) dl.append(el("dt", "", "Selection Mode"), el("dd", "", m.selectionMode));
+    tech.appendChild(dl);
+    row.appendChild(tech);
+  }
+
+  return row;
+}
+
+/**
+ * Renders Tab 4: Stress Signals (3 tiers), Life-Insurer Schedule D, SEC Deadlines & Research.
+ */
+function renderContextTab(model, onRetry) {
   const sec = el("div", "issuer-tab-panel");
   sec.id = "issuer-panel-context";
 
-  // 1. Stress Radar Signals
+  // 1. Stress Radar Signals — explicitly separated into Direct, Related, and Broader Market Context
   const srCard = el("section", "issuer-card");
   const srHead = el("div", "issuer-table-head-row");
-  srHead.appendChild(el("h3", "issuer-section-title", `Stress Radar Signals (${model.stressSignals.length})`));
-  srHead.appendChild(makeHashLink("#exposure?mode=stress&q=CRWV", "Open in Stress Radar →"));
+  srHead.appendChild(
+    el(
+      "h3",
+      "issuer-section-title",
+      model.datasetHealth.stressRadar.available
+        ? `Stress Radar Signals (${model.stressSignals.length})`
+        : "Stress Radar Signals"
+    )
+  );
+  srHead.appendChild(makeNavLink("#exposure?mode=stress&q=CRWV", "Open in Stress Radar →"));
   srCard.appendChild(srHead);
 
-  if (model.stressSignals.length === 0) {
+  if (!model.datasetHealth.stressRadar.available) {
+    srCard.appendChild(renderUnavailableNotice("Stress Radar", model.datasetHealth.stressRadar.error, onRetry));
+  } else if (model.stressSignals.length === 0) {
     srCard.appendChild(el("p", "issuer-empty-note", "No active Stress Radar signals matched."));
   } else {
-    const srList = el("div", "issuer-signal-list");
-    for (const s of model.stressSignals) {
-      const row = el("article", "issuer-signal-row");
-      const top = el("div", "issuer-signal-top");
-      top.appendChild(
-        el(
-          "span",
-          `issuer-pill ${s.severity === "elevated" ? "issuer-pill-conflict" : "issuer-pill-amber"}`,
-          s.severity === "elevated" ? "Elevated" : "Watch"
-        )
-      );
-      if (s.bucketLabel) top.appendChild(el("span", "issuer-pill issuer-pill-neutral", s.bucketLabel));
-      if (s.metric) top.appendChild(el("span", "issuer-signal-metric", s.metric));
-      row.appendChild(top);
-      row.appendChild(el("h4", "issuer-signal-title", s.headline));
-      if (s.qualificationNote) {
-        row.appendChild(el("p", "issuer-assertion-sub", s.qualificationNote));
-      }
-      const act = el("div", "issuer-card-actions");
-      act.appendChild(makeHashLink(`#exposure?mode=stress&q=CRWV&sig=${encodeURIComponent(s.id)}`, "Inspect signal →"));
-      if (s.sourceUrl) {
-        act.appendChild(makeExtLink(s.sourceUrl, `${s.sourceLabel || "Source filing"} ↗`, "btn btn-subtle btn-sm"));
-      }
-      row.appendChild(act);
-      srList.appendChild(row);
+    const tierDefs = [
+      {
+        key: "direct",
+        heading: "Direct CoreWeave Signals",
+        sub: "Signals directly measuring CoreWeave debt instruments, BDC tranche marks, or contract-tail terms.",
+      },
+      {
+        key: "related",
+        heading: "Related Transactions & Peer Comparisons",
+        sub: "Counterparty landlord financings where CoreWeave is tenant, or cross-issuer GPU SPV spread comparisons.",
+      },
+      {
+        key: "marketContext",
+        heading: "Broader Market & Regulatory Context",
+        sub: "Sector-wide regulatory catalysts, multi-insurer statutory summaries, or broader private-credit market indicators.",
+      },
+    ];
+    for (const t of tierDefs) {
+      const list = model.stressSignalTiers[t.key] || [];
+      if (list.length === 0) continue;
+      const tierWrap = el("div", "issuer-signal-tier");
+      tierWrap.dataset.signalTier = t.key;
+      tierWrap.appendChild(el("h4", "issuer-sub-heading", `${t.heading} (${list.length})`));
+      tierWrap.appendChild(el("p", "issuer-muted", t.sub));
+      const srList = el("div", "issuer-signal-list");
+      for (const s of list) srList.appendChild(renderSignalCard(s));
+      tierWrap.appendChild(srList);
+      srCard.appendChild(tierWrap);
     }
-    srCard.appendChild(srList);
   }
   sec.appendChild(srCard);
 
@@ -1802,76 +2925,93 @@ function renderContextTab(model) {
     el(
       "h3",
       "issuer-section-title",
-      `Life-Insurer NAIC Schedule D (${model.insurers.positions.length} YE holdings · ${model.insurers.migrations.length} Q3 acquisition)`
+      model.insurers.available
+        ? `Life-Insurer NAIC Schedule D (${model.insurers.positions.length} YE holdings · ${model.insurers.migrations.length} Q3 acquisition)`
+        : "Life-Insurer NAIC Schedule D"
     )
   );
-  insHead.appendChild(makeHashLink("#exposure?mode=insurers&q=CRWV", "Open Insurer Schedule D →"));
+  insHead.appendChild(makeNavLink("#exposure?mode=insurers&q=CRWV", "Open Insurer Schedule D →"));
   insCard.appendChild(insHead);
   insCard.appendChild(
     el(
       "p",
       "issuer-muted",
-      "NAIC statutory filings report CUSIP-level holdings separately from the Phase 3.0 SEC credit-agreement relationship graph and are not joined into credit-agreement legal assertions."
+      "NAIC statutory filings report CUSIP-level holdings separately from the SEC credit-agreement relationship graph and are not joined into credit-agreement legal assertions."
     )
   );
 
-  if (model.insurers.positions.length > 0) {
-    const tw = el("div", "table-wrap");
-    tw.tabIndex = 0;
-    const t = el("table", "issuer-table");
-    const th = el("thead", "");
-    const hr = el("tr", "");
-    for (const c of ["Insurer", "CUSIP", "Statutory Description", "NAIC", "Coupon / Mat.", "Par", "BACV / FV"]) {
-      hr.appendChild(el("th", "", c));
+  if (!model.insurers.available) {
+    insCard.appendChild(
+      renderUnavailableNotice("Life-Insurer Schedule D", model.datasetHealth.insurerScheduleD.error, onRetry)
+    );
+  } else {
+    if (model.insurers.positions.length > 0) {
+      const tw = el("div", "table-wrap");
+      tw.tabIndex = 0;
+      const t = el("table", "issuer-table");
+      const th = el("thead", "");
+      const hr = el("tr", "");
+      for (const c of ["Insurer", "CUSIP", "Statutory Description", "NAIC", "Coupon / Mat.", "Par", "BACV / FV"]) {
+        hr.appendChild(el("th", "", c));
+      }
+      th.appendChild(hr);
+      t.appendChild(th);
+      const tb = el("tbody", "");
+      for (const p of model.insurers.positions) {
+        const tr = el("tr", "");
+        tr.appendChild(el("td", "", p.insurer));
+        tr.appendChild(el("td", "", p.cusip));
+        tr.appendChild(el("td", "", p.description));
+        tr.appendChild(el("td", "", p.naicDesignation || "—"));
+        tr.appendChild(el("td", "", `${p.couponPct != null ? `${p.couponPct}%` : "—"} · ${p.maturityDate || "—"}`));
+        tr.appendChild(el("td", "num-col", p.parM != null ? fmtUsdM(p.parM) : "—"));
+        tr.appendChild(
+          el(
+            "td",
+            "num-col",
+            `${p.bacvM != null ? fmtUsdM(p.bacvM) : "—"} / ${p.fairValueM != null ? fmtUsdM(p.fairValueM) : "—"}`
+          )
+        );
+        tb.appendChild(tr);
+      }
+      t.appendChild(tb);
+      tw.appendChild(t);
+      insCard.appendChild(tw);
     }
-    th.appendChild(hr);
-    t.appendChild(th);
-    const tb = el("tbody", "");
-    for (const p of model.insurers.positions) {
-      const tr = el("tr", "");
-      tr.appendChild(el("td", "", p.insurer));
-      tr.appendChild(el("td", "", p.cusip));
-      tr.appendChild(el("td", "", p.description));
-      tr.appendChild(el("td", "", p.naicDesignation || "—"));
-      tr.appendChild(el("td", "", `${p.couponPct != null ? `${p.couponPct}%` : "—"} · ${p.maturityDate || "—"}`));
-      tr.appendChild(el("td", "num-col", p.parM != null ? fmtUsdM(p.parM) : "—"));
-      tr.appendChild(
-        el(
-          "td",
-          "num-col",
-          `${p.bacvM != null ? fmtUsdM(p.bacvM) : "—"} / ${p.fairValueM != null ? fmtUsdM(p.fairValueM) : "—"}`
+
+    for (const mig of model.insurers.migrations) {
+      const mBox = el("div", "issuer-tail-box");
+      mBox.appendChild(el("strong", "", `${mig.period || "Q3 2026"} · ${mig.insurer} (${mig.eventType}): `));
+      mBox.appendChild(
+        document.createTextNode(
+          `${mig.issuer} — ${mig.parM != null ? fmtUsdM(mig.parM) : "—"} par · NAIC ${mig.newNaic}. ${mig.deltaNote || ""}`
         )
       );
-      tb.appendChild(tr);
+      if (mig.sourceUrl) {
+        mBox.appendChild(document.createTextNode(" "));
+        mBox.appendChild(makeExtLink(mig.sourceUrl, "Statutory PDF ↗", "issuer-inline-source-chip"));
+      }
+      insCard.appendChild(mBox);
     }
-    t.appendChild(tb);
-    tw.appendChild(t);
-    insCard.appendChild(tw);
-  }
-
-  for (const mig of model.insurers.migrations) {
-    const mBox = el("div", "issuer-tail-box");
-    mBox.appendChild(el("strong", "", `${mig.period || "Q3 2026"} · ${mig.insurer} (${mig.eventType}): `));
-    mBox.appendChild(
-      document.createTextNode(
-        `${mig.issuer} — ${mig.parM != null ? fmtUsdM(mig.parM) : "—"} par · NAIC ${mig.newNaic}. ${mig.deltaNote || ""}`
-      )
-    );
-    if (mig.sourceUrl) {
-      mBox.appendChild(document.createTextNode(" "));
-      mBox.appendChild(makeExtLink(mig.sourceUrl, "Statutory PDF ↗", "issuer-inline-source-chip"));
-    }
-    insCard.appendChild(mBox);
   }
   sec.appendChild(insCard);
 
   // 3. SEC Contractual Deadlines & Research Grid
   const splitGrid = el("div", "issuer-context-split");
 
-  // Deadlines
   const dlCard = el("section", "issuer-card");
-  dlCard.appendChild(el("h3", "issuer-section-title", `SEC Contractual Deadlines (${model.deadlines.length})`));
-  if (model.deadlines.length === 0) {
+  dlCard.appendChild(
+    el(
+      "h3",
+      "issuer-section-title",
+      model.datasetHealth.deadlines.available
+        ? `SEC Contractual Deadlines (${model.deadlines.length})`
+        : "SEC Contractual Deadlines"
+    )
+  );
+  if (!model.datasetHealth.deadlines.available) {
+    dlCard.appendChild(renderUnavailableNotice("SEC Contractual Deadlines", model.datasetHealth.deadlines.error, onRetry));
+  } else if (model.deadlines.length === 0) {
     dlCard.appendChild(el("p", "issuer-empty-note", "No contractual deadlines tracked."));
   } else {
     const ul = el("ul", "issuer-dl-list");
@@ -1891,25 +3031,39 @@ function renderContextTab(model) {
   }
   splitGrid.appendChild(dlCard);
 
-  // Research & Briefs
   const resCard = el("section", "issuer-card");
+  resCard.id = "issuer-research-card";
   const resTotal = model.research.items.length + model.research.briefs.length;
-  resCard.appendChild(el("h3", "issuer-section-title", `Research & Briefs (${resTotal})`));
-  if (resTotal === 0) {
+  resCard.appendChild(
+    el(
+      "h3",
+      "issuer-section-title",
+      model.research.available || model.research.briefsAvailable
+        ? `Research & Briefs (${resTotal})`
+        : "Research & Briefs"
+    )
+  );
+  if (!model.research.available) {
+    resCard.appendChild(
+      renderUnavailableNotice("Research Reports & Scenarios", model.datasetHealth.research.error, onRetry)
+    );
+  }
+  if (!model.research.briefsAvailable) {
+    resCard.appendChild(
+      renderUnavailableNotice("Monday Institutional Briefs", model.datasetHealth.briefs.error, onRetry)
+    );
+  }
+  if (resTotal === 0 && model.research.available && model.research.briefsAvailable) {
     resCard.appendChild(el("p", "issuer-empty-note", "No linked research items."));
-  } else {
+  } else if (resTotal > 0) {
     const ul = el("ul", "issuer-dl-list");
     for (const r of model.research.items) {
       const li = el("li", "issuer-dl-item");
-      li.appendChild(el("span", "issuer-pill issuer-pill-neutral", r.kind));
+      li.appendChild(el("span", "issuer-pill issuer-pill-neutral", r.number || r.kind));
       const body = el("div", "issuer-dl-body");
-      if (r.url) {
-        const a = el("a", "issuer-ext-link", r.title);
-        a.href = r.url;
-        body.appendChild(a);
-      } else {
-        body.appendChild(el("strong", "", r.title));
-      }
+      const a = makeNavLink(r.href, `${r.title} →`, "issuer-research-link");
+      a.dataset.researchId = r.id;
+      body.appendChild(a);
       li.appendChild(body);
       ul.appendChild(li);
     }
@@ -1917,7 +3071,9 @@ function renderContextTab(model) {
       const li = el("li", "issuer-dl-item");
       li.appendChild(el("span", "issuer-pill issuer-pill-neutral", "Monday Brief"));
       const body = el("div", "issuer-dl-body");
-      body.appendChild(makeHashLink("#research?sub=briefs", b.title, "issuer-ext-link"));
+      const a = makeNavLink(b.href, `${b.title} →`, "issuer-research-link");
+      a.dataset.briefId = b.id;
+      body.appendChild(a);
       li.appendChild(body);
       ul.appendChild(li);
     }
@@ -1936,12 +3092,17 @@ export function renderIssuerDossierView(groupId, data, opts = {}) {
   const wrap = el("div", "issuer-page");
   wrap.id = "issuer-dossier-page";
 
-  const model = buildIssuerDossierModel(groupId, data);
+  const model = buildIssuerDossierModel(groupId, data, {
+    loaded: opts.loaded,
+    errors: opts.errors,
+    asOf: opts.asOf,
+    knownBy: opts.knownBy,
+  });
 
-  // Unavailable snapshot state
   if (model.status === "unavailable") {
     const box = el("section", "issuer-card issuer-error-card");
     box.id = "issuer-error-state";
+    box.setAttribute("role", "alert");
     box.appendChild(el("h2", "issuer-title", "Issuer Relationship Graph Unavailable"));
     box.appendChild(el("p", "issuer-muted", model.error.message));
     if (typeof opts.onRetry === "function") {
@@ -1954,17 +3115,16 @@ export function renderIssuerDossierView(groupId, data, opts = {}) {
     return wrap;
   }
 
-  // Unknown groupId error state (strictly NO fallback to CoreWeave!)
   if (model.status === "error") {
     const box = el("section", "issuer-card issuer-error-card");
     box.id = "issuer-error-state";
     box.setAttribute("role", "alert");
     box.appendChild(el("span", "issuer-kicker", "Unknown Issuer Dossier"));
     box.appendChild(el("h2", "issuer-title", `No issuer dossier found for "${groupId}"`));
-    box.appendChild(el("p", "issuer-muted", model.error?.message || "Requested groupId is not registered."));
+    box.appendChild(el("p", "issuer-muted", model.error?.message || "Requested issuer is not registered."));
     const act = el("div", "issuer-card-actions");
-    act.appendChild(makeHashLink("#issuer/coreweave", "Open CoreWeave Issuer Dossier →", "btn btn-primary btn-sm"));
-    act.appendChild(makeHashLink("#exposure?mode=stress", "Back to Stress Radar", "btn btn-outline btn-sm"));
+    act.appendChild(makeNavLink("#issuer/coreweave", "Open CoreWeave Issuer Dossier →", "btn btn-primary btn-sm"));
+    act.appendChild(makeNavLink("#exposure?mode=stress", "Back to Stress Radar", "btn btn-outline btn-sm"));
     box.appendChild(act);
     wrap.appendChild(box);
     return wrap;
@@ -2006,7 +3166,7 @@ export function renderIssuerDossierView(groupId, data, opts = {}) {
     el(
       "span",
       "issuer-vintage-badge",
-      `Snapshot as of ${model.asOf} · Known by ${model.knownBy} · ${model.versions?.reviewBasis || "contemporaneous"} review`
+      `Snapshot as of ${model.asOf} · Public filings through ${model.knownBy} · ${formatReviewBasis(model.versions?.reviewBasis)}`
     )
   );
   titleBlock.appendChild(eyebrowRow);
@@ -2055,7 +3215,7 @@ export function renderIssuerDossierView(groupId, data, opts = {}) {
   headTop.appendChild(actions);
   header.appendChild(headTop);
 
-  // KPI Summary Strip (strictly counts & scope — zero summed debt!)
+  // KPI Summary Strip (strictly counts & honest unavailable markers — zero summed debt!)
   const rs = model.reviewSummary;
   const kpiStrip = el("div", "issuer-kpi-strip");
   const kpis = [
@@ -2063,7 +3223,7 @@ export function renderIssuerDossierView(groupId, data, opts = {}) {
     { label: "Instruments & Support", val: String(model.instruments.length), sub: "Commitments & notes kept separate" },
     {
       label: "Legal Assertions",
-      val: rs.acceptedLegalRoles > 0 ? `${rs.acceptedLegalRoles} accepted` : `0 accepted`,
+      val: rs.acceptedLegalRoles > 0 ? `${rs.acceptedLegalRoles} confirmed` : "0 confirmed",
       sub:
         rs.pendingLegalRoles > 0
           ? rs.pendingThirdPartyRoles > 0
@@ -2073,17 +3233,24 @@ export function renderIssuerDossierView(groupId, data, opts = {}) {
     },
     {
       label: "BDC Facility Links",
-      val: rs.confirmedBdcLinks > 0 ? `${rs.confirmedBdcLinks} confirmed` : `0 confirmed`,
-      sub: `${rs.pendingBdcCandidates} pending · ${rs.unresolvedBdcRows} unresolved · ${rs.conflictBdcRows} held`,
+      val: rs.confirmedBdcLinks > 0 ? `${rs.confirmedBdcLinks} confirmed` : "0 confirmed",
+      sub: model.bdc.available
+        ? `${rs.pendingBdcCandidates} pending · ${rs.unresolvedBdcRows} unresolved · ${rs.conflictBdcRows} held`
+        : `${rs.pendingBdcCandidates} pending · live BDC tape unavailable`,
     },
     {
-      label: "Credit Tape Role Split",
-      val: `${model.credit.directBorrowerDeals.length} direct · ${model.credit.tenantRelatedDeals.length} tenant`,
-      sub: "Landlord SPV debt strictly isolated",
+      label: "Financing Tape Split",
+      val: model.credit.available
+        ? `${model.credit.directBorrowerDeals.length} direct · ${model.credit.tenantRelatedDeals.length} tenant`
+        : "Unavailable",
+      sub: model.credit.available
+        ? "Landlord SPV debt strictly isolated"
+        : "Financing Tape failed to load",
+      unavailable: !model.credit.available,
     },
   ];
   for (const k of kpis) {
-    const kEl = el("div", "issuer-kpi-cell");
+    const kEl = el("div", `issuer-kpi-cell${k.unavailable ? " is-unavailable" : ""}`);
     kEl.appendChild(el("div", "issuer-kpi-label", k.label));
     kEl.appendChild(el("div", "issuer-kpi-val", k.val));
     kEl.appendChild(el("div", "issuer-kpi-sub", k.sub));
@@ -2091,7 +3258,18 @@ export function renderIssuerDossierView(groupId, data, opts = {}) {
   }
   header.appendChild(kpiStrip);
 
-  // Transparent Review Status Banner
+  // Dataset degradation banner if any joined feed failed to load
+  if (model.unavailableDatasets.length > 0) {
+    header.appendChild(
+      renderUnavailableNotice(
+        "Partial Data Notice",
+        `Some supporting datasets failed to load (${model.unavailableDatasets.join(", ")}). Affected counts and panels are marked Unavailable rather than zero.`,
+        opts.onRetry
+      )
+    );
+  }
+
+  // Transparent Review Status Banner (reader-friendly copy; no raw developer slugs)
   if (rs.pendingLegalRoles > 0 || rs.pendingBdcCandidates > 0 || rs.conflictBdcRows > 0) {
     const banner = el("div", "issuer-review-banner");
     banner.setAttribute("role", "note");
@@ -2102,9 +3280,7 @@ export function renderIssuerDossierView(groupId, data, opts = {}) {
         : "";
     banner.appendChild(
       document.createTextNode(
-        `In the ${model.asOf} public snapshot, ${rs.pendingLegalRoles} primary-sourced legal assertion${rs.pendingLegalRoles === 1 ? "" : "s"}${scopeBreakout} and ${rs.pendingBdcCandidates} candidate BDC facility mapping${rs.pendingBdcCandidates === 1 ? "" : "s"} remain pending editorial review (` +
-          `reviewStatus: "proposed"` +
-          `), alongside ${rs.unresolvedBdcRows} unresolved and ${rs.conflictBdcRows} conflicted/held BDC position${rs.conflictBdcRows === 1 ? "" : "s"}. Proposed items are shown transparently in Pending Editorial Review panels with primary SEC links and automatically move into confirmed legal tables once accepted.`
+        `In the ${model.asOf} public snapshot, ${rs.pendingLegalRoles} primary-sourced legal assertion${rs.pendingLegalRoles === 1 ? "" : "s"}${scopeBreakout} and ${rs.pendingBdcCandidates} candidate BDC facility mapping${rs.pendingBdcCandidates === 1 ? "" : "s"} remain pending editorial review, alongside ${rs.unresolvedBdcRows} unresolved and ${rs.conflictBdcRows} conflicted/held BDC position${rs.conflictBdcRows === 1 ? "" : "s"}. Proposed items are shown transparently in Pending Editorial Review panels with primary SEC links and automatically move into confirmed legal tables once accepted.`
       )
     );
     header.appendChild(banner);
@@ -2135,27 +3311,39 @@ export function renderIssuerDossierView(groupId, data, opts = {}) {
     opts.onParamsChange(next, { replace });
   };
 
-  const renderActivePanel = () => {
-    // Sync tab buttons
+  const renderActivePanel = (renderOpts = {}) => {
     for (const btn of tabBar.querySelectorAll(".issuer-tab-btn")) {
       const isAct = btn.dataset.tabId === uiState.tab;
       btn.classList.toggle("is-active", isAct);
       btn.setAttribute("aria-selected", isAct ? "true" : "false");
     }
     panelHost.replaceChildren();
-    const onStateChange = (patch) => {
+    const onStateChange = (patch, changeOpts = {}) => {
       Object.assign(uiState, patch);
       emitParams(true);
-      renderActivePanel();
+      renderActivePanel(changeOpts);
     };
     if (uiState.tab === "credit") {
-      panelHost.appendChild(renderCreditTab(model));
+      panelHost.appendChild(renderCreditTab(model, opts.onRetry));
     } else if (uiState.tab === "bdc") {
-      panelHost.appendChild(renderBdcTab(model, uiState, onStateChange));
+      panelHost.appendChild(renderBdcTab(model, uiState, onStateChange, opts.onRetry));
     } else if (uiState.tab === "context") {
-      panelHost.appendChild(renderContextTab(model));
+      panelHost.appendChild(renderContextTab(model, opts.onRetry));
     } else {
       panelHost.appendChild(renderStructureTab(model, uiState, onStateChange));
+      if (renderOpts.scrollToInspector) {
+        const insp = panelHost.querySelector("#issuer-scope-inspector");
+        if (insp && typeof insp.scrollIntoView === "function") {
+          insp.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+          if (typeof insp.focus === "function") {
+            try {
+              insp.focus({ preventScroll: true });
+            } catch {
+              // ignore
+            }
+          }
+        }
+      }
     }
   };
 
@@ -2177,13 +3365,28 @@ export function renderIssuerDossierView(groupId, data, opts = {}) {
   wrap.appendChild(tabBar);
   wrap.appendChild(panelHost);
 
-  // 3. Footer Scope & Limitations Box
+  // 3. Footer Scope & Limitations Box + Expandable Snapshot Metadata
   if (model.limitations.length > 0) {
     const foot = el("section", "issuer-limitations-card");
     foot.appendChild(el("h3", "issuer-mini-heading", "Dossier Scope & Methodology Guardrails"));
     const ul = el("ul", "issuer-lim-list");
     for (const lim of model.limitations) ul.appendChild(el("li", "", lim));
     foot.appendChild(ul);
+
+    const metaDet = el("details", "issuer-tech-details");
+    metaDet.appendChild(el("summary", "issuer-tech-summary", "Snapshot & Registry Technical Metadata"));
+    const dl = el("dl", "issuer-kv-grid issuer-tech-kv");
+    dl.append(el("dt", "", "Group ID"), el("dd", "", model.groupId));
+    dl.append(el("dt", "", "Snapshot Dates"), el("dd", "", `asOf=${model.asOf} · knownBy=${model.knownBy}`));
+    if (model.versions?.reviewedAsOf) {
+      dl.append(el("dt", "", "Review Basis"), el("dd", "", `${model.versions.reviewBasis || "contemporaneous"} (reviewedAsOf=${model.versions.reviewedAsOf})`));
+    }
+    if (model.versions?.schemaVersion) {
+      dl.append(el("dt", "", "Schema / Registry"), el("dd", "", `v${model.versions.schemaVersion} / v${model.versions.registryVersion || "1.0.0"}`));
+    }
+    metaDet.appendChild(dl);
+    foot.appendChild(metaDet);
+
     wrap.appendChild(foot);
   }
 
