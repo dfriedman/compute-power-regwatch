@@ -3,13 +3,13 @@
  * Strictly XSS-safe (createElement / textContent only; zero innerHTML).
  */
 
-import { matchesSearch } from "./filters.js?v=20261231a";
-import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261231a";
-import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261231a";
-import { createShareButton } from "./share.js?v=20261231a";
-import { createWatchButton } from "./watchlist.js?v=20261231a";
-import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261231a";
-import { renderStressRadarBanner } from "./stress_radar.js?v=20261231a";
+import { matchesSearch } from "./filters.js?v=20261231b";
+import { classifyCreditDealMatch, parseSearchQuery } from "./issuers.js?v=20261231b";
+import { triggerCsvDownload, triggerDownload } from "./csv.js?v=20261231b";
+import { createShareButton } from "./share.js?v=20261231b";
+import { createWatchButton } from "./watchlist.js?v=20261231b";
+import { mountVisualStrip, renderHorizontalBarChart } from "./charts.js?v=20261231b";
+import { renderStressRadarBanner } from "./stress_radar.js?v=20261231b";
 import {
   buildMethodologyExportCsv,
   buildMethodologyExportObject,
@@ -20,7 +20,7 @@ import {
   verifyCreditSupportEvidenceState,
   verifyMethodologyEvidenceState,
   verifyVisibleMethodologyRows,
-} from "./methodology_render.js?v=20261231a";
+} from "./methodology_render.js?v=20261231b";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

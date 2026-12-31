@@ -26,18 +26,18 @@ import {
   groupContext,
   instrumentContext,
   positionResolution,
-} from "./entity_relationships.js?v=20261231a";
-import { matchesSearch } from "./filters.js?v=20261231a";
+} from "./entity_relationships.js?v=20261231b";
+import { matchesSearch } from "./filters.js?v=20261231b";
 import {
   ISSUER_REGISTRY,
   classifyCreditDealMatch,
   dedupeRecordsById,
   parseSearchQuery,
-} from "./issuers.js?v=20261231a";
-import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261231a";
-import { createShareButton } from "./share.js?v=20261231a";
-import { isWatched, toggleWatchItem } from "./watchlist.js?v=20261231a";
-import { fmtUsdM } from "./overview_ui.js?v=20261231a";
+} from "./issuers.js?v=20261231b";
+import { getPublicResearchMemos, getPublicResearchReports } from "./research_ui.js?v=20261231b";
+import { createShareButton } from "./share.js?v=20261231b";
+import { isWatched, toggleWatchItem } from "./watchlist.js?v=20261231b";
+import { fmtUsdM } from "./overview_ui.js?v=20261231b";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -965,6 +965,16 @@ function renderStructureTab(model, uiState, onStateChange) {
 
   // 2. Scope Switcher Bar (Entities & Instruments)
   const switcherCard = el("section", "issuer-card issuer-switcher-card");
+  if (model.groupId === "coreweave") {
+    const scopeNote = el("div", "issuer-scope-note");
+    scopeNote.appendChild(el("strong", "", "Pilot Coverage Scope: "));
+    scopeNote.appendChild(
+      document.createTextNode(
+        "The legal-entity graph currently maps CoreWeave's mid/late-2026 SEC Form 8-K financings (DDTL 5.5, DDTL 4.5, and 2.875% Converts due 2033). Earlier pre-August 2026 facilities (including DDTL 1.0–3.0, the earlier DDTL V SOFR+450 tranche, and CCAC II / IV credit agreements) are not yet ingested into this legal graph — where reported by BDCs or insurers, they appear on the BDC Holdings and Stress, Insurers & Deadlines tabs."
+      )
+    );
+    switcherCard.appendChild(scopeNote);
+  }
   const swGrid = el("div", "issuer-switcher-grid");
 
   // Column A: Legal Entities

@@ -10420,6 +10420,22 @@ html.cprw-lb-open body {
 }
 
 /* Scope Switcher */
+.issuer-scope-note {
+  margin: 0 0 0.9rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.48;
+}
+
+.issuer-scope-note strong {
+  color: var(--text);
+}
+
 .issuer-switcher-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
