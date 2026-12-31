@@ -874,6 +874,26 @@ class TestIrenHardware3Relationships(unittest.TestCase):
                 self.assertEqual(oct_ev["postEventRestrictedEscrowUsdM"], 1050.0)
                 self.assertEqual(oct_ev["newDdtlBorrowingUsdM"], 388.0)
 
+    def test_prior_only_monetary_values_require_explicit_usd_millions(self) -> None:
+        for currency, unit, show in [
+            ("USD", "million", True), ("EUR", "million", False),
+            ("USD", "thousand", False), ("USD", None, False),
+        ]:
+            with self.subTest(currency=currency, unit=unit):
+                snap = copy.deepcopy(self.live_snap)
+                snap["observations"] = [
+                    o for o in snap["observations"] if o["revisionId"] != "obs-iren-hw3-ddtl-prin-r2"
+                ]
+                prior = next(o for o in snap["observations"] if o["revisionId"] == "obs-iren-hw3-ddtl-prin-r1")
+                prior.update(currency=currency, unit=unit, balanceKey=prior["balanceKey"].replace("USD", currency))
+                row = reconcile_hw3_funding(snap)["rows"]["outstanding_principal"]
+                self.assertIsNone(row["package"])
+                self.assertEqual(row["uspp"], 1571)
+                if show:
+                    self.assertEqual(row["ddtlStaleObservation"]["value"], 413)
+                else:
+                    self.assertIsNone(row["ddtlStaleObservation"])
+
     def test_qa4_missing_october_events_vs_documented_zero_and_missing_unit(self) -> None:
         """QA4 #2: Absent October 1 release or borrowing draw must never fabricate $0 or unchanged post-release escrow."""
         rec = reconcile_hw3_funding(self.live_snap)

@@ -947,3 +947,23 @@ print(json.dumps({
     "Python and JS must match bit-for-bit across absent release, absent draw, empty events, and documented zero"
   );
 });
+
+test("IREN | prior-only principal label requires explicit USD millions when the current leg is missing", () => {
+  for (const [currency, unit, expected] of [
+    ["USD", "million", true], ["EUR", "million", false], ["USD", "thousand", false], ["USD", null, false],
+  ]) {
+    const snap = structuredClone(LIVE_SNAP);
+    snap.observations = snap.observations.filter(o => o.revisionId !== "obs-iren-hw3-ddtl-prin-r2");
+    const prior = snap.observations.find(o => o.revisionId === "obs-iren-hw3-ddtl-prin-r1");
+    Object.assign(prior, { currency, unit, balanceKey: prior.balanceKey.replace("USD", currency) });
+    const row = reconcileHw3Funding(snap).rows.outstanding_principal;
+    assert.equal(row.package, null);
+    assert.equal(row.uspp, 1571);
+    withDom(({ body }) => {
+      const view = renderIssuerDossierView("iren", { ...loadAllData(), entityRelationships: snap }, { loaded: ALL_LOADED });
+      body.appendChild(view);
+      const text = view.querySelector('[data-measure-key="outstanding_principal"]').textContent;
+      assert.equal(text.includes("Prior only: $413M"), expected, currency + "/" + unit + " " + text);
+    });
+  }
+});

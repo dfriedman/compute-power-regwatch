@@ -1409,10 +1409,13 @@ export function reconcileHw3Funding(snapshot, opts = {}) {
   };
 
   const valNum = (obs) => (obs && obs.amountStatus === "known" && isFiniteNum(obs.value) ? Number(obs.value) : null);
-  const staleMeta = (obs) =>
-    obs && obs.amountStatus === "known" && isFiniteNum(obs.value)
-      ? { value: Number(obs.value), observedOn: obs.observedOn ?? null, observationId: obs.observationId ?? null }
-      : null;
+  const staleMeta = (obs) => {
+    if (!obs || obs.amountStatus !== "known" || !isFiniteNum(obs.value)) return null;
+    // Prior-only labels drop the units, so validate monetary observations first.
+    const monetary = pointInTimeMeasures.has(obs.measure) || obs.measure === "swap_notional";
+    if (monetary && !isExplicitUsdMillions(obs)) return null;
+    return { value: Number(obs.value), observedOn: obs.observedOn ?? null, observationId: obs.observationId ?? null };
+  };
 
   const fmtNum = (val) => {
     const n = roundScaled(Number(val));

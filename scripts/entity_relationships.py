@@ -5790,6 +5790,11 @@ def reconcile_hw3_funding(
     def _stale_meta(obs: dict[str, Any] | None) -> dict[str, Any] | None:
         if not obs or obs.get("amountStatus") != "known" or not is_finite_number(obs.get("value")):
             return None
+        # Prior-only labels drop the units, so validate monetary observations first.
+        measure = obs.get("measure")
+        if measure in point_in_time_measures or measure == "swap_notional":
+            if _check_usd_millions_dim(obs, measure, "prior") is not None:
+                return None
         return {
             "value": float(Decimal(str(obs["value"]))),
             "observedOn": obs.get("observedOn"),
