@@ -95,7 +95,7 @@
       "docketId": "ca-hq-regie-tarif-cd-data-centres",
       "title": "Hydro-Qu\u00e9bec Seeks Double Power Rates for Large Data Centers - cwibc.co.id",
       "publishedDate": "2026-12-29",
-      "updatedAt": "2026-12-29",
+      "updatedAt": "2027-01-01",
       "firstSeen": "2026-12-29T19:56:01Z",
       "ingestedAt": "2026-12-29T19:56:01Z",
       "status": "active",
@@ -119,6 +119,11 @@
       "sources": [
         {
           "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE1uX25lVlNHUVJoZmhOWjd3ZWVuTEJNblBEVFZuWFk0VmpJQ2lCS3lhMnJyQ1RXOTRMaTFfZHJ6Q2JpOENENWVqNmkwNWdneWFsRFZ3NERnQnJQV1U2bzF5eDQ3RQ?oc=5",
+          "label": "News (secondary)",
+          "documentId": ""
+        },
+        {
+          "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOMGFjMDBtWXpCOWRoaVhOTlc0YzNKTlNCRW9rVk52WkhIRGJnZ0daYWpiSElzVU5GSWI3Q0dUQThFdEs1UVduSlpQUmdDS2hmOEZfeUY2SmJibWpScnNFdmJ1ajdXSG5PcngxYTc3V1Jnci1mcmY3UVN1cjhLNTZOalpoUjVzTndHTEFqc1J0U3lkOGNDbHQ1SExaTXN5cU0?oc=5",
           "label": "News (secondary)",
           "documentId": ""
         }
