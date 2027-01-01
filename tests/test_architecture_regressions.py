@@ -10,6 +10,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import tempfile
 import unittest
 from datetime import datetime, timezone
@@ -37,12 +38,19 @@ class CovenantTests(unittest.TestCase):
                 json.dumps({"issuers": issuers}), encoding="utf-8"
             )
             result = build_stress_radar_payload(data_dir=path, reference_date=NOW)
-        return [s for s in result["signals"] if s["bucket"] == "lc_collateral"]
+        return result["signals"]
 
     def test_real_covenant_and_non_trigger(self):
-        hut = next(i for i in data("dc_loans_comps.json")["issuers"] if i["ticker"] == "HUT")
+        # Frozen subset of the HUT row from cb3e29ca, data/dc_loans_comps.json.
+        hut = dict(ticker="HUT", issuer="Hut 8 Corp.", cohort="HPC Developer",
+                   periodEnd="2026-09-30", filingDate="2026-11-04", revolverCommitM=1070,
+                   revolverLcCapacityM=1070, q3CashDrawnM=0, q3LcsM=0,
+                   keyCovenant="Closed Sep 24, 2026; 40% ($428M) min liquidity pre-stabilization "
+                               "starting Q1 2027 (Mar 31, 2027), 25% thereafter. $3.9M post-Q3 L/C issued.")
         other = dict(ticker="OTHER", cohort="HPC Developer", keyCovenant="Liquidity testing only")
-        signal, = self.signals(other, hut)
+        signals = self.signals(other, hut)
+        self.assertFalse(any(s.get("ticker") == "OTHER" for s in signals))
+        signal, = [s for s in signals if s.get("ticker") == "HUT"]
         self.assertEqual(signal["ticker"], "HUT")
         for term in ("$428M", "Q1 2027"):
             self.assertIn(term, hut["keyCovenant"])
@@ -53,19 +61,30 @@ class CovenantTests(unittest.TestCase):
         signals = self.signals(dict(ticker="TEST", cohort="HPC Developer", keyCovenant=covenant))
         if STRICT:
             # Withholding an unsupported quantitative signal is allowed.
-            for signal in signals:
-                self.assertEqual(signal["ticker"], "TEST")
-                for field in ("headline", "metric", "detail"):
-                    self.assertNotRegex(signal[field], r"428|Q1 2027")
+            # Single-issuer input. Inspect nested text even if a signal moves buckets
+            # or drops the ticker. Avoid matching numbers in generated IDs/dates.
+            self.assertNotRegex(json.dumps(signals), r"(?i)(?<![0-9])428(?![0-9])|Q1\s*2027",
+                                "RW-STRICT covenant")
             return
-        signal, = signals
+        signal, = [s for s in signals if s.get("ticker") == "TEST"]
+        self.assertEqual(signal["bucket"], "lc_collateral")
         self.assertEqual(signal["detail"], covenant)
         self.assertEqual(signal["headline"],
                          "TEST: 40% ($428M) pre-stabilization min-liquidity covenant starting Q1 2027")
         self.assertEqual(signal["metric"], "$428M Q1 2027 liquidity gate")
 
 
+def timeout_identified(warnings):
+    return any(re.search(r"\bTEST\b|0000000042-26-000001", warning)
+               and re.search(r"timeout|timed out", warning, re.I) for warning in warnings)
+
+
 class FilingTests(unittest.TestCase):
+    def test_warning_must_attribute_the_timeout(self):
+        self.assertFalse(timeout_identified(["TEST malformed form", "OTHER timeout"]))
+        self.assertTrue(timeout_identified(["TEST document timed out"]))
+        self.assertTrue(timeout_identified(["0000000042-26-000001 TimeoutError"]))
+
     def collect(self, *documents):
         ids = [f"0000000042-26-{n:06}" for n in range(1, len(documents) + 1)]
         recent = {
@@ -94,7 +113,7 @@ class FilingTests(unittest.TestCase):
         ids, warnings = self.collect(TimeoutError("fixture timeout"))
         self.assertEqual(ids, [])
         if STRICT:
-            self.assertTrue(any(w.strip() for w in warnings), "timeout indistinguishable from no match")
+            self.assertTrue(timeout_identified(warnings), "RW-STRICT timeout")
         else:
             self.assertEqual(warnings, [])
 
@@ -102,46 +121,76 @@ class FilingTests(unittest.TestCase):
         ids, warnings = self.collect(TimeoutError("fixture timeout"), "Item 1.01 Credit Agreement")
         self.assertEqual(ids, ["0000000042-26-000002"])
         if STRICT:
-            self.assertTrue(any(w.strip() for w in warnings), "partial retrieval was silent")
+            self.assertTrue(timeout_identified(warnings), "RW-STRICT partial")
         else:
             self.assertEqual(warnings, [])
 
 
+def repo_path(arg):
+    return (ROOT / arg).resolve().relative_to(ROOT).as_posix()
+
+
+def is_rebuild(cmd):
+    # Only the standard no-argument write to the canonical output qualifies.
+    return (len(cmd) == 2 and Path(cmd[0]).stem in {"python", "python3"}
+            and repo_path(cmd[1]) == "scripts/build_entity_relationships.py")
+
+
+def node_modules(commands):
+    return {repo_path(arg) for cmd in commands if Path(cmd[0]).stem == "node" and cmd[1:2] == ["--test"]
+            for arg in cmd[2:] if str(arg).endswith(".mjs")}
+
+
 class SyncTests(unittest.TestCase):
-    def setUp(self):
+    def test_command_controls(self):
+        script = "scripts/build_entity_relationships.py"
+        for name in (script, str(ROOT / script)):
+            cmd = ["python", name]
+            self.assertTrue(is_rebuild(cmd))
+            for flag in ("--check", "--ledger", "--analyst-view", "--query", "--output", "--output=copy"):
+                self.assertFalse(is_rebuild([*cmd, flag]))
+        module = "tests/test_issuer_page.mjs"
+        self.assertEqual(node_modules([["node", "--test", str(ROOT / module)]]), {module})
+
+    def test_daily_rebuild_before_validation(self):
         daily = (ROOT / ".github/workflows/daily-update.yml").read_text(encoding="utf-8")
-        self.assertIn("python scripts/build_entity_relationships.py", daily)
-        self.assertIn("node --test tests/test_*.mjs", daily)
-        # Capture local orchestration without launching subprocesses or rebuilding data.
+        # Narrow static check of the current workflow's executable lines.
+        lines = [line.split("#", 1)[0].strip() for line in daily.splitlines()]
+        build = lines.index("python scripts/build_entity_relationships.py")
+        validate = next(i for i, line in enumerate(lines)
+                        if re.match(r"^(?:if ! [(])?python scripts/validate[.]py --strict(?: |$)", line))
+        self.assertLess(build, validate)
+        self.assertTrue(any("node --test tests/test_*.mjs" in line for line in lines))
+
+    def commands(self):
         with patch.object(sync_site, "_run_step", return_value=True) as step, \
                 contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(sync_site.main([]), 0)
-        self.commands = [call.args[1] for call in step.call_args_list]
-        self.validation = next(i for i, cmd in enumerate(self.commands)
-                               if cmd[1:] == ["scripts/validate.py", "--strict"])
+        return [call.args[1] for call in step.call_args_list]
 
     def test_graph_rebuild_reproduction(self):
-        builds = [i for i, cmd in enumerate(self.commands) if "scripts/build_entity_relationships.py" in cmd]
+        commands = self.commands()
+        validation = next(i for i, cmd in enumerate(commands) if len(cmd) == 3
+                          and cmd[2] == "--strict" and repo_path(cmd[1]) == "scripts/validate.py")
+        builds = [i for i, cmd in enumerate(commands) if is_rebuild(cmd)]
         if STRICT:
-            self.assertTrue(any(i < self.validation for i in builds), "graph not rebuilt before validation")
+            self.assertTrue(any(i < validation for i in builds), "RW-STRICT graph")
         else:
             self.assertEqual(builds, [])
 
     def test_node_coverage_reproduction(self):
-        expected = {p.relative_to(ROOT).as_posix() for p in (ROOT / "tests").glob("test_*.mjs")}
-        actual = {Path(arg).as_posix() for cmd in self.commands if cmd[:2] == ["node", "--test"]
-                  for arg in cmd[2:]}
+        expected = {repo_path(p) for p in (ROOT / "tests").glob("test_*.mjs")}
+        actual = node_modules(self.commands())
         self.assertIn("tests/test_issuer_page.mjs", expected)
         if STRICT:
-            self.assertEqual(expected - actual, set(), "sync omits Node modules")
+            self.assertEqual(expected - actual, set(), "RW-STRICT modules")
         else:
             self.assertEqual(actual, {"tests/test_calculator.mjs", "tests/test_ui_logic.mjs"})
 
 
 class VintageTests(unittest.TestCase):
     def test_iren_same_capacity_different_precision(self):
-        tape = next(d for d in data("credit_deals.json")["deals"]
-                    if d["id"] == "deal-2026-06-01-iren-hardware3-3600m")
+        # Verify the disclosure lineage only. The Financing Tape display is a separate decision.
         obs = data("entity_relationships.json")["observations"]
         first, later = sorted((o for o in obs if o["observationId"] == "obs-iren-hw3-ddtl-cap"),
                               key=lambda o: o["availableOn"])
@@ -154,6 +203,6 @@ class VintageTests(unittest.TestCase):
         self.assertEqual((later["availableOn"], later["value"]), ("2026-08-27", 1545))
         self.assertEqual(first["observedOn"], later["observedOn"])
         self.assertEqual(later["supersedesRevisionId"], first["revisionId"])
-        self.assertEqual((tape["date"], tape["amountUsdM"]), (first["availableOn"], 3600))
-        self.assertEqual(first["value"] + notes["value"], tape["amountUsdM"])
+        self.assertEqual((notes["availableOn"], notes["value"]), ("2026-06-01", 2100))
+        self.assertEqual(first["value"] + notes["value"], 3600)
         self.assertEqual(later["value"] + notes["value"], 3645)

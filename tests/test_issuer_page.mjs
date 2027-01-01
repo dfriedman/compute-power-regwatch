@@ -1232,8 +1232,8 @@ test("Phase 3.1.1: Loaded Stress Radar feed missing a single methodology result 
 const strictRegressions = process.env.REGWATCH_STRICT_REGRESSIONS === "1";
 
 // Frozen Q3 2026 public availability from the 22 documentary mappings.
-// Deliberately independent of the historical selector under test. No inference
-// about the four additional positions without a mapping in this pilot.
+// Kept independent of the historical selector under test and separate from
+// the four rows without a legal mapping in this pilot.
 const filingDates = new Map();
 for (const [day, ids] of [
   ["02", [4, 9]], ["04", [17, 18, 21]], ["05", [6, 10, 16, 19]],
@@ -1242,8 +1242,25 @@ for (const [day, ids] of [
   for (const id of ids) filingDates.set("bdc-pos-" + String(id).padStart(2, "0"), "2026-11-" + day);
 }
 
+// Separately observed document dates, NOT additional legal mappings.
+// The issuer's raw position must point to the very same filed document.
+const unmappedDocuments = [
+  ["bdc-pos-01", "gecc", "2026-11-02"],
+  ["bdc-pos-02", "cgbd", "2026-11-05"],
+  ["bdc-pos-03", "cars", "2026-11-13"],
+  ["bdc-pos-26", "gecc", "2026-11-02"],
+];
+
 function historicalBdc(day) {
   const live = loadLiveData();
+  for (const [id, fund, filed] of unmappedDocuments) {
+    const source = live.entityRelationships.sources.find((s) => s.sourceId === "src-bdc-" + fund + "_10q_q3_2026");
+    const row = live.bdcPrivateCredit.positions.find((p) => p.id === id);
+    assert.equal(row.borrower, "CoreWeave");
+    assert.match(row.sourceUrl, /^https:\/\/www\.sec\.gov\/Archives\/edgar\/data\//);
+    assert.equal(row.sourceUrl, source.url);
+    assert.equal(source.availableOn, filed);
+  }
   const mappingDates = live.entityRelationships.mappings
     .filter((m) => m.dataset === "bdc_private_credit" && m.period === "2026-09-30")
     .map((m) => [m.positionKey.split(":").at(-1), m.availableOn]);
@@ -1264,7 +1281,7 @@ function historicalBdc(day) {
   const eligible = [...filingDates.keys()].filter((id) => filingDates.get(id) <= day).sort();
   const scoped = model.bdc.scopedPositions.map((p) => p.record.sourcePositionId).sort();
   assert.deepEqual(scoped, eligible, "legal selector must include all and only then-public rows");
-  const fallback = model.bdc.outOfPilotPositions.map((p) => p.id).filter((id) => filingDates.has(id)).sort();
+  const fallback = model.bdc.outOfPilotPositions.map((p) => p.id).sort();
   return withFakeDom(({ body }) => {
     const view = renderIssuerDossierView("coreweave", live, opts);
     body.appendChild(view);
@@ -1278,80 +1295,126 @@ function historicalBdc(day) {
       const id = new URLSearchParams(link.href.split("?")[1]).get("focus");
       assert.ok(id, "a fallback row must be traceable");
       return id;
-    }).filter((id) => filingDates.has(id)).sort();
+    }).sort();
     const cohorts = model.bdc.publishedCohorts.map((m) => [m.tranche, m.snapshot]).sort();
-    return { eligible, fallback, renderedFallback, cohorts, text: panel.textContent };
+    const summaries = model.bdc.trancheSummaries.map((m) => [m.tranche, m.dispersionBps]).sort();
+    return { eligible, fallback, renderedFallback, cohorts, summaries, text: panel.textContent };
   });
+}
+
+// Each measurement is immutable across the assertions for its cutoff. Avoid
+// rebuilding identical multi-MB inputs for each independent failure case.
+const observations = new Map();
+function at(day) {
+  if (!observations.has(day)) observations.set(day, historicalBdc(day));
+  return observations.get(day);
 }
 
 const decemberCohorts = [["CCAC_IV", "2026-12-21"], ["DDTL_VV_550", "2026-12-21"]];
-const decemberAgreement = /Dec(?:ember)?(?: 11,)? 2026 DDTL 4\.5/;
+const q3Summaries = [
+  ["CCAC_II", 199], ["CCAC_IV", 401], ["CRWV_UNSEC_2032", 0], ["DDTL_VV_550", 143], ["DDTL_V_450", 32],
+];
+const decemberAgreement = /\bDDTL\s*(?:4\.5|IV[-–‑ ]V)\b/i;
+function hasRange(text, bp) {
+  return new RegExp("\\b" + bp + "\\s*(?:bps?|basis points?)\\b", "i").test(text);
+}
+
 for (const [day, count] of [["2026-10-15", 0], ["2026-11-06", 13], ["2026-12-30", 22]]) {
   test("Package 2: mapped holdings and fallback rows at " + day, () => {
-    const bdc = historicalBdc(day);
+    const bdc = at(day);
     assert.equal(bdc.eligible.length, count);
     const future = [...filingDates.keys()].filter((id) => filingDates.get(id) > day).sort();
+    const mapped = (ids) => ids.filter((id) => filingDates.has(id));
     const expected = strictRegressions ? [] : future;
-    assert.deepEqual({ model: bdc.fallback, rendered: bdc.renderedFallback },
-                     { model: expected, rendered: expected });
+    assert.deepEqual({ model: mapped(bdc.fallback), rendered: mapped(bdc.renderedFallback) },
+                     { model: expected, rendered: expected }, "RW-STRICT mapped-" + day);
+  });
+
+  test("Package 2: document-dated unmapped holdings at " + day, () => {
+    const bdc = at(day);
+    const unmapped = (ids) => ids.filter((id) => !filingDates.has(id));
+    const expected = unmappedDocuments.filter(([, , filed]) => !strictRegressions || filed <= day)
+      .map(([id]) => id);
+    assert.deepEqual({ model: unmapped(bdc.fallback), rendered: unmapped(bdc.renderedFallback) },
+                     { model: expected, rendered: expected }, "RW-STRICT unmapped-" + day);
+  });
+
+  if (day === "2026-12-30") continue;
+  test("Package 2: future published cohorts at " + day, () => {
+    const bdc = at(day);
+    const ranges = [143, 401].filter((bp) => hasRange(bdc.text, bp));
+    assert.deepEqual({ cohorts: bdc.cohorts, ranges }, strictRegressions
+      ? { cohorts: [], ranges: [] }
+      : { cohorts: decemberCohorts, ranges: [143, 401] }, "RW-STRICT cohorts-" + day);
+  });
+
+  test("Package 2: future tranche summaries at " + day, () => {
+    const bdc = at(day);
+    assert.deepEqual({ summaries: bdc.summaries, range32: hasRange(bdc.text, 32) }, strictRegressions
+      ? { summaries: [], range32: false }
+      : { summaries: q3Summaries, range32: true }, "RW-STRICT summaries-" + day);
+  });
+
+  test("Package 2: future credit agreement at " + day, () => {
+    assert.equal(decemberAgreement.test(at(day).text), !strictRegressions, "RW-STRICT agreement-" + day);
   });
 }
 
-test("Package 2: December valuation cohorts in the October view", () => {
-  const bdc = historicalBdc("2026-10-15");
-  const ranges = [143, 401].filter((bp) => bdc.text.includes(bp + " bp range"));
-  assert.deepEqual({ cohorts: bdc.cohorts, ranges }, strictRegressions
-    ? { cohorts: [], ranges: [] }
-    : { cohorts: decemberCohorts, ranges: [143, 401] });
-});
-
-test("Package 2: future credit agreement in the October explanatory text", () => {
-  const { text } = historicalBdc("2026-10-15");
-  assert.equal(decemberAgreement.test(text), !strictRegressions, "December agreement referenced in October");
-});
-
 test("Package 2: late snapshot still displays valid summaries and credit context", () => {
-  const bdc = historicalBdc("2026-12-30");
+  const bdc = at("2026-12-30");
   assert.deepEqual(bdc.cohorts, decemberCohorts);
-  assert.match(bdc.text, /143 bp range/);
-  assert.match(bdc.text, /401 bp range/);
+  assert.deepEqual(bdc.summaries, q3Summaries);
+  for (const bp of [32, 143, 401]) assert.ok(hasRange(bdc.text, bp));
   assert.match(bdc.text, decemberAgreement);
 });
 
-test("Package 2: support tab isolation between IREN and a synthetic issuer", () => {
+const irenHeading = /Who Can Call on IREN Limited\?/;
+const irenOnly = /\bIREN\b|Hardware 3|IE US Development Holdings 3|CSC Delaware Trust|Exhibit 10\.(?:38|54)/i;
+function supportPanel(groupId, entry) {
   const data = loadLiveData();
-  data.entityRelationships.groups.push({
-    groupId: "test_acme", displayName: "Acme Compute Holdings", authority: "test_fixture",
-    memberEntityIds: ["ent-acme-parent"],
-  });
-  data.entityRelationships.entities.push({
-    entityId: "ent-acme-parent", legalName: "Acme Holdings Ltd.", entityType: "corporation", jurisdiction: "US-DE",
-  });
-  function support(groupId, dossierConfig) {
-    return withFakeDom(({ body }) => {
-      const params = { tab: groupId === "iren" ? "support" : "structure" };
-      const view = renderIssuerDossierView(groupId, data, { loaded: makeAllLoadedFlags(), dossierConfig, params });
-      body.appendChild(view);
-      if (groupId === "test_acme") {
-        assert.match(view.textContent, /Acme Compute Holdings/);
-        assert.doesNotMatch(view.querySelector(".issuer-panel-host").textContent, /IREN/i);
-      }
-      const tab = view.querySelector('[data-tab-id="support"]');
-      tab.click();
-      assert.equal(tab.getAttribute("aria-selected"), "true");
-      const text = view.querySelector(".issuer-panel-host").textContent.trim();
-      assert.ok(text, "a blank panel cannot demonstrate issuer isolation");
-      return text;
+  const synthetic = groupId === "test_acme";
+  if (synthetic) {
+    data.entityRelationships.groups.push({
+      groupId, displayName: "Acme Compute Holdings", authority: "test_fixture", memberEntityIds: ["ent-acme-parent"],
+    });
+    data.entityRelationships.entities.push({
+      entityId: "ent-acme-parent", legalName: "Acme Holdings Ltd.", entityType: "corporation", jurisdiction: "US-DE",
     });
   }
-  const heading = /Who Can Call on IREN Limited\?/;
-  assert.match(support("iren"), heading);
-  const other = support("test_acme", {
-    tabs: [{ id: "structure", label: "Structure" }, { id: "support", label: "Support" }],
+  return withFakeDom(({ body }) => {
+    const params = { tab: entry === "direct" ? "support" : "structure" };
+    const dossierConfig = synthetic ? {
+      tabs: [{ id: "structure", label: "Structure" }, { id: "support", label: "Support" }],
+    } : undefined;
+    const view = renderIssuerDossierView(groupId, data, { loaded: makeAllLoadedFlags(), dossierConfig, params });
+    body.appendChild(view);
+    const panel = view.querySelector(".issuer-panel-host");
+    const tab = view.querySelector('[data-tab-id="support"]');
+    if (synthetic) assert.match(view.textContent, /Acme Compute Holdings/);
+    if (entry === "click") {
+      assert.doesNotMatch(panel.textContent, irenOnly);
+      tab.click();
+    }
+    assert.equal(tab.getAttribute("aria-selected"), "true");
+    const text = panel.textContent.trim();
+    assert.ok(text.length > 10, "a placeholder cannot demonstrate issuer isolation");
+    return text;
   });
-  if (strictRegressions) {
-    assert.doesNotMatch(other, /\bIREN\b|Hardware 3/i);
-  } else {
-    assert.match(other, heading);
-  }
+}
+
+test("Package 2: genuine IREN support remains accessible", () => {
+  assert.match(supportPanel("iren", "direct"), irenHeading);
 });
+for (const entry of ["click", "direct"]) {
+  test("Package 2: synthetic issuer support via " + entry, () => {
+    const text = supportPanel("test_acme", entry);
+    if (strictRegressions) {
+      assert.equal(irenOnly.test(text), false, "RW-STRICT support-" + entry);
+      assert.match(text, /\bAcme\b/i);
+      assert.match(text, /support|guarantee|recourse/i);
+      assert.doesNotMatch(text, /\berror\b|failed to load/i);
+    } else {
+      assert.match(text, irenHeading);
+    }
+  });
+}
