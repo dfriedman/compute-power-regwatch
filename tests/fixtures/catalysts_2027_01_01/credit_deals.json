@@ -1,0 +1,90 @@
+{
+  "deals": [
+    {
+      "id": "deal-2026-12-14-crwv-ddtl-45-4347m",
+      "date": "2026-12-14",
+      "ticker": "CRWV",
+      "amountUsdM": 4347,
+      "relatedDocketId": "cftc-nymex-silicon-data-gpu-futures"
+    },
+    {
+      "id": "deal-2026-11-04-wulf-anthropic-google-backstop",
+      "date": "2026-11-04",
+      "ticker": "WULF",
+      "amountUsdM": 0,
+      "relatedDocketId": "ferc-er27-531-pjm-fast-energization"
+    },
+    {
+      "id": "deal-2026-10-23-wulf-revolver-upsize-400m",
+      "date": "2026-10-23",
+      "ticker": "WULF",
+      "amountUsdM": 400,
+      "relatedDocketId": "ferc-er27-531-pjm-fast-energization"
+    },
+    {
+      "id": "deal-2026-10-22-nbis-gpu-term-loan",
+      "date": "2026-10-22",
+      "ticker": "NBIS",
+      "amountUsdM": 3500,
+      "relatedDocketId": "cftc-nymex-silicon-data-gpu-futures",
+      "lifecycleStatus": "active"
+    },
+    {
+      "id": "deal-2026-09-22-crwv-converts-4200m",
+      "date": "2026-09-22",
+      "ticker": "CRWV",
+      "amountUsdM": 4200,
+      "relatedDocketId": "cftc-nymex-silicon-data-gpu-futures"
+    },
+    {
+      "id": "deal-2026-08-24-nbis-converts-5000m",
+      "date": "2026-08-24",
+      "ticker": "NBIS",
+      "amountUsdM": 5750,
+      "relatedDocketId": "cftc-nymex-silicon-data-gpu-futures"
+    },
+    {
+      "id": "deal-2026-08-10-crwv-ddtl-55-2600m",
+      "date": "2026-08-10",
+      "ticker": "CRWV",
+      "amountUsdM": 2600,
+      "relatedDocketId": "cftc-nymex-silicon-data-gpu-futures"
+    },
+    {
+      "id": "deal-2026-07-29-eqix-revolver-5500m",
+      "date": "2026-07-29",
+      "ticker": "EQIX",
+      "amountUsdM": 5500,
+      "relatedDocketId": "va-scc-pur-2025-00058-dominion-gs5"
+    },
+    {
+      "id": "deal-2026-06-26-irm-senior-notes-1500m",
+      "date": "2026-06-26",
+      "ticker": "IRM",
+      "amountUsdM": 1500,
+      "relatedDocketId": "va-scc-pur-2025-00058-dominion-gs5"
+    },
+    {
+      "id": "deal-2026-06-09-irm-virginia9-dc-loan-298m",
+      "date": "2026-11-05",
+      "ticker": "IRM",
+      "amountUsdM": 298,
+      "relatedDocketId": "va-scc-pur-2025-00058-dominion-gs5"
+    },
+    {
+      "id": "deal-2026-03-16-wulf-hawesville-bridge-500m",
+      "date": "2026-03-16",
+      "ticker": "WULF",
+      "amountUsdM": 500,
+      "relatedDocketId": "ferc-er27-531-pjm-fast-energization",
+      "lifecycleStatus": "retired"
+    },
+    {
+      "id": "deal-2026-01-09-irm-virginia3-dc-loan-433m",
+      "date": "2026-11-05",
+      "ticker": "IRM",
+      "amountUsdM": 433,
+      "relatedDocketId": "va-scc-pur-2025-00058-dominion-gs5"
+    }
+  ]
+}

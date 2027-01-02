@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { buildCatalystSnapshots } from "./catalyst_fixture.mjs";
 
 import {
   ISSUER_TABS,
@@ -267,6 +268,22 @@ function visibleTextExcludingDetails(node) {
   return (node.children || []).map(visibleTextExcludingDetails).join(" ");
 }
 
+test("Phase 3.1: the January 8 NYMEX catalyst is market context only while active", () => {
+  const data = loadLiveData();
+  // Pin constituent dates as well as signals for the dossier's knownBy filter.
+  data.creditDeals = JSON.parse(fs.readFileSync(
+    path.join(__dirname, "fixtures", "catalysts_2027_01_01", "credit_deals.json"), "utf8"
+  ));
+  const [onDeadline, expired] = buildCatalystSnapshots("2027-01-08", "2027-01-09");
+  const dossier = (stressRadar) => buildIssuerDossierModel("coreweave", { ...data, stressRadar }, { loaded: makeAllLoadedFlags() });
+  const model = dossier(onDeadline);
+  assert.ok(
+    model.stressSignalTiers.marketContext.some((s) => s.id === "sig-cat-dl-2027-01-08-cftc-nymex-review-ends"),
+    "CFTC NYMEX catalyst must live in broader market context tier"
+  );
+  assert.ok(!dossier(expired).stressSignals.some((s) => s.id === "sig-cat-dl-2027-01-08-cftc-nymex-review-ends"));
+});
+
 test("Phase 3.1: CoreWeave dossier preserves scope isolation, zero consolidated debt, signal tiers, and proposed review transparency", () => {
   const data = loadLiveData();
   const model = buildIssuerDossierModel("coreweave", data, { loaded: makeAllLoadedFlags() });
@@ -296,10 +313,17 @@ test("Phase 3.1: CoreWeave dossier preserves scope isolation, zero consolidated 
     model.stressSignalTiers.related.some((s) => s.id === "sig-coupon-gap-glxy-hut-v1"),
     "Galaxy Helios II vs. Hut 8 coupon gap must live in related transactions tier"
   );
-  assert.ok(
-    model.stressSignalTiers.marketContext.some((s) => s.id === "sig-cat-dl-2027-01-08-cftc-nymex-review-ends"),
-    "CFTC NYMEX catalyst must live in broader market context tier"
-  );
+  // Check for missing eligible CoreWeave catalysts too, even if the dossier dropped them all.
+  const byId = new Map(data.creditDeals.deals.map((d) => [d.id, d]));
+  for (const s of data.stressRadar.signals.filter((s) => s.bucket === "reg_catalysts")) {
+    const linked = s.targetRef.dealIds.map((id) => byId.get(id));
+    if (linked.some((d) => d.ticker === "CRWV") && linked.every((d) => !model.knownBy || d.date <= model.knownBy)) {
+      assert.ok(model.stressSignalTiers.marketContext.some((row) => row.id === s.id), s.id);
+    }
+  }
+  for (const signal of model.stressSignals.filter((s) => s.bucket === "reg_catalysts")) {
+    assert.ok(model.stressSignalTiers.marketContext.includes(signal), signal.id);
+  }
   assert.equal(
     model.stressSignalTiers.direct.some((s) => s.id === "sig-coupon-gap-glxy-hut-v1"),
     false,
