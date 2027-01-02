@@ -1,0 +1,28 @@
+{
+  "deadlines": [
+    {
+      "id": "dl-2027-01-01-va-gs5-effective",
+      "date": "2027-01-01",
+      "status": "upcoming",
+      "docketId": "va-scc-pur-2025-00058-dominion-gs5",
+      "agency": "VA SCC",
+      "title": "Dominion GS-5 rate class & Section XXVII $1.5M/MVA collateral rules take effect"
+    },
+    {
+      "id": "dl-2027-01-08-cftc-nymex-review-ends",
+      "date": "2027-01-08",
+      "status": "upcoming",
+      "docketId": "cftc-nymex-silicon-data-gpu-futures",
+      "agency": "CFTC",
+      "title": "CFTC review of NYMEX GPU futures ends (subject to early termination triggers)"
+    },
+    {
+      "id": "dl-2027-01-15-ferc-er27-531-pjm-fast-energization-comments",
+      "date": "2027-01-15",
+      "status": "upcoming",
+      "docketId": "ferc-er27-531-pjm-fast-energization",
+      "agency": "FERC",
+      "title": "Comments due on PJM Fast Energization & large-load tariff revisions (ER27-531)"
+    }
+  ]
+}

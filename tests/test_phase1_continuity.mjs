@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildCatalystSnapshots } from "./catalyst_fixture.mjs";
 
 import { matchesSearch } from "../js/filters.js";
 import { classifyCreditDealMatch, dedupeRecordsById, parseSearchQuery } from "../js/issuers.js";
@@ -118,6 +119,99 @@ test("P1.3 / A04: Vehicle-specific queries (CCAC IV / CRWV CCAC IV) retain narro
   assert.deepEqual(parsedVehicle.residualTokens, ["ccac", "iv"]);
 });
 
+test("P1.1: live catalysts reconcile to eligible deadlines and active deals at feed asOf", () => {
+  const radar = loadJson("stress_radar.json");
+  const { deadlines } = loadJson("deadlines.json");
+  const { deals } = loadJson("credit_deals.json");
+  const { bridges2026 } = loadJson("dc_loans_comps.json");
+  const inactive = new Set(["retired", "inactive", "repaid", "terminated", "cancelled", "extinguished"]);
+  const retired = (row) => inactive.has((row.lifecycleStatus || "").toLowerCase());
+  const retiredIds = new Set(bridges2026.filter(retired).map((b) => b.facilityId).filter(Boolean));
+  const active = deals.filter((d) => !retired(d) && !retiredIds.has(d.facilityId));
+
+  // Match by deadline, since several dates can share the same docket.
+  const start = Date.parse(radar.asOf);
+  assert.equal(new Date(start).toISOString().slice(0, 10), radar.asOf);
+  const expected = [];
+  const signals = radar.signals.filter((s) => s.bucket === "reg_catalysts");
+  for (const dl of deadlines) {
+    const days = (Date.parse(dl.date) - start) / 86400000;
+    if (!(days >= 0 && days <= 90) || dl.reviewStatus === "rejected" ||
+        !["upcoming", "extended"].includes(dl.status) || !dl.docketId) continue;
+    const linked = active.filter((d) => d.relatedDocketId === dl.docketId);
+    if (!linked.length) continue;
+    const id = `sig-cat-${dl.id}`;
+    expected.push(id);
+    const signal = signals.find((s) => s.id === id);
+    assert.ok(signal, `Missing eligible catalyst ${id}`);
+    assert.equal(signal.scheduledDate, dl.date);
+    assert.equal(signal.calculatedAt, radar.asOf);
+    assert.equal(signal.docketId, dl.docketId);
+    const ref = signal.targetRef;
+    assert.equal(ref.kind, "docket");
+    assert.equal(ref.docketId, dl.docketId);
+    assert.deepEqual([...ref.dealIds].sort(), linked.map((d) => d.id).sort());
+    const principal = linked.filter((d) => d.amountUsdM > 0).length;
+    const other = linked.length - principal;
+    assert.equal(ref.dealCount, linked.length);
+    assert.equal(ref.principalDealCount, principal);
+    assert.equal(ref.nonPrincipalCount, other);
+    if (other) {
+      assert.ok(signal.metric.startsWith(`${principal} amount-bearing financing`));
+      assert.ok(signal.metric.endsWith(`+ ${other} ${other === 1 ? "lease/backstop" : "leases/backstops"} (no principal)`));
+    }
+    const [proceeding, records] = buildSignalActionLinks(signal);
+    assert.equal(proceeding.href, `#dockets/${encodeURIComponent(dl.docketId)}`);
+    assert.equal(records.href, `#exposure?mode=credit&ids=${encodeURIComponent(ref.dealIds.join(","))}`);
+    const noun = other ? "record" : "financing";
+    assert.equal(records.label, `View ${linked.length} linked ${noun}${linked.length === 1 ? "" : "s"}`);
+  }
+  assert.deepEqual(signals.map((s) => s.id).sort(), expected.sort());
+  assert.equal(radar.summary.imminentCatalystsCount, expected.length);
+});
+
+test("P1.1: catalysts enter at 90 days and leave the day after their UTC deadline", () => {
+  const va = "sig-cat-dl-2027-01-01-va-gs5-effective";
+  const cftc = "sig-cat-dl-2027-01-08-cftc-nymex-review-ends";
+  const ferc = "sig-cat-dl-2027-01-15-ferc-er27-531-pjm-fast-energization-comments";
+  const cases = {
+    "2026-10-02": [],
+    "2026-10-03": [va],
+    "2027-01-01": [va, cftc, ferc],
+    "2027-01-02": [cftc, ferc],
+    "2027-01-08": [cftc, ferc],
+    "2027-01-09": [ferc],
+    "2027-01-15": [ferc],
+    "2027-01-16": [],
+  };
+  const dates = Object.keys(cases);
+  const snapshots = buildCatalystSnapshots(...dates);
+  for (const [index, date] of dates.entries()) {
+    const snapshot = snapshots[index];
+    assert.equal(snapshot.asOf, date);
+    const ids = snapshot.signals.filter((s) => s.bucket === "reg_catalysts").map((s) => s.id);
+    assert.deepEqual(ids.sort(), [...cases[date]].sort(), date);
+    assert.equal(snapshot.summary.imminentCatalystsCount, ids.length);
+  }
+
+  const sr = snapshots[dates.indexOf("2027-01-01")];
+  // Specific Dominion & FERC catalyst assertions (B6 + Retest #5 non-principal separation)
+  const vaCat = sr.signals.find((s) => s.docketId === "va-scc-pur-2025-00058-dominion-gs5");
+  assert.ok(vaCat, "Expected Virginia Dominion catalyst signal");
+  const vaLinks = buildSignalActionLinks(vaCat);
+  assert.equal(vaLinks[0].href, "#dockets/va-scc-pur-2025-00058-dominion-gs5");
+  assert.ok(vaLinks[1].label.includes("linked financings"), `Expected 'linked financings' CTA, got ${vaLinks[1].label}`);
+
+  const fercCat = sr.signals.find((s) => s.docketId === "ferc-er27-531-pjm-fast-energization");
+  assert.ok(fercCat, "Expected FERC ER27-531 catalyst signal");
+  assert.ok(
+    fercCat.metric.includes("1 amount-bearing financing") && fercCat.metric.includes("1 lease/backstop (no principal)"),
+    `FERC catalyst must separate revolver vs. lease/backstop, got: ${fercCat.metric}`
+  );
+  const fercLinks = buildSignalActionLinks(fercCat);
+  assert.equal(fercLinks[1].label, "View 2 linked records");
+});
+
 test("P1.1 / A01-A02: Every Stress Radar signal maps deterministically to verified underlying records", () => {
   const sr = loadJson("stress_radar.json");
   const bdc = loadJson("bdc_private_credit.json");
@@ -230,22 +324,6 @@ test("P1.1 / A01-A02: Every Stress Radar signal maps deterministically to verifi
   );
   const dragSig = sr.signals.find((s) => s.id === "sig-bridge-extinguishment-drag");
   assert.ok(dragSig && dragSig.detail.includes("$4.625B") && dragSig.headline.includes("$12.6M"), `Refi drag card must reflect $4.625B committed and $12.6M exact-summed extinguishment, got: ${dragSig?.headline}`);
-
-  // Specific Dominion & FERC catalyst assertions (B6 + Retest #5 non-principal separation)
-  const vaCat = sr.signals.find((s) => s.docketId === "va-scc-pur-2025-00058-dominion-gs5");
-  assert.ok(vaCat, "Expected Virginia Dominion catalyst signal");
-  const vaLinks = buildSignalActionLinks(vaCat);
-  assert.equal(vaLinks[0].href, "#dockets/va-scc-pur-2025-00058-dominion-gs5");
-  assert.ok(vaLinks[1].label.includes("linked financings"), `Expected 'linked financings' CTA, got ${vaLinks[1].label}`);
-
-  const fercCat = sr.signals.find((s) => s.docketId === "ferc-er27-531-pjm-fast-energization");
-  assert.ok(fercCat, "Expected FERC ER27-531 catalyst signal");
-  assert.ok(
-    fercCat.metric.includes("1 amount-bearing financing") && fercCat.metric.includes("1 lease/backstop (no principal)"),
-    `FERC catalyst must separate revolver vs. lease/backstop, got: ${fercCat.metric}`
-  );
-  const fercLinks = buildSignalActionLinks(fercCat);
-  assert.equal(fercLinks[1].label, "View 2 linked records");
 
   // Specific Retest #3 Pricing & OID evidentiary standard assertions
   const gapSig = sr.signals.find((s) => s.id === "sig-crwv-holdco-spv-gap");
